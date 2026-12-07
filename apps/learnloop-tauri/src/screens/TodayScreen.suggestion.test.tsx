@@ -161,7 +161,7 @@ it("with the switch on, the day's card shows above the plan", async () => {
   show(plan(body()), { sessionId: "s1" }, vi.fn());
   await flush();
   expect(api.lessonSuggestion).toHaveBeenCalledWith({ sessionId: "s1" });
-  expect(screen.getByTestId("lesson-suggestion-card").textContent).toContain("Learn Eigenvalues now? (about 15 min)");
+  expect(screen.getByTestId("lesson-suggestion-card").textContent).toContain("Learn Eigenvalues now? · about 15 min");
   expect(screen.getAllByText("Sample spaces and Pebble World", { exact: false }).length).toBeGreaterThan(0);
 });
 

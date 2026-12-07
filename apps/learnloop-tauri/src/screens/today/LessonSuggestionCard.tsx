@@ -1,7 +1,7 @@
 // Teacher TE1b (spec_teacher_v1 §15.1, §19): the router's lesson suggestion card in Today.
 //
-// "Learn X now? (about 15 min)", the topic in plain words and the planner's honest reason, with Start, up to
-// two alternatives and "Not now". At most one a day (the sidecar draws the day's card once and reads it back),
+// "Learn X now? · about 15 min", the topic in plain words and one line of the planner's stored reason (offerWords),
+// with Start, up to two alternatives and "Not right now"; the planner's tail is under "why? ▸". At most one a day (the sidecar draws the day's card once and reads it back),
 // and only ever this card: never a modal or a notification. The card asks for nothing while the sidecar's
 // `teacher.suggestions` key is absent (the parent renders it only then), so with the switch off Today is
 // exactly what it was.
@@ -11,6 +11,7 @@ import type { LessonSuggestionDto, LessonSuggestionEntryDto } from "../../api/dt
 import { getCommandError } from "../../errors";
 import { COLOR, FONT_MONO } from "../../components/term";
 import type { LessonEntry } from "../LessonScreen";
+import { OfferHeadline, OfferWhy, offerReasonLine } from "./offerWords";
 
 export function LessonSuggestionCard({
   sessionId,
@@ -64,7 +65,7 @@ export function LessonSuggestionCard({
   if (pending) {
     // Codex review F2: the learner already said Start, but the lesson never opened (the teacher was
     // unavailable, or the app closed in between). Opening it again uses the id the Start recorded.
-    // "Not now" lets it go (landing ruling R2: `released`; the Start stays recorded).
+    // "Not right now" lets it go (landing ruling R2: `released`; the Start stays recorded).
     return (
       <section aria-label="Suggested lesson" data-testid="lesson-suggestion-card"
                style={{ margin: "0 18px 10px", padding: "10px 12px", border: `1px solid ${COLOR.border}`,
@@ -73,7 +74,7 @@ export function LessonSuggestionCard({
           Your lesson on <strong>{pending.title || card.suggestion.title}</strong> hasn't opened yet.
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
-          <button type="button" disabled={busy} onClick={() => {
+          <button type="button" className="plain-action" disabled={busy} onClick={() => {
             setCard(null);
             onStartLesson({
               kind: "open", entry: "learning_object", learningObjectIds: pending.learningObjectIds,
@@ -81,7 +82,7 @@ export function LessonSuggestionCard({
               suggestion: { decisionId: pending.decisionId, lessonId: pending.lessonId }
             });
           }}>Open the lesson</button>
-          <button type="button" disabled={busy} onClick={() => void respond("released")}>Not now</button>
+          <button type="button" className="plain-action" disabled={busy} onClick={() => void respond("released")}>Not right now</button>
         </div>
       </section>
     );
@@ -92,21 +93,20 @@ export function LessonSuggestionCard({
     <section aria-label="Suggested lesson" data-testid="lesson-suggestion-card"
              style={{ margin: "0 18px 10px", padding: "10px 12px", border: `1px solid ${COLOR.border}`,
                       background: COLOR.bgElev, fontFamily: FONT_MONO, fontSize: 13 }}>
-      <div style={{ color: COLOR.text }}>
-        Learn <strong>{suggestion.title}</strong> now? (about {card.minutes} min)
-      </div>
-      <div style={{ color: COLOR.textDim, marginTop: 4 }}>
-        {suggestion.why} <span style={{ fontSize: 11 }}>· {card.whyLabel}</span>
-      </div>
+      <OfferHeadline title={suggestion.title} minutes={card.minutes} />
+      {offerReasonLine(suggestion) ? (
+        <div data-testid="lesson-offer-line" style={{ color: COLOR.textDim, marginTop: 4 }}>{offerReasonLine(suggestion)}</div>
+      ) : null}
+      <OfferWhy label={card.whyLabel} />
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
-        <button type="button" disabled={busy} onClick={() => void respond("accepted")}>Start</button>
+        <button type="button" className="plain-action" disabled={busy} onClick={() => void respond("accepted")}>Start</button>
         {alternatives.map((alternative) => (
-          <button key={alternative.ref} type="button" disabled={busy} title={alternative.why}
+          <button key={alternative.ref} type="button" className="plain-action" disabled={busy} title={offerReasonLine(alternative)}
                   onClick={() => void respond("chose_alternative", alternative)}>
             Or: {alternative.title}
           </button>
         ))}
-        <button type="button" disabled={busy} onClick={() => void respond("declined")}>Not now</button>
+        <button type="button" className="plain-action" disabled={busy} onClick={() => void respond("declined")}>Not right now</button>
       </div>
     </section>
   );

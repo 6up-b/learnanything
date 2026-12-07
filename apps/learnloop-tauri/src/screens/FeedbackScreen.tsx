@@ -75,6 +75,7 @@ import {
   gradedVersionUnrecorded,
   missedRubricLines,
   scoreOutOf,
+  TEACH_ME_LABEL,
   type FeedbackNextStep,
   type RedoContext
 } from "./feedback/FeedbackSurface";
@@ -1498,6 +1499,7 @@ export function FeedbackScreen({
   nextPlan = null,
   onPlanStep,
   onStartLesson,
+  lessonsRefused = false,
   onNext,
   onBack,
   onOpenNotes,
@@ -1531,8 +1533,11 @@ export function FeedbackScreen({
    *  `onPlanStep` routes it (an item in the same block opens directly; a new
    *  block's line, a reading step or the done screen go through the plan). */
   nextPlan?: { sessionId: string } | null;
-  /** IH3: "Something else would help" may open a lesson (absent: "learn this" is not offered). */
+  /** IH3: "Something else would help" may open a lesson (absent: "learn this" is not offered). After a miss it also
+   *  backs "Teach me this ▸". */
   onStartLesson?: (entry: LessonEntry) => void;
+  /** A check is open (the sidecar refuses lesson steps then): "Teach me this ▸" is not offered. */
+  lessonsRefused?: boolean;
   onPlanStep?: (step: PlanStepDto | null) => void;
   /** Next without auto-advance: back to the list (or the overlay that owns the round). */
   onNext: () => void;
@@ -1820,6 +1825,19 @@ export function FeedbackScreen({
     }
     onPlanStep?.(result.step ?? null);
   }, [advance, onPlanStep, onStartLesson]);
+  // "Teach me this ▸": a lesson on this answer's own topic, the learner's own start (as the check's "Teach me this"),
+  // opened directly through the lesson's open path: nothing is written for the router.
+  const [teaching, setTeaching] = useState(false);
+  const teachMe = useCallback(async (bundle: FeedbackBundle) => {
+    if (!onStartLesson || teaching) return;
+    setTeaching(true);
+    try {
+      onStartLesson({ kind: "open", entry: "learning_object", learningObjectIds: [bundle.learningObjectId],
+                      title: bundle.learningObjectTitle });
+    } finally {
+      setTeaching(false);
+    }
+  }, [onStartLesson, teaching]);
   const followupOpen = followup !== null && (followup.state === "pending" || followup.held);
   useEffect(() => {
     if (!followupOpen && !nextWaiting) return undefined;
@@ -2552,6 +2570,12 @@ export function FeedbackScreen({
         stepIsRetry = true;
       }
     }
+    // "Teach me this ▸" sits beside the one step, never in its place, wherever that step shows and a lesson may open: a
+    // miss (a stuck answer too, because it missed), not held, no follow-up question waiting on this topic, no check open,
+    // and no exam holding the answer (an exam answer before its release is offered no help of any kind).
+    const teach: FeedbackNextStep | null = step && onStartLesson && !lessonsRefused && !f.assessmentHold
+      ? { label: TEACH_ME_LABEL, busy: teaching, onRun: () => void teachMe(f) }
+      : null;
     // why? ▸ on the one sentence: the possible causes, what was already
     // shown, the mix-up's mechanism, the dated quotes, and the single
     // diagnosis verdict, "this doesn't sound right".
@@ -2671,6 +2695,7 @@ export function FeedbackScreen({
             recordAnswerDisplay={api.recordAnswerDisplay}
             // FG1 §6.0: held means off screen, with no display row.
             answerCovered={answerCovered || followup?.held === true}
+            teach={teach}
           />
           {/* WB3 DA7 & DA8: Optional post-grading friction chips + collapsed motivation anchor. */}
           {!followup?.held && reactionAvailable ? (

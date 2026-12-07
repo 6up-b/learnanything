@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/ui.tsx](../../../../../../apps/learnloop-tauri/src/components/ui.tsx) |
-| Source lines | 421 |
+| Source lines | 422 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -55,41 +55,41 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ## Public API
 
 - `export const navTabs = [` — const, line 10
-- `export type TopTab = (typeof navTabs)[number]["id"] | "errors" | "settings" | "underhood"` — type, line 25
-- `export function Titlebar()` — function, line 35
-- `export type NavBadgeCounts = Partial<Record<TopTab, number>>` — type, line 229
-- `export function TerminalFrame(` — function, line 231
-- `export function SectionHeader(` — function, line 321
-- `export function Pill(` — function, line 325
-- `export function Card(` — function, line 329
-- `export function EntityLink(` — function, line 345
-- `export function EmptyPlaceholder(` — function, line 390
-- `export function KeyBar(` — function, line 398
+- `export type TopTab = (typeof navTabs)[number]["id"] | "errors" | "settings" | "underhood" | "lessons"` — type, line 26
+- `export function Titlebar()` — function, line 36
+- `export type NavBadgeCounts = Partial<Record<TopTab, number>>` — type, line 230
+- `export function TerminalFrame(` — function, line 232
+- `export function SectionHeader(` — function, line 322
+- `export function Pill(` — function, line 326
+- `export function Card(` — function, line 330
+- `export function EntityLink(` — function, line 346
+- `export function EmptyPlaceholder(` — function, line 391
+- `export function KeyBar(` — function, line 399
 
 ## Internal implementation anchors
 
-- `function getAppWindow(): ReturnType<typeof getCurrentWindow> | null` — function, line 27
-- `const appWindow = useMemo(getAppWindow, [])` — const, line 36
-- `let unlisten: (()` — let, line 41
-- `const sync = ()` — const, line 42
-- `function VaultPath(` — function, line 76
-- `const wrapRef = useRef<HTMLSpanElement | null>(null)` — const, line 78
-- `const chipRef = useRef<HTMLSpanElement | null>(null)` — const, line 79
-- `const recents = useMemo(()` — const, line 83
-- `const list = listRecentVaults()` — const, line 85
-- `const labelFor = useMemo(()` — const, line 91
-- `const counts = new Map<string, number>()` — const, line 92
-- `const name = vaultName(p)` — const, line 94
-- `const onDocMouseDown = (event: MouseEvent)` — const, line 103
-- `const switchTo = (path: string)` — const, line 110
-- `const addNew = async ()` — const, line 115
-- `const selected = await openDialog(` — const, line 117
-- `function SettingsChip(` — function, line 189
-- `const NAV_BADGE_STYLE: CSSProperties =` — const, line 219
-- `const count = badges?.[tab.id] ?? 0` — const, line 279
-- `const SPINNER_FRAMES = "⣾⣽⣻⢿⡿⣟⣯⣷"` — const, line 379
-- `function Spinner()` — function, line 381
-- `const id = setInterval(()` — const, line 384
+- `function getAppWindow(): ReturnType<typeof getCurrentWindow> | null` — function, line 28
+- `const appWindow = useMemo(getAppWindow, [])` — const, line 37
+- `let unlisten: (()` — let, line 42
+- `const sync = ()` — const, line 43
+- `function VaultPath(` — function, line 77
+- `const wrapRef = useRef<HTMLSpanElement | null>(null)` — const, line 79
+- `const chipRef = useRef<HTMLSpanElement | null>(null)` — const, line 80
+- `const recents = useMemo(()` — const, line 84
+- `const list = listRecentVaults()` — const, line 86
+- `const labelFor = useMemo(()` — const, line 92
+- `const counts = new Map<string, number>()` — const, line 93
+- `const name = vaultName(p)` — const, line 95
+- `const onDocMouseDown = (event: MouseEvent)` — const, line 104
+- `const switchTo = (path: string)` — const, line 111
+- `const addNew = async ()` — const, line 116
+- `const selected = await openDialog(` — const, line 118
+- `function SettingsChip(` — function, line 190
+- `const NAV_BADGE_STYLE: CSSProperties =` — const, line 220
+- `const count = badges?.[tab.id] ?? 0` — const, line 280
+- `const SPINNER_FRAMES = "⣾⣽⣻⢿⡿⣟⣯⣷"` — const, line 380
+- `function Spinner()` — function, line 382
+- `const id = setInterval(()` — const, line 385
 
 ## Who imports or calls it
 

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/fixtures/desks/lessons.ts](../../../../../../../apps/learnloop-tauri/src/fixtures/desks/lessons.ts) |
-| Source lines | 112 |
+| Source lines | 141 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/fixtures/desks/_area|TypeScript/fixtures/desks]] |
 | Refactor status | `ACTIVE` |
@@ -57,20 +57,22 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export const FIXTURE_LESSON_ID = "fx_lesson_softmax"` — const, line 7
 - `export const FIXTURE_ADDITIONS_PAD_ID = "fx_pad_lesson_adds"` — const, line 8
 - `export const FIXTURE_LESSON_VIEW: LessonViewDto =` — const, line 11
-- `export const FIXTURE_LESSON_SUMMARY: LessonSummaryDto =` — const, line 36
-- `export function fixtureAdditionsPad(): PadViewDto` — function, line 48
-- `export class FixtureLessons` — class, line 74
+- `export const FIXTURE_OPEN_LESSON_ID = "fx_lesson_dot"` — const, line 38
+- `export const FIXTURE_OPEN_LESSON_VIEW: LessonViewDto =` — const, line 39
+- `export const FIXTURE_LESSON_SUMMARY: LessonSummaryDto =` — const, line 64
+- `export function fixtureAdditionsPad(): PadViewDto` — function, line 76
+- `export class FixtureLessons` — class, line 102
 
 ## Internal implementation anchors
 
 - `const T = "2026-11-21T10:00:00Z"` — const, line 9
-- `const block: PadBlockDto =` — const, line 49
-- `function openingView(lessonId: string, goal: string): LessonViewDto` — function, line 64
-- `const lessonId = `fx_lesson_opened_$` — const, line 88
-- `const view = openingView(lessonId, "temperature in softmax")` — const, line 89
-- `const view = this.views.get(String(input.lessonId)) ?? FIXTURE_LESSON_VIEW` — const, line 95
-- `const view = this.views.get(input.lessonId)` — const, line 101
-- `const all = [...this.summaries.values()].reverse()` — const, line 108
+- `const block: PadBlockDto =` — const, line 77
+- `function openingView(lessonId: string, goal: string): LessonViewDto` — function, line 92
+- `const lessonId = `fx_lesson_opened_$` — const, line 117
+- `const view = openingView(lessonId, "temperature in softmax")` — const, line 118
+- `const view = this.views.get(String(input.lessonId)) ?? FIXTURE_LESSON_VIEW` — const, line 124
+- `const view = this.views.get(input.lessonId)` — const, line 130
+- `const all = [...this.summaries.values()].reverse()` — const, line 137
 
 ## Who imports or calls it
 
@@ -78,6 +80,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 > “Calls” here means an import/module edge plus a source reference to the imported name. React render callbacks, props, Tauri string dispatch, macro expansion, browser/Cargo entry points, and data-driven routing can add runtime consumers that static text cannot prove.
 
 - [[Reference/Desktop/TypeScript/fixtures/desks/fakeCore|src/fixtures/desks/fakeCore.ts]] — import-or-re-export: `FIXTURE_LESSON_ID`, `FixtureLessons`, `fixtureAdditionsPad`; references `FIXTURE_LESSON_ID`, `FixtureLessons`, `fixtureAdditionsPad`
+- [[Reference/Desktop/TypeScript/fixtures/desks/harness|src/fixtures/desks/harness.tsx]] — import-or-re-export: `FIXTURE_OPEN_LESSON_ID`; references `FIXTURE_OPEN_LESSON_ID`
 
 ## Dependencies
 

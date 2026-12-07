@@ -1,6 +1,6 @@
 // UX Phase 2: the shell (docs/specs/ux_learnloop_v1.md §5, §7.7, §10 2.1–2.5).
 //
-// The four places a learner goes (Today, Library, Reader, Progress) over the
+// The places a learner goes (Today, Library, Reader, Progress, Lessons) over the
 // shell's existing tabs, the Under-the-hood tools, the per-machine memory of
 // the last place, and the kill switch `[ui] shell` ("simple" by default,
 // "classic" keeps the ten-tab shell exactly; Q17).
@@ -27,13 +27,16 @@ export function simpleShell(): boolean {
 
 // ── Places ──────────────────────────────────────────────────────────────
 
-export type Place = "today" | "library" | "reader" | "progress";
+export type Place = "today" | "library" | "reader" | "progress" | "lessons";
 
+// Lessons is the fifth tab (the owner, Dec 6: "see how it feels"): the lessons the learner left open and those
+// they finished, each a Continue or a Look back. Its key follows the tabs' order, so Alt+5 opens it.
 export const PLACES: ReadonlyArray<{ id: Place; label: string; key: string }> = [
   { id: "today", label: "Today", key: "1" },
   { id: "library", label: "Library", key: "2" },
   { id: "reader", label: "Reader", key: "3" },
-  { id: "progress", label: "Progress", key: "4" }
+  { id: "progress", label: "Progress", key: "4" },
+  { id: "lessons", label: "Lessons", key: "5" }
 ];
 
 const UNDER_THE_HOOD_TABS: ReadonlySet<TopTab> = new Set<TopTab>(["ingest", "proposals", "registry", "maintain", "underhood"]);
@@ -44,6 +47,7 @@ export function placeOfTab(tab: TopTab): Place | "underhood" | null {
   if (tab === "library") return "library";
   if (tab === "reader") return "reader";
   if (tab === "graph") return "progress";
+  if (tab === "lessons") return "lessons";
   if (UNDER_THE_HOOD_TABS.has(tab)) return "underhood";
   return null;
 }
@@ -153,7 +157,8 @@ export function rememberPlace(place: Place | "underhood"): void {
 
 export function rememberedPlace(): Place | "underhood" | null {
   const value = read(PLACE_KEY);
-  return value === "today" || value === "library" || value === "reader" || value === "progress" || value === "underhood" ? value : null;
+  return value === "today" || value === "library" || value === "reader" || value === "progress" || value === "lessons"
+    || value === "underhood" ? value : null;
 }
 
 export function rememberTool(tool: UthToolId): void {

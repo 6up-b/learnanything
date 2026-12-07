@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/service.py](../../../../../../src/learnloop/teacher/service.py) |
-| Source lines | 3401 |
+| Source lines | 3438 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -79,8 +79,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `located(field: str, indices: Sequence[int]) -> str` ([source](../../../../../../src/learnloop/teacher/service.py), line 2110) — ``check.anchors[0], check.anchors[2]``: a refusal's fields by location (landing ruling R1 (b)).
 - `taught_texts(state: LessonState) -> list[str]` ([source](../../../../../../src/learnloop/teacher/service.py), line 2902) — What the lesson showed, its words and the passages they cited (TE6's screen reads a closed lesson's).
 - `displayed_texts(state: LessonState, *, extra: Sequence[str]=()) -> list[str]` ([source](../../../../../../src/learnloop/teacher/service.py), line 2918) — Everything the lesson displayed to the learner so far (accepted turns' fields), and ``extra``.
-- `view(vault: Any, repository: Any, lesson_id: str, *, outcome: _Outcome | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/service.py), line 3187) — The lesson as the screen shows it: what was shown, in order, the plan map, the open check (never its solution), the open prediction, and the close card.
-- `open_lessons(vault: Any, repository: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/service.py), line 3361) — Teacher TE2 (§11.8): Today's *Continue your lesson on X*, newest first: every open lesson with its topic in plain words.
+- `lesson_step(state: LessonState) -> dict[str, int] | None` ([source](../../../../../../src/learnloop/teacher/service.py), line 3199) — "Step k of n": the current node, else the first not yet reached, else the last; None before a plan.
+- `whereabouts(vault: Any, repository: Any, lesson_id: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/service.py), line 3212) — Where a lesson is, for the lessons list and Today's line (no model call, nothing written): its newest turn's time, its step, and for a finished lesson the later cold checks its close set, each read as the lesson's own view reads it now (so the row says what the close card says).
+- `view(vault: Any, repository: Any, lesson_id: str, *, outcome: _Outcome | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/service.py), line 3227) — The lesson as the screen shows it: what was shown, in order, the plan map, the open check (never its solution), the open prediction, and the close card.
+- `open_lessons(vault: Any, repository: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/service.py), line 3396) — Teacher TE2 (§11.8): Today's *Continue your lesson on X*, newest first: every open lesson with its topic in plain words.
 
 ### Module constants
 
@@ -103,8 +105,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `SHOWN_WITHHELD` ([src/learnloop/teacher/service.py](../../../../../../src/learnloop/teacher/service.py), line 3115)
 - `SHOWN_UNCHECKED` ([src/learnloop/teacher/service.py](../../../../../../src/learnloop/teacher/service.py), line 3117)
 - `_SHOWN_FIELDS` ([src/learnloop/teacher/service.py](../../../../../../src/learnloop/teacher/service.py), line 3119)
-- `_TE2_FEED` ([src/learnloop/teacher/service.py](../../../../../../src/learnloop/teacher/service.py), line 3302)
-- `UNASSESSED_NOTE` ([src/learnloop/teacher/service.py](../../../../../../src/learnloop/teacher/service.py), line 3306)
+- `_TE2_FEED` ([src/learnloop/teacher/service.py](../../../../../../src/learnloop/teacher/service.py), line 3337)
+- `UNASSESSED_NOTE` ([src/learnloop/teacher/service.py](../../../../../../src/learnloop/teacher/service.py), line 3341)
 
 ### Explicit exports
 
@@ -225,9 +227,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_receipt_episode_fields(vault: Any, repository: Any, state: LessonState, *, closed_at: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/service.py), line 3059) — §8.3's ``episodes`` (the lesson's episode ids by kind) and ``minutes`` (active and elapsed, and their source; never blended), and the ``lesson_node_held`` receipt keys; ``{}`` while ``teacher.episode_log`` is off.
 - `_stability_inputs(repository: Any, landed: Sequence[Mapping[str, Any]], rows: Sequence[Mapping[str, Any]], state: LessonState) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/service.py), line 3080) — Per landed node, the liquid-stability inputs ``u`` (§8.3; logged before the family activates).
 - `class _DisplayScreen` ([source](../../../../../../src/learnloop/teacher/service.py), line 3122) — Today's protection over a lesson's saved words as the screen shows them: a string that quotes a question kept for an exam or held out (``quotes_reserved``, the one predicate) or cites a delivered passage that is no longer teachable is replaced in plain words.
-- `_unassessed_note(data: Mapping[str, Any]) -> dict[str, str]` ([source](../../../../../../src/learnloop/teacher/service.py), line 3309)
-- `_te2_feed_entry(vault: Any, action: str, data: Mapping[str, Any], *, answered: set[str], closed: bool) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/service.py), line 3313) — A TE2 turn as the feed shows it, in place (the question as the item states it: nothing is generated again).
-- `_view_te2(vault: Any, repository: Any, state: LessonState, out: dict[str, Any], *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/teacher/service.py), line 3333) — A TE2 lesson's view additions: the probe card (*Preparing a question on this…* with *Teach it anyway*, or the open question, served now through FG1's first-serve claim: the question only, never its key), its results in the feed, and the topics the lesson added.
+- `_plan_positions(state: LessonState) -> list[tuple[Mapping[str, Any], str]]` ([source](../../../../../../src/learnloop/teacher/service.py), line 3187) — The latest plan's nodes, each ``current`` (its check is open), ``visited`` (checked or landed) or ``upcoming``: where the lesson is, never what the learner has finished.
+- `_unassessed_note(data: Mapping[str, Any]) -> dict[str, str]` ([source](../../../../../../src/learnloop/teacher/service.py), line 3344)
+- `_te2_feed_entry(vault: Any, action: str, data: Mapping[str, Any], *, answered: set[str], closed: bool) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/service.py), line 3348) — A TE2 turn as the feed shows it, in place (the question as the item states it: nothing is generated again).
+- `_view_te2(vault: Any, repository: Any, state: LessonState, out: dict[str, Any], *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/teacher/service.py), line 3368) — A TE2 lesson's view additions: the probe card (*Preparing a question on this…* with *Teach it anyway*, or the open question, served now through FG1's first-serve claim: the question only, never its key), its results in the feed, and the topics the lesson added.
 
 ## Who imports or calls it
 
@@ -236,7 +239,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - [[Reference/Modules/learnloop/figures/prefetch|learnloop.figures.prefetch]] — imports `load_state`; statically calls `load_state`
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `lessons_active`; statically calls `lessons_active`
-- [[Reference/Modules/learnloop_sidecar/handlers/lesson|learnloop_sidecar.handlers.lesson]] — imports `module`; statically calls `Clients`, `lessons_active`, `open_lesson`, `open_lessons`, `require_active`, `retry_kind`, `take_turn`, `view_lesson`
+- [[Reference/Modules/learnloop_sidecar/handlers/lesson|learnloop_sidecar.handlers.lesson]] — imports `module`; statically calls `Clients`, `lessons_active`, `open_lesson`, `open_lessons`, `require_active`, `retry_kind`, `take_turn`, `view_lesson`, `whereabouts`
 
 ### Repository tooling consumers
 
@@ -364,11 +367,16 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_grade_forecast.py](../../../../../../tests/test_lesson_grade_forecast.py) — direct import
   - `test_lesson_forecast_is_prepared_once_outside_the_writer`
   - `test_withdrawal_during_preparation_discards_the_losing_grade`
+- [tests/test_lesson_list_positions.py](../../../../../../tests/test_lesson_list_positions.py) — direct import
+  - `test_a_finished_lesson_lists_its_later_checks_as_its_close_card_reads_them`
+  - `test_a_lesson_before_its_plan_has_no_step`
 - [tests/test_lesson_paid_grade_recovery.py](../../../../../../tests/test_lesson_paid_grade_recovery.py) — direct import
   - `test_a_lesson_check_retried_after_its_recording_failed_records_the_paid_grade_at_the_retry`
   - `test_a_lesson_probe_retried_after_its_recording_failed_records_the_paid_grade_at_the_retry`
 - [tests/test_lesson_weight_facts.py](../../../../../../tests/test_lesson_weight_facts.py) — direct import
   - `test_a_check_is_stamped_under_the_writer_lock`
+- [tests/test_lessons_teach_me_and_reason.py](../../../../../../tests/test_lessons_teach_me_and_reason.py) — direct import
+  - `test_teach_me_this_opens_the_lesson_and_writes_no_router_row`
 - [tests/test_live_dialogue_contract_baseline.py](../../../../../../tests/test_live_dialogue_contract_baseline.py) — direct import
   - `test_initial_deadline_and_cancellation`
 - [tests/test_notebook_lessons.py](../../../../../../tests/test_notebook_lessons.py) — direct import

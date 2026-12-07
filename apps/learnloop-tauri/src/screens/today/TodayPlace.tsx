@@ -83,6 +83,7 @@ import {
   type TodayThread
 } from "../../app/todayPlan";
 import { errorMessage, type ErrorReport } from "../../errors";
+import { stepWords } from "../lessons/lessonWords";
 import {
   GOAL_NOT_UP_TODAY,
   KEEP_GOING_NOTHING_LEAD,
@@ -1505,7 +1506,9 @@ function OpenLessons({ lessonOpen, onStartLesson }: { lessonOpen: boolean; onSta
     <section aria-label="Your lessons" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
       {lessons.map((lesson) => (
         <div key={lesson.lessonId} data-testid="today-open-lesson" style={{ fontSize: 13, color: COLOR.text }}>
-          {continueLessonLine(lesson.title)}{" "}
+          {continueLessonLine(lesson.title)}
+          {/* Where it is (a position, never a completion); nothing before its plan or from an older sidecar. */}
+          {lesson.step ? <span data-testid="today-open-lesson-step" style={{ color: COLOR.textDim }}> · {stepWords(lesson.step)}</span> : null}{" "}
           <button type="button" style={linkButton} onClick={() => onStartLesson({ kind: "resume", lessonId: lesson.lessonId })}>
             Continue
           </button>

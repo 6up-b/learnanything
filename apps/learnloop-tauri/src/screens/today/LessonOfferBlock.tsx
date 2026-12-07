@@ -1,8 +1,8 @@
 // Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): a lesson offer, a block of today's plan.
 //
-// "Learn X now? (about 15 min)", the topic in plain words and the planner's honest reason, with Start, up to two
-// other topics and "Not now". Start opens the lesson (the plan goes on at its next block when the lesson closes);
-// "Not now" goes straight on to the block the plan would have served. Only ever this block of the plan: never a
+// "Learn X now? · about 15 min", the topic in plain words and one line of the stored reason (the block's DTO carries no
+// model rationale), with Start, up to two other topics and "Not right now"; the planner's tail is under "why? ▸".
+// Start opens the lesson (the plan goes on at its next block when the lesson closes); "Not right now" goes straight on to the block the plan would have served. Only ever this block of the plan: never a
 // modal or a notification, and never during a check (the sidecar offers it only at a block boundary). The answer
 // goes through the TE1b response the Today card uses (`lesson.suggestion_respond`, on this block's own decision).
 import { useEffect, useRef, useState } from "react";
@@ -11,6 +11,7 @@ import type { LessonSuggestionEntryDto, PlanLessonOfferDto } from "../../api/dto
 import { getCommandError } from "../../errors";
 import { COLOR, FONT_MONO } from "../../components/term";
 import type { LessonEntry } from "../LessonScreen";
+import { OfferHeadline, OfferWhy, offerReasonLine } from "./offerWords";
 
 export type OfferResponse = "accepted" | "chose_alternative" | "declined";
 export type OfferSurface = "today" | "offer_page";
@@ -110,21 +111,20 @@ export function LessonOfferBlock({
     <section aria-label="A lesson you could take now" data-testid="lesson-offer-block"
              style={{ padding: "10px 12px", border: `1px solid ${COLOR.border}`, background: COLOR.bgElev,
                       fontFamily: FONT_MONO, fontSize: 13 }}>
-      <div style={{ color: COLOR.text }}>
-        Learn <strong>{suggestion.title}</strong> now? (about {offer.minutes} min)
-      </div>
-      <div style={{ color: COLOR.textDim, marginTop: 4 }}>
-        {suggestion.why} <span style={{ fontSize: 11 }}>· {offer.whyLabel}</span>
-      </div>
+      <OfferHeadline title={suggestion.title} minutes={offer.minutes} />
+      {offerReasonLine(suggestion) ? (
+        <div data-testid="lesson-offer-line" style={{ color: COLOR.textDim, marginTop: 4 }}>{offerReasonLine(suggestion)}</div>
+      ) : null}
+      <OfferWhy label={offer.whyLabel} />
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
-        <button type="button" disabled={busy} onClick={() => void respond("accepted")}>Start</button>
+        <button type="button" className="plain-action" disabled={busy} onClick={() => void respond("accepted")}>Start</button>
         {alternatives.map((alternative) => (
-          <button key={alternative.ref} type="button" disabled={busy} title={alternative.why}
+          <button key={alternative.ref} type="button" className="plain-action" disabled={busy} title={offerReasonLine(alternative)}
                   onClick={() => void respond("chose_alternative", alternative)}>
             Or: {alternative.title}
           </button>
         ))}
-        <button type="button" disabled={busy} onClick={() => void respond("declined")}>Not now</button>
+        <button type="button" className="plain-action" disabled={busy} onClick={() => void respond("declined")}>Not right now</button>
       </div>
     </section>
   );

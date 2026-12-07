@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/TodayPlace.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/TodayPlace.tsx) |
-| Source lines | 1525 |
+| Source lines | 1528 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -54,185 +54,185 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface TodayPlaceProps` — interface, line 111
-- `export function TodayPlace(` — function, line 499
+- `export interface TodayPlaceProps` — interface, line 112
+- `export function TodayPlace(` — function, line 500
 
 ## Internal implementation anchors
 
 - `type TodayThread } from "../../app/todayPlan"` — type, line 83
-- `type TodayCause } from "../../app/todayCause"` — type, line 108
-- `const LEFT = Symbol("today-left")` — const, line 163
-- `const linkButton: CSSProperties =` — const, line 165
-- `const dimLink: CSSProperties =` — const, line 175
-- `const CAUSE_POLL_MS = 5000` — const, line 179
-- `function actionButton(primary = false): CSSProperties` — function, line 181
-- `function MinuteChips(` — function, line 193
-- `const selected = minutes === value` — const, line 197
-- `function enterOnControl(event: KeyboardEvent): boolean` — function, line 226
-- `function stepChoice(choices: number[], current: number | null, delta: number): number | undefined` — function, line 230
-- `const index = choices.indexOf(current)` — const, line 232
-- `function PlanWhy(` — function, line 237
-- `const plan = data.plan` — const, line 238
-- `const headline = useCachedQuery(data.headlineEnabled === false ? null : ["get_today_headline"], ()` — const, line 239
-- `const rows = todayRows(plan)` — const, line 243
-- `const reentry = plan.kind === "reentry" ? reentryWhy(plan) : null` — const, line 244
-- `const split = splitWhy(plan)` — const, line 245
-- `const line = headline.data?.enabled ? headline.data.line ?? null : null` — const, line 246
-- `function Threads(` — function, line 295
-- `const questions = useCachedQuery(["list_question_queue", "today-threads"], ()` — const, line 306
-- `const problems = useCachedQuery(["workbench_open_problems"], ()` — const, line 307
-- `const threads = useMemo( ()` — const, line 310
-- `function threadAction(thread: TodayThread):` — function, line 318
-- `const citation = thread.question.sourceCitation` — const, line 320
-- `const target = targetForDialogue(thread.question)` — const, line 322
-- `const shown = more ? threads : threads.slice(0, THREADS_SHOWN)` — const, line 327
-- `const act = threadAction(thread)` — const, line 332
-- `function CapturesLine(` — function, line 360
-- `const summary = useCachedQuery(["get_inbox_summary", "today"], ()` — const, line 361
-- `const data = summary.data` — const, line 363
-- `const something = Boolean(data && ((data.newCount ?? 0) > 0 || (data.deletePending?.length ?? 0) > 0 || data.vaultMismatch))` — const, line 364
-- `function PlainList(` — function, line 378
-- `const items = useMemo(()` — const, line 403
-- `const minutesOf = useMemo(()` — const, line 404
-- `const map = new Map<string, number>()` — const, line 405
-- `const onKey = (event: KeyboardEvent)` — const, line 415
-- `const tag = (event.target as HTMLElement | null)?.tagName?.toLowerCase()` — const, line 417
-- `const item = items[focus]` — const, line 428
-- `const minutes = minutesOf.get(item.practiceItemId)` — const, line 465
-- `const cold = onYourOwnWhy(item)` — const, line 466
-- `const planQuery = useDailyPlan(session?.sessionId ?? null)` — const, line 525
-- `const data: DailyPlanDto | null = planQuery.data ?? null` — const, line 526
-- `const planOn = data?.enabled === true && data.plan !== null` — const, line 527
-- `const plan = planOn ? data!.plan : null` — const, line 528
-- `const planOff = data !== null && !planOn` — const, line 529
-- `const lineHeld = useRef(false)` — const, line 536
-- `const now = new Date()` — const, line 545
-- `const summary = useCachedQuery(planOff ? ["get_start_summary"] : null, ()` — const, line 548
-- `const offMinutes = session?.availableMinutes ?? chosenMinutes ?? summary.data?.rememberedMinutes ?? null` — const, line 550
-- `const minutes = plan ? plan.rememberedMinutes : offMinutes` — const, line 551
-- `const choices = plan ? plan.minuteChoices : summary.data?.minuteChoices ?? summary.data?.minutesPresets ?? []` — const, line 552
-- `const planDone = plan ? plan.status !== "open" : false` — const, line 557
-- `const emptyDay = data !== null && plan !== null && (planDone ? planWasEmpty(data) : todayRows(plan).length === 0 && plan.deciding !== true && !plan.waiting && !plan.questionInProgress)` — const, line 558
-- `const queueInput = useMemo( ()` — const, line 569
-- `const queueQuery = useCachedQuery( queueInput && (list || planOff || emptyDay || planDone || keptGoingToNothing) ? ["get_today_queue", queueInput] : null, ()` — const, line 579
-- `const queue = queueQuery.data ?? null` — const, line 584
-- `const retryQueue = useCallback(()` — const, line 588
-- `const report = queueQuery.retryReport()` — const, line 589
-- `const library = useCachedQuery(["get_source_library"], ()` — const, line 593
-- `const noBooks = library.data !== undefined && library.data.sources.length === 0 && (library.data.pending?.length ?? 0) === 0` — const, line 594
-- `const listItems = queueQuery.error ? 0 : queue ? queue.sections.reduce((count, section)` — const, line 595
-- `const listItemIds = useMemo(()` — const, line 596
-- `const listWaiting = useMemo(()` — const, line 598
-- `const listNotNow = useMemo(()` — const, line 605
-- `const listAskable = listItems === null ? null : Math.max(0, listItems - listNotNow.length)` — const, line 606
-- `const moreLeft: boolean | null = !plan || !planDone ? null : plan.blocks.some((block)` — const, line 607
-- `const cause: TodayCause | null = emptyDay || (keptGoingToNothing && planOn) ? todayCause(` — const, line 613
-- `const refetchLibrary = library.refetch` — const, line 618
-- `const refetchQueue = queueQuery.refetch` — const, line 619
-- `const onTheWay = cause?.kind === "on_the_way" || cause?.kind === "section_writing" || (cause?.kind === "questions_ready_with_section_work" && cause.writing !== null)` — const, line 620
-- `const timer = window.setInterval(()` — const, line 624
-- `const causeShown = cause !== null` — const, line 634
-- `const goals = useCachedQuery(["goals_list"], ()` — const, line 640
-- `const primaryGoal: GoalDto | null = useMemo(()` — const, line 641
-- `const active = (goals.data?.goals ?? []).filter((goal)` — const, line 642
-- `const da = a.dueAt ? Date.parse(a.dueAt) : Infinity` — const, line 644
-- `const db = b.dueAt ? Date.parse(b.dueAt) : Infinity` — const, line 645
-- `const deciding = plan?.deciding === true && !list` — const, line 653
-- `const refetchPlan = planQuery.refetch` — const, line 654
-- `let reads = 0` — let, line 657
-- `const timer = window.setInterval(()` — const, line 658
-- `const nextPractice = useLatestNextPractice(data?.nextPractice)` — const, line 670
-- `const waitingUntil = plan?.waiting?.until ?? null` — const, line 672
-- `const at = Date.parse(waitingUntil)` — const, line 675
-- `const timer = window.setTimeout(()` — const, line 677
-- `const alive = useRef(true)` — const, line 685
-- `const stay = useCallback(<T,>(value: T): T` — const, line 692
-- `const startSession = useCallback( async (minutes: number): Promise<SessionSnapshot>` — const, line 697
-- `const started = await onStartSession(minutes)` — const, line 699
-- `const run = useCallback( async <T,>(work: ()` — const, line 705
-- `const runSaying = useCallback( async <T,>(line: string, work: ()` — const, line 722
-- `const done = plan ? plan.status !== "open" : false` — const, line 735
-- `const current = plan?.blocks.find((block)` — const, line 736
-- `const waiting = plan && !done && !current && plan.waiting ? plan.waiting : null` — const, line 737
-- `const inProgress = plan && !done && !current ? plan.questionInProgress ?? null : null` — const, line 740
-- `const openProblems = useCachedQuery(inProgress ? ["workbench_open_problems"] : null, ()` — const, line 741
-- `const inProgressProblem = inProgress ? openProblems.data?.problems.find((problem)` — const, line 742
-- `const inProgressItem = inProgress?.practiceItemId ?? null` — const, line 743
-- `const rows = plan && !done ? todayRows(plan) : []` — const, line 744
-- `const adherence = useAdherenceSurface(` — const, line 749
-- `const adherenceOn = adherence.surface?.enabled === true` — const, line 750
-- `const loadWrapUp = adherence.loadWrapUp` — const, line 752
-- `function startIgnition(step: IgnitionStepData)` — function, line 757
-- `async function begin()` — function, line 766
-- `const begun = await runSaying(WAITING_COPY.choosingNext, async ()` — const, line 770
-- `const started = await startSession(Math.round(plan.minutesBudget))` — const, line 771
-- `const first = await api.nextPlanItem(` — const, line 772
-- `const result = await runSaying(WAITING_COPY.choosingNext, ()` — const, line 778
-- `const action = planStepAction(result?.step,` — const, line 783
-- `function afterSomethingElse(result: SomethingElseChosenDto)` — function, line 790
-- `const entry = lessonEntryFor(result)` — const, line 791
-- `const action = planStepAction(result.step,` — const, line 800
-- `async function beginWithoutPlan()` — function, line 808
-- `const opened = await runSaying(WAITING_COPY.choosingNext, async ()` — const, line 810
-- `const started = session ?? (await startSession(minutes))` — const, line 811
-- `const head = await api.getTodayQueue(todayQueueInput(started))` — const, line 812
-- `function chooseMinutes(next: number)` — function, line 820
-- `async function keepGoing()` — function, line 829
-- `const result = await runSaying(WAITING_COPY.addingMore, ()` — const, line 832
-- `async function somethingNew(confirm: boolean)` — function, line 847
-- `const result = await run(()` — const, line 849
-- `async function finish()` — function, line 853
-- `const summaryResult = await run(()` — const, line 856
-- `async function skipCurrent()` — function, line 860
-- `const next = current.items.find((item)` — const, line 866
-- `async function openFromList(item: ScheduledItemDto, line: string = WAITING_COPY.openingQuestion)` — function, line 877
-- `const started = await runSaying(line, ()` — const, line 880
-- `const begun = await runSaying(line, async ()` — const, line 888
-- `const started = await startSession(Math.round(plan.minutesBudget))` — const, line 889
-- `const result = await api.planLearnerPick(item.practiceItemId, started.sessionId, item.schedulerCandidateId ?? null)` — const, line 890
-- `const result = await runSaying(line, ()` — const, line 896
-- `const step = result.step` — const, line 898
-- `async function practiseGoal()` — function, line 909
-- `async function practiseGoalHeld()` — function, line 920
-- `const input = queueInput ?? todayQueueInput(session)` — const, line 922
-- `const snapshot = await runSaying(WAITING_COPY.findingGoalQuestion, ()` — const, line 923
-- `const target = snapshot.sections.flatMap((section)` — const, line 925
-- `async function retryFromToday(target:` — function, line 936
-- `const result = await run(()` — const, line 937
-- `async function resumeSection(resumeId: string)` — function, line 942
-- `const resumed = await run(()` — const, line 943
-- `function causeAction(shown: TodayCause): (()` — function, line 947
-- `const item = shown.itemId ? queue?.sections.flatMap((section)` — const, line 956
-- `const card = shown.card` — const, line 976
-- `function causeSecond(shown: TodayCause): (()` — function, line 985
-- `const offersQuestions = cause?.kind === "questions_ready" || cause?.kind === "questions_ready_with_section_work"` — const, line 991
-- `const offerBegin = cause && offersQuestions ? causeAction(cause) : null` — const, line 992
-- `const underway = causeUnderway(cause ?? (list ? todayCause(` — const, line 995
-- `const nothingPlanned = underway ? NO_QUESTIONS_YET : "Nothing planned for today."` — const, line 996
-- `const held = cause?.kind === "held" ? null : heldLine(library.data?.sources)` — const, line 999
-- `const causeLine = cause ? ( <CauseLine cause=` — const, line 1001
-- `const goalHasQuestions = (primaryGoal?.practicableItemCount ?? 0) > 0` — const, line 1017
-- `const goalCause = goalNothingReady && !goalHasQuestions ? todayCause(` — const, line 1018
-- `const onKey = (event: KeyboardEvent)` — const, line 1023
-- `const tag = (event.target as HTMLElement | null)?.tagName?.toLowerCase()` — const, line 1025
-- `const next = stepChoice(choices, minutes, event.key === "ArrowLeft" ? -1 : 1)` — const, line 1047
-- `const streak = data?.streak ?? snapshotStreak` — const, line 1055
-- `const streakText = streakLine(streak)` — const, line 1056
-- `const nextLines = planOn && data && !list && !finishCardShown && (done || emptyDay) ? nextPracticeLines(nextPractice,` — const, line 1059
-- `let body: ReactNode` — let, line 1064
-- `const head = queue?.sections.flatMap((section)` — const, line 1108
-- `const empty = planWasEmpty(data)` — const, line 1122
-- `const sentence = plan.kind === "reentry" ? reentrySentence(plan) : planSentence(plan)` — const, line 1181
-- `function CauseLine(` — function, line 1358
-- `const label = causeActionLabel(cause)` — const, line 1384
-- `const second = causeSecondActionLabel(cause)` — const, line 1385
-- `const wait = sentence === undefined ? causeWait(cause) : null` — const, line 1386
-- `const detail = useWaitWords(wait ? waitDetailOf(cause) : null, "ago")` — const, line 1388
-- `const failed = causeTopicsFailed(cause)` — const, line 1395
-- `const failed = causeTopicsFailed(cause)` — const, line 1427
-- `function OpenLessons(` — function, line 1491
-- `let cancelled = false` — let, line 1495
-- `function KeepGoingNothing(` — function, line 1519
+- `type TodayCause } from "../../app/todayCause"` — type, line 109
+- `const LEFT = Symbol("today-left")` — const, line 164
+- `const linkButton: CSSProperties =` — const, line 166
+- `const dimLink: CSSProperties =` — const, line 176
+- `const CAUSE_POLL_MS = 5000` — const, line 180
+- `function actionButton(primary = false): CSSProperties` — function, line 182
+- `function MinuteChips(` — function, line 194
+- `const selected = minutes === value` — const, line 198
+- `function enterOnControl(event: KeyboardEvent): boolean` — function, line 227
+- `function stepChoice(choices: number[], current: number | null, delta: number): number | undefined` — function, line 231
+- `const index = choices.indexOf(current)` — const, line 233
+- `function PlanWhy(` — function, line 238
+- `const plan = data.plan` — const, line 239
+- `const headline = useCachedQuery(data.headlineEnabled === false ? null : ["get_today_headline"], ()` — const, line 240
+- `const rows = todayRows(plan)` — const, line 244
+- `const reentry = plan.kind === "reentry" ? reentryWhy(plan) : null` — const, line 245
+- `const split = splitWhy(plan)` — const, line 246
+- `const line = headline.data?.enabled ? headline.data.line ?? null : null` — const, line 247
+- `function Threads(` — function, line 296
+- `const questions = useCachedQuery(["list_question_queue", "today-threads"], ()` — const, line 307
+- `const problems = useCachedQuery(["workbench_open_problems"], ()` — const, line 308
+- `const threads = useMemo( ()` — const, line 311
+- `function threadAction(thread: TodayThread):` — function, line 319
+- `const citation = thread.question.sourceCitation` — const, line 321
+- `const target = targetForDialogue(thread.question)` — const, line 323
+- `const shown = more ? threads : threads.slice(0, THREADS_SHOWN)` — const, line 328
+- `const act = threadAction(thread)` — const, line 333
+- `function CapturesLine(` — function, line 361
+- `const summary = useCachedQuery(["get_inbox_summary", "today"], ()` — const, line 362
+- `const data = summary.data` — const, line 364
+- `const something = Boolean(data && ((data.newCount ?? 0) > 0 || (data.deletePending?.length ?? 0) > 0 || data.vaultMismatch))` — const, line 365
+- `function PlainList(` — function, line 379
+- `const items = useMemo(()` — const, line 404
+- `const minutesOf = useMemo(()` — const, line 405
+- `const map = new Map<string, number>()` — const, line 406
+- `const onKey = (event: KeyboardEvent)` — const, line 416
+- `const tag = (event.target as HTMLElement | null)?.tagName?.toLowerCase()` — const, line 418
+- `const item = items[focus]` — const, line 429
+- `const minutes = minutesOf.get(item.practiceItemId)` — const, line 466
+- `const cold = onYourOwnWhy(item)` — const, line 467
+- `const planQuery = useDailyPlan(session?.sessionId ?? null)` — const, line 526
+- `const data: DailyPlanDto | null = planQuery.data ?? null` — const, line 527
+- `const planOn = data?.enabled === true && data.plan !== null` — const, line 528
+- `const plan = planOn ? data!.plan : null` — const, line 529
+- `const planOff = data !== null && !planOn` — const, line 530
+- `const lineHeld = useRef(false)` — const, line 537
+- `const now = new Date()` — const, line 546
+- `const summary = useCachedQuery(planOff ? ["get_start_summary"] : null, ()` — const, line 549
+- `const offMinutes = session?.availableMinutes ?? chosenMinutes ?? summary.data?.rememberedMinutes ?? null` — const, line 551
+- `const minutes = plan ? plan.rememberedMinutes : offMinutes` — const, line 552
+- `const choices = plan ? plan.minuteChoices : summary.data?.minuteChoices ?? summary.data?.minutesPresets ?? []` — const, line 553
+- `const planDone = plan ? plan.status !== "open" : false` — const, line 558
+- `const emptyDay = data !== null && plan !== null && (planDone ? planWasEmpty(data) : todayRows(plan).length === 0 && plan.deciding !== true && !plan.waiting && !plan.questionInProgress)` — const, line 559
+- `const queueInput = useMemo( ()` — const, line 570
+- `const queueQuery = useCachedQuery( queueInput && (list || planOff || emptyDay || planDone || keptGoingToNothing) ? ["get_today_queue", queueInput] : null, ()` — const, line 580
+- `const queue = queueQuery.data ?? null` — const, line 585
+- `const retryQueue = useCallback(()` — const, line 589
+- `const report = queueQuery.retryReport()` — const, line 590
+- `const library = useCachedQuery(["get_source_library"], ()` — const, line 594
+- `const noBooks = library.data !== undefined && library.data.sources.length === 0 && (library.data.pending?.length ?? 0) === 0` — const, line 595
+- `const listItems = queueQuery.error ? 0 : queue ? queue.sections.reduce((count, section)` — const, line 596
+- `const listItemIds = useMemo(()` — const, line 597
+- `const listWaiting = useMemo(()` — const, line 599
+- `const listNotNow = useMemo(()` — const, line 606
+- `const listAskable = listItems === null ? null : Math.max(0, listItems - listNotNow.length)` — const, line 607
+- `const moreLeft: boolean | null = !plan || !planDone ? null : plan.blocks.some((block)` — const, line 608
+- `const cause: TodayCause | null = emptyDay || (keptGoingToNothing && planOn) ? todayCause(` — const, line 614
+- `const refetchLibrary = library.refetch` — const, line 619
+- `const refetchQueue = queueQuery.refetch` — const, line 620
+- `const onTheWay = cause?.kind === "on_the_way" || cause?.kind === "section_writing" || (cause?.kind === "questions_ready_with_section_work" && cause.writing !== null)` — const, line 621
+- `const timer = window.setInterval(()` — const, line 625
+- `const causeShown = cause !== null` — const, line 635
+- `const goals = useCachedQuery(["goals_list"], ()` — const, line 641
+- `const primaryGoal: GoalDto | null = useMemo(()` — const, line 642
+- `const active = (goals.data?.goals ?? []).filter((goal)` — const, line 643
+- `const da = a.dueAt ? Date.parse(a.dueAt) : Infinity` — const, line 645
+- `const db = b.dueAt ? Date.parse(b.dueAt) : Infinity` — const, line 646
+- `const deciding = plan?.deciding === true && !list` — const, line 654
+- `const refetchPlan = planQuery.refetch` — const, line 655
+- `let reads = 0` — let, line 658
+- `const timer = window.setInterval(()` — const, line 659
+- `const nextPractice = useLatestNextPractice(data?.nextPractice)` — const, line 671
+- `const waitingUntil = plan?.waiting?.until ?? null` — const, line 673
+- `const at = Date.parse(waitingUntil)` — const, line 676
+- `const timer = window.setTimeout(()` — const, line 678
+- `const alive = useRef(true)` — const, line 686
+- `const stay = useCallback(<T,>(value: T): T` — const, line 693
+- `const startSession = useCallback( async (minutes: number): Promise<SessionSnapshot>` — const, line 698
+- `const started = await onStartSession(minutes)` — const, line 700
+- `const run = useCallback( async <T,>(work: ()` — const, line 706
+- `const runSaying = useCallback( async <T,>(line: string, work: ()` — const, line 723
+- `const done = plan ? plan.status !== "open" : false` — const, line 736
+- `const current = plan?.blocks.find((block)` — const, line 737
+- `const waiting = plan && !done && !current && plan.waiting ? plan.waiting : null` — const, line 738
+- `const inProgress = plan && !done && !current ? plan.questionInProgress ?? null : null` — const, line 741
+- `const openProblems = useCachedQuery(inProgress ? ["workbench_open_problems"] : null, ()` — const, line 742
+- `const inProgressProblem = inProgress ? openProblems.data?.problems.find((problem)` — const, line 743
+- `const inProgressItem = inProgress?.practiceItemId ?? null` — const, line 744
+- `const rows = plan && !done ? todayRows(plan) : []` — const, line 745
+- `const adherence = useAdherenceSurface(` — const, line 750
+- `const adherenceOn = adherence.surface?.enabled === true` — const, line 751
+- `const loadWrapUp = adherence.loadWrapUp` — const, line 753
+- `function startIgnition(step: IgnitionStepData)` — function, line 758
+- `async function begin()` — function, line 767
+- `const begun = await runSaying(WAITING_COPY.choosingNext, async ()` — const, line 771
+- `const started = await startSession(Math.round(plan.minutesBudget))` — const, line 772
+- `const first = await api.nextPlanItem(` — const, line 773
+- `const result = await runSaying(WAITING_COPY.choosingNext, ()` — const, line 779
+- `const action = planStepAction(result?.step,` — const, line 784
+- `function afterSomethingElse(result: SomethingElseChosenDto)` — function, line 791
+- `const entry = lessonEntryFor(result)` — const, line 792
+- `const action = planStepAction(result.step,` — const, line 801
+- `async function beginWithoutPlan()` — function, line 809
+- `const opened = await runSaying(WAITING_COPY.choosingNext, async ()` — const, line 811
+- `const started = session ?? (await startSession(minutes))` — const, line 812
+- `const head = await api.getTodayQueue(todayQueueInput(started))` — const, line 813
+- `function chooseMinutes(next: number)` — function, line 821
+- `async function keepGoing()` — function, line 830
+- `const result = await runSaying(WAITING_COPY.addingMore, ()` — const, line 833
+- `async function somethingNew(confirm: boolean)` — function, line 848
+- `const result = await run(()` — const, line 850
+- `async function finish()` — function, line 854
+- `const summaryResult = await run(()` — const, line 857
+- `async function skipCurrent()` — function, line 861
+- `const next = current.items.find((item)` — const, line 867
+- `async function openFromList(item: ScheduledItemDto, line: string = WAITING_COPY.openingQuestion)` — function, line 878
+- `const started = await runSaying(line, ()` — const, line 881
+- `const begun = await runSaying(line, async ()` — const, line 889
+- `const started = await startSession(Math.round(plan.minutesBudget))` — const, line 890
+- `const result = await api.planLearnerPick(item.practiceItemId, started.sessionId, item.schedulerCandidateId ?? null)` — const, line 891
+- `const result = await runSaying(line, ()` — const, line 897
+- `const step = result.step` — const, line 899
+- `async function practiseGoal()` — function, line 910
+- `async function practiseGoalHeld()` — function, line 921
+- `const input = queueInput ?? todayQueueInput(session)` — const, line 923
+- `const snapshot = await runSaying(WAITING_COPY.findingGoalQuestion, ()` — const, line 924
+- `const target = snapshot.sections.flatMap((section)` — const, line 926
+- `async function retryFromToday(target:` — function, line 937
+- `const result = await run(()` — const, line 938
+- `async function resumeSection(resumeId: string)` — function, line 943
+- `const resumed = await run(()` — const, line 944
+- `function causeAction(shown: TodayCause): (()` — function, line 948
+- `const item = shown.itemId ? queue?.sections.flatMap((section)` — const, line 957
+- `const card = shown.card` — const, line 977
+- `function causeSecond(shown: TodayCause): (()` — function, line 986
+- `const offersQuestions = cause?.kind === "questions_ready" || cause?.kind === "questions_ready_with_section_work"` — const, line 992
+- `const offerBegin = cause && offersQuestions ? causeAction(cause) : null` — const, line 993
+- `const underway = causeUnderway(cause ?? (list ? todayCause(` — const, line 996
+- `const nothingPlanned = underway ? NO_QUESTIONS_YET : "Nothing planned for today."` — const, line 997
+- `const held = cause?.kind === "held" ? null : heldLine(library.data?.sources)` — const, line 1000
+- `const causeLine = cause ? ( <CauseLine cause=` — const, line 1002
+- `const goalHasQuestions = (primaryGoal?.practicableItemCount ?? 0) > 0` — const, line 1018
+- `const goalCause = goalNothingReady && !goalHasQuestions ? todayCause(` — const, line 1019
+- `const onKey = (event: KeyboardEvent)` — const, line 1024
+- `const tag = (event.target as HTMLElement | null)?.tagName?.toLowerCase()` — const, line 1026
+- `const next = stepChoice(choices, minutes, event.key === "ArrowLeft" ? -1 : 1)` — const, line 1048
+- `const streak = data?.streak ?? snapshotStreak` — const, line 1056
+- `const streakText = streakLine(streak)` — const, line 1057
+- `const nextLines = planOn && data && !list && !finishCardShown && (done || emptyDay) ? nextPracticeLines(nextPractice,` — const, line 1060
+- `let body: ReactNode` — let, line 1065
+- `const head = queue?.sections.flatMap((section)` — const, line 1109
+- `const empty = planWasEmpty(data)` — const, line 1123
+- `const sentence = plan.kind === "reentry" ? reentrySentence(plan) : planSentence(plan)` — const, line 1182
+- `function CauseLine(` — function, line 1359
+- `const label = causeActionLabel(cause)` — const, line 1385
+- `const second = causeSecondActionLabel(cause)` — const, line 1386
+- `const wait = sentence === undefined ? causeWait(cause) : null` — const, line 1387
+- `const detail = useWaitWords(wait ? waitDetailOf(cause) : null, "ago")` — const, line 1389
+- `const failed = causeTopicsFailed(cause)` — const, line 1396
+- `const failed = causeTopicsFailed(cause)` — const, line 1428
+- `function OpenLessons(` — function, line 1492
+- `let cancelled = false` — let, line 1496
+- `function KeepGoingNothing(` — function, line 1522
 
 ## Who imports or calls it
 
@@ -268,6 +268,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/errors|src/errors.ts]] — import-or-re-export; imports `ErrorReport`, `errorMessage`
 - [[Reference/Desktop/TypeScript/queueEvents|src/queueEvents.ts]] — import-or-re-export; imports `subscribeQueueChanged`
 - [[Reference/Desktop/TypeScript/screens/LessonScreen|src/screens/LessonScreen.tsx]] — import-or-re-export; imports `LessonEntry`
+- [[Reference/Desktop/TypeScript/screens/lessons/lessonWords|src/screens/lessons/lessonWords.ts]] — import-or-re-export; imports `stepWords`
 - [[Reference/Desktop/TypeScript/screens/today/CalmDailyRings|src/screens/today/CalmDailyRings.tsx]] — import-or-re-export; imports `CalmDailyRings`
 - [[Reference/Desktop/TypeScript/screens/today/IgnitionLaunchCard|src/screens/today/IgnitionLaunchCard.tsx]] — import-or-re-export; imports `IgnitionLaunchCard`, `IgnitionStepData`
 - [[Reference/Desktop/TypeScript/screens/today/LessonOfferBlock|src/screens/today/LessonOfferBlock.tsx]] — import-or-re-export; imports `LessonOfferBlock`

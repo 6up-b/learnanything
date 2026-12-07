@@ -19,7 +19,11 @@ def test_the_rpcs_are_registered_desktop_only():
 
     assert H.LESSON_TE2_RPCS == ("lesson.goal", "lesson.open_lessons")
     for name in H.LESSON_TE2_RPCS:
-        assert name in METHOD_REGISTRY and name not in ALLOWLIST
+        assert name in METHOD_REGISTRY
+    # The typed goal stays the desktop's; the open lessons are a read the phone's Today shows too (the owner's Q5 of
+    # Dec 6: "continue it on your desktop"), as a short, retry-safe read with no constraint.
+    assert "lesson.goal" not in ALLOWLIST
+    assert ALLOWLIST["lesson.open_lessons"].kind == "short" and ALLOWLIST["lesson.open_lessons"].retry_safe
     assert not set(H.LESSON_TE2_RPCS) & (set(H.LESSON_RPCS) | set(H.LESSON_ACTIVITY_RPCS))
     turn = H.LessonTurnInput.model_validate({"action": "answer_probe", "lessonId": "l", "probeRef": "p1", "answer": "x"})
     assert turn.probe_ref == "p1"

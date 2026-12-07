@@ -31,6 +31,7 @@ Top-level routed workflow screens in the desktop shell.
 - [[Reference/Desktop/TypeScript/screens/desks/_area|TypeScript/screens/desks]] — The Reader workbench's desks: the shell, the window lifecycle contract, the shelf, reading-view geometry and the desk outbox.
 - [[Reference/Desktop/TypeScript/screens/feedback/_area|TypeScript/screens/feedback]] — The post-answer feedback surface: answer exposure, method comparison, and its exposure contract.
 - [[Reference/Desktop/TypeScript/screens/knowledgeMap/_area|TypeScript/screens/knowledgeMap]] — Knowledge Map transparency overlays: the Recently Moved to ● top strip, Goal/Quest and 7d/30d ghost-ring delta filters, Capability Receipts, and asymmetric dependency cones.
+- [[Reference/Desktop/TypeScript/screens/lessons/_area|TypeScript/screens/lessons]] — The Lessons place: every lesson the learner took, open first then finished, each with where it is (its step, its last use, a finished lesson's later check) and one action, Continue or Look back.
 - [[Reference/Desktop/TypeScript/screens/practice/_area|TypeScript/screens/practice]] — Practice-screen help: hints, the hint panel, help-style settings, difficulty taps, and why an item was chosen.
 - [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] — Reader request-state coordination extracted from the main reader screen.
 - [[Reference/Desktop/TypeScript/screens/startBackdrops/_area|TypeScript/screens/startBackdrops]] — Canvas/SVG simulations and workers used as the start-screen visual backdrop.
@@ -52,8 +53,8 @@ Top-level routed workflow screens in the desktop shell.
 | [[Reference/Desktop/TypeScript/screens/KnowledgeStrataView|KnowledgeStrataView.tsx]] | `ACTIVE` | Implements the `KnowledgeStrataView` routed desktop screen and coordinates its learner-facing workflow state. | 3 | 1 |
 | [[Reference/Desktop/TypeScript/screens/KnowledgeTerrainView|KnowledgeTerrainView.tsx]] | `ACTIVE` | Implements the `KnowledgeTerrainView` routed desktop screen and coordinates its learner-facing workflow state. | 3 | 1 |
 | [[Reference/Desktop/TypeScript/screens/KnowledgeWellView|KnowledgeWellView.tsx]] | `ACTIVE` | Implements the `KnowledgeWellView` routed desktop screen and coordinates its learner-facing workflow state. | 5 | 1 |
-| [[Reference/Desktop/TypeScript/screens/LessonScreen|LessonScreen.tsx]] | `ACTIVE` | Implements the `LessonScreen` routed desktop screen and coordinates its learner-facing workflow state. | 1 | 11 |
-| [[Reference/Desktop/TypeScript/screens/LessonView|LessonView.tsx]] | `ACTIVE` | Implements the `LessonView` routed desktop screen and coordinates its learner-facing workflow state. | 13 | 6 |
+| [[Reference/Desktop/TypeScript/screens/LessonScreen|LessonScreen.tsx]] | `ACTIVE` | Implements the `LessonScreen` routed desktop screen and coordinates its learner-facing workflow state. | 1 | 12 |
+| [[Reference/Desktop/TypeScript/screens/LessonView|LessonView.tsx]] | `ACTIVE` | Implements the `LessonView` routed desktop screen and coordinates its learner-facing workflow state. | 15 | 7 |
 | [[Reference/Desktop/TypeScript/screens/LibraryPlace|LibraryPlace.tsx]] | `ACTIVE` | Implements the `LibraryPlace` routed desktop screen and coordinates its learner-facing workflow state. | 9 | 1 |
 | [[Reference/Desktop/TypeScript/screens/LibraryScreen|LibraryScreen.tsx]] | `ACTIVE` | Implements the `LibraryScreen` routed desktop screen and coordinates its learner-facing workflow state. | 12 | 2 |
 | [[Reference/Desktop/TypeScript/screens/MaintenanceScreen|MaintenanceScreen.tsx]] | `ACTIVE` | Implements the `MaintenanceScreen` routed desktop screen and coordinates its learner-facing workflow state. | 8 | 1 |

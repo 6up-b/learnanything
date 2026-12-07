@@ -2182,6 +2182,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_grade_forecast.py](../../../../../../tests/test_lesson_grade_forecast.py) — direct import
   - `test_lesson_forecast_is_prepared_once_outside_the_writer`
   - `test_withdrawal_during_preparation_discards_the_losing_grade`
+- [tests/test_lesson_list_positions.py](../../../../../../tests/test_lesson_list_positions.py) — direct import
+  - `test_a_finished_lesson_lists_its_later_checks_as_its_close_card_reads_them`
+  - `test_a_lesson_before_its_plan_has_no_step`
+  - `test_a_lesson_on_a_topic_a_begun_check_covers_names_nothing_on_the_phone_or_the_lessons_off_list`
+  - `test_the_phone_gets_only_the_title_of_a_lesson_nothing_holds`
 - [tests/test_lesson_outcome_assessed.py](../../../../../../tests/test_lesson_outcome_assessed.py) — direct import
   - `test_a_malformed_application_record_is_a_labelled_gap`
   - `test_an_unapplied_answer_resolves_no_lesson_check_from_the_tag`
@@ -2214,6 +2219,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_update_whose_variance_the_floor_set_is_labelled_not_recomputed`
   - `test_the_recomputation_applies_the_recorded_floor_at_another_mass`
   - `test_with_irt_off_the_recomputed_trajectory_reads_full_and_partial_credit`
+- [tests/test_lessons_teach_me_and_reason.py](../../../../../../tests/test_lessons_teach_me_and_reason.py) — direct import
+  - `test_teach_me_this_opens_the_lesson_and_writes_no_router_row`
 - [tests/test_library_ask_expand.py](../../../../../../tests/test_library_ask_expand.py) — direct import
   - `test_a_similar_passage_never_becomes_an_expansion`
   - `test_concept_edges_and_lo_ids_are_read_too`

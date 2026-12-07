@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/fixtures/desks/harness.tsx](../../../../../../../apps/learnloop-tauri/src/fixtures/desks/harness.tsx) |
-| Source lines | 246 |
+| Source lines | 253 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/fixtures/desks/_area|TypeScript/fixtures/desks]] |
 | Refactor status | `ACTIVE` |
@@ -54,35 +54,35 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const LATEX_WIDTHS = [640, 430, 300] as const` — const, line 68
-- `export function Harness(` — function, line 190
-- `export function mountHarness(root: HTMLElement): void` — function, line 238
+- `export const LATEX_WIDTHS = [640, 430, 300] as const` — const, line 70
+- `export function Harness(` — function, line 192
+- `export function mountHarness(root: HTMLElement): void` — function, line 245
 
 ## Internal implementation anchors
 
-- `const errors: string[] = []` — const, line 24
-- `interface Window` — interface, line 26
-- `const noop = ()` — const, line 40
-- `function PreviewCard(` — function, line 44
-- `function LatexFixture()` — function, line 70
-- `const host = React.useMemo<PadsHost>(()` — const, line 71
-- `const server = new FixtureDeskServer()` — const, line 72
-- `const store = new DeskStore("latex",` — const, line 74
-- `const nothing = async ()` — const, line 80
-- `function PadCellsFixture()` — function, line 108
-- `const host = React.useMemo<PadsHost>(()` — const, line 113
-- `const server = new FixtureDeskServer()` — const, line 114
-- `const store = new DeskStore("padcells",` — const, line 116
-- `const nothing = async ()` — const, line 122
-- `interface Window` — interface, line 148
-- `function NotebookFixture(` — function, line 160
-- `const params = new URLSearchParams(search)` — const, line 161
-- `const state: WindowState = params.get("nbpreview") === "1" ? "preview" : paused ? "offscreen" : "active"` — const, line 166
-- `const host = React.useMemo<NotebookBridgeHost>(()` — const, line 167
-- `const messages: BridgeMessage[] = []` — const, line 168
-- `const params = new URLSearchParams(search)` — const, line 191
-- `const preview = params.get("preview")` — const, line 192
-- `function HarnessShell(` — function, line 200
+- `const errors: string[] = []` — const, line 26
+- `interface Window` — interface, line 28
+- `const noop = ()` — const, line 42
+- `function PreviewCard(` — function, line 46
+- `function LatexFixture()` — function, line 72
+- `const host = React.useMemo<PadsHost>(()` — const, line 73
+- `const server = new FixtureDeskServer()` — const, line 74
+- `const store = new DeskStore("latex",` — const, line 76
+- `const nothing = async ()` — const, line 82
+- `function PadCellsFixture()` — function, line 110
+- `const host = React.useMemo<PadsHost>(()` — const, line 115
+- `const server = new FixtureDeskServer()` — const, line 116
+- `const store = new DeskStore("padcells",` — const, line 118
+- `const nothing = async ()` — const, line 124
+- `interface Window` — interface, line 150
+- `function NotebookFixture(` — function, line 162
+- `const params = new URLSearchParams(search)` — const, line 163
+- `const state: WindowState = params.get("nbpreview") === "1" ? "preview" : paused ? "offscreen" : "active"` — const, line 168
+- `const host = React.useMemo<NotebookBridgeHost>(()` — const, line 169
+- `const messages: BridgeMessage[] = []` — const, line 170
+- `const params = new URLSearchParams(search)` — const, line 193
+- `const preview = params.get("preview")` — const, line 194
+- `function HarnessShell(` — function, line 207
 
 ## Who imports or calls it
 
@@ -96,9 +96,11 @@ No live desktop source file directly imports this module. Do not infer dormancy:
 ### Desktop source modules
 
 - [[Reference/Desktop/TypeScript/app/algoConfig|src/app/algoConfig.ts]] — import-or-re-export; imports `setAlgoConfig`
+- [[Reference/Desktop/TypeScript/fixtures/desks/lessons|src/fixtures/desks/lessons.ts]] — import-or-re-export; imports `FIXTURE_OPEN_LESSON_ID`
 - [[Reference/Desktop/TypeScript/fixtures/desks/pads|src/fixtures/desks/pads.ts]] — import-or-re-export; imports `fixtureCellsPad`, `fixtureMathPad`
 - [[Reference/Desktop/TypeScript/fixtures/desks/sources|src/fixtures/desks/sources.ts]] — import-or-re-export; imports `FIXTURE_LIBRARY`, `FIXTURE_SOURCES`
 - [[Reference/Desktop/TypeScript/fixtures/desks/workspace|src/fixtures/desks/workspace.ts]] — import-or-re-export; imports `FixtureDeskServer`
+- [[Reference/Desktop/TypeScript/screens/LessonScreen|src/screens/LessonScreen.tsx]] — import-or-re-export; imports `LessonScreen`
 - [[Reference/Desktop/TypeScript/screens/LessonView|src/screens/LessonView.tsx]] — import-or-re-export; imports `LessonEntry`
 - [[Reference/Desktop/TypeScript/screens/desks/DeskShell|src/screens/desks/DeskShell.tsx]] — import-or-re-export; imports `DeskDebugHandle`, `DeskOpenRequest`, `DeskShell`
 - [[Reference/Desktop/TypeScript/screens/desks/keys/router|src/screens/desks/keys/router.ts]] — import-or-re-export; imports `REAL_TIMERS`

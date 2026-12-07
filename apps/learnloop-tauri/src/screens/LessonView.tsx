@@ -61,6 +61,11 @@ import { FigureInline } from "./reader/figures/FigureInline";
 import { figurePlacementKey, type FiguresContract, type FiguresCtl } from "./reader/figures/useFigures";
 import { useListenerHub, useWhenLive, useWindowPaused } from "./desks/lifecycle";
 import { FitMath } from "./desks/fitMath";
+import { DetailsToggle } from "../components/PlainParts";
+import { stepOfPlan, stepWords } from "./lessons/lessonWords";
+import "../styles/lessonScreen.css";
+import "@fontsource-variable/literata";
+import "@fontsource-variable/literata/wght-italic.css";
 
 export type LessonEntry =
   | { kind: "open"; entry: "learning_object" | "reader_selection" | "new_topic"; learningObjectIds?: string[];
@@ -71,7 +76,9 @@ export type LessonEntry =
       preferenceId?: string;
       /** A lesson opened from a diagnostic check: its episode, so the brief carries what the check found. */
       probeEpisodeId?: string }
-  | { kind: "resume"; lessonId: string }
+  /** `readOnly`: opened with lessons switched off (the Lessons place's open lessons): it is read and may be closed,
+   *  nothing is sent to the teacher (no resume, no reply, no answer, no stop). */
+  | { kind: "resume"; lessonId: string; readOnly?: boolean }
   /** Teacher TE2: start from what the learner types. */
   | { kind: "typed" };
 
@@ -113,8 +120,10 @@ const EXPOSED_WORDS: Record<string, string> = {
   retaught_since: "this topic was taught again after the lesson, so it couldn’t test your memory",
 };
 
-/** What the lesson's close says about one later cold check: every state, never a promise of a check that won't come. */
-export function delayedCheckWords(check: LessonDelayedCheckDto, now: number = Date.now()): string {
+/** What the lesson's close says about one later cold check: every state, never a promise of a check that won't come.
+ *  The Lessons place shows the same sentence on the lesson's row. */
+export function delayedCheckWords(check: Pick<LessonDelayedCheckDto, "purpose" | "due" | "state" | "reason">,
+                                  now: number = Date.now()): string {
   const when = dueWords(check.due, now);
   const newSituation = check.purpose === "transfer" ? ", in a new situation" : "";
   switch (check.state) {
@@ -134,6 +143,12 @@ export function delayedCheckWords(check: LessonDelayedCheckDto, now: number = Da
         : `A cold check is set. Answer it on your own${newSituation}.`;
   }
 }
+
+/** A lesson opened with lessons switched off: it can be read and closed, nothing more. */
+export const READ_ONLY_LINE = "Lessons are switched off: you can read this lesson or close it.";
+
+/** The close card's line when its lesson set no later cold check. */
+export const NO_LATER_CHECK = "No later cold check could be set this time.";
 
 /** Where the lesson is shown: the full screen (its own place), or a desk's window or stack tab. */
 export type LessonFrame = "screen" | "window";
@@ -167,6 +182,8 @@ export interface LessonViewProps {
   /** A window's opening turn goes through its host, which sends it once and shares it with any later view of the same
    *  opening (a window closed and brought back). Without it, the turn is sent here. */
   shareOpening?: (send: () => Promise<LessonViewDto>) => Promise<LessonViewDto>;
+  /** The screen's way back, by the place it was opened over ("← Today"; the close card's "Back to Today"). */
+  backTo?: string;
 }
 
 export function LessonView({
@@ -182,6 +199,7 @@ export function LessonView({
   onBusy,
   shareOpening,
   onProbe,
+  backTo = "Today",
 }: LessonViewProps) {
   const windowed = frame === "window";
   // Every read and step says where the lesson is shown: a window's never serves or answers a quick question.
@@ -237,6 +255,9 @@ export function LessonView({
   const [goal, setGoal] = useState<LessonGoalDto | null>(null);
   const [addTopics, setAddTopics] = useState<Record<string, boolean>>({});
   const [subjectId, setSubjectId] = useState<string>("");
+  /** The screen's outline list under the strip (narrow windows), and its "How this lesson was made". */
+  const [outlineOpen, setOutlineOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   const run = useCallback(async (input: LessonTurnInput) => {
     setBusy(true);
@@ -317,8 +338,8 @@ export function LessonView({
       void api.lessonView({ lessonId: entry.lessonId, ...framed }).then((next) => {
         if (cancelled) return;
         setView(next);
-        // A reply saved before a restart still waits for the teacher: Continue answers it.
-        if (next.awaitingTeacher && !next.closed) void run({ action: "resume", lessonId: entry.lessonId });
+        // A reply saved before a restart still waits for the teacher: Continue answers it (never with lessons off).
+        if (next.awaitingTeacher && !next.closed && !entry.readOnly) void run({ action: "resume", lessonId: entry.lessonId });
       }).catch((error: unknown) => onError(getCommandError(error)?.message ?? String(error)));
     } else {
       void run({ action: "open", entry: entry.entry, learningObjectIds: entry.learningObjectIds ?? [],
@@ -460,6 +481,19 @@ export function LessonView({
     if (!lessonId) return;
     await run({ action: "stop", lessonId });
   }, [lessonId, run]);
+  // With lessons switched off a lesson is only read, and closed with the lesson's own close (no teacher call, its
+  // delayed checks committed), as Today's "Close it" does: stop asks the teacher for a recap and is refused then.
+  const readOnly = entry.kind === "resume" && entry.readOnly === true;
+  const closeIt = useCallback(async () => {
+    if (!lessonId) return;
+    await run({ action: "close", lessonId });
+  }, [lessonId, run]);
+  const endButton = (className?: string) => readOnly
+    ? <button type="button" className={className} data-testid="lesson-close-it" onClick={() => void closeIt()} disabled={busy}>Close the lesson</button>
+    : <button type="button" className={className} onClick={() => void stop()} disabled={busy}>Stop the lesson</button>;
+  const readOnlyLine = readOnly && view && !view.closed ? (
+    <div role="status" data-testid="lesson-read-only" style={{ color: COLOR.textDim, margin: "10px 0" }}>{READ_ONLY_LINE}</div>
+  ) : null;
 
   /** Ruling R1: a lesson ended by a protection change restarts as a fresh lesson with a fresh brief. */
   const startFresh = useCallback(async () => {
@@ -474,95 +508,331 @@ export function LessonView({
     if (sent !== null && feed.some((item) => item.kind === "learner" && item.text === sent)) setSent(null);
   }, [feed, sent]);
   const title = entry.kind === "open" ? entry.title : undefined;
-  const look = windowed ? WINDOW_LOOK : SCREEN_LOOK;
   const heading = view?.goal ?? title ?? null;
 
+  // TE2's typed start: nothing opens until the learner says what they want to learn.
+  const goalStart = entry.kind === "typed" && !view ? (
+    <section data-testid="lesson-goal-start">
+      <label htmlFor="lesson-goal-text" style={{ display: "block", fontWeight: 600, marginBottom: 6 }}>
+        What do you want to learn?
+      </label>
+      <textarea id="lesson-goal-text" aria-label="What do you want to learn?" value={goalText}
+                placeholder="e.g. how do I diagonalize a matrix, and when can't I"
+                onChange={(e) => { setGoalText(e.target.value); setGoal(null); }}
+                style={{ width: "100%", minHeight: 60 }} />
+      <div style={{ marginTop: 6 }}>
+        <button type="button" data-testid="lesson-goal-find" disabled={busy || !goalText.trim()}
+                className={windowed ? undefined : "plain-action"} onClick={() => void findGoal()}>
+          Find it in my books
+        </button>
+      </div>
+      {goal && (goal.status === "unavailable" || goal.status === "no_inputs") ? (
+        <div role="status" style={{ color: COLOR.textDim, marginTop: 8 }}>{goal.message}</div>
+      ) : null}
+      {goal && goal.topics.length ? (
+        <div data-testid="lesson-goal-topics" style={{ marginTop: 10 }}>
+          <Faint>This lesson covers</Faint>
+          <ul>{goal.topics.map((topic) => <li key={topic.learningObjectId}>{topic.title}</li>)}</ul>
+        </div>
+      ) : null}
+      {goal ? goal.unmatched.map((left) => (
+        <div key={left.phrase} data-testid="lesson-goal-unmatched" style={{ marginTop: 8 }}>
+          Not in your books yet: “{left.phrase}”. Add it as a topic?{" "}
+          {onLookInLibrary ? (
+            <>
+              <button type="button" data-testid="lesson-goal-look-in-library"
+                      onClick={() => onLookInLibrary(left.phrase)}>Look in my library</button>{" "}
+            </>
+          ) : null}
+          <button type="button" aria-pressed={addTopics[left.phrase] === true}
+                  onClick={() => setAddTopics((prev) => ({ ...prev, [left.phrase]: true }))}>Create it</button>{" "}
+          <button type="button" aria-pressed={addTopics[left.phrase] === false}
+                  onClick={() => setAddTopics((prev) => ({ ...prev, [left.phrase]: false }))}>No</button>
+          {addTopics[left.phrase] ? (
+            <Faint style={{ display: "block" }}>
+              It will be taught from LearnLoop&apos;s model, not from your books.
+            </Faint>
+          ) : null}
+        </div>
+      )) : null}
+      {goal && Object.values(addTopics).some(Boolean) && !goal.subjectId && goal.subjects.length > 1 ? (
+        <label style={{ display: "block", marginTop: 8 }}>
+          <Faint>Which subject is it part of?</Faint>{" "}
+          <select aria-label="Subject" value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
+            {goal.subjects.map((s) => <option key={s.subjectId} value={s.subjectId}>{s.title}</option>)}
+          </select>
+        </label>
+      ) : null}
+      {goal && (goal.topics.length || Object.values(addTopics).some(Boolean)) ? (
+        <div style={{ marginTop: 10 }}>
+          <button type="button" data-testid="lesson-goal-start-button" disabled={busy}
+                  className={windowed ? undefined : "plain-action primary"} onClick={() => void startTyped()}>
+            Start the lesson
+          </button>
+        </div>
+      ) : null}
+    </section>
+  ) : null;
+
+  // Ruling R1's restart: a lesson ended by a protection change starts again as a fresh lesson with a fresh brief.
+  const startFreshAction = view && view.closed && view.closeReason === "protection_changed" && view.learningObjectIds?.length
+    && (!windowed || onStartFresh) ? (
+    <div style={{ marginTop: 10 }}>
+      <button type="button" data-testid="lesson-start-fresh" disabled={busy} className={windowed ? undefined : "plain-action"}
+              onClick={() => (windowed && onStartFresh ? onStartFresh(view.learningObjectIds ?? []) : void startFresh())}>
+        Start a fresh lesson
+      </button>
+    </div>
+  ) : null;
+
+  // TE2's quick question: being prepared, waiting (a window asks it on the screen), or open on the screen, on your own.
+  const probeSections = (
+    <>
+      {view && !view.closed && probe && probe.status === "preparing" ? (
+        <section data-testid="lesson-probe-preparing" role="status" style={{ margin: "10px 0" }}>
+          <Faint>{probe.label}</Faint>
+          {probe.teachAnyway ? (
+            <div style={{ marginTop: 6 }}>
+              <button type="button" data-testid="lesson-teach-anyway" disabled={busy} className={windowed ? undefined : "plain-action"}
+                      onClick={() => void teachAnyway()}>
+                Teach it anyway
+              </button>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+      {view && !view.closed && probe && probeWaiting ? (
+        <section data-testid="lesson-probe-waiting" role="status" style={{ margin: "10px 0" }}>
+          <Faint>A quick question is waiting · it is asked on the lesson screen, on your own.</Faint>
+          {onProbe && lessonId ? (
+            <div style={{ marginTop: 6 }}>
+              <button type="button" data-testid="lesson-probe-screen" disabled={busy}
+                      onClick={() => void onProbe().then(() => readWhenLive(lessonId))}>
+                Answer it on the lesson screen
+              </button>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+      {view && !view.closed && probe && probeOpen ? (
+        <section data-testid="lesson-probe" className={windowed ? undefined : "ls-check"}
+                 style={windowed ? { margin: "10px 0", padding: 10, border: `1px solid ${COLOR.border}` } : undefined}>
+          {windowed ? <Faint>{probe.label}</Faint> : <div className="ls-check-head">{probe.label}</div>}
+          <Prose windowed={windowed} value={probe.question ?? ""} />
+          <Faint style={{ display: "block", marginTop: 4 }}>On your own: no notes or help for this one.</Faint>
+          <textarea aria-label="Your answer to the question" value={probeAnswer}
+                    onChange={(e) => setProbeAnswer(e.target.value)} style={{ width: "100%", minHeight: 70, marginTop: 6 }} />
+          {probeAnswer.trim() ? (
+            <div data-testid="lesson-probe-tap" className={windowed ? undefined : "ls-taps"}
+                 style={windowed ? { display: "flex", gap: 6, alignItems: "center", marginTop: 6 } : undefined}>
+              <Faint>How sure are you?</Faint>
+              {TAP_LABELS.map((label, index) => (
+                <button key={label} type="button" aria-pressed={probeTap === index + 1}
+                        onClick={() => setProbeTap(index + 1)}>{label}</button>
+              ))}
+            </div>
+          ) : null}
+          <button type="button" data-testid="lesson-probe-submit" disabled={busy || !probeAnswer.trim()}
+                  className={windowed ? undefined : "plain-action primary"}
+                  onClick={() => void submitProbe()} style={{ marginTop: 8 }}>
+            Submit answer
+          </button>
+        </section>
+      ) : null}
+    </>
+  );
+
+  // The wait: what is happening in plain words (a lesson turn took 11 to 83 s in the walks; finding a typed goal in the
+  // books is a lookup, not the teacher).
+  const waitLine = busy ? (
+    busyFor === "goal"
+      ? <Waiting testId="lesson-wait" line={WAITING_COPY.lookingInBooks} />
+      : busyFor === "check"
+        ? <Waiting testId="lesson-wait" line="Checking your answer…" later={WAITING_COPY.teacherWritingLater} />
+        : <Waiting testId="lesson-wait" line={WAITING_COPY.teacherWriting} later={WAITING_COPY.teacherWritingLater} />
+  ) : null;
+
+  if (!windowed) {
+    // The lesson screen in the app's own look: one primary action at a time (below), Back to <place> once finished.
+    const plan = view?.plan ?? [];
+    const step = stepOfPlan(plan);
+    const current = step ? plan[step.at - 1] : null;
+    const closed = Boolean(view?.closed);
+    const answering = Boolean(view && !closed && ((openCheck && checkOpen) || probeOpen));
+    const predicting = Boolean(view && !closed && view.openPrediction);
+    const retrying = Boolean(unavailable && retry);
+    // One primary, by what the learner is in the middle of: Try again after an outage, then Submit answer, then Say it,
+    // else Send.
+    const answerIsPrimary = !retrying && answering;
+    const sayIsPrimary = !retrying && !answering && predicting;
+    const sendIsPrimary = !answering && !predicting && !retrying;
+    return (
+      <LessonRoot windowed={false}>
+        <div className="ls-bar">
+          {onClose ? (
+            <button type="button" className="ls-link" data-testid="lesson-back"
+                    onClick={() => onClose(Boolean(view && !view.closed))}>← {backTo}</button>
+          ) : null}
+          <span className="ls-title">Lesson{heading ? ` · ${heading}` : ""}</span>
+          {step ? <span className="ls-step" data-testid="lesson-step">{stepWords(step)}</span> : null}
+          <span style={{ flex: 1 }} />
+          {view && !closed && !readOnly && onQuickCheck && view.feed.length <= 2 ? (
+            <button type="button" className="ls-quiet" data-testid="lesson-quick-check" disabled={busy}
+                    onClick={() => onQuickCheck(view.quickCheck.learningObjectIds)}>
+              Check what I already know first
+            </button>
+          ) : null}
+          {view && !closed ? endButton("ls-quiet") : null}
+        </div>
+        {step && current ? (
+          <div className="ls-strip" data-testid="lesson-strip">
+            <span>Step {step.at} of {step.of}:</span>
+            <span className="ls-current">{current.statement ?? `Lesson step ${step.at}`}</span>
+            <button type="button" className="ls-quiet ls-outline-link" aria-expanded={outlineOpen}
+                    onClick={() => setOutlineOpen((open) => !open)}>
+              outline {outlineOpen ? "▾" : "▸"}
+            </button>
+          </div>
+        ) : null}
+        {outlineOpen && plan.length ? <OutlineList plan={plan} className="ls-strip-list" /> : null}
+        <div className="ls-grid">
+          <div className="ls-main">
+            <article className="ls-read">
+              {goalStart}
+              {feed.map((item, index) => (
+                <FeedEntry key={index} item={item} openCheckRef={openCheck?.checkRef ?? null} checkOpen={checkOpen}
+                           onOpenCheck={() => setCheckOpen(true)} windowed={false}
+                           teacherSpeaks={item.kind === "message" && (index === 0 || feed[index - 1].kind !== "message")} />
+              ))}
+              {sent !== null ? (
+                <div data-testid="lesson-learner-sent" className="ls-you">
+                  <div className="ls-voice-head"><span className="ls-mark" aria-hidden="true">›</span>you wrote</div>
+                  {sent}
+                  <div className="ls-sent">{busy ? "Sending…" : "sent"}</div>
+                </div>
+              ) : null}
+              {startFreshAction}
+              {readOnly ? readOnlyLine : probeSections}
+              {waitLine}
+              {unavailable ? (
+                <div role="status" data-testid="lesson-unavailable" style={{ color: COLOR.textDim }}>
+                  {unavailable}
+                  {retry && !readOnly ? (
+                    <div style={{ marginTop: 10 }}>
+                      <button type="button" className="plain-action primary" data-testid="lesson-retry" disabled={busy}
+                              onClick={() => void run(retry)}>
+                        Try again
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+              {view && !closed && !readOnly && openCheck && checkOpen ? (
+                <section data-testid="lesson-check-answer" style={{ marginTop: 6 }}>
+                  {openCheck.form === "choices" ? (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                      {openCheck.choices.map((choice, index) => (
+                        <label key={index}>
+                          <input type="radio" name="lesson-check" checked={answer === choice} onChange={() => setAnswer(choice)} />{" "}
+                          {String.fromCharCode(65 + index)}. {choice}
+                        </label>
+                      ))}
+                    </div>
+                  ) : (
+                    <textarea aria-label="Your answer" value={answer} onChange={(e) => setAnswer(e.target.value)}
+                              style={{ minHeight: 70 }} />
+                  )}
+                  <textarea aria-label="Your thinking (optional)"
+                            placeholder="Your thinking (optional): the teacher can use it; only your answer is graded."
+                            value={thinking} onChange={(e) => setThinking(e.target.value)} style={{ minHeight: 40, marginTop: 6 }} />
+                  {answer.trim() ? (
+                    <div data-testid="lesson-tap" className="ls-taps">
+                      <Faint>How sure are you?</Faint>
+                      {TAP_LABELS.map((label, index) => (
+                        <button key={label} type="button" aria-pressed={tap === index + 1} onClick={() => setTap(index + 1)}>{label}</button>
+                      ))}
+                    </div>
+                  ) : null}
+                  <div className="ls-row">
+                    <button type="button" className={answerIsPrimary ? "plain-action primary" : "plain-action"} disabled={busy || !answer.trim()}
+                            onClick={() => void submitCheck()}>
+                      Submit answer
+                    </button>
+                  </div>
+                </section>
+              ) : null}
+              {predicting && !readOnly && view?.openPrediction ? (
+                <section data-testid="lesson-prediction-answer" className="ls-row" style={{ marginTop: 0 }}>
+                  <input aria-label="Your prediction" value={predictionAnswer} onChange={(e) => setPredictionAnswer(e.target.value)}
+                         style={{ flex: 1, width: "auto" }} />
+                  <button type="button" className={sayIsPrimary ? "plain-action primary" : "plain-action"} disabled={busy || !predictionAnswer.trim()}
+                          onClick={() => void submitPrediction()}>
+                    Say it
+                  </button>
+                </section>
+              ) : null}
+              {view && !closed && !readOnly && !probeOpen && !probeWaiting ? (
+                <section className="ls-reply">
+                  <textarea aria-label="Reply to the teacher"
+                            placeholder={openCheck ? "Ask for help with the check…" : "Reply, or ask about this step…"}
+                            value={reply} onChange={(e) => setReply(e.target.value)} style={{ minHeight: 54 }} />
+                  <div className="ls-row" style={{ marginTop: 0 }}>
+                    <button type="button" className={sendIsPrimary ? "plain-action primary" : "plain-action"}
+                            disabled={busy || !reply.trim()} onClick={() => void send()}>Send</button>
+                  </div>
+                </section>
+              ) : null}
+              {view && closed && onClose ? (
+                <div className="ls-row" style={{ marginTop: 14 }}>
+                  <button type="button" className="plain-action primary" data-testid="lesson-back-after-close"
+                          onClick={() => onClose(false)}>Back to {backTo}</button>
+                </div>
+              ) : null}
+              {view ? (
+                <div style={{ marginTop: 16 }}>
+                  <DetailsToggle open={detailsOpen} onToggle={() => setDetailsOpen((open) => !open)} />
+                  {detailsOpen ? (
+                    <div className="ls-details" data-testid="lesson-details">
+                      <div>How this lesson was made</div>
+                      <div>Teaching rules · {view.inspector.doctrine}</div>
+                      <div>AI service and model · {view.inspector.route ?? "–"} · {view.inspector.model ?? "–"}</div>
+                      <div>Learning estimates · {view.inspector.forecasts.length}</div>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </article>
+          </div>
+          <aside data-testid="lesson-plan" className="ls-rail">
+            <span className="ls-label">Lesson outline</span>
+            {plan.length === 0 ? <Faint style={{ display: "block", marginTop: 8 }}>The outline appears after the teacher plans the lesson.</Faint> : null}
+            <OutlineList plan={plan} />
+            {plan.length ? <Faint style={{ display: "block", marginTop: 10 }}>Where the lesson is, not what you&apos;ve finished.</Faint> : null}
+          </aside>
+        </div>
+      </LessonRoot>
+    );
+  }
+
+  // A desk's lesson window: its paper look (lesson.css), unchanged by the screen's remake.
+  const look = WINDOW_LOOK;
   return (
     <LessonRoot windowed={windowed}>
       <div {...look.bar}>
-        {windowed ? (
-          <span className="ll-heading">{heading ?? "Lesson"}</span>
-        ) : (
-          <span style={{ fontFamily: FONT_MONO, color: COLOR.text, fontSize: 14 }}>
-            Lesson{view?.goal ? ` · ${view.goal}` : title ? ` · ${title}` : ""}
-          </span>
-        )}
+        <span className="ll-heading">{heading ?? "Lesson"}</span>
         <span style={{ flex: 1 }} />
-        {view && !view.closed && onQuickCheck && view.feed.length <= 2 ? (
+        {view && !view.closed && !readOnly && onQuickCheck && view.feed.length <= 2 ? (
           <button type="button" data-testid="lesson-quick-check" disabled={busy}
                   onClick={() => onQuickCheck(view.quickCheck.learningObjectIds)}>
             Check what I already know first
           </button>
         ) : null}
-        {view && !view.closed ? (
-          <button type="button" onClick={() => void stop()} disabled={busy}>Stop the lesson</button>
-        ) : null}
+        {view && !view.closed ? endButton() : null}
         {onClose ? <button type="button" onClick={() => onClose(Boolean(view && !view.closed))}>Close</button> : null}
       </div>
       <div {...look.body}>
         <article {...look.article}>
-          {entry.kind === "typed" && !view ? (
-            <section data-testid="lesson-goal-start">
-              <label htmlFor="lesson-goal-text" style={{ display: "block", fontWeight: 600, marginBottom: 6 }}>
-                What do you want to learn?
-              </label>
-              <textarea id="lesson-goal-text" aria-label="What do you want to learn?" value={goalText}
-                        placeholder="e.g. how do I diagonalize a matrix, and when can't I"
-                        onChange={(e) => { setGoalText(e.target.value); setGoal(null); }}
-                        style={{ width: "100%", minHeight: 60 }} />
-              <div style={{ marginTop: 6 }}>
-                <button type="button" data-testid="lesson-goal-find" disabled={busy || !goalText.trim()}
-                        onClick={() => void findGoal()}>
-                  Find it in my books
-                </button>
-              </div>
-              {goal && (goal.status === "unavailable" || goal.status === "no_inputs") ? (
-                <div role="status" style={{ color: COLOR.textDim, marginTop: 8 }}>{goal.message}</div>
-              ) : null}
-              {goal && goal.topics.length ? (
-                <div data-testid="lesson-goal-topics" style={{ marginTop: 10 }}>
-                  <Faint>This lesson covers</Faint>
-                  <ul>{goal.topics.map((topic) => <li key={topic.learningObjectId}>{topic.title}</li>)}</ul>
-                </div>
-              ) : null}
-              {goal ? goal.unmatched.map((left) => (
-                <div key={left.phrase} data-testid="lesson-goal-unmatched" style={{ marginTop: 8 }}>
-                  Not in your books yet: “{left.phrase}”. Add it as a topic?{" "}
-                  {onLookInLibrary ? (
-                    <>
-                      <button type="button" data-testid="lesson-goal-look-in-library"
-                              onClick={() => onLookInLibrary(left.phrase)}>Look in my library</button>{" "}
-                    </>
-                  ) : null}
-                  <button type="button" aria-pressed={addTopics[left.phrase] === true}
-                          onClick={() => setAddTopics((prev) => ({ ...prev, [left.phrase]: true }))}>Create it</button>{" "}
-                  <button type="button" aria-pressed={addTopics[left.phrase] === false}
-                          onClick={() => setAddTopics((prev) => ({ ...prev, [left.phrase]: false }))}>No</button>
-                  {addTopics[left.phrase] ? (
-                    <Faint style={{ display: "block" }}>
-                      It will be taught from LearnLoop&apos;s model, not from your books.
-                    </Faint>
-                  ) : null}
-                </div>
-              )) : null}
-              {goal && Object.values(addTopics).some(Boolean) && !goal.subjectId && goal.subjects.length > 1 ? (
-                <label style={{ display: "block", marginTop: 8 }}>
-                  <Faint>Which subject is it part of?</Faint>{" "}
-                  <select aria-label="Subject" value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
-                    {goal.subjects.map((s) => <option key={s.subjectId} value={s.subjectId}>{s.title}</option>)}
-                  </select>
-                </label>
-              ) : null}
-              {goal && (goal.topics.length || Object.values(addTopics).some(Boolean)) ? (
-                <div style={{ marginTop: 10 }}>
-                  <button type="button" data-testid="lesson-goal-start-button" disabled={busy}
-                          onClick={() => void startTyped()}>
-                    Start the lesson
-                  </button>
-                </div>
-              ) : null}
-            </section>
-          ) : null}
+          {goalStart}
           {feed.map((item, index) => (
             <FeedEntry key={index} item={item} openCheckRef={openCheck?.checkRef ?? null} checkOpen={checkOpen}
                        onOpenCheck={() => setCheckOpen(true)} windowed={windowed} />
@@ -574,74 +844,13 @@ export function LessonView({
               <Faint style={{ display: "block", marginTop: 2 }}>{busy ? "Sending…" : "Your reply"}</Faint>
             </div>
           ) : null}
-          {view && view.closed && view.closeReason === "protection_changed" && view.learningObjectIds?.length
-            && (!windowed || onStartFresh) ? (
-            <div style={{ marginTop: 10 }}>
-              <button type="button" data-testid="lesson-start-fresh" disabled={busy}
-                      onClick={() => (windowed && onStartFresh ? onStartFresh(view.learningObjectIds ?? []) : void startFresh())}>
-                Start a fresh lesson
-              </button>
-            </div>
-          ) : null}
-          {view && !view.closed && probe && probe.status === "preparing" ? (
-            <section data-testid="lesson-probe-preparing" role="status" style={{ margin: "10px 0" }}>
-              <Faint>{probe.label}</Faint>
-              {probe.teachAnyway ? (
-                <div style={{ marginTop: 6 }}>
-                  <button type="button" data-testid="lesson-teach-anyway" disabled={busy} onClick={() => void teachAnyway()}>
-                    Teach it anyway
-                  </button>
-                </div>
-              ) : null}
-            </section>
-          ) : null}
-          {view && !view.closed && probe && probeWaiting ? (
-            <section data-testid="lesson-probe-waiting" role="status" style={{ margin: "10px 0" }}>
-              <Faint>A quick question is waiting · it is asked on the lesson screen, on your own.</Faint>
-              {onProbe && lessonId ? (
-                <div style={{ marginTop: 6 }}>
-                  <button type="button" data-testid="lesson-probe-screen" disabled={busy}
-                          onClick={() => void onProbe().then(() => readWhenLive(lessonId))}>
-                    Answer it on the lesson screen
-                  </button>
-                </div>
-              ) : null}
-            </section>
-          ) : null}
-          {view && !view.closed && probe && probeOpen ? (
-            <section data-testid="lesson-probe" style={{ margin: "10px 0", padding: 10, border: `1px solid ${COLOR.border}` }}>
-              <Faint>{probe.label}</Faint>
-              <Prose windowed={windowed} value={probe.question ?? ""} />
-              <Faint style={{ display: "block", marginTop: 4 }}>On your own: no notes or help for this one.</Faint>
-              <textarea aria-label="Your answer to the question" value={probeAnswer}
-                        onChange={(e) => setProbeAnswer(e.target.value)} style={{ width: "100%", minHeight: 70, marginTop: 6 }} />
-              {probeAnswer.trim() ? (
-                <div data-testid="lesson-probe-tap" style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 6 }}>
-                  <Faint>How sure are you?</Faint>
-                  {TAP_LABELS.map((label, index) => (
-                    <button key={label} type="button" aria-pressed={probeTap === index + 1}
-                            onClick={() => setProbeTap(index + 1)}>{label}</button>
-                  ))}
-                </div>
-              ) : null}
-              <button type="button" data-testid="lesson-probe-submit" disabled={busy || !probeAnswer.trim()}
-                      onClick={() => void submitProbe()} style={{ marginTop: 8 }}>
-                Submit answer
-              </button>
-            </section>
-          ) : null}
-          {busy ? (
-            // A lesson turn took 11 to 83 s in the walks; finding a typed goal in the books is a lookup, not the teacher.
-            busyFor === "goal"
-              ? <Waiting testId="lesson-wait" line={WAITING_COPY.lookingInBooks} />
-              : busyFor === "check"
-                ? <Waiting testId="lesson-wait" line="Checking your answer…" later={WAITING_COPY.teacherWritingLater} />
-                : <Waiting testId="lesson-wait" line={WAITING_COPY.teacherWriting} later={WAITING_COPY.teacherWritingLater} />
-          ) : null}
+          {startFreshAction}
+          {readOnly ? readOnlyLine : probeSections}
+          {waitLine}
           {unavailable ? (
             <div role="status" data-testid="lesson-unavailable" style={{ color: COLOR.textDim }}>
               {unavailable}
-              {retry ? (
+              {retry && !readOnly ? (
                 <div style={{ marginTop: 6 }}>
                   <button type="button" data-testid="lesson-retry" disabled={busy} onClick={() => void run(retry)}>
                     Try again
@@ -650,7 +859,7 @@ export function LessonView({
               ) : null}
             </div>
           ) : null}
-          {view && !view.closed && openCheck && checkOpen ? (
+          {view && !view.closed && !readOnly && openCheck && checkOpen ? (
             <section data-testid="lesson-check-answer" style={{ borderTop: `1px solid ${COLOR.border}`, paddingTop: 10, marginTop: 10 }}>
               {openCheck.form === "choices" ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -680,7 +889,7 @@ export function LessonView({
               </button>
             </section>
           ) : null}
-          {view && !view.closed && view.openPrediction ? (
+          {view && !view.closed && !readOnly && view.openPrediction ? (
             <section data-testid="lesson-prediction-answer" style={{ marginTop: 10 }}>
               <input aria-label="Your prediction" value={predictionAnswer} onChange={(e) => setPredictionAnswer(e.target.value)}
                      style={{ width: "100%" }} />
@@ -689,7 +898,7 @@ export function LessonView({
               </button>
             </section>
           ) : null}
-          {view && !view.closed && !probeOpen && !probeWaiting ? (
+          {view && !view.closed && !readOnly && !probeOpen && !probeWaiting ? (
             <section style={{ marginTop: 14 }}>
               <textarea aria-label="Reply to the teacher" placeholder={openCheck ? "ask for help with the check…" : "reply…"}
                         value={reply} onChange={(e) => setReply(e.target.value)} style={{ width: "100%", minHeight: 50 }} />
@@ -729,7 +938,7 @@ export function LessonView({
 function LessonRoot({ windowed, children }: { windowed: boolean; children: ReactNode }) {
   if (windowed) return <section className="desk-lesson" aria-label="Lesson" data-testid="lesson-view">{children}</section>;
   return (
-    <div role="dialog" aria-label="Lesson" data-testid="lesson-screen"
+    <div role="dialog" aria-label="Lesson" data-testid="lesson-screen" className="lesson-screen"
          style={{ position: "fixed", inset: 0, background: COLOR.bg, zIndex: 40, display: "flex", flexDirection: "column" }}>
       {children}
     </div>
@@ -737,13 +946,6 @@ function LessonRoot({ windowed, children }: { windowed: boolean; children: React
 }
 
 type Look = Record<"bar" | "body" | "article" | "plan", { style?: CSSProperties; className?: string }>;
-/** The lesson screen's layout, as it always was. */
-const SCREEN_LOOK: Look = {
-  bar: { style: { display: "flex", alignItems: "center", gap: 12, padding: "10px 22px", borderBottom: `1px solid ${COLOR.border}` } },
-  body: { style: { display: "flex", flex: 1, minHeight: 0 } },
-  article: { style: { flex: 1, overflowY: "auto", padding: "18px 32px", maxWidth: 820, lineHeight: 1.6 } },
-  plan: { style: { width: 260, borderLeft: `1px solid ${COLOR.border}`, padding: "18px 16px", overflowY: "auto" } },
-};
 /** A window's: one column (a pad is too narrow for the map beside the lesson), styled by the desk's sheet. */
 const WINDOW_LOOK: Look = {
   bar: { className: "ll-bar" },
@@ -801,9 +1003,74 @@ function LessonFigure({ figure }: { figure: FigureViewDto }) {
   return <FigureInline figure={shown} ctl={ctl} />;
 }
 
-function FeedEntry({ item, openCheckRef, checkOpen, onOpenCheck, windowed }: {
+/** The plan as a list of positions (current, visited, upcoming): where the lesson is, never what is finished. */
+function OutlineList({ plan, className }: { plan: LessonViewDto["plan"]; className?: string }) {
+  return (
+    <ol className={className} style={className ? undefined : { paddingLeft: 18 }}>
+      {plan.map((node, index) => (
+        <li key={node.id} data-position={node.position}
+            style={{ color: node.position === "current" ? COLOR.text : node.position === "visited" ? COLOR.textDim : COLOR.textFaint,
+                     fontWeight: node.position === "current" ? 600 : 400 }}>
+          {node.statement ?? `Lesson step ${index + 1}`}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function FeedEntry({ item, openCheckRef, checkOpen, onOpenCheck, windowed, teacherSpeaks = false }: {
   item: LessonFeedEntryDto; openCheckRef: string | null; checkOpen: boolean; onOpenCheck: () => void; windowed: boolean;
+  /** The screen marks the teacher's voice once per turn: on the first of its messages in a row. */
+  teacherSpeaks?: boolean;
 }) {
+  if (!windowed) {
+    // The screen's voices: ◇ the teacher in the reading face, › you in a panel, Predict and Check set off.
+    switch (item.kind) {
+      case "message":
+        return (
+          <div>
+            {teacherSpeaks ? <div className="ls-who" data-testid="lesson-teacher-voice">◇ the teacher</div> : null}
+            <div className="ls-prose"><Prose windowed={false} value={item.text} /></div>
+            {item.choices.length ? <Faint>{item.choices.join(" · ")}</Faint> : null}
+          </div>
+        );
+      case "prediction":
+        return (
+          <div data-testid="lesson-prediction" className="ls-predict">
+            <div className="ls-predict-head">Predict</div>
+            <div className="ls-prose" style={{ margin: "2px 0 0" }}><Prose windowed={false} value={item.prompt} /></div>
+          </div>
+        );
+      case "check": {
+        if (item.checkRef === openCheckRef && !checkOpen) {
+          return (
+            <button type="button" data-testid="lesson-check-collapsed" className="ls-check-row" onClick={onOpenCheck}>
+              ▸ A check on this step · open it when you&apos;re ready
+            </button>
+          );
+        }
+        return (
+          <div data-testid="lesson-check" className="ls-check">
+            <div className="ls-check-head">Check</div>
+            <div className="ls-prose" style={{ margin: "4px 0 0" }}><Prose windowed={false} value={item.question} /></div>
+          </div>
+        );
+      }
+      case "learner":
+        return (
+          <div data-testid="lesson-learner" className="ls-you">
+            <div className="ls-voice-head"><span className="ls-mark" aria-hidden="true">›</span>you wrote</div>
+            {item.text}
+            {/* An answer kept when the lesson's spending limit stopped its grading says it didn't count. */}
+            {item.note ? <div data-testid="lesson-learner-note" style={{ color: COLOR.textDim, marginTop: 4 }}>{item.note}</div> : null}
+          </div>
+        );
+      case "notice":
+        return <div role="status" className="ls-notice">{item.text}</div>;
+      default:
+        break;
+    }
+  }
   switch (item.kind) {
     case "message":
       return (
@@ -880,9 +1147,11 @@ function FeedEntry({ item, openCheckRef, checkOpen, onOpenCheck, windowed }: {
       );
     case "close":
       return (
-        <div data-testid="lesson-close" style={{ marginTop: 18, padding: 12, border: `1px solid ${COLOR.border}` }}>
+        <div data-testid="lesson-close" className={windowed ? undefined : "ls-close"}
+             style={windowed ? { marginTop: 18, padding: 12, border: `1px solid ${COLOR.border}` } : undefined}>
           <div style={{ fontWeight: 600 }}>{CLOSE_WORDS[item.reason] ?? "Lesson closed."}</div>
-          {item.recap ? <Prose windowed={windowed} value={item.recap} /> : null}
+          {item.recap ? (windowed ? <Prose windowed value={item.recap} />
+            : <div className="ls-prose" style={{ margin: "6px 0 0", fontSize: 14 }}><Prose windowed={false} value={item.recap} /></div>) : null}
           {item.delayedChecks.length ? (
             <ul>
               {item.delayedChecks.map((check, index) => (
@@ -892,7 +1161,7 @@ function FeedEntry({ item, openCheckRef, checkOpen, onOpenCheck, windowed }: {
               ))}
             </ul>
           ) : (
-            <Faint>No later cold check could be set this time.</Faint>
+            <Faint>{NO_LATER_CHECK}</Faint>
           )}
         </div>
       );

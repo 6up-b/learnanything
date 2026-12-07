@@ -1521,6 +1521,60 @@ async def scroll_stack_to(page: Page, key: str) -> None:
     await settle(page, 700)
 
 
+async def run_lessonscreen(page: Page, base: str, results: Results, shots: Path | None) -> None:
+    """The lesson screen remade (`?lessonscreen=1`, frame="screen"): the outline as a right rail on a wide window and as
+    a strip with "outline ▸" on a narrow one, the teacher's prose in the reading face, and one primary action. A step runs
+    through lesson.turn with the waiting line, as on main (no Cancel in this stage)."""
+
+    await page.goto(f"{base}/desk-harness.html?lessonscreen=1")
+    await page.wait_for_selector("[data-testid='lesson-screen'] [data-testid='lesson-teacher-voice']")
+    await settle(page, 900)
+    await shot(page, shots, "lessonscreen-wide")
+    wide = await page.evaluate("""() => {
+      const shown = (el) => !!el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0;
+      const prose = document.querySelector('.ls-prose');
+      return {
+        rail: shown(document.querySelector('[data-testid="lesson-plan"]')),
+        outlineLink: shown(document.querySelector('.ls-outline-link')),
+        back: document.querySelector('[data-testid="lesson-back"]')?.textContent,
+        step: document.querySelector('[data-testid="lesson-step"]')?.textContent,
+        voices: document.querySelectorAll('[data-testid="lesson-teacher-voice"]').length,
+        proseFont: prose ? getComputedStyle(prose).fontFamily : '',
+        barFont: getComputedStyle(document.querySelector('.ls-bar')).fontFamily,
+        primaries: [...document.querySelectorAll('button.primary')].map((b) => b.textContent),
+        column: document.querySelector('.ls-read')?.getBoundingClientRect().width ?? 0,
+      }; }""")
+    results.check("wide: the outline is a right rail, its strip link hidden; ← Lessons, step 2 of 3, two teacher turns",
+                  wide["rail"] and not wide["outlineLink"] and wide["back"] == "← Lessons" and wide["step"] == "step 2 of 3"
+                  and wide["voices"] == 2, wide)
+    results.check("the teacher's prose is in Literata and the bar in the interface's mono; the column is at most 760 px",
+                  "Literata" in wide["proseFont"] and "Mono" in wide["barFont"] and 0 < wide["column"] <= 760, wide)
+    results.check("one primary action: Say it while the prediction is open", wide["primaries"] == ["Say it"], wide)
+    await page.set_viewport_size({"width": 900, "height": 900})
+    await settle(page, 400)
+    narrow = await page.evaluate("""() => {
+      const shown = (el) => !!el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0;
+      return { rail: shown(document.querySelector('[data-testid="lesson-plan"]')),
+               outlineLink: shown(document.querySelector('.ls-outline-link')),
+               strip: document.querySelector('[data-testid="lesson-strip"]')?.textContent ?? '' }; }""")
+    results.check("narrow: no rail; the strip says the step and offers outline ▸",
+                  not narrow["rail"] and narrow["outlineLink"] and "Projection onto a line" in narrow["strip"], narrow)
+    await page.click(".ls-outline-link")
+    await settle(page, 300)
+    listed = await page.evaluate("() => document.querySelectorAll('ol.ls-strip-list li').length")
+    results.check("outline ▸ lists the plan's three steps under the strip", listed == 3, listed)
+    await shot(page, shots, "lessonscreen-narrow")
+    await page.fill("[aria-label='Reply to the teacher']", "Is the projection the closest point on the line?")
+    await page.click("text=Send")
+    await settle(page, 600)
+    sent = await page.evaluate("""() => ({
+      turns: window.__deskHarness.lessons.calls.filter((c) => c.command === 'lesson_turn').length,
+      cancel: !!document.querySelector('[data-testid="lesson-cancel"]'),
+      primaries: [...document.querySelectorAll('button.primary')].map((b) => b.textContent) }) """)
+    results.check("a reply is one lesson.turn, as on main; no Cancel on the wait in this stage",
+                  sent["turns"] >= 1 and not sent["cancel"] and len(sent["primaries"]) == 1, sent)
+
+
 async def run_lesson(page: Page, base: str, results: Results, shots: Path | None) -> None:
     """Teacher lessons as windows (RD9a, spec §11.1): a finished lesson replayed in its stack tab with no turn, the
     paused window reading nothing, the additions under it, and a lesson asked for from a selection landing in the
@@ -2469,7 +2523,7 @@ async def run_preview(page: Page, base: str, results: Results) -> None:
 async def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--shots", type=Path, default=None)
-    parser.add_argument("--only", default="", help="comma-separated runs (desks, overview, companion, intent, pads, menus, latex, goal, lesson, video, pairs, showme, problem, inkhelp, checks, veilsweep, preview); all by default")
+    parser.add_argument("--only", default="", help="comma-separated runs (desks, overview, companion, intent, pads, menus, latex, goal, lesson, lessonscreen, video, pairs, showme, problem, inkhelp, checks, veilsweep, preview); all by default")
     args = parser.parse_args()
     if not (DIST / "desk-harness.html").exists():
         print("Build the harness page first: cd apps/learnloop-tauri && npx vite build --config vite.desks.config.mjs")
@@ -2485,7 +2539,7 @@ async def main() -> int:
             # Playwright hides scrollbars in headless Chromium; the display-math checks need them drawn, as the
             # app's webview draws them (a wide equation's scroller must show its bar).
             with_bars = await playwright.chromium.launch(headless=True, ignore_default_args=["--hide-scrollbars"])
-            runners = ("desks", "overview", "companion", "intent", "pads", "menus", "latex", "goal", "lesson", "video", "pairs", "showme", "problem", "inkhelp", "checks", "veilsweep", "preview")
+            runners = ("desks", "overview", "companion", "intent", "pads", "menus", "latex", "goal", "lesson", "lessonscreen", "video", "pairs", "showme", "problem", "inkhelp", "checks", "veilsweep", "preview")
             chosen = [name for name in args.only.split(",") if name] or list(runners)
             for runner in (name for name in runners if name in chosen):
                 context = await (with_bars if runner in ("pads", "latex", "lesson") else browser).new_context(viewport=VIEWPORT)
@@ -2527,6 +2581,8 @@ async def main() -> int:
                         await run_veilsweep(page, base, results, args.shots)
                     elif runner == "inkhelp":
                         await run_inkhelp(page, base, results, args.shots)
+                    elif runner == "lessonscreen":
+                        await run_lessonscreen(page, base, results, args.shots)
                     else:
                         await run_preview(page, base, results)
                 except Exception as error:  # noqa: BLE001 - a broken step is a failed check, and the report still prints

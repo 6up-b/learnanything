@@ -178,6 +178,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_with_the_llm_down_numeric_takes_the_whole_mix_and_staged_is_only_the_last_resort`
 - [tests/test_instruct_handoff_ih1.py](../../../../../../tests/test_instruct_handoff_ih1.py) — direct import
   - `test_no_new_draw_joins_an_open_item`
+- [tests/test_lessons_teach_me_and_reason.py](../../../../../../tests/test_lessons_teach_me_and_reason.py) — direct import
 - [tests/test_objective_trace.py](../../../../../../tests/test_objective_trace.py) — direct import
   - `test_the_failure_rule_is_logged_only_where_it_is_not_stageds`
 - [tests/test_pinned_draws.py](../../../../../../tests/test_pinned_draws.py) — direct import
