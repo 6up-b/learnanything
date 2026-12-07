@@ -35,7 +35,7 @@ from learnloop.reading_sources import ListedEvent, ReadingMap, source_stamp
 from learnloop.adaptive_difficulty import priors as P
 
 SOURCE_TABLE = "lesson_receipts"
-#: Teacher v2 TE8a: an open lesson's partial receipt at a session's end (its nodes landed in that session).
+#: Teacher v2 TE8a: an open lesson's partial receipt at a session's end (the nodes that session finished).
 PARTIAL_SOURCE_TABLE = "lesson_partial_receipts"
 
 

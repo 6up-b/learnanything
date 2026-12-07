@@ -357,10 +357,8 @@ def lesson_open_lessons(ctx: SidecarContext, params: LessonOpenLessonsInput) -> 
     TE8a: the first reader on a learner's return, so an open lesson whose session ended leaves its partial receipt here
     first (its own short write, never failing this read; nothing below the open-lessons tag)."""
 
-    from learnloop.teacher.open_lessons import notice
-
     vault, repository = ctx.require_vault()
-    notice(vault, repository)
+    S.notice_open_lessons(vault, repository)
     return versioned({"lessons": S.open_lessons(vault, repository)})
 
 
@@ -398,12 +396,11 @@ def lesson_activity(ctx: SidecarContext, params: LessonActivityInput) -> dict[st
 
     from learnloop.clock import utc_now_iso
     from learnloop.teacher import episodes as E
-    from learnloop.teacher.open_lessons import notice
 
     vault, repository = ctx.require_vault()
     # Teacher v2 TE8a: the screen's first interval of a new session would make the session that ended look current, so
     # that session's partial receipt is written first.
-    notice(vault, repository, lesson_ids=[params.lesson_id])
+    S.notice_open_lessons(vault, repository, lesson_ids=[params.lesson_id])
     try:
         return versioned(E.record_intervals(
             vault, repository, lesson_id=params.lesson_id,

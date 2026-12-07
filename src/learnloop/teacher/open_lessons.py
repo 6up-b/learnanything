@@ -33,12 +33,11 @@ every fenced write does). Nothing is written inside another transaction or on a 
 from __future__ import annotations
 
 import logging
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from learnloop.clock import Clock, parse_utc, utc_now_iso
-from learnloop.db.stores import lessons as store
+from learnloop.clock import Clock, parse_utc
 
 LOG = logging.getLogger(__name__)
 
@@ -153,81 +152,13 @@ def session_end(connection: Any, lesson_id: str, *, now: str) -> SessionEnd | No
     return None
 
 
-def write_partial(vault: Any, repository: Any, lesson_id: str, *, clock: Clock | None = None) -> bool:
-    """The lesson's partial receipt for the session that ended, when one ended and a node landed in it since the last
-    partial receipt (one short transaction: the session's end is read again under the write lock). True when it was
-    written here."""
-
-    from learnloop.algorithm_versions import open_lessons_on
-    from learnloop.teacher import delayed as D
-    from learnloop.teacher import delayed_generated as DG
-    from learnloop.teacher import service as S
-    from learnloop.vault.loader import load_vault
-
-    if not open_lessons_on(vault.config.algorithms.algorithm_version):
-        return False
-    now = utc_now_iso(clock)
-    with repository.atomic():
-        connection = repository.connection()
-        if not lesson_on(store.lesson(connection, lesson_id)):
-            return False
-        end = session_end(connection, lesson_id, now=now)
-        if end is None:
-            return False
-        state = S.load_state(repository, lesson_id)
-        if any(int(partial["seq"]) >= end.seq for partial in state.partials):
-            return False
-        rows = store.checks(connection, lesson_id)
-        recorded = set(state.partial_nodes())
-        landed = S.landed_nodes(state, rows)
-        new = [node for node in landed if str(node["id"]) not in recorded]
-        if not new:
-            return False
-        loaded = (load_vault(vault.root) if any(i not in vault.practice_items for i in state.minted.values())
-                  else vault)
-        shown = D.shown_vault_items(loaded, S.displayed_texts(state))
-        lesson_items_by_lo, forecast_items = S._check_items(rows)
-        entries, warnings = D.commit_checks(
-            loaded, repository, lesson_id=lesson_id, landed=landed,
-            goal_learning_object_ids=(state.brief.get("goal") or {}).get("learning_object_ids") or [],
-            lesson_items_by_lo=lesson_items_by_lo, shown_items=[*state.minted.values(), *shown],
-            taught_learning_objects=[node["lo_id"] for node in landed if node.get("lo_id")],
-            forecast_items=forecast_items, draw_for=S._draw_for(loaded, repository, state), clock=clock,
-            fixed=state.partial_checks(), dated_from=end.ended_at, with_transfer=False)
-        screen = S._delayed_screen(state, None, shown)
-        if DG.on(loaded):
-            exposure = DG.exposure_of(loaded, screen["texts"], screen["minted"], screen["shown"])
-            warnings = [*warnings, *DG.at_close(loaded, repository, lesson_id=lesson_id, entries=entries,
-                                                exposure=exposure, clock=clock, screened_until=end.ended_at)]
-        new_ids = {str(node["id"]) for node in new}
-        nodes = [{"id": str(node["id"]), "lo_id": node.get("lo_id"), "status": "landed"} for node in new]
-        receipt = {
-            "version": PARTIAL_RECEIPT_VERSION,
-            "lesson_id": lesson_id,
-            "seq": end.seq,
-            "session": end.as_dict(),
-            "nodes": nodes,
-            "nodes_summary": nodes,
-            "delayed_checks": entries,
-            "forecasts": sorted(key for key, data in state.forecasts.items()
-                                if data.get("kind") == "lesson_step_retained" and str(data.get("node")) in new_ids),
-            "exposure": S._receipt_exposure(loaded, state, S._lesson_reveals(repository, state), shown),
-            "warnings": list(warnings),
-            # TE6's screen inputs as of the session's end, for a generated question still being written (as the final
-            # receipt keeps the whole lesson's).
-            **({"delayed_screen": screen} if any(entry.get("source") == DG.GENERATED for entry in entries) else {}),
-        }
-        return store.insert_partial_receipt(
-            connection, lesson_id=lesson_id, seq=end.seq, version=PARTIAL_RECEIPT_VERSION,
-            session_ended_at=end.ended_at, receipt=receipt,
-            algorithm_version=vault.config.algorithms.algorithm_version, created_at=now)
-
-
-def notice(vault: Any, repository: Any, *, clock: Clock | None = None,
+def notice(vault: Any, repository: Any, *, writer: Callable[..., bool], clock: Clock | None = None,
            lesson_ids: Iterable[str] | None = None) -> list[str]:
     """Write the partial receipt of every open lesson (or of ``lesson_ids``) whose session ended and that landed a node
-    since its last one; returns the lessons written. Never fails its caller and never writes inside another
-    transaction or on a read-only repository (module docstring)."""
+    since its last one, by ``writer(vault, repository, lesson_id, clock=...)`` (``teacher.service.write_partial_receipt``,
+    which builds it from the lesson's journal; reached through ``teacher.service.notice_open_lessons``); returns the
+    lessons written. Never fails its caller and never writes inside another transaction or on a read-only repository
+    (module docstring)."""
 
     from learnloop.algorithm_versions import open_lessons_on
 
@@ -246,7 +177,7 @@ def notice(vault: Any, repository: Any, *, clock: Clock | None = None,
     written: list[str] = []
     for lesson_id in open_ids:
         try:
-            if write_partial(vault, repository, lesson_id, clock=clock):
+            if writer(vault, repository, lesson_id, clock=clock):
                 written.append(lesson_id)
         except Exception as failure:  # noqa: BLE001 - retried by the next reader; the fence's refusal is not caught
             LOG.warning("lesson %s partial receipt not written: %s", lesson_id, type(failure).__name__)
@@ -255,5 +186,5 @@ def notice(vault: Any, repository: Any, *, clock: Clock | None = None,
 
 __all__ = [
     "APP_SESSION_ADOPTED", "APP_SESSION_ENDED", "LOCAL_DAY_ENDED", "PARTIAL_RECEIPT_VERSION", "SessionEnd",
-    "last_activity", "lesson_on", "notice", "session_end", "write_partial",
+    "last_activity", "lesson_on", "notice", "session_end",
 ]

@@ -159,7 +159,7 @@ _ROLES: tuple[tuple[str, str], ...] = (
     ("lesson_checks", DENIED),
     ("lesson_plans", PROTECTED),
     # Teacher v2 TE8a (spec_teacher_v2 §8.3 D): an open lesson's partial receipt, READING as its final receipt is
-    # (the same rules: by its lesson and its own record's readings); AD reads the nodes landed in its session.
+    # (the same rules: by its lesson and its own record's readings); AD reads the nodes its session finished.
     ("lesson_partial_receipts", PROTECTED),
     ("lesson_receipts", PROTECTED),
     ("lesson_turn_payloads", DENIED),

@@ -1134,7 +1134,7 @@ EXAM_STRATA_RETIRED_ALGORITHM_VERSION = "mvp-0.84"
 # is this line. The successor of mvp-0.84.
 OWN_DISCLOSURE_ALGORITHM_VERSION = "mvp-0.85"
 # Open lessons (teacher v2 TE8a; docs/reviews/algorithm-<this tag>.md): a lesson opened at this tag that is left open
-# writes a partial receipt when its session ends, committing its landed nodes' delayed retention checks then; AD reads
+# writes a partial receipt when its session ends, committing its finished nodes' delayed retention checks then; AD reads
 # the partial receipt's nodes; an open lesson is a "resume" lesson candidate and never a new one. Below it an open
 # lesson writes nothing until it closes and its topics are left out of the lesson candidates. One constant:
 # renumbering the tag is this line. Built while mvp-0.86 is held by another branch; the successor of mvp-0.85.

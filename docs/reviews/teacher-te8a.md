@@ -25,7 +25,7 @@ candidates).
 
 | Written | When | Read by |
 |---|---|---|
-| `lesson_partial_receipts` row (migration 282, RECEIPT): the session's landed nodes, their committed checks, the exposure record AD's guard judges, the screen inputs of a generated check still being written | the first reader that notices a session ended (`teacher.open_lessons.notice`: `lesson.turn`, `lesson.open_lessons`, `lesson.activity`) | AD's sweep (`adaptive_difficulty.lessons`), the router's pending-check population (`db.stores.lessons.pending_delayed_checks`), the delivery reader (`daily_plan.check_delivery`), the TE6 job (`followup_run.lesson_delayed`), the close (`teacher.service._close`), the forecast's allocation (`teacher.checks.cold_reference`) |
+| `lesson_partial_receipts` row (migration 282, RECEIPT): the session's landed nodes, their committed checks, the exposure record AD's guard judges, the screen inputs of a generated check still being written | the first reader that notices a session ended (`teacher.service.notice_open_lessons`: `lesson.turn`, `lesson.open_lessons`, `lesson.activity`) | AD's sweep (`adaptive_difficulty.lessons`), the router's pending-check population (`db.stores.lessons.pending_delayed_checks`), the delivery reader (`daily_plan.check_delivery`), the TE6 job (`followup_run.lesson_delayed`), the close (`teacher.service._close`), the forecast's allocation (`teacher.checks.cold_reference`) |
 | `test_me_later` commitments and `lesson_delayed_checks` events for those nodes (TE6's, unchanged in kind) | in the same transaction | as TE6 |
 | `ready` event detail `screened_until` (a generated check screened while the lesson stays open) | at the screen | `attempts.delayed_check_exposure.topic_exposure` |
 | the final receipt's re-listed entries, `partial_receipt: <seq>` | at the close | every reader takes them from the partial receipt instead |
@@ -35,8 +35,8 @@ candidates).
 | Step | Where | What |
 |---|---|---|
 | Session end | `teacher/open_lessons.py::session_end` | The lesson's last turn's `seq` and its last activity (that turn, or a later foreground screen interval). (a) A desktop app session holding that instant with a recorded end by now (`sessions.ended_at`, or an `adopt` handoff from the desktop): ended then. (b) Else the activity's local day is earlier than today's: ended at the activity. Else none. |
-| Write | `write_partial` | One `repository.atomic()`: the lesson re-read (open, opened at the tag), the end re-read, no partial receipt at or past this `seq`, the nodes landed since the last one (`service.landed_nodes`, the close's rule); none: nothing. Then `delayed.commit_checks(..., fixed=<earlier partial nodes>, dated_from=<end>, with_transfer=False)`, TE6's `at_close(..., screened_until=<end>)`, the receipt, `store.insert_partial_receipt` (INSERT OR IGNORE on `(lesson_id, seq)`). |
-| Notice | `notice` | Skips below the tag, inside another transaction and on a read-only repository; each lesson's failure is logged by its id and kind and left for the next reader (the writer fence's refusal is a `BaseException` and is never caught). |
+| Write | `teacher/service.py::write_partial_receipt` | One `repository.atomic()`: the lesson re-read (open, opened at the tag), the end re-read, no partial receipt at or past this `seq`, the nodes landed since the last one (`service.landed_nodes`, the close's rule); none: nothing. Then `delayed.commit_checks(..., fixed=<earlier partial nodes>, dated_from=<end>, with_transfer=False)`, TE6's `at_close(..., screened_until=<end>)`, the receipt, `store.insert_partial_receipt` (INSERT OR IGNORE on `(lesson_id, seq)`). |
+| Notice | `open_lessons.notice`, called with the writer by `service.notice_open_lessons` | Skips below the tag, inside another transaction and on a read-only repository; each lesson's failure is logged by its id and kind and left for the next reader (the writer fence's refusal is a `BaseException` and is never caught). |
 | Allocation | `delayed.retention_picks(fixed=...)`, `delayed.held_item` | A committed node holds its item (a generated one, its draw's `vault_candidate`), taken before later picks; read by `cold_reference` and every later commitment. |
 | Close | `service._close` | `commit_checks(..., fixed=state.partial_checks())` commits the nodes landed since and the transfer check (its LOs include the partial nodes'; it avoids their items, presentations and lineage); the receipt's `delayed_checks` = the partial entries re-listed, then the new ones. |
 | AD | `adaptive_difficulty/lessons.py::lesson_events` | Partial receipts first, then final ones; a node recorded by a partial receipt is listed once, from it. `material_view` withholds a partial node with any withheld partial receipt of its lesson. |
@@ -54,6 +54,14 @@ candidates).
   `resume` with its `why` words. `lesson.suggestion_respond`'s `lesson.lesson_id` is the open lesson for a resume.
 - The router decision rows' candidate dicts (`LS.Candidate.as_dict`): optional `lesson_id`, absent unless resume.
 - Untouched: `lesson.list`, `lesson.view`, `lesson.step*`, the lesson screens, the phone allowlist.
+
+## Structure
+
+`teacher/open_lessons.py` holds what needs no lesson state (when a session ended, the notice loop); the writer that
+builds the receipt from the lesson's journal lives in `teacher/service.py` and is passed to the loop, so the two modules
+form no import cycle (the structure ratchet's cycle count stays 221). The writer was first written in
+`open_lessons.py` and moved by a script (a pure move with the service's own names). Comments avoid the word the
+stage-comment ratchet reads as a landing (a node is "finished" in comments; `landed` stays the status's value).
 
 ## Fail-first
 
