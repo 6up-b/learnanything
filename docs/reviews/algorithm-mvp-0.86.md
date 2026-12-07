@@ -148,7 +148,8 @@ did not move).
 - `identities.toml`: the nine pins that hash the vault's tag (as at every tag), and `RA1.prompt`, `RA1.request`,
   `RA1.input_hash` added.
 - `effective_defaults.toml`, `diagnosis_journey_golden.json`, `placement_stored_misses.json`: the tag only.
-  `cli_surface.json`: `upgrade --to`'s default.
+  `cli_surface.json`: `upgrade --to`'s default. `grade_application/history.json`: eleven lines, the hashes that include
+  the tag (input captures, the grading request), by its writer, as at `mvp-0.85`.
 - 51 test files' chain-tail pins by one (49 by a script, two by hand); 16 earlier migrations' "nothing else changed"
   diffs leave 281's objects out (a script), `test_input_capture_migration` by hand.
 - No structure number rose; `reveal_read_identity_pins.json` did not move.
@@ -247,4 +248,18 @@ judges, a paid call each, about $0.0002 at the listed price); the original's `sh
 
 ## The targeted gate
 
-See the step's report (filled at hand-back).
+- `scripts/affected_tests.py --base cf8a42b4a1` answers `tests` (the migration and the head fixture are in the diff),
+  so every test file ran: 1,738 files in 18 chunks of 100 at `-n 4`, `-m "not arc_close"`, memory-capped, behind the
+  suite lock: 36,870 passed, 139 skipped, 6 xfailed, 4 failed. The four, each fixed in its own commit: the
+  grade-application golden (the tag's hashes, by its writer), `test_hint_report` (it lifts
+  `attempts.AUTO_PRIME_REVEAL_THRESHOLD`; `auto_primed_draft` reads that constant again), the module catalog (the
+  vault references, regenerated), `test_reader_followups` (a stand-in connection answers `fetchall` only; the presence
+  check uses it).
+- After those fixes, the affected set of their two source files (`--base b1b64e944c~1`, 1,144 files, 12 chunks):
+  28,694 passed, 82 skipped, 6 xfailed, 0 failed; then the four files above with the reveal tests, the reveal-read
+  identity, the identity pins and the structure ratchets: 517 passed.
+- `ruff check` clean; `lint-imports --no-cache` 56 kept, 0 broken; `scripts/check_gate_partition.py` (37,085 collected:
+  landing 37,019 + arc_close 66); the four vault validators pass; the vault references regenerated after the last
+  source commit, and a second run changed nothing.
+- Not run: the arc-close gate, the durability lane, the owner-vault lane (no owner-lane test was edited; four edited
+  files hold owner-lane tests beside the chain-tail pins that moved), vitest and cargo (no frontend change).
