@@ -113,7 +113,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/daily_plan/objective_chooser|learnloop.daily_plan.objective_chooser]] — imports `module`; statically calls `current_trace`
 - [[Reference/Modules/learnloop/daily_plan/plan_records|learnloop.daily_plan.plan_records]] — imports `DecisionRecord`, `module`; statically calls `DecisionRecord`, `is_code`, `new_record_id`, `where`
 - [[Reference/Modules/learnloop/daily_plan/router_runtime|learnloop.daily_plan.router_runtime]] — imports `current_trace`; statically calls `current_trace`
-- [[Reference/Modules/learnloop/db/stores/packets|learnloop.db.stores.packets]] — imports `DecisionRecord`, `module`; statically calls `DecisionRecord`, `ref`
+- [[Reference/Modules/learnloop/db/stores/packets|learnloop.db.stores.packets]] — imports `DecisionRecord`, `module`; statically calls `DecisionRecord`, `ref`, `write`
 - [[Reference/Modules/learnloop/db/stores/provenance|learnloop.db.stores.provenance]] — imports `module`; statically calls `DecisionRecord`, `continue_trace`, `current_cause`, `current_trace`, `is_code`, `write`, `write_through`
 - [[Reference/Modules/learnloop/diagnosis/chain_records|learnloop.diagnosis.chain_records]] — imports `module`; statically calls `DecisionRecord`, `current_cause`, `current_trace`, `is_code`, `where`
 - [[Reference/Modules/learnloop/figures/build|learnloop.figures.build]] — imports `module`; statically calls `current_trace`, `trace_scope`
@@ -162,6 +162,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/ad23_contract_helpers.py](../../../../../tests/ad23_contract_helpers.py) — direct import
 - [tests/hint_telemetry_helpers.py](../../../../../tests/hint_telemetry_helpers.py) — direct import
+- [tests/packet_route_helpers.py](../../../../../tests/packet_route_helpers.py) — direct import
 - [tests/probe_records_helpers.py](../../../../../tests/probe_records_helpers.py) — direct import
 - [tests/test_arcb_close_fixes.py](../../../../../tests/test_arcb_close_fixes.py) — direct import
   - `test_a_plan_block_names_the_attempt_its_chooser_saw_not_one_committed_while_it_waited`
@@ -189,8 +190,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_grades_trace_carries_through_the_diagnosis_to_the_follow_up`
   - `test_the_sidecar_records_a_rejected_probe_value`
 - [tests/test_ep2_packet_manifests.py](../../../../../tests/test_ep2_packet_manifests.py) — direct import
-  - `test_no_manifest_carries_learner_or_item_text`
-  - `test_payloads_gone_read_pruned_after_retention_and_missing_inside_it`
+  - `test_retention_prunes_only_bytes_and_the_manifest_core_stays`
 - [tests/test_figure_decision_records.py](../../../../../tests/test_figure_decision_records.py) — direct import
   - `test_a_refused_build_leaves_a_refused_record`
 - [tests/test_figure_request_records.py](../../../../../tests/test_figure_request_records.py) — direct import

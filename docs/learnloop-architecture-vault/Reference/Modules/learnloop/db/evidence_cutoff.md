@@ -190,8 +190,8 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]] — imports `ad_replay_excludes`; statically calls `ad_replay_excludes`
 - [[Reference/Modules/learnloop/adaptive_difficulty/snapshot_parts|learnloop.adaptive_difficulty.snapshot_parts]] — imports `Cutoff`
 - [[Reference/Modules/learnloop/attempts/facts|learnloop.attempts.facts]] — imports `CORRECTIONS_THEN`, `Cutoff`
-- [[Reference/Modules/learnloop/daily_plan/boundary_records|learnloop.daily_plan.boundary_records]] — imports `Cutoff`
 - [[Reference/Modules/learnloop/daily_plan/router_card|learnloop.daily_plan.router_card]] — imports `Cutoff`
+- [[Reference/Modules/learnloop/db/stores/packets|learnloop.db.stores.packets]] — imports `Cutoff`
 - [[Reference/Modules/learnloop/diagnosis/claims|learnloop.diagnosis.claims]] — imports `CURRENT`, `Cutoff`, `HISTORY_V1`
 - [[Reference/Modules/learnloop/diagnosis/split/context|learnloop.diagnosis.split.context]] — imports `Cutoff`
 - [[Reference/Modules/learnloop/diagnosis/split/history|learnloop.diagnosis.split.history]] — imports `Cutoff`, `history_v1_known_by`, `history_v1_written_before`; statically calls `history_v1_known_by`, `history_v1_written_before`

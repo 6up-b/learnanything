@@ -155,7 +155,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
-- [tests/test_ep2_packet_manifests.py](../../../../../../tests/test_ep2_packet_manifests.py) — direct import
 - [tests/test_forecast_receipts.py](../../../../../../tests/test_forecast_receipts.py) — direct import
   - `test_a_scheduled_cold_check_records_its_repair_forecast_and_resolves_on_its_task`
   - `test_replay_neither_reads_nor_writes_forecast_receipts`

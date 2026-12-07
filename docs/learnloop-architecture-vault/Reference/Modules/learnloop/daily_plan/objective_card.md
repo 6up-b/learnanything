@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/objective_card.py](../../../../../../src/learnloop/daily_plan/objective_card.py) |
-| Source lines | 288 |
+| Source lines | 304 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -56,9 +56,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `learner_statements(vault: Any, repository: Any, connection: Any, *, served_at: str) -> tuple[list[dict[str, Any]], bool]` ([source](../../../../../../src/learnloop/daily_plan/objective_card.py), line 112) — The learner's statements known at ``served_at``, oldest first, and whether the read reached its limit.
 - `miss_cause_entries(vault: Any, connection: Any, candidates: Sequence[Any], *, served_at: str, repository: Any=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/objective_card.py), line 169) — SG1 (spec_slip_vs_gap_v1 §3 item 3): for the offer's topic and each repair candidate's, the latest miss's cause class probabilities, its surprise in words and its status (:func:`learnloop.router_objective.miss_cause.card_entry`), probe attempts included.
-- `miss_cause_lines(vault: Any, repository: Any, candidates: Sequence[Any], *, served_at: str, budget: int) -> list[str]` ([source](../../../../../../src/learnloop/daily_plan/objective_card.py), line 197) — The same entries for the mid-block ``plan_interrupt`` request, whose state is text (the LLM's request only, never the Decider's), oldest dropped first to fit ``budget``.
-- `statement_lines(vault: Any, repository: Any, *, served_at: str, budget: int) -> list[str]` ([source](../../../../../../src/learnloop/daily_plan/objective_card.py), line 220) — The same statements for the mid-block ``plan_interrupt`` request, whose state is text: lines for the LLM's request only (never the Decider's), oldest dropped first to fit ``budget``.
-- `decision_card(vault: Any, repository: Any, candidates: Sequence[Any], *, served_at: str, goals: Mapping[str, Any], session: Mapping[str, Any], budget: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/objective_card.py), line 238) — The frozen card (the state), its evidence ids and what the budget left out.
+- `miss_cause_lines(vault: Any, repository: Any, candidates: Sequence[Any], *, served_at: str, budget: int, report: dict[str, Any] | None=None) -> list[str]` ([source](../../../../../../src/learnloop/daily_plan/objective_card.py), line 206) — The same entries for the mid-block ``plan_interrupt`` request, whose state is text (the LLM's request only, never the Decider's), oldest dropped first to fit ``budget``.
+- `statement_lines(vault: Any, repository: Any, *, served_at: str, budget: int, report: dict[str, Any] | None=None) -> list[str]` ([source](../../../../../../src/learnloop/daily_plan/objective_card.py), line 233) — The same statements for the mid-block ``plan_interrupt`` request, whose state is text: lines for the LLM's request only (never the Decider's), oldest dropped first to fit ``budget``.
+- `decision_card(vault: Any, repository: Any, candidates: Sequence[Any], *, served_at: str, goals: Mapping[str, Any], session: Mapping[str, Any], budget: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/objective_card.py), line 254) — The frozen card (the state), its evidence ids and what the budget left out.
 
 ### Module constants
 
@@ -93,6 +93,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_trim(state: dict[str, Any], budget: int) -> dict[str, dict[str, int]]` ([source](../../../../../../src/learnloop/daily_plan/objective_card.py), line 76) — Oldest first within each section, one entry per non-empty section per round, until it fits.
 - `_goal_entry(goal: Mapping[str, Any], titles: Mapping[str, str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/objective_card.py), line 98) — One goal as the policy sees it (Codex review F10): its date, its use weights and which topics it covers, with each topic's effective weight at the date (``dated``, unless ``topic_weights`` names the topic), the same weights the numeric policy's scoring reads.
 - `_card_topics(candidates: Sequence[Any]) -> list[str]` ([source](../../../../../../src/learnloop/daily_plan/objective_card.py), line 157) — SG1: the topics the card shows a miss's cause for: a lesson offer's and each repair candidate's.
+- `_report(report: dict[str, Any] | None, offered: int, kept: int, *, limited: bool=False) -> None` ([source](../../../../../../src/learnloop/daily_plan/objective_card.py), line 197) — The counts a line builder hands the call's packet manifest (evidence packets EP2): rows offered, kept and removed by the byte limit (oldest first), and whether its source query reached its row limit.
 
 ## Who imports or calls it
 

@@ -343,6 +343,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/learner_blindness_relax_helpers.py](../../../../../../tests/learner_blindness_relax_helpers.py) — direct import
 - [tests/learner_text_gaps_review_helpers.py](../../../../../../tests/learner_text_gaps_review_helpers.py) — direct import
 - [tests/not_right_now_helpers.py](../../../../../../tests/not_right_now_helpers.py) — direct import
+- [tests/packet_route_helpers.py](../../../../../../tests/packet_route_helpers.py) — direct import
 - [tests/plan_follows_path_helpers.py](../../../../../../tests/plan_follows_path_helpers.py) — direct import
 - [tests/query_student_fakes.py](../../../../../../tests/query_student_fakes.py) — direct import
 - [tests/reader_rd4_helpers.py](../../../../../../tests/reader_rd4_helpers.py) — direct import
@@ -566,9 +567,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_embedding_store.py](../../../../../../tests/test_embedding_store.py) — direct import
 - [tests/test_ep2_packet_manifests.py](../../../../../../tests/test_ep2_packet_manifests.py) — direct import
   - `test_a_diagnosis_input_reads_through_its_capture_with_no_second_record`
-  - `test_a_model_never_asked_reads_not_sent`
   - `test_as_recorded_reads_every_payload_exact_and_unchanged_by_later_corrections`
-  - `test_payloads_gone_read_pruned_after_retention_and_missing_inside_it`
+  - `test_retention_prunes_only_bytes_and_the_manifest_core_stays`
   - `test_the_router_trace_forecasts_read_as_snapshots_linked_to_the_manifest`
 - [tests/test_epp_prediction_snapshots.py](../../../../../../tests/test_epp_prediction_snapshots.py) — direct import
   - `test_a_protected_revision_withholds_the_receipts_whose_snapshot_names_it`
