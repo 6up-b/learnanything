@@ -20,7 +20,7 @@ source_paths:
   - "src/learnloop/attempts/coldness_receipt.py"
   - "src/learnloop/db/evidence_cutoff.py"
   - "src/learnloop/db/stores/remediation.py"
-  - "src/learnloop/learner_context.py"
+  - "src/learnloop/diagnosis/claims.py"
   - "src/learnloop_sidecar/handlers/remediation.py"
   - "src/learnloop/diagnosis/causal_factor_deferral.py"
   - "src/learnloop/diagnosis/causal_orchestrator.py"
@@ -109,7 +109,7 @@ Indexes and uniqueness:
 ### Direct SQL readers
 
 - `src/learnloop/db/stores/remediation.py`
-- `src/learnloop/learner_context.py`
+- `src/learnloop/diagnosis/claims.py`
 
 ### Direct SQL writers
 
@@ -131,6 +131,7 @@ Indexes and uniqueness:
 
 ## Tests that define behavior
 
+- `tests/claim_card_helpers.py`
 - `tests/mcp_world.py`
 - `tests/test_ad_surprise_kl_script.py`
 - `tests/test_causal_repair_sidecar_rpcs.py`
@@ -150,7 +151,6 @@ Indexes and uniqueness:
 - `tests/test_k1_remediation_cold_reservation.py`
 - `tests/test_prescription_passages.py`
 - `tests/test_reader_ca2_one_ask.py`
-- `tests/test_reader_ca5a_find_section.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

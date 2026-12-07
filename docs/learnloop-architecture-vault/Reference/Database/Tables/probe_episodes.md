@@ -120,6 +120,7 @@ Indexes and uniqueness:
 
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/probes.py`
+- `src/learnloop/diagnosis/claims.py`
 - `src/learnloop/placement/state.py`
 - `src/learnloop/router_objective/decision_state.py`
 - `src/learnloop/router_objective/miss_cause.py`

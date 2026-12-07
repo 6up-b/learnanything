@@ -118,6 +118,7 @@ from learnloop.router_objective import sessions as session_receipts
 from learnloop.plan_refs import is_offer_subtype
 from learnloop.data_capture.gates import objective_receipts_on, receipts_on
 from learnloop.db.stores import daily_plans as store
+from learnloop.db.stores import packets
 from learnloop.ids import new_ulid
 from learnloop.router.plan_log import INSERT_REF as INSERT_NOW_REF
 from learnloop.router.plan_log import log_plan_block_decision
@@ -2771,8 +2772,7 @@ def _write_boundary_records(env: PlanEnv, connection: Any, decision: Decision, *
         logging.getLogger(__name__).warning("plan_block decision records not built (trace %s): %s",
                                             provenance.current_trace(), type(exc).__name__)
         return
-    for record in records:
-        provenance.write(connection, record)
+    packets.write_with_packets(connection, records, decision.router_record)
 
 
 def _trigger_attempt(connection: Any) -> str | None:
@@ -4931,8 +4931,8 @@ def _write_interrupt_records(env: PlanEnv, connection: Any, record: PlanRecord, 
             detail_id=decision_ref, displaced=displaced, est_minutes=item.est_minutes,
             trigger_attempt=_trigger_attempt(connection), config=env.vault.config)
 
-    for entry in _record_quietly(build, "plan_interrupt"):
-        provenance.write(connection, entry)
+    packets.write_with_packets(connection, _record_quietly(build, "plan_interrupt"),
+                               getattr(outcome, "record", None))
 
 
 def _logged_offer_block(connection: Any, decision_id: str) -> str:

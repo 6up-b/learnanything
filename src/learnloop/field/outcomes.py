@@ -719,6 +719,11 @@ def load_replay_rows(connection, vault: LoadedVault, *, legacy_fallback=None):
     return _load(connection, vault, legacy_fallback=legacy_fallback, retrieval=True)
 
 
+def load_rows(connection, vault: LoadedVault, *, as_of=None):
+    """Attempt and facet rows in one pass, as the rebuilt cache derives them (no memory-arm fields)."""
+    return _load(connection, vault, as_of=as_of)
+
+
 def fsrs_predicted_retrievability(
     connection, vault: LoadedVault, repository: Repository, *, held_attempt_ids=frozenset(),
 ) -> dict[str, float]:

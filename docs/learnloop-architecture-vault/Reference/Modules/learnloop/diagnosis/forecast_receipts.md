@@ -46,40 +46,40 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py) |
-| Source lines | 610 |
+| Source lines | 621 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `next_observation_likelihood(vault: Any, *, facet_id: str, error_type: str) -> dict[str, dict[str, float]]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 123) — The facet response model's prediction under each cause, item-agnostic.
-- `diagnosis_receipts(vault: Any, *, diagnosis_id: str, attempt: Mapping[str, Any], values: Mapping[str, Any], record: Mapping[str, Any] | None, seen_attempt_ids: Sequence[str]=(), inputs_as_of: str | None=None) -> list[FR.ForecastReceipt]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 196) — The receipts one completed diagnosis states (pure; no database).
-- `record_diagnosis_forecasts(vault: Any, repository: Repository, *, diagnosis_id: str, attempt: Mapping[str, Any], values: Mapping[str, Any], record: Mapping[str, Any] | None, inputs_as_of: str | None=None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 338) — Write a persisted diagnosis's receipts in ITS transaction.
-- `effective_cold_outcome(connection: Any, cold_attempt_id: str, *, threshold: float) -> tuple[str | None, str]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 419) — A measured cold verification's outcome as the cold attempt's grade stands NOW: ``(cold_success | cold_failure, "realized")``, or ``(None, why not)``: the grade is held for review (THE held predicate), assesses nothing, or there is no correctness.
-- `repair_receipt(connection: Any, *, attempt: Mapping[str, Any], repair_class_id: str | None, hypothesis_ids: Sequence[str], episode: Mapping[str, Any] | None, task: Mapping[str, Any] | None, censor_reason: str | None, success_threshold: float) -> FR.ForecastReceipt` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 475) — The repair class's predicted cold outcome (reads the measured ledger).
-- `record_repair_expectation(vault: Any, repository: Repository, *, attempt: Mapping[str, Any], repair_class_id: str | None, hypothesis_ids: Sequence[str]=(), episode: Mapping[str, Any] | None=None, task: Mapping[str, Any] | None=None, censor_reason: str | None=None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 557) — Write a repair's predicted cold outcome in the primed attempt's transaction.
+- `next_observation_likelihood(vault: Any, *, facet_id: str, error_type: str) -> dict[str, dict[str, float]]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 124) — The facet response model's prediction under each cause, item-agnostic.
+- `diagnosis_receipts(vault: Any, *, diagnosis_id: str, attempt: Mapping[str, Any], values: Mapping[str, Any], record: Mapping[str, Any] | None, seen_attempt_ids: Sequence[str]=(), inputs_as_of: str | None=None, manifest: Mapping[str, Any] | None=None) -> list[FR.ForecastReceipt]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 197) — The receipts one completed diagnosis states (pure; no database).
+- `record_diagnosis_forecasts(vault: Any, repository: Repository, *, diagnosis_id: str, attempt: Mapping[str, Any], values: Mapping[str, Any], record: Mapping[str, Any] | None, inputs_as_of: str | None=None, clock: Clock | None=None, capture_id: str | None=None) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 346) — Write a persisted diagnosis's receipts in ITS transaction.
+- `effective_cold_outcome(connection: Any, cold_attempt_id: str, *, threshold: float) -> tuple[str | None, str]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 430) — A measured cold verification's outcome as the cold attempt's grade stands NOW: ``(cold_success | cold_failure, "realized")``, or ``(None, why not)``: the grade is held for review (THE held predicate), assesses nothing, or there is no correctness.
+- `repair_receipt(connection: Any, *, attempt: Mapping[str, Any], repair_class_id: str | None, hypothesis_ids: Sequence[str], episode: Mapping[str, Any] | None, task: Mapping[str, Any] | None, censor_reason: str | None, success_threshold: float) -> FR.ForecastReceipt` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 486) — The repair class's predicted cold outcome (reads the measured ledger).
+- `record_repair_expectation(vault: Any, repository: Repository, *, attempt: Mapping[str, Any], repair_class_id: str | None, hypothesis_ids: Sequence[str]=(), episode: Mapping[str, Any] | None=None, task: Mapping[str, Any] | None=None, censor_reason: str | None=None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 568) — Write a repair's predicted cold outcome in the primed attempt's transaction.
 
 ### Module constants
 
-- `DIAGNOSER_FORECASTER` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 64)
-- `DIAGNOSER_FORECASTER_VERSION` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 66)
-- `NEXT_OBSERVATION_RULE` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 80)
-- `NEXT_OBSERVATION_ALPHABET` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 81)
-- `QUALIFYING_ATTEMPT_TYPES` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 84)
-- `NON_LEARNER_VALIDITY` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 87)
-- `LEARNER_STATE` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 89)
-- `TRANSIENT` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 90)
-- `CLASSED` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 91)
-- `DEFAULT_CLASS_CONFIDENCE` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 93)
-- `FORECAST_FLOOR` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 96)
-- `MAX_RECEIPTS_PER_DIAGNOSIS` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 98)
-- `REPAIR_FORECASTER` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 376)
-- `REPAIR_FORECASTER_VERSION` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 383)
-- `REPAIR_ALPHABET` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 384)
-- `REPAIR_PSEUDO_COUNT` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 385)
-- `REPAIR_OUTCOME_RULE` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 389)
-- `MEASURED_COLD_DISPOSITIONS` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 391)
+- `DIAGNOSER_FORECASTER` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 65)
+- `DIAGNOSER_FORECASTER_VERSION` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 67)
+- `NEXT_OBSERVATION_RULE` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 81)
+- `NEXT_OBSERVATION_ALPHABET` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 82)
+- `QUALIFYING_ATTEMPT_TYPES` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 85)
+- `NON_LEARNER_VALIDITY` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 88)
+- `LEARNER_STATE` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 90)
+- `TRANSIENT` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 91)
+- `CLASSED` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 92)
+- `DEFAULT_CLASS_CONFIDENCE` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 94)
+- `FORECAST_FLOOR` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 97)
+- `MAX_RECEIPTS_PER_DIAGNOSIS` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 99)
+- `REPAIR_FORECASTER` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 387)
+- `REPAIR_FORECASTER_VERSION` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 394)
+- `REPAIR_ALPHABET` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 395)
+- `REPAIR_PSEUDO_COUNT` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 396)
+- `REPAIR_OUTCOME_RULE` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 400)
+- `MEASURED_COLD_DISPOSITIONS` ([src/learnloop/diagnosis/forecast_receipts.py](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 402)
 
 ### Explicit exports
 
@@ -104,16 +104,16 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_class_posterior(causal_class: str, confidence: float | None) -> dict[str, float]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 101)
-- `_coarse(distribution: Mapping[tuple[str, str | None], float], error_type: str) -> dict[str, float]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 107) — (bucket, error) -> pass / same_error / other_error, floored.
-- `_diagnoser_parameters(vault: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 137)
-- `_attributions(record: Mapping[str, Any] | None) -> dict[int, Mapping[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 152)
-- `_canonical_facets(vault: Any, facets: Sequence[Any]) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 165)
-- `_candidate_causes(event: Mapping[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 174) — The diagnoser's candidate causes with their verbalized weights normalized (a cause without a weight takes the mean of the others): recorded, not used.
-- `_seen_attempts(connection: Any, attempt: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 328) — The attempts created at or after ``attempt`` (not it) visible now.
-- `_has_table(connection: Any, table: str) -> bool` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 394)
-- `_assessed(connection: Any, attempt_id: str) -> bool` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 400) — Does the attempt's current grade assess anything?
-- `_measured_cold_outcomes(connection: Any, repair_class_id: str | None, *, threshold: float) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 442) — The measured cold outcomes as their grades stand now (Codex review F3): every measured disposition's cold attempt read through :func:`effective_cold_outcome`; the ones that no longer measure anything are counted by reason, never in the sample.
+- `_class_posterior(causal_class: str, confidence: float | None) -> dict[str, float]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 102)
+- `_coarse(distribution: Mapping[tuple[str, str | None], float], error_type: str) -> dict[str, float]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 108) — (bucket, error) -> pass / same_error / other_error, floored.
+- `_diagnoser_parameters(vault: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 138)
+- `_attributions(record: Mapping[str, Any] | None) -> dict[int, Mapping[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 153)
+- `_canonical_facets(vault: Any, facets: Sequence[Any]) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 166)
+- `_candidate_causes(event: Mapping[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 175) — The diagnoser's candidate causes with their verbalized weights normalized (a cause without a weight takes the mean of the others): recorded, not used.
+- `_seen_attempts(connection: Any, attempt: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 336) — The attempts created at or after ``attempt`` (not it) visible now.
+- `_has_table(connection: Any, table: str) -> bool` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 405)
+- `_assessed(connection: Any, attempt_id: str) -> bool` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 411) — Does the attempt's current grade assess anything?
+- `_measured_cold_outcomes(connection: Any, repair_class_id: str | None, *, threshold: float) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/forecast_receipts.py), line 453) — The measured cold outcomes as their grades stand now (Codex review F3): every measured disposition's cold attempt read through :func:`effective_cold_outcome`; the ones that no longer measure anything are counted by reason, never in the sample.
 
 ## Who imports or calls it
 
@@ -135,6 +135,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/held_grades|learnloop.held_grades]] — imports `held_for_review_attempts`; calls `held_for_review_attempts`
 - [[Reference/Modules/learnloop/outcome_contract|learnloop.outcome_contract]] — imports `GRADE_HELD_FOR_REVIEW`, `unassessed_evidence_row`; calls `unassessed_evidence_row`
 - [[Reference/Modules/learnloop/scheduling/forecast_receipts|learnloop.scheduling.forecast_receipts]] — imports `module`; calls `ForecastReceipt`, `categorical_body`, `receipts_enabled`, `record_receipts`
+- [[Reference/Modules/learnloop/scheduling/prediction_snapshots|learnloop.scheduling.prediction_snapshots]] — imports `SnapshotParts`; calls `SnapshotParts`
 - [[Reference/Modules/learnloop/scheduling/voi_forecasts|learnloop.scheduling.voi_forecasts]] — imports `module`; calls `parameter`
 
 ### Platform and third-party dependencies

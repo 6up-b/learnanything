@@ -1048,7 +1048,7 @@ def _diagnose(
         # same one that records what its context showed it).
         record_diagnosis_forecasts(
             vault, repository, diagnosis_id=diagnosis_id, attempt=attempt, values=values, record=record,
-            inputs_as_of=started_at, clock=clock,
+            inputs_as_of=started_at, clock=clock, capture_id=result.capture_id,
         )
 
     row_id = _persist(repository, job, diagnosis_id=diagnosis_id, values=values, clock=clock,

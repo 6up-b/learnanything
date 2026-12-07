@@ -97,6 +97,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 - [[Reference/Modules/learnloop/adaptive_difficulty/snapshot_parts|learnloop.adaptive_difficulty.snapshot_parts]] — imports `MEMBER_FACET`, `MEMBER_ITEM`, `MEMBER_LEARNING_OBJECT`, `MEMBER_SURFACE_GROUP`, `PredictionTarget`, `TargetMember`; statically calls `PredictionTarget`, `TargetMember`
 - [[Reference/Modules/learnloop/scheduling/prediction_snapshots|learnloop.scheduling.prediction_snapshots]] — imports `MEMBER_FACET`, `MEMBER_ITEM`, `MEMBER_LEARNING_OBJECT`, `PredictionTarget`, `TargetMember`; statically calls `PredictionTarget`, `TargetMember`
+- [[Reference/Modules/learnloop/scheduling/router_forecasts|learnloop.scheduling.router_forecasts]] — imports `MEMBER_LEARNING_OBJECT`, `PredictionTarget`, `TargetMember`; statically calls `PredictionTarget`, `TargetMember`
 
 ### Repository tooling consumers
 
@@ -120,7 +121,7 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/snapshot_parts|learnloop.adaptive_difficulty.snapshot_parts]], [[Reference/Modules/learnloop/scheduling/prediction_snapshots|learnloop.scheduling.prediction_snapshots]].
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/snapshot_parts|learnloop.adaptive_difficulty.snapshot_parts]], [[Reference/Modules/learnloop/scheduling/prediction_snapshots|learnloop.scheduling.prediction_snapshots]], [[Reference/Modules/learnloop/scheduling/router_forecasts|learnloop.scheduling.router_forecasts]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

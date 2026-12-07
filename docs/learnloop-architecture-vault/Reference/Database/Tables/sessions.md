@@ -159,6 +159,7 @@ Indexes and uniqueness:
 - `tests/ad23_fakes.py`
 - `tests/ad_fakes.py`
 - `tests/ad_guard_offer_receipts_helpers.py`
+- `tests/claim_card_helpers.py`
 - `tests/conftest.py`
 - `tests/ih6_workbench_open_item_helpers.py`
 - `tests/plan_determinism_helpers.py`
@@ -175,7 +176,6 @@ Indexes and uniqueness:
 - `tests/test_daily_loop_start_minutes.py`
 - `tests/test_daily_plan_owner_decisions.py`
 - `tests/test_daily_plan_reentry.py`
-- `tests/test_daily_plan_review_regressions.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

@@ -208,6 +208,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_older_database_with_a_row_is_refused_before_any_earlier_migration_applies`
   - `test_the_head_fixture_holds_it_in_rollback_mode_without_the_tables`
 - [tests/test_embedding_store.py](../../../../../../tests/test_embedding_store.py) — direct import
+- [tests/test_ep2_packet_manifests.py](../../../../../../tests/test_ep2_packet_manifests.py) — direct import
+  - `test_a_diagnosis_input_reads_through_its_capture_with_no_second_record`
 - [tests/test_exam_protection_identity.py](../../../../../../tests/test_exam_protection_identity.py) — direct import
   - `test_f3_final_a_cli_upgrade_records_what_membership_qualifies_before_a_hand_edit`
   - `test_identity_rereview_f3_a_hand_edit_never_releases_a_signal_its_membership_qualified`

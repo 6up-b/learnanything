@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/field/probability_states.py](../../../../../../src/learnloop/field/probability_states.py) |
-| Source lines | 806 |
+| Source lines | 819 |
 | Owning package | [[Reference/Modules/learnloop/field/_package|learnloop.field]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -79,8 +79,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `_card(self, point: PredictionPoint) -> dict[str, Any]` (line 452; internal)
   - `_facet_title(self, facet_id: str) -> str` (line 583; internal)
   - `_hypotheses(self, store: VaultHistoryStore, scope: Mapping[str, str], titles: Mapping[str, str], cutoff: datetime, verified: Sequence[tuple[HistoryAttempt, AttemptRow]], refs: Mapping[str, str], facets_by_attempt: Mapping[str, frozenset[str]]) -> list[dict[str, Any]]` (line 587; internal) — Typed prior hypotheses as of the cutoff, each with its evidence.
-- `history_pairs(history: Sequence[AttemptRow]) -> list[tuple[str, float]]` ([source](../../../../../../src/learnloop/field/probability_states.py), line 783)
-- `start_index(times: Sequence[datetime], cutoff: datetime | None) -> int` ([source](../../../../../../src/learnloop/field/probability_states.py), line 787) — How many time-ordered observations precede ``cutoff`` strictly (0 if unknown).
+- `history_pairs(history: Sequence[AttemptRow]) -> list[tuple[str, float]]` ([source](../../../../../../src/learnloop/field/probability_states.py), line 796)
+- `start_index(times: Sequence[datetime], cutoff: datetime | None) -> int` ([source](../../../../../../src/learnloop/field/probability_states.py), line 800) — How many time-ordered observations precede ``cutoff`` strictly (0 if unknown).
 
 ### Module constants
 
@@ -122,12 +122,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `_instant(value: Any) -> datetime | None` ([source](../../../../../../src/learnloop/field/probability_states.py), line 132)
 - `_result(outcome: float) -> str` ([source](../../../../../../src/learnloop/field/probability_states.py), line 141)
-- `_iso(instant: datetime) -> str` ([source](../../../../../../src/learnloop/field/probability_states.py), line 680) — The vault's own timestamp form (whole seconds, ``Z``).
-- `_days(value: str | None, cutoff: datetime | None) -> float | None` ([source](../../../../../../src/learnloop/field/probability_states.py), line 686)
-- `_bounded(entries: list[dict[str, Any]], *, keep_first: bool=False) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/field/probability_states.py), line 693) — The most recent references; the diagnosing attempt always stays.
-- `_cited(entry: Mapping[str, Any], kept: set[Any], dropped: set[Any], *, key: str='ref', flag: str='in_recent_work') -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/field/probability_states.py), line 703) — The entry, marked when the work entry its reference names was dropped.
-- `_strip_private(card: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/field/probability_states.py), line 714) — The card as sent: private keys gone, every reference reconciled (re-review F8).
-- `_fit(card: dict[str, Any], budget: int=CARD_TOKEN_BUDGET) -> dict[str, Any]` ([source](../../../../../../src/learnloop/field/probability_states.py), line 744) — Truncate to the card budget in the router spec's order; typed fields stay.
+- `_iso(instant: datetime) -> str` ([source](../../../../../../src/learnloop/field/probability_states.py), line 693) — The vault's own timestamp form (whole seconds, ``Z``).
+- `_days(value: str | None, cutoff: datetime | None) -> float | None` ([source](../../../../../../src/learnloop/field/probability_states.py), line 699)
+- `_bounded(entries: list[dict[str, Any]], *, keep_first: bool=False) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/field/probability_states.py), line 706) — The most recent references; the diagnosing attempt always stays.
+- `_cited(entry: Mapping[str, Any], kept: set[Any], dropped: set[Any], *, key: str='ref', flag: str='in_recent_work') -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/field/probability_states.py), line 716) — The entry, marked when the work entry its reference names was dropped.
+- `_strip_private(card: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/field/probability_states.py), line 727) — The card as sent: private keys gone, every reference reconciled (re-review F8).
+- `_fit(card: dict[str, Any], budget: int=CARD_TOKEN_BUDGET) -> dict[str, Any]` ([source](../../../../../../src/learnloop/field/probability_states.py), line 757) — Truncate to the card budget in the router spec's order; typed fields stay.
 
 ## Who imports or calls it
 
@@ -142,6 +142,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `parse_utc`; calls `parse_utc`
+- [[Reference/Modules/learnloop/diagnosis/claims|learnloop.diagnosis.claims]] — imports `ClaimHead`, `SkillAttempt`, `claim_cards`; calls `SkillAttempt`, `claim_cards`
 - [[Reference/Modules/learnloop/diagnosis/split/history|learnloop.diagnosis.split.history]] — imports `AttemptRef`, `HistoryAttempt`, `HypothesisRecord`, `VaultHistoryStore`, `learning_object_neighborhood`; calls `AttemptRef`, `VaultHistoryStore`, `learning_object_neighborhood`
 - [[Reference/Modules/learnloop/field/outcomes|learnloop.field.outcomes]] — imports `borrowed_repository`; calls `borrowed_repository`
 - [[Reference/Modules/learnloop/field/types|learnloop.field.types]] — imports `AttemptRow`
@@ -166,6 +167,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_claim_renderings.py](../../../../../../tests/test_claim_renderings.py) — direct import
+  - `test_the_research_arm_states_keep_their_bytes`
 - [tests/test_probability_prep.py](../../../../../../tests/test_probability_prep.py) — direct import
   - `test_budget_truncation_never_leaves_an_evidence_reference_dangling`
   - `test_grading_time_never_moves_the_cutoff_and_an_unknown_start_withholds_history`

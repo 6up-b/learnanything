@@ -27,6 +27,7 @@ source_paths:
   - "src/learnloop/diagnosis/split/reports.py"
   - "tests/ad3_subject_view_helpers.py"
   - "tests/ad_fakes.py"
+  - "tests/claim_card_helpers.py"
   - "tests/diagnosis_fakes.py"
   - "tests/diagnosis_identity_helpers.py"
   - "tests/diagnosis_input_provenance_helpers.py"
@@ -36,7 +37,6 @@ source_paths:
   - "tests/forecast_receipts_helpers.py"
   - "tests/held_grade_evidence_helpers.py"
   - "tests/help_outcomes_helpers.py"
-  - "tests/hint_fakes.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/diagnosis"
@@ -89,6 +89,7 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 
 - `tests/ad3_subject_view_helpers.py`
 - `tests/ad_fakes.py`
+- `tests/claim_card_helpers.py`
 - `tests/diagnosis_fakes.py`
 - `tests/diagnosis_identity_helpers.py`
 - `tests/diagnosis_input_provenance_helpers.py`
@@ -98,7 +99,6 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/forecast_receipts_helpers.py`
 - `tests/held_grade_evidence_helpers.py`
 - `tests/help_outcomes_helpers.py`
-- `tests/hint_fakes.py`
 
 ## Extension and modification guidance
 

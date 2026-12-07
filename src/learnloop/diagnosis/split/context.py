@@ -501,17 +501,37 @@ def _render_attempt(
     return row
 
 
-def _render_hypothesis(record: HypothesisRecord) -> dict[str, Any]:
+def hypothesis_claims(store: HistoryStore, before: AttemptRef, records: Sequence[HypothesisRecord]) -> list[Any]:
+    """The typed prior hypotheses as claim cards (evidence packets §4.2) under the store's own cutoff, read through
+    its database; a store with none (a planted learner's history) gives cards with nothing read. The context renders
+    the fields it rendered before (S3: typed records with status and evidence counts, never prior prose); the case
+    file waits for EP4."""
+
+    from learnloop.db.evidence_cutoff import Cutoff
+    from learnloop.diagnosis.claims import ClaimHead, claim_cards, unread_claims
+
+    heads = [ClaimHead.from_record(record) for record in records]
+    cutoff_of = getattr(store, "cutoff", None)
+    cutoff = cutoff_of(before) if callable(cutoff_of) else Cutoff.corrected_before(before.attempt_id, before.completed_at)
+    repository = getattr(store, "repository", None)
+    if repository is None or not heads:
+        return unread_claims(heads, cutoff)
+    with repository.connection() as connection:
+        return claim_cards(connection, cutoff, heads)
+
+
+def _render_hypothesis(claim: Any) -> dict[str, Any]:
+    head = claim.head
     return {
-        "id": record.id,
-        "kind": record.kind,
-        "statement": record.statement,
-        "scope": record.scope,
-        "status": record.lifecycle,
-        "validated_evidence_count": record.validated_evidence_count,
-        "last_updated": record.last_updated,
-        "learning_object_id": record.learning_object_id,
-        "target_facets": list(record.target_facets),
+        "id": head.id,
+        "kind": head.kind,
+        "statement": head.statement,
+        "scope": head.cause_scope,
+        "status": head.lifecycle,
+        "validated_evidence_count": claim.legacy.validated_evidence_count,
+        "last_updated": claim.legacy.last_updated,
+        "learning_object_id": head.learning_object_id,
+        "target_facets": list(head.target_facets),
     }
 
 
@@ -800,6 +820,8 @@ def assemble_diagnosis_context(
             disclosures["snapshot"] = dict(snapshot_manifest or {"available": False})
 
     hypothesis_rows = list(hypotheses)
+    claims = {(record.kind, record.id): claim for record, claim in zip(
+        hypothesis_rows, hypothesis_claims(store, before, hypothesis_rows), strict=True)}
     registry_rows = list(registry)
     prior_by_id: Mapping[str, Mapping[str, Any]] = {}
     if prior_analysis is not None:
@@ -823,7 +845,7 @@ def assemble_diagnosis_context(
     def build() -> tuple[dict[str, Any], str]:
         built = dict(blocks)
         built["registry_candidates"] = [_render_registry(record) for record in registry_rows]
-        built["prior_hypotheses"] = [_render_hypothesis(record) for record in hypothesis_rows]
+        built["prior_hypotheses"] = [_render_hypothesis(claims[(record.kind, record.id)]) for record in hypothesis_rows]
         built["repair_history"] = [_render_repair(record) for record in repairs]
         if mode == "full":
             built["history"] = [
