@@ -1,7 +1,7 @@
 // Cancel on a lesson's wait (lesson.step as a polled job): Cancel stops waiting at once and says what was kept; Continue
 // answers the kept step; an answer being checked keeps the answer; an opening that saved nothing says so; a failed step
 // is the outage it was; an older sidecar takes the step as one request. Server-shaped replies.
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { LessonStepJobDto, LessonViewDto } from "../api/dto";
 import { findJargon } from "../copy/denyList";
@@ -68,16 +68,20 @@ it("a step answers at once with its job, and its view is shown when the poll fin
   expect(screen.queryByTestId("lesson-cancel")).toBeNull();
 });
 
-it("Cancel stops waiting at once, keeps the reply and offers Continue, which answers the kept step", async () => {
+it("Cancel stops waiting at once, keeps the reply and, once the step has ended, offers Continue, which answers it", async () => {
   await resumed();
-  api.lessonStep.mockResolvedValueOnce(job({ requestId: "step_reply" }));
+  api.lessonStep.mockResolvedValueOnce(job({ requestId: "step_reply", keptInput: true }));
   await reply("Is the projection the closest point?");
+  // Kept by the sidecar: the words left the box and show in the thread.
   expect(screen.getByTestId("lesson-learner-sent").textContent).toContain("Is the projection the closest point?");
+  expect((screen.getByLabelText("Reply to the teacher") as HTMLTextAreaElement).value).toBe("");
   const kept = lesson({ awaitingTeacher: true, feed: [...lesson().feed,
-    { kind: "learner", text: "Is the projection the closest point?", checkRef: null }] });
+    { kind: "learner", text: "Is the projection the closest point?", checkRef: null, kept: true }] });
   api.lessonView.mockResolvedValue(kept);
+  api.lessonStepJob.mockResolvedValue(job({ requestId: "step_reply", status: "cancelled", done: true }));
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-cancel")); });
   expect(screen.queryByTestId("lesson-wait")).toBeNull();
+  await waitFor(() => expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy());
   const stopped = screen.getByTestId("lesson-stopped");
   expect(stopped.textContent).toContain("You stopped waiting. Your reply is kept; the teacher answers it when you continue.");
   expect(findJargon(stopped.textContent ?? "")).toEqual([]);
@@ -94,32 +98,105 @@ it("Cancel stops waiting at once, keeps the reply and offers Continue, which ans
   expect(screen.queryByTestId("lesson-stopped")).toBeNull();
 });
 
-it("Checking your answer… has Cancel too, and the answer is kept to submit again", async () => {
-  const check = { checkRef: "c1", question: "Project b = (2, 1) onto a = (1, 1).", form: "free", choices: [] };
-  await resumed(lesson({ openCheck: { ...check } as LessonViewDto["openCheck"], feed: [...lesson().feed,
-    { kind: "check", checkRef: "c1", node: "n1", question: check.question, form: "free", choices: [], unanchored: false }] }));
+const CHECK = { checkRef: "c1", question: "Project b = (2, 1) onto a = (1, 1).", form: "free" as const, choices: [] };
+const CHECK_ENTRY = { kind: "check" as const, checkRef: "c1", node: "n1", question: CHECK.question, form: "free" as const,
+                      choices: [], unanchored: false };
+
+it("Checking your answer… has Cancel too; the answer kept and not graded is graded as saved", async () => {
+  await resumed(lesson({ openCheck: { ...CHECK }, feed: [...lesson().feed, CHECK_ENTRY] }));
   fireEvent.click(screen.getByTestId("lesson-check-collapsed"));
   fireEvent.change(screen.getByLabelText("Your answer"), { target: { value: "t = 3/2" } });
-  api.lessonStep.mockResolvedValueOnce(job({ requestId: "step_check" }));
+  api.lessonStep.mockResolvedValueOnce(job({ requestId: "step_check", keptInput: true }));
   await act(async () => { fireEvent.click(screen.getByText("Submit answer")); });
   expect(screen.getByTestId("lesson-cancel")).toBeTruthy();
+  // The step ends ungraded: the lesson shows the answer it kept, still open.
+  api.lessonStepJob.mockResolvedValue(job({ requestId: "step_check", status: "cancelled", done: true }));
+  api.lessonView.mockResolvedValue(lesson({ openCheck: { ...CHECK, submitted: { answer: "t = 3/2" } },
+                                            feed: [...lesson().feed, CHECK_ENTRY] }));
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-cancel")); });
-  expect(screen.getByTestId("lesson-stopped").textContent)
-    .toBe("You stopped waiting. Your answer is kept; submit it again when you're ready.");
+  await waitFor(() => expect(screen.getByTestId("lesson-stopped").textContent)
+    .toBe("You stopped waiting. Your answer is kept."));
   expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
   expect((screen.getByLabelText("Your answer") as HTMLTextAreaElement).value).toBe("t = 3/2");
+  expect(Array.from(document.querySelectorAll("button.primary")).map((b) => b.textContent)).toEqual(["Grade my saved answer"]);
+});
+
+it("a grade that finished after Cancel shows the result and offers Continue, never submit again", async () => {
+  await resumed(lesson({ openCheck: { ...CHECK }, feed: [...lesson().feed, CHECK_ENTRY] }));
+  fireEvent.click(screen.getByTestId("lesson-check-collapsed"));
+  fireEvent.change(screen.getByLabelText("Your answer"), { target: { value: "t = 3/2" } });
+  api.lessonStep.mockResolvedValueOnce(job({ requestId: "step_grade", keptInput: true, sent: true }));
+  await act(async () => { fireEvent.click(screen.getByText("Submit answer")); });
+  // The grade's request was sent: it finishes in the background and closes the check; the teacher's turn is owed.
+  api.lessonStepJob.mockResolvedValue(job({ requestId: "step_grade", status: "cancelled", done: true, sent: true }));
+  api.lessonView.mockResolvedValue(lesson({ openCheck: null, awaitingTeacher: true, feed: [...lesson().feed, CHECK_ENTRY,
+    { kind: "learner", text: "t = 3/2", checkRef: "c1" },
+    { kind: "check_result", checkRef: "c1", result: "right", graderFeedback: "Right: t = 3/2." }] }));
+  await act(async () => { fireEvent.click(screen.getByTestId("lesson-cancel")); });
+  await waitFor(() => expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy());
+  expect(screen.getByTestId("lesson-stopped").textContent).not.toContain("submit it again");
+  expect(screen.queryByText("Submit answer")).toBeNull();
+  expect(screen.queryByText("Grade my saved answer")).toBeNull();
+  api.lessonStep.mockResolvedValueOnce(job({ status: "done", done: true, view: lesson() }));
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Continue" })); });
+  expect(api.lessonStep).toHaveBeenLastCalledWith(expect.objectContaining({ action: "resume", lessonId: "les1" }));
+});
+
+it("a reply the sidecar did not acknowledge stays in its box, and nothing says it was kept", async () => {
+  await resumed();
+  api.lessonStep.mockReturnValueOnce(new Promise(() => undefined));  // the start never answers
+  await reply("my words");
+  expect((screen.getByLabelText("Reply to the teacher") as HTMLTextAreaElement).value).toBe("my words");
+  expect(screen.queryByTestId("lesson-learner-sent")).toBeNull();
+});
+
+it("a reply started without its input kept, then cancelled, is back in the box and said not sent", async () => {
+  await resumed();
+  api.lessonStep.mockResolvedValueOnce(job({ requestId: "step_unkept", keptInput: false }));
+  await reply("not kept words");
+  expect((screen.getByLabelText("Reply to the teacher") as HTMLTextAreaElement).value).toBe("not kept words");
+  api.lessonStepJob.mockResolvedValue(job({ requestId: "step_unkept", status: "cancelled", done: true }));
+  await act(async () => { fireEvent.click(screen.getByTestId("lesson-cancel")); });
+  expect(screen.getByTestId("lesson-stopped").textContent).toContain("Your reply wasn't sent; it's still in the box.");
+  expect((screen.getByLabelText("Reply to the teacher") as HTMLTextAreaElement).value).toBe("not kept words");
+});
+
+it("a saved, ungraded answer is shown back in the fields on return, without overwriting newer edits", async () => {
+  await resumed(lesson({ openCheck: { ...CHECK, submitted: { answer: "t = 3/2", thinking: "projection formula", tap: 4 } },
+                         feed: [...lesson().feed, CHECK_ENTRY] }));
+  expect((screen.getByLabelText("Your answer") as HTMLTextAreaElement).value).toBe("t = 3/2");
+  expect((screen.getByLabelText("Your thinking (optional)") as HTMLTextAreaElement).value).toBe("projection formula");
+  expect(screen.getByText("Grade my saved answer")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Your answer"), { target: { value: "t = 1.5" } });
+  expect(screen.getByText("Submit answer")).toBeTruthy();
+});
+
+it("a resumed lesson whose other step still runs waits for it, reading again, and resumes nothing meanwhile", async () => {
+  vi.useFakeTimers();
+  api.lessonView.mockResolvedValueOnce(lesson({ working: true, awaitingTeacher: true }));
+  await act(async () => {
+    render(<LessonScreen entry={{ kind: "resume", lessonId: "les1" }} onClose={vi.fn()} onError={vi.fn()} />);
+  });
+  expect(api.lessonStep).not.toHaveBeenCalled();
+  api.lessonView.mockResolvedValueOnce(lesson({ working: false, awaitingTeacher: false,
+    feed: [...lesson().feed, { kind: "message", text: "Written by the step that ran.", choices: [] }] }));
+  await act(async () => { await vi.advanceTimersByTimeAsync(STEP_POLL_MS); });
+  expect(screen.getByText("Written by the step that ran.")).toBeTruthy();
+  expect(api.lessonStep).not.toHaveBeenCalled();
 });
 
 it("an opening cancelled before its lesson was saved says nothing was saved and offers to start it again", async () => {
   vi.useFakeTimers();
-  api.lessonStep.mockResolvedValueOnce(job({ requestId: "step_open", lessonId: null }));
+  // The step names the id its opening reserved; the lesson's own record says whether it was written.
+  api.lessonStep.mockResolvedValueOnce(job({ requestId: "step_open", lessonId: "les_reserved" }));
+  api.lessonView.mockRejectedValue({ code: "not_found", message: "Couldn’t find this lesson." });
   await act(async () => {
     render(<LessonScreen entry={{ kind: "open", entry: "learning_object", learningObjectIds: ["lo_dot"] }}
                          onClose={vi.fn()} onError={vi.fn()} />);
   });
   // The step ends a moment after the cancel; until then whether the lesson was saved isn't known.
-  api.lessonStepJob.mockResolvedValueOnce(job({ requestId: "step_open", lessonId: null }));
-  api.lessonStepJob.mockResolvedValue(job({ status: "cancelled", done: true, lessonId: null }));
+  api.lessonStepJob.mockResolvedValueOnce(job({ requestId: "step_open", lessonId: "les_reserved" }));
+  api.lessonStepJob.mockResolvedValue(job({ status: "cancelled", done: true, lessonId: "les_reserved" }));
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-cancel")); });
   expect(screen.getByTestId("lesson-stopped").textContent).toBe("You stopped waiting.");
   await act(async () => { await vi.advanceTimersByTimeAsync(STEP_POLL_MS * 2); });
@@ -132,7 +209,7 @@ it("an opening cancelled before its lesson was saved says nothing was saved and 
 
 it("an opening cancelled after its lesson was saved offers Continue on that lesson", async () => {
   vi.useFakeTimers();
-  api.lessonStep.mockResolvedValueOnce(job({ requestId: "step_open2", lessonId: null }));
+  api.lessonStep.mockResolvedValueOnce(job({ requestId: "step_open2", lessonId: "les1" }));
   await act(async () => {
     render(<LessonScreen entry={{ kind: "open", entry: "learning_object", learningObjectIds: ["lo_dot"] }}
                          onClose={vi.fn()} onError={vi.fn()} />);
@@ -173,7 +250,7 @@ it("a desk's lesson window has Cancel on its wait too", async () => {
   await act(async () => {
     render(<LessonView frame="window" entry={{ kind: "resume", lessonId: "les1" }} onError={vi.fn()} />);
   });
-  api.lessonStep.mockResolvedValueOnce(job({ requestId: "step_window" }));
+  api.lessonStep.mockResolvedValueOnce(job({ requestId: "step_window", keptInput: true }));
   await reply("go on");
   expect(api.lessonStep).toHaveBeenCalledWith(expect.objectContaining({ frame: "window", action: "reply" }));
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-cancel")); });

@@ -68,16 +68,16 @@ function deferred<T>() {
 // UX-22 (lesson-1 #20-24): after Send the learner's reply vanished from the screen for the 31 to 83 s the teacher
 // took to write ("I cannot see my own words"): the box was cleared and the thread shows a reply only once the turn
 // comes back with it.
-it("UX-22: a sent reply stays in the thread, marked as sent, while the teacher writes, and is shown once after", async () => {
+it("UX-22: a sent reply stays in its box until the sidecar acknowledges it, and is shown once after", async () => {
   await open(lesson());
   const turn = deferred<LessonViewDto>();
   api.lessonTurn.mockReturnValueOnce(turn.promise);
   fireEvent.change(screen.getByLabelText("Reply to the teacher"), { target: { value: "I see the projection but not why it's perpendicular." } });
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Send" })); });
-  expect((screen.getByLabelText("Reply to the teacher") as HTMLTextAreaElement).value).toBe("");
-  const sent = screen.getByTestId("lesson-learner-sent");
-  expect(sent.textContent).toContain("I see the projection but not why it's perpendicular.");
-  expect(sent.textContent).toContain("Sending…");
+  // A host that takes the step as one request acknowledges it only with its answer: until then the words stay typed.
+  expect((screen.getByLabelText("Reply to the teacher") as HTMLTextAreaElement).value)
+    .toBe("I see the projection but not why it's perpendicular.");
+  expect(screen.queryByTestId("lesson-learner-sent")).toBeNull();
   await act(async () => {
     turn.resolve(lesson({ feed: [
       { kind: "message", text: "Here is the map.", choices: [] },
@@ -87,6 +87,7 @@ it("UX-22: a sent reply stays in the thread, marked as sent, while the teacher w
   });
   expect(screen.queryByTestId("lesson-learner-sent")).toBeNull();
   expect(screen.getAllByText("I see the projection but not why it's perpendicular.")).toHaveLength(1);
+  expect((screen.getByLabelText("Reply to the teacher") as HTMLTextAreaElement).value).toBe("");
 });
 
 it("UX-22: a turn that fails puts the reply back in the box, so nothing typed is lost", async () => {

@@ -1631,6 +1631,9 @@ export interface PracticeSubmissionAcknowledgementDto {
 }
 
 export interface FeedbackBundle {
+  /** Set on an exam answer before its pool's release: only the learner's own submission is shown, and no help is
+   *  offered (absent from an older sidecar). A lesson's later check is never held here once answered. */
+  assessmentHold?: AssessmentHoldDto | null;
   version: number;
   attemptId: string;
   /** Daily-loop DL2: present only when this attempt answered a "Check once". */
@@ -10466,6 +10469,9 @@ export interface LessonStepJobDto {
   view: LessonViewDto | null;
   /** Cancelled after its request was sent, and the turn it wrote was kept. */
   kept: boolean;
+  /** The step's input (a reply, an answer) was kept when the step started, before anything else ran (absent from an
+   *  older sidecar: then nothing may be said to be kept). */
+  keptInput?: boolean;
   error: { code: string; message: string; retryable: boolean; details?: Record<string, unknown> } | null;
 }
 
@@ -10548,7 +10554,9 @@ export type LessonFeedEntryDto =
   | { kind: "check"; checkRef: string; node: string; question: string; form: "choices" | "free"; choices: string[];
       unanchored: boolean }
   /** `note`: "Saved. This answer wasn't graded." beside an answer the spending limit left ungraded. */
-  | { kind: "learner"; text: string; checkRef?: string | null; note?: string | null }
+  | { kind: "learner"; text: string; checkRef?: string | null; note?: string | null;
+      /** Kept and not yet sent to the teacher (a step stopped before it wrote it): Continue sends it. */
+      kept?: boolean }
   | { kind: "check_result"; checkRef: string; result: string; graderFeedback?: string | null; unanchored?: boolean;
       answerLabel?: string | null }
   /** Teacher TE2: a quick question as it was served, where it was (shown once answered, or in a review). */
@@ -10585,7 +10593,9 @@ export interface LessonViewDto {
   feed: LessonFeedEntryDto[];
   /** Position, never completion. */
   plan: Array<{ id: string; statement: string | null; position: "current" | "visited" | "upcoming" }>;
-  openCheck: { checkRef: string; question: string; form: "choices" | "free"; choices: string[] } | null;
+  openCheck: { checkRef: string; question: string; form: "choices" | "free"; choices: string[];
+               /** An answer saved and not graded yet (a step stopped before its grade): shown back in the fields. */
+               submitted?: LessonSubmittedDto | null } | null;
   openPrediction: { node: string; prompt: string; choices: string[] } | null;
   quickCheck: { learningObjectIds: string[] };
   /** Forecasts, receipts and routes: the inspector overlay only. */
@@ -10595,6 +10605,9 @@ export interface LessonViewDto {
   vaultChanged?: boolean;
   /** A recorded step (a reply saved before a restart) still waits for the teacher; Continue resumes it. */
   awaitingTeacher?: boolean;
+  /** Another step of this lesson is still running (one the learner stopped waiting for): this read wrote nothing, and
+   *  the screen waits for that step, reading again, rather than resuming it. */
+  working?: boolean;
   /** Teacher TE2-log: set while the episode log is on; the screen then reports its activity intervals. */
   activityLog?: boolean;
   /** Teacher TE2: set on a TE2 lesson. */
@@ -10617,6 +10630,16 @@ export interface LessonProbeDto {
   label: string;
   question?: string;
   teachAnyway: boolean;
+  /** An answer saved and not graded yet: shown back in the field. */
+  submitted?: LessonSubmittedDto | null;
+}
+
+/** An answer saved and not graded yet, as the lesson keeps it: the latest, and earlier different ones still kept. */
+export interface LessonSubmittedDto {
+  answer?: string | null;
+  thinking?: string | null;
+  tap?: number | null;
+  earlier?: string[];
 }
 
 /** Teacher TE2 (§11.5): what a typed goal needs, and what nothing in the learner's books covers yet. */
