@@ -48,105 +48,109 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py) |
-| Source lines | 529 |
+| Source lines | 558 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `canonical(value: Any) -> str` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 76)
-- `sha256(text: str) -> str` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 80)
-- `payload_hash(content_json: Any, content_text: Any) -> str` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 84) — A stored router payload's ``content_hash`` (``router.plan_log``; the card's hash in ``router.card`` is the same function): the sha256 of ``{"json", "text"}``.
-- `dispatched(payload: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 91) — The bytes a router payload stands for: its text, else its JSON body, canonical.
-- `card_sections(card: Mapping[str, Any]) -> dict[str, list[Any]]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 121) — The Decider card's rows by section: every top-level list; the learning objects (keyed by topic); each list under ``evidence_sections`` and each list one level inside a section that is a mapping (the Reader's); every topic's rows of a topic-keyed list (``confidence_7d``) as one s…
-- `card_inventory(offered: Mapping[str, int], kept: Mapping[str, Any], *, events: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 145) — The Decider card builder's account (``router.card.build_card``): per section the rows offered to the builder (``offered``: :func:`card_sections` counts of its inputs before trimming), kept (``kept``: the card), removed (their difference) and whether the section was removed whole…
-- `text_blocks(text: str) -> dict[str, int]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 167) — The dispatched state's text blocks: each ``# heading``'s non-empty lines, in order (a repeated heading is numbered).
-- `policy_card_inputs(state: Mapping[str, Any], *, card: Any) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 208) — The action model's card on the objective block path (``daily_plan.objective_card.decision_card``'s frozen state): each history section's rows, the byte limit's cuts (``left_out``, oldest first within a section) and the sections whose source query reached its row limit.
-- `call_inputs(name: str, result: Any, *, card: Mapping[str, Any] | None, llm_card: Mapping[str, Any] | None=None, extra: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 229) — What one routed model call's packet records, computed after the decision took its answers and before the block's write: its dispatch, its inventory and its payloads' hashes.
-- `dispatch(result: Any) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 283) — What reached the transport, from the call's own attempts (``ComponentResult.attempts``): never inferred from a prepared request.
-- `packet_id(answer_id: str) -> str` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 313) — A packet's id, derived from its model answer's: no draw from the decision records' id stream.
-- `router_packet(answer: DecisionRecord, router: Mapping[str, Any], *, cutoff: Mapping[str, Any]) -> DecisionRecord | None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 319) — The ``packet`` record under one written ``model_answer`` (``answer.id`` set), from the call's inputs the decision's record carries (``packet_inputs``, :func:`call_inputs`).
-- `router_cutoff() -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 352) — The cutoff the router's two models read under: the learner's evidence as it stands at the decision (spec §5.2, ``Cutoff.current()`` at the decision's commit version), named by its preset and its serialization's hash (the same for every decision, so computed once).
-- `write_with_packets(connection: Any, records: Iterable[DecisionRecord], router: Mapping[str, Any] | None, *, cutoff: Mapping[str, Any] | None=None) -> None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 360) — Write ``records`` in order (each with the id it was given or the next of the stream, as before) and, after each routed model answer, its packet.
-- `as_recorded(connection: Any, decision_id: str, *, retention_days: int | None=None, now: datetime | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 465) — What a recorded decision was shown, with each payload's state (module docstring).
+- `canonical(value: Any) -> str` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 88)
+- `sha256(text: str) -> str` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 92)
+- `payload_hash(content_json: Any, content_text: Any) -> str` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 96) — A stored router payload's ``content_hash`` (``router.plan_log``; the card's hash in ``router.card`` is the same function): the sha256 of ``{"json", "text"}``.
+- `prepared_text(payload: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 103) — The bytes a router payload stands for: its text, else its JSON body, canonical.
+- `card_sections(card: Mapping[str, Any]) -> dict[str, list[tuple[str | None, Any]]]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 134) — The Decider card's rows by section, each as ``(key, row)``: every top-level list (no key: the row names itself); the learning objects, keyed by their topic id (their rows carry none); each list under ``evidence_sections`` and each list one level inside a section that is a mappin…
+- `card_inventory(offered: Mapping[str, int], kept: Mapping[str, Any], *, events: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 159) — The Decider card builder's account (``router.card.build_card``): per section the rows offered to the builder (``offered``: :func:`card_sections` counts of its inputs before trimming), kept (``kept``: the card), removed (their difference) and whether the section was removed whole…
+- `text_blocks(text: str) -> dict[str, int]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 181) — The prepared state's text blocks: each ``# heading``'s non-empty lines, in order (a repeated heading is numbered).
+- `policy_card_inputs(state: Mapping[str, Any], *, card: Any) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 222) — The action model's card on the objective block path (``daily_plan.objective_card.decision_card``'s frozen state): each history section's rows, the byte limit's cuts (``left_out``, oldest first within a section) and the sections whose source query reached its row limit.
+- `call_inputs(name: str, result: Any, *, card: Mapping[str, Any] | None, llm_card: Mapping[str, Any] | None=None, extra: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 243) — What one routed model call's packet records, computed after the decision took its answers and before the block's write: its operations, its inventory and its payloads' hashes.
+- `operations(result: Any) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 297) — What the router layer knows of a call, from its own operations (``ComponentResult.operations``): never what a provider sent.
+- `packet_id(parent_id: str, call: str | None=None) -> str` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 328) — A packet's id, derived from its parent record's: ``<answer id>:packet`` under a model answer (one call each), ``<gate id>:packet:<call>`` under a record that holds both calls.
+- `router_packet(parent: DecisionRecord, router: Mapping[str, Any], *, cutoff: Mapping[str, Any], call: str | None=None) -> DecisionRecord | None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 335) — The ``packet`` record of one routed model call under its written parent (``parent.id`` set), from the call's inputs the decision's record carries (``packet_inputs``, :func:`call_inputs`).
+- `router_cutoff() -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 370) — The cutoff the router's two models read under: the learner's evidence as it stands at the decision (spec §5.2, ``Cutoff.current()`` at the decision's commit version), named by its preset and its serialization's hash (the same for every decision, so computed once).
+- `write_with_packets(connection: Any, records: Iterable[DecisionRecord], router: Mapping[str, Any] | None) -> None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 388) — Write ``records`` in order (each with the id it was given or the next of the stream, as before) and, after each routed model answer, its packet.
+- `write_under(connection: Any, parent: DecisionRecord, router: Mapping[str, Any] | None) -> None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 400) — Each routed call's packet under a written record that holds the decision's calls together (a workflow follow-up's ``followup_gate``, which writes no model answers), after it; logged and dropped on failure.
+- `as_recorded(connection: Any, decision_id: str, *, retention_days: int | None=None, now: datetime | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 493) — What a recorded decision was shown, with each payload's state (module docstring).
 
 ### Module constants
 
-- `KIND` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 47)
-- `MANIFEST_VERSION` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 48)
-- `EXACT` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 50)
-- `PRUNED` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 51)
-- `MISSING` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 52)
-- `NOT_SENT` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 53)
-- `STATES` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 54)
-- `PREPARED` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 56)
-- `REFUSED` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 57)
-- `DISPATCHED` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 58)
-- `ANSWERED` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 59)
-- `ANSWERED_LATE` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 60)
-- `UNKNOWN` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 61)
-- `DISPATCH_STATES` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 62)
-- `ROUTER_PAYLOADS` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 64)
-- `ROUTER_DECISIONS` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 65)
-- `CAPTURES` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 66)
-- `_ROW_IDS` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 69)
-- `_PRUNED_FACTS` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 71)
-- `_KEYED_LISTS` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 73)
+- `KIND` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 55)
+- `MANIFEST_VERSION` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 56)
+- `STORED` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 59)
+- `PREPARED` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 60)
+- `PRUNED` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 61)
+- `MISSING` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 62)
+- `NOT_SENT` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 63)
+- `UNKNOWN` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 64)
+- `NO_ANSWER` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 65)
+- `STATES` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 66)
+- `NOT_ATTEMPTED` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 69)
+- `ATTEMPTED` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 70)
+- `OPERATION_STATES` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 71)
+- `CAVEAT` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 73)
+- `NOT_OBSERVED` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 74)
+- `ROUTER_PAYLOADS` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 76)
+- `ROUTER_DECISIONS` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 77)
+- `CAPTURES` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 78)
+- `_ROW_IDS` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 81)
+- `_PRUNED_FACTS` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 83)
+- `_KEYED_LISTS` ([src/learnloop/db/stores/packets.py](../../../../../../../src/learnloop/db/stores/packets.py), line 85)
 
 ### Explicit exports
 
 `__all__` declares:
 
-- `ANSWERED`
-- `ANSWERED_LATE`
+- `ATTEMPTED`
 - `CAPTURES`
-- `DISPATCHED`
-- `DISPATCH_STATES`
-- `EXACT`
+- `CAVEAT`
 - `KIND`
 - `MANIFEST_VERSION`
 - `MISSING`
+- `NOT_ATTEMPTED`
+- `NOT_OBSERVED`
 - `NOT_SENT`
+- `NO_ANSWER`
+- `OPERATION_STATES`
 - `PREPARED`
 - `PRUNED`
-- `REFUSED`
 - `ROUTER_DECISIONS`
 - `ROUTER_PAYLOADS`
 - `STATES`
+- `STORED`
 - `UNKNOWN`
 - `as_recorded`
 - `call_inputs`
 - `canonical`
 - `card_inventory`
 - `card_sections`
-- `dispatch`
-- `dispatched`
+- `operations`
 - `packet_id`
 - `payload_hash`
 - `policy_card_inputs`
+- `prepared_text`
 - `router_cutoff`
 - `router_packet`
 - `sha256`
 - `text_blocks`
+- `write_under`
 - `write_with_packets`
 
 ## Internal implementation anchors
 
-- `_digest(text: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 98)
-- `_row_id(row: Any) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 102)
-- `_kept_rows(rows: Sequence[Any]) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 110)
-- `_name(path: str) -> str` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 114)
-- `_state_of(payload: Mapping[str, Any] | None) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 184) — The state text a request carried: the prompt itself, or the longest string in a JSON body (the Decider's body carries the state among its fields).
-- `_router_cutoff() -> tuple[tuple[str, str], ...]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 345)
-- `_with_id(record: DecisionRecord, record_id: str) -> DecisionRecord` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 381)
-- `_decode(raw: Any, default: Any) -> Any` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 390)
-- `_records(connection: Any, decision_id: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 397) — The packet records of ``decision_id``: a packet record itself, the children of a record (a ``model_answer``), the grandchildren of a ``plan_block`` or ``plan_interrupt``, or every packet hanging from a router decision row.
-- `_older_than(created_at: Any, retention_days: int | None, now: datetime | None) -> bool` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 411)
-- `_stored(connection: Any, decision: str | None, kind: str) -> tuple[Any, ...] | None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 423)
-- `_bytes_state(connection: Any, decision: str | None, recorded: Mapping[str, Any], *, old: bool) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 431) — Whether the bytes a manifest names are still stored and are the ones it hashed.
-- `_request_state(connection: Any, decision: str | None, core: Mapping[str, Any], *, old: bool) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 444)
-- `_captures(connection: Any, decision_id: str) -> list[str]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 500) — The diagnosis family's frozen captures of ``decision_id``: the id itself when it is one, else those the decision's text writes speak through (a diagnosis record's ``attempt_diagnoses`` row).
+- `_digest(text: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 110)
+- `_row_id(row: Any) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 114)
+- `_kept_rows(rows: Sequence[tuple[str | None, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 122)
+- `_name(path: str) -> str` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 127)
+- `_state_of(payload: Mapping[str, Any] | None) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 198) — The state text a request carried: the prompt itself, or the longest string in a JSON body (the Decider's body carries the state among its fields).
+- `_router_cutoff() -> tuple[tuple[str, str], ...]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 363)
+- `_write_packet(connection: Any, parent: DecisionRecord, router: Mapping[str, Any], call: str | None) -> None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 378)
+- `_decode(raw: Any, default: Any) -> Any` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 412)
+- `_records(connection: Any, decision_id: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 419) — The packet records of ``decision_id``: a packet record itself, the children of a record (a ``model_answer`` or a gate record), the grandchildren of a ``plan_block`` or ``plan_interrupt``, or every packet hanging from a router decision row.
+- `_older_than(created_at: Any, retention_days: int | None, now: datetime | None) -> bool` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 434)
+- `_stored(connection: Any, decision: str | None, kind: str) -> tuple[Any, ...] | None` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 446)
+- `_bytes_state(connection: Any, decision: str | None, recorded: Mapping[str, Any], *, old: bool, present: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 454) — Whether the bytes a manifest names are still stored and are the ones it hashed (``present`` when they are).
+- `_request_state(connection: Any, decision: str | None, core: Mapping[str, Any], *, old: bool) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 468)
+- `_captures(connection: Any, decision_id: str) -> list[str]` ([source](../../../../../../../src/learnloop/db/stores/packets.py), line 529) — The diagnosis family's frozen captures of ``decision_id``: the id itself when it is one, else those the decision's text writes speak through (a diagnosis record's ``attempt_diagnoses`` row).
 
 ## Who imports or calls it
 
@@ -155,6 +159,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 - [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]] — imports `module`; statically calls `write_with_packets`
 - [[Reference/Modules/learnloop/daily_plan/router_chooser|learnloop.daily_plan.router_chooser]] — imports `call_inputs`, `policy_card_inputs`; statically calls `call_inputs`, `policy_card_inputs`
+- [[Reference/Modules/learnloop/followup_run/router|learnloop.followup_run.router]] — imports `module`; statically calls `write_under`
 - [[Reference/Modules/learnloop/router/card|learnloop.router.card]] — imports `card_inventory`, `card_sections`; statically calls `card_inventory`, `card_sections`
 - [[Reference/Modules/learnloop/scheduling/router_forecasts|learnloop.scheduling.router_forecasts]] — imports `module`
 
@@ -178,18 +183,27 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]], [[Reference/Modules/learnloop/daily_plan/router_chooser|learnloop.daily_plan.router_chooser]], [[Reference/Modules/learnloop/router/card|learnloop.router.card]], [[Reference/Modules/learnloop/scheduling/router_forecasts|learnloop.scheduling.router_forecasts]].
+Static participation evidence comes from [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]], [[Reference/Modules/learnloop/daily_plan/router_chooser|learnloop.daily_plan.router_chooser]], [[Reference/Modules/learnloop/followup_run/router|learnloop.followup_run.router]], [[Reference/Modules/learnloop/router/card|learnloop.router.card]], [[Reference/Modules/learnloop/scheduling/router_forecasts|learnloop.scheduling.router_forecasts]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
+- [tests/test_ep2_packet_claims.py](../../../../../../../tests/test_ep2_packet_claims.py) — direct import
+  - `test_a_call_still_out_at_the_decision_reads_attempted_and_pending_never_not_sent`
+  - `test_a_chat_answer_the_provider_could_not_repair_claims_nothing_sent_or_exact`
+  - `test_a_decider_input_limit_rejection_reads_attempted_and_failed_with_no_sent_claim`
+  - `test_a_learning_objects_inventory_row_carries_its_key`
+  - `test_an_answered_call_claims_its_prepared_prompt_never_an_exact_one`
+  - `test_only_a_refusal_before_any_operation_reads_not_sent`
+  - `test_the_workflow_followup_persists_its_packets_under_its_gate_record`
+  - `test_the_workflow_followups_packets_move_no_other_record`
 - [tests/test_ep2_packet_manifests.py](../../../../../../../tests/test_ep2_packet_manifests.py) — direct import
-  - `test_a_corrected_answer_names_the_attempt_that_produced_it`
+  - `test_a_corrected_answer_names_the_operation_that_produced_it`
   - `test_a_diagnosis_input_reads_through_its_capture_with_no_second_record`
   - `test_a_packet_that_cannot_be_built_never_fails_the_learners_action`
-  - `test_a_refused_call_reads_not_sent_and_keeps_its_prepared_request`
-  - `test_as_recorded_reads_every_payload_exact_and_unchanged_by_later_corrections`
+  - `test_a_refusal_before_any_operation_reads_not_sent_and_one_inside_does_not`
+  - `test_as_recorded_reads_every_payload_and_is_unchanged_by_later_corrections`
   - `test_each_routed_model_call_records_what_it_was_shown_under_the_answer_it_fed`
   - `test_retention_prunes_only_bytes_and_the_manifest_core_stays`
 

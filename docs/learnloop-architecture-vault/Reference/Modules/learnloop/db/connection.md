@@ -565,9 +565,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_e0_review_round1.py](../../../../../../tests/test_e0_review_round1.py) — direct import
   - `test_f1_service_copy_preparation_never_sends_protected_text`
 - [tests/test_embedding_store.py](../../../../../../tests/test_embedding_store.py) — direct import
+- [tests/test_ep2_packet_claims.py](../../../../../../tests/test_ep2_packet_claims.py) — direct import
 - [tests/test_ep2_packet_manifests.py](../../../../../../tests/test_ep2_packet_manifests.py) — direct import
   - `test_a_diagnosis_input_reads_through_its_capture_with_no_second_record`
-  - `test_as_recorded_reads_every_payload_exact_and_unchanged_by_later_corrections`
+  - `test_as_recorded_reads_every_payload_and_is_unchanged_by_later_corrections`
   - `test_retention_prunes_only_bytes_and_the_manifest_core_stays`
   - `test_the_router_trace_forecasts_read_as_snapshots_linked_to_the_manifest`
 - [tests/test_epp_prediction_snapshots.py](../../../../../../tests/test_epp_prediction_snapshots.py) — direct import

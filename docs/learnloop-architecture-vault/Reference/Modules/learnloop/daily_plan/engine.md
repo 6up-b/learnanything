@@ -704,6 +704,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_keyed_pick_of_a_due_check_the_plan_does_not_hold_is_a_one_item_block_and_answers_it`
   - `test_a_keyed_pick_of_a_planned_due_check_serves_the_check_once_and_its_answer_satisfies_it`
   - `test_a_keyed_pick_of_an_item_a_waiting_check_holds_is_served_and_answers_nothing`
+- [tests/test_ep2_packet_claims.py](../../../../../../tests/test_ep2_packet_claims.py) — direct import
+  - `test_a_call_still_out_at_the_decision_reads_attempted_and_pending_never_not_sent`
 - [tests/test_epp_repeat_receipts.py](../../../../../../tests/test_epp_repeat_receipts.py) — direct import
   - `test_a_reopened_presentation_records_nothing_again`
 - [tests/test_evsi_staged_binding.py](../../../../../../tests/test_evsi_staged_binding.py) — direct import

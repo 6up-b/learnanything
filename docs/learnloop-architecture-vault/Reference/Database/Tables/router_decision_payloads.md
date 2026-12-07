@@ -107,6 +107,7 @@ None found by exact static reference scan.
 - `tests/router_card_helpers.py`
 - `tests/router_mixture_helpers.py`
 - `tests/test_data_capture_a5_not_ready_floor.py`
+- `tests/test_ep2_packet_claims.py`
 - `tests/test_ep2_packet_manifests.py`
 - `tests/test_ep2_route_requests.py`
 - `tests/test_router_card.py`
