@@ -186,8 +186,8 @@ def partial_present(connection: sqlite3.Connection) -> bool:
 def insert_partial_receipt(connection: sqlite3.Connection, *, lesson_id: str, seq: int, version: str,
                            session_ended_at: str, receipt: Mapping[str, Any], algorithm_version: str,
                            created_at: str) -> bool:
-    """One session end's partial receipt; False when the lesson's receipt for that ``seq`` exists (another reader
-    noticed the same end first: the table's UNIQUE key)."""
+    """One boundary's partial receipt; False when the lesson's receipt for that ``seq`` exists (another boundary at
+    the same turn wrote it first: the table's UNIQUE key)."""
 
     cursor = connection.execute(
         "INSERT OR IGNORE INTO lesson_partial_receipts(id, lesson_id, seq, receipt_version, session_ended_at, "

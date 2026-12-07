@@ -240,8 +240,8 @@ def commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequen
 
     Teacher v2 TE8a: ``fixed`` maps the landed nodes a partial receipt already committed to their entries there (the
     vault item each holds, :func:`held_item`): they keep their allocation, commit nothing here, and their LOs still
-    count for the transfer check. ``dated_from``: the instant the checks are dated from (a partial receipt's session end;
-    default now). ``with_transfer=False`` commits no transfer check (a partial receipt: the lesson's one transfer check is
+    count for the transfer check. ``dated_from``: the instant the checks are dated from (a partial receipt's: the lesson's
+    last activity; default now). ``with_transfer=False`` commits no transfer check (a partial receipt: the lesson's one transfer check is
     its close's)."""
 
     from learnloop.curriculum import commitments as C

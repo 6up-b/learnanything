@@ -4,14 +4,13 @@
 -- Numbered 282 on its branch: 281 is claimed by a branch that lands before this one (the migration runner has no
 -- contiguity rule, so the gap is harmless until that branch lands).
 --
--- lesson_partial_receipts (RECEIPT, append-only, new): one row per session end of a lesson still open, written when
--- a reader first notices that the session ended (its app session recorded an end, or its last journalled activity
--- fell on an earlier local day), and only when a node landed since the lesson's previous partial receipt. It records
--- the nodes landed in that session and the delayed retention checks committed for them then; a later close
--- supersedes the receipt's open nodes, never its landed ones. ``seq`` is the lesson's last journalled turn at the
--- session's end (lesson_turns.seq), so two readers noticing the same end write one row (UNIQUE). AD reads its nodes
--- through its material view (READING, as lesson_receipts is); nothing replays it and it has no replayer. Written only
--- at the open-lessons tag and later, so its inserts join the writer fence (migration 275's rule).
+-- lesson_partial_receipts (RECEIPT, append-only, new): one row per desktop boundary (session start or end, the vault's
+-- opening, the day's first plan) at which a lesson still open had landed a node no earlier partial receipt recorded.
+-- It records those nodes and the delayed retention checks committed for them then, dated from the lesson's last
+-- activity (session_ended_at); the close commits only the nodes landed since and re-lists these. ``seq`` is the
+-- lesson's last journalled turn (lesson_turns.seq), so two boundaries at one turn write one row (UNIQUE). AD reads its
+-- nodes through its material view (READING, as lesson_receipts is); nothing replays it and it has no replayer. Written
+-- only at the open-lessons tag and later, so its inserts join the writer fence (migration 275's rule).
 CREATE TABLE lesson_partial_receipts (
   id TEXT PRIMARY KEY,
   lesson_id TEXT NOT NULL REFERENCES lessons(id),

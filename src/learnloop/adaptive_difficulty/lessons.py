@@ -35,7 +35,7 @@ from learnloop.reading_sources import ListedEvent, ReadingMap, source_stamp
 from learnloop.adaptive_difficulty import priors as P
 
 SOURCE_TABLE = "lesson_receipts"
-#: Teacher v2 TE8a: an open lesson's partial receipt at a session's end (the nodes that session finished).
+#: Teacher v2 TE8a: an open lesson's partial receipt at a desktop boundary (the nodes finished since its last one).
 PARTIAL_SOURCE_TABLE = "lesson_partial_receipts"
 
 
@@ -62,7 +62,7 @@ def lesson_events(connection: Any, reading_map: ReadingMap, upper: str, *, view:
     unavailable: fail closed).
 
     Teacher v2 TE8a (spec_teacher_v2 §8.3 D): a lesson left open writes a partial receipt
-    (:data:`PARTIAL_SOURCE_TABLE`) at each session's end with the nodes landed in it, read here oldest first. A node is
+    (:data:`PARTIAL_SOURCE_TABLE`) at each desktop boundary with the nodes landed since, read here oldest first. A node is
     one opportunity per lesson whichever receipt names it first: a node a partial receipt recorded is never listed
     again from a later partial receipt or from the lesson's final receipt, which lists it too. So a lesson resumed
     and finished doses each node once, at the time the first receipt made it known. Without partial receipts (below
