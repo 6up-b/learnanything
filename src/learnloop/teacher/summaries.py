@@ -1,5 +1,5 @@
-"""Reader workbench RD9a (spec §11.1, §12.5): what a lesson window's tab, the path view's Teacher lesson row and the
-Lessons place say about a lesson, read from what the lesson recorded. No model call and no write.
+"""Reader workbench RD9a (spec §11.1, §12.5): what a lesson window's tab and the path view's Teacher lesson row say
+about a lesson, read from what the lesson recorded. No model call and no write.
 
 A tab reads "Teacher lesson · <topic>" and "made <date> from your <what>"; ``made_from`` names the <what> from the
 lesson's own record: a Reader selection, a diagnostic check (the open turn names its episode), a typed question
@@ -12,7 +12,6 @@ from collections.abc import Sequence
 from typing import Any, Literal
 
 from learnloop.db.stores import lessons as store
-from learnloop.teacher.service import whereabouts
 
 MadeFrom = Literal["selection", "check", "question", "suggestion", "topic"]
 
@@ -60,8 +59,6 @@ def lesson_summaries(vault: Any, repository: Any, *, lesson_ids: Sequence[str] |
         los = list(lesson.get("learning_object_ids") or [])
         titles = [vault.learning_objects[lo].title for lo in los if lo in vault.learning_objects]
         out.append({
-            # Where it is: its last use, its step, and a finished lesson's later cold checks (``whereabouts``).
-            **whereabouts(vault, repository, str(lesson["id"])),
             "lesson_id": str(lesson["id"]),
             "title": ", ".join(titles) or str(lesson.get("goal_text") or ""),
             "goal": lesson.get("goal_text"),

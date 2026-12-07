@@ -521,8 +521,9 @@ def lesson_open_lessons(ctx: SidecarContext, params: LessonOpenLessonsInput) -> 
 
 @method("lesson.list", LessonListInput)
 def lesson_list(ctx: SidecarContext, params: LessonListInput) -> dict[str, Any]:
-    """Reader workbench RD9a: lesson summaries for the lesson windows' tabs and the path view (no model call, nothing
-    written), each with its additions pad when one exists. Empty with lessons off, as Today's open lessons are."""
+    """Reader workbench RD9a: lesson summaries for the lesson windows' tabs, the path view and the Lessons place (no
+    model call, nothing written), each with where it is and its additions pad when one exists. Empty with lessons off,
+    as Today's open lessons are."""
 
     from learnloop.db.stores import pad_reads
     from learnloop.teacher.summaries import lesson_summaries
@@ -530,8 +531,11 @@ def lesson_list(ctx: SidecarContext, params: LessonListInput) -> dict[str, Any]:
     vault, repository = ctx.require_vault()
     if not S.lessons_active(vault):
         return versioned({"lessons": []})
-    lessons = lesson_summaries(vault, repository, lesson_ids=params.lesson_ids,
-                               learning_object_ids=params.learning_object_ids)
+    # Each with where it is (the Lessons place): its last use, its step and a finished lesson's later cold checks. Read
+    # here, not in the summaries, which reach no teacher service (the notes' import fence).
+    lessons = [{**lesson, **S.whereabouts(vault, repository, lesson["lesson_id"])}
+               for lesson in lesson_summaries(vault, repository, lesson_ids=params.lesson_ids,
+                                              learning_object_ids=params.learning_object_ids)]
     with repository.connection() as connection:
         pads = pad_reads.lesson_additions_pads(connection, [lesson["lesson_id"] for lesson in lessons])
     for lesson in lessons:
