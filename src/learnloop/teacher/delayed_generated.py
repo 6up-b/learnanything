@@ -260,11 +260,17 @@ def screen(item: Any, exposure: Exposure) -> tuple[str | None, dict[str, Any]]:
 
 
 def screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, exposure: Exposure, due: str,
-                      dated_by: Any = None, clock: Clock | None = None, screened_until: str | None = None) -> str:
+                      dated_by: Any = None, clock: Clock | None = None, screened_until: str | None = None,
+                      snapshot_seq: int | None = None) -> str:
     """Screen the admitted question, read from its seal (this screen is one of the sealed store's three readers); on a
     pass its Check once commitment and ``ready``, else the check is ``missing`` with the gate and the question stays
     sealed for good (only a ``ready`` check is ever served). Returns the state. ``screened_until``: :func:`at_close`'s
-    (a lesson still open, screened against what it displayed by a partial receipt's session end)."""
+    (a lesson still open, screened against everything it displayed by then).
+
+    ``snapshot_seq`` (TE8a: the job screening from a partial receipt's inputs): the screen runs only while the lesson,
+    read under the write lock, is open with no turn after that one, so ``exposure`` is everything it displayed up to the
+    moment the question becomes ready; otherwise the question stays admitted and the lesson's own process screens it
+    against all of its displays (``teacher.service.settle_partial_checks``)."""
 
     with repository.atomic():
         # Read again under the write lock: a caller's check may be stale (a job retried across the close read it as
@@ -272,8 +278,24 @@ def screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, expos
         current = check_of(repository, check.lesson_id, check.node_id, check.purpose)
         if current is None or {READY, MISSING, EXPOSED} & set(current.events):
             return current.recorded_state()[0] if current is not None else MISSING
+        if snapshot_seq is not None:
+            if _shown_since(repository, check.lesson_id, snapshot_seq):
+                return current.recorded_state()[0]
+            from learnloop.clock import utc_now_iso
+
+            # The lesson's later displays count as this check's exposure from the moment it is screened.
+            screened_until = screened_until or utc_now_iso(clock)
         return _screen_and_commit(vault, repository, current, exposure=exposure, due=due, dated_by=dated_by,
                                   clock=clock, screened_until=screened_until)
+
+
+def _shown_since(repository: Any, lesson_id: str, seq: int) -> bool:
+    """Whether the lesson is closed, or has a turn after ``seq`` (it may have shown something the inputs never saw)."""
+
+    with repository.connection() as connection:
+        lesson = store.lesson(connection, lesson_id)
+        row = connection.execute("SELECT MAX(seq) FROM lesson_turns WHERE lesson_id = ?", (lesson_id,)).fetchone()
+    return lesson is None or lesson.get("closed_at") is not None or int(row[0] or 0) > int(seq)
 
 
 def _screened(screened_until: str | None) -> dict[str, str]:
@@ -373,14 +395,15 @@ def receipt_entry(repository: Any, lesson_id: str, node_id: str) -> dict[str, An
 
 def partial_entry(repository: Any, lesson_id: str, node_id: str) -> tuple[dict[str, Any], dict[str, Any]] | None:
     """Teacher v2 TE8a: an open lesson's partial receipt that committed the node's retention check, and its entry with
-    ``screened_until`` (the receipt's session end, :func:`at_close`); None when no partial receipt committed it."""
+    ``snapshot_seq``: the lesson's last turn the receipt's screen inputs saw (:func:`screen_and_commit` screens from them
+    only while the lesson has shown nothing since); None when no partial receipt committed it."""
 
     with repository.connection() as connection:
         partials = store.partial_receipts(connection, lesson_id)
     for partial in partials:
         for entry in partial["receipt"].get("delayed_checks") or ():
             if entry.get("purpose") == PURPOSE and str(entry.get("node_id")) == str(node_id):
-                return partial["receipt"], {**entry, "screened_until": partial["session_ended_at"]}
+                return partial["receipt"], {**entry, "snapshot_seq": int(partial["seq"])}
     return None
 
 

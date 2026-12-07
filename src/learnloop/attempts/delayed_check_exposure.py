@@ -85,10 +85,17 @@ def topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, le
         if not verdict.admissible:
             return ANSWER_SHOWN_SINCE
     with repository.connection() as connection:
-        retaught = connection.execute(
-            "SELECT 1 FROM lesson_checks WHERE learning_object_id = ? AND lesson_id != ? AND created_at > ? "
-            "AND created_at <= ? LIMIT 1",
-            (learning_object_id, lesson_id, since, now)).fetchone()
+        if screened_until is None:
+            retaught = connection.execute(
+                "SELECT 1 FROM lesson_checks WHERE learning_object_id = ? AND lesson_id != ? AND created_at > ? "
+                "AND created_at <= ? LIMIT 1",
+                (learning_object_id, lesson_id, since, now)).fetchone()
+        else:
+            # TE8a: the committing lesson's own inline checks after the screen teach the topic again, as another's do.
+            retaught = connection.execute(
+                "SELECT 1 FROM lesson_checks WHERE learning_object_id = ? AND created_at > ? AND created_at <= ? "
+                "AND (lesson_id != ? OR created_at > ?) LIMIT 1",
+                (learning_object_id, since, now, lesson_id, str(screened_until))).fetchone()
     return RETAUGHT_SINCE if retaught else None
 
 
