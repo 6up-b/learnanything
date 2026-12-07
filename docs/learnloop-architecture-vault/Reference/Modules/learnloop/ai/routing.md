@@ -227,6 +227,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/lesson_step_helpers.py](../../../../../../tests/lesson_step_helpers.py) — direct import
 - [tests/mcp_world.py](../../../../../../tests/mcp_world.py) — direct import
 - [tests/plan_first_transport_offer_grants_helpers.py](../../../../../../tests/plan_first_transport_offer_grants_helpers.py) — direct import
 - [tests/plan_first_transport_paid_roles_helpers.py](../../../../../../tests/plan_first_transport_paid_roles_helpers.py) — direct import
@@ -289,7 +290,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_llm_judge_runs_on_the_subscription_route_by_default`
 - [tests/test_knowledge_map_text_neighbors.py](../../../../../../tests/test_knowledge_map_text_neighbors.py) — direct import
   - `test_render_never_calls_a_model_or_writes`
-- [tests/test_lesson_step_jobs.py](../../../../../../tests/test_lesson_step_jobs.py) — direct import
 - [tests/test_one_ai_ok.py](../../../../../../tests/test_one_ai_ok.py) — direct import
   - `test_a_fallback_provider_is_held_to_the_same_ok`
 - [tests/test_openai_embedding_client.py](../../../../../../tests/test_openai_embedding_client.py) — direct import

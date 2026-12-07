@@ -158,6 +158,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_k1_unreadable_adapters.py](../../../../../tests/test_k1_unreadable_adapters.py) — direct import
   - `test_a_method_that_reads_no_exam_material_is_unaffected`
   - `test_the_sidecar_answers_a_typed_error_where_exam_material_is_read`
+- [tests/test_lesson_one_worker.py](../../../../../tests/test_lesson_one_worker.py) — direct import
+  - `test_a_lesson_poll_relays_the_failed_routes_fallback_offer_through_the_response_wrapper`
 - [tests/test_one_ai_ok.py](../../../../../tests/test_one_ai_ok.py) — direct import
   - `test_an_unchecked_model_call_in_any_rpc_answers_waiting_for_ok`
 - [tests/test_plan_first_transport.py](../../../../../tests/test_plan_first_transport.py) — direct import

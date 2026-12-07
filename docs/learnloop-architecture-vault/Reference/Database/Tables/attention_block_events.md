@@ -132,7 +132,7 @@ None found by exact static reference scan.
 - `tests/test_grade_application_core.py`
 - `tests/test_ih2_one_open_offer.py`
 - `tests/test_ih3_phone_host.py`
-- `tests/test_ih6_workbench_open_item.py`
+- `tests/test_ih3_teach_me_this.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

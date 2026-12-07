@@ -177,7 +177,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ih3_phone_host.py](../../../../../../tests/test_ih3_phone_host.py) — direct import
   - `test_last_miss_reads_the_latest_graded_answer`
 - [tests/test_ih3_teach_me_this.py](../../../../../../tests/test_ih3_teach_me_this.py) — direct import
-  - `test_acceptance_inputs_are_frozen_only_for_a_topic_the_router_scored`
+  - `test_a_request_is_no_observation_for_the_acceptance_or_the_choice_model`
+  - `test_with_an_offer_waiting_on_another_topic_the_request_leaves_the_offer_and_the_draw_as_they_were`
 - [tests/test_ih4_preferences_inform_router.py](../../../../../../tests/test_ih4_preferences_inform_router.py) — direct import
   - `test_a_decision_of_one_kind_has_nothing_to_test`
   - `test_a_failed_sensor_leaves_the_numeric_policy_as_it_was`

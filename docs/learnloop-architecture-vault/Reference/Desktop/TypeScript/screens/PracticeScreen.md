@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/PracticeScreen.tsx](../../../../../../apps/learnloop-tauri/src/screens/PracticeScreen.tsx) |
-| Source lines | 3377 |
+| Source lines | 3378 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -56,7 +56,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - `export function notRightNowLabel(options:` — function, line 141
 - `export function PracticeScreen(` — function, line 145
-- `export function helpRecordLine(` — function, line 3266
+- `export function helpRecordLine(` — function, line 3267
 
 ## Internal implementation anchors
 
@@ -243,67 +243,67 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const loadError = itemLoadError ?? probeLoadError` — const, line 1604
 - `const diagnostic = committedRecovery.attemptType === "diagnostic_probe" || probeActive` — const, line 1630
 - `const dockedPanel = dockedAsk && panelOn && !stepsMode ? ( <AskOverlay variant="docked" target=` — const, line 1720
-- `const on = answerConfidence === level` — const, line 2541
-- `const locked = submitting || selfGradeVisible` — const, line 2542
-- `function TeachBackConversation(` — function, line 2660
-- `const startedRef = useRef(false)` — const, line 2689
-- `const transcriptRef = useRef<HTMLDivElement | null>(null)` — const, line 2690
-- `const activeClock = useAttemptClock()` — const, line 2693
-- `const clockKey = `teach_back:$` — const, line 2694
-- `const lastRole = turns.length > 0 ? turns[turns.length - 1].role : null` — const, line 2699
-- `const needsText = turns.length === 0 || lastRole === "ai"` — const, line 2703
-- `const start = useCallback(()` — const, line 2705
-- `const node = transcriptRef.current` — const, line 2735
-- `async function send(finish = false)` — function, line 2739
-- `const text = input.trim()` — const, line 2741
-- `const result = await api.submitTeachBackTurn(` — const, line 2747
-- `const onKey = (event: KeyboardEvent)` — const, line 2775
-- `const submitLabel = turns.length === 0 ? "Start teaching" : lastRole === "learner" ? "Continue" : "Send answer"` — const, line 2786
-- `const questionsAnswered = asked > 0 && lastRole === "learner"` — const, line 2788
-- `function gradeFromParts( item: PracticeItemDetail, base: SelfGradeInputDto, got: (criterionId: string)` — function, line 2905
-- `function PlainSelfGrade(` — function, line 2924
-- `const criteria = item.rubric?.criteria ?? []` — const, line 2961
-- `const fullAnswer = expectedAnswerText(item.expectedAnswer).trim()` — const, line 2962
-- `const exposure = useAnswerExposure(exposureKey, showFullAnswer && Boolean(fullAnswer), recordDisplay)` — const, line 2967
-- `function SelfGradePanel(` — function, line 3023
-- `const awarded = value.criterionPoints[criterion.id] ?? 0` — const, line 3054
-- `const docked = awarded < criterion.points` — const, line 3055
-- `const points = Number(event.target.value)` — const, line 3071
-- `const stillDocked = points < criterion.points` — const, line 3072
-- `function CriterionErrorPicker(` — function, line 3136
-- `const selected = new Set( (value.errorAttributions ?? []).filter((a)` — const, line 3147
-- `const toggle = (errorType: string)` — const, line 3150
-- `const list = value.errorAttributions ?? []` — const, line 3151
-- `const exists = list.some((a)` — const, line 3152
-- `const relevant = candidates.filter((c)` — const, line 3160
-- `const others = candidates.filter((c)` — const, line 3161
-- `const chip = (c: CandidateErrorTypeDto)` — const, line 3162
-- `function prunedAttributions(item: PracticeItemDetail, grade: SelfGradeInputDto): SelfGradeErrorAttributionDto[]` — function, line 3199
-- `const docked = new Set( (item.rubric?.criteria ?? []) .filter((criterion)` — const, line 3200
-- `const NON_RECORDING_ATTEMPT_TYPES: ReadonlySet<AttemptType> = new Set(["guided_walkthrough", "skip"])` — const, line 3211
-- `function defaultAttemptType(allowed: readonly AttemptType[]): AttemptType` — function, line 3213
-- `function RedoWhatToFix(` — function, line 3226
-- `function composeRedoAnswer(prefix: string, redoText: string): string` — function, line 3244
-- `const suffix = redoText.replace(/^[ \t]+/, "")` — const, line 3245
-- `function recordHintReveal(input: Parameters<typeof api.recordHintReveal>[0]): void` — function, line 3254
-- `const parts: string[] = []` — const, line 3280
-- `const worked = (entries ?? []).filter((entry)` — const, line 3285
-- `const plain = Math.max(0, hints - worked.length)` — const, line 3286
-- `let clientOnly: number` — let, line 3299
-- `let clientWorked: number[] = []` — let, line 3300
-- `const listedIds = new Set(server.items.map((entry)` — const, line 3305
-- `const unlisted = entries.filter((entry)` — const, line 3306
-- `const serverHints = server.items.filter((entry)` — const, line 3310
-- `const listed = new Set<string>()` — const, line 3314
-- `function chooseAttemptType(allowed: readonly AttemptType[], hintsUsed: number): AttemptType` — function, line 3345
-- `const allows = (type: AttemptType)` — const, line 3346
-- `function validateSelfGrade( item: PracticeItemDetail, value: SelfGradeInputDto, required: boolean ): Record<string, string>` — function, line 3351
-- `const errors: Record<string, string> =` — const, line 3357
-- `const points = value.criterionPoints[criterion.id]` — const, line 3359
-- `function answerBoxCap(slot: HTMLElement, below: number): number` — function, line 3372
-- `const scroller = slot.closest(".screen-scroll") as HTMLElement | null` — const, line 3373
-- `const keybar = (document.querySelector(".keybar") as HTMLElement | null)?.offsetHeight ?? 36` — const, line 3374
-- `const visible = scroller && scroller.clientHeight > 0 ? scroller.clientHeight : window.innerHeight - keybar` — const, line 3375
+- `const on = answerConfidence === level` — const, line 2542
+- `const locked = submitting || selfGradeVisible` — const, line 2543
+- `function TeachBackConversation(` — function, line 2661
+- `const startedRef = useRef(false)` — const, line 2690
+- `const transcriptRef = useRef<HTMLDivElement | null>(null)` — const, line 2691
+- `const activeClock = useAttemptClock()` — const, line 2694
+- `const clockKey = `teach_back:$` — const, line 2695
+- `const lastRole = turns.length > 0 ? turns[turns.length - 1].role : null` — const, line 2700
+- `const needsText = turns.length === 0 || lastRole === "ai"` — const, line 2704
+- `const start = useCallback(()` — const, line 2706
+- `const node = transcriptRef.current` — const, line 2736
+- `async function send(finish = false)` — function, line 2740
+- `const text = input.trim()` — const, line 2742
+- `const result = await api.submitTeachBackTurn(` — const, line 2748
+- `const onKey = (event: KeyboardEvent)` — const, line 2776
+- `const submitLabel = turns.length === 0 ? "Start teaching" : lastRole === "learner" ? "Continue" : "Send answer"` — const, line 2787
+- `const questionsAnswered = asked > 0 && lastRole === "learner"` — const, line 2789
+- `function gradeFromParts( item: PracticeItemDetail, base: SelfGradeInputDto, got: (criterionId: string)` — function, line 2906
+- `function PlainSelfGrade(` — function, line 2925
+- `const criteria = item.rubric?.criteria ?? []` — const, line 2962
+- `const fullAnswer = expectedAnswerText(item.expectedAnswer).trim()` — const, line 2963
+- `const exposure = useAnswerExposure(exposureKey, showFullAnswer && Boolean(fullAnswer), recordDisplay)` — const, line 2968
+- `function SelfGradePanel(` — function, line 3024
+- `const awarded = value.criterionPoints[criterion.id] ?? 0` — const, line 3055
+- `const docked = awarded < criterion.points` — const, line 3056
+- `const points = Number(event.target.value)` — const, line 3072
+- `const stillDocked = points < criterion.points` — const, line 3073
+- `function CriterionErrorPicker(` — function, line 3137
+- `const selected = new Set( (value.errorAttributions ?? []).filter((a)` — const, line 3148
+- `const toggle = (errorType: string)` — const, line 3151
+- `const list = value.errorAttributions ?? []` — const, line 3152
+- `const exists = list.some((a)` — const, line 3153
+- `const relevant = candidates.filter((c)` — const, line 3161
+- `const others = candidates.filter((c)` — const, line 3162
+- `const chip = (c: CandidateErrorTypeDto)` — const, line 3163
+- `function prunedAttributions(item: PracticeItemDetail, grade: SelfGradeInputDto): SelfGradeErrorAttributionDto[]` — function, line 3200
+- `const docked = new Set( (item.rubric?.criteria ?? []) .filter((criterion)` — const, line 3201
+- `const NON_RECORDING_ATTEMPT_TYPES: ReadonlySet<AttemptType> = new Set(["guided_walkthrough", "skip"])` — const, line 3212
+- `function defaultAttemptType(allowed: readonly AttemptType[]): AttemptType` — function, line 3214
+- `function RedoWhatToFix(` — function, line 3227
+- `function composeRedoAnswer(prefix: string, redoText: string): string` — function, line 3245
+- `const suffix = redoText.replace(/^[ \t]+/, "")` — const, line 3246
+- `function recordHintReveal(input: Parameters<typeof api.recordHintReveal>[0]): void` — function, line 3255
+- `const parts: string[] = []` — const, line 3281
+- `const worked = (entries ?? []).filter((entry)` — const, line 3286
+- `const plain = Math.max(0, hints - worked.length)` — const, line 3287
+- `let clientOnly: number` — let, line 3300
+- `let clientWorked: number[] = []` — let, line 3301
+- `const listedIds = new Set(server.items.map((entry)` — const, line 3306
+- `const unlisted = entries.filter((entry)` — const, line 3307
+- `const serverHints = server.items.filter((entry)` — const, line 3311
+- `const listed = new Set<string>()` — const, line 3315
+- `function chooseAttemptType(allowed: readonly AttemptType[], hintsUsed: number): AttemptType` — function, line 3346
+- `const allows = (type: AttemptType)` — const, line 3347
+- `function validateSelfGrade( item: PracticeItemDetail, value: SelfGradeInputDto, required: boolean ): Record<string, string>` — function, line 3352
+- `const errors: Record<string, string> =` — const, line 3358
+- `const points = value.criterionPoints[criterion.id]` — const, line 3360
+- `function answerBoxCap(slot: HTMLElement, below: number): number` — function, line 3373
+- `const scroller = slot.closest(".screen-scroll") as HTMLElement | null` — const, line 3374
+- `const keybar = (document.querySelector(".keybar") as HTMLElement | null)?.offsetHeight ?? 36` — const, line 3375
+- `const visible = scroller && scroller.clientHeight > 0 ? scroller.clientHeight : window.innerHeight - keybar` — const, line 3376
 
 ## Who imports or calls it
 

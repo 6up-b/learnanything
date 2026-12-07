@@ -173,6 +173,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_rebuild_with_help_assists_populated_calls_no_model_and_never_reads_it`
 - [tests/test_ih3_teach_me_this.py](../../../../../../tests/test_ih3_teach_me_this.py) — direct import
   - `test_nothing_stored_is_read_differently`
+  - `test_with_an_offer_waiting_on_another_topic_the_request_leaves_the_offer_and_the_draw_as_they_were`
 - [tests/test_lesson_weight_facts_integration.py](../../../../../../tests/test_lesson_weight_facts_integration.py) — direct import
   - `test_the_shadow_reports_forecast_digests_hold_across_two_rebuilds_at_the_facts_tag`
 - [tests/test_model_grade_lane.py](../../../../../../tests/test_model_grade_lane.py) — direct import

@@ -28,7 +28,7 @@ Area: [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] · Jump 
 
 ## Why this module exists
 
-Provides `STEP_POLL_MS`, `StepOutcome`, `StepControl`, `runStep` and related exports within the desktop's TypeScript/screens ownership area.
+Provides `STEP_POLL_MS`, `StepOutcome`, `StepControl`, `newControl` and related exports within the desktop's TypeScript/screens ownership area.
 
 The system-level behavior stays authoritative in the linked architecture, concept, and workflow notes; this note owns only source-level lookup facts.
 
@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/lessonStep.ts](../../../../../../apps/learnloop-tauri/src/screens/lessonStep.ts) |
-| Source lines | 119 |
+| Source lines | 161 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -56,38 +56,45 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - `export const STEP_POLL_MS = 1000` — const, line 13
 - `export type StepOutcome = |` — type, line 15
-- `export interface StepControl` — interface, line 21
-- `export async function runStep(input: LessonTurnInput, control: StepControl, pollMs: number = STEP_POLL_MS): Promise<StepOutcome>` — function, line 41
-- `export const STEP_CANCELLED = "step_cancelled"` — const, line 75
-- `export async function settleOpening(control: StepControl, pollMs: number = STEP_POLL_MS, tries = 120): Promise<string | null>` — function, line 78
-- `export function stoppedWords(action: LessonTurnInput["action"], lessonId: string | null, known: boolean): string` — function, line 95
-- `export function cancelStep(control: StepControl | null): void` — function, line 113
+- `export interface StepControl` — interface, line 22
+- `export function newControl(): StepControl` — function, line 32
+- `export async function runStep(input: LessonTurnInput, control: StepControl, pollMs: number = STEP_POLL_MS, onStarted?: (control: StepControl)` — function, line 52
+- `export const STEP_CANCELLED = "step_cancelled"` — const, line 90
+- `export interface Settled` — interface, line 94
+- `export async function settleStep(control: StepControl, pollMs: number = STEP_POLL_MS, tries = 600): Promise<Settled>` — function, line 101
+- `export function stoppedWords(action: LessonTurnInput["action"], lessonId: string | null, known: boolean, kept = true, settled = true): string` — function, line 120
+- `export function cancelStep(control: StepControl | null): void` — function, line 145
+- `export const GRADE_SAVED = "Grade my saved answer"` — const, line 154
+- `export function submitWords(current: string, saved: LessonSubmittedDto | null | undefined): string` — function, line 158
 
 ## Internal implementation anchors
 
-- `function newRequestId(): string` — function, line 26
-- `const c = (globalThis as` — const, line 27
-- `const sleep = (ms: number)` — const, line 31
-- `function failure(job: LessonStepJobDto): Record<string, unknown>` — function, line 34
-- `const error = job.error ??` — const, line 35
-- `const details =` — const, line 36
-- `const requestId = newRequestId()` — const, line 44
-- `let job: LessonStepJobDto` — let, line 45
-- `let job: LessonStepJobDto | undefined` — let, line 82
+- `function newRequestId(): string` — function, line 36
+- `const c = (globalThis as` — const, line 37
+- `const sleep = (ms: number)` — const, line 41
+- `function failure(job: LessonStepJobDto): Record<string, unknown>` — function, line 44
+- `const error = job.error ??` — const, line 45
+- `const details =` — const, line 46
+- `const requestId = newRequestId()` — const, line 56
+- `let job: LessonStepJobDto` — let, line 57
+- `const known = control.lessonId ?? null` — const, line 103
+- `let job: LessonStepJobDto | undefined` — let, line 106
+- `const finishing = settled ? "" : " What was already sent is still finishing."` — const, line 122
+- `const answer = (saved?.answer ?? "").trim()` — const, line 159
 
 ## Who imports or calls it
 
 > [!note] Static-evidence boundary
 > “Calls” here means an import/module edge plus a source reference to the imported name. React render callbacks, props, Tauri string dispatch, macro expansion, browser/Cargo entry points, and data-driven routing can add runtime consumers that static text cannot prove.
 
-- [[Reference/Desktop/TypeScript/screens/LessonView|src/screens/LessonView.tsx]] — import-or-re-export: `STEP_CANCELLED`, `StepControl`, `cancelStep`, `runStep`, `settleOpening`, `stoppedWords`; references `STEP_CANCELLED`, `StepControl`, `cancelStep`, `runStep`, `settleOpening`, `stoppedWords`
+- [[Reference/Desktop/TypeScript/screens/LessonView|src/screens/LessonView.tsx]] — import-or-re-export: `STEP_CANCELLED`, `STEP_POLL_MS`, `StepControl`, `cancelStep`, `newControl`, `runStep`, `settleStep`, `stoppedWords`, `submitWords`; references `STEP_CANCELLED`, `STEP_POLL_MS`, `StepControl`, `cancelStep`, `newControl`, `runStep`, `settleStep`, `stoppedWords`, `submitWords`
 
 ## Dependencies
 
 ### Desktop source modules
 
 - [[Reference/Desktop/TypeScript/api/client|src/api/client.ts]] — import-or-re-export; imports `api`
-- [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `LessonStepJobDto`, `LessonTurnInput`, `LessonViewDto`
+- [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `LessonStepJobDto`, `LessonSubmittedDto`, `LessonTurnInput`, `LessonViewDto`
 - [[Reference/Desktop/TypeScript/errors|src/errors.ts]] — import-or-re-export; imports `getCommandError`
 
 ### Assets, platform, and third-party dependencies

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/FeedbackScreen.tsx](../../../../../../apps/learnloop-tauri/src/screens/FeedbackScreen.tsx) |
-| Source lines | 3801 |
+| Source lines | 3802 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -372,30 +372,30 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `let step: FeedbackNextStep | null = null` — let, line 2562
 - `let stepIsRetry = false` — let, line 2563
 - `const probeIsNext = followup !== null && (followup.state === "pending" || followup.state === "ready")` — const, line 2565
-- `const teach: FeedbackNextStep | null = step && onStartLesson && !lessonsRefused ?` — const, line 2578
-- `const card = diagnosis.status === "done" ? diagnosis.card : null` — const, line 2584
-- `const causal = f.causalFeedback ?? null` — const, line 2585
-- `const canSayNotRight = !tapReplaced && Boolean(card?.diagnosisId && card.responses.some((option)` — const, line 2587
-- `const causalNotRightOk = Boolean(causal?.contestAction?.available && causal.contestAction.reasons.includes("diagnosis_wrong"))` — const, line 2588
-- `const why =` — const, line 2589
-- `const nextLabel = nextWaiting ? "preparing a question…" : origin === "reader" ? "back to the book" : planMode ? nextPlanKeyLabel(advancing, nextPlanStep.step, readingLabel) : autoAdvance ? nextKeyLabel(autoAdvance, advancing, nextItem.head, nextItem.empty) :…` — const, line 2615
-- `const regradeHistory: RegradeReceipt | null = regradeReceipt ?? (f.regrade ?` — const, line 2625
-- `const criteria = answeredCriterionRows(f)` — const, line 2637
-- `const showTier = f.criterionEvidence.some((row)` — const, line 2638
-- `const f = feedback` — const, line 3012
-- `const subject = item?.subject ?? item?.subjects?.[0] ?? null` — const, line 3013
-- `const tau = f.surprise.followupThresholdNats ?? algoConfig().tauFollowupNats` — const, line 3015
-- `const interventionNeed = f.interventionNeed` — const, line 3016
-- `const elicitingIndex = f.repairSuggestions.findIndex((s)` — const, line 3020
-- `const elicitingSuggestion = elicitingIndex >= 0 ? f.repairSuggestions[elicitingIndex] : null` — const, line 3021
-- `const matchedMisconception = f.matchedMisconception && f.matchedMisconception.correctionStatement?.trim() ? f.matchedMisconception : null` — const, line 3025
-- `const errorPanel = addingError ? ( <div style=` — const, line 3032
-- `const s = suggestions[selectedSuggestionIdx]` — const, line 3079
-- `const notePanel = addingNote ? ( <div style=` — const, line 3107
-- `const receipt: RegradeReceipt | null = regradeReceipt ?? (f.regrade ?` — const, line 3540
-- `function nextKeyLabel( autoAdvance: boolean, advancing: boolean, head: ScheduledItemDto | null, empty: boolean ): string` — function, line 3783
-- `const title = head.learningObjectTitle` — const, line 3792
-- `function uniqueIds(values: Array<string | null | undefined>): string[]` — function, line 3799
+- `const teach: FeedbackNextStep | null = step && onStartLesson && !lessonsRefused && !f.assessmentHold ?` — const, line 2579
+- `const card = diagnosis.status === "done" ? diagnosis.card : null` — const, line 2585
+- `const causal = f.causalFeedback ?? null` — const, line 2586
+- `const canSayNotRight = !tapReplaced && Boolean(card?.diagnosisId && card.responses.some((option)` — const, line 2588
+- `const causalNotRightOk = Boolean(causal?.contestAction?.available && causal.contestAction.reasons.includes("diagnosis_wrong"))` — const, line 2589
+- `const why =` — const, line 2590
+- `const nextLabel = nextWaiting ? "preparing a question…" : origin === "reader" ? "back to the book" : planMode ? nextPlanKeyLabel(advancing, nextPlanStep.step, readingLabel) : autoAdvance ? nextKeyLabel(autoAdvance, advancing, nextItem.head, nextItem.empty) :…` — const, line 2616
+- `const regradeHistory: RegradeReceipt | null = regradeReceipt ?? (f.regrade ?` — const, line 2626
+- `const criteria = answeredCriterionRows(f)` — const, line 2638
+- `const showTier = f.criterionEvidence.some((row)` — const, line 2639
+- `const f = feedback` — const, line 3013
+- `const subject = item?.subject ?? item?.subjects?.[0] ?? null` — const, line 3014
+- `const tau = f.surprise.followupThresholdNats ?? algoConfig().tauFollowupNats` — const, line 3016
+- `const interventionNeed = f.interventionNeed` — const, line 3017
+- `const elicitingIndex = f.repairSuggestions.findIndex((s)` — const, line 3021
+- `const elicitingSuggestion = elicitingIndex >= 0 ? f.repairSuggestions[elicitingIndex] : null` — const, line 3022
+- `const matchedMisconception = f.matchedMisconception && f.matchedMisconception.correctionStatement?.trim() ? f.matchedMisconception : null` — const, line 3026
+- `const errorPanel = addingError ? ( <div style=` — const, line 3033
+- `const s = suggestions[selectedSuggestionIdx]` — const, line 3080
+- `const notePanel = addingNote ? ( <div style=` — const, line 3108
+- `const receipt: RegradeReceipt | null = regradeReceipt ?? (f.regrade ?` — const, line 3541
+- `function nextKeyLabel( autoAdvance: boolean, advancing: boolean, head: ScheduledItemDto | null, empty: boolean ): string` — function, line 3784
+- `const title = head.learningObjectTitle` — const, line 3793
+- `function uniqueIds(values: Array<string | null | undefined>): string[]` — function, line 3800
 
 ## Who imports or calls it
 

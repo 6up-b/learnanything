@@ -187,6 +187,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/test_lesson_list_positions.py](../../../../../../tests/test_lesson_list_positions.py) — direct import
   - `test_a_held_row_keeps_its_neutral_title_with_the_new_fields`
+  - `test_a_lesson_on_a_topic_a_begun_check_covers_names_nothing_on_the_phone_or_the_lessons_off_list`
 - [tests/test_reader_rd10_fix_protection.py](../../../../../../tests/test_reader_rd10_fix_protection.py) — direct import
   - `test_every_text_bearing_chapter_field_is_masked`
   - `test_every_text_bearing_follow_along_field_is_masked`

@@ -80,7 +80,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/figures/__init__|learnloop.figures]] | [[Reference/Modules/learnloop/figures/__init__#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
 | [[Reference/Modules/learnloop/figures/author_answer|learnloop.figures.author_answer]] | [[Reference/Modules/learnloop/figures/author_answer#^module-purpose|purpose]] | `ACTIVE` | 1 | 4 |
 | [[Reference/Modules/learnloop/figures/book_math|learnloop.figures.book_math]] | [[Reference/Modules/learnloop/figures/book_math#^module-purpose|purpose]] | `ACTIVE` | 2 | 6 |
-| [[Reference/Modules/learnloop/figures/build|learnloop.figures.build]] | [[Reference/Modules/learnloop/figures/build#^module-purpose|purpose]] | `ACTIVE` | 3 | 29 |
+| [[Reference/Modules/learnloop/figures/build|learnloop.figures.build]] | [[Reference/Modules/learnloop/figures/build#^module-purpose|purpose]] | `ACTIVE` | 3 | 30 |
 | [[Reference/Modules/learnloop/figures/display_format|learnloop.figures.display_format]] | [[Reference/Modules/learnloop/figures/display_format#^module-purpose|purpose]] | `ACTIVE` | 3 | 2 |
 | [[Reference/Modules/learnloop/figures/elements|learnloop.figures.elements]] | [[Reference/Modules/learnloop/figures/elements#^module-purpose|purpose]] | `ACTIVE` | 2 | 3 |
 | [[Reference/Modules/learnloop/figures/foreground|learnloop.figures.foreground]] | [[Reference/Modules/learnloop/figures/foreground#^module-purpose|purpose]] | `ACTIVE` | 6 | 5 |

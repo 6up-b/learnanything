@@ -322,6 +322,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/hint_h2b_review_helpers.py](../../../../../tests/hint_h2b_review_helpers.py) — direct import
 - [tests/hint_telemetry_helpers.py](../../../../../tests/hint_telemetry_helpers.py) — direct import
 - [tests/learner_pick_proposal_helpers.py](../../../../../tests/learner_pick_proposal_helpers.py) — direct import
+- [tests/lesson_step_helpers.py](../../../../../tests/lesson_step_helpers.py) — direct import
 - [tests/mobile_v2_plan_helpers.py](../../../../../tests/mobile_v2_plan_helpers.py) — direct import
 - [tests/mobile_v3_probes_helpers.py](../../../../../tests/mobile_v3_probes_helpers.py) — direct import
 - [tests/mobile_v4_reader_helpers.py](../../../../../tests/mobile_v4_reader_helpers.py) — direct import
@@ -526,7 +527,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_sidecar_queues_the_reading_and_the_overlay_shows_it_with_undo`
 - [tests/test_learner_text_gaps_review.py](../../../../../tests/test_learner_text_gaps_review.py) — direct import
   - `test_f16_a_removed_edge_reloads_once_and_bumps_nothing`
-- [tests/test_lesson_step_jobs.py](../../../../../tests/test_lesson_step_jobs.py) — direct import
+- [tests/test_lesson_list_positions.py](../../../../../tests/test_lesson_list_positions.py) — direct import
+  - `test_a_lesson_on_a_topic_a_begun_check_covers_names_nothing_on_the_phone_or_the_lessons_off_list`
+- [tests/test_lesson_one_worker.py](../../../../../tests/test_lesson_one_worker.py) — direct import
+  - `test_a_lesson_poll_relays_the_failed_routes_fallback_offer_through_the_response_wrapper`
 - [tests/test_lp_claim_fixes_review.py](../../../../../tests/test_lp_claim_fixes_review.py) — direct import
   - `test_f6_get_feedback_attaches_the_line_to_the_resolving_review_only`
 - [tests/test_mcp_runtime.py](../../../../../tests/test_mcp_runtime.py) — direct import

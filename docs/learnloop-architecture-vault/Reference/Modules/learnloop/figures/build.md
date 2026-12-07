@@ -278,6 +278,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_learner_state_reaches_the_author_and_protected_work_never_does`
   - `test_the_reuse_key_and_prompt_version_name_the_state_only_when_non_empty`
   - `test_the_rich_author_receives_what_the_figure_author_received`
+- [tests/test_lesson_one_worker.py](../../../../../../tests/test_lesson_one_worker.py) — direct import
+  - `test_a_view_while_a_turn_runs_writes_nothing_and_its_plan_is_applied_once`
 - [tests/test_reader_rw5d_p4b_teacher_visuals.py](../../../../../../tests/test_reader_rw5d_p4b_teacher_visuals.py) — direct import
   - `test_a_lesson_figure_never_spawns_a_rich_job`
   - `test_switching_visuals_off_hides_a_lessons_figures_and_stops_a_pending_one`
