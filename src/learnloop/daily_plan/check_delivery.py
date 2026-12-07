@@ -23,6 +23,10 @@ graded, or otherwise not answered yet
 a lesson still open, an offer declined, no entry           not a trial (never read: no receipt row exists)
 =========================================================  =================================================
 
+From teacher v2 TE8a a lesson still open commits checks at each session's end in a partial receipt
+(``lesson_partial_receipts``): each of its entries is a trial like a final receipt's, and the final receipt's
+re-listing of it is not a second one (``db.stores.lessons.receipt_check_entries``).
+
 A success binds the entry's own item and commitment: the effective date is the commitment's (its ``due_hint``, moved
 on by every attempt that was not on your own or not cold, as the intent resolver moves it,
 ``scheduling.intent.serving.build_checks``); "on your own" is ``serving.on_your_own``; "cold at the attempt" is
@@ -408,15 +412,12 @@ def classify(repository: Any, *, as_of: str, config: Any = None) -> tuple[Trial,
         if not _table(connection, "lesson_receipts"):
             return ()
         snapshots = _snapshots_as_of(connection, as_of)
-        receipts = connection.execute(
-            "SELECT lesson_id, receipt_json FROM lesson_receipts WHERE created_at <= ? ORDER BY created_at, lesson_id",
-            (as_of,)).fetchall()
-        for lesson_id, raw in receipts:
+        # Teacher v2 TE8a: a lesson's partial receipts commit checks too, each once (a final receipt's re-listing of
+        # one is left out); below the open-lessons tag none exists and this is the final receipts alone.
+        from learnloop.db.stores.lessons import receipt_check_entries
+
+        for lesson_id, _after, entries in receipt_check_entries(connection, until=as_of):
             seen: set[str] = set()
-            try:
-                entries = json.loads(raw or "{}").get("delayed_checks") or ()
-            except ValueError:
-                entries = ()
             for ordinal, entry in enumerate(entries):
                 purpose = str(entry.get("purpose") or "")
                 key = f"lesson:{lesson_id}:{purpose}:{entry.get('node_id') or 'lesson'}"

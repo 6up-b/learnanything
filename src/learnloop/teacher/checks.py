@@ -116,7 +116,8 @@ DRAW_AT_LANDING = object()
 
 def cold_reference(vault: Any, repository: Any, learning_object_id: str, *, lesson_id: str,
                    exclude: Sequence[str], lesson_item_ids: Sequence[str], node_id: str | None = None,
-                   prior_nodes: Sequence[Mapping[str, Any]] = (), draw: Any = DRAW_AT_LANDING) -> dict[str, Any]:
+                   prior_nodes: Sequence[Mapping[str, Any]] = (), draw: Any = DRAW_AT_LANDING,
+                   fixed: Mapping[str, str | None] | None = None) -> dict[str, Any]:
     """The committed cold item a node's retention forecast is about, as of now (§12.2; review F5): the
     item the delayed retention check would commit (``teacher.delayed``'s candidate rule and picker,
     excluding the lesson's own and shown items and their lineage), its IRT parameters (the LO's when no
@@ -128,7 +129,10 @@ def cold_reference(vault: Any, repository: Any, learning_object_id: str, *, less
 
     ``draw`` (TE6): at the node's landing (the default) its draw is taken; read later (an inline check answered after
     it landed), the draw its landing committed, or None for a node landed below the tag, whose reference stays its
-    predecessor's allocation (a draw taken now would read an allocation its forecast never had)."""
+    predecessor's allocation (a draw taken now would read an allocation its forecast never had).
+
+    ``fixed`` (TE8a): the nodes a partial receipt committed, with the vault item each holds
+    (``delayed.retention_picks``): the allocation keeps them, as the next commitment will."""
 
     from learnloop.algorithm_versions import delayed_generated_on, retention_forecast_shares_allocation
     from learnloop.learner.mastery import resolve_item_irt_params
@@ -144,7 +148,8 @@ def cold_reference(vault: Any, repository: Any, learning_object_id: str, *, less
         nodes = [*(node for node in prior_nodes if node.get("lo_id") == learning_object_id and node.get("id") != node_id),
                  {"id": node_id, "lo_id": learning_object_id}]
         picks = D.retention_picks(vault, repository, lesson_id=lesson_id, nodes=nodes, exclude=exclude,
-                                  withheld=withheld, attempted=attempted, revealed=revealed, excluded_lineage=lineage)
+                                  withheld=withheld, attempted=attempted, revealed=revealed, excluded_lineage=lineage,
+                                  fixed=fixed)
         # Every node here is on this LO, so the last pick is this node's (none when the LO is not in the vault).
         found, pick = (picks[-1][2], picks[-1][3]) if picks else (None, None)
     else:

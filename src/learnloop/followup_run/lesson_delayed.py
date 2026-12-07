@@ -134,10 +134,16 @@ def _exposure(vault: Any, receipt: Any) -> Any:
 
 
 def _closed_entry(repository: Any, lesson_id: str, node_id: str) -> tuple[Any, dict[str, Any] | None]:
-    """The closed lesson's receipt and the node's retention entry, or (None, None) while the lesson is open."""
+    """The closed lesson's receipt and the node's retention entry, or (None, None) while the lesson is open.
+
+    Teacher v2 TE8a: while the lesson is open, the partial receipt that committed the node's check and its entry (its
+    date, and ``screened_until``: the screen reads what the lesson displayed by that receipt's session end). Once the
+    lesson closes, its final receipt (which re-lists the entry, with the whole lesson's screen inputs)."""
 
     with repository.connection() as connection:
         lesson = store.lesson(connection, lesson_id)
+    if lesson and not lesson.get("closed_at"):
+        return DG.partial_entry(repository, lesson_id, node_id) or (None, None)
     receipt = DG.lesson_receipt(repository, lesson_id) if lesson and lesson.get("closed_at") else None
     return receipt, (DG.receipt_entry(repository, lesson_id, node_id) if receipt is not None else None)
 
@@ -168,7 +174,8 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
         # Admitted before the close; the close screens it, or (closed since) it is screened here.
         if entry is not None:
             DG.screen_and_commit(vault, repository, check, exposure=_exposure(vault, entry_receipt),
-                                 due=due or "", dated_by=entry.get("dated_by"), clock=clock)
+                                 due=due or "", dated_by=entry.get("dated_by"), clock=clock,
+                                 screened_until=entry.get("screened_until"))
         return
 
     def wait(reason: str) -> None:
@@ -243,7 +250,8 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
         check = DG.check_of(repository, lesson_id, node_id)
         assert check is not None
         DG.screen_and_commit(vault, repository, check, exposure=_exposure(vault, entry_receipt),
-                             due=str(entry.get("due") or ""), dated_by=entry.get("dated_by"), clock=clock)
+                             due=str(entry.get("due") or ""), dated_by=entry.get("dated_by"), clock=clock,
+                             screened_until=entry.get("screened_until"))
 
 
 def _server_named(checked: Any, job_id: str) -> Any:

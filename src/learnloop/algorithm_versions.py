@@ -1133,6 +1133,12 @@ EXAM_STRATA_RETIRED_ALGORITHM_VERSION = "mvp-0.84"
 # before keep v4 as written; the outcomes are re-derived by a whole-vault rebuild. One constant: renumbering the tag
 # is this line. The successor of mvp-0.84.
 OWN_DISCLOSURE_ALGORITHM_VERSION = "mvp-0.85"
+# Open lessons (teacher v2 TE8a; docs/reviews/algorithm-<this tag>.md): a lesson opened at this tag that is left open
+# writes a partial receipt when its session ends, committing its landed nodes' delayed retention checks then; AD reads
+# the partial receipt's nodes; an open lesson is a "resume" lesson candidate and never a new one. Below it an open
+# lesson writes nothing until it closes and its topics are left out of the lesson candidates. One constant:
+# renumbering the tag is this line. Built while mvp-0.86 is held by another branch; the successor of mvp-0.85.
+OPEN_LESSONS_ALGORITHM_VERSION = "mvp-0.87"
 
 # The linear successor chain on the mvp-0.8 projection namespace, oldest
 # first. Each successor means its predecessor's semantics PLUS its own, so
@@ -1217,6 +1223,7 @@ SUCCESSOR_CHAIN: tuple[str, ...] = (
     AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION,
     EXAM_STRATA_RETIRED_ALGORITHM_VERSION,
     OWN_DISCLOSURE_ALGORITHM_VERSION,
+    OPEN_LESSONS_ALGORITHM_VERSION,
 )
 
 
@@ -1437,6 +1444,18 @@ def own_disclosure_exempt(algorithm_version: str | None) -> bool:
     and trace (the own-disclosure tag); below it, the predecessor's readings exactly. Takes the vault's tag."""
 
     return algorithm_version in OWN_DISCLOSURE_VERSIONS
+
+
+OPEN_LESSONS_VERSIONS: frozenset[str] = successors_from(OPEN_LESSONS_ALGORITHM_VERSION)
+
+
+def open_lessons_on(algorithm_version: str | None) -> bool:
+    """Teacher TE8a: a lesson opened at this tag writes a partial receipt at each session end (its landed nodes'
+    delayed checks committed then, AD's lesson opportunity read from it), and an open lesson is offered as "resume",
+    never as new. Below it mvp-0.85's exactly. Takes a tag: the vault's, or the lesson row's own (a lesson opened below
+    the tag keeps its predecessor's record whatever the vault's tag is now)."""
+
+    return algorithm_version in OPEN_LESSONS_VERSIONS
 
 
 # Versions where surprise is scored from AD's forecast probability directly and a delayed check's tie draw is seeded

@@ -35,6 +35,7 @@ from learnloop.algorithm_versions import (
     AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION,
     EXAM_STRATA_RETIRED_ALGORITHM_VERSION,
     OWN_DISCLOSURE_ALGORITHM_VERSION,
+    OPEN_LESSONS_ALGORITHM_VERSION,
     DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION,
     APPLICATION_ORDER_ALGORITHM_VERSION,
     COMMITTED_CHECK_DELIVERY_ALGORITHM_VERSION,
@@ -399,6 +400,10 @@ UPGRADES: tuple[Link, ...] = (
     # past answers, and the whole-vault rebuild is the one existing activation that re-derives them (the projection
     # activation does not run their replayer). Coldness receipts are raw receipts: those written before keep v4.
     Link(OWN_DISCLOSURE_ALGORITHM_VERSION, whole_vault_rebuild),
+    # Open lessons: only a lesson opened at the tag writes partial receipts (a lesson opened before it keeps its
+    # predecessor's record until it closes), and the resume candidate reads only the lessons table as it is; no stored
+    # receipt, check or opportunity is reinterpreted.
+    Link(OPEN_LESSONS_ALGORITHM_VERSION, idempotent_projection),
 )
 
 

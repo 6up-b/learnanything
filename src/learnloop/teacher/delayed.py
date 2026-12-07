@@ -160,17 +160,31 @@ def node_seed(vault: Any, node_id: Any) -> str | None:
 
 def retention_picks(vault: Any, repository: Any, *, lesson_id: str, nodes: Sequence[Mapping[str, Any]],
                     exclude: Iterable[str], withheld: Any, attempted: set[str], revealed: set[str],
-                    excluded_lineage: set[str]) -> list[tuple[Mapping[str, Any], str, Any | None, dict[str, Any]]]:
+                    excluded_lineage: set[str], fixed: Mapping[str, str | None] | None = None,
+                    ) -> list[tuple[Mapping[str, Any], str, Any | None, dict[str, Any]]]:
     """Each landed node's retention pick, in landing order: ``(node, lo, item or None, pick receipt)``. A pick is
     excluded from every later node's candidates, so two nodes on one LO never receive one item. The one allocation
     the commitment (:func:`commit_checks`) and each node's retention forecast (``teacher.checks.cold_reference``, from
-    the outcome fixes' tag, FR3-15) read, so a forecast names the item and the propensity its check is committed."""
+    the outcome fixes' tag, FR3-15) read, so a forecast names the item and the propensity its check is committed.
+
+    ``fixed`` (teacher v2 TE8a): the nodes whose checks a partial receipt already committed, each with the vault item
+    it holds (its committed item, or a generated check's would-be vault pick recorded in its draw; None: none). Such
+    a node is not picked again: its item is the one it holds, taken before any later node's pick, so an answer to that
+    item since (which drops it from the candidates) never moves a later node's allocation. Its receipt is
+    ``{"fixed": True}``. Empty, this is the allocation as it always was."""
 
     used = set(exclude)
+    held = dict(fixed or {})
     out: list[tuple[Mapping[str, Any], str, Any | None, dict[str, Any]]] = []
     for node in nodes:
         lo = node.get("lo_id")
         if not lo or lo not in vault.learning_objects:
+            continue
+        if str(node.get("id")) in held:
+            item_id = held[str(node.get("id"))]
+            if item_id:
+                used.add(str(item_id))
+            out.append((node, str(lo), vault.practice_items.get(str(item_id)) if item_id else None, {"fixed": True}))
             continue
         item, receipt = pick_with_receipt(vault, repository, candidates(
             vault, repository, str(lo), exclude=used, withheld=withheld, attempted=attempted, revealed=revealed,
@@ -182,12 +196,24 @@ def retention_picks(vault: Any, repository: Any, *, lesson_id: str, nodes: Seque
     return out
 
 
+def held_item(entry: Mapping[str, Any]) -> str | None:
+    """Teacher v2 TE8a: the vault item a retention entry a partial receipt committed holds in the lesson's allocation:
+    its committed item, or for a generated check the vault pick its draw recorded (none when it had none)."""
+
+    if entry.get("source") == "generated":
+        candidate = (entry.get("draw") or {}).get("vault_candidate")
+        return str(candidate) if candidate else None
+    return str(entry["item_id"]) if entry.get("item_id") else None
+
+
 def commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequence[Mapping[str, Any]],
                   goal_learning_object_ids: Sequence[str], lesson_items_by_lo: Mapping[str, Sequence[str]],
                   shown_items: Iterable[str], taught_learning_objects: Sequence[str] = (),
                   forecast_items: Mapping[str, str] | None = None,
                   draw_for: Callable[[str, Any | None], Mapping[str, Any]] | None = None,
-                  clock: Clock | None = None) -> tuple[list[dict[str, Any]], list[str]]:
+                  clock: Clock | None = None, fixed: Mapping[str, Mapping[str, Any]] | None = None,
+                  dated_from: str | None = None, with_transfer: bool = True,
+                  ) -> tuple[list[dict[str, Any]], list[str]]:
     """Commit one retention check per landed node with an LO and one transfer check; returns
     ``(delayed_checks, warnings)`` for the receipt. ``shown_items``: the lesson's own check items and
     the vault items it showed (excluded with their lineage). ``forecast_items``: per node, the cold item its
@@ -199,7 +225,13 @@ def commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequen
     vault item left by the close, commits no vault item: its entry says ``source: generated`` with its date and its
     draw as it was made, plus ``realized`` (the source, its propensity and the fallback policy) when the fallback
     decided, and ``teacher.delayed_generated.at_close`` gives it its question. Its would-be pick is not given to
-    another node, so the allocation stays the one each node's forecast read."""
+    another node, so the allocation stays the one each node's forecast read.
+
+    Teacher v2 TE8a: ``fixed`` maps the landed nodes a partial receipt already committed to their entries there (the
+    vault item each holds, :func:`held_item`): they keep their allocation, commit nothing here, and their LOs still
+    count for the transfer check. ``dated_from``: the instant the checks are dated from (a partial receipt's session end;
+    default now). ``with_transfer=False`` commits no transfer check (a partial receipt: the lesson's one transfer check is
+    its close's)."""
 
     from learnloop.curriculum import commitments as C
     from learnloop.learner_protection import withheld_items
@@ -210,9 +242,12 @@ def commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequen
     shown_vault = [vault.practice_items[i] for i in sorted(used) if i in vault.practice_items]
     shown_lineage: set[str] = set().union(*(lineage(item) for item in shown_vault)) if shown_vault else set()
     shown_presentations = {p for p in (presentation(item) for item in shown_vault) if p}
+    fixed_entries = {str(node_id): dict(entry) for node_id, entry in (fixed or {}).items()}
+    held = {node_id: held_item(entry) for node_id, entry in fixed_entries.items()}
+    held_items: list[Any] = []
     out: list[dict[str, Any]] = []
     warnings: list[str] = []
-    now = parse_utc(utc_now_iso(clock))
+    now = parse_utc(dated_from or utc_now_iso(clock))
     assert now is not None
     plan: list[tuple[str, str | None, str, Any]] = []
     landed_los: list[str] = []
@@ -230,8 +265,17 @@ def commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequen
 
     for node, lo, item, receipt in retention_picks(vault, repository, lesson_id=lesson_id, nodes=landed, exclude=used,
                                                    withheld=withheld, attempted=attempted, revealed=revealed,
-                                                   excluded_lineage=shown_lineage):
+                                                   excluded_lineage=shown_lineage, fixed=held):
         landed_los.append(lo)
+        if str(node.get("id")) in held:
+            # Committed by a partial receipt: its vault item stays its own, never the transfer check's, and the
+            # transfer check avoids its presentation and lineage as it avoids every retention check's of the lesson (a
+            # generated check's would-be pick is no check's item, as at a close).
+            entry = fixed_entries[str(node.get("id"))]
+            if item is not None and entry.get("source") != "generated" and entry.get("item_id") == item.id:
+                used.add(item.id)
+                held_items.append(item)
+            continue
         assigned = draw_for(str(node.get("id")), item) if draw_for is not None else None
         if assigned is not None:
             draw = dict(assigned)
@@ -252,10 +296,10 @@ def commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequen
         item_picks[item.id] = receipt
         used.add(item.id)
         plan.append(("retention", str(node.get("id")), lo, item))
-    if landed_los:
+    if landed_los and with_transfer:
         transfer = None
         facets = taught_facets(vault, [*landed_los, *taught_learning_objects])
-        picked = [entry[3] for entry in plan if entry[3] is not None and entry[3] is not GENERATED_SLOT]
+        picked = [*held_items, *(entry[3] for entry in plan if entry[3] is not None and entry[3] is not GENERATED_SLOT)]
         avoid = shown_presentations | {p for p in (presentation(item) for item in picked) if p}
         for lo in downstream_learning_objects(vault, landed_los):
             found = [item for item in candidates(vault, repository, lo, exclude=used, withheld=withheld,
@@ -323,6 +367,7 @@ def commit_checks(vault: Any, repository: Any, *, lesson_id: str, landed: Sequen
     return out, warnings
 
 
-__all__ = ["PICK_VERSION", "PURPOSES", "candidates", "commit_checks", "due_days", "lineage", "measures_facet", "pick",
+__all__ = ["PICK_VERSION", "PURPOSES", "candidates", "commit_checks", "due_days", "held_item", "lineage",
+           "measures_facet", "pick",
            "node_seed", "pick_with_receipt", "presentation", "retention_picks", "retention_seed_key", "shown_vault_items",
            "taught_facets"]
