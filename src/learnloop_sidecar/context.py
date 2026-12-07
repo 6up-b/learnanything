@@ -342,6 +342,9 @@ class SidecarContext:
             self.settle_followup_workflows_when_off()
             # A previous process may have left queued or leased jobs; resume.
             self.resume_post_attempt_jobs()
+            # Teacher v2 TE8a: the desktop opened the vault, a session boundary for every open lesson (no lesson
+            # screen of this process is active yet): their partial receipts (never fails the open).
+            self._lessons_at_open()
             # ... and imported exercises' key checks it never committed
             # (canonical sources, Codex review F5).
             self.recover_import_key_checks()
@@ -720,6 +723,21 @@ class SidecarContext:
             recover_pending_workflows(self.vault, self.repository)
         except Exception:  # noqa: BLE001 - startup maintenance never fails an open
             _LOGGER.warning("follow-up workflows not settled", exc_info=True)
+
+    def _lessons_at_open(self) -> None:
+        """Teacher v2 TE8a: the desktop opened its vault: the open lessons whose session ended leave their partial
+        receipts (``teacher.service.partial_receipts_at_open``; the primary desktop context only: a secondary host's
+        request origin is a phone's). Never fails an open."""
+
+        if self.vault is None or self.repository is None or self.secondary or self.request_origin is not None:
+            return
+        try:
+            from learnloop.teacher import open_lessons as OL
+            from learnloop.teacher import service as LS
+
+            LS.partial_receipts_at_open(self.vault, self.repository, origin=OL.DESKTOP)
+        except Exception:  # noqa: BLE001 - startup maintenance never fails an open
+            _LOGGER.warning("lesson partial receipts not written at open", exc_info=True)
 
     def resume_post_attempt_jobs(self) -> None:
         """Wake the worker when the durable queue holds unfinished jobs."""
