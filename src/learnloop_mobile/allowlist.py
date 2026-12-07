@@ -233,6 +233,12 @@ _IH3 = (
     MobileMethod("plan_something_else", "IH3", "short", True, _preference_key_required),
 )
 
+#: Lessons you can find (the owner's Q5, Dec 6): the phone serves no lesson until V6, but its Today says which lesson is
+#: open and that it waits on the desktop. A read (no model call, nothing written); its "Teach me this" is IH3's choice.
+_LF = (
+    MobileMethod("lesson.open_lessons", "LF", "short", True, _no_constraint),
+)
+
 
 def _v4_short(name: str, *, retry_safe: bool, constraints=_no_constraint) -> MobileMethod:
     return MobileMethod(name, "V4", "short", retry_safe, constraints)
@@ -308,7 +314,7 @@ _WB3 = (
     _wb3_short("pad.spoken.transcribe", retry_safe=False),
 )
 
-ALLOWLIST: Mapping[str, MobileMethod] = MappingProxyType({entry.name: entry for entry in (*_M2, *_V2, *_V3, *_V4, *_IH0, *_IH3, *_WB3)})
+ALLOWLIST: Mapping[str, MobileMethod] = MappingProxyType({entry.name: entry for entry in (*_M2, *_V2, *_V3, *_V4, *_IH0, *_IH3, *_LF, *_WB3)})
 
 #: Mobile v2 V4: what ``phone_reader`` off refuses (``phone_reader_off``): the phone is V3's.
 READER_METHODS = frozenset(entry.name for entry in _V4)

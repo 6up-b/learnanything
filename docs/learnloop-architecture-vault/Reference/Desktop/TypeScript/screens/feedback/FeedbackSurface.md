@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/feedback/FeedbackSurface.tsx](../../../../../../../apps/learnloop-tauri/src/screens/feedback/FeedbackSurface.tsx) |
-| Source lines | 519 |
+| Source lines | 532 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/feedback/_area|TypeScript/screens/feedback]] |
 | Refactor status | `ACTIVE` |
@@ -54,59 +54,60 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface FeedbackNextStep` — interface, line 48
-- `export interface FeedbackContest` — interface, line 55
-- `export interface FeedbackWhy` — interface, line 67
-- `export function gradedVersionUnrecorded(f: FeedbackBundle): boolean` — function, line 90
-- `export const UNRECORDED_VERSION_LINE = "The version of this question it was graded against wasn't kept."` — const, line 95
-- `export const CURRENT_ANSWER_TITLE = "The answer as the question reads now"` — const, line 96
-- `export const CURRENT_ANSWER_NOTE = "It may not be the one this was graded against."` — const, line 97
-- `export function answeredFullAnswer(f: FeedbackBundle, item: PracticeItemDetail | null): string` — function, line 103
-- `export function currentAnswerForUnrecorded(f: FeedbackBundle, item: PracticeItemDetail | null): string` — function, line 111
-- `export function answeredCriterionRows(f: FeedbackBundle): CriterionEvidenceRowDto[]` — function, line 118
-- `export type MissedRubricLine =` — type, line 131
-- `export type RedoContext = GuidedRedoDto &` — type, line 136
-- `export function missedRubricLines(f: FeedbackBundle): MissedRubricLine[]` — function, line 140
-- `export function answeredMaxPoints(f: FeedbackBundle): number | null` — function, line 150
-- `export function scoreOutOf(score: number, max: number | null, digits = 0): string` — function, line 156
-- `export function AnswerWaiting(` — function, line 163
-- `export function FeedbackSurface(` — function, line 207
+- `export const TEACH_ME_LABEL = "Teach me this ▸"` — const, line 48
+- `export interface FeedbackNextStep` — interface, line 51
+- `export interface FeedbackContest` — interface, line 58
+- `export interface FeedbackWhy` — interface, line 70
+- `export function gradedVersionUnrecorded(f: FeedbackBundle): boolean` — function, line 93
+- `export const UNRECORDED_VERSION_LINE = "The version of this question it was graded against wasn't kept."` — const, line 98
+- `export const CURRENT_ANSWER_TITLE = "The answer as the question reads now"` — const, line 99
+- `export const CURRENT_ANSWER_NOTE = "It may not be the one this was graded against."` — const, line 100
+- `export function answeredFullAnswer(f: FeedbackBundle, item: PracticeItemDetail | null): string` — function, line 106
+- `export function currentAnswerForUnrecorded(f: FeedbackBundle, item: PracticeItemDetail | null): string` — function, line 114
+- `export function answeredCriterionRows(f: FeedbackBundle): CriterionEvidenceRowDto[]` — function, line 121
+- `export type MissedRubricLine =` — type, line 134
+- `export type RedoContext = GuidedRedoDto &` — type, line 139
+- `export function missedRubricLines(f: FeedbackBundle): MissedRubricLine[]` — function, line 143
+- `export function answeredMaxPoints(f: FeedbackBundle): number | null` — function, line 153
+- `export function scoreOutOf(score: number, max: number | null, digits = 0): string` — function, line 159
+- `export function AnswerWaiting(` — function, line 166
+- `export function FeedbackSurface(` — function, line 210
 
 ## Internal implementation anchors
 
 - `type FeedbackOrigin, HELD_GRADE_LINE, ORIGIN_LABEL, PROVISIONAL_GRADE_LINE, unestablishedRepairCopy, VERDICT_TEXT, type Verdict } from "../../app/practiceFeedback"` — type, line 38
 - `type Verdict } from "../../app/practiceFeedback"` — type, line 44
-- `function fmtDay(iso: string | null): string` — function, line 79
-- `const date = new Date(iso)` — const, line 81
-- `const frozen = f.answeredExpectedAnswer` — const, line 105
-- `const frozen = f.answeredCriteria` — const, line 119
-- `const byId = new Map(frozen.map((criterion)` — const, line 121
-- `const criterion = byId.get(row.criterionId)` — const, line 123
-- `const points = digits > 0 ? score.toFixed(digits) : String(score)` — const, line 157
-- `function honestyLines(f: FeedbackBundle): string[]` — function, line 184
-- `const lines: string[] = []` — const, line 185
-- `const check = f.coldCheckResult` — const, line 191
-- `const when = fmtDay(check.instructedAt)` — const, line 193
-- `const held = verdict === "held"` — const, line 257
-- `const unrecorded = gradedVersionUnrecorded(f)` — const, line 258
-- `const presentation = f.answeredPresentation ?? item?.presentation ?? null` — const, line 259
-- `const fullAnswer = answeredFullAnswer(f, item)` — const, line 260
-- `const currentAnswer = currentAnswerForUnrecorded(f, item)` — const, line 261
-- `const shownAnswer = fullAnswer || currentAnswer` — const, line 262
-- `const criteria = answeredCriterionRows(f)` — const, line 263
-- `const learnerAnswer = (f.learnerAnswerMd ?? "").trim()` — const, line 264
-- `const exposure = useAnswerExposure( f.attemptId, Boolean(shownAnswer) && !answerCovered, recordAnswerDisplay ? (displayId)` — const, line 267
-- `const diagnosisSummary = diagnosis.status === "done" && diagnosis.card?.cardEnabled !== false ? diagnosis.card?.summaryMd?.trim() || null : null` — const, line 272
-- `const sentence = diagnosisSummary ?? (matchedCorrection ? `You may be mixing two ideas up. $` — const, line 274
-- `const prerequisite = diagnosis.status === "done" ? diagnosis.card?.prerequisiteGap ?? null : null` — const, line 277
-- `const whyHasContent = why.causes.length > 0 || why.showed.length > 0 || Boolean(why.mechanism) || why.madeBefore.length > 0 || why.onNotRight !== null || why.notRightRecorded` — const, line 278
-- `const contestBox = useRef<HTMLInputElement>(null)` — const, line 285
-- `const tone = verdict === "right" ? COLOR.green : verdict === "partly" ? COLOR.amber : COLOR.text` — const, line 289
-- `const assessed = criterionAssessed(row)` — const, line 416
-- `const full = row.pointsAwarded >= row.pointsPossible` — const, line 417
-- `const some = row.pointsAwarded > 0` — const, line 418
-- `const mark = !assessed ? "·" : full ? "✓" : some ? "◐" : "✗"` — const, line 419
-- `const color = !assessed ? COLOR.textFaint : full ? COLOR.green : some ? COLOR.amber : COLOR.red` — const, line 420
+- `function fmtDay(iso: string | null): string` — function, line 82
+- `const date = new Date(iso)` — const, line 84
+- `const frozen = f.answeredExpectedAnswer` — const, line 108
+- `const frozen = f.answeredCriteria` — const, line 122
+- `const byId = new Map(frozen.map((criterion)` — const, line 124
+- `const criterion = byId.get(row.criterionId)` — const, line 126
+- `const points = digits > 0 ? score.toFixed(digits) : String(score)` — const, line 160
+- `function honestyLines(f: FeedbackBundle): string[]` — function, line 187
+- `const lines: string[] = []` — const, line 188
+- `const check = f.coldCheckResult` — const, line 194
+- `const when = fmtDay(check.instructedAt)` — const, line 196
+- `const held = verdict === "held"` — const, line 264
+- `const unrecorded = gradedVersionUnrecorded(f)` — const, line 265
+- `const presentation = f.answeredPresentation ?? item?.presentation ?? null` — const, line 266
+- `const fullAnswer = answeredFullAnswer(f, item)` — const, line 267
+- `const currentAnswer = currentAnswerForUnrecorded(f, item)` — const, line 268
+- `const shownAnswer = fullAnswer || currentAnswer` — const, line 269
+- `const criteria = answeredCriterionRows(f)` — const, line 270
+- `const learnerAnswer = (f.learnerAnswerMd ?? "").trim()` — const, line 271
+- `const exposure = useAnswerExposure( f.attemptId, Boolean(shownAnswer) && !answerCovered, recordAnswerDisplay ? (displayId)` — const, line 274
+- `const diagnosisSummary = diagnosis.status === "done" && diagnosis.card?.cardEnabled !== false ? diagnosis.card?.summaryMd?.trim() || null : null` — const, line 279
+- `const sentence = diagnosisSummary ?? (matchedCorrection ? `You may be mixing two ideas up. $` — const, line 281
+- `const prerequisite = diagnosis.status === "done" ? diagnosis.card?.prerequisiteGap ?? null : null` — const, line 284
+- `const whyHasContent = why.causes.length > 0 || why.showed.length > 0 || Boolean(why.mechanism) || why.madeBefore.length > 0 || why.onNotRight !== null || why.notRightRecorded` — const, line 285
+- `const contestBox = useRef<HTMLInputElement>(null)` — const, line 292
+- `const tone = verdict === "right" ? COLOR.green : verdict === "partly" ? COLOR.amber : COLOR.text` — const, line 296
+- `const assessed = criterionAssessed(row)` — const, line 423
+- `const full = row.pointsAwarded >= row.pointsPossible` — const, line 424
+- `const some = row.pointsAwarded > 0` — const, line 425
+- `const mark = !assessed ? "·" : full ? "✓" : some ? "◐" : "✗"` — const, line 426
+- `const color = !assessed ? COLOR.textFaint : full ? COLOR.green : some ? COLOR.amber : COLOR.red` — const, line 427
 
 ## Who imports or calls it
 
@@ -114,7 +115,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 > “Calls” here means an import/module edge plus a source reference to the imported name. React render callbacks, props, Tauri string dispatch, macro expansion, browser/Cargo entry points, and data-driven routing can add runtime consumers that static text cannot prove.
 
 - [[Reference/Desktop/TypeScript/app/App|src/app/App.tsx]] — import-or-re-export: `RedoContext`; references `RedoContext`
-- [[Reference/Desktop/TypeScript/screens/FeedbackScreen|src/screens/FeedbackScreen.tsx]] — import-or-re-export: `FeedbackNextStep`, `FeedbackSurface`, `RedoContext`, `answeredCriterionRows`, `answeredMaxPoints`, `gradedVersionUnrecorded`, `missedRubricLines`, `scoreOutOf`; references `FeedbackNextStep`, `FeedbackSurface`, `RedoContext`, `answeredCriterionRows`, `answeredMaxPoints`, `gradedVersionUnrecorded`, `missedRubricLines`, `scoreOutOf`
+- [[Reference/Desktop/TypeScript/screens/FeedbackScreen|src/screens/FeedbackScreen.tsx]] — import-or-re-export: `FeedbackNextStep`, `FeedbackSurface`, `RedoContext`, `TEACH_ME_LABEL`, `answeredCriterionRows`, `answeredMaxPoints`, `gradedVersionUnrecorded`, `missedRubricLines`, `scoreOutOf`; references `FeedbackNextStep`, `FeedbackSurface`, `RedoContext`, `TEACH_ME_LABEL`, `answeredCriterionRows`, `answeredMaxPoints`, `gradedVersionUnrecorded`, `missedRubricLines`, `scoreOutOf`
 - [[Reference/Desktop/TypeScript/screens/PracticeScreen|src/screens/PracticeScreen.tsx]] — import-or-re-export: `AnswerWaiting`, `RedoContext`; references `AnswerWaiting`, `RedoContext`
 
 ## Dependencies

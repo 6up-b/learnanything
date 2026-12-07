@@ -92,11 +92,11 @@ function renderSimple(overrides: Partial<Parameters<typeof TerminalFrame>[0]["si
 }
 
 describe("simple (the default)", () => {
-  it("shows four places, + Add, ^K and ⋯ and nothing else", () => {
+  it("shows five places (Lessons the fifth), + Add, ^K and ⋯ and nothing else", () => {
     renderSimple();
     const nav = screen.getByRole("navigation");
     const labels = within(nav).getAllByRole("button").map((button) => button.textContent?.trim());
-    expect(labels).toEqual(["Today", "Library", "Reader", "Progress", "+ Add", "^K", "⋯"]);
+    expect(labels).toEqual(["Today", "Library", "Reader", "Progress", "Lessons", "+ Add", "^K", "⋯"]);
     // No vault chip, no settings chip, no badge in the bar (§5.2: "There is no top-nav badge").
     expect(nav.textContent).not.toMatch(/LearnLoop|Alt\+S|41|Ingest|Proposals|Maintain/);
   });

@@ -1180,6 +1180,7 @@ def qualifying_outcomes(connection: Any, learning_object_ids: Iterable[str], aft
     outcome either: mastery learned nothing from it."""
 
     from learnloop.causal_activity_policy import LESSON_PROBE_EXPOSED_SOURCE
+    from learnloop.db.stores.reveal_verdicts import connection_knowledge
     from learnloop.serve_eligibility import shown_before_sql
 
     ids = sorted(set(learning_object_ids))
@@ -1198,6 +1199,9 @@ def qualifying_outcomes(connection: Any, learning_object_ids: Iterable[str], aft
         first, second = order.sequence_sql("b.id"), order.sequence_sql("a.id")
         earlier = (f"(b.created_at < a.created_at OR (b.created_at = a.created_at AND ({first} < {second} "
                    f"OR ({first} = {second} AND b.id < a.id))))")
+    # Each attempt as of itself: the verdicts it recorded knowing (none below the tag, nor without a record).
+    shown = shown_before_sql(alias='r', item='a.practice_item_id', before='a.created_at', attempt='a.id',
+                             knowledge=connection_knowledge(connection))
     rows = connection.execute(
         f"SELECT a.id, a.learning_object_id, a.practice_item_id, a.correctness, a.created_at, a.attempt_type "
         f"FROM practice_attempts a "
@@ -1205,7 +1209,7 @@ def qualifying_outcomes(connection: Any, learning_object_ids: Iterable[str], aft
         f"AND a.primed = 0 AND a.hints_used = 0 AND a.correctness IS NOT NULL{bound} "
         f"AND NOT EXISTS (SELECT 1 FROM practice_attempts b WHERE b.practice_item_id = a.practice_item_id "
         f"  AND {earlier}) "
-        f"AND NOT {shown_before_sql(alias='r', item='a.practice_item_id', before='a.created_at')} "
+        f"AND NOT {shown} "
         "AND NOT EXISTS (SELECT 1 FROM causal_activity_classification_events c WHERE c.attempt_id = a.id "
         "  AND c.source = ?) "
         f"ORDER BY {order.order_sql(created_at='a.created_at', attempt_id='a.id')}", params).fetchall()

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/app/shell.ts](../../../../../../apps/learnloop-tauri/src/app/shell.ts) |
-| Source lines | 177 |
+| Source lines | 182 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/app/_area|TypeScript/app]] |
 | Refactor status | `ACTIVE` |
@@ -57,44 +57,44 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export type ShellMode = "simple" | "classic"` — type, line 15
 - `export function shellMode(): ShellMode` — function, line 18
 - `export function simpleShell(): boolean` — function, line 24
-- `export type Place = "today" | "library" | "reader" | "progress"` — type, line 30
-- `export const PLACES: ReadonlyArray<` — const, line 32
-- `export function placeOfTab(tab: TopTab): Place | "underhood" | null` — function, line 42
-- `export function tabForPlace(place: Place, hasSession: boolean): TopTab` — function, line 54
-- `export type UthToolId = | "ingest" | "proposals" | "registry" | "graph-editor" | "analyst" | "mistakes" | "calibration" | "maintain" | "data" | "files" | "inspector" | "spend"` — type, line 62
-- `export interface UthTool` — interface, line 76
-- `export const UTH_TOOLS: ReadonlyArray<UthTool> = [` — const, line 86
-- `export function visibleUthTools(): UthTool[]` — function, line 103
-- `export function isTabTool(tool: UthToolId): tool is "ingest" | "proposals" | "registry" | "maintain"` — function, line 110
-- `export function uthTool(id: UthToolId): UthTool` — function, line 114
-- `export function uthToolOfTab(tab: TopTab, current: UthToolId): UthToolId` — function, line 120
-- `export function rememberPlace(place: Place | "underhood"): void` — function, line 150
-- `export function rememberedPlace(): Place | "underhood" | null` — function, line 154
-- `export function rememberTool(tool: UthToolId): void` — function, line 159
-- `export function rememberedTool(): UthToolId` — function, line 163
-- `export function rememberBook(vaultRoot: string, sourceId: string | null): void` — function, line 170
-- `export function rememberedBook(vaultRoot: string): string | null` — function, line 174
+- `export type Place = "today" | "library" | "reader" | "progress" | "lessons"` — type, line 30
+- `export const PLACES: ReadonlyArray<` — const, line 34
+- `export function placeOfTab(tab: TopTab): Place | "underhood" | null` — function, line 45
+- `export function tabForPlace(place: Place, hasSession: boolean): TopTab` — function, line 58
+- `export type UthToolId = | "ingest" | "proposals" | "registry" | "graph-editor" | "analyst" | "mistakes" | "calibration" | "maintain" | "data" | "files" | "inspector" | "spend"` — type, line 66
+- `export interface UthTool` — interface, line 80
+- `export const UTH_TOOLS: ReadonlyArray<UthTool> = [` — const, line 90
+- `export function visibleUthTools(): UthTool[]` — function, line 107
+- `export function isTabTool(tool: UthToolId): tool is "ingest" | "proposals" | "registry" | "maintain"` — function, line 114
+- `export function uthTool(id: UthToolId): UthTool` — function, line 118
+- `export function uthToolOfTab(tab: TopTab, current: UthToolId): UthToolId` — function, line 124
+- `export function rememberPlace(place: Place | "underhood"): void` — function, line 154
+- `export function rememberedPlace(): Place | "underhood" | null` — function, line 158
+- `export function rememberTool(tool: UthToolId): void` — function, line 164
+- `export function rememberedTool(): UthToolId` — function, line 168
+- `export function rememberBook(vaultRoot: string, sourceId: string | null): void` — function, line 175
+- `export function rememberedBook(vaultRoot: string): string | null` — function, line 179
 
 ## Internal implementation anchors
 
-- `const UNDER_THE_HOOD_TABS: ReadonlySet<TopTab> = new Set<TopTab>(["ingest", "proposals", "registry", "maintain", "underhood"])` — const, line 39
-- `const TAB_TOOLS: ReadonlySet<UthToolId> = new Set<UthToolId>(["ingest", "proposals", "registry", "maintain"])` — const, line 108
-- `const PLACE_KEY = "learnloop.place"` — const, line 127
-- `const TOOL_KEY = "learnloop.underhood.tool"` — const, line 128
-- `const BOOK_KEY_PREFIX = "learnloop.reader.book:"` — const, line 129
-- `function read(key: string): string | null` — function, line 131
-- `function write(key: string, value: string): void` — function, line 139
-- `const value = read(PLACE_KEY)` — const, line 155
-- `const value = read(TOOL_KEY)` — const, line 164
-- `const tool = visibleUthTools().find((candidate)` — const, line 165
-- `const value = read(BOOK_KEY_PREFIX + vaultRoot)` — const, line 175
+- `const UNDER_THE_HOOD_TABS: ReadonlySet<TopTab> = new Set<TopTab>(["ingest", "proposals", "registry", "maintain", "underhood"])` — const, line 42
+- `const TAB_TOOLS: ReadonlySet<UthToolId> = new Set<UthToolId>(["ingest", "proposals", "registry", "maintain"])` — const, line 112
+- `const PLACE_KEY = "learnloop.place"` — const, line 131
+- `const TOOL_KEY = "learnloop.underhood.tool"` — const, line 132
+- `const BOOK_KEY_PREFIX = "learnloop.reader.book:"` — const, line 133
+- `function read(key: string): string | null` — function, line 135
+- `function write(key: string, value: string): void` — function, line 143
+- `const value = read(PLACE_KEY)` — const, line 159
+- `const value = read(TOOL_KEY)` — const, line 169
+- `const tool = visibleUthTools().find((candidate)` — const, line 170
+- `const value = read(BOOK_KEY_PREFIX + vaultRoot)` — const, line 180
 
 ## Who imports or calls it
 
 > [!note] Static-evidence boundary
 > “Calls” here means an import/module edge plus a source reference to the imported name. React render callbacks, props, Tauri string dispatch, macro expansion, browser/Cargo entry points, and data-driven routing can add runtime consumers that static text cannot prove.
 
-- [[Reference/Desktop/TypeScript/app/App|src/app/App.tsx]] — import-or-re-export: `Place`, `ShellMode`, `UthToolId`, `isTabTool`, `placeOfTab`, `rememberBook`, `rememberPlace`, `rememberTool`, `rememberedBook`, `rememberedPlace`, `rememberedTool`, `tabForPlace`, `uthTool`, `uthToolOfTab`, `visibleUthTools`; references `Place`, `ShellMode`, `UthToolId`, `isTabTool`, `placeOfTab`, `rememberBook`, `rememberPlace`, `rememberTool`, `rememberedBook`, `rememberedPlace`, `rememberedTool`, `tabForPlace`, `uthTool`, `uthToolOfTab`, `visibleUthTools`
+- [[Reference/Desktop/TypeScript/app/App|src/app/App.tsx]] — import-or-re-export: `PLACES`, `Place`, `ShellMode`, `UthToolId`, `isTabTool`, `placeOfTab`, `rememberBook`, `rememberPlace`, `rememberTool`, `rememberedBook`, `rememberedPlace`, `rememberedTool`, `tabForPlace`, `uthTool`, `uthToolOfTab`, `visibleUthTools`; references `PLACES`, `Place`, `ShellMode`, `UthToolId`, `isTabTool`, `placeOfTab`, `rememberBook`, `rememberPlace`, `rememberTool`, `rememberedBook`, `rememberedPlace`, `rememberedTool`, `tabForPlace`, `uthTool`, `uthToolOfTab`, `visibleUthTools`
 - [[Reference/Desktop/TypeScript/app/keymap|src/app/keymap.ts]] — import-or-re-export: `Place`, `ShellMode`, `UthToolId`; references `Place`, `ShellMode`, `UthToolId`
 - [[Reference/Desktop/TypeScript/components/CommandPalette|src/components/CommandPalette.tsx]] — import-or-re-export: `ShellMode`; references `ShellMode`
 - [[Reference/Desktop/TypeScript/components/KeyboardHelp|src/components/KeyboardHelp.tsx]] — import-or-re-export: `ShellMode`; references `ShellMode`

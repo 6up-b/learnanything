@@ -38,22 +38,23 @@ async function open(first: LessonViewDto, onClose = vi.fn()) {
   return { onClose, onError };
 }
 
-it("UX-14: Close on a lesson still open says it was kept, so the shell can say where it went", async () => {
+// The remade screen's way out is "← Today" (the place it was opened over); it keeps the lesson as Close did.
+it("UX-14: ← Today on a lesson still open says it was kept, so the shell can say where it went", async () => {
   const { onClose } = await open(lesson());
-  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  fireEvent.click(screen.getByRole("button", { name: "← Today" }));
   expect(onClose).toHaveBeenCalledWith(true);
 });
 
-it("UX-14: Close on a lesson that has ended, or before one opened, keeps nothing", async () => {
+it("UX-14: ← Today on a lesson that has ended, or before one opened, keeps nothing", async () => {
   const { onClose } = await open(lesson({ closed: true, closeReason: "learner_stop" }));
-  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  fireEvent.click(screen.getByRole("button", { name: "← Today" }));
   expect(onClose).toHaveBeenCalledWith(false);
   cleanup();
   const typedClose = vi.fn();
   await act(async () => {
     render(<LessonScreen entry={{ kind: "typed" }} onClose={typedClose} onError={vi.fn()} />);
   });
-  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  fireEvent.click(screen.getByRole("button", { name: "← Today" }));
   expect(typedClose).toHaveBeenCalledWith(false);
 });
 

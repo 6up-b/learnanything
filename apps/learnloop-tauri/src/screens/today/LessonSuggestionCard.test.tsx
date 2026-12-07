@@ -37,19 +37,35 @@ async function mount(card: LessonSuggestionDto | null = CARD) {
   return { onStartLesson, onError };
 }
 
-it("shows the day's card: the topic in plain words, about 15 minutes, the reason, Start, two alternatives, Not now", async () => {
+it("shows the day's card: the topic in plain words, about 15 minutes, the reason, Start, two alternatives, Not right now", async () => {
   await mount();
   expect(api.lessonSuggestion).toHaveBeenCalledWith({ sessionId: "sess1" });
   const card = screen.getByTestId("lesson-suggestion-card");
-  expect(card.textContent).toContain("Learn Eigenvalues now? (about 15 min)");
-  expect(card.textContent).toContain("It's on your goal and you haven't started it yet.");
-  expect(card.textContent).toContain("Suggested by LearnLoop's planner");
+  expect(card.textContent).toContain("Learn Eigenvalues now? · about 15 min");
+  expect(screen.getByTestId("lesson-offer-line").textContent).toBe("It's on your goal and you haven't started it yet.");
+  // The planner's tail moved under "why? ▸": one line of reason, the rest on demand.
+  expect(card.textContent).not.toContain("Suggested by LearnLoop's planner");
+  fireEvent.click(screen.getByRole("button", { name: "why? ▸" }));
+  expect(screen.getByTestId("lesson-offer-why").textContent).toContain("Suggested by LearnLoop's planner.");
   expect(screen.getByRole("button", { name: "Start" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Or: Determinants" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Or: SVD" })).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Not now" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Not right now" })).toBeTruthy();
   // A card in the page, never a dialog.
   expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+it("says each stored reason in its own line: the dated miss as the server words it, below_band in the learner's words", async () => {
+  await mount({ ...CARD, suggestion: { ...CARD.suggestion, reason: "cold_missed", why: "On Dec 3, a check on it wasn't fully right." } });
+  expect(screen.getByTestId("lesson-offer-line").textContent).toBe("On Dec 3, a check on it wasn't fully right.");
+  cleanup();
+  await mount({ ...CARD, suggestion: { ...CARD.suggestion, reason: "below_band", why: "LearnLoop expects it to be hard for you right now." } });
+  expect(screen.getByTestId("lesson-offer-line").textContent).toBe("Questions on it are likely to be hard right now.");
+  expect(screen.getByTestId("lesson-suggestion-card").textContent).not.toContain("expects it to be hard");
+  cleanup();
+  // A record with no words shows no line.
+  await mount({ ...CARD, suggestion: { ...CARD.suggestion, reason: "new_goal", why: "" } });
+  expect(screen.queryByTestId("lesson-offer-line")).toBeNull();
 });
 
 it("shows nothing when there is no card today", async () => {
@@ -84,11 +100,11 @@ it("an alternative names its candidate", async () => {
   expect(onStartLesson.mock.calls[0][0].learningObjectIds).toEqual(["lo_det"]);
 });
 
-it("Not now records the decline, hides the card and opens nothing", async () => {
+it("Not right now records the decline, hides the card and opens nothing", async () => {
   const { onStartLesson } = await mount();
   api.lessonSuggestionRespond.mockResolvedValueOnce({
     decisionId: "dec1", response: "declined", candidateRef: "lesson:lo_eigen", lesson: null });
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Not now" })); });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Not right now" })); });
   expect(api.lessonSuggestionRespond).toHaveBeenCalledWith({ decisionId: "dec1", response: "declined", sessionId: "sess1" });
   expect(onStartLesson).not.toHaveBeenCalled();
   expect(screen.queryByTestId("lesson-suggestion-card")).toBeNull();
@@ -121,27 +137,27 @@ it("the lesson screen opens a suggested lesson with its origin, the decision and
     suggestionDecisionId: "dec1", lessonId: "les_1" });
 });
 
-// Landing ruling R2 (codex verify F8): a Start whose lesson never opened offers "Open the lesson" and "Not now";
-// "Not now" releases the reservation (the Start stays recorded) and opens nothing.
+// Landing ruling R2 (codex verify F8): a Start whose lesson never opened offers "Open the lesson" and "Not right now";
+// "Not right now" releases the reservation (the Start stays recorded) and opens nothing.
 const PENDING: LessonSuggestionDto = {
   ...CARD, alternatives: [],
   pendingLesson: { lessonId: "les_9", decisionId: "dec1", learningObjectIds: ["lo_eigen"], title: "Eigenvalues" }
 };
 
-it("a pending lesson offers Open the lesson and Not now", async () => {
+it("a pending lesson offers Open the lesson and Not right now", async () => {
   await mount(PENDING);
   const card = screen.getByTestId("lesson-suggestion-card");
   expect(card.textContent).toContain("Your lesson on Eigenvalues hasn't opened yet.");
   expect(screen.getByRole("button", { name: "Open the lesson" })).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Not now" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Not right now" })).toBeTruthy();
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
-it("Not now on a pending lesson releases it, hides the card and opens nothing", async () => {
+it("Not right now on a pending lesson releases it, hides the card and opens nothing", async () => {
   const { onStartLesson, onError } = await mount(PENDING);
   api.lessonSuggestionRespond.mockResolvedValueOnce({
     decisionId: "dec1", response: "released", candidateRef: "lesson:lo_eigen", lesson: null });
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Not now" })); });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Not right now" })); });
   expect(api.lessonSuggestionRespond).toHaveBeenCalledWith({ decisionId: "dec1", response: "released", sessionId: "sess1" });
   expect(onStartLesson).not.toHaveBeenCalled();
   expect(onError).not.toHaveBeenCalled();
@@ -151,7 +167,7 @@ it("Not now on a pending lesson releases it, hides the card and opens nothing", 
 it("a failed release keeps the pending card and reports the error", async () => {
   const { onStartLesson, onError } = await mount(PENDING);
   api.lessonSuggestionRespond.mockRejectedValueOnce(new Error("That lesson is no longer on your Today card."));
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Not now" })); });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Not right now" })); });
   expect(onError.mock.calls[0][0]).toContain("That lesson is no longer on your Today card.");
   expect(onStartLesson).not.toHaveBeenCalled();
   expect(screen.getByTestId("lesson-suggestion-card")).toBeTruthy();

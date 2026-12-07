@@ -106,6 +106,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]] — imports `connect`; statically calls `connect`
 - [[Reference/Modules/learnloop/adaptive_difficulty/serve_inputs|learnloop.adaptive_difficulty.serve_inputs]] — imports `connect`; statically calls `connect`
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `connect`; statically calls `connect`
+- [[Reference/Modules/learnloop/attempts/reveal_verdict_job|learnloop.attempts.reveal_verdict_job]] — imports `connect`; statically calls `connect`
 - [[Reference/Modules/learnloop/cli/ad|learnloop.cli.ad]] — imports `connect`; statically calls `connect`
 - [[Reference/Modules/learnloop/cli/data_capture|learnloop.cli.data_capture]] — imports `connect`; statically calls `connect`
 - [[Reference/Modules/learnloop/cli/decider|learnloop.cli.decider]] — imports `connect`; statically calls `connect`
@@ -318,7 +319,7 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/backfill|learnloop.adaptive_difficulty.backfill]], [[Reference/Modules/learnloop/adaptive_difficulty/background|learnloop.adaptive_difficulty.background]], [[Reference/Modules/learnloop/adaptive_difficulty/data_check|learnloop.adaptive_difficulty.data_check]], [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/generation|learnloop.adaptive_difficulty.generation]] and 194 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/backfill|learnloop.adaptive_difficulty.backfill]], [[Reference/Modules/learnloop/adaptive_difficulty/background|learnloop.adaptive_difficulty.background]], [[Reference/Modules/learnloop/adaptive_difficulty/data_check|learnloop.adaptive_difficulty.data_check]], [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/generation|learnloop.adaptive_difficulty.generation]] and 195 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -912,6 +913,23 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_reveal_ledger.py](../../../../../../tests/test_reveal_ledger.py) — direct import
   - `test_migration_154_adds_the_ledger_and_the_question_event_columns`
 - [tests/test_reveal_read_identity.py](../../../../../../tests/test_reveal_read_identity.py) — direct import
+- [tests/test_reveal_verdict_knowledge.py](../../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
+  - `test_below_the_tag_an_unmigrated_read_only_database_reads_as_before`
+  - `test_below_the_tag_no_reader_reads_verdicts_on_a_migrated_copy`
+  - `test_the_lesson_weight_read_applies_what_each_attempt_knew`
+- [tests/test_reveal_verdicts.py](../../../../../../tests/test_reveal_verdicts.py) — direct import
+  - `test_a_display_that_states_the_key_stays_a_reveal_whatever_the_verdict_says`
+  - `test_a_read_as_of_a_watermark_below_the_verdict_reads_the_count`
+  - `test_a_short_key_is_never_floored_and_its_verdict_decides`
+  - `test_a_shown_reply_is_judged_off_the_reply_and_an_open_one_at_the_next_open`
+  - `test_below_the_tag_nothing_is_judged`
+  - `test_one_fully_revealed_criterion_holds_a_cold_check_but_does_not_prime`
+  - `test_partly_revealed_criteria_prime_nothing_and_hold_nothing`
+  - `test_the_field_signal_leak_flag_follows_gave_away_answer_known_to_the_linked_attempt`
+  - `test_the_twin_lists_a_stand_in_under_the_verdicts_id`
+- [tests/test_reveal_verdicts_migration.py](../../../../../../tests/test_reveal_verdicts_migration.py) — direct import
+  - `test_a_verdict_is_written_once_and_never_changed`
+  - `test_migration_adds_only_the_verdicts_and_writes_nothing`
 - [tests/test_ro1_availability_reads.py](../../../../../../tests/test_ro1_availability_reads.py) — direct import
 - [tests/test_ro2_ad_document_ir.py](../../../../../../tests/test_ro2_ad_document_ir.py) — direct import
   - `test_a_span_anchored_reader_question_does_not_poison_the_card_build`

@@ -4,6 +4,8 @@
 // drives it in headless Chromium.
 import React, { useEffect, useState } from "react";
 import type { LessonEntry } from "../../screens/LessonView";
+import { LessonScreen } from "../../screens/LessonScreen";
+import { FIXTURE_OPEN_LESSON_ID } from "./lessons";
 import ReactDOM from "react-dom/client";
 import { DeskShell, type DeskDebugHandle, type DeskOpenRequest } from "../../screens/desks/DeskShell";
 import { setAlgoConfig } from "../../app/algoConfig";
@@ -194,6 +196,11 @@ export function Harness({ search = window.location.search }: { search?: string }
   if (params.get("latex") === "1") return <LatexFixture />;
   if (params.get("notebook") === "1") return <NotebookFixture search={search} />;
   if (params.get("padcells") === "1") return <PadCellsFixture />;
+  // The lesson screen (frame="screen", not a desk window) on an open fixture lesson, opened over the Lessons place.
+  if (params.get("lessonscreen") === "1") {
+    return <LessonScreen entry={{ kind: "resume", lessonId: FIXTURE_OPEN_LESSON_ID }} backTo="Lessons"
+                         onClose={() => undefined} onError={() => undefined} />;
+  }
   return <HarnessShell lessonsOn={params.get("lesson") === "1"} problemOn={params.get("problem") === "1"} />;
 }
 

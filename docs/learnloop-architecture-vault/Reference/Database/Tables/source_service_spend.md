@@ -104,6 +104,7 @@ None found by exact static reference scan.
 - `tests/test_figures_rpc.py`
 - `tests/test_hint_outcome.py`
 - `tests/test_reader_rw3b_review_fixes.py`
+- `tests/test_reveal_verdict_knowledge.py`
 - `tests/test_source_service_spend_accounting.py`
 - `tests/test_source_service_spend_envelopes.py`
 

@@ -201,6 +201,7 @@ Database triggers:
 - `src/learnloop/adaptive_difficulty/material_view.py`
 - `src/learnloop/adaptive_difficulty/surprise_forecast.py`
 - `src/learnloop/attempts/reactions.py`
+- `src/learnloop/attempts/reveal_verdict_job.py`
 - `src/learnloop/attempts/stuck.py`
 - `src/learnloop/capture/report.py`
 - `src/learnloop/companion/hunch.py`
@@ -351,6 +352,7 @@ Database triggers:
 - `src/learnloop/attempts/measurement_corrections.py`
 - `src/learnloop/attempts/post_attempt.py`
 - `src/learnloop/attempts/regrade.py`
+- `src/learnloop/attempts/reveal_verdict_job.py`
 - `src/learnloop/capture/jobs.py`
 - `src/learnloop/cli/ai_compare.py`
 - `src/learnloop/cli/app.py`
@@ -360,7 +362,6 @@ Database triggers:
 - `src/learnloop/content/authoring/laddered_stems.py`
 - `src/learnloop/content/authoring/persona_realism.py`
 - `src/learnloop/content/proposals/proposals.py`
-- `src/learnloop/content/proposals/self_tagged_fatal.py`
 
 > [!note] Static-reference boundary
 > These lists are evidence from exact table-name SQL and repository-method calls. Dynamic dispatch and higher-level tests may exercise the table without spelling its name.

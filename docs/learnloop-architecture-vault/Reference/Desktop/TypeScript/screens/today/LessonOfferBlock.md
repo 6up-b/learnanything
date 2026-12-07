@@ -54,21 +54,21 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export type OfferResponse = "accepted" | "chose_alternative" | "declined"` — type, line 15
-- `export type OfferSurface = "today" | "offer_page"` — type, line 16
-- `export function useOfferShown(offer: PlanLessonOfferDto, surface: OfferSurface, sessionId: string | null)` — function, line 22
-- `export function useLessonOfferActions(` — function, line 41
-- `export function LessonOfferBlock(` — function, line 89
+- `export type OfferResponse = "accepted" | "chose_alternative" | "declined"` — type, line 16
+- `export type OfferSurface = "today" | "offer_page"` — type, line 17
+- `export function useOfferShown(offer: PlanLessonOfferDto, surface: OfferSurface, sessionId: string | null)` — function, line 23
+- `export function useLessonOfferActions(` — function, line 42
+- `export function LessonOfferBlock(` — function, line 90
 
 ## Internal implementation anchors
 
-- `const blockId = offer.blockId` — const, line 23
-- `const sent = useRef<string | null>(null)` — const, line 24
-- `const live = Boolean(offer.decisionId) && !offer.answered && Boolean(blockId)` — const, line 25
-- `const key = `$` — const, line 28
-- `async function respond(response: OfferResponse, chosen?: LessonSuggestionEntryDto)` — function, line 61
-- `const result = await api.lessonSuggestionRespond(` — const, line 65
-- `const failure = getCommandError(error)` — const, line 78
+- `const blockId = offer.blockId` — const, line 24
+- `const sent = useRef<string | null>(null)` — const, line 25
+- `const live = Boolean(offer.decisionId) && !offer.answered && Boolean(blockId)` — const, line 26
+- `const key = `$` — const, line 29
+- `async function respond(response: OfferResponse, chosen?: LessonSuggestionEntryDto)` — function, line 62
+- `const result = await api.lessonSuggestionRespond(` — const, line 66
+- `const failure = getCommandError(error)` — const, line 79
 
 ## Who imports or calls it
 
@@ -88,6 +88,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`
 - [[Reference/Desktop/TypeScript/errors|src/errors.ts]] — import-or-re-export; imports `getCommandError`
 - [[Reference/Desktop/TypeScript/screens/LessonScreen|src/screens/LessonScreen.tsx]] — import-or-re-export; imports `LessonEntry`
+- [[Reference/Desktop/TypeScript/screens/today/offerWords|src/screens/today/offerWords.tsx]] — import-or-re-export; imports `OfferHeadline`, `OfferWhy`, `offerReasonLine`
 
 ### Assets, platform, and third-party dependencies
 

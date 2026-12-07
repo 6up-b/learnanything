@@ -41,6 +41,7 @@ from learnloop.practice_index.listwise import ListwiseTask, judge_listwise, list
 from learnloop.practice_index.paid import plan_route
 from learnloop.reveal_coverage import routine_window_start
 from learnloop.serve_eligibility import rows_shown
+from learnloop.db.stores.reveal_verdicts import connection_knowledge
 from learnloop.source_retrieval.corpus import role_keys
 from learnloop.source_retrieval.service_spend import service_spend
 from learnloop.vault.models import LoadedVault
@@ -169,7 +170,8 @@ def independent_check_eligibility(
             # definition every reader uses (``learnloop.reveal_coverage``):
             # from the renewal grace before this window, and never invisible
             # when stamped after now (UX Phase 4 round 4).
-            reveals = rows_shown(connection, ("id", "practice_item_id"), items=family, since=since,
+            reveals = rows_shown(connection, ("id", "practice_item_id"), knowledge=connection_knowledge(connection),
+                                 items=family, since=since,
                                  since_inclusive=True, routine_from=routine_window_start(since))
             if reveals:
                 result["reasons"].append("revealed" if any(row[1] == item.id for row in reveals) else "family_revealed")

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/SomethingElse.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/SomethingElse.tsx) |
-| Source lines | 163 |
+| Source lines | 172 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -54,25 +54,27 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export type SomethingElseSurface = "feedback" | "offer_page" | "today"` — type, line 18
-- `export const SOMETHING_ELSE_LINK = "Something else would help"` — const, line 21
-- `export function useSomethingElseOn(sessionId: string | null, enabled?: boolean): boolean` — function, line 24
-- `export function lessonEntryFor(result: SomethingElseChosenDto): LessonEntry | null` — function, line 30
-- `export function SomethingElse(` — function, line 50
+- `export type SomethingElseSurface = "feedback" | "offer_page" | "today"` — type, line 19
+- `export const SOMETHING_ELSE_LINK = "Something else would help"` — const, line 22
+- `export function useSomethingElseOn(sessionId: string | null, enabled?: boolean): boolean` — function, line 25
+- `export function lessonEntryFor(result: SomethingElseChosenDto): LessonEntry | null` — function, line 31
+- `export function SomethingElse(` — function, line 51
 
 ## Internal implementation anchors
 
-- `const plan = useDailyPlan(sessionId, enabled === undefined && Boolean(sessionId))` — const, line 25
-- `const lesson = result.preference?.outcome === "lesson" ? result.preference.lesson : null` — const, line 31
-- `function newKey(): string` — function, line 40
-- `const c = (globalThis as` — const, line 41
-- `const linkStyle =` — const, line 45
-- `const on = useSomethingElseOn(sessionId, enabled)` — const, line 74
-- `const key = useRef<` — const, line 82
-- `async function show()` — function, line 85
-- `async function choose(option: SomethingElseOptionDto)` — function, line 99
-- `const result = await api.planSomethingElse(` — const, line 104
-- `const shown = (options?.options ?? []).filter( (option)` — const, line 119
+- `const plan = useDailyPlan(sessionId, enabled === undefined && Boolean(sessionId))` — const, line 26
+- `const lesson = result.preference?.outcome === "lesson" ? result.preference.lesson : null` — const, line 32
+- `function newKey(): string` — function, line 41
+- `const c = (globalThis as` — const, line 42
+- `const linkStyle =` — const, line 46
+- `const on = useSomethingElseOn(sessionId, enabled)` — const, line 75
+- `const key = useRef<` — const, line 83
+- `async function show()` — function, line 86
+- `async function choose(option: SomethingElseOptionDto)` — function, line 100
+- `const result = await api.planSomethingElse(` — const, line 105
+- `const shown = (options?.options ?? []).filter( (option)` — const, line 120
+- `const lesson = shown.find((option)` — const, line 123
+- `const lessonWhy = lesson && lesson.why ? offerReasonLine(lesson) : ""` — const, line 125
 
 ## Who imports or calls it
 
@@ -98,6 +100,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/copy/waiting|src/copy/waiting.ts]] — import-or-re-export; imports `WAITING_COPY`
 - [[Reference/Desktop/TypeScript/errors|src/errors.ts]] — import-or-re-export; imports `getCommandError`
 - [[Reference/Desktop/TypeScript/screens/LessonScreen|src/screens/LessonScreen.tsx]] — import-or-re-export; imports `LessonEntry`
+- [[Reference/Desktop/TypeScript/screens/today/offerWords|src/screens/today/offerWords.tsx]] — import-or-re-export; imports `offerReasonLine`
 
 ### Assets, platform, and third-party dependencies
 

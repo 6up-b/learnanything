@@ -47,10 +47,10 @@ it("says exactly the spec's sentence, with the offer's minutes and topic", () =>
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
-it("has Start, Not now and up to two other topics, and leaves a place for IH3's link", () => {
+it("has Start, Not right now and up to two other topics, and leaves a place for IH3's link", () => {
   mount();
   expect(screen.getByRole("button", { name: "Start" })).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Not now" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Not right now" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Or: Determinants" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Or: The SVD" })).toBeTruthy();
   expect(screen.getByTestId("lesson-offer-something-else-slot")).toBeTruthy();
@@ -63,6 +63,11 @@ it("shows the router's rationale only when its guard let a model's through, else
   cleanup();
   mount({ ...STEP, why: "A model wrote: you keep missing the sign.", whyKind: "model_written" });
   expect(screen.getByTestId("lesson-offer-reason").textContent).toContain("you keep missing the sign");
+  // The stored reason the rationale displaced, and the planner's tail, are under why? ▸.
+  expect(screen.getByTestId("lesson-offer-reason").textContent).not.toContain("Suggested by");
+  fireEvent.click(screen.getByRole("button", { name: "why? ▸" }));
+  expect(screen.getByTestId("lesson-offer-why").textContent)
+    .toBe("Your last two checks on it didn't come out right.Suggested by LearnLoop's planner.");
 });
 
 it("Start is one tap: it answers the offer's own decision and opens the lesson", async () => {
@@ -82,10 +87,10 @@ it("Start is one tap: it answers the offer's own decision and opens the lesson",
   });
 });
 
-it("Not now answers declined, opens no lesson and moves the plan on", async () => {
+it("Not right now answers declined, opens no lesson and moves the plan on", async () => {
   const { onStartLesson, onAnswered } = mount();
   api.lessonSuggestionRespond.mockResolvedValueOnce({ decisionId: "dec1", response: "declined", candidateRef: "x", lesson: null });
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Not now" })); });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Not right now" })); });
   expect(api.lessonSuggestionRespond).toHaveBeenCalledWith({ decisionId: "dec1", response: "declined", sessionId: "sess1" });
   expect(onAnswered).toHaveBeenCalledWith("declined");
   expect(onStartLesson).not.toHaveBeenCalled();

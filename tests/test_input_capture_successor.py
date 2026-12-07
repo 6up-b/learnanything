@@ -12,7 +12,7 @@ from learnloop.ops.upgrades import UPGRADES
 
 
 def test_capture_tag_is_the_immediate_successor_and_has_an_activation():
-    assert SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(OLD) + 1:] == (TAG, "mvp-0.83", "mvp-0.84", "mvp-0.85", "mvp-0.87")
+    assert SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(OLD) + 1:] == (TAG, "mvp-0.83", "mvp-0.84", "mvp-0.85", "mvp-0.86", "mvp-0.87")
     link = next(link for link in UPGRADES if link.tag == TAG)
     assert link.predecessor == OLD
 

@@ -128,6 +128,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]] — imports `ChoiceQuestion`, `choice_probabilities`; statically calls `ChoiceQuestion`, `choice_probabilities`
 - [[Reference/Modules/learnloop/adaptive_difficulty/outside|learnloop.adaptive_difficulty.outside]] — imports `NoulQuestion`; statically calls `NoulQuestion`
 - [[Reference/Modules/learnloop/ai/providers/decider|learnloop.ai.providers.decider]] — imports `DecisionResult`, `DecisionState`, `Question`, `parse_response`, `request_body`, `validate_questions`; statically calls `parse_response`, `request_body`, `validate_questions`
+- [[Reference/Modules/learnloop/attempts/reveal_judgment|learnloop.attempts.reveal_judgment]] — imports `ChoiceAnswer`, `ChoiceQuestion`, `MAX_CHOICE_OPTIONS`, `MAX_QUESTIONS`, `choice_probabilities`, `validate_questions`; statically calls `ChoiceQuestion`, `choice_probabilities`, `validate_questions`
 - [[Reference/Modules/learnloop/cli/probability_arms|learnloop.cli.probability_arms]] — imports `ChoiceQuestion`, `NoulQuestion`, `ScoreQuestion`, `request_body`; statically calls `ChoiceQuestion`, `NoulQuestion`, `ScoreQuestion`, `request_body`
 - [[Reference/Modules/learnloop/content/facet_identity/judge|learnloop.content.facet_identity.judge]] — imports `ChoiceQuestion`; statically calls `ChoiceQuestion`
 - [[Reference/Modules/learnloop/content/facet_identity/span_support|learnloop.content.facet_identity.span_support]] — imports `ChoiceQuestion`; statically calls `ChoiceQuestion`
@@ -170,7 +171,7 @@ Use this module in context through:
 - [[Configure AI Providers]]
 - [[Process Model Output]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/outside|learnloop.adaptive_difficulty.outside]], [[Reference/Modules/learnloop/ai/providers/decider|learnloop.ai.providers.decider]], [[Reference/Modules/learnloop/cli/probability_arms|learnloop.cli.probability_arms]], [[Reference/Modules/learnloop/content/facet_identity/judge|learnloop.content.facet_identity.judge]] and 17 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/outside|learnloop.adaptive_difficulty.outside]], [[Reference/Modules/learnloop/ai/providers/decider|learnloop.ai.providers.decider]], [[Reference/Modules/learnloop/attempts/reveal_judgment|learnloop.attempts.reveal_judgment]], [[Reference/Modules/learnloop/cli/probability_arms|learnloop.cli.probability_arms]] and 18 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -183,6 +184,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/hint_fakes.py](../../../../../../tests/hint_fakes.py) — direct import
 - [tests/reader_ca3_compare_anywhere_helpers.py](../../../../../../tests/reader_ca3_compare_anywhere_helpers.py) — direct import
 - [tests/required_method_authority_helpers.py](../../../../../../tests/required_method_authority_helpers.py) — direct import
+- [tests/reveal_verdict_fakes.py](../../../../../../tests/reveal_verdict_fakes.py) — direct import
 - [tests/router_model_fakes.py](../../../../../../tests/router_model_fakes.py) — direct import
 - [tests/test_decider_client.py](../../../../../../tests/test_decider_client.py) — direct import
   - `test_a_malformed_paid_answer_keeps_its_usage_on_the_receipt`
@@ -206,6 +208,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_one_ai_ok.py](../../../../../../tests/test_one_ai_ok.py) — direct import
 - [tests/test_refusal_records.py](../../../../../../tests/test_refusal_records.py) — direct import
 - [tests/test_reveal_adjudication_stored_script.py](../../../../../../tests/test_reveal_adjudication_stored_script.py) — direct import
+- [tests/test_reveal_verdict_knowledge.py](../../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
+  - `test_other_callers_still_send_when_a_receipt_cannot_be_stored`
 - [tests/test_router_g7_fallback.py](../../../../../../tests/test_router_g7_fallback.py) — direct import
   - `test_an_error_or_an_invalid_answer_falls_back`
 - [tests/test_router_r2b_requests.py](../../../../../../tests/test_router_r2b_requests.py) — direct import

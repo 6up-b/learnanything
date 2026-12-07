@@ -196,6 +196,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_sensor_is_frozen_in_the_trace_and_w_pref_starts_at_zero`
   - `test_v_pref_is_on_the_tails_scale_and_zero_with_no_spread`
   - `test_with_nothing_on_record_every_kind_is_equal`
+- [tests/test_lessons_teach_me_and_reason.py](../../../../../../tests/test_lessons_teach_me_and_reason.py) — direct import
 
 ## Modification guidance
 

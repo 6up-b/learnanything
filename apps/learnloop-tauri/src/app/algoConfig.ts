@@ -209,6 +209,9 @@ export function storedHelpStyle(): HelpStyleValue {
  *  learnloop.attempts.stuck.STUCK_PROMPT_TEXT). */
 export const STUCK_PROMPT_TEXT = "Write what you can, or what's confusing you";
 
+/** The stuck banner's second line while lessons can open: the feedback offers to teach. */
+export const STUCK_TO_TEACH_LINE = "An empty answer is fine: Submit takes you to the feedback, where you can ask to be taught.";
+
 export function algoConfig(): AlgoDisplayConfig {
   return current;
 }

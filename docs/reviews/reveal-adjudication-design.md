@@ -4,6 +4,12 @@ Branch `design/reveal-adjudication`, from `origin/main` `6f101982f8` (latest tag
 design note only: nothing here is built. It read source, tests and records; it ran no tests, opened no vault and made
 no model call.
 
+**Status (2026-12-06).** Stage 0 is built ([reveal-read-stage0.md](reveal-read-stage0.md)). The owner answered
+questions 1 to 3 (§6, marked there); where the answers differ from the recommendations below, the answers rule.
+Stage 1a, the backend of stage 1 (everything but the feedback screens), is built as `mvp-0.86` with migration 281
+([algorithm-mvp-0.86.md](algorithm-mvp-0.86.md)), with its review's fix round (2026-12-07: knowledge by sequence and the
+exact-key floor, §2.4 amended); stage 1b (the screens) and stages 2 to 8 are not built.
+
 **The owner's direction (2026-11-18, restated 2026-12-03).** The Decider (the cheap decision model), not token overlap,
 judges whether help showed the learner a step they were meant to produce: tutor replies (clarification, verification,
 hints), a Teacher reply that gives away an open lesson check, a Reader Ask that exposes a reserved question, generated
@@ -284,6 +290,21 @@ This keeps today's two tiers and gives each a meaning in place of a number: "any
 strict readers, "the answer was given" for priming. Nothing is summed against a cutoff once every display on the item is
 judged.
 
+**Amended at stage 1's review (2026-12-07, the orchestrator's rulings).** (1) What a read knows is ordered by the
+verdicts' sequence, never by `known_at`: every decision records the largest verdict sequence it saw (its watermark) with
+the verdicts that decided it, a read of a recorded decision applies only verdicts at or below its watermark, a live
+read applies all, a read below the tag none; the display window stays a time bound of its own. (2) An exact-key floor:
+a display whose shown text contains the item's normalized key of twelve characters or more stays a reveal by its own
+rows whatever the verdict says, unless the learner's own work before it stated the key; a verdict replaces only rows
+that are not such a statement. (3) Partly revealed stays recorded only (owner, Q1).
+
+**Narrowed at the second review (2026-12-07).** The floor applies only to that unambiguous case. A shorter key (`10`,
+`0`, `Paris`, `2/13`) is never floored, on either side of the learner-restatement exemption: telling "the answer is 10"
+from "take 10 seconds" is an explicit-answer judgment, the Decider's, and a hand rule for it would be either too weak
+or too strict. For a short key the verdict decides and the count is the fallback exactly as before the verdicts: a short
+literal answer shown while its judgment is pending or deferred counts as the count reads it (pre-existing, by
+decision), because a stricter rule would cost cold-check data on incidental numbers.
+
 **The cutoffs that stay.** Every "before show" guard in 1.2 stays lexical, with its 0.8 (the earlier rule; a model at
 show time is the hot path the rules exclude). The worked-help withhold (`tutor_qa.py:1346-1360`) keeps reading
 `leak_suspected` for that reason. The stored `leak_overlap` and `leak_suspected` keep being written as the count, beside
@@ -469,16 +490,24 @@ The first three block stage 1.
    quoted, and a learned weight for them comes later. (b) Any revealed or partly revealed criterion primes. (c) The
    share of rubric points revealed, summed against 0.35 (keeps the number: ruled out by the standing rule).
    **Recommended: (a).** It keeps today's strictness for measurements and stops vocabulary from priming practice.
+   **Owner's answer (2026-12-06): partly revealed is recorded only.** It is stored and can be quoted and changes no
+   decision: not cold holds, a delayed check's own item, coldness receipts, independence or priming. Only a criterion
+   judged revealed, or the help giving the answer away, acts: the strict readers count a display whose verdict gave
+   the answer away or fully revealed a criterion; priming happens when a verdict gave the answer away or the fully
+   revealed criteria in the window cover the rubric. (The owner's reason: too strict leaves very little cold-check
+   data; where there is a choice, take the reading that keeps more answers cold.) This replaces 2.4's "revealed or
+   partly revealed" in the strict rows.
 2. **A verdict that arrives after the attempt it concerns.**
    (a) The attempt keeps what was in force; the quote still shows in its feedback with a line that it did not change
    the count; open decisions use the verdict. (b) Revise the attempt: a correction event, a regrade and a rebuild from
    it. (c) Submit waits for a pending verdict, up to the Decider request's timeout. **Recommended: (a);** the agreement
-   report counts how often it happens, and (c) can follow if it is common.
+   report counts how often it happens, and (c) can follow if it is common. **Owner's answer (2026-12-06): (a).**
 3. **Stored history at the upgrade.**
    (a) Nothing re-judged; open windows judged by the ordinary job after the upgrade. (b) Judge every stored reply and
    keep the verdicts as information only (under a dollar for a thousand replies, estimated). (c) Judge everything and
    rebuild history from it (old `primed` values move: a whole-vault rebuild). **Recommended: (a),** with (b) as a later
-   offline report if the owner wants the history's agreement numbers.
+   offline report if the owner wants the history's agreement numbers. **Owner's answer (2026-12-06): (a);** the
+   ordinary job judges only displays whose window is still open after activation.
 4. **The Teacher's withdrawal: in line or after?**
    (a) Ask in line before the turn's effects commit, the count deciding on no answer (the reply waits for the Decider
    once per help reply during an open check). (b) Withdraw by the count at once and restore the check if the verdict

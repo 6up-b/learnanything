@@ -120,6 +120,86 @@ describe("a question in progress on the desktop (IH6)", () => {
   });
 });
 
+// Lessons you can find (the owner's Q5): the phone serves no lesson, and its Today says which is open and where.
+describe("a lesson left open on the desktop", () => {
+  // The host's phone projection: only what the line shows.
+  const OPEN = { title: "Dot product", held: false };
+
+  it("is named on Today, read only: it continues on the desktop", async () => {
+    answers.get_daily_plan = reply();
+    answers["lesson.open_lessons"] = { version: 1, lessons: [OPEN] };
+    render(<App />);
+    const line = await screen.findByTestId("open-lesson");
+    expect(line.textContent).toBe("Your lesson on Dot product is open · continue it on your desktop.");
+    expect(line.querySelector("button")).toBeNull();
+    expect(findJargon(line.textContent ?? "")).toEqual([]);
+    expect(called("lesson.open_lessons")[0].params).toEqual({});
+  });
+
+  it("names nothing for a lesson on a topic a check is waiting on", async () => {
+    answers.get_daily_plan = reply();
+    answers["lesson.open_lessons"] = { version: 1, lessons: [{ title: null, held: true }, OPEN] };
+    render(<App />);
+    await waitFor(() => expect(screen.getAllByTestId("open-lesson")).toHaveLength(2));
+    const [held, named] = screen.getAllByTestId("open-lesson");
+    expect(held.textContent).toBe("A lesson is open · continue it on your desktop.");
+    expect(held.dataset.held).toBe("true");
+    expect(named.textContent).toContain("Dot product");
+  });
+
+  it("reads the line again on the queue's invalidation, neutral until the new read answers", async () => {
+    const { invalidate } = await import("@desktop/api/queryCache");
+    const { TAG } = await import("@desktop/api/queryTags");
+    const { phone } = await import("../api/phone");
+    answers.get_daily_plan = reply();
+    answers["lesson.open_lessons"] = { version: 1, lessons: [OPEN] };
+    render(<App />);
+    expect((await screen.findByTestId("open-lesson")).textContent).toContain("Dot product");
+    // A check begun on the desktop now covers the topic; the re-read is still on its way.
+    let answer!: (value: { lessons: { title: string | null; held: boolean }[] }) => void;
+    const spy = vi.spyOn(phone, "lessonOpenLessons").mockReturnValueOnce(new Promise((done) => { answer = done; }));
+    invalidate({ tags: [TAG.queue] });
+    await waitFor(() => expect(spy).toHaveBeenCalled());
+    const pending = screen.getByTestId("open-lesson");
+    expect(pending.textContent).toBe("A lesson is open · continue it on your desktop.");
+    expect(pending.textContent).not.toContain("Dot product");
+    answer({ lessons: [{ title: null, held: true }] });
+    await waitFor(() => expect(screen.getByTestId("open-lesson").dataset.held).toBe("true"));
+    expect(screen.getByTestId("open-lesson").textContent).not.toContain("Dot product");
+    spy.mockRestore();
+  });
+
+  it("reads the line again when the page comes back to the foreground, neutral while it reads", async () => {
+    const { phone } = await import("../api/phone");
+    answers.get_daily_plan = reply();
+    answers["lesson.open_lessons"] = { version: 1, lessons: [OPEN] };
+    render(<App />);
+    expect((await screen.findByTestId("open-lesson")).textContent).toContain("Dot product");
+    let answer!: (value: { lessons: { title: string | null; held: boolean }[] }) => void;
+    const spy = vi.spyOn(phone, "lessonOpenLessons").mockReturnValueOnce(new Promise((done) => { answer = done; }));
+    window.dispatchEvent(new Event("focus"));
+    await waitFor(() => expect(spy).toHaveBeenCalled());
+    expect(screen.getByTestId("open-lesson").textContent).toBe("A lesson is open · continue it on your desktop.");
+    answer({ lessons: [OPEN] });
+    await waitFor(() => expect(screen.getByTestId("open-lesson").textContent).toContain("Dot product"));
+    spy.mockRestore();
+  });
+
+  it("shows nothing with no open lesson, or when the read fails", async () => {
+    answers.get_daily_plan = reply();
+    answers["lesson.open_lessons"] = { version: 1, lessons: [] };
+    render(<App />);
+    await screen.findByTestId("today-sentence");
+    await waitFor(() => expect(called("lesson.open_lessons")).toHaveLength(1));
+    expect(screen.queryByTestId("open-lesson")).toBeNull();
+    cleanup();
+    delete answers["lesson.open_lessons"];
+    render(<App />);
+    await screen.findByTestId("today-sentence");
+    expect(screen.queryByTestId("open-lesson")).toBeNull();
+  });
+});
+
 describe("Today is the plan (J1)", () => {
   it("says the plan in one sentence, and Begin starts a session and serves the plan's step", async () => {
     answers.get_daily_plan = reply();

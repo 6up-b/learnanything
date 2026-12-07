@@ -2,8 +2,7 @@
 -- (spec_teacher_v2 §8.3 D, §7.2 steps 1-4;
 -- docs/reviews/teacher-te8a.md).
 --
--- Numbered 282 on its branch: 281 is claimed by a branch that lands before this one (the migration runner has no
--- contiguity rule, so the gap is harmless until that branch lands).
+-- The successor of 281 (reveal adjudication).
 --
 -- lesson_partial_receipts (RECEIPT, append-only, new): one row per desktop boundary (session start or end, the vault's
 -- opening, the day's first plan) at which a lesson still open had landed a node no earlier partial receipt recorded.

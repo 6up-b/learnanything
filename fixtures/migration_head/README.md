@@ -9,20 +9,36 @@ from, as they were then.
 
 ## Teacher v2 TE8a's partial receipts and screens (migration 282), `teacher/te8a-open-lessons`, 2026-12-07
 
-Upgraded in place (no rename) on main's 280 file (D8's, blob `cc66e457dd`, below) by the B1 procedure below:
-`282_lesson_partial_receipts.sql` (two new append-only RECEIPT tables: `lesson_partial_receipts`, with its two
+Upgraded in place (no rename) on main's 281 file (reveal adjudication's, blob `4482aca85b`, below) by the B1 procedure
+below: `282_lesson_partial_receipts.sql` (two new append-only RECEIPT tables: `lesson_partial_receipts`, with its two
 autoindexes, its index, its no-update and no-delete triggers and its writer-fence insert trigger; and
 `lesson_delayed_screens`, with its two autoindexes, its no-update and no-delete triggers and its writer-fence insert
-trigger) applied through `learnloop.db.migrate.apply_migrations` on a backup-API copy of the tracked 280 file, outside
+trigger) applied through `learnloop.db.migrate.apply_migrations` on a backup-API copy of the tracked 281 file, outside
 the checkout, under `upgrade_allowance(UPGRADE_SCRATCH_COPY)`, which applied `[282]` only; `wal_checkpoint(TRUNCATE)`
 (0, 0, 0), `journal_mode=DELETE` (header bytes 1/1), `integrity_check` ok, `foreign_key_check` empty; the tracked file
-removed and the copy written into its place with `backup_database`, no companion files. Compared with the 280 file:
+removed and the copy written into its place with `backup_database`, no companion files. Compared with the 281 file:
 thirteen objects added (the two tables, their four autoindexes, the one index, the four append-only triggers and the two
 writer-fence triggers), none removed, no definition changed; both new tables are empty and the only existing table whose
-rows changed is `schema_migrations` (gains 282). The file stays 8,097,792 bytes (1,977 pages of 4,096, 4 of them on the
-freelist). Numbered 282 because another branch holds 281: renumbering it changes the migration's file name, this section
-and the docstring of `tests/lesson_partial_receipts_migration_helpers.py`, nothing else (and the fixture is rebuilt on
-the head it lands on).
+rows changed is `schema_migrations` (gains 282). The file is 8,134,656 bytes (1,986 pages of 4,096, none on the
+freelist). Rebuilt when the branch merged main at `034fb46dc7`; its earlier 282 file stood on main's 280 file.
+
+## Reveal adjudication (migration 281), `decider/reveal-adjudication-stage1`, 2026-12-07
+
+Rebuilt from origin/main's tracked 280 file at `cf8a42b4a1` (blob `cc66e457dd`, D8's, below) by the B1 procedure below:
+`281_reveal_verdicts.sql` (the append-only `reveal_verdicts` table, now with its `seq` and `key_stated` columns and
+the `no_input` and `budget_spent` statuses, its three autoindexes, item and learning-object indexes, its
+replacing-insert guard refusing a reused `seq` as well; the append-only `reveal_judgment_inputs` and `reveal_watermarks`
+tables with their autoindexes; the update, delete and replacing-insert guards of all three and their three
+`writer_fence_<table>_insert` triggers) applied through `learnloop.db.migrate.apply_migrations` on a backup-API copy
+outside the checkout under `upgrade_allowance(UPGRADE_SCRATCH_COPY)`, which applied `[281]` only;
+`wal_checkpoint(TRUNCATE)` (0, 0, 0), `journal_mode=DELETE` (header bytes 1/1), `integrity_check` ok and
+`foreign_key_check` empty; the tracked file removed and the copy written into its place with `backup_database`, no
+companion files. Compared with the 280 file: twenty-three objects added (three tables, six autoindexes, two indexes,
+twelve triggers), none removed, none redefined, and the only table whose rows changed is `schema_migrations` (gains
+281). The new tables are empty. The file is 8,101,888 bytes (1,978 pages of 4,096, none on the freelist). This rebuild
+replaces the branch's earlier 281 files: the first (2026-12-06), whose table had neither column and no companion
+tables, and the second (2026-12-07), whose status list lacked `budget_spent` and whose replacing-insert guard did not
+compare `seq`.
 
 ## D8 input provenance (migration 280), `refactor/d8-provenance`, 2026-12-04
 

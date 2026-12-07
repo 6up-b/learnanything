@@ -8,8 +8,8 @@ aliases:
   - "state.sqlite table index"
   - "Database table MOC"
   - "Table Catalog"
-schema_head: 282
-table_count: 431
+schema_head: 281
+table_count: 432
 generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
@@ -19,13 +19,13 @@ source_paths:
   - "tests/test_migrations.py"
 tags:
   - "learnloop/database/moc"
-  - "learnloop/database/schema-head-282"
+  - "learnloop/database/schema-head-281"
   - "learnloop/navigation"
 ---
 
 # Database Catalog
 
-This is the exhaustive map of the 431 user tables at migration head 282. Use [[Table Roles]] to interpret rebuild policy and [[Rebuild Ownership]] to see which projections are actually cleared and replayed. The larger persistence boundary lives in [[State and Persistence]]. ^catalog-scope
+This is the exhaustive map of the 432 user tables at migration head 281. Use [[Table Roles]] to interpret rebuild policy and [[Rebuild Ownership]] to see which projections are actually cleared and replayed. The larger persistence boundary lives in [[State and Persistence]]. ^catalog-scope
 
 > [!important] Role is not runtime status
 > `raw_ledger`, `derived`, `receipt`, `workflow`, and `compat` say what rebuild may do. `active`, `legacy-preserved`, `dormant-shadow`, and `dormant-owner-gated` say how the refactored runtime treats the table. See [[Table Roles#Role versus functionality status]].
@@ -36,9 +36,9 @@ This is the exhaustive map of the 431 user tables at migration head 282. Use [[T
 
 | Role | Tables |
 |---|---:|
-| [[Table Roles#Raw Ledger|`raw_ledger`]] | 182 |
+| [[Table Roles#Raw Ledger|`raw_ledger`]] | 185 |
 | [[Table Roles#Derived|`derived`]] | 29 |
-| [[Table Roles#Receipt|`receipt`]] | 103 |
+| [[Table Roles#Receipt|`receipt`]] | 101 |
 | [[Table Roles#Workflow|`workflow`]] | 112 |
 | [[Table Roles#Compat|`compat`]] | 5 |
 
@@ -46,7 +46,7 @@ This is the exhaustive map of the 431 user tables at migration head 282. Use [[T
 
 | Status | Tables |
 |---|---:|
-| `active` | 424 |
+| `active` | 425 |
 | `active-historical-seam` | 1 |
 | `dormant-owner-gated` | 1 |
 | `dormant-shadow` | 1 |
@@ -501,10 +501,8 @@ Maintenance, generic observations, and optional generated media. This is a navig
 - [[Reference/Database/Tables/lesson_activity_intervals|lesson_activity_intervals]] — `receipt` · `active` · Gives lesson activity interval a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It preserves the decision trail and is never cleared by derived-state rebuilds. Rows bind `lesson_id`, `receipt_version`, `screen_session`, making the operational relationship explicit.
 - [[Reference/Database/Tables/lesson_checks|lesson_checks]] — `receipt` · `active` · Gives lesson check a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It preserves the decision trail and is never cleared by derived-state rebuilds. Rows bind `lesson_id`, `node_id`, `learning_object_id`, making the operational relationship explicit.
 - [[Reference/Database/Tables/lesson_delayed_checks|lesson_delayed_checks]] — `receipt` · `active` · Gives lesson delayed check a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It preserves the decision trail and is never cleared by derived-state rebuilds. Rows bind `lesson_id`, `node_id`, `learning_object_id`, making the operational relationship explicit.
-- [[Reference/Database/Tables/lesson_delayed_screens|lesson_delayed_screens]] — `receipt` · `active` · Gives lesson delayed screen a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It preserves the decision trail and is never cleared by derived-state rebuilds. Rows bind `lesson_id`, `node_id`, `item_id`, making the operational relationship explicit.
 - [[Reference/Database/Tables/lesson_delayed_sealed|lesson_delayed_sealed]] — `raw_ledger` · `active` · Gives lesson delayed sealed a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It supplies replay-stable input rather than a disposable cache. Rows bind `item_id`, `lesson_id`, `node_id`, making the operational relationship explicit.
 - [[Reference/Database/Tables/lesson_episodes|lesson_episodes]] — `receipt` · `active` · Gives lesson episode a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It preserves the decision trail and is never cleared by derived-state rebuilds. Rows bind `lesson_id`, `node_id`, `learning_object_id`, making the operational relationship explicit.
-- [[Reference/Database/Tables/lesson_partial_receipts|lesson_partial_receipts]] — `receipt` · `active` · Freezes the inputs and outcome of each lesson partial decision so maintenance and optional operational work remains inspectable without becoming learner-state authority. It preserves the decision trail and is never cleared by derived-state rebuilds. Rows bind `lesson_id`, `receipt_version`, `algorithm_version`, making the operational relationship explicit.
 - [[Reference/Database/Tables/lesson_plans|lesson_plans]] — `raw_ledger` · `active` · Gives lesson plan a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It supplies replay-stable input rather than a disposable cache. Rows bind `lesson_id`, `version`, making the operational relationship explicit.
 - [[Reference/Database/Tables/lesson_receipts|lesson_receipts]] — `receipt` · `active` · Freezes the inputs and outcome of each lesson decision so maintenance and optional operational work remains inspectable without becoming learner-state authority. It preserves the decision trail and is never cleared by derived-state rebuilds. Rows bind `lesson_id`, `receipt_version`, `close_reason`, making the operational relationship explicit.
 - [[Reference/Database/Tables/lesson_turn_payloads|lesson_turn_payloads]] — `workflow` · `active` · Gives lesson turn payload a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It lets interrupted or asynchronous work resume without pretending in-flight state is historical evidence. Rows bind `turn_id`, `lesson_id`, making the operational relationship explicit.
@@ -558,6 +556,9 @@ Maintenance, generic observations, and optional generated media. This is a navig
 - [[Reference/Database/Tables/retrieval_fusion_posteriors|retrieval_fusion_posteriors]] — `derived` · `active` · Gives retrieval fusion posterior a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. Its current rows may be cleared and reconstructed by the registered projection owner. Rows bind `query_kind`, `fit_version`, `context_key`, making the operational relationship explicit.
 - [[Reference/Database/Tables/retrieval_intervention_outcomes|retrieval_intervention_outcomes]] — `derived` · `active` · Materializes the outcome join for retrieval_interventions (canonical sources S5): R_next within the session or day, R_cold as the decision-value outcome states (pending stays right-censored), the observed bucket beside the predicted one, actual beside predicted minutes and the learner's taps. Rebuilt by its one replayer from persisted rows with no model call; associations, not causes. Its current rows may be cleared and reconstructed by the registered projection owner. Rows bind `intervention_id`, `next_attempt_id`, `cold_attempt_id`, making the operational relationship explicit.
 - [[Reference/Database/Tables/retrieval_interventions|retrieval_interventions]] — `raw_ledger` · `active` · Appends one row when a retrieved asset is shown or served (canonical sources S5): a cited or opened passage, a comparison shown, ranked remediation passages delivered, a proposal picked, a need fulfilled from the sources and served. References only (assets with revisions, targets, the valuation's state hashes, the valued candidate's predicted outcome distribution and minutes, impressions, the independence verdict at valuation and serving time); reports read it, nothing serves from it. It supplies replay-stable input rather than a disposable cache. Rows bind `tool_call_id`, `proposal_id`, `question_event_id`, making the operational relationship explicit.
+- [[Reference/Database/Tables/reveal_judgment_inputs|reveal_judgment_inputs]] — `raw_ledger` · `active` · Gives reveal judgment input a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It supplies replay-stable input rather than a disposable cache. Rows bind `display_id`, `practice_item_id`, `contract_version_id`, making the operational relationship explicit.
+- [[Reference/Database/Tables/reveal_verdicts|reveal_verdicts]] — `raw_ledger` · `active` · Gives reveal verdict a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It supplies replay-stable input rather than a disposable cache. Rows bind `display_id`, `practice_item_id`, `learning_object_id`, making the operational relationship explicit.
+- [[Reference/Database/Tables/reveal_watermarks|reveal_watermarks]] — `raw_ledger` · `active` · Gives reveal watermark a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It supplies replay-stable input rather than a disposable cache. Rows bind `owner_id`, `owner_kind`, `watermark`, making the operational relationship explicit.
 - [[Reference/Database/Tables/section_coverage|section_coverage]] — `workflow` · `active` · Gives section coverage a stable database identity so maintenance and optional operational work remains inspectable without becoming learner-state authority. It lets interrupted or asynchronous work resume without pretending in-flight state is historical evidence. Rows bind `extraction_id`, `section_id`, `learning_object_id`, making the operational relationship explicit.
 - [[Reference/Database/Tables/submission_intents|submission_intents]] — `raw_ledger` · `active` · Binds a durable retry identity to the exact session, practice item and offered scheduler candidate before the attempt is committed. It supplies replay-stable input rather than a disposable cache. Rows bind `submission_id`, `session_id`, `practice_item_id`, making the operational relationship explicit.
 - [[Reference/Database/Tables/surface_mint_requests|surface_mint_requests]] — `workflow` · `active` · Queues a durable, retryable request for surface mint so maintenance and optional operational work remains inspectable without becoming learner-state authority. It lets interrupted or asynchronous work resume without pretending in-flight state is historical evidence. Rows bind `card_version_id`, `anchor_surface_id`, `candidate_surface_id`, making the operational relationship explicit.

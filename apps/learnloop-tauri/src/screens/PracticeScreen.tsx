@@ -28,7 +28,7 @@ import { ItemPresentation } from "../components/ItemPresentation";
 import { HeldNotice } from "../components/HeldNotice";
 import { HELD_GRADING_UNAVAILABLE } from "../copy/heldNotice";
 import { BlockBar, COLOR, Faint, FONT_MONO, modePillColor, TermSelect } from "../components/term";
-import { algoConfig, masteryTone, setAdaptiveHelpStyle, STUCK_PROMPT_TEXT } from "../app/algoConfig";
+import { algoConfig, masteryTone, setAdaptiveHelpStyle, STUCK_PROMPT_TEXT, STUCK_TO_TEACH_LINE } from "../app/algoConfig";
 import { isTypingTarget } from "../app/keyboard";
 import { MarkdownMath } from "../render/MarkdownMath";
 import { MathLiveEditor } from "../render/MathLiveEditor";
@@ -2206,9 +2206,14 @@ export function PracticeScreen({
               <div className="hint-banner" role="status" aria-label="what you're stuck on" style={{ borderColor: COLOR.amber }}>
                 <Pill tone="amber">I'm stuck</Pill> {STUCK_PROMPT_TEXT}.{" "}
                 <Faint>
+                  {/* The way from stuck to being taught is the feedback's "Teach me this ▸" (shown there for an answer
+                      that missed, never because it was stuck), so the banner names it only while lessons can open and
+                      no assessment holds the item. */}
                   {probeActive
                     ? "An empty answer is fine."
-                    : "An empty answer is fine: Submit takes you to the feedback."}
+                    : algoConfig().lessons && assessmentHold === null
+                      ? STUCK_TO_TEACH_LINE
+                      : "An empty answer is fine: Submit takes you to the feedback."}
                 </Faint>{" "}
                 <button
                   type="button"

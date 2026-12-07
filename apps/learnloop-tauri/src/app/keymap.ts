@@ -96,8 +96,10 @@ function simpleBindings(): KeyBinding[] {
     binding("place.library", "Alt+2", "Library", { kind: "place", place: "library" }, { key: "2", alt: true }, { whileTyping: true }),
     binding("place.reader", "Alt+3", "Reader", { kind: "place", place: "reader" }, { key: "3", alt: true }, { whileTyping: true }),
     binding("place.progress", "Alt+4", "Progress", { kind: "place", place: "progress" }, { key: "4", alt: true }, { whileTyping: true }),
-    // The old Alt+5…0 keep working (§5.4): each opens what its tab became.
-    binding("old.proposals", "Alt+5", "Study-map changes (was Proposals)", { kind: "tool", tool: "proposals" }, { key: "5", alt: true }, { whileTyping: true }),
+    // The fifth tab takes the fifth key, as the four before it do; Study-map changes (the old Alt+5) stays one step
+    // away under the hood and in the palette.
+    binding("place.lessons", "Alt+5", "Lessons", { kind: "place", place: "lessons" }, { key: "5", alt: true }, { whileTyping: true }),
+    // The old Alt+6…0 keep working (§5.4): each opens what its tab became.
     binding("old.registry", "Alt+6", "Subjects & topics (was Registry)", { kind: "tool", tool: "registry" }, { key: "6", alt: true }, { whileTyping: true }),
     binding("old.library", "Alt+7", "Library (was [7] Library)", { kind: "place", place: "library" }, { key: "7", alt: true }, { whileTyping: true }),
     binding("old.reader", "Alt+9", "Reader (was [9] Reader)", { kind: "place", place: "reader" }, { key: "9", alt: true }, { whileTyping: true }),
@@ -118,7 +120,7 @@ export const CLASSIC_REPLACEMENTS: Readonly<Record<string, string>> = {
   "tab.today": "Today is Alt+1 (Alt+2 is Library).",
   "tab.graph": "The Graph screen is Progress, Alt+4; its editor is also under the hood (Concept graph editor).",
   "tab.ingest": "⋯ → Under the hood → Imports & builds, or the palette (\"imports\"). Alt+4 is Progress.",
-  "tab.proposals": "Alt+5 still opens it: Under the hood → Study-map changes.",
+  "tab.proposals": "⋯ → Under the hood → Study-map changes, or the palette (\"proposals\"). Alt+5 is Lessons.",
   "tab.registry": "Alt+6 still opens it: Under the hood → Subjects & topics.",
   "tab.library": "Alt+7 still opens the Library (also Alt+2).",
   "tab.reader": "Alt+9 still opens the Reader (also Alt+3).",

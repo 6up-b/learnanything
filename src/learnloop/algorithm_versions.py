@@ -1133,12 +1133,20 @@ EXAM_STRATA_RETIRED_ALGORITHM_VERSION = "mvp-0.84"
 # before keep v4 as written; the outcomes are re-derived by a whole-vault rebuild. One constant: renumbering the tag
 # is this line. The successor of mvp-0.84.
 OWN_DISCLOSURE_ALGORITHM_VERSION = "mvp-0.85"
+# Reveal adjudication (docs/reviews/algorithm-mvp-0.86.md): after a tutor reply bound to a practice item is shown, the
+# Decider judges it against the question's rubric (per criterion revealed, partly revealed or not, with the quote, and
+# whether it gave the answer away), stored once in reveal_verdicts; every reader of "was this answer shown" reads a
+# display's verdict where one is known and its ledger rows where none is (partly revealed criteria move nothing). The
+# reply's own count is measured with the short-key-aware span measure. Nothing stored is rewritten; the job judges
+# displays whose window is still open. One constant: renumbering the tag is this line. The successor of mvp-0.85.
+REVEAL_VERDICT_ALGORITHM_VERSION = "mvp-0.86"
+
 # Open lessons (teacher v2 TE8a; docs/reviews/algorithm-<this tag>.md): a lesson opened at this tag that is left open
 # writes a partial receipt at each desktop boundary, committing its finished nodes' delayed retention checks then (a
 # generated one screened when served); AD reads the partial receipt's nodes; an open lesson is a "resume" lesson
 # candidate and never a new one. Below it an open
 # lesson writes nothing until it closes and its topics are left out of the lesson candidates. One constant:
-# renumbering the tag is this line. Built while mvp-0.86 is held by another branch; the successor of mvp-0.85.
+# renumbering the tag is this line. The successor of mvp-0.86.
 OPEN_LESSONS_ALGORITHM_VERSION = "mvp-0.87"
 
 # The linear successor chain on the mvp-0.8 projection namespace, oldest
@@ -1224,6 +1232,7 @@ SUCCESSOR_CHAIN: tuple[str, ...] = (
     AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION,
     EXAM_STRATA_RETIRED_ALGORITHM_VERSION,
     OWN_DISCLOSURE_ALGORITHM_VERSION,
+    REVEAL_VERDICT_ALGORITHM_VERSION,
     OPEN_LESSONS_ALGORITHM_VERSION,
 )
 
@@ -1447,13 +1456,24 @@ def own_disclosure_exempt(algorithm_version: str | None) -> bool:
     return algorithm_version in OWN_DISCLOSURE_VERSIONS
 
 
+REVEAL_VERDICT_VERSIONS: frozenset[str] = successors_from(REVEAL_VERDICT_ALGORITHM_VERSION)
+
+
+def reveal_verdicts_judged(algorithm_version: str | None) -> bool:
+    """A shown tutor reply on a practice item is judged by the Decider and its verdict read by "was this answer shown",
+    and the reply's count uses the span measure (the reveal adjudication's tag); below it no display is judged, so
+    every reader is the predecessor's exactly. Takes the vault's tag."""
+
+    return algorithm_version in REVEAL_VERDICT_VERSIONS
+
+
 OPEN_LESSONS_VERSIONS: frozenset[str] = successors_from(OPEN_LESSONS_ALGORITHM_VERSION)
 
 
 def open_lessons_on(algorithm_version: str | None) -> bool:
     """Teacher TE8a: a lesson opened at this tag writes a partial receipt at each desktop boundary (its landed nodes'
     delayed checks committed then, AD's lesson opportunity read from it), and an open lesson is offered as "resume",
-    never as new. Below it mvp-0.85's exactly. Takes a tag: the vault's, or the lesson row's own (a lesson opened below
+    never as new. Below it mvp-0.86's exactly. Takes a tag: the vault's, or the lesson row's own (a lesson opened below
     the tag keeps its predecessor's record whatever the vault's tag is now)."""
 
     return algorithm_version in OPEN_LESSONS_VERSIONS

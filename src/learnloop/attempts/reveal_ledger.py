@@ -345,6 +345,7 @@ def production_admissibility(
     read_at: str | None = None,
     excluding_attempt_id: str | None = None,
     exempt: Callable[[Mapping[str, Any]], bool] | None = None,
+    knowledge: serve_eligibility.Knowledge | None = None,
 ) -> ProductionAdmissibility:
     """Admit a learner production unless a reveal preceded it in its window.
 
@@ -373,6 +374,10 @@ def production_admissibility(
     the caller's own rule attributes to the production itself (a delayed check's own self-grade disclosure, judged
     before its attempt exists), dropped like the production's own disclosure.
 
+    ``knowledge``: the reveal verdicts the read applies. Unset, a production that is an attempt (``production_id``)
+    is read as of itself, with the verdicts it recorded knowing when it was submitted, whenever it is read (a replay,
+    a field-memory or placement read); any other production, live. ``read_at`` never bounds what was known.
+
     Best-effort by construction. A lookup that fails ADMITS, because refusing
     evidence on the strength of a database error would silently starve the lane
     while looking like a finding. Offline research passes ``strict=True`` to
@@ -399,8 +404,11 @@ def production_admissibility(
                 and not (exempt is not None and exempt(row))
             )
 
+        if knowledge is None:
+            knowledge = serve_eligibility.repository_knowledge(repository, attempt_id=production_id)
         reveals = list(serve_eligibility.read_answer_shown(
             repository, practice_item_id=practice_item_id, learning_object_id=learning_object_id, rule=counts,
+            knowledge=knowledge,
         ).rows)
     except Exception:  # pragma: no cover - defensive
         if strict:

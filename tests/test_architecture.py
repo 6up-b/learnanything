@@ -162,6 +162,8 @@ REGISTERED_SQL_OWNERS = frozenset(
         # records of model-written text and the regrade error-event lineage.
         "src/learnloop/db/stores/write_provenance.py",
         "src/learnloop/db/stores/input_captures.py",
+        # Reveal adjudication (migration 281): the append-only reveal verdicts, one per judged display.
+        "src/learnloop/db/stores/reveal_verdicts.py",
         # Router R1: append-only decision rows and the DERIVED outcome cache;
         # R2a: the decision payloads (the stored learner-state card).
         "src/learnloop/db/stores/router.py",

@@ -1,8 +1,8 @@
 # Teacher v2 · TE8a: open lessons
 
-Branch `teacher/te8a-open-lessons`, cut from `cf8a42b4a1` (head tag mvp-0.85, migration head 280). Algorithm tag
-**mvp-0.87** (mvp-0.86 is another branch's; record `docs/reviews/algorithm-mvp-0.87.md`), migration **282** (281 is
-another branch's). Spec: `docs/specs/spec_teacher_v2.md` §8.3 D, §7.2 step 1, §8.4's last row, §14's TE8a row. Started
+Branch `teacher/te8a-open-lessons`, cut from `cf8a42b4a1` (head tag mvp-0.85, migration head 280) and merged with main
+at `034fb46dc7` (reveal adjudication: mvp-0.86, migration 281). Algorithm tag **mvp-0.87** (record
+`docs/reviews/algorithm-mvp-0.87.md`), migration **282**. Spec: `docs/specs/spec_teacher_v2.md` §8.3 D, §7.2 step 1, §8.4's last row, §14's TE8a row. Started
 by the owner on 2026-12-06 (overriding §14's placement after the notebook track). The orchestrator's rulings settled the
 migration (a new table; AD's boundary over the lesson ledger unchanged), the tag (one constant), the dating (from the
 lesson's last activity), the router's scope (TE8a: the single-offer path at the reference context; TE8b: the
@@ -136,6 +136,19 @@ receipt behave as TE6's (committed, generated, screened at serve, ready, exposed
 Check once each). The other §8.4 rows (eve of exam, a lesson stopped after its first node, prerequisite LOs, RO6 once
 per lesson) are TE8b's.
 
+## Beside reveal adjudication (mvp-0.86, merged at `034fb46dc7`)
+
+- The verdicts replace a display's ledger rows only for a judged tutor display (`reveal_verdicts.display_id` matched on
+  the row's `question_event_id`). The lesson's own display rows (teacher turns, feedback, a probe's question; basis
+  `lesson:<id>`, no `question_event_id`) are never judged and always count by their amounts, whatever the knowledge.
+- A probe answer reads independence with both: the knowledge its stamped watermark records (main's) and its own
+  question's reveals left out by their link to its attempt (`excluding_attempt_id`, TE8a's). The first chooses which
+  verdicts apply to other displays; the second drops rows before any verdict is applied; neither touches the other's
+  rows.
+- A generated delayed check's answer is decided by `for_live_answer` with `decision_knowledge` of its draft (main's,
+  unchanged here); TE8a's screen at serve reads the lesson's journal texts, never the reveal ledger or the verdicts, and
+  nothing of TE8a reads `reveal_verdicts`.
+
 ## Judgment calls (for the owner)
 
 1. **Lessons opened below the tag never write partial receipts.** The owner's open lessons from November stay as they
@@ -177,8 +190,6 @@ check should be the remaining nodes', not one retention check on the first LO.
 ## Open
 
 - Ledger **TE8a-1**: fixed (the reservation across lessons).
-- `tests/test_migrations.py::test_the_migration_files_are_contiguous_from_the_oldest_to_the_head` fails on this
-  branch alone (281 is another branch's); it passes once that branch lands or 282 is renumbered.
 
 ## Not verified
 

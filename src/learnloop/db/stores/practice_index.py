@@ -349,9 +349,11 @@ def items_revealed_between(connection: sqlite3.Connection, *, since: str,
     if not table_exists(connection, "reveal_events"):
         return set()
     from learnloop.reveal_coverage import routine_window_start
+    from learnloop.db.stores.reveal_verdicts import connection_knowledge
     from learnloop.serve_eligibility import items_shown
 
-    return items_shown(connection, since=since, until=until, routine_from=routine_window_start(since),
+    return items_shown(connection, knowledge=connection_knowledge(connection), since=since, until=until,
+                       routine_from=routine_window_start(since),
                        exclude_ids=sorted({str(value) for value in (exclude_ids or ())}))
 
 

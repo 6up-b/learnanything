@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PracticeScreen } from "./PracticeScreen";
 import { selectWithDraftFlush } from "../app/vaultTransition";
 import { setAlgoConfig } from "../app/algoConfig";
+import { findJargon } from "../copy/denyList";
 
 const { api } = vi.hoisted(() => ({ api: {
   getPracticeItem: vi.fn(), getProbeContract: vi.fn(), recoverPracticeSubmission: vi.fn(),
@@ -282,6 +283,27 @@ it("offers I'm stuck, and an empty stuck answer submits at once with no self-gra
     answerMd: "", declaredStuck: true, selfGrade: null, attemptType: "independent_attempt"
   }));
   await waitFor(() => expect(callbacks.onFeedback).toHaveBeenCalledWith("att-stuck"));
+});
+
+it("the stuck banner keeps the learner's words first and, with lessons on, says the feedback offers to teach", async () => {
+  setAlgoConfig({ teacher: { lessons: true } });
+  render(<PracticeScreen {...props()} />);
+  await screen.findByRole("textbox", { name: "answer" });
+  fireEvent.click(screen.getByRole("button", { name: /I'm stuck/ }));
+  const banner = screen.getByRole("status", { name: "what you're stuck on" }).textContent ?? "";
+  expect(banner).toContain(`${STUCK}.`);
+  expect(banner).toContain("An empty answer is fine: Submit takes you to the feedback, where you can ask to be taught.");
+  expect(findJargon(banner)).toEqual([]);
+  // No control on the question stands in for the answer: Submit is still the way on.
+  expect(screen.queryByRole("button", { name: /Teach me/ })).toBeNull();
+  cleanup();
+  setAlgoConfig({});
+  render(<PracticeScreen {...props()} />);
+  await screen.findByRole("textbox", { name: "answer" });
+  fireEvent.click(screen.getByRole("button", { name: /I'm stuck/ }));
+  const plain = screen.getByRole("status", { name: "what you're stuck on" }).textContent ?? "";
+  expect(plain).toContain("An empty answer is fine: Submit takes you to the feedback.");
+  expect(plain).not.toContain("taught");
 });
 
 it("sends a stuck answer with text as an ordinary attempt marked stuck", async () => {

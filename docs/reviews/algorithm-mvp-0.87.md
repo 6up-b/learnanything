@@ -1,10 +1,11 @@
 # mvp-0.87: open lessons (teacher v2 TE8a)
 
-The successor of mvp-0.85 for teacher v2 TE8a (spec `docs/specs/spec_teacher_v2.md` §8.3 D, §7.2 step 1, §8.4's last
-row; record `docs/reviews/teacher-te8a.md`). Built while another branch holds mvp-0.86, so it is renumbered at landing
-if that branch lands first: one constant (`OPEN_LESSONS_ALGORITHM_VERSION` in `algorithm_versions.py`, read through
-`open_lessons_on`) last in `SUCCESSOR_CHAIN`, one upgrade row (`ops/upgrades.py`: `idempotent_projection`) and one test
-row (`tests/test_upgrades.py`). Migration 282 (`282_lesson_partial_receipts.sql`, two tables; 281 is another branch's).
+The successor of mvp-0.86 (reveal adjudication) for teacher v2 TE8a (spec `docs/specs/spec_teacher_v2.md` §8.3 D,
+§7.2 step 1, §8.4's last row; record `docs/reviews/teacher-te8a.md`): one constant (`OPEN_LESSONS_ALGORITHM_VERSION`
+in `algorithm_versions.py`, read through `open_lessons_on`) last in `SUCCESSOR_CHAIN`, one upgrade row
+(`ops/upgrades.py`: `idempotent_projection`) and one test row (`tests/test_upgrades.py`). Migration 282
+(`282_lesson_partial_receipts.sql`, two tables), after 281's. Built on mvp-0.85 while mvp-0.86 was another branch's
+and merged onto it at `034fb46dc7`.
 
 **One tag, not two.** The spec names a teacher successor (AD reads partial receipts) and a router successor (the
 candidate set changes). They are one change point: a resume candidate is the router's half of the same fact a partial
@@ -100,7 +101,7 @@ resume, or resume with no receipts) no vault should hold.
   the card was drawn is taken back in its transaction (an `expired` row, reason `resume_lesson_closed`; nothing
   resumed). Words: "Pick up your lesson on X where you left it."
 
-Below the tag every answer and every stored byte is mvp-0.85's: no partial receipt or screen at serve is written (the
+Below the tag every answer and every stored byte is mvp-0.86's: no partial receipt or screen at serve is written (the
 writers are gated and both tables' inserts are fenced), a check's or probe's result carries no `exposure_identities`
 and its feedback writes no reveal, a served probe's question freezes only its own item's identity and writes no reveal, a lesson's screen inputs are TE6's, a final receipt carries no `partial_receipt` entry, every reader above meets no
 partial row, no item is reserved across lessons (the candidate rule as before), a written generated question whose job
@@ -132,13 +133,13 @@ migration step before the activation.
 ## Both sides, tested
 
 - `tests/test_teacher_te8a_open_lessons.py::test_below_the_tag_an_open_lesson_writes_nothing_and_is_only_left_out`: at
-  mvp-0.85 a lesson left open across a day writes no partial receipt and no commitment until it closes, no candidate
+  mvp-0.86 a lesson left open across a day writes no partial receipt and no commitment until it closes, no candidate
   carries `lesson_id` or the `resume` reason, and the close's receipt has no re-listed entry.
 - `::test_a_lesson_opened_below_the_tag_keeps_its_predecessors_record_after_the_upgrade`.
 - `::test_the_receipt_at_the_tag_without_a_boundary_is_the_predecessors_shape`: at the tag, a lesson closed with no
   boundary while it was open writes the receipt the predecessor wrote.
 - `tests/test_teacher_te8a_serve_screen.py::test_below_the_tag_a_written_question_whose_job_runs_after_its_date_is_missing`
-  (mvp-0.85 and mvp-0.84; mvp-0.86 is another branch's tag and not in this branch's chain).
+  (mvp-0.86, the predecessor, and mvp-0.84).
 - `tests/test_teacher_te8a_boundaries.py::test_below_the_tag_availability_reads_as_before`, and the reserved-only
   offer's below-tag half in `::test_a_reserved_only_offer_prices_no_check_and_keeps_its_delivery_statistics`.
 - `tests/test_teacher_te8a_ad_partial_receipts.py::test_without_partial_receipts_the_reading_is_te3as`, and

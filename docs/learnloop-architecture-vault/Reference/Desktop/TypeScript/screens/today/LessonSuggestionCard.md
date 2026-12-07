@@ -54,14 +54,14 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function LessonSuggestionCard(` — function, line 15
+- `export function LessonSuggestionCard(` — function, line 16
 
 ## Internal implementation anchors
 
-- `let cancelled = false` — let, line 29
-- `async function respond(response: "accepted" | "chose_alternative" | "declined" | "released", chosen?: LessonSuggestionEntryDto)` — function, line 39
-- `const result = await api.lessonSuggestionRespond(` — const, line 44
-- `const pending = card.pendingLesson ?? null` — const, line 63
+- `let cancelled = false` — let, line 30
+- `async function respond(response: "accepted" | "chose_alternative" | "declined" | "released", chosen?: LessonSuggestionEntryDto)` — function, line 40
+- `const result = await api.lessonSuggestionRespond(` — const, line 45
+- `const pending = card.pendingLesson ?? null` — const, line 64
 
 ## Who imports or calls it
 
@@ -80,6 +80,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`
 - [[Reference/Desktop/TypeScript/errors|src/errors.ts]] — import-or-re-export; imports `getCommandError`
 - [[Reference/Desktop/TypeScript/screens/LessonScreen|src/screens/LessonScreen.tsx]] — import-or-re-export; imports `LessonEntry`
+- [[Reference/Desktop/TypeScript/screens/today/offerWords|src/screens/today/offerWords.tsx]] — import-or-re-export; imports `OfferHeadline`, `OfferWhy`, `offerReasonLine`
 
 ### Assets, platform, and third-party dependencies
 

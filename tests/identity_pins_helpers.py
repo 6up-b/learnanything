@@ -1340,7 +1340,34 @@ def _paid_grading_request(stuck: bool) -> Callable[[], Any]:
     return compute
 
 
+def _reveal_judgment(kind: str) -> Callable[[], Any]:
+    """The reveal judgment's prompt, its request (state, questions and decoding) and its input hash at a fixed input."""
+
+    def compute() -> Any:
+        from learnloop.attempts import reveal_judgment as RJ
+
+        judged = RJ.JudgmentInput(
+            shown="Count the aces first.\nThen it is 2/13.", stem="Two of thirteen cards are aces. Chance of an ace?",
+            answer_key="2/13", criteria=(("setup", "Counts the cards."), ("result", "States the fraction.")),
+            prior_work=("How do I start?",))
+        if kind == "prompt":
+            return [RJ.QUESTION_SET_VERSION, RJ.PROMPT, RJ.CORRECTION]
+        if kind == "request":
+            state, questions, decoding = RJ.request(judged)
+            return {"state": state, "questions": {name: question.wire() for name, question in questions.items()},
+                    "decoding": decoding}
+        return RJ.input_hash(judged)
+    return compute
+
+
 IDENTITY_SITES: tuple[IdentitySite, ...] = (
+    IdentitySite(
+        "RA1", "the reveal judgment's prompt, question set and input hash",
+        ("src/learnloop/attempts/reveal_judgment.py::request", "src/learnloop/attempts/reveal_judgment.py::input_hash"),
+        "reveal_verdicts.input_hash and the judgment's claim (one paid judgment per display)",
+        "a stored verdict's input stops matching what a new judgment sends; no display is asked again",
+        {"prompt": _reveal_judgment("prompt"), "request": _reveal_judgment("request"),
+         "input_hash": _reveal_judgment("input_hash")}),
     IdentitySite(
         "D8-paid-result", "a paid grading result's request hash",
         ("src/learnloop/attempts/grading_support.py::grading_request",),

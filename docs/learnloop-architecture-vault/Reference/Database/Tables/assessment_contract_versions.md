@@ -126,6 +126,7 @@ Indexes and uniqueness:
 - `src/learnloop/learner/assessment_contracts.py`
 - `src/learnloop/learner/calibration.py`
 - `src/learnloop/substrate/compat/activity_backfill.py`
+- `src/learnloop/tutor/reveal_inputs.py`
 - `src/learnloop_sidecar/handlers/serializers.py`
 - `src/learnloop_sidecar/handlers/workbench.py`
 

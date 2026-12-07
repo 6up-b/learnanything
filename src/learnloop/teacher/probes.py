@@ -422,8 +422,10 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
 
     from learnloop.attempts.attempts import with_grade_forecast, ApplyAttemptInput, AttemptDraft, apply_attempt
     from learnloop.attempts.grading import vault_grading_calibration_identity
+    from learnloop.attempts.reveal_decisions import decision_knowledge, stamp_watermark
     from learnloop.attempts.reveal_ledger import production_admissibility
     from learnloop.followup_serve import identity
+    from learnloop.serve_eligibility import repository_knowledge
     from learnloop.teacher import checks as CK
     from learnloop.teacher import guards as G
     from learnloop.vault.loader import load_vault
@@ -477,11 +479,18 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
         # way; a stored attempt as of its own instant), read inside the write lock so no reveal lands between it
         # and the attempt.
         produced_at = str(stored["created_at"]) if stored is not None else now
+        # What the answer decides by of the reveal verdicts: the watermark its attempt records (stamped here, under
+        # the same lock), or, for an answer already stored, what that attempt recorded knowing.
+        if prepared is not None:
+            prepared = replace(prepared, draft=stamp_watermark(repository, prepared.draft))
+            known = decision_knowledge(repository, prepared.draft)
+        else:
+            known = repository_knowledge(repository, attempt_id=probe.attempt_id)
         # From the open-lessons tag the reveals its own question wrote (linked to its attempt, :func:`serve`) are
         # the probe itself, never exposure before it.
         independence = production_admissibility(repository, practice_item_id=item.id,
                                                  learning_object_id=item.learning_object_id,
-                                                 produced_at=produced_at, clock=clock,
+                                                 produced_at=produced_at, clock=clock, knowledge=known,
                                                  excluding_attempt_id=probe.attempt_id if account is not None else None)
         if answer is not None and not any(
                 turn["action"] == ANSWER and (turn.get("payload") or {}).get("probe_ref") == probe.ref

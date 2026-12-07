@@ -1601,6 +1601,19 @@ describe("UX-14: a lesson left open waits on Today with its one action", () => {
     expect((await screen.findByTestId("today-open-lesson")).textContent).toContain("Dot product");
   });
 
+  it("says where an open lesson is when the sidecar knows its step, and nothing before its plan", async () => {
+    apis(dto(body()), { lessonOpenLessons: vi.fn(async () => ({ lessons: [
+      { ...OPEN, step: { at: 2, of: 3 }, lastActiveAt: "2026-10-28T09:00:00Z" },
+      { ...OPEN, lessonId: "les_eig", title: "Eigenvalues", step: null }
+    ] })) });
+    show({ session: SESSION, onStartLesson: vi.fn() });
+    await waitFor(() => expect(screen.getAllByTestId("today-open-lesson")).toHaveLength(2));
+    const [dot, eig] = screen.getAllByTestId("today-open-lesson");
+    expect(dot.textContent).toContain("Continue your lesson on Dot product · step 2 of 3");
+    expect(eig.textContent).toContain("Continue your lesson on Eigenvalues");
+    expect(within(eig).queryByTestId("today-open-lesson-step")).toBeNull();
+  });
+
   it("without lessons (no onStartLesson) nothing is asked", async () => {
     const f = apis(dto(body()), { lessonOpenLessons: vi.fn(async () => ({ lessons: [OPEN] })) });
     show({ session: SESSION });

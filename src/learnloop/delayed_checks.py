@@ -32,11 +32,13 @@ def revealed_items(repository: Any, lesson_id: str) -> set[str]:
     """Items this lesson exposed (a reveal row with basis ``lesson:<id>``), and items whose summed
     exposure already reaches the auto-prime threshold (an answer would be primed: never cold)."""
 
+    from learnloop.db.stores.reveal_verdicts import connection_knowledge
     from learnloop.serve_eligibility import AUTO_PRIME_REVEAL_THRESHOLD, items_shown
 
     with repository.connection() as connection:
-        lesson = items_shown(connection, basis=f"lesson:{lesson_id}")
-        primed = items_shown(connection, cutoff=AUTO_PRIME_REVEAL_THRESHOLD)
+        known = connection_knowledge(connection)
+        lesson = items_shown(connection, basis=f"lesson:{lesson_id}", knowledge=known)
+        primed = items_shown(connection, cutoff=AUTO_PRIME_REVEAL_THRESHOLD, knowledge=known)
     return lesson | primed
 
 

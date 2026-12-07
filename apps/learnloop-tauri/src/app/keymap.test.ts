@@ -57,8 +57,8 @@ describe("the shell key map", () => {
     expect(byKeys.get("Ctrl+P")?.action).toEqual({ kind: "palette" });
     expect(byKeys.get("Ctrl+,")?.action).toEqual({ kind: "settings" });
     expect(byKeys.get("Alt+S")?.action).toEqual({ kind: "settings" });
-    // The old Alt+5…0 open the matching Under-the-hood tool (§5.4).
-    expect(byKeys.get("Alt+5")?.action).toEqual({ kind: "tool", tool: "proposals" });
+    // The fifth tab, Lessons, takes the fifth key; the old Alt+6…0 open the matching Under-the-hood tool (§5.4).
+    expect(byKeys.get("Alt+5")?.action).toEqual({ kind: "place", place: "lessons" });
     expect(byKeys.get("Alt+6")?.action).toEqual({ kind: "tool", tool: "registry" });
     expect(byKeys.get("Alt+7")?.action).toEqual({ kind: "place", place: "library" });
     expect(byKeys.get("Alt+9")?.action).toEqual({ kind: "place", place: "reader" });

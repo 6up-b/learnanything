@@ -1631,6 +1631,9 @@ export interface PracticeSubmissionAcknowledgementDto {
 }
 
 export interface FeedbackBundle {
+  /** Set on an exam answer before its pool's release: only the learner's own submission is shown, and no help is
+   *  offered (absent from an older sidecar). A lesson's later check is never held here once answered. */
+  assessmentHold?: AssessmentHoldDto | null;
   version: number;
   attemptId: string;
   /** Daily-loop DL2: present only when this attempt answered a "Check once". */
@@ -8655,6 +8658,9 @@ export interface SomethingElseOptionDto {
   plansPick: boolean;
   /** False on a phone for what only the desktop serves. */
   servable: boolean;
+  /** A lesson's stored reason in plain words and its code (absent from an older sidecar; null where none). */
+  why?: string | null;
+  reason?: LessonSuggestionEntryDto["reason"] | null;
 }
 
 export interface SomethingElseOptionsDto {
@@ -10618,7 +10624,27 @@ export interface OpenLessonDto {
   goal: string | null;
   openedAt: string | null;
   learningObjectIds: string[];
+  /** Its newest turn's time (absent from an older sidecar). */
+  lastActiveAt?: string | null;
+  /** "Step k of n": where the lesson is, never what is finished; null before a plan (absent from an older sidecar). */
+  step?: LessonStepDto | null;
+  /** A begun check covers its topic: the title is neutral and the goal withheld (the goal lens's protection). */
+  held?: boolean;
 }
+
+/** The phone's open-lesson line: only what it shows. A held lesson names nothing (title null). */
+export interface PhoneOpenLessonDto {
+  title: string | null;
+  held: boolean;
+}
+
+export interface LessonStepDto {
+  at: number;
+  of: number;
+}
+
+/** A finished lesson's later cold check as its close card reads it now (no topic named). */
+export type LessonLaterCheckDto = Omit<LessonDelayedCheckDto, "title" | "learningObjectId">;
 
 /** Reader workbench RD9a (spec §11.1, §12.5): a lesson as its window's tab and the path view's row name it. */
 export interface LessonSummaryDto {
@@ -10637,6 +10663,11 @@ export interface LessonSummaryDto {
   additionsPadIds?: string[];
   /** A check is due on what it teaches: its title is neutral and its goal withheld. */
   held?: boolean;
+  /** Where it is (absent from an older sidecar): its newest turn's time, its step, and a finished lesson's later
+   *  cold checks (null while open). */
+  lastActiveAt?: string | null;
+  step?: LessonStepDto | null;
+  laterChecks?: LessonLaterCheckDto[] | null;
 }
 
 /** Reader workbench RD10 (spec §7.5): what a book window follows at a video's time (reader.follow_along). */

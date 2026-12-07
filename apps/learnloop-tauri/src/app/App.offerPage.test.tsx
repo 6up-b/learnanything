@@ -1,5 +1,5 @@
 // Instruct hand-off IH1 (spec_instruct_handoff_v1 §4): feedback's Next resolving to a `lesson_offer` step opens the
-// offer page (it no longer falls through to Today); Start opens the lesson; Not now goes on to the plan's next step.
+// offer page (it no longer falls through to Today); Start opens the lesson; Not right now goes on to the plan's next step.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { clear, invalidate } from "../api/queryCache";
@@ -205,12 +205,12 @@ it("Start opens the lesson at once and never before the tap", async () => {
   expect(screen.queryByTestId("lesson-offer-page")).toBeNull();
 });
 
-it("Not now moves on to the plan's next step: its item is served, then opens, with no lesson", async () => {
+it("Not right now moves on to the plan's next step: its item is served, then opens, with no lesson", async () => {
   // Review M1: inside the block the read's step names an item nobody served. It must be served as feedback's Next serves it,
   // or the attempt binds to no presentation and the serve's eligibility decision is skipped.
   const { lessonSuggestionRespond, nextPlanItem } = apis();
   await toFeedbackNext();
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Not now" })); });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Not right now" })); });
   await flush();
   expect(lessonSuggestionRespond).toHaveBeenCalledWith(expect.objectContaining({ response: "declined" }));
   expect(nextPlanItem).toHaveBeenCalledWith({ sessionId: "s1", serve: false });
@@ -221,26 +221,26 @@ it("Not now moves on to the plan's next step: its item is served, then opens, wi
   expect(screen.queryByTestId("lesson-offer-page")).toBeNull();
 });
 
-it("Not now with a new block next stays a read: the block line is shown, nothing is served", async () => {
+it("Not right now with a new block next stays a read: the block line is shown, nothing is served", async () => {
   const { nextPlanItem } = apis();
   nextPlanItem.mockImplementation(async () => ({ ...PLAN, enabled: true, step: { ...ITEM_STEP, boundary: true } }));
   await toFeedbackNext();
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Not now" })); });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Not right now" })); });
   await flush();
   expect(nextPlanItem).not.toHaveBeenCalledWith({ sessionId: "s1", serve: true });
   expect(screen.queryByTestId("lesson-offer-page")).toBeNull();
   expect(screen.getByTestId("today-place")).toBeTruthy();
 });
 
-it("Not now under an open problem's hold stays a read: Today says so, nothing is served, no decision is drawn", async () => {
-  // Second review R2-m1: "Not now" answers the offer and asks for nothing else. The boundary waits for that problem's answer.
+it("Not right now under an open problem's hold stays a read: Today says so, nothing is served, no decision is drawn", async () => {
+  // Second review R2-m1: "Not right now" answers the offer and asks for nothing else. The boundary waits for that problem's answer.
   const { nextPlanItem } = apis();
   nextPlanItem.mockImplementation(async () => ({
     ...PLAN, enabled: true,
     step: { kind: "question_in_progress", planId: "p1", workbenchSessionId: "wb", practiceItemId: "pi_8", learningObjectTitle: "ReLU" }
   }) as unknown as Awaited<ReturnType<typeof nextPlanItem>>);
   await toFeedbackNext();
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Not now" })); });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Not right now" })); });
   await flush();
   expect(nextPlanItem).not.toHaveBeenCalledWith({ sessionId: "s1", serve: true });
   expect(screen.queryByTestId("lesson-offer-page")).toBeNull();
@@ -248,7 +248,7 @@ it("Not now under an open problem's hold stays a read: Today says so, nothing is
 });
 
 // Review M2: a read crossed the boundary while the page was up, so a newer decision superseded the offer.
-it.each([["Start"], ["Not now"]])("%s on an offer already gone closes the page and re-reads the plan, with no error", async (button) => {
+it.each([["Start"], ["Not right now"]])("%s on an offer already gone closes the page and re-reads the plan, with no error", async (button) => {
   const { lessonSuggestionRespond } = apis();
   lessonSuggestionRespond.mockImplementation(async () => {
     throw { code: "not_found", message: "That suggestion is no longer in your plan.", retryable: false };

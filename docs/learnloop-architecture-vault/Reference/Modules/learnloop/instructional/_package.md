@@ -83,8 +83,8 @@ For system intent, use [[Architecture Overview]].
 ### This package imports
 
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 25 static module edges
+- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 24 static module edges
 - [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 24 static module edges
-- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 22 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 21 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 19 static module edges
 - [[Reference/Modules/learnloop/_package|learnloop]] — 18 static module edges
@@ -126,8 +126,8 @@ flowchart LR
     center["learnloop.instructional"]
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
     n_learnloop_db["learnloop.db"]
-    n_learnloop_source_retrieval["learnloop.source_retrieval"]
     n_learnloop_db_stores["learnloop.db.stores"]
+    n_learnloop_source_retrieval["learnloop.source_retrieval"]
     n_learnloop_ai["learnloop.ai"]
     n_learnloop_vault["learnloop.vault"]
     n_learnloop["learnloop"]
@@ -136,8 +136,8 @@ flowchart LR
     n_learnloop_cli["learnloop.cli"]
     n_learnloop_sidecar_handlers -->|39| center
     center -->|25| n_learnloop_db
+    center -->|24| n_learnloop_db_stores
     center -->|24| n_learnloop_source_retrieval
-    center -->|22| n_learnloop_db_stores
     center -->|21| n_learnloop_ai
     center -->|19| n_learnloop_vault
     center -->|18| n_learnloop

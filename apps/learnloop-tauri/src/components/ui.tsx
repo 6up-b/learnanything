@@ -21,8 +21,9 @@ export const navTabs = [
 
 // `errors` and `settings` are overlay-only navigation targets, not visible tabs.
 // `underhood` is the simple shell's Under-the-hood screen (UX Phase 2), on a
-// tool that is not one of the old tabs; it has no classic tab.
-export type TopTab = (typeof navTabs)[number]["id"] | "errors" | "settings" | "underhood";
+// tool that is not one of the old tabs; it has no classic tab. `lessons` is the
+// simple shell's Lessons place; the classic shell reaches it from the palette only.
+export type TopTab = (typeof navTabs)[number]["id"] | "errors" | "settings" | "underhood" | "lessons";
 
 function getAppWindow(): ReturnType<typeof getCurrentWindow> | null {
   try {

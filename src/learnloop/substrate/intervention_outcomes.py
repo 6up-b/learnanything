@@ -45,7 +45,8 @@ from learnloop.db.stores.source_service import interventions, replace_outcomes
 from learnloop.held_grades import held_for_review_attempts
 from learnloop.outcome_contract import GRADE_HELD_FOR_REVIEW, HELD_ROW_KEY
 from learnloop.algorithm_versions import own_disclosure_exempt
-from learnloop.serve_eligibility import answer_shown, is_attributable
+from learnloop.db.stores.reveal_verdicts import connection_knowledge, knowledge_for, watermarks
+from learnloop.serve_eligibility import NO_VERDICTS, Knowledge, answer_shown, is_attributable, through, verdict_stream_row
 from learnloop.vault.models import LoadedVault
 
 #: v4 (the merge onto main): a held grade is no outcome (held-grade-evidence).
@@ -110,20 +111,32 @@ def _table(connection: Any, name: str) -> bool:
         is not None
 
 
-def exposure_evidence(connection: Any, *, cutoff: datetime | None = None) -> dict[str, Any]:
+def exposure_evidence(connection: Any, *, cutoff: datetime | None = None,
+                      knowledge: Knowledge | None = None) -> dict[str, Any]:
     """The persisted exposure and coldness records the cold search reads;
     with ``cutoff`` (the historical read, :func:`outcomes_as_of`) only those
-    written by then."""
+    written by then. ``knowledge`` is the vault tag's (unset, the tag this
+    connection's work runs under): below the reveal adjudication's tag the
+    verdicts and watermarks are never read, nor their tables looked for."""
 
     def standing(rows: Any) -> list[dict[str, Any]]:
         values = [dict(row) for row in rows]
         return values if cutoff is None else [value for value in values if _parse(value["created_at"]) <= cutoff]
 
-    evidence: dict[str, Any] = {"reveals": [], "source_exposures": [], "coldness_failures": {}}
+    evidence: dict[str, Any] = {"reveals": [], "source_exposures": [], "coldness_failures": {}, "watermarks": {}}
     if _table(connection, "reveal_events"):
         evidence["reveals"] = standing(connection.execute(
-            "SELECT id, practice_item_id, learning_object_id, created_at, source_kind, basis FROM reveal_events "
-            "ORDER BY created_at, id"))
+            "SELECT id, practice_item_id, learning_object_id, created_at, source_kind, basis, question_event_id "
+            "FROM reveal_events ORDER BY created_at, id"))
+    reads = (knowledge if knowledge is not None else connection_knowledge(connection)).reads
+    if reads and _table(connection, "reveal_verdicts"):
+        # The verdicts beside the ledger's rows, and what each attempt recorded knowing of them: an answer is read
+        # as of itself (its watermark), whenever the outcomes are derived.
+        cursor = connection.execute("SELECT * FROM reveal_verdicts WHERE status = 'ok' ORDER BY seq")
+        names = [column[0] for column in cursor.description]
+        stored = [verdict_stream_row(dict(zip(names, found, strict=True))) for found in cursor.fetchall()]
+        evidence["reveal_verdicts"] = [row for row in stored if cutoff is None or _parse(row["created_at"]) <= cutoff]
+        evidence["watermarks"] = watermarks(connection)
     if _table(connection, "source_exposure_events"):
         evidence["source_exposures"] = standing(connection.execute(
             "SELECT id, extraction_id, span_id, entity_type, entity_id, created_at FROM source_exposure_events "
@@ -174,7 +187,11 @@ def _passes_intervention_coldness_checks(
     # The answer's own key display, shown after its trace was frozen, is no exposure of it (the own-disclosure tag).
     own = ((attempt.get("submission_id"), attempt.get("learner_answer_md"))
            if own_disclosure_exempt(vault.config.algorithms.algorithm_version) else (None, None))
-    revealed = answer_shown(evidence.get("reveals") or (), practice_item_id=item_id, learning_object_id=lo_id or None,
+    # As of the answer: the reveal verdicts it recorded knowing (none below the tag, nor without a record).
+    known = (through(evidence.get("watermarks", {}).get(str(attempt.get("id") or "")))
+             if knowledge_for(vault.config.algorithms.algorithm_version).reads else NO_VERDICTS)
+    revealed = answer_shown([*(evidence.get("reveals") or ()), *(evidence.get("reveal_verdicts") or ())],
+                            practice_item_id=item_id, learning_object_id=lo_id or None, knowledge=known,
                             rule=lambda row: inside(row["created_at"]) and not is_attributable(
                                 row, practice_item_id=item_id, submission_id=own[0], learner_answer_md=own[1])).any_shown
     spans = {str(key) for key in (intervention.get("assets") or {}).get("span_keys") or ()}
@@ -410,7 +427,8 @@ def outcomes_as_of(vault: LoadedVault, connection: Any, as_of: datetime, *,
         attempt["correctness"] = correctness
         attempt[HELD_ROW_KEY] = bool(held)
         attempts.append(attempt)
-    evidence = exposure_evidence(connection, cutoff=cutoff)
+    evidence = exposure_evidence(connection, cutoff=cutoff,
+                                 knowledge=knowledge_for(vault.config.algorithms.algorithm_version))
     return {str(record["id"]): outcome_for(record, attempts, vault, as_of=cutoff,
                                            signals=_signals(connection, record.get("proposal_id"), cutoff=cutoff),
                                            evidence=evidence, interventions_seen=records)
@@ -426,7 +444,7 @@ def rebuild_intervention_outcomes(vault: LoadedVault, repository: Repository) ->
         stamps = [_parse(attempt["created_at"]) for attempt in attempts]
         stamps += [_parse(record["created_at"]) for record in records]
         as_of = max(stamps) if stamps else datetime(1970, 1, 1, tzinfo=timezone.utc)
-        evidence = exposure_evidence(connection)
+        evidence = exposure_evidence(connection, knowledge=knowledge_for(vault.config.algorithms.algorithm_version))
         rows = [outcome_for(record, attempts, vault, as_of=as_of, signals=_signals(connection, record.get("proposal_id")),
                             evidence=evidence, interventions_seen=records)
                 for record in records]

@@ -3263,6 +3263,46 @@ class _DisplayScreen:
         return out
 
 
+def _plan_positions(state: LessonState) -> list[tuple[Mapping[str, Any], str]]:
+    """The latest plan's nodes, each ``current`` (its check is open), ``visited`` (checked or landed) or ``upcoming``:
+    where the lesson is, never what the learner has finished."""
+
+    plan = state.plans[-1]["outline"] if state.plans else []
+    visited = {str(c.get("node_id")) for c in state.checks if c.get("node_id")}
+    current = (state.open_check or {}).get("check", {}).get("node") if state.open_check else None
+    return [(node, "current" if node["id"] == current else (
+                "visited" if node["id"] in visited or node["id"] in state.landed else "upcoming"))
+            for node in plan]
+
+
+def lesson_step(state: LessonState) -> dict[str, int] | None:
+    """"Step k of n": the current node, else the first not yet reached, else the last; None before a plan. A position
+    like the outline's, so a lesson whose every node was visited reads its last step, not "done"."""
+
+    positions = [position for _node, position in _plan_positions(state)]
+    if not positions:
+        return None
+    for wanted in ("current", "upcoming"):
+        if wanted in positions:
+            return {"at": positions.index(wanted) + 1, "of": len(positions)}
+    return {"at": len(positions), "of": len(positions)}
+
+
+def whereabouts(vault: Any, repository: Any, lesson_id: str, *, clock: Clock | None = None) -> dict[str, Any]:
+    """Where a lesson is, for the lessons list and Today's line (no model call, nothing written): its newest turn's
+    time, its step, and for a finished lesson the later cold checks its close set, each read as the lesson's own view
+    reads it now (so the row says what the close card says)."""
+
+    state = load_state(repository, lesson_id)
+    last = max((str(turn.get("created_at") or "") for turn in state.turns), default="")
+    later = None
+    if state.closed:
+        closing = next((turn for turn in reversed(state.turns) if turn["action"] == "close"), None)
+        later = _close_delayed_checks(vault, repository, state, (closing or {}).get("payload") or {}, clock=clock)
+        later = [{key: check.get(key) for key in ("purpose", "due", "state", "reason")} for check in later]
+    return {"last_active_at": last or state.lesson.get("opened_at"), "step": lesson_step(state), "later_checks": later}
+
+
 def view(vault: Any, repository: Any, lesson_id: str, *, outcome: _Outcome | None = None,
          clock: Clock | None = None) -> dict[str, Any]:
     """The lesson as the screen shows it: what was shown, in order, the plan map, the open check
@@ -3337,13 +3377,8 @@ def view(vault: Any, repository: Any, lesson_id: str, *, outcome: _Outcome | Non
     for entry in feed:
         for check in entry.get("delayed_checks") or []:
             check["title"] = screen.text(check.get("title"))
-    plan = state.plans[-1]["outline"] if state.plans else []
-    visited = {str(c.get("node_id")) for c in state.checks if c.get("node_id")}
-    current = (state.open_check or {}).get("check", {}).get("node") if state.open_check else None
-    plan_map = [{"id": node["id"], "statement": screen.text(node.get("statement")),
-                 "position": "current" if node["id"] == current else (
-                     "visited" if node["id"] in visited or node["id"] in state.landed else "upcoming")}
-                for node in plan]
+    plan_map = [{"id": node["id"], "statement": screen.text(node.get("statement")), "position": position}
+                for node, position in _plan_positions(state)]
     out = {
         "lesson_id": lesson_id,
         "goal": screen.text((state.brief.get("goal") or {}).get("text")),
@@ -3536,9 +3571,11 @@ def open_lessons(vault: Any, repository: Any) -> list[dict[str, Any]]:
         goal = lesson.get("goal_text")
         if goal and G.quotes_reserved(str(goal), reserved):
             goal = SHOWN_UNCHECKED if reserved.unreadable else SHOWN_WITHHELD
+        where = whereabouts(vault, repository, str(lesson["id"]))
         out.append({"lesson_id": str(lesson["id"]), "title": ", ".join(titles) or str(goal or ""),
                     "goal": goal, "opened_at": lesson.get("opened_at"),
-                    "learning_object_ids": list(lesson.get("learning_object_ids") or [])})
+                    "learning_object_ids": list(lesson.get("learning_object_ids") or []),
+                    "last_active_at": where["last_active_at"], "step": where["step"]})
     return out
 
 
