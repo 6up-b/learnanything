@@ -398,5 +398,12 @@ marks: a reply shown before the upgrade has no recorded input, so it gets `no_in
   0 failed. `ruff check` clean; `lint-imports --no-cache` 56 kept, 0 broken; `scripts/check_gate_partition.py` (37,105
   collected: landing 37,039 + arc_close 66). The vault references regenerated after the last source commit; a second run changed nothing; the four
   validators pass.
+- The second review's fixes: the migration and the head fixture changed, so every test file ran again (1,739 files,
+  18 chunks of 100 at `-n 4`, `-m "not arc_close"`, memory-capped, behind the suite lock): 36,900 passed, 139 skipped,
+  6 xfailed, 0 failed (the last four chunks rerun whole after the run was stopped from outside during chunk 14).
+  `ruff check` clean; `lint-imports --no-cache` 56 kept, 0 broken; `scripts/check_gate_partition.py` (37,111 collected:
+  landing 37,045 + arc_close 66); the vault references regenerated after the last source commit, a second run changed
+  nothing, and the four validators pass. No pin or golden moved; the fixture was rebuilt (8,101,888 bytes, 1,978
+  pages, none free, rollback mode, `integrity_check` ok).
 - Not run: the arc-close gate, the durability lane, the owner-vault lane (no owner-lane test was edited; four edited
   files hold owner-lane tests beside the chain-tail pins that moved), vitest and cargo (no frontend change).
