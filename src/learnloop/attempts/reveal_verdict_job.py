@@ -11,8 +11,11 @@ Each execution claims a display under an owner of its own (``judgment_work_claim
 display while the first holds a live lease (two sweeps after a reload) is refused, not paid for twice. Every request is
 admitted under the shared, durable daily envelope the worker hands in (the service's,
 ``source_retrieval.service_spend.daily_envelope``, which every worker and process reserves in); when it refuses,
-nothing is stored and the display waits for the next sweep, and the sweep stops. Only at the reveal adjudication's
-tag; below it nothing is judged.
+nothing is stored and the display waits for the next sweep, and the sweep stops. A display's call budget (the
+request and its re-ask) holds across such deferrals and restarts: the calls already made for it, counted from their
+receipts, are spent, and with none left its verdict is ``budget_spent`` and the count decides. A crash between a
+response and its verdict loses that response (its call stays spent). Only at the reveal adjudication's tag; below it
+nothing is judged.
 
 :func:`open_displays` is the start-up sweep's list: displays never judged whose window is still open, that is, no
 attempt on the item at or after the instant the display was shown (the read's own window convention, ``(since,
@@ -98,8 +101,16 @@ def _ledger_rows(repository: Any, event_id: str, judged: RJ.JudgmentInput, outco
     return ids
 
 
+def _paid(repository: Any, event_id: str) -> int:
+    """The calls already made for a display under this question set (its input is recorded once, so they were made
+    on this same input), counted from their receipts."""
+
+    return int(repository.model_call_roots_for(owner_kind=RJ.TASK, owner_id=event_id,
+                                               question_set_version=RJ.QUESTION_SET_VERSION))
+
+
 def _ask(vault: Any, repository: Any, judged: RJ.JudgmentInput, event_id: str, client_factory: Any,
-         envelope: Any) -> RJ.Judgment:
+         envelope: Any, paid: int = 0) -> RJ.Judgment:
     """The judgment under the shared daily envelope; :class:`SpendDeferred` when it refuses."""
 
     from learnloop.ai.errors import AIInterrupted
@@ -116,7 +127,7 @@ def _ask(vault: Any, repository: Any, judged: RJ.JudgmentInput, event_id: str, c
         return RJ.Judgment(RJ.UNAVAILABLE, RJ.input_hash(judged), error=type(exc).__name__)
     with spend_envelopes(envelope):
         outcome = RJ.judge(judged, client=client, config=vault.config, repository=repository, owner_id=event_id,
-                           route=ROUTE)
+                           route=ROUTE, already_paid=paid)
     if outcome.status == RJ.REFUSED:
         raise SpendDeferred(outcome.error or "refused")
     return outcome
@@ -146,10 +157,13 @@ def judge_display(vault: Any, repository: Any, event_id: str, *, envelope: Any,
     if stored is not None:
         return stored
     if recorded is None:
-        return _store_no_input(vault, repository, event, clock=clock)
+        return _store_unasked(vault, repository, event, status=NO_INPUT, clock=clock)
     payload = recorded.get("input") or {}
     judged = _judgment_input(payload)
     digest = RJ.input_hash(judged)
+    if _paid(repository, event_id) >= RJ.CALL_BUDGET:
+        return _store_unasked(vault, repository, event, status=RJ.BUDGET_SPENT, judged=judged, digest=digest,
+                              contract_version_id=recorded.get("contract_version_id"), clock=clock)
     claim_key = f"{CLAIM_TASK}:{event_id}:{item_id}"
     # One owner per execution: a second job on this display while this one's lease lives is refused.
     owner = f"{owner}:{new_ulid()}"
@@ -164,8 +178,14 @@ def judge_display(vault: Any, repository: Any, event_id: str, *, envelope: Any,
         with repository.atomic():
             release_claim(repository.connection(), claim_key=claim_key, owner=owner, epoch=epoch, now=utc_now_iso())
 
+    # The calls an earlier execution made for this display (a deferral, a crash) count against its budget.
+    paid = _paid(repository, event_id)
+    if paid >= RJ.CALL_BUDGET:
+        release()
+        return _store_unasked(vault, repository, event, status=RJ.BUDGET_SPENT, judged=judged, digest=digest,
+                              contract_version_id=recorded.get("contract_version_id"), clock=clock)
     try:
-        outcome = _ask(vault, repository, judged, event_id, client_factory, envelope)
+        outcome = _ask(vault, repository, judged, event_id, client_factory, envelope, paid)
     except (AIInterrupted, SpendDeferred):
         release()
         raise
@@ -192,9 +212,12 @@ def judge_display(vault: Any, repository: Any, event_id: str, *, envelope: Any,
                                          practice_item_id=item_id)
 
 
-def _store_no_input(vault: Any, repository: Any, event: dict[str, Any], *, clock: Clock | None) -> dict[str, Any] | None:
-    """A display with no recorded input: its ``no_input`` verdict, asking nothing and claiming nothing (two writers of
-    the same row meet the table's identity guard, and the second keeps the first's)."""
+def _store_unasked(vault: Any, repository: Any, event: dict[str, Any], *, status: str,
+                   judged: RJ.JudgmentInput | None = None, digest: str | None = None,
+                   contract_version_id: str | None = None, clock: Clock | None) -> dict[str, Any] | None:
+    """A verdict that asks nothing and claims nothing: ``no_input`` (no input was recorded) or ``budget_spent`` (the
+    display's calls were already made, by an execution that stored nothing). The count decides for it. Two writers of
+    the same row meet the table's identity guard, and the second keeps the first's."""
 
     import sqlite3
 
@@ -205,9 +228,11 @@ def _store_no_input(vault: Any, repository: Any, event: dict[str, Any], *, clock
             store.insert_verdict(repository.connection(), {
                 "display_kind": DISPLAY_KIND, "display_id": str(event["id"]), "practice_item_id": item_id,
                 "learning_object_id": getattr(item, "learning_object_id", None) if item is not None else None,
+                "contract_version_id": contract_version_id,
                 "attempt_id": event.get("attempt_id"), "basis": f"tutor_qa:{event.get('context')}",
-                "shown_hash": content_key(""), "input_hash": str(content_key({"no_input": str(event["id"])})),
-                "displayed_at": _displayed_at(repository, event), "status": NO_INPUT, "criteria": [],
+                "shown_hash": content_key(judged.shown if judged is not None else ""),
+                "input_hash": digest or str(content_key({"no_input": str(event["id"])})),
+                "displayed_at": _displayed_at(repository, event), "status": status, "criteria": [],
                 "judgment_ids": [], "question_set_version": RJ.QUESTION_SET_VERSION, "known_at": utc_now_iso(clock),
             })
     except sqlite3.IntegrityError:

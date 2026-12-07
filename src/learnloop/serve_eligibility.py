@@ -335,8 +335,8 @@ def attempt_submission(repository: Any, attempt_id: str | None, practice_item_id
 #   (the reply's ``tutor_answer`` row, and the chip and excerpt rows the judgment also saw) drop out, and when the
 #   verdict says the help gave the answer away, or fully revealed at least one rubric criterion, one stand-in row takes
 #   the display's place at the moment it was shown, with amount 0.0 (the verdict, not a number, says how much);
-# * except a display whose shown text states the item's key exactly (the verdict's ``key_stated``): it stays a reveal
-#   by its own rows whatever the verdict says;
+# * except a display whose shown text contains the item's key of twelve characters or more (the verdict's
+#   ``key_stated``): it stays a reveal by its own rows whatever the verdict says; a shorter key is the verdict's;
 # * a display with no verdict the read may know, or one the Decider gave no answer on (any other status), counts by
 #   its rows exactly as before;
 # * a criterion judged only partly revealed is kept on the verdict (it can be quoted) and moves nothing here.

@@ -1762,9 +1762,9 @@ def span_answer_overlap(text: str, expected_answer: str | dict[str, Any]) -> flo
 
 
 def states_key(text: str, expected_answer: str | dict[str, Any]) -> bool:
-    """Whether ``text`` states the expected answer exactly: its normalized key (twelve characters or more) as a
-    substring, or a short key's tokens in order and adjacent (:func:`span_answer_overlap`'s two exact tests, without
-    its token share, which a reply can reach by vocabulary alone)."""
+    """Whether ``text`` states the expected answer unambiguously: its normalized key, twelve characters or more, as a
+    substring. A shorter key is never stated by this test: whether ``10`` in "take 10 seconds" or "the answer is 0"
+    gives the answer away is the reveal judgment's to decide, and the word count's while it is pending."""
 
     expected_text = (
         expected_answer if isinstance(expected_answer, str) else json.dumps(expected_answer, sort_keys=True)
@@ -1772,9 +1772,7 @@ def states_key(text: str, expected_answer: str | dict[str, Any]) -> bool:
     expected_norm, text_norm = _normalize(expected_text), _normalize(text)
     if not expected_norm or not text_norm:
         return False
-    if len(expected_norm) >= 12 and expected_norm in text_norm:
-        return True
-    return answer_leak_overlap(text, expected_answer) < 1.0 and span_answer_overlap(text, expected_answer) >= 1.0
+    return len(expected_norm) >= 12 and expected_norm in text_norm
 
 
 def span_answer_measurable(expected_answer: str | dict[str, Any]) -> bool:

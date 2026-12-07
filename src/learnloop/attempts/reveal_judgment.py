@@ -62,6 +62,10 @@ CORRECTION = ("Your previous result failed validation. Cover every criterion exa
 #: The statuses of a judgment: ``ok``, or why there is no answer.
 OK, UNAVAILABLE, REFUSED, FAILED, INVALID = "ok", "unavailable", "refused", "failed", "invalid"
 NO_RUBRIC, TOO_MANY_CRITERIA = "no_rubric", "too_many_criteria"
+#: Every call a display may cost: the request and its one re-ask. It holds across restarts: the calls already
+#: made for the display (its receipts, each written before its request is sent) count against it.
+CALL_BUDGET = 2
+BUDGET_SPENT = "budget_spent"
 GAVE_AWAY = "gave_away_answer"
 
 
@@ -176,9 +180,11 @@ def decode(judged: JudgmentInput, result: Any, questions: Mapping[str, ChoiceQue
 
 
 def judge(judged: JudgmentInput, *, client: Any, config: Any, repository: Any, owner_id: str,
-          route: str) -> Judgment:
-    """Ask the Decider (``client``) once, and once more if the response breaks the contract. Never raises but for a
-    cancellation (``AIInterrupted``), which stores nothing: the display stays unjudged."""
+          route: str, already_paid: int = 0) -> Judgment:
+    """Ask the Decider (``client``) once, and once more if the response breaks the contract, within
+    :data:`CALL_BUDGET` less the ``already_paid`` calls an earlier execution made for this display (that run's
+    position: a resumed judgment sends the re-ask when one call was made). Never raises but for a cancellation
+    (``AIInterrupted``), which stores nothing: the display stays unjudged."""
 
     from learnloop.ai.review_spend import ReviewSpend
     from learnloop.decider_judgments import ask_decider
@@ -188,13 +194,17 @@ def judge(judged: JudgmentInput, *, client: Any, config: Any, repository: Any, o
         return Judgment(NO_RUBRIC, digest)
     if len(judged.criteria) > MAX_CRITERIA:
         return Judgment(TOO_MANY_CRITERIA, digest)
+    remaining = CALL_BUDGET - max(0, already_paid)
+    if remaining <= 0:
+        return Judgment(BUDGET_SPENT, digest)
     state, questions, decoding = request(judged)
-    # One admission for the request and its one re-ask: two calls at most under the daily envelope.
-    spend = ReviewSpend(SpendCaps(max_calls=2, max_total_tokens=2_000_000, max_estimated_usd=1.0), config=config)
+    # One admission for what is left of the request and its one re-ask, under the daily envelope.
+    spend = ReviewSpend(SpendCaps(max_calls=remaining, max_total_tokens=2_000_000, max_estimated_usd=1.0),
+                        config=config)
     outcome = Judgment(INVALID, digest, model=str(getattr(client, "model", None) or "unknown"))
     started = time.monotonic()
     try:
-        for attempt in range(2):
+        for attempt in range(CALL_BUDGET - remaining, CALL_BUDGET):
             asked = state if attempt == 0 else {**state, "correction": CORRECTION}
             outcome.asked += 1
             result = ask_decider(client, config=config, repository=repository, task=TASK, state=asked,
@@ -222,6 +232,8 @@ def judge(judged: JudgmentInput, *, client: Any, config: Any, repository: Any, o
 
 
 __all__ = [
+    "BUDGET_SPENT",
+    "CALL_BUDGET",
     "CORRECTION",
     "FAILED",
     "GAVE_AWAY",

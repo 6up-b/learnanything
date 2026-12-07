@@ -5,8 +5,9 @@ chip excerpt, never a passage's undisplayed rest), the question as presented (st
 ids from the contract the reply was pinned to, else the item as it is), and the learner's own work before the reply
 (their question; on the feedback screen the attempt's answer; the draft the request carried). Recorded once per
 display (``reveal_judgment_inputs``) right after the reply is stored, so the job that judges at once and the sweep
-after a restart judge the same content and the same input hash. It also records whether the shown text states the key
-exactly (and the learner's own work did not): such a display stays a reveal whatever the verdict says.
+after a restart judge the same content and the same input hash. It also records whether the shown text contains the
+key, when the key is twelve characters or more (and the learner's own work did not): such a display stays a reveal
+whatever the verdict says. A shorter key is never floored; its verdict decides.
 """
 
 from __future__ import annotations

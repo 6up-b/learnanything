@@ -143,6 +143,18 @@ class ModelCallStoreMixin:
             ).fetchone()
         return int(row[0] or 0)
 
+    def model_call_roots_for(self, *, owner_kind: str, owner_id: str, question_set_version: str) -> int:
+        """Logical model calls (root receipts) one owner made under one question set, failed and unfinished ones
+        included: a receipt is written before its request is sent, so each is a call that may have been paid for."""
+
+        with self.connection() as connection:
+            row = connection.execute(
+                "SELECT COUNT(*) FROM model_call_receipts WHERE owner_kind = ? AND owner_id = ? "
+                "AND parent_call_id IS NULL AND question_set_version = ?",
+                (owner_kind, owner_id, question_set_version),
+            ).fetchone()
+        return int(row[0] or 0)
+
     def model_call_times(self, *, owner_kind: str, owner_id: str) -> list[dict[str, Any]]:
         """When each of one owner's model calls was sent and, once it finished, ended: ``id``, ``status``,
         ``started_at``, ``finished_at``, oldest first. A receipt is written before its request is sent, so a
