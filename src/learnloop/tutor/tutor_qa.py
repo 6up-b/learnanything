@@ -1403,6 +1403,12 @@ def ask_question(
                          event_id=event_id, attempt_id=attempt_id, bound_item=bound_item, citations=citations,
                          reader_view=reader_view, source_span_provider=source_span_provider,
                          measure_citations=_shown_citation_overlap, measure_span=span_answer_overlap, clock=clock)
+    if item is not None and not withheld and reveal_verdicts_judged(vault.config.algorithms.algorithm_version):
+        # What the reveal judgment will read, recorded as shown (the draft included), so a judgment after a restart
+        # reads the same.
+        from learnloop.tutor.reveal_inputs import record_display_input
+
+        record_display_input(vault, repository, event_id, draft_md=learner_draft_md, clock=clock)
 
     # The question join. A question asked INSIDE a repair episode is causal
     # evidence in its own right, and until now it was only ever a hint debit.
@@ -1752,6 +1758,22 @@ def span_answer_overlap(text: str, expected_answer: str | dict[str, Any]) -> flo
         if span_tokens[start:start + width] == expected_tokens:
             return 1.0
     return overlap
+
+
+def states_key(text: str, expected_answer: str | dict[str, Any]) -> bool:
+    """Whether ``text`` states the expected answer exactly: its normalized key (twelve characters or more) as a
+    substring, or a short key's tokens in order and adjacent (:func:`span_answer_overlap`'s two exact tests, without
+    its token share, which a reply can reach by vocabulary alone)."""
+
+    expected_text = (
+        expected_answer if isinstance(expected_answer, str) else json.dumps(expected_answer, sort_keys=True)
+    )
+    expected_norm, text_norm = _normalize(expected_text), _normalize(text)
+    if not expected_norm or not text_norm:
+        return False
+    if len(expected_norm) >= 12 and expected_norm in text_norm:
+        return True
+    return answer_leak_overlap(text, expected_answer) < 1.0 and span_answer_overlap(text, expected_answer) >= 1.0
 
 
 def span_answer_measurable(expected_answer: str | dict[str, Any]) -> bool:

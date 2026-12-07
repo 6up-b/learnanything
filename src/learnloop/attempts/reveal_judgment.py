@@ -20,7 +20,7 @@ from __future__ import annotations
 import json
 import re
 import time
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -221,22 +221,6 @@ def judge(judged: JudgmentInput, *, client: Any, config: Any, repository: Any, o
     return outcome
 
 
-def criteria_of(contract: Mapping[str, Any]) -> tuple[tuple[str, str], ...]:
-    """A compiled assessment contract's criteria as ``(id, description)``."""
-
-    return tuple((str(raw.get("id")), str(raw.get("description") or raw.get("id")))
-                 for raw in contract.get("criteria") or () if isinstance(raw, Mapping) and raw.get("id"))
-
-
-def shown_text(answer_md: str, citations: Sequence[Mapping[str, Any]], displayed: str) -> str:
-    """Everything a tutor reply showed as text: ``displayed`` (the reply, or a bound Reader answer's explanation,
-    excerpt and bridge) and each citation's label and chip excerpt, never a cited passage's undisplayed rest."""
-
-    parts = [displayed or answer_md or ""]
-    parts.extend(str(citation.get(name) or "") for citation in citations for name in ("label", "excerpt"))
-    return "\n\n".join(part for part in parts if part.strip())
-
-
 __all__ = [
     "CORRECTION",
     "FAILED",
@@ -255,11 +239,9 @@ __all__ = [
     "TASK",
     "TOO_MANY_CRITERIA",
     "UNAVAILABLE",
-    "criteria_of",
     "decode",
     "input_hash",
     "judge",
     "passages",
     "request",
-    "shown_text",
 ]

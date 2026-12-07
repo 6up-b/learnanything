@@ -329,7 +329,7 @@ def ask_tutor_question(ctx: SidecarContext, params: AskTutorQuestionInput) -> di
     # The reply is stored and shown either way: whether it gave part of the answer away is judged off this path.
     from learnloop_sidecar import reveal_judgments
 
-    reveal_judgments.start(ctx, vault, repository, result["event_id"], draft_md=params.learner_draft_md)
+    reveal_judgments.start(ctx, vault, repository, result["event_id"])
     response = {
         "note_id": note_id,
         "event_id": result["event_id"],

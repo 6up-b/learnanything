@@ -1,21 +1,27 @@
-"""The reveal verdict of a shown tutor reply bound to a practice item: what is judged, the job, and its sweep.
+"""The reveal verdict of a shown tutor reply bound to a practice item: the job, and its sweep.
 
-After a tutor reply on a practice item is shown (practice, feedback, or a Reader answer bound to the item), the job
-asks the Decider whether it gave part of the answer away (:mod:`learnloop.attempts.reveal_judgment`) and stores the
-verdict once (``reveal_verdicts``). It runs off the reply's path: the reply is shown whatever the job does, and until
-its verdict is stored (or when the Decider gives no answer) the word count decides as it always did. A claim
-(``judgment_work_claims``) gives each display one paid judgment across workers; a verdict, once stored, is never asked
-again, and replay only ever reads it.
+After a tutor reply on a practice item is shown (practice, feedback, or a Reader answer bound to the item), its
+judgment input is recorded (``tutor.reveal_inputs``) and the job asks the Decider whether it gave part of the answer
+away (:mod:`learnloop.attempts.reveal_judgment`), storing the verdict once (``reveal_verdicts``). It runs off the
+reply's path: the reply is shown whatever the job does, and until its verdict is stored (or when the Decider gives no
+answer) the word count decides as it always did. A display with no recorded input (a reply shown before the upgrade)
+is never judged on less: its verdict is ``no_input`` and the count decides.
 
-Only at the reveal adjudication's tag (``algorithm_versions.reveal_verdicts_judged``); below it nothing is judged.
-:func:`open_displays` is the start-up sweep: displays never judged (a process that ended between the reply and the
-verdict, or a reply shown before the upgrade) whose window is still open, that is, with no attempt on their item since
-they were shown. A display whose window has closed is never judged: the attempt that closed it was decided by the
-count, and nothing open reads it.
+Each execution claims a display under an owner of its own (``judgment_work_claims``), so a second job on the same
+display while the first holds a live lease (two sweeps after a reload) is refused, not paid for twice. Every request is
+admitted under the shared, durable daily envelope the worker hands in (the service's,
+``source_retrieval.service_spend.daily_envelope``, which every worker and process reserves in); when it refuses,
+nothing is stored and the display waits for the next sweep, and the sweep stops. Only at the reveal adjudication's
+tag; below it nothing is judged.
+
+:func:`open_displays` is the start-up sweep's list: displays never judged whose window is still open, that is, no
+attempt on the item at or after the instant the display was shown (the read's own window convention, ``(since,
+until]``: an attempt in the display's second took that display into its own window).
 """
 
 from __future__ import annotations
 
+import json
 import logging
 from collections.abc import Callable
 from contextlib import closing
@@ -28,9 +34,7 @@ from learnloop.clock import Clock, utc_now_iso
 from learnloop.db.stores import reveal_verdicts as store
 from learnloop.db.stores.judgment_claims import CLAIMED, claim_work, complete_claim, holds_claim, release_claim
 from learnloop.db.stores.judgments import append_judgment
-from learnloop.learner.assessment_contracts import compile_assessment_contract
-from learnloop.tutor.reader_modes import displayed_text
-from learnloop.tutor.tutor_qa import answer_withheld
+from learnloop.ids import new_ulid
 
 LOG = logging.getLogger(__name__)
 
@@ -39,52 +43,16 @@ DISPLAY_KIND = "tutor_answer"
 CLAIM_TASK = "reveal_verdict"
 #: A guardrail, not a judgment parameter: longer than any one Decider request, so a worker that died is taken over.
 LEASE_SECONDS = 900
+#: The status of a display whose input was never recorded.
+NO_INPUT = "no_input"
+
+
+class SpendDeferred(Exception):
+    """The shared daily envelope refused the request: nothing was sent or stored; the display waits."""
 
 
 def judged_here(vault: Any) -> bool:
     return reveal_verdicts_judged(getattr(getattr(vault.config, "algorithms", None), "algorithm_version", None))
-
-
-def _contract(vault: Any, repository: Any, event: dict[str, Any]) -> tuple[dict[str, Any] | None, str | None]:
-    """The question as the reply's display was pinned to it, or the item as it is when the reply pinned nothing."""
-
-    version_id = event.get("assessment_contract_version_id")
-    if version_id:
-        stored = repository.fetch_assessment_contract_version(str(version_id))
-        if stored is not None and isinstance(stored.get("contract"), dict):
-            return stored["contract"], str(version_id)
-    item = vault.practice_items.get(str(event.get("practice_item_id") or ""))
-    if item is None:
-        return None, None
-    return compile_assessment_contract(vault, item), None
-
-
-def judgment_input(vault: Any, repository: Any, event: dict[str, Any], *,
-                   draft_md: str | None = None) -> tuple[RJ.JudgmentInput, str | None] | None:
-    """The judgment's input for a stored tutor reply, and the contract it was pinned to; None when the reply is not a
-    judged display (no item, not answered, or a withheld worked answer, which showed nothing)."""
-
-    if not event.get("practice_item_id") or event.get("answer_status") != "answered" or answer_withheld(event):
-        return None
-    answer_md = str(event.get("answer_md") or "")
-    if not answer_md.strip():
-        return None
-    context = event.get("source_context") or {}
-    shown = RJ.shown_text(answer_md, [citation for citation in context.get("citations") or ()
-                                      if isinstance(citation, dict)],
-                          displayed_text(answer_md, context.get("reader_tutor")))
-    contract, contract_id = _contract(vault, repository, event)
-    contract = contract or {}
-    prior = [str(event.get("question_md") or "")]
-    if event.get("context") == "feedback" and event.get("attempt_id"):
-        attempt = repository.fetch_practice_attempt(str(event["attempt_id"])) or {}
-        prior.append(str(attempt.get("learner_answer_md") or ""))
-    if draft_md:
-        prior.append(draft_md)
-    return RJ.JudgmentInput(
-        shown=shown, stem=str(contract.get("prompt") or ""), answer_key=contract.get("expected_answer") or "",
-        criteria=RJ.criteria_of(contract), prior_work=tuple(text for text in prior if text.strip()),
-    ), contract_id
 
 
 def _displayed_at(repository: Any, event: dict[str, Any]) -> str:
@@ -98,12 +66,17 @@ def _displayed_at(repository: Any, event: dict[str, Any]) -> str:
     return str(row[0] if row and row[0] else event.get("answered_at") or event.get("created_at"))
 
 
+def _judgment_input(payload: dict[str, Any]) -> RJ.JudgmentInput:
+    return RJ.JudgmentInput(shown=str(payload.get("shown") or ""), stem=str(payload.get("stem") or ""),
+                            answer_key=payload.get("answer_key") or "",
+                            criteria=tuple((str(cid), str(text)) for cid, text in payload.get("criteria") or ()),
+                            prior_work=tuple(str(text) for text in payload.get("prior_work") or ()))
+
+
 def _ledger_rows(repository: Any, event_id: str, judged: RJ.JudgmentInput, outcome: RJ.Judgment,
                  clock: Clock | None) -> list[str]:
     """One ``judgment_ledger`` row per question answered (every distribution kept), or one naming the status when the
-    Decider was asked and gave no answer. A judgment never asked (no rubric, too many criteria) writes none."""
-
-    import json
+    Decider was asked and gave no answer. A judgment never asked writes none."""
 
     if outcome.asked == 0:
         return []
@@ -125,64 +98,89 @@ def _ledger_rows(repository: Any, event_id: str, judged: RJ.JudgmentInput, outco
     return ids
 
 
-def judge_display(vault: Any, repository: Any, event_id: str, *, client_factory: Callable[[], Any] | None = None,
-                  draft_md: str | None = None, owner: str, clock: Clock | None = None) -> dict[str, Any] | None:
-    """Judge one stored tutor reply once, and store its verdict; the stored row (an earlier one when it was judged
-    already), or None when nothing was stored: not a judged display, below the tag, another worker's live claim, or a
-    cancellation (which leaves it unjudged for the sweep)."""
+def _ask(vault: Any, repository: Any, judged: RJ.JudgmentInput, event_id: str, client_factory: Any,
+         envelope: Any) -> RJ.Judgment:
+    """The judgment under the shared daily envelope; :class:`SpendDeferred` when it refuses."""
 
     from learnloop.ai.errors import AIInterrupted
+    from learnloop.ai.spend import spend_envelopes
     from learnloop.decider_judgments import ROUTE, client_for
+
+    if envelope.remaining() <= 0:
+        raise SpendDeferred("the daily envelope is spent")
+    try:
+        client = (client_factory or (lambda: client_for(vault.root, vault.config)))()
+    except AIInterrupted:
+        raise
+    except Exception as exc:  # noqa: BLE001 - no Decider routed or ready: no answer, the count decides
+        return RJ.Judgment(RJ.UNAVAILABLE, RJ.input_hash(judged), error=type(exc).__name__)
+    with spend_envelopes(envelope):
+        outcome = RJ.judge(judged, client=client, config=vault.config, repository=repository, owner_id=event_id,
+                           route=ROUTE)
+    if outcome.status == RJ.REFUSED:
+        raise SpendDeferred(outcome.error or "refused")
+    return outcome
+
+
+def judge_display(vault: Any, repository: Any, event_id: str, *, envelope: Any,
+                  client_factory: Callable[[], Any] | None = None, owner: str,
+                  clock: Clock | None = None) -> dict[str, Any] | None:
+    """Judge one shown tutor reply once from its recorded input, and store its verdict; the stored row (an earlier
+    one when it was judged already), or None when nothing was stored: not a judged display, below the tag, a live
+    claim of another execution, or a cancellation (which leaves it unjudged for the sweep). Raises
+    :class:`SpendDeferred`, storing nothing, when ``envelope`` (the shared daily one) refuses."""
+
+    from learnloop.ai.errors import AIInterrupted
 
     if not judged_here(vault):
         return None
     event = repository.question_event(event_id)
-    if event is None:
+    if event is None or not event.get("practice_item_id"):
         return None
-    built = judgment_input(vault, repository, event, draft_md=draft_md)
-    if built is None:
-        return None
-    judged, contract_id = built
     item_id = str(event["practice_item_id"])
     with repository.connection() as connection:
         stored = store.verdict_for_display(connection, display_kind=DISPLAY_KIND, display_id=event_id,
                                            practice_item_id=item_id)
+        recorded = store.input_for(connection, display_kind=DISPLAY_KIND, display_id=event_id,
+                                   practice_item_id=item_id)
     if stored is not None:
         return stored
-    digest = RJ.input_hash(judged)
+    payload = (recorded or {}).get("input") or {}
+    judged = _judgment_input(payload)
+    digest = RJ.input_hash(judged) if recorded is not None else str(content_key({"no_input": event_id}))
     claim_key = f"{CLAIM_TASK}:{event_id}:{item_id}"
+    # One owner per execution: a second job on this display while this one's lease lives is refused.
+    owner = f"{owner}:{new_ulid()}"
     with repository.atomic():
         state, epoch = claim_work(repository.connection(), claim_key=claim_key, task=CLAIM_TASK, producer=DISPLAY_KIND,
                                   prompt_version=RJ.QUESTION_SET_VERSION, input_hash=digest, owner=owner,
                                   now=utc_now_iso(), lease_seconds=LEASE_SECONDS)
     if state != CLAIMED or epoch is None:
         return None
-    try:
-        try:
-            client = (client_factory or (lambda: client_for(vault.root, vault.config)))()
-        except AIInterrupted:
-            raise
-        except Exception as exc:  # noqa: BLE001 - no Decider routed or ready: no answer, the count decides
-            client, outcome = None, RJ.Judgment(RJ.UNAVAILABLE, digest, error=type(exc).__name__)
-        if client is not None:
-            outcome = RJ.judge(judged, client=client, config=vault.config, repository=repository, owner_id=event_id,
-                               route=ROUTE)
-    except AIInterrupted:
+
+    def release() -> None:
         with repository.atomic():
             release_claim(repository.connection(), claim_key=claim_key, owner=owner, epoch=epoch, now=utc_now_iso())
-        return None
+
+    try:
+        outcome = (RJ.Judgment(NO_INPUT, digest) if recorded is None
+                   else _ask(vault, repository, judged, event_id, client_factory, envelope))
+    except (AIInterrupted, SpendDeferred):
+        release()
+        raise
     item = vault.practice_items.get(item_id)
     with repository.atomic():
         connection = repository.connection()
         if not holds_claim(connection, claim_key=claim_key, owner=owner, epoch=epoch, now=utc_now_iso()):
-            return None  # fenced out: another worker took the display over
+            return None  # fenced out: another execution took the display over
         verdict_id = store.insert_verdict(connection, {
             "display_kind": DISPLAY_KIND, "display_id": event_id, "practice_item_id": item_id,
             "learning_object_id": getattr(item, "learning_object_id", None) if item is not None else None,
-            "contract_version_id": contract_id, "attempt_id": event.get("attempt_id"),
+            "contract_version_id": (recorded or {}).get("contract_version_id"), "attempt_id": event.get("attempt_id"),
             "basis": f"tutor_qa:{event.get('context')}", "shown_hash": content_key(judged.shown),
             "input_hash": digest, "displayed_at": _displayed_at(repository, event), "status": outcome.status,
             "gave_away_answer": outcome.gave_away, "criteria": outcome.criteria,
+            "key_stated": bool(payload.get("key_stated")),
             "judgment_ids": _ledger_rows(repository, event_id, judged, outcome, clock), "model": outcome.model,
             "question_set_version": RJ.QUESTION_SET_VERSION, "latency_ms": outcome.latency_ms,
             "known_at": utc_now_iso(clock),
@@ -195,12 +193,15 @@ def judge_display(vault: Any, repository: Any, event_id: str, *, client_factory:
 
 def open_displays(vault: Any, repository: Any) -> list[str]:
     """The sweep's displays: answered tutor replies on a practice item with no verdict, whose window is still open (no
-    attempt on the item since), oldest first. Empty below the tag."""
+    attempt on the item at or after the display's instant), oldest first. Empty below the tag."""
 
     if not judged_here(vault):
         return []
     from learnloop.db.connection import connect
 
+    shown_at = ("COALESCE((SELECT MIN(r.created_at) FROM reveal_events r WHERE r.question_event_id = q.id "
+                "AND r.practice_item_id = q.practice_item_id AND r.source_kind = 'tutor_answer'), "
+                "q.answered_at, q.created_at)")
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         rows = connection.execute(
             "SELECT q.id FROM question_events q WHERE q.practice_item_id IS NOT NULL AND q.answer_status = 'answered' "
@@ -208,24 +209,28 @@ def open_displays(vault: Any, repository: Any) -> list[str]:
             "'$.withheld') IS NULL "
             "AND NOT EXISTS (SELECT 1 FROM reveal_verdicts v WHERE v.display_kind = ? AND v.display_id = q.id) "
             "AND NOT EXISTS (SELECT 1 FROM practice_attempts a WHERE a.practice_item_id = q.practice_item_id "
-            "AND a.created_at > COALESCE(q.answered_at, q.created_at)) "
-            "ORDER BY COALESCE(q.answered_at, q.created_at), q.id", (DISPLAY_KIND,)).fetchall()
+            f"AND a.created_at >= {shown_at}) "
+            f"ORDER BY {shown_at}, q.id", (DISPLAY_KIND,)).fetchall()
     return [str(row[0]) for row in rows]
 
 
-def sweep(vault: Any, repository: Any, *, client_factory: Callable[[], Any] | None = None, owner: str,
-          clock: Clock | None = None, cancelled: Callable[[], bool] | None = None) -> int:
+def sweep(vault: Any, repository: Any, *, envelope: Any, client_factory: Callable[[], Any] | None = None,
+          owner: str, clock: Clock | None = None, cancelled: Callable[[], bool] | None = None) -> int:
     """Judge every open display (:func:`open_displays`) in turn; how many verdicts were stored. Stops when
-    ``cancelled`` says so; a display that fails is logged and left for the next sweep."""
+    ``cancelled`` says so or the daily envelope refuses (the rest wait for the next sweep); a display that fails
+    otherwise is logged and left for the next sweep."""
 
     stored = 0
     for event_id in open_displays(vault, repository):
         if cancelled is not None and cancelled():
             break
         try:
-            if judge_display(vault, repository, event_id, client_factory=client_factory, owner=owner,
-                             clock=clock) is not None:
+            if judge_display(vault, repository, event_id, envelope=envelope, client_factory=client_factory,
+                             owner=owner, clock=clock) is not None:
                 stored += 1
+        except SpendDeferred:
+            LOG.info("reveal judgment sweep stopped: the daily envelope is spent")
+            break
         except Exception:  # noqa: BLE001 - one display's failure never stops the others
             LOG.warning("reveal judgment of %s failed", event_id, exc_info=True)
     return stored
@@ -234,9 +239,9 @@ def sweep(vault: Any, repository: Any, *, client_factory: Callable[[], Any] | No
 def help_reveals(repository: Any, attempt: dict[str, Any]) -> list[dict[str, Any]]:
     """The verdicts on the tutor replies shown in an attempt's window (after the item's previous attempt, up to the
     attempt), for its feedback: each display's status, whether it gave the answer away, and per criterion its judgment
-    with the quote that proves it. ``in_force_at_submit`` says the verdict was known when the answer was submitted (it
-    decided with the count's rows it replaced); ``arrived_after_submit`` that it came later and changed nothing about
-    how this answer was counted."""
+    with the quote that proves it. ``in_force_at_submit``: the submission knew the verdict (its sequence at or below
+    the attempt's watermark); ``arrived_after_submit``: it came later and changed nothing about how this answer was
+    counted."""
 
     submitted_at, item_id = str(attempt["created_at"]), str(attempt["practice_item_id"])
     earlier = [row for row in repository.list_recent_attempts_by_practice_item(item_id, limit=5, until=submitted_at)
@@ -244,16 +249,18 @@ def help_reveals(repository: Any, attempt: dict[str, Any]) -> list[dict[str, Any
     since = str(earlier[0]["created_at"]) if earlier else None
     with repository.connection() as connection:
         rows = store.verdicts_between(connection, practice_item_id=item_id, since=since, until=submitted_at)
+        watermark = store.watermark_of(connection, "attempt", str(attempt["id"])) or 0
     shown = []
     for row in rows:
         ok = row["status"] == RJ.OK
+        known = int(row["seq"]) <= watermark
         shown.append({
             "display_id": row["display_id"], "displayed_at": row["displayed_at"], "status": row["status"],
             "gave_away_answer": bool(row["gave_away_answer"]) if ok else None,
             "criteria": [{key: entry.get(key) for key in ("criterion_id", "revealed", "quote", "start", "end")
                           if key in entry} for entry in store.decoded_criteria(row)] if ok else [],
-            "in_force_at_submit": ok and str(row["known_at"]) <= submitted_at,
-            "arrived_after_submit": str(row["known_at"]) > submitted_at,
+            "in_force_at_submit": ok and known,
+            "arrived_after_submit": not known,
         })
     return shown
 
@@ -262,10 +269,11 @@ __all__ = [
     "CLAIM_TASK",
     "DISPLAY_KIND",
     "LEASE_SECONDS",
+    "NO_INPUT",
+    "SpendDeferred",
     "help_reveals",
     "judge_display",
     "judged_here",
-    "judgment_input",
     "open_displays",
     "sweep",
 ]

@@ -13,8 +13,8 @@ What it counts, over the displays judged so far (``reveal_verdicts``):
   criterion it judged), and the 0.8 flag against ``gave_away_answer``;
 * verdicts whose only finding is a partly revealed criterion (recorded, deciding nothing);
 * timing: seconds from display to stored verdict and the request's own latency (median and 90th percentile);
-* late verdicts: stored after the next attempt on the item was submitted, and how many of those would have decided
-  that attempt differently from the count;
+* late verdicts: not known to the next attempt on the item (above its recorded watermark), and how many of those
+  would have decided that attempt differently from the count;
 * the Decider's receipts for the judgment: calls, tokens and cost as recorded.
 """
 
@@ -107,9 +107,12 @@ def report(connection: sqlite3.Connection) -> dict:
         flag_tier.append((bool(event["leak_suspected"]) if event is not None else False, gave))
         if partly and not revealed and not gave:
             partial_only += 1
+        # Late: the next attempt on the item (in the display's window) recorded knowing fewer verdicts than this one.
         following = connection.execute(
-            "SELECT 1 FROM practice_attempts WHERE practice_item_id = ? AND created_at > ? AND created_at < ? LIMIT 1",
-            (row["practice_item_id"], row["displayed_at"], row["known_at"])).fetchone()
+            "SELECT 1 FROM practice_attempts a WHERE a.practice_item_id = ? AND a.created_at >= ? "
+            "AND COALESCE((SELECT w.watermark FROM reveal_watermarks w WHERE w.owner_kind = 'attempt' "
+            "AND w.owner_id = a.id), 0) < ? LIMIT 1",
+            (row["practice_item_id"], row["displayed_at"], row["seq"])).fetchone()
         if following is not None:
             late += 1
             late_flips += count_given != verdict_given
