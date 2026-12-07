@@ -198,9 +198,21 @@ def state(repository: Any, check: DelayedCheck, *, due: str | None = None, now: 
         answer = answer_after(repository, check.item_id, check.ready_at, until=now, known=known)
         if answer is not None:
             out.update(state=ANSWERED, **answer)
-    if recorded == BEING_WRITTEN and out["due"] and now and past(out["due"], now):
+    if recorded == BEING_WRITTEN and out["due"] and now and past(out["due"], now) and not screening_owed(check):
         out.update(state=MISSING, reason=NOT_WRITTEN_BY_ITS_DATE)
     return out
+
+
+def screening_owed(check: DelayedCheck) -> bool:
+    """Teacher v2 TE8a: a question written (admitted) and not yet screened, committed at the open-lessons tag: its
+    screening is owed (the lesson went on after the partial receipt that committed it) and is done by the lesson's next
+    step, its next desktop boundary or the job's own retry. Never ``missing`` for that alone, however late; below the
+    tag, TE6's reading exactly."""
+
+    from learnloop.algorithm_versions import open_lessons_on
+
+    admitted = check.events.get(ADMITTED)
+    return admitted is not None and open_lessons_on(str(admitted.get("algorithm_version") or ""))
 
 
 def exposure_since(repository: Any, check: DelayedCheck, *, now: str) -> str | None:

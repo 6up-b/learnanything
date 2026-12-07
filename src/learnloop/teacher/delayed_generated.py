@@ -422,17 +422,20 @@ def receipt_entry(repository: Any, lesson_id: str, node_id: str) -> dict[str, An
 
 
 def partial_entry(repository: Any, lesson_id: str, node_id: str) -> tuple[dict[str, Any], dict[str, Any]] | None:
-    """Teacher v2 TE8a: an open lesson's partial receipt that committed the node's retention check, and its entry with
-    ``snapshot_seq``: the lesson's last turn the receipt's screen inputs saw (:func:`screen_and_commit` screens from them
-    only while the lesson has shown nothing since); None when no partial receipt committed it."""
+    """Teacher v2 TE8a: for an open lesson's node whose retention check a partial receipt committed, the newest partial
+    receipt with screen inputs (``delayed_screen``) and the node's entry with ``snapshot_seq``: the lesson's last turn
+    those inputs saw (:func:`screen_and_commit` screens from them only while the lesson has shown nothing since, so a
+    later boundary's receipt makes an owed screen current); None when no partial receipt committed it."""
 
     with repository.connection() as connection:
         partials = store.partial_receipts(connection, lesson_id)
-    for partial in partials:
-        for entry in partial["receipt"].get("delayed_checks") or ():
-            if entry.get("purpose") == PURPOSE and str(entry.get("node_id")) == str(node_id):
-                return partial["receipt"], {**entry, "snapshot_seq": int(partial["seq"])}
-    return None
+    committed = next((entry for partial in partials for entry in partial["receipt"].get("delayed_checks") or ()
+                      if entry.get("purpose") == PURPOSE and str(entry.get("node_id")) == str(node_id)), None)
+    screens = [partial for partial in partials if partial["receipt"].get("delayed_screen")]
+    if committed is None or not screens:
+        return None
+    newest = screens[-1]
+    return newest["receipt"], {**committed, "snapshot_seq": int(newest["seq"])}
 
 
 __all__ = [

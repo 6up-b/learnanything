@@ -168,15 +168,16 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
     entry_receipt, entry = _closed_entry(repository, lesson_id, node_id)
     due = str(entry["due"]) if entry and entry.get("due") else None
     now = utc_now_iso(clock)
-    if due is not None and DG.past(due, now):
+    if due is not None and DG.past(due, now) and not check.item_id:
         DG.refuse(vault, repository, job, str(job.get("last_error") or "not_written_by_its_date"), clock=clock)
         return
     if check.item_id:
         # Admitted before the close; the close screens it, or (closed since) it is screened here.
         if entry is not None:
-            DG.screen_and_commit(vault, repository, check, exposure=_exposure(vault, entry_receipt),
-                                 due=due or "", dated_by=entry.get("dated_by"), clock=clock,
-                                 snapshot_seq=entry.get("snapshot_seq"))
+            screened = DG.screen_and_commit(vault, repository, check, exposure=_exposure(vault, entry_receipt),
+                                            due=due or "", dated_by=entry.get("dated_by"), clock=clock,
+                                            snapshot_seq=entry.get("snapshot_seq"))
+            _owed(screened, clock=clock, wait_seconds=wait_seconds)
         return
 
     def wait(reason: str) -> None:
@@ -250,9 +251,25 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
     if entry is not None:
         check = DG.check_of(repository, lesson_id, node_id)
         assert check is not None
-        DG.screen_and_commit(vault, repository, check, exposure=_exposure(vault, entry_receipt),
-                             due=str(entry.get("due") or ""), dated_by=entry.get("dated_by"), clock=clock,
-                             snapshot_seq=entry.get("snapshot_seq"))
+        screened = DG.screen_and_commit(vault, repository, check, exposure=_exposure(vault, entry_receipt),
+                                        due=str(entry.get("due") or ""), dated_by=entry.get("dated_by"), clock=clock,
+                                        snapshot_seq=entry.get("snapshot_seq"))
+        _owed(screened, clock=clock, wait_seconds=wait_seconds)
+
+
+#: Teacher v2 TE8a: why a written question's job waits: its screening is owed (its lesson showed something after the
+#: newest partial receipt's screen inputs), and the job is not done until it is screened.
+SCREENING_OWED = "screening_owed"
+
+
+def _owed(state: str, *, clock: Clock | None, wait_seconds: float) -> None:
+    """TE8a: a question written whose screen could not run from current inputs stays owed, durably: the job parks (its
+    run given back) and tries again, and meanwhile the lesson's next step or the next desktop boundary may screen it
+    (``teacher.service.settle_partial_checks``). No due date ends it: a question written on time is never reported
+    missing because its screening waited."""
+
+    if state == DG.BEING_WRITTEN:
+        raise Parked(SCREENING_OWED, _iso_after(clock, wait_seconds))
 
 
 def _server_named(checked: Any, job_id: str) -> Any:
