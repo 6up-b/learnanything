@@ -198,19 +198,13 @@ def retention_picks(vault: Any, repository: Any, *, lesson_id: str, nodes: Seque
 
 
 def reserved_check_items(vault: Any, repository: Any, *, at: str | None = None) -> frozenset[str]:
-    """Teacher v2 TE8a: every item an unanswered lesson check is committed on, whichever lesson committed it (a final
-    receipt's or a partial receipt's, ``db.stores.lessons.pending_delayed_checks``), as of ``at`` (default now). The
-    allocation and the forecast's reference never pick one for another check, so two lessons never commit one pending
-    item and one answer never settles two checks. Empty below the open-lessons tag (the candidate rule as before)."""
+    """Teacher v2 TE8a: the shared reservation (``delayed_checks.reserved_items``): every item an unanswered lesson check
+    is committed on, which the allocation, the forecast's reference, availability and the dry minutes all leave out.
+    Empty below the open-lessons tag."""
 
-    from learnloop.algorithm_versions import open_lessons_on
-    from learnloop.db.stores.lessons import pending_delayed_checks
+    from learnloop.delayed_checks import reserved_items
 
-    if not open_lessons_on(vault.config.algorithms.algorithm_version):
-        return frozenset()
-    with repository.connection() as connection:
-        rows = pending_delayed_checks(connection, at=at or utc_now_iso(), config=vault.config)
-    return frozenset(str(row["item_id"]) for row in rows if row.get("item_id"))
+    return reserved_items(vault, repository, at=at)
 
 
 def held_item(entry: Mapping[str, Any]) -> str | None:

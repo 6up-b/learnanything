@@ -91,7 +91,7 @@ def dry_check_minutes(vault: Any, repository: Any, learning_object_id: str, *, a
     """One check's minutes on the LO from the plan's estimator over the evidence recorded by ``as_of``."""
 
     from learnloop.daily_plan.estimates import ESTIMATE_DECIMALS, Estimator
-    from learnloop.delayed_checks import attempted_items, candidates, pick_with_receipt, revealed_items
+    from learnloop.delayed_checks import attempted_items, candidates, pick_with_receipt, reserved_items, revealed_items
     from learnloop.learner_protection import withheld_items
 
     config = vault.config.plan
@@ -100,8 +100,11 @@ def dry_check_minutes(vault: Any, repository: Any, learning_object_id: str, *, a
     item = None
     withheld = withheld_items(vault, repository)
     if getattr(withheld, "available", False):
-        found = candidates(vault, repository, learning_object_id, exclude=(), withheld=withheld,
-                           attempted=attempted_items(repository), revealed=revealed_items(repository, ""))
+        # TE8a: the allocation's reservation (empty below the open-lessons tag), so the minutes never name an item no
+        # check could be committed on.
+        found = candidates(vault, repository, learning_object_id, exclude=reserved_items(vault, repository, at=as_of),
+                           withheld=withheld, attempted=attempted_items(repository),
+                           revealed=revealed_items(repository, ""))
         item = pick_with_receipt(vault, repository, found, seed_key=f"dry:{learning_object_id}")[0] if found else None
     if item is not None:
         return CheckMinutes(minutes=estimator.item_minutes(vault, str(item.id)), basis=ITEM_ESTIMATE,
@@ -152,7 +155,21 @@ def check_sensors(vault: Any, repository: Any, learning_object_id: str, *, purpo
         minutes = {"minutes": 0.0, "basis": "unavailable", "item_id": None, "estimator_version": None}
     return {"key": check_key(learning_object_id, purpose, ordinal), "group": delivery_group(purpose),
             "delivery": delivery, "minutes": minutes, "rollout_policy": POLICY_VERSION,
-            "stream_layout": STREAM_LAYOUT_VERSION}
+            "stream_layout": STREAM_LAYOUT_VERSION, **_generated_pricing(vault, eligible)}
+
+
+def _generated_pricing(vault: Any, eligible: bool) -> dict[str, Any]:
+    """Teacher v2 TE8a: what the offer prices about a generated question, said explicitly (at the open-lessons tag; {}
+    below it): where no vault item can be allocated the lesson's check would be generated (teacher TE6), and that regime
+    is pooled apart and credited nothing here (``check_delivery.statistics`` reads the vault regime alone), so the
+    vault posterior above is seeded at no availability rather than borrowing a reserved item's."""
+
+    from learnloop.algorithm_versions import delayed_generated_on, open_lessons_on
+
+    version = vault.config.algorithms.algorithm_version
+    if not open_lessons_on(version):
+        return {}
+    return {"generated": {"would_generate": bool(delayed_generated_on(version) and not eligible), "priced": False}}
 
 
 __all__ = ["CheckMinutes", "ITEM_ESTIMATE", "UNKNOWN_ITEM_ESTIMATE", "check_key", "check_sensors", "delivery_group",

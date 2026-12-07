@@ -84,6 +84,9 @@ MISSING = "missing"
 ANSWERED_COLD = "answered_cold"
 SETTLED = "settled"
 STOPPED = "stopped"
+#: Teacher v2 TE8a: a check its own lesson, going on, showed (its Check once retired before it was asked). A failure of
+#: delivery (no cold answer to it will exist), never a wrong answer: no learner evidence reads it.
+WITHDRAWN_SHOWN_IN_LESSON = "withdrawn_shown_in_its_lesson_not_answered_wrong"
 REPLACED = "replaced"
 NOT_YET_DUE = "not_yet_due"
 PAUSED = "paused"
@@ -382,7 +385,7 @@ def _outcome(repository: Any, connection: Any, entry: Mapping[str, Any], snapsho
     if answer is not None:
         return CENSORED, UNGRADED, str(answer["id"])
     if snapshot.disposition == "stopped":
-        return FAILURE, STOPPED, None
+        return FAILURE, (WITHDRAWN_SHOWN_IN_LESSON if _shown_in_lesson(connection, commitment_id) else STOPPED), None
     if _replaced(snapshots, snapshot, item, lo):
         return FAILURE, REPLACED, None
     if snapshot.disposition == "paused":
@@ -392,6 +395,17 @@ def _outcome(repository: Any, connection: Any, entry: Mapping[str, Any], snapsho
     if cutoff is not None and when > cutoff:
         return CENSORED, NOT_YET_DUE, None
     return CENSORED, PENDING, None
+
+
+def _shown_in_lesson(connection: Any, commitment_id: str) -> bool:
+    """TE8a: the commitment was retired because its own lesson showed its item (the delayed-check ledger's ``exposed``
+    with the lesson's reason). Never true below the open-lessons tag (nothing writes it)."""
+
+    if not _table(connection, "lesson_delayed_checks"):
+        return False
+    return connection.execute(
+        "SELECT 1 FROM lesson_delayed_checks WHERE commitment_id = ? AND event = 'exposed' AND reason = ? LIMIT 1",
+        (commitment_id, "shown_again_in_its_lesson")).fetchone() is not None
 
 
 def classify(repository: Any, *, as_of: str, config: Any = None) -> tuple[Trial, ...]:
