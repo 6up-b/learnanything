@@ -14,7 +14,9 @@ import {
   onYourOwnWhy,
   planSentence,
   problemThread,
+  questionsLeft,
   reentrySentence,
+  resumeLabel,
   splitWhy,
   streakLine,
   todayRows,
@@ -82,6 +84,32 @@ describe("dayPhrase", () => {
     expect(dayPhrase(new Date(2026, 9, 27, 14))).toBe("Tuesday afternoon");
     expect(dayPhrase(new Date(2026, 9, 27, 19))).toBe("Tuesday evening");
     expect(dayPhrase(new Date(2026, 9, 27, 23))).toBe("Tuesday night");
+  });
+});
+
+// Owner, 2026-12-07: the launch card's resume step during a session.
+describe("questionsLeft / resumeLabel", () => {
+  const item = block({}).items[0];
+  it("counts the questions not yet answered ahead, never a reading's, a done block's or an answered one", () => {
+    const reading = { sourceId: "s", extractionId: "e", sectionId: "x", sectionTitle: "§1", wordsLeft: 10, partial: false, startSpanId: null, spansSeen: 0, spanCount: 1 } as unknown as PlanBlockDto["reading"];
+    const p = plan({
+      blocks: [
+        block({ id: "b0", status: "done" }),
+        block({ id: "b1", items: [item, { ...item, practiceItemId: "q", state: "done" }, { ...item, practiceItemId: "r", state: "served" }] }),
+        block({ id: "b2", status: "upcoming", items: [], reading })
+      ],
+      projected: [
+        { ordinal: 3, lane: "push", estMinutes: 4, itemCount: 2, learningObjectTitles: [], readingTitle: null, why: "" },
+        { ordinal: 4, lane: "new", estMinutes: 9, itemCount: 0, learningObjectTitles: [], readingTitle: "§2", why: "" }
+      ]
+    });
+    expect(questionsLeft(p)).toBe(4);
+    expect(resumeLabel(p)).toBe("Continue · 4 questions left");
+  });
+
+  it("one question, or none (plain Continue)", () => {
+    expect(resumeLabel(plan({ blocks: [block({})] }))).toBe("Continue · 1 question left");
+    expect(resumeLabel(plan({ blocks: [] }))).toBe("Continue");
   });
 });
 
