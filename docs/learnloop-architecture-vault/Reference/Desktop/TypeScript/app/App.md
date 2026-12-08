@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/app/App.tsx](../../../../../../apps/learnloop-tauri/src/app/App.tsx) |
-| Source lines | 2839 |
+| Source lines | 2854 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/app/_area|TypeScript/app]] |
 | Refactor status | `ACTIVE` |
@@ -262,55 +262,58 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `function exitExam()` — function, line 1691
 - `function openCalibration(id: string, options?:` — function, line 1698
 - `function exitCalibration()` — function, line 1706
-- `const askCurrentContext = useCallback((): boolean` — const, line 1716
-- `function gotoLibraryProposal(patchId: string, itemId: string)` — function, line 1751
-- `const openBook = useCallback((card: SourceLibraryCard)` — const, line 1763
-- `const keepAddedItem = useCallback( (item: AddSourceItemDto)` — const, line 1773
-- `const openAddedItem = useCallback( async (item: AddSourceItemDto)` — const, line 1782
-- `let card: SourceLibraryCard | undefined` — let, line 1792
-- `const adder = useAddSource(` — const, line 1825
-- `const addSources = adder.add` — const, line 1826
-- `const fileDragging = useSourceFileDrop(` — const, line 1827
-- `function gotoProposalBatch(patchId: string)` — function, line 1844
-- `function resetShellForVault()` — function, line 1850
-- `const changeVault = useCallback( async (path: string)` — const, line 1894
-- `let selected = false` — let, line 1896
-- `let selectionAttempted = false` — let, line 1897
-- `const next = await api.loadVault()` — const, line 1933
-- `const message = errorMessage(error, "Could not open that vault.")` — const, line 1942
-- `const libraryFilesProps =` — const, line 1965
-- `function libraryPlace(booksOnly = false)` — function, line 1978
-- `const gradingTrouble = simple && snapshot !== null && !manualGrading && aiConnection !== null && aiConnection.needs !== "connect" && !(snapshot.health.ai?.ready ?? snapshot.health.codex.ready ?? false)` — const, line 2003
-- `const readerHolding = simple && tab === "reader" && readingBook !== null && !examGoalId && !calibrationSessionId` — const, line 2012
-- `function paletteCommands(): PaletteCommand[]` — function, line 2016
-- `const current = uthTool(uthToolOfTab(tab, uthToolState))` — const, line 2017
-- `const practicing = tab === "today" && todayStage === "practice"` — const, line 2054
-- `function wrapUpLine(landing: WrapUpLanding)` — function, line 2083
-- `function renderBody()` — function, line 2088
-- `const gate = checkGateOf(deskChecks, onDesks)` — const, line 2106
-- `const practicing = tab === "today" && (todayStage === "practice" || todayStage === "feedback")` — const, line 2118
-- `const todayPlace = ()` — const, line 2144
-- `const start = ( <StartScreen onBegin=` — const, line 2178
-- `const fromReader = simplePracticeFeedback() && returnsToReader(readerReturn, practiceItemId)` — const, line 2292
-- `const planNext = Boolean(session && !calibrationSessionId && planServing)` — const, line 2293
-- `const feedbackDock = algoConfig().ask !== null && askTarget?.context === "feedback" ? askTarget : null` — const, line 2296
-- `const today = ( <TodayScreen key=` — const, line 2338
-- `const tool = uthToolOfTab(tab, uthToolState)` — const, line 2382
-- `function renderIngest()` — function, line 2404
-- `function renderProposals()` — function, line 2421
-- `function renderRegistry()` — function, line 2437
-- `function renderMaintain()` — function, line 2452
-- `function renderUthTool(tool: UthToolId)` — function, line 2464
-- `function renderDesks(root: string)` — function, line 2501
-- `const readerWithoutLibrary = ( <div style=` — const, line 2528
-- `function renderRemainingTabs()` — function, line 2534
-- `const checkHeld = Boolean(deskChecks?.holding())` — const, line 2566
-- `const shellTree = ( <> <TerminalFrame active=` — const, line 2567
-- `const back = probeReturn.current` — const, line 2651
-- `function noSubscription(): ()` — function, line 2824
-- `function noVersion(): number` — function, line 2828
-- `function mintCheckId(prefix: string): string` — function, line 2833
-- `function unique(values: Array<string | null>): string[]` — function, line 2837
+- `const feedbackOnScreen = tab === "today" && todayStage === "feedback" ? attemptId : null` — const, line 1719
+- `const feedbackOnScreenRef = useRef(feedbackOnScreen)` — const, line 1720
+- `const left = feedbackOnScreenRef.current` — const, line 1722
+- `const askCurrentContext = useCallback((): boolean` — const, line 1731
+- `function gotoLibraryProposal(patchId: string, itemId: string)` — function, line 1766
+- `const openBook = useCallback((card: SourceLibraryCard)` — const, line 1778
+- `const keepAddedItem = useCallback( (item: AddSourceItemDto)` — const, line 1788
+- `const openAddedItem = useCallback( async (item: AddSourceItemDto)` — const, line 1797
+- `let card: SourceLibraryCard | undefined` — let, line 1807
+- `const adder = useAddSource(` — const, line 1840
+- `const addSources = adder.add` — const, line 1841
+- `const fileDragging = useSourceFileDrop(` — const, line 1842
+- `function gotoProposalBatch(patchId: string)` — function, line 1859
+- `function resetShellForVault()` — function, line 1865
+- `const changeVault = useCallback( async (path: string)` — const, line 1909
+- `let selected = false` — let, line 1911
+- `let selectionAttempted = false` — let, line 1912
+- `const next = await api.loadVault()` — const, line 1948
+- `const message = errorMessage(error, "Could not open that vault.")` — const, line 1957
+- `const libraryFilesProps =` — const, line 1980
+- `function libraryPlace(booksOnly = false)` — function, line 1993
+- `const gradingTrouble = simple && snapshot !== null && !manualGrading && aiConnection !== null && aiConnection.needs !== "connect" && !(snapshot.health.ai?.ready ?? snapshot.health.codex.ready ?? false)` — const, line 2018
+- `const readerHolding = simple && tab === "reader" && readingBook !== null && !examGoalId && !calibrationSessionId` — const, line 2027
+- `function paletteCommands(): PaletteCommand[]` — function, line 2031
+- `const current = uthTool(uthToolOfTab(tab, uthToolState))` — const, line 2032
+- `const practicing = tab === "today" && todayStage === "practice"` — const, line 2069
+- `function wrapUpLine(landing: WrapUpLanding)` — function, line 2098
+- `function renderBody()` — function, line 2103
+- `const gate = checkGateOf(deskChecks, onDesks)` — const, line 2121
+- `const practicing = tab === "today" && (todayStage === "practice" || todayStage === "feedback")` — const, line 2133
+- `const todayPlace = ()` — const, line 2159
+- `const start = ( <StartScreen onBegin=` — const, line 2193
+- `const fromReader = simplePracticeFeedback() && returnsToReader(readerReturn, practiceItemId)` — const, line 2307
+- `const planNext = Boolean(session && !calibrationSessionId && planServing)` — const, line 2308
+- `const feedbackDock = algoConfig().ask !== null && askTarget?.context === "feedback" ? askTarget : null` — const, line 2311
+- `const today = ( <TodayScreen key=` — const, line 2353
+- `const tool = uthToolOfTab(tab, uthToolState)` — const, line 2397
+- `function renderIngest()` — function, line 2419
+- `function renderProposals()` — function, line 2436
+- `function renderRegistry()` — function, line 2452
+- `function renderMaintain()` — function, line 2467
+- `function renderUthTool(tool: UthToolId)` — function, line 2479
+- `function renderDesks(root: string)` — function, line 2516
+- `const readerWithoutLibrary = ( <div style=` — const, line 2543
+- `function renderRemainingTabs()` — function, line 2549
+- `const checkHeld = Boolean(deskChecks?.holding())` — const, line 2581
+- `const shellTree = ( <> <TerminalFrame active=` — const, line 2582
+- `const back = probeReturn.current` — const, line 2666
+- `function noSubscription(): ()` — function, line 2839
+- `function noVersion(): number` — function, line 2843
+- `function mintCheckId(prefix: string): string` — function, line 2848
+- `function unique(values: Array<string | null>): string[]` — function, line 2852
 
 ## Who imports or calls it
 
