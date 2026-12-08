@@ -47,67 +47,68 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py) |
-| Source lines | 861 |
+| Source lines | 883 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class LoadingV1(WireModel)` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 82)
-- `class ItemLoadingsV1(WireModel)` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 88)
-- `class RelatedV1(WireModel)` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 93)
-- `class LearningObjectCouplingsV1(WireModel)` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 99)
-- `class RelatednessV1(WireModel)` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 104) — The proposal: per item, its loadings; per LO, its related LOs.
-- `lo_subject(vault: Any, lo: Any) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 118)
-- `reserved(unit: Any) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 130)
-- `run_in_force(run: Mapping[str, Any], epoch: str | None) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 134) — Whether a saved run may be used now: it was proposed at the current protection epoch (E2, owner decision 2026-10-21: one vault-wide epoch; any protection change, anywhere, takes every run out of use until it is proposed and adopted again).
-- `live_judgments(connection: Any, *, view: Any) -> set[str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 144) — The judgments of the runs in force (the view reads only runs of its epoch): a frozen loading may name these and no other (the replay, the serve's frozen loadings).
-- `lo_facets(view: Any, lo: Any) -> list[str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 153) — The LO's authored facets, else its visible active items' facets, through the operation's material view (A8; Codex verify F17's audit, F19): a facet only withheld items name is never quoted to a prompt, never steers generation and never enters the replay's structure.
-- `subjects(vault: Any) -> list[str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 161)
-- `subject_inputs(vault: Any, repository: Any, subject: str, *, protected: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 167) — Exactly what the proposal reads for one subject: LO and facet text, the concept graph and prerequisites, and the stems of the subject's unprotected items.
-- `touched_units(inputs: Mapping[str, Any], runs: Sequence[Mapping[str, Any]]) -> list[str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 249) — The units whose fingerprint changed (or that are new) since their latest ok run: all of them when the subject has none.
-- `focus(inputs: Mapping[str, Any], units: Sequence[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 264) — The inputs restricted to proposing for ``units`` only (the whole subject stays as context; the input hash covers the focus, so an unchanged request is never re-asked).
-- `prompt(inputs: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 276)
-- `class Proposal` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 295)
-- `validate(answer: RelatednessV1 | Mapping[str, Any], inputs: Mapping[str, Any]) -> Proposal` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 301) — Drop what fails validation: unknown ids, another subject's facet, self-loadings or self-couplings, more than three per unit; the loadings' sum capped at 1.
-- `class ProposalOutcome` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 368)
-  - `as_dict(self) -> dict[str, Any]` (line 377; public)
-- `run_key(subject: str, input_hash: str, epoch: str | None=None) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 382) — A run's identity: the subject, the prompt's hash and its protection epoch (E2), so a run proposed at another epoch never answers for a new request.
-- `claim_key(subject: str, input_hash: str, epoch: str | None=None) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 389)
-- `coupling_on(config: Any) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 404)
-- `propose_subject(vault: Any, repository: Any, subject: str, *, client: Any=None, clock: Clock | None=None, fence: Any=None, live_vault: Callable[[], Any] | None=None, protected: Any=None) -> ProposalOutcome` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 411) — One subject's proposal, under its durable claim; never with ``learned_coupling`` off.
-- `class ReinterpretationNeedsShadow(ValueError)` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 576) — A later coupling version reinterprets what exists: shadow-rebuild report first (§5.10, §11.1).
-- `candidate_version(connection: Any, subject: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 580) — The coupling version adopting would write now: every unit's latest ok run.
-- `adopt(repository: Any, subject: str, *, adopted_by: str, note: str | None=None, clock: Clock | None=None, confirm_reinterpretation: bool=False) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 601) — Adopt the proposals now in force for ``subject`` as its next coupling version.
-- `shadow_report(vault: Any, repository: Any, subject: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 625) — What adopting the candidate version would change, computed in memory (the playbook's shadow rebuild for a reinterpretation): the subject view's state hash and every attempt whose subject-view trace moves.
-- `class VaultStructure(M.Structure)` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 667) — The relatedness in force, as of the replay's current time (``now``, in days).
-  - `__init__(self, *, facet_los: Mapping[str, Sequence[str]], lo_facets: Mapping[str, Sequence[str]], couplings: Mapping[str, Sequence[_UnitProposal]] | None=None, loadings: Mapping[str, Sequence[_UnitProposal]] | None=None, versions: Mapping[str, str] | None=None) -> None` (line 673; internal)
-  - `fixed(cls, *, facet_los: Mapping[str, Sequence[str]], lo_facets: Mapping[str, Sequence[str]], couplings: Mapping[str, Mapping[str, float]] | None=None, loadings: Mapping[str, Mapping[str, float]] | None=None) -> 'VaultStructure'` (line 685; public) — A structure whose proposals hold from the start (a synthetic vault's, ``learnloop.sim``): ``couplings`` LO -> {LO: C}, ``loadings`` revision -> {facet: Q}.
-  - `_in_force(props: Sequence[_UnitProposal], at: float) -> dict[str, float]` (line 699; internal)
-  - `named(self, lo: str, at: float | None=None) -> dict[str, float]` (line 706; public)
-  - `coupling(self, lo: str, at: float | None=None) -> dict[str, float]` (line 709; public) — Symmetrized strengths ``C_{LM}``: the mean of the two sides (0 for a side that names none).
-  - `loadings(self, content_hash: str | None, at: float | None=None) -> dict[str, float]` (line 728; public)
-  - `_partners(self, facet: str) -> dict[str, float]` (line 733; internal)
-  - `_regression(self, facet: str, name_for: Callable[[str], str], existing: Callable[[str], bool]) -> M.Regression` (line 743; internal)
-  - `facet_regression(self, facet: str, existing: Callable[[str], bool]) -> M.Regression` (line 757; public)
-  - `cell_regression(self, facet: str, capability: str, existing: Callable[[str], bool]) -> M.Regression` (line 760; public)
-  - `coupled_facets(self, facet: str) -> tuple[str, ...]` (line 763; public)
-- `load_structure(connection: Any, vault: Any, *, view: Any, coupled: bool=True, override: Mapping[str, Mapping[str, Any]] | None=None) -> VaultStructure` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 770) — The relatedness in force for the replay: the adopted versions' runs from the start, later runs from their write time.
+- `class LoadingV1(WireModel)` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 83)
+- `class ItemLoadingsV1(WireModel)` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 89)
+- `class RelatedV1(WireModel)` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 94)
+- `class LearningObjectCouplingsV1(WireModel)` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 100)
+- `class RelatednessV1(WireModel)` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 105) — The proposal: per item, its loadings; per LO, its related LOs.
+- `lo_subject(vault: Any, lo: Any) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 119)
+- `reserved(unit: Any) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 131)
+- `run_in_force(run: Mapping[str, Any], epoch: str | None) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 135) — Whether a saved run may be used now: it was proposed at the current protection epoch (E2, owner decision 2026-10-21: one vault-wide epoch; any protection change, anywhere, takes every run out of use until it is proposed and adopted again).
+- `live_judgments(connection: Any, *, view: Any) -> set[str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 145) — The judgments of the runs in force (the view reads only runs of its epoch): a frozen loading may name these and no other (the replay, the serve's frozen loadings).
+- `lo_facets(view: Any, lo: Any) -> list[str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 154) — The LO's authored facets, else its visible active items' facets, through the operation's material view (A8; Codex verify F17's audit, F19): a facet only withheld items name is never quoted to a prompt, never steers generation and never enters the replay's structure.
+- `subjects(vault: Any) -> list[str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 162)
+- `subject_inputs(vault: Any, repository: Any, subject: str, *, protected: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 168) — Exactly what the proposal reads for one subject: LO and facet text, the concept graph and prerequisites, and the stems of the subject's unprotected items.
+- `touched_units(inputs: Mapping[str, Any], runs: Sequence[Mapping[str, Any]]) -> list[str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 250) — The units whose fingerprint changed (or that are new) since their latest ok run: all of them when the subject has none.
+- `focus(inputs: Mapping[str, Any], units: Sequence[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 265) — The inputs restricted to proposing for ``units`` only (the whole subject stays as context; the input hash covers the focus, so an unchanged request is never re-asked).
+- `prompt(inputs: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 277)
+- `class Proposal` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 296)
+- `validate(answer: RelatednessV1 | Mapping[str, Any], inputs: Mapping[str, Any]) -> Proposal` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 302) — Drop what fails validation: unknown ids, another subject's facet, self-loadings or self-couplings, more than three per unit; the loadings' sum capped at 1.
+- `class ProposalOutcome` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 369)
+  - `as_dict(self) -> dict[str, Any]` (line 378; public)
+- `run_key(subject: str, input_hash: str, epoch: str | None=None) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 383) — A run's identity: the subject, the prompt's hash and its protection epoch (E2), so a run proposed at another epoch never answers for a new request.
+- `claim_key(subject: str, input_hash: str, epoch: str | None=None) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 390)
+- `coupling_on(config: Any) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 405)
+- `propose_subject(vault: Any, repository: Any, subject: str, *, client: Any=None, clock: Clock | None=None, fence: Any=None, live_vault: Callable[[], Any] | None=None, protected: Any=None) -> ProposalOutcome` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 412) — One subject's proposal, under its durable claim; never with ``learned_coupling`` off.
+- `class ReinterpretationNeedsShadow(ValueError)` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 577) — A later coupling version reinterprets what exists: shadow-rebuild report first (§5.10, §11.1).
+- `candidate_version(connection: Any, subject: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 581) — The coupling version adopting would write now: every unit's latest ok run.
+- `adopt(repository: Any, subject: str, *, adopted_by: str, note: str | None=None, clock: Clock | None=None, confirm_reinterpretation: bool=False) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 602) — Adopt the proposals now in force for ``subject`` as its next coupling version.
+- `shadow_report(vault: Any, repository: Any, subject: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 626) — What adopting the candidate version would change, computed in memory (the playbook's shadow rebuild for a reinterpretation): the subject view's state hash and every attempt whose subject-view trace moves.
+- `class VaultStructure(M.Structure)` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 668) — The relatedness in force, as of the replay's current time (``now``, in days).
+  - `__init__(self, *, facet_los: Mapping[str, Sequence[str]], lo_facets: Mapping[str, Sequence[str]], couplings: Mapping[str, Sequence[_UnitProposal]] | None=None, loadings: Mapping[str, Sequence[_UnitProposal]] | None=None, versions: Mapping[str, str] | None=None) -> None` (line 674; internal)
+  - `fixed(cls, *, facet_los: Mapping[str, Sequence[str]], lo_facets: Mapping[str, Sequence[str]], couplings: Mapping[str, Mapping[str, float]] | None=None, loadings: Mapping[str, Mapping[str, float]] | None=None) -> 'VaultStructure'` (line 688; public) — A structure whose proposals hold from the start (a synthetic vault's, ``learnloop.sim``): ``couplings`` LO -> {LO: C}, ``loadings`` revision -> {facet: Q}.
+  - `_in_force(props: Sequence[_UnitProposal], at: float) -> dict[str, float]` (line 702; internal)
+  - `named(self, lo: str, at: float | None=None) -> dict[str, float]` (line 709; public)
+  - `coupling(self, lo: str, at: float | None=None) -> dict[str, float]` (line 712; public) — Symmetrized strengths ``C_{LM}``: the mean of the two sides (0 for a side that names none), over the pairs the sparsity matching keeps (:meth:`kept_pairs`), so ``M`` is in ``coupling(L)`` exactly when ``L`` is in ``coupling(M)``.
+  - `kept_pairs(self, at: float) -> dict[str, dict[str, float]]` (line 719; public) — Sparsity (§5.10 safeguard 1) as a greedy symmetric b-matching: every pair either side names, at its symmetrized strength, taken strongest first (ties by the pair's ids) and kept while both of its LOs have fewer than ``MAX_COUPLED`` partners.
+  - `loadings(self, content_hash: str | None, at: float | None=None) -> dict[str, float]` (line 750; public)
+  - `_partners(self, facet: str) -> dict[str, float]` (line 755; internal)
+  - `_regression(self, facet: str, name_for: Callable[[str], str], existing: Callable[[str], bool]) -> M.Regression` (line 765; internal)
+  - `facet_regression(self, facet: str, existing: Callable[[str], bool]) -> M.Regression` (line 779; public)
+  - `cell_regression(self, facet: str, capability: str, existing: Callable[[str], bool]) -> M.Regression` (line 782; public)
+  - `coupled_facets(self, facet: str) -> tuple[str, ...]` (line 785; public)
+- `load_structure(connection: Any, vault: Any, *, view: Any, coupled: bool=True, override: Mapping[str, Mapping[str, Any]] | None=None) -> VaultStructure` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 792) — The relatedness in force for the replay: the adopted versions' runs from the start, later runs from their write time.
 
 ### Module constants
 
-- `LOG` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 68)
-- `TASK` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 70)
-- `PROMPT_VERSION` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 71)
-- `ROUTE` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 72)
-- `OWNER_KIND` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 73)
-- `STRENGTHS` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 74)
-- `STEM_LIMIT` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 75)
-- `SUMMARY_LIMIT` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 76)
-- `_CAPS` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 77)
-- `EPOCH_UNIT` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 125)
-- `RESERVED` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 127)
+- `LOG` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 69)
+- `TASK` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 71)
+- `PROMPT_VERSION` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 72)
+- `ROUTE` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 73)
+- `OWNER_KIND` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 74)
+- `STRENGTHS` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 75)
+- `STEM_LIMIT` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 76)
+- `SUMMARY_LIMIT` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 77)
+- `_CAPS` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 78)
+- `EPOCH_UNIT` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 126)
+- `RESERVED` ([src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 128)
 
 ### Explicit exports
 
@@ -142,13 +143,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_excerpt(text: Any, limit: int) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 113)
-- `_latest_unit_hashes(runs: Sequence[Mapping[str, Any]]) -> dict[str, str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 234) — The fingerprint each unit had at its latest ok run (a run's ``units`` maps unit -> hash).
-- `_client(vault: Any, injected: Any | None) -> tuple[Any | None, str | None]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 393)
-- `_record(repository: Any, subject: str, inputs: Mapping[str, Any], proposal: Proposal, *, model: str, created_at: str, admit: Callable[[], None]) -> tuple[str | None, int]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 516)
-- `_ledger(connection: Any, table: str, reader: Callable[..., Any], **kwargs: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 566) — AD's own run ledgers: through the operation's view inside one, else as stored (the owner's ``adopt`` command runs outside any operation and reads no learner data).
-- `_stamp(value: Any) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 656)
-- `class _UnitProposal` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 662)
+- `_excerpt(text: Any, limit: int) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 114)
+- `_latest_unit_hashes(runs: Sequence[Mapping[str, Any]]) -> dict[str, str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 235) — The fingerprint each unit had at its latest ok run (a run's ``units`` maps unit -> hash).
+- `_client(vault: Any, injected: Any | None) -> tuple[Any | None, str | None]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 394)
+- `_record(repository: Any, subject: str, inputs: Mapping[str, Any], proposal: Proposal, *, model: str, created_at: str, admit: Callable[[], None]) -> tuple[str | None, int]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 517)
+- `_ledger(connection: Any, table: str, reader: Callable[..., Any], **kwargs: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 567) — AD's own run ledgers: through the operation's view inside one, else as stored (the owner's ``adopt`` command runs outside any operation and reads no learner data).
+- `_stamp(value: Any) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 657)
+- `class _UnitProposal` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 663)
 
 ## Who imports or calls it
 
@@ -188,7 +189,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `contextlib`, `dataclasses`, `hashlib`, `json`, `logging`, `typing`
+- Standard library: `__future__`, `bisect`, `collections`, `contextlib`, `dataclasses`, `hashlib`, `json`, `logging`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -232,7 +233,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ad_epoch.py](../../../../../../tests/test_ad_epoch.py) — direct import
   - `test_a_relatedness_run_is_in_force_at_its_epoch_only`
 - [tests/test_modelling_findings_ad_model.py](../../../../../../tests/test_modelling_findings_ad_model.py) — direct import
-  - `test_09_the_prior_correlation_of_two_coupled_facets_does_not_depend_on_creation_order`
+  - `test_09_a_proposal_in_force_later_changes_the_matching_only_from_its_time`
+  - `test_09_the_matching_is_symmetric_and_capped_and_keeps_the_strongest_pairs`
+  - `test_c5_two_new_coupled_facets_on_one_item_carry_their_mutual_covariance`
+  - `test_with_learned_coupling_off_the_coupling_landing_is_never_reached`
 - [tests/test_optional_answer_contracts.py](../../../../../../tests/test_optional_answer_contracts.py) — direct import
   - `test_relatedness_accepts_no_relations_and_reuses_them`
 

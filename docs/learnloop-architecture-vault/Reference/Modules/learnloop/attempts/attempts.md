@@ -678,7 +678,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_resolved_diagnosis_writes_no_note`
 - [tests/test_model_grade_lane.py](../../../../../../tests/test_model_grade_lane.py) — direct import
 - [tests/test_modelling_findings_evidence.py](../../../../../../tests/test_modelling_findings_evidence.py) — direct import
-  - `test_d5_a_deterministic_grade_banks_its_whole_attempt_mass`
+  - `test_d5_a_deterministic_grade_goes_through_the_calibration_channel`
 - [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
   - `test_a_frozen_self_grades_own_disclosure_is_judged_by_the_deferral_as_submit_judges_it`
 - [tests/test_observation_ledger_bulk.py](../../../../../../tests/test_observation_ledger_bulk.py) — direct import
