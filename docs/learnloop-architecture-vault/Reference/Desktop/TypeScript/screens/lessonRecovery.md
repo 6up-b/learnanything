@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/lessonRecovery.ts](../../../../../../apps/learnloop-tauri/src/screens/lessonRecovery.ts) |
-| Source lines | 171 |
+| Source lines | 218 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -54,33 +54,47 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export type UnresolvedKind = "reply" | "prediction" | "check" | "probe"` — type, line 22
-- `export type UnresolvedState = /** No lesson read since the outcome became unknown: nothing is offered yet. */ | "checking" /** A learner step was recorded after the send and waits for the teacher: Continue asks the teacher about it. */ | "recorded" /** The qu…` — type, line 25
-- `export type NotSentReason = "lesson_busy" | "lessons_unavailable"` — type, line 38
-- `export interface UnresolvedStep` — interface, line 40
-- `export function learnerCount(view: LessonViewDto | null | undefined): number` — function, line 59
-- `export function questionRef(kind: UnresolvedKind, view: LessonViewDto | null | undefined): string | null` — function, line 64
-- `export function judge(step: UnresolvedStep, view: LessonViewDto): UnresolvedState | "resolved"` — function, line 74
-- `export const lessonRecovery = new LessonRecoveryStore()` — const, line 171
+- `export type UnresolvedKind = "reply" | "prediction" | "check" | "probe"` — type, line 23
+- `export type UnresolvedState = "checking" | "pending" | "returned" | "not_sent"` — type, line 26
+- `export type NotSentReason = "lesson_busy" | "lessons_unavailable"` — type, line 29
+- `export interface UnresolvedStep` — interface, line 31
+- `export function newRequestId(now: number = Date.now()): string` — function, line 55
+- `export function questionRef(kind: UnresolvedKind, view: LessonViewDto | null | undefined): string | null` — function, line 72
+- `export function resendable(step: UnresolvedStep): boolean` — function, line 82
+- `export const lessonRecovery = new LessonRecoveryStore()` — const, line 218
 
 ## Internal implementation anchors
 
-- `class LessonRecoveryStore` — class, line 80
-- `const step = this.steps.get(view.lessonId)` — const, line 134
-- `const state = judge(step, view)` — const, line 143
+- `const HELD = new Set(["journaled", "done", "settled"])` — const, line 49
+- `const ULID_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"` — const, line 52
+- `let time = ""` — let, line 56
+- `let rest = now` — let, line 57
+- `const bytes = new Uint8Array(16)` — const, line 62
+- `const KINDS: Partial<Record<LessonTurnInput["action"], UnresolvedKind>> =` — const, line 87
+- `class LessonRecoveryStore` — class, line 91
+- `const step = this.steps.get(lessonId)` — const, line 147
+- `const found = known.find((entry)` — const, line 149
+- `const state: UnresolvedState = running.has(found.requestId) ? "checking" : "pending"` — const, line 159
+- `const row = inputs.find((entry)` — const, line 169
+- `const kind = KINDS[row.action] as UnresolvedKind` — const, line 172
+- `const text = String(row.payload?.text ?? row.payload?.answer ?? "")` — const, line 173
+- `const ref = (row.ref.checkRef ?? row.ref.probeRef ?? row.ref.predictionRef ?? null) as string | null` — const, line 174
+- `const input: LessonTurnInput =` — const, line 175
+- `const step = this.steps.get(lessonId)` — const, line 194
 
 ## Who imports or calls it
 
 > [!note] Static-evidence boundary
 > “Calls” here means an import/module edge plus a source reference to the imported name. React render callbacks, props, Tauri string dispatch, macro expansion, browser/Cargo entry points, and data-driven routing can add runtime consumers that static text cannot prove.
 
-- [[Reference/Desktop/TypeScript/screens/LessonView|src/screens/LessonView.tsx]] — import-or-re-export: `NotSentReason`, `UnresolvedKind`, `UnresolvedState`, `learnerCount`, `lessonRecovery`, `questionRef`; references `NotSentReason`, `UnresolvedKind`, `UnresolvedState`, `learnerCount`, `lessonRecovery`, `questionRef`
+- [[Reference/Desktop/TypeScript/screens/LessonView|src/screens/LessonView.tsx]] — import-or-re-export: `NotSentReason`, `UnresolvedKind`, `UnresolvedState`, `UnresolvedStep`, `lessonRecovery`, `newRequestId`, `questionRef`, `resendable`; references `NotSentReason`, `UnresolvedKind`, `UnresolvedState`, `UnresolvedStep`, `lessonRecovery`, `newRequestId`, `questionRef`, `resendable`
+- [[Reference/Desktop/TypeScript/screens/today/ContinueLessonCard|src/screens/today/ContinueLessonCard.tsx]] — import-or-re-export: `newRequestId`; references `newRequestId`
 
 ## Dependencies
 
 ### Desktop source modules
 
-- [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `LessonTurnInput`, `LessonViewDto`
+- [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `LessonInputDto`, `LessonPendingInputDto`, `LessonTurnInput`, `LessonViewDto`
 
 ### Assets, platform, and third-party dependencies
 
@@ -94,6 +108,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 ## Tests that define behavior
 
+- [apps/learnloop-tauri/src/screens/LessonScreen.inputs.test.tsx](../../../../../../apps/learnloop-tauri/src/screens/LessonScreen.inputs.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/LessonScreen.continue.test.tsx](../../../../../../apps/learnloop-tauri/src/screens/LessonScreen.continue.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/LessonScreen.busy.test.tsx](../../../../../../apps/learnloop-tauri/src/screens/LessonScreen.busy.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 

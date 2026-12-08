@@ -324,6 +324,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/learner_text_gaps_flow_helpers.py](../../../../../../tests/learner_text_gaps_flow_helpers.py) — direct import
 - [tests/learner_text_gaps_helpers.py](../../../../../../tests/learner_text_gaps_helpers.py) — direct import
 - [tests/learner_text_gaps_review_helpers.py](../../../../../../tests/learner_text_gaps_review_helpers.py) — direct import
+- [tests/lesson_steps_ls3_helpers.py](../../../../../../tests/lesson_steps_ls3_helpers.py) — direct import
 - [tests/lesson_weight_fit_helpers.py](../../../../../../tests/lesson_weight_fit_helpers.py) — direct import
 - [tests/live_dialogue_contract_helpers.py](../../../../../../tests/live_dialogue_contract_helpers.py) — direct import
 - [tests/lp_claim_fixes_review_helpers.py](../../../../../../tests/lp_claim_fixes_review_helpers.py) — direct import
@@ -2198,6 +2199,14 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_lesson_check_retried_after_its_recording_failed_records_the_paid_grade_at_the_retry`
 - [tests/test_lesson_steps_ls2.py](../../../../../../tests/test_lesson_steps_ls2.py) — direct import
   - `test_ls2_3_a_read_only_view_never_verifies_an_old_sketch_again_and_the_next_holder_does_once`
+- [tests/test_lesson_steps_ls2_census.py](../../../../../../tests/test_lesson_steps_ls2_census.py) — direct import
+  - `test_ls2_8_every_outbox_write_happens_while_the_lesson_lock_is_held`
+- [tests/test_lesson_steps_ls3.py](../../../../../../tests/test_lesson_steps_ls3.py) — direct import
+  - `test_ls3_1_the_input_is_in_the_outbox_before_any_model_request_of_its_action`
+  - `test_ls3_6_an_opening_killed_during_its_resolution_is_listed_vault_wide_and_resent_under_its_id`
+  - `test_ls3_8_a_budget_close_journals_the_answer_it_keeps_in_the_same_transaction`
+- [tests/test_lesson_steps_ls3_table.py](../../../../../../tests/test_lesson_steps_ls3_table.py) — direct import
+  - `test_ls3_2_an_opening_whose_route_is_down_stays_pending_and_opens_under_its_minted_id`
 - [tests/test_lesson_weight_facts.py](../../../../../../tests/test_lesson_weight_facts.py) — direct import
   - `test_a_check_is_stamped_under_the_writer_lock`
   - `test_a_floor_bound_update_at_the_cap_with_equal_numbers_is_applied`

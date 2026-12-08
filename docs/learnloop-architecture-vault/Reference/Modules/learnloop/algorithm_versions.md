@@ -691,6 +691,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls1b_a_refusal_before_any_call_is_the_jobs_failure_with_its_words`
   - `test_ls1b_a_vault_switch_during_the_job_keeps_the_job_its_own_vaults`
   - `test_ls1b_the_same_request_id_answers_the_same_job_and_other_words_are_refused`
+- [tests/test_lesson_steps_ls3_table.py](../../../../../tests/test_lesson_steps_ls3_table.py) — direct import
 - [tests/test_lesson_weight_facts.py](../../../../../tests/test_lesson_weight_facts.py) — direct import
   - `test_a_reanchoring_claim_breaks_the_chain_on_both_sides_of_the_tag`
   - `test_every_reader_of_a_lesson_outcome_takes_the_fits_order`

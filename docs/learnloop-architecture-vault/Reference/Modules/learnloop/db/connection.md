@@ -717,10 +717,16 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f8_the_adapter_reads_the_marker_before_scanning`
 - [tests/test_learner_text_source_widening.py](../../../../../../tests/test_learner_text_source_widening.py) — direct import
 - [tests/test_legacy_capture_certification.py](../../../../../../tests/test_legacy_capture_certification.py) — direct import
+- [tests/test_lesson_inputs_migration.py](../../../../../../tests/test_lesson_inputs_migration.py) — direct import
+  - `test_the_migration_adds_only_the_outbox`
 - [tests/test_lesson_partial_receipts_migration.py](../../../../../../tests/test_lesson_partial_receipts_migration.py) — direct import
   - `test_the_migration_adds_only_its_table_and_its_guards`
 - [tests/test_lesson_steps_ls1b.py](../../../../../../tests/test_lesson_steps_ls1b.py) — direct import
   - `test_ls1b_1_ping_and_a_today_read_answer_while_the_resolver_is_blocked`
+- [tests/test_lesson_steps_ls3.py](../../../../../../tests/test_lesson_steps_ls3.py) — direct import
+  - `test_ls3_3_the_same_id_twice_is_one_row_and_one_request`
+  - `test_ls3_6_an_opening_killed_during_its_resolution_is_listed_vault_wide_and_resent_under_its_id`
+  - `test_ls3_9_no_jsonl_file_of_the_export_contains_an_outbox_row`
 - [tests/test_library_asks_migration.py](../../../../../../tests/test_library_asks_migration.py) — direct import
 - [tests/test_library_exercises.py](../../../../../../tests/test_library_exercises.py) — direct import
   - `test_a_long_exercise_opens_on_its_complete_statement_not_the_cards_preview`

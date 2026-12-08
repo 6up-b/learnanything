@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/ContinueLessonCard.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/ContinueLessonCard.tsx) |
-| Source lines | 65 |
+| Source lines | 68 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -54,12 +54,12 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function ContinueLessonCard(` — function, line 14
+- `export function ContinueLessonCard(` — function, line 15
 
 ## Internal implementation anchors
 
-- `let cancelled = false` — let, line 25
-- `async function closeLesson(lesson: OpenLessonDto)` — function, line 33
+- `let cancelled = false` — let, line 26
+- `async function closeLesson(lesson: OpenLessonDto)` — function, line 34
 
 ## Who imports or calls it
 
@@ -77,6 +77,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`
 - [[Reference/Desktop/TypeScript/errors|src/errors.ts]] — import-or-re-export; imports `getCommandError`
 - [[Reference/Desktop/TypeScript/screens/LessonScreen|src/screens/LessonScreen.tsx]] — import-or-re-export; imports `LessonEntry`
+- [[Reference/Desktop/TypeScript/screens/lessonRecovery|src/screens/lessonRecovery.ts]] — import-or-re-export; imports `newRequestId`
 
 ### Assets, platform, and third-party dependencies
 

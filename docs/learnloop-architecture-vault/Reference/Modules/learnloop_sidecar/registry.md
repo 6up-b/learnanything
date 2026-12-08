@@ -313,6 +313,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_intent_orchestrator_rulings.py](../../../../../tests/test_intent_orchestrator_rulings.py) — direct import
 - [tests/test_intent_rpc.py](../../../../../tests/test_intent_rpc.py) — direct import
 - [tests/test_keep_local_retired.py](../../../../../tests/test_keep_local_retired.py) — direct import
+- [tests/test_lesson_steps_ls3.py](../../../../../tests/test_lesson_steps_ls3.py) — direct import
+  - `test_the_sidecar_carries_the_request_id_and_answers_the_new_rpcs`
 - [tests/test_library_exercises.py](../../../../../tests/test_library_exercises.py) — direct import
   - `test_r2_contract_no_workbench_or_reader_exercise_rpc_returns_a_held_out_statement`
 - [tests/test_lp_claim_fixes_review.py](../../../../../tests/test_lp_claim_fixes_review.py) — direct import
