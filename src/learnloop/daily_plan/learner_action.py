@@ -21,6 +21,11 @@ is placed and the preference row is written in the same transaction (idempotent 
 lesson offer the choice replaces ends ``superseded`` there too. Other blocks the plan already holds stay as they are, as
 for any learner pick.
 
+**A named lesson is never swapped (UX-97).** A choice names the ref the client showed. A lesson ref the plan no longer
+offers (its candidate changed since the options were read) is refused with ``no_longer_available`` before anything is
+written, and the client reads the options again; a lesson of another topic never opens in its place. Other kinds still
+take their kind's current option when the one shown is gone.
+
 **Honest labels.** A preference is self-selected. It is never evidence of mastery, no score or scheduler reads it, and
 the served decision carries ``self_selected`` in its detail. Its use in a model is IH4's, not this stage's.
 """
@@ -57,6 +62,16 @@ WAITS_ON_DESKTOP = "waits_on_desktop"
 DESKTOP_OPENS_LESSON = "desktop_opens_lesson"
 SERVING_STOP = STOP_FOR_TODAY
 SERVING_BLOCK = "block"
+
+
+#: UX-97: a named lesson the plan no longer offers (the clients say it in their own words and read the options again).
+STALE_LESSON_MESSAGE = "That lesson is no longer offered. Here is what the plan can do now."
+
+
+def _lesson_topic(ref: str) -> str:
+    """The topic a lesson ref names (``lesson_offer:<lo>``, or a bare learning object id)."""
+
+    return ref[len(LESSON_OFFER_PREFIX):] if ref.startswith(LESSON_OFFER_PREFIX) else ref
 
 
 class PreferenceError(ValueError):
@@ -444,6 +459,14 @@ def choose(env: Any, *, kind: str, ref: str | None, surface: str, attempt_id: st
     if not live.enabled:
         raise PreferenceError("plan_off", "There is no open plan to choose from.")
     chosen = next((o for o in live.options if o.ref == ref and o.kind == kind), None) if ref else None
+    if chosen is None and ref and kind == LESSON:
+        # UX-97: a lesson the learner named is never swapped for another topic. When the plan no longer offers it (its
+        # candidate changed since the panel was read), the choice is refused before anything is written; the client
+        # reads the options again. Other kinds still stand in their kind's current option.
+        chosen = next((o for o in live.options if o.kind == LESSON and _lesson_topic(o.ref) == _lesson_topic(ref)),
+                      None)
+        if chosen is None:
+            raise PreferenceError("no_longer_available", STALE_LESSON_MESSAGE)
     chosen = chosen or next((o for o in live.options if o.kind == kind), None)
     if chosen is None:
         raise PreferenceError("no_longer_available", "That is no longer something the plan can do. "
@@ -603,7 +626,7 @@ def _serve_step(env: Any, record: Any, block: Any, context: Any) -> dict[str, An
 def _lesson_view(env: Any, ref: str) -> dict[str, Any]:
     """The lesson a chosen "learn this" opens."""
 
-    lo = ref[len(LESSON_OFFER_PREFIX):] if ref.startswith(LESSON_OFFER_PREFIX) else ref
+    lo = _lesson_topic(ref)
     title = env.vault.learning_objects[lo].title if lo in env.vault.learning_objects else lo
     return {"learning_object_ids": [lo], "title": title}
 

@@ -792,15 +792,62 @@ def _close_for_budget_keeping_answer(vault: Any, repository: Any, state: LessonS
     outcome = _Outcome()
     _record_budget_close(repository, state, exc)
     with repository.atomic():
-        with repository.connection() as connection:
-            stored = store.turns(connection, state.lesson_id)
-        if _answer_turn(stored, action, key, ref, str(answer.get("answer"))) is None:
-            _append(repository, state, actor="learner", action=action, refs=refs,
-                    payload={key: ref, **answer, "assessed": False, "unassessed_because": "budget"}, clock=clock)
+        _keep_answer_unassessed(repository, state, action=action, key=key, ref=ref, refs=refs, answer=answer,
+                                because="budget", clock=clock)
         _close(vault, repository, state, reason="budget", recap=None, clock=clock, outcome=outcome)
     _drop_submission(repository, state, ref)
     _budget_notice(state, outcome)
     return view(vault, repository, state.lesson_id, outcome=outcome)
+
+
+def _keep_answer_unassessed(repository: Any, state: LessonState, *, action: str, key: str, ref: str,
+                            refs: Mapping[str, Any], answer: Mapping[str, Any], because: str,
+                            clock: Clock | None) -> None:
+    """Inside the caller's close transaction: the learner's submitted text for one check or probe kept as its answer
+    turn marked unassessed (``assessed: false``; the view says *Saved. This answer wasn't graded.*), once: a turn
+    already recording that exact text is that answer. No grade, no attempt, no evidence: the closed question cannot be
+    answered again, so the text is kept nowhere else."""
+
+    with repository.connection() as connection:
+        stored = store.turns(connection, state.lesson_id)
+    if _answer_turn(stored, action, key, ref, str(answer.get("answer"))) is None:
+        _append(repository, state, actor="learner", action=action, refs=refs,
+                payload={key: ref, **answer, "assessed": False, "unassessed_because": because}, clock=clock)
+
+
+def _closed_by_learner(state: LessonState, reason: str) -> bool:
+    """The learner ended the lesson: *Stop the lesson* (whatever reason the teacher's recap turn then closes with) or
+    *Close it* / *Close the lesson* (``close``), each of which journals ``learner_stop`` first."""
+
+    return reason == "learner_stop" or any(entry["action"] == "learner_stop" for entry in state.turns)
+
+
+def _keep_saved_answers_unassessed(repository: Any, state: LessonState, *, because: str,
+                                   clock: Clock | None) -> list[str]:
+    """UX-115: a lesson the learner closes while an answer to its open check or its open quick question is saved but
+    ungraded (its grading failed, or never ran) keeps that answer in the transcript, unassessed, as the budget close
+    does (:func:`_keep_answer_unassessed`), in the close's transaction. Returns the refs whose saved submission is to be
+    dropped once the close commits."""
+
+    kept: list[str] = []
+    check = state.open_check
+    if check is not None:
+        saved = submission(repository, state, str(check["check_ref"]))
+        if saved is not None and str(saved.get("answer") or "").strip():
+            _keep_answer_unassessed(repository, state, action="check_answer", key="check_ref",
+                                    ref=str(check["check_ref"]), refs={"item": check["item_id"]},
+                                    answer={k: saved.get(k) for k in ("answer", "thinking", "tap")},
+                                    because=because, clock=clock)
+            kept.append(str(check["check_ref"]))
+    probe = PR.open_probe(state.turns)
+    if probe is not None:
+        saved = submission(repository, state, probe.ref)
+        if saved is not None and str(saved.get("answer") or "").strip():
+            _keep_answer_unassessed(repository, state, action=PR.ANSWER, key="probe_ref", ref=probe.ref,
+                                    refs={"item": probe.item_id},
+                                    answer={k: saved.get(k) for k in ("answer", "tap")}, because=because, clock=clock)
+            kept.append(probe.ref)
+    return kept
 
 
 #: Why a metered request of a lesson was not sent (T1 redesign D; Q7), as the learner reads it.
@@ -2746,7 +2793,12 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
     # TE8a: the checks the lesson's partial receipts committed are its own already; the close re-lists them (marked
     # with their partial receipt) and commits only the nodes finished since, plus the lesson's one transfer check.
     committed_before = state.partial_checks()
+    kept_answers: list[str] = []
     with repository.atomic():
+        if _closed_by_learner(state, reason):
+            # UX-115: an answer saved but ungraded is kept, unassessed, before the close's checks and receipt (the
+            # budget close's order).
+            kept_answers = _keep_saved_answers_unassessed(repository, state, because=reason, clock=clock)
         if reason in ("goal_reached", "learner_stop", "budget", "teacher_contract_failure", "plan_unavailable",
                       "protection_changed"):
             delayed_checks, warnings = D.commit_checks(
@@ -2783,6 +2835,8 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
                 refs=_effect_refs(turn_entry, effect,
                                   {"commitments": [c["commitment_id"] for c in delayed_checks if c.get("commitment_id")]}),
                 payload={"reason": reason, "recap": recap, "delayed_checks": delayed_checks}, clock=clock)
+    for ref in kept_answers:
+        _drop_submission(repository, state, ref)
     state.lesson["closed_at"], state.lesson["close_reason"] = now, reason
     outcome.shown.append({"kind": "close", "reason": reason, "recap": recap,
                           "delayed_checks": [c for c in delayed_checks if c.get("commitment_id")]})
