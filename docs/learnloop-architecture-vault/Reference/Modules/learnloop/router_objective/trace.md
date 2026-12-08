@@ -118,6 +118,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_check_credit_activation.py](../../../../../../tests/test_check_credit_activation.py) — direct import
   - `test_both_tags_the_decisions_numeric_answer_and_its_trace`
   - `test_the_payload_is_lossless_and_refuses_what_it_cannot_hold`
+- [tests/test_modelling_findings_router.py](../../../../../../tests/test_modelling_findings_router.py) — direct import
+  - `test_10_the_guard_line_claims_a_stop_offer_only_when_the_support_held_one`
 - [tests/test_ro4_codex_review.py](../../../../../../tests/test_ro4_codex_review.py) — direct import
   - `test_f9_the_drawn_options_forecast_is_resolved_and_reported`
 - [tests/test_ro4_trace_report.py](../../../../../../tests/test_ro4_trace_report.py) — direct import

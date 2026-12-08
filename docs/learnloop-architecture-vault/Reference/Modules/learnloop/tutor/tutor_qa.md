@@ -298,6 +298,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_initial_deadline_and_cancellation`
   - `test_surfaces_without_recovery_admission`
   - `test_tutor_schema_variants_and_tool_only_fixture`
+- [tests/test_modelling_findings_reveal_screen.py](../../../../../../tests/test_modelling_findings_reveal_screen.py) — direct import
+  - `test_16_a_span_that_states_a_short_repeated_token_key_leaks_it`
 - [tests/test_owner_capture_1025.py](../../../../../../tests/test_owner_capture_1025.py) — direct import
   - `test_b3_a_reattempt_starts_a_fresh_ask_thread`
 - [tests/test_pinned_span_bridge.py](../../../../../../tests/test_pinned_span_bridge.py) — direct import

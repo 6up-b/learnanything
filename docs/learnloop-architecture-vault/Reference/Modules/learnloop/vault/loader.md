@@ -2337,6 +2337,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_model_grade_lane.py](../../../../../../tests/test_model_grade_lane.py) — direct import
   - `test_ai_graded_practice_takes_the_soft_score_lane_on_the_init_version`
   - `test_replay_reenters_each_attempts_stored_lane`
+- [tests/test_modelling_findings_evidence.py](../../../../../../tests/test_modelling_findings_evidence.py) — direct import
+  - `test_18_a_schedule_refusal_receipt_carries_the_version_its_vault_writes`
+- [tests/test_modelling_findings_exam_readiness.py](../../../../../../tests/test_modelling_findings_exam_readiness.py) — direct import
+  - `test_12_the_calibration_overlay_attaches_when_exam_predictions_were_scored`
+  - `test_13_exam_readiness_and_the_goal_projection_read_one_facet_belief`
 - [tests/test_mvp017_route_check_replay.py](../../../../../../tests/test_mvp017_route_check_replay.py) — direct import
   - `test_an_mvp017_history_at_the_floor_replays_its_grades_and_then_changes_nothing`
 - [tests/test_next_practice.py](../../../../../../tests/test_next_practice.py) — direct import

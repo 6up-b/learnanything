@@ -110,6 +110,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_known_pairs_produce_known_brier_and_bins`
 - [tests/test_held_grade_evidence.py](../../../../../../tests/test_held_grade_evidence.py) — direct import
   - `test_f7_exam_calibration_reads_no_held_outcome`
+- [tests/test_modelling_findings_exam_readiness.py](../../../../../../tests/test_modelling_findings_exam_readiness.py) — direct import
+  - `test_12_the_calibration_overlay_attaches_when_exam_predictions_were_scored`
 - [tests/test_teacher_te1_weight.py](../../../../../../tests/test_teacher_te1_weight.py) — direct import
   - `test_the_tap_map_and_the_hedge_read_are_the_existing_ones`
 

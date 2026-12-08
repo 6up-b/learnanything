@@ -135,6 +135,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_selected_response_adds_guess_floor`
 - [tests/test_km3_projections.py](../../../../../../tests/test_km3_projections.py) — direct import
   - `test_readiness_rises_when_components_improve`
+- [tests/test_modelling_findings_exam_readiness.py](../../../../../../tests/test_modelling_findings_exam_readiness.py) — direct import
+  - `test_14_a_facilitating_alternative_moves_the_projection_no_more_than_a_facilitating_conjunct`
 - [tests/test_today_surfaces.py](../../../../../../tests/test_today_surfaces.py) — direct import
   - `test_blueprint_weight_by_facet_sums_referencing_blueprints`
 

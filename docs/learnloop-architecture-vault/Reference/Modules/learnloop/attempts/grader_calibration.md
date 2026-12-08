@@ -139,6 +139,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_resolution_global_fallback_never_crashes`
   - `test_resolution_seeds_and_missing_child_inherits_parent`
 - [tests/test_grader_channel_prior_knobs.py](../../../../../../tests/test_grader_channel_prior_knobs.py) — direct import
+- [tests/test_modelling_findings_evidence.py](../../../../../../tests/test_modelling_findings_evidence.py) — direct import
+  - `test_17_an_adjudicated_lower_bound_never_exceeds_its_posteriors_certainty`
 - [tests/test_outcome_schema_ids.py](../../../../../../tests/test_outcome_schema_ids.py) — direct import
   - `test_each_bound_is_repeatable_for_its_own_seed`
   - `test_the_bound_stays_inside_its_limits_on_every_seed_and_mass_with_it`

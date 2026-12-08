@@ -101,6 +101,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_exam_readiness_and_conflict.py](../../../../../../tests/test_exam_readiness_and_conflict.py) — direct import
   - `test_exam_readiness_predicted_score_distribution_is_analytic`
   - `test_exam_readiness_report_is_deterministic_and_labels_ready_vs_demonstrated`
+- [tests/test_modelling_findings_exam_readiness.py](../../../../../../tests/test_modelling_findings_exam_readiness.py) — direct import
+  - `test_12_the_calibration_overlay_attaches_when_exam_predictions_were_scored`
+  - `test_13_exam_readiness_and_the_goal_projection_read_one_facet_belief`
 
 ## Modification guidance
 

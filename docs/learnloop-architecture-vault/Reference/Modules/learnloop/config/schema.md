@@ -467,6 +467,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_judges_decider_defaults_to_the_tier1_deciders_profile`
   - `test_the_statement_judgment_is_a_tier1_content_task_with_its_own_switch`
   - `test_the_tier1_disclosure_names_the_statement_judgment`
+- [tests/test_modelling_findings_evidence.py](../../../../../../tests/test_modelling_findings_evidence.py) — direct import
+  - `test_19_the_bayesian_surprise_is_the_mastery_updates_kl`
+- [tests/test_modelling_findings_lesson_weight.py](../../../../../../tests/test_modelling_findings_lesson_weight.py) — direct import
+  - `test_01_the_offset_likelihood_drifts_as_mastery_drifted`
+  - `test_01_the_pools_p_a_is_the_same_number_at_check_time_and_at_resolution`
 - [tests/test_native_media_readiness.py](../../../../../../tests/test_native_media_readiness.py) — direct import
 - [tests/test_notebook_runtime.py](../../../../../../tests/test_notebook_runtime.py) — direct import
   - `test_the_settings_defaults_and_their_dump`

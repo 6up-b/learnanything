@@ -221,6 +221,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_pooled_prediction_that_rendered_unlabelled_now_carries_inferred`
   - `test_sub_threshold_direct_mass_is_inferred_not_measured`
   - `test_unknown_label_when_there_is_nothing_at_all`
+- [tests/test_modelling_findings_exam_readiness.py](../../../../../../tests/test_modelling_findings_exam_readiness.py) — direct import
+  - `test_13_exam_readiness_and_the_goal_projection_read_one_facet_belief`
 - [tests/test_today_surfaces.py](../../../../../../tests/test_today_surfaces.py) — direct import
   - `test_blueprint_weight_by_facet_sums_referencing_blueprints`
 

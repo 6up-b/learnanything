@@ -169,6 +169,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_confidence_sequence_is_anytime_valid_under_the_null`
   - `test_honest_verdicts_follow_the_sequence`
   - `test_monitoring_applies_field_rule_as_monitor_never_gate`
+- [tests/test_modelling_findings_monitoring.py](../../../../../../tests/test_modelling_findings_monitoring.py) — direct import
+  - `test_08_the_sequence_covers_a_zero_mean_at_every_time_in_at_least_95_percent_of_null_runs`
+  - `test_08_the_vectorized_boundary_is_the_codes_boundary`
 
 ## Modification guidance
 

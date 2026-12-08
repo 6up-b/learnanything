@@ -144,6 +144,7 @@ Database triggers:
 - `tests/test_km4_taxonomy.py`
 - `tests/test_misconception_registry.py`
 - `tests/test_misconception_transitions_intake.py`
+- `tests/test_modelling_findings_evidence.py`
 - `tests/test_probe_block_end.py`
 - `tests/test_recurrence_deferral.py`
 - `tests/test_recurrence_live.py`

@@ -202,6 +202,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_held_grade_evidence.py](../../../../../../tests/test_held_grade_evidence.py) — direct import
   - `test_f3_a_held_cold_probe_abstains_from_certification_validation`
   - `test_review_f2_a_scored_cold_probe_regraded_into_a_hold_abstains`
+- [tests/test_modelling_findings_evidence.py](../../../../../../tests/test_modelling_findings_evidence.py) — direct import
+  - `test_18_a_schedule_refusal_receipt_carries_the_version_its_vault_writes`
 - [tests/test_own_disclosure_tag.py](../../../../../../tests/test_own_disclosure_tag.py) — direct import
   - `test_another_reveal_in_the_window_is_still_a_leak_at_the_tag`
   - `test_the_frozen_answer_submitted_after_its_own_key_display`
