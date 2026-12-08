@@ -107,9 +107,12 @@ def process_next_job(
     except SL.StepLockUnavailable:
         # §7.6: the lesson lock file cannot be opened, so nothing may be written into the lesson; the job ends failed
         # (a job-table write only) rather than generating again on every lease.
-        _finish(repository, job, "failed", "lesson_lock_unavailable", clock)
+        # The lesson's next step or writing view records the probe's refusal (``probes.reconcile_lock_failures``).
+        from learnloop.teacher.probes import LOCK_UNAVAILABLE_ERROR
+
+        _finish(repository, job, "failed", LOCK_UNAVAILABLE_ERROR, clock)
         return JobOutcome(job_id=str(job["id"]), kind=str(job["kind"]), state="failed",
-                          error="lesson_lock_unavailable", workflow_id=job.get("workflow_id"))
+                          error=LOCK_UNAVAILABLE_ERROR, workflow_id=job.get("workflow_id"))
 
 
 def _process_leased(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients: Any,
@@ -165,14 +168,14 @@ def _process_leased(vault: Any, repository: Repository, job: Mapping[str, Any], 
         outcome.state, outcome.error = "retry", str(echo)
         return outcome
     except GenerationDeferred as deferred:
-        return _retry_or_fail(vault, repository, job, outcome, str(deferred), clock)
+        return _retry_or_fail(vault, repository, job, outcome, str(deferred), clock, cancelled=cancelled)
     except (SL.StepWaitCancelled, SL.StepLockUnavailable):
         raise  # LS2: answered by process_next_job (the job left leased, or ended failed), never retried here
     except Exception as exc:  # noqa: BLE001 - a job's failure is a typed outcome, never the worker's
         LOG.warning("follow-up generation job %s failed", job["id"], exc_info=True)
         # A failure that carries only its kind (``lesson_delayed.AuthorFailed``) is recorded as that kind.
         return _retry_or_fail(vault, repository, job, outcome,
-                              str(getattr(exc, "failure_kind", "") or type(exc).__name__), clock)
+                              str(getattr(exc, "failure_kind", "") or type(exc).__name__), clock, cancelled=cancelled)
 
 
 def _record_delayed_exposures(vault: Any, repository: Repository, clock: Clock | None) -> None:
@@ -197,7 +200,7 @@ def _finish(repository: Repository, job: Mapping[str, Any], state: str, error: s
 
 
 def _retry_or_fail(vault: Any, repository: Repository, job: Mapping[str, Any], outcome: JobOutcome, error: str,
-                   clock: Clock | None) -> JobOutcome:
+                   clock: Clock | None, *, cancelled: Callable[[], bool] | None = None) -> JobOutcome:
     outcome.error = error
     if int(job.get("attempt_count") or 0) < MAX_GENERATION_ATTEMPTS:
         _finish(repository, job, "queued", error, clock, not_before=_iso_after(clock, RETRY_BACKOFF_SECONDS))
@@ -210,7 +213,7 @@ def _retry_or_fail(vault: Any, repository: Repository, job: Mapping[str, Any], o
         from learnloop.followup_run import lesson_probe
 
         finished = lesson_probe.refuse(vault, repository, job, lesson_probe.failure_reason(error), clock=clock,
-                                       finish=("failed", error))
+                                       finish=("failed", error), cancelled=cancelled)
     if not finished:
         _finish(repository, job, "failed", error, clock)
     outcome.state = "failed"

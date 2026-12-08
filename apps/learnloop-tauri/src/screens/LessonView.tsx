@@ -49,7 +49,7 @@ import { api } from "../api/client";
 import { poller } from "../api/poller";
 import { createLessonActivity, type LessonActivityTracker } from "./lessonActivity";
 import {
-  learnerCount, lessonRecovery, questionRef, type UnresolvedKind, type UnresolvedState,
+  learnerCount, lessonRecovery, questionRef, type NotSentReason, type UnresolvedKind, type UnresolvedState,
 } from "./lessonRecovery";
 
 /** Each lesson view's own name in the shared input slot (lessonRecovery.ts). */
@@ -103,6 +103,8 @@ export type LessonEntry =
 
 /** How often the screen checks back on a question being prepared (the diagnosis card's own interval, reused). */
 export const PROBE_POLL_MS = DIAGNOSIS_POLL_MS;
+/** LS2: a quick question held back while the vault's lesson lock was held (on the lesson screen itself). */
+export const PROBE_LOCK_WAITING = "A quick question is waiting. It appears here as soon as the teacher has finished writing.";
 
 const TAP_LABELS = ["1", "2", "3", "4", "5"];
 const CLOSE_WORDS: Record<string, string> = {
@@ -192,6 +194,16 @@ export const UNSENT_COPY = Object.freeze({
     line: "Your words reached the lesson.",
     note: "The lesson saved them and is waiting for the teacher. Continue asks the teacher about them now; if the "
       + "teacher was already writing when contact was lost, that answer may already have been paid for.",
+  },
+  not_sent: {
+    line: "This wasn’t sent: the lesson was busy.",
+    note: "The teacher was writing in another lesson or another LearnLoop window, so nothing reached this lesson. "
+      + "Send it again when that’s done, or discard it.",
+  },
+  not_sent_unavailable: {
+    line: "This wasn’t sent.",
+    note: "Lessons can’t be changed right now, so nothing reached this lesson. Send it again later, or "
+      + "discard it.",
   },
   moved_on: {
     line: "The question has moved on.",
@@ -325,7 +337,8 @@ export function LessonView({
   const [sent, setSent] = useState<string | null>(null);
   // How the last step ended when it returned nothing: "error" lost the step (its words go back in the box),
   // "unavailable" kept it for Try again, "unknown" may or may not have reached the lesson (its words are offered back).
-  const lastFailure = useRef<"error" | "unavailable" | "unknown" | null>(null);
+  // "refused": the sidecar refused the step before writing anything (LS2: the lesson lock); its words are kept.
+  const lastFailure = useRef<"error" | "unavailable" | "unknown" | "refused" | null>(null);
   // An opening whose outcome is unknown (kept by the desks' host across a window's remount): Start it again, pressed.
   const [openingUnsure, setOpeningUnsure] = useState<LessonTurnInput | null>(null);
   // A lesson read that failed: the lesson to read again (a model-free Retry).
@@ -346,15 +359,18 @@ export function LessonView({
   const [goal, setGoal] = useState<LessonGoalDto | null>(null);
   /** LS1b: the typed goal's resolution job being polled (its removal), so a new Find or leaving the screen stops it. */
   const goalPoll = useRef<(() => void) | null>(null);
-  useEffect(() => () => { goalPoll.current?.(); goalPoll.current = null; }, []);
+  /** Which Find is current: leaving the screen or a new Find makes an earlier one's late answer register nothing. */
+  const goalRequest = useRef(0);
+  useEffect(() => () => { goalRequest.current += 1; goalPoll.current?.(); goalPoll.current = null; }, []);
   const [addTopics, setAddTopics] = useState<Record<string, boolean>>({});
   const [subjectId, setSubjectId] = useState<string>("");
   /** The screen's outline list under the strip (narrow windows), and its "How this lesson was made". */
   const [outlineOpen, setOutlineOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
 
-  const run = useCallback(async (input: LessonTurnInput, options: { onUnknown?: () => void; again?: boolean } = {}) => {
-    const { onUnknown, again = false } = options;
+  const run = useCallback(async (input: LessonTurnInput, options: { onUnknown?: () => void; again?: boolean;
+                                                                   onRefused?: (reason: NotSentReason) => void } = {}) => {
+    const { onUnknown, again = false, onRefused } = options;
     setBusy(true);
     // An answer to a check or a probe is graded before the teacher writes: the wait says which.
     setBusyFor(input.action === "answer_check" || input.action === "answer_probe" ? "check" : "turn");
@@ -392,6 +408,13 @@ export function LessonView({
         else if (onUnknown) onUnknown();
         else onError(message);
         if (input.action !== "open" && input.lessonId) readWhenLive(input.lessonId);
+        return null;
+      }
+      if ((code === "lesson_busy" || code === "lessons_unavailable") && onRefused) {
+        // LS2: refused before anything was written (another step holds the lesson lock, or it can't be opened): the
+        // words are known not sent and kept in the shared store, never dropped and never put over a newer draft.
+        lastFailure.current = "refused";
+        onRefused(code);
         return null;
       }
       if (code === "plan_unavailable" || code === "teacher_unavailable" || code === "provider_unavailable") {
@@ -445,11 +468,11 @@ export function LessonView({
     const shown = kind === "reply" || kind === "prediction";
     if (shown) setSent(text);
     try {
-      const next = await run(input, { onUnknown: () => {
-        lessonRecovery.unresolved({ lessonId, input, text, kind, ref: questionRef(kind, before),
-                                    learnersBefore: learnerCount(before) });
-      } });
-      if (shown && (next || lastFailure.current === "error" || lastFailure.current === "unknown")) setSent(null);
+      const step = { lessonId, input, text, kind, ref: questionRef(kind, before), learnersBefore: learnerCount(before) };
+      const next = await run(input, { onUnknown: () => lessonRecovery.unresolved(step),
+                                      onRefused: (reason) => lessonRecovery.notSent(step, reason) });
+      if (shown && (next || lastFailure.current === "error" || lastFailure.current === "unknown"
+                    || lastFailure.current === "refused")) setSent(null);
       if (!next && lastFailure.current === "error") restore?.(text);
     } finally {
       lessonRecovery.release(lessonId, owner.current);
@@ -556,6 +579,9 @@ export function LessonView({
   // In a window a quick question only waits: it is answered on the lesson screen.
   const probeOpen = Boolean(probe && probe.status === "open" && !windowed);
   const probeWaiting = Boolean(probe && (probe.status === "waiting" || (probe.status === "open" && windowed)));
+  // LS2: waiting only because the vault's lesson lock was held when this view was read (on the lesson screen itself):
+  // read the lesson again until a view with the lock serves the question.
+  const probeLockWaiting = Boolean(probe && probe.status === "waiting" && probe.heldBy === "lesson_lock" && !windowed);
   useEffect(() => {
     setProbeAnswer("");
     setProbeTap(null);
@@ -569,12 +595,13 @@ export function LessonView({
   useEffect(() => {
     // TE2: check back on a question being prepared (no model call: lesson.view), until it is ready.
     // A paused window polls nothing; live again, it checks back on the same question.
-    if (!lessonId || !probe || probe.status !== "preparing" || busy || paused) return;
+    // LS2: likewise a question held back only because the lesson lock was held when the lesson was read.
+    if (!lessonId || !probe || (probe.status !== "preparing" && !probeLockWaiting) || busy || paused) return;
     const timer = window.setTimeout(() => {
       void readLesson(lessonId).then(setView).catch(() => undefined);
     }, PROBE_POLL_MS);
     return () => window.clearTimeout(timer);
-  }, [lessonId, probe, busy, paused]);
+  }, [lessonId, view, probe, probeLockWaiting, busy, paused]);
 
   const findGoal = useCallback(async () => {
     const text = goalText.trim();
@@ -586,7 +613,10 @@ export function LessonView({
     // LS1b: the resolution runs as a job off the sidecar's loop (the rest of the app answers meanwhile); this screen
     // reads it back through the one poller. The id is minted here, once per Find, so a repeat never resolves twice.
     const requestId = newGoalRequestId();
+    goalRequest.current += 1;
+    const generation = goalRequest.current;
     const settle = (job: LessonGoalJobDto): boolean => {
+      if (generation !== goalRequest.current) return true;  // left or superseded: nothing of it is shown
       if (!job.done) return false;
       if (job.status === "done" && job.result) {
         const found = job.result;
@@ -601,6 +631,7 @@ export function LessonView({
     };
     try {
       const first = await api.lessonGoal({ text, requestId });
+      if (generation !== goalRequest.current) return;  // the screen was left (or Find pressed again) meanwhile
       if (settle(first)) return;
       goalPoll.current = poller.register<LessonGoalJobDto>({
         key: `lesson-goal:${requestId}`,
@@ -622,6 +653,7 @@ export function LessonView({
         },
       });
     } catch (error) {
+      if (generation !== goalRequest.current) return;
       onError(getCommandError(error)?.message ?? String(error));
       setBusy(false);
     }
@@ -690,9 +722,10 @@ export function LessonView({
     if (!unresolved || !lessonRecovery.reserve(unresolved.lessonId, owner.current, true)) return;
     const step = unresolved;
     try {
-      const next = await run(step.input, { onUnknown: () => lessonRecovery.unresolved({
-        lessonId: step.lessonId, input: step.input, text: step.text, kind: step.kind, ref: step.ref,
-        learnersBefore: step.learnersBefore }) });
+      const again = { lessonId: step.lessonId, input: step.input, text: step.text, kind: step.kind, ref: step.ref,
+                      learnersBefore: step.learnersBefore };
+      const next = await run(step.input, { onUnknown: () => lessonRecovery.unresolved(again),
+                                           onRefused: (reason) => lessonRecovery.notSent(again, reason) });
       if (next) lessonRecovery.drop(step.lessonId);
     } finally {
       lessonRecovery.release(step.lessonId, owner.current);
@@ -820,8 +853,8 @@ export function LessonView({
       ) : null}
       {view && !view.closed && probe && probeWaiting ? (
         <section data-testid="lesson-probe-waiting" role="status" style={{ margin: "10px 0" }}>
-          <Faint>A quick question is waiting · it is asked on the lesson screen, on your own.</Faint>
-          {onProbe && lessonId ? (
+          <Faint>{probeLockWaiting ? PROBE_LOCK_WAITING : "A quick question is waiting · it is asked on the lesson screen, on your own."}</Faint>
+          {onProbe && lessonId && !probeLockWaiting ? (
             <div style={{ marginTop: 6 }}>
               <button type="button" data-testid="lesson-probe-screen" disabled={busy}
                       onClick={() => void onProbe().then(() => readWhenLive(lessonId))}>
@@ -892,17 +925,21 @@ export function LessonView({
   const buttonClass = (primary: boolean) => (windowed ? undefined : primary ? "plain-action primary" : "plain-action");
   // Unresolved words, by where they stand: being checked, recorded and waiting (Continue), unconfirmed (Send again),
   // or written for a question that has moved on (kept for copying). Shown with or without a lesson read.
-  const unresolvedBlock = (primary: boolean) => unresolved && unresolvedNow ? (
+  // Words known not sent say why: the lesson was busy, or lessons can't be changed now (LS2).
+  const unsentCopy = unresolved && unresolvedNow
+    ? (unresolvedNow === "not_sent" && unresolved.reason === "lessons_unavailable" ? UNSENT_COPY.not_sent_unavailable
+      : UNSENT_COPY[unresolvedNow]) : null;
+  const unresolvedBlock = (primary: boolean) => unresolved && unresolvedNow && unsentCopy ? (
     <section role="status" data-testid="lesson-unsent" data-state={unresolvedNow} style={{ margin: "10px 0" }}>
-      <div style={{ fontWeight: 600 }}>{UNSENT_COPY[unresolvedNow].line}</div>
+      <div style={{ fontWeight: 600 }}>{unsentCopy.line}</div>
       <div data-testid="lesson-unsent-text" className={windowed ? undefined : "ls-you"}
            style={windowed ? { margin: "6px 0", padding: "8px 12px", border: `1px solid ${COLOR.border}`, userSelect: "text" }
              : { userSelect: "text" }}>
         {unresolved.text}
       </div>
-      <Faint style={{ display: "block" }}>{UNSENT_COPY[unresolvedNow].note}</Faint>
+      <Faint style={{ display: "block" }}>{unsentCopy.note}</Faint>
       <div style={{ marginTop: 8, display: "flex", gap: 8 }}>
-        {unresolvedNow === "unconfirmed" && !readOnly ? (
+        {(unresolvedNow === "unconfirmed" || unresolvedNow === "not_sent") && !readOnly ? (
           <button type="button" data-testid="lesson-send-again" disabled={busy} className={buttonClass(primary)}
                   onClick={() => void sendAgain()}>
             Send again
@@ -966,7 +1003,8 @@ export function LessonView({
     const answerIsPrimary = !retrying && answering && !held;
     const sayIsPrimary = !retrying && !answering && predicting && !held;
     const continueIsPrimary = !retrying && !answering && !predicting && continuing;
-    const unresolvedIsPrimary = !retrying && !readOnly && (unresolvedNow === "unconfirmed" || unresolvedNow === "recorded");
+    const unresolvedIsPrimary = !retrying && !readOnly && (unresolvedNow === "unconfirmed" || unresolvedNow === "recorded"
+                                                           || unresolvedNow === "not_sent");
     const sendIsPrimary = !answering && !predicting && !retrying && !continuing && !unresolved;
     return (
       <LessonRoot windowed={false}>

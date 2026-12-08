@@ -22,6 +22,7 @@ import os
 import signal
 import threading
 import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -114,7 +115,7 @@ def test_ls2_2_sigkill_of_the_holder_frees_the_lock_at_once(tmp_path):
     finally:
         if holder.poll() is None:
             holder.kill()
-            holder.wait()
+        holder.communicate()  # reaps it and closes its pipes
     assert holder.returncode == -signal.SIGKILL
     # At once: one non-blocking attempt, no wait, no timer.
     token = SL.acquire(repository, mode=SL.EXCLUSIVE, wait_s=0, kind="test", lesson_id="les_next")
@@ -343,3 +344,206 @@ def test_ls2_7_an_unopenable_lock_file_refuses_writers_and_held_requests(tmp_pat
     assert _actions(lesson.repository, lesson.lesson_id).count(PR.READY) == 0
     assert _probe_jobs(lesson.repository) == [("failed",)]
     assert S.working_lesson(lesson.repository) is None
+
+
+def test_ls2_3_a_read_only_view_never_verifies_an_old_sketch_again_and_the_next_holder_does_once(tmp_path):
+    """Review fix 3: a lesson figure made under an older sketch engine is verified again before it is shown, and that
+    verdict is a ledger write. The read-only view withholds the figure for now (never its stale check lines) and writes
+    nothing; the next view holding the lock verifies it, records the verdict once, and shows it."""
+
+    from learnloop.figures import view as FV
+    from tests.figure_fixtures import AuthorFake
+    from tests import sketch_fixtures as F
+    from tests.reader_rw5d_p4b_teacher_visuals_helpers import _open, visual_turn
+
+    paths, repository, _fake, _author, view, _build = _open(
+        tmp_path, [lambda context: visual_turn(context, prediction=False)],
+        author=AuthorFake([("sketch", F.walk(), "the grammar has no random process with state")]))
+    (figure,) = [entry for entry in view["feed"] if entry["kind"] == "figure"]
+    assert figure["status"] == "shown" and figure["figure"]["tier"] == "sketch"
+    figure_id = figure["figure"]["figure_id"]
+    with repository.connection() as connection:
+        connection.execute("UPDATE interactive_figures SET engine_sha256 = 'an-older-engine' WHERE id = ?", (figure_id,))
+        connection.commit()
+    FV._RECHECKED.clear()
+    verdicts = "SELECT COUNT(*) FROM judgment_ledger WHERE task = 'figure_verified' AND left_id = ?"
+    before_verdicts = rows(repository, verdicts, (figure_id,))[0][0]
+    marker, release = tmp_path / "held", tmp_path / "release"
+    holder = start_child("hold", db=str(repository.sqlite_path), marker=str(marker), release=str(release),
+                         lesson_id="les_other")
+    try:
+        wait_for_file(marker, holder)
+        before = dump(repository)
+        shown = S.view_lesson(load_vault(paths.root), repository, view["lesson_id"])
+        assert dump(repository) == before, "the read-only view wrote (the sketch's verification)"
+        (held_figure,) = [entry for entry in shown["feed"] if entry["kind"] == "figure"]
+        assert held_figure["figure"] is None  # withheld for now, never its stale check lines
+    finally:
+        release.touch()
+        child_result(holder)
+    shown = S.view_lesson(load_vault(paths.root), repository, view["lesson_id"])
+    (figure,) = [entry for entry in shown["feed"] if entry["kind"] == "figure"]
+    assert figure["status"] == "shown" and figure["figure"] is not None
+    S.view_lesson(load_vault(paths.root), repository, view["lesson_id"])
+    assert rows(repository, verdicts, (figure_id,))[0][0] == before_verdicts + 1
+
+
+def test_ls2_7_a_probe_stranded_while_the_lock_was_unavailable_is_refused_once_the_lock_is_back(tmp_path):
+    """Review fix 4: the probe's job ended failed with the lock unavailable, so the probe stayed preparing. Once the lock
+    file can be opened again, the next writing view records its refusal; nothing is generated again."""
+
+    lesson = _Lesson(tmp_path, [probe_turn])
+    lock = SL.lock_path(lesson.repository.sqlite_path)
+    lock.unlink(missing_ok=True)
+    lock.mkdir()
+    assert [(o.state, o.error) for o in lesson.generate()] == [("failed", "lesson_lock_unavailable")]
+    calls = lesson.author.calls
+    lock.rmdir()  # the lock file can be opened again
+    shown = lesson.look()
+    with lesson.repository.connection() as connection:
+        (probe,) = PR.probes(store.turns(connection, lesson.lesson_id))
+    assert probe.status == "refused"
+    assert shown["probe"] is None
+    assert _actions(lesson.repository, lesson.lesson_id).count(PR.REFUSED) == 1
+    lesson.look()
+    assert _actions(lesson.repository, lesson.lesson_id).count(PR.REFUSED) == 1
+    assert lesson.generate() == [] and lesson.author.calls == calls
+    assert _probe_jobs(lesson.repository) == [("failed",)]
+
+
+def test_ls2_5_a_stop_while_the_final_refusal_waits_for_the_lock_ends_the_wait_and_writes_nothing(tmp_path):
+    """Review fix 5: a lesson probe on its last attempt fails while another process holds the lesson lock; its refusal
+    waits for the lock. Stopping the worker ends that wait (the job stays leased, nothing is written into the lesson)."""
+
+    from learnloop.followup_run.jobs import MAX_GENERATION_ATTEMPTS, process_next_job
+
+    lesson = _Lesson(tmp_path, [probe_turn])
+    with lesson.repository.connection() as connection:  # the last attempt: this lease uses it up
+        connection.execute("UPDATE followup_generation_jobs SET attempt_count = ? WHERE kind = 'lesson'",
+                           (MAX_GENERATION_ATTEMPTS - 1,))
+        connection.commit()
+    lesson.author.error = RuntimeError("the author failed")
+    marker, release = tmp_path / "held", tmp_path / "release"
+    holder = start_child("hold", db=str(lesson.repository.sqlite_path), marker=str(marker), release=str(release),
+                         lesson_id="les_other")
+    stop = threading.Event()
+    outcomes: list = []
+    try:
+        wait_for_file(marker, holder)
+        worker = threading.Thread(target=lambda: outcomes.append(process_next_job(
+            lesson.vault(), lesson.repository, owner="test", clients=SimpleNamespace(author=lesson.author),
+            cancelled=stop.is_set, clock=lesson.clock())))
+        worker.start()
+        deadline = time.monotonic() + 30
+        while lesson.author.calls == 0 and time.monotonic() < deadline:
+            time.sleep(0.02)
+        time.sleep(0.3)  # the refusal is waiting for the lock now
+        assert worker.is_alive()
+        stop.set()
+        worker.join(10)
+        assert not worker.is_alive(), "the final refusal kept waiting after the worker was stopped"
+    finally:
+        release.touch()
+        child_result(holder)
+    assert outcomes and outcomes[0].state == "interrupted"
+    assert _actions(lesson.repository, lesson.lesson_id).count(PR.REFUSED) == 0
+    assert _probe_jobs(lesson.repository) == [("leased",)]
+
+
+def test_ls2_5_a_stop_is_honoured_before_any_attempt_even_with_the_lock_free(tmp_path):
+    _paths, repository = build_teacher_vault(tmp_path / "vault")
+    with pytest.raises(SL.StepWaitCancelled):
+        SL.acquire(repository, mode=SL.SHARED, wait_s=None, kind="test", cancelled=lambda: True)
+    assert SL.running_step(repository.sqlite_path) is None
+    SL.acquire(repository, mode=SL.EXCLUSIVE, wait_s=0, kind="test").release()  # nothing was left held
+
+
+def test_ls2_5_a_token_handed_to_another_thread_and_released_there_frees_the_acquiring_thread(tmp_path):
+    """Review fix 6: the admitting request acquires, hands the token to its work on another thread, and that thread
+    releases it. The acquiring thread is then free to acquire again, and the lock is free for everyone."""
+
+    _paths, repository = build_teacher_vault(tmp_path / "vault")
+    token = SL.acquire(repository, mode=SL.EXCLUSIVE, wait_s=0, kind="lesson.step", lesson_id="les1")
+    assert SL.held_here(repository.sqlite_path)
+    seen_there: list[bool] = []
+
+    def work() -> None:
+        seen_there.append(SL.held_here(repository.sqlite_path))  # the work's thread did not acquire it
+        token.release()
+
+    worker = threading.Thread(target=work)
+    worker.start()
+    worker.join(10)
+    assert seen_there == [False] and not token.held
+    assert not SL.held_here(repository.sqlite_path)
+    assert SL.running_step(repository.sqlite_path) is None
+    again = SL.acquire(repository, mode=SL.EXCLUSIVE, wait_s=0, kind="lesson.turn")
+    again.release()
+
+
+def test_ls2_5_a_forked_child_releasing_a_token_leaves_the_parents_lock_held(tmp_path):
+    """Review limit (fork): no fork caller exists, but a child that releases an inherited token only drops it."""
+
+    _paths, repository = build_teacher_vault(tmp_path / "vault")
+    token = SL.acquire(repository, mode=SL.EXCLUSIVE, wait_s=0, kind="lesson.turn", lesson_id="les1")
+    try:
+        pid = os.fork()
+        if pid == 0:  # the child: release, then exit without running any test machinery
+            token.release()
+            os._exit(0)
+        os.waitpid(pid, 0)
+        assert token.held
+        # Still held: another open of the lock file is refused, and the words still name the parent's step.
+        with pytest.raises(SL.LessonBusy):
+            _separate_open_refused(repository)
+        assert SL.running_step(repository.sqlite_path).lesson_id == "les1"
+    finally:
+        token.release()
+
+
+def _separate_open_refused(repository) -> None:
+    """Try the lock from another thread (a separate open): raises LessonBusy when it is held."""
+
+    caught: list[BaseException] = []
+
+    def other() -> None:
+        try:
+            SL.acquire(repository, mode=SL.SHARED, wait_s=0, kind="test").release()
+        except BaseException as exc:  # noqa: BLE001 - re-raised on the test's thread
+            caught.append(exc)
+
+    thread = threading.Thread(target=other)
+    thread.start()
+    thread.join(10)
+    if caught:
+        raise caught[0]
+
+
+def test_ls2_4_a_report_whose_lease_was_taken_over_publishes_once_and_the_job_still_ends(tmp_path):
+    """Review: a worker whose lease expired and was taken over (the epoch moved) still writes its probe_ready under the
+    lock; its terminal write matches no row (``finish_generation_job`` is fenced on the epoch) and is ignored. The new
+    lease then finds the probe ready, generates nothing and ends the job: one question, one item, the job done."""
+
+    lesson = _Lesson(tmp_path, [probe_turn])
+    author = lesson.author
+    real = author.run_followup_probe_authoring
+
+    def taken_over(context):
+        authored = real(context)
+        with lesson.repository.connection() as connection:  # another worker leased it meanwhile
+            connection.execute("UPDATE followup_generation_jobs SET lease_epoch = lease_epoch + 1 WHERE kind = 'lesson'")
+            connection.commit()
+        return authored
+
+    author.run_followup_probe_authoring = taken_over
+    items_before = len(lesson.vault().practice_items)
+    lesson.generate()
+    assert _actions(lesson.repository, lesson.lesson_id).count(PR.READY) == 1
+    assert _probe_jobs(lesson.repository) == [("leased",)]  # the old lease's terminal write matched nothing
+    with lesson.repository.connection() as connection:  # the new lease expires too: the job is leased again
+        connection.execute("UPDATE followup_generation_jobs SET lease_expires_at = '2000-01-01T00:00:00Z'")
+        connection.commit()
+    lesson.generate()
+    assert _actions(lesson.repository, lesson.lesson_id).count(PR.READY) == 1
+    assert _probe_jobs(lesson.repository) == [("done",)]
+    assert author.calls == 1 and len(lesson.vault().practice_items) == items_before + 1

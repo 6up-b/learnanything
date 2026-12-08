@@ -1264,6 +1264,8 @@ def view_lesson(vault: Any, repository: Any, lesson_id: str, *, clock: Clock | N
                     step={"running": False, "lesson_id": None, "kind": None, "unavailable": True})
     try:
         state = load_state(repository, lesson_id)
+        if not state.closed and PR.reconcile_lock_failures(vault, repository, lesson_id, state.turns, clock=clock):
+            state = load_state(repository, lesson_id)
         outcome = recover(vault, repository, state, clock=clock, reads=False)
         return view(vault, repository, lesson_id, outcome=outcome, clock=clock)
     finally:
@@ -1300,6 +1302,9 @@ def _take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, payl
     """:func:`take_turn` under the lesson lock."""
 
     state = load_state(repository, lesson_id)
+    if not state.closed and PR.reconcile_lock_failures(vault, repository, lesson_id, state.turns, clock=clock):
+        # LS2 review fix: a probe stranded while the lock file could not be opened gets its refusal now.
+        state = load_state(repository, lesson_id)
     if state.closed:
         return view(vault, repository, lesson_id)
     # Today's "Close it" (§11.8) lists every open lesson once TE2 serves, a TE1 lesson left open before the upgrade
@@ -2765,13 +2770,14 @@ def _visual(vault: Any, repository: Any, state: LessonState, turn_obj: TeacherTu
     outcome.shown.append(_figure_entry(vault, repository, record))
 
 
-def _figure_entry(vault: Any, repository: Any, record: Mapping[str, Any]) -> dict[str, Any]:
-    """A lesson figure as the feed shows it (Reader RW5d P4b): its view NOW, with no predictions."""
+def _figure_entry(vault: Any, repository: Any, record: Mapping[str, Any], *, writes: bool = True) -> dict[str, Any]:
+    """A lesson figure as the feed shows it (Reader RW5d P4b): its view NOW, with no predictions. ``writes`` False (LS2,
+    the read-only view): nothing is verified again, so a sketch still owed its verification is withheld for now."""
 
     figure = None
     status = str(record.get("status") or V.FAILED)
     if status == V.SHOWN and record.get("figure_id"):
-        figure = V.lesson_view(vault, repository, str(record["figure_id"]))
+        figure = V.lesson_view(vault, repository, str(record["figure_id"]), reverify=writes)
         if figure is None:
             status = V.WITHHELD
     return {"kind": "figure", "node": record.get("node"), "goal": record.get("goal"), "status": status,
@@ -3567,7 +3573,7 @@ def view(vault: Any, repository: Any, lesson_id: str, *, outcome: _Outcome | Non
                                                    "withdrawn; it doesn't count either way."})
         elif action == "visual" and visuals_shown:
             # Reader RW5d P4b: the step's figure inline (none while visuals are off: TE1's view).
-            feed.append(_figure_entry(vault, repository, data))
+            feed.append(_figure_entry(vault, repository, data, writes=writes))
         elif action == "close":
             feed.append({"kind": "close", "reason": data.get("reason"), "recap": data.get("recap"),
                          "delayed_checks": _close_delayed_checks(vault, repository, state, data, clock=clock)})
@@ -3669,8 +3675,10 @@ def _view_te2(vault: Any, repository: Any, state: LessonState, out: dict[str, An
         return
     if not writes:
         # LS2 (§7.4): a step holds the lesson lock: nothing is served (the first serve is a write); the question waits.
+        # ``held_by`` tells it from a desk window's waiting: the screen reads the lesson again until a view with the lock
+        # serves it (the holder may be a step, or a short shared holder such as the probe worker's report).
         out["probe"] = {"probe_ref": probe.ref, "status": "waiting", "label": PR.WAITING_FOR_STEP,
-                        "teach_anyway": False}
+                        "teach_anyway": False, "held_by": "lesson_lock"}
         return
     served = PR.serve(vault, repository, state.lesson, state.turns, clock=clock,
                       account=_display_account(vault, repository, state, clock=clock))

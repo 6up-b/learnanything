@@ -149,7 +149,7 @@ def _in_transaction(repository: Any) -> bool:
 # -- the token -------------------------------------------------------------------------------------------------------
 
 
-@dataclass
+@dataclass(eq=False)
 class StepToken:
     """The lock, held: handed from the admitting request to its work and passed to internal calls."""
 
@@ -161,6 +161,9 @@ class StepToken:
     _fd: int | None = field(default=None, repr=False)
     _memory: Any = field(default=None, repr=False)
     _released: bool = field(default=False, repr=False)
+    #: The process and thread that acquired it: the order check's "this thread holds it" and the fork check.
+    _pid: int = field(default_factory=os.getpid, repr=False)
+    _thread: int = field(default_factory=threading.get_ident, repr=False)
 
     @property
     def held(self) -> bool:
@@ -172,10 +175,19 @@ class StepToken:
         return self.held and self.path == path and (self.mode == EXCLUSIVE or mode == SHARED)
 
     def release(self) -> None:
+        """Let the lock go, from whichever thread holds the token now (a handoff releases where the work ends). In a
+        forked child the token is only dropped: the child's copy of the descriptor is closed without unlocking, since
+        ``flock`` belongs to the open file the parent still holds (no fork caller exists; this keeps one harmless)."""
+
         if self._released:
             return
         self._released = True
-        _forget(self.path)
+        _LIVE.discard(self)
+        if os.getpid() != self._pid:
+            if self._fd is not None:
+                os.close(self._fd)
+                self._fd = None
+            return
         if self._memory is not None:
             self._memory.release(self.mode)
             return
@@ -196,28 +208,36 @@ class StepToken:
             self._fd = None
 
 
-_held = threading.local()
+
+class _LiveTokens:
+    """Every token not yet released, in this process, whichever thread holds it now (review fix: a token handed to
+    another thread and released there no longer counts as held by the thread that acquired it)."""
+
+    def __init__(self) -> None:
+        self._guard = threading.Lock()
+        self._tokens: set[StepToken] = set()
+
+    def add(self, token: StepToken) -> None:
+        with self._guard:
+            self._tokens.add(token)
+
+    def discard(self, token: StepToken) -> None:
+        with self._guard:
+            self._tokens.discard(token)
+
+    def acquired_here(self, path: Path) -> bool:
+        pid, thread = os.getpid(), threading.get_ident()
+        with self._guard:
+            return any(token.path == path and token._pid == pid and token._thread == thread for token in self._tokens)
 
 
-def _held_paths() -> set[tuple[int, Path]]:
-    paths = getattr(_held, "paths", None)
-    if paths is None:
-        paths = _held.paths = set()
-    return paths
-
-
-def _remember(path: Path) -> None:
-    _held_paths().add((os.getpid(), path))
-
-
-def _forget(path: Path) -> None:
-    _held_paths().discard((os.getpid(), path))
+_LIVE = _LiveTokens()
 
 
 def held_here(sqlite_path: Path | str) -> bool:
-    """This thread took the lesson lock of this database and has not released it."""
+    """This thread took the lesson lock of this database and the token it got is not released (by any thread)."""
 
-    return (os.getpid(), lock_path(sqlite_path)) in _held_paths()
+    return _LIVE.acquired_here(lock_path(sqlite_path))
 
 
 # -- acquiring -------------------------------------------------------------------------------------------------------
@@ -248,8 +268,9 @@ def acquire(repository: Any, *, mode: str, wait_s: float | None, kind: str, less
     if fcntl is None:
         made = _memory_lock(path).acquire(mode, deadline=deadline, cancelled=cancelled,
                                           holder=_holder_record(mode, kind, lesson_id, request_id))
-        _remember(path)
-        return StepToken(path, mode, kind, lesson_id, request_id, _memory=made)
+        made_token = StepToken(path, mode, kind, lesson_id, request_id, _memory=made)
+        _LIVE.add(made_token)
+        return made_token
     try:
         descriptor = os.open(path, os.O_RDWR | os.O_CREAT, 0o644)
     except OSError as exc:
@@ -265,8 +286,9 @@ def acquire(repository: Any, *, mode: str, wait_s: float | None, kind: str, less
         # No exclusive holder can exist now, so words left in the file are stale (a step killed before it blanked
         # them): cleared, so a reader whose exclusive attempt fails on shared holders never names a step.
         _clear_holder(descriptor)
-    _remember(path)
-    return StepToken(path, mode, kind, lesson_id, request_id, _fd=descriptor)
+    made_token = StepToken(path, mode, kind, lesson_id, request_id, _fd=descriptor)
+    _LIVE.add(made_token)
+    return made_token
 
 
 @contextmanager
@@ -288,6 +310,9 @@ def _flock(descriptor: int, path: Path, mode: str, *, deadline: float | None,
            cancelled: Callable[[], bool] | None) -> None:
     operation = (fcntl.LOCK_EX if mode == EXCLUSIVE else fcntl.LOCK_SH) | fcntl.LOCK_NB
     while True:
+        # Asked before every attempt: a stop that came while this waiter slept is honoured even if the lock is free now.
+        if cancelled is not None and cancelled():
+            raise StepWaitCancelled("stopped while waiting for the lesson lock")
         try:
             fcntl.flock(descriptor, operation)
             return
@@ -296,8 +321,6 @@ def _flock(descriptor: int, path: Path, mode: str, *, deadline: float | None,
                 raise StepLockUnavailable(UNAVAILABLE_MESSAGE) from exc
         if deadline is not None and time.monotonic() >= deadline:
             raise LessonBusy("the lesson lock is held", holder=_read_holder_path(path))
-        if cancelled is not None and cancelled():
-            raise StepWaitCancelled("stopped while waiting for the lesson lock")
         time.sleep(_POLL_INTERVAL_S)
 
 
@@ -383,6 +406,8 @@ class _MemoryLock:
     def acquire(self, mode: str, *, deadline: float | None, cancelled: Callable[[], bool] | None,
                 holder: dict[str, Any]) -> "_MemoryLock":
         with self._condition:
+            if cancelled is not None and cancelled():
+                raise StepWaitCancelled("stopped while waiting for the lesson lock")
             while self._writer or (mode == EXCLUSIVE and self._readers):
                 if deadline is not None and time.monotonic() >= deadline:
                     raise LessonBusy("the lesson lock is held", holder=self._holder if self._writer else None)

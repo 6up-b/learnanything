@@ -197,6 +197,23 @@ def _record_reverification(repository: Repository | None, row: Mapping[str, Any]
                         supersedes_id=verdicts[-1]["id"] if verdicts else None, created_at=utc_now_iso(None))
 
 
+def sketch_reverification_pending(row: Mapping[str, Any]) -> bool:
+    """A shown sketch made under another engine or verifier that this process has not verified again yet: its stored
+    check lines are stale and only :func:`sketch_rechecked` with ``run`` (which may write a verdict) can replace them.
+    A read that must not write (lesson steps LS2, the read-only lesson view) withholds such a figure until a view that
+    may write has verified it."""
+
+    from learnloop.figures import sketch_verify as SV
+    from learnloop.figures.sketch_engine import ENGINE_SHA256
+
+    if not sketch_row(row) or row.get("verification") not in store.SHOWN or not row.get("spec_json"):
+        return False
+    if row.get("engine_sha256") == ENGINE_SHA256 and _stored_verifier(row) == SV.VERIFIER_REPORT_VERSION:
+        return False
+    with _RECHECKED_GUARD:
+        return (str(row["id"]), ENGINE_SHA256, SV.VERIFIER_REPORT_VERSION) not in _RECHECKED
+
+
 def sketch_rechecked(row: Mapping[str, Any], repository: Repository | None = None, *,
                      run: bool = True) -> Mapping[str, Any]:
     """Spec §8.5, engine upgrades: a shown sketch verified under another
@@ -768,6 +785,7 @@ __all__ = [
     "shown_row",
     "sketch_off_row",
     "sketch_rechecked",
+    "sketch_reverification_pending",
     "sketch_row",
     "source_rejected",
     "worded_row",

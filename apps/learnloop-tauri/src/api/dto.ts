@@ -10614,6 +10614,9 @@ export interface LessonProbeDto {
   /** `waiting`: ready, and asked on the full lesson screen (a desk window's read neither serves nor shows it). */
   status: "preparing" | "open" | "waiting";
   label: string;
+  /** Lessons LS2: `lesson_lock` when it waits because a lesson step (or a short shared holder) holds the vault's lesson
+   *  lock: the screen reads the lesson again until a view with the lock serves it. Absent for a desk window's waiting. */
+  heldBy?: "lesson_lock";
   question?: string;
   teachAnyway: boolean;
   /** An answer submitted before an interruption (saved, not graded yet): shown back in its field. */

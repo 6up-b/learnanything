@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { LessonGoalDto, LessonGoalJobDto, LessonViewDto } from "../api/dto";
 import { poller } from "../api/poller";
 import { LessonScreen, PROBE_POLL_MS } from "./LessonScreen";
+import { LessonView, PROBE_LOCK_WAITING } from "./LessonView";
 
 const { api } = vi.hoisted(() => ({
   api: { lessonTurn: vi.fn(), lessonView: vi.fn(), lessonActivity: vi.fn(), lessonGoal: vi.fn(), lessonGoalJob: vi.fn() }
@@ -50,6 +51,42 @@ it("while a question is prepared it says so, offers Teach it anyway, and checks 
   expect(screen.getByTestId("lesson-probe").textContent).toContain("Name a vector the map only stretches.")
   // Open: on your own, the reply box away.
   expect(screen.queryByLabelText("Reply to the teacher")).toBeNull();
+});
+
+const LOCK_WAITING = { probeRef: "p1", status: "waiting" as const, label: "A quick question is waiting",
+                      teachAnyway: false, heldBy: "lesson_lock" as const };
+
+it("LS2: a question held back by the lesson lock says so on the screen and checks back until a view serves it", async () => {
+  vi.useFakeTimers();
+  api.lessonView.mockResolvedValueOnce(lesson({ probe: LOCK_WAITING, step: { running: false, lessonId: null, kind: null } }));
+  await act(async () => {
+    render(<LessonScreen entry={{ kind: "resume", lessonId: "les1" }} onClose={vi.fn()} onError={vi.fn()} />);
+  });
+  const waiting = screen.getByTestId("lesson-probe-waiting");
+  expect(waiting.textContent).toBe(PROBE_LOCK_WAITING);
+  expect(waiting.textContent).not.toContain("on the lesson screen");
+  expect(screen.queryByTestId("lesson-probe-screen")).toBeNull();
+  // Still held at the next read (a short shared holder: no step running): it checks back again.
+  api.lessonView.mockResolvedValueOnce(lesson({ probe: LOCK_WAITING }));
+  await act(async () => { await vi.advanceTimersByTimeAsync(PROBE_POLL_MS); });
+  api.lessonView.mockResolvedValueOnce(lesson({ probe: OPEN }));
+  await act(async () => { await vi.advanceTimersByTimeAsync(PROBE_POLL_MS); });
+  expect(api.lessonView).toHaveBeenCalledTimes(3);
+  expect(screen.getByTestId("lesson-probe").textContent).toContain("Name a vector the map only stretches.");
+  await act(async () => { await vi.advanceTimersByTimeAsync(PROBE_POLL_MS * 3); });
+  expect(api.lessonView).toHaveBeenCalledTimes(3);  // served: no more reads
+});
+
+it("LS2: a desk window's waiting question keeps its own words and does not poll", async () => {
+  vi.useFakeTimers();
+  api.lessonView.mockResolvedValueOnce(lesson({ probe: { ...LOCK_WAITING, heldBy: undefined,
+    label: "A quick question is waiting · it is asked on the lesson screen" } }));
+  await act(async () => {
+    render(<LessonView entry={{ kind: "resume", lessonId: "les1" }} frame="window" onError={vi.fn()} />);
+  });
+  expect(screen.getByTestId("lesson-probe-waiting").textContent).toContain("it is asked on the lesson screen");
+  await act(async () => { vi.advanceTimersByTime(PROBE_POLL_MS * 3); });
+  expect(api.lessonView).toHaveBeenCalledTimes(1);
 });
 
 it("Teach it anyway retires the question and the lesson goes on", async () => {
@@ -202,4 +239,21 @@ it("LS1b: a goal job that failed ends the wait with its words; one the sidecar n
   expect(onError).toHaveBeenLastCalledWith("Finding these topics stopped.");
   expect((screen.getByTestId("lesson-goal-find") as HTMLButtonElement).disabled).toBe(false);
   expect(poller.size).toBe(0);
+});
+
+it("LS1b review: leaving the screen before the first answer registers no poll afterwards", async () => {
+  vi.useFakeTimers();
+  await act(async () => {
+    render(<LessonScreen entry={{ kind: "typed" }} onClose={vi.fn()} onError={vi.fn()} />);
+  });
+  fireEvent.change(screen.getByLabelText("What do you want to learn?"), { target: { value: "eigenvalues" } });
+  let answer: (job: LessonGoalJobDto) => void = () => undefined;
+  api.lessonGoal.mockImplementationOnce(() => new Promise<LessonGoalJobDto>((resolve) => { answer = resolve; }));
+  await act(async () => { fireEvent.click(screen.getByTestId("lesson-goal-find")); });
+  const { requestId } = api.lessonGoal.mock.calls[0][0];
+  cleanup();  // Back, before the job's first answer
+  await act(async () => { answer({ requestId, status: "running", done: false, result: null, error: null }); });
+  expect(poller.size).toBe(0);
+  await act(async () => { await poller.tick(); });
+  expect(api.lessonGoalJob).not.toHaveBeenCalled();
 });

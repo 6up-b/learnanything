@@ -17,7 +17,14 @@ caller holds what the lesson lock must come before. The runtime assertion (``ste
 static walk cannot see.
 
 The census of answer writers (§6.1) is LS6's and the census of item writers (§9) is LS5's; they extend this file's
-classes when those stages land.
+classes when those stages land. ``EXEMPT`` lists the writers of lesson-related rows that are not lesson writers here,
+each with its reason.
+
+**Limits (review fix 8).** A static walk cannot follow dynamic dispatch: a function stored in a registry or a dict and
+called through it, or a method called on an instance, adds no edge. So the static census is backed by a behavioural
+one (``test_ls2_8_every_lesson_write_happens_while_the_lesson_lock_is_held``): every lesson write a step, a writing view
+and the probe worker make is checked, as it happens, to be made while the lock file is held, so a taker whose hold is
+a no-op fails it.
 """
 
 from __future__ import annotations
@@ -45,6 +52,23 @@ TAKERS = {
 LATER = {
     "learnloop.teacher.service.write_partial_receipt": (
         "LS6", "a TE8a boundary takes the lock shared, non-blocking, and records a durable debt during a step (§6.2)"),
+}
+#: Writers of lesson-related rows outside the five primitives, deliberately not in this census (review fix 8), each with
+#: why: they write no lesson turn, lesson or receipt, so a step's state never depends on them mid-step.
+EXEMPT = {
+    "learnloop.teacher.episodes.record_intervals": (
+        "lesson.activity's screen intervals (lesson_activity_intervals): logging only, never evidence or a decision"),
+    "learnloop.teacher.delayed_generated.screen_at_serve": (
+        "a generated delayed check's screen at serve (lesson_checks / its lifecycle): an item publication, LS5/LS6's "
+        "drain and item-writer census (§6.3, §9)"),
+    "learnloop.teacher.delayed_generated.at_close": (
+        "the close's generated checks, written inside the close's own step (under its lock), lifecycle rows only"),
+    "learnloop.scheduling.lesson_delayed.record_exposures": (
+        "the worker's exposure records for ready delayed checks: lifecycle rows, LS6's census"),
+    "learnloop.scheduling.lesson_delayed_serve.publish_due": (
+        "a serving build's publication of due generated checks: an item write, LS5/LS6 (§6.3)"),
+    "learnloop.teacher.delayed.commit_checks": (
+        "a lesson's committed delayed checks, written by the close (in its step) and by the partial receipt (LATER)"),
 }
 #: Locks and transactions the lesson lock is taken before, never inside (§7.3).
 INNER_LOCKS = frozenset({"atomic", "vault_mutation_lock", "attempt_completion_lock"})
@@ -261,3 +285,55 @@ def test_ls2_8_no_caller_of_a_taker_holds_a_transaction_or_an_inner_lock():
                     offending.append((caller, name))
                 frontier.append(caller)
     assert not offending, f"a caller takes the lesson lock inside a transaction or an inner lock: {offending}"
+
+
+def test_ls2_8_every_exemption_names_a_function_that_exists():
+    for name, reason in EXEMPT.items():
+        assert name in _index().functions, f"{name} no longer exists"
+        assert reason
+    assert not set(EXEMPT) & (set(TAKERS) | set(LATER))
+
+
+def test_ls2_8_every_lesson_write_happens_while_the_lesson_lock_is_held(tmp_path, monkeypatch):
+    """Behavioural: each lesson writer call made by a step (opening, reply, Close), a writing view (a quick question's
+    first serve) and the probe worker's report finds the lock file held (a separate open is refused)."""
+
+    import fcntl
+    import os
+
+    from learnloop.db.stores import lessons as store
+    from learnloop.teacher import step_lock as SL
+    from tests.teacher_te2_probes_helpers import _Lesson, probe_turn
+
+    states: list[tuple[str, str]] = []
+
+    def watched(name):
+        real = getattr(store, name)
+
+        def call(connection, *args, **kwargs):
+            descriptor = os.open(SL.lock_path(connection_path[0]), os.O_RDWR | os.O_CREAT, 0o644)
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                states.append((name, "held"))
+            else:
+                fcntl.flock(descriptor, fcntl.LOCK_UN)
+                states.append((name, "free"))
+            finally:
+                os.close(descriptor)
+            return real(connection, *args, **kwargs)
+
+        return call
+
+    connection_path: list = [None]
+    for name in ("append_turn", "insert_lesson", "close_lesson", "insert_receipt"):
+        monkeypatch.setattr(store, name, watched(name))
+    connection_path[0] = tmp_path / "vault" / "state.sqlite"
+    lesson = _Lesson(tmp_path, [probe_turn])  # an opening (a step)
+    assert lesson.repository.sqlite_path.resolve() == connection_path[0].resolve()
+    lesson.generate()  # the probe worker's report (shared)
+    lesson.look()  # a writing view: the quick question's first serve
+    lesson.act("close")  # a step: the close and its receipt
+    assert {name for name, _state in states} >= {"append_turn", "insert_lesson", "close_lesson", "insert_receipt"}
+    free = [entry for entry in states if entry[1] == "free"]
+    assert not free, f"lesson writes made without the lesson lock: {free}"

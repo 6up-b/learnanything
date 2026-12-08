@@ -305,6 +305,34 @@ def record_refused(vault: Any, repository: Any, *, lesson_id: str, node_id: str,
     return written
 
 
+#: The job error the probe worker records when the lesson lock file could not be opened (lesson steps LS2, §7.6).
+LOCK_UNAVAILABLE_ERROR = "lesson_lock_unavailable"
+
+
+def reconcile_lock_failures(vault: Any, repository: Any, lesson_id: str, turns: Sequence[Mapping[str, Any]], *,
+                            clock: Clock | None = None) -> bool:
+    """LS2 review fix: a probe whose generation job ended ``failed`` because the lesson lock could not be opened is
+    still ``preparing`` (nothing could be written into the lesson then). Called by a lesson step or a writing view, under
+    the lesson lock: its refusal is recorded now (``generation_failed``: the teacher is told "couldn't prepare that
+    question"), with no new generation. Returns whether one was recorded."""
+
+    from learnloop.followup_serve.queue import lesson_dedupe_key
+
+    stranded = [probe for probe in probes(turns) if probe.status == "preparing"]
+    if not stranded:
+        return False
+    recorded = False
+    for probe in stranded:
+        with repository.connection() as connection:
+            found = connection.execute(
+                "SELECT state, last_error FROM followup_generation_jobs WHERE dedupe_key = ?",
+                (lesson_dedupe_key(lesson_id, probe.node),)).fetchone()
+        if found is not None and found[0] == "failed" and found[1] == LOCK_UNAVAILABLE_ERROR:
+            recorded = record_refused(vault, repository, lesson_id=lesson_id, node_id=probe.node,
+                                      reason="generation_failed", clock=clock) or recorded
+    return recorded
+
+
 def _close_episode(repository: Any, lesson_id: str, probe: Probe, *, closed_at: str, reason: str,
                    outcome: Mapping[str, Any]) -> None:
     """Close the probe's own episode row (opened by its request), once."""
@@ -594,7 +622,7 @@ def transcript_entry(entry: Mapping[str, Any]) -> dict[str, Any] | None:
 
 
 __all__ = [
-    "ANSWER", "ATTEMPT_TYPE", "NOT_PREPARED", "PREPARING", "Probe", "READY", "REFUSAL_REASONS", "REFUSED", "REQUEST",
+    "ANSWER", "ATTEMPT_TYPE", "LOCK_UNAVAILABLE_ERROR", "NOT_PREPARED", "PREPARING", "Probe", "READY", "REFUSAL_REASONS", "REFUSED", "REQUEST",
     "RESULT", "RETIRED", "SERVED", "contract_problem", "finish_recorded", "logged_fields", "open_probe",
     "pending_request", "probes",
     "record_answer", "record_ready", "record_refused", "request", "retire", "serve", "transcript_entry", "unanswered",
