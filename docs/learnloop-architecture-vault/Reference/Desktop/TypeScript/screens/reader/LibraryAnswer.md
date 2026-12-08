@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/LibraryAnswer.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/LibraryAnswer.tsx) |
-| Source lines | 695 |
+| Source lines | 702 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,56 +54,57 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export type ExplorableOutcome = | "built" // the figure is under its passage | "not_built" // the build was refused, failed or did not verify | "stopped" // the build was cancelled (or its book closed) | "another_reading" // the book opened on another reading…` — type, line 63
-- `export const LIBRARY_EXPLORABLE_COPY =` — const, line 74
-- `export function CompareTable(` — function, line 198
-- `export const COMPARE_AGAIN_COPY =` — const, line 203
-- `export function CompareTableByBook(` — function, line 210
-- `export function LibraryAnswer(` — function, line 281
+- `export type ExplorableOutcome = | "built" // the figure is under its passage | "not_built" // the build was refused, failed or did not verify | "stopped" // the build was cancelled (or its book closed) | "another_reading" // the book opened on another reading…` — type, line 70
+- `export const LIBRARY_EXPLORABLE_COPY =` — const, line 81
+- `export function CompareTable(` — function, line 205
+- `export const COMPARE_AGAIN_COPY =` — const, line 210
+- `export function CompareTableByBook(` — function, line 217
+- `export function LibraryAnswer(` — function, line 288
 
 ## Internal implementation anchors
 
-- `const linkStyle =` — const, line 49
-- `const headStyle =` — const, line 91
-- `function locator(hit: LibraryHitDto): string` — function, line 93
-- `function clip(text: string, limit = 420): string` — function, line 97
-- `const flat = text.split(/\s+/).join(" ").trim()` — const, line 98
-- `function HitBlock(` — function, line 102
-- `const pressOffer = ()` — const, line 124
-- `const settled = onExplorable()` — const, line 127
-- `const modelRole = note?.roles?.length && hit.role !== note.roles[0] ? note.roles[0].replace(/_/g, " ") : null` — const, line 130
-- `function CompareCells(` — function, line 174
-- `function uncheckedBecause(verification: CompareTableDto["verification"]): string | null` — function, line 189
-- `const status = `$` — const, line 190
-- `const unverified = table.unverifiedSources ?? []` — const, line 211
-- `const because = uncheckedBecause(table.verification)` — const, line 212
-- `const state = ctl.state` — const, line 307
-- `const gridActions: CompareGridActions | null = ctl.byPoint ?` — const, line 311
-- `const ask = state.ask.value` — const, line 335
-- `const scopedCompare = ctl.scopeOn && Boolean(state.chips) && Boolean(state.lastCompare) && state.lastCompare?.door !== "pins"` — const, line 337
-- `const answerSources = new Set((ask?.hits ?? []).flatMap((hit)` — const, line 340
-- `const notes = new Map((state.notes.value?.notes ?? []).map((note)` — const, line 341
-- `const notesPhase = state.notes.phase` — const, line 342
-- `const hits = new Map((ask?.hits ?? []).map((hit)` — const, line 343
-- `const order = state.notes.value?.order ?? []` — const, line 344
-- `const ordered = (keys: string[])` — const, line 345
-- `const left = order.indexOf(a)` — const, line 346
-- `const right = order.indexOf(b)` — const, line 347
-- `const itemList = (items: ProposedItemDto[])` — const, line 350
-- `const block = (key: string)` — const, line 368
-- `const hit = hits.get(key)` — const, line 369
-- `const prerequisites = ask?.expansions.find((expansion)` — const, line 385
-- `const perspectiveList = ()` — const, line 386
-- `const pinsCompare = state.compare.phase !== "idle" ? ( <ModelActionState phase=` — const, line 391
-- `const pinsTutor = ( <>` — const, line 410
-- `const onKeyDown = (event: ReactKeyboardEvent<HTMLElement>)` — const, line 462
-- `const target = event.target as HTMLElement` — const, line 463
-- `const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("[data-library-hit]"))` — const, line 471
-- `const current = target.closest<HTMLElement>("[data-library-hit]")` — const, line 472
-- `const key = current?.getAttribute("data-library-hit") ?? null` — const, line 473
-- `const at = current ? items.indexOf(current) : -1` — const, line 477
-- `const next = items[(at + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]` — const, line 478
-- `const hit = hits.get(key)` — const, line 496
+- `function named(title: string | null | undefined): string | null` — function, line 52
+- `const linkStyle =` — const, line 56
+- `const headStyle =` — const, line 98
+- `function locator(hit: LibraryHitDto): string` — function, line 100
+- `function clip(text: string, limit = 420): string` — function, line 104
+- `const flat = text.split(/\s+/).join(" ").trim()` — const, line 105
+- `function HitBlock(` — function, line 109
+- `const pressOffer = ()` — const, line 131
+- `const settled = onExplorable()` — const, line 134
+- `const modelRole = note?.roles?.length && hit.role !== note.roles[0] ? note.roles[0].replace(/_/g, " ") : null` — const, line 137
+- `function CompareCells(` — function, line 181
+- `function uncheckedBecause(verification: CompareTableDto["verification"]): string | null` — function, line 196
+- `const status = `$` — const, line 197
+- `const unverified = table.unverifiedSources ?? []` — const, line 218
+- `const because = uncheckedBecause(table.verification)` — const, line 219
+- `const state = ctl.state` — const, line 314
+- `const gridActions: CompareGridActions | null = ctl.byPoint ?` — const, line 318
+- `const ask = state.ask.value` — const, line 342
+- `const scopedCompare = ctl.scopeOn && Boolean(state.chips) && Boolean(state.lastCompare) && state.lastCompare?.door !== "pins"` — const, line 344
+- `const answerSources = new Set((ask?.hits ?? []).flatMap((hit)` — const, line 347
+- `const notes = new Map((state.notes.value?.notes ?? []).map((note)` — const, line 348
+- `const notesPhase = state.notes.phase` — const, line 349
+- `const hits = new Map((ask?.hits ?? []).map((hit)` — const, line 350
+- `const order = state.notes.value?.order ?? []` — const, line 351
+- `const ordered = (keys: string[])` — const, line 352
+- `const left = order.indexOf(a)` — const, line 353
+- `const right = order.indexOf(b)` — const, line 354
+- `const itemList = (items: ProposedItemDto[])` — const, line 357
+- `const block = (key: string)` — const, line 375
+- `const hit = hits.get(key)` — const, line 376
+- `const prerequisites = ask?.expansions.find((expansion)` — const, line 392
+- `const perspectiveList = ()` — const, line 393
+- `const pinsCompare = state.compare.phase !== "idle" ? ( <ModelActionState phase=` — const, line 398
+- `const pinsTutor = ( <>` — const, line 417
+- `const onKeyDown = (event: ReactKeyboardEvent<HTMLElement>)` — const, line 469
+- `const target = event.target as HTMLElement` — const, line 470
+- `const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("[data-library-hit]"))` — const, line 478
+- `const current = target.closest<HTMLElement>("[data-library-hit]")` — const, line 479
+- `const key = current?.getAttribute("data-library-hit") ?? null` — const, line 480
+- `const at = current ? items.indexOf(current) : -1` — const, line 484
+- `const next = items[(at + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]` — const, line 485
+- `const hit = hits.get(key)` — const, line 503
 
 ## Who imports or calls it
 
@@ -120,6 +121,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ### Desktop source modules
 
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `CompareTableDto`, `LibraryHitDto`, `LibraryNoteDto`, `ProposedItemDto`
+- [[Reference/Desktop/TypeScript/app/todayCause|src/app/todayCause.ts]] — import-or-re-export; imports `readableTitle`
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`
 - [[Reference/Desktop/TypeScript/render/MarkdownMath|src/render/MarkdownMath.tsx]] — import-or-re-export; imports `MarkdownMath`
 - [[Reference/Desktop/TypeScript/render/mathSnippet|src/render/mathSnippet.ts]] — import-or-re-export; imports `plainMathLine`

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/LessonView.tsx](../../../../../../apps/learnloop-tauri/src/screens/LessonView.tsx) |
-| Source lines | 1169 |
+| Source lines | 1184 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -62,8 +62,8 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export type LessonFrame = "screen" | "window"` — type, line 154
 - `export interface LessonViewProps` — interface, line 156
 - `export function LessonView(` — function, line 189
-- `export const LESSON_FIGURE_COPY: Readonly<Record<Exclude<LessonFigureStatus, "shown">, string>> = Object.freeze(` — const, line 964
-- `export const LESSON_FIGURE_CONTRACT: FiguresContract = Object.freeze(` — const, line 971
+- `export const LESSON_FIGURE_COPY: Readonly<Record<Exclude<LessonFigureStatus, "shown">, string>> = Object.freeze(` — const, line 979
+- `export const LESSON_FIGURE_CONTRACT: FiguresContract = Object.freeze(` — const, line 986
 
 ## Internal implementation anchors
 
@@ -153,18 +153,19 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const answerIsPrimary = !retrying && answering` — const, line 666
 - `const sayIsPrimary = !retrying && !answering && predicting` — const, line 667
 - `const sendIsPrimary = !answering && !predicting && !retrying` — const, line 668
-- `const look = WINDOW_LOOK` — const, line 818
-- `function LessonRoot(` — function, line 938
-- `type Look = Record<"bar" | "body" | "article" | "plan",` — type, line 948
-- `const WINDOW_LOOK: Look =` — const, line 950
-- `function Prose(` — function, line 958
-- `function useLessonFigureCtl(figure: FigureViewDto): FiguresCtl` — function, line 974
-- `function LessonFigure(` — function, line 999
-- `const shown = useMemo(()` — const, line 1001
-- `const ctl = useLessonFigureCtl(shown)` — const, line 1002
-- `function OutlineList(` — function, line 1007
-- `function FeedEntry(` — function, line 1021
-- `const open = item.checkRef === openCheckRef` — const, line 1090
+- `const look = WINDOW_LOOK` — const, line 821
+- `function LessonRoot(` — function, line 947
+- `const PLAN_HEADING: CSSProperties =` — const, line 958
+- `type Look = Record<"bar" | "body" | "article" | "plan",` — type, line 963
+- `const WINDOW_LOOK: Look =` — const, line 965
+- `function Prose(` — function, line 973
+- `function useLessonFigureCtl(figure: FigureViewDto): FiguresCtl` — function, line 989
+- `function LessonFigure(` — function, line 1014
+- `const shown = useMemo(()` — const, line 1016
+- `const ctl = useLessonFigureCtl(shown)` — const, line 1017
+- `function OutlineList(` — function, line 1022
+- `function FeedEntry(` — function, line 1036
+- `const open = item.checkRef === openCheckRef` — const, line 1105
 
 ## Who imports or calls it
 

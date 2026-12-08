@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/LibraryPane.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/LibraryPane.tsx) |
-| Source lines | 167 |
+| Source lines | 195 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,37 +54,43 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function useComparingStacked(enabled: boolean): boolean` — function, line 40
-- `export function LibraryPane(` — function, line 52
+- `export function useRowWidth(ref: RefObject<HTMLElement | null>, enabled: boolean): number | null` — function, line 44
+- `export function useComparingStacked(enabled: boolean, rowWidth: number | null = null, byPoint = true): boolean` — function, line 61
+- `export function LibraryPane(` — function, line 75
 
 ## Internal implementation anchors
 
-- `const WIDTH_KEY = "ll.library.splitWidth"` — const, line 19
-- `function readWidth(): number | null` — function, line 21
-- `const value = Number(window.localStorage.getItem(WIDTH_KEY) ?? Number.NaN)` — const, line 23
-- `function writeWidth(width: number): void` — function, line 30
-- `const hub = useListenerHub()` — const, line 42
-- `const onResize = ()` — const, line 45
-- `const inputRef = useRef<HTMLInputElement | null>(null)` — const, line 83
-- `const reclamp = ctl.byPoint` — const, line 84
-- `const hub = useListenerHub()` — const, line 85
-- `const onResize = ()` — const, line 89
-- `const composing = compose !== null` — const, line 92
-- `const onKey = (event: KeyboardEvent)` — const, line 98
-- `const resize = (next: number)` — const, line 107
-- `const clamped = clampSplitWidth(next, window.innerWidth)` — const, line 108
-- `const startX = event.clientX` — const, line 129
-- `const startWidth = width` — const, line 130
-- `const onMove = (move: MouseEvent)` — const, line 131
-- `const offs: Array<()` — const, line 132
-- `const onUp = ()` — const, line 133
+- `const WIDTH_KEY = "ll.library.splitWidth"` — const, line 23
+- `function readWidth(): number | null` — function, line 25
+- `const value = Number(window.localStorage.getItem(WIDTH_KEY) ?? Number.NaN)` — const, line 27
+- `function writeWidth(width: number): void` — function, line 34
+- `const row = ref.current` — const, line 47
+- `const read = ()` — const, line 49
+- `const observer = new ResizeObserver(read)` — const, line 51
+- `const hub = useListenerHub()` — const, line 63
+- `const onResize = ()` — const, line 66
+- `const width = rowWidth ?? windowWidth` — const, line 71
+- `const width = rowWidth === null ? preferred : clampSplitWidth(preferred, rowWidth)` — const, line 110
+- `const inputRef = useRef<HTMLInputElement | null>(null)` — const, line 111
+- `const reclamp = ctl.byPoint` — const, line 112
+- `const hub = useListenerHub()` — const, line 113
+- `const onResize = ()` — const, line 117
+- `const composing = compose !== null` — const, line 120
+- `const onKey = (event: KeyboardEvent)` — const, line 126
+- `const resize = (next: number)` — const, line 135
+- `const clamped = clampSplitWidth(next, rowWidth ?? window.innerWidth)` — const, line 136
+- `const startX = event.clientX` — const, line 157
+- `const startWidth = width` — const, line 158
+- `const onMove = (move: MouseEvent)` — const, line 159
+- `const offs: Array<()` — const, line 160
+- `const onUp = ()` — const, line 161
 
 ## Who imports or calls it
 
 > [!note] Static-evidence boundary
 > “Calls” here means an import/module edge plus a source reference to the imported name. React render callbacks, props, Tauri string dispatch, macro expansion, browser/Cargo entry points, and data-driven routing can add runtime consumers that static text cannot prove.
 
-- [[Reference/Desktop/TypeScript/screens/desks/source/ScopedSource|src/screens/desks/source/ScopedSource.tsx]] — import-or-re-export: `LibraryPane`, `useComparingStacked`; references `LibraryPane`, `useComparingStacked`
+- [[Reference/Desktop/TypeScript/screens/desks/source/ScopedSource|src/screens/desks/source/ScopedSource.tsx]] — import-or-re-export: `LibraryPane`, `useComparingStacked`, `useRowWidth`; references `LibraryPane`, `useComparingStacked`, `useRowWidth`
 - [[Reference/Desktop/TypeScript/screens/desks/windows/PanelWindow|src/screens/desks/windows/PanelWindow.tsx]] — import-or-re-export: `LibraryPane`; references `LibraryPane`
 
 ## Dependencies
@@ -97,7 +103,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/desks/lifecycle|src/screens/desks/lifecycle.tsx]] — import-or-re-export; imports `useListenerHub`
 - [[Reference/Desktop/TypeScript/screens/reader/LibraryAnswer|src/screens/reader/LibraryAnswer.tsx]] — import-or-re-export; imports `ExplorableOutcome`, `LibraryAnswer`, `LibraryExercisesProps`
 - [[Reference/Desktop/TypeScript/screens/reader/useLibraryAsk|src/screens/reader/useLibraryAsk.ts]] — import-or-re-export; imports `LIBRARY_COPY`, `LibraryAskController`
-- [[Reference/Desktop/TypeScript/screens/workbench/splitWidth|src/screens/workbench/splitWidth.ts]] — import-or-re-export; imports `MIN_WORKBENCH_WIDTH`, `SPLIT_STEP`, `clampSplitWidth`, `isNarrow`
+- [[Reference/Desktop/TypeScript/screens/workbench/splitWidth|src/screens/workbench/splitWidth.ts]] — import-or-re-export; imports `MIN_SOURCE_WIDTH`, `MIN_WORKBENCH_WIDTH`, `SPLIT_STEP`, `clampSplitWidth`, `isNarrow`
 
 ### Assets, platform, and third-party dependencies
 
@@ -115,6 +121,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 ## Tests that define behavior
 
+- [apps/learnloop-tauri/src/screens/reader/libraryPaneDeskWindow.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/libraryPaneDeskWindow.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/reader/comparePointTable.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/comparePointTable.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [tests/test_sidecar_reader.py](../../../../../../../tests/test_sidecar_reader.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_sidecar_reader_pdf_view.py](../../../../../../../tests/test_sidecar_reader_pdf_view.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/voices.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/voices.tsx) |
-| Source lines | 172 |
+| Source lines | 174 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -50,35 +50,35 @@ The system-level behavior stays authoritative in the linked architecture, concep
 > [!success] ACTIVE
 > A static TypeScript import path reaches this file from the Vite entry src/main.tsx.
 >
-> Build/entry chain: [[Reference/Desktop/TypeScript/main|src/main.tsx]] → [[Reference/Desktop/TypeScript/app/App|src/app/App.tsx]] → [[Reference/Desktop/TypeScript/screens/FeedbackScreen|src/screens/FeedbackScreen.tsx]] → [[Reference/Desktop/TypeScript/screens/feedback/CompareMethods|src/screens/feedback/CompareMethods.tsx]] → [[Reference/Desktop/TypeScript/screens/reader/voices|src/screens/reader/voices.tsx]]
+> Build/entry chain: [[Reference/Desktop/TypeScript/main|src/main.tsx]] → [[Reference/Desktop/TypeScript/app/App|src/app/App.tsx]] → [[Reference/Desktop/TypeScript/screens/today/LessonOfferPage|src/screens/today/LessonOfferPage.tsx]] → [[Reference/Desktop/TypeScript/screens/reader/voices|src/screens/reader/voices.tsx]]
 
 ## Public API
 
-- `export type ReaderVoice = "source" | "model" | "learner"` — type, line 16
-- `export function SpokenOnly(` — function, line 31
-- `export function MeaningLabel(` — function, line 36
-- `export function SourceVoice(` — function, line 83
-- `export function ModelVoice(` — function, line 99
-- `export function LearnerVoice(` — function, line 116
-- `export function LearnerQuote(` — function, line 121
-- `export type EvidenceStatus = "untested" | "with_help" | "demonstrated"` — type, line 133
-- `export function EvidenceMarker(` — function, line 142
-- `export type CheckStatus = "checked" | "checked_not_following" | "model_reading" | "questionable" | "not_checked"` — type, line 152
-- `export function CheckMarker(` — function, line 163
+- `export type ReaderVoice = "source" | "model" | "learner"` — type, line 17
+- `export function SpokenOnly(` — function, line 32
+- `export function MeaningLabel(` — function, line 37
+- `export function SourceVoice(` — function, line 84
+- `export function ModelVoice(` — function, line 101
+- `export function LearnerVoice(` — function, line 118
+- `export function LearnerQuote(` — function, line 123
+- `export type EvidenceStatus = "untested" | "with_help" | "demonstrated"` — type, line 135
+- `export function EvidenceMarker(` — function, line 144
+- `export type CheckStatus = "checked" | "checked_not_following" | "model_reading" | "questionable" | "not_checked"` — type, line 154
+- `export function CheckMarker(` — function, line 165
 
 ## Internal implementation anchors
 
-- `const VISUALLY_HIDDEN: CSSProperties =` — const, line 18
-- `const RULES: Record<ReaderVoice, CSSProperties> =` — const, line 44
-- `const GLYPHS: Record<ReaderVoice, string> =` — const, line 50
-- `function spokenPrefix(voice: ReaderVoice, locator?: string | null): string` — function, line 52
-- `function VoiceBlock(` — function, line 58
-- `const label = [source || "from the book", locator].filter(Boolean).join(" · ")` — const, line 94
-- `const label = `$` — const, line 111
-- `const EVIDENCE: Record<EvidenceStatus,` — const, line 135
-- `const marker = EVIDENCE[status]` — const, line 143
-- `const CHECKS: Record<CheckStatus,` — const, line 154
-- `const marker = CHECKS[status]` — const, line 164
+- `const VISUALLY_HIDDEN: CSSProperties =` — const, line 19
+- `const RULES: Record<ReaderVoice, CSSProperties> =` — const, line 45
+- `const GLYPHS: Record<ReaderVoice, string> =` — const, line 51
+- `function spokenPrefix(voice: ReaderVoice, locator?: string | null): string` — function, line 53
+- `function VoiceBlock(` — function, line 59
+- `const label = [(source && readableTitle(source)) || "from the book", locator].filter(Boolean).join(" · ")` — const, line 96
+- `const label = `$` — const, line 113
+- `const EVIDENCE: Record<EvidenceStatus,` — const, line 137
+- `const marker = EVIDENCE[status]` — const, line 145
+- `const CHECKS: Record<CheckStatus,` — const, line 156
+- `const marker = CHECKS[status]` — const, line 166
 
 ## Who imports or calls it
 
@@ -122,6 +122,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/reader/figures/RichFigure|src/screens/reader/figures/RichFigure.tsx]] — import-or-re-export: `MeaningLabel`, `ModelVoice`; references `MeaningLabel`, `ModelVoice`
 - [[Reference/Desktop/TypeScript/screens/reader/figures/figureLabels|src/screens/reader/figures/figureLabels.tsx]] — import-or-re-export: `MeaningLabel`; references `MeaningLabel`
 - [[Reference/Desktop/TypeScript/screens/reader/figures/sketch/SketchFigure|src/screens/reader/figures/sketch/SketchFigure.tsx]] — import-or-re-export: `MeaningLabel`, `ModelVoice`, `SourceVoice`; references `MeaningLabel`, `ModelVoice`, `SourceVoice`
+- [[Reference/Desktop/TypeScript/screens/today/LessonOfferPage|src/screens/today/LessonOfferPage.tsx]] — import-or-re-export: `ModelVoice`; references `ModelVoice`
 - [[Reference/Desktop/TypeScript/screens/workbench/BookPassage|src/screens/workbench/BookPassage.tsx]] — import-or-re-export: `MeaningLabel`, `SourceVoice`; references `MeaningLabel`, `SourceVoice`
 - [[Reference/Desktop/TypeScript/screens/workbench/CheckColumn|src/screens/workbench/CheckColumn.tsx]] — import-or-re-export: `MeaningLabel`; references `MeaningLabel`
 - [[Reference/Desktop/TypeScript/screens/workbench/HelpLadder|src/screens/workbench/HelpLadder.tsx]] — import-or-re-export: `MeaningLabel`; references `MeaningLabel`
@@ -134,6 +135,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ### Desktop source modules
 
+- [[Reference/Desktop/TypeScript/app/todayCause|src/app/todayCause.ts]] — import-or-re-export; imports `readableTitle`
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`
 
 ### Assets, platform, and third-party dependencies
@@ -151,6 +153,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 ## Tests that define behavior
 
 - [apps/learnloop-tauri/src/screens/reader/voices.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/voices.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [apps/learnloop-tauri/src/screens/reader/libraryPaneDeskWindow.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/libraryPaneDeskWindow.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/reader/TutorAnswer.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/TutorAnswer.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [tests/test_architecture.py](../../../../../../../tests/test_architecture.py) — cross-boundary name contract: references uniquely owned exported name `CheckMarker`; it does **not** directly execute this source module.
 - [tests/test_sidecar_reader.py](../../../../../../../tests/test_sidecar_reader.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.

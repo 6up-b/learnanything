@@ -53,7 +53,7 @@ Reader request-state coordination extracted from the main reader screen.
 | [[Reference/Desktop/TypeScript/screens/reader/InquiryQuickCheck|InquiryQuickCheck.tsx]] | `ACTIVE` | Implements the `InquiryQuickCheck` routed desktop screen and coordinates its learner-facing workflow state. | 6 | 1 |
 | [[Reference/Desktop/TypeScript/screens/reader/IntentBox|IntentBox.tsx]] | `ACTIVE` | Implements the `IntentBox` routed desktop screen and coordinates its learner-facing workflow state. | 6 | 2 |
 | [[Reference/Desktop/TypeScript/screens/reader/KeptMark|KeptMark.tsx]] | `ACTIVE` | Implements the `KeptMark` routed desktop screen and coordinates its learner-facing workflow state. | 4 | 1 |
-| [[Reference/Desktop/TypeScript/screens/reader/LibraryAnswer|LibraryAnswer.tsx]] | `ACTIVE` | Implements the `LibraryAnswer` routed desktop screen and coordinates its learner-facing workflow state. | 14 | 4 |
+| [[Reference/Desktop/TypeScript/screens/reader/LibraryAnswer|LibraryAnswer.tsx]] | `ACTIVE` | Implements the `LibraryAnswer` routed desktop screen and coordinates its learner-facing workflow state. | 15 | 4 |
 | [[Reference/Desktop/TypeScript/screens/reader/LibraryPane|LibraryPane.tsx]] | `ACTIVE` | Implements the `LibraryPane` routed desktop screen and coordinates its learner-facing workflow state. | 7 | 2 |
 | [[Reference/Desktop/TypeScript/screens/reader/MarginMark|MarginMark.tsx]] | `ACTIVE` | Implements the `MarginMark` routed desktop screen and coordinates its learner-facing workflow state. | 5 | 2 |
 | [[Reference/Desktop/TypeScript/screens/reader/ModelActionState|ModelActionState.tsx]] | `ACTIVE` | Implements the `ModelActionState` routed desktop screen and coordinates its learner-facing workflow state. | 4 | 15 |
@@ -118,7 +118,7 @@ Reader request-state coordination extracted from the main reader screen.
 | [[Reference/Desktop/TypeScript/screens/reader/useSideBySide|useSideBySide.ts]] | `ACTIVE` | Provides `SidePaneDraft`, `SIDE_BY_SIDE_COPY`, `SIDE_BY_SIDE_SCROLL_KEYS`, `MainPane` and related exports within the desktop's TypeScript/screens/reader ownership area. | 8 | 3 |
 | [[Reference/Desktop/TypeScript/screens/reader/useSidePane|useSidePane.ts]] | `ACTIVE` | Provides `PaneCaptureTarget`, `SidePaneInput`, `useSidePane`, `SidePane` and related exports within the desktop's TypeScript/screens/reader ownership area. | 8 | 1 |
 | [[Reference/Desktop/TypeScript/screens/reader/visitClock|visitClock.ts]] | `ACTIVE` | Provides `VISIT_IDLE_MS`, `VisitClock`, `accrueVisit`, `visitSeconds` within the desktop's TypeScript/screens/reader ownership area. | 0 | 3 |
-| [[Reference/Desktop/TypeScript/screens/reader/voices|voices.tsx]] | `ACTIVE` | Implements the `voices` routed desktop screen and coordinates its learner-facing workflow state. | 1 | 44 |
+| [[Reference/Desktop/TypeScript/screens/reader/voices|voices.tsx]] | `ACTIVE` | Implements the `voices` routed desktop screen and coordinates its learner-facing workflow state. | 2 | 45 |
 
 ## Modification guidance
 
