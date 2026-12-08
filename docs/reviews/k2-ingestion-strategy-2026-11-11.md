@@ -22,7 +22,7 @@ Ingestion works, and several of its parts are good. Its cost is that a few ideas
 - **One place per kind of change.** A source kind becomes one table row (K2.8), extractor choice one function (K2.9), a job type one row (K2.7). The desktop asks the backend instead of copying its rules (K2.11).
 - **Why x and not y.** Decision records at the three ingest choices that are silent today: build scope, inventory row and auto-apply (K2.12).
 
-**What you must decide** (§5): whether an append's new concepts, facets and LOs auto-apply (KX4; I recommend new creates, with Undo as the net). Whether an arXiv id reads the full paper (KD3; I recommend yes). When the legacy canonical lane retires (I recommend at the UX overhaul).
+**What you must decide** (§5): whether an append's new concepts, facets and LOs auto-apply (KX4; I recommend new creates, with Undo as the net; decided yes on Dec 7). Whether an arXiv id reads the full paper (KD3; I recommend yes). When the legacy canonical lane retires (I recommend at the UX overhaul).
 
 **What a change costs, today → after** (§6). Counted from real commits; the "after" column is an estimate.
 
@@ -293,6 +293,7 @@ Order: K2.1 → K2.2 → K2.3 → K2.4 (a, b, c) → K2.5; K2.6-K2.11 are indepe
    - **Today:** only provenance links apply, so every append leaves "N changes need a look". This contradicts UX §6.5 and the automatic build's promise.
    - **Recommended:** auto-apply new creates (concepts, facets, LOs and their items) that pass the gates and whose dependencies are in the same proposal. Restructures, merges into registered facets, notation mappings and conflicts stay in review, and the book's one-tap Undo stays the net. Each auto-apply decision is recorded (K2.12).
    - **If yes:** a small step after K3.2 (`content/synthesis/source_append.py` `_normalize_append`, the test's `_assert_build_applied` tightened).
+   - **Status (Dec 7):** decided yes, as recommended (owner: "i agree with your reccomendation"). Built in the append's apply step rather than in `_normalize_append`, because the rule reads what the instrument gates and the proposal's dependencies say after persist: `source_append.new_coverage_plan`. New creates of concepts, facets, learning objects, question recipes, questions (of a learning object the append creates) and links between ideas (joining one it creates) apply when valid and when everything they depend on applies with them or is already accepted. An update or deactivate of any kind (restructures, facet rewords, aliases and absorbs into a registered facet), a create whose id the vault holds, a create a source conflict names or the near-duplicate gate pairs with a registered facet, a question or recipe for an existing learning object, and anything depending on a waiting item stay in review, with the reason in the run's `ingest_auto_apply` record. No algorithm tag, no migration. Ledger K2-6 is narrowed to the material that still waits.
 2. **arXiv full text (KD3).**
    - **Today:** a bare id or an `/abs/` link reads the abstract page.
    - **Recommended:** resolve it to the HTML full text (`/html/<id>`), then the PDF, then the abstract, recorded in the extraction identity. This applies to new adds and learner-requested re-reads only. The full text is far more tokens per paper, and so more inventory spend; that is the point, but it is spend.

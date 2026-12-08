@@ -19,12 +19,14 @@ Output is an ``AppendReconciliation`` mapped to the §10.2 intent/storage vocabu
 
 Purity is VERIFIED from item type + payload (the append-vocabulary gate + the
 specialized apply handlers), never trusted from the LLM's intent label. Routine
-span/assessment attachments that pass §10.3 auto-apply under the vault lock; every
-other item stays a pending review proposal.
+span/assessment attachments that pass §10.3 auto-apply under the vault lock, and so
+does new coverage whose dependencies apply with it (``new_coverage_plan``; owner,
+KX4); every other item stays a pending review proposal.
 """
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -534,39 +536,57 @@ def _apply_routine_items(
     clock: Clock | None,
     synthesis_run_id: str | None = None,
 ) -> dict[str, Any]:
-    """The append's apply step: which of the proposal's items wait for review, and §10.3's lane, where routine
-    span/assessment attachments apply under the vault lock; everything else stays a pending review proposal.
-    Returns the fields it adds to the :class:`AppendResult`.
+    """The append's apply step: what applies under the vault lock and what waits for review. §10.3's routine
+    span/assessment attachments apply, and so does the new coverage :func:`new_coverage_plan` lets through
+    (owner, KX4); everything else stays a pending review proposal, and the run's ``ingest_auto_apply`` decision
+    record names why each waits. Returns the fields it adds to the :class:`AppendResult`.
 
     ``apply_gate`` is read immediately before applying: an automatic build re-reads its kill switches and Undo
     state there."""
 
     rows, auto_apply_ids = outcome.normalized.rows, outcome.normalized.auto_apply_ids or []
     if outcome.match is None:
-        row_by_client = {r["client_item_id"]: r["id"] for r in rows}
-        auto_ids = [row_by_client[c] for c in auto_apply_ids if c in row_by_client]
-        review_ids = [r["id"] for r in rows if r["id"] not in set(auto_ids)]
         items = rows
     else:
         # The earlier proposal's items: only those still waiting apply or wait.
         items = [item for item in repository.proposal_items(outcome.proposal_id) if item["decision"] == "pending"]
-        waiting = {item["client_item_id"]: item["id"] for item in items}
-        auto_ids = [waiting[c] for c in auto_apply_ids if c in waiting]
-        review_ids = [item_id for item_id in waiting.values() if item_id not in set(auto_ids)]
-    added: dict[str, Any] = {"review_item_ids": review_ids}
+    by_client = {item["client_item_id"]: item["id"] for item in items}
+    link_ids = [by_client[c] for c in auto_apply_ids if c in by_client]
+    coverage_ids, kept = new_coverage_plan(items, vault=vault, repository=repository,
+                                           diagnostics=outcome.gate_diagnostics)
+    auto_ids = [*link_ids, *coverage_ids]
+    added: dict[str, Any] = {"review_item_ids": [item["id"] for item in items if item["id"] not in set(auto_ids)]}
     refusals = outcome.normalized.auto_apply_refusals
     if not (auto_apply and auto_ids and (apply_gate is None or apply_gate())):
         refused = _lane_refusal(auto_apply, auto_ids, apply_gate)
         record_auto_apply(repository, outcome, synthesis_run_id, mode="append", applied=[], rule=refused,
-                          waiting=_waiting_reasons(items, set(), refusals, lane_refusal=refused))
+                          waiting=_waiting_reasons(items, set(), refusals, lane_refusal=refused,
+                                                   kept={**kept, **dict.fromkeys(coverage_ids, refused)}))
         return added
 
-    from learnloop.content.proposals.patches import apply_accepted_items
+    from learnloop.content.proposals.patches import OutstandingApplyIntentError, PatchApplicationError, apply_accepted_items
 
     snapshot = _snapshot(repository, vault)
-    apply_accepted_items(root, outcome.proposal_id, item_ids=auto_ids, clock=clock)
+    try:
+        apply_accepted_items(root, outcome.proposal_id, item_ids=auto_ids, clock=clock)
+    except OutstandingApplyIntentError:
+        raise
+    except PatchApplicationError as exc:
+        if not coverage_ids:
+            raise
+        # The acceptance refused the new coverage (the facet-meaning chokepoint judges again there): it waits for a
+        # look, and the routine links apply alone, as before new coverage applied by itself.
+        logging.getLogger(__name__).warning("append new coverage kept for review: %s", exc)
+        kept.update(dict.fromkeys(coverage_ids, "apply_refused"))
+        auto_ids = link_ids
+        added["review_item_ids"] = [item["id"] for item in items if item["id"] not in set(auto_ids)]
+        if not auto_ids:
+            record_auto_apply(repository, outcome, synthesis_run_id, mode="append", applied=[], rule="apply_refused",
+                              waiting=_waiting_reasons(items, set(), refusals, lane_refusal=None, kept=kept))
+            return added
+        apply_accepted_items(root, outcome.proposal_id, item_ids=auto_ids, clock=clock)
     record_auto_apply(repository, outcome, synthesis_run_id, mode="append", applied=auto_ids, rule="applied",
-                      waiting=_waiting_reasons(items, set(auto_ids), refusals, lane_refusal=None))
+                      waiting=_waiting_reasons(items, set(auto_ids), refusals, lane_refusal=None, kept=kept))
     added["auto_applied_item_ids"] = auto_ids
     vault_after = load_vault(root)
     added["study_map_diff"] = _diff_from_snapshot(repository, vault_after, snapshot, outcome.proposal_id)
@@ -579,6 +599,109 @@ def _apply_routine_items(
     ]
     return added
 
+
+#: The item kinds an append's new coverage is made of (bootstrap's map kinds). Which of them apply by itself is
+#: :func:`new_coverage_plan`'s rule.
+NEW_COVERAGE_TYPES = frozenset({"concept", "facet", "learning_object", "task_blueprint", "practice_item", "concept_edge"})
+
+
+def new_coverage_plan(
+    items: Sequence[Mapping[str, Any]], *, vault: LoadedVault, repository: Repository,
+    diagnostics: Sequence[Mapping[str, Any]],
+) -> tuple[list[str], dict[str, str]]:
+    """Which of an append proposal's waiting new-coverage items apply by themselves, and why each other one waits.
+
+    Returns ``(applying item ids in item order, {item id: reason kept})``; items of other kinds (links, notation
+    mappings, conflicts) are in neither, the §10.3 lane decides those.
+
+    Why (owner, KX4, 2026-12-07): an append's new concepts, facets, learning objects and their items apply as a
+    bootstrap's do, so the map a later chapter's append reconciles against holds the earlier chapters' material
+    (refactor bug K2-6), and the book's one-tap Undo is the net. What can move evidence or rewrite what the learner
+    already has stays for a look, and when in doubt an item waits. The first reason that holds is recorded:
+
+    * ``changes_existing:<kind>``: an update or deactivate, whatever its label: a restructure, a facet reword, an
+      alias or absorb into a registered facet (a merge).
+    * ``collides_with_existing``: a create whose id the vault already holds; a create never takes over an existing
+      entity's identity.
+    * ``review_only:<kind>``: a question or question recipe for a learning object this proposal does not create, or
+      a link between ideas joining none it creates. It extends what the learner already has, not new coverage, so
+      it is reviewed as before (the reason the record always gave it).
+    * ``conflicts_with_existing``: named by one of the proposal's source conflicts, or a facet the near-duplicate
+      gate pairs with a registered one (a merge to look at; never auto-merged).
+    * ``invalid``: an instrument gate held it; acceptance refuses it, as bootstrap's apply does.
+    * ``depends_on_waiting``: something it depends on (in this proposal) waits or was rejected; it waits with it.
+
+    Everything else passed the gates bootstrap applies to the same kinds (a hard gate failure fails the run before
+    any of this) and depends only on the applied map or on items applying with it."""
+
+    def payload(item: Mapping[str, Any]) -> Mapping[str, Any]:
+        return item.get("edited_payload") or item.get("payload") or {}
+
+    def entity_id(item: Mapping[str, Any]) -> str:
+        return str(payload(item).get("id") or "")
+
+    existing = {
+        "concept": set(vault.concepts),
+        "facet": set(vault.evidence_facets) | set(vault.facet_aliases),
+        "learning_object": set(vault.learning_objects),
+        "practice_item": set(vault.practice_items),
+        "concept_edge": {edge.id for edge in vault.edges},
+        "task_blueprint": set(),
+    }
+    creates = [item for item in items if item.get("item_type") in NEW_COVERAGE_TYPES and item.get("operation") == "create"]
+    new_learning_objects = {entity_id(item) for item in creates if item["item_type"] == "learning_object"}
+    new_concepts = {entity_id(item) for item in creates if item["item_type"] == "concept"}
+    in_conflict = {str(payload(item).get("entity_id") or "") for item in items if item.get("item_type") == "source_conflict"}
+    for diagnostic in diagnostics:
+        refs = [str(ref) for ref in diagnostic.get("entity_refs") or ()]
+        if diagnostic.get("gate") == "near_duplicate_facet" and any(ref in vault.evidence_facets for ref in refs):
+            in_conflict.update(ref for ref in refs if ref not in vault.evidence_facets)
+    in_conflict.discard("")
+
+    kept: dict[str, str] = {}
+    for item in items:
+        kind = item.get("item_type")
+        if kind not in NEW_COVERAGE_TYPES:
+            continue
+        own = entity_id(item)
+        if item.get("operation") != "create":
+            kept[item["id"]] = f"changes_existing:{kind}"
+        elif own in existing[kind]:
+            kept[item["id"]] = "collides_with_existing"
+        elif kind in {"practice_item", "task_blueprint"} and payload(item).get("learning_object_id") not in new_learning_objects:
+            kept[item["id"]] = f"review_only:{kind}"
+        elif kind == "concept_edge" and not ({payload(item).get("source_concept_id"),
+                                               payload(item).get("target_concept_id")} & new_concepts):
+            kept[item["id"]] = f"review_only:{kind}"
+        elif own in in_conflict or item.get("client_item_id") in in_conflict:
+            kept[item["id"]] = "conflicts_with_existing"
+        elif item.get("validation_status", "valid") != "valid":
+            kept[item["id"]] = "invalid"
+
+    # Dependencies, to a fixed point: an item waits with anything it depends on that neither applies with it nor was
+    # accepted before (a rerun's earlier proposal).
+    applying = {item["id"] for item in creates if item["id"] not in kept}
+    dependencies = {item_id: repository.proposal_item_dependencies(item_id) for item_id in applying}
+    accepted: dict[str, bool] = {}
+
+    def satisfied(dep_id: str) -> bool:
+        if dep_id in applying:
+            return True
+        if dep_id not in accepted:
+            accepted[dep_id] = (repository.proposal_item(dep_id) or {}).get("decision") == "accepted"
+        return accepted[dep_id]
+
+    changed = True
+    while changed:
+        changed = False
+        for item_id in sorted(applying):
+            if not all(satisfied(dep_id) for dep_id in dependencies[item_id]):
+                applying.discard(item_id)
+                kept[item_id] = "depends_on_waiting"
+                changed = True
+    return [item["id"] for item in items if item["id"] in applying], kept
+
+
 def _lane_refusal(auto_apply: bool, auto_ids: Sequence[str], apply_gate: Callable[[], bool] | None) -> str:
     """Why §10.3's lane applied nothing this run: not asked, nothing routine, or the gate's own refusal."""
 
@@ -590,10 +713,12 @@ def _lane_refusal(auto_apply: bool, auto_ids: Sequence[str], apply_gate: Callabl
 
 
 def _waiting_reasons(items: Sequence[Mapping[str, Any]], applied: set[str], refusals: Mapping[str, str], *,
-                     lane_refusal: str | None) -> list[tuple[str, str]]:
-    """Each item left for review and why: its §10.3 condition, an item kind the lane never applies, or (for an item
+                     lane_refusal: str | None, kept: Mapping[str, str] | None = None) -> list[tuple[str, str]]:
+    """Each item left for review and why: its §10.3 condition, its reason in ``kept`` (:func:`new_coverage_plan`'s, or
+    the lane's refusal for new coverage it would have applied), an item kind the lane never applies, or (for a link
     the lane would have applied) why the lane applied nothing."""
 
+    kept = kept or {}
     waiting: list[tuple[str, str]] = []
     for item in items:
         if item["id"] in applied:
@@ -601,6 +726,8 @@ def _waiting_reasons(items: Sequence[Mapping[str, Any]], applied: set[str], refu
         client = item.get("client_item_id")
         if client in refusals:
             waiting.append((item["id"], refusals[client]))
+        elif item["id"] in kept:
+            waiting.append((item["id"], kept[item["id"]]))
         elif item.get("item_type") != "provenance_link":
             waiting.append((item["id"], f"review_only:{item.get('item_type')}"))
         else:
