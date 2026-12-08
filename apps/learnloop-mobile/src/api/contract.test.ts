@@ -164,8 +164,11 @@ const READS: Record<string, readonly string[]> = {
   save_practice_draft: [],
   submit_attempt: ["attemptId"],
   acknowledge_practice_submission: [],
-  // `diagnosisStatus` is absent when no diagnosis was queued, which the screen reads as "none".
-  get_feedback: ["learningObjectTitle", "rubricScore", "maxPoints", "manualReviewReason", "feedbackMd", "criterionEvidence", "repairSuggestions"],
+  // `diagnosisStatus` is absent when no diagnosis was queued, which the screen reads as "none". `helpReveals` is sent at
+  // the reveal verdicts' tag (an empty list with no tutor help); its nested fields and `revealPrimedBy` are pinned with
+  // a real judged reply in `tests/test_reveal_feedback_phone_host.py`.
+  get_feedback: ["learningObjectTitle", "rubricScore", "maxPoints", "manualReviewReason", "feedbackMd", "criterionEvidence", "repairSuggestions",
+    "helpReveals"],
   get_grading_clarification: ["clarification"],
   answer_grading_clarification: ["feedback", "error"],
   diagnosis_status: ["status", "cardEnabled"],

@@ -412,6 +412,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_no_parameter_can_set_the_surface_or_the_device`
 - [tests/test_required_method_round3_review.py](../../../../../tests/test_required_method_round3_review.py) — direct import
   - `test_f3_adjudication_shows_the_question_the_answer_was_given`
+- [tests/test_reveal_feedback_review.py](../../../../../tests/test_reveal_feedback_review.py) — direct import
+  - `test_the_held_response_through_the_handler_carries_no_quote`
 - [tests/test_ro0_codex_review.py](../../../../../tests/test_ro0_codex_review.py) — direct import
 - [tests/test_ro0_gate.py](../../../../../tests/test_ro0_gate.py) — direct import
 - [tests/test_ro0_rows7_8_sessions.py](../../../../../tests/test_ro0_rows7_8_sessions.py) — direct import

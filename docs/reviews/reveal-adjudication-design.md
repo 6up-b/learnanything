@@ -8,7 +8,9 @@ no model call.
 questions 1 to 3 (§6, marked there); where the answers differ from the recommendations below, the answers rule.
 Stage 1a, the backend of stage 1 (everything but the feedback screens), is built as `mvp-0.86` with migration 281
 ([algorithm-mvp-0.86.md](algorithm-mvp-0.86.md)), with its review's fix round (2026-12-07: knowledge by sequence and the
-exact-key floor, §2.4 amended); stage 1b (the screens) and stages 2 to 8 are not built.
+exact-key floor, §2.4 amended). Stage 1b, the feedback screens on the desktop and the phone, is built without a tag
+([reveal-adjudication-stage1b.md](reveal-adjudication-stage1b.md), the words chosen listed there for the UX audit);
+stages 2 to 8 are not built.
 
 **The owner's direction (2026-11-18, restated 2026-12-03).** The Decider (the cheap decision model), not token overlap,
 judges whether help showed the learner a step they were meant to produce: tutor replies (clarification, verification,
