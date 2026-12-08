@@ -222,6 +222,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_partial_receipts_migration.py](../../../../../../tests/test_lesson_partial_receipts_migration.py) — direct import
   - `test_the_migration_adds_only_its_table_and_its_guards`
 - [tests/test_lesson_steps_ls3.py](../../../../../../tests/test_lesson_steps_ls3.py) — direct import
+  - `test_ls3_9_the_exclusion_alone_keeps_the_outbox_out_even_were_its_role_exported`
   - `test_ls3_9_the_outbox_is_workflow_state_kept_out_of_the_captured_tables`
 - [tests/test_library_asks_migration.py](../../../../../../tests/test_library_asks_migration.py) — direct import
   - `test_library_asks_is_workflow`

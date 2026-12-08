@@ -211,6 +211,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls2_7_a_probe_stranded_while_the_lock_was_unavailable_is_refused_once_the_lock_is_back`
 - [tests/test_lesson_steps_ls2_census.py](../../../../../../../tests/test_lesson_steps_ls2_census.py) — direct import
   - `test_ls2_8_every_lesson_write_happens_while_the_lesson_lock_is_held`
+- [tests/test_lesson_steps_ls3_bindings.py](../../../../../../../tests/test_lesson_steps_ls3_bindings.py) — direct import
+  - `test_a_probe_answer_with_another_confidence_is_returned`
 - [tests/test_lesson_steps_ls3_table.py](../../../../../../../tests/test_lesson_steps_ls3_table.py) — direct import
 - [tests/test_reveal_verdict_knowledge.py](../../../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
 - [tests/test_te3a_lesson_opportunity.py](../../../../../../../tests/test_te3a_lesson_opportunity.py) — direct import

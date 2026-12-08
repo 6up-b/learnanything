@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/ContinueLessonCard.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/ContinueLessonCard.tsx) |
-| Source lines | 68 |
+| Source lines | 130 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -54,12 +54,20 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function ContinueLessonCard(` — function, line 15
+- `export function ContinueLessonCard(` — function, line 19
+- `export function openingLine(opening: LessonPendingInputDto): string` — function, line 106
+- `export function reopening(opening: LessonPendingInputDto): LessonTurnInput` — function, line 112
 
 ## Internal implementation anchors
 
-- `let cancelled = false` — let, line 26
-- `async function closeLesson(lesson: OpenLessonDto)` — function, line 34
+- `let cancelled = false` — let, line 31
+- `async function discardOpening(opening: LessonPendingInputDto)` — function, line 46
+- `async function closeLesson(lesson: OpenLessonDto)` — function, line 58
+- `const words = String(opening.payload?.goalText ?? "").trim()` — const, line 107
+- `const ref = opening.ref as Record<string, unknown>` — const, line 113
+- `const list = (value: unknown): string[]` — const, line 114
+- `const selection = ref.selection as` — const, line 115
+- `const suggested = ref.origin === "router"` — const, line 116
 
 ## Who imports or calls it
 
@@ -73,7 +81,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ### Desktop source modules
 
 - [[Reference/Desktop/TypeScript/api/client|src/api/client.ts]] — import-or-re-export; imports `api`
-- [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `OpenLessonDto`
+- [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `LessonPendingInputDto`, `LessonTurnInput`, `OpenLessonDto`
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`
 - [[Reference/Desktop/TypeScript/errors|src/errors.ts]] — import-or-re-export; imports `getCommandError`
 - [[Reference/Desktop/TypeScript/screens/LessonScreen|src/screens/LessonScreen.tsx]] — import-or-re-export; imports `LessonEntry`
@@ -94,6 +102,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 ## Tests that define behavior
 
 - [apps/learnloop-tauri/src/screens/today/ContinueLessonCard.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/ContinueLessonCard.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [apps/learnloop-tauri/src/screens/LessonScreen.outbox.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/LessonScreen.outbox.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 
 ## Modification guidance
 

@@ -90,6 +90,7 @@ Indexes and uniqueness:
 - `src/learnloop/daily_plan/router_teach_back.py`
 - `src/learnloop/db/stores/model_calls.py`
 - `src/learnloop/db/stores/practice_index.py`
+- `src/learnloop/teacher/intake.py`
 
 ### Direct SQL writers
 

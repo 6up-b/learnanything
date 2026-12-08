@@ -139,6 +139,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_steps_ls2_census.py](../../../../../../../tests/test_lesson_steps_ls2_census.py) — direct import
   - `test_ls2_8_every_outbox_write_happens_while_the_lesson_lock_is_held`
 - [tests/test_lesson_steps_ls3.py](../../../../../../../tests/test_lesson_steps_ls3.py) — direct import
+- [tests/test_lesson_steps_ls3_bindings.py](../../../../../../../tests/test_lesson_steps_ls3_bindings.py) — direct import
+  - `test_a_replacement_releases_only_its_own_lessons_predecessor_even_unchecked`
 
 ## Modification guidance
 
