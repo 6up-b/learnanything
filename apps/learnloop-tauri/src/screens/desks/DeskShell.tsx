@@ -2296,8 +2296,11 @@ export function DeskShell({
     ? { ...readerProp, onTeachMe: (request: { extractionId: string; spanIds: string[] }) => openLesson({ kind: "open", entry: "reader_selection", selection: request }) }
     : readerProp), [readerProp, openLesson]);
 
+  // The app hands the desks `lessons` only while lessons are on: without it a restored lesson is read-only.
+  const lessonsOff = !lessons;
   const lessonsHost = useMemo<LessonsHost>(() => ({
     desk: lessonDesk,
+    lessonsOff,
     onError,
     openLesson,
     ...(lessons?.onQuickCheck ? { onQuickCheck: lessons.onQuickCheck } : {}),
@@ -2305,7 +2308,7 @@ export function DeskShell({
     ...(lessons?.onProbe ? { openProbeScreen: lessons.onProbe } : {}),
     // A notebook lesson's frame (spec §11.2); a caller may stand in its own.
     notebookFrame: lessons?.notebookFrame ?? lessonNotebookFrame,
-  }), [lessonDesk, onError, openLesson, lessons?.onQuickCheck, lessons?.onLookInLibrary, lessons?.notebookFrame, lessons?.onProbe]);
+  }), [lessonDesk, lessonsOff, onError, openLesson, lessons?.onQuickCheck, lessons?.onLookInLibrary, lessons?.notebookFrame, lessons?.onProbe]);
 
   const placeContent = useCallback((content: ContentRefDto, options: { spanId?: string | null; view?: Record<string, unknown>; peek?: boolean; deskId?: string } = {}) => {
     const current = wsRef.current;
