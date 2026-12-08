@@ -92,14 +92,20 @@ def _arm_names(records: Sequence[A.Record]) -> list[str]:
     return sorted(names)
 
 
-def _field_rule(records: Sequence[A.Record], challenger: str, comparator: str) -> dict[str, Any]:
+def _field_rule(records: Sequence[A.Record], challenger: str, comparator: str,
+                unresolved: Sequence[tuple[str, str]] = ()) -> dict[str, Any]:
     out = {}
+    # The sequence reads the completed prefix only (amendment A19); the bootstrap stays on every scored record.
+    prefix, cut = MON.completed_prefix(records, unresolved)
     for split in ("all", "first_attempt_lo"):
-        diffs, ranges = MON.difference_terms([r.__dict__ | {"p": r.p, "y": r.y} for r in records], challenger,
-                                             comparator, split=None if split == "all" else split)
+        which = None if split == "all" else split
+        diffs, _ranges = MON.difference_terms([r.__dict__ | {"p": r.p, "y": r.y} for r in records], challenger,
+                                              comparator, split=which)
+        seq_diffs, seq_ranges = MON.difference_terms([r.__dict__ | {"p": r.p, "y": r.y} for r in prefix], challenger,
+                                                     comparator, split=which)
         boot = MON.bootstrap_interval([-d for d in diffs])  # improvement = comparator - challenger
         out[split] = {"improvement": boot, "beats": bool(boot["ci"] and boot["ci"][0] > 0.0),
-                      "sequence": MON.confidence_sequence(diffs, ranges=ranges)}
+                      "sequence": {**MON.confidence_sequence(seq_diffs, ranges=seq_ranges), "prefix": cut}}
     first = [r for r in records if r.first_attempt_lo and r.p.get(challenger) is not None]
     fast = [r for r in first if r.p[challenger] >= FAST_TRACK_Q]
     misses = sum(1 for r in fast if r.y < 1.0)
@@ -110,14 +116,16 @@ def _field_rule(records: Sequence[A.Record], challenger: str, comparator: str) -
 
 def _flags_and_lines(records: Sequence[A.Record], previous_errors: Sequence[float | None], *,
                      selected_outcomes: Sequence[float], delivered: Sequence[Mapping[str, Any]],
-                     lowerings: Sequence[str], now: str, lessons: bool = False
-                     ) -> tuple[list[dict[str, Any]], list[str]]:
-    dicts = [r.__dict__ | {"p": r.p, "y": r.y} for r in records]
+                     lowerings: Sequence[str], now: str, lessons: bool = False,
+                     unresolved: Sequence[tuple[str, str]] = ()) -> tuple[list[dict[str, Any]], list[str]]:
+    # The comparison flags read the completed prefix, cut before the splits filter (amendment A19).
+    prefix, cut = MON.completed_prefix(records, unresolved)
+    dicts = [r.__dict__ | {"p": r.p, "y": r.y} for r in prefix]
     flags, lines = [], []
     for subject, challenger, comparator, split, flag in (*COMPARISONS, *((LESSON_COMPARISON,) if lessons else ())):
         diffs, ranges = MON.difference_terms(dicts, challenger, comparator, split=split)
         result = MON.comparison_flag(flag, diffs, ranges)
-        flags.append(result.as_dict())
+        flags.append({**result.as_dict(), "prefix": cut})
         lines.append(MON.honest_line({"sharing": "Sharing across topics against topic-only",
                                       "coupling": "The learned coupling against uniform sharing",
                                       "reading": "Reading against no reading",
@@ -636,7 +644,8 @@ def build(vault: Any, repository: Any, connection: Any, *, arms: Sequence[str] =
     names = _arm_names(records)
     scores = {name: {("all" if split is None else split): arm_scores(records, name, split) for split in SPLITS}
               for name in names}
-    rule = {comparator: _field_rule(records, A.SUBJECT, comparator)
+    unresolved = log["unresolved"]
+    rule = {comparator: _field_rule(records, A.SUBJECT, comparator, unresolved)
             for comparator in ("mastery_ekf", A.LO, A.UNIFORM) if comparator in names}
     stats = _selection_stats(connection, snapshot, view=view)
     dose_arm = _dose_arm(connection, view=view)
@@ -647,7 +656,7 @@ def build(vault: Any, repository: Any, connection: Any, *, arms: Sequence[str] =
     lessons = bool(log["settings"].lessons)
     flags, lines = _flags_and_lines(records, previous_errors, selected_outcomes=stats["realized_outcomes"],
                                     delivered=dose_arm["delivered"], lowerings=density_lowerings(connection, view=view),
-                                    now=now, lessons=lessons)
+                                    now=now, lessons=lessons, unresolved=unresolved)
     selections = view.selections(connection)
     dose = DR.analyse(snapshot.subject, visits=_visits(connection, snapshot, view=view),
                       answer_minutes=_answer_minutes(connection, view=view),

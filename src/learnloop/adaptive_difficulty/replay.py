@@ -225,6 +225,9 @@ class Events:
     #: From mvp-0.65: each attempt's application sequence, which breaks a tie between attempts at one time (None
     #: below the tag: by id). Not in :func:`events_fingerprint`: ``attempts`` is already loaded in that order.
     attempt_sequences: dict[str, int] | None = None
+    #: Attempts of an eligible type still waiting for a grade, as ``(created_at, attempt_id)``: not replayed, but the
+    #: monitoring sequences cut their stream before the first one (amendment A19). Not in :func:`events_fingerprint`.
+    pending: list[tuple[str, str]] = field(default_factory=list)
 
     def ordered(self) -> list[tuple[str, Any]]:
         # Attempts, claims and opportunities at one time keep their precedence (0, 1, 2); only attempts among
@@ -458,6 +461,7 @@ def load_events(connection: Any, vault: Any, repository: Any, *, as_of: str | No
         times.sort()
 
     attempts: list[AttemptEvent] = []
+    pending: list[tuple[str, str]] = []
     surfaces: set[str] = set()
     # The first surface is the first attempt in the ledger's order: from mvp-0.65 a tie inside one second goes to
     # the grade applied first, not the lower id.
@@ -481,6 +485,8 @@ def load_events(connection: Any, vault: Any, repository: Any, *, as_of: str | No
         source = ledger.get(attempt_id) or {}
         attempt_type = str(attempt.get("attempt_type") or "")
         if not source.get("evidence") or attempt_type == "skip":
+            if attempt_type in O.ELIGIBLE_TYPES:
+                pending.append((str(attempt["created_at"]), attempt_id))
             continue  # ungraded: no window closes, no update
         if attempt_type == "self_report":
             continue  # D8: never read, and it closes no window
@@ -628,7 +634,7 @@ def load_events(connection: Any, vault: Any, repository: Any, *, as_of: str | No
     summary["claims"] = len(claims)
     summary["opportunities"] = len(opportunities)
     return Events(attempts, claims, opportunities, structure, lo_subject, lo_to_facets, summary,
-                  attempt_sequences=sequences)
+                  attempt_sequences=sequences, pending=pending)
 
 
 # -- running the views -------------------------------------------------------------------------

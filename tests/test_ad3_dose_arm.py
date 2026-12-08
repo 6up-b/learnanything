@@ -300,6 +300,22 @@ def test_no_line_is_labelled_tested_by_randomized_offers():
     assert not any("tested by randomized offers" in line for line in report["lines"])
 
 
+def test_offer_estimates_say_they_are_descriptive_and_complete_case():
+    """The review of A19: every potential outcome 1 (a zero effect) but only the variant's draws matured gives an
+    effect of 10 with the interval [10, 10]. The estimate stays (owner-authorized), and it and every subgroup say what
+    they are: descriptive, complete-case, a fixed-n approximate interval."""
+
+    propensities = {"none": 0.8, "extra_worked_example": 0.1, "extra_question": 0.1}
+    rows = [DR.OfferOutcome("extra_worked_example", propensities, 1.0, level_band="50_80") for _ in range(20)]
+    rows += [DR.OfferOutcome("none", propensities, None, level_band="50_80") for _ in range(160)]
+    effect = DR.offer_effect(rows, "extra_worked_example")
+    assert effect["effect"] == pytest.approx(10.0) and effect["ci95"] == pytest.approx([10.0, 10.0])
+    kinds = [effect["estimate_kind"], *(v["estimate_kind"] for v in effect["by_dose_taken"].values()),
+             *(v["estimate_kind"] for v in effect["by_level_band"].values())]
+    assert set(kinds) == {DR.OFFER_ESTIMATE_KIND}
+    assert "descriptive" in DR.OFFER_ESTIMATE_KIND and "complete-case" in DR.OFFER_ESTIMATE_KIND
+
+
 def test_recommendations_never_act(tmp_path, monkeypatch):
     """No line changes a switch, the dose arm's base policy or any offer; no model is called."""
 

@@ -19,10 +19,11 @@ import numpy as np
 CLIP = (0.005, 0.995)
 LOG_LOSS_BOUND = math.log(1.0 / CLIP[0])  # ≈ 5.30
 ALPHA = 0.05
-#: The confidence sequence's method and its pre-registered grid (amendment A19; :func:`confidence_sequence`): the
-#: normal mixture's ρ on a fixed geometric grid, 10⁻³ to about 4.2·10³ in steps of 4, equal weights. A local choice
-#: (not a published default), fixed before any data: its top covers about 150 rows at the log-loss half-range bound
-#: (5.30² · 150 ≈ 4.2·10³), its bottom a variance process of a few rows of nearly agreeing forecasts.
+#: The confidence sequence's method and its grid (amendment A19, adopted after the results; :func:`confidence_sequence`):
+#: the normal mixture's ρ on a fixed geometric grid, 10⁻³ to about 4.2·10³ in steps of 4, equal weights. A locally
+#: chosen grid (not a published default), motivated by the variance scales expected (its top about 150 rows at the
+#: log-loss half-range bound, 5.30² · 150 ≈ 4.2·10³; its bottom a few rows of nearly agreeing forecasts), and fixed
+#: before its evaluation and use. Any fixed positive grid is valid; the choice affects power only.
 SEQUENCE_VERSION = "normal_mixture_rho_grid_v1"
 RHO_GRID = tuple(1e-3 * 4.0 ** k for k in range(12))
 BOOTSTRAP_SAMPLES = 2000
@@ -70,17 +71,28 @@ def bootstrap_interval(values: Sequence[float], *, samples: int = BOOTSTRAP_SAMP
             "ci": [float(np.quantile(means, tail)), float(np.quantile(means, 1.0 - tail))]}
 
 
-def _log_mixture(s: np.ndarray | float, variance: np.ndarray | float) -> np.ndarray:
+#: The margin by which the mixture's log capital must exceed ``log(1/α)`` before a bracket end counts as rejecting:
+#: a bound, with a wide safety factor, on the float error of evaluating it (terms of order 10, double precision).
+REJECTION_MARGIN = 1e-9
+
+
+def _log_mixture(s: np.ndarray | float, variance: np.ndarray | float, scale: float = 1.0) -> np.ndarray:
     """``log M`` of the two-sided normal mixture over :data:`RHO_GRID` at sum ``s`` and variance process ``variance``:
     ``log Σ_k (1/K) sqrt(ρ_k/(V + ρ_k)) exp(s²/(2(V + ρ_k)))`` (Howard et al. 2021's normal mixture, mixed over a
-    fixed grid, still a nonnegative supermartingale under any conditional means)."""
+    fixed grid, still a nonnegative supermartingale under any conditional means). ``s`` and ``variance`` may be given
+    in units of ``scale`` (``s/c``, ``V/c²``), with ``ρ`` rescaled to match, so no square overflows; the sum over the
+    grid is a log-sum-exp. NaN in, NaN out: callers never read NaN as a rejection."""
 
-    rho = np.asarray(RHO_GRID)
+    log_rho = np.log(np.asarray(RHO_GRID)) - 2.0 * math.log(scale)
     s = np.asarray(s, dtype=float)[..., None]
     v = np.asarray(variance, dtype=float)[..., None]
-    terms = 0.5 * np.log(rho / (v + rho)) + s * s / (2.0 * (v + rho)) - math.log(len(rho))
-    top = terms.max(axis=-1)
-    return top + np.log(np.exp(terms - top[..., None]).sum(axis=-1))
+    with np.errstate(over="ignore", under="ignore", divide="ignore", invalid="ignore"):
+        denominator = v + np.exp(log_rho)
+        z = s / np.sqrt(2.0 * denominator)
+        terms = 0.5 * (log_rho - np.log(denominator)) + z * z - math.log(len(RHO_GRID))
+        top = np.max(terms, axis=-1)
+        safe = np.where(np.isfinite(top), top, 0.0)
+        return np.where(np.isfinite(top), safe + np.log(np.sum(np.exp(terms - safe[..., None]), axis=-1)), top)
 
 
 def _checked(differences: Sequence[float], ranges: Sequence[tuple[float, float]] | None,
@@ -102,6 +114,14 @@ def _checked(differences: Sequence[float], ranges: Sequence[tuple[float, float]]
     return values, lows, highs
 
 
+def _down(x: float, slack: float) -> float:
+    return math.nextafter(x - slack, -math.inf)
+
+
+def _up(x: float, slack: float) -> float:
+    return math.nextafter(x + slack, math.inf)
+
+
 def confidence_sequence(differences: Sequence[float], *, ranges: Sequence[tuple[float, float]] | None = None,
                         bound: float = LOG_LOSS_BOUND, alpha: float = ALPHA) -> dict[str, Any]:
     """An anytime-valid confidence sequence for the running average of the differences' conditional means,
@@ -113,38 +133,76 @@ def confidence_sequence(differences: Sequence[float], *, ranges: Sequence[tuple[
     (Robbins 1970; Howard, Ramdas, McAuliffe & Sekhon 2021, Ann. Statist. 49(2)) over the fixed grid
     :data:`RHO_GRID` is then a nonnegative supermartingale in ``S_n = Σ(X_i − μ_i)`` and ``V_n = Σ h_i²``, and Ville's
     inequality makes ``|S_n| < B(V_n)`` hold at every ``n`` at once with probability at least ``1 − α``, where
-    ``B`` solves :func:`_log_mixture` ``= log(1/α)``. The interval is ``mean ± B/n``: two-sided, at the current ``n``
-    only (no running intersection, since the target moves with ``n``), and ``B`` is bracketed by bisection and taken
-    at the bracket's rejecting end, the endpoints then rounded outward, so it is never narrower than the exact one.
+    ``B`` solves :func:`_log_mixture` ``= log(1/α)``. The interval is ``mean ± B/n``, intersected with the hull
+    ``[mean a_i, mean b_i]`` the running average always lies in: two-sided, at the current ``n`` only (no running
+    intersection, since the target moves with ``n``).
 
-    A row with a non-finite difference or range, or a difference outside its declared range, is refused
-    (``ValueError``): nothing is clipped. The interval depends on the rows only through ``Σ X_i`` and ``Σ h_i²``,
-    so their order does not change it; what the guarantee needs from the caller is that whether and when a row enters
-    does not depend on its outcome (callers' limits: amendment A19)."""
+    Numerically it fails closed: the sums are exact (``math.fsum``); the mixture is evaluated in units of the largest
+    range, in logs; a bracket end counts as rejecting only when its log capital exceeds ``log(1/α)`` by
+    :data:`REJECTION_MARGIN` (NaN never does); ``B`` is the rejecting end of a bisection; the endpoints are widened by
+    a bound on the remaining rounding. If no rejecting end can be certified the hull is returned with
+    ``certified: False``. A row with a non-finite difference or range, or a difference outside its declared range, is
+    refused (``ValueError``): nothing is clipped. The guarantee needs the caller's rows to enter in an order that does
+    not depend on their outcomes (the completed prefix, :func:`completed_prefix`)."""
 
     values, lows, highs = _checked(differences, ranges, bound)
     n = len(values)
     if n == 0:
-        return {"n": 0, "mean": None, "lower": None, "upper": None, "half_width": None, "method": SEQUENCE_VERSION}
-    variance = float(np.sum(((highs - lows) / 2.0) ** 2))
-    target = math.log(1.0 / alpha)
-    inside, outside = 0.0, max(1.0, math.sqrt(variance))
-    while float(_log_mixture(outside, variance)) < target:
-        inside, outside = outside, 2.0 * outside
-    for _ in range(200):
-        middle = 0.5 * (inside + outside)
-        if middle in (inside, outside):
-            break
-        if float(_log_mixture(middle, variance)) < target:
-            inside = middle
-        else:
-            outside = middle
-    mean = float(values.mean())
-    half = outside / n
-    lower = float(np.nextafter(mean - half, -np.inf))
-    upper = float(np.nextafter(mean + half, np.inf))
+        return {"n": 0, "mean": None, "lower": None, "upper": None, "half_width": None, "certified": None,
+                "method": SEQUENCE_VERSION}
+    mean = math.fsum(values.tolist()) / n
+    hull = (_down(math.fsum(lows.tolist()) / n, 0.0), _up(math.fsum(highs.tolist()) / n, 0.0))
+    scale = float(np.max(highs - lows)) / 2.0
+    lower, upper, certified = hull[0], hull[1], False
+    if scale > 0.0 and math.isfinite(scale):
+        variance = math.fsum((((highs - lows) / 2.0) / scale) ** 2)   # V / c²
+        target = math.log(1.0 / alpha) + REJECTION_MARGIN
+
+        def rejects(b: float) -> bool:
+            value = float(_log_mixture(b, variance, scale))
+            return value >= target  # False for NaN
+
+        inside, outside = 0.0, max(1.0, math.sqrt(variance))
+        for _ in range(2100):
+            if rejects(outside):
+                certified = True
+                break
+            inside, outside = outside, 2.0 * outside
+            if not math.isfinite(outside):
+                break
+        if certified:
+            for _ in range(200):
+                middle = 0.5 * (inside + outside)
+                if middle in (inside, outside):
+                    break
+                if rejects(middle):
+                    outside = middle
+                else:
+                    inside = middle
+            half = outside * scale / n
+            slack = 4.0 * math.ulp(max(abs(mean), half, 1e-300)) + 4.0 * half * np.finfo(float).eps
+            if math.isfinite(half):
+                lower, upper = max(_down(mean - half, slack), hull[0]), min(_up(mean + half, slack), hull[1])
+            else:
+                certified = False
+    elif scale == 0.0:
+        certified = True   # every row's value is known before it: the running average is the hull, exactly
     return {"n": n, "mean": mean, "lower": lower, "upper": upper, "half_width": (upper - lower) / 2.0,
-            "method": SEQUENCE_VERSION}
+            "certified": certified, "method": SEQUENCE_VERSION}
+
+
+def completed_prefix(records: Sequence[Any], unresolved: Sequence[tuple[str, str]]) -> tuple[list[Any], dict[str, Any]]:
+    """The records a sequence may read: those strictly before the first position whose outcome is not yet known, in
+    the ledger's order ``(created_at, attempt_id)`` (amendment A19). Cut before any split filters the records, so a
+    held or ungraded attempt stops every split's stream at its place whatever split it would join: rows that resolve
+    later cannot enter ahead of it, and which rows enter never depends on their outcomes. Returns the kept records and
+    ``{"cut_before", "withheld"}`` (the first unresolved position and how many scored records it holds back)."""
+
+    first = min(unresolved) if unresolved else None
+    if first is None:
+        return list(records), {"cut_before": None, "withheld": 0}
+    kept = [r for r in records if (r.created_at, r.attempt_id) < first]
+    return kept, {"cut_before": first[1], "withheld": len(records) - len(kept)}
 
 
 def verdict(sequence: Mapping[str, Any]) -> str:
@@ -319,6 +377,7 @@ __all__ = [
     "HELPING",
     "HURTING",
     "LOG_LOSS_BOUND",
+    "REJECTION_MARGIN",
     "RHO_GRID",
     "SEQUENCE_VERSION",
     "band_missed_flag",
@@ -326,6 +385,7 @@ __all__ = [
     "bootstrap_interval",
     "brier",
     "comparison_flag",
+    "completed_prefix",
     "confidence_sequence",
     "difference_terms",
     "differences",

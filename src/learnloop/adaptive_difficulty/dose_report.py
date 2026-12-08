@@ -24,8 +24,8 @@ dose arm's base policy (D21).
 * **Two estimates, kept apart**: the model's curves (every observation, confounded
   by struggle, labelled "what preceded better recall for you") and the
   randomized offers' effects with a fixed-n 95% interval (descriptive: amendment
-  A19 retired the "tested by randomized offers" label, since no anytime-valid
-  sequence reaches it at one learner's volume).
+  A19 retired the "tested by randomized offers" label: none of the anytime-valid
+  constructions evaluated reached it at one learner's volume of offers).
 * **Burden** and the **plain recommendation lines** from fixed templates.
 """
 
@@ -53,6 +53,9 @@ KIND_NAMES = {
     "in_passage_question": "Questions while reading",
 }
 OBSERVATIONAL = "what preceded better recall for you"
+#: What the randomized offers' estimates are (amendment A19): every ``offer_effect`` row, subgroups included, says so.
+OFFER_ESTIMATE_KIND = ("descriptive: complete-case (only the draws whose cold outcome has matured, which need not be a "
+                       "random subset of the draws), with a fixed-n normal-approximation 95% interval; not anytime-valid")
 CANT_TELL = "can't tell yet"
 
 
@@ -170,9 +173,10 @@ class OfferOutcome:
 
 def offer_effect(outcomes: Sequence[OfferOutcome], variant: str) -> dict[str, Any]:
     """The offer's effect against ``none`` (Horvitz-Thompson with the logged propensities) and its fixed-n 95%
-    interval, moderated by the dose already taken and the level band: descriptive only. No anytime-valid claim is
-    made (amendment A19 retired "tested by randomized offers": no valid sequence reaches it at one learner's volume,
-    and the rows that mature first are not a random subset of the draws)."""
+    interval, moderated by the dose already taken and the level band: descriptive only, and every returned estimate
+    says so (:data:`OFFER_ESTIMATE_KIND`). It is complete-case: only matured draws enter, and which draws have matured
+    can depend on the arm and the outcome, so the estimate can be biased. Amendment A19 retired "tested by randomized
+    offers": none of the anytime-valid constructions evaluated reached it at one learner's volume of offers."""
 
     def contrast(rows: Sequence[OfferOutcome]) -> dict[str, Any]:
         terms = []
@@ -186,11 +190,12 @@ def offer_effect(outcomes: Sequence[OfferOutcome], variant: str) -> dict[str, An
                 term -= row.outcome / row.propensities["none"]
             terms.append(term)
         if len(terms) < 2:
-            return {"n": len(terms), "effect": None, "ci95": None}
+            return {"n": len(terms), "effect": None, "ci95": None, "estimate_kind": OFFER_ESTIMATE_KIND}
         values = np.array(terms)
         mean = float(values.mean())
         se = float(values.std(ddof=1) / math.sqrt(len(values)))
-        return {"n": len(terms), "effect": mean, "ci95": [mean - 1.96 * se, mean + 1.96 * se]}
+        return {"n": len(terms), "effect": mean, "ci95": [mean - 1.96 * se, mean + 1.96 * se],
+                "estimate_kind": OFFER_ESTIMATE_KIND}
 
     result = contrast(outcomes)
     result["by_dose_taken"] = {str(d): contrast([o for o in outcomes if min(o.dose_taken, 2) == d]) for d in (0, 1, 2)}
@@ -412,6 +417,7 @@ __all__ = [
     "DOSE_REPORT_VERSION",
     "KIND_NAMES",
     "OBSERVATIONAL",
+    "OFFER_ESTIMATE_KIND",
     "OfferOutcome",
     "analyse",
     "coefficient_draws",

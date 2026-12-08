@@ -148,16 +148,17 @@ HISTORY_COMPARATORS = ("mastery_ekf", "lo_general+composite", "llm_v3:llm")
 #: (the hierarchical prior), never from an older version's slope; ``learnloop ad forecast-audit
 #: --mode prior-sweep`` reports how the slopes move with the prior's strength.
 SLOPE_PRIOR = {"intercept": (0.0, 1.0), "slope": (1.0, 0.5)}
+#: What the forecast audit's paired interval is (amendment A19): descriptive, on the resolved presentations only.
+PAIRED_INTERVAL_KIND = "descriptive: complete-case, computed once on the resolved presentations; not anytime-valid"
+
+
 def _paired(left: Mapping[str, tuple[float, float]], right: Mapping[str, tuple[float, float]]) -> dict[str, Any]:
     """The mean paired log-loss difference ``left - right`` (below zero, ``left`` scores better) on the keys
-    both hold (each ``(p, y)``, the same outcome), with AD's anytime-valid confidence sequence for the running average
-    of the conditional differences (``monitoring.confidence_sequence`` over each difference's predictable range, §8.3
-    ``[choe2023]``; amendment A19); an interval covering zero is never read as "no difference". The rows are the
-    presentations resolved so far, in presentation order (ids are minted at creation); the interval does not depend
-    on their order, and it is valid while whether and when a presentation resolves does not depend on its outcome
-    (a presentation never answered is left out under that assumption). Its endpoints are rounded outward."""
-
-    import math
+    both hold (each ``(p, y)``, the same outcome), with a descriptive interval: the normal-mixture interval
+    (``monitoring.confidence_sequence``) computed once on the presentations resolved so far. It is complete-case (a
+    presentation never answered or excluded is left out) and makes no anytime-valid claim: which presentations
+    resolve can depend on their outcomes, and a strict completed prefix would freeze at the first unanswered one
+    (amendment A19). An interval covering zero is never read as "no difference"; its endpoints are rounded outward."""
 
     from learnloop.adaptive_difficulty import monitoring as MON
 
@@ -169,6 +170,7 @@ def _paired(left: Mapping[str, tuple[float, float]], right: Mapping[str, tuple[f
     sequence = MON.confidence_sequence([value for value, _range in terms], ranges=[rng for _value, rng in terms])
     out["mean"] = round(float(sequence["mean"]), 6)
     out["interval"] = [math.floor(float(sequence["lower"]) * 1e6) / 1e6, math.ceil(float(sequence["upper"]) * 1e6) / 1e6]
+    out["interval_kind"] = PAIRED_INTERVAL_KIND
     return out
 
 
