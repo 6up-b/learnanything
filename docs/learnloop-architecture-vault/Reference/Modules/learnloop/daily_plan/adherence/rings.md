@@ -47,35 +47,44 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/adherence/rings.py](../../../../../../../src/learnloop/daily_plan/adherence/rings.py) |
-| Source lines | 253 |
+| Source lines | 345 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/adherence/_package|learnloop.daily_plan.adherence]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `compute_daily_rings(connection: sqlite3.Connection, today: date | datetime | str, *, planned_recall_target: int=DEFAULT_RECALL_TARGET) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/daily_plan/adherence/rings.py), line 38) — Compute the 3-arc Calm Daily Rings for ``today`` (display-only, zero evidence writes).
-- `compute_28d_trends(connection: sqlite3.Connection, today: date | datetime | str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/daily_plan/adherence/rings.py), line 123) — Compute 28-day rolling capability trend arrows strictly from Tier-1 attempt history.
+- `reading_seconds_on(connection: sqlite3.Connection, day_str: str) -> int` ([source](../../../../../../../src/learnloop/daily_plan/adherence/rings.py), line 55) — Active seconds of the Reader visits that closed on ``day_str``: each ``reader_view_closed`` event carries its visit's ``active_seconds`` (the Reader's visit clock, ``screens/reader/visitClock.ts``), the same number the router's activity clock reads.
+- `synthesis_counts(connection: sqlite3.Connection, day_str: str, *, reading_seconds: int | None=None) -> dict[str, int]` ([source](../../../../../../../src/learnloop/daily_plan/adherence/rings.py), line 76) — What the learner made or read on ``day_str``, per kind in ``SYNTHESIS_SOURCES``.
+- `compute_daily_rings(connection: sqlite3.Connection, today: date | datetime | str, *, planned_recall_target: int=DEFAULT_RECALL_TARGET) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/daily_plan/adherence/rings.py), line 135) — Compute the 3-arc Calm Daily Rings for ``today`` (display-only, zero evidence writes).
+- `compute_28d_trends(connection: sqlite3.Connection, today: date | datetime | str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/daily_plan/adherence/rings.py), line 211) — Compute 28-day rolling capability trend arrows strictly from Tier-1 attempt history.
 
 ### Module constants
 
-- `DEFAULT_RECALL_TARGET` ([src/learnloop/daily_plan/adherence/rings.py](../../../../../../../src/learnloop/daily_plan/adherence/rings.py), line 16)
-- `TREND_DELTA_THRESHOLD` ([src/learnloop/daily_plan/adherence/rings.py](../../../../../../../src/learnloop/daily_plan/adherence/rings.py), line 17)
+- `DEFAULT_RECALL_TARGET` ([src/learnloop/daily_plan/adherence/rings.py](../../../../../../../src/learnloop/daily_plan/adherence/rings.py), line 19)
+- `TREND_DELTA_THRESHOLD` ([src/learnloop/daily_plan/adherence/rings.py](../../../../../../../src/learnloop/daily_plan/adherence/rings.py), line 20)
+- `READING_MINUTES_TO_CLOSE` ([src/learnloop/daily_plan/adherence/rings.py](../../../../../../../src/learnloop/daily_plan/adherence/rings.py), line 23)
+- `SYNTHESIS_SOURCES` ([src/learnloop/daily_plan/adherence/rings.py](../../../../../../../src/learnloop/daily_plan/adherence/rings.py), line 25)
 
 ### Explicit exports
 
 `__all__` declares:
 
 - `DEFAULT_RECALL_TARGET`
+- `READING_MINUTES_TO_CLOSE`
+- `SYNTHESIS_SOURCES`
 - `TREND_DELTA_THRESHOLD`
 - `compute_28d_trends`
 - `compute_daily_rings`
+- `reading_seconds_on`
+- `synthesis_counts`
 
 ## Internal implementation anchors
 
-- `_coerce_day(value: date | datetime | str) -> date` ([source](../../../../../../../src/learnloop/daily_plan/adherence/rings.py), line 20)
-- `_table_exists(connection: sqlite3.Connection, table: str) -> bool` ([source](../../../../../../../src/learnloop/daily_plan/adherence/rings.py), line 28)
-- `_arrow(direction: str) -> str` ([source](../../../../../../../src/learnloop/daily_plan/adherence/rings.py), line 119)
+- `_coerce_day(value: date | datetime | str) -> date` ([source](../../../../../../../src/learnloop/daily_plan/adherence/rings.py), line 28)
+- `_table_exists(connection: sqlite3.Connection, table: str) -> bool` ([source](../../../../../../../src/learnloop/daily_plan/adherence/rings.py), line 36)
+- `_count(connection: sqlite3.Connection, table: str, sql: str, day_str: str) -> int` ([source](../../../../../../../src/learnloop/daily_plan/adherence/rings.py), line 46) — ``sql``'s one count for ``day_str``, or 0 when ``table`` is absent (an older vault).
+- `_arrow(direction: str) -> str` ([source](../../../../../../../src/learnloop/daily_plan/adherence/rings.py), line 207)
 
 ## Who imports or calls it
 
@@ -93,7 +102,7 @@ No internal Python dependency was found by static analysis.
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `datetime`, `sqlite3`, `typing`
+- Standard library: `__future__`, `datetime`, `json`, `sqlite3`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -109,6 +118,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_daily_rings_reading_synthesis.py](../../../../../../../tests/test_daily_rings_reading_synthesis.py) — direct import
+  - `test_a_section_pass_still_closes_it_and_sources_keep_their_order`
+  - `test_a_vault_without_any_of_the_tables_still_answers`
+  - `test_an_erase_is_not_ink_written`
+  - `test_nothing_today_leaves_the_ring_open_with_no_sources`
 - [tests/test_wb3_adherence_and_practice.py](../../../../../../../tests/test_wb3_adherence_and_practice.py) — direct import
   - `test_three_arc_rings_and_28d_tier1_trends`
 

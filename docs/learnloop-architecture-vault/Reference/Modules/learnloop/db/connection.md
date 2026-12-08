@@ -549,6 +549,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_coordinated_migrations.py](../../../../../../tests/test_coordinated_migrations.py) — direct import
 - [tests/test_daily_plan_owner_decisions.py](../../../../../../tests/test_daily_plan_owner_decisions.py) — direct import
   - `test_migration_180_widens_the_field_serving_origins_and_keeps_its_rows`
+- [tests/test_daily_rings_reading_synthesis.py](../../../../../../tests/test_daily_rings_reading_synthesis.py) — direct import
+  - `test_an_erase_is_not_ink_written`
 - [tests/test_data_capture_landing_review.py](../../../../../../tests/test_data_capture_landing_review.py) — direct import
   - `test_f1_the_read_is_read_only_under_a_read_only_repository`
 - [tests/test_data_capture_phone.py](../../../../../../tests/test_data_capture_phone.py) — direct import

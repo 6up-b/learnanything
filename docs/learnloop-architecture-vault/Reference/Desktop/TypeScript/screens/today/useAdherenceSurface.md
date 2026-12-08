@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/useAdherenceSurface.ts](../../../../../../../apps/learnloop-tauri/src/screens/today/useAdherenceSurface.ts) |
-| Source lines | 461 |
+| Source lines | 475 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -54,94 +54,105 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface AdherenceLaunchSurface` — interface, line 19
-- `export interface PracticeDeferralResult` — interface, line 33
-- `export function parseHumaneStreak(raw: unknown): HumaneStreakData | null` — function, line 122
-- `export function parseLaunchSurface(raw: unknown): AdherenceLaunchSurface | null` — function, line 217
-- `export function parseWrapUpSummary(raw: unknown): WrapUpSummaryData | null` — function, line 243
-- `export function parseDeferralResult(raw: unknown): PracticeDeferralResult` — function, line 284
-- `export function parseReturnBridge(raw: unknown): ReturnBridgeInfo | null` — function, line 296
-- `export function parseMotivationAnchor(raw: unknown): MotivationAnchorData | null` — function, line 311
-- `export function useAdherenceSurface(` — function, line 330
+- `export interface AdherenceLaunchSurface` — interface, line 21
+- `export interface PracticeDeferralResult` — interface, line 35
+- `export function parseHumaneStreak(raw: unknown): HumaneStreakData | null` — function, line 136
+- `export function parseLaunchSurface(raw: unknown): AdherenceLaunchSurface | null` — function, line 231
+- `export function parseWrapUpSummary(raw: unknown): WrapUpSummaryData | null` — function, line 257
+- `export function parseDeferralResult(raw: unknown): PracticeDeferralResult` — function, line 298
+- `export function parseReturnBridge(raw: unknown): ReturnBridgeInfo | null` — function, line 310
+- `export function parseMotivationAnchor(raw: unknown): MotivationAnchorData | null` — function, line 325
+- `export function useAdherenceSurface(` — function, line 344
 
 ## Internal implementation anchors
 
-- `type AnyRecord = Record<string, unknown>` — type, line 41
-- `function asRecord(value: unknown): AnyRecord | null` — function, line 43
-- `function pick<T = unknown>(obj: AnyRecord, camel: string, snake?: string): T | undefined` — function, line 47
-- `function asString(value: unknown): string | null` — function, line 53
-- `function asNumber(value: unknown, fallback = 0): number` — function, line 57
-- `function asNullableNumber(value: unknown): number | null` — function, line 61
-- `function asBool(value: unknown, fallback = false): boolean` — function, line 65
-- `function parseRingMetric(raw: unknown, fallbackLabel: string): RingMetric | null` — function, line 69
-- `const obj = asRecord(raw)` — const, line 70
-- `function parseRings(raw: unknown): DailyRingsData | null` — function, line 81
-- `const obj = asRecord(raw)` — const, line 82
-- `const nested = asRecord(obj.rings)` — const, line 84
-- `const showUp = parseRingMetric(pick(nested, "showUp", "show_up"), "Show Up")` — const, line 86
-- `const activeRecall = parseRingMetric(pick(nested, "activeRecall", "active_recall"), "Active Recall")` — const, line 87
-- `const readingSynthesis = parseRingMetric( pick(nested, "readingSynthesis", "reading_synthesis"), "Reading & Synthesis" )` — const, line 88
-- `function parseRhythmDots(raw: unknown): RhythmDot[]` — function, line 100
-- `const dots: RhythmDot[] = []` — const, line 102
-- `const obj = asRecord(entry)` — const, line 104
-- `const day = asString(obj.day)` — const, line 106
-- `const status = asString(obj.status)` — const, line 107
-- `const normalizedStatus: RhythmDot["status"] = status === "active" || status === "paused" || status === "missed" || status === "today_open" ? status : "missed"` — const, line 109
-- `const obj = asRecord(raw)` — const, line 123
-- `const today = asString(obj.today)` — const, line 125
-- `function parseDirection(raw: unknown): "up" | "down" | "steady" | "insufficient_data"` — function, line 140
-- `function parseTrends28d(raw: unknown): Trends28dData | null` — function, line 146
-- `const obj = asRecord(raw)` — const, line 147
-- `const fluency = asRecord(pick(obj, "coldCheckFluency", "cold_check_fluency"))` — const, line 149
-- `const rhythm = asRecord(pick(obj, "practiceRhythm", "practice_rhythm"))` — const, line 150
-- `function parseIgnitionStep(raw: unknown): IgnitionStepData | null` — function, line 170
-- `const obj = asRecord(raw)` — const, line 171
-- `const rawKind = asString(obj.kind)` — const, line 173
-- `const kind: IgnitionStepData["kind"] = rawKind === "plan_next" || rawKind === "desk_resume" || rawKind === "quick_reflection" ? rawKind : "quick_reflection"` — const, line 174
-- `function parseFreshStart(raw: unknown): FreshStartData | null` — function, line 189
-- `const obj = asRecord(raw)` — const, line 190
-- `function parseEvergreenRevisit(raw: unknown): EvergreenRevisitData | null` — function, line 199
-- `const obj = asRecord(raw)` — const, line 200
-- `const excerpt = asString(obj.excerpt)` — const, line 202
-- `const rawKind = asString(obj.kind)` — const, line 204
-- `const obj = asRecord(raw)` — const, line 218
-- `const rings = parseRings(obj.rings)` — const, line 221
-- `const streak = parseHumaneStreak(obj.streak)` — const, line 222
-- `const ignitionStep = parseIgnitionStep(pick(obj, "ignitionStep", "ignition_step"))` — const, line 223
-- `const rawSource = asString(pick(obj, "headlineSource", "headline_source"))` — const, line 225
-- `const headlineSource: AdherenceLaunchSurface["headlineSource"] = rawSource === "cliffhanger" || rawSource === "active_desk" ? rawSource : "default"` — const, line 226
-- `const obj = asRecord(raw)` — const, line 244
-- `const contextLine = asString(pick(obj, "contextLine", "context_line"))` — const, line 246
-- `const rawReceipts = pick<unknown[]>(obj, "peakReceipts", "peak_receipts")` — const, line 248
-- `const peakReceipts: PeakReceipt[] = []` — const, line 249
-- `const rec = asRecord(item)` — const, line 252
-- `const attemptId = asString(pick(rec, "attemptId", "attempt_id"))` — const, line 254
-- `const practiceItemId = asString(pick(rec, "practiceItemId", "practice_item_id"))` — const, line 255
-- `const label = asString(rec.label)` — const, line 256
-- `const receiptId = asString(pick(rec, "receiptId", "receipt_id")) ?? attemptId` — const, line 258
-- `const latest = asRecord(pick(obj, "latestCliffhanger", "latest_cliffhanger"))` — const, line 270
-- `const latestText = latest ? asString(latest.text) : null` — const, line 271
-- `const obj = asRecord(raw) ??` — const, line 285
-- `const deferCountInRun = asNumber(pick(obj, "deferCountInRun", "defer_count_in_run"), 1)` — const, line 286
-- `const obj = asRecord(raw)` — const, line 297
-- `const bridge = asRecord(pick(obj, "returnBridge", "return_bridge")) ?? (obj.available !== undefined ? obj : null)` — const, line 299
-- `const obj = asRecord(raw)` — const, line 312
-- `const anchor = asRecord(obj.anchor) ?? (obj.originSummary || obj.origin_summary ? obj : null)` — const, line 315
-- `const practiceItemId = asString(pick(anchor, "practiceItemId", "practice_item_id"))` — const, line 317
-- `const originSummary = asString(pick(anchor, "originSummary", "origin_summary"))` — const, line 318
-- `const loadSurface = useCallback(async ()` — const, line 341
-- `const raw = await api.adherenceLaunchSurface(` — const, line 344
-- `const parsed = parseLaunchSurface(raw)` — const, line 345
-- `let cancelled = false` — let, line 358
-- `const togglePauseDay = useCallback( async (day: string, action: "pause" | "cancel", reason: PauseReason)` — const, line 372
-- `const raw = await api.adherenceSetPauseDay(` — const, line 377
-- `const obj = asRecord(raw)` — const, line 378
-- `const nextStreak = obj ? parseHumaneStreak(obj.streak) : null` — const, line 379
-- `const loadWrapUp = useCallback(async (sessionId?: string | null): Promise<WrapUpSummaryData | null>` — const, line 408
-- `const raw = await api.adherenceWrapUpSummary(` — const, line 411
-- `const parsed = parseWrapUpSummary(raw)` — const, line 412
-- `const saveCliffhanger = useCallback( async ( text: string, opts?:` — const, line 420
-- `const clearWrapUp = useCallback(()` — const, line 449
+- `type DailyRingsData, type HumaneStreakData, type PauseReason, type RhythmDot, type RingMetric, type SynthesisSource, type Trends28dData } from "./CalmDailyRings"` — type, line 8
+- `type HumaneStreakData, type PauseReason, type RhythmDot, type RingMetric, type SynthesisSource, type Trends28dData } from "./CalmDailyRings"` — type, line 9
+- `type PauseReason, type RhythmDot, type RingMetric, type SynthesisSource, type Trends28dData } from "./CalmDailyRings"` — type, line 10
+- `type RhythmDot, type RingMetric, type SynthesisSource, type Trends28dData } from "./CalmDailyRings"` — type, line 11
+- `type RingMetric, type SynthesisSource, type Trends28dData } from "./CalmDailyRings"` — type, line 12
+- `type SynthesisSource, type Trends28dData } from "./CalmDailyRings"` — type, line 13
+- `type Trends28dData } from "./CalmDailyRings"` — type, line 14
+- `type AnyRecord = Record<string, unknown>` — type, line 43
+- `function asRecord(value: unknown): AnyRecord | null` — function, line 45
+- `function pick<T = unknown>(obj: AnyRecord, camel: string, snake?: string): T | undefined` — function, line 49
+- `function asString(value: unknown): string | null` — function, line 55
+- `function asNumber(value: unknown, fallback = 0): number` — function, line 59
+- `function asNullableNumber(value: unknown): number | null` — function, line 63
+- `function asBool(value: unknown, fallback = false): boolean` — function, line 67
+- `function parseSynthesisSources(raw: unknown): SynthesisSource[]` — function, line 71
+- `function parseRingMetric(raw: unknown, fallbackLabel: string): RingMetric | null` — function, line 76
+- `const obj = asRecord(raw)` — const, line 77
+- `const metric: RingMetric =` — const, line 79
+- `const readingMinutes = asNullableNumber(pick(obj, "readingMinutes", "reading_minutes"))` — const, line 88
+- `const toClose = asNullableNumber(pick(obj, "readingMinutesToClose", "reading_minutes_to_close"))` — const, line 90
+- `function parseRings(raw: unknown): DailyRingsData | null` — function, line 95
+- `const obj = asRecord(raw)` — const, line 96
+- `const nested = asRecord(obj.rings)` — const, line 98
+- `const showUp = parseRingMetric(pick(nested, "showUp", "show_up"), "Show Up")` — const, line 100
+- `const activeRecall = parseRingMetric(pick(nested, "activeRecall", "active_recall"), "Active Recall")` — const, line 101
+- `const readingSynthesis = parseRingMetric( pick(nested, "readingSynthesis", "reading_synthesis"), "Reading & Synthesis" )` — const, line 102
+- `function parseRhythmDots(raw: unknown): RhythmDot[]` — function, line 114
+- `const dots: RhythmDot[] = []` — const, line 116
+- `const obj = asRecord(entry)` — const, line 118
+- `const day = asString(obj.day)` — const, line 120
+- `const status = asString(obj.status)` — const, line 121
+- `const normalizedStatus: RhythmDot["status"] = status === "active" || status === "paused" || status === "missed" || status === "today_open" ? status : "missed"` — const, line 123
+- `const obj = asRecord(raw)` — const, line 137
+- `const today = asString(obj.today)` — const, line 139
+- `function parseDirection(raw: unknown): "up" | "down" | "steady" | "insufficient_data"` — function, line 154
+- `function parseTrends28d(raw: unknown): Trends28dData | null` — function, line 160
+- `const obj = asRecord(raw)` — const, line 161
+- `const fluency = asRecord(pick(obj, "coldCheckFluency", "cold_check_fluency"))` — const, line 163
+- `const rhythm = asRecord(pick(obj, "practiceRhythm", "practice_rhythm"))` — const, line 164
+- `function parseIgnitionStep(raw: unknown): IgnitionStepData | null` — function, line 184
+- `const obj = asRecord(raw)` — const, line 185
+- `const rawKind = asString(obj.kind)` — const, line 187
+- `const kind: IgnitionStepData["kind"] = rawKind === "plan_next" || rawKind === "desk_resume" || rawKind === "quick_reflection" ? rawKind : "quick_reflection"` — const, line 188
+- `function parseFreshStart(raw: unknown): FreshStartData | null` — function, line 203
+- `const obj = asRecord(raw)` — const, line 204
+- `function parseEvergreenRevisit(raw: unknown): EvergreenRevisitData | null` — function, line 213
+- `const obj = asRecord(raw)` — const, line 214
+- `const excerpt = asString(obj.excerpt)` — const, line 216
+- `const rawKind = asString(obj.kind)` — const, line 218
+- `const obj = asRecord(raw)` — const, line 232
+- `const rings = parseRings(obj.rings)` — const, line 235
+- `const streak = parseHumaneStreak(obj.streak)` — const, line 236
+- `const ignitionStep = parseIgnitionStep(pick(obj, "ignitionStep", "ignition_step"))` — const, line 237
+- `const rawSource = asString(pick(obj, "headlineSource", "headline_source"))` — const, line 239
+- `const headlineSource: AdherenceLaunchSurface["headlineSource"] = rawSource === "cliffhanger" || rawSource === "active_desk" ? rawSource : "default"` — const, line 240
+- `const obj = asRecord(raw)` — const, line 258
+- `const contextLine = asString(pick(obj, "contextLine", "context_line"))` — const, line 260
+- `const rawReceipts = pick<unknown[]>(obj, "peakReceipts", "peak_receipts")` — const, line 262
+- `const peakReceipts: PeakReceipt[] = []` — const, line 263
+- `const rec = asRecord(item)` — const, line 266
+- `const attemptId = asString(pick(rec, "attemptId", "attempt_id"))` — const, line 268
+- `const practiceItemId = asString(pick(rec, "practiceItemId", "practice_item_id"))` — const, line 269
+- `const label = asString(rec.label)` — const, line 270
+- `const receiptId = asString(pick(rec, "receiptId", "receipt_id")) ?? attemptId` — const, line 272
+- `const latest = asRecord(pick(obj, "latestCliffhanger", "latest_cliffhanger"))` — const, line 284
+- `const latestText = latest ? asString(latest.text) : null` — const, line 285
+- `const obj = asRecord(raw) ??` — const, line 299
+- `const deferCountInRun = asNumber(pick(obj, "deferCountInRun", "defer_count_in_run"), 1)` — const, line 300
+- `const obj = asRecord(raw)` — const, line 311
+- `const bridge = asRecord(pick(obj, "returnBridge", "return_bridge")) ?? (obj.available !== undefined ? obj : null)` — const, line 313
+- `const obj = asRecord(raw)` — const, line 326
+- `const anchor = asRecord(obj.anchor) ?? (obj.originSummary || obj.origin_summary ? obj : null)` — const, line 329
+- `const practiceItemId = asString(pick(anchor, "practiceItemId", "practice_item_id"))` — const, line 331
+- `const originSummary = asString(pick(anchor, "originSummary", "origin_summary"))` — const, line 332
+- `const loadSurface = useCallback(async ()` — const, line 355
+- `const raw = await api.adherenceLaunchSurface(` — const, line 358
+- `const parsed = parseLaunchSurface(raw)` — const, line 359
+- `let cancelled = false` — let, line 372
+- `const togglePauseDay = useCallback( async (day: string, action: "pause" | "cancel", reason: PauseReason)` — const, line 386
+- `const raw = await api.adherenceSetPauseDay(` — const, line 391
+- `const obj = asRecord(raw)` — const, line 392
+- `const nextStreak = obj ? parseHumaneStreak(obj.streak) : null` — const, line 393
+- `const loadWrapUp = useCallback(async (sessionId?: string | null): Promise<WrapUpSummaryData | null>` — const, line 422
+- `const raw = await api.adherenceWrapUpSummary(` — const, line 425
+- `const parsed = parseWrapUpSummary(raw)` — const, line 426
+- `const saveCliffhanger = useCallback( async ( text: string, opts?:` — const, line 434
+- `const clearWrapUp = useCallback(()` — const, line 463
 
 ## Who imports or calls it
 
@@ -160,7 +171,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/api/client|src/api/client.ts]] — import-or-re-export; imports `api`
 - [[Reference/Desktop/TypeScript/screens/practice/FrictionReactionChips|src/screens/practice/FrictionReactionChips.tsx]] — import-or-re-export; imports `ReturnBridgeInfo`
 - [[Reference/Desktop/TypeScript/screens/practice/MotivationAnchorToggle|src/screens/practice/MotivationAnchorToggle.tsx]] — import-or-re-export; imports `MotivationAnchorData`
-- [[Reference/Desktop/TypeScript/screens/today/CalmDailyRings|src/screens/today/CalmDailyRings.tsx]] — import-or-re-export; imports `DailyRingsData`, `HumaneStreakData`, `PauseReason`, `RhythmDot`, `RingMetric`, `Trends28dData`
+- [[Reference/Desktop/TypeScript/screens/today/CalmDailyRings|src/screens/today/CalmDailyRings.tsx]] — import-or-re-export; imports `DailyRingsData`, `HumaneStreakData`, `PauseReason`, `RhythmDot`, `RingMetric`, `SYNTHESIS_SOURCES`, `SynthesisSource`, `Trends28dData`
 - [[Reference/Desktop/TypeScript/screens/today/IgnitionLaunchCard|src/screens/today/IgnitionLaunchCard.tsx]] — import-or-re-export; imports `FreshStartData`, `IgnitionStepData`
 - [[Reference/Desktop/TypeScript/screens/today/ZeroSighWrapUp|src/screens/today/ZeroSighWrapUp.tsx]] — import-or-re-export; imports `EvergreenRevisitData`, `PeakReceipt`, `WrapUpSummaryData`
 

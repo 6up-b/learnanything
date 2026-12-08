@@ -20,6 +20,7 @@ source_paths:
   - "src/learnloop/algorithm_versions.py"
   - "src/learnloop/companion/hunch.py"
   - "src/learnloop/companion/search.py"
+  - "src/learnloop/daily_plan/adherence/rings.py"
   - "src/learnloop/db/stores/learner_gaps.py"
   - "src/learnloop/db/stores/pad_reads.py"
   - "src/learnloop/db/stores/pads.py"

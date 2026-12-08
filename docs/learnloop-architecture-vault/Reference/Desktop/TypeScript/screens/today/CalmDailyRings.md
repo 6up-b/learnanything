@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/CalmDailyRings.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/CalmDailyRings.tsx) |
-| Source lines | 306 |
+| Source lines | 426 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -54,26 +54,43 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export type PauseReason = "rest" | "travel" | "crunch" | "other"` — type, line 6
-- `export interface RingMetric` — interface, line 8
-- `export interface DailyRingsData` — interface, line 16
-- `export interface RhythmDot` — interface, line 26
-- `export interface HumaneStreakData` — interface, line 32
-- `export interface Trends28dData` — interface, line 44
-- `export function CalmDailyRings(` — function, line 122
+- `export type PauseReason = "rest" | "travel" | "crunch" | "other"` — type, line 10
+- `export type SynthesisSource = "pad" | "ink" | "note" | "teach_back" | "reading_time" | "section"` — type, line 13
+- `export const SYNTHESIS_SOURCES: readonly SynthesisSource[] = ["pad", "ink", "note", "teach_back", "reading_time", "section"]` — const, line 14
+- `export interface RingMetric` — interface, line 16
+- `export interface DailyRingsData` — interface, line 28
+- `export interface RhythmDot` — interface, line 38
+- `export interface HumaneStreakData` — interface, line 44
+- `export interface Trends28dData` — interface, line 56
+- `export function synthesisClosedLine(ring: RingMetric): string` — function, line 104
+- `export function synthesisHint(ring: RingMetric): string` — function, line 110
+- `export function CalmDailyRings(` — function, line 210
 
 ## Internal implementation anchors
 
-- `interface CalmDailyRingsProps` — interface, line 61
-- `function RingArc(` — function, line 69
-- `const clamped = Math.max(0, Math.min(1, progress))` — const, line 84
-- `const circumference = 2 * Math.PI * radius` — const, line 85
-- `const dashOffset = circumference * (1 - clamped)` — const, line 86
-- `const PAUSE_REASONS:` — const, line 115
-- `const isPaused = dot.status === "paused"` — const, line 271
-- `const isActive = dot.status === "active"` — const, line 272
-- `const isOpen = dot.status === "today_open"` — const, line 273
-- `const title = isPaused ? `$` — const, line 274
+- `interface CalmDailyRingsProps` — interface, line 73
+- `const DEFAULT_READING_MINUTES = 5` — const, line 84
+- `function sourcePhrase(source: SynthesisSource, ring: RingMetric): string` — function, line 86
+- `const phrases = (ring.sources ?? []).map((source)` — const, line 105
+- `const toClose = ring.readingMinutesToClose ?? DEFAULT_READING_MINUTES` — const, line 111
+- `const read = ring.readingMinutes ?? 0` — const, line 112
+- `const left = Math.max(1, Math.ceil(toClose - read))` — const, line 113
+- `function shownClosed(closed: boolean, motion: RingMotion, phase: RingPhase): boolean` — function, line 118
+- `function RingArc(` — function, line 122
+- `const circumference = 2 * Math.PI * radius` — const, line 139
+- `const shown = motion.moving && phase === "from" ? motion.from : motion.to` — const, line 140
+- `const dashOffset = circumference * (1 - Math.max(0, Math.min(1, shown)))` — const, line 141
+- `const running = motion.moving && phase !== "from"` — const, line 142
+- `const arcStyle: CSSProperties =` — const, line 143
+- `const hintButton: CSSProperties =` — const, line 192
+- `const PAUSE_REASONS:` — const, line 203
+- `const showUpClosed = shownClosed(showUp.closed, motion.showUp, phase)` — const, line 225
+- `const recallClosed = shownClosed(activeRecall.closed, motion.activeRecall, phase)` — const, line 226
+- `const synthesisClosed = shownClosed(readingSynthesis.closed, motion.readingSynthesis, phase)` — const, line 227
+- `const isPaused = dot.status === "paused"` — const, line 391
+- `const isActive = dot.status === "active"` — const, line 392
+- `const isOpen = dot.status === "today_open"` — const, line 393
+- `const title = isPaused ? `$` — const, line 394
 
 ## Who imports or calls it
 
@@ -82,13 +99,14 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - [[Reference/Desktop/TypeScript/screens/TodayScreen|src/screens/TodayScreen.tsx]] — import-or-re-export: `CalmDailyRings`; references `CalmDailyRings`
 - [[Reference/Desktop/TypeScript/screens/today/TodayPlace|src/screens/today/TodayPlace.tsx]] — import-or-re-export: `CalmDailyRings`; references `CalmDailyRings`
-- [[Reference/Desktop/TypeScript/screens/today/useAdherenceSurface|src/screens/today/useAdherenceSurface.ts]] — import-or-re-export: `DailyRingsData`, `HumaneStreakData`, `PauseReason`, `RhythmDot`, `RingMetric`, `Trends28dData`; references `DailyRingsData`, `HumaneStreakData`, `PauseReason`, `RhythmDot`, `RingMetric`, `Trends28dData`
+- [[Reference/Desktop/TypeScript/screens/today/useAdherenceSurface|src/screens/today/useAdherenceSurface.ts]] — import-or-re-export: `DailyRingsData`, `HumaneStreakData`, `PauseReason`, `RhythmDot`, `RingMetric`, `SYNTHESIS_SOURCES`, `SynthesisSource`, `Trends28dData`; references `DailyRingsData`, `HumaneStreakData`, `PauseReason`, `RhythmDot`, `RingMetric`, `SYNTHESIS_SOURCES`, `SynthesisSource`, `Trends28dData`
 
 ## Dependencies
 
 ### Desktop source modules
 
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`
+- [[Reference/Desktop/TypeScript/screens/today/ringMotion|src/screens/today/ringMotion.ts]] — import-or-re-export; imports `RING_EASING`, `RING_MOTION_MS`, `RingMotion`, `RingPhase`, `useRingMotion`
 
 ### Assets, platform, and third-party dependencies
 
@@ -104,7 +122,9 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 ## Tests that define behavior
 
+- [apps/learnloop-tauri/src/screens/today/CalmDailyRingsMotion.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/CalmDailyRingsMotion.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/today/CalmDailyRings.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/CalmDailyRings.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [tests/test_daily_rings_reading_synthesis.py](../../../../../../../tests/test_daily_rings_reading_synthesis.py) — cross-boundary name contract: references uniquely owned exported name `SYNTHESIS_SOURCES`; it does **not** directly execute this source module.
 
 ## Modification guidance
 
