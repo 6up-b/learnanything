@@ -34,6 +34,11 @@ from learnloop.vault.repository import vault_repository
 
 from tests.helpers import NOW
 from tests.sim_probe_validation_helpers import _vault_with_confusable, run_records
+import pytest
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
+
+#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
+pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 TAG = FACET_BELIEF_FIX_ALGORITHM_VERSION
 OLD = FIGURE_WAIT_ALGORITHM_VERSION

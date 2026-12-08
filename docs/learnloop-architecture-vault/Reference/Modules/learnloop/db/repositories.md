@@ -1859,6 +1859,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ingest_job_and_direct_inventory_key_windows_identically`
   - `test_inventory_window_checkpoint_that_no_longer_validates_is_discarded`
   - `test_synthesis_pass_checkpoint_that_no_longer_validates_is_discarded`
+- [tests/test_modelling_findings_ad_model.py](../../../../../../tests/test_modelling_findings_ad_model.py) — direct import
+  - `test_with_learned_coupling_off_the_coupling_landing_is_never_reached`
 - [tests/test_modelling_findings_evidence.py](../../../../../../tests/test_modelling_findings_evidence.py) — direct import
   - `test_18_a_schedule_refusal_receipt_carries_the_version_its_vault_writes`
   - `test_19_the_bayesian_surprise_is_the_mastery_updates_kl`

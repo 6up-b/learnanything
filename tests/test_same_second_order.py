@@ -45,6 +45,10 @@ from tests.rebuild_equivalence_helpers import ZERO, _mastery, _shadow_summary
 from tests.regrade_contract_replay_helpers import SIBLING_ITEM, _regrade, _self_graded_apply
 from tests.route_rules_in_grader_helpers import ITEM
 from tests.split_live_helpers import split_vault
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
+
+#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
+pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 AT, BEFORE = APPLICATION_ORDER_ALGORITHM_VERSION, UNTAKEN_EPISODE_END_ALGORITHM_VERSION
 #: One second: every attempt below is applied at it unless it says otherwise.

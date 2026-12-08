@@ -29,6 +29,7 @@ source_paths:
   - "tests/ad1_codex_rereview_fixes_helpers.py"
   - "tests/ad23_contract_helpers.py"
   - "tests/ad23_fakes.py"
+  - "tests/ad_coupling_off_golden_helpers.py"
   - "tests/ad_interface_helpers.py"
   - "tests/apply_write_ahead_helpers.py"
   - "tests/approach_map_fakes.py"
@@ -37,7 +38,6 @@ source_paths:
   - "tests/attempt_facts_helpers.py"
   - "tests/attempt_predicate_helpers.py"
   - "tests/capability_residual_helpers.py"
-  - "tests/causal_cold_outcomes_helpers.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/recall-coverage"
@@ -154,6 +154,7 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/ad1_codex_rereview_fixes_helpers.py`
 - `tests/ad23_contract_helpers.py`
 - `tests/ad23_fakes.py`
+- `tests/ad_coupling_off_golden_helpers.py`
 - `tests/ad_interface_helpers.py`
 - `tests/apply_write_ahead_helpers.py`
 - `tests/approach_map_fakes.py`
@@ -162,7 +163,6 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/attempt_facts_helpers.py`
 - `tests/attempt_predicate_helpers.py`
 - `tests/capability_residual_helpers.py`
-- `tests/causal_cold_outcomes_helpers.py`
 
 ## Extension and modification guidance
 

@@ -1243,9 +1243,9 @@ def successors_from(version: str) -> frozenset[str]:
     return frozenset(SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(version):])
 
 
-# The oldest tag a vault is opened at (ADR-019): one below it is refused at open until upgraded
-# (``learnloop.version_floor``). Moving the floor is this one line.
-OLDEST_SUPPORTED: str = FIGURE_WAIT_ALGORITHM_VERSION
+# The oldest tag a vault is opened at (ADR-019; mvp-0.58 until the second floor): one below it is refused at open
+# until upgraded (``learnloop.version_floor``, which names the route). Moving the floor is this line and a route hop.
+OLDEST_SUPPORTED: str = EXAM_STRATA_RETIRED_ALGORITHM_VERSION
 
 
 # Versions whose serving includes F2 placement (behind ``placement.enabled``).

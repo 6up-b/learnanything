@@ -25,6 +25,7 @@ source_paths:
   - "src/learnloop/goals/goal_projection.py"
   - "tests/ad1_codex_rereview_fixes_helpers.py"
   - "tests/ad23_fakes.py"
+  - "tests/ad_coupling_off_golden_helpers.py"
   - "tests/ad_interface_helpers.py"
   - "tests/apply_write_ahead_helpers.py"
   - "tests/approach_map_fakes.py"
@@ -34,7 +35,6 @@ source_paths:
   - "tests/attempt_predicate_helpers.py"
   - "tests/canonical_facet_helpers.py"
   - "tests/causal_cold_outcomes_helpers.py"
-  - "tests/causal_factor_deferral_helpers.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/evidence"
@@ -103,6 +103,7 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 
 - `tests/ad1_codex_rereview_fixes_helpers.py`
 - `tests/ad23_fakes.py`
+- `tests/ad_coupling_off_golden_helpers.py`
 - `tests/ad_interface_helpers.py`
 - `tests/apply_write_ahead_helpers.py`
 - `tests/approach_map_fakes.py`
@@ -112,7 +113,6 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/attempt_predicate_helpers.py`
 - `tests/canonical_facet_helpers.py`
 - `tests/causal_cold_outcomes_helpers.py`
-- `tests/causal_factor_deferral_helpers.py`
 
 ## Extension and modification guidance
 

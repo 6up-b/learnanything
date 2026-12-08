@@ -188,6 +188,21 @@ class Regression:
     total_strength: float = 0.0
 
 
+@dataclass
+class VirtualCoordinate:
+    """A not-yet-created topic coordinate (:meth:`Bank.virtual_after`): ``coef·s + mean + Σ_k loads[k]·e_k``, with
+    ``own`` and ``own0`` its own part's posterior and a-priori variance; a load of ``None`` is 1 (the own part)."""
+
+    coef: np.ndarray
+    mean: np.ndarray
+    own: np.ndarray
+    own0: np.ndarray
+    loads: dict[str, np.ndarray | None]
+
+    def unit_loads(self, B: int) -> dict[str, np.ndarray]:
+        return {k: (np.ones(B) if load is None else load) for k, load in self.loads.items()}
+
+
 class Structure:
     """The relatedness a bank reads when it creates a coordinate: none (the LO view, uniform sharing)."""
 
@@ -396,17 +411,28 @@ class Bank:
             return self.index[name]
         return self._append(name, np.full(self.B, prior[0]), np.full(self.B, prior[1]))
 
-    def _regressed(self, name: str, regression: Regression) -> int:
-        variance = (P.COLD_START_VARIANCE - self.split) / 2.0
+    def _regression_terms(self, regression: Regression, variance: np.ndarray
+                          ) -> tuple[list[int], np.ndarray | None, np.ndarray]:
+        """``(idx, coef, share)``: the regressors present now, their coefficients per row ``(B, len(idx))`` (``None``
+        when nothing is shared) and the coupled share. ``idx`` may repeat an index (two coupled LOs sharing a facet
+        list it once each); creating a coordinate and predicting it virtually both read a repeat as the sum of its
+        coefficients (modelling paper observation 7)."""
+
         idx = [self.index[r] for r in regression.regressors if r in self.index]
         raw = np.array([w for r, w in zip(regression.regressors, regression.raw, strict=True) if r in self.index], dtype=np.float64)
         share = (self.coupling ** 2) * min(1.0, float(regression.total_strength))
         if not idx or float(regression.total_strength) <= 0.0 or not np.any(share > 0):
-            return self._append(name, np.zeros(self.B), variance, topic=True)
+            return idx, None, share
         S0_rr = self.S0[:, idx][:, :, idx]
         q = np.einsum("i,bij,j->b", raw, S0_rr, raw)
         scale = np.where((q > 0) & (share > 0), np.sqrt(np.where(q > 0, share * variance / np.where(q > 0, q, 1.0), 0.0)), 0.0)
-        coef = scale[:, None] * raw[None, :]
+        return idx, scale[:, None] * raw[None, :], share
+
+    def _regressed(self, name: str, regression: Regression) -> int:
+        variance = (P.COLD_START_VARIANCE - self.split) / 2.0
+        idx, coef, share = self._regression_terms(regression, variance)
+        if coef is None:
+            return self._append(name, np.zeros(self.B), variance, topic=True)
         mean = np.einsum("bi,bi->b", coef, self.mu[:, idx])
         cov = np.einsum("bi,bij->bj", coef, self.S[:, idx, :])
         own = variance * (1.0 - share)
@@ -438,16 +464,52 @@ class Bank:
         coef_full = np.zeros((self.B, self.d))
         if regression is None:
             return coef_full, np.full(self.B, mean), base_var
-        idx = [self.index[r] for r in regression.regressors if r in self.index]
-        raw = np.array([w for r, w in zip(regression.regressors, regression.raw, strict=True) if r in self.index], dtype=np.float64)
-        share = (self.coupling ** 2) * min(1.0, float(regression.total_strength))
-        if not idx or float(regression.total_strength) <= 0.0 or not np.any(share > 0):
+        idx, coef, share = self._regression_terms(regression, base_var)
+        if coef is None:
             return coef_full, np.full(self.B, mean), base_var
-        S0_rr = self.S0[:, idx][:, :, idx]
-        q = np.einsum("i,bij,j->b", raw, S0_rr, raw)
-        scale = np.where((q > 0) & (share > 0), np.sqrt(np.where(q > 0, share * base_var / np.where(q > 0, q, 1.0), 0.0)), 0.0)
-        coef_full[:, idx] = scale[:, None] * raw[None, :]
+        np.add.at(coef_full, (slice(None), idx), coef)  # a repeated regressor sums, as in creation
         return coef_full, np.full(self.B, mean), base_var * (1.0 - share)
+
+    def virtual_after(self, name: str, regression: Regression | None,
+                      earlier: Mapping[str, "VirtualCoordinate"]) -> "VirtualCoordinate":
+        """:meth:`virtual` for a coordinate created after the not-yet-created coordinates ``earlier`` (one item's
+        facets and cells, created in order by one answer), so that two new coupled facets on one item carry the
+        covariance their creation gives them (the outside review's C5). Each virtual coordinate is
+        ``coef·s + const + Σ_k loads[k]·e_k`` over the existing coordinates ``s`` and the independent own parts
+        ``e_k`` of itself and the coordinates before it. Without an earlier regressor it is :meth:`virtual`."""
+
+        base_var = (P.COLD_START_VARIANCE - self.split) / 2.0
+        chained = regression is not None and any(r in earlier for r in regression.regressors)
+        if not chained:
+            coef, mean, own = self.virtual(name, regression)
+            cols = np.flatnonzero(np.any(coef != 0.0, axis=0))
+            own0 = base_var if cols.size == 0 else base_var - np.einsum(
+                "bi,bij,bj->b", coef[:, cols], self.S0[:, cols][:, :, cols], coef[:, cols])
+            return VirtualCoordinate(coef, mean, own, own0, {name: None})
+        assert regression is not None
+        coef_z = np.zeros((self.B, self.d))
+        loads_z: dict[str, np.ndarray] = {}
+        const_z = np.zeros(self.B)
+        for r, w in zip(regression.regressors, regression.raw, strict=True):
+            if r in earlier:
+                v = earlier[r]
+                coef_z += w * v.coef
+                const_z += w * v.mean
+                for k, load in v.unit_loads(self.B).items():
+                    loads_z[k] = loads_z.get(k, np.zeros(self.B)) + w * load
+            elif r in self.index:
+                coef_z[:, self.index[r]] += w
+        own0_of = {k: earlier[k].own0 for k in loads_z}
+        q = np.einsum("bi,bij,bj->b", coef_z, self.S0, coef_z) + sum(
+            (loads_z[k] ** 2 * own0_of[k] for k in loads_z), np.zeros(self.B))
+        share = (self.coupling ** 2) * min(1.0, float(regression.total_strength))
+        if float(regression.total_strength) <= 0.0 or not np.any(share > 0):
+            return VirtualCoordinate(np.zeros((self.B, self.d)), np.zeros(self.B), base_var, base_var, {name: None})
+        scale = np.where((q > 0) & (share > 0), np.sqrt(np.where(q > 0, share * base_var / np.where(q > 0, q, 1.0), 0.0)), 0.0)
+        loads: dict[str, np.ndarray | None] = {k: scale * load for k, load in loads_z.items()}
+        loads[name] = None
+        return VirtualCoordinate(scale[:, None] * coef_z, scale * const_z, base_var * (1.0 - share),
+                                 base_var - scale * scale * q, loads)
 
     def corr0(self, a: str, b: str) -> np.ndarray:
         """The a-priori correlation a coupling set between two topic coordinates (§5.10's ``corr₀``)."""
@@ -751,6 +813,7 @@ __all__ = [
     "Regression",
     "Structure",
     "UpdateRecord",
+    "VirtualCoordinate",
     "band_probability",
     "capability_name",
     "category_likelihood",

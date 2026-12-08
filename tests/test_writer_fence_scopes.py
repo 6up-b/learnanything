@@ -38,8 +38,9 @@ from tests.writer_fence_helpers import (
     restore_config as _restore_config,
     upgrade_elsewhere as _upgrade_elsewhere,
 )
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
 
-pytestmark = [pytest.mark.fresh_connections, pytest.mark.usefixtures("cli_process")]
+pytestmark = [pytest.mark.usefixtures("below_floor_upgrades"), pytest.mark.fresh_connections, pytest.mark.usefixtures("cli_process")]
 
 
 # -- WF-R1: the binding is the vault's, not the process's newest -----------------------------------------------------

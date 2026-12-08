@@ -121,7 +121,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_exam_session.py](../../../../../../tests/test_exam_session.py) — direct import
   - `test_finish_lands_exam_attempt_evidence_with_full_mass`
 - [tests/test_modelling_findings_evidence.py](../../../../../../tests/test_modelling_findings_evidence.py) — direct import
-  - `test_d5_a_deterministic_grade_banks_its_whole_attempt_mass`
+  - `test_d5_a_deterministic_grade_goes_through_the_calibration_channel`
 - [tests/test_projection_timeline_agreement.py](../../../../../../tests/test_projection_timeline_agreement.py) — direct import
   - `test_the_ledger_holds_each_reading_the_folds_share`
 

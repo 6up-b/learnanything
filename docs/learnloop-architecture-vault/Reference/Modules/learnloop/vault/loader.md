@@ -2369,6 +2369,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_model_grade_lane.py](../../../../../../tests/test_model_grade_lane.py) — direct import
   - `test_ai_graded_practice_takes_the_soft_score_lane_on_the_init_version`
   - `test_replay_reenters_each_attempts_stored_lane`
+- [tests/test_modelling_findings_ad_model.py](../../../../../../tests/test_modelling_findings_ad_model.py) — direct import
+  - `test_with_learned_coupling_off_the_coupling_landing_is_never_reached`
 - [tests/test_modelling_findings_evidence.py](../../../../../../tests/test_modelling_findings_evidence.py) — direct import
   - `test_18_a_schedule_refusal_receipt_carries_the_version_its_vault_writes`
 - [tests/test_modelling_findings_exam_readiness.py](../../../../../../tests/test_modelling_findings_exam_readiness.py) — direct import
@@ -3923,6 +3925,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_shadow_rebuild_cannot_be_forced_to_a_tag_this_code_does_not_know`
   - `test_a_vault_at_the_floor_or_the_head_opens`
   - `test_a_vault_whose_config_names_no_tag_is_refused`
+  - `test_the_refusal_text_for_a_vault_below_the_first_floor_names_both_tags`
+  - `test_the_refusal_text_for_a_vault_between_the_floors`
   - `test_the_route_names_what_works_at_pre_floor_for_a_required_guard`
   - `test_the_suites_allowance_opens_any_vault_until_the_test_ends`
 - [tests/test_voi_forecasts.py](../../../../../../tests/test_voi_forecasts.py) — direct import

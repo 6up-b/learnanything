@@ -24,7 +24,7 @@ its serve (§7.5): never the item as it stands at rebuild time.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -115,11 +115,16 @@ class View:
         B, d = bank.B, bank.d
         u = np.zeros((B, d))
         extra_mean = np.zeros(B)
-        extra_var = np.zeros(B)
         a = P.A
+        #: Each not-yet-created coordinate's own part: its loading in the prediction and its variance. One answer
+        #: creates the item's facets and cells in this order, each regressed on those before it, so a later one's
+        #: virtual coordinate loads on an earlier one's own part too (C5).
+        own_parts: dict[str, list[np.ndarray]] = {}
+        earlier: dict[str, M.VirtualCoordinate] = {}
 
-        def add(name: str, coefficient: np.ndarray, *, virtual: tuple[np.ndarray, np.ndarray, np.ndarray] | None) -> None:
-            nonlocal extra_mean, extra_var
+        def add(name: str, coefficient: np.ndarray, *, virtual: tuple[np.ndarray, np.ndarray, np.ndarray] | None,
+                loads: dict[str, np.ndarray | None] | None = None) -> None:
+            nonlocal extra_mean
             if bank.has(name):
                 u[:, bank.index[name]] += coefficient
                 return
@@ -127,7 +132,24 @@ class View:
             coef, mean, own = virtual
             u[:, :] += coefficient[:, None] * coef
             extra_mean = extra_mean + coefficient * mean
-            extra_var = extra_var + coefficient * coefficient * own
+            for key, load in (loads or {name: None}).items():
+                if load is None:
+                    own_parts[key] = [coefficient, own]
+                else:
+                    own_parts[key][0] = own_parts[key][0] + coefficient * load
+
+        def topic(name: str, coefficient: np.ndarray, regression: Callable[[Callable[[str], bool]], M.Regression]
+                  ) -> None:
+            if bank.has(name):
+                add(name, coefficient, virtual=None)
+                return
+
+            def created(other: str) -> bool:
+                return bank.has(other) or other in earlier
+
+            coordinate = bank.virtual_after(name, regression(created) if self.subject_view else None, earlier)
+            earlier[name] = coordinate
+            add(name, coefficient, virtual=(coordinate.coef, coordinate.mean, coordinate.own), loads=coordinate.loads)
 
         ones = np.full(B, a)
         add(M.subject_name(spec.subject), ones,
@@ -138,17 +160,16 @@ class View:
             add(M.capability_name(spec.subject, spec.capability), ones,
                 virtual=None if bank.has(M.capability_name(spec.subject, spec.capability)) else
                 (np.zeros((B, d)), np.full(B, prior[0]), np.full(B, prior[1])))
+        structure = bank.structure
         for facet, weight in sorted(self._extended_weights(spec).items()):
             coefficient = a * weight
-            fname = M.facet_name(facet)
-            add(fname, coefficient,
-                virtual=None if bank.has(fname) else bank.virtual(
-                    fname, bank.structure.facet_regression(facet, bank.has) if self.subject_view else None))
-            cname = M.cell_name(facet, spec.capability)
-            add(cname, coefficient,
-                virtual=None if bank.has(cname) else bank.virtual(
-                    cname, bank.structure.cell_regression(facet, spec.capability, bank.has)
-                    if self.subject_view else None))
+            topic(M.facet_name(facet), coefficient,
+                  lambda created, facet=facet: structure.facet_regression(facet, created))
+            topic(M.cell_name(facet, spec.capability), coefficient,
+                  lambda created, facet=facet: structure.cell_regression(facet, spec.capability, created))
+        extra_var = np.zeros(B)
+        for loading, own in own_parts.values():
+            extra_var = extra_var + loading * loading * own
         for name, value in P.feature_coding(spec.features).items():
             u[:, bank.index[name]] -= a * value
         for signal in self.signals:

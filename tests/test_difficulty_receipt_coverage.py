@@ -11,6 +11,7 @@ import pytest
 from learnloop.db.copies import copy_tree_with_databases
 from learnloop.vault.loader import load_vault
 
+from tests.helpers import allow_below_floor
 from tests.difficulty_replay_helpers import HISTORY, LLM_LABELLED, UNBOUND, build_vault, file_digests, \
     forbid_model_clients, load_script
 
@@ -23,6 +24,14 @@ def script():
 @pytest.fixture(scope="module")
 def served(tmp_path_factory):
     return build_vault(tmp_path_factory.mktemp("coverage") / "vault", served=True)
+
+
+@pytest.fixture(autouse=True)
+def _vault_below_the_floor(served):
+    """The module's vault (built at mvp-0.70 by ``build_vault``, below the second floor) and the copies a test makes
+    of it open in every test: the suite's allowance is per test, and the test that built the vault registered it."""
+
+    allow_below_floor(served.root)
 
 
 def test_the_counts(script, served, monkeypatch):

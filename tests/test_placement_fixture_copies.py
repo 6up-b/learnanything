@@ -124,11 +124,13 @@ def test_placement_ignores_unanswered_opening_episodes_on_fixture_copies(tmp_pat
     }
     # Every never-practised LO the predecessor served (behind its opening
     # episode) now starts as learning; nothing else is new material.
-    # At this old tag one LO is still lost to the placement hole (pinned below; closed by mvp-0.56).
+    # The copies are at the floor, where no LO is lost to the placement hole any more (below): the LO it held is
+    # never practised, so the predecessor served it as new material too, and so does placement.
     known = STRANDED_BELOW_THE_SUCCESSOR.get(fixture, frozenset())
     served_before = ({s.learning_object_id for s in baseline_queue} & never_practised) - known
     new_material = {s.learning_object_id for s in queue if s.components.get("new_material")}
     assert served_before and new_material == served_before
+    assert FORMERLY_STRANDED.get(fixture, frozenset()) <= new_material
     assert all(
         "new material: starts as learning, no opening probe" in s.plain_english
         for s in queue if s.components.get("new_material")
@@ -139,10 +141,16 @@ def test_placement_ignores_unanswered_opening_episodes_on_fixture_copies(tmp_pat
     )
 
 
-#: The placement hole on these mvp-0.35 copies (docs/reviews/placement-stranded.md): an LO whose only item has a
-#: self_report answer, no evidence and no due time reached neither new material nor the routine queue, at every tag from
-#: mvp-0.11 to mvp-0.54. The successor mvp-0.56 closes it; below it, and with its switch off, this stays exactly so.
-STRANDED_BELOW_THE_SUCCESSOR = {"arxiv_v2": frozenset({"lo_prepare_and_inspect_aligned_coordinate_tensors"})}
+#: The placement hole (docs/reviews/placement-stranded.md): an LO whose only item has a self_report answer, no evidence
+#: and no due time reached neither new material nor the routine queue, at every tag from mvp-0.11 to mvp-0.54. The
+#: successor mvp-0.56 closes it; below it, and with its switch off, it stays (``tests/test_placement_unevidenced_return.py``
+#: on a synthetic vault). These copies held one such LO while their history was derived below mvp-0.61
+#: (``FORMERLY_STRANDED``): its item's only answer is a rung-variant request. From mvp-0.61 a request leaves the item's
+#: clock as it was (the evidence reading fixes, ledger K5-8), and the upgrade to the floor re-derived the copies under
+#: it, so the item reads as never answered and the LO as never practised: new material at every tag, so no copy at the
+#: floor holds a hole case.
+STRANDED_BELOW_THE_SUCCESSOR: dict[str, frozenset[str]] = {}
+FORMERLY_STRANDED = {"arxiv_v2": frozenset({"lo_prepare_and_inspect_aligned_coordinate_tensors"})}
 
 
 def _answered_without_a_due_time(vault, repository):
@@ -173,10 +181,11 @@ def test_no_lo_answered_without_a_due_time_leaves_the_queue_at_the_latest_tag(tm
     vault, repository = _copy(tmp_path, fixture, "latest", version=LATEST_ALGORITHM_VERSION)
     answered = _answered_without_a_due_time(vault, repository)
     queue = read_due_queue(vault, repository, clock=MOMENT)
-    assert STRANDED_BELOW_THE_SUCCESSOR.get(fixture, frozenset()) <= answered, "the copy no longer holds the case"
     assert not answered - {s.learning_object_id for s in queue}, "stranded at the latest tag"
-    returned = {s.learning_object_id for s in queue if s.components.get("unevidenced_return")}
-    assert STRANDED_BELOW_THE_SUCCESSOR.get(fixture, frozenset()) <= returned
+    # The LO the hole held before the floor: its item reads as never answered (above), so it starts as learning.
+    formerly = FORMERLY_STRANDED.get(fixture, frozenset())
+    assert not formerly & answered
+    assert formerly <= {s.learning_object_id for s in queue if s.components.get("new_material")}
 
 
 #: The last tag whose due queue differs from the placement predecessor's only by the placement switch.
@@ -198,6 +207,8 @@ def test_the_hole_stays_at_the_old_tag_and_with_the_switch_off(tmp_path, fixture
     answered = _answered_without_a_due_time(*old)
     served = {s.learning_object_id for s in read_due_queue(*old, clock=MOMENT)}
     assert answered - served == STRANDED_BELOW_THE_SUCCESSOR.get(fixture, frozenset())
+    # The LO the hole held before the floor is served even there: its item reads as never answered.
+    assert FORMERLY_STRANDED.get(fixture, frozenset()) <= served
     # And the switch back on takes in those LOs and nothing else.
     on = _copy(tmp_path, fixture, "on", version=_BEFORE_UNTAKEN_EPISODE_END)
     on_served = {s.learning_object_id for s in read_due_queue(*on, clock=MOMENT)}

@@ -57,6 +57,10 @@ from tests.rebuild_equivalence_helpers import (
     _shadow_summary,
 )
 from tests.learner_report_superseded_helpers import TAG, _vault
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
+
+#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
+pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 PREDECESSOR = ONE_ASK_ALGORITHM_VERSION
 

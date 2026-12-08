@@ -170,7 +170,7 @@ For system intent, use [[Architecture Overview]].
 
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 81 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 57 static module edges
-- [[Reference/Modules/learnloop/_package|learnloop]] — 28 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 29 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 28 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 25 static module edges
 - [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 19 static module edges
@@ -249,7 +249,7 @@ flowchart LR
     center -->|81| n_learnloop_vault
     center -->|57| n_learnloop_ai
     n_learnloop -->|1| center
-    center -->|28| n_learnloop
+    center -->|29| n_learnloop
     center -->|28| n_learnloop_db
     center -->|25| n_learnloop_diagnosis
     center -->|19| n_learnloop_attempts

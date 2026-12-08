@@ -21,17 +21,20 @@ route, so each door's handling of the floor's refusal covers it: no code here kn
 serving it the head's rules would rewrite it under rules it was not written by.
 
 This code has no upgrade below the floor (``learnloop.ops.upgrades`` starts at
-it), so nothing here opens such a vault, ``learnloop upgrade`` included: the
-code tagged ``pre-floor`` still has the whole chain, and the refusal names that
-route (:func:`upgrade_commands`). Tests that still build an old vault on purpose
+it), so nothing here opens such a vault, ``learnloop upgrade`` included. Each
+floor this code has passed left an annotated git tag on the last code that
+still upgrades from below it (:data:`FLOOR_ROUTE`): ``pre-floor`` has the whole
+chain to mvp-0.59, and ``pre-floor-mvp-0.84`` the table from mvp-0.58. The
+refusal names the hops a vault's tag needs, oldest first
+(:func:`upgrade_commands`). Tests that still build an old vault on purpose
 register it through ``tests/helpers.py``'s ``allow_below_floor``, the only
 caller of :func:`allow_below_floor_in_tests` (``tests/test_version_floor.py``
 pins that nothing in ``src/`` or ``scripts/`` calls it).
 
-The route is ``pre-floor``'s ``learnloop upgrade`` alone: at that tag only the upgrade opens a vault below the
-floor, so no other command it might ask for first can run there. The one link that asks for one is mvp-0.12's
-same-cause guard (``recurrence guard``) when ``recurrence.require_guard`` is true; the refusal then names the
-tag's documented switch that makes the guard advisory.
+Each hop is its tag's ``learnloop upgrade`` alone: at such a tag only the upgrade opens a vault below that tag's
+own floor, so no other command it might ask for first can run there. The one link that asks for one is mvp-0.12's
+same-cause guard (``recurrence guard``) on ``pre-floor``'s hop, when ``recurrence.require_guard`` is true; the
+refusal then names the tag's documented switch that makes the guard advisory.
 
 This module is a leaf: it imports only ``algorithm_versions``.
 """
@@ -43,6 +46,7 @@ import shlex
 from pathlib import Path
 
 from learnloop.algorithm_versions import (
+    FIGURE_WAIT_ALGORITHM_VERSION,
     LATEST_ALGORITHM_VERSION,
     OLDEST_SUPPORTED,
     RECURRENCE_GROUP_ALGORITHM_VERSION,
@@ -51,10 +55,20 @@ from learnloop.algorithm_versions import (
 
 _TAG = re.compile(r"^mvp-0\.(\d+)$")
 
-#: The annotated git tag whose code still has every upgrade below the floor (ADR-019).
+#: The annotated git tag on the last commit with the whole upgrade chain (mvp-0.6 to mvp-0.59; ADR-019's first floor).
 PRE_FLOOR_TAG = "pre-floor"
-#: Where the route checks that code out: beside the LearnLoop checkout its commands run in.
-_PRE_FLOOR_WORKTREE = "../learnloop-pre-floor"
+#: The annotated git tag on the last commit whose upgrade table runs from mvp-0.58 (ADR-019's second floor). The
+#: orchestrator places it on the floor move's first parent; its upgrade takes a vault at mvp-0.58 or later past the
+#: current floor.
+SECOND_FLOOR_TAG = "pre-floor-mvp-0.84"
+
+#: The route from below the floor, one hop per floor this code has passed, oldest first: ``(the oldest tag that
+#: hop's code opens, its git tag)``. ``None`` opens any tag (``pre-floor`` has the whole chain). A vault takes every
+#: hop from the last one that opens its tag. Raising the floor again appends a hop.
+FLOOR_ROUTE: tuple[tuple[str | None, str], ...] = (
+    (None, PRE_FLOOR_TAG),
+    (FIGURE_WAIT_ALGORITHM_VERSION, SECOND_FLOOR_TAG),
+)
 
 #: On ``pre-floor``'s code, a vault below the chain's first tag (mvp-0.9) takes one ``--to`` step per tag before
 #: the chained upgrade accepts it: the chain's links refuse anything older than mvp-0.9.
@@ -100,22 +114,42 @@ def refused_tag(tag: str | None) -> bool:
     return is_below_floor(tag) or is_unknown(tag)
 
 
+def _worktree(git_tag: str) -> str:
+    """Where a hop checks its code out: beside the LearnLoop checkout its commands run in."""
+
+    return f"../learnloop-{git_tag}"
+
+
+def route_tags(tag: str | None) -> tuple[str, ...]:
+    """The git tags a vault at ``tag`` goes through, oldest first: every hop from the last one that opens its tag."""
+
+    number = _number(tag) if tag is not None else None
+    start = 0
+    for index, (opens_from, _git_tag) in enumerate(FLOOR_ROUTE):
+        if opens_from is None or (number is not None and number >= _number(opens_from)):  # type: ignore[operator]
+            start = index
+    return tuple(git_tag for _opens_from, git_tag in FLOOR_ROUTE[start:])
+
+
 def upgrade_commands(vault_root: Path, tag: str | None) -> tuple[str, ...]:
     """The commands that bring a vault at ``tag`` to the floor, in order, run in a LearnLoop checkout.
 
-    The one place that names the route. This code upgrades only from the floor up, so the route runs the code
-    tagged ``pre-floor`` in a worktree of its own (``uv run`` builds its environment there); the vault then opens
-    here, at that code's latest tag."""
+    The one place that names the route. This code upgrades only from the floor up, so each hop runs the code of
+    its git tag in a worktree of its own (``uv run`` builds its environment there), and the vault then opens here,
+    at the last hop's latest tag. On ``pre-floor``'s hop a vault older than the chain first takes one ``--to`` step
+    per tag below mvp-0.9."""
 
     root = shlex.quote(str(vault_root))
     number = _number(tag) if tag is not None else None
-    upgrade = f"uv run --directory {_PRE_FLOOR_WORKTREE} learnloop upgrade"
-    steps = tuple(
-        f"{upgrade} --to {step} --vault {root}"
-        for step in _PRE_CHAIN_STEPS
-        if number is None or number < _number(step)  # type: ignore[operator]
-    )
-    return (f"git worktree add {_PRE_FLOOR_WORKTREE} {PRE_FLOOR_TAG}", *steps, f"{upgrade} --vault {root}")
+    commands: list[str] = []
+    for git_tag in route_tags(tag):
+        upgrade = f"uv run --directory {_worktree(git_tag)} learnloop upgrade"
+        commands.append(f"git worktree add {_worktree(git_tag)} {git_tag}")
+        if git_tag == PRE_FLOOR_TAG:
+            commands.extend(f"{upgrade} --to {step} --vault {root}" for step in _PRE_CHAIN_STEPS
+                            if number is None or number < _number(step))  # type: ignore[operator]
+        commands.append(f"{upgrade} --vault {root}")
+    return tuple(commands)
 
 
 #: ``pre-floor``'s link to this tag refuses until the same-cause guard passes when ``recurrence.require_guard`` is
@@ -148,8 +182,11 @@ class BelowOldestSupported(RuntimeError):
 
     def _message(self) -> str:
         then = ", then ".join(f"`{command}`" for command in self.commands)
+        tags = route_tags(self.tag if self.journal is None else self.journal[0])
+        holders = (f"the code tagged {tags[0]} has it" if len(tags) == 1 else
+                   "the code tagged " + ", then the code tagged ".join(tags) + ", have it")
         route = (
-            f"This LearnLoop has no upgrade below {self.floor}; the code tagged {PRE_FLOOR_TAG} has it. In your "
+            f"This LearnLoop has no upgrade below {self.floor}; {holders}. In your "
             f"LearnLoop checkout, run {then}; then open the vault here."
         ) + (_GUARD_ROUTE if self.guard_gates_route else "")
         if self.journal is not None:
@@ -239,7 +276,9 @@ def end_test_allowance() -> None:
 
 
 __all__ = [
+    "FLOOR_ROUTE",
     "PRE_FLOOR_TAG",
+    "SECOND_FLOOR_TAG",
     "BelowOldestSupported",
     "UnknownAlgorithmVersion",
     "allow_below_floor_in_tests",
@@ -250,5 +289,6 @@ __all__ = [
     "refuse_below_floor",
     "refuse_journal_below_floor",
     "refused_tag",
+    "route_tags",
     "upgrade_commands",
 ]

@@ -174,7 +174,7 @@ The orchestrator updates this file in each landing commit. This snapshot is main
 |---|---|---|---|---|---|
 | Design | Move `OLDEST_SUPPORTED` past `mvp-0.71` (owner, Dec 7): recommended `mvp-0.84`, git tag `pre-floor-mvp-0.84`; inventory, owner steps, step plan F0 to F8 | written | branch `refactor/floor-past-071` | [refactor-floor-2-design.md](refactor-floor-2-design.md) | the owner's answers (§6) |
 | F0 | H6-2 settled as provenance (option b): the decision state's config digest normalized in the journey golden, a guard that nothing reads it or a plan row's `config_hash`; `scripts/vault_report.py` reports each vault against the candidate floor, the floor's switches set off and the label's config | built, awaiting landing | branch `refactor/floor-past-071` | [design](refactor-floor-2-design.md) §4, §5; ledger H6-2 | — |
-| F1 | The floor constant, the upgrade rows, the two-hop route, ADR-019 | not started | — | — | the owner's vault upgrades and report (§3) |
+| F1 | The floor: `OLDEST_SUPPORTED` = `mvp-0.84` (owner, Dec 7: "move the floor up"); the table's 26 rows at or below it go (three left: mvp-0.85 to mvp-0.87); the refusal names the two-hop route (`pre-floor` below mvp-0.58, then `pre-floor-mvp-0.84`, which the orchestrator tags on the landing's first parent); ADR-019 amended, the playbook; the two mvp-0.59 switches on the kept list; the vault report's default `--floor` reads the constant. No gate removed, no tag, no migration | built, awaiting landing | branch `refactor/floor-past-071` | [design](refactor-floor-2-design.md) §8 | the owner's vault report showing every live vault at mvp-0.84 or later |
 
 ## Arc Z
 

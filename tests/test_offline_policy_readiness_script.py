@@ -10,7 +10,7 @@ import pytest
 
 from learnloop.db.connection import connect
 from tests.difficulty_replay_helpers import build_vault, file_digests, forbid_model_clients, load_script
-from tests.helpers import create_basic_vault
+from tests.helpers import allow_below_floor, create_basic_vault
 from tests.router_mixture_helpers import rows as mixture_rows
 
 
@@ -30,6 +30,14 @@ def empty(tmp_path_factory):
 @pytest.fixture(scope="module")
 def served(tmp_path_factory):
     return build_vault(tmp_path_factory.mktemp("readiness-served") / "copy", served=True)
+
+
+@pytest.fixture(autouse=True)
+def _vault_below_the_floor(served):
+    """The module's vault (built at mvp-0.70 by ``build_vault``, below the second floor) and the copies a test makes
+    of it open in every test: the suite's allowance is per test, and the test that built the vault registered it."""
+
+    allow_below_floor(served.root)
 
 
 def test_empty_readonly_deterministic(script, empty, monkeypatch):

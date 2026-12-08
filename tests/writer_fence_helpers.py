@@ -20,7 +20,8 @@ from learnloop.clock import FrozenClock
 from learnloop.db import writer_fence
 from learnloop.db.repositories import Repository
 from learnloop.ops import upgrades
-from learnloop.ops.upgrades import UPGRADES, upgrade
+from learnloop.ops.upgrades import upgrade
+from tests.below_floor_upgrades import ALL_UPGRADES as UPGRADES
 from learnloop.substrate.state_sync import sync_vault_state
 from learnloop.vault.loader import load_vault
 
@@ -79,7 +80,8 @@ def upgrade_elsewhere(paths, to=TARGET) -> None:
 
     done = subprocess.run(
         [sys.executable, "-c",
-         "import sys; from learnloop.ops.upgrades import upgrade; "
+         "import sys; from tests.below_floor_upgrades import install; install(sys.argv[1]); "
+         "from learnloop.ops.upgrades import upgrade; "
          "sys.exit(0 if upgrade(sys.argv[1], to=sys.argv[2]).upgraded else 3)", str(paths.root), to],
         env=dict(os.environ), capture_output=True, text=True, timeout=300,
     )

@@ -5,6 +5,12 @@ the removals it allows, chiefly what is left of the retired difficulty label (ar
 [refactor-h3-h6-design.md](refactor-h3-h6-design.md) §6, Q8, Q10; records [algorithm-mvp-0.71.md](algorithm-mvp-0.71.md),
 [algorithm-mvp-0.83.md](algorithm-mvp-0.83.md), [algorithm-mvp-0.84.md](algorithm-mvp-0.84.md), [refactor-h6.md](refactor-h6.md)).
 
+**Status (2026-12-07).** The owner answered §6: floor mvp-0.84, delete the three H2/H3 measurement scripts, remove
+`mastery.irt.difficulty_from_prior`, retire the three switches after the vault report, H3-R11 by option (a) with the
+`+difficulty` arm retired under its own tag after this arc; "move the floor up". F0 landed; F1 is built (§8 records it,
+with what it changed against this note). The counts below were taken at mvp-0.86 and corrected where mvp-0.87 (open
+lessons, merged before F1) changes them.
+
 **Nothing here is built.** No source change, no tag, no migration. Base: `034fb46dc7` (origin/main, mvp-0.86,
 migration head 281); line numbers are at that commit. No test was run, no vault or copy was opened, no model was
 called. Line counts are measured where a whole function or file goes and estimated (marked ~) where a branch goes;
@@ -15,14 +21,14 @@ each step's record gives the exact numbers.
 - **Recommended floor: `mvp-0.84`** (`EXAM_STRATA_RETIRED_ALGORITHM_VERSION`). It is the lowest tag at which every
   version-gated reader of the label is unreachable: mastery's seam and the EB path (gated at mvp-0.71), AD's `z_llm`
   (mvp-0.83) and the exam pool's strata (mvp-0.84). A floor at mvp-0.71 leaves the AD and exam halves for a third
-  move; a floor at the head (mvp-0.86) buys two small gates and empties the upgrade table (§1.2).
+  move; a floor at the head (mvp-0.87; mvp-0.86 when written) buys a few small gates and empties the upgrade table (§1.2).
 - **New git tag: `pre-floor-mvp-0.84`**, annotated, on the origin/main commit just before the floor-move landing
   (that landing's first parent): the last code whose upgrade table runs from mvp-0.58. `pre-floor` stays where it is
   and keeps its meaning (below mvp-0.58). The orchestrator places and pushes it (§1.3).
 - **No new algorithm tag, no migration.** Nothing changes for a vault at or above the floor, by construction. The
   owner's vaults change only by their own upgrade to mvp-0.84 with today's code, which runs the already-designed
   successors (§3).
-- **What could go**, at floor mvp-0.84: 26 of the table's 28 upgrade rows and the six legacy-reconstruction
+- **What could go**, at floor mvp-0.84: 26 of the table's 29 upgrade rows (28 at mvp-0.86) and the six legacy-reconstruction
   activations behind them (~265 lines of `ops/upgrades.py`, all 537 of `db/stores/legacy_captures.py`, ~80 more in
   stores and hooks); the label's remaining code (~480 src lines, plus 1,317 lines of three H2/H3 measurement
   scripts if the owner retires them); and ~105 other gate sites for mvp-0.58 to mvp-0.84 with their predecessor
@@ -69,9 +75,9 @@ What each candidate floor makes unreachable, beyond today's:
 
 | Floor | Gates that die (tags) | The label | Upgrade rows left | Cost to the owner |
 |---|---|---|---|---|
-| `mvp-0.71` (`LABEL_RETIRED`) | mvp-0.59 to mvp-0.71: 13 tags, ~75 gate sites | mastery's seam branch, the EB path, the label config, the kill switch `mastery.irt.difficulty_from_prior`, the recorded-curve branch. **Not** AD's `z_llm` (mvp-0.83) or the exam strata (mvp-0.84) | 15 (mvp-0.72 to mvp-0.86) | upgrade to ≥ mvp-0.71 |
-| **`mvp-0.84`** (`EXAM_STRATA_RETIRED`) | mvp-0.59 to mvp-0.84: 26 tags, ~125 gate sites | all of the above, plus AD's `z_llm` at serve, in replay and in its priors, and the exam pool's stratum (the last version-gated reader of `item.difficulty`, `goals/exam_pool.py:50`) | 2 (mvp-0.85, a whole-vault rebuild; mvp-0.86, a projection) | upgrade to ≥ mvp-0.84 |
-| `mvp-0.86` (head) | plus own-disclosure (3 sites) and reveal verdicts (5 sites) | nothing more | 0: the table is empty until the next successor, so `tests/test_upgrades.py` has no row to run and the journal-from-the-floor test (`tests/test_version_floor.py:334`) has nothing to complete | upgrade to the head, which turns on reveal adjudication (mvp-0.86, a few days old), whose job sends shown tutor replies to the Decider |
+| `mvp-0.71` (`LABEL_RETIRED`) | mvp-0.59 to mvp-0.71: 13 tags, ~75 gate sites | mastery's seam branch, the EB path, the label config, the kill switch `mastery.irt.difficulty_from_prior`, the recorded-curve branch. **Not** AD's `z_llm` (mvp-0.83) or the exam strata (mvp-0.84) | 16 (mvp-0.72 to mvp-0.87) | upgrade to ≥ mvp-0.71 |
+| **`mvp-0.84`** (`EXAM_STRATA_RETIRED`) | mvp-0.59 to mvp-0.84: 26 tags, ~125 gate sites | all of the above, plus AD's `z_llm` at serve, in replay and in its priors, and the exam pool's stratum (the last version-gated reader of `item.difficulty`, `goals/exam_pool.py:50`) | 3 (mvp-0.85, a whole-vault rebuild; mvp-0.86 and mvp-0.87, projections) | upgrade to ≥ mvp-0.84 |
+| `mvp-0.87` (head; `mvp-0.86` when written) | plus own-disclosure (3 sites), reveal verdicts (5 sites) and open lessons (mvp-0.87) | nothing more | 0: the table is empty until the next successor, so `tests/test_upgrades.py` has no row to run and the journal-from-the-floor test (`tests/test_version_floor.py:334`) has nothing to complete | upgrade to the head, which turns on reveal adjudication (mvp-0.86, a few days old), whose job sends shown tutor replies to the Decider |
 
 Why mvp-0.84 and not the head: it reaches every label gate, keeps one row of each activation kind in the table (so
 the upgrade machinery stays tested by real rows), and does not make adopting the newest successor a precondition.
@@ -102,7 +108,7 @@ From the next commit the code opens and upgrades vaults from mvp-0.84 (ADR-019).
 git push origin pre-floor-mvp-0.84
 ```
 
-That commit's `learnloop upgrade` takes a vault at mvp-0.58 to mvp-0.83 to its head (mvp-0.86 at today's main),
+That commit's `learnloop upgrade` takes a vault at mvp-0.58 to mvp-0.83 to its head (mvp-0.87 at main when F1 was built),
 which is at or above the new floor.
 
 **The route becomes two hops.** `version_floor.upgrade_commands` gets a table of hops instead of one constant:
@@ -127,9 +133,9 @@ stays `vault_below_oldest_supported`. Other text that names `pre-floor` alone mo
 
 ### 1.4 Upgrade-table rows that go
 
-The 26 rows `Link(mvp-0.59)` to `Link(mvp-0.84)` (`ops/upgrades.py:319-398`) go with their imports (`:34-62`) and the legacy helpers' imports (`:66-77`). The two
-left, `Link(OWN_DISCLOSURE, whole_vault_rebuild)` and `Link(REVEAL_VERDICT, idempotent_projection)`, keep one
-activation of each common kind; the first row's predecessor is then the floor, as ADR-019 requires. The activations
+The 26 rows `Link(mvp-0.59)` to `Link(mvp-0.84)` (`ops/upgrades.py:319-398`) go with their imports (`:34-62`) and the legacy helpers' imports (`:66-77`). The three
+left, `Link(OWN_DISCLOSURE, whole_vault_rebuild)`, `Link(REVEAL_VERDICT, idempotent_projection)` and (since mvp-0.87)
+`Link(OPEN_LESSONS, idempotent_projection)`, keep one activation of each common kind; the first row's predecessor is then the floor, as ADR-019 requires. The activations
 used only by removed rows go with them (§2.3): `legacy_order_then_rebuild` (mvp-0.65),
 `legacy_lifecycle_inputs_then_rebuild` (mvp-0.66), `legacy_mastery_seeds_then_rebuild` (mvp-0.67),
 `frozen_grade_curves_then_rebuild` (mvp-0.72), `revised_probe_beliefs_then_rebuild` (mvp-0.79),
@@ -155,8 +161,10 @@ Counted at the base over tracked `tests/*.py` (literal `mvp-0.NN` or a tag const
 Union over [mvp-0.58, mvp-0.84): **155 files** (87 for [mvp-0.58, mvp-0.71); 162 for [mvp-0.58, mvp-0.86)). Of these,
 **63 pin a vault to such a tag** on purpose (`set_algorithm_version`, an `algorithm_version =` write, a
 `BEFORE`/`PREDECESSOR` constant); the rest name a tag as a stored row's value, a constant asserted, or a chain
-walk. The floor move itself breaks none of them: `set_algorithm_version` registers the allowance, so a test vault
-below the floor still opens. They break, one family at a time, as each gate's predecessor branch is deleted. Their
+walk. *Corrected by F1 (§8):* the floor move does break some of them. `set_algorithm_version` registers the
+allowance, so a test vault below the floor still opens, but a test that upgrades across a removed row finds no row,
+and a copy of a module-scoped vault made in a later test is outside that test's allowance; F1 gives those tests the
+rows back (`tests/below_floor_upgrades.py`) and registers the copies. They break, one family at a time, as each gate's predecessor branch is deleted. Their
 fate, by kind:
 
 - **Predecessor tests** (the vault pinned below the tag to show the old path, e.g. `tests/test_irt_difficulty.py`'s
@@ -323,7 +331,7 @@ predecessor function or SQL twin that loses its last caller.
 | mvp-0.81 not right now | `daily_plan/put_off.py:31`; `scheduling/serving_exclusions.py:169`; `learnloop_sidecar/deferral_view.py:90`, `:118`; `learnloop_sidecar/handlers/adherence.py:232` | **delete** (~6). DTO shim: `lets_go` becomes always true; keep the key (constant) in this arc so no frontend change rides along, and put its removal on the UX list |
 | mvp-0.82 input capture | `ai/input_capture.py:25` `enabled`, read at `attempts/paid_grades.py`, `cli/app.py:3395`, `diagnosis/causal_attribution.py:1933`, `diagnosis/copy_capture.py:27`, `:63`, `diagnosis/misconceptions.py:536`, `diagnosis/split/jobs.py:945`, `diagnosis/text_gaps/capture.py:23`, `learner_context.py:468`, `ops/doctor.py:506`; `substrate/rebuild_orchestrator.py:780` | **delete** the predecessor paths (~60, estimated). `enabled(None)` answers False by design today ("a caller with no vault keeps the predecessor's paths"): each such caller is decided in the step |
 | mvp-0.83, mvp-0.84 | §2.1 | |
-| mvp-0.85, mvp-0.86 | `attempts/coldness_receipt.py:146`, `:1712`; `substrate/intervention_outcomes.py:188`; `attempts/reveal_verdict_job.py:59`; `db/stores/reveal_verdicts.py:51`; `decider_judgments.py:141`; `tutor/tutor_qa.py:1349`, `:1406` | **keep**: at or above the recommended floor |
+| mvp-0.85 to mvp-0.87 | `attempts/coldness_receipt.py:146`, `:1712`; `substrate/intervention_outcomes.py:188`; `attempts/reveal_verdict_job.py:59`; `db/stores/reveal_verdicts.py:51`; `decider_judgments.py:141`; `tutor/tutor_qa.py:1349`, `:1406` | **keep**: at or above the recommended floor |
 
 Other gates total: ~105 sites to mvp-0.84 (the label's 20 aside); ~1,000 to 1,400 src lines with their predecessor callees (estimate:
 the measured callees above come to ~400; the probe-router, capture and evidence-reading groups are the uncertain
@@ -487,7 +495,7 @@ identity.** What moves: identity shapes (F2), the effective-defaults golden (F2,
 
 ## 6. Open questions for the owner
 
-1. **The floor.** mvp-0.84 (every label gate, two upgrade rows left), mvp-0.71 (mastery's half only), or the head
+1. **The floor.** mvp-0.84 (every label gate, three upgrade rows left at mvp-0.87), mvp-0.71 (mastery's half only), or the head
    (empties the upgrade table, requires reveal adjudication)? *Recommendation: mvp-0.84.*
 2. **The tag's name.** `pre-floor-mvp-0.84`, placed on the floor move's parent, with `pre-floor` left as it is?
    *Recommendation: yes.*
@@ -529,3 +537,81 @@ upgraded during H3 and H6); the exact predecessor-only callee sizes for the prob
 evidence-reading groups (estimated); whether `C2.mastery_ekf.legacy` is the placement predictor's hash; whether the
 desktop maps the `BELOW_TAG` inline-check error; the callers of `attempt_order_for_version` in `lesson_weight` (vault
 tag or recorded epoch). No test was run, no vault, copy or private file was read, and no model was called.
+
+## 8. F1, as built (2026-12-07)
+
+On origin/main `253a0f832a` (mvp-0.87, migration head 282), merged into this branch before the step. No gate
+removed, no algorithm tag, no migration, no identity pin or golden moved.
+
+**What changed**
+
+- `algorithm_versions.OLDEST_SUPPORTED` is `EXAM_STRATA_RETIRED_ALGORITHM_VERSION` (`mvp-0.84`).
+- `ops/upgrades.UPGRADES` keeps three rows (`mvp-0.85` whole-vault rebuild, `mvp-0.86` and `mvp-0.87` projections);
+  the 26 rows `mvp-0.59` to `mvp-0.84` and their tag imports go. As §5 planned, the six legacy activations and their
+  helpers stay, unreferenced by production, until F3.
+- `version_floor`: `FLOOR_ROUTE` (`(None, "pre-floor")`, `("mvp-0.58", "pre-floor-mvp-0.84")`), `route_tags`, and
+  `upgrade_commands` joining the hops; `SECOND_FLOOR_TAG`. The refusal reads exactly as §1.3 for a vault between the
+  floors; below `mvp-0.58` it names both tags ("the code tagged pre-floor, then the code tagged pre-floor-mvp-0.84,
+  have it") and both hops' commands, the mvp-0.12 guard caveat on the first. The CLI's `upgrade --to` help and its
+  unknown-target message, `activation_journal`'s and `ops/upgrades`' docstrings name the route through the helper.
+- `scripts/vault_report.py`: the default `--floor` is `OLDEST_SUPPORTED` (still `mvp-0.84`).
+- `tests/test_kill_switches.py`: the two `mvp-0.59` switches on the kept-because list until F4.
+- ADR-019 amended in place (a section "The second floor", the decision's value, the route, the restore steps), as D3
+  and D6 amended it; the playbook's step 8; `Algorithm Versions and Reproducibility`.
+
+**What differs from this note**
+
+- *The floor move breaks tests after all* (§1.5 said none). Three kinds, all fixed in F1 without deleting a test:
+  1. **An upgrade across a removed row** finds no row (`ValueError: no upgrade to 'mvp-0.7x'`, or a
+     `StopIteration` where a module looks a row up). New `tests/below_floor_upgrades.py`: the 26 rows rebuilt from
+     the kept activations (`BELOW_FLOOR_UPGRADES`, `ALL_UPGRADES`, `link_for`), the fixture `below_floor_upgrades`
+     that puts them back in `upgrades.UPGRADES` for one test, and `install(root)` for a process a test spawns (it
+     also registers that process's allowance). 24 test modules use it (`pytestmark` or a module-level lookup) plus
+     `tests/writer_fence_helpers.py`; `tests/helpers.head_vault_at_latest` (the head fixture's walk through the
+     capture activation) passes `links=ALL_UPGRADES`. Each use goes with the gate or activation it exercises.
+  2. **A copy of a module-scoped vault below the floor**, made in a later test, is outside that test's allowance
+     (the allowance is per test). Six modules whose shared vault is at `mvp-0.70`, `mvp-0.71` or `mvp-0.82`
+     (`build_vault`'s default is `mvp-0.70`) gain an autouse fixture registering it: `test_difficulty_four_way`,
+     `test_difficulty_receipt_arms`, `test_difficulty_receipt_coverage`, `test_surprise_reads_ad_forecast`,
+     `test_ad_surprise_kl_script`, `test_offline_policy_readiness_script`; `test_ad_label_signal_retired` registers
+     its two copies. The last two scripts are not about the label: F2 should move their vaults to the head when
+     `build_vault`'s predecessor default goes with the four-way replay.
+  3. **The owner's walk** (`tests/test_writer_fence_recovery.py`'s `OWNER_TAG`, `mvp-0.61`, "the tag the owner's live
+     vaults are at") is now `OLDEST_SUPPORTED`: after the move the owner's vaults are at the floor or later.
+- `tests/test_upgrades.py` and `tests/test_ad_denial_log.py` parametrize over the three rows: 24 cases per row, so
+  624 fewer cases than over 29.
+- The three H2/H3 measurement scripts are **not** deleted here (the owner approved it, but `scripts/ad_surprise_kl.py`
+  and `scripts/reveal_adjudication_stored.py` import from `difficulty_four_way.py` and many tests share
+  `tests/difficulty_replay_helpers.py`); that is F2's.
+
+**Checks.** `scripts/affected_tests.py --base origin/main` selects every test (`version_floor` is imported by
+`tests/conftest.py`), so per the orchestrator's rule the step ran a selection instead: 288 test files naming a tag in
+[mvp-0.58, mvp-0.84) or the floor, the table, the allowance or a shadow rebuild, with the structural set (architecture,
+structure ratchets, test layout, identity pins, effective defaults, CLI surface, retired-config identities, kill
+switches, table roles), then 35 files reaching old tags through a helper; every failure was fixed and its file rerun.
+The full landing gate is the orchestrator's.
+
+**The owner lane at the floor (2026-12-08).** The orchestrator upgraded backup-API copies of the owner-lane copies
+(at mvp-0.58) to mvp-0.84 with main's code (`learnloop upgrade --to mvp-0.84`, exit 0; `doctor`, exit 0). On F1
+against fresh copies of that set, five owner-lane tests failed; main's own code (pre-F1) fails the same five on the
+same copies, and none of the readers involved changed in F1. All five share one cause, the mvp-0.61 row
+(`Link(mvp-0.61, whole_vault_rebuild)`, the evidence reading fixes, ledger K5-8): from that tag a rung-variant request
+(a `self_report` attempt that `rung_variant_requests` names) writes no FSRS review of its item, live or on replay;
+below it, it did. The copies' history had been derived below mvp-0.61, and the upgrade re-derived it under the fix.
+
+- `test_placement_fixture_copies.py`, three tests on arxiv_v2: their one placement-hole LO's item has exactly one
+  attempt, a request; re-derived, the item has no last attempt, no due time and no stability and the LO no evidence,
+  so it starts as new material at every tag and the copies hold no hole case. The tests now assert that the LO is
+  served (as new material under placement, at the latest tag, and at the old tag with the switch off) instead of
+  stranded; the hole stays pinned on a synthetic vault (`tests/test_placement_unevidenced_return.py`).
+- `test_intent_recall_targets.py::test_the_anchor_reproduces_every_stored_due_at_on_fixture_copies`: a reader that
+  kept the pre-K5-8 rule. On linear_algebra 53 items are checked and 7 drift; each drifting item's anchor is a request
+  (8 `self_report` attempts, all 8 requests, 7 of them anchors) made 10 s to 2,089 s after the review that set
+  `due_at`, and each drift is that gap plus the review's sub-second part (`due_at` is the earlier review plus
+  stability × factor, factor 1.0). `scheduling/intent/recall_targets.anchors_from_attempts` counts any unprimed
+  `self_report` as an FSRS anchor, so under a recall target other than 0.90 an item with a request scales from the
+  wrong anchor (by seconds to about 35 minutes on the copies). Ledgered by the modelling-paper findings stage as
+  MP-26 and fixed by that stage's tagged successor, not here: the linear_algebra case is a strict xfail naming MP-26
+  (it fails the strict mark once the fix lands, and the mark goes then). On arxiv_v2 no item holds a due time at
+  the floor (its 3 `self_report` attempts are all requests, and its only anchors are 2 of them), so the test had
+  nothing to reproduce and failed only its own "checked > 0" guard; it now skips there, saying so.
