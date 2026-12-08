@@ -24,8 +24,8 @@ source_paths:
   - "src/learnloop/substrate/rebuild_orchestrator.py"
   - "src/learnloop/substrate/shadow_rebuild.py"
   - "src/learnloop/cli/app.py"
-  - "src/learnloop/content/pipeline/undo_removal.py"
   - "src/learnloop/db/stores/attempts.py"
+  - "src/learnloop/diagnosis/causal_attribution.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/derived"
@@ -106,7 +106,6 @@ Indexes and uniqueness:
 ### Upstream callers of the repository access surface
 
 - `src/learnloop/cli/app.py`
-- `src/learnloop/content/pipeline/undo_removal.py`
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/attempts.py`
 - `src/learnloop/db/stores/facet_projection.py`

@@ -23,7 +23,6 @@ source_paths:
   - "src/learnloop/goals/exam_session.py"
   - "src/learnloop/ops/doctor.py"
   - "src/learnloop/substrate/rebuild_orchestrator.py"
-  - "src/learnloop/content/pipeline/undo_removal.py"
   - "src/learnloop/db/stores/attempts.py"
 tags:
   - "learnloop/database/table"
@@ -95,7 +94,6 @@ Indexes and uniqueness:
 ### Upstream callers of the repository access surface
 
 - `src/learnloop/attempts/attempts.py`
-- `src/learnloop/content/pipeline/undo_removal.py`
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/attempts.py`
 - `src/learnloop/db/stores/practice_state.py`

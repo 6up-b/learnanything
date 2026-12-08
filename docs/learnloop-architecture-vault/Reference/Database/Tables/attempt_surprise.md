@@ -27,7 +27,6 @@ source_paths:
   - "src/learnloop/attempts/attempts.py"
   - "src/learnloop/attempts/post_attempt.py"
   - "src/learnloop/cli/app.py"
-  - "src/learnloop/content/pipeline/undo_removal.py"
   - "src/learnloop/content/proposals/proposals.py"
   - "src/learnloop/substrate/rebuild_orchestrator.py"
 tags:
@@ -140,7 +139,6 @@ Database triggers:
 - `src/learnloop/attempts/attempts.py`
 - `src/learnloop/attempts/post_attempt.py`
 - `src/learnloop/cli/app.py`
-- `src/learnloop/content/pipeline/undo_removal.py`
 - `src/learnloop/content/proposals/proposals.py`
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/attempts.py`
@@ -157,6 +155,7 @@ Database triggers:
 - `src/learnloop/learner/session_learning_diff.py`
 - `src/learnloop/scheduling/evaluation.py`
 - `src/learnloop/scheduling/scheduler.py`
+- `src/learnloop/substrate/rebuild_orchestrator.py`
 
 > [!note] Static-reference boundary
 > These lists are evidence from exact table-name SQL and repository-method calls. Dynamic dispatch and higher-level tests may exercise the table without spelling its name.

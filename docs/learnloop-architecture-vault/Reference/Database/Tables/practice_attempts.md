@@ -363,7 +363,7 @@ Database triggers:
 - `src/learnloop/content/authoring/contract_commissioning.py`
 - `src/learnloop/content/authoring/laddered_stems.py`
 - `src/learnloop/content/authoring/persona_realism.py`
-- `src/learnloop/content/pipeline/undo_removal.py`
+- `src/learnloop/content/proposals/proposals.py`
 
 > [!note] Static-reference boundary
 > These lists are evidence from exact table-name SQL and repository-method calls. Dynamic dispatch and higher-level tests may exercise the table without spelling its name.

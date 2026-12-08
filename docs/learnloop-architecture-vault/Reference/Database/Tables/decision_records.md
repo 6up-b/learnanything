@@ -19,10 +19,10 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/cli/app.py"
-  - "src/learnloop/content/pipeline/undo_removal.py"
   - "src/learnloop/db/stores/packets.py"
   - "src/learnloop/figures/records.py"
   - "src/learnloop/provenance.py"
+  - "src/learnloop/scheduling/router_forecasts.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/receipt"

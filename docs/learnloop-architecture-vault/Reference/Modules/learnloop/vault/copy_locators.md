@@ -117,12 +117,12 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/test_teacher_te2_probes.py](../../../../../../tests/test_teacher_te2_probes.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/probe_remint|learnloop.diagnosis.probe_remint]]
 - [tests/test_teacher_te6_delayed_doors.py](../../../../../../tests/test_teacher_te6_delayed_doors.py) — imports consumer [[Reference/Modules/learnloop/diagnosis/probe_remint|learnloop.diagnosis.probe_remint]]
 - [tests/test_activity_backfill.py](../../../../../../tests/test_activity_backfill.py) — imports consumer [[Reference/Modules/learnloop/ops/doctor|learnloop.ops.doctor]]
-- [tests/test_append_new_coverage_auto_apply.py](../../../../../../tests/test_append_new_coverage_auto_apply.py) — imports consumer [[Reference/Modules/learnloop/ops/doctor|learnloop.ops.doctor]]
 - [tests/test_apply_recovery.py](../../../../../../tests/test_apply_recovery.py) — imports consumer [[Reference/Modules/learnloop/ops/doctor|learnloop.ops.doctor]]
 - [tests/test_apply_write_ahead.py](../../../../../../tests/test_apply_write_ahead.py) — imports consumer [[Reference/Modules/learnloop/ops/doctor|learnloop.ops.doctor]]
 - [tests/test_assessment_enforcement.py](../../../../../../tests/test_assessment_enforcement.py) — imports consumer [[Reference/Modules/learnloop/ops/doctor|learnloop.ops.doctor]]
 - [tests/test_calibration.py](../../../../../../tests/test_calibration.py) — imports consumer [[Reference/Modules/learnloop/ops/doctor|learnloop.ops.doctor]]
 - [tests/test_capture_tag_activation.py](../../../../../../tests/test_capture_tag_activation.py) — imports consumer [[Reference/Modules/learnloop/ops/doctor|learnloop.ops.doctor]]
+- [tests/test_chatgpt_plan_cli.py](../../../../../../tests/test_chatgpt_plan_cli.py) — imports consumer [[Reference/Modules/learnloop/ops/doctor|learnloop.ops.doctor]]
 
 ## Modification guidance
 

@@ -26,7 +26,6 @@ source_paths:
   - "src/learnloop/db/stores/attempts.py"
   - "src/learnloop/attempts/regrade.py"
   - "src/learnloop/cli/app.py"
-  - "src/learnloop/content/pipeline/undo_removal.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -128,7 +127,6 @@ Indexes and uniqueness:
 - `src/learnloop/attempts/attempts.py`
 - `src/learnloop/attempts/regrade.py`
 - `src/learnloop/cli/app.py`
-- `src/learnloop/content/pipeline/undo_removal.py`
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/attempts.py`
 - `src/learnloop/db/stores/learner_model.py`
@@ -145,6 +143,7 @@ Indexes and uniqueness:
 - `src/learnloop/reader/reader_guidance.py`
 - `src/learnloop/scheduling/scheduler.py`
 - `src/learnloop/substrate/canonical_projection.py`
+- `src/learnloop/substrate/replay.py`
 
 > [!note] Static-reference boundary
 > These lists are evidence from exact table-name SQL and repository-method calls. Dynamic dispatch and higher-level tests may exercise the table without spelling its name.

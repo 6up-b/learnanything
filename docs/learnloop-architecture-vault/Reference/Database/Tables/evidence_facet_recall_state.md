@@ -22,7 +22,6 @@ source_paths:
   - "src/learnloop/substrate/shadow_rebuild.py"
   - "src/learnloop/attempts/attempts.py"
   - "src/learnloop/content/facet_identity/actions.py"
-  - "src/learnloop/content/pipeline/undo_removal.py"
   - "src/learnloop/learner/recall_coverage.py"
   - "src/learnloop/substrate/replay.py"
 tags:
@@ -106,7 +105,6 @@ Indexes and uniqueness:
 
 - `src/learnloop/attempts/attempts.py`
 - `src/learnloop/content/facet_identity/actions.py`
-- `src/learnloop/content/pipeline/undo_removal.py`
 - `src/learnloop/learner/recall_coverage.py`
 - `src/learnloop/substrate/replay.py`
 

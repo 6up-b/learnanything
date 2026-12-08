@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/synthesis/append_neighborhood.py](../../../../../../../src/learnloop/content/synthesis/append_neighborhood.py) |
-| Source lines | 545 |
+| Source lines | 544 |
 | Owning package | [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -79,7 +79,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `_provenance_matched_entities(repository: Repository, signals: _NewSignals) -> dict[str, MatchReason]` ([source](../../../../../../../src/learnloop/content/synthesis/append_neighborhood.py), line 353)
 - `_unresolved_candidates(signals: _NewSignals, scored: dict[str, tuple[float, list[MatchReason]]]) -> list[str]` ([source](../../../../../../../src/learnloop/content/synthesis/append_neighborhood.py), line 373) — Concept names in the new inventory that matched no existing entity yet.
 - `_materialize(vault: LoadedVault, repository: Repository, ordered: list[tuple[str, tuple[float, list[MatchReason]]]], *, budget_tokens: int, rounds: int) -> Neighborhood` ([source](../../../../../../../src/learnloop/content/synthesis/append_neighborhood.py), line 383)
-- `_facet_contract(facet: Any) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/synthesis/append_neighborhood.py), line 533)
+- `_facet_contract(facet: Any) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/synthesis/append_neighborhood.py), line 532)
 
 ## Who imports or calls it
 
