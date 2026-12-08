@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/lessonRecovery.ts](../../../../../../apps/learnloop-tauri/src/screens/lessonRecovery.ts) |
-| Source lines | 240 |
+| Source lines | 255 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -59,9 +59,10 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export type NotSentReason = "lesson_busy" | "lessons_unavailable"` — type, line 33
 - `export interface UnresolvedStep` — interface, line 35
 - `export function newRequestId(now: number = Date.now()): string` — function, line 61
-- `export function questionRef(kind: UnresolvedKind, view: LessonViewDto | null | undefined): string | null` — function, line 78
-- `export function resendable(step: UnresolvedStep): boolean` — function, line 88
-- `export const lessonRecovery = new LessonRecoveryStore()` — const, line 240
+- `export function inputFromRow(row: LessonPendingInputDto): LessonTurnInput` — function, line 80
+- `export function questionRef(kind: UnresolvedKind, view: LessonViewDto | null | undefined): string | null` — function, line 95
+- `export function resendable(step: UnresolvedStep): boolean` — function, line 105
+- `export const lessonRecovery = new LessonRecoveryStore()` — const, line 255
 
 ## Internal implementation anchors
 
@@ -70,20 +71,22 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `let time = ""` — let, line 62
 - `let rest = now` — let, line 63
 - `const bytes = new Uint8Array(16)` — const, line 68
-- `const KINDS: Partial<Record<LessonTurnInput["action"], UnresolvedKind>> =` — const, line 93
-- `const key = (vault: string, lessonId: string): string` — const, line 97
-- `class LessonRecoveryStore` — class, line 99
-- `const at = key(vault, lessonId)` — const, line 134
-- `const at = key(vault, lessonId)` — const, line 142
-- `const step = this.steps.get(key(vault, lessonId))` — const, line 168
-- `const found = known.find((entry)` — const, line 170
-- `const state: UnresolvedState = running.has(found.requestId) ? "checking" : "pending"` — const, line 180
-- `const row = inputs.find((entry)` — const, line 190
-- `const kind = KINDS[row.action] as UnresolvedKind` — const, line 193
-- `const text = String(row.payload?.text ?? row.payload?.answer ?? "")` — const, line 194
-- `const ref = (row.ref.checkRef ?? row.ref.probeRef ?? row.ref.predictionRef ?? null) as string | null` — const, line 195
-- `const input: LessonTurnInput =` — const, line 196
-- `const step = this.steps.get(key(vault, lessonId))` — const, line 215
+- `const text = String(row.payload?.text ?? row.payload?.answer ?? "")` — const, line 81
+- `const KINDS: Partial<Record<LessonTurnInput["action"], UnresolvedKind>> =` — const, line 110
+- `const key = (vault: string, lessonId: string): string` — const, line 114
+- `class LessonRecoveryStore` — class, line 116
+- `const next = vault ?? ""` — const, line 131
+- `const at = key(vault, lessonId)` — const, line 158
+- `const at = key(vault, lessonId)` — const, line 166
+- `const step = this.steps.get(key(vault, lessonId))` — const, line 192
+- `const found = known.find((entry)` — const, line 194
+- `const state: UnresolvedState = running.has(found.requestId) ? "checking" : "pending"` — const, line 204
+- `const row = inputs.find((entry)` — const, line 214
+- `const kind = KINDS[row.action] as UnresolvedKind` — const, line 217
+- `const text = String(row.payload?.text ?? row.payload?.answer ?? "")` — const, line 218
+- `const ref = (row.ref.checkRef ?? row.ref.probeRef ?? row.ref.predictionRef ?? null) as string | null` — const, line 219
+- `const input: LessonTurnInput =` — const, line 220
+- `const step = this.steps.get(key(vault, lessonId))` — const, line 229
 
 ## Who imports or calls it
 
@@ -91,7 +94,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 > “Calls” here means an import/module edge plus a source reference to the imported name. React render callbacks, props, Tauri string dispatch, macro expansion, browser/Cargo entry points, and data-driven routing can add runtime consumers that static text cannot prove.
 
 - [[Reference/Desktop/TypeScript/app/App|src/app/App.tsx]] — import-or-re-export: `lessonRecovery`; references `lessonRecovery`
-- [[Reference/Desktop/TypeScript/screens/LessonView|src/screens/LessonView.tsx]] — import-or-re-export: `NotSentReason`, `UnresolvedKind`, `UnresolvedState`, `UnresolvedStep`, `lessonRecovery`, `newRequestId`, `questionRef`, `resendable`; references `NotSentReason`, `UnresolvedKind`, `UnresolvedState`, `UnresolvedStep`, `lessonRecovery`, `newRequestId`, `questionRef`, `resendable`
+- [[Reference/Desktop/TypeScript/screens/LessonView|src/screens/LessonView.tsx]] — import-or-re-export: `NotSentReason`, `UnresolvedKind`, `UnresolvedState`, `UnresolvedStep`, `inputFromRow`, `lessonRecovery`, `newRequestId`, `questionRef`, `resendable`; references `NotSentReason`, `UnresolvedKind`, `UnresolvedState`, `UnresolvedStep`, `inputFromRow`, `lessonRecovery`, `newRequestId`, `questionRef`, `resendable`
 - [[Reference/Desktop/TypeScript/screens/today/ContinueLessonCard|src/screens/today/ContinueLessonCard.tsx]] — import-or-re-export: `newRequestId`; references `newRequestId`
 
 ## Dependencies

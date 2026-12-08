@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/app/App.tsx](../../../../../../apps/learnloop-tauri/src/app/App.tsx) |
-| Source lines | 2857 |
+| Source lines | 2861 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/app/_area|TypeScript/app]] |
 | Refactor status | `ACTIVE` |
@@ -276,44 +276,44 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const fileDragging = useSourceFileDrop(` — const, line 1845
 - `function gotoProposalBatch(patchId: string)` — function, line 1862
 - `function resetShellForVault()` — function, line 1868
-- `const changeVault = useCallback( async (path: string)` — const, line 1912
-- `let selected = false` — let, line 1914
-- `let selectionAttempted = false` — let, line 1915
-- `const next = await api.loadVault()` — const, line 1951
-- `const message = errorMessage(error, "Could not open that vault.")` — const, line 1960
-- `const libraryFilesProps =` — const, line 1983
-- `function libraryPlace(booksOnly = false)` — function, line 1996
-- `const gradingTrouble = simple && snapshot !== null && !manualGrading && aiConnection !== null && aiConnection.needs !== "connect" && !(snapshot.health.ai?.ready ?? snapshot.health.codex.ready ?? false)` — const, line 2021
-- `const readerHolding = simple && tab === "reader" && readingBook !== null && !examGoalId && !calibrationSessionId` — const, line 2030
-- `function paletteCommands(): PaletteCommand[]` — function, line 2034
-- `const current = uthTool(uthToolOfTab(tab, uthToolState))` — const, line 2035
-- `const practicing = tab === "today" && todayStage === "practice"` — const, line 2072
-- `function wrapUpLine(landing: WrapUpLanding)` — function, line 2101
-- `function renderBody()` — function, line 2106
-- `const gate = checkGateOf(deskChecks, onDesks)` — const, line 2124
-- `const practicing = tab === "today" && (todayStage === "practice" || todayStage === "feedback")` — const, line 2136
-- `const todayPlace = ()` — const, line 2162
-- `const start = ( <StartScreen onBegin=` — const, line 2196
-- `const fromReader = simplePracticeFeedback() && returnsToReader(readerReturn, practiceItemId)` — const, line 2310
-- `const planNext = Boolean(session && !calibrationSessionId && planServing)` — const, line 2311
-- `const feedbackDock = algoConfig().ask !== null && askTarget?.context === "feedback" ? askTarget : null` — const, line 2314
-- `const today = ( <TodayScreen key=` — const, line 2356
-- `const tool = uthToolOfTab(tab, uthToolState)` — const, line 2400
-- `function renderIngest()` — function, line 2422
-- `function renderProposals()` — function, line 2439
-- `function renderRegistry()` — function, line 2455
-- `function renderMaintain()` — function, line 2470
-- `function renderUthTool(tool: UthToolId)` — function, line 2482
-- `function renderDesks(root: string)` — function, line 2519
-- `const readerWithoutLibrary = ( <div style=` — const, line 2546
-- `function renderRemainingTabs()` — function, line 2552
-- `const checkHeld = Boolean(deskChecks?.holding())` — const, line 2584
-- `const shellTree = ( <> <TerminalFrame active=` — const, line 2585
-- `const back = probeReturn.current` — const, line 2669
-- `function noSubscription(): ()` — function, line 2842
-- `function noVersion(): number` — function, line 2846
-- `function mintCheckId(prefix: string): string` — function, line 2851
-- `function unique(values: Array<string | null>): string[]` — function, line 2855
+- `const changeVault = useCallback( async (path: string)` — const, line 1913
+- `let selected = false` — let, line 1915
+- `let selectionAttempted = false` — let, line 1916
+- `const next = await api.loadVault()` — const, line 1955
+- `const message = errorMessage(error, "Could not open that vault.")` — const, line 1964
+- `const libraryFilesProps =` — const, line 1987
+- `function libraryPlace(booksOnly = false)` — function, line 2000
+- `const gradingTrouble = simple && snapshot !== null && !manualGrading && aiConnection !== null && aiConnection.needs !== "connect" && !(snapshot.health.ai?.ready ?? snapshot.health.codex.ready ?? false)` — const, line 2025
+- `const readerHolding = simple && tab === "reader" && readingBook !== null && !examGoalId && !calibrationSessionId` — const, line 2034
+- `function paletteCommands(): PaletteCommand[]` — function, line 2038
+- `const current = uthTool(uthToolOfTab(tab, uthToolState))` — const, line 2039
+- `const practicing = tab === "today" && todayStage === "practice"` — const, line 2076
+- `function wrapUpLine(landing: WrapUpLanding)` — function, line 2105
+- `function renderBody()` — function, line 2110
+- `const gate = checkGateOf(deskChecks, onDesks)` — const, line 2128
+- `const practicing = tab === "today" && (todayStage === "practice" || todayStage === "feedback")` — const, line 2140
+- `const todayPlace = ()` — const, line 2166
+- `const start = ( <StartScreen onBegin=` — const, line 2200
+- `const fromReader = simplePracticeFeedback() && returnsToReader(readerReturn, practiceItemId)` — const, line 2314
+- `const planNext = Boolean(session && !calibrationSessionId && planServing)` — const, line 2315
+- `const feedbackDock = algoConfig().ask !== null && askTarget?.context === "feedback" ? askTarget : null` — const, line 2318
+- `const today = ( <TodayScreen key=` — const, line 2360
+- `const tool = uthToolOfTab(tab, uthToolState)` — const, line 2404
+- `function renderIngest()` — function, line 2426
+- `function renderProposals()` — function, line 2443
+- `function renderRegistry()` — function, line 2459
+- `function renderMaintain()` — function, line 2474
+- `function renderUthTool(tool: UthToolId)` — function, line 2486
+- `function renderDesks(root: string)` — function, line 2523
+- `const readerWithoutLibrary = ( <div style=` — const, line 2550
+- `function renderRemainingTabs()` — function, line 2556
+- `const checkHeld = Boolean(deskChecks?.holding())` — const, line 2588
+- `const shellTree = ( <> <TerminalFrame active=` — const, line 2589
+- `const back = probeReturn.current` — const, line 2673
+- `function noSubscription(): ()` — function, line 2846
+- `function noVersion(): number` — function, line 2850
+- `function mintCheckId(prefix: string): string` — function, line 2855
+- `function unique(values: Array<string | null>): string[]` — function, line 2859
 
 ## Who imports or calls it
 
@@ -433,9 +433,9 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 - [apps/learnloop-tauri/src/app/App.shell.test.tsx](../../../../../../apps/learnloop-tauri/src/app/App.shell.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/app/App.queueRevision.test.tsx](../../../../../../apps/learnloop-tauri/src/app/App.queueRevision.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/app/App.offerPage.test.tsx](../../../../../../apps/learnloop-tauri/src/app/App.offerPage.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [apps/learnloop-tauri/src/app/App.lessonVault.test.tsx](../../../../../../apps/learnloop-tauri/src/app/App.lessonVault.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/app/App.lessonSuggestion.test.tsx](../../../../../../apps/learnloop-tauri/src/app/App.lessonSuggestion.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/app/App.fixRound5.test.tsx](../../../../../../apps/learnloop-tauri/src/app/App.fixRound5.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
-- [apps/learnloop-tauri/src/app/App.fixRound4.test.tsx](../../../../../../apps/learnloop-tauri/src/app/App.fixRound4.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 
 ## Modification guidance
 

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/ContinueLessonCard.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/ContinueLessonCard.tsx) |
-| Source lines | 130 |
+| Source lines | 160 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -54,20 +54,26 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function ContinueLessonCard(` — function, line 19
-- `export function openingLine(opening: LessonPendingInputDto): string` — function, line 106
-- `export function reopening(opening: LessonPendingInputDto): LessonTurnInput` — function, line 112
+- `export function ContinueLessonCard(` — function, line 22
+- `export function openingState(opening: LessonPendingInputDto): "running" | "stopped" | "refused"` — function, line 126
+- `export function openingLine(opening: LessonPendingInputDto): string` — function, line 132
+- `export function reopening(opening: LessonPendingInputDto): LessonTurnInput` — function, line 142
 
 ## Internal implementation anchors
 
-- `let cancelled = false` — let, line 31
-- `async function discardOpening(opening: LessonPendingInputDto)` — function, line 46
-- `async function closeLesson(lesson: OpenLessonDto)` — function, line 58
-- `const words = String(opening.payload?.goalText ?? "").trim()` — const, line 107
-- `const ref = opening.ref as Record<string, unknown>` — const, line 113
-- `const list = (value: unknown): string[]` — const, line 114
-- `const selection = ref.selection as` — const, line 115
-- `const suggested = ref.origin === "router"` — const, line 116
+- `let cancelled = false` — let, line 35
+- `let cancelled = false` — let, line 44
+- `let timer: number | undefined` — let, line 45
+- `const listed = (found.inputs ?? []).filter((input)` — const, line 50
+- `async function discardOpening(opening: LessonPendingInputDto)` — function, line 61
+- `async function closeLesson(lesson: OpenLessonDto)` — function, line 73
+- `const words = String(opening.payload?.goalText ?? "").trim()` — const, line 133
+- `const quoted = words ? `: “$` — const, line 134
+- `const state = openingState(opening)` — const, line 135
+- `const ref = opening.ref as Record<string, unknown>` — const, line 143
+- `const list = (value: unknown): string[]` — const, line 144
+- `const selection = ref.selection as` — const, line 145
+- `const suggested = ref.origin === "router"` — const, line 146
 
 ## Who imports or calls it
 
@@ -82,6 +88,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - [[Reference/Desktop/TypeScript/api/client|src/api/client.ts]] — import-or-re-export; imports `api`
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `LessonPendingInputDto`, `LessonTurnInput`, `OpenLessonDto`
+- [[Reference/Desktop/TypeScript/components/DiagnosisCard|src/components/DiagnosisCard.tsx]] — import-or-re-export; imports `DIAGNOSIS_POLL_MS`
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`
 - [[Reference/Desktop/TypeScript/errors|src/errors.ts]] — import-or-re-export; imports `getCommandError`
 - [[Reference/Desktop/TypeScript/screens/LessonScreen|src/screens/LessonScreen.tsx]] — import-or-re-export; imports `LessonEntry`

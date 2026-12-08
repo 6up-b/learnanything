@@ -90,6 +90,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/FeedbackScreen|src/screens/FeedbackScreen.tsx]] — import-or-re-export: `DiagnosisCard`, `useDiagnosisCard`; references `DiagnosisCard`, `useDiagnosisCard`
 - [[Reference/Desktop/TypeScript/screens/LessonView|src/screens/LessonView.tsx]] — import-or-re-export: `DIAGNOSIS_POLL_MS`; references `DIAGNOSIS_POLL_MS`
 - [[Reference/Desktop/TypeScript/screens/feedback/FeedbackSurface|src/screens/feedback/FeedbackSurface.tsx]] — import-or-re-export: `DiagnosisCardState`; references `DiagnosisCardState`
+- [[Reference/Desktop/TypeScript/screens/today/ContinueLessonCard|src/screens/today/ContinueLessonCard.tsx]] — import-or-re-export: `DIAGNOSIS_POLL_MS`; references `DIAGNOSIS_POLL_MS`
 
 ## Dependencies
 
