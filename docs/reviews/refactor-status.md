@@ -499,3 +499,13 @@ desktop and phone) and asked for it to be merged with origin/main and with `read
 |---|---|---|---|---|---|
 | WB3 | Merged with origin/main (the tag renamed mvp-0.77 → mvp-0.78), migration-head fixture rebuilt from main's 276 file, `reader/highlight-color` merged (already contained), three packages moved and three long functions split for the structure ratchet, one review fix (WB3-1) | built, awaiting landing gate | — | [reader-wb3-landing.md](reader-wb3-landing.md), [algorithm-mvp-0.78.md](algorithm-mvp-0.78.md) | The landing gate; ledger WB3-2..WB3-6 (open, review findings) |
 | WB3T-X1 + mvp-0.85 | A session serve after a frozen self-grade's own key display judges the cold check as submit does, for the session's current, unchanged frozen draft only (`reveal_ledger.serving_draft`; the review's fix round); under mvp-0.85 the coldness receipt (v5) and the intervention outcomes read the answer's own display the same way (WB3T-X2, WB3T-X3) | built on `fix/wb3t-x1-serve-hold`, not landed | — | [algorithm-mvp-0.85.md](algorithm-mvp-0.85.md) | The landing gate; the owner-copy procedure in the record; ledger WB3T-X4 (the phone edits a frozen draft, open, UX/phone) |
+
+## Lesson steps in the background
+
+The spec is `docs/specs/spec_lesson_steps_background_v1.md` (revision 4, Dec 7). LS0 and LS1 fix defects already on main and land alone, before any background execution; each stage is followed by an adversarial review.
+
+| Step | What | State | Landing commit | Record | Waits on |
+|---|---|---|---|---|---|
+| LS0 | The lesson screen's own defects: opening a lesson only reads it and Continue is the learner's press with honest words (UX-118); an unknown outcome offers the words back (*Send again* / *Discard*), never refilled into the box; a saved answer fills its empty fields from `submitted`; a withdrawn check's words never say the answer was shown | built on `lessons/ls0-ls1`, not landed | — | [lessons-ls0-ls1.md](lessons-ls0-ls1.md) | The landing gate; the adversarial review. No migration, no tag |
+| LS1 | The sidecar's own defects: a polled job whose thread cannot start leaves nothing registered; a saved lesson answer is replaced in one transaction; the close reads the lesson, its partial receipts and quick questions inside its own transaction; a failed usage row never replaces the teacher's failure | built on `lessons/ls0-ls1`, not landed | — | [lessons-ls0-ls1.md](lessons-ls0-ls1.md) | The landing gate; the adversarial review. No migration, no tag |
+| LS1b to LS9, LP | `lesson.goal` off the loop, ownership, durable input, paid results, a complete inventory, the hold, background execution, the screen, Cancel; presentation-gated exposure | not started | — | — | The spec's order (§14) |
