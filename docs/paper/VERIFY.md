@@ -1,3 +1,102 @@
+# Adjudication of the independent verification pass (commit ef402b8c7f)
+
+Every change in ef402b8c7f was checked against the code at `mvp-0.86` by the agent that wrote the first checked version
+of the paper. Outcomes: **keep** (the code supports the change), **revert** (the earlier text was right), **rewrite**
+(both were off). Code references are module and function names; line numbers are left out because they rot.
+
+Tally: 31 substantive changes (section 2.1 below): 31 kept, 0 reverted, 0 rewritten. 36 prose and notation edits
+(section 2.2): 35 kept, 0 reverted, 1 rewritten. 37 `CLAIMS.md` rows: 36 kept, 0 reverted, 1 rewritten (a note that
+cited a line number).
+
+## A.1 Substantive changes
+
+| # | Change (label) | Outcome | Code reference for the decision |
+|---|---|---|---|
+| 1 | Attempt order names `attempt_application_order.sequence` | keep | `db/attempt_order.py`: `AttemptOrder`, `APPLICATION_ORDER_TABLE` |
+| 2 | ADF consumers: AD shares only the quadrature and `sigmoid`, with its own bank update | keep | `adaptive_difficulty/model.py` imports `gauss_hermite`, `sigmoid` only; `Bank.update` |
+| 3 | Own-disclosure exemption unconditional in submit/serve; mvp-0.85 extends it to receipts and outcomes | keep | `serve_eligibility.py`: `attributable_disclosure_ids` (no tag gate); `attempts/coldness_receipt.py`: `receipt_version` |
+| 4 | Help taken precedes priming; three refusal codes; routine holds release at `+25 h + 1 s`, non-routine at `+1 d` | keep | `serve_eligibility.py`: `_decide_submit`, `cold_task_holds` |
+| 5 | `certainty_lcb` **caps** `c_LCB` at `c₀` (not floors); P0 mass equals `m_type c_LCB` only when `c_LCB ≤ c₀`; adjudicated rows can exceed `c₀` | keep (this corrects my wording) | `diagnosis/robust_composition.py`: `certainty_lcb` returns `min(point, quantile)`; `attempts/grade_resolution.py`: `append_adjudication` persists the blended certainty (1.0 at full trust) as `shared_certainty_lcb` |
+| 6 | Span overlap: case 2 counts content-token occurrences (list), case 3 distinct tokens (set); "0"/"No" wording | keep | `tutor/tutor_qa.py`: `span_answer_overlap`, `answer_leak_overlap`, `span_answer_measurable` |
+| 7 | Lane split flow order is maintain → repair → push → new (new up to admitted) | keep (my earlier removal of `new` was wrong: the module docstring omits it, the code does not) | `daily_plan/types.py`: `FLOW_ORDER`; `daily_plan/split.py`: `split_v1`, `redistribute` |
+| 8 | Variance-floor fallback reads the LO's active-item required facets | keep | `learner/facet_diagnostics.py`: `required_facets`, `covered_required_fraction_from` |
+| 9 | Canonical rows booked on the vault-wide aggregate (`scope = None`) and the item row | keep | `substrate/canonical_projection.py`: `project_canonical_facet_state`; `learner/facet_state_reader.py` (vault-level belief) |
+| 10 | Fitted parameters may override all three cold-probe knobs | keep | `goals/certification_cold_probe.py`: `COLD_PROBE_POLICY_DEFAULTS`, `resolve_cold_probe_parameters` |
+| 11 | Question bump (all question events, resolved by any later attempt) separated from the decision-time signal (answered substantive questions, resolved by a later success) | keep | `learner/facet_diagnostics.py`: `unresolved_question_facet_counts`; `tutor/question_signal.py`: `collect_question_signal` |
+| 12 | LO view also applies learner claims | keep | `adaptive_difficulty/replay.py`: `Snapshot.lo_view`, `_apply_claims_for_lo` |
+| 13 | At `v_e ≤ 1e-14` the state is unchanged but `log W` still adds `ln z` | keep | `adaptive_difficulty/model.py`: `Bank.update` (the `active` mask gates the gains, not `log_w`) |
+| 14 | Reading, lesson and verdict transitions propagate coupled shifts; lesson subkinds share one window | keep | `adaptive_difficulty/state.py`: `View._dose_transition`, the reading/lesson opportunity method, `View.verdict` |
+| 15 | Coupling regression: share `s = χ_C² min(1, C_tot)`, coefficients `√(s v₀/q) w_raw`, own variance `v₀(1−s)` | keep (resolves my `not verified` row) | `adaptive_difficulty/model.py`: `Bank._regressed`, `Bank.virtual`; `adaptive_difficulty/relatedness.py`: `coupling`, `_partners`, `_regression` |
+| 16 | Stop inside the top-k; the lesson offer is inserted beside it (≤ k + 1), or a two-way contest | keep | `daily_plan/router_chooser.py`: `support_order`; `daily_plan/objective_chooser.py`: `ObjectiveChooser.choose` |
+| 17 | Practice and lesson rollout transitions separated (cause gain on REPAIR only; lesson adds the TE3a curve, no FSRS or Laplace step) | keep | `router_objective/rollouts.py`: `_Model._practice`, `_Model.apply` |
+| 18 | Runaway guard is log-only; stop is in every non-contest reversible support under the soft frame | keep (my "forces a stop offer" followed the `price.py` docstring, which the code does not implement) | `router_objective/trace_assembly.py` (only caller of `guard_minutes`); `daily_plan/router_chooser.py`: `support_order(stop_offered=True)`; `daily_plan/engine.py` (soft-budget `stop_offered`) |
+| 19 | Live rollouts hold `b = 0` until the slope is identified | keep | `daily_plan/objective_inputs.py`: `_return_slope` returns `None` unless `source == "posterior_randomized_coin"` |
+| 20 | Probe-coin seed's second token is a unit (`decision_id`, `"learner_probe"`, `"probe_continuation"`) | keep | `router_objective/probe_coin.py`: `seed_for`; `daily_plan/learner_probe.py`; `daily_plan/probe_continuation.py` |
+| 21 | Weight score also needs every in-window dated result | keep | `router_objective/scores.py` (`NO_RESULT`); `router_objective/weight.py` |
+| 22 | Check replay stored as canonical JSON plus SHA-256 | keep | `router_objective/check_replay.py` (module docstring and `record`) |
+| 23 | Family admission TV computed on uncomposed rows | keep | `diagnosis/probe_families.py`: `run_family_admission_gate` |
+| 24 | Probe EIG lives in `probe_families.py` | keep | `diagnosis/probe_episodes.py`: `eligible_instruments` calls `instrument_expected_information_gain`, `instrument_predictive_information_gain` |
+| 25 | Completion: budget first for every episode; surfaces `≥ min(2, min_indep)`; action equivalence and VoI also on stable-but-breadth-short episodes | keep | `diagnosis/probe_completion.py`: `evaluate_completion` |
+| 26 | EVSI excludes every prior basis but `support_weighted`; winner-flip under stress also abstains | keep | `scheduling/evsi.py`: `LIVE_VALUE_PRIOR_BASES`, `rank_feasible`, `_winner_flips_under_stress` |
+| 27 | Lesson weight: capped paths `trajectory_success` and `forecast_p_a`; uncapped `predicted_success` callers listed; floor-bound fallback only below mvp-0.75 | keep (sharpens my wording) | `learner/lesson_weight.py`: `trajectory_success`, `forecast_p_a`, `predicted_success`, `recorded_trajectory` (facts path from mvp-0.75); `teacher/checks.py` |
+| 28 | Tap model on all non-held graded attempts; hedge model excludes self/exam_import/sim grader reads | keep | `learner/lesson_weight.py`: `read_hedges`, `_calibration_attempts` |
+| 29 | Vault-or-generated draw is the two-step SHA-256 uniform | keep | `teacher/delayed_draw.py`: `seed_for`, `_uniform`, `source_draw` |
+| 30 | Prefetch seed lives on the `figure_prebuild` provenance record | keep | `figures/prefetch.py` (seed recorded with `_prebuild_records`); `db/stores/figure_prefetch.py` |
+| 31 | Limitations table: variant-request exception, short-key wording, trace-labelled fallback | keep | `attempts/attempts.py`: `_fsrs_review`; `tutor/tutor_qa.py`; `learner/lesson_weight.py` |
+
+## A.2 Prose and notation edits
+
+All 36 edits listed in section 2.2 were read against the code they gloss and kept, except one, rewritten: the re-entry
+gloss said `m̄` has "default 25"; `daily_plan/engine.py: remembered_minutes` carries the latest plan's minutes, else the
+last session's, and only on a fresh vault `plan.default_minutes = 25`. The paper now says so.
+
+## A.3 Doubts not acted on by the pass, resolved
+
+1. Pre-floor tags: founded as a reading aid; section 1 now says tags at or below the floor are always in force and are cited as the introducing version.
+2. Decider `CONTENT_TASKS`: founded; section 2 now names them (`decider_judgments.py`: `CONTENT_TASKS`).
+3. Required-method exemption: founded; a grader-declared unverified criterion is still unassessed (`grading_support.py`: `apply_valid_alternative_gate`, `apply_route_rule`); section 2 fixed.
+4. Blank answers: founded; only an empty declared-stuck answer is a deterministic zero (`stuck.py`: `is_empty_stuck`), a blank is graded and flagged (`attempts.py`: `_attempt_manual_review_reason`); section 3 fixed.
+5. Extra 0.05 priority floor: founded (`scheduler.py`, open episode on a zero-evidence LO); section 3 fixed.
+6. LO-relative coverage restricted to open uncertainties: founded (`facet_diagnostics.py`: `lo_relative_coverage_from`); section 4 now gives the formula.
+7. AD commissioning: founded (`selection.py`: `commission_candidates`; `db/stores/ad_serving.py`: `COMMISSION_EXPIRY_DAYS` and its expiry clock); section 5 fixed, new claims row.
+8. Confidence-sequence half-range floor: founded (`monitoring.py`: `confidence_sequence`); Eq. `eq:confidence-sequence` fixed.
+9. Simultaneous virtual coordinates: founded (`state.py`: `View.projection`; `model.py`: `Bank.virtual`); one sentence added to section 5.
+10. `merged_sessions` guard: founded (`rollouts.py`: the tail session's merge condition); section 6 fixed.
+11. Robust gate under VoI: founded (`probe_completion.py`: `robust_gate_applies`); section 7 fixed.
+12. Recurrence-class censoring: founded (`unresolved_cost.py`: the personal-history loop); section 7 fixed.
+13. Source-retrieval BM25: founded (`source_retrieval/search.py`; default `source_retrieval.pool = "dense_plus_bm25"`); section 8 fixed.
+14. Missing claims rows: founded; rows added for exam calibration (`goals/exam_calibration.py`, held grades excluded) and durable promotion (`tutor/durable_promotion.py`); the paper's durable-promotion qualifiers that the code read did not confirm were removed.
+
+## A.4 The pass's 25 observed code inconsistencies
+
+1. Real: `Bank.virtual` assigns duplicate regressor indices (`coef_full[:, idx] = …`, last write wins) while `Bank._regressed` sums them through `einsum`, so a virtual prediction and the created coordinate differ when two partner LOs share a facet.
+2. Real (statistical): `monitoring.confidence_sequence` tunes `ρ` from the realized mean squared half-range of the first n increments, so `ρ` changes with n; the normal-mixture boundary's uniform validity assumes a fixed `ρ`.
+3. Real (minor): `relatedness.coupling` truncates each LO's symmetrized partners to the top 3 independently, so coupling is not symmetric after truncation.
+4. Real (documentation): `router_objective/price.py`'s docstring says the guard forces a stop offer; only `trace_assembly` reads `guard_minutes`, for the trace. Same finding as adjudication item 18.
+5. Real: `daily_plan/objective_inputs.py: _stop_accept` counts raw receipt rows (acceptances only from `end` rows, every override row, no per-decision dedup), while `stop_coin._decision_stop_responses` keeps one response per stop decision and reads `stop_response` acceptances; the stop-acceptance Beta and the κ₀ likelihood count different things.
+6. Real: `goals/exam_readiness.py` tests `items.get("count")`, but `exam_calibration._reliability_table` returns `"n"`, so the calibration overlay is never attached.
+7. Real: `exam_readiness.py` takes the maximum recall mean over capability slices, while `facet_state_reader` folds Beta pseudo-counts across capabilities.
+8. Real (possibly intended): `goal_certification.recipe_gaps` filters `any_of` by contract modality; `blueprint_projection.project_recipe` does not.
+9. Real: `diagnosis/misconceptions.py: misconception_posterior` does not skip held grades, so a held unprimed miss can move the odds toward resolution.
+10. Real (minor): list-versus-set content tokens in `tutor_qa.py` (a repeated-token key scores 0), and `span_answer_measurable` says "not measurable" for a single long non-digit token that `span_answer_overlap` does score through the substring case.
+11. Real (comment): `robust_composition.certainty_lcb` comments "Floor" above a `min` (an upper bound).
+12. Real: an adjudicated `shared_certainty_lcb` can exceed the certainty recomputed from the posterior (`grade_resolution.append_adjudication`), and `EffectiveObservation.epistemic_factor` clips the ratio at 1; the paper now states the consequence.
+13. Real (minor): `coldness_receipt.record_schedule_refusal_receipt` writes `COLDNESS_RECEIPT_VERSION` (v4) instead of `receipt_version(vault)`.
+14. Real: `attempts/surprise.py` uses the undrifted stored prior variance for the Bayesian surprise and the IRT-off predictive variance, while the mastery update uses the drifted `P_pred`; the paper now states this.
+15. Not an inconsistency: the display bump and the decision-time question signal are two different, separately documented rules; both are now in the paper.
+16. Duplicate of my owner note 1 (the lesson-weight drift cap).
+17. Not an inconsistency: the hedge is a grader's reading of the answer, so self-graded, imported and simulated grader reads are excluded; the tap is the learner's own input and needs no such filter.
+18. Real (minor): the prefetch opening model gives an unseen source no `β_src` term (deterministic 0) instead of drawing it from its prior, unlike the lesson-weight fit's unseen-LO variance.
+19. Real (dead config): `diagnosis.hybrid_keep` is configured and passed in `split/live.py` but `split/context.py` keeps `history_error_limit` rows; inert under the default `history_mode = "full"`.
+20. Real (cosmetic): `evsi.rank_feasible` labels every non-`support_weighted` basis `"uniform_fallback_prior"` (the basis itself is kept in the detail).
+21. Real (design note): the family admission gate's TV threshold is applied to authored rows, while selection and updates use grader-composed rows, whose separation is smaller.
+22. Real (comment): `adaptive_difficulty/scoring.history_report` says the slopes use the first-attempt split; the loop reads every scored row.
+23. Real (label): `adaptive_difficulty/outcomes.eligibility` reports `"primed_unbound"` for an attempt excluded because its correctness is missing.
+24. Not an inconsistency: `fsrs_fitting.fit_fsrs_weights` grows the step on every accept while the streak lasts and resets the streak on a rejection, which is what the paper describes; no stated intent is contradicted.
+25. Real (cosmetic, grouped): the docstring and comment drift listed by the pass (fitted-parameter interval, the `EVIDENCE_READING_FIX_VERSIONS` comment omitting K5-8, an orphaned config docstring, stale pre-floor gate docstrings, unused fields and helpers); none changes a computed value.
+
+---
+
 # Independent Verification Pass — LearnLoop Modelling Paper (`mvp-0.86`)
 
 This record documents an independent line-by-line verification of `docs/paper/learnloop-modelling.tex`, `docs/paper/sections/*.tex`, and `docs/paper/CLAIMS.md` against `src/learnloop/` and `tests/goldens/effective_defaults.toml` at algorithm tag `mvp-0.86`. Every previously `corrected` row (46 rows) and the previously `not verified` row (AD relatedness coupling regression) received priority inspection alongside all remaining `verified` rows and surrounding prose.
@@ -139,3 +238,33 @@ Rebuilt with `latexmk -pdf learnloop-modelling.tex` in `docs/paper/`:
 - Errors: **0**.
 - Undefined references or citations: **0**.
 - Overfull / underfull `\hbox` warnings: **0** (three overfull `\hbox`es introduced during editing in Sections 2, 5, and 8 were resolved before final build).
+
+---
+
+## Code observations for the owner
+
+Real inconsistencies confirmed in the code (no code was changed). The first six are from the first checking round; the
+rest are confirmed items from the verification pass's list (A.4).
+
+1. Lesson weight: the drifted variance is held at `p_max` in `trajectory_success` and `forecast_p_a` but not in `predicted_success`, which serves the first-order likelihood, `pool_implied_mass`, check-time `p_A` and the generated-check offset update (`learner/lesson_weight.py`, `teacher/checks.py`).
+2. `adaptive_difficulty/model.py: Bank.update` reimplements the ADF step instead of calling `adf_numeric.adf_update` and does not re-symmetrize the covariance.
+3. Two mean-centred cosine definitions: `db/stores/embedding_vectors.py: retrieve` (raw vectors) and `source_retrieval/b4.py: _centered_scores` (unit-normalized first).
+4. AD's band probability uses an approximate `erfc` (error below 1.2e-7) rather than an exact normal CDF.
+5. `robust_composition.evaluate_selection` does not check that winner and runner-up ensemble series have equal length (noted in its own `noqa`).
+6. The generated delayed check's reveal gate is still a lexical stand-in for the Decider's judgment.
+7. `Bank.virtual` overwrites duplicate regressor indices that `Bank._regressed` sums (A.4 item 1).
+8. `monitoring.confidence_sequence` tunes `ρ` from the data, which weakens the anytime-validity guarantee (A.4 item 2).
+9. Coupling is asymmetric after per-LO top-3 truncation (A.4 item 3).
+10. The runaway guard is documented as forcing a stop offer but only logs (`router_objective/price.py` docstring; A.4 item 4).
+11. Stop acceptance is counted differently by `objective_inputs._stop_accept` and `stop_coin._decision_stop_responses` (A.4 item 5).
+12. The exam-readiness calibration overlay is never attached (`"count"` versus `"n"`; A.4 item 6).
+13. Exam readiness takes a maximum over capability slices where the shared reader folds them (A.4 item 7).
+14. `goal_certification` and `blueprint_projection` treat `any_of` modality differently (A.4 item 8).
+15. `misconception_posterior` does not skip held grades (A.4 item 9).
+16. Token list/set and measurability mismatches in `tutor_qa.py` (A.4 item 10).
+17. Adjudicated `shared_certainty_lcb` can exceed the posterior's certainty; the "Floor" comment in `certainty_lcb` describes a cap (A.4 items 11–12).
+18. Schedule-refusal coldness receipts carry v4 at mvp-0.85+ (A.4 item 13).
+19. Surprise uses the undrifted prior variance while the mastery update uses the drifted one (A.4 item 14).
+20. Unseen prefetch sources contribute no `β_src` uncertainty (A.4 item 18).
+21. `diagnosis.hybrid_keep` is dead configuration (A.4 item 19).
+22. Labels and comments: EVSI exclusion reason, AD `primed_unbound` for missing correctness, the history report's split comment, the admission gate on authored rows, and the grouped docstring drift (A.4 items 20–23, 25).
