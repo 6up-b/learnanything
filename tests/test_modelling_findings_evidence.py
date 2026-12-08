@@ -65,18 +65,18 @@ def test_17_an_adjudicated_lower_bound_never_exceeds_its_posteriors_certainty(tm
         float(adjudicated["shared_certainty_lcb"]), certainty, gc.certainty(posterior))
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "observation 18: record_schedule_refusal_receipt stamps COLDNESS_RECEIPT_VERSION (coldness_receipt_v4) where "
-    "every other receipt written at the head carries receipt_version(vault) (coldness_receipt_v5)"))
 def test_18_a_schedule_refusal_receipt_carries_the_version_its_vault_writes(tmp_path):
+    """Observation 18: before the fix a refusal written at the head carried ``coldness_receipt_v4`` (the constant)
+    where every other receipt carried ``receipt_version(vault)``, ``coldness_receipt_v5``."""
+
     paths = create_basic_vault(tmp_path / "vault")
     vault = load_vault(paths.root)
     repository = Repository(paths.sqlite_path)
     receipt = record_schedule_refusal_receipt(
-        repository, opportunity={"id": "mo_refused", "lane": "repair_cold_retry", "policy_version": "p"},
+        repository, vault=vault, opportunity={"id": "mo_refused", "lane": "repair_cold_retry", "policy_version": "p"},
         decision="refused", reason="no_unseen_item")
     assert receipt is not None
-    assert receipt["receipt_version"] == receipt_version(vault)
+    assert receipt["receipt_version"] == receipt_version(vault) == "coldness_receipt_v5"
 
 
 @pytest.mark.xfail(strict=True, reason=(

@@ -18,17 +18,22 @@ from learnloop.router_objective.trace import explain
 from tests.helpers import create_basic_vault
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "observation 10: the why-line says stopping was offered whenever the guard was crossed, also when the support "
-    "held no stop (an IH2 follow-up contest, where stop_in_support is false)"))
-def test_10_the_guard_line_claims_a_stop_offer_only_when_the_support_held_one():
-    row = {"trace": {
+def _guard_crossed_row(*, stop_in_support: bool) -> dict:
+    return {"trace": {
         "mixing": {"chosen": "followup:1", "drawn_component": "numeric", "propensity": 1.0},
         "session": {"minutes": 95.0, "remembered_minutes": 30.0, "guard_minutes": 90.0, "guard_crossed": True},
-        "stop_in_support": False,
+        "stop_in_support": stop_in_support,
     }}
-    lines = explain(row)
-    assert not [line for line in lines if "stopping was offered" in line], lines
+
+
+def test_10_the_guard_line_claims_a_stop_offer_only_when_the_support_held_one():
+    """Observation 10: before the fix the line read "This session ran long, so stopping was offered among the options;
+    you can keep going." whenever the guard was crossed, also in an IH2 follow-up contest (no stop in the support)."""
+
+    contest = explain(_guard_crossed_row(stop_in_support=False))
+    assert not [line for line in contest if "stopping was offered" in line], contest
+    offered = explain(_guard_crossed_row(stop_in_support=True))
+    assert "This session ran long, so stopping was offered among the options; you can keep going." in offered
 
 
 def _receipt(connection, *, session_id, kind, reason, decision, at):

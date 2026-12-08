@@ -1285,7 +1285,7 @@ ROBUST_GATE_FIX_VERSIONS: frozenset[str] = FACET_BELIEF_FIX_VERSIONS
 # later successor keeps them; gates must use this set, never equality.
 GRADE_CHANNEL_FIX_VERSIONS: frozenset[str] = successors_from(GRADE_CHANNEL_FIX_ALGORITHM_VERSION)
 
-# Versions that carry the evidence reading fixes (G3-1, ER-2, K5-3, K5-11, K5-12). Every later successor keeps them;
+# Versions that carry the evidence reading fixes (G3-1, ER-2, K5-3, K5-8, K5-11, K5-12). Every later successor keeps them;
 # gates must use this set, never equality, and read it through :func:`evidence_reading_fixes_on`.
 EVIDENCE_READING_FIX_VERSIONS: frozenset[str] = successors_from(EVIDENCE_READING_FIX_ALGORITHM_VERSION)
 

@@ -948,8 +948,13 @@ def exam_readiness_command(
             f"Predicted exam score: {ps['mean']:.2f} ± {ps['std']:.2f} (predicted performance) | "
             f"demonstrated {report.demonstrated_score:.2f} (evidence banked)"
         )
-    if report.has_calibration:
-        typer.echo("Calibration overlay: past practice-exam predictions available (Brier); see --json.")
+    if report.calibration is not None:
+        brier = report.calibration.get("brier")
+        typer.echo(
+            "Calibration overlay (every past practice-exam prediction, pooled): "
+            f"Brier {brier:.3f} over {report.calibration['sample']} predictions (0 is perfect, 0.25 is a coin flip)."
+            if brier is not None else "Calibration overlay: no scored practice-exam predictions yet."
+        )
 
 @app.command("overconfidence")
 def overconfidence_command(

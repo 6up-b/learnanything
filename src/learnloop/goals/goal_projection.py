@@ -51,7 +51,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from math import ceil
 from statistics import median
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from learnloop.clock import Clock, SystemClock, parse_utc
 from learnloop.db.repositories import MasteryState, PracticeItemState, Repository
@@ -671,6 +671,24 @@ def project_lo_blueprint_readiness(
     learning_object = vault.learning_objects.get(learning_object_id)
     if learning_object is None or not learning_object.blueprints:
         return None
+    component_recall = blueprint_component_recall(vault, facet_states, mastery, blend_count=blend_count)
+    slip = float(vault.config.evidence.blueprints.slip)
+    return project_lo_readiness(learning_object, component_recall, slip=slip)
+
+
+def blueprint_component_recall(
+    vault: LoadedVault,
+    facet_states: list[FacetRecallState],
+    mastery: MasteryState | None,
+    *,
+    blend_count: float,
+) -> Callable[[str, str], float]:
+    """The per-component predicted recall a blueprint projection reads for one LO: the mastery-blended
+    ``predicted_facet_recall`` over each facet's folded shared belief (``facet_state_reader``'s states for the LO).
+
+    The one definition the goal screen's readiness and the exam-readiness report share, so they show one number
+    for one blueprint."""
+
     recall_by_facet: dict[str, FacetRecallState] = {}
     for state in facet_states:
         if state.practice_item_id is not None:
@@ -692,8 +710,7 @@ def project_lo_blueprint_readiness(
             blend_count,
         )
 
-    slip = float(vault.config.evidence.blueprints.slip)
-    return project_lo_readiness(learning_object, component_recall, slip=slip)
+    return component_recall
 
 
 def _blueprint_readiness_by_lo(

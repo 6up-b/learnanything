@@ -327,7 +327,7 @@ class RankResult:
     stress_winner_flipped: bool
     # Candidates refused BEFORE valuation, each with the typed input defect
     # (`prior_mass_zero` / `incomplete_likelihoods` / `incomplete_loss_table` /
-    # `uniform_fallback_prior`). Exclusion is the fail-closed arm: missing
+    # `uniform_fallback_prior`, any basis that is not live). Exclusion is the fail-closed arm: missing
     # machine data may remove a candidate from consideration, never inflate it.
     excluded: tuple[dict[str, Any], ...] = ()
 
@@ -383,6 +383,9 @@ def rank_feasible(
     excluded: list[dict[str, Any]] = []
     for c in candidates:
         if c.prior_basis is not None and c.prior_basis not in LIVE_VALUE_PRIOR_BASES:
+            # Every prior basis outside LIVE_VALUE_PRIOR_BASES (``uniform_fallback``, ``model_verbalized_prior``...)
+            # is refused under this one stored reason; ``detail`` names the basis. The name predates the second basis
+            # and stays, since receipts carry it.
             excluded.append(
                 {"ref": c.ref, "reason": "uniform_fallback_prior",
                  "detail": [str(c.prior_basis)]}

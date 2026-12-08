@@ -2093,6 +2093,7 @@ def record_final_receipt(
 def record_schedule_refusal_receipt(
     repository: Repository,
     *,
+    vault: LoadedVault | None,
     opportunity: Mapping[str, Any],
     decision: str,
     reason: str,
@@ -2103,7 +2104,9 @@ def record_schedule_refusal_receipt(
 
     There is deliberately no task-shaped input: the measurement opportunity is
     the parent. Dimensions that require administration remain unknown, while
-    the selection/refusal evidence is explicit and auditable.
+    the selection/refusal evidence is explicit and auditable. Its version label
+    is the one every receipt written now for ``vault`` carries
+    (:func:`receipt_version`); no dimension of a refusal differs between them.
     """
 
     opportunity_id = str(opportunity.get("id") or "") or None
@@ -2161,7 +2164,7 @@ def record_schedule_refusal_receipt(
         dimensions=dimensions,
         derived=derived,
         telemetry_coverage=_telemetry_coverage(None),
-        receipt_version=COLDNESS_RECEIPT_VERSION,
+        receipt_version=receipt_version(vault),
         clock=clock,
     )
 

@@ -19,30 +19,30 @@ are not measurements of any vault.
 
 ## Summary
 
-| # | Observation | Class | Fail-first test | Tag needed |
-|---|---|---|---|---|
-| 1 | Lesson weight's drift cap missing on `predicted_success` | DEFECT | `test_modelling_findings_lesson_weight.py` (2) | yes |
-| 2 | `Bank.update` reimplements the ADF step, no re-symmetrization | NOT A DEFECT | none | no |
-| 3 | Two mean-centred cosine definitions | NOT A DEFECT | none | no |
-| 4 | AD's band probability uses an approximate `erfc` | NOT A DEFECT | none | no |
-| 5 | `evaluate_selection` does not check series lengths | DOC | none | no |
-| 6 | Generated delayed check's reveal gate is a lexical stand-in | BY DESIGN (recorded) | none (see 16) | no |
-| 7 | `Bank.virtual` overwrites duplicate regressors `_regressed` sums | DEFECT | `test_modelling_findings_ad_model.py::test_07_...` | owner question 2 |
-| 8 | `confidence_sequence` tunes ρ from the data | DEFECT | `test_modelling_findings_monitoring.py::test_08_...` | no (pre-registration amendment) |
-| 9 | Coupling asymmetric after per-LO top-3 truncation | DEFECT | `test_modelling_findings_ad_model.py::test_09_...` | owner question 2 |
-| 10 | Runaway guard documented as forcing a stop, only logs | DEFECT (copy) + DOC | `test_modelling_findings_router.py::test_10_...` | no |
-| 11 | Stop acceptance counted two ways | DEFECT | `test_modelling_findings_router.py::test_11_...` | yes |
-| 12 | Exam-readiness calibration overlay never attached | DEFECT | `test_modelling_findings_exam_readiness.py::test_12_...` | no |
-| 13 | Exam readiness: max over capability slices vs the fold | DEFECT | `test_modelling_findings_exam_readiness.py::test_13_...` | no |
-| 14 | `any_of` modality: certification filters, projection does not | DEFECT | `test_modelling_findings_exam_readiness.py::test_14_...` | yes |
-| 15 | `misconception_posterior` reads held grades | DEFECT | `test_modelling_findings_evidence.py::test_15_...` | yes |
-| 16 | `tutor_qa` token list/set and measurability mismatches | DEFECT | `test_modelling_findings_reveal_screen.py` (3) | yes |
-| 17 | Adjudicated `shared_certainty_lcb` above the posterior's certainty; "Floor" comment | DEFECT + DOC | `test_modelling_findings_evidence.py::test_17_...` | yes |
-| 18 | Schedule-refusal receipts carry v4 | DEFECT (label) | `test_modelling_findings_evidence.py::test_18_...` | no |
-| 19 | Surprise uses the undrifted prior variance | DEFECT | `test_modelling_findings_evidence.py::test_19_...` | yes |
-| 20 | Unseen prefetch sources get no `β_src` uncertainty | DEFECT | `test_modelling_findings_prefetch.py` | yes |
-| 21 | `diagnosis.hybrid_keep` is dead | DEAD | none | no |
-| 22 | Labels and comments (five parts) | DOC; (b) existing ledger row ADM1-1; (d) unrecorded inconsistency | `test_modelling_findings_probe_admission.py` for (d) | (d) owner question 9 |
+| # | Observation | Class | Fail-first test | Tag needed | Status |
+|---|---|---|---|---|---|
+| 1 | Lesson weight's drift cap missing on `predicted_success` | DEFECT | `test_modelling_findings_lesson_weight.py` (2) | yes | open (evidence successor) |
+| 2 | `Bank.update` reimplements the ADF step, no re-symmetrization | NOT A DEFECT | none | no | no action |
+| 3 | Two mean-centred cosine definitions | NOT A DEFECT | none | no | no action |
+| 4 | AD's band probability uses an approximate `erfc` | NOT A DEFECT | none | no | no action |
+| 5 | `evaluate_selection` does not check series lengths | DOC | none | no | fixed on branch (landing 1) |
+| 6 | Generated delayed check's reveal gate is a lexical stand-in | BY DESIGN (recorded) | none (see 16) | no | recorded; see 16 |
+| 7 | `Bank.virtual` overwrites duplicate regressors `_regressed` sums | DEFECT | `test_modelling_findings_ad_model.py::test_07_...` | owner question 2 | open (owner question 2) |
+| 8 | `confidence_sequence` tunes ρ from the data | DEFECT | `test_modelling_findings_monitoring.py::test_08_...` | no (pre-registration amendment) | open (owner question 6) |
+| 9 | Coupling asymmetric after per-LO top-3 truncation | DEFECT | `test_modelling_findings_ad_model.py::test_09_...` | owner question 2 | open (owner question 2) |
+| 10 | Runaway guard documented as forcing a stop, only logs | DEFECT (copy) + DOC | `test_modelling_findings_router.py::test_10_...` | no | fixed on branch (landing 1) |
+| 11 | Stop acceptance counted two ways | DEFECT | `test_modelling_findings_router.py::test_11_...` | yes | open (decision successor) |
+| 12 | Exam-readiness calibration overlay never attached | DEFECT | `test_modelling_findings_exam_readiness.py::test_12_...` | no | fixed on branch (landing 1) |
+| 13 | Exam readiness: max over capability slices vs the fold | DEFECT | `test_modelling_findings_exam_readiness.py::test_13_...` | no | fixed on branch (landing 1) |
+| 14 | `any_of` modality: certification filters, projection does not | DEFECT | `test_modelling_findings_exam_readiness.py::test_14_...` | yes | open (decision successor) |
+| 15 | `misconception_posterior` reads held grades | DEFECT | `test_modelling_findings_evidence.py::test_15_...` | yes | open (evidence successor) |
+| 16 | `tutor_qa` token list/set and measurability mismatches | DEFECT | `test_modelling_findings_reveal_screen.py` (3) | yes | open (evidence successor) |
+| 17 | Adjudicated `shared_certainty_lcb` above the posterior's certainty; "Floor" comment | DEFECT + DOC | `test_modelling_findings_evidence.py::test_17_...` | yes | comment fixed on branch (landing 1); LCB open |
+| 18 | Schedule-refusal receipts carry v4 | DEFECT (label) | `test_modelling_findings_evidence.py::test_18_...` | no | fixed on branch (landing 1) |
+| 19 | Surprise uses the undrifted prior variance | DEFECT | `test_modelling_findings_evidence.py::test_19_...` | yes | open (evidence successor) |
+| 20 | Unseen prefetch sources get no `β_src` uncertainty | DEFECT | `test_modelling_findings_prefetch.py` | yes | open (decision successor) |
+| 21 | `diagnosis.hybrid_keep` is dead | DEAD | none | no | moved out of landing 1 (needs a golden move) |
+| 22 | Labels and comments (five parts) | DOC; (b) existing ledger row ADM1-1; (d) unrecorded inconsistency | `test_modelling_findings_probe_admission.py` for (d) | (d) owner question 9 | (a), (c), (e) comments fixed on branch (landing 1); (e)'s dead code and (d) open |
 
 "Tag needed" follows `docs/algorithm-change-playbook.md` (head `mvp-0.87`; no number is taken here).
 
@@ -649,13 +649,59 @@ Ordered so that what changes no persisted meaning lands first, and each tagged l
 Landings 3 and 4 could be one tag if the owner prefers fewer activations; keeping them apart keeps the
 whole-vault rebuild separate from the decision-only changes and lets each be shadowed on its own.
 
+## Landing 1: no persisted meaning (built 2026-12-08, on the branch, not landed)
+
+The orchestrator's ruling on question 3: no, a guard crossing does not put stop into an IH2 contest. Built, each
+xfail flipped to a passing test where one existed; no algorithm tag, migration, identity pin or golden moved.
+
+- **5.** `robust_composition.evaluate_selection` zips with `strict=True` and says why the lengths are equal; the
+  `noqa: B905` is gone.
+- **10.** `router_objective/trace.explain` says stopping was offered past the guard only when the support held one
+  (`stop_in_support`); `price.py`'s docstring and spec §8.6 describe the built behaviour (the guard is recorded and
+  reported and changes no support). Before: the line appeared in an IH2 contest; after: not there, still where the
+  support held a stop (`test_10_...`, both arms).
+- **12.** `exam_readiness` reads the item table's `"n"`; the pooled overlay is on the report
+  (`ExamReadinessReport.calibration`, not serialized at report level) and on every row (unchanged row shape, which
+  the desktop DTO already declares); the bare `except` logs. The CLI prints it. Displayed, at four scored exam
+  predictions with Brier 0.025: before, `has_calibration` false, every row's `calibration` null, the CLI silent and
+  the desktop without its "calibration overlay present" note; after, `has_calibration` true, each row
+  `{"brier": 0.025, "sample": 4}` in the sidecar's report, and the CLI line "Calibration overlay (every past
+  practice-exam prediction, pooled): Brier 0.025 over 4 predictions (0 is perfect, 0.25 is a coin flip)."
+- **13.** Exam readiness reads each LO's facets through `CanonicalFacetStateReader` and the goal screen's blend,
+  now one function (`goal_projection.blueprint_component_recall`). Displayed, a facet at recall 0.9 on one
+  capability and 0.2 on the blueprint's: before, Ready 0.855 (facet recall shown 0.9); after, Ready 0.528 (facet
+  recall 0.556), the goal screen's number. Nothing persisted or compared read the old number: the report's only
+  callers are the CLI command and the sidecar's `exam_readiness` method, and nothing stores it.
+- **18.** `record_schedule_refusal_receipt` takes the vault (now a required keyword; all eight callers pass theirs)
+  and writes `receipt_version(vault)`: `coldness_receipt_v5` at the head, v4 below the own-disclosure tag as
+  before. No reader branches on the label; no identity pin or golden names a refusal receipt (the diagnosis journey
+  golden's two v4 receipts are administered receipts below the tag, unchanged).
+- **17 (comment only).** `certainty_lcb`'s comment says "Cap"; the LCB behaviour stays for the evidence successor.
+- **22 (a), (c), (e).** (a) the EVSI reason keeps its stored name, with a comment that it covers every basis that
+  is not live (renaming a stored label is not this landing's); (c) the history report's comment says the slopes read
+  every scored row and points at question 8 (the code is unchanged until the owner answers); (e) the fitted-params
+  interval, the `EVIDENCE_READING_FIX_VERSIONS` comment, the orphaned `HELP_FOLD_ATTACH` comment, the stale
+  below-the-floor wording in `router_objective_switches.py`, `VoiStoppingConfig`, the claim-fixes comment and
+  `reschedule_assisted_cold_retry`, and AD's point helpers multiplying by `P.A` (1.0, so bit-identical).
+
+**Moved out.**
+- **21.** Removing or retiring `diagnosis.hybrid_keep` drops its line from `tests/goldens/effective_defaults.toml`
+  (the golden dumps the live model; `RETIRED_FIELDS` only puts a field back into identity dumps), a golden move this
+  landing may not make. Its parameter-registry row would go too. Options for the owner: retire it with that golden
+  line removed (a reviewed golden change, no tag: nothing reads it), or wire it (`keep=settings.hybrid_keep`; both
+  default to 6, so no behaviour moves at defaults).
+- **22 (e), the dead code.** `AttemptEvent.in_passage_kind` is read by replay and tests and feeds AD's reading
+  transition, so it is an unwired input rather than dead code (whose fix is AD's: populate it or remove the hook);
+  `price.grid_posterior` and `choice_log_likelihood` are tested and documented as "built, serves nothing" (RO4).
+  Both are left for a decision rather than deleted here.
+
 ## Questions for the owner
 
 1. **Tags for this stage.** Two successors (evidence with a whole-vault rebuild; decisions with an idempotent
    projection), or one? Recommendation: two, in that order, so each shadow report reads one kind of change.
 2. **AD coupling (7, 9).** Is `adaptive_difficulty.learned_coupling` on, or about to be, in any vault? Recommendation:
    if not, land 7 and 9 untagged before it is ever turned on; if yes, fold them into the decision successor.
-3. **Runaway guard (10).** Should a guard crossing put stop into an IH2 contest's support (overriding "a stop can't
+3. **Runaway guard (10).** (Answered 2026-12-08 by the orchestrator: no; built in landing 1.) Should a guard crossing put stop into an IH2 contest's support (overriding "a stop can't
    take a follow-up's place")? Recommendation: no: keep the built behaviour, fix the why-line, and amend §8.6's
    sentence to say the soft-budget frame already offers stop at every reversible boundary and the guard is recorded
    and reported.
