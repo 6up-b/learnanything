@@ -67,11 +67,65 @@ the policy version (absent). Each review-round test also checks that every exist
 blueprints), concept and facet is unchanged, that no existing learning object's effective prerequisites
 (`placement.state.prerequisite_learning_objects`) changed, and that no evidence row changed or went away.
 
+## Undo of an append (the orchestrator's ruling on review blocker 6)
+
+The book's one-tap Undo (`add_source.undo_source_questions`) now removes what an append applied by itself, when that
+is safe (`content/pipeline/undo_removal.py`). No tag, no migration and no new lifecycle value.
+
+- **Scope.** Only items an append's own `ingest_auto_apply` records name as applied: each append record now carries
+  `facts["applied"]` (bootstrap's record keeps its earlier shape, so the append goldens move by that field and by
+  `versions["policy"]`). An item of the same proposal the learner accepted with a tap is the learner's and keeps the
+  earlier Undo: a learning object goes dormant, a question inactive, a link between ideas is removed, and a concept,
+  facet or blueprint stays.
+- **What is checked before deleting** a concept, facet, learning object (with its blueprints), question or link
+  between ideas:
+  - *No learner evidence names it.* Every raw-ledger, receipt and compatibility table (`db.table_roles`) is scanned
+    for the id as a whole column value or a whole JSON string; an unclassified table is scanned too. Learner acts
+    and their receipts (attempts, grading evidence, reveals, forecasts, checks, notes, judgments) are written to
+    those tables, and derived tables are rebuilt from them, so the scan is complete for evidence. Six tables are
+    left out because they name new content for having created it: `content_events`, `entity_source_links` (checked
+    separately below), `mastery_seed_inputs` (the seed written when a learning object is created),
+    `derived_state_rebuilds` (the recalibration marker of the apply), `decision_records` (ingest's own records) and
+    `model_call_receipts` (the model answers that proposed it; a model call about an answer leaves its evidence in
+    the attempt and grading ledgers). A question's scheduling row with an attempt time also counts. A match keeps
+    the item.
+  - *Nothing outside the removed set refers to it*: no other vault entity (learning objects and questions of any
+    book, links between ideas, goals, subjects, notes, error types, facets, rubrics, activity families, source
+    sets), no change waiting for a look that this Undo does not itself reject, and no source passage another
+    proposal attached. Worked to a fixed point: keeping one item keeps what it refers to.
+- **What it does.** Deletes in dependency order (questions, learning objects with their blueprints, links between
+  ideas, facets, concepts) under the Undo's vault mutation lock; clears a removed learning object's derived state
+  (`reset_learning_object_derived_state`); marks the removed items' own source passages `removed`; rejects each
+  removed proposal item with a content event; syncs state. A question's scheduling row stays, inactive, as for any
+  item that leaves the vault; the history rows (content events, the creation seed, the recalibration marker) keep
+  naming the removed id as history.
+- **What it keeps, and says.** Anything not safe to delete keeps the earlier behaviour (a learning object dormant,
+  a question inactive, a concept or facet valid for whatever refers to it) and is named on the book card's details,
+  in plain words: "Kept: the topic “…” (it has your answers); the idea “…” (its topic is kept)". Reasons: it has
+  your answers; other material uses it; a change waiting for your look uses it; another source is attached to it;
+  its topic is kept. Each proposal's removal is the decision record `ingest_undo_removal`.
+- **A later append** never matches or builds on removed content (it is gone) or on a dormant learning object: the
+  append neighbourhood skips dormant learning objects and their blueprints (matching only, no hash).
+- **Content another book built on undone content**: that book's learning object refers to the concept, so the
+  concept is kept and named ("other material uses it"); nothing is left dangling. A same-book later chapter is
+  undone by the same tap (Undo takes every build of the book).
+- **Bootstrap Undo is unchanged** in this step; the same removal can be extended to it later.
+- **Not changed (ledger KX4-4):** the contract frontier and its version (`facet_diagnostics.contract_frontier`,
+  `coverage_denominator_version`) still count a dormant learning object's blueprints, as bootstrap Undo's dormant
+  topics do today. Changing it moves the coverage hash for vaults with earlier Undos, so it is a later, tagged step.
+
+Tests (real path): Undo removes the evidence-free concept, facet and learning object an append applied, with no
+dangling passage, a whole-vault rebuild and doctor afterwards; a later append after Undo is shown neither the removed
+nor the dormant content; the neighbourhood skips a dormant learning object; a learning object the learner answered
+stays dormant, its concept kept, both named on the card; a concept another book's learning object uses is kept and
+named, that learning object unchanged; a facet a waiting change uses is kept and named; existing objects and evidence
+rows unchanged; a second Undo changes nothing. Seven of them red on the fix-round source (`ac72a0fdb4`); the second
+Undo is a control.
+
 ## Open
 
-- **Undo of auto-applied concepts, facets and blueprints** (review blocker 6): not built; a design proposal waits
-  for the orchestrator (ledger KX4-2).
+- **The tag decision** (ledger KX4-3).
 - **A learner's accept of a waiting create whose id the vault now holds** overwrites the existing entity silently
   (ledger KX4-1); the auto-apply refuses it, the accept path is unchanged.
-- **The tag decision** (ledger KX4-3).
+- **The coverage frontier counts dormant learning objects** (ledger KX4-4), pre-existing.
 - K2-6, narrowed (ledger).

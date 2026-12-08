@@ -94,6 +94,7 @@
      "error_where": null,
      "facts_json": {
       "<json>": {
+       "applied": [],
        "applied_count": 0,
        "mode": "append",
        "waiting_count": 1

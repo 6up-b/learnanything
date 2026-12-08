@@ -414,6 +414,43 @@ def upsert_facet(
     return paths.facets_path
 
 
+def delete_facet(root: Path, facet_id: str) -> Path | None:
+    """Remove one facet from facets.yaml (an Undo's removal of a facet nothing else uses); ``None`` when absent."""
+
+    paths = _vault_paths(root)
+    data = _read_yaml_or(paths.facets_path, {"schema_version": 2, "facets": []})
+    facets = data.setdefault("facets", [])
+    if not isinstance(facets, list):
+        raise VaultWriterError("facets.yaml must contain a facets list")
+    index = _list_index_by_id(facets, facet_id)
+    if index is None:
+        return None
+    facets.pop(index)
+    write_yaml(paths.facets_path, data)
+    return paths.facets_path
+
+
+def delete_learning_object(root: Path, learning_object_id: str) -> Path | None:
+    """Remove one learning object's file, its blueprints with it (an Undo's removal); ``None`` when absent."""
+
+    path = _locate_entity_path(root, "learning-objects", learning_object_id)
+    if path is None:
+        return None
+    path.unlink()
+    return path
+
+
+def delete_practice_item(root: Path, practice_item_id: str) -> Path | None:
+    """Remove one practice item's file (an Undo's removal); ``None`` when absent. State sync then marks its
+    scheduling row inactive, as for any item that leaves the vault."""
+
+    path = _locate_entity_path(root, "practice-items", practice_item_id)
+    if path is None:
+        return None
+    path.unlink()
+    return path
+
+
 SOURCE_SET_ORDER = [
     "id",
     "subject_id",

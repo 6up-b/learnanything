@@ -146,7 +146,8 @@ def test_an_appends_new_coverage_applies_with_its_routine_link(tmp_path):
 
     record = _record(repo, result.proposal_id)
     assert (record.status, record.rule) == ("chosen", "applied")
-    assert record.facts == {"mode": "append", "applied_count": 6, "waiting_count": 0}
+    assert record.facts == {"mode": "append", "applied_count": 6, "waiting_count": 0,
+                            "applied": result.auto_applied_item_ids}
     assert record.alternatives == ()
 
 
@@ -237,7 +238,8 @@ def test_restructures_merges_notation_conflicts_and_their_dependents_wait(tmp_pa
     }
     assert sorted(result.review_item_ids) == sorted(items[client]["id"] for client in waiting)
     record = _record(repo, result.proposal_id)
-    assert record.facts == {"mode": "append", "applied_count": len(applied), "waiting_count": len(waiting)}
+    assert record.facts == {"mode": "append", "applied_count": len(applied), "waiting_count": len(waiting),
+                            "applied": result.auto_applied_item_ids}
 
     # Nothing the learner already had changed identity or content.
     after = load_vault(root)
@@ -303,7 +305,7 @@ def test_with_apply_off_new_coverage_waits_with_the_lanes_reason(tmp_path):
 # -- the automatic build: the card, Undo, and the next chapter (K2-6) -------------------------------------------
 
 
-def _coverage_services(sent=None):
+def _coverage_services(sent=None, *, notation_on_new=False):
     """The house services, with an append that answers new coverage on the concept every fake chapter mentions
     ("eigenvector"): it declares the concept unless the map it was shown already holds it, as a model reconciling
     against its neighbourhood does, and adds one notation mapping, which waits. An automatic build writes its
@@ -331,7 +333,8 @@ def _coverage_services(sent=None):
                 client_item_id="lo_new", id=f"lo_eigen_{unit}", title=f"Find eigenvectors ({unit})",
                 summary="Solve (A - lambda I)v = 0.", provenance=prov, **concept)],
             notation_mappings=[AppendNotationMapping(
-                client_item_id="notation", target_entity_type="facet", target_entity_id=facet_id,
+                client_item_id="notation", target_entity_type="facet",
+                target_entity_id=facet_id if notation_on_new else "facet_symmetry_definition",
                 canonical_notation="v", alternate_notation="x", context="eigenvector", span=prov[0])],
         )
 
@@ -394,29 +397,6 @@ def test_a_later_chapter_reconciles_against_an_earlier_chapters_applied_concept(
     assert eigen == ["concept_eigenvector"]
     chapter_los = [lo for lo in vault.learning_objects.values() if lo.id.startswith("lo_eigen_")]
     assert len(chapter_los) == 2 and {lo.concept for lo in chapter_los} == {"concept_eigenvector"}
-
-
-def test_undo_takes_the_applied_new_coverage_back_out_and_nothing_else(tmp_path):
-    root, repo, jobs, source_id, extraction_id, by_label = _book(tmp_path, _coverage_services())
-    advance_reading_build(jobs, extraction_id, by_label["2 Conditional probability"])
-    (proposal_id,) = _append_proposals(repo)
-    vault = load_vault(root)
-    appended_lo = next(lo_id for lo_id in vault.learning_objects if lo_id.startswith("lo_eigen_"))
-    assert vault.learning_objects[appended_lo].status == "active"
-    notation = next(item for item in repo.proposal_items(proposal_id) if item["item_type"] == "notation_mapping")
-
-    reverted = undo_source_questions(jobs, source_id, clock=CLOCK)
-
-    assert reverted > 0
-    after = load_vault(root)
-    assert after.learning_objects[appended_lo].status == "dormant"
-    items = {item["client_item_id"]: item for item in repo.proposal_items(proposal_id)}
-    assert items["lo_new"]["decision"] == "rejected"
-    # The idea and the skill stay as inert records, as a bootstrap build's do; what waited still waits.
-    assert "concept_eigenvector" in after.concepts and items["c_eig"]["decision"] == "accepted"
-    assert items["notation"]["decision"] == notation["decision"] == "pending"
-    line = source_status_line(repo, after, source_id)
-    assert line["text"] == "Questions for this book were taken back out"
 
 
 def test_new_coverage_the_acceptance_refuses_waits_and_the_routine_link_still_applies(tmp_path, monkeypatch):
@@ -694,3 +674,183 @@ def test_every_append_records_its_admission_policy(tmp_path):
     result = _append(root, repo, lambda context, _n: AppendReconciliation(summary="coverage", **_trace_coverage(context)),
                      auto_apply=False)
     assert _record(repo, result.proposal_id).versions == {"policy": "append_new_coverage/1"}
+
+
+# -- Undo of an append (the orchestrator's ruling on review blocker 6) ----------------------------------------
+
+
+def _vault_files(root):
+    return {str(path.relative_to(root)): path.read_bytes() for path in sorted(root.rglob("*.yaml"))}
+
+
+def _built_chapter_three(tmp_path, **services):
+    root, repo, jobs, source_id, extraction_id, by_label = _book(tmp_path, _coverage_services(**services))
+    advance_reading_build(jobs, extraction_id, by_label["2 Conditional probability"])
+    (proposal_id,) = _append_proposals(repo)
+    vault = load_vault(root)
+    lo_id = next(lo for lo in vault.learning_objects if lo.startswith("lo_eigen_"))
+    facet_id = next(facet for facet in vault.evidence_facets if facet.startswith("facet_eigen_"))
+    return root, repo, jobs, source_id, proposal_id, lo_id, facet_id
+
+
+def _removal_record(repo, proposal_id):
+    from learnloop.content.pipeline.undo_removal import INGEST_UNDO_REMOVAL
+
+    with repo.connection() as connection:
+        return [record for record in provenance.read_naming(connection, proposal_id, kind=INGEST_UNDO_REMOVAL)
+                if record.chosen_ref == proposal_id]
+
+
+def test_undo_removes_what_an_append_applied_by_itself_when_nothing_uses_it(tmp_path):
+    root, repo, jobs, source_id, proposal_id, lo_id, facet_id = _built_chapter_three(tmp_path)
+    assert "concept_eigenvector" in load_vault(root).concepts
+
+    undo_source_questions(jobs, source_id, clock=CLOCK)
+
+    vault = load_vault(root)
+    assert "concept_eigenvector" not in vault.concepts
+    assert facet_id not in vault.evidence_facets
+    assert lo_id not in vault.learning_objects
+    items = {item["client_item_id"]: item["decision"] for item in repo.proposal_items(proposal_id)}
+    assert items == {"c_eig": "rejected", "f_new": "rejected", "lo_new": "rejected", "notation": "pending"}
+    (record,) = _removal_record(repo, proposal_id)
+    assert {entry["entity_id"] for entry in record.facts["removed"]} == {"concept_eigenvector", facet_id, lo_id}
+    assert record.facts["kept"] == []
+    with repo.connection() as connection:
+        assert connection.execute("SELECT COUNT(*) FROM entity_source_links WHERE entity_id IN (?, ?) "
+                                  "AND status != 'removed'", (facet_id, lo_id)).fetchone()[0] == 0
+    # The bootstrap's topics keep the earlier Undo: dormant, not removed.
+    assert vault.learning_objects["lo_diagonalize_symmetric"].status == "dormant"
+    # Nothing left refers to what went: a whole-vault rebuild runs, and doctor finds no new error.
+    from learnloop.ops.doctor import run_doctor
+    from learnloop.substrate.replay import rebuild_derived_state
+
+    rebuild_derived_state(vault, repo, clock=CLOCK)
+    assert lo_id not in repo.mastery_states()
+    assert [issue for issue in run_doctor(root).issues if issue.severity == "error"] == []
+    line = source_status_line(repo, vault, source_id)
+    assert line["text"] == "Questions for this book were taken back out" and line["details"] is None
+
+
+def test_after_undo_a_later_append_neither_matches_nor_builds_on_the_removed_or_dormant_content(tmp_path):
+    root, repo, jobs, source_id, proposal_id, lo_id, facet_id = _built_chapter_three(tmp_path)
+    undo_source_questions(jobs, source_id, clock=CLOCK)
+    sent = []
+    source_set = next(s for s in load_vault(root).source_sets if s.id == f"sset_quickadd_{source_id}")
+    revision_id = source_set.members[0].revision_id
+
+    def builder(context, _n):
+        sent.append(context)
+        return AppendReconciliation(summary="nothing")
+
+    append_source(root, source_set.id, client=FakeAppendClient(builder=builder), new_revision_ids=[revision_id],
+                  repository=repo, clock=CLOCK)
+
+    (context,) = sent
+    shown = {entry["id"] for kind in ("concepts", "facets", "learning_objects")
+             for entry in context.neighborhood.get(kind) or []}
+    assert not shown & {"concept_eigenvector", facet_id, lo_id}
+    dormant = {lo for lo, item in load_vault(root).learning_objects.items() if item.status == "dormant"}
+    assert dormant and not shown & dormant
+
+
+def test_the_neighbourhood_skips_a_dormant_learning_object(tmp_path):
+    from learnloop.vault.writer import upsert_learning_object
+
+    root, repo = _bootstrap_and_add(tmp_path, add_role="primary_textbook")
+    upsert_learning_object(root, {"id": "lo_diagonalize_symmetric", "status": "dormant",
+                                  "subjects": ["linear-algebra"]}, clock=_CLOCK)
+    sent = []
+
+    def builder(context, _n):
+        sent.append(context)
+        return AppendReconciliation(summary="nothing")
+
+    _append(root, repo, builder)
+
+    (context,) = sent
+    assert "concept_symmetric_matrix" in {entry["id"] for entry in context.neighborhood["concepts"]}
+    assert context.neighborhood["learning_objects"] == []
+    assert context.neighborhood["blueprints"] == []
+
+
+def test_undo_keeps_a_topic_the_learner_answered_dormant_with_its_idea_and_says_so(tmp_path):
+    root, repo, jobs, source_id, proposal_id, lo_id, facet_id = _built_chapter_three(tmp_path)
+    with repo.connection() as connection:
+        connection.execute(
+            "INSERT INTO practice_attempts (id, practice_item_id, learning_object_id, practice_mode, attempt_type, "
+            "learner_answer_md, correctness, rubric_score, hints_used, created_at) "
+            "VALUES ('att_1', 'pi_on_the_topic', ?, 'short_answer', 'independent_attempt', 'my answer', 1.0, 4.0, 0, "
+            "'2026-10-13T10:00:00Z')", (lo_id,))
+        connection.commit()
+    evidence = _evidence(repo)
+
+    undo_source_questions(jobs, source_id, clock=CLOCK)
+
+    vault = load_vault(root)
+    assert vault.learning_objects[lo_id].status == "dormant"
+    assert "concept_eigenvector" in vault.concepts
+    assert facet_id not in vault.evidence_facets  # nothing answered names it, nothing uses it
+    (record,) = _removal_record(repo, proposal_id)
+    assert {(entry["entity_id"], entry["reason"]) for entry in record.facts["kept"]} == {
+        (lo_id, "has_answers"), ("concept_eigenvector", "topic_kept")}
+    assert _evidence(repo)["practice_attempts"] == evidence["practice_attempts"]
+    details = source_status_line(repo, vault, source_id)["details"]
+    assert details.startswith("Kept: ")
+    assert "(it has your answers)" in details and "the idea “Eigenvector” (its topic is kept)" in details
+
+
+def test_undo_keeps_an_idea_another_books_topic_uses_and_says_so(tmp_path):
+    from learnloop.vault.writer import upsert_learning_object
+
+    root, repo, jobs, source_id, proposal_id, lo_id, facet_id = _built_chapter_three(tmp_path)
+    subject = load_vault(root).learning_objects[lo_id].subjects[0]
+    upsert_learning_object(root, {"id": "lo_other_book", "title": "Another book's topic", "summary": "Elsewhere.",
+                                  "knowledge_type": "concept", "concept": "concept_eigenvector", "subjects": [subject]},
+                           clock=CLOCK)
+    other_before = load_vault(root).learning_objects["lo_other_book"].model_dump(mode="json")
+    evidence = _evidence(repo)
+
+    undo_source_questions(jobs, source_id, clock=CLOCK)
+
+    vault = load_vault(root)
+    assert "concept_eigenvector" in vault.concepts
+    assert vault.learning_objects["lo_other_book"].model_dump(mode="json") == other_before
+    assert lo_id not in vault.learning_objects and facet_id not in vault.evidence_facets
+    (record,) = _removal_record(repo, proposal_id)
+    assert [(entry["entity_id"], entry["reason"]) for entry in record.facts["kept"]] == [
+        ("concept_eigenvector", "used_elsewhere")]
+    assert "the idea “Eigenvector” (other material uses it)" in source_status_line(repo, vault, source_id)["details"]
+    after = _evidence(repo)
+    assert after["practice_attempts"] == evidence["practice_attempts"]
+    assert after["grading_evidence"] == evidence["grading_evidence"]
+    assert {row for row in evidence["learning_object_mastery"] if lo_id not in row} <= after["learning_object_mastery"]
+
+
+def test_undo_twice_changes_nothing_the_second_time(tmp_path):
+    root, repo, jobs, source_id, proposal_id, lo_id, facet_id = _built_chapter_three(tmp_path)
+    undo_source_questions(jobs, source_id, clock=CLOCK)
+    files, evidence, records = _vault_files(root), _evidence(repo), _removal_record(repo, proposal_id)
+    decisions = {item["id"]: item["decision"] for item in repo.proposal_items(proposal_id)}
+
+    assert undo_source_questions(jobs, source_id, clock=CLOCK) == 0
+
+    assert _vault_files(root) == files
+    assert _evidence(repo) == evidence
+    assert len(_removal_record(repo, proposal_id)) == len(records)
+    assert {item["id"]: item["decision"] for item in repo.proposal_items(proposal_id)} == decisions
+
+
+def test_undo_keeps_a_skill_a_waiting_change_uses_and_says_so(tmp_path):
+    root, repo, jobs, source_id, proposal_id, lo_id, facet_id = _built_chapter_three(tmp_path, notation_on_new=True)
+
+    undo_source_questions(jobs, source_id, clock=CLOCK)
+
+    vault = load_vault(root)
+    assert facet_id in vault.evidence_facets and "concept_eigenvector" in vault.concepts
+    assert lo_id not in vault.learning_objects
+    (record,) = _removal_record(repo, proposal_id)
+    assert {(entry["entity_id"], entry["reason"]) for entry in record.facts["kept"]} == {
+        (facet_id, "waiting_change"), ("concept_eigenvector", "topic_kept")}
+    details = source_status_line(repo, vault, source_id)["details"]
+    assert "(a change waiting for your look uses it)" in details
