@@ -30,6 +30,10 @@ from learnloop.vault.yaml_io import read_yaml, write_yaml
 from tests.difficulty_replay_helpers import file_digests, forbid_model_clients, load_script
 from tests.exam_pool_helpers import _add_item
 from tests.helpers import NOW, create_basic_vault, seed_due_item, set_algorithm_version
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
+
+#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
+pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 #: Three never-attempted items, one per facet, beside the basic vault's own item (recall, label 0.55, no surface
 #: family). Every pick covers one new facet, so the ties decide: below the tag the label strata (two low, one high,

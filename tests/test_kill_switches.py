@@ -113,6 +113,11 @@ KEPT_BECAUSE_AT_OR_BELOW_THE_FLOOR: dict[str, str] = dict.fromkeys(
 KEPT_BECAUSE_AT_OR_BELOW_THE_FLOOR["mastery.claim_fixes_enabled"] = (
     "Retirement changes the C1/C2 MasteryConfig shape pin in identity_shapes.toml."
 )
+# The second floor (mvp-0.84) passed mvp-0.59's two switches. They are retired with their gates once the owner's
+# vault report shows no vault sets them off (docs/reviews/refactor-floor-2-design.md §2.5, step F4).
+for _path in ("facet_diagnostic.canonical_belief_fixes", "probe.episode.robust_gate_fixes"):
+    KEPT_BECAUSE_AT_OR_BELOW_THE_FLOOR[_path] = (
+        "passed by the second floor; retired with its gates in the floor's F4 step, after the owner's vault report")
 
 
 def _leaves(model: type[BaseModel], prefix: str = "") -> Iterator[str]:

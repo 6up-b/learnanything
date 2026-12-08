@@ -16,9 +16,14 @@ from learnloop.substrate.shadow_rebuild import shadow_rebuild
 from learnloop.vault.loader import load_vault
 from learnloop.vault.paths import VaultPaths
 
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
 from tests.difficulty_replay_helpers import HISTORY, build_vault, file_digests, forbid_model_clients, load_script
+from tests.helpers import allow_below_floor
 
 AS_OF = datetime(2027, 1, 15, tzinfo=UTC)
+#: The replay measures the predecessor of the label's retirement (mvp-0.70), below the second floor: the rows the
+#: floor removed come back for the upgrades the arms run (tests/below_floor_upgrades.py).
+pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 
 @pytest.fixture(scope="module")
@@ -34,6 +39,14 @@ def run(script, tmp_path_factory):
         forbid_model_clients(monkeypatch)
         report = script.run_four_way(paths.root, as_of=AS_OF, top_k=(3, 10))
     return {"paths": paths, "report": report, "before": before, "after": file_digests(paths.root)}
+
+
+@pytest.fixture(autouse=True)
+def _vault_below_the_floor(run):
+    """The module's vault, built once at mvp-0.70, and its scratch copies open in every test (the suite's allowance
+    is per test; the vault was registered by the test that built it)."""
+
+    allow_below_floor(run["paths"].root)
 
 
 def _copy(paths: VaultPaths, destination: Path) -> Path:

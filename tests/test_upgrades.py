@@ -26,38 +26,12 @@ from typer.testing import CliRunner
 from learnloop import activation_journal
 from learnloop.activation_journal import InterruptedActivation, journal_path
 from learnloop.algorithm_versions import (
-    AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION,
-    EXAM_STRATA_RETIRED_ALGORITHM_VERSION,
+    LATEST_ALGORITHM_VERSION,
+    OLDEST_SUPPORTED,
+    OPEN_LESSONS_ALGORITHM_VERSION,
     OWN_DISCLOSURE_ALGORITHM_VERSION,
     REVEAL_VERDICT_ALGORITHM_VERSION,
-    OPEN_LESSONS_ALGORITHM_VERSION,
-    DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION,
-    APPLICATION_ORDER_ALGORITHM_VERSION,
-    COMMITTED_CHECK_DELIVERY_ALGORITHM_VERSION,
-    EVIDENCE_READING_FIX_ALGORITHM_VERSION,
-    FACET_BELIEF_FIX_ALGORITHM_VERSION,
-    GRADE_CHANNEL_FIX_ALGORITHM_VERSION,
-    LATEST_ALGORITHM_VERSION,
-    FORECAST_SCORING_ALGORITHM_VERSION,
-    SELECTED_FORECAST_ALGORITHM_VERSION,
-    LESSON_WEIGHT_FACTS_ALGORITHM_VERSION,
-    OUTCOME_FIXES_ALGORITHM_VERSION,
-    PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
-    DELAYED_GENERATED_ALGORITHM_VERSION,
-    REVISED_PROBE_READING_ALGORITHM_VERSION,
-    NOT_RIGHT_NOW_ALGORITHM_VERSION,
-    WB3_ALGORITHM_VERSION,
-    LESSON_WEIGHT_CURVES_ALGORITHM_VERSION,
-    LIFECYCLE_INPUTS_ALGORITHM_VERSION,
-    MASTERY_SEED_ALGORITHM_VERSION,
-    OLDEST_SUPPORTED,
-    PAD_TEXT_ALGORITHM_VERSION,
-    INLINE_CHECK_ALGORITHM_VERSION,
-    PROBE_ROUTER_ALGORITHM_VERSION,
-    LABEL_RETIRED_ALGORITHM_VERSION,
-    SECTION_END_ALGORITHM_VERSION,
     SUCCESSOR_CHAIN,
-    UNTAKEN_EPISODE_END_ALGORITHM_VERSION,
 )
 from learnloop.attempts.attempts import AttemptDraft, SelfGradeInput, complete_self_graded_attempt
 from learnloop.cli import app
@@ -68,13 +42,7 @@ from learnloop.ops.upgrades import (
     UPGRADES,
     Activation,
     Link,
-    frozen_grade_curves_then_rebuild,
     idempotent_projection,
-    legacy_diagnosis_inputs_then_projection,
-    legacy_lifecycle_inputs_then_rebuild,
-    legacy_mastery_seeds_then_rebuild,
-    revised_probe_beliefs_then_rebuild,
-    legacy_order_then_rebuild,
     targets,
     upgrade,
     whole_vault_rebuild,
@@ -83,38 +51,13 @@ from learnloop.substrate.state_sync import sync_vault_state
 from learnloop.vault.loader import load_vault
 from learnloop.vault.paths import VaultPaths
 from learnloop.vault.repository import open_vault_repository, vault_repository
-from learnloop.version_floor import PRE_FLOOR_TAG
+from learnloop.version_floor import SECOND_FLOOR_TAG
 
 from tests.helpers import NOW, create_basic_vault, set_algorithm_version
 
-#: One row per link: how it activates. A successor adds its row here and in ``UPGRADES``.
+#: One row per link: how it activates. A successor adds its row here and in ``UPGRADES``; the rows at or below the
+#: floor go when it rises (ADR-019; the second floor's are in ``tests/below_floor_upgrades.py``).
 EXPECTED_ACTIVATIONS = {
-    FACET_BELIEF_FIX_ALGORITHM_VERSION: whole_vault_rebuild,
-    GRADE_CHANNEL_FIX_ALGORITHM_VERSION: whole_vault_rebuild,
-    EVIDENCE_READING_FIX_ALGORITHM_VERSION: whole_vault_rebuild,
-    COMMITTED_CHECK_DELIVERY_ALGORITHM_VERSION: idempotent_projection,
-    SECTION_END_ALGORITHM_VERSION: idempotent_projection,
-    UNTAKEN_EPISODE_END_ALGORITHM_VERSION: idempotent_projection,
-    APPLICATION_ORDER_ALGORITHM_VERSION: legacy_order_then_rebuild,
-    LIFECYCLE_INPUTS_ALGORITHM_VERSION: legacy_lifecycle_inputs_then_rebuild,
-    MASTERY_SEED_ALGORITHM_VERSION: legacy_mastery_seeds_then_rebuild,
-    PAD_TEXT_ALGORITHM_VERSION: idempotent_projection,
-    INLINE_CHECK_ALGORITHM_VERSION: idempotent_projection,
-    PROBE_ROUTER_ALGORITHM_VERSION: idempotent_projection,
-    LABEL_RETIRED_ALGORITHM_VERSION: whole_vault_rebuild,
-    LESSON_WEIGHT_CURVES_ALGORITHM_VERSION: frozen_grade_curves_then_rebuild,
-    FORECAST_SCORING_ALGORITHM_VERSION: whole_vault_rebuild,
-    SELECTED_FORECAST_ALGORITHM_VERSION: whole_vault_rebuild,
-    LESSON_WEIGHT_FACTS_ALGORITHM_VERSION: whole_vault_rebuild,
-    OUTCOME_FIXES_ALGORITHM_VERSION: whole_vault_rebuild,
-    PROBE_ROUTER_FIXES_ALGORITHM_VERSION: idempotent_projection,
-    WB3_ALGORITHM_VERSION: idempotent_projection,
-    REVISED_PROBE_READING_ALGORITHM_VERSION: revised_probe_beliefs_then_rebuild,
-    DELAYED_GENERATED_ALGORITHM_VERSION: idempotent_projection,
-    NOT_RIGHT_NOW_ALGORITHM_VERSION: idempotent_projection,
-    DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION: legacy_diagnosis_inputs_then_projection,
-    AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION: whole_vault_rebuild,
-    EXAM_STRATA_RETIRED_ALGORITHM_VERSION: idempotent_projection,
     OWN_DISCLOSURE_ALGORITHM_VERSION: whole_vault_rebuild,
     REVEAL_VERDICT_ALGORITHM_VERSION: idempotent_projection,
     OPEN_LESSONS_ALGORITHM_VERSION: idempotent_projection,
@@ -251,7 +194,7 @@ def test_the_floor_reaches_each_tag_through_the_table(tmp_path, link):
 
 @LINKS
 def test_a_jump_is_refused_and_nothing_changes(tmp_path, link):
-    # A vault below the floor: refused with the route through pre-floor, at the table and at the command. (The tag
+    # A vault below the floor: refused with the route it needs, at the table and at the command. (The tag
     # below the floor, not below the link's predecessor: from a later link's, the floor walks the table.)
     below = SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(OLDEST_SUPPORTED) - 1]
     paths = create_basic_vault(tmp_path / "below")
@@ -260,10 +203,10 @@ def test_a_jump_is_refused_and_nothing_changes(tmp_path, link):
                              re_tag.read_text("utf-8"), count=1), encoding="utf-8")
     refused = upgrade(paths.root, to=link.tag)
     assert not refused.upgraded and refused.from_version == below
-    assert PRE_FLOOR_TAG in refused.problems[0] and f"learnloop upgrade --vault {paths.root.resolve()}" in (
+    assert SECOND_FLOOR_TAG in refused.problems[0] and f"learnloop upgrade --vault {paths.root.resolve()}" in (
         refused.problems[0])
     command = CliRunner().invoke(app, ["upgrade", "--vault", str(paths.root), "--to", link.tag])
-    assert command.exit_code == 1 and PRE_FLOOR_TAG in command.output, command.output
+    assert command.exit_code == 1 and SECOND_FLOOR_TAG in command.output, command.output
     assert f'algorithm_version = "{below}"' in re_tag.read_text("utf-8")
 
     # A vault at a tag this code does not know (a newer code's vault): refused at the door (D-31), unchanged.
@@ -280,7 +223,7 @@ def test_a_target_the_table_has_no_row_for_is_refused_before_any_step(tmp_path):
     for target in (OLDEST_SUPPORTED, "mvp-0.9", "mvp-0.9999"):
         result = CliRunner().invoke(app, ["upgrade", "--vault", str(paths.root), "--to", target])
         assert result.exit_code == 2, result.output
-        assert f"Unknown target version {target!r}" in result.output and PRE_FLOOR_TAG in result.output
+        assert f"Unknown target version {target!r}" in result.output and SECOND_FLOOR_TAG in result.output
     assert _tag(paths) == OLDEST_SUPPORTED
 
 

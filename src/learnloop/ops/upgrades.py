@@ -3,8 +3,8 @@
 Each successor tag that changes persisted meaning has one row here, :class:`Link`: its tag and how it activates
 (:data:`idempotent_projection`, :data:`whole_vault_rebuild`, or an :class:`Activation` of its own). A link's
 predecessor is the tag before it in ``SUCCESSOR_CHAIN``; the table starts at the floor (``OLDEST_SUPPORTED``,
-ADR-019), so the first row's predecessor is the floor. The upgrade from below the floor is the code tagged
-``pre-floor`` (``version_floor.upgrade_commands``).
+ADR-019), so the first row's predecessor is the floor. The upgrade from below the floor is the code of the git tags
+``version_floor.FLOOR_ROUTE`` names (``version_floor.upgrade_commands``).
 
 Every link activates the same way (playbook step 3), in ONE ``BEGIN IMMEDIATE`` transaction under the vault
 mutation lock: the predecessor's parameter manifest is frozen, the link's activation runs under the tag, the
@@ -32,37 +32,11 @@ from pathlib import Path
 
 from learnloop import activation_journal
 from learnloop.algorithm_versions import (
-    AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION,
-    EXAM_STRATA_RETIRED_ALGORITHM_VERSION,
+    LATEST_ALGORITHM_VERSION,
+    OPEN_LESSONS_ALGORITHM_VERSION,
     OWN_DISCLOSURE_ALGORITHM_VERSION,
     REVEAL_VERDICT_ALGORITHM_VERSION,
-    OPEN_LESSONS_ALGORITHM_VERSION,
-    DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION,
-    APPLICATION_ORDER_ALGORITHM_VERSION,
-    COMMITTED_CHECK_DELIVERY_ALGORITHM_VERSION,
-    EVIDENCE_READING_FIX_ALGORITHM_VERSION,
-    FACET_BELIEF_FIX_ALGORITHM_VERSION,
-    GRADE_CHANNEL_FIX_ALGORITHM_VERSION,
-    LATEST_ALGORITHM_VERSION,
-    FORECAST_SCORING_ALGORITHM_VERSION,
-    SELECTED_FORECAST_ALGORITHM_VERSION,
-    LESSON_WEIGHT_CURVES_ALGORITHM_VERSION,
-    LESSON_WEIGHT_FACTS_ALGORITHM_VERSION,
-    OUTCOME_FIXES_ALGORITHM_VERSION,
-    PROBE_ROUTER_FIXES_ALGORITHM_VERSION,
-    DELAYED_GENERATED_ALGORITHM_VERSION,
-    WB3_ALGORITHM_VERSION,
-    REVISED_PROBE_READING_ALGORITHM_VERSION,
-    NOT_RIGHT_NOW_ALGORITHM_VERSION,
-    LIFECYCLE_INPUTS_ALGORITHM_VERSION,
-    MASTERY_SEED_ALGORITHM_VERSION,
-    PAD_TEXT_ALGORITHM_VERSION,
-    INLINE_CHECK_ALGORITHM_VERSION,
-    PROBE_ROUTER_ALGORITHM_VERSION,
-    LABEL_RETIRED_ALGORITHM_VERSION,
-    SECTION_END_ALGORITHM_VERSION,
     SUCCESSOR_CHAIN,
-    UNTAKEN_EPISODE_END_ALGORITHM_VERSION,
 )
 from learnloop.attempts.attempts import reproject_revised_probe_beliefs
 from learnloop.attempts.lifecycle_inputs import reconstructing_legacy_lifecycle_inputs
@@ -314,89 +288,10 @@ class Link:
         return SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(self.tag) - 1]
 
 
-#: The upgrade table, oldest first: one row per successor from the floor up. A successor adds its row.
+#: The upgrade table, oldest first: one row per successor from the floor up. A successor adds its row. When the floor
+#: rises, the rows at or below it go (ADR-019); the activations only those rows used stay until the step that
+#: removes them with their tests (``docs/reviews/refactor-floor-2-design.md`` §2.3).
 UPGRADES: tuple[Link, ...] = (
-    # The facet-belief fixes move the belief and what each attempt derived from it.
-    Link(FACET_BELIEF_FIX_ALGORITHM_VERSION, whole_vault_rebuild),
-    # The grade channel fixes re-read, once, the answers whose live observation earlier rebuilds never superseded,
-    # which moves canonical facet cells.
-    Link(GRADE_CHANNEL_FIX_ALGORITHM_VERSION, whole_vault_rebuild),
-    # The evidence reading fixes move what a rebuild derives from stored history: a replacement grade's channel and
-    # source, a 0.0 confidence, the diagnosis receipts of answers with an unassessed criterion, and the episode
-    # posteriors that held an exposed probe answer.
-    Link(EVIDENCE_READING_FIX_ALGORITHM_VERSION, whole_vault_rebuild),
-    # The committed-check credit changes how new decisions value a lesson offer; nothing already derived moves.
-    Link(COMMITTED_CHECK_DELIVERY_ALGORITHM_VERSION, idempotent_projection),
-    # A section's end finishes it: only new reading events behave differently (no completion, end or exposure already
-    # recorded is reinterpreted, and no end recorded before the upgrade finishes anything).
-    Link(SECTION_END_ALGORITHM_VERSION, idempotent_projection),
-    # An untaken repair episode ends: only sweeps after the upgrade behave differently (no episode, task or outcome
-    # already recorded is reinterpreted; an episode open at the upgrade is ended by the first sweep after it).
-    Link(UNTAKEN_EPISODE_END_ALGORITHM_VERSION, idempotent_projection),
-    # Same-second grades fold in the order they were applied: every prefix reader's order moves for tied attempts,
-    # so what a rebuild derives moves. The attempts applied before the upgrade are ranked first, in the
-    # predecessor's order.
-    Link(APPLICATION_ORDER_ALGORITHM_VERSION, legacy_order_then_rebuild),
-    # A grade application's required facets are the ones captured with its attempt: what a rebuild derives moves
-    # wherever a sibling's lifecycle changed between answers. The attempts applied before the upgrade get the
-    # predecessor's reading first, labelled a reconstruction.
-    Link(LIFECYCLE_INPUTS_ALGORITHM_VERSION, legacy_lifecycle_inputs_then_rebuild),
-    # A learning object's mastery seeds from the claims recorded where its row was first persisted: what a rebuild
-    # derives moves wherever a claim that does not re-anchor was made after a learning object was materialized. The
-    # learning objects materialized before the upgrade get the predecessor's seed first, labelled a reconstruction.
-    Link(MASTERY_SEED_ALGORITHM_VERSION, legacy_mastery_seeds_then_rebuild),
-    # A scratchpad's committed words are learner text: only blocks committed from the upgrade on are emitted (the
-    # pads' own sweep then queues the words standing at the upgrade), and nothing already derived reads a pad.
-    Link(PAD_TEXT_ALGORITHM_VERSION, idempotent_projection),
-    # Inline checks: only administrations from the upgrade on behave differently (none exists before migration 270),
-    # and every effect on evidence is an ordinary attempt or reveal row, which the projection already reads.
-    Link(INLINE_CHECK_ALGORITHM_VERSION, idempotent_projection),
-    # The router decides the automatic lane's probe: only decisions made after the upgrade behave differently (no
-    # recorded decision, probe, observation or episode is reinterpreted, and replay runs no decision policy).
-    Link(PROBE_ROUTER_ALGORITHM_VERSION, idempotent_projection),
-    # The difficulty label leaves mastery and surprise: what is derived from every past answer moves (mastery without
-    # the item term; surprise scored against AD's recorded forecast, else mastery's own, marked), so the vault is
-    # rebuilt under the tag. No past answer has a grade-time receipt: none is made up, they fall back to mastery.
-    Link(LABEL_RETIRED_ALGORITHM_VERSION, whole_vault_rebuild),
-    # The lesson-weight fit reads the curve the grader used: the predecessor's curves (label-free from the retirement)
-    # and missing markers are frozen before any projection is cleared, then the whole vault is rebuilt (the fit refits
-    # on them).
-    Link(LESSON_WEIGHT_CURVES_ALGORITHM_VERSION, frozen_grade_curves_then_rebuild),
-    Link(FORECAST_SCORING_ALGORITHM_VERSION, whole_vault_rebuild),
-    Link(SELECTED_FORECAST_ALGORITHM_VERSION, whole_vault_rebuild),
-    # Mastery records each application's facts and the fit reads them: the rebuild rewrites every attempt's record.
-    Link(LESSON_WEIGHT_FACTS_ALGORITHM_VERSION, whole_vault_rebuild),
-    # An answer mastery did not apply resolves no lesson check: the rebuild refits the lesson weight on the outcomes
-    # that remain (no stored row is rewritten by hand).
-    Link(OUTCOME_FIXES_ALGORITHM_VERSION, whole_vault_rebuild),
-    # The probe router's re-review fixes: only decisions made after the upgrade behave differently (a forced head's
-    # propensity, a learned draw's, the probe ranking, the prior an episode administers); no recorded decision,
-    # episode or observation is reinterpreted, and replay runs no decision policy.
-    Link(PROBE_ROUTER_FIXES_ALGORITHM_VERSION, idempotent_projection),
-    # WB3 (mvp-0.78): only blocks, deferrals, pause days, reactions and setup-only reps created from the upgrade on
-    # behave differently; nothing already derived changes.
-    Link(WB3_ALGORITHM_VERSION, idempotent_projection),
-    # Released holds and regrades feed the probe episode's belief: every presented answer a later grading revision
-    # released or replaced is read anew, so the episodes holding one believe otherwise and their stored misconception
-    # marginals are persisted again; no raw row is rewritten.
-    Link(REVISED_PROBE_READING_ALGORITHM_VERSION, revised_probe_beliefs_then_rebuild),
-    # Teacher TE6: only lessons whose nodes land after the upgrade draw a generated check, and the fit's difficulty
-    # offset reads only a generated check's answer; no stored check, forecast or attempt is reinterpreted.
-    Link(DELAYED_GENERATED_ALGORITHM_VERSION, idempotent_projection),
-    # "Not right now" lets go of the question: serving and the open plan read the deferral rows from the upgrade on
-    # (a row still inside its backoff at the upgrade holds its item too: the learner's own recent choice); nothing
-    # stored is derived from them, so nothing is rebuilt.
-    Link(NOT_RIGHT_NOW_ALGORITHM_VERSION, idempotent_projection),
-    # Model-written text is released only by the capture of what its writer was shown: history is frozen once,
-    # certified where its retained prompt proves it and labelled incomplete elsewhere; nothing derived moves.
-    Link(DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION, legacy_diagnosis_inputs_then_projection),
-    # Adaptive difficulty reads no difficulty label: its state over every past answer moves (no z_llm signal, its
-    # weight out of the priors), so AD's derived tables are re-derived by the rebuild. Serve-input rows and the
-    # forecasts recorded from them stay as written; surprise keeps reading those recorded forecasts.
-    Link(AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION, whole_vault_rebuild),
-    # A new exam reservation ties on no difficulty stratum: only reservations made after the upgrade differ, and a
-    # reservation is a raw row, never replayed; recorded reservations keep their stratum as written.
-    Link(EXAM_STRATA_RETIRED_ALGORITHM_VERSION, idempotent_projection),
     # An answer's own key display is no exposure of it: the intervention outcomes, a replayed projection, move for
     # past answers, and the whole-vault rebuild is the one existing activation that re-derives them (the projection
     # activation does not run their replayer). Coldness receipts are raw receipts: those written before keep v4.
@@ -424,7 +319,7 @@ def upgrade(
 
     On a vault already at ``to`` whose activation did not commit (the process died after publishing the config,
     or the vault was born at the tag), it completes the activation. A vault below the floor is refused with the
-    route through ``pre-floor``."""
+    route its refusal names (``version_floor.upgrade_commands``)."""
 
     root = Path(root)
     with vault_mutation_lock(root, purpose="upgrade"):

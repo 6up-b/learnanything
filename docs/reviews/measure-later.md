@@ -1,0 +1,66 @@
+# To measure or look into later, once there is more data
+
+Decisions taken on judgment that data can later confirm or overturn, and questions that cannot be answered at today's
+volume. Each entry says what was decided, what to measure, on which records, and what result would change the
+decision. Add an entry whenever a decision is taken "for now"; remove one only with a dated note of what was found.
+
+No entry here names a threshold in advance unless one is pre-registered elsewhere: the comparison comes first, the
+decision after it, by the owner.
+
+## 1. Partial reveals stay non-priming (owner, 2026-12-08: "keep it and measure")
+
+- **Decided:** a reveal judgment of "partly revealed" moves nothing; the attempt still counts as cold (mvp-0.86,
+  question 1 of `reveal-adjudication-design.md`). Kept so that cold-check data is not starved.
+- **Risk:** answers given after a partial reveal may succeed more often than truly cold ones, inflating cold success.
+- **Measure:** cold first-attempt success after a window whose only verdicts were "partly", against cold success on the
+  same items (or the same learning objects at similar predicted difficulty) with no reveal in the window. Records:
+  `reveal_verdicts`, the attempts' coldness receipts, AD's forecast for each attempt as the difficulty control.
+- **Would change it:** a clear, repeatable gap. The options then are to count "partly" as a hold or to give it a
+  learned weight; a hand-set discount is not an option.
+
+## 2. One clean cold pass certifies (owner, 2026-12-08)
+
+- **Decided:** the certification bar becomes one clean cold pass, for any grader, so that facets are demonstrated
+  sooner ("if it was just lucky, then later performance should imply this"). Design and build are queued with the
+  evidence successor; until it lands the bar is as built (about 0.70 of a unit per pass, two distinct surfaces).
+- **Risk:** a lucky or leaked pass certifies a cell; recognition items can be guessed.
+- **Measure:** of cells demonstrated by a single pass, the share whose later cold evidence contradicts it (the 14-day
+  held-out certification probe, later cold attempts on other surfaces), split by item format (recognition against
+  constructed response) and by grader. Compare with cells that had two surfaces before the change.
+- **Would change it:** single-pass cells failing later cold evidence much more often than two-surface cells, in
+  particular for recognition items.
+
+## 3. The router's learned pieces stay live (owner, 2026-12-08)
+
+- **Decided:** the policy weight, the learned tail, the return slope and the cause slopes stay live as long-horizon
+  infrastructure, with their defects fixed in the decision successor.
+- **Look into:** when each leaves its prior (posterior variance against prior variance over time), and whether a
+  decision would have differed with the piece held at its prior. Records: the router's decision receipts and logged
+  propensities.
+- **Would change it:** a piece that still sits at its prior after a long period and has cost defects or gate time in
+  the meantime is a candidate for removal.
+
+## 4. Numeric probe posteriors (open question, 2026-12-08)
+
+- **Observed (ledger G3-4):** on every measured causal-probe presentation, each locked hypothesis mapped to the card's
+  open-set row, so the answer could not move the posterior.
+- **Measure:** over all probe episodes, the share in which at least two locked hypotheses map to different card rows,
+  and, for those, whether the posterior's leading hypothesis agrees with the diagnoser's later reading and with the
+  learner's own choice among the offered hypotheses.
+- **Would decide it:** if almost no episode separates its hypotheses, the numeric posterior is retired for generated
+  probes; if many do and the posterior agrees with later evidence, it is worth binding properly.
+
+## 5. First rating for a one-point item (owner's direction, 2026-12-08)
+
+- **Today:** a correct answer on a one-point item is rated "easy" (first interval about 8.3 days; "good" gives 2.3).
+- **Direction:** use what each attempt already records (the confidence tap, how it felt) to tell easy from good, not
+  the score alone. Design queued.
+- **Measure:** whether those signals predict recall at the next review, at equal score. Records: attempts with their
+  confidence and feel fields, the next review's outcome and elapsed time.
+- **Would change it:** if the signals carry no information about later recall, a correct one-point answer should rate
+  "good".
+
+## 6. Feature-qualified certification, AD4 (owner, 2026-12-08: not urgent)
+
+- **Look into:** entry 2's measurement split by item difficulty and cueing. Easy or cued items certifying cells that
+  later fail is the case AD4 exists for.

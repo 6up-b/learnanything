@@ -13,6 +13,7 @@ from learnloop.db.repositories import Repository
 from learnloop.vault.loader import load_vault
 
 from tests.difficulty_replay_helpers import build_vault, file_digests, forbid_model_clients, load_script
+from tests.helpers import allow_below_floor
 
 
 @pytest.fixture(scope="module")
@@ -28,6 +29,14 @@ def measured(script, tmp_path_factory):
         forbid_model_clients(patch)
         report = script.run([paths.root], seed=41)
     return paths, before, report
+
+
+@pytest.fixture(autouse=True)
+def _vault_below_the_floor(measured):
+    """The module's vault (built at mvp-0.70 by ``build_vault``, below the second floor) and the copies a test makes
+    of it open in every test: the suite's allowance is per test, and the test that built the vault registered it."""
+
+    allow_below_floor(measured[0].root)
 
 
 def test_observation_kl_is_zero_for_repeats_and_positive_for_updates(script, measured):
