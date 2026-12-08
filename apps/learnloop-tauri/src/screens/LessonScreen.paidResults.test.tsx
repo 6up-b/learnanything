@@ -1,0 +1,54 @@
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import type { LessonViewDto } from "../api/dto";
+import { LessonScreen } from "./LessonScreen";
+
+// Lesson steps LS4 (spec_lesson_steps_background_v1 §8.1, §12 "Reply not saved"): a step whose paid answer arrived but
+// couldn't be saved ends `result_unsaved`. Its words are already in the lesson, so they are never put back in the box
+// to be sent a second time; the line says so, and Try again does what the sidecar names, only on the press.
+
+const { api } = vi.hoisted(() => ({
+  api: { lessonTurn: vi.fn(), lessonView: vi.fn(), lessonActivity: vi.fn(), lessonPendingInputs: vi.fn() }
+}));
+vi.mock("../api/client", () => ({ api }));
+vi.mock("../render/MarkdownMath", () => ({ MarkdownMath: ({ value }: { value: string }) => <span>{value}</span> }));
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+const UNSAVED = "The teacher's reply arrived but couldn't be saved. Continue asks again, which may be paid a second time.";
+
+function lesson(overrides: Partial<LessonViewDto> = {}): LessonViewDto {
+  return {
+    version: 1, lessonId: "les1", goal: "Eigenvalues", learningObjectIds: ["lo_eigen"], closed: false,
+    closeReason: null, feed: [{ kind: "message", text: "Here is the map.", choices: [] }],
+    plan: [], openCheck: null, openPrediction: null, quickCheck: { learningObjectIds: ["lo_eigen"] },
+    inspector: { doctrine: "teacher_doctrine_v1", route: "chatgpt_medium", model: "m", forecasts: [] },
+    ...overrides,
+  };
+}
+
+it("a reply whose paid answer couldn't be saved keeps the box empty, says so, and resumes only on Try again", async () => {
+  api.lessonTurn.mockResolvedValueOnce(lesson());
+  api.lessonPendingInputs.mockResolvedValue({ inputs: [], known: [] });
+  const onError = vi.fn();
+  await act(async () => {
+    render(<LessonScreen entry={{ kind: "open", entry: "learning_object", learningObjectIds: ["lo_eigen"] }}
+                         onClose={vi.fn()} onError={onError} />);
+  });
+  api.lessonTurn.mockRejectedValueOnce({ code: "result_unsaved", message: UNSAVED,
+                                         details: { lesson_id: "les1", retry: "resume", input: "journaled" } });
+  api.lessonView.mockResolvedValue(lesson({ feed: [{ kind: "message", text: "Here is the map.", choices: [] },
+                                                    { kind: "learner", text: "Go ahead.", checkRef: null }] }));
+  fireEvent.change(screen.getByLabelText("Reply to the teacher"), { target: { value: "Go ahead." } });
+  await act(async () => { fireEvent.click(screen.getByText("Send")); });
+  expect(screen.getByTestId("lesson-unavailable").textContent).toContain("couldn't be saved");
+  expect((screen.getByLabelText("Reply to the teacher") as HTMLTextAreaElement).value).toBe("");
+  expect(onError).not.toHaveBeenCalled();
+  expect(api.lessonTurn).toHaveBeenCalledTimes(2);  // nothing sent again by itself
+  api.lessonTurn.mockResolvedValueOnce(lesson());
+  await act(async () => { fireEvent.click(screen.getByTestId("lesson-retry")); });
+  expect(api.lessonTurn).toHaveBeenLastCalledWith(expect.objectContaining({ action: "resume", lessonId: "les1" }));
+});

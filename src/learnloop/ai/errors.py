@@ -1,5 +1,7 @@
 """Provider-neutral AI error taxonomy with legacy Codex aliases."""
 
+from learnloop.db.paid_capture import ResultNotSaved
+
 
 class AIProviderUnavailable(RuntimeError):
     """The selected provider could not produce a usable completion."""
@@ -58,6 +60,7 @@ __all__ = [
     "AIInvalidOutput",
     "AIProviderUnavailable",
     "AITurnTimeout",
+    "ResultNotSaved",
     "VideoGenerationFailed",
     "VideoGenerationTimeout",
     "CodexInterrupted",

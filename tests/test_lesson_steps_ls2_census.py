@@ -41,7 +41,10 @@ PRIMITIVES = frozenset(f"learnloop.db.stores.lessons.{name}" for name in (
     "append_turn", "insert_lesson", "close_lesson", "insert_receipt", "insert_partial_receipt")) | frozenset(
     # Lesson steps LS3 (§5): the lesson outbox's writers. An input is admitted, resolved and released only under the
     # lesson lock, as a lesson row is written.
-    f"learnloop.db.stores.lesson_inputs.{name}" for name in ("insert", "readmit", "resolve", "release_payload"))
+    f"learnloop.db.stores.lesson_inputs.{name}" for name in ("insert", "readmit", "resolve", "release_payload")) | {
+    # Lesson steps LS4 (§8.1): a lesson's paid answers (a teacher's turn, a lesson grade) are written by their
+    # captures, in the transaction that finishes the call's receipt; a capture is made only for a lesson step.
+    "learnloop.teacher.paid_work.turn_capture", "learnloop.teacher.checks.grade_capture"}
 
 #: Functions that hold the lesson lock themselves (§7.2), with the mode they take it in.
 TAKERS = {
@@ -513,3 +516,42 @@ def test_ls2_8_every_outbox_write_happens_while_the_lesson_lock_is_held(tmp_path
     assert {name for name, _state in states} == {"insert", "readmit", "resolve", "release_payload"}
     free = [entry for entry in states if entry[1] == "free"]
     assert not free, f"outbox writes made without the lesson lock: {free}"
+
+
+def test_ls2_8_every_capture_of_a_lesson_paid_answer_happens_while_the_lesson_lock_is_held(tmp_path, monkeypatch):
+    """LS4, behavioural: each capture a lesson step commits (the opening's and a reply's teacher turns, a check's grade
+    and the teacher's turn after it) finds the lock file held. The captures are made through instances (dynamic
+    dispatch), which is why the static walk names their constructors (``PRIMITIVES``) and this test watches them."""
+
+    import fcntl
+    import os
+
+    from learnloop.db.stores import model_calls as MC
+    from learnloop.teacher import step_lock as SL
+    from tests.lesson_steps_ls4_helpers import Observed
+    from tests.teacher_fakes import check_turn, plan_turn
+
+    states: list[tuple[str, str]] = []
+    real = MC.PaidCapture.commit
+
+    def commit(self, receipt):
+        descriptor = os.open(SL.lock_path(self.sqlite_path), os.O_RDWR | os.O_CREAT, 0o644)
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            states.append((self.row[1], "held"))
+        else:
+            fcntl.flock(descriptor, fcntl.LOCK_UN)
+            states.append((self.row[1], "free"))
+        finally:
+            os.close(descriptor)
+        return real(self, receipt)
+
+    monkeypatch.setattr(MC.PaidCapture, "commit", commit)
+    lesson = Observed(tmp_path, [plan_turn, check_turn(), {"message": "Right."}])
+    lesson.step("reply", {"text": "A check, please."})
+    lesson.step("answer_check", lesson.check_answer())
+    assert [purpose for purpose, _state in states] == ["lesson_teacher_turn", "lesson_teacher_turn",
+                                                       "paid_grading_result", "lesson_teacher_turn"]
+    free = [entry for entry in states if entry[1] == "free"]
+    assert not free, f"captures made without the lesson lock: {free}"

@@ -262,6 +262,42 @@ def grade_checkpoint_key(attempt_id: str, item_id: str, answer: str) -> str:
     return f"{GRADE_CHECKPOINT_PURPOSE}:{attempt_id}:{content_key({'item': str(item_id), 'answer': answer})}"
 
 
+def grade_capture(vault: Any, repository: Any, client: Any, *, recovery: Any, context: Any, run_id: str,
+                  legacy_key: str, revisions: Mapping[str, Any]) -> Any:
+    """The capture of one lesson grade (lesson steps spec §8.1): at the capture tag the paid-result row
+    (``lesson_check:<attempt>``, the complete request's hash, binding ``run_id``) in state ``retained``; below it the
+    grade under the answer's identity, as it was kept. Retried while busy within the grader's own request allowance."""
+
+    from learnloop.attempts import grading_support, paid_results
+    from learnloop.attempts.grading import vault_request_context
+    from learnloop.db.stores.model_calls import PaidCapture, capture_window
+
+    request = None if recovery is None else grading_support.grading_request(
+        vault_request_context(context), sample_count=1, client=client, revisions=revisions)
+
+    def envelope(proposal: Any) -> tuple[str, str, dict[str, Any]]:
+        result = {"proposal": proposal.model_dump(mode="json")}
+        if recovery is None:
+            return legacy_key, GRADE_CHECKPOINT_PURPOSE, {**result, "run_id": run_id}
+        row = paid_results.retained_row(recovery, request=request, binding={"run_id": run_id}, result=result)
+        return row.key, paid_results.PURPOSE, row.stored
+
+    profile = getattr(client, "profile", None)
+    seconds = getattr(profile, "timeout_seconds", None) or vault.config.ai.timeout_seconds
+    return PaidCapture(repository.sqlite_path, envelope=envelope, window_s=capture_window(seconds))
+
+
+def _refused_grade(repository: Any, paid: Any, key: str, saved: Mapping[str, Any] | None, *, reason: str) -> None:
+    """The door's validation refused a kept grade: never restored again (a paid row ``rejected``; one kept under the
+    answer's identity dropped, by its exact stored value)."""
+
+    from learnloop.attempts import paid_results
+
+    paid_results.reject(repository, paid, reason=reason)
+    if saved is not None:
+        repository.discard_model_checkpoint(key, result=saved["result"])
+
+
 def grade_answer(vault: Any, repository: Any, client: Any, *, item: Any, attempt_id: str, answer: str,
                  runtime: Any = None, clock: Clock | None = None) -> tuple[Any, str]:
     """The blind grader's validated grade of ``answer`` (the answer only), as a ResolvedGrade, and its run id."""
@@ -277,9 +313,9 @@ def grade_answer(vault: Any, repository: Any, client: Any, *, item: Any, attempt
 
     from learnloop.attempts.ai_contracts import GradingProposal
 
-    # The grade is saved under the answer's identity (the attempt id it is graded for, the item, the exact
-    # text) the moment it is validated, before the answer's write: a crash between the two reuses it, so one answer is
-    # graded (and paid for) once. Another text is another identity, graded on its own.
+    # The grade is kept under the answer's identity (the attempt id it is graded for, the item, the exact text) the
+    # moment it returns, in the transaction that finishes its receipt (LS4), before the answer's write: a crash between
+    # the two reuses it, so one answer is graded (and paid for) once. Another text is another identity, graded on its own.
     from learnloop.attempts import grading_support, paid_grades, paid_results
 
     # At the capture tag the grade is kept by the one paid-result mechanism, under the answer's attempt and the
@@ -288,8 +324,9 @@ def grade_answer(vault: Any, repository: Any, client: Any, *, item: Any, attempt
     recovery = paid_grades.operation(vault, "lesson_check", attempt_id)
     request = {"client": client, "sample_count": 1, "revisions": paid_grades.revisions(vault, None)}
     graded = build_grading_context(vault, item, attempt_id=attempt_id, learner_answer_md=answer)
+    # LS4 (§8.1): a grade captured but not validated (``retained``) is validated again, never asked for again.
     paid = grading_support.find_paid(repository, recovery, lambda _binding: vault_request_context(graded),
-                            **request)
+                                     retained=True, **request)
     key = grade_checkpoint_key(attempt_id, item.id, answer)
     saved = None if paid is not None else repository.model_checkpoint(key)
     proposal = None
@@ -309,28 +346,35 @@ def grade_answer(vault: Any, repository: Any, client: Any, *, item: Any, attempt
             "prompt_template": "grading", **vault_grading_run_identity(context),
             "started_at": utc_now_iso(clock), "status": "running",
         })
+        # LS4 (§8.1): the grade is stored (``retained``) in the transaction that finishes its receipt, before it is
+        # validated; a capture that cannot commit raises ``ResultNotSaved`` past every handler here.
+        capture = grade_capture(vault, repository, client, recovery=recovery, context=context, run_id=run_id,
+                                legacy_key=key, revisions=request["revisions"])
         try:
-            proposal = request_vault_grading_proposal(vault, client, context)
-            validated = _validated(proposal, attempt_id=attempt_id, item=item, vault=vault, answer=answer)
+            proposal = request_vault_grading_proposal(vault, client, context, capture=capture)
         except Exception as exc:
             finish_agent_run(repository, run_id, client, status="failed", error_message=str(exc), clock=clock)
             raise
+        assert capture.row is not None
+        paid = paid_results.Paid(capture.row[0], capture.row[2]) if recovery is not None else None
+        saved = None if recovery is not None else {"result": capture.row[2]}
+        try:
+            validated = _validated(proposal, attempt_id=attempt_id, item=item, vault=vault, answer=answer)
+        except Exception as exc:
+            _refused_grade(repository, paid, key, saved, reason=str(exc))
+            finish_agent_run(repository, run_id, client, status="failed", error_message=str(exc), clock=clock)
+            raise
         finish_agent_run(repository, run_id, client, clock=clock)
-        if recovery is not None:
-            grading_support.keep_paid(repository, recovery, context=vault_request_context(context),
-                             binding={"run_id": run_id}, result={"proposal": proposal.model_dump(mode="json")},
-                             **request)
-        else:
-            repository.save_model_checkpoint(key, purpose=GRADE_CHECKPOINT_PURPOSE,
-                                             result={"proposal": proposal.model_dump(mode="json"), "run_id": run_id})
+        paid_results.validated(repository, paid)
     else:
         # Validation is pure: the saved proposal is validated again exactly as it was when it returned.
         try:
             validated = _validated(proposal, attempt_id=attempt_id, item=item, vault=vault, answer=answer)
         except Exception as exc:
             # A restored grade this validation refuses is never restored again.
-            paid_results.reject(repository, paid, reason=str(exc))
+            _refused_grade(repository, paid, key, saved, reason=str(exc))
             raise
+        paid_results.validated(repository, paid)
     now = utc_now_iso(clock)
     criterion_points = {evidence.criterion_id: evidence.points_awarded for evidence in validated.criterion_evidence}
     grade = ResolvedGrade(

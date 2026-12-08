@@ -1292,14 +1292,15 @@ def grading_request(context: Any, *, sample_count: int, client: Any, revisions: 
 
 
 def find_paid(repository: Any, op: paid_results.Operation | None, context_for: Callable[[Mapping[str, Any]], Any], *,
-              sample_count: int, client: Any, revisions: Mapping[str, Any]) -> paid_results.Paid | None:
+              sample_count: int, client: Any, revisions: Mapping[str, Any],
+              retained: bool = False) -> paid_results.Paid | None:
     """The operation's restorable result for the request the door would send now (``context_for`` renders the
-    door's context for a row's binding)."""
+    door's context for a row's binding; ``retained``: :func:`paid_results.restorable`'s)."""
 
     if op is None:
         return None
     return paid_results.restorable(repository, op, lambda binding: grading_request(
-        context_for(binding), sample_count=sample_count, client=client, revisions=revisions))
+        context_for(binding), sample_count=sample_count, client=client, revisions=revisions), retained=retained)
 
 
 def restored_run(paid: paid_results.Paid) -> Any:

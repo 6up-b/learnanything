@@ -527,7 +527,11 @@ export function LessonView({
         if (input.lessonId) readWhenLive(input.lessonId);
         return null;
       }
-      if (code === "plan_unavailable" || code === "teacher_unavailable" || code === "provider_unavailable") {
+      // LS4: a paid answer that arrived but couldn't be saved (`result_unsaved`) is shown as an outage is, with its own
+      // words: its step's words are already in the lesson (or saved with its question), never put back in the box, and
+      // Try again does what the sidecar says (`resume`, or the same input again), never by itself.
+      if (code === "plan_unavailable" || code === "teacher_unavailable" || code === "provider_unavailable"
+          || code === "result_unsaved") {
         lastFailure.current = "unavailable";
         setUnavailable(message);
         const details = (err?.details ?? {}) as Record<string, unknown>;

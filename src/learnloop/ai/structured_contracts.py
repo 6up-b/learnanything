@@ -380,12 +380,13 @@ def checked_structured_call(
     failure: Callable[[ContractFailure], BaseException],
     request_key: str | None = None,
     usage: Callable[[T], dict[str, Any]] | None = None,
+    captured: bool = False,
 ) -> T:
     """The accepted answer of one structured call with a contract (:func:`checked_structured_answer`)."""
 
     return checked_structured_answer(
         first_prompt=first_prompt, contract=contract, send=send, recovery=recovery, checkpoint=checkpoint,
-        failure=failure, request_key=request_key, usage=usage,
+        failure=failure, request_key=request_key, usage=usage, captured=captured,
     ).answer
 
 
@@ -399,6 +400,7 @@ def checked_structured_answer(
     failure: Callable[[ContractFailure], BaseException],
     request_key: str | None = None,
     usage: Callable[[T], dict[str, Any]] | None = None,
+    captured: bool = False,
 ) -> CheckedAnswer[T]:
     """Check, and at most once correct, one structured call's answer.
 
@@ -417,6 +419,10 @@ def checked_structured_answer(
     correction's receipt instead). Any other exception of ``send`` is the
     caller's and propagates as it is; so does an unparsed first answer whose
     provider made no repair here.
+
+    ``captured``: each ``send`` stores its accepted answer under the checkpoint's
+    key in the transaction that finishes its receipt (``execute_structured_operation``'s
+    ``capture``, lesson steps spec §8.1), so nothing is saved again here.
     """
 
     contract = contract_of(*contract)
@@ -452,7 +458,7 @@ def checked_structured_answer(
         answer, failed, cause = _run(ledger, send, contract, attempt, key, failure, sends, in_hand)
         in_hand = answer
         if failed is None:
-            if checkpoint is not None:
+            if checkpoint is not None and not captured:
                 checkpoint.save(answer, usage(answer) if usage is not None else None)
             return CheckedAnswer(answer, False, sends, ledger.state, discarded)
         if ledger.state.recoveries >= MAX_STRUCTURED_RECOVERIES:
