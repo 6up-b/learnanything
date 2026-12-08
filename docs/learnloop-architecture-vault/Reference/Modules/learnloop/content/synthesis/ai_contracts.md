@@ -185,9 +185,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_append_new_coverage_auto_apply.py](../../../../../../../tests/test_append_new_coverage_auto_apply.py) — direct import
   - `test_a_facet_that_may_duplicate_one_on_the_map_or_in_the_proposal_waits`
   - `test_a_learner_tap_after_the_append_still_applies_what_waits`
+  - `test_after_undo_a_later_append_neither_matches_nor_builds_on_the_removed_or_dormant_content`
   - `test_an_edge_that_reaches_existing_topics_waits`
   - `test_every_append_records_its_admission_policy`
   - `test_restructures_merges_notation_conflicts_and_their_dependents_wait`
+  - `test_the_neighbourhood_skips_a_dormant_learning_object`
   - `test_with_apply_off_new_coverage_waits_with_the_lanes_reason`
 - [tests/test_append_split_passes.py](../../../../../../../tests/test_append_split_passes.py) — direct import
   - `test_a_split_appends_answers_merge_once_per_concept_and_restructure`

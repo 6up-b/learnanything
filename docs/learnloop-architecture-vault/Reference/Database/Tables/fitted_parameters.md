@@ -23,6 +23,7 @@ source_paths:
   - "src/learnloop/db/evidence_cutoff.py"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/practice_state.py"
+  - "src/learnloop/content/pipeline/undo_removal.py"
   - "src/learnloop/diagnosis/gate_score.py"
   - "src/learnloop/params/fitted_params.py"
   - "src/learnloop/substrate/replay.py"
@@ -103,6 +104,7 @@ Indexes and uniqueness:
 ### Upstream callers of the repository access surface
 
 - `src/learnloop/cli/fit.py`
+- `src/learnloop/content/pipeline/undo_removal.py`
 - `src/learnloop/diagnosis/gate_score.py`
 - `src/learnloop/params/fitted_params.py`
 - `src/learnloop/substrate/replay.py`

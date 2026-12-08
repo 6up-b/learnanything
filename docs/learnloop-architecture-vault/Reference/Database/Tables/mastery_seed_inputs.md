@@ -20,6 +20,7 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/algorithm_versions.py"
   - "src/learnloop/attempts/attempts.py"
+  - "src/learnloop/content/pipeline/undo_removal.py"
   - "src/learnloop/db/mastery_seed_inputs.py"
   - "src/learnloop/db/stores/attempts.py"
   - "src/learnloop/db/stores/practice_state.py"

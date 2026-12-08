@@ -18,6 +18,7 @@ source_paths:
   - "migrations/001_initial.sql"
   - "src/learnloop/attempts/regrade.py"
   - "src/learnloop/cli/app.py"
+  - "src/learnloop/content/pipeline/undo_removal.py"
   - "src/learnloop/content/proposals/apply_protocol.py"
   - "src/learnloop/curriculum/concepts.py"
   - "src/learnloop/db/repositories.py"
@@ -105,6 +106,7 @@ Indexes and uniqueness:
 - `src/learnloop/cli/app.py`
 - `src/learnloop/content/pipeline/revision_refresh.py`
 - `src/learnloop/content/pipeline/source_ingestion.py`
+- `src/learnloop/content/pipeline/undo_removal.py`
 - `src/learnloop/content/proposals/apply_protocol.py`
 - `src/learnloop/content/proposals/patches.py`
 - `src/learnloop/content/sources/provenance.py`

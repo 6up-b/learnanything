@@ -25,7 +25,7 @@ source_paths:
   - "src/learnloop/diagnosis/causal_discrimination.py"
   - "src/learnloop/attempts/coldness_receipt.py"
   - "src/learnloop/attempts/grading.py"
-  - "src/learnloop/diagnosis/causal_health.py"
+  - "src/learnloop/content/pipeline/undo_removal.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -105,6 +105,7 @@ Indexes and uniqueness:
 - `src/learnloop/attempts/attempts.py`
 - `src/learnloop/attempts/coldness_receipt.py`
 - `src/learnloop/attempts/grading.py`
+- `src/learnloop/content/pipeline/undo_removal.py`
 - `src/learnloop/diagnosis/causal_attribution.py`
 - `src/learnloop/diagnosis/causal_health.py`
 - `src/learnloop/diagnosis/causal_probe_coherence.py`

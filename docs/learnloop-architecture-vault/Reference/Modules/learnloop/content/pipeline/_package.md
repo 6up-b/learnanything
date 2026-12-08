@@ -21,6 +21,7 @@ source_paths:
   - "src/learnloop/content/pipeline/revision_refresh.py"
   - "src/learnloop/content/pipeline/runner.py"
   - "src/learnloop/content/pipeline/source_ingestion.py"
+  - "src/learnloop/content/pipeline/undo_removal.py"
   - "src/learnloop/content/pipeline/wait_detail.py"
 generated: true
 generated_at: "2026-11-02"
@@ -75,6 +76,7 @@ For system intent, use [[Learning System]], [[AI Architecture]].
 | [[Reference/Modules/learnloop/content/pipeline/revision_refresh|learnloop.content.pipeline.revision_refresh]] | [[Reference/Modules/learnloop/content/pipeline/revision_refresh#^module-purpose|purpose]] | `ACTIVE` | 1 | 3 |
 | [[Reference/Modules/learnloop/content/pipeline/runner|learnloop.content.pipeline.runner]] | [[Reference/Modules/learnloop/content/pipeline/runner#^module-purpose|purpose]] | `ACTIVE` | 12 | 84 |
 | [[Reference/Modules/learnloop/content/pipeline/source_ingestion|learnloop.content.pipeline.source_ingestion]] | [[Reference/Modules/learnloop/content/pipeline/source_ingestion#^module-purpose|purpose]] | `ACTIVE` | 3 | 15 |
+| [[Reference/Modules/learnloop/content/pipeline/undo_removal|learnloop.content.pipeline.undo_removal]] | [[Reference/Modules/learnloop/content/pipeline/undo_removal#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/content/pipeline/wait_detail|learnloop.content.pipeline.wait_detail]] | [[Reference/Modules/learnloop/content/pipeline/wait_detail#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 
 ## Cross-package dependencies
@@ -82,15 +84,15 @@ For system intent, use [[Learning System]], [[AI Architecture]].
 ### This package imports
 
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 25 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 23 static module edges
 - [[Reference/Modules/learnloop/ingest/_package|learnloop.ingest]] — 23 static module edges
-- [[Reference/Modules/learnloop/_package|learnloop]] — 20 static module edges
-- [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 14 static module edges
+- [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 17 static module edges
+- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 14 static module edges
 - [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] — 13 static module edges
-- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 12 static module edges
 - [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.extractors]] — 11 static module edges
 - [[Reference/Modules/learnloop/config/_package|learnloop.config]] — 9 static module edges
+- [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] — 9 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 9 static module edges
-- [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] — 7 static module edges
 - [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] — 7 static module edges
 - [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 7 static module edges
 - [[Reference/Modules/learnloop/content/proposals/_package|learnloop.content.proposals]] — 6 static module edges
@@ -100,6 +102,7 @@ For system intent, use [[Learning System]], [[AI Architecture]].
 - [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] — 1 static module edge
 - [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] — 1 static module edge
 - [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] — 1 static module edge
+- [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 1 static module edge
 
 ### Packages that import this package
 
@@ -123,24 +126,24 @@ This diagram compresses package-level static imports; edge labels are distinct m
 flowchart LR
     center["learnloop.content.pipeline"]
     n_learnloop_ai["learnloop.ai"]
-    n_learnloop_ingest["learnloop.ingest"]
     n_learnloop["learnloop"]
-    n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
+    n_learnloop_ingest["learnloop.ingest"]
     n_learnloop_vault["learnloop.vault"]
-    n_learnloop_content_sources["learnloop.content.sources"]
+    n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
     n_learnloop_db["learnloop.db"]
+    n_learnloop_content_sources["learnloop.content.sources"]
     n_learnloop_content_synthesis["learnloop.content.synthesis"]
     n_learnloop_ingest_extractors["learnloop.ingest.extractors"]
     n_learnloop_config["learnloop.config"]
     center -->|25| n_learnloop_ai
+    center -->|23| n_learnloop
     center -->|23| n_learnloop_ingest
-    center -->|20| n_learnloop
+    center -->|17| n_learnloop_vault
     n_learnloop_sidecar_handlers -->|15| center
-    center -->|14| n_learnloop_vault
+    center -->|14| n_learnloop_db
     center -->|13| n_learnloop_content_sources
-    center -->|12| n_learnloop_db
     n_learnloop_content_synthesis -->|4| center
-    center -->|7| n_learnloop_content_synthesis
+    center -->|9| n_learnloop_content_synthesis
     center -->|11| n_learnloop_ingest_extractors
     center -->|9| n_learnloop_config
 ```

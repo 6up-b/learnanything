@@ -127,6 +127,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/followup_fg1d_probe_shadow_helpers.py](../../../../../../tests/followup_fg1d_probe_shadow_helpers.py) — direct import
 - [tests/test_anti_double_count.py](../../../../../../tests/test_anti_double_count.py) — direct import
   - `test_anti_double_count_replay_reproduces_identical_state`
+- [tests/test_append_new_coverage_auto_apply.py](../../../../../../tests/test_append_new_coverage_auto_apply.py) — direct import
+  - `test_undo_removes_what_an_append_applied_by_itself_when_nothing_uses_it`
 - [tests/test_attempt_content_state_successor.py](../../../../../../tests/test_attempt_content_state_successor.py) — direct import
   - `test_a_same_version_rebuild_reproduces_the_live_row`
 - [tests/test_capability_residual.py](../../../../../../tests/test_capability_residual.py) — direct import

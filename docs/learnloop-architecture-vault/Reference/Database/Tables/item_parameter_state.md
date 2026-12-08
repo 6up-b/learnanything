@@ -23,7 +23,7 @@ source_paths:
   - "src/learnloop/db/stores/attempts.py"
   - "src/learnloop/db/stores/practice_state.py"
   - "src/learnloop/delayed_checks.py"
-  - "src/learnloop/placement/predictor.py"
+  - "src/learnloop/content/pipeline/undo_removal.py"
   - "src/learnloop/substrate/rebuild_orchestrator.py"
 tags:
   - "learnloop/database/table"
@@ -99,6 +99,7 @@ Indexes and uniqueness:
 ### Upstream callers of the repository access surface
 
 - `src/learnloop/attempts/attempts.py`
+- `src/learnloop/content/pipeline/undo_removal.py`
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/attempts.py`
 - `src/learnloop/delayed_checks.py`

@@ -237,6 +237,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/test_activity_backfill.py](../../../../../../tests/test_activity_backfill.py) — direct import
   - `test_an_answer_whose_writer_never_recorded_live_is_reported_with_unknown_provenance`
+- [tests/test_append_new_coverage_auto_apply.py](../../../../../../tests/test_append_new_coverage_auto_apply.py) — direct import
+  - `test_undo_removes_what_an_append_applied_by_itself_when_nothing_uses_it`
 - [tests/test_apply_recovery.py](../../../../../../tests/test_apply_recovery.py) — direct import
   - `test_doctor_and_the_feed_surface_a_conflicted_intent`
 - [tests/test_apply_write_ahead.py](../../../../../../tests/test_apply_write_ahead.py) — direct import

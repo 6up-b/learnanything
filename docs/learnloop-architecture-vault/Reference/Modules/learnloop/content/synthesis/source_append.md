@@ -178,6 +178,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/facet_identity_ingest_helpers.py](../../../../../../../tests/facet_identity_ingest_helpers.py) — direct import
 - [tests/identity_pins_helpers.py](../../../../../../../tests/identity_pins_helpers.py) — direct import
 - [tests/test_append_new_coverage_auto_apply.py](../../../../../../../tests/test_append_new_coverage_auto_apply.py) — direct import
+  - `test_after_undo_a_later_append_neither_matches_nor_builds_on_the_removed_or_dormant_content`
 - [tests/test_append_split_passes.py](../../../../../../../tests/test_append_split_passes.py) — direct import
   - `test_a_crash_at_any_pass_resumes_at_that_pass_and_applies_once`
   - `test_a_single_unit_over_the_ceiling_is_still_refused_before_any_call`

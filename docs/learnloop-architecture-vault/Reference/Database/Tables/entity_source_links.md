@@ -23,9 +23,9 @@ source_paths:
   - "src/learnloop/content/facet_identity/actions.py"
   - "src/learnloop/content/facet_identity/authority.py"
   - "src/learnloop/content/pipeline/reread.py"
-  - "src/learnloop/content/proposals/apply_protocol.py"
+  - "src/learnloop/content/pipeline/undo_removal.py"
   - "src/learnloop/content/pipeline/revision_refresh.py"
-  - "src/learnloop/content/sources/provenance.py"
+  - "src/learnloop/content/proposals/apply_protocol.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -107,6 +107,7 @@ Indexes and uniqueness:
 ### Direct SQL readers
 
 - `src/learnloop/content/pipeline/reread.py`
+- `src/learnloop/content/pipeline/undo_removal.py`
 - `src/learnloop/content/synthesis/source_append.py`
 - `src/learnloop/content/synthesis/study_map_diff.py`
 - `src/learnloop/db/stores/source_block_fts.py`
@@ -125,6 +126,7 @@ Indexes and uniqueness:
 - `src/learnloop/content/authoring/practice_leakage.py`
 - `src/learnloop/content/facet_identity/actions.py`
 - `src/learnloop/content/pipeline/revision_refresh.py`
+- `src/learnloop/content/pipeline/undo_removal.py`
 - `src/learnloop/content/proposals/apply_protocol.py`
 - `src/learnloop/content/sources/provenance.py`
 - `src/learnloop/content/sources/source_deletion.py`
@@ -147,6 +149,7 @@ Indexes and uniqueness:
 - `tests/learner_data_relax_2_helpers.py`
 - `tests/library_ask_fixtures.py`
 - `tests/test_append_neighborhood_order.py`
+- `tests/test_append_new_coverage_auto_apply.py`
 - `tests/test_append_split_passes.py`
 - `tests/test_apply_write_ahead.py`
 - `tests/test_facet_authority.py`
@@ -163,7 +166,6 @@ Indexes and uniqueness:
 - `tests/test_source_sets.py`
 - `tests/test_tutor_citations.py`
 - `tests/ad23_contract_helpers.py`
-- `tests/reread_safety_helpers.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

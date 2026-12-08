@@ -148,6 +148,7 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 - [[Reference/Modules/learnloop/content/pipeline/jobs|learnloop.content.pipeline.jobs]] — imports `load_vault`; statically calls `load_vault`
 - [[Reference/Modules/learnloop/content/pipeline/revision_refresh|learnloop.content.pipeline.revision_refresh]] — imports `load_vault`; statically calls `load_vault`
 - [[Reference/Modules/learnloop/content/pipeline/source_ingestion|learnloop.content.pipeline.source_ingestion]] — imports `add_subject`, `load_vault`; statically calls `add_subject`, `load_vault`
+- [[Reference/Modules/learnloop/content/pipeline/undo_removal|learnloop.content.pipeline.undo_removal]] — imports `load_vault`; statically calls `load_vault`
 - [[Reference/Modules/learnloop/content/proposals/apply_protocol|learnloop.content.proposals.apply_protocol]] — imports `load_vault`; statically calls `load_vault`
 - [[Reference/Modules/learnloop/content/proposals/create_ids|learnloop.content.proposals.create_ids]] — imports `load_vault`; statically calls `load_vault`
 - [[Reference/Modules/learnloop/content/proposals/patches|learnloop.content.proposals.patches]] — imports `load_vault`; statically calls `load_vault`
@@ -247,7 +248,7 @@ Use this module in context through:
 
 - [[Initialize a Vault]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/generation|learnloop.adaptive_difficulty.generation]], [[Reference/Modules/learnloop/adaptive_difficulty/operation|learnloop.adaptive_difficulty.operation]], [[Reference/Modules/learnloop/attempts/measurement_corrections|learnloop.attempts.measurement_corrections]], [[Reference/Modules/learnloop/bootstrap|learnloop.bootstrap]], [[Reference/Modules/learnloop/cli/ad|learnloop.cli.ad]] and 101 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/generation|learnloop.adaptive_difficulty.generation]], [[Reference/Modules/learnloop/adaptive_difficulty/operation|learnloop.adaptive_difficulty.operation]], [[Reference/Modules/learnloop/attempts/measurement_corrections|learnloop.attempts.measurement_corrections]], [[Reference/Modules/learnloop/bootstrap|learnloop.bootstrap]], [[Reference/Modules/learnloop/cli/ad|learnloop.cli.ad]] and 102 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -656,10 +657,14 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_facet_that_may_duplicate_one_on_the_map_or_in_the_proposal_waits`
   - `test_a_later_chapter_reconciles_against_an_earlier_chapters_applied_concept`
   - `test_a_learner_tap_after_the_append_still_applies_what_waits`
+  - `test_after_undo_a_later_append_neither_matches_nor_builds_on_the_removed_or_dormant_content`
   - `test_an_appends_new_coverage_applies_with_its_routine_link`
   - `test_restructures_merges_notation_conflicts_and_their_dependents_wait`
   - `test_the_card_counts_only_what_waits_after_new_coverage_applies`
-  - `test_undo_takes_the_applied_new_coverage_back_out_and_nothing_else`
+  - `test_undo_keeps_a_skill_a_waiting_change_uses_and_says_so`
+  - `test_undo_keeps_a_topic_the_learner_answered_dormant_with_its_idea_and_says_so`
+  - `test_undo_keeps_an_idea_another_books_topic_uses_and_says_so`
+  - `test_undo_removes_what_an_append_applied_by_itself_when_nothing_uses_it`
 - [tests/test_append_split_passes.py](../../../../../../tests/test_append_split_passes.py) — direct import
   - `test_each_pass_is_its_own_paid_request_under_the_appends_limits`
 - [tests/test_apply_recovery.py](../../../../../../tests/test_apply_recovery.py) — direct import
