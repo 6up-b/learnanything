@@ -191,6 +191,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_close_keeps_saved_answer.py](../../../../../../tests/test_lesson_close_keeps_saved_answer.py) — direct import
   - `test_a_saved_probe_answer_is_kept_unassessed_and_the_probe_retires_as_with_the_budget_close`
   - `test_stop_keeps_a_saved_probe_answer`
+- [tests/test_lesson_steps_ls1.py](../../../../../../tests/test_lesson_steps_ls1.py) — direct import
+  - `test_ls1_3_a_question_made_ready_during_the_recap_is_retired_once`
 - [tests/test_reader_rd9a_fix.py](../../../../../../tests/test_reader_rd9a_fix.py) — direct import
   - `test_a_quick_question_is_never_served_or_answered_in_a_desk_window`
 - [tests/test_te3a_lesson_opportunity.py](../../../../../../tests/test_te3a_lesson_opportunity.py) — direct import
