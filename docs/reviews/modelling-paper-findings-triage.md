@@ -37,12 +37,12 @@ are not measurements of any vault.
 | 14 | `any_of` modality: certification filters, projection does not | DEFECT | `test_modelling_findings_exam_readiness.py::test_14_...` | yes | open (decision successor) |
 | 15 | `misconception_posterior` reads held grades | DEFECT | `test_modelling_findings_evidence.py::test_15_...` | yes | open (evidence successor) |
 | 16 | `tutor_qa` token list/set and measurability mismatches | DEFECT | `test_modelling_findings_reveal_screen.py` (3) | yes | open (evidence successor) |
-| 17 | Adjudicated `shared_certainty_lcb` above the posterior's certainty; "Floor" comment | DEFECT + DOC | `test_modelling_findings_evidence.py::test_17_...` | no (write-time invariant; the review showed no mass moves) | comment fixed on branch (landing 1); the LCB as a write-time invariant in the untagged follow-up |
+| 17 | Adjudicated `shared_certainty_lcb` above the posterior's certainty; "Floor" comment | DEFECT + DOC | `test_modelling_findings_evidence.py::test_17_...` | no (write-time invariant; the review showed no mass moves) | fixed on branch (comment in landing 1; the write-time invariant in landing 2) |
 | 18 | Schedule-refusal receipts carry v4 | DEFECT (label) | `test_modelling_findings_evidence.py::test_18_...` | no | fixed on branch (landing 1) |
 | 19 | Surprise uses the undrifted prior variance | DEFECT | `test_modelling_findings_evidence.py::test_19_...` | yes | open (evidence successor) |
 | 20 | Unseen prefetch sources get no `β_src` uncertainty | DEFECT | `test_modelling_findings_prefetch.py` | yes | open (decision successor) |
 | 21 | `diagnosis.hybrid_keep` is dead | DEAD | none | no | moved out of landing 1 (needs a golden move) |
-| 22 | Labels and comments (five parts) | DOC; (b) existing ledger row ADM1-1; (d) unrecorded inconsistency | `test_modelling_findings_probe_admission.py` for (d) | (d) owner question 9 | (a), (c), (e) comments fixed on branch (landing 1); (c)'s filter in the untagged follow-up; (e)'s dead code open; (d) returns to the owner (threshold on composed rows) |
+| 22 | Labels and comments (five parts) | DOC; (b) existing ledger row ADM1-1; (d) unrecorded inconsistency | `test_modelling_findings_probe_admission.py` for (d) | (d) owner question 9 | (a), (c), (e) comments fixed on branch (landing 1); (c)'s filter fixed on branch (landing 2); (e)'s dead code open; (d) returns to the owner (Stage 3 left out of landing 2) |
 
 "Tag needed" follows `docs/algorithm-change-playbook.md` (head `mvp-0.87`; no number is taken here).
 
@@ -636,7 +636,7 @@ placeholder, a design question rather than a defect, and is left to the owner as
 | D2 (MP-24) | `router_objective/weight.posterior` (spec §8.7) | DEFECT in the spec (the code follows it) | `test_modelling_findings_router.py::test_d2_with_no_effect_two_bins_rarely_push_w_to_a_bound` | yes (+ spec amendment) | open (decision successor: CR1 floored by the i.i.d. variance, spec amendment) |
 | D3 (MP-25) | `scheduling/review_log.review_log_from_attempts` | DEFECT | `test_modelling_findings_review_log.py::test_d3_the_review_log_applies_no_review_where_the_live_schedule_applied_none` | yes | open |
 | D4 (MP-26) | `scheduling/intent/recall_targets.anchors_from_attempts` | DEFECT | `test_modelling_findings_review_log.py::test_d4_a_variant_request_is_not_the_items_anchor` | yes | open |
-| D5 (MP-27) | `attempts/attempts._try_deterministic_grade` vs `canonical_projection.p0_effective_evidence_mass` | DEFECT (the contract is recorded three times) | `test_modelling_findings_evidence.py::test_d5_a_deterministic_grade_banks_its_whole_attempt_mass` | no for the records; the exemption returns to the owner | open (records corrected in the untagged follow-up; exemption with NEW-5's bar) |
+| D5 (MP-27) | `attempts/attempts._try_deterministic_grade` vs `canonical_projection.p0_effective_evidence_mass` | DEFECT (the contract is recorded three times) | `test_modelling_findings_evidence.py::test_d5_a_deterministic_grade_banks_its_whole_attempt_mass` | no for the records; the exemption returns to the owner | records corrected on branch (landing 2); the exemption returns to the owner |
 | D6 (MP-28) | `figures/prefetch_model.Model.decide` | DEFECT | `test_modelling_findings_prefetch.py::test_d6_a_decision_logs_a_propensity_its_own_action_could_have` | with 20's model version | open (decision successor: exact propensity by quadrature) |
 
 ### D1: the dose report's randomized-offer sequence uses ranges set by the drawn arm
@@ -794,11 +794,11 @@ open.
 | # | Where | Class | Fail-first test | Tag needed | Landing |
 |---|---|---|---|---|---|
 | C1 (MP-29) | `tutor/tutor_qa._normalize` keeps whitespace runs, so `states_key` and the substring case miss a key shown with other punctuation | DEFECT | `test_modelling_findings_reveal_screen.py::test_c1_a_key_shown_with_different_punctuation_is_stated` | yes (with 16) | decision successor |
-| C2 (MP-30) | `adaptive_difficulty/scoring.history_report`: the slopes pool rungs, each drawn presentation counted twice | DEFECT (report) | none (forecast-receipt fixture heavy; a filter) | no | untagged follow-up |
+| C2 (MP-30) | `adaptive_difficulty/scoring.history_report`: the slopes pool rungs, each drawn presentation counted twice | DEFECT (report) | `test_modelling_findings_history_report.py::test_mp30_the_slopes_read_one_point_per_first_attempt_presentation` | no | untagged follow-up (fixed on branch, landing 2) |
 | C3 (MP-31) | `scheduling/review_log.review_log_from_attempts` restarts the elapsed clock at a variant request | DEFECT | `test_modelling_findings_review_log.py::test_c3_a_variant_request_does_not_restart_the_elapsed_clock` | yes (with D3) | evidence successor |
 | C4 (MP-32) | `goals/goal_certification.required_capabilities_for_facet` ignores modality | DEFECT (display) | `test_modelling_findings_exam_readiness.py::test_c4_a_facilitating_component_requires_no_capability` | rides with 14 | decision successor |
 | C5 (MP-33) | `adaptive_difficulty/state.View.projection` gives two new coupled facets on one item no mutual covariance | DEFECT (coupling on only) | none (needs a coupled multi-facet item) | as 7 and 9 | AD coupling |
-| C6 (MP-34) | `attempts/grade_resolution.append_adjudication` stores the blended certainty as `certainty_discount` | DEFECT (column only) | `test_modelling_findings_evidence.py::test_c6_an_adjudications_certainty_discount_is_its_posteriors_certainty` | no | untagged follow-up |
+| C6 (MP-34) | `attempts/grade_resolution.append_adjudication` stores the blended certainty as `certainty_discount` | DEFECT (column only) | `test_modelling_findings_evidence.py::test_c6_an_adjudications_certainty_discount_is_its_posteriors_certainty` | no | untagged follow-up (fixed on branch, landing 2) |
 | C7 (MP-35) | `adaptive_difficulty/dose_report.label` reads a flat curve as positive | DEFECT (simulation gate only) | `test_modelling_findings_monitoring.py::test_c7_a_flat_curve_never_agrees_in_sign` | no | monitoring |
 | C8 (MP-36) | stop and return readers (`stop_coin`, `objective_inputs`) take no upper time bound | latent (no historical caller today) | none | with 11 | decision successor |
 
@@ -819,7 +819,8 @@ meaning lands first; the rebuild tag holds only what replay re-derives.
 
 1. **No persisted meaning (landing 1, built on the branch).** 5, 10, 12, 13, 18, 17's comment, 22 (a), (c)'s comment
    and (e)'s comments. Moved out: 21 (to landing 3) and 22(e)'s dead code (left for decisions, see "Landing 1").
-2. **Untagged follow-up: stored values, records and report readers.** 17 as a write-time invariant
+2. **Untagged follow-up: stored values, records and report readers** (built as "Landing 2" below; 22(d)'s Stage 3
+   left out). 17 as a write-time invariant
    (`shared_certainty_lcb = min(certainty_value, c(posterior))`) with C6 (`certainty_discount = c(posterior)`): no
    computed mass moves (the adjudication's Q5), only new rows' stored columns; D5's three records corrected
    (deterministic grades go through the channel like any grade, until the owner's certification-bar decision);
@@ -901,6 +902,42 @@ xfail flipped to a passing test where one existed; no algorithm tag, migration, 
   transition, so it is an unwired input rather than dead code (whose fix is AD's: populate it or remove the hook);
   `price.grid_posterior` and `choice_log_likelihood` are tested and documented as "built, serves nothing" (RO4).
   Both are left for a decision rather than deleted here.
+
+## Landing 2: the untagged follow-up (built 2026-12-08, on the branch, not landed)
+
+Nothing here changes persisted meaning: no tag, migration, identity pin or golden moves, and no stored row is
+rewritten (adjudicated interpretations are RAW_LEDGER rows that replay reads and never regenerates).
+
+- **17 with C6 (MP-17, MP-34).** `grade_resolution.append_adjudication` now writes, on a new adjudicated row,
+  `certainty_discount = c(posterior)` and `shared_certainty_lcb = min(blended certainty, c(posterior))`, both computed
+  from the posterior as stored (its canonical JSON read back, so a reader recomputing the certainty gets the same
+  float). **What a new row gets that an old row did not:** on a clarification that disagrees with the grade (or a
+  full-trust anchor with a spread posterior), a lower `shared_certainty_lcb` (0.294 where an old row stored 0.495 at
+  the test's numbers); on any bounded-trust adjudication, `certainty_discount` equal to its posterior's certainty
+  instead of the blend. **Who reads the difference:** `EffectiveObservation` reads `shared_certainty_lcb` only through
+  `min(1, c_LCB / c)`, which is 1 for both the old value (above `c`) and the new one (equal to `c`); certification's
+  `p0_effective_evidence_mass` is `m·min(c, c_LCB)`, the same for both; `field/outcomes` reads `effective_mass`, the
+  same for both. `certainty_discount` is read by nothing (it is only copied forward when a head is re-pointed). So no
+  credit moves: `test_17_the_invariant_moves_no_certification_mass` computes the mass of the new row and of the same
+  row with the old blended values and finds them equal. Tests now passing:
+  `test_17_an_adjudicated_lower_bound_never_exceeds_its_posteriors_certainty`,
+  `test_c6_an_adjudications_certainty_discount_is_its_posteriors_certainty`.
+- **D5's records (MP-27).** `attempts._try_deterministic_grade` and `grading.deterministic_recognition_grade` now say
+  deterministic grades go through the calibration channel like any grade (the grader-confidence 1.0 removes only
+  mastery's grader-confidence factor), and that an exemption is an open owner question decided with the certification
+  bar; `docs/specs/CHANGELOG.md`'s P2 entry carries a dated correction. D5's strict xfail stays: it records the
+  exemption the owner may still choose.
+- **22(c) with C2 (MP-30).** The slopes' loop is now `scoring.version_points` (moved first with no behaviour change,
+  commit `e7aac5e5c3`, with a strict xfail), then filtered to `HISTORY_SUBJECT` and the first-attempt split. A report
+  only (`report.history_report` is read-only; nothing stores it). Fail-first test, now passing:
+  `test_modelling_findings_history_report.py::test_mp30_the_slopes_read_one_point_per_first_attempt_presentation`
+  (three points before, one after).
+- **Left out: 22(d)'s Stage 3 on composed rows.** It is argmax-invariant in exact arithmetic (each outcome column of
+  the composed rows is an increasing affine map of the authored one), but the composed values are floating sums over
+  each row's own terms, so two hypotheses tied exactly on an authored column can come out unequal in the last bit and
+  the recovered slot can change; an admission (stored, and deciding which probe families are served) could then
+  differ. With no benefit today, it waits for the owner's decision on 22(d)'s threshold, where it can move with the
+  separation stage.
 
 ## Questions for the owner
 

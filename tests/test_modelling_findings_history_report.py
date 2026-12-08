@@ -8,8 +8,6 @@ first-attempt split. Triage: ``docs/reviews/modelling-paper-findings-triage.md``
 
 from __future__ import annotations
 
-import pytest
-
 from learnloop.adaptive_difficulty.scoring import HISTORY_SUBJECT, version_points
 
 _VERSIONS = {"model": "m", "prompt": "ad-llm-history-v1"}
@@ -20,10 +18,10 @@ def _row(receipt_id: str, forecaster: str, p: float, outcome: float, *, first: b
             "first_attempt_lo": first, "status": "scored"}
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "MP-30: version_points counts each drawn presentation once per rung (H3 and the drawn H1 under one model|prompt) "
-    "and reads repeats, giving three points where the first-attempt H3 slope has one"))
 def test_mp30_the_slopes_read_one_point_per_first_attempt_presentation():
+    """Before landing 2, ``version_points`` gave three points here (both rungs and the repeat) where the first-attempt
+    H3 slope has one."""
+
     rows = [_row("r_h3", HISTORY_SUBJECT, 0.7, 1.0, first=True),
             _row("r_h1", "llm_history_v1:H1", 0.4, 1.0, first=True),        # the same presentation's drawn rung
             _row("r_h3_repeat", HISTORY_SUBJECT, 0.9, 0.0, first=False)]   # a repeat attempt

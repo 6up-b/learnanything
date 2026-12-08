@@ -282,11 +282,15 @@ def calibration_slopes(points: Mapping[str, list[tuple[float, float]]], *, scale
 def version_points(scored: Iterable[Mapping[str, Any]],
                    receipts: Mapping[str, Mapping[str, Any]]) -> dict[str, list[tuple[float, float]]]:
     """The calibration slopes' points per model and prompt version (the receipts' versions): ``(p, outcome)`` of each
-    scored row whose receipt is an ``llm_history_v1`` forecast. Every scored row counts: first attempts and repeats,
-    and every rung's receipt."""
+    scored first attempt forecast by :data:`HISTORY_SUBJECT`. Each drawn presentation writes two ``llm_history_v1``
+    receipts (the anchor and the drawn rung) under one version, so reading every rung counted its outcome twice and
+    pooled differently informed forecasters; and the report's other tables keep the first-attempt split, which the
+    slopes now read too (modelling-paper-findings-triage.md, 22(c) and C2)."""
 
     versions: dict[str, list[tuple[float, float]]] = {}
     for row in scored:
+        if row.get("forecaster") != HISTORY_SUBJECT or row.get("first_attempt_lo") is not True:
+            continue
         receipt = receipts.get(str(row["receipt_id"]))
         if receipt is None:
             continue

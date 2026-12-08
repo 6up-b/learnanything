@@ -19,6 +19,11 @@ interpretations keep their persisted LCBs.
   the mass factor now carries only ensemble (model) doubt, tends to 1 as
   calibration data accumulates, and stays 1 for deterministic/adjudicated
   grades. Uniform/quarantined/missing interpretations still bank zero.
+  *(Correction, 2026-12-08: deterministic option-letter grades are not exempt
+  as built: their interpretation resolves to the heuristic channel like any
+  grade, and certification reads its certainty. Whether they should be exempt
+  is an open owner question, decided with the certification bar;
+  `docs/reviews/modelling-paper-findings-triage.md`, D5.)*
 - **P4 — channel knobs are fitted parameters.** Heuristic prior reliability
   floor (default 0.92, was a bare 0.80) and the certainty-LCB ensemble
   quantile (default 0.25, was 0.10) resolve from the `fitted_parameters`

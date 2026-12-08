@@ -44,11 +44,10 @@ def test_15_a_held_grade_leaves_a_misconceptions_posterior_where_it_was(tmp_path
     assert after == pytest.approx(before, abs=1e-12)
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "observation 17: a bounded-trust clarification that disagrees with the grade stores a shared_certainty_lcb above "
-    "the certainty of the posterior it stores (0.495 against 0.294; the grade's own certainty was 0.696), so the "
-    "epistemic factor lcb/certainty clips to 1"))
 def test_17_an_adjudicated_lower_bound_never_exceeds_its_posteriors_certainty(tmp_path):
+    """Observation 17: before landing 2 a bounded-trust clarification that disagrees with the grade stored a
+    ``shared_certainty_lcb`` of 0.495 above its posterior's certainty 0.294 (the grade's own was 0.696)."""
+
     _paths, vault, repository = split_vault(tmp_path)
     graded = _graded_apply(vault, repository, ITEM, {"setup": 2.0, "result": 2.0}, attempt_id="att_graded", when=T)
     observation = repository.observation_by_attempt(graded.attempt_id)
@@ -147,11 +146,10 @@ def test_d5_a_deterministic_grade_banks_its_whole_attempt_mass(tmp_path):
     assert banked == pytest.approx(mass), (banked, mass)
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "C6 (plan review): append_adjudication stores the trust-blended certainty as certainty_discount, where every "
-    "other interpretation stores the certainty of its own posterior (0.495 against 0.294 on a disagreeing "
-    "clarification); nothing computes from the column today"))
 def test_c6_an_adjudications_certainty_discount_is_its_posteriors_certainty(tmp_path):
+    """C6 (MP-34): before landing 2 the adjudicated row stored the trust-blended 0.495 as ``certainty_discount`` where
+    every other interpretation stores its own posterior's certainty (0.294 here)."""
+
     _paths, vault, repository = split_vault(tmp_path)
     graded = _graded_apply(vault, repository, ITEM, {"setup": 2.0, "result": 2.0}, attempt_id="att_graded", when=T)
     observation = repository.observation_by_attempt(graded.attempt_id)
@@ -165,3 +163,31 @@ def test_c6_an_adjudications_certainty_discount_is_its_posteriors_certainty(tmp_
     adjudicated = repository.active_interpretation_for_observation(observation["id"])
     assert float(adjudicated["certainty_discount"]) == pytest.approx(
         gc.certainty(json.loads(adjudicated["response_posterior_json"])), abs=1e-9)
+
+
+def test_17_the_invariant_moves_no_certification_mass(tmp_path):
+    """Landing 2's write-time invariant changes only the stored columns of a new adjudicated row: the certification
+    mass of that row equals the mass the old blended lower bound gave (``m·min(c, c_LCB)``, the epistemic factor
+    clipped at 1), so no credit moves."""
+
+    from learnloop.substrate.canonical_projection import p0_effective_evidence_mass
+
+    _paths, vault, repository = split_vault(tmp_path)
+    graded = _graded_apply(vault, repository, ITEM, {"setup": 2.0, "result": 2.0}, attempt_id="att_graded", when=T)
+    observation = repository.observation_by_attempt(graded.attempt_id)
+    head = repository.active_interpretation_for_observation(observation["id"])
+    base = json.loads(head["response_posterior_json"])
+    raw = repository.raw_grade_events_for_observation(observation["id"])
+    append_adjudication(repository, observation_id=observation["id"],
+                        administration_id=observation["administration_id"], reviewed_raw_event_ids=[raw[-1]["id"]],
+                        adjudicator_source="learner_clarification", resolved_class=min(base, key=base.get),
+                        vault=vault)
+    new_row = dict(repository.active_interpretation_for_observation(observation["id"]))
+    posterior = json.loads(new_row["response_posterior_json"])
+    blended = 0.5 * gc.certainty(posterior) + 0.5 * gc.certainty(base)  # what the row stored before landing 2
+    assert float(new_row["shared_certainty_lcb"]) == pytest.approx(gc.certainty(posterior), abs=1e-12)
+    assert gc.certainty(posterior) < blended
+    old_row = {**new_row, "shared_certainty_lcb": blended, "certainty_discount": blended}
+    as_now = p0_effective_evidence_mass(repository, interpretation=new_row, attempt_type_mass=1.0)
+    as_before = p0_effective_evidence_mass(repository, interpretation=old_row, attempt_type_mass=1.0)
+    assert as_now == as_before == pytest.approx(gc.certainty(posterior))
