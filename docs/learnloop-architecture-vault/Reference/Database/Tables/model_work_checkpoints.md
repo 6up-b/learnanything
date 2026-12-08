@@ -127,13 +127,13 @@ Indexes and uniqueness:
 - `tests/test_hint_feedback_texts.py`
 - `tests/test_hint_outcome.py`
 - `tests/test_ingestion_checkpoints.py`
+- `tests/test_lesson_close_keeps_saved_answer.py`
 - `tests/test_model_work_checkpoints.py`
 - `tests/test_notes_linked.py`
 - `tests/test_paid_guard_contracts.py`
 - `tests/test_path_contracts.py`
 - `tests/test_practice_index_dossiers.py`
 - `tests/test_practice_index_find.py`
-- `tests/test_reader_rw3b_protection.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

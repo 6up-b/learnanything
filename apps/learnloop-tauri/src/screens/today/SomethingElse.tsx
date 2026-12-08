@@ -21,6 +21,16 @@ export type SomethingElseSurface = "feedback" | "offer_page" | "today";
 /** The one place the link's wording lives, so a test pins it. */
 export const SOMETHING_ELSE_LINK = "Something else would help";
 
+/** UX-97: said when the lesson the learner picked is no longer offered (the plan's lesson changed since the panel was
+ *  read); the options are read again and the note stays as typed. Never another lesson in its place. */
+export const STALE_LESSON_LINE = "That lesson is no longer offered. Here is what the plan can do now.";
+
+/** Whether a refused choice was a lesson the plan no longer offers (`no_longer_available`, UX-97). */
+export function staleLesson(error: unknown): boolean {
+  const details = getCommandError(error)?.details as { reason?: unknown } | undefined;
+  return details?.reason === "no_longer_available";
+}
+
 /** Whether the quiet link may show: the sidecar says so on the plan (absent with the switch off or below the tag). */
 export function useSomethingElseOn(sessionId: string | null, enabled?: boolean): boolean {
   const plan = useDailyPlan(sessionId, enabled === undefined && Boolean(sessionId));
@@ -78,6 +88,7 @@ export function SomethingElse({
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
+  const [stale, setStale] = useState(false);
   // The act's own key, kept across a failed send so a retry of that option writes once. A new panel is a new act, and so
   // is another option: the learner changed their mind, so they get what they just tapped, not the choice they left.
   const key = useRef<{ kind: string; id: string } | null>(null);
@@ -85,6 +96,7 @@ export function SomethingElse({
 
   async function show() {
     setOpen(true);
+    setStale(false);
     key.current = null;
     setLoading(true);
     try {
@@ -109,8 +121,24 @@ export function SomethingElse({
       key.current = null;
       setOpen(false);
       setNote("");
+      setStale(false);
       onChosen(result);
     } catch (error) {
+      if (option.kind === "lesson" && staleLesson(error)) {
+        // UX-97: nothing was written; the panel stays open on what the plan can do now, the note kept as typed.
+        key.current = null;
+        setStale(true);
+        setLoading(true);
+        try {
+          setOptions(await api.planSomethingElseOptions(sessionId));
+        } catch (reread) {
+          setOptions(null);
+          onError(getCommandError(reread)?.message ?? String(reread));
+        } finally {
+          setLoading(false);
+        }
+        return;
+      }
       onError(getCommandError(error)?.message ?? String(error));
     } finally {
       setBusy(false);
@@ -133,6 +161,9 @@ export function SomethingElse({
         <section aria-label="What would help" data-testid="something-else-panel"
                  style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 13, maxWidth: 560 }}>
           <div>What would help right now?</div>
+          {stale ? (
+            <div role="status" data-testid="something-else-stale" style={{ color: COLOR.textDim }}>{STALE_LESSON_LINE}</div>
+          ) : null}
           {loading ? <Waiting testId="options-wait" line={WAITING_COPY.lookingAtOptions} /> : null}
           {!loading && shown.length === 0 ? (
             <div data-testid="something-else-none" style={{ color: COLOR.textDim }}>

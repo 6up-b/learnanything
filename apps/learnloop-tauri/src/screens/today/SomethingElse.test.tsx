@@ -8,7 +8,7 @@ import { findJargon } from "../../copy/denyList";
 import { clear } from "../../api/queryCache";
 import type { PlanLessonOfferStepDto, SomethingElseChosenDto, SomethingElseOptionDto, SomethingElseOptionsDto } from "../../api/dto";
 import { LessonOfferPage } from "./LessonOfferPage";
-import { SOMETHING_ELSE_LINK, SomethingElse, lessonEntryFor } from "./SomethingElse";
+import { SOMETHING_ELSE_LINK, STALE_LESSON_LINE, SomethingElse, lessonEntryFor } from "./SomethingElse";
 
 const { api } = vi.hoisted(() => ({
   api: {
@@ -148,6 +148,54 @@ it("a failed send keeps the same key, so a retry writes once", async () => {
   const [first, second] = api.planSomethingElse.mock.calls.map((call) => call[0]);
   expect(second.preferenceId).toBe(first.preferenceId);
   expect(onChosen).toHaveBeenCalledTimes(1);
+});
+
+// UX-97: the sidecar refuses a lesson the plan no longer offers (its lesson changed since the panel was read): nothing
+// was written, so the panel reads the options again, says why in words, keeps the note, and opens no lesson.
+const STALE = { code: "invalid_request", message: "That lesson is no longer offered. Here is what the plan can do now.",
+                retryable: false, details: { reason: "no_longer_available" } };
+const NOW: SomethingElseOptionsDto = {
+  ...OPTIONS,
+  options: (OPTIONS.options ?? []).map((option) => option.kind === "lesson"
+    ? { ...option, ref: "lesson_offer:lo_sigmoid", label: "Learn the sigmoid" } : option)
+};
+
+it("a lesson the plan no longer offers: the options are read again, it says so, the note stays, nothing opens", async () => {
+  api.planSomethingElse.mockRejectedValueOnce(STALE);
+  api.planSomethingElseOptions.mockResolvedValueOnce(OPTIONS).mockResolvedValueOnce(NOW);
+  const { onChosen, onError } = mount({ enabled: true });
+  await act(async () => { fireEvent.click(screen.getByTestId("something-else-link")); });
+  fireEvent.change(screen.getByTestId("something-else-note"), { target: { value: "I keep mixing these up" } });
+  await act(async () => { fireEvent.click(screen.getByTestId("something-else-option-lesson")); });
+  expect(api.planSomethingElse.mock.calls[0][0].ref).toBe("lesson_offer:lo_relu");
+  expect(api.planSomethingElseOptions).toHaveBeenCalledTimes(2);
+  expect(onChosen).not.toHaveBeenCalled();
+  expect(onError).not.toHaveBeenCalled();
+  expect(screen.getByTestId("something-else-panel")).toBeTruthy();
+  const line = screen.getByTestId("something-else-stale");
+  expect(line.textContent).toBe(STALE_LESSON_LINE);
+  expect(line.getAttribute("role")).toBe("status");
+  expect(findJargon(line.textContent ?? "")).toEqual([]);
+  expect((screen.getByTestId("something-else-note") as HTMLTextAreaElement).value).toBe("I keep mixing these up");
+  expect(screen.getByTestId("something-else-option-lesson").textContent).toContain("Learn the sigmoid");
+  // Choosing the lesson the plan offers now is a new act, with the note as typed.
+  api.planSomethingElse.mockResolvedValueOnce(SERVED());
+  await act(async () => { fireEvent.click(screen.getByTestId("something-else-option-lesson")); });
+  const [first, second] = api.planSomethingElse.mock.calls.map((call) => call[0]);
+  expect(second.ref).toBe("lesson_offer:lo_sigmoid");
+  expect(second.noteMd).toBe("I keep mixing these up");
+  expect(second.preferenceId).not.toBe(first.preferenceId);
+  expect(onChosen).toHaveBeenCalledTimes(1);
+});
+
+it("any other refusal is reported as before, and the options are not read again", async () => {
+  api.planSomethingElse.mockRejectedValueOnce({ ...STALE, details: { reason: "plan_off" } });
+  const { onError } = mount({ enabled: true });
+  await act(async () => { fireEvent.click(screen.getByTestId("something-else-link")); });
+  await act(async () => { fireEvent.click(screen.getByTestId("something-else-option-lesson")); });
+  expect(onError).toHaveBeenCalledTimes(1);
+  expect(api.planSomethingElseOptions).toHaveBeenCalledTimes(1);
+  expect(screen.queryByTestId("something-else-stale")).toBeNull();
 });
 
 it("a failed send then a different option is a new act with its own key: the learner gets what they just tapped", async () => {
