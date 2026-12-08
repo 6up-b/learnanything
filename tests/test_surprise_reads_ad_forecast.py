@@ -110,8 +110,14 @@ def test_a_regrade_rereads_the_answers_first_forecast(served, tmp_path):
     assert _grade_receipts(repository) == receipts
 
 
-def test_history_before_the_tag_falls_back_to_mastery_marked(tmp_path):
-    paths = build_vault(tmp_path / "old", served=True, version=PROBE_ROUTER_ALGORITHM_VERSION)
+def test_history_before_the_tag_falls_back_to_mastery_marked(tmp_path, monkeypatch):
+    # History graded before the label's retirement recorded no grade-time forecast. Since the second floor every live
+    # answer records one at any tag, so that history is stood in for by answering with the forecast step skipped.
+    import learnloop.attempts.attempts as attempts_module
+
+    with monkeypatch.context() as patched:
+        patched.setattr(attempts_module, "with_grade_forecast", lambda vault, repository, attempt, **_: attempt)
+        paths = build_vault(tmp_path / "old", served=True, version=PROBE_ROUTER_ALGORITHM_VERSION)
     repository = Repository(paths.sqlite_path)
     assert _grade_receipts(repository) == {}
     set_algorithm_version(paths, LABEL_RETIRED_ALGORITHM_VERSION)

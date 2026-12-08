@@ -1,7 +1,7 @@
-"""Surprise scored against adaptive difficulty's forecast from the fix round's tag (mvp-0.73): the forecast's own
+"""Surprise scored against adaptive difficulty's forecast (mvp-0.73, with mvp-0.76's clip): the forecast's own
 probability, shifted by a primed answer's offset and clipped once by the configured clip, with no inverse through
 ``b`` (none exists at a = 0) and no second clamp; without mastery's IRT link, centred on the forecast's logit; and every
-row names its source. Below the tag the label retirement's scoring is kept exactly."""
+row names its source. The predecessors' scoring left with the second version floor."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ NOW = datetime(2026, 5, 19, 12, 0, tzinfo=UTC)
 FORECAST = SurpriseForecast(0.9, GRADE_RECEIPT, "key", "ad_threshold@grade")
 
 
-def _score(*, direct: bool, item_a: float = 1.0, priming: float = 0.0, irt: bool = True, forecast=FORECAST,
+def _score(*, item_a: float = 1.0, priming: float = 0.0, irt: bool = True, forecast=FORECAST,
            score: int = 4):
     config = LearnLoopConfig()
     config.mastery.irt.enabled = irt
@@ -31,33 +31,28 @@ def _score(*, direct: bool, item_a: float = 1.0, priming: float = 0.0, irt: bool
     posterior = update_mastery(prior, observation, config.mastery, "mvp-0.73", item_a=item_a, item_b=-priming)
     return compute_surprise(prior=prior, posterior=posterior, observation=observation, observed_error_type=None,
                             prior_active_errors=[], config=config, item_a=item_a, item_b=-priming, forecast=forecast,
-                            priming_offset=priming, record_source=True, direct=direct)
+                            priming_offset=priming)
 
 
 def test_a_primed_forecast_is_scored_at_its_shifted_probability_clipped_once():
     expected = 1.0 / (1.0 + exp(-(log(0.9 / 0.1) + 2.0)))
     assert expected == pytest.approx(0.9852, abs=1e-4)
-    assert _score(direct=True, priming=2.0).predicted_score_dist["p_scored"] == pytest.approx(expected)
-    # Below the tag the second clamp held it at 0.98.
-    assert _score(direct=False, priming=2.0).predicted_score_dist["p_scored"] == pytest.approx(0.98)
+    assert _score(priming=2.0).predicted_score_dist["p_scored"] == pytest.approx(expected)
 
 
 def test_a_zero_discrimination_scores_the_forecast_and_records_no_implied_b():
-    dist = _score(direct=True, item_a=0.0).predicted_score_dist
+    dist = _score(item_a=0.0).predicted_score_dist
     assert dist["p_scored"] == pytest.approx(0.9) and "b_scored" not in dist
-    with pytest.raises(ZeroDivisionError):
-        _score(direct=False, item_a=0.0)
 
 
 def test_without_the_irt_link_surprise_is_centred_on_the_forecast_and_names_its_source():
-    on = _score(direct=True, irt=False, score=0)
+    on = _score(irt=False, score=0)
     assert on.predicted_score_dist["prediction_source"] == GRADE_RECEIPT
     assert on.predicted_score_dist["p_scored"] == pytest.approx(0.9)
-    off = _score(direct=False, irt=False, score=0)
-    assert "prediction_source" not in off.predicted_score_dist
+    mastery = _score(irt=False, score=0, forecast=None)
+    assert mastery.predicted_score_dist["prediction_source"] == "mastery"
     # A miss against a 0.9 forecast is more surprising than against mastery's 0.5.
-    assert on.predictive_surprise > off.predictive_surprise
-    assert _score(direct=True, irt=False, forecast=None).predicted_score_dist["prediction_source"] == "mastery"
+    assert on.predictive_surprise > mastery.predictive_surprise
 
 
 def _score_irt_off_at(tag: str, *, p: float, priming: float = 0.0, p_clip: float = 0.10):
@@ -72,24 +67,17 @@ def _score_irt_off_at(tag: str, *, p: float, priming: float = 0.0, p_clip: float
     return compute_surprise(prior=prior, posterior=posterior, observation=observation, observed_error_type=None,
                             prior_active_errors=[], config=config, item_a=1.0, item_b=-priming,
                             forecast=SurpriseForecast(p, GRADE_RECEIPT, "key", "ad_threshold@grade"),
-                            priming_offset=priming, record_source=True, direct=True)
+                            priming_offset=priming)
 
 
 @pytest.mark.parametrize("priming", [0.0, 2.0])
-def test_without_the_irt_link_the_configured_clip_holds_after_the_priming_shift_from_the_tag(priming):
+def test_without_the_irt_link_the_configured_clip_holds_after_the_priming_shift(priming):
     """FR3-16: an interior forecast outside the configured clip (p = 0.95, or 0.9 shifted up by a priming offset, with
-    p_clip = 0.10) is scored at the clip's bound 0.90 from mvp-0.76, the residual centred on that same probability;
-    below the tag mvp-0.75's unclipped centre is kept exactly."""
+    p_clip = 0.10) is scored at the clip's bound 0.90, the residual centred on that same probability."""
 
     p = 0.95 if priming == 0.0 else 0.9
     at = _score_irt_off_at("mvp-0.76", p=p, priming=priming)
     assert at.predicted_score_dist["p_scored"] == pytest.approx(0.90)
-    unclipped_centre = log(p / (1.0 - p)) + priming
-    below = _score_irt_off_at("mvp-0.75", p=p, priming=priming)
-    assert below.predicted_score_dist["p_scored"] == pytest.approx(1.0 / (1.0 + exp(-unclipped_centre)))
-    # The residual is centred on the scored probability's logit: a miss against 0.90 is less surprising than against
-    # the unclipped forecast.
-    assert at.predictive_surprise < below.predictive_surprise
     sigma = at.predicted_score_dist["sigma_z"]
     z_obs = log(0.02 / 0.98)
     assert at.predictive_surprise == pytest.approx(

@@ -1516,14 +1516,6 @@ def unapplied_answers_resolve_nothing(algorithm_version: str | None) -> bool:
     return algorithm_version in OUTCOME_FIXES_VERSIONS
 
 
-def forecast_clipped_after_shift(algorithm_version: str | None) -> bool:
-    """Without mastery's IRT link, the forecast surprise is scored against is clipped by the configured clip once,
-    after a primed answer's shift, as the IRT link already does (mvp-0.76, FR3-16); below it mvp-0.73's unclipped
-    centre exactly. Takes the vault's tag."""
-
-    return algorithm_version in OUTCOME_FIXES_VERSIONS
-
-
 def inline_guard_reads_first_grade(algorithm_version: str | None) -> bool:
     """An inline answer's forecast eligibility reads the contract its original grade cites, never a regrade epoch's
     (mvp-0.76, FR3-11); below it the current epoch's contract, mvp-0.74's exactly. Takes the vault's tag."""
