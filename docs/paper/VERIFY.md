@@ -268,3 +268,13 @@ rest are confirmed items from the verification pass's list (A.4).
 20. Unseen prefetch sources contribute no `β_src` uncertainty (A.4 item 18).
 21. `diagnosis.hybrid_keep` is dead configuration (A.4 item 19).
 22. Labels and comments: EVSI exclusion reason, AD `primed_unbound` for missing correctness, the history report's split comment, the admission gate on authored rows, and the grouped docstring drift (A.4 items 20–23, 25).
+
+## Merge to mvp-0.87
+
+After this adjudication the branch merged origin/main 40f568c66e (`mvp-0.87`, open lessons TE8a; evidence packets EP1
+and EP2; the second floor's preparatory step, which leaves `OLDEST_SUPPORTED = "mvp-0.58"`). The paper's head tag moved to
+`mvp-0.87`; section 8 gained an "Open lessons" paragraph (partial receipts at desktop boundaries, serve-time screens
+recorded with the lesson turn, display-time accounting of feedback and probe questions, cross-lesson reservation),
+section 5 notes AD's partial-receipt opportunities, section 6 the resume candidates and the unpriced generated check,
+section 1 the two new receipt tables and one sentence on evidence packets. Every cited module that changed between the
+two bases was re-read; none changed a stated formula. Rows: `CLAIMS.md` section 10.

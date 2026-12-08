@@ -1,7 +1,7 @@
 # Claims ledger: the modelling paper against the code
 
 Every numbered equation and every stated quantitative rule in `learnloop-modelling.tex` (and its
-`sections/*.tex`), with the code that computes it at algorithm tag `mvp-0.86` (origin/main 034fb46dc7).
+`sections/*.tex`), with the code that computes it. Rows were read at algorithm tag `mvp-0.86` (origin/main 034fb46dc7); after the merge of origin/main 40f568c66e (`mvp-0.87`), every cited module that changed was re-read and the rules mvp-0.87 changed have rows of their own (section 10).
 Paths are relative to the repository root; constants were read in the code or in
 `tests/goldens/effective_defaults.toml` (written `defaults:` below).
 
@@ -18,7 +18,7 @@ Rows marked "(added)" are components the draft omitted and that were added while
 
 | Label / rule | Statement | Implementation | Tag | Verdict | Note |
 |---|---|---|---|---|---|
-| rule: successor chain | Linear chain `mvp-0.9` .. `mvp-0.86`, `mvp-0.28` unused, floor `mvp-0.58`; gates are `successors_from(tag)` sets | `src/learnloop/algorithm_versions.py`: `SUCCESSOR_CHAIN`, `successors_from`, `OLDEST_SUPPORTED`, `LATEST_ALGORITHM_VERSION` | all | corrected | Draft said no kill switches "above mvp-0.59"; the code comments cite the owner rule of 2026-11-16, no tag bound. Round 2: Added that pre-floor tags are always in force and most of their gates are retired (Gemini doubt 1). |
+| rule: successor chain | Linear chain `mvp-0.9` .. `mvp-0.87`, `mvp-0.28` unused, floor `mvp-0.58`; gates are `successors_from(tag)` sets | `src/learnloop/algorithm_versions.py`: `SUCCESSOR_CHAIN`, `successors_from`, `OLDEST_SUPPORTED`, `LATEST_ALGORITHM_VERSION` | all | corrected | Draft said no kill switches "above mvp-0.59"; the code comments cite the owner rule of 2026-11-16, no tag bound. Round 2: Added that pre-floor tags are always in force and most of their gates are retired (Gemini doubt 1). |
 | rule: table roles | Five roles RAW_LEDGER/RECEIPT/WORKFLOW/DERIVED/COMPAT; `practice_item_state` is WORKFLOW; `reveal_verdicts`, `reveal_watermarks`, `router_decisions`, `mastery_seed_inputs`, `attempt_lifecycle_inputs` RAW_LEDGER; `coldness_receipts` RECEIPT | `src/learnloop/db/table_roles.py`: `TableRole`, the role registry | - | verified | |
 | rule: 17 replayers | 17 ordered `DerivedStateReplayer`s with the stated dependencies | `src/learnloop/substrate/rebuild_orchestrator.py`: `DERIVED_STATE_REPLAYERS`, `rebuild_all_derived_state` | - | verified | |
 | rule: application order | From mvp-0.65 attempts fold in `(created_at, application sequence, id)`, below in `(created_at, id)` | `src/learnloop/db/attempt_order.py`: `attempt_order_for_version`, `APPLICATION_ORDER`, `LEGACY_ORDER` | mvp-0.65 | verified | |
@@ -295,6 +295,22 @@ No numbered equations. Quantitative statements checked:
 | rule: dormant projections | residual activation off, shrinkage pseudo-count 4.0; EB difficulty off and retired at mvp-0.71 | defaults: `capabilities.*`, `mastery.irt.eb_difficulty_enabled` | mvp-0.71 | verified | |
 | rule: retired mechanisms | proof route check, interval factor, labels, family penalty, `decide_probe` on routed factors from mvp-0.70 | `src/learnloop/algorithm_versions.py`; `src/learnloop/diagnosis/causal_orchestrator.py` (`routed`) | mvp-0.20 … mvp-0.84 | verified | |
 | `tab:limitations` | Consolidated limitations | as cited per row | - | corrected | Fixed short-key fallback wording (one-token keys that are single-character OR have no digit, e.g. `"0"`, `"No"`, score 0), trajectory fallback wording (`mvp-0.75+` trace-labelled, floor-bound only below `mvp-0.75`), `last_attempt_at` variant-request exception, and expanded `adaptive_difficulty/` / `router_objective/` paths. |
+
+## 10. mvp-0.87 (open lessons, teacher v2 TE8a)
+
+| Label / rule | Statement | Implementation | Tag | Verdict | Note |
+|---|---|---|---|---|---|
+| rule: head tag | `LATEST_ALGORITHM_VERSION = "mvp-0.87"`, floor still `mvp-0.58`; front matter, figure caption, chain sentence and section 9 updated | `src/learnloop/algorithm_versions.py`: `OPEN_LESSONS_ALGORITHM_VERSION`, `OLDEST_SUPPORTED` | mvp-0.87 | verified | |
+| rule: partial receipts | Lesson opened at the tag and left open: partial receipt at four desktop boundaries only, committing retention checks of nodes landed since, dated from the last activity; transfer check stays with the close; lessons opened below the tag unchanged | `src/learnloop/teacher/open_lessons.py`: `BOUNDARIES`, `may_write`, `last_activity`, `write_at_boundary`; `src/learnloop/teacher/delayed.py` (`dated_from`, `with_transfer`); `src/learnloop/teacher/service.py` | mvp-0.87 | verified | |
+| rule: serve-time screen | A generated check from a partial receipt is screened on or after its date against the lesson's displays to its latest turn, recorded with that turn; published only while the latest turn equals the latest passing screen's turn (`screened_at_turn`) | `src/learnloop/teacher/delayed_generated.py`: `screen_at_serve`; `src/learnloop/scheduling/lesson_delayed_serve.py`: `_latest_turn`, `_screened_turn`, `_moved_since_claim`, publish step | mvp-0.87 | verified | |
+| rule: displays screened and accounted | Grader feedback on checks and probes and served probe questions join the screened texts; they are accounted as reveals at display time | `src/learnloop/teacher/displays.py`: `displayed_texts`, `screen_inputs`; `src/learnloop/teacher/service.py`: `_display_account`, `_record_reveals` | mvp-0.87 | verified | Reveals are written per lesson-topic item whose key the text overlaps (`tutor_answer`, amount = overlap). |
+| rule: reservation | Items of unanswered lesson checks from any lesson are excluded from allocation, forecast reference and availability | `src/learnloop/delayed_checks.py`: `reserved_items`, `check_available`; `src/learnloop/teacher/delayed.py`: `reserved_check_items`, allocation `fixed` | mvp-0.87 | verified | |
+| rule: AD partial-receipt opportunities | One lesson opportunity per node from the first receipt naming it, partial receipts included | `src/learnloop/adaptive_difficulty/lessons.py`: `PARTIAL_SOURCE_TABLE`, `lesson_events` | mvp-0.87 | verified | |
+| rule: resume candidates | One `resume:<lesson id>` candidate per open lesson, no reason term, predicted success of its first topic; open lessons' topics never new candidates | `src/learnloop/daily_plan/lesson_suggestion.py`: `_resume_candidates`; `src/learnloop/router/lesson_suggestions.py`: `RESUME`, `resume_ref` | mvp-0.87 | verified | |
+| rule: unpriced generated check | A would-be generated, unpriced check is left out of the rollout's typed checks; its delivery statistics stay recorded | `src/learnloop/daily_plan/lesson_offer.py`: `typed_checks`, `_unpriced_generated` | mvp-0.87 | verified | |
+| rule: delivery trials | Partial-receipt entries are trials; the final receipt's re-listing is not a second one | `src/learnloop/daily_plan/check_delivery.py` (reads `receipt_check_entries`) | mvp-0.87 | verified | No change to `eq:check-delivery-beta`. |
+| rule: receipt roles | `lesson_partial_receipts`, `lesson_delayed_screens` are RECEIPT | `src/learnloop/db/table_roles.py` | mvp-0.87 | verified | |
+| rule: evidence packets | Manifests of what each model call was shown; provenance only | `src/learnloop/db/stores/packets.py` | - | verified | One sentence in section 1. |
 
 ## Components added while checking
 

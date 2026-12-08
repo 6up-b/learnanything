@@ -1,6 +1,6 @@
 # LearnLoop Modelling Paper
 
-This directory contains the LaTeX source for the as-built mathematical modelling paper describing LearnLoop at algorithm tag `mvp-0.86`, together with its BibTeX bibliography and claim-to-code verification table.
+This directory contains the LaTeX source for the as-built mathematical modelling paper describing LearnLoop at algorithm tag `mvp-0.87`, together with its BibTeX bibliography and claim-to-code verification table.
 
 ## Files
 

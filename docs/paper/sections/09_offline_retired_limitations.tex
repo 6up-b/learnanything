@@ -14,7 +14,7 @@ Several statistical models exist in the repository as offline research harnesses
 
 \subsection{Retired Modelling Mechanisms}
 
-For historical reproducibility across upgraded vaults, code retains replay compatibility for several retired components that no longer execute on new decisions at \algtag{mvp-0.86}:
+For historical reproducibility across upgraded vaults, code retains replay compatibility for several retired components that no longer execute on new decisions at \algtag{mvp-0.87}:
 (1) the separate second-model proof route check (\algtag{mvp-0.17}, replaced by in-grader own-route rules at \algtag{mvp-0.20});
 (2) the surprise FSRS interval multiplier ($f_{\text{FSRS}} \equiv 1.0$ from \algtag{mvp-0.46});
 (3) authored/LLM difficulty labels in mastery (\algtag{mvp-0.71}, $b = 0$), in AD (\algtag{mvp-0.83}, \code{z_llm} removed in \code{ad_priors_v2}), and in held-out exam pool stratification (\algtag{mvp-0.84});
@@ -23,12 +23,12 @@ and (5) \code{causal_probe_coherence.decide_probe} on routed post-miss factors (
 
 \subsection{Consolidated As-Built Limitations}
 
-Table~\ref{tab:limitations} consolidates the major modelling limitations explicitly admitted by the source code and algorithm review records at \algtag{mvp-0.86}.
+Table~\ref{tab:limitations} consolidates the major modelling limitations explicitly admitted by the source code and algorithm review records at \algtag{mvp-0.87}.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Key mathematical and statistical limitations admitted in the as-built implementation (\algtag{mvp-0.86}).}
+\caption{Key mathematical and statistical limitations admitted in the as-built implementation (\algtag{mvp-0.87}).}
 \label{tab:limitations}
 \begin{tabularx}{\textwidth}{@{}L{2.7cm} X L{3.6cm}@{}}
 \toprule
