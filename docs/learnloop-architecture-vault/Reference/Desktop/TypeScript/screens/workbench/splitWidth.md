@@ -76,7 +76,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 > [!note] Static-evidence boundary
 > “Calls” here means an import/module edge plus a source reference to the imported name. React render callbacks, props, Tauri string dispatch, macro expansion, browser/Cargo entry points, and data-driven routing can add runtime consumers that static text cannot prove.
 
-- [[Reference/Desktop/TypeScript/screens/reader/LibraryPane|src/screens/reader/LibraryPane.tsx]] — import-or-re-export: `MIN_WORKBENCH_WIDTH`, `SPLIT_STEP`, `clampSplitWidth`, `isNarrow`; references `MIN_WORKBENCH_WIDTH`, `SPLIT_STEP`, `clampSplitWidth`, `isNarrow`
+- [[Reference/Desktop/TypeScript/screens/reader/LibraryPane|src/screens/reader/LibraryPane.tsx]] — import-or-re-export: `MIN_SOURCE_WIDTH`, `MIN_WORKBENCH_WIDTH`, `SPLIT_STEP`, `clampSplitWidth`, `isNarrow`; references `MIN_SOURCE_WIDTH`, `MIN_WORKBENCH_WIDTH`, `SPLIT_STEP`, `clampSplitWidth`, `isNarrow`
 - [[Reference/Desktop/TypeScript/screens/reader/ReaderWorkingPosture|src/screens/reader/ReaderWorkingPosture.tsx]] — import-or-re-export: `MIN_WORKBENCH_WIDTH`, `SPLIT_STEP`, `clampSplitWidth`; references `MIN_WORKBENCH_WIDTH`, `SPLIT_STEP`, `clampSplitWidth`
 - [[Reference/Desktop/TypeScript/screens/reader/comparePoints|src/screens/reader/comparePoints.ts]] — import-or-re-export: `NARROW_BREAKPOINT`; references `NARROW_BREAKPOINT`
 - [[Reference/Desktop/TypeScript/screens/reader/useReaderWorkbench|src/screens/reader/useReaderWorkbench.ts]] — import-or-re-export: `SPLIT_STEP`, `clampSplitWidth`, `defaultSplitWidth`, `isNarrow`, `readSplitWidth`, `writeSplitWidth`; references `SPLIT_STEP`, `clampSplitWidth`, `defaultSplitWidth`, `isNarrow`, `readSplitWidth`, `writeSplitWidth`

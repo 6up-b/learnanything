@@ -1,0 +1,197 @@
+\section{Memory, FSRS Scheduling, Surprise, and the Daily Plan}
+\label{sec:memory}
+
+\subsection{FSRS-6 Variant and Departures from Upstream}
+\label{sec:fsrs}
+
+Item-level forgetting is modelled in \code{src/learnloop/scheduling/fsrs.py} using a 21-parameter vector $w = (w_0, \dots, w_{20})$ whose defaults \code{FSRS6_DEFAULT_WEIGHTS} are copied verbatim from \code{py-fsrs} v6.3.1 \citep{pyfsrs631,ye2022stochastic}:
+\begin{equation}
+\label{eq:fsrs-weights}
+\begin{aligned}
+w^{\text{def}} = (
+&0.212,\, 1.2931,\, 2.3065,\, 8.2956,\;
+6.4133,\, 0.8334,\, 3.0194,\, 0.001,\;
+1.8722,\, 0.1666,\, 0.796,\\
+&1.4835,\, 0.0614,\, 0.2629,\, 1.6483,\;
+0.6014,\, 1.8729,\;
+0.5425,\, 0.0912,\, 0.0658,\;
+0.1542).
+\end{aligned}
+\end{equation}
+Bounds are \code{S_MIN} $= 0.001$, \code{D_MIN} $= 1.0$, and \code{D_MAX} $= 10.0$; ratings are $r \in \{1, 2, 3, 4\}$ corresponding to \code{AGAIN}, \code{HARD}, \code{GOOD}, and \code{EASY}.
+
+\paragraph{Power-law forgetting curve.}
+Given stability $S > 0$ (days) and elapsed time $\Delta t \ge 0$ (days), retrievability is computed by \code{forgetting_curve} / \code{retrievability} (\code{src/learnloop/scheduling/fsrs.py}; $0$ when $S$ is absent or $S \le 0$):
+\begin{equation}
+\label{eq:fsrs-retrievability}
+f(w_{20}) = 0.9^{-1/w_{20}} - 1, \qquad
+R(S, \Delta t; w) = \clamp\!\left(\left(1 + f(w_{20})\,\frac{\max(\Delta t, 0)}{S}\right)^{-w_{20}},\, 0,\, 1\right),
+\end{equation}
+normalized so $R(S, S; w) = 0.9$. A vectorized array variant \code{retrievability_array} floors $S$ at $10^{-12}$ before masking $S \le 0$ to $0$; code comments note that AVX-512 SIMD \code{np.power} can differ from scalar C \code{pow} by 1 ULP on roughly 1 in 20 inputs.
+
+\paragraph{Initialization and state transitions.}
+On an item's first FSRS review (\code{apply_review}):
+\begin{equation}
+\label{eq:fsrs-init}
+S_0(r) = \max(w_{r-1},\, 0.001), \qquad
+D_0(r) = \clamp\!\left(w_4 - e^{w_5(r - 1)} + 1,\, 1,\, 10\right), \qquad R_0 = 1.0.
+\end{equation}
+On every subsequent review (at \emph{any} elapsed time $\Delta t \ge 0$), pre-review retrievability $R = R(S_{t-1}, \Delta t; w)$ is evaluated first, difficulty is updated with mean reversion toward $D_0(4)$:
+\begin{equation}
+\label{eq:fsrs-difficulty}
+D_t = \clamp\!\Bigl(w_7 D_0(4) + (1 - w_7)\bigl(D_{t-1} - w_6(r - 3)\bigr),\, 1,\, 10\Bigr),
+\end{equation}
+and stability updates using the \emph{newly updated} $D_t$:
+\begin{equation}
+\label{eq:fsrs-stability}
+S_t = \begin{cases}
+\max\!\Bigl(w_{11} D_t^{-w_{12}}\bigl((S_{t-1} + 1)^{w_{13}} - 1\bigr)e^{(1-R)w_{14}},\, 0.001\Bigr), & r = 1, \\[6pt]
+\max\!\Bigl(\min\bigl(S_{\text{raw}},\, S_{t-1}\bigr),\, 0.001\Bigr), & r = 2, \\[4pt]
+\max\!\bigl(S_{\text{raw}},\, 0.001\bigr), & r \in \{3, 4\},
+\end{cases}
+\end{equation}
+where
+\begin{equation}
+\label{eq:fsrs-recall-raw}
+S_{\text{raw}} = S_{t-1}\!\left(1 + e^{w_8}(11 - D_t)\,S_{t-1}^{-w_9}\bigl(e^{(1-R)w_{10}} - 1\bigr)\,p_{\text{hard}}\,b_{\text{easy}}\right),
+\end{equation}
+with $p_{\text{hard}} = w_{15}$ if $r = 2$ else $1$, and $b_{\text{easy}} = w_{16}$ if $r = 4$ else $1$.
+
+\paragraph{Interval and due-date rule.}
+For desired retention $r_{\text{des}} = \clamp(r_{\text{target}}, 0.01, 0.99)$ (default $0.9$):
+\begin{equation}
+\label{eq:fsrs-interval}
+I(S, r_{\text{des}}; w) = \max\!\left(0,\, S\cdot \frac{r_{\text{des}}^{-1/w_{20}} - 1}{0.9^{-1/w_{20}} - 1}\right), \qquad
+t_{\text{due}} = t_{\text{obs}} + I(S_t, 0.9; w) \cdot f_{\text{FSRS}}\text{ days}
+\end{equation}
+(\code{interval_for_retention}; \code{_fsrs_review} in \code{src/learnloop/attempts/attempts.py}), truncated to whole seconds. There is no integer-day rounding, interval ceiling, or fuzz. From \algtag{mvp-0.46} (\code{INTERVAL_FACTOR_ALGORITHM_VERSION}, with \code{scheduler.surprise.remove_interval_factor = True}), and for every held grade, $f_{\text{FSRS}} \equiv 1.0$; since $I(S, 0.9; w) = S$ exactly, $t_{\text{due}} = t_{\text{obs}} + S_t$ days.
+
+\paragraph{Rating mapping and hint caps.}
+From assessed score ratio $\rho = \text{score}/\max(\text{max\_points}, 1)$, \code{rating_from_score} maps $\rho < 0.25 \mapsto 1$, $[0.25, 0.60) \mapsto 2$, $[0.60, 0.90) \mapsto 3$, and $\ge 0.90 \mapsto 4$. \code{fsrs_rating_for_attempt} caps the rating at $\min(r_{\text{score}}(\rho), r_{\text{cap}}(h))$ if \code{HintPolicy.fsrs_rating_cap_by_hint} defines a cap at or below $h$ (the exact key $h$, else the largest key below it; \code{fsrs_cap_value}). An empty declared-stuck answer (\algtag{mvp-0.13}) is a deterministic zero, $0 \mapsto \text{AGAIN}(1)$, with no grading call (\code{is_empty_stuck}); an accidental blank answer is graded as usual and flagged for review (\code{manual_review_reason = "blank_answer"}).
+
+\paragraph{Clocks and what restarts forgetting (\algtag{mvp-0.37}, \algtag{mvp-0.61}).}
+Elapsed days use $\Delta t = \max(0, (t_{\text{obs}} - t_{\text{last\_attempt}})/86400)$ with $t_{\text{obs}}$ truncated to whole seconds at \algtag{mvp-0.75}+ (\code{mastery_facts_recorded}). An FSRS review runs iff the attempt is not held, not a rung-variant request, and \code{causal_activity.eligible_for_fsrs} holds (excluding \code{diagnostic_probe} and \code{primed} attempts, while admitting legacy hinted/walkthrough types). Crucially:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item Eligible FSRS reviews update $(D, S, R, t_{\text{due}})$ and advance \code{last_attempt_at}.
+  \item Non-FSRS answered attempts (held grades, primed retries, diagnostic probes) leave $(D, S, R, t_{\text{due}})$ unchanged \emph{yet still advance} \code{last_attempt_at}, shrinking the elapsed time seen by the next FSRS review.
+  \item From \algtag{mvp-0.61} (K5-8), rung-variant requests (\code{rung_variant_requests}) skip FSRS \emph{and} leave \code{last_attempt_at} and $(D, S, R, t_{\text{due}})$ untouched. Deferrals (\code{item_deferrals}) and skips touch neither state nor clock.
+  \item From \algtag{mvp-0.37}, live attempts write only scheduling columns and \code{last_attempt_at}, never overwriting \code{content_hash} or reopening a closed \code{active} flag.
+\end{itemize}
+
+\paragraph{Features of this variant (compared with \code{py-fsrs} v6.3.1).}
+As built: (1) the short-term/same-day parameters $w_{17}, w_{18}, w_{19}$ are stored in \code{FSRS6_DEFAULT_WEIGHTS} but read by no formula (no same-day branch exists; \code{fsrs_fitting.py} documents them as dead); (2) \code{next_difficulty} applies no linear damping factor to $w_6(r-3)$; (3) \code{apply_review} passes the updated $D_t$ (not $D_{t-1}$) into the stability updates; (4) \code{HARD} stability is clamped to $\le S_{t-1}$, so \code{HARD} never increases stability; (5) lapse stability has no $\min(\cdot, S_{t-1})$ upper cap. Items (1)--(5) are read from \code{src/learnloop/scheduling/fsrs.py}; whether each differs from the upstream release was not checked against the upstream source for this paper.
+
+\subsection{Personal FSRS Parameter Fitting}
+\label{sec:fsrs-fitting}
+
+Per-vault weight fitting (\code{src/learnloop/scheduling/fsrs_fitting.py}, invoked via \code{learnloop fit fsrs}) optimizes the 8-parameter subset \code{FIT_INDICES = (0, 1, 2, 3, 8, 9, 10, 20)} while pinning $w_4,\dots,w_7, w_{11},\dots,w_{16}$ to defaults. Bounds are $w_{0..3} \in [0.001, 100]$, $w_8 \in [0, 4.5]$, $w_9 \in [0, 0.8]$, $w_{10} \in [0.001, 3.5]$, and $w_{20} \in [0.1, 0.8]$, with sequential projection enforcing monotonicity $w_0 \le w_1 \le w_2 \le w_3$.
+
+Reparameterizing $u_j = w_{i_j} / \max(|w^{\text{def}}_{i_j}|, 10^{-9})$ and chaining \code{apply_review} per item over non-held reviews (\code{review_log.py}), let $\mathcal{P}$ be all non-initial reviews with $\Delta t_k \ge \code{min_elapsed_days} = 0.5$ and weight $\omega_k = m_{\text{type},k} > 0$, requiring $N = |\mathcal{P}| \ge \code{min_reviews} = 50$. With binary outcome $y_k = \Ind[r_k \neq \text{AGAIN}]$ and $\hat p_k = \clip(R(S_{k-1}, \Delta t_k; w), 10^{-6}, 1 - 10^{-6})$, the regularized objective is
+\begin{equation}
+\label{eq:fsrs-fit-objective}
+\mathcal{L}(w) = \frac{\sum_{k \in \mathcal{P}} \omega_k\bigl[-y_k\ln\hat p_k - (1-y_k)\ln(1-\hat p_k)\bigr]}{\sum_{k \in \mathcal{P}} \omega_k}, \qquad
+J(u) = \mathcal{L}(w(u)) + \frac{\lambda_{\text{L2}}}{\max(N, 1)}\sum_{j=1}^{8}(u_j - 1)^2,
+\end{equation}
+with \code{l2_lambda = 1.0}. Optimization uses central finite differences ($h = 10^{-3}$) on the normalized gradient with backtracking line search (initial step $0.05$, up to 10 halvings, $1.2\times$ step growth up to $0.2$ after 3 consecutive accepts, max 300 iterations, relative tolerance $10^{-6}$). Fitted weights persist to \code{fitted_parameters} (\code{scope = "fsrs_weights"}) only if relative loss improvement satisfies $(\mathcal{L}(w^{\text{def}}) - \mathcal{L}(w^{\text{fit}}))/\max(|\mathcal{L}(w^{\text{def}})|, 10^{-12}) \ge \code{min_relative_improvement} = 0.01$.
+
+\paragraph{Admitted caveats.}
+(1) \code{resolve_fsrs_weights} loads whichever weight set is currently active, so whole-vault replay applies current fitted weights retroactively rather than historical per-attempt weights, and \code{fit fsrs} does not automatically rebuild stored due dates; (2) \code{reconstruct_review_log} filters only held grades and does not exclude primed attempts, diagnostic probes, or K5-8 variant requests when chaining FSRS states.
+
+\subsection{Intent Recall Targets and Effective Due Dates (\algtag{mvp-0.29})}
+
+Under DL2 (\code{INTENT_ALGORITHM_VERSION}, \code{src/learnloop/scheduling/intent/recall_targets.py}), learner commitments assign recall targets $r^*$: \code{keep_in_touch} ($0.80$), \code{remember_key_ideas} ($0.85$), \code{work_fluently} ($0.90$), \code{master_tasks_like_these} ($0.92$), and \code{uncommitted} ($0.90$), while \code{paused}, \code{reference_only}, \code{stopped}, and \code{satisfied} exclude items from serving. Stored \code{due_at} (at $r_{\text{stored}} = 0.9$) is never mutated; instead serving computes an effective due date from the latest unheld FSRS-eligible attempt timestamp $t_{\text{anchor}}$ (deliberately not \code{last_attempt_at}, though \code{anchors_from_attempts} does not currently filter K5-8 variant requests):
+\begin{equation}
+\label{eq:intent-effective-due}
+t_{\text{eff\_due}} = t_{\text{anchor}} + (t_{\text{due}} - t_{\text{anchor}}) \cdot \frac{(r^*)^{-1/w_{20}} - 1}{0.9^{-1/w_{20}} - 1} \qquad (r^* \neq 0.9;\; \text{unscaled if } r^*=0.9 \text{ or } t_{\text{anchor}} \ge t_{\text{due}}).
+\end{equation}
+
+\subsection{Attempt Surprise and Forecast Scoring Evolution (\algtag{mvp-0.46}, \algtag{mvp-0.71}--\algtag{0.76})}
+\label{sec:surprise}
+
+For each graded attempt, \code{src/learnloop/attempts/surprise.py} computes predictive surprise $S_{\text{pred}}$, Bayesian surprise $S_{\text{Bayes}}$, and a signed direction. Under the default 2PL EKF (\code{mastery.irt.enabled = True}), let $p_{\text{AD}}$ denote Adaptive Difficulty's pre-answer forecast resolved from receipts (\code{src/learnloop/adaptive_difficulty/surprise_forecast.py}): at \algtag{mvp-0.74}+ (\code{SELECTED_FORECAST_ALGORITHM_VERSION}), a bound plan answer uses the exact AD view selected for its slot (verified against \code{ad_selections.support} to 12 decimals and matching the answered item revision), while an unbound answer uses its grade-time receipt (\code{ad_threshold@grade}); missing or unverified receipts fall back to mastery's own prediction (source marked on the row).
+
+From \algtag{mvp-0.73} (\code{FORECAST_SCORING_ALGORITHM_VERSION}), AD's probability is shifted by the priming offset $\delta_{\text{prime}} = 2.0$ (if primed) and fed directly to \code{irt_observation_at} with a single clamp $c = \code{p_clip} = 10^{-4}$:
+\begin{equation}
+\label{eq:surprise-direct-forecast}
+p_{\text{eff}} = \sigma\!\bigl(\operatorname{open\_logit}(p_{\text{AD}}, c) + a\,\delta_{\text{prime}}\,\Ind[\text{primed}]\bigr), \qquad
+z = \frac{y - p_{\text{scored}}}{\sqrt{\max(V_{\text{pred}}, 10^{-9})}},
+\end{equation}
+where $p_{\text{scored}} = \clamp(p_{\text{eff}}, c, 1 - c)$ and $V_{\text{pred}} = H^2 P_{\text{pred}} + R_y$ is the linearized innovation variance (Section~\ref{sec:mastery-ekf}). (When \code{mastery.irt.enabled = False}, \algtag{mvp-0.76} clips the shifted probability to $[c, 1 - c]$ once after the shift, $\text{centre} = \operatorname{open\_logit}(\clamp(\sigma(\operatorname{open\_logit}(p_{\text{AD}}, c) + \delta_{\text{prime}}\Ind[\text{primed}]), c, 1-c), c)$.) Predictive surprise (Gaussian NLL) and Bayesian surprise (KL divergence of the mastery update, always over mastery's prior/posterior rather than AD) are:
+\begin{equation}
+\label{eq:surprise-pred-bayes}
+S_{\text{pred}} = \frac{1}{2}\bigl(z^2 + \ln(2\pi V_{\text{pred}})\bigr), \qquad
+S_{\text{Bayes}} = \frac{1}{2}\!\left(\ln\frac{P_{\text{prior}}}{P_{\text{post}}} + \frac{P_{\text{post}}}{P_{\text{prior}}} + \frac{(\mu_{\text{prior}} - \mu_{\text{post}})^2}{P_{\text{prior}}} - 1\right),
+\end{equation}
+with variances floored at $10^{-9}$; $P_{\text{prior}}$ is the stored (undrifted) prior variance, and in the IRT-off path $V_{\text{pred}}$ also uses it, whereas the mastery update itself starts from the drifted $P_{\text{pred}}$ (Eq.~\eqref{eq:mastery-drift}). A time-decayed error-type prior uses $w_{\text{null}} = 1$, decayed weights $w_\tau = \sum_{e:\text{type}=\tau} \text{sev}_e\, e^{-\Delta t_e^+/7}$ (with $\Delta t_e^+ = \max(0,\Delta t_e)$), and $P(\tau) = w_\tau / \sum_{\tau'} w_{\tau'}$. An observed error $e_{\text{obs}}$ with $P(e_{\text{obs}}) < \code{epsilon_error_surprise} = 0.05$ is classified as \code{"negative"}; otherwise direction is \code{"positive"} if $z > \theta_{\text{pos}} = 1.5$, \code{"negative"} if $z < -\theta_{\text{neg}} = -1.5$, else \code{"none"} (held grades always \code{"none"}). The legacy FSRS interval factor $f_{\text{FSRS}} = \clamp(\exp(0.3\,z_{\text{mastery}}), 0.5, 1.5)$ (using mastery's own standardized residual $z_{\text{mastery}}$, never AD's) is overridden to $1.0$ from \algtag{mvp-0.46} onward.
+
+\subsection{Scheduler Ranking, Selection Rewards, Goal Quotas, and Exploration}
+\label{sec:scheduler}
+
+\code{src/learnloop/scheduling/scheduler.py} builds the eligible item pool (consumed both directly by CLI/TUI queues and as the candidate source for Today's daily plan). Each item has four base components:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{Forgetting risk}: $c_{\text{fr}} = 1 - R(S_i, \max(0, (t_{\text{now}} - t_{\text{last}})/86400); w)$ if $t_{\text{eff\_due}} \le t_{\text{now}}$ ($1.0$ if $S_i$ absent), else $0$.
+  \item \textbf{Recent error}: $c_{\text{re}} = \max_{e \in \text{active learner errors(LO)}} \text{sev}_e e^{-\max(0,\Delta t_e)/7}$.
+  \item \textbf{Goal frontier}: $c_{\text{gf}} = d_{\text{fam}} \cdot \text{goal\_priority} \cdot |\text{facets}(i) \cap \text{at\_risk}(\text{LO})| / |\text{facets}(i)|$, where facets at risk are identified via horizon projection (Section~\ref{sec:goals-exams}).
+  \item \textbf{Normalized probe EIG}: $c_{\text{pe}} = d_{\text{probe}} \cdot \EIG_{\text{pred}} / H_{\text{pred}}$ (or $\EIG_{\text{hyp}} / \ln |\mathcal{H}|$), where $d_{\text{probe}}$ is the prospective probe familiarity discount, suppressed in short sessions ($\le 20$\,min) when $P_{\text{legacy}} > 0$.
+\end{itemize}
+Legacy priority acts as an eligibility filter ($P > 0$, with floor $0.05$ for teach-back, new material, assumed checks, push, learner requests, and items of an open probe episode on a zero-evidence LO) and tie-breaker:
+\begin{equation}
+\label{eq:scheduler-priority}
+P_{\text{legacy}} = 1.0\,c_{\text{fr}} + 0.25\,c_{\text{gf}} + 0.50\,c_{\text{re}} + 0.25\,c_{\text{pe}}, \qquad
+P = \max\bigl(P_{\text{legacy}},\, 0.20\max(0, b_{\text{fit}})\bigr).
+\end{equation}
+Primary ranking sorts by \code{(-selection_reward, -priority, practice_item_id)}. In \code{src/learnloop/scheduling/selection_rewards.py}, each item is assigned intent \code{PROBE}, \code{REPAIR}, \code{TRANSFER}, or \code{PRACTICE}, with predicted correctness $\hat p$ (blueprint projection if blueprints exist, else LO-mastery/facet blend), target-band gradient fit $g_{\text{fit}} = \clamp(1 - d(\hat p, [L,H])/0.40)$ (bands: \code{PROBE} $[0.40, 0.60]$, \code{REPAIR} $[0.75, 0.90]$, \code{TRANSFER} $[0.60, 0.80]$, default $[0.55, 0.75]$), facet weakness $w_{\text{weak}} = \sum_f \tilde w_f(1 - \bar r_f)$, boundary fit $b_{\text{fit}} = w_{\text{weak,known}} g_{\text{fit}}$, overload penalty $p_{\text{over}} = \clamp((L_o - \hat p)/L_o)$ ($L_o = 0.25$ for \code{PROBE}, $0.55$ for \code{REPAIR}, $0.45$ otherwise), bad-item fatigue $p_{\text{fat}} = 0.25\Ind[s_{\text{bad}} \ge 0.65 \land \text{intent}\neq\text{REPAIR}]$, duplicate-probe penalty $p_{\text{dup}} = 0.10\,\Ind[\text{intent}=\text{PROBE} \land \EIG \le 0 \land \neg\text{tb}]$, normalized probe information gain $I_{\text{norm}} = \clamp((I_{\text{hyp}} + I_{\text{LO}} + I_{\text{facet}})/3)$ (\code{probe_information_gain_components}), LO mastery variance $V_L$, weighted facet recall variance $\bar v_f$, repair-target overlap $r_{\text{rep}}$, expected skill gain $\Delta_{\text{skill}}$, conjunctive fit $s_{\text{conj}}$, and transfer distance $d_{\text{tr}}$:
+\begin{equation}
+\label{eq:selection-rewards}
+\begin{aligned}
+\tilde R_{\text{PROBE}} &= 0.70 I_{\text{norm}} + 0.10\clamp(V_L) + 0.10\bar v_f + 0.10\clamp(c_{\text{gf}}) - p_{\text{dup}}, \\
+R_{\text{PROBE}} &= \clamp\bigl(\tilde R_{\text{PROBE}},\, -1,\, 1\bigr)\ \text{(}\clamp(\max(\tilde R_{\text{PROBE}}, 0.05), -1, 1)\text{ for a teach-back)}, \\
+R_{\text{REPAIR}} &= \clamp\!\Bigl(0.30 r_{\text{rep}} + 0.25 g_{\text{fit}} + 0.20 w_{\text{weak}} + 0.10 b_{\text{fit}} + 0.15\tfrac{\Delta_{\text{skill}}}{0.08}\\
+&\qquad\qquad + 0.10\clamp(c_{\text{re}}) + 0.15\clamp(c_{\text{gf}}) + 0.10 s_{\text{conj}} - p_{\text{over}} - p_{\text{fat}},\, -1,\, 1\Bigr), \\
+R_{\text{OTHER}} &= \clamp\!\Bigl(0.20\clamp(c_{\text{fr}}) + 0.15\clamp(c_{\text{gf}}) + 0.20 w_{\text{weak}} + 0.20 g_{\text{fit}} + 0.15 b_{\text{fit}}\\
+&\qquad\qquad + 0.10\tfrac{\Delta_{\text{skill}}}{0.08} + 0.05\clamp(d_{\text{tr}}) + 0.10 s_{\text{conj}} - p_{\text{over}} - p_{\text{fat}},\, -1,\, 1\Bigr).
+\end{aligned}
+\end{equation}
+Goal quotas enforce a linear deadline ramp (\code{_quota_floor_for_goal}, \code{src/learnloop/goals/goal_projection.py}, $q_{\min}=0.30$, $q_{\max}=0.70$, $D_{\text{ramp}}=28$\,d; a goal without a due date takes $q_{\min}$, one past due $q_{\max}$; the maximum runs over active goals with at-risk facets):
+\begin{equation}
+\label{eq:goal-quota-ramp}
+q(g) = q_{\min} + (q_{\max} - q_{\min})\,\clamp\!\left(\frac{D_{\text{ramp}} - d_{\text{rem}}}{D_{\text{ramp}}},\, 0,\, 1\right), \qquad
+q_{\text{floor}} = \max_{g \in \text{active goals}} q(g).
+\end{equation}
+When direct-queue exploration is active (disabled during deterministic Today plan pool assembly), with probability \code{selection_exploration_rate = 0.10} one near-tie, chosen uniformly among the items whose selection reward is within \code{selection_exploration_reward_window = 0.15} of the head's, is moved to the front; the roll and the choice are fractions $u = \operatorname{int}_{64}(\operatorname{SHA256}(\text{label}\mid\text{session\_id}\mid\text{date}\mid\text{sorted ids}))/(2^{64}-1)$ (\code{_stable_fraction}), the move happening iff $u_{\text{roll}} < 0.10$; exact head propensities are recomputed across the full composition pipeline (which includes \code{router_pin_first} inside \code{compose} at \algtag{mvp-0.77}+), and uncomposable offers record \code{propensity_kind = "unavailable_composed_offer"}.
+
+\subsection{Daily Plan: Estimates, Admission Ceiling, Lane Split, Re-Entry, and Deferrals}
+\label{sec:daily-plan}
+
+\paragraph{Hierarchical duration shrinkage (\code{src/learnloop/daily_plan/estimates.py}).}
+Attempt latencies are winsorized to $\ell_j = \min(\max(\text{latency}_j, 0)/60,\, 15.0)$\,min (\code{latency_cap_minutes = 15.0}). With \code{PSEUDO_OBSERVATIONS} $k=3.0$ and item prior $\text{prior}_i = \text{expected\_minutes}_i$ (fallback $3.0$\,min), mode-shrunk answer time and feedback dwell ($t_{\text{fb}} = 0.5$\,min if $n_{\text{dwell}} < 10$, else $\min(\operatorname{median}(\text{dwell}), 5.0)$) give
+\begin{equation}
+\label{eq:minute-estimates}
+g_i = \frac{n_{\text{mode}}\operatorname{median}(\ell_{\text{mode}}) + k\,\text{prior}_i}{n_{\text{mode}} + k}, \qquad
+\widehat{\min}(i) = \operatorname{round}\!\left(\frac{\sum_{j=1}^{n_i}\ell_{i,j} + k g_i}{n_i + k} + t_{\text{fb}},\, 4\right).
+\end{equation}
+Reading blocks estimate $\widehat{\min}_{\text{read}} = \operatorname{round}(\max(\text{words\_left}, 0) / \max(\text{wpm}, 1), 4)$ at default \code{read_words_per_minute = 120}.
+
+\paragraph{Admission load ceiling (\code{src/learnloop/daily_plan/admission.py}).}
+Over horizon $H = \code{load_horizon_days} = 14$\,d, items with effective due $\le t_{\text{now}} + H$ have projected daily review load $L$, and each newly admitted item carries daily cost $c_{\text{new}}(i)$ assuming \code{new_item_reviews_14d} $R_{\text{new}} = 4$ follow-on reviews:
+\begin{equation}
+\label{eq:admission-ceiling}
+\begin{aligned}
+\Delta_i &= \max\!\left(\frac{t_{\text{eff\_due},i} - t_{\text{last\_rev},i}}{86400},\, 1.0\right), \qquad
+c_{\text{new}}(i) = \frac{\widehat{\min}(i)(1 + R_{\text{new}})}{H}, \\
+L &= \frac{1}{H}\sum_{i:\, t_{\text{eff\_due},i} \le t_{\text{now}} + H} \widehat{\min}(i)\left\lceil \frac{H}{\Delta_i}\right\rceil.
+\end{aligned}
+\end{equation}
+New items are admitted greedily up to \code{max_new_items_per_day = 10} while $L + \sum c_{\text{new}} \le C + 10^{-9}$ with ceiling $C = \code{load_ceiling} \cdot M_{\text{basis}} = 0.80\,M_{\text{basis}}$, subject to a daily floor \code{min_new_items_per_day = 1}.
+
+\paragraph{Lane split and soft-budget override.}
+In hard-budget / projection modes (\code{split_v1}, \code{src/learnloop/daily_plan/split.py}), minutes $M$ give \code{repair} $\min(\text{repair load}, 0.30 M)$, \code{maintain} $\min(\text{due load}, 0.60 M)$, \code{new} the admitted new-material minutes, at most half the rest when push candidates exist (else all of it), \code{push} the remainder up to its load, and unused minutes flow in order $(\text{maintain}, \text{repair}, \text{push}, \text{new})$ (\code{FLOW_ORDER} in \code{types.py}), with \code{new} never exceeding its admitted minutes; \code{LaneQuotaChooser} maximizes remaining lane fraction $\text{left}[\ell]/\text{allotted}[\ell]$. Under live \code{router_objective} (\algtag{mvp-0.47}+, \code{soft_budget = True}), lane budgets are logged and advise the staged policy but never exclude reversible continuations; blocks remain capped at \code{BLOCK_MAX_MINUTES = 15.0}.
+
+\paragraph{Re-entry and exponential-backoff deferrals (\algtag{mvp-0.78}, \algtag{mvp-0.81}).}
+An inactivity gap exceeding \code{hypothesis.reentry_gap_days = 7} triggers a short re-entry plan ($\min(\bar m, 15)$\,min for remembered daily minutes $\bar m$, which is $25$ on a fresh vault (\code{remembered_minutes}); $\le 8$ items; \code{repair}/\code{maintain} only) and an LO survival panel comparing mean FSRS retrievability now vs.\ at last activity against LO recall targets. The learner's ``Not right now'' valve (\code{src/learnloop/daily_plan/adherence/deferrals.py}) counts consecutive deferrals $c$ since the last non-skip attempt (reset on triage resolution) and withholds the item for
+\begin{equation}
+\label{eq:deferral-backoff}
+d(c) = \code{BACKOFF_SCHEDULE_DAYS}[\min(c-1, 2)] \in \{1,\, 3,\, 7\}\text{ days}, \qquad
+\text{needs\_triage} \iff c \ge 3,
+\end{equation}
+with zero FSRS or mastery penalty. At every tag the deferral itself is refused for teach-backs, probes and deadline checks (\code{deferral_refusal}). Below \algtag{mvp-0.81} a deferral writes its row, read only by the ignition card; from \algtag{mvp-0.81} (\code{NOT_RIGHT_NOW_ALGORITHM_VERSION}) serving withholds the item for its backoff, a deferral skips the question in today's open plan, and a deferral that would outlast an open check's window ends that check.

@@ -1067,6 +1067,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f13_a_pick_ignores_a_used_or_unshown_offer`
   - `test_f5_plan_rpcs_finalize_no_offer_and_picks_keep_the_list_offer`
 - [tests/test_daily_plan_rpc.py](../../../../../tests/test_daily_plan_rpc.py) — direct import
+- [tests/test_daily_rings_reading_synthesis.py](../../../../../tests/test_daily_rings_reading_synthesis.py) — direct import
+  - `test_five_minutes_of_active_reading_closes_it_and_four_do_not`
 - [tests/test_data_capture_a3_time_metric.py](../../../../../tests/test_data_capture_a3_time_metric.py) — direct import
   - `test_enrollment_is_the_learners_commitment_and_a_system_dated_check_is_none`
 - [tests/test_data_capture_a6_delayed_pick.py](../../../../../tests/test_data_capture_a6_delayed_pick.py) — direct import

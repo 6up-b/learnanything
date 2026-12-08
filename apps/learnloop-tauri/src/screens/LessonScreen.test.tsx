@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import type { FigureViewDto, LessonViewDto } from "../api/dto";
 import { LESSON_FIGURE_COPY, LessonScreen } from "./LessonScreen";
@@ -57,6 +57,26 @@ it("opens a lesson on the topic and shows the document and the map as positions"
   const map = screen.getByTestId("lesson-plan");
   expect(map.querySelector('[data-position="current"]')?.textContent).toContain("scales its eigenvector");
   expect(map.querySelector('[data-position="upcoming"]')).toBeTruthy();
+});
+
+it("the side pane's heading is its own line, and an empty outline says so quietly below it", async () => {
+  await open(lesson({ plan: [] }));
+  const pane = screen.getByTestId("lesson-plan");
+  const heading = within(pane).getByRole("heading", { name: "Lesson outline" });
+  expect(heading.tagName).toBe("H2");
+  expect(heading.textContent).toBe("Lesson outline");
+  expect((heading as HTMLElement).style.display).toBe("block");
+  const empty = within(pane).getByTestId("lesson-plan-empty");
+  expect(empty.tagName).toBe("P");
+  expect(empty.textContent).toBe("The outline appears after the teacher plans the lesson.");
+  // Two separate elements, the empty line after the heading and not inside it; the empty line keeps the pane's own size.
+  expect(heading.contains(empty)).toBe(false);
+  expect(heading.nextElementSibling).toBe(empty);
+  expect(empty.style.fontSize).toBe("");
+  cleanup();
+  await open(lesson());
+  expect(within(screen.getByTestId("lesson-plan")).getByRole("heading", { name: "Lesson outline" })).toBeTruthy();
+  expect(screen.queryByTestId("lesson-plan-empty")).toBeNull();
 });
 
 it("offers the quick check at open, never prompting it", async () => {

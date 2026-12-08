@@ -1,0 +1,46 @@
+\section{Default-Off, Offline, and Retired Components; Summary of Limitations}
+\label{sec:offline-limitations}
+
+\subsection{Default-Off, Shadow, and Offline Tooling}
+
+Several statistical models exist in the repository as offline research harnesses, shadow projections, or opt-in features disabled in \code{tests/goldens/effective_defaults.toml}. None alter live serving or evidence under default vault configuration:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Learner Field predictors and Success Head (\code{src/learnloop/field/})}: \code{field.enabled = False} and \code{active_predictor} is schema-locked to \code{"mastery_ekf"}. Offline prequential arms (\code{field/evaluation.py}) include the joint Joseph-form probability-space EKF \code{LoGeneral} ($\sigma_{\text{gen}}^2 = 0.75$, $\sigma_{\text{lo}}^2 = 2.25$, optional capability/transfer/family/retrievability/hint/signal extensions), \code{BetaPredictor}, 12 \code{FamilyMemory} arms, Newton-recalibrated LLM/Decider probability arms (\code{field/probability_arms.py}: $\mathcal{N}(0,1)$ MAP intercept $\delta$), and \code{success_head.py} (damped-Newton L2-regularized logistic regression over explicit features plus 32-d centered MRL embeddings with MacKay probit moderation and CR1 item-cluster-robust $t$-intervals).
+  \item \textbf{Shadow family-level FSRS (\code{scheduling/family_memory_model.py}, \code{substrate/family_memory.py})}: Rebuilt deterministically into \code{family_memory_state} (\code{family-memory-cold-v4}, strict cold attempts only, \code{distance_discount = False}), but explicitly never read by live scheduling or daily plans. Similarly, \code{adaptive_difficulty/memory.py} is unused prior to a future AD memory successor.
+  \item \textbf{Local embeddings, learned rank fusion, and query student (\code{src/learnloop/local_embeddings/})}: Inactive by default (\code{embedding.enabled = False}, \code{embedding.local.enabled = False}, \code{embedding.source_space.learned_fusion = False}, \code{embedding.source_space.exploration = False}). When opted in, \code{fusion.py} (\code{fusion-examination-ips-laplace-v2}) fits an IPS-weighted Fisher-scoring examination-logistic model with Kass--Wasserman unit-information prior, selects \code{rrf_k} by Laplace marginal likelihood, serves Thompson-sampled weights with Monte Carlo propensity estimation ($4096$ draws), and optionally explores unit-SNR adjacent ties. \code{student_decision.py} and \code{student_trainer.py} provide expected-utility bank selection and InfoNCE/KD student projection training.
+  \item \textbf{Offline calibration, fitting, and simulation tooling}: \code{src/learnloop/evsi_calibration/} (offline Eedi/multisim EVSI benchmarking and read-only reports), \code{diagnosis/gate_fit.py} (offline L2 logistic fitter for follow-up gate weights), \code{learner/recall_calibration.py} (legacy \algtag{mvp-0.6} synthetic severity-band check), \code{params/sensitivity_certificates.py} (offline parameter promotion governance), \code{diagnosis/causal_attribution.py:mint_causal_mechanism_taxonomy} (offline clustering), and \code{src/learnloop/sim/*} (synthetic learner/grader simulations, zero live imports).
+  \item \textbf{Dormant live-wired projections}: Capability residual shrinkage (\code{capabilities.residual_activation_enabled = False}, \code{residual_shrinkage_pseudo_count} $= 4.0$ toward the facet parent) and empirical-Bayes per-item mastery difficulty (\code{mastery.irt.eb_difficulty_enabled = False}, also retired at \algtag{mvp-0.71}).
+\end{itemize}
+
+\subsection{Retired Modelling Mechanisms}
+
+For historical reproducibility across upgraded vaults, code retains replay compatibility for several retired components that no longer execute on new decisions at \algtag{mvp-0.87}:
+(1) the separate second-model proof route check (\algtag{mvp-0.17}, replaced by in-grader own-route rules at \algtag{mvp-0.20});
+(2) the surprise FSRS interval multiplier ($f_{\text{FSRS}} \equiv 1.0$ from \algtag{mvp-0.46});
+(3) authored/LLM difficulty labels in mastery (\algtag{mvp-0.71}, $b = 0$), in AD (\algtag{mvp-0.83}, \code{z_llm} removed in \code{ad_priors_v2}), and in held-out exam pool stratification (\algtag{mvp-0.84});
+(4) the probe family redundancy penalty $0.6^{n_{\text{family}}}$ (\algtag{mvp-0.77});
+and (5) \code{causal_probe_coherence.decide_probe} on routed post-miss factors (\algtag{mvp-0.70}, superseded by the probe router and probe coin).
+
+\subsection{Consolidated As-Built Limitations}
+
+Table~\ref{tab:limitations} consolidates the major modelling limitations explicitly admitted by the source code and algorithm review records at \algtag{mvp-0.87}.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Key mathematical and statistical limitations admitted in the as-built implementation (\algtag{mvp-0.87}).}
+\label{tab:limitations}
+\begin{tabularx}{\textwidth}{@{}L{2.7cm} X L{3.6cm}@{}}
+\toprule
+Subsystem & Admitted As-Built Limitation & Source Anchor \\
+\midrule
+Grader channel & No live/offline Dawid--Skene fitter writes \code{grader_calibration_models}; vaults run on wide heuristic prior ($\nu_0 = 2.0$, $r \ge 0.92$) unless a bundle is manually imported. & \code{grader_calibration.py}, \code{ops/calibration.py} \\
+FSRS variant & $w_{17..19}$ are dead (no same-day branch); \code{HARD} caps stability at $S_{t-1}$; non-FSRS attempts (other than variant requests from \algtag{mvp-0.61}) advance \code{last_attempt_at}; \code{review_log.py} filters only held grades; replay applies current fitted weights retroactively. & \code{scheduling/fsrs.py}, \code{fsrs_fitting.py}, \code{review_log.py} \\
+Adaptive Difficulty & \code{View.prediction} omits \code{drift()} (drift only at observation); \code{learned_coupling} off by default (3-point grid); repeats excluded from updates (\code{memory.py} unused). & \code{adaptive_difficulty/state.py}, \code{replay.py}, \code{memory.py} \\
+Router objective & \code{EffectSlope} is prior-only ($n=0$); single \code{stop_coin} controls stop and probe coins; rollout $K$ stops on LLM/wall clock rather than SE; integer-day return ceiling quantizes small shifts; \code{V_residual} includes unmeasured topics; self-selected fits for miss-cause/preferences. & \code{router_objective/rollouts.py}, \code{stop_coin.py}, \code{probe_coin.py}, \code{learned_tail.py} \\
+Diagnosis \& VoI & \code{measured_loss_enabled = False} (minutes-only loss); heuristic constants ($60$\,min/nat, $0.90/0.80$ reliability, $6.0$ encounters) unfitted; \code{scheduler.followup.predictive_eig_weight = 0.0}. & \code{scheduling/action_loss.py}, \code{diagnosis/voi_stopping.py}, \code{unresolved_cost.py} \\
+Reveal \& Decider & Decider confidences carry no calibration claim; \code{"partial"} reveal criteria move nothing; while a verdict is pending, a one-token key that is a single character or contains no digit (e.g.\ \code{"0"}, \code{"No"}) scores $0$ on the count fallback (Eq.~\eqref{eq:span-overlap}); coldness receipts declare 8 unobserved channels. & \code{ai/decisions.py}, \code{serve_eligibility.py}, \code{tutor_qa.py}, \code{coldness_receipt.py} \\
+Lesson-weight \& Goals & Trajectory replay degrades to trace-labelled check-only \code{"first_order"} when the recorded chain breaks or fails reproduction (and on floor-bound updates below \algtag{mvp-0.75}); goal horizon holds facets flat without FSRS items; exam readiness maps unmeasured facets to $0.0$; capability residuals off. & \code{learner/lesson_weight.py}, \code{goals/goal_projection.py}, \code{goals/exam_readiness.py} \\
+\bottomrule
+\end{tabularx}
+\end{table}

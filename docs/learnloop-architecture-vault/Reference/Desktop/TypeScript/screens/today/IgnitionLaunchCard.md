@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/IgnitionLaunchCard.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/IgnitionLaunchCard.tsx) |
-| Source lines | 247 |
+| Source lines | 306 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -54,14 +54,16 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface IgnitionStepData` — interface, line 8
-- `export interface FreshStartData` — interface, line 18
-- `export interface IgnitionLaunchCardProps` — interface, line 24
-- `export function IgnitionLaunchCard(` — function, line 40
+- `export interface IgnitionStepData` — interface, line 9
+- `export interface FreshStartData` — interface, line 19
+- `export interface IgnitionResume` — interface, line 26
+- `export interface IgnitionLaunchCardProps` — interface, line 31
+- `export function IgnitionLaunchCard(` — function, line 49
 
 ## Internal implementation anchors
 
-- `const handleKeyDown = (event: KeyboardEvent<HTMLElement>)` — const, line 55
+- `const resuming = resume !== null` — const, line 65
+- `const handleKeyDown = (event: KeyboardEvent<HTMLElement>)` — const, line 66
 
 ## Who imports or calls it
 

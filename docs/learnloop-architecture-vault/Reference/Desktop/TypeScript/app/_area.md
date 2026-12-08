@@ -45,7 +45,7 @@ No nested ownership area.
 | [[Reference/Desktop/TypeScript/app/dailyPlan|dailyPlan.ts]] | `ACTIVE` | Provides `aboutMinutes`, `minutesPerDay`, `wholeMinutes`, `dailyPlanKey` and related exports within the desktop's TypeScript/app ownership area. | 6 | 11 |
 | [[Reference/Desktop/TypeScript/app/goalWords|goalWords.ts]] | `ACTIVE` | Provides `GoalStanding`, `standingOf`, `wholeDays`, `perDay` and related exports within the desktop's TypeScript/app ownership area. | 1 | 3 |
 | [[Reference/Desktop/TypeScript/app/intentCheck|intentCheck.ts]] | `ACTIVE` | Provides `readerTargetForRestoration` within the desktop's TypeScript/app ownership area. | 1 | 1 |
-| [[Reference/Desktop/TypeScript/app/keyScope|keyScope.ts]] | `ACTIVE` | Provides `keyScope` within the desktop's TypeScript/app ownership area. | 1 | 3 |
+| [[Reference/Desktop/TypeScript/app/keyScope|keyScope.ts]] | `ACTIVE` | Provides `keyScope` within the desktop's TypeScript/app ownership area. | 1 | 4 |
 | [[Reference/Desktop/TypeScript/app/keyboard|keyboard.ts]] | `ACTIVE` | Centralizes keyboard-target and shortcut guards shared by desktop interactions. | 0 | 4 |
 | [[Reference/Desktop/TypeScript/app/keymap|keymap.ts]] | `ACTIVE` | Provides `KeyAction`, `KeyBinding`, `ADD_FILES_CHORD`, `shellBindings` and related exports within the desktop's TypeScript/app ownership area. | 3 | 49 |
 | [[Reference/Desktop/TypeScript/app/nextPractice|nextPractice.ts]] | `ACTIVE` | Provides `daysFrom`, `dayName`, `NextPracticeWordsOptions`, `keptForCheckLine` and related exports within the desktop's TypeScript/app ownership area. | 1 | 4 |
@@ -63,7 +63,7 @@ No nested ownership area.
 | [[Reference/Desktop/TypeScript/app/sessionHandoff|sessionHandoff.ts]] | `ACTIVE` | Provides `ElsewhereChoice`, `ElsewhereQuestion`, `useElsewhereQuestion`, `adoptMovedSession` and related exports within the desktop's TypeScript/app ownership area. | 4 | 4 |
 | [[Reference/Desktop/TypeScript/app/sessionMoved|sessionMoved.ts]] | `ACTIVE` | Provides `SessionMoved`, `sessionMovedFrom`, `setSessionMoved`, `useSessionMoved` and related exports within the desktop's TypeScript/app ownership area. | 1 | 5 |
 | [[Reference/Desktop/TypeScript/app/shell|shell.ts]] | `ACTIVE` | Provides `ShellMode`, `shellMode`, `simpleShell`, `Place` and related exports within the desktop's TypeScript/app ownership area. | 2 | 11 |
-| [[Reference/Desktop/TypeScript/app/todayCause|todayCause.ts]] | `ACTIVE` | Provides `QUESTIONS_FROM_READING`, `MORE_AS_YOU_READ`, `NO_QUESTIONS_YET`, `CONSENT_ACTION` and related exports within the desktop's TypeScript/app ownership area. | 2 | 8 |
+| [[Reference/Desktop/TypeScript/app/todayCause|todayCause.ts]] | `ACTIVE` | Provides `QUESTIONS_FROM_READING`, `MORE_AS_YOU_READ`, `NO_QUESTIONS_YET`, `CONSENT_ACTION` and related exports within the desktop's TypeScript/app ownership area. | 2 | 10 |
 | [[Reference/Desktop/TypeScript/app/todayPlan|todayPlan.ts]] | `ACTIVE` | Provides `dayPhrase`, `TodayRow`, `onYourOwnItem`, `todayRows` and related exports within the desktop's TypeScript/app ownership area. | 5 | 2 |
 | [[Reference/Desktop/TypeScript/app/useCloseWithFlush|useCloseWithFlush.ts]] | `ACTIVE` | Provides `CLOSE_HELD_NOTE`, `useCloseWithFlush` within the desktop's TypeScript/app ownership area. | 1 | 2 |
 | [[Reference/Desktop/TypeScript/app/useGlobalAdd|useGlobalAdd.ts]] | `ACTIVE` | Provides `looksLikeSource`, `useGlobalAdd` within the desktop's TypeScript/app ownership area. | 3 | 1 |

@@ -2961,9 +2961,9 @@ export function FeedbackScreen({
             </div>
           ) : (
             <div style={{ color: C.textDim }} aria-busy="true">
-              <div style={{ height: 30, width: 160, border: `1px dashed ${C.border}` }} />
-              {/* The rest of the owner's case 2: the graded answer's feedback is read (up to 11 s in the walks). */}
-              <Waiting testId="feedback-wait" line={WAITING_COPY.openingFeedback} style={{ marginTop: 10 }} />
+              {/* The rest of the owner's case 2: the graded answer's feedback is read (up to 11 s in the walks).
+                  No empty skeleton box above it: alone it read as a missing icon (owner, Dec 7). */}
+              <Waiting testId="feedback-wait" line={WAITING_COPY.openingFeedback} />
             </div>
           )}
         </div>

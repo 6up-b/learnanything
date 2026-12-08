@@ -1,0 +1,215 @@
+\section{Router Objective, Rollouts, Policy Mixture, Coins, and Learned Tail}
+\label{sec:router}
+
+Since \algtag{mvp-0.47} (RO4), Today's daily plan boundary choice is governed by \code{ObjectiveChooser} (\code{src/learnloop/daily_plan/objective_chooser.py}, \code{src/learnloop/router_objective/}), which replaces hard lane/minute exclusions with a soft attention-price objective, mixes a frontier LLM policy $\pi_L$ with a numeric Monte Carlo rollout policy $\pi_Q$, and continuously calibrates its parameters via logged experimental coins (Figure~\ref{fig:router-loop}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  node distance=5mm and 6mm,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=4pt, minimum height=7mm},
+  policy/.style={box, fill=blue!7, draw=blue!55!black, text width=35mm},
+  mix/.style={box, fill=teal!10, draw=teal!65!black, text width=41mm},
+  coin/.style={box, fill=orange!10, draw=orange!70!black, text width=37mm},
+  cal/.style={box, fill=gray!12, draw=black!70, text width=69mm},
+  arrow/.style={-{Stealth[length=2.1mm]}, thick, draw=black!75}
+]
+
+\node[policy] (piq) {\textbf{Numeric Policy} $\pi_Q$\\CRN rollouts ($K \le 64$)\\$\tilde V = V_{\text{tail}} + \hat w V_{\text{res}}$};
+\node[policy, below=6mm of piq] (pil) {\textbf{Frontier LLM} $\pi_L$\\{\scriptsize\code{router_llm_choice_v3}}\\+ $p_{\text{cold},1/7/30}$};
+\node[mix, right=9mm of $(piq.east)!0.5!(pil.east)$] (mix) {\textbf{Policy Mixture} $\mu_i$\\$(1-k\varepsilon)[w_i\pi_L + (1-w_i)\pi_Q] + \varepsilon$\\fail $\to$ other (\algtag{mvp-0.55})};
+\node[coin, right=9mm of mix] (coins) {\textbf{Experimental Arms}\\Stop coin ($p=0.05$)\\Probe coin ($r=0.05$, \algtag{mvp-0.70})\\Daily cold check ($r_L=1/N_d$)};
+\node[cal, below=10mm of $(mix.south)!0.5!(coins.south)$] (calib) {\textbf{Closed-Window Calibration}\\Weight $w_i$ (binned $\hat D_i$) $\cdot$ Luce $\kappa_0$ posterior\\Anderson--Rubin $b$ $\cdot$ FQE $\hat w$ (Manski/rank)\\Monotone FSRS+AD combiner};
+
+\draw[arrow] (piq.east) -- ++(4.5mm,0) |- ([yshift=2.5mm]mix.west);
+\draw[arrow] (pil.east) -- ++(4.5mm,0) |- ([yshift=-2.5mm]mix.west);
+\draw[arrow] (mix.east) -- (coins.west);
+\draw[arrow] (coins.south) -- (calib.north -| coins.south);
+\draw[arrow, rounded corners=3pt] (calib.west) -| ([xshift=-5mm]pil.west)
+  node[pos=0.25, below, font=\scriptsize] {$\kappa_0, b, \hat w$, combiner}
+  |- (piq.west);
+\draw[arrow] (calib.north -| mix.south) -- (mix.south) node[pos=0.5, right, font=\scriptsize] {$w_i$};
+
+\end{tikzpicture}
+\caption{Live router-objective decision, randomization, and closed-window calibration loop (\algtag{mvp-0.47}--\algtag{mvp-0.80}).}
+\label{fig:router-loop}
+\end{figure}
+
+\subsection{Objective Function, Cutoff, and Attention Cost}
+\label{sec:router-obj}
+
+Each candidate action $a$ in the top-$k$ (\code{router.k = 6}) reversible support---including \code{STOP_FOR_TODAY}, with at most one lesson offer inserted alongside at \algtag{mvp-0.53}+ (TE3b, yielding up to $k+1=7$ candidates, or a 2-way follow-up vs.\ lesson-offer contest when contesting a forced follow-up)---is valued in \emph{use-equivalents} over a shared cutoff $C$ and one terminal continuation horizon $H = \code{horizon_days} = 90.0$ days (\code{src/learnloop/router_objective/objective.py}, \code{types.py}):
+\begin{equation}
+\label{eq:router-cutoff}
+C = \max\!\left(H,\; \max_{u \in \mathcal{D}} t_u\right), \qquad E = C + H,
+\end{equation}
+where $\mathcal{D}$ contains every active goal's dated uses at future dates $t_u > 0$ (weight \code{dated_use_weight} $\omega = 1.0$) and each topic $L$ (up to \code{TOPIC_LIMIT = 120}) carries constant daily undated use density $c_L = \code{undated_use_density} = 1/90$. Under \algtag{mvp-0.53}, the scored topic population comprises active goal scopes, practised LOs, and LOs with pending lesson delayed checks.
+
+For Monte Carlo draw $k \in \{1, \dots, K\}$, path value $q^{(k)}(a)$ sums cold performance rewards at dated and undated uses minus attention costs (\code{_Ledger.q}):
+\begin{equation}
+\label{eq:router-ledger}
+q^{(k)}(a) = R_{\text{crossed}}^{(k)} + R_{\text{undated}}^{(k)} - K_{\text{action}}^{(k)} + R_{\text{tail}}^{(k)} - K_{\text{tail}}^{(k)} + \underbrace{\bigl(R_{\text{term}}^{(k)} - K_{\text{term}}^{(k)}\bigr)}_{T_C^{(k)}},
+\end{equation}
+where terminal continuation $T_C^{(k)}$ covers $(C, C+H]$ once (never recursively) and \code{unmeasured} tracks the undated reward share from topics with randomized-check probability $r_L = 0$ without adding it again to $q^{(k)}$. Marginal attention price rises linearly in active session minutes $u$ relative to remembered daily minutes $\bar m$, giving the quadratic cost integral over an action of duration $d$ starting at minute $m$:
+\begin{equation}
+\label{eq:router-attention-cost}
+\kappa(u) = \kappa_0\frac{u}{\bar m}, \qquad
+\int_m^{m+d} \kappa(u)\,du = \kappa_0\,\frac{(m + d)^2 - m^2}{2\bar m}.
+\end{equation}
+Action durations are sampled log-normally as $D^{(k)} = d_{\text{med}}\exp(\sigma_{\log D} z^{(k)})$ (pooled $\sigma_{\log D}$ over up to 500 recent attempts). Letting $\bar Q(a) = \frac{1}{K}\sum_{k=1}^K q^{(k)}(a)$ and paired standard error $\operatorname{SE}(a,b) = s_{\mathrm{ddof}=1}(q(a) - q(b))/\sqrt{K}$, the numeric policy $\pi_Q$ (\code{numeric_choice}) selects the \emph{first} candidate in support order (staged's pick first) within one paired SE of $a^* = \argmax_{a \in \mathcal{S}} \bar Q(a)$:
+\begin{equation}
+\label{eq:router-numeric-choice}
+\pi_Q \text{ selects first } a \in \mathcal{S} \text{ with } \bar Q(a^*) - \bar Q(a) \le \operatorname{SE}(a^*, a) + 10^{-15}.
+\end{equation}
+
+\subsection{CRN Rollouts, Monotone FSRS+AD Combiner, and AD Predictive Link}
+
+\paragraph{Wall-clock/LLM-driven adaptive refinement.}
+\code{rollouts.py} simulates all candidates plus reference \code{tail_next} using common random numbers (CRN) across 12+ SHA-256-seeded NumPy streams (\code{theta:eta}, \code{theta:combiner}, \code{theta:gamma}, \code{noise:return}, etc.; Beta draws via 40-step Lentz bisection). Refinement starts at $K = \code{rollout_theta_draws} = 8$ and doubles ($8 \to 16 \to 32 \to 64 = \code{rollout_theta_draws_max}$) \emph{solely while the asynchronous LLM request is still pending and the wall-clock deadline has not expired}; there is no SE stopping threshold.
+
+\paragraph{Monotone FSRS+AD combiner and AD predictive link (\algtag{mvp-0.50}).}
+At every simulated check or use, \code{src/learnloop/router_objective/memory.py} combines AD latent ability $\eta$ with FSRS retrievability $R$ (clipped to $[10^{-4}, 1 - 10^{-4}]$) via a logistic combiner. With \code{ad_predictive_link = True} (\code{ad_link.py}), $\eta$ maps through AD's 32-point Gauss--Hermite integrated curve $F(\eta) = (1 - 0.02)\sum_{j=1}^{32} w_j\sigma(\eta - x_j)$ to $\tilde e = \logit F(\eta)$ (cached bitwise by \code{held_ad_link = True}). Under \code{monotone_combiner = True} (\code{monotone_v1}), the combiner reparameterizes $\theta = (a_0, \ln a_A, \ln b)$ with $b = a_A - a_R > 0$ so performance is strictly increasing in $\eta$ on every draw:
+\begin{equation}
+\label{eq:router-combiner}
+\logit P(\text{perform}) = a_0 + e^{\theta_1} u + e^{\theta_2} v, \qquad
+(u, v) = \begin{cases}
+\bigl(\logit R,\; \tilde e - \logit R\bigr), & \text{practised}, \\
+(\tilde e,\; 0), & \text{unpractised.}
+\end{cases}
+\end{equation}
+Priors moment-match $(a_A \sim (1.0, 0.25),\, b \sim (0.5, 0.5))$ to log-normal means/variances (with $a_0 \sim \mathcal{N}(0, 0.25)$). Under \code{fitted_models = True}, \code{fit_combiner} fits a damped-Newton Laplace posterior on completed randomized cold checks plus (\code{combiner_trace_outcomes = True}) untouched traced plan-block outcomes (\code{combiner_data.py}). Practice rollouts apply a one-step Laplace belief update using slope $s = (a_A - a_R)\frac{d\tilde e}{d\eta}$ (practised) or $\frac{d\tilde e}{d\eta}$ (unpractised), advance $\eta$ by $\gamma^{(k)} m$ (or SG2's cause-class gain on \code{REPAIR}), and step vectorized FSRS (Good $=3$, Again $=1$); lesson rollouts advance $\eta$ by $\gamma^{(k)} m$ (or SG2's cause-class gain) \emph{plus} TE3a's \code{LessonCurve.deviation} without an FSRS or Laplace step. The tail policy greedily prioritizes topics by $w_L(t)(1 - P_{\text{bel}}(\text{perform}_L(t)))$ (where $w_L(t)$ is topic $L$'s remaining undated plus future dated use weight), merges multi-block tail sessions when no dated use is crossed and the session's blocks times items per block do not exceed the number of topics (\code{merged_sessions = True}), and integrates undated uses by the midpoint rule. An LLM-sensor shift $\Delta G^{(k)}(a) = \alpha_v^{(k)} + \beta_v^{(k)}(p_{\text{cold},7}^{\text{LLM}}(a) - p_{\text{cold},7}^{\text{LLM}}(\text{tail\_next}))$ ($\alpha_v \sim \mathcal{N}(0, 0.04)$, $\beta_v \sim \mathcal{N}(0.2, 0.04)$) runs when all candidates carry $p_{\text{cold},7}$, though \code{EffectSlope} is currently \emph{prior-only} ($n=0$, never fitted online).
+
+\subsection{Attention Price \texorpdfstring{$\kappa_0$}{kappa0}, Return-Model Slope, and Experimental Coins}
+
+\paragraph{Attention price $\kappa_0$: daily seed to Luce posterior handover (\code{price.py}, \code{stop_coin.py}).}
+Active session minutes partition practice, Reader, and (\algtag{mvp-0.53}+) lesson foreground spans separated by $\ge \code{session_gap_minutes} = 60$\,min. Under the soft-budget objective, \code{STOP_FOR_TODAY} is already included unconditionally in every non-contest reversible block support, while \code{guard_minutes} (default $3\bar m$, overridable via \code{session_guard_minutes}) logs a runaway-guard crossing (\code{guard_crossed} at $\ge 3\bar m$) on the decision trace without altering support (\code{price.py}, \code{trace_assembly.py}). Before any randomized stop offer has a response, each day's first decision seeds $\kappa_0$ from a tail-gain finite difference over \code{rollout_theta_draws_max} $= 64$ draws, with $\bar d$ the tail's block minutes:
+\begin{equation}
+\label{eq:kappa-daily-seed}
+\kappa_0 = \frac{G(\bar m + \bar d) - G(\bar m)}{\bar d}
+\end{equation}
+(\code{seed_from_gain}; when this marginal is not positive, the last positive $\kappa_0$ on record, else $\max((G(\bar m) - G(0))/\bar m, 0)$; later decisions that day carry the day's value). Once \emph{any} randomized \code{offer_stop} receives a learner response, \code{handed_over} permanently ends daily re-centring, freezes the first responded offer's $\kappa_s$ as prior centre $\ln\kappa_0 \sim \mathcal{N}(\ln\kappa_s, 0.7^2)$ (\code{kappa_prior_log_sd = 0.7}) on a 161-point log grid $\kappa_s\exp(-4 + 8i/160)$, and updates via a Luce choice likelihood \citep{luce1959individual} over all responded stop offers ($G > 0, c > 0$):
+\begin{equation}
+\label{eq:kappa-luce}
+P(\text{continue} \mid \text{offered stop}) = \frac{G}{G + \kappa_0 c}, \qquad
+c = \frac{(m + d)^2 - m^2}{2\bar m}, \qquad
+\hat\kappa_0 = \exp\bigl(\E[\ln\kappa_0 \mid \text{data}]\bigr),
+\end{equation}
+where $b^* = \argmax_{b \neq \text{stop}} \bar Q(b)$, $d = d(b^*)$, and $G = \bar Q(b^*) + K_{\text{action}}(b^*) - \bar Q_{\text{acc}}(\text{stop})$. Stop acceptance itself carries a conjugate Beta posterior $p_{\text{accept}} \sim \mathrm{Beta}(1 + n_{\text{acc}}, 1 + n_{\text{over}})$ (\code{stop_accept_prior_a/b = 1.0}).
+
+\paragraph{Anderson--Rubin return-slope posterior (\code{stop_coin.py:fit_return_slope}).}
+Today's session ending at $x$ minutes shifts the first simulated return gap to $\max(\lceil \text{gap}_0 \exp(b(x - \bar m)/\bar m) - 10^{-9}\rceil, 1)$ under prior $b \sim \mathcal{N}(0, 0.5^2)$ (\code{return_slope_prior_sd = 0.5}). To avoid selection bias, \code{fit_return_slope} instruments session duration using stop-coin weights $W_s = \sum_{j \in s}(\Ind[\text{offer\_stop}]/p - \Ind[\text{present\_next}]/p)$, OLS-residualizes $y_s = \ln(\text{gap\_days}_s)$ and $z_s = (x_s - \bar m)/\bar m$ on pre-coin session availability, and forms the Anderson--Rubin \citep{anderson1949estimation} quasi-posterior over $U_s(b) = W_s(\tilde y_s - b\tilde z_s)$:
+\begin{equation}
+\label{eq:anderson-rubin-return}
+\AR(b) = \min\!\left(\frac{\bigl(\sum_s U_s(b)\bigr)^2}{\sum_s U_s(b)^2},\; S\right), \qquad
+\ln p(b \mid \text{data}) = -\frac{b^2}{2\sigma_b^2} - \frac{1}{2}\AR(b) + \text{const},
+\end{equation}
+integrated via adaptive trapezoidal quadrature (falling back to the $\mathcal{N}(0, 0.5^2)$ prior if $<2$ contrasted sessions, collinear, or quadrature fails to meet tail/refinement tolerances; live rollouts via \code{objective_inputs._return_slope} pass \code{None} and hold $b = 0$ until \code{source == "posterior_randomized_coin"}).
+
+\paragraph{Stop coin (\algtag{mvp-0.48}), probe coin (\algtag{mvp-0.70}), and embedded cold checks (\algtag{mvp-0.48}).}
+All randomized assignments log to \code{policy_experiment_assignments} (\code{RECEIPT}):
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Stop coin (\code{ro5_stop_coin_v1})}: On eligible boundaries (\code{STOP} and a non-stop candidate in support, $m > 0$), with $p = \code{stop_coin} = 0.05$, draws $u = \text{uniform}(\text{seed}, \code{"stop_coin"})$: $u < p$ forces \code{offer_stop}; $p \le u < 2p$ forces \code{present_next} (redrawing from $\mu_{\text{ns}}(a) = \mu(a)/(1 - \mu(\text{stop}))$ if the mix picked stop); $u \ge 2p$ follows the mix. Exact served propensity is
+  \begin{equation}
+  \label{eq:stop-coin-propensity}
+  P(\text{served} = a) = p\,\Ind[a = \text{stop}] + p\,\mu_{\text{ns}}(a) + (1 - 2p)\mu(a).
+  \end{equation}
+  \item \textbf{Probe coin (\code{g2_probe_coin_v1}, \algtag{mvp-0.70} \code{PROBE_ROUTER_ALGORITHM_VERSION})}: On the automatic post-miss lane, an unwritten probe earns no information credit and is excluded from the policy mix; instead a separate probe coin flips at the same rate $r = \code{stop_coin} = 0.05$ using \code{seed = sha256(f"g2_probe_coin_v1|{boundary}|{unit}")[:32]} (where \code{unit} is \code{decision_id} on the automatic lane and \code{"learner_probe"} or \code{"probe_continuation"} on the learner and continuation lanes), yielding exact served distribution $P(\text{probe}) = r$ and $P(a) = (1-r)\mu(a)$ for $a \in \text{mix\_support}$. Even with no plan or the router off, the coin runs against $\mu = \{\text{no\_intervention}: 1\}$. On the learner and continuation lanes, existing probes are valued in the objective via \code{diagnostic_value.evaluate_probe}:
+  \begin{equation}
+  \label{eq:diagnostic-probe-value}
+  \begin{aligned}
+  a^*(r) &= \argmax_{a \in \{\text{none}\} \cup \mathcal{R}} \sum_h p(h \mid r)\,\bar Q_{\text{belief}}(\text{probe}, a \mid h), \\
+  Q(\text{probe}) &= \sum_h p(h)\sum_r L(r \mid h)\,Q_{\text{path}}\bigl(\text{probe}, a^*(r) \mid h\bigr),
+  \end{aligned}
+  \end{equation}
+  entering the 2-arm objective mix when information $> 0$, else falling back to the probe coin.
+  \item \textbf{Embedded randomized cold checks (\code{ro5_randomized_check_v1})}: Once per local day before any action draw, \code{checks.py} hashes \code{"ro5_randomized_check:v1|<local_date>"} and draws $k = \min(\code{embedded_checks_per_day}, N_d)$ ($= 1$ when $N_d \ge 1$) topic uniformly without replacement from the $N_d$ topics having at least one unseen, unrevealed, unassisted, placeable item (assignment propensity $r_L = k/N_d$), plus a uniform item draw ($1/n_{\text{items}}$). Administered as the day's first block outside $\mu$, freezing \code{check_sensors}. Topics with $0$ eligible items get $r_L = 0$.
+  \item \textbf{Open misconception picks (\code{ro5_open_pick_v1})}: Leaves a seeded \code{pick_open_share = 0.10} fraction of learner misconception picks open rather than resolved (\code{picks.py}).
+\end{itemize}
+
+\paragraph{Committed-check delivery valuation (\algtag{mvp-0.62}) and miss-cause splits (\algtag{mvp-0.57}).}
+From \algtag{mvp-0.62} (\code{COMMITTED_CHECK_DELIVERY_ALGORITHM_VERSION}, tag-only), a lesson offer's committed delayed check is no longer priced as a guaranteed free attempt. \code{src/learnloop/daily_plan/check_delivery.py} maintains a one-trial Beta posterior per purpose in the vault regime (\code{LEGACY_REGIME}; generated TE6 checks from \algtag{mvp-0.80} stay separate in \code{GENERATED_REGIME}):
+\begin{equation}
+\label{eq:check-delivery-beta}
+\alpha = e + S, \qquad \beta = (1 - e) + F, \qquad e = \Ind[\text{eligible\_now}],
+\end{equation}
+where $S$ counts resolved cold-answered checks and $F$ counts missing/stopped/replaced checks (pending checks right-censored). In rollouts (\code{check_value.py}), the check is delivered with drawn Beta propensity only on a simulated return day $\ge$ due while session budget fits, charging its attention cost and displacing tail practice; canonical JSON + SHA-256 inputs are stored in \code{trace["check_credit_replay"]}. From \algtag{mvp-0.87}, a check whose record says it would be a generated question that is not priced (no vault item can be allocated) is left out of the rollout's typed checks, so such an offer prices no check while its delivery statistics stay on the record (\code{lesson_offer.typed_checks}).
+
+From \algtag{mvp-0.57} (SG1/SG2, \code{SLIP_GAP_ALGORITHM_VERSION}), \code{miss_cause.py} extracts per-topic cause probabilities $(p_{\text{gap}}, p_{\text{slip}}, p_{\text{unknown}})$ from the latest missed cold check, calibrates $p_{\text{gap}}$ against standardized Bayesian surprise $s$ via damped-Newton logistic regression $P(\text{missed again}) = \sigma(\logit p_{\text{gap}} + \beta s)$ ($\beta \sim \mathcal{N}(0,1)$), and maintains a sequential 2-D Laplace EKF over cause-class learning slopes $(\gamma_{\text{gap}}, \gamma_{\text{slip}})$ (prior $\mathcal{N}((\bar\gamma, 0), v_\gamma I_2)$) updated on closed router-offered lessons' cold outcomes. Diagnosed topics learn on lessons and repairs at
+\begin{equation}
+\label{eq:miss-cause-gain}
+\Delta\eta^{(k)} = \bigl(\tilde p_{\text{gap}}\gamma_{\text{gap}}^{(k)} + \tilde p_{\text{slip}}\gamma_{\text{slip}}^{(k)} + \tilde p_{\text{unknown}}\gamma^{(k)}\bigr) m,
+\end{equation}
+where $\logit\tilde p_{\text{gap}} = \logit p_{\text{gap}} + \hat\beta s$ and $(\tilde p_{\text{slip}}, \tilde p_{\text{unknown}})$ renormalize $1 - \tilde p_{\text{gap}}$.
+
+\subsection{Policy Mixture, Weight Learning, Learned Tail FQE, and Preferences}
+\label{sec:mixture-fqe}
+
+\paragraph{Policy mixture and exact propensities (\algtag{mvp-0.55}, \algtag{mvp-0.77}).}
+Given support size $k$ and exploration floor $\varepsilon = \code{router.epsilon_min} = 0.02$ ($k\varepsilon < 1$), \code{mix.py} forms
+\begin{equation}
+\label{eq:router-mixture}
+\mu_i(a) = (1 - k\varepsilon)\bigl[w_{\text{eff,S}}\pi_S(a) + w_{\text{eff,L}}\pi_L(a) + w_{\text{eff,Q}}\pi_Q(a)\bigr] + \varepsilon.
+\end{equation}
+Normally $w_{\text{eff,S}} = 0$, $w_{\text{eff,L}} = w_i$, $w_{\text{eff,Q}} = 1 - w_i$. Under \algtag{mvp-0.55} (IH5, \code{failure_share_to_other_policy = True}), if exactly one of $\{\pi_L, \pi_Q\}$ fails, its weight shifts to the surviving policy ($1.0$); only if both fail does $\pi_S$ take $1.0$ (keeping $\varepsilon$). Two 53-bit SHA-256 uniforms $u_1, u_2$ on \code{seed = sha256(f"objective_mixture:{boundary}:{decision}")} make a two-stage draw (\code{mix.draw}): if $u_1 < k\varepsilon$ the candidate is uniform on the support by $u_2$; otherwise $(u_1 - k\varepsilon)/(1 - k\varepsilon)$ picks a component by its effective weight and $u_2$ a candidate from that component, so the marginal is exactly Eq.~\eqref{eq:router-mixture}. From \algtag{mvp-0.77} (\code{PROBE_ROUTER_FIXES_ALGORITHM_VERSION}), \code{logged_propensity} writes $1.0$ \emph{only} when no other option has positive mass (\code{sole_option}), never rounding near-1 probabilities.
+
+\paragraph{Posterior-matching weight $w_i$ (\code{weight.py}, \code{scores.py}).}
+Over a $B = 14$-day window (\code{evaluation_window_days}), each decision served by the mix (not forced by a coin), with no policy fallen back, with $d_i \not\equiv 0$, with all in-window dated-use results recorded, and with at least one valued use of positive observation probability $r_{iu} > 0$, whose window closed before $t_i$ (no peeking), carries an unbiased importance-weighted policy contrast against frozen pre-action baselines $(m^0_{iu}, C^0_i)$ (so $\sum_a d_i(a) = 0$ preserves unbiasedness for $d_i(a) = \pi_{L,i}(a) - \pi_{Q,i}(a)$):
+\begin{equation}
+\label{eq:router-weight-score}
+\hat D_i = \frac{d_i(A_i)}{\mu_i(A_i)}\left[\sum_{u \in \mathcal{U}_i} v_{iu}\frac{R_{iu}}{r_{iu}}\bigl(Y_{iu} - m^0_{iu}\bigr) - (C_i - C^0_i)\right].
+\end{equation}
+Here $r_{iu}$ multiplies $r_L(d)$ by the pooled check completion rate on undated uses (and $r_{iu} = 1$ on dated uses), while $C^0_i = B\kappa_0\bar m/2$. Closed scores are grouped into consecutive $2B$-day ($28$-day) bins with $g_b = \sum_{i \in b}(\hat D_i - \bar D)$ and variance estimate $\hat v = n^{-2}\sum_b g_b^2$ (staying at prior if $<2$ bins or $\hat v \le 0$). With prior $w_0 = 0.8$, $\ell_L = \ell_Q = 0.1$, $s_0 = \code{delta_prior_sd} = 0.01$, $p_0 = (w_0 - \ell_L)/(1 - \ell_L - \ell_Q) = 0.875$, and $m_0 = \Phi^{-1}(p_0)s_0$, posterior probability matching \citep{thompson1933likelihood} yields
+\begin{equation}
+\label{eq:router-weight-posterior}
+\begin{aligned}
+\tau_{\text{post}} &= s_0^{-2} + \hat v^{-1}, \qquad
+m_{\text{post}} = \frac{m_0 s_0^{-2} + \bar D\hat v^{-1}}{\tau_{\text{post}}}, \\
+p_i &= \Phi\!\left(m_{\text{post}}\sqrt{\tau_{\text{post}}}\right), \qquad
+w_i = \ell_L + (1 - \ell_L - \ell_Q) p_i \in [0.1,\, 0.9].
+\end{aligned}
+\end{equation}
+
+\paragraph{Learned tail FQE and Manski/rank weight $\hat w$ (\algtag{mvp-0.49} RO6, \code{learned_tail.py}, \code{tail_data.py}).}
+To correct systematic bias in the rollout tail without trusting uncalibrated value approximations, $\pi_Q$ ranks candidates by
+\begin{equation}
+\label{eq:learned-tail-val}
+\tilde V(a) = V_{\text{tail}}(a) + \hat w\,V_{\text{residual}}(a) + w_{\text{pref}}\,V_{\text{pref}}(a),
+\end{equation}
+shifting all $q$-draws by a constant so paired SE stays the tail's. Feature vector $\phi(x,a)$ contains 6 state features (\code{session_load}, \code{days_to_go}, \code{pending_reports}, \code{mastery_p}, \code{mastery_var}, \code{cutoff_span}) and 8 action features (\code{stop}, \code{reading}, \code{probe}, \code{minutes}, \code{topic_p}, \code{topic_lag}, \code{stop_x_load}, \code{minutes_x_load}), plus 1 \code{lesson} indicator at \algtag{mvp-0.53}+ (15 features). Over same-generator, matched-cutoff transitions $(x_i, A_i, R_i, x'_i)$ with standardized feature matrices $Z$ and $Z'$ (each row of $Z'$ being the $\pi_{\text{ref}}$-expected next-state feature vector standardized by $Z$'s mean and SD) and targets $b_i = R_i + \bar V'_{\text{tail},i}(C_i) - Q_{\text{tail}}(x_i, A_i)$, iterative ridge fitted Q-evaluation \citep{le2019batch} (25 passes, $s = \code{residual_prior_sd} = 0.01$) solves
+\begin{equation}
+\label{eq:fqe-ridge}
+\left(Z^\top(Z - Z') + \frac{\max(\sigma^2, 10^{-18})}{s^2}I\right)\theta = Z^\top b, \qquad
+\sigma^2 \leftarrow \frac{1}{n}\|b - (Z - Z')\theta\|_2^2,
+\end{equation}
+giving $V_{\text{residual}}(\phi) = \theta^\top((\phi - \bar\phi)/\text{sd}(\phi))$. The scalar trust weight $\hat w$ starts at $0$ and moves \emph{only} on closed stop-coin contrasts $\hat C_i = (\Ind[\text{offer\_stop}]/p - \Ind[\text{present\_next}]/p)\hat G_i$ (excluding $r_L = 0$ topics to match $Q_{\text{meas}}$), regressing $\hat C \approx a\,\Delta V_{\text{tail}} + b\,\Delta V_{\text{residual}}$ with prior precision $\operatorname{diag}(0, s_w^{-2})$ ($s_w = 1.0$). Post-draw missing checks receive Manski worst-case bounds \citep{manski1990nonparametric} minimizing $\E[b]$ linearly at fixed $\sigma^2$, multiplied by Spearman rank agreement $p_{\text{rank}} = \Phi(\rho_S\sqrt{n_f - 1})$ over the $n_f$ forced stop-coin contrasts ($0.5$ if $n_f < 3$):
+\begin{equation}
+\label{eq:fqe-weight}
+\hat w = \clip\!\bigl(\E[b]_{\text{lower}},\, 0,\, 1\bigr) \cdot p_{\text{rank}} \in [0,\, 1].
+\end{equation}
+An analogous ADF choice model over six learner-preference kinds (\code{preferences.py}, IH4 \algtag{mvp-0.55}) scales $V_{\text{pref}}(a) = \frac{p(a) - \bar p}{\text{sd}(p)}\text{sd}(\bar Q)$ and fits $w_{\text{pref}}$ via mix-draw contrasts starting at $0$.
+
+\subsection{Lesson Offers, Outcomes v3, Legacy Mixture, and Persistence}
+
+\paragraph{Lesson acceptance, decline recovery, and duration (\algtag{mvp-0.43}, \algtag{mvp-0.53}).}
+In \code{src/learnloop/router/lesson_suggestions.py}, lesson acceptance is an ADF logistic model over a 5-point decline-recovery grid $R \in \{3.5, 4.95, 7.0, 9.90, 14.0\}$\,d with 9 features (10 with IH4 \code{unprompted}), including decay $h_{\text{decline}} = -\max(0, 1 - \ln(1+d_{\text{dec}})/\ln(1+R))$ (days since decline $d_{\text{dec}}$) and recency $h_{\text{recent}} = 1/2 - 1/(1+d_{\text{sug}})$ (days since last suggestion $d_{\text{sug}}$), with priors centred so initial acceptance is $0.90$ and immediate post-decline acceptance is $0.01$:
+\begin{equation}
+\label{eq:lesson-accept}
+P(\text{accept} \mid x, c) = \sum_{r \in \mathcal{R}} W_t(r)\,\E\!\bigl[\sigma(h_r^\top \theta_r)\bigr].
+\end{equation}
+From \algtag{mvp-0.87} (TE8a) each open lesson is one \code{resume} candidate (\code{resume:<lesson id>}, scored by the same model with no reason term of its own and the predicted success of the topic it opened on), and an open lesson's topics are never new-lesson candidates (\code{daily_plan/lesson_suggestion.py}: \code{_resume_candidates}). For TE3b offers inside the objective (\code{lesson_offer.py}), mixture moments $(m, s)$ of $\sigma(h^\top\theta)$ moment-match to $\mathrm{Beta}(m\kappa, (1-m)\kappa)$ with $\kappa = m(1-m)/s^2 - 1$, and closed-lesson foreground durations update a conjugate log-normal model ($\mu_0 = \ln 15$, $\sigma = \sigma_0 = 0.7$): $\tau = \tau_0 + n/0.7^2$, $\mu_{\text{post}} = (\tau_0\ln 15 + \sum\ln m_i / 0.7^2)/\tau$, $\sigma_{\text{pred}} = \sqrt{0.7^2 + \tau^{-1}}$.
+
+\paragraph{Derived outcomes (\code{router_outcomes_v3}) and legacy fallback.}
+The \code{router_outcomes} replayer (\code{src/learnloop/router/outcomes.py}) computes per-decision $R_{\text{next}}$ (first fresh unassisted attempt on the LO), $R_{\text{cold}}$ (delayed $\ge 86400$\,s unexposed cold completion; help $\mapsto 0.0$), and provisional composite
+\begin{equation}
+\label{eq:router-outcomes-s}
+S = \begin{cases}
+0.75\,R_{\text{cold}} + 0.25\,R_{\text{next}}, & \text{both observed (} R_{\text{next}} \text{ at/before } R_{\text{cold}}\text{)}, \\
+R_{\text{cold}}, & \text{only } R_{\text{cold}} \text{ observed (including all ITT actionless arms)}, \\
+R_{\text{next}}, & \text{only } R_{\text{next}} \text{ observed (provisional).}
+\end{cases}
+\end{equation}
+When \code{router_objective.enabled = False}, \code{RouterChooser} runs the static legacy 3-way mixture $\pi(a) = (1-k\varepsilon)(w_s\pi_S + w_d\pi_D + w_l\pi_L) + \varepsilon$ ($w = (1/3, 1/3, 1/3)$) under hard budgets. Every objective decision persists one immutable \code{router_objective_traces} receipt (\code{RECEIPT}) with SHA-256 \code{content_hash}, exact \code{repr(float)} strings for residual/preference replay fields, and canonical JSON plus SHA-256 for check-replay; replay never re-invokes models or re-decides historical blocks.
+
+\paragraph{Admitted limitations.}
+(1) \code{EffectSlope} is prior-only ($n=0$); (2) one knob \code{stop_coin} governs both stop and probe coins; (3) rollout draw count $K$ depends on LLM latency and wall-clock deadline rather than SE; (4) integer-day ceiling in return gaps quantizes small return-slope shifts; (5) Luce $\kappa_0$ holds tail cost fixed at decision time; (6) miss-cause $\beta$, cause slopes, and preference models fit on self-selected observations (excluded from $w$); (7) \code{V_residual} cannot exclude unmeasured topics, attenuating $\hat w$, and any forced stop-coin draw with missing whole-window return sets $\hat w = 0$.

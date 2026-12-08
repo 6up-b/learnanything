@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/KnowledgeWellView.tsx](../../../../../../apps/learnloop-tauri/src/screens/KnowledgeWellView.tsx) |
-| Source lines | 850 |
+| Source lines | 852 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -198,19 +198,19 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const tooltip = `$` — const, line 619
 - `const onEnter = ()` — const, line 634
 - `const onClick = (event: React.MouseEvent)` — const, line 638
-- `const lo = s.point.learningObjectIds[0]` — const, line 643
-- `const d = size + 1.2` — const, line 679
-- `const s = states[i]` — const, line 766
-- `const p = proj(pos)` — const, line 767
-- `const isActive = s.point.id === selected` — const, line 768
-- `const dimmed = highlightSet !== null && !highlightSet.has(s.point.id)` — const, line 769
-- `const anchor = Math.abs(p.x - CX) < 14 ? "middle" : p.x > CX ? "start" : "end"` — const, line 770
-- `const lines = labelLines(s.point.id)` — const, line 771
-- `const LINE_H = 12` — const, line 772
-- `const blockShift = p.y > CY + 10 ? 4 : -((lines.length - 1) * LINE_H) / 2` — const, line 773
-- `const fade = dimmed ? 0.24 : depthFade(p.depth, 0.55, 1)` — const, line 774
-- `const x = sx > 0 ? W - 10 : 10` — const, line 829
-- `const y = sy > 0 ? H - 10 : 10` — const, line 830
+- `const lo = s.point.learningObjectIds[0]` — const, line 645
+- `const d = size + 1.2` — const, line 681
+- `const s = states[i]` — const, line 768
+- `const p = proj(pos)` — const, line 769
+- `const isActive = s.point.id === selected` — const, line 770
+- `const dimmed = highlightSet !== null && !highlightSet.has(s.point.id)` — const, line 771
+- `const anchor = Math.abs(p.x - CX) < 14 ? "middle" : p.x > CX ? "start" : "end"` — const, line 772
+- `const lines = labelLines(s.point.id)` — const, line 773
+- `const LINE_H = 12` — const, line 774
+- `const blockShift = p.y > CY + 10 ? 4 : -((lines.length - 1) * LINE_H) / 2` — const, line 775
+- `const fade = dimmed ? 0.24 : depthFade(p.depth, 0.55, 1)` — const, line 776
+- `const x = sx > 0 ? W - 10 : 10` — const, line 831
+- `const y = sy > 0 ? H - 10 : 10` — const, line 832
 
 ## Who imports or calls it
 

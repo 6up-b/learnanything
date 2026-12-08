@@ -12,6 +12,7 @@
 //   default background, under WCAG's 4.5:1 for small text).
 import type { CSSProperties, ReactNode } from "react";
 import { COLOR, FONT_MONO } from "../../components/term";
+import { readableTitle } from "../../app/todayCause";
 
 export type ReaderVoice = "source" | "model" | "learner";
 
@@ -91,7 +92,8 @@ export function SourceVoice({
   children: ReactNode;
   style?: CSSProperties;
 }) {
-  const label = [source || "from the book", locator].filter(Boolean).join(" · ");
+  // Never a file address as a source's name: a source with no display title reaches here as its file: URI.
+  const label = [(source && readableTitle(source)) || "from the book", locator].filter(Boolean).join(" · ");
   return <VoiceBlock voice="source" label={label} locator={locator} style={style}>{children}</VoiceBlock>;
 }
 

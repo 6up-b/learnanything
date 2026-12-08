@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/useIntentBox.ts](../../../../../../../apps/learnloop-tauri/src/screens/reader/useIntentBox.ts) |
-| Source lines | 459 |
+| Source lines | 468 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -62,7 +62,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export const FALLBACK_ASK: ReaderIntentActionDto =` — const, line 58
 - `export interface UseIntentBoxArgs` — interface, line 69
 - `export function useIntentBox(args: UseIntentBoxArgs)` — function, line 90
-- `export type IntentBoxController = ReturnType<typeof useIntentBox>` — type, line 459
+- `export type IntentBoxController = ReturnType<typeof useIntentBox>` — type, line 468
 
 ## Internal implementation anchors
 
@@ -136,10 +136,15 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const onPaletteButton = event.target instanceof HTMLButtonElement && (boxRef.current?.contains(event.target) ?? false)` — const, line 358
 - `const buttons = Array.from(boxRef.current?.querySelectorAll<HTMLButtonElement>("[data-intent-action]") ?? [])` — const, line 360
 - `const at = onPaletteButton ? buttons.indexOf(event.target as HTMLButtonElement) : -1` — const, line 364
-- `const step = event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : -1` — const, line 365
-- `const target = event.target` — const, line 374
-- `const onReading = !(target instanceof Element) || target === document.body || (hostRef.current?.contains(target) ?? false)` — const, line 375
-- `const onDown = (event: MouseEvent)` — const, line 438
+- `const forward = event.key === "ArrowDown" || event.key === "ArrowRight"` — const, line 365
+- `let next = (at + (forward ? 1 : -1) + buttons.length) % buttons.length` — let, line 366
+- `const groupOf = (button: HTMLButtonElement)` — const, line 369
+- `const here = groupOf(buttons[at])` — const, line 370
+- `const firsts = buttons.filter((button, index)` — const, line 371
+- `const mine = firsts.findIndex((button)` — const, line 372
+- `const target = event.target` — const, line 383
+- `const onReading = !(target instanceof Element) || target === document.body || (hostRef.current?.contains(target) ?? false)` — const, line 384
+- `const onDown = (event: MouseEvent)` — const, line 447
 
 ## Who imports or calls it
 

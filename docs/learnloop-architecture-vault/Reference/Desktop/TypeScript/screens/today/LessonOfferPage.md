@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/LessonOfferPage.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/LessonOfferPage.tsx) |
-| Source lines | 82 |
+| Source lines | 133 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -54,14 +54,17 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function offerSentence(minutes: number, topic: string): string` — function, line 18
-- `export function LessonOfferPage(` — function, line 22
+- `export function offerSentence(minutes: number, topic: string): string` — function, line 24
+- `export function LessonOfferPage(` — function, line 28
 
 ## Internal implementation anchors
 
-- `const offer = step.offer` — const, line 43
-- `const rationale = step.whyKind === "model_written" && step.why ? step.why : null` — const, line 48
-- `const stored = offerReasonLine(suggestion)` — const, line 49
+- `const OFFER_LEAD = "This looks like something to learn."` — const, line 21
+- `const offer = step.offer` — const, line 49
+- `const altLabelId = useId()` — const, line 52
+- `const rationale = step.whyKind === "model_written" && step.why ? step.why : null` — const, line 55
+- `const stored = offerReasonLine(suggestion)` — const, line 56
+- `const KICKER: CSSProperties =` — const, line 131
 
 ## Who imports or calls it
 
@@ -75,15 +78,17 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ### Desktop source modules
 
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `PlanLessonOfferStepDto`, `SomethingElseChosenDto`
+- [[Reference/Desktop/TypeScript/components/PlainParts|src/components/PlainParts.tsx]] — import-or-re-export; imports `PrimaryAction`, `QuietAction`
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`
 - [[Reference/Desktop/TypeScript/screens/LessonScreen|src/screens/LessonScreen.tsx]] — import-or-re-export; imports `LessonEntry`
+- [[Reference/Desktop/TypeScript/screens/reader/voices|src/screens/reader/voices.tsx]] — import-or-re-export; imports `ModelVoice`
 - [[Reference/Desktop/TypeScript/screens/today/LessonOfferBlock|src/screens/today/LessonOfferBlock.tsx]] — import-or-re-export; imports `OfferResponse`, `useLessonOfferActions`, `useOfferShown`
 - [[Reference/Desktop/TypeScript/screens/today/SomethingElse|src/screens/today/SomethingElse.tsx]] — import-or-re-export; imports `SomethingElse`
 - [[Reference/Desktop/TypeScript/screens/today/offerWords|src/screens/today/offerWords.tsx]] — import-or-re-export; imports `OfferWhy`, `offerReasonLine`
 
 ### Assets, platform, and third-party dependencies
 
-No explicit asset, standard-library, package, or crate dependency was detected.
+- Imported packages/crates: `react`
 
 ## Larger desktop and workflow participation
 

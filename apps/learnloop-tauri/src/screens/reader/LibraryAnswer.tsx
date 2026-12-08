@@ -44,7 +44,14 @@ import { hitRoleLabel } from "./roleLabel";
 import { LIBRARY_COPY, SCOPE_COPY, type LibraryAskController } from "./useLibraryAsk";
 import { EvidenceMarker, MeaningLabel, ModelVoice, SourceVoice } from "./voices";
 import { citationWords } from "./readerShared";
+import { readableTitle } from "../../app/todayCause";
 import { plainMathLine } from "../../render/mathSnippet";
+
+/** A source's name as the learner reads it: a source with no display title arrives as its file: URI
+ *  (the sidecar keeps that title for its hashes), shown as the file's name in words (owner, Dec 7). */
+function named(title: string | null | undefined): string | null {
+  return title ? readableTitle(title) : null;
+}
 
 const linkStyle = {
   border: 0,
@@ -132,7 +139,7 @@ function HitBlock({
     <div
       data-library-hit={hit.key}
       tabIndex={0}
-      aria-label={`${hit.sourceTitle ?? "a source"}, ${locator(hit)}${pinned ? ", pinned" : ""}`}
+      aria-label={`${named(hit.sourceTitle) ?? "a source"}, ${locator(hit)}${pinned ? ", pinned" : ""}`}
       style={{ display: "flex", flexDirection: "column", gap: 4, opacity: note?.verdict === "unrelated" ? 0.75 : 1 }}
     >
       <SourceVoice source={hit.sourceTitle} locator={locator(hit)}>
@@ -151,7 +158,7 @@ function HitBlock({
         </MeaningLabel>
       ) : null}
       <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
-        <button type="button" onClick={onPeek} style={linkStyle} aria-label={`peek at ${hit.sourceTitle ?? "this passage"}`}>peek</button>
+        <button type="button" onClick={onPeek} style={linkStyle} aria-label={`peek at ${named(hit.sourceTitle) ?? "this passage"}`}>peek</button>
         <button type="button" onClick={onPin} style={linkStyle} aria-pressed={pinned}>{pinned ? "pinned ✓" : "pin"}</button>
         {onOpen ? <button type="button" onClick={onOpen} style={linkStyle}>open</button> : null}
         {note?.explorable === true && onExplorable ? (
@@ -242,7 +249,7 @@ export function CompareTableByBook({ table }: { table: CompareTableDto }) {
         {table.rows.map((row) => (
           <div role="row" key={row.key} style={{ display: "flex", flexDirection: "column", gap: 6, borderTop: `1px solid ${COLOR.border}`, paddingTop: 8 }}>
             <span role="rowheader" style={{ fontFamily: FONT_MONO, fontSize: 11, color: COLOR.text }}>
-              § {row.isOpenSource ? "your passage · " : ""}{row.sourceTitle ?? "a source"}{row.page !== null ? ` · p.${row.page}` : ""}
+              § {row.isOpenSource ? "your passage · " : ""}{named(row.sourceTitle) ?? "a source"}{row.page !== null ? ` · p.${row.page}` : ""}
             </span>
             {([["contributes", row.contributes], ["assumes", row.assumes], ["differs from the others", row.differs]] as const).map(([label, cells]) => (
               <div role="cell" key={label} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -257,14 +264,14 @@ export function CompareTableByBook({ table }: { table: CompareTableDto }) {
         <div aria-label="possible matches, not checked" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
           {unverified.map((entry, index) => (
             <MeaningLabel key={`${entry.sourceId ?? "source"}-${index}`} style={{ fontSize: 11 }}>
-              § {entry.sourceTitle ?? entry.sourceId ?? "a source"} · possible match, not checked{because && table.status !== "too_few_sources" ? ` (${because})` : ""}
+              § {named(entry.sourceTitle) ?? entry.sourceId ?? "a source"} · possible match, not checked{because && table.status !== "too_few_sources" ? ` (${because})` : ""}
             </MeaningLabel>
           ))}
         </div>
       ) : null}
       {table.alsoDiscussedIn.length ? (
         <MeaningLabel style={{ fontSize: 11 }}>
-          also discussed in: {table.alsoDiscussedIn.map((entry) => String(entry.sourceTitle ?? entry.sourceId ?? "a source")).join(", ")}
+          also discussed in: {table.alsoDiscussedIn.map((entry) => String((typeof entry.sourceTitle === "string" ? named(entry.sourceTitle) : null) ?? entry.sourceId ?? "a source")).join(", ")}
         </MeaningLabel>
       ) : null}
       {table.droppedPins.length ? (
@@ -602,7 +609,7 @@ export function LibraryAnswer({
             ) : null}
             {ask.groups.sources.map((source) => (
               <div key={source.sourceId ?? source.sourceTitle ?? "source"} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                <span style={{ ...headStyle, borderBottom: `1px solid ${COLOR.border}`, paddingBottom: 2 }}>{source.sourceTitle ?? "a source"}</span>
+                <span style={{ ...headStyle, borderBottom: `1px solid ${COLOR.border}`, paddingBottom: 2 }}>{named(source.sourceTitle) ?? "a source"}</span>
                 {source.groups.map((group) => (
                   <div key={group.group} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                     {ordered(group.keys).map(block)}
@@ -619,7 +626,7 @@ export function LibraryAnswer({
               </div>
             ))}
             {state.peek ? (
-              <PeekPanel peek={state.peek} title={state.peek.title ?? hits.get(state.peek.key)?.sourceTitle ?? null} onClose={ctl.closePeek} />
+              <PeekPanel peek={state.peek} title={named(state.peek.title ?? hits.get(state.peek.key)?.sourceTitle)} onClose={ctl.closePeek} />
             ) : null}
             {ask.hits.length > 0 ? (
               <div style={{ borderTop: `1px solid ${COLOR.border}`, paddingTop: 10, display: "flex", flexDirection: "column", gap: 10 }}>

@@ -1,0 +1,183 @@
+\section{Per-LO Mastery EKF, Canonical Facet Beliefs, Remediation, Certification, and Exams}
+\label{sec:mastery-facets}
+
+\subsection{Per-LO Mastery Extended Kalman Filter}
+\label{sec:mastery-ekf}
+
+Under \algtag{mvp-0.7}+, each learning object $L$ maintains a scalar Gaussian belief $(\mu_L, P_L)$ in logit space (\code{learning_object_mastery}, \code{DERIVED}; \code{src/learnloop/learner/mastery.py}). By architectural contract, this filter is a \emph{prediction-only calibration residual} carrying zero certification credit.
+
+\paragraph{Cold-start prior, display transform, and time drift.}
+An unobserved LO starts at $\mu_0 = 0.0$, $P_0 = \code{cold_start_prior_logit_variance} = 3.0$. Display outputs apply the delta-method variance and exact logit-space central 80\% credible interval ($z_{0.9} = 1.2815515655446004$, \code{display_mastery}):
+\begin{equation}
+\label{eq:mastery-display}
+\begin{aligned}
+\hat m &= \sigma(\mu_L), \qquad
+\Var_{\text{disp}} = \bigl(\hat m(1 - \hat m)\bigr)^2 P_L, \\
+\text{CI}_{80\%} &= \Bigl[\sigma\bigl(\mu_L - z_{0.9}\sqrt{\max(P_L,0)}\bigr),\; \sigma\bigl(\mu_L + z_{0.9}\sqrt{\max(P_L,0)}\bigr)\Bigr],
+\end{aligned}
+\end{equation}
+with UI band thresholds \code{display_strong_threshold = 0.6} and \code{display_developing_threshold = 0.35}. Before each observation at time $t_{\text{obs}}$, variance drifts linearly in elapsed days $\Delta t = \max(0, (t_{\text{obs}} - t_{\text{last}})/86400)$ since the last \emph{unprimed} evidence ($0$ if none), capped at \code{p_max = 4.0} with \code{sigma2_drift = 0.01}:
+\begin{equation}
+\label{eq:mastery-drift}
+P_{\text{pred}} = \min\!\bigl(P_L + 0.01\,\Delta t,\; 4.0\bigr).
+\end{equation}
+
+\paragraph{Linearized 2PL EKF update and difficulty-label retirement (\algtag{mvp-0.71}).}
+With \code{mastery.irt.enabled = True} (default), the observation mechanism is a linearized two-parameter logistic (2PL) model \citep{birnbaum1968some,kalman1960new}. Prior to \algtag{mvp-0.71}, authored/LLM difficulty $d \in [0,1]$ mapped to $b_{\text{auth}} = \clamp(2.5\cdot 2(d-0.5), -4, 4)$ (with an optional empirical-Bayes update that remained dormant, \code{eb_difficulty_enabled = False}). From \algtag{mvp-0.71} (\code{LABEL_RETIRED_ALGORITHM_VERSION}), difficulty labels are retired from mastery: $a = \code{discrimination_default} = 1.0$ and $b = 0.0$. Primed attempts retain a subtractive difficulty shift $\code{priming_b_offset} = 2.0$, giving $b_{\text{eff}} = -2.0\,\Ind[\text{primed}]$.
+
+Given observed score fraction $y = \clamp(\text{rubric\_score}/\max(\text{max\_points},1), 0, 1)$ (a caller may pass a soft score instead; the live attempt path does not), observation weight $w$ (on the live path the override of Eq.~\eqref{eq:error-sharpening}; without an override $w = \clamp(c)\clamp(h)\clamp(g_{\text{conf}})\,m_{\text{type}}$, \code{observation_weight}), and mean-preserving grader-channel interpretation variance $\sigma_{\text{interp}}^2 = \Var[s(Z) \mid E]$ (zero for deterministic/self grades; non-zero for AI grades via \code{grade_resolution.response_soft_score}), \code{irt_observation} and \code{_ekf_update_mastery} compute:
+\begin{equation}
+\label{eq:mastery-ekf-obs}
+\begin{aligned}
+p &= \clamp\!\bigl(\sigma(a(\mu_L - b_{\text{eff}})),\, 10^{-4},\, 1 - 10^{-4}\bigr), \qquad
+H = a\,p(1 - p), \\
+R_y &= \frac{\sigma_{\text{obs},0}^2\, p(1 - p)}{\max(w,\, 0.10)} + \max(0,\, \sigma_{\text{interp}}^2),
+\end{aligned}
+\end{equation}
+\begin{equation}
+\label{eq:mastery-ekf-update}
+S = H^2 P_{\text{pred}} + R_y, \qquad
+K = \frac{P_{\text{pred}} H}{S}, \qquad
+\mu_{\text{post}} = \clamp\!\Bigl(\mu_L + \clamp\bigl(K(y - p),\, -4.0,\, 4.0\bigr),\, -5.0,\, 5.0\Bigr),
+\end{equation}
+\begin{equation}
+\label{eq:mastery-ekf-var}
+P_{\text{post}} = (1 - K H) P_{\text{pred}}, \qquad
+P_{\text{final}} = \max\!\bigl(P_{\text{post}},\; P_{\text{floor}}(c)\bigr),
+\end{equation}
+with \code{base_observation_variance} $\sigma_{\text{obs},0}^2 = 1.0$, \code{p_clip = 1e-4}, \code{max_logit_step = 4.0}, \code{mu_abs_max = 5.0}, and weight floor $0.10$. The coverage-driven variance floor (\code{facet_diagnostics.py}) prevents narrow-item repetition from collapsing uncertainty across unexamined LO breadth:
+\begin{equation}
+\label{eq:variance-floor}
+P_{\text{floor}}(c) = v_{\text{full}} + (v_{\text{zero}} - v_{\text{full}})\bigl(1 - \clamp(c, 0, 1)\bigr) = 0.5\bigl(1 - \clamp(c, 0, 1)\bigr),
+\end{equation}
+using \code{variance_floor_at_zero_coverage = 0.5}, \code{variance_floor_at_full_coverage = 0.0}, and breadth fraction $c$ over the authored contract frontier cells $(f,k)$: a cell whose direct mass (positive plus negative) exceeds \code{min_facet_evidence_mass = 0.50} counts $1$, an inferred cell counts \code{INFERRED_CELL_COVERAGE_DISCOUNT} $= 0.5$, and $c = \clamp(\text{credit}/|\text{frontier}|)$ (\code{_covered_frontier_fraction}; fallback: share of the LO's required active-item facets whose independent mass exceeds $0.50$). Primed attempts do \emph{not} advance \code{last_evidence_at} (preventing a source-fresh retry from resetting drift); wholly unassessed attempts (\code{nothing_assessed}) pass $(\mu_L, P_L)$ through untouched.
+
+When \code{mastery.irt.enabled = False}, \code{_legacy_update_mastery} runs a direct logit-space Kalman update on $z_{\text{obs}} = \logit(\clamp(y, 0.02, 0.98))$ with $R = \sigma_{\text{obs},0}^2 / \max(w, 0.10)$ and $K = P_{\text{pred}}/(P_{\text{pred}} + R)$. From \algtag{mvp-0.75} (\code{LESSON_WEIGHT_FACTS_ALGORITHM_VERSION}), every live and replayed application truncates \code{observed_at} to whole seconds and persists its exact inputs and outputs in \code{attempt_debug_payloads["mastery_application"]} (\code{mastery_application_facts}); at \algtag{mvp-0.76}+, an attempt with \code{applied = False} resolves no lesson check.
+
+\paragraph{Claim seeding, mean-only re-anchoring, and recorded seeds (\algtag{mvp-0.33}, \algtag{mvp-0.36}, \algtag{mvp-0.67}).}
+Learner self-reports (\code{learner_claims}, e.g., init-wizard global levels $\{0.15, 0.35, 0.55, 0.75\}$ with $\nu = 1.0$, tutor gap declarations at $0.25$ with $\nu = 2.0$, rung-variant requests) are ranked by specificity (\code{learning_object} $4 >$ \code{concept} $3 >$ \code{subject/domain} $2 >$ \code{global} $1$), then at \algtag{mvp-0.33}+ (\code{CLAIM_FIXES_ALGORITHM_VERSION}, \code{mastery.claim_fixes_enabled = True}) by recency (\code{created_at}) and pseudo-count (never by claimed level). On a zero-evidence LO, the winning claim seeds:
+\begin{equation}
+\label{eq:claim-seed}
+\begin{aligned}
+\mu_{\text{seed}} &= \logit\!\bigl(\clamp(L_{\text{claim}}, 0.05, 0.98)\bigr), \\
+P_{\text{seed}} &= \max\!\left(\frac{1}{\max(\nu_{\text{claim}}, 0.25)},\; 2.0,\; 3.0\right) \qquad (\text{\algtag{mvp-0.33}+}),
+\end{aligned}
+\end{equation}
+further floored by the largest variance left by any earlier LO-scoped re-anchoring claim (\code{_retained_cold_variance}). On an LO with existing evidence, re-anchoring sources (\code{rung_variant_request}, \code{learner_report}, and from \algtag{mvp-0.33} \code{tutor_gap_declaration}) perform a precision-weighted merge whose variance is floored at the prior variance (\code{mean_only = True} at \algtag{mvp-0.33}+, so a claim moves the mean and never shrinks variance):
+\begin{equation}
+\label{eq:claim-merge}
+\begin{aligned}
+\tau_{\text{prior}} &= \frac{1}{\max(P_L, 10^{-6})}, \qquad \tau_c = \max(\nu_{\text{claim}}, 0.25), \\
+\mu_{\text{new}} &= \frac{\mu_L \tau_{\text{prior}} + \mu_{\text{claim}}\tau_c}{\tau_{\text{prior}} + \tau_c}, \qquad
+P_{\text{new}} = \max\!\bigl((\tau_{\text{prior}} + \tau_c)^{-1},\; P_L\bigr) = P_L.
+\end{aligned}
+\end{equation}
+At \algtag{mvp-0.36}, replaced claims are retained via \code{superseded_by} instead of deleted; at \algtag{mvp-0.67}, first materialization records all considered claims in \code{mastery_seed_inputs} (\code{RAW_LEDGER}) so replay reproduces the exact seed and interleaves only subsequent re-anchoring claims.
+
+\subsection{Coverage, Familiarity Discounting, Severity, Error Sharpening, and Item Quality}
+
+In \code{src/learnloop/learner/recall_coverage.py}, normalized facet weights $\tilde w_f$ derive from \code{item.evidence_weights}, rubric criteria, or uniform \code{evidence_facets}. With engagement $e_{\text{eng}} = 0$ (\code{skip}), $0.5$ (accidental empty), or $1.0$ (answered/\code{dont_know}/stuck) and surface exposure $e_{\text{type}}$ (\code{attempt_surface_exposure}), effective coverage is $c_{\text{eff,item}} = \clamp(c_{\text{item}} h_{\text{surface}} e_{\text{eng}} e_{\text{type}}, 0, 1)$, scaled per facet by graded-criterion coverage and \code{teach_back.transfer_evidence_multiplier = 0.5} on transfer-tier criteria. LO-relative coverage (\code{lo_relative_coverage_from}) is $c_{\text{LO}} = \sum_{f \in \mathcal{M}} I_f\,c_{\text{eff,item}}\Ind[\tilde w_f \ge 0.10] / \sum_{f \in \mathcal{M}} I_f$ over the measured set $\mathcal{M}$, which is the LO's open-uncertainty facets when any exist and its required facets otherwise, with $I_f = 1 + 2.0\max(U_f, 0)$ on open uncertainties and $1$ elsewhere (\code{tau_facet_share = 0.10}, \code{kappa_uncertain = 2.0}; $c_{\text{LO}} = 1$ when $\mathcal{M}$ is empty).
+
+\paragraph{Independence / familiarity discounting.}
+Over the last $W = 8$ LO attempts (\code{familiarity_recent_attempt_window}, prior to the current attempt, with mass $m_j = 1.0$ for \code{dont_know} else $\max(0.25, \clamp(y_j))$), accumulate $M_{\text{item}}$ (same item), $M_{\text{surf}}$ (same surface family), and $M_{\text{facet}} = \sum_j m_j |F_{\text{cur}} \cap F_j| / |F_{\text{cur}} \cup F_j|$. With $D(\delta, M) = 1 - (1 - \delta)\clamp(M, 0, 1)$:
+\begin{equation}
+\label{eq:familiarity-discount}
+d_{\text{fam}} = \clamp\!\Bigl(D(0.50, M_{\text{item}}) \cdot D(0.70, M_{\text{surf}}) \cdot D(0.85, M_{\text{facet}}),\; 0.20,\, 1.0\Bigr).
+\end{equation}
+
+\paragraph{Event severity, error sharpening, and observation weight.}
+When an error occurs, \code{event_local_severity_from_attempts} computes bounded severity $s \in [0,1]$ from taxonomy base $s_{\text{base}}$ (default $0.5$), score shortfall $0.12(1-y)$, expectedness $0.10\hat y$, coverage $0.08 c_{\text{eff}}$, recent repeat failures ($\min(0.25, 0.15 n_{\text{item}}) + \min(0.20, 0.10 n_{\text{facet}}) + \min(0.10, 0.05 n_{\text{err}})$), \code{dont_know} ($+0.05$), failed-facet coverage ($+0.08\sum_{o_f < 0.4} c_f$), minus hints ($-0.04 h$) and bad-item suspicion mitigation ($-\min(0.20\psi_{\text{bad}}, 0.20)$). Error sharpening and the live mastery observation weight (\code{resolve_error_impact}, \code{local_severity_gain} $g_{\text{loc}}$ default $0.8$, \code{max_error_sharpening = 3.0}) are:
+\begin{equation}
+\label{eq:error-sharpening}
+\gamma_{\text{sharp}} = \clamp\!\bigl(1 + g_{\text{loc}}\, s_{\max}\, c_{\text{LO}},\, 1.0,\, 3.0\bigr), \qquad
+w = c_{\text{LO}} \cdot \clamp\!\bigl(g_{\text{conf}} h_{\text{mastery}} m_{\text{type}}, 0, 1\bigr) \cdot \gamma_{\text{sharp}} \cdot d_{\text{fam}},
+\end{equation}
+with $\gamma_{\text{sharp}} = 1$ when no error type was recorded or $s_{\max} \le 0$.
+Item quality suspicion $\psi \in [0,1]$ (\code{practice_item_quality_state}, \code{DERIVED}) updates additively by $\Delta\psi = 0.08\Ind[g_{\text{conf}} < 0.5] + 0.08\Ind[\text{assessment\_side\_error}] + 0.06\Ind[y \le 0.40 \land n_{\text{recent\_fail}} \ge 1] + 0.06\Ind[y \le 0.40 \land \sigma(\mu_{\text{prior}}) \ge 0.75] - 0.04\Ind[y \ge 0.90]$, flagging items for review when $\psi \ge 0.65$ and $\text{evidence\_count} \ge 3$.
+
+\subsection{Canonical Facet\texorpdfstring{$\times$}{x}Capability Beliefs, Blueprints, and Facet Uncertainty}
+\label{sec:canonical-projection}
+
+The canonical projector (\code{src/learnloop/substrate/canonical_projection.py}, version \code{canonical_projection_v8_activity_eligibility}) folds the current grading epoch of every non-held attempt against its frozen assessment contract into \code{facet_recall_state} and \code{facet_capability_evidence} (\code{DERIVED}).
+
+\paragraph{Criterion allocation, DAG localization, and repeat discounting.}
+Attempt authority mass $m_{\text{P0}}$ (Eq.~\eqref{eq:p0-authority-mass}) splits across criteria proportionally to point weights $p_k / \sum_{k'} p_{k'}$, and within each criterion across facet$\times$capability targets by \code{ROLE_WEIGHTS} (\code{primary} $= 1.0$, \code{supporting} $= 0.3$). Under first-error localization (\code{capability_mapping.py}), any criterion whose transitive ancestor in \code{depends_on} failed ($s_k / p_k^{\max} < \code{FAILURE_THRESHOLD} = 0.40$) is marked unassessable (zero share). Supporting targets require trace evidence (Guard 1: canonical facet in \code{trace_exercised_facets}) and are dropped without diluting primaries if unexercised.
+
+Each cell $(f, k)$ starts from a $\mathrm{Beta}(1, 1)$ prior. Let $g(i)$ be the attempt's canonical surface group. If $g(i)$ was previously seen on cell $(f,k)$, repeat discount $d_{\text{rep}} = \code{DEFAULT_REPEAT_SURFACE_DISCOUNT} = 0.25$ applies (else $1.0$; a vault may configure \code{repeat_surface_discount}). With criterion pseudo-mass $m_c = m_{\text{P0}}\,p_c/\sum_{c'} p_{c'}$ (\code{criterion_pseudo_mass}), the normalized role weight $\rho_t$ of target $t$ among the criterion's exercised targets (\code{allocate_success_mass}), $\text{frac} = \clip(s_c/p_c^{\max}, 0, 1)$ and attribution share $a_t$ (a single target without a recorded attribution takes $a_t = 1$):
+\begin{equation}
+\label{eq:canonical-beta}
+\alpha'_{f,k} = \alpha_{f,k} + m_c\,\rho_t\, d_{\text{rep}} \cdot \text{frac}, \qquad
+\beta'_{f,k} = \beta_{f,k} + m_c\, d_{\text{rep}} \cdot (1 - \text{frac}) \cdot a_t,
+\end{equation}
+so success mass follows the role weights while failure mass follows the persisted attribution, not the roles (\code{project_canonical_facet_state}); both are booked on the vault-wide canonical aggregate row (\code{scope = None}) and the item-scoped row. Unassessed criteria are skipped and multi-target failures without attribution open \code{unresolved_cause_factors} instead of booking negative mass. At \algtag{mvp-0.59} (\code{FACET_BELIEF_FIX_ALGORITHM_VERSION}, \code{facet_diagnostic.canonical_belief_fixes = True}), three projection defects were fixed: (D-1) any criterion success ($\text{frac} \ge 0.40$) resets \code{consecutive_failures = 0}; (D-3) transfer-tier criteria scale pseudo-mass by $0.5$ symmetrically on success and failure; and (D-6) total failures ($\text{frac} \le 0$) book independent and raw coverage mass onto attributed failure targets. Reading facet recall across capabilities folds $\alpha_f = 1 + \sum_k (\alpha_{f,k} - 1)$, $\beta_f = 1 + \sum_k (\beta_{f,k} - 1)$ (\code{facet_state_reader.py}), and sanctioned predicted facet recall (\code{selection_rewards.predicted_facet_recall}) shrinks toward LO mastery:
+\begin{equation}
+\label{eq:predicted-facet-recall}
+n_{\text{prior}} = \min(4.0,\, n_{\text{mastery}}), \qquad
+\omega = \frac{m_f}{m_f + \max(n_{\text{prior}}, 0.1)}, \qquad
+\hat r_f = \clamp\!\bigl((1 - \omega)\sigma(\mu_L) + \omega\,\bar r_f,\, 0,\, 1\bigr),
+\end{equation}
+with $n_{\text{prior}}$ capped by \code{recall_coverage.facet_blend_evidence_count = 4.0}; when $n_{\text{prior}} \le 0$ or no mastery row exists, $\hat r_f$ is the facet mean if the facet has mass (else $\sigma(\mu_L)$, or $0.5$ with neither), and without a facet mean it is $\sigma(\mu_L)$.
+
+\paragraph{Bounded certification credit and embedded share cap.}
+An observation earns \code{certification_credit} only when \code{relationship} is \code{direct} or \code{embedded}, \code{assistance} is not \code{hinted}, \code{scaffolded}, or \code{answer_exposed}, \code{eligible_for_certification} is \code{True}, and (from \algtag{mvp-0.18}) imported textbook \code{reference_status} is not \code{"unverified"}. Within each attempt, each correlation group $g$ is capped at budget $B_g$ (default $m_{\text{attempt}}$) and total attempt credit is scaled uniformly if it exceeds $m_{\text{attempt}} \cdot \code{max_groups_per_attempt}$ ($3$). Across history, Guard 2 (\code{cap_embedded_credit}, \code{max_embedded_credit_share} $s_{\max} = 0.5$) bounds embedded credit by direct credit on every cell:
+\begin{equation}
+\label{eq:embedded-credit-cap}
+C_{\text{total}} = C_{\text{dir}} + \min\!\left(C_{\text{emb}},\; C_{\text{dir}}\frac{s_{\max}}{1 - s_{\max}}\right) = C_{\text{dir}} + \min(C_{\text{emb}},\, C_{\text{dir}}) \qquad (s_{\max} = 0.5).
+\end{equation}
+Thus $C_{\text{dir}} = 0 \implies C_{\text{total}} = 0$: embedded-only history can never demonstrate a cell.
+
+\paragraph{Per-LO facet uncertainty (\algtag{mvp-0.59} D-5) and blueprint projection.}
+From \algtag{mvp-0.59}, canonical vaults write per-LO \code{facet_uncertainty} rows on canonical facet IDs whenever a facet ($\tilde w_f \ge 0.10$) fails ($o_f < 0.40$), carries hedged confidence, or has prior recall variance $> 0.15$. Initial marginals are $\{P(\text{solid}) = 0.35, P(\text{absent}) = 0.65\}$ (or $\{0.25, 0.45, 0.30/K_m\}$ with $K_m$ targeted misconceptions), updated by graded 2PL likelihoods ($\theta_{\text{mastered}}=2$, $\theta_{\text{unfamiliar}}=-2$, cuts $-1, +1$). Hedged confidence mixes the posterior toward uniform in 5\% increments until $H(p) \ge \code{hedge_uncertainty_floor} = 0.50$\,nats; a row resolves when $H(p) \le \code{facet_resolved_threshold} = 0.10$\,nats. Display provenance (\code{measurement_state.py}) strictly separates \code{measured} ($m_f > 0.50$) $>$ \code{inferred} ($m_f > 0$ or $n_{\text{mastery}} > 0$) $>$ \code{claimed} $>$ \code{unknown}.
+
+For blueprint readiness (\code{src/learnloop/learner/blueprint_projection.py}, default \code{slip} $s_{\text{slip}} = 0.05$, guess $g = 0.25$ for multiple choice or $1/n_{\text{opt}}$, $0.0$ for constructed response), let $G_r$ be recipe $r$'s gating (\code{hard}/\code{path_specific}) components from \code{all_of} and \code{integration}, and let $J$ be $G_r$ plus $\max_{c \in \text{any\_of}} p_c$ when \code{any_of} is non-empty (omitting the $\max$ factor when \code{any_of} is empty). Recipe success is noisy-AND for conjunctive recipes and geometric-mean for partially compensatory/explanatory recipes (both clamped to $[0, 1]$), taking $P(B) = \max_{r \in B} P(r)$:
+\begin{equation}
+\label{eq:blueprint-projection}
+\begin{aligned}
+P_{\text{conj}}(r) &= g + \max(0, 1 - g - s_{\text{slip}})\!\left(\prod_{c \in G_r} p_c\right)\max_{c \in \text{any\_of}} p_c, \\
+P_{\text{comp}}(r) &= (1 - s_{\text{slip}})\exp\!\left(\frac{1}{|J|}\sum_{j \in J}\ln\max(p_j, 10^{-9})\right).
+\end{aligned}
+\end{equation}
+
+\subsection{Goal Certification, Horizon Projection, and Exam Models}
+\label{sec:goals-exams}
+
+\paragraph{Certification and delayed certification cold probes.}
+A cell $(f, k)$ is demonstrated iff $C_{\text{total}} \ge \code{DEMONSTRATED_CREDIT} = 1.0$ (\code{src/learnloop/goals/certification.py}). An LO is certified iff at least one authored blueprint recipe has non-empty hard/path-specific requirements with every \code{all_of} component, at least one \code{any_of} component, and any \code{integration} component demonstrated (\code{goal_certification.py}). Each unique certificate schedules one delayed certification cold probe on a held-out \code{surface_group_id} at \code{horizon_days = 14.0} open for \code{window_days = 7.0}, scored \code{"held"} if $y \ge$ \code{success_correctness} $= 0.8$ else \code{"failed"} (\code{certification_cold_probe.py}; a fitted parameter set may override all three). Non-held-out surfaces, assisted attempts, withdrawn certificates, held grades, and (from \algtag{mvp-0.61} K5-3, policy \code{v2}) wholly unassessed PF-c answers abstain as \code{"indeterminate"} and leave the denominator of \code{false_certification_rate}.
+
+\paragraph{Goal horizon projection.}
+At horizon $t_{\text{hor}}$ (\code{goal.due_at}, else $t_{\text{now}} + 30$\,d, \code{goal_projection.py}), facet recall has no native decay; instead, predicted recall $\hat r_{f,\text{now}}$ (Eq.~\eqref{eq:predicted-facet-recall}) is scaled by an evidence-weighted mean FSRS retention ratio across supporting items with FSRS state (held flat at $1.0$ if none exist, marked \code{decay_estimated = False}):
+\begin{equation}
+\label{eq:goal-horizon-retention}
+\begin{aligned}
+\rho_i &= \clip\!\left(\frac{R(S_i,\, t_{\text{hor}} - t_{\text{last},i})}{\max(R(S_i,\, t_{\text{now}} - t_{\text{last},i}), 10^{-6})},\, 0,\, 1\right), \\
+\bar\rho_f &= \frac{\sum_{i \in I_f} w_{i,f}\rho_i}{\sum_{i \in I_f} w_{i,f}}, \qquad
+\hat r_{f,\text{hor}} = \clamp(\hat r_{f,\text{now}}\bar\rho_f,\, 0,\, 1).
+\end{aligned}
+\end{equation}
+Attempts-to-certify inverts the mass gap $g = \max(0,\, 0.50 + 10^{-6} - m_{\text{indep}})$ as $\min\bigl(\lceil g / (0.75\, \tilde\Delta m)\rceil,\, 99\bigr)$, where $\tilde\Delta m = \operatorname{median}_i \Delta m_i$.
+
+\paragraph{Exam readiness, calibration, held-out pools (\algtag{mvp-0.84}), and seeding.}
+Exam readiness (\code{exam_readiness.py}) evaluates each weighted blueprint family $i$ ($\tilde w_i = w_i / \sum_j w_j$) with unmeasured facets mapped to $0.0$ and $g = 0.0$, giving analytic score mean and variance over $n_i = \max(1, \operatorname{round}(\tilde w_i N_{\text{exam}}))$ items ($1$ if $N_{\text{exam}}$ unset):
+\begin{equation}
+\label{eq:exam-readiness-var}
+\E[S_{\text{exam}}] = \sum_i \tilde w_i p_i, \qquad
+\Var(S_{\text{exam}}) = \sum_i \tilde w_i^2\,\frac{p_i(1 - p_i)}{n_i}.
+\end{equation}
+Exam calibration (\code{exam_calibration.py}) computes Brier score, log loss (clipped to $[10^{-6}, 1 - 10^{-6}]$), 10-bin reliability, and Murphy's Brier decomposition (Eq.~\eqref{eq:murphy-brier}), excluding held grades. Held-out exam pool reservation (\code{exam_pool.py}, requiring \code{PRACTICE_FLOOR = 5} spare items) selects greedily by new blueprint components, new facets, and novel surface groups; at \algtag{mvp-0.84} (\code{EXAM_STRATA_RETIRED_ALGORITHM_VERSION}), difficulty stratification was retired so ties go directly to unused surface groups then item ID. Past-exam imports (\code{exam_seeding.py}) write backdated \code{exam_evidence} rows ($m_{\text{type}} = 0.35$, \code{grader_confidence = 0.7}, \code{default_learner_confidence = 3}) and replay affected LOs.
+
+\subsection{Remediation Lifecycle and Tutor Question Signals}
+
+\paragraph{Repair episodes and cold retries (\algtag{mvp-0.38}, \algtag{mvp-0.64}).}
+In \code{src/learnloop/diagnosis/remediation.py}, once a primed remediation attempt lands, a \code{cold_retry} task is scheduled on an independent, unexposed surface group with \code{not_before = created_at + 1\,d} and \code{expires_at = not_before + 30\,d}. From \algtag{mvp-0.38} (\code{COLD_RETRY_RESCHEDULE_ALGORITHM_VERSION}), if an assisted attempt hits a due \code{cold_retry}, that retry is withdrawn at once and \emph{at most one} fresh cold retry is scheduled on another independent surface (+1\,d to +31\,d); certification probes are never rescheduled. From \algtag{mvp-0.64} (\code{UNTAKEN_EPISODE_END_ALGORITHM_VERSION}), untaken episodes in \code{prescribed} or \code{treatment} are swept to \code{abandoned} once the diagnosing miss's item has its next ordinary FSRS review due (or completed), releasing the withheld cold surface.
+
+\paragraph{Read-side tutor question signals and durable promotions.}
+Recent LO/facet \code{question_events} within 7 days unresolved by any later attempt on that facet (cap 3 per facet) add $\min(n_{\text{unres}}, 3) \cdot 0.15$\,nats to display uncertainty (\code{facet_diagnostics.py}) without lowering mastery mean. Separately, decision-time facet marginals (\code{src/learnloop/tutor/question_signal.py}, read-side only) filter to answered substantive tutor questions (\code{question_type} $\in \{\text{prerequisite}, \text{mechanism}, \text{strategy}\}$) and answered gap declarations unresolved by any later \emph{successful} attempt, multiplying $P(\text{solid})$ by a self-calibrating likelihood ratio $\Lambda_{\text{solid}}$ and renormalizing. Below \code{min_samples = 12}, fallbacks are $0.45$ (ordinary ask) and $0.35$ (gap declaration); at $N_q \ge 12$, empirical failure rates $r_0 = \clip(F_{\text{all}}/N_{\text{all}}, 0.05, 0.95)$ and $r_q = \clip((F_q + 2 r_0)/(N_q + 2), 0.05, 0.95)$ yield
+\begin{equation}
+\label{eq:question-likelihood-ratio}
+\begin{aligned}
+\text{OR} &= \frac{r_q/(1 - r_q)}{r_0/(1 - r_0)}, \qquad
+\Lambda_{\text{solid}} = \clip\!\left(\frac{1}{\text{OR}},\, 0.05,\, 1.0\right), \\
+\Lambda' &= 1 - (1 - \Lambda_{\text{solid}})\cdot 0.4 \qquad (\text{preference channel}).
+\end{aligned}
+\end{equation}
+Gap declarations on facets currently labelled \code{solid} with exploratory nature (\code{transfer}, \code{edge_case}, \code{what_if}) are skipped. Late durable misconception promotion (\code{tutor/durable_promotion.py}) decides the two late arms of durable promotion---deterministic proof plus learner confirmation, or a human adjudication---and promotes only a trace-consistent hypothesis (\code{trace_consistent}).

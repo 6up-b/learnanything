@@ -1,0 +1,167 @@
+\section{System Overview, Persistence Semantics, and Shared Primitives}
+\label{sec:overview}
+
+\subsection{Architectural Separation of Beliefs and Authority Firewalls}
+
+LearnLoop treats learner modelling as an interconnected set of narrow statistical tasks rather than one monolithic latent-ability score. Authored domain knowledge lives in a vault organized into \emph{canonical facets} $f$ (atomic knowledge claims), \emph{capabilities} $k$ on an ordered five-rung ladder (\code{retrieval} $<$ \code{schema_interpretation} $<$ \code{procedure_execution} $<$ \code{method_selection} $<$ \code{coordination}), \emph{learning objects} (LOs) $L$ composed from facet$\times$capability blueprints, and \emph{practice items} $i$ grouped into \emph{surface groups} $g(i)$ (sharing a stimulus, source family, or solution recipe). Each item presentation freezes an immutable \emph{assessment contract} capturing the prompt, rubric criteria, facet/capability targets, and any required method (\algtag{mvp-0.25}, \algtag{mvp-0.26}).
+
+The live codebase enforces strict authority firewalls across five model families (Figure~\ref{fig:architecture}):
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Canonical facet$\times$capability evidence} (Section~\ref{sec:mastery-facets}): The sole authority for goal certification and direct measurement. Reads immutable grading evidence under the current grading epoch, applies reliability discounting and surface-group repeat discounting, and enforces embedded-credit caps.
+  \item \textbf{Per-LO mastery EKF} (Section~\ref{sec:mastery-facets}): Demoted under \algtag{mvp-0.7}+ to a prediction-only calibration residual. It never grants certification credit; learner claims seed its prior mean without shrinking variance (\algtag{mvp-0.33}).
+  \item \textbf{Item-level FSRS memory} (Section~\ref{sec:memory}): Governs review timing and retrievability per practice item using a modified FSRS-6 variant. It never reads Adaptive Difficulty predictions (\algtag{mvp-0.46} removed the surprise interval factor from stored due dates).
+  \item \textbf{Adaptive Difficulty (AD)} (Section~\ref{sec:ad}): A prediction-only hierarchical assumed-density filter in two views (subject and per-LO) that selects new-material items into a target difficulty band, commissions items at target feature points, and supplies ability/dose inputs to the router. Under a strict salience firewall, AD never writes grading evidence, mastery, facet recall, FSRS state, or certification.
+  \item \textbf{Action router and causal diagnosis} (Sections~\ref{sec:router}--\ref{sec:diagnosis}): Today's block router selects blocks from a seeded mixture of a frontier LLM policy and a numeric expected-value rollout policy optimizing long-horizon cold performance minus attention cost, calibrated by randomized stop, probe, and cold-check coins. Failure diagnosis locks explicit hypothesis sets, updates posteriors with admissibility and contamination gates, and values diagnostic checks via expected value of sample information (EVSI) or the router's rollout objective (\algtag{mvp-0.70}).
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  node distance=5.5mm and 7mm,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=4pt, minimum height=7.5mm},
+  ledger/.style={box, fill=gray!12, draw=black!70, text width=31mm},
+  derived/.style={box, fill=blue!7, draw=blue!55!black, text width=34mm},
+  predonly/.style={box, fill=amber!10, draw=orange!65!black, text width=34mm},
+  decision/.style={box, fill=teal!8, draw=teal!60!black, text width=35mm},
+  arrow/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75},
+  dashedarrow/.style={-{Stealth[length=2.2mm]}, thick, dashed, draw=orange!70!black}
+]
+\colorlet{amber}{orange!50!yellow}
+
+% Column 1: Immutable inputs & admissibility
+\node[ledger] (obs) {\textbf{Immutable Ledgers}\\Attempts, grades,\\reveals, claims,\\reading receipts};
+\node[ledger, below=5.5mm of obs] (admit) {\textbf{Admissibility \&}\\ \textbf{Reveal Verdicts}\\Eligibility, coldness,\\Decider (\algtag{mvp-0.86})};
+\node[predonly, below=5.5mm of admit, text width=31mm] (lw) {\textbf{Lesson-Weight Fit}\\3-pt $\tau$ ADF, pool $\lambda$,\\$\delta_{\text{gen}}$ (\algtag{mvp-0.80})};
+
+% Column 2: Derived belief projections
+\node[derived, right=11mm of obs, yshift=10mm] (canon) {\textbf{Canonical Projection}\\Facet$\times$Cap Beta,\\certification credit};
+\node[derived, below=4.5mm of canon] (mastery) {\textbf{Per-LO}\\ \textbf{Mastery EKF}\\2PL residual $(\mu_L, P_L)$\\(prediction-only)};
+\node[derived, below=4.5mm of mastery] (fsrs) {\textbf{Item FSRS-6}\\$(S_i, D_i, R_i)$, \code{due_at}\\personal weight fit};
+\node[predonly, below=4.5mm of fsrs] (ad) {\textbf{Adaptive Difficulty}\\36/3-pt grid ADF\\(prediction-only)};
+
+% Column 3: Secondary models & decisions
+\node[decision, right=12mm of canon, yshift=-3mm] (cert) {\textbf{Goals, Certification}\\ \textbf{\& Exams}\\Cold probes, pools,\\horizon readiness};
+\node[decision, below=6mm of cert] (diag) {\textbf{Causal Diagnosis}\\Episode posteriors,\\robust EVSI / VoI,\\recurrence groups};
+\node[decision, below=6mm of diag] (router) {\textbf{Router Objective}\\CRN rollouts, mix $\mu$,\\stop/probe/check\\coins, learned tail};
+
+% Edges
+\draw[arrow] (obs) -- (admit);
+\draw[arrow] (obs.east) -- ++(4mm,0) |- (canon.west);
+\draw[arrow] (admit.east) -- ++(5.5mm,0) |- (mastery.west);
+\draw[arrow] (admit.east) -- ++(5.5mm,0) |- (fsrs.west);
+\draw[dashedarrow] (admit.east) -- ++(5.5mm,0) |- (ad.west);
+\draw[arrow] (admit) -- (lw);
+
+\draw[arrow] (canon.east) -- ++(4mm,0) |- (cert.west);
+\draw[arrow] (mastery.east) -- ++(5.5mm,0) |- ([yshift=-2.5mm]cert.west);
+\draw[arrow] (fsrs.east) -- ++(7mm,0) |- ([yshift=-6mm]cert.west);
+\draw[arrow] (mastery.east) -- ++(5.5mm,0) |- ([yshift=2mm]diag.west);
+\draw[arrow] (canon.east) -- ++(4mm,0) |- ([yshift=5.5mm]diag.west);
+\draw[arrow] (fsrs.east) -- ++(7mm,0) |- ([yshift=3mm]router.west);
+\draw[dashedarrow] (ad.east) -- ++(7mm,0) |- ([yshift=-2mm]router.west);
+\draw[arrow] (diag.south) -- (router.north);
+
+% Firewall callout box around AD
+\node[draw=orange!70!black, dashed, rounded corners=2pt, inner sep=2.5pt, fit=(ad), label={[font=\scriptsize, align=center, text=orange!75!black]below:Salience firewall:\\never writes evidence, mastery, FSRS, or cert.}] (fw) {};
+
+% Lesson-weight -> Router (routed cleanly below the firewall label)
+\draw[dashedarrow, rounded corners=3pt] (lw.south) |- ([yshift=-11mm]fw.south) -| (router.south);
+
+% Feedback loop arrow
+\draw[arrow, rounded corners=4pt] (router.east) -- ++(5mm,0) |- ([yshift=7mm]canon.north) -- ([yshift=7mm]canon.north -| obs.north)
+  node[midway, above, font=\scriptsize, xshift=14mm] {Served administrations, randomized assignments, new observations}
+  -- (obs.north);
+
+\end{tikzpicture}
+\caption{As-built dataflow and authority boundaries across LearnLoop's live modelling components at \algtag{mvp-0.87}. Solid arrows represent authoritative evidence, projection, or decision flows; dashed orange arrows indicate prediction-only paths that are structurally barred from writing evidence, mastery, FSRS state, or certification.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Algorithm Versioning, Persistence Roles, and Deterministic Replay}
+\label{sec:versioning-replay}
+
+Every change to persisted mathematical meaning mints a new tag appended to the linear chain \code{SUCCESSOR_CHAIN} in \code{src/learnloop/algorithm_versions.py}. At this commit, the chain spans \algtag{mvp-0.9} through \code{LATEST_ALGORITHM_VERSION = "mvp-0.87"} (note that \algtag{mvp-0.28} was skipped on \code{main}), with \code{OLDEST_SUPPORTED = "mvp-0.58"} enforced on vault open. Legacy \algtag{mvp-0.6} and knowledge-model \algtag{mvp-0.7} precede the \algtag{mvp-0.8} authority-propagation namespace shared by every successor tag. Version gates are frozensets built with \code{successors_from(tag)} (``this tag or any later one''), not string equality. Since the owner rule of 2026-11-16, new successor tags ship without kill switches unless one is explicitly requested. Every tag at or below the floor is in force in every vault that opens, so most of their version checks have been retired and their rules run unconditionally (or under a config switch); the paper cites such a tag as the version that introduced a rule.
+
+SQLite persistence is partitioned explicitly in \code{src/learnloop/db/table_roles.py} into five mutually exclusive roles:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \code{RAW_LEDGER}: Immutable user observations, frozen assessment contracts, grading evidence, learner claims, reveal events/verdicts/watermarks, router decisions, AD selections, and fitted parameters. Never cleared on rebuild.
+  \item \code{RECEIPT}: Append-only decision and audit records (coldness receipts, forecast receipts, item serve inputs, reading opportunities, router objective traces, rebuild receipts, and from \algtag{mvp-0.87} lesson partial receipts and serve-time screens of delayed checks). Never cleared on rebuild. Evidence packets record, beside the router's and diagnoser's model answers, a manifest of what each call was shown; they are provenance and change no modelled quantity.
+  \item \code{WORKFLOW}: Mutable queues, sessions, leases, paid model caches, and \code{practice_item_state} (classified \code{WORKFLOW} because clearing it would erase externally managed \code{active} flags; per-LO replay resets its scheduling columns while preserving \code{active}).
+  \item \code{DERIVED}: Recomputable projections cleared and reconstructed atomically with zero AI model calls.
+  \item \code{COMPAT}: Frozen legacy tables retained for backward compatibility.
+\end{itemize}
+
+Whole-vault rebuild (\code{rebuild_all_derived_state} in \code{src/learnloop/substrate/rebuild_orchestrator.py}) validates that every \code{DERIVED} table has a unique owner among 17 ordered replayers in \code{DERIVED_STATE_REPLAYERS} (dependency order: \code{activity_substrate} $\to$ \{\code{recurrence_groups}, \code{learning_state}\}; \code{learning_state} $\to$ \code{canonical_projection}, \code{field_outcomes}, \code{family_memory}, \code{retrieval_intervention_outcomes}, \code{lesson_weight}; \code{canonical_projection} $\to$ \code{identifiability}; plus independent whole-vault replayers \code{item_fingerprints}, \code{source_block_fts}, \code{router_outcomes}, \code{adaptive_difficulty}, \code{item_forecast_scores}, \code{retrieval_fusion_posteriors}, \code{question_event_spans}, \code{learner_text_gap_spans}). Under \algtag{mvp-0.65}+, prefix reads order attempts by (\code{created_at}, \code{attempt_application_order.sequence}, \code{id}) so same-second grades fold identically live and on rebuild; under \algtag{mvp-0.66}+, active required facet sets are frozen per attempt in \code{attempt_lifecycle_inputs}; under \algtag{mvp-0.67}+, initial zero-evidence mastery seeds are frozen in \code{mastery_seed_inputs}.
+
+\subsection{Shared Numerical Primitives}
+\label{sec:primitives}
+
+Two dependency-light modules provide shared mathematical operators across multiple subsystems.
+
+\paragraph{Gaussian Assumed-Density Filtering (\code{src/learnloop/adf_numeric.py}).}
+Used directly via \code{adf_update} by the lesson-check weight fit (Section~\ref{sec:lesson-weight}), figure prefetching (Section~\ref{sec:prefetch}), lesson-suggestion acceptance, and learner preferences (Section~\ref{sec:router})---while Adaptive Difficulty (Section~\ref{sec:ad}) shares its 32-point Gauss--Hermite quadrature and \code{sigmoid} with its own bank back-projection---one-dimensional non-Gaussian factors on a linear projection $\eta = h^\top x$ of a Gaussian belief $x \sim \mathcal{N}(\mu, \Sigma)$ are integrated via $n=32$ probabilists' Gauss--Hermite nodes and normalized weights $(x_r, w_r)_{r=1}^{32}$ from \code{numpy.polynomial.hermite_e.hermegauss(32)} with $\sum_{r=1}^{32} w_r = 1$:
+\begin{equation}
+\label{eq:adf-projection}
+k = \Sigma h, \qquad m = h^\top \mu, \qquad v = \max(h^\top k,\, 0), \qquad \eta_r = m + \sqrt{v}\,x_r.
+\end{equation}
+Given log-likelihood evaluations $\ell_r = \ell(\eta_r)$ shifted by $s = \max_r \ell_r$, the tilted distribution's normalizer, mean, and variance are matched by quadrature \citep{opper1998bayesian}:
+\begin{equation}
+\label{eq:adf-moments}
+\begin{aligned}
+z &= \sum_{r=1}^{32} w_r e^{\ell_r - s}, \qquad \log Z = \ln z + s, \\
+m' &= \frac{1}{z}\sum_{r=1}^{32} w_r e^{\ell_r - s}\eta_r, \qquad
+v' = \max\!\left(\frac{1}{z}\sum_{r=1}^{32} w_r e^{\ell_r - s}\eta_r^2 - (m')^2,\, 0\right).
+\end{aligned}
+\end{equation}
+If $z \le 0$ or $v \le 10^{-14}$, the state is returned unchanged with $\log Z = \ln(\max(z, 10^{-300})) + s$. Otherwise, exact rank-one linear-Gaussian back-projection updates $(\mu, \Sigma)$:
+\begin{equation}
+\label{eq:adf-backproj}
+\mu' = \mu + \frac{m' - m}{v}\,k, \qquad
+\Sigma' = \frac{1}{2}\!\left[\left(\Sigma + \frac{v' - v}{v^2}\,k k^\top\right) + \left(\Sigma + \frac{v' - v}{v^2}\,k k^\top\right)^\top\right].
+\end{equation}
+The same 32-point grid evaluates Gaussian-logistic expectations $\E_{\eta \sim \mathcal{N}(m,v)}[\sigma(\eta)] \approx \sum_{r=1}^{32} w_r \sigma(m + \sqrt{\max(v,0)}\,x_r)$, with $\sigma(x) = (1 + \exp(-\clip(x, -700, 700)))^{-1}$ and $\logit(p) = \ln(\tilde p / (1 - \tilde p))$ clipped to $\tilde p \in [10^{-12}, 1 - 10^{-12}]$.
+
+\paragraph{Beta Quantiles and Murphy Brier Decomposition (\code{src/learnloop/numeric.py}).}
+Inverse Beta CDFs $Q_q(\mathrm{Beta}(\alpha,\beta))$ are computed deterministically without external libraries by bisecting the regularized incomplete beta function $I_x(\alpha,\beta)$ evaluated via Lentz's continued fraction \citep{press2007numerical} (max 300 iterations, $\epsilon = 10^{-14}$; 200 bisection steps to tolerance $10^{-15}$). Student-$t$ quantiles invert $P(|T| > t) = I_{\nu/(\nu+t^2)}(\nu/2, 1/2)$ through \code{beta_quantile}. Forecast calibration reports partition the Brier score \citep{brier1950verification} over $B=10$ equal-width bins $k=\min(\lfloor 10p\rfloor, 9)$ (\code{brier_decomposition}, method tag \code{murphy_10_equal_width_bins}) following \citet{murphy1973new}; the reported \code{within_bin} term is the residual $\mathrm{Brier} - (\text{reliability} - \text{resolution} + \text{uncertainty})$ (absorbing within-bin forecast variance and forecast--outcome covariance), so the identity holds exactly even for continuous forecasts and fractional outcomes:
+\begin{equation}
+\label{eq:murphy-brier}
+\mathrm{Brier} = \frac{1}{n}\sum_{i=1}^n (p_i - y_i)^2
+= \underbrace{\frac{1}{n}\sum_{k} n_k(\bar p_k - \bar y_k)^2}_{\text{reliability}}
+- \underbrace{\frac{1}{n}\sum_{k} n_k(\bar y_k - \bar y)^2}_{\text{resolution}}
++ \underbrace{\frac{1}{n}\sum_{i=1}^n (y_i - \bar y)^2}_{\text{uncertainty}}
++ \text{within\_bin}.
+\end{equation}
+
+\subsection{Global Notation}
+
+Table~\ref{tab:notation} summarizes symbols used consistently throughout the paper; section-local quantities are defined where introduced.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Core mathematical notation used across sections.}
+\label{tab:notation}
+\begin{tabularx}{\textwidth}{@{}l L{3.6cm} X@{}}
+\toprule
+Symbol & Domain / Type & Meaning \\
+\midrule
+$i,\, L,\, f,\, k$ & Indices & Practice item $i$, learning object $L$, canonical facet $f$, capability $k$. \\
+$g(i)$ & Surface group ID & Canonical surface group of item $i$ (shared stimulus, family, or recipe; else item ID). \\
+$\sigma(x),\, \logit(p)$ & $\mathbb{R} \to (0,1)$, inverse & Logistic function $(1+e^{-x})^{-1}$ and log-odds $\ln(p/(1-p))$ (clips noted per module). \\
+$\Phi(z),\, \Phi^{-1}(p)$ & Standard normal & Standard Gaussian CDF and inverse CDF. \\
+$y \in [0,1]$ & Outcome & Observed correctness fraction (\code{rubric_score / max_points}) or binary indicator. \\
+$S_i, D_i, R(S_i, \Delta t)$ & FSRS memory & Stability (days), difficulty $\in [1,10]$, retrievability $\in [0,1]$ after $\Delta t$ days. \\
+$w = (w_0,\dots,w_{20})$ & $\mathbb{R}^{21}$ & FSRS-6 parameter vector (defaults or active personal fit). \\
+$(\mu_L, P_L)$ & $\mathbb{R} \times \mathbb{R}_{\ge 0}$ & Per-LO mastery EKF posterior mean and variance in logit space. \\
+$(\alpha_{f,k}, \beta_{f,k})$ & $\mathbb{R}_{>0}^2$ & Canonical Beta parameters for facet $f$ and capability $k$. \\
+$C_{\text{dir}}, C_{\text{emb}}, C_{\text{total}}$ & $\mathbb{R}_{\ge 0}$ & Direct, embedded, and capped certification credit on a cell $(f,k)$. \\
+$\eta_e, \eta, \bar p, P_{\text{band}}, I_c$ & AD quantities & Epistemic logit, total logit $\eta_e - a\varepsilon$, expected success, band probability, cell MI. \\
+$Q_q(\cdot)$ & Quantile operator & Analytical inverse CDF or empirical lower $q$-quantile (nearest-rank ceiling index in robust gates; linear elsewhere). \\
+$\pi_L, \pi_Q, \pi_S, \mu_i$ & Policies & LLM policy, numeric rollout policy, staged rule, and served mixture distribution. \\
+$C, H, \bar m, \kappa_0$ & Router objective & Shared cutoff $C$, horizon $H=90$\,d, remembered daily minutes $\bar m$, attention price $\kappa_0$. \\
+$\nu_0,\, r$ & Grader channel & Heuristic Dirichlet concentration $\nu_0 = 2$ and channel reliability $r$ (Section~\ref{sec:grader-channel}). \\
+$H(p),\, \EIG,\, \EVSI$ & Information (nats / min) & Shannon entropy $-\sum p\ln p$, expected information gain, expected value of sample information. \\
+\bottomrule
+\end{tabularx}
+\end{table}

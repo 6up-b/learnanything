@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/components/AskOverlay.tsx](../../../../../../apps/learnloop-tauri/src/components/AskOverlay.tsx) |
-| Source lines | 1501 |
+| Source lines | 1511 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/components/_area|TypeScript/components]] |
 | Refactor status | `ACTIVE` |
@@ -54,91 +54,91 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface AskTarget` — interface, line 72
-- `export type AskVariant = "modal" | "docked" | "inline"` — type, line 124
-- `export function AskOverlay(` — function, line 236
+- `export interface AskTarget` — interface, line 73
+- `export type AskVariant = "modal" | "docked" | "inline"` — type, line 125
+- `export function AskOverlay(` — function, line 237
 
 ## Internal implementation anchors
 
-- `async function readerThreadParent(extractionId: string, spanId: string, questionEventId?: string): Promise<string | null>` — function, line 57
-- `const history = (api as` — const, line 59
-- `const CONTEXT_PILL: Record<TutorQuestionContext, PillColor> =` — const, line 126
-- `interface ThreadEntry` — interface, line 133
-- `function restoredEntryFields(event: TutorQuestionEventDto): Partial<ThreadEntry>` — function, line 176
-- `const context = (event.sourceContext ??` — const, line 177
-- `const GAP_POLL_MS = 2000` — const, line 192
-- `const GAP_POLL_LIMIT = 45` — const, line 193
-- `const REVERSAL_LABEL: Record<LearnerTextGapReversal, string> =` — const, line 195
-- `interface SaveNotice` — interface, line 201
-- `function promotionChipLabel(promotion: QuestionPromotionDto): string` — function, line 207
-- `function promotionRequestLabel(request: QuestionPromotionRequestDto): string` — function, line 224
-- `function entityIdOf(target: AskTarget): string` — function, line 232
-- `const panelOn = algoConfig().ask !== null` — const, line 271
-- `const panel = panelOn && variant !== "modal"` — const, line 272
-- `const helpStyle = useStoredHelpStyle()` — const, line 273
-- `const bodyRef = useRef<HTMLDivElement | null>(null)` — const, line 298
-- `const inputRef = useRef<HTMLInputElement | null>(null)` — const, line 299
-- `const boxRef = useRef<HTMLTextAreaElement | null>(null)` — const, line 300
-- `const saveNoticeTimerRef = useRef<number | null>(null)` — const, line 301
-- `const promoteNoticeTimerRef = useRef<number | null>(null)` — const, line 302
-- `const routedCaptureRef = useRef<string | null>(null)` — const, line 303
-- `const captureNoteRef = useRef<string | null>(null)` — const, line 304
-- `const readerParentRef = useRef<string | null | undefined>(undefined)` — const, line 309
-- `const gapTimersRef = useRef<number[]>([])` — const, line 310
-- `const figures = usePanelFigures(panel ? target : null,` — const, line 313
-- `function setEntryGap(eventId: string, gap: LearnerTextGapViewDto | null)` — function, line 325
-- `function watchGap(eventId: string, queued: LearnerGapQueuedDto | undefined, attempt = 0)` — function, line 329
-- `const timer = window.setTimeout(async ()` — const, line 331
-- `const result = await api.getLearnerTextGap(` — const, line 333
-- `async function reverseGap(eventId: string, gapId: string, reversal: LearnerTextGapReversal)` — function, line 347
-- `const result = await api.reverseLearnerTextGap(` — const, line 349
-- `const open = target !== null` — const, line 357
-- `function clearSaveNoticeTimer()` — function, line 359
-- `function showSaveNotice(notice: SaveNotice)` — function, line 366
-- `function clearPromoteNoticeTimer()` — function, line 375
-- `function showPromoteNotice(notice: SaveNotice)` — function, line 382
-- `function saveNoteLabel(entry: ThreadEntry)` — function, line 391
-- `function canSaveNote(entry: ThreadEntry)` — function, line 397
-- `let cancelled = false` — let, line 403
-- `const entries: ThreadEntry[] = snapshot.events.map((event: TutorQuestionEventDto)` — const, line 450
-- `const onKey = (event: KeyboardEvent)` — const, line 525
-- `const focusOnLand = variant === "modal" ? thread.length : 0` — const, line 539
-- `const node = bodyRef.current` — const, line 545
-- `async function send(pinned?:` — function, line 551
-- `const text = (pinned?.text ?? question).trim()` — const, line 553
-- `let answer:` — let, line 576
-- `const readerAnswer = await api.readerAsk(` — const, line 597
-- `const input: AskTutorQuestionInput =` — const, line 619
-- `const draft = target.readDraft?.() ?? target.workMd ?? ""` — const, line 656
-- `const tutorAnswer = await api.askTutorQuestion(input)` — const, line 663
-- `const commandError = error as CommandError` — const, line 714
-- `async function rate(eventId: string, useful: boolean)` — function, line 729
-- `async function saveAsNote(eventId: string)` — function, line 740
-- `const result = await api.saveTutorAnswerNote(eventId)` — const, line 743
-- `const noteName = result.noteId ? ` $` — const, line 749
-- `async function promote(eventId: string, intent: PromotionIntent)` — function, line 761
-- `const result = await api.promoteTutorQuestion(eventId, intent)` — const, line 765
-- `const cold = Boolean(target.coldCheck) || serverCold` — const, line 786
-- `function inlineShows(entry: ThreadEntry): boolean` — function, line 790
-- `const hasDraft = target.context === "practice" && Boolean((target.readDraft?.() ?? target.workMd ?? "").trim())` — const, line 797
-- `const aboutChips: string[] = target.context === "feedback" ? ["your attempt", "its feedback"] : target.aboutStep ? [`step $` — const, line 798
-- `const sentList = [ target.context === "feedback" ? "the attempt you submitted, its grade and feedback" : "the question", ...(hasDraft && !dropDraft ? [target.workbenchSessionId ? "your steps, as you have them now" : "your draft, as it is now"] : []), ...(targ…` — const, line 803
-- `const panelHeader = panel ? ( <div style=` — const, line 810
-- `const earlierEntry = earlier.find((entry)` — const, line 859
-- `const askButton = ( <button type="button" aria-label=` — const, line 862
-- `const panelFoot = panel && variant === "docked" && !cold && earlier.length > 0 ? ( <div data-testid="ask-earlier" style=` — const, line 869
-- `const content = ( <>` — const, line 914
-- `const goal = question.trim()` — const, line 1262
-- `const goal = question.trim()` — const, line 1315
-- `const shell = !panel ? ( <div style=` — const, line 1373
-- `const dockedStyle: CSSProperties =` — const, line 1416
-- `const inlineStyle: CSSProperties =` — const, line 1427
-- `const backdropStyle: CSSProperties =` — const, line 1437
-- `const modalStyle: CSSProperties =` — const, line 1449
-- `const headerStyle: CSSProperties =` — const, line 1462
-- `const inputStyle: CSSProperties =` — const, line 1471
-- `const footerStyle: CSSProperties =` — const, line 1482
-- `const saveNoticeStyle: CSSProperties =` — const, line 1493
+- `async function readerThreadParent(extractionId: string, spanId: string, questionEventId?: string): Promise<string | null>` — function, line 58
+- `const history = (api as` — const, line 60
+- `const CONTEXT_PILL: Record<TutorQuestionContext, PillColor> =` — const, line 127
+- `interface ThreadEntry` — interface, line 134
+- `function restoredEntryFields(event: TutorQuestionEventDto): Partial<ThreadEntry>` — function, line 177
+- `const context = (event.sourceContext ??` — const, line 178
+- `const GAP_POLL_MS = 2000` — const, line 193
+- `const GAP_POLL_LIMIT = 45` — const, line 194
+- `const REVERSAL_LABEL: Record<LearnerTextGapReversal, string> =` — const, line 196
+- `interface SaveNotice` — interface, line 202
+- `function promotionChipLabel(promotion: QuestionPromotionDto): string` — function, line 208
+- `function promotionRequestLabel(request: QuestionPromotionRequestDto): string` — function, line 225
+- `function entityIdOf(target: AskTarget): string` — function, line 233
+- `const panelOn = algoConfig().ask !== null` — const, line 272
+- `const panel = panelOn && variant !== "modal"` — const, line 273
+- `const helpStyle = useStoredHelpStyle()` — const, line 274
+- `const bodyRef = useRef<HTMLDivElement | null>(null)` — const, line 299
+- `const inputRef = useRef<HTMLInputElement | null>(null)` — const, line 300
+- `const boxRef = useRef<HTMLTextAreaElement | null>(null)` — const, line 301
+- `const saveNoticeTimerRef = useRef<number | null>(null)` — const, line 302
+- `const promoteNoticeTimerRef = useRef<number | null>(null)` — const, line 303
+- `const routedCaptureRef = useRef<string | null>(null)` — const, line 304
+- `const captureNoteRef = useRef<string | null>(null)` — const, line 305
+- `const readerParentRef = useRef<string | null | undefined>(undefined)` — const, line 310
+- `const gapTimersRef = useRef<number[]>([])` — const, line 311
+- `const figures = usePanelFigures(panel ? target : null,` — const, line 314
+- `function setEntryGap(eventId: string, gap: LearnerTextGapViewDto | null)` — function, line 326
+- `function watchGap(eventId: string, queued: LearnerGapQueuedDto | undefined, attempt = 0)` — function, line 330
+- `const timer = window.setTimeout(async ()` — const, line 332
+- `const result = await api.getLearnerTextGap(` — const, line 334
+- `async function reverseGap(eventId: string, gapId: string, reversal: LearnerTextGapReversal)` — function, line 348
+- `const result = await api.reverseLearnerTextGap(` — const, line 350
+- `const open = target !== null` — const, line 358
+- `function clearSaveNoticeTimer()` — function, line 360
+- `function showSaveNotice(notice: SaveNotice)` — function, line 367
+- `function clearPromoteNoticeTimer()` — function, line 376
+- `function showPromoteNotice(notice: SaveNotice)` — function, line 383
+- `function saveNoteLabel(entry: ThreadEntry)` — function, line 392
+- `function canSaveNote(entry: ThreadEntry)` — function, line 398
+- `let cancelled = false` — let, line 404
+- `const entries: ThreadEntry[] = snapshot.events.map((event: TutorQuestionEventDto)` — const, line 451
+- `const onKey = (event: KeyboardEvent)` — const, line 526
+- `const focusOnLand = variant === "modal" ? thread.length : 0` — const, line 540
+- `const node = bodyRef.current` — const, line 546
+- `async function send(pinned?:` — function, line 552
+- `const text = (pinned?.text ?? question).trim()` — const, line 554
+- `let answer:` — let, line 577
+- `const readerAnswer = await api.readerAsk(` — const, line 598
+- `const input: AskTutorQuestionInput =` — const, line 620
+- `const draft = target.readDraft?.() ?? target.workMd ?? ""` — const, line 657
+- `const tutorAnswer = await api.askTutorQuestion(input)` — const, line 664
+- `const commandError = error as CommandError` — const, line 715
+- `async function rate(eventId: string, useful: boolean)` — function, line 730
+- `async function saveAsNote(eventId: string)` — function, line 741
+- `const result = await api.saveTutorAnswerNote(eventId)` — const, line 744
+- `const noteName = result.noteId ? ` $` — const, line 750
+- `async function promote(eventId: string, intent: PromotionIntent)` — function, line 762
+- `const result = await api.promoteTutorQuestion(eventId, intent)` — const, line 766
+- `const cold = Boolean(target.coldCheck) || serverCold` — const, line 787
+- `function inlineShows(entry: ThreadEntry): boolean` — function, line 791
+- `const hasDraft = target.context === "practice" && Boolean((target.readDraft?.() ?? target.workMd ?? "").trim())` — const, line 798
+- `const aboutChips: string[] = target.context === "feedback" ? ["your attempt", "its feedback"] : target.aboutStep ? [`step $` — const, line 799
+- `const sentList = [ target.context === "feedback" ? "the attempt you submitted, its grade and feedback" : "the question", ...(hasDraft && !dropDraft ? [target.workbenchSessionId ? "your steps, as you have them now" : "your draft, as it is now"] : []), ...(targ…` — const, line 804
+- `const panelHeader = panel ? ( <div style=` — const, line 811
+- `const earlierEntry = earlier.find((entry)` — const, line 860
+- `const askButton = ( <button type="button" aria-label=` — const, line 863
+- `const panelFoot = panel && variant === "docked" && !cold && earlier.length > 0 ? ( <div data-testid="ask-earlier" style=` — const, line 870
+- `const content = ( <>` — const, line 915
+- `const goal = question.trim()` — const, line 1269
+- `const goal = question.trim()` — const, line 1322
+- `const shell = !panel ? ( <div style=` — const, line 1380
+- `const dockedStyle: CSSProperties =` — const, line 1426
+- `const inlineStyle: CSSProperties =` — const, line 1437
+- `const backdropStyle: CSSProperties =` — const, line 1447
+- `const modalStyle: CSSProperties =` — const, line 1459
+- `const headerStyle: CSSProperties =` — const, line 1472
+- `const inputStyle: CSSProperties =` — const, line 1481
+- `const footerStyle: CSSProperties =` — const, line 1492
+- `const saveNoticeStyle: CSSProperties =` — const, line 1503
 
 ## Who imports or calls it
 
@@ -162,6 +162,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/api/client|src/api/client.ts]] — import-or-re-export; imports `api`
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `AnswerMode`, `AskTutorQuestionInput`, `AttemptProgress`, `CommandError`, `EarlierThreadDto`, `LearnerGapQueuedDto`, `LearnerTextGapReversal`, `LearnerTextGapViewDto`, `PracticeRequestDto`, `PromotionIntent`, `QuestionPromotionDto`, `QuestionPromotionRequestDto`, `SourceToolRequestDto`, `SuggestedLearningObjectDto`, `TutorCitationDto`, `TutorQuestionContext`, `TutorQuestionEventDto`
 - [[Reference/Desktop/TypeScript/app/algoConfig|src/app/algoConfig.ts]] — import-or-re-export; imports `algoConfig`
+- [[Reference/Desktop/TypeScript/app/keyScope|src/app/keyScope.ts]] — import-or-re-export; imports `keyScope`
 - [[Reference/Desktop/TypeScript/app/keymap|src/app/keymap.ts]] — import-or-re-export; imports `screenLeavesKey`
 - [[Reference/Desktop/TypeScript/components/OpenInSource|src/components/OpenInSource.tsx]] — import-or-re-export; imports `OpenInSource`
 - [[Reference/Desktop/TypeScript/components/SourceOffers|src/components/SourceOffers.tsx]] — import-or-re-export; imports `SourceOffers`

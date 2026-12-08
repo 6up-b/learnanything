@@ -1,0 +1,74 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric,calc}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=teal!60!black,urlcolor=blue!60!black]{hyperref}
+
+% Formatting helpers
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\UrlFont}{\ttfamily\small}
+\newcommand{\code}[1]{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}
+\newcommand{\algtag}[1]{\texttt{\small #1}}
+\DeclareMathOperator{\logit}{logit}
+\DeclareMathOperator{\clip}{clip}
+\DeclareMathOperator{\clamp}{clamp}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\E}{\mathbb{E}}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\EIG}{EIG}
+\DeclareMathOperator{\EVSI}{EVSI}
+\DeclareMathOperator{\RRF}{RRF}
+\DeclareMathOperator{\AR}{AR}
+\DeclareMathOperator{\Ind}{\mathbb{I}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+
+\title{\textbf{Mathematical Modelling in LearnLoop}\\
+\large An As-Built Technical Specification at Algorithm Tag \algtag{mvp-0.87}}
+\author{LearnLoop Documentation (Refactor Step Z1)}
+\date{As-built code reference: \algtag{mvp-0.87} (supported floor \algtag{mvp-0.58})}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+LearnLoop is a local-first adaptive learning system built around an append-only observation ledger, versioned deterministic projections, and logged experimental randomization. Rather than collapsing learner state into a single mastery scalar, the implemented system maintains distinct, firewall-separated probabilistic models for item-level forgetting (a modified FSRS-6 variant with optional personal weight fitting), per-learning-object prediction calibration (a linearized 2PL extended Kalman filter), canonical facet-by-capability evidence and goal certification (Beta-mass projections with surface-group independence discounting and embedded-credit caps), hierarchical adaptive difficulty (assumed-density filtering over a 36-point hyperparameter grid, of which the default configuration uses the 3 uncoupled points, with banded selection and anytime-valid monitoring), a long-horizon daily-plan router objective (common-random-number Monte Carlo rollouts, policy mixture with posterior-matching weights, experimental stop/probe/check coins, Anderson--Rubin return-slope estimation, and fitted Q-evaluation residual correction), causal failure diagnosis (Bayesian hypothesis episodes, robust Dirichlet ensemble composition, and value-of-information stopping), learned lesson-check evidence weights, and auxiliary live models (Decider reveal adjudication, placement, figure pre-building, and adaptive hint selection). This paper documents every mathematical model \emph{as built} in the Python source tree at algorithm tag \algtag{mvp-0.87}, recording exact equations, parameter constants, priors, seeding and propensity schemes, persistence and replay semantics, and known limitations admitted by the implementation. Every numbered equation and stated rule is indexed to its implementing file and function in \code{docs/paper/CLAIMS.md}.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\input{sections/01_overview}
+\input{sections/02_evidence_and_eligibility}
+\input{sections/03_memory_and_scheduling}
+\input{sections/04_mastery_facets_certification}
+\input{sections/05_adaptive_difficulty}
+\input{sections/06_router_objective}
+\input{sections/07_diagnosis_probes_voi}
+\input{sections/08_lessons_placement_auxiliary}
+\input{sections/09_offline_retired_limitations}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
