@@ -87,30 +87,34 @@ export function IntentBox({ box }: { box: IntentBoxController }) {
   );
 }
 
+// The palette as a context menu (owner, Dec 7: "tabular like right click"):
+// one column of full-width rows under each intention's header, separated by
+// rules, the row under the pointer or the keys lit (app.css `.ll-intent-menu`).
+// ↑↓ move row by row, ←→ jump to the previous or next intention.
 function IntentPalette({ box }: { box: IntentBoxController }) {
   const words = box.text.trim();
   return (
-    <div role="group" aria-label={INTENT_COPY.paletteLabel} style={{ display: "flex", flexDirection: "column", gap: 4, borderTop: `1px solid ${COLOR.border}`, paddingTop: 4 }}>
-      {box.groups.map((group) => (
-        <div key={group.group} style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
-          <h3 style={{ margin: 0, minWidth: 92, fontFamily: FONT_MONO, fontSize: 9, letterSpacing: "0.12em", color: COLOR.textDim, fontWeight: 400, textTransform: "none" }}>
-            {group.label}
-          </h3>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 10px" }}>
+    <div role="group" aria-label={INTENT_COPY.paletteLabel} className="ll-intent-menu">
+      <div className="ll-intent-menu-rows ll-scroll">
+        {box.groups.map((group, index) => (
+          <div key={group.group} className="ll-intent-menu-group" data-intent-group={index}>
+            {index > 0 ? <div className="ll-intent-menu-sep" aria-hidden="true" /> : null}
+            <h3>{group.label}</h3>
             {group.actions.map((action: ReaderIntentActionDto) => (
-              <button key={action.id} type="button" data-intent-action={action.id} onClick={() => box.pick(action)} style={linkStyle}>
+              <button key={action.id} type="button" className="ll-intent-menu-row" data-intent-action={action.id}
+                data-intent-group={index} onClick={() => box.pick(action)}>
                 {action.label}
               </button>
             ))}
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
       {words ? (
-        <MeaningLabel style={{ fontSize: 10 }}>
+        <MeaningLabel style={{ fontSize: 10, padding: "0 4px" }}>
           {onlyNamesAnAction(words, box.groups) ? INTENT_COPY.findsOnly(words) : INTENT_COPY.keptAsNote}
         </MeaningLabel>
       ) : null}
-      <MeaningLabel style={{ fontSize: 10 }}>{INTENT_COPY.paletteKeys}</MeaningLabel>
+      <MeaningLabel style={{ fontSize: 10, padding: "0 4px" }}>{INTENT_COPY.paletteKeys}</MeaningLabel>
     </div>
   );
 }

@@ -362,8 +362,17 @@ export function useIntentBox(args: UseIntentBoxArgs) {
           event.preventDefault();
           event.stopPropagation();
           const at = onPaletteButton ? buttons.indexOf(event.target as HTMLButtonElement) : -1;
-          const step = event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : -1;
-          buttons[(at + step + buttons.length) % buttons.length].focus({ preventScroll: true });
+          const forward = event.key === "ArrowDown" || event.key === "ArrowRight";
+          let next = (at + (forward ? 1 : -1) + buttons.length) % buttons.length;
+          if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && at >= 0) {
+            // ←→ jump a whole intention (the menu's sections): the first row of the next or previous one.
+            const groupOf = (button: HTMLButtonElement) => button.dataset.intentGroup ?? "";
+            const here = groupOf(buttons[at]);
+            const firsts = buttons.filter((button, index) => index === 0 || groupOf(buttons[index - 1]) !== groupOf(button));
+            const mine = firsts.findIndex((button) => groupOf(button) === here);
+            next = buttons.indexOf(firsts[(mine + (forward ? 1 : -1) + firsts.length) % firsts.length]);
+          }
+          buttons[next].focus({ preventScroll: true });
         }
         return;
       }
