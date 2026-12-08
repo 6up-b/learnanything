@@ -28,6 +28,7 @@ import { notifyQueueChanged } from "../queueEvents";
 import { suggestionLine } from "./askSuggestions";
 import { SourceOffers } from "./SourceOffers";
 import { screenLeavesKey } from "../app/keymap";
+import { keyScope } from "../app/keyScope";
 import { algoConfig } from "../app/algoConfig";
 import {
   ANSWER_MODE_LABEL,
@@ -1250,7 +1251,13 @@ export function AskOverlay({
             ref={boxRef}
             value={question}
             rows={Math.min(6, Math.max(1, question.split("\n").length))}
-            disabled={pending || limitReached}
+            // Owner bug (Dec 7): read-only, never disabled, while the tutor
+            // writes. A disabled box drops the focus to the page, and the next
+            // key the learner types (↵, n, b…) runs the screen's shortcuts
+            // beside the panel: on feedback, Next to Today. send() already
+            // refuses while pending or capped.
+            readOnly={pending || limitReached}
+            aria-disabled={pending || limitReached}
             onChange={(event) => setQuestion(event.target.value)}
             onKeyDown={(event) => {
               if (event.key !== "Enter") return;
@@ -1381,6 +1388,9 @@ export function AskOverlay({
       role="region"
       aria-label={variant === "inline" ? (target.aboutStep ? `ask about step ${target.aboutStep}` : "ask about this problem") : "ask"}
       data-testid={`ask-panel-${variant}`}
+      // The panel's controls are its own, not the screen's beside it: ↵ on
+      // one of its buttons never also runs the screen's ↵ (app/keymap.ts).
+      {...keyScope("ask")}
       onKeyDown={(event) => {
         // Esc closes the panel and returns focus to where it was (§7.1).
         if (event.key === "Escape") {

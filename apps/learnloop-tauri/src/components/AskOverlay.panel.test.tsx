@@ -4,6 +4,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { setAlgoConfig } from "../app/algoConfig";
+import { screenLeavesKey } from "../app/keymap";
 import { AskOverlay, type AskTarget } from "./AskOverlay";
 import { ASK_COPY } from "./askPanel";
 
@@ -302,6 +303,47 @@ it("F8: no request bound (remaining null) never shows the capped state", async (
   await openDocked();
   await send();
   const box = screen.getByLabelText("ask in your words") as HTMLTextAreaElement;
-  await waitFor(() => expect(box.disabled).toBe(false));
+  await waitFor(() => expect(box.readOnly).toBe(false));
+  expect(box.disabled).toBe(false);
   expect(box.placeholder).toBe(ASK_COPY.placeholder);
+});
+
+// Owner bug (Dec 7): asking from feedback's docked panel took the learner to
+// Today. A disabled box drops the focus to the page while the tutor writes, so
+// the next key typed ran feedback's own shortcuts (↵ and n are Next).
+it("the box keeps the focus while the tutor writes: read-only, never disabled", async () => {
+  let land: (value: unknown) => void = () => undefined;
+  api.askTutorQuestion.mockImplementation(() => new Promise((done) => { land = done; }));
+  await openDocked({ context: "feedback", attemptId: "att_1", sessionId: "s1" });
+  const box = screen.getByLabelText("ask in your words") as HTMLTextAreaElement;
+  box.focus();
+  await send("Why is it 1/5?");
+  expect(box.placeholder).toBe("looking in your books… then writing");
+  expect(box.disabled).toBe(false);
+  expect(box.readOnly).toBe(true);
+  expect(box.getAttribute("aria-disabled")).toBe("true");
+  expect(document.activeElement).toBe(box);
+  land(answer());
+  await waitFor(() => expect(box.readOnly).toBe(false));
+  expect(document.activeElement).toBe(box);
+});
+
+it("a key on one of the panel's own controls is not the screen's beside it", async () => {
+  const screenEnter = vi.fn();
+  // A screen's window listener, as FeedbackScreen's: ↵ is its Next.
+  const onKey = (event: KeyboardEvent) => {
+    if (screenLeavesKey(event)) return;
+    if (event.key === "Enter") screenEnter();
+  };
+  window.addEventListener("keydown", onKey);
+  try {
+    const panel = await openDocked({ context: "feedback", attemptId: "att_1", sessionId: "s1" });
+    fireEvent.keyDown(within(panel).getByText("change"), { key: "Enter" });
+    expect(screenEnter).not.toHaveBeenCalled();
+    // The page itself is still the screen's.
+    fireEvent.keyDown(document.body, { key: "Enter" });
+    expect(screenEnter).toHaveBeenCalledOnce();
+  } finally {
+    window.removeEventListener("keydown", onKey);
+  }
 });
