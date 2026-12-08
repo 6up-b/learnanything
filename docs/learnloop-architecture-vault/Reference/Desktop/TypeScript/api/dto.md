@@ -1232,6 +1232,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/feedback/HypothesisMarks|src/screens/feedback/HypothesisMarks.tsx]] — import-or-re-export: `HypothesisMark`, `HypothesisMarksDto`; references `HypothesisMark`, `HypothesisMarksDto`
 - [[Reference/Desktop/TypeScript/screens/knowledgeNeighbors|src/screens/knowledgeNeighbors.ts]] — import-or-re-export: `KnowledgeItemTextNeighbors`, `KnowledgeMapPoint`; references `KnowledgeItemTextNeighbors`, `KnowledgeMapPoint`
 - [[Reference/Desktop/TypeScript/screens/lessonActivity|src/screens/lessonActivity.ts]] — import-or-re-export: `LessonActivityIntervalDto`; references `LessonActivityIntervalDto`
+- [[Reference/Desktop/TypeScript/screens/lessonRecovery|src/screens/lessonRecovery.ts]] — import-or-re-export: `LessonTurnInput`, `LessonViewDto`; references `LessonTurnInput`, `LessonViewDto`
 - [[Reference/Desktop/TypeScript/screens/lessons/LessonsPage|src/screens/lessons/LessonsPage.tsx]] — import-or-re-export: `LessonLaterCheckDto`, `LessonSummaryDto`, `OpenLessonDto`; references `LessonLaterCheckDto`, `LessonSummaryDto`, `OpenLessonDto`
 - [[Reference/Desktop/TypeScript/screens/lessons/lessonWords|src/screens/lessons/lessonWords.ts]] — import-or-re-export: `LessonStepDto`; references `LessonStepDto`
 - [[Reference/Desktop/TypeScript/screens/practice/DifficultyRatingTap|src/screens/practice/DifficultyRatingTap.tsx]] — import-or-re-export: `DifficultyRating`; references `DifficultyRating`

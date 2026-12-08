@@ -202,6 +202,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls1_3_a_close_by_another_process_during_the_recap_is_not_closed_twice`
   - `test_ls1_3_a_partial_receipt_committed_during_the_recap_is_not_committed_again`
   - `test_ls1_3_a_question_made_ready_during_the_recap_is_retired_once`
+  - `test_ls1_3_an_answer_saved_by_another_process_during_the_recap_is_kept_unassessed`
   - `test_ls1_4_a_busy_usage_append_raises_the_teachers_failure`
 - [tests/test_reveal_verdict_knowledge.py](../../../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
 - [tests/test_te3a_lesson_opportunity.py](../../../../../../../tests/test_te3a_lesson_opportunity.py) — direct import
