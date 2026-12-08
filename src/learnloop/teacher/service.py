@@ -52,6 +52,7 @@ pedagogy.
 from __future__ import annotations
 
 import json
+import logging
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import ExitStack, contextmanager
@@ -96,6 +97,8 @@ from learnloop.teacher.contracts import (
     TeacherTurnV1,
 )
 from learnloop.teacher.doctrines import DOCTRINE_VERSION, doctrine_identity, doctrine_text
+
+LOG = logging.getLogger(__name__)
 
 #: Consecutive refused turns that close a lesson (keep: a contract guardrail, spec §18.4).
 MAX_CONTRACT_FAILURES = 3
@@ -755,9 +758,11 @@ def _save_submission(repository: Any, state: LessonState, ref: str, record: Mapp
     current = submission(repository, state, ref)
     if current == dict(record):
         return
-    if current is not None:
-        repository.discard_model_checkpoint(_submission_key(state, ref))
-    repository.save_model_checkpoint(_submission_key(state, ref), purpose=SUBMISSION_PURPOSE, result=dict(record))
+    if current is None:
+        repository.save_model_checkpoint(_submission_key(state, ref), purpose=SUBMISSION_PURPOSE, result=dict(record))
+        return
+    # An edited answer replaces the saved one in one transaction: never a moment with neither saved.
+    repository.replace_model_checkpoint(_submission_key(state, ref), purpose=SUBMISSION_PURPOSE, result=dict(record))
 
 
 def _shown_submission(repository: Any, state: LessonState, ref: str) -> dict[str, Any] | None:
@@ -1675,21 +1680,42 @@ def _teach(vault: Any, repository: Any, state: LessonState, *, clients: Clients,
            clock: Clock | None, closing: str | None = None, followup: bool = False,
            results: Sequence[Mapping[str, Any]] = ()) -> dict[str, Any]:
     outcome = _Outcome()
+    failure: BaseException | None = None
     try:
-        _teach_loop(vault, repository, state, client=client, help_reply=help_reply, clock=clock, closing=closing,
-                    outcome=outcome, followup=followup, followup_results=results, builder=clients.figures, resolver=clients.resolver)
-    except Exception as exc:
-        if not _refused_by_budget(state, exc):
-            raise
-        # The lesson's envelope refused the next request (§17): the lesson closes with ``budget``.
-        _record_budget_close(repository, state, exc)
-        _close(vault, repository, state, reason="budget", recap=None, clock=clock, outcome=outcome)
-        _budget_notice(state, outcome)
+        try:
+            _teach_loop(vault, repository, state, client=client, help_reply=help_reply, clock=clock, closing=closing,
+                        outcome=outcome, followup=followup, followup_results=results, builder=clients.figures,
+                        resolver=clients.resolver)
+        except Exception as exc:
+            if not _refused_by_budget(state, exc):
+                raise
+            # The lesson's envelope refused the next request (§17): the lesson closes with ``budget``.
+            _record_budget_close(repository, state, exc)
+            _close(vault, repository, state, reason="budget", recap=None, clock=clock, outcome=outcome)
+            _budget_notice(state, outcome)
+    except BaseException as exc:
+        failure = exc  # what the learner is told; the usage row below never replaces it
+        raise
     finally:
         if outcome.usage["calls"]:
-            _append(repository, state, actor="code", action="usage", payload={"usage": dict(outcome.usage)},
-                    clock=clock)
+            _append_usage(repository, state, outcome, clock=clock, failure=failure)
     return view(vault, repository, state.lesson_id, outcome=outcome, clock=clock)
+
+
+def _append_usage(repository: Any, state: LessonState, outcome: "_Outcome", *, clock: Clock | None,
+                  failure: BaseException | None) -> None:
+    """The action's ``usage`` row. When the action is already failing (``failure``), a failure to record it (a busy
+    database) is chained onto that failure as a note and logged, never raised in its place: the learner is told why the
+    action failed, not that its bookkeeping did."""
+
+    try:
+        _append(repository, state, actor="code", action="usage", payload={"usage": dict(outcome.usage)}, clock=clock)
+    except Exception as cleanup:
+        if failure is None:
+            raise
+        LOG.warning("lesson %s: recording this action's usage failed after the action failed", state.lesson_id,
+                    exc_info=cleanup)
+        failure.add_note(f"recording this action's usage also failed: {type(cleanup).__name__}: {cleanup}")
 
 
 def _teach_loop(vault: Any, repository: Any, state: LessonState, *, client: Any, help_reply: bool,
@@ -2781,20 +2807,25 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
 
     if state.closed:
         return
-    loaded = load_vault(vault.root) if any(i not in vault.practice_items for i in state.minted.values()) else vault
-    with repository.connection() as connection:
-        rows = store.checks(connection, state.lesson_id)
-    landed = landed_nodes(state, rows)
-    lesson_items_by_lo, forecast_items = _check_items(rows)
-    shown = D.shown_vault_items(loaded, displayed_texts(state, extra=[recap] if recap else []))
-    delayed_checks: list[dict[str, Any]] = []
-    warnings: list[str] = []
-    now = utc_now_iso(clock)
-    # TE8a: the checks the lesson's partial receipts committed are its own already; the close re-lists them (marked
-    # with their partial receipt) and commits only the nodes finished since, plus the lesson's one transfer check.
-    committed_before = state.partial_checks()
     kept_answers: list[str] = []
     with repository.atomic():
+        # Everything the close decides on is read under its own write lock: another process may have closed the
+        # lesson, written a partial receipt or made a quick question ready since this action read the lesson.
+        _reread_ledger(repository, state)
+        if state.closed:
+            return
+        loaded = load_vault(vault.root) if any(i not in vault.practice_items for i in state.minted.values()) else vault
+        rows = state.checks
+        landed = landed_nodes(state, rows)
+        lesson_items_by_lo, forecast_items = _check_items(rows)
+        shown = D.shown_vault_items(loaded, displayed_texts(state, extra=[recap] if recap else []))
+        delayed_checks: list[dict[str, Any]] = []
+        warnings: list[str] = []
+        now = utc_now_iso(clock)
+        # TE8a: the checks the lesson's partial receipts committed are its own already; the close re-lists them
+        # (marked with their partial receipt) and commits only the nodes finished since, plus the lesson's one
+        # transfer check.
+        committed_before = state.partial_checks()
         if _closed_by_learner(state, reason):
             # UX-115: an answer saved but ungraded is kept, unassessed, before the close's checks and receipt (the
             # budget close's order).
@@ -2840,6 +2871,17 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
     state.lesson["closed_at"], state.lesson["close_reason"] = now, reason
     outcome.shown.append({"kind": "close", "reason": reason, "recap": recap,
                           "delayed_checks": [c for c in delayed_checks if c.get("commitment_id")]})
+
+
+def _reread_ledger(repository: Any, state: LessonState) -> None:
+    """Refresh ``state``'s recorded parts (the lesson row, its turns, checks, plans, partial receipts and what they
+    imply) from the ledger as it stands now, on the caller's connection (inside its transaction, the caller's own
+    writes included). What only this action holds in memory (its spend gate, open check or prediction) is kept."""
+
+    fresh = load_state(repository, state.lesson_id)
+    state.lesson, state.turns, state.checks, state.plans = fresh.lesson, fresh.turns, fresh.checks, fresh.plans
+    state.partials, state.minted, state.landed, state.forecasts = (fresh.partials, fresh.minted, fresh.landed,
+                                                                   fresh.forecasts)
 
 
 def _with_taught_again(state: LessonState, rows: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
