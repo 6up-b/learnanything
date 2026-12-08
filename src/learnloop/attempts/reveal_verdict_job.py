@@ -27,13 +27,14 @@ from __future__ import annotations
 
 import json
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from contextlib import closing
 from typing import Any
 
 from learnloop.ai.execution import content_key
 from learnloop.algorithm_versions import reveal_verdicts_judged
 from learnloop.attempts import reveal_judgment as RJ
+from learnloop.attempts.reveal_decisions import recorded_primed_by
 from learnloop.clock import Clock, utc_now_iso
 from learnloop.db.stores import reveal_verdicts as store
 from learnloop.db.stores.judgment_claims import CLAIMED, claim_work, complete_claim, holds_claim, release_claim
@@ -313,24 +314,49 @@ def sweep(vault: Any, repository: Any, *, envelope: Any, client_factory: Callabl
     return stored
 
 
+#: The pending read, statement by statement (:func:`pending_read_statements` hands them to a plan check). Candidates
+#: come from the item's own question rows (its index), never from every recorded input; each candidate's judgment
+#: input and verdict are looked up by their full identity (their unique indexes); the instant it was shown is its
+#: ``tutor_answer`` row's, searched by item and a time range bounded below by when the question was asked.
+_CANDIDATES_SQL = ("SELECT id, created_at, answered_at FROM question_events WHERE practice_item_id = ? "
+                   "AND answer_status = 'answered' AND created_at <= ?")
+_INPUT_SQL = (f"SELECT input_json FROM {store.INPUTS} WHERE display_kind = ? AND display_id = ? "
+              "AND practice_item_id = ?")
+_VERDICT_SQL = (f"SELECT 1 FROM {store.TABLE} WHERE display_kind = ? AND display_id = ? AND practice_item_id = ?")
+_SHOWN_AT_SQL = ("SELECT MIN(created_at) FROM reveal_events WHERE practice_item_id = ? AND created_at >= ? "
+                 "AND created_at <= ? AND question_event_id = ? AND source_kind = 'tutor_answer'")
+
+
+def pending_read_statements(practice_item_id: str, *, until: str) -> list[tuple[str, list[Any]]]:
+    """Every statement the pending read runs, with representative parameters (for a query-plan check)."""
+
+    return [
+        (_CANDIDATES_SQL, [practice_item_id, until]),
+        (_INPUT_SQL, [DISPLAY_KIND, "qe", practice_item_id]),
+        (_VERDICT_SQL, [DISPLAY_KIND, "qe", practice_item_id]),
+        (_SHOWN_AT_SQL, [practice_item_id, until, until, "qe"]),
+    ]
+
+
 def _unjudged_between(connection: Any, *, practice_item_id: str, since: str | None,
                       until: str) -> list[dict[str, Any]]:
     """The displays of the item shown in ``(since, until]`` whose judgment input was recorded and that have no verdict
-    yet, with the instant each was shown (as :func:`open_displays` places it) and its recorded input. A display with no
-    recorded input (shown before the tag) is never judged on less, so it is not pending: the count decides it."""
+    yet, with the instant each was shown (as :func:`open_displays` places it) and its recorded input, oldest first. A
+    display with no recorded input (shown before the tag) is never judged on less, so it is not pending: the count
+    decides it."""
 
-    shown_at = ("COALESCE((SELECT MIN(r.created_at) FROM reveal_events r WHERE r.question_event_id = i.display_id "
-                "AND r.practice_item_id = i.practice_item_id AND r.source_kind = 'tutor_answer'), "
-                "q.answered_at, q.created_at)")
-    window = " AND shown_at > ?" if since is not None else ""
-    rows = connection.execute(
-        f"SELECT * FROM (SELECT i.display_id, i.input_json, {shown_at} AS shown_at FROM {store.INPUTS} i "
-        "JOIN question_events q ON q.id = i.display_id WHERE i.display_kind = ? AND i.practice_item_id = ? "
-        f"AND NOT EXISTS (SELECT 1 FROM {store.TABLE} v WHERE v.display_kind = i.display_kind "
-        "AND v.display_id = i.display_id AND v.practice_item_id = i.practice_item_id)) "
-        f"WHERE shown_at <= ?{window} ORDER BY shown_at, display_id",
-        [DISPLAY_KIND, practice_item_id, until, *([since] if since is not None else [])]).fetchall()
-    return [{"display_id": str(row[0]), "input": json.loads(row[1]), "displayed_at": str(row[2])} for row in rows]
+    pending = []
+    for event_id, created_at, answered_at in connection.execute(_CANDIDATES_SQL, (practice_item_id, until)).fetchall():
+        identity = (DISPLAY_KIND, str(event_id), practice_item_id)
+        recorded = connection.execute(_INPUT_SQL, identity).fetchone()
+        if recorded is None or connection.execute(_VERDICT_SQL, identity).fetchone() is not None:
+            continue
+        row = connection.execute(_SHOWN_AT_SQL, (practice_item_id, str(created_at), until, str(event_id))).fetchone()
+        shown_at = str(row[0] if row and row[0] else answered_at or created_at)
+        if shown_at > until or (since is not None and shown_at <= since):
+            continue
+        pending.append({"display_id": str(event_id), "input": json.loads(recorded[0]), "displayed_at": shown_at})
+    return sorted(pending, key=lambda display: (display["displayed_at"], display["display_id"]))
 
 
 def _shown_length(recorded: dict[str, Any] | None) -> int | None:
@@ -339,19 +365,27 @@ def _shown_length(recorded: dict[str, Any] | None) -> int | None:
     return len(str(recorded.get("shown") or "")) if recorded is not None else None
 
 
-def help_reveals(repository: Any, attempt: dict[str, Any]) -> list[dict[str, Any]]:
-    """What each tutor reply shown in an attempt's window (after the item's previous attempt, up to the attempt) was
-    judged to show, for its feedback, oldest first: each display's status, whether it gave the answer away, and per
-    criterion its judgment with the quote that proves it. ``in_force_at_submit``: the submission knew the verdict (its
-    sequence at or below the attempt's watermark); ``arrived_after_submit``: it came later and changed nothing about how
-    this answer was counted. A display whose input was recorded and that has no verdict yet is listed as ``pending``
-    (the count decided for it). ``key_stated``: its shown text states the key exactly, so its own rows decide whatever
-    the verdict says; ``shown_length``: the length of the shown text the quotes' offsets index (None: none recorded)."""
+def _matches_graded(criterion_id: str, recorded: dict[str, Any] | None, graded: dict[str, str]) -> bool:
+    """Whether a judged criterion is the one the grade stands on: the same id with the same wording in the judgment's
+    recorded input and in the graded contract."""
 
+    judged = {str(cid): str(text) for cid, text in (recorded or {}).get("criteria") or ()}
+    return criterion_id in judged and criterion_id in graded and judged[criterion_id] == graded[criterion_id]
+
+
+def _window(repository: Any, attempt: dict[str, Any]) -> tuple[str, str, str | None]:
     submitted_at, item_id = str(attempt["created_at"]), str(attempt["practice_item_id"])
     earlier = [row for row in repository.list_recent_attempts_by_practice_item(item_id, limit=5, until=submitted_at)
                if str(row["id"]) != str(attempt["id"])]
-    since = str(earlier[0]["created_at"]) if earlier else None
+    return item_id, submitted_at, (str(earlier[0]["created_at"]) if earlier else None)
+
+
+def _entries(repository: Any, attempt: dict[str, Any],
+             graded_criteria: list[dict[str, Any]] | None) -> tuple[list[dict[str, Any]], bool]:
+    """The feedback entries of :func:`help_reveals`, and whether any display in the window had a judgment input. With
+    none, the entries are exactly stage 1a's (its keys, in the verdicts' order): nothing recorded adds to them."""
+
+    item_id, submitted_at, since = _window(repository, attempt)
     with repository.connection() as connection:
         rows = store.verdicts_between(connection, practice_item_id=item_id, since=since, until=submitted_at)
         watermark = store.watermark_of(connection, "attempt", str(attempt["id"])) or 0
@@ -359,28 +393,66 @@ def help_reveals(repository: Any, attempt: dict[str, Any]) -> list[dict[str, Any
                                                              display_id=str(row["display_id"]),
                                                              practice_item_id=item_id) for row in rows}
         pending = _unjudged_between(connection, practice_item_id=item_id, since=since, until=submitted_at)
+    any_input = bool(pending) or any(found is not None for found in recorded.values())
+    graded = (None if graded_criteria is None else
+              {str(row.get("criterion_id")): str(row.get("description")) for row in graded_criteria})
     shown = []
     for row in rows:
         ok = row["status"] == RJ.OK
         known = int(row["seq"]) <= watermark
         found = recorded.get(str(row["display_id"]))
-        shown.append({
+        payload = found["input"] if found is not None else None
+        criteria = [{key: entry.get(key) for key in ("criterion_id", "revealed", "quote", "start", "end")
+                     if key in entry} for entry in store.decoded_criteria(row)] if ok else []
+        entry = {
             "display_id": row["display_id"], "displayed_at": row["displayed_at"], "status": row["status"],
-            "gave_away_answer": bool(row["gave_away_answer"]) if ok else None,
-            "criteria": [{key: entry.get(key) for key in ("criterion_id", "revealed", "quote", "start", "end")
-                          if key in entry} for entry in store.decoded_criteria(row)] if ok else [],
+            "gave_away_answer": bool(row["gave_away_answer"]) if ok else None, "criteria": criteria,
             "in_force_at_submit": ok and known,
             "arrived_after_submit": not known,
-            "key_stated": bool(row["key_stated"]),
-            "shown_length": _shown_length(found["input"] if found is not None else None),
-        })
+        }
+        if any_input:
+            entry.update(key_stated=bool(row["key_stated"]), shown_length=_shown_length(payload),
+                         matching_criteria=None if graded is None else [
+                             str(criterion.get("criterion_id")) for criterion in criteria
+                             if _matches_graded(str(criterion.get("criterion_id")), payload, graded)])
+        shown.append(entry)
+    if not any_input:
+        return shown, False
     for display in pending:
         shown.append({
             "display_id": display["display_id"], "displayed_at": display["displayed_at"], "status": PENDING,
             "gave_away_answer": None, "criteria": [], "in_force_at_submit": False, "arrived_after_submit": False,
             "key_stated": bool(display["input"].get("key_stated")), "shown_length": _shown_length(display["input"]),
         })
-    return sorted(shown, key=lambda entry: (str(entry["displayed_at"]), str(entry["display_id"])))
+    return sorted(shown, key=lambda entry: (str(entry["displayed_at"]), str(entry["display_id"]))), True
+
+
+def help_reveals(repository: Any, attempt: dict[str, Any],
+                 graded_criteria: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """What each tutor reply shown in an attempt's window (after the item's previous attempt, up to the attempt) was
+    judged to show, for its feedback, oldest first: each display's status, whether it gave the answer away, and per
+    criterion its judgment with the quote that proves it. ``in_force_at_submit``: the submission knew the verdict (its
+    sequence at or below the attempt's watermark); ``arrived_after_submit``: it came later and changed nothing about how
+    this answer was counted. Where the window holds a judgment input: a display not judged yet is listed as
+    ``pending`` (the count read it); ``key_stated`` (its shown text was counted as stating the key, so its own rows
+    decide whatever the verdict says); ``shown_length`` (the length of the shown text the quotes' offsets index);
+    ``matching_criteria`` (the ids of the judged criteria that are the graded ones, by id and wording; None: the grade's
+    version is unrecorded, so nothing can be matched)."""
+
+    return _entries(repository, attempt, graded_criteria)[0]
+
+
+def feedback_fields(repository: Any, attempt: dict[str, Any], *, debug_payload: Mapping[str, Any],
+                    graded_criteria: list[dict[str, Any]] | None) -> dict[str, Any]:
+    """What feedback carries at the tag about tutor help: ``help_reveals``, and ``reveal_primed_by`` (what made the
+    answer practice with help: the verdict, the count, or nothing) only when the window held a judgment input, so an
+    attempt with none serializes exactly as before."""
+
+    entries, any_input = _entries(repository, attempt, graded_criteria)
+    fields: dict[str, Any] = {"help_reveals": entries}
+    if any_input:
+        fields["reveal_primed_by"] = recorded_primed_by(debug_payload)
+    return fields
 
 
 __all__ = [
@@ -390,9 +462,11 @@ __all__ = [
     "NO_INPUT",
     "PENDING",
     "SpendDeferred",
+    "feedback_fields",
     "help_reveals",
     "judge_display",
     "judged_here",
     "open_displays",
+    "pending_read_statements",
     "sweep",
 ]

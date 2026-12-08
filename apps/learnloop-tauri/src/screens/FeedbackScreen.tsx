@@ -2699,6 +2699,7 @@ export function FeedbackScreen({
             recordAnswerDisplay={api.recordAnswerDisplay}
             // FG1 §6.0: held means off screen, with no display row.
             answerCovered={answerCovered || followup?.held === true}
+            followupHeld={followup?.held === true}
             teach={teach}
           />
           {/* WB3 DA7 & DA8: Optional post-grading friction chips + collapsed motivation anchor. */}

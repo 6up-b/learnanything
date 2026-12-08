@@ -140,7 +140,8 @@ def test_what_made_the_attempt_practice_with_help_is_named(tmp_path):
     assert second["primed"] == 1 and _feedback(vault, repository, second["id"])["revealPrimedBy"] == "count"
 
     third, _debug = submit(vault, repository, minutes=6)
-    assert third["primed"] == 0 and _feedback(vault, repository, third["id"])["revealPrimedBy"] is None
+    # No help in its window: no judgment input, so the bundle is stage 1a's (no ``revealPrimedBy`` key).
+    assert third["primed"] == 0 and "revealPrimedBy" not in _feedback(vault, repository, third["id"])
 
 
 def test_below_the_tag_nothing_about_help_reveals_is_sent(tmp_path):

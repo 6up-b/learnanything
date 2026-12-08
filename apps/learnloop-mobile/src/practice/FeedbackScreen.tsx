@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { CommandError, DiagnosisCardDto, ElicitingResponseResultDto, FeedbackBundle, GradingClarificationDto } from "@desktop/api/dto";
 import { NOT_ASSESSED_LABEL, criterionAssessed } from "@desktop/api/dto";
 import { reviewReasonLine } from "@desktop/app/practiceFeedback";
-import { helpCountLines, helpRevealView } from "@desktop/app/helpReveals";
+import { hasQuotes, helpCountLines, helpRevealView, withoutHelp } from "@desktop/app/helpReveals";
 import { MarkdownMath } from "@desktop/render/MarkdownMath";
 import { staleRefusal } from "../api/http";
 import { phone, type PhoneSomethingElseDto } from "../api/phone";
@@ -12,7 +12,7 @@ import { Waiting } from "../components/Waiting";
 import { newUlid } from "../util/ulid";
 import { useVisibleInterval } from "../util/useVisibleInterval";
 import { RemoteImageAsLink } from "../components/RemoteImageAsLink";
-import { Contest, FollowupPanel, FullAnswer, HelpLines, HypothesisMarks, useFollowup } from "./FeedbackParts";
+import { Contest, FollowupPanel, FullAnswer, HelpLines, HelpQuotesShow, HypothesisMarks, fullAnswerOf, useAnswerShown, useFollowup } from "./FeedbackParts";
 import { PrintedAfterFeedback } from "../read/AsPrinted";
 
 /** The desktop's own interval for a pending diagnosis (`diagnosis_card.py`: every 2-3 s). */
@@ -125,6 +125,13 @@ export function FeedbackScreen({
   const [card, setCard] = useState<DiagnosisCardDto | null>(null);
   const { followup, refresh: refreshFollowup } = useFollowup(attemptId, feedback?.followup);
   const followupHeld = followup?.held === true;
+  // What tutor help showed, as on the desktop (UX audit P6): nothing of it while a follow-up holds the feedback. Its
+  // quotes are the answer's own words, so they show only under the full answer's recorded display, asked on a tap.
+  const helpFeedback = feedback ? withoutHelp(feedback, followupHeld) : null;
+  const help = helpRevealView(helpFeedback ?? {}, (feedback?.criterionEvidence ?? []).map((row) => row.criterionId));
+  const quotes = hasQuotes(help);
+  const fullText = feedback ? fullAnswerOf(feedback) : "";
+  const answerShown = useAnswerShown(attemptId, !followupHeld && (Boolean(fullText) || quotes));
   // Released (shown anyway, or its question answered on the desktop): the bundle is re-read, never re-opened.
   const wasHeld = useRef(false);
   useEffect(() => {
@@ -225,8 +232,6 @@ export function FeedbackScreen({
   // FG1 §3 step 8: this answered a generated probe, so what the earlier miss held appears there now.
   const heldFrom = feedback.heldFeedbackAttemptId ?? null;
   const reviewLine = reviewReasonLine(feedback.manualReviewReason);
-  // What tutor help showed, under the criterion it covered, as on the desktop (UX audit P6); the rest below them.
-  const help = helpRevealView(feedback, feedback.criterionEvidence.map((row) => row.criterionId));
   return (
     <div className="screen">
       <h1>{feedback.learningObjectTitle}</h1>
@@ -234,7 +239,7 @@ export function FeedbackScreen({
       {/* The reason is a code: only its words, as the desktop says them, or nothing. */}
       {reviewLine ? <p className="dim" data-testid="review-reason">{reviewLine}</p> : null}
       {/* Practice with help, and what a late read of the help means, in the desktop's words. */}
-      {helpCountLines(feedback).map((line) => <p className="dim" key={line} data-testid="help-count">{line}</p>)}
+      {helpCountLines(helpFeedback ?? feedback).map((line) => <p className="dim" key={line} data-testid="help-count">{line}</p>)}
       {/* Mobile v2 V4 (CA7): the problem as printed, as the desktop's Feedback shows it. */}
       <PrintedAfterFeedback practiceItemId={feedback.practiceItemId} />
       {feedback.feedbackMd ? (
@@ -249,10 +254,11 @@ export function FeedbackScreen({
             </span>
           </div>
           {row.notes ? <div className="dim markdown"><MarkdownMath value={row.notes} components={RemoteImageAsLink} /></div> : null}
-          <HelpLines lines={help.byCriterion[row.criterionId]} />
+          <HelpLines lines={help.byCriterion[row.criterionId]} quotes={answerShown.exposure.shown} />
         </div>
       ))}
-      <HelpLines lines={help.replyLines} testId="help-reply-lines" />
+      <HelpLines lines={help.replyLines} quotes={answerShown.exposure.shown} testId="help-reply-lines" />
+      {quotes && !fullText && !followupHeld ? <HelpQuotesShow answer={answerShown} /> : null}
       {followup && (followup.line || followup.held || followup.canContinueWithout || followup.routerDecision) ? (
         <FollowupPanel
           attemptId={attemptId}
@@ -261,7 +267,7 @@ export function FeedbackScreen({
           onReleased={() => void phone.getFeedback(attemptId, false).then(setFeedback, () => undefined)}
         />
       ) : null}
-      <FullAnswer feedback={feedback} held={followupHeld} />
+      <FullAnswer feedback={feedback} held={followupHeld} answer={answerShown} />
       {feedback.gradingSource !== "self" ? <Contest attemptId={attemptId} onBundle={setFeedback} /> : null}
       {pending ? <Waiting testId="diagnosis-wait" line={WAITING_COPY.lookingIntoAnswer} /> : null}
       {feedback.diagnosisStatus === "failed" ? (

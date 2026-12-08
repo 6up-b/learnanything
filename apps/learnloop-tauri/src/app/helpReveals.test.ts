@@ -11,9 +11,11 @@ import {
   FOUND_AFTER_LINE,
   NOT_CHECKED_REASON,
   PRACTICE_WITH_HELP_LINE,
+  hasQuotes,
   helpCountLines,
   helpRevealView,
-  shownAt
+  shownAt,
+  withoutHelp
 } from "./helpReveals";
 
 const NOW = new Date("2026-12-08T18:30:00Z");
@@ -24,7 +26,7 @@ const T = shownAt(AT, NOW);
 function reply(over: Partial<HelpRevealDto> = {}): HelpRevealDto {
   return {
     displayId: "q1", displayedAt: AT, status: "ok", gaveAwayAnswer: false, criteria: [], inForceAtSubmit: true,
-    arrivedAfterSubmit: false, keyStated: false, shownLength: 200, ...over
+    arrivedAfterSubmit: false, keyStated: false, shownLength: 200, matchingCriteria: ["why", "result", "other"], ...over
   };
 }
 
@@ -90,9 +92,27 @@ describe("a judged reply", () => {
       .toEqual([`The tutor's reply at ${T} gave the answer away.`]);
   });
 
-  it("that stated the full answer word for word says so, whatever else it was judged to show", () => {
+  it("counted as containing the full answer says what was recorded, never that it matched word for word", () => {
     const v = view([reply({ keyStated: true })]);
-    expect(v.replyLines.map((line) => line.text)).toEqual([`The tutor's reply at ${T} had the full answer in it, word for word.`]);
+    expect(v.replyLines.map((line) => line.text)).toEqual([`The tutor's reply at ${T} was counted as containing the full answer.`]);
+    expect(words(v).join(" ")).not.toMatch(/word for word/);
+  });
+
+  it("puts a quote judged against an earlier version of a criterion apart, never under today's line", () => {
+    const v = view([reply({ matchingCriteria: ["why"], criteria: [
+      { criterionId: "why", revealed: "true", quote: QUOTE, start: 1, end: 2 },
+      { criterionId: "result", revealed: "partial", quote: "so A = QDQᵀ", start: 40, end: 51 }
+    ] })]);
+    expect(Object.keys(v.byCriterion)).toEqual(["why"]);
+    expect(v.replyLines).toEqual([{ displayId: "q1", quote: "so A = QDQᵀ", wholeReply: false,
+      text: `◌ with some help on an earlier version of this question: the tutor showed you part of a step at ${T}` }]);
+    plain(words(v));
+  });
+
+  it("with the grade's version unrecorded (nothing to match), puts no quote under a line", () => {
+    const v = view([reply({ matchingCriteria: null, criteria: [{ criterionId: "why", revealed: "true", quote: QUOTE, start: 1, end: 2 }] })]);
+    expect(v.byCriterion).toEqual({});
+    expect(v.replyLines[0].text).toBe(`◌ with help: the tutor showed you a step of the answer at ${T}`);
   });
 
   it("checked after the submit is marked on every line it makes", () => {
@@ -108,7 +128,7 @@ describe("a reply that wasn't checked", () => {
   it("not yet: says the word count decided", () => {
     const v = view([reply({ status: "pending", gaveAwayAnswer: null, inForceAtSubmit: false })]);
     expect(v.replyLines.map((line) => line.text)).toEqual([
-      `LearnLoop hasn't yet read what the tutor's reply at ${T} gave away, so this answer was counted by the words that reply shares with the full answer.`
+      `LearnLoop hasn't yet read what the tutor's reply at ${T} gave away, so that reply was read by the words it shares with the full answer.`
     ]);
     plain(words(v));
   });
@@ -116,9 +136,29 @@ describe("a reply that wasn't checked", () => {
   it.each(Object.entries(NOT_CHECKED_REASON))("with no answer (%s): says why, and that the word count decided", (status, reason) => {
     const v = view([reply({ status: status as HelpRevealDto["status"], gaveAwayAnswer: null, inForceAtSubmit: false })]);
     expect(v.replyLines.map((line) => line.text)).toEqual([
-      `LearnLoop couldn't tell what the tutor's reply at ${T} gave away (${reason}), so this answer was counted by the words that reply shares with the full answer.`
+      `LearnLoop couldn't tell what the tutor's reply at ${T} gave away (${reason}), so that reply was read by the words it shares with the full answer.`
     ]);
     plain(words(v));
+  });
+});
+
+describe("a reply's fallback is that reply's alone", () => {
+  it("never says how the whole answer was counted", () => {
+    const v = view([reply({ status: "pending", gaveAwayAnswer: null }), reply({ displayId: "q2", status: "failed", gaveAwayAnswer: null })]);
+    for (const line of v.replyLines) expect(line.text).not.toMatch(/this answer was counted/);
+  });
+});
+
+describe("quotes and holds", () => {
+  it("knows which lines carry the answer's own words", () => {
+    expect(hasQuotes(view([reply({ criteria: [{ criterionId: "why", revealed: "true", quote: QUOTE, start: 1, end: 2 }] })]))).toBe(true);
+    expect(hasQuotes(view([reply(), reply({ displayId: "q2", status: "pending", gaveAwayAnswer: null })]))).toBe(false);
+  });
+
+  it("reads nothing of what help showed while a follow-up holds the feedback", () => {
+    const f = { helpReveals: [reply()], revealPrimedBy: "verdict" as const };
+    expect(withoutHelp(f, true)).toEqual({ helpReveals: undefined, revealPrimedBy: undefined });
+    expect(withoutHelp(f, false)).toBe(f);
   });
 });
 

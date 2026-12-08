@@ -1783,10 +1783,13 @@ export interface HelpRevealDto {
   inForceAtSubmit: boolean;
   /** The verdict came after the submission: it changed nothing about how this answer was counted. */
   arrivedAfterSubmit: boolean;
-  /** The reply stated the full answer word for word (its own count decides, whatever the verdict says). */
+  /** The reply was counted as containing the full answer (its own count decides, whatever the verdict says). */
   keyStated?: boolean;
   /** The length of the reply's shown text the quotes index: a quote from 0 to it is the whole reply. */
   shownLength?: number | null;
+  /** The ids of the judged criteria that are the graded ones (same id and wording as the grade's contract); a quote
+   *  on another criterion was judged against an earlier version. Null when the grade's version is unrecorded. */
+  matchingCriteria?: string[] | null;
 }
 
 /** What the cold check this attempt spent turned out to say.

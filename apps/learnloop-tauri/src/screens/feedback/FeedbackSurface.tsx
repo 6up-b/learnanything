@@ -30,7 +30,7 @@ import { ItemPresentation } from "../../components/ItemPresentation";
 import { DetailsToggle, PrimaryAction, QuietAction, VoicePanel, quietLine, quietLink } from "../../components/PlainParts";
 import { useAnswerExposure, type ExposureStatus } from "./answerExposure";
 import { HelpLines } from "./HelpReveals";
-import { helpCountLines, helpRevealView } from "../../app/helpReveals";
+import { hasQuotes, helpCountLines, helpRevealView, withoutHelp } from "../../app/helpReveals";
 import { COLOR } from "../../components/term";
 import { Waiting } from "../../components/Waiting";
 import { WAITING_COPY } from "../../copy/waiting";
@@ -186,9 +186,10 @@ export function AnswerWaiting({ status, onShow }: { status: ExposureStatus; onSh
 }
 
 /** The quiet honesty lines that qualify the grade, in a few plain words. */
-function honestyLines(f: FeedbackBundle): string[] {
-  // Practice with help, by a check of the tutor's help or by the word count, and what a late check means.
-  const lines: string[] = helpCountLines(f);
+function honestyLines(f: FeedbackBundle, followupHeld: boolean): string[] {
+  // Practice with help, by a read of the tutor's help or by the word count, and what a late read means; nothing of
+  // what help showed while a follow-up holds the feedback.
+  const lines: string[] = helpCountLines(withoutHelp(f, followupHeld));
   const check = f.coldCheckResult;
   if (check) {
     const when = fmtDay(check.instructedAt);
@@ -226,6 +227,7 @@ export function FeedbackSurface({
   onToggleDetails,
   recordAnswerDisplay,
   answerCovered = false,
+  followupHeld = false,
   teach = null
 }: {
   feedback: FeedbackBundle;
@@ -255,6 +257,8 @@ export function FeedbackSurface({
   recordAnswerDisplay?: (attemptId: string, displayId: string) => Promise<unknown>;
   /** An overlay covers the surface (the repair step, the inspector, Ask). */
   answerCovered?: boolean;
+  /** A follow-up holds this feedback: nothing of what tutor help showed is shown (the server blanks it too). */
+  followupHeld?: boolean;
   /** "Teach me this ▸" after the one step: a lesson on this question's topic, as the learner's own request. The host
    *  passes it only where help may be given (a miss, not held, no check open, lessons able to open). */
   teach?: FeedbackNextStep | null;
@@ -268,13 +272,15 @@ export function FeedbackSurface({
   const criteria = answeredCriterionRows(f);
   const criteriaShown = !held && !unrecorded && criteria.length > 0;
   // What tutor help showed, under the criterion it covered (UX audit P6); the rest in lines below the criteria.
-  const help = helpRevealView(f, criteriaShown ? criteria.map((row) => row.criterionId) : []);
+  const help = helpRevealView(withoutHelp(f, followupHeld), criteriaShown ? criteria.map((row) => row.criterionId) : []);
+  const quotes = hasQuotes(help);
   const learnerAnswer = (f.learnerAnswerMd ?? "").trim();
   // The answer shown (the graded one, or the current one labelled as such) is
-  // an exposure: it is on screen only while a committed row covers it.
+  // an exposure: it is on screen only while a committed row covers it. A quote
+  // of what tutor help showed is the answer's own words: the same gate shows it.
   const exposure = useAnswerExposure(
     f.attemptId,
-    Boolean(shownAnswer) && !answerCovered,
+    (Boolean(shownAnswer) || quotes) && !answerCovered,
     recordAnswerDisplay ? (displayId) => recordAnswerDisplay(f.attemptId, displayId) : undefined
   );
   const diagnosisSummary =
@@ -339,7 +345,7 @@ export function FeedbackSurface({
           </button>
         </div>
       ) : null}
-      {honestyLines(f).map((line) => (
+      {honestyLines(f, followupHeld).map((line) => (
         <div key={line} style={{ ...quietLine, marginTop: 4 }}>{line}</div>
       ))}
       {unrecorded ? (
@@ -435,7 +441,7 @@ export function FeedbackSurface({
                     {!assessed ? <span style={{ color: COLOR.textFaint }}> · not judged</span> : null}
                   </span>
                 </div>
-                <HelpLines lines={help.byCriterion[row.criterionId]} indent={24} />
+                <HelpLines lines={help.byCriterion[row.criterionId]} quotes={exposure.shown} indent={24} />
               </div>
             );
           })}
@@ -444,7 +450,13 @@ export function FeedbackSurface({
 
       {help.replyLines.length > 0 ? (
         <div style={{ marginTop: 10 }}>
-          <HelpLines lines={help.replyLines} testId="help-reply-lines" />
+          <HelpLines lines={help.replyLines} quotes={exposure.shown} testId="help-reply-lines" />
+        </div>
+      ) : null}
+      {/* With no full answer on screen, the quotes' own way back after "away" (the panel above has its own). */}
+      {quotes && !shownAnswer && !exposure.shown ? (
+        <div style={{ marginTop: 4 }} data-testid="help-quotes-waiting">
+          <AnswerWaiting status={exposure.status} onShow={exposure.show} />
         </div>
       ) : null}
 
