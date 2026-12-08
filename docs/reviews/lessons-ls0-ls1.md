@@ -71,6 +71,31 @@ again: 2,423 passed, 5 skipped, at `-n 2` in a 3 GB scope; `ruff check` and `lin
 `screens/desks`, `copy`, and the source-scanning tests). A TypeScript file was added (`screens/lessonRecovery.ts`): the
 desktop validator's counts are 476 files, 446 entry-reachable, 482 active.
 
+## Second review of the fix round (2026-12-08: findings 1, 3, 7 fixed; 2, 4, 5 held in one window only; a read-only gap)
+
+Screen only (no Python touched). **One input slot per lesson, shared by every view** (`screens/lessonRecovery.ts`): a view
+reserves its lesson's slot before it sends a reply, prediction, check or quick-question answer, and before Send again
+or Continue; while a step is in flight in any view, or words are unresolved, every other view holds Send, Say it and
+Submit and says *Another window of this lesson is sending a step. Nothing else is sent here until it is answered.* The
+reservation ends on the step's answer (an answered failure puts the words back in that view's box) or turns into
+unresolved words on an unknown outcome, so two unknown outcomes can never overwrite each other (an opening's shared
+identity is the desks' host's one opening turn per opening, already shared by every view of it). **The words' standing
+belongs to the entry**: judged from a lesson read (or turn result) that started after the unknown outcome (the store
+orders them by ticket), stored with the facts it was judged from (`judgedFrom`: learner entries, `awaitingTeacher`, the
+open question), so every view, including one mounted later before its own read returns, shows the same panel and the
+same actions, and no view enables Send again or Continue from its own older read; a newer read by any view re-judges it
+for all. **Read-only (lessons off)** keeps the words selectable and *Discard* usable; only Send again and Continue are
+withheld, with *Lessons are switched off, so these words can’t be sent. Copy them or discard them.* Tests
+(`LessonScreen.continue.test.tsx`): "two views of one lesson: while A's step is in flight B cannot send; A's unknown
+outcome shows A's words in both", "… the words' standing is the entry's …" (recorded, with a third view mounted later),
+"… a prediction whose question moved on is withheld in the view that still shows the old one", "with lessons off
+unresolved words stay visible with Discard …". Fail-first against the previous round's `LessonView.tsx` and
+`lessonRecovery.ts`: all 4 failed (B's Send enabled; B showing `unconfirmed` where the entry was judged `recorded` and
+`moved_on`; the read-only case on the store's changed API, where the old code's `!readOnly` gate hid the whole panel), 29
+passed. After: `npm run typecheck` clean; vitest 33 in the file, 1,593 passed in 138 files (lesson screens, all of
+`screens/desks`, Today's lesson cards, `lessons`, `copy`, `retryWiring`). No file added this round, so the validator's
+counts stand. Still LS3's: words that survive quitting, and exact acknowledgment by request id.
+
 ## Fail-first results (at the base `919caf1ee7`, before the fixes)
 
 - Python, `tests/test_lesson_steps_ls1.py`: 8 cases; 7 failed for the defect each names (LS1-1: the job and its id stayed
