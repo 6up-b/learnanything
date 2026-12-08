@@ -15,12 +15,11 @@ import pytest
 from learnloop.db.attempt_order import (
     APPLICATION_ORDER,
     BASIS_APPLIED,
-    BASIS_LEGACY_ORDER_UNKNOWN,
     LEGACY_ORDER,
     UNBOUND_SEQUENCE,
     application_sequences,
 )
-from learnloop.db.stores.attempts import rank_legacy_attempts, reserve_application_sequence
+from learnloop.db.stores.attempts import reserve_application_sequence
 
 T0 = "2026-10-12T09:00:00Z"
 T1 = "2026-10-12T09:00:01Z"
@@ -137,15 +136,6 @@ def test_a_reservation_is_the_next_sequence_and_a_second_one_returns_it():
         assert connection.execute(
             "SELECT basis, algorithm_version, recorded_at FROM attempt_application_order WHERE attempt_id = 'F'"
         ).fetchone() == (BASIS_APPLIED, "mvp-0.65", T1)
-
-
-def test_ranking_legacy_attempts_fills_only_the_unbound_in_the_predecessor_order_after_every_sequence():
-    with closing(_database()) as connection:
-        assert rank_legacy_attempts(connection, algorithm_version="mvp-0.65", recorded_at=T1) == 2
-        assert connection.execute(
-            "SELECT attempt_id, sequence, basis FROM attempt_application_order WHERE sequence > 3 ORDER BY sequence"
-        ).fetchall() == [("C", 4, BASIS_LEGACY_ORDER_UNKNOWN), ("E", 5, BASIS_LEGACY_ORDER_UNKNOWN)]
-        assert rank_legacy_attempts(connection, algorithm_version="mvp-0.65", recorded_at=T1) == 0
 
 
 def test_on_a_ledger_with_no_rows_the_application_order_is_the_legacy_order():

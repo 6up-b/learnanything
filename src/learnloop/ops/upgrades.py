@@ -26,7 +26,7 @@ from __future__ import annotations
 import json
 import os
 from collections.abc import Callable, Sequence
-from contextlib import closing, contextmanager
+from contextlib import closing
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -38,20 +38,12 @@ from learnloop.algorithm_versions import (
     REVEAL_VERDICT_ALGORITHM_VERSION,
     SUCCESSOR_CHAIN,
 )
-from learnloop.attempts.attempts import reproject_revised_probe_beliefs
-from learnloop.attempts.lifecycle_inputs import reconstructing_legacy_lifecycle_inputs
-from learnloop.attempts.surprise import score_bucket
-from learnloop.learner.mastery_seed import reconstructing_legacy_mastery_seeds
 from learnloop.clock import Clock, utc_now_iso
 from learnloop.config import load_config
-from learnloop.db.stores.attempts import rank_legacy_attempts
-from learnloop.db.stores.grade_curves import snapshot_grade_curves
 from learnloop.db.stores.legacy_captures import reconstruct_legacy
-from learnloop.db.stores.practice_state import record_legacy_mastery_seeds
 from learnloop.db import writer_fence
 from learnloop.db.connection import connect
 from learnloop.db.repositories import Repository
-from learnloop.db.stores.attempts import record_legacy_lifecycle_inputs
 from learnloop.ops.settings_store import updated_config_text
 from learnloop.params import parameter_registry as registry_service
 from learnloop.substrate.p0_projection import activate_p0_projection
@@ -86,8 +78,6 @@ class Activation:
     description: str
     run: Callable[[LoadedVault, Repository, str, Clock | None], None]
     committed: Callable[[Repository, str], bool]
-    # A failed rebuild may be retried after the predecessor has regenerated its projections.
-    snapshot: Callable[[Repository, str], bool] | None = None
 
 
 def _project(vault: LoadedVault, repository: Repository, predecessor: str, clock: Clock | None) -> None:
@@ -119,131 +109,6 @@ idempotent_projection = Activation("its projection activation", _project, _proje
 #: A link that changes what is derived from history (a projection, or what each attempt stored from it): every
 #: learning object replays under the tag, and the rebuild's receipt records the switches it derived under.
 whole_vault_rebuild = Activation("a whole-vault rebuild under it", _rebuild, _rebuild_committed)
-
-
-def _rank_then_rebuild(vault: LoadedVault, repository: Repository, predecessor: str, clock: Clock | None) -> None:
-    # The replay under the tag folds by the application sequence, so every attempt needs one before it starts; the
-    # attempts applied before the upgrade keep the predecessor's (created_at, id) order, which is all that is known.
-    with repository.connection() as connection:
-        rank_legacy_attempts(
-            connection,
-            algorithm_version=vault.config.algorithms.algorithm_version,
-            recorded_at=utc_now_iso(clock),
-        )
-    rebuild_all_derived_state(vault, repository, clock=clock)
-
-
-#: mvp-0.65: rank the legacy attempts' application order, then a whole-vault rebuild under the tag. Both run in the
-#: activation's one transaction, and the rebuild's receipt is the completion record, so a re-run after a committed
-#: activation does nothing and one after a death before the commit ranks from an empty table again.
-legacy_order_then_rebuild = Activation(
-    "the legacy attempts' application order, then a whole-vault rebuild under it", _rank_then_rebuild,
-    _rebuild_committed,
-)
-
-
-class _ObservationOnly(Exception):
-    """Unwinds the observation pass's savepoint: it reads what the predecessor's replay reads and keeps nothing."""
-
-
-def _observe_legacy_lifecycle_inputs(vault: LoadedVault, repository: Repository, clock: Clock | None):
-    # The predecessor's own replay of the whole vault, inside a savepoint that is rolled back: for every attempt
-    # without a record it reads the required facets the way the predecessor did (from the item lifecycle as it stands
-    # now, attempted items reset as replay resets them), and nothing it wrote survives (no receipt, no appended
-    # version). Reconstructing the set from the flags directly would have to repeat every reset and re-close replay
-    # does on the way.
-    with reconstructing_legacy_lifecycle_inputs() as observed:
-        try:
-            with repository.atomic():
-                rebuild_all_derived_state(vault, repository, clock=clock)
-                raise _ObservationOnly
-        except _ObservationOnly:
-            pass
-    return dict(observed)
-
-
-def _reconstruct_then_rebuild(vault: LoadedVault, repository: Repository, predecessor: str, clock: Clock | None) -> None:
-    observed = _observe_legacy_lifecycle_inputs(vault, repository, clock)
-    with repository.connection() as connection:
-        record_legacy_lifecycle_inputs(connection, observed, recorded_at=utc_now_iso(clock))
-    rebuild_all_derived_state(vault, repository, clock=clock)
-
-
-#: mvp-0.66: record, for every attempt applied before the tag, the required facet set the predecessor's replay reads
-#: at it ('legacy_reconstructed'), then a whole-vault rebuild under the tag, which reads those records. Both run in the
-#: activation's one transaction, and the rebuild's receipt is the completion record, so a re-run after a committed
-#: activation does nothing and one after a death before the commit reconstructs from no records again.
-legacy_lifecycle_inputs_then_rebuild = Activation(
-    "the legacy attempts' lifecycle inputs, reconstructed, then a whole-vault rebuild under it",
-    _reconstruct_then_rebuild,
-    _rebuild_committed,
-)
-
-
-def _observe_legacy_mastery_seeds(vault: LoadedVault, repository: Repository, clock: Clock | None):
-    # The predecessor's own whole-vault rebuild, inside a savepoint that is rolled back: for every learning object
-    # without a record it takes the seed that rebuild gives it (a practised one from the claims made before its first
-    # attempt, an attempt-free one from the claims in force now), and nothing it wrote survives. Re-deriving those
-    # claim sets beside the rebuild would have to repeat where the claim stream places each claim.
-    with reconstructing_legacy_mastery_seeds() as observed:
-        try:
-            with repository.atomic():
-                rebuild_all_derived_state(vault, repository, clock=clock)
-                raise _ObservationOnly
-        except _ObservationOnly:
-            pass
-    return dict(observed)
-
-
-def _seed_then_rebuild(vault: LoadedVault, repository: Repository, predecessor: str, clock: Clock | None) -> None:
-    observed = _observe_legacy_mastery_seeds(vault, repository, clock)
-    with repository.connection() as connection:
-        record_legacy_mastery_seeds(connection, observed, recorded_at=utc_now_iso(clock))
-    rebuild_all_derived_state(vault, repository, clock=clock)
-
-
-#: mvp-0.67: record, for every learning object without a record, the claims the predecessor's rebuild seeds it from
-#: ('legacy_reconstructed', when it was first materialized unknown), then a whole-vault rebuild under the tag, which
-#: seeds from those records. Both run in the activation's one transaction, and the rebuild's receipt is the
-#: completion record, so a re-run after a committed activation does nothing and one after a death before the commit
-#: reconstructs from no records again.
-legacy_mastery_seeds_then_rebuild = Activation(
-    "the legacy mastery seeds, reconstructed, then a whole-vault rebuild under it",
-    _seed_then_rebuild,
-    _rebuild_committed,
-)
-
-
-def _freeze_grade_curves(repository: Repository, predecessor: str) -> bool:
-    with repository.connection() as connection:
-        return snapshot_grade_curves(connection, predecessor,
-                                     score_bucket=lambda fraction: score_bucket(fraction, 1))
-
-
-frozen_grade_curves_then_rebuild = Activation(
-    "the predecessor grade curves frozen before a whole-vault rebuild", _rebuild, _rebuild_committed,
-    snapshot=_freeze_grade_curves,
-)
-
-
-def _revised_beliefs_then_rebuild(
-    vault: LoadedVault, repository: Repository, predecessor: str, clock: Clock | None,
-) -> None:
-    # The stored misconception marginals are not derived state a rebuild clears (``learner_state_beliefs`` is COMPAT),
-    # so the episodes whose answers a grading revision released or replaced before the upgrade are persisted again
-    # here, as the tag reads them; the rebuild that follows changes nothing the revisions feed.
-    reproject_revised_probe_beliefs(vault, repository, clock=clock)
-    rebuild_all_derived_state(vault, repository, clock=clock)
-
-
-#: mvp-0.79: the episodes holding a presented answer a grading revision released or replaced get their stored
-#: misconception marginals as the tag reads them, then a whole-vault rebuild under the tag. Both run in the
-#: activation's one transaction, and the rebuild's receipt is the completion record.
-revised_probe_beliefs_then_rebuild = Activation(
-    "the revised probe answers' episode beliefs, persisted again, then a whole-vault rebuild under it",
-    _revised_beliefs_then_rebuild,
-    _rebuild_committed,
-)
 
 
 def _legacy_inputs_then_project(
@@ -289,8 +154,10 @@ class Link:
 
 
 #: The upgrade table, oldest first: one row per successor from the floor up. A successor adds its row. When the floor
-#: rises, the rows at or below it go (ADR-019); the activations only those rows used stay until the step that
-#: removes them with their tests (``docs/reviews/refactor-floor-2-design.md`` §2.3).
+#: rises, the rows at or below it go (ADR-019), and so does an activation only those rows used. One such activation
+#: stays for now, the capture tag's (:data:`legacy_diagnosis_inputs_then_projection`): the tests bring the
+#: migration-head fixture (at mvp-0.6) to the head through it (``tests/helpers.head_vault_at_latest``), and it goes
+#: when that fixture no longer needs it (``docs/reviews/refactor-floor-2-design.md`` §9).
 UPGRADES: tuple[Link, ...] = (
     # An answer's own key display is no exposure of it: the intervention outcomes, a replayed projection, move for
     # past answers, and the whole-vault rebuild is the one existing activation that re-derives them (the projection
@@ -493,19 +360,6 @@ def _activate(root: Path, link: Link, *, publish: bool, clock: Clock | None) -> 
         return activated
 
 
-@contextmanager
-def _activation_transaction(repository: Repository, link: Link, *, snapshot_history: bool, publish: bool):
-    # Each first snapshot commits before replay can clear its source. Recheck under BEGIN IMMEDIATE:
-    # an already attached predecessor writer could have applied another grade between transactions.
-    while True:
-        with repository.atomic():
-            if snapshot_history and link.activate.snapshot and (publish or not link.activate.committed(repository, link.tag)):
-                if link.activate.snapshot(repository, link.predecessor):
-                    continue
-            yield
-            return
-
-
 def _activate_as_writer(root: Path, link: Link, *, publish: bool, clock: Clock | None) -> bool:
     vault = load_vault(root)
     predecessor, target = link.predecessor, link.tag
@@ -516,11 +370,9 @@ def _activate_as_writer(root: Path, link: Link, *, publish: bool, clock: Clock |
     repository = open_vault_repository(vault.root, sqlite_path)
     config_path = root / "learnloop.toml"
     journal_path = _journal_path(vault)
-    # A vault born at the tag has no predecessor projection to freeze.
-    snapshot_history = publish or journal_path.exists()
     published = False
     try:
-        with _activation_transaction(repository, link, snapshot_history=snapshot_history, publish=publish):
+        with repository.atomic():
             if not publish and link.activate.committed(repository, target):
                 return False
             # The predecessor's manifest, frozen from its own config (only the version line differs).
@@ -660,9 +512,6 @@ __all__ = [
     "UpgradeResult",
     "complete_interrupted_activation",
     "idempotent_projection",
-    "legacy_lifecycle_inputs_then_rebuild",
-    "legacy_mastery_seeds_then_rebuild",
-    "legacy_order_then_rebuild",
     "publish_algorithm_version",
     "published_algorithm_version",
     "rewrite_algorithm_version",

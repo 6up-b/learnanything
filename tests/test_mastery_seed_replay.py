@@ -6,9 +6,9 @@ manual claim) leaves it as it is: the profile setter's explicit contract, which 
 practised learning object from the claims made before its first attempt and an attempt-free one from the claims in
 force at rebuild time, so a rebuild after such a claim disagrees with live. From the tag the writer that first persists
 the row records every claim its seed considered (``mastery_seed_inputs``); replay and the attempt-free rebuild seed
-from the record and apply only the re-anchoring claims made after it. The upgrade reconstructs a record for every
-learning object from the predecessor's own rebuild (``legacy_reconstructed``) and freezes it
-(docs/reviews/algorithm-mvp-0.67.md).
+from the record and apply only the re-anchoring claims made after it. The mvp-0.67 upgrade reconstructed a record for
+every learning object from the predecessor's own rebuild (``legacy_reconstructed``) and froze it
+(docs/reviews/algorithm-mvp-0.67.md); that code and its tests left with the second floor's upgrade-only code.
 """
 
 from __future__ import annotations
@@ -32,7 +32,6 @@ from learnloop.db.repositories import Repository
 from learnloop.learner import mastery as learner_mastery
 from learnloop.learner.learner_profile import seed_global_learner_claim
 from learnloop.learner.mastery import initial_mastery_state_for_learning_object
-from learnloop.ops.upgrades import upgrade
 from learnloop.substrate.rebuild_orchestrator import rebuild_all_derived_state
 from learnloop.substrate.state_sync import sync_vault_state
 from learnloop.vault.loader import load_vault
@@ -47,10 +46,6 @@ from tests.rebuild_equivalence_helpers import (
     _shadow_summary,
     _vault,
 )
-from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
-
-#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
-pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 AT, BEFORE = MASTERY_SEED_ALGORITHM_VERSION, LIFECYCLE_INPUTS_ALGORITHM_VERSION
 LO = "lo_svd_definition"
@@ -294,54 +289,6 @@ def test_an_lo_no_writer_materialized_is_materialized_and_recorded_by_the_rebuil
 
 
 # -- the upgrade ------------------------------------------------------------------------------------------------------
-
-
-def test_the_upgrade_freezes_the_predecessors_seeds_then_new_claims_seed_nothing(tmp_path):
-    # At mvp-0.66 a starting level changed after materialization leaves live and rebuild apart (the defect). The
-    # upgrade cannot recover what the rows were first seeded from: it records the claims the predecessor's rebuild
-    # seeds from, labelled a reconstruction, and the rebuild under the tag normalizes the live rows to them.
-    paths, vault, repository = _vault(tmp_path, version=BEFORE)
-    seed_global_learner_claim(repository, "some_exposure", clock=_at(1))
-    _answer(vault, repository, ITEM, minutes=2, points=2.0)
-    predecessor_live = _mastery(repository)
-    assert _shadow_summary(paths)["summary"] != ZERO
-
-    result = upgrade(paths.root, to=AT)
-    assert result.upgraded, result.problems
-    rows = _seed_rows(repository)
-    (wizard,) = _claim_ids(repository, "init_wizard")
-    assert set(rows) == set(vault.learning_objects)
-    assert {row[3] for row in rows.values()} == {"legacy_reconstructed"}
-    assert {row[2] for row in rows.values()} == {None}
-    # The practised LO: the claims made before its first attempt; an attempt-free one: the claims in force now.
-    assert rows[LO][:2] == ([(wizard, "init_wizard", True)], wizard)
-    assert rows[COLD_LO][:2] == ([(wizard, "init_wizard", True)], wizard)
-    assert _mastery(repository) != predecessor_live
-    assert _shadow_summary(paths)["summary"] == ZERO
-
-    # Frozen: a later starting level seeds nothing already materialized, live or rebuilt. (The writer fence: the
-    # repository opened for the predecessor's vault stays bound to it, so the reloaded vault's is opened again.)
-    repository = Repository(paths.sqlite_path)
-    seed_global_learner_claim(repository, "comfortable", clock=_at(3))
-    _answer(load_vault(paths.root), repository, ITEM, minutes=60, points=3.0)
-    _rebuilds_to_live(paths, repository)
-    assert _seed_rows(repository) == rows
-
-    again = upgrade(paths.root, to=AT)
-    assert not again.upgraded and again.problems == [f"vault is already {AT}"]
-    assert _seed_rows(repository) == rows
-
-
-def test_the_upgrade_changes_nothing_where_no_claim_came_after_materialization(tmp_path):
-    paths, vault, repository = _vault(tmp_path, claims=[(LO, 0.8)], version=BEFORE)
-    _answer(vault, repository, ITEM, minutes=1, points=2.0)
-    _live_reanchoring_claim(vault, repository, LO, minutes=2, level=0.4)
-    predecessor_live = _mastery(repository)
-
-    assert upgrade(paths.root, to=AT).upgraded
-    assert {row[3] for row in _seed_rows(repository).values()} == {"legacy_reconstructed"}
-    assert _mastery(repository) == predecessor_live
-    assert _shadow_summary(paths)["summary"] == ZERO
 
 
 # -- goldens: the values the three kinds of history derive, live and rebuilt ----------------------------------------

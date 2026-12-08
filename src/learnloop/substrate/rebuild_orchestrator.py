@@ -35,7 +35,7 @@ from learnloop.learner.mastery import (
     recorded_seed_state,
     seed_for_learning_object,
 )
-from learnloop.learner.mastery_seed import note_rebuilt_seed, recorded_seed_for_replay
+from learnloop.learner.mastery_seed import recorded_seed_for_replay
 from learnloop.vault.models import LoadedVault
 
 
@@ -451,7 +451,7 @@ def _seed_attempt_free(context: _ReplayContext, learning_object_id: str) -> None
     """An attempt-free learning object's row at mvp-0.67: the seed recorded where it was first persisted, then every
     re-anchoring claim made after it at its own point, as live applied them (the same claim stream the attempts'
     replay opens). A learning object no writer ever materialized is materialized here, and its seed recorded as
-    sync would record it; inside the upgrade's observation pass it is handed to the observer instead."""
+    sync would record it."""
 
     from learnloop.substrate.replay import _ClaimStream
 
@@ -460,11 +460,10 @@ def _seed_attempt_free(context: _ReplayContext, learning_object_id: str) -> None
     if recorded is None:
         seed = seed_for_learning_object(vault, repository, learning_object_id, COLD_MASTERY_BASELINE_AT)
         repository.upsert_mastery_state(seed.state)
-        if not note_rebuilt_seed(learning_object_id, seed):
-            now = utc_now_iso(context.clock)
-            inputs = live_seed_inputs(vault, learning_object_id, seed, materialized_at=now)
-            if inputs is not None:
-                repository.record_mastery_seed_inputs(inputs, recorded_at=now)
+        now = utc_now_iso(context.clock)
+        inputs = live_seed_inputs(vault, learning_object_id, seed, materialized_at=now)
+        if inputs is not None:
+            repository.record_mastery_seed_inputs(inputs, recorded_at=now)
         return
     repository.upsert_mastery_state(recorded_seed_state(vault, recorded, COLD_MASTERY_BASELINE_AT))
     stream = _ClaimStream.open(vault, repository, learning_object_id, [], seeded_with=recorded.claim_ids)

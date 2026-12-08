@@ -41,17 +41,6 @@ def insert_mastery_seed_inputs(connection: Any, inputs: MasterySeedInputs, *, re
     return cursor.rowcount == 1
 
 
-def record_legacy_mastery_seeds(
-    connection: Any, seeds_by_learning_object: Mapping[str, MasterySeedInputs], *, recorded_at: str
-) -> int:
-    """Record the upgrade's reconstructed seeds for learning objects that have none, in id order; how many."""
-
-    return sum(
-        insert_mastery_seed_inputs(connection, seeds_by_learning_object[learning_object_id], recorded_at=recorded_at)
-        for learning_object_id in sorted(seeds_by_learning_object)
-    )
-
-
 @dataclass(frozen=True)
 class PracticeItemQualityState:
     practice_item_id: str

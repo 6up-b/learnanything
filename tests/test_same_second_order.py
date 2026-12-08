@@ -28,27 +28,20 @@ from learnloop.algorithm_versions import (
 from learnloop.db.attempt_order import (
     APPLICATION_ORDER,
     BASIS_APPLIED,
-    BASIS_LEGACY_ORDER_UNKNOWN,
     LEGACY_ORDER,
     attempt_order_for,
 )
 from learnloop.db.stores.attempts import reserve_application_sequence
 from learnloop.clock import FrozenClock
 from learnloop.db.repositories import Repository
-from learnloop.ops.upgrades import upgrade
 from learnloop.substrate import replay as replay_module
 from learnloop.substrate.rebuild_orchestrator import rebuild_all_derived_state
 from learnloop.substrate.state_sync import sync_vault_state
-from learnloop.vault.loader import load_vault
 
 from tests.rebuild_equivalence_helpers import ZERO, _mastery, _shadow_summary
 from tests.regrade_contract_replay_helpers import SIBLING_ITEM, _regrade, _self_graded_apply
 from tests.route_rules_in_grader_helpers import ITEM
 from tests.split_live_helpers import split_vault
-from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
-
-#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
-pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 AT, BEFORE = APPLICATION_ORDER_ALGORITHM_VERSION, UNTAKEN_EPISODE_END_ALGORITHM_VERSION
 #: One second: every attempt below is applied at it unless it says otherwise.
@@ -278,41 +271,6 @@ def test_distinct_seconds_replay_alike_at_both_tags(tmp_path, monkeypatch, versi
 
 
 # -- the upgrade: legacy rows keep the predecessor's order, labelled unknown --------------------------------------
-
-
-def test_the_upgrade_ranks_legacy_attempts_in_id_order_then_new_ones_follow_in_application_order(tmp_path):
-    paths, vault, repository = _vault(tmp_path, BEFORE)
-    _reversed_pair(vault, repository)
-    predecessor_live = _mastery(repository)
-
-    result = upgrade(paths.root, to=AT)
-    assert result.upgraded, result.problems
-    vault = load_vault(paths.root)
-    # The writer fence: the repository opened for the predecessor's vault stays bound to it; the reload reopens it.
-    repository = Repository(paths.sqlite_path)
-    # The real order (B then A) was never recorded: the legacy rank is the predecessor's (A, B), labelled unknown,
-    # and the rebuild under the tag reads it, so the live row the predecessor left is normalized to it.
-    assert _sequences(repository) == [
-        (A_ID, 1, BASIS_LEGACY_ORDER_UNKNOWN, AT), (B_ID, 2, BASIS_LEGACY_ORDER_UNKNOWN, AT)]
-    upgraded = _mastery(repository)
-    assert upgraded != predecessor_live
-    assert _shadow_summary(paths)["summary"] == ZERO
-
-    # A new attempt in the same second, with an id below both: applied last, so it folds last.
-    new_id = "01ZZZZZZZZZZZZZZZZZZZZZZZ0"
-    _self_graded_apply(vault, repository, ITEM, FULL, attempt_id=new_id, when=T)
-    assert _sequences(repository)[-1] == (new_id, 3, BASIS_APPLIED, AT)
-    assert [row["id"] for row in repository.list_attempts_by_learning_object(_lo(vault), order=APPLICATION_ORDER)] == [
-        A_ID, B_ID, new_id]
-    live = _mastery(repository)
-    rebuild_all_derived_state(vault, repository)
-    assert _mastery(repository) == live
-    assert _shadow_summary(paths)["summary"] == ZERO
-
-    # A second upgrade does nothing: the rebuild's receipt is the activation's.
-    again = upgrade(paths.root, to=AT)
-    assert not again.upgraded and again.problems == [f"vault is already {AT}"]
-    assert len(_sequences(repository)) == 3
 
 
 # -- the other prefix readers ------------------------------------------------------------------------------------
