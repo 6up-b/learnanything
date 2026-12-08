@@ -147,6 +147,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/identity_pins_helpers.py](../../../../../../tests/identity_pins_helpers.py) — direct import
+- [tests/reveal_feedback_helpers.py](../../../../../../tests/reveal_feedback_helpers.py) — direct import
 - [tests/test_reveal_feedback.py](../../../../../../tests/test_reveal_feedback.py) — direct import
   - `test_a_pending_reply_that_is_judged_later_is_listed_once_marked`
   - `test_a_reply_stating_a_long_key_exactly_says_so`

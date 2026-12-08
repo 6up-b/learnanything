@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/feedback/HelpReveals.tsx](../../../../../../../apps/learnloop-tauri/src/screens/feedback/HelpReveals.tsx) |
-| Source lines | 44 |
+| Source lines | 55 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/feedback/_area|TypeScript/screens/feedback]] |
 | Refactor status | `ACTIVE` |
@@ -54,12 +54,12 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function HelpLines(` — function, line 37
+- `export function HelpLines(` — function, line 42
 
 ## Internal implementation anchors
 
-- `function Quote(` — function, line 9
-- `function Line(` — function, line 17
+- `function Quote(` — function, line 11
+- `function Line(` — function, line 19
 
 ## Who imports or calls it
 

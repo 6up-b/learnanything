@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/app/helpReveals.ts](../../../../../../apps/learnloop-tauri/src/app/helpReveals.ts) |
-| Source lines | 150 |
+| Source lines | 181 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/app/_area|TypeScript/app]] |
 | Refactor status | `ACTIVE` |
@@ -54,49 +54,54 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface HelpLine` — interface, line 15
-- `export interface HelpRevealView` — interface, line 27
-- `export const HELP_MARK = "◌"` — const, line 36
-- `export const FOUND_AFTER = "found after you submitted"` — const, line 38
-- `export const FOUND_AFTER_LINE = `Anything marked “$` — const, line 40
-- `export const WHOLE_REPLY_LABEL = "the whole reply"` — const, line 42
-- `export const COUNTED_BY_WORDS_LINE = "Counted as practice with help: the tutor had already shown part of this answer."` — const, line 44
-- `export const COUNTED_BY_CHECK_LINE = "Counted as practice with help: the tutor had already shown you the answer."` — const, line 46
-- `export const PRACTICE_WITH_HELP_LINE = `$` — const, line 48
-- `export const NOT_CHECKED_REASON: Record<Exclude<HelpRevealStatus, "ok" | "pending">, string> =` — const, line 51
-- `export function shownAt(iso: string, now: Date = new Date()): string` — function, line 65
-- `export function helpRevealView( f: Pick<FeedbackBundle, "helpReveals">, shownCriterionIds: readonly string[], now: Date = new Date() ): HelpRevealView` — function, line 94
-- `export function helpCountLines( f: Pick<FeedbackBundle, "autoPrimed" | "primed" | "revealPrimedBy" | "helpReveals"> ): string[]` — function, line 137
+- `export interface HelpLine` — interface, line 20
+- `export interface HelpRevealView` — interface, line 32
+- `export const HELP_MARK = "◌"` — const, line 42
+- `export const FOUND_AFTER = "found after you submitted"` — const, line 44
+- `export const FOUND_AFTER_LINE = `Anything marked “$` — const, line 46
+- `export const WHOLE_REPLY_LABEL = "the whole reply"` — const, line 48
+- `export const COUNTED_BY_WORDS_LINE = "Counted as practice with help: the tutor had already shown part of this answer."` — const, line 50
+- `export const COUNTED_BY_CHECK_LINE = "Counted as practice with help: the tutor had already shown you the answer."` — const, line 52
+- `export const PRACTICE_WITH_HELP_LINE = `$` — const, line 54
+- `export const NOT_CHECKED_REASON: Record<Exclude<HelpRevealStatus, "ok" | "pending">, string> =` — const, line 57
+- `export function shownAt(iso: string, now: Date = new Date()): string` — function, line 71
+- `export function withoutHelp<T extends Pick<FeedbackBundle, "helpReveals" | "revealPrimedBy">>(f: T, held: boolean): T` — function, line 110
+- `export function hasQuotes(view: HelpRevealView): boolean` — function, line 115
+- `export function helpRevealView( f: Pick<FeedbackBundle, "helpReveals">, shownCriterionIds: readonly string[], now: Date = new Date() ): HelpRevealView` — function, line 120
+- `export function helpCountLines( f: Pick<FeedbackBundle, "autoPrimed" | "primed" | "revealPrimedBy" | "helpReveals"> ): string[]` — function, line 168
 
 ## Internal implementation anchors
 
-- `const NOT_CHECKED_FALLBACK = "no answer came"` — const, line 61
-- `const COUNTED_BY_WORDS = "so this answer was counted by the words that reply shares with the full answer"` — const, line 62
-- `const date = new Date(iso)` — const, line 66
-- `const time = date.toLocaleTimeString(undefined,` — const, line 68
-- `function late(reply: HelpRevealDto, text: string): string` — function, line 74
-- `function wholeReply(reply: HelpRevealDto, start: number | null | undefined, end: number | null | undefined): boolean` — function, line 78
-- `function criterionLine(partial: boolean, whole: boolean, at: string, onScreen: boolean): string` — function, line 83
-- `const help = partial ? `$` — const, line 84
-- `const what = onScreen ? partial ? "part of this step" : "this step" : partial ? "part of a step of the answer" : "a step of the answer"` — const, line 85
-- `const onScreen = new Set(shownCriterionIds)` — const, line 99
-- `const view: HelpRevealView =` — const, line 100
-- `const at = shownAt(reply.displayedAt, now)` — const, line 102
-- `const line = (text: string, quote: string | null = null, whole = false): HelpLine` — const, line 103
-- `const reason = NOT_CHECKED_REASON[reply.status as keyof typeof NOT_CHECKED_REASON] ?? NOT_CHECKED_FALLBACK` — const, line 111
-- `const covered = reply.criteria.filter((row)` — const, line 115
-- `const quote = row.quote?.trim() ? row.quote : null` — const, line 117
-- `const whole = wholeReply(reply, row.start, row.end)` — const, line 118
-- `const shown = onScreen.has(row.criterionId)` — const, line 119
-- `const text = late(reply, criterionLine(row.revealed === "partial", whole, at, shown))` — const, line 120
-- `const lines: string[] = []` — const, line 140
+- `const NOT_CHECKED_FALLBACK = "no answer came"` — const, line 67
+- `const READ_BY_WORDS = "so that reply was read by the words it shares with the full answer"` — const, line 68
+- `const date = new Date(iso)` — const, line 72
+- `const time = date.toLocaleTimeString(undefined,` — const, line 74
+- `function late(reply: HelpRevealDto, text: string): string` — function, line 80
+- `function wholeReply(reply: HelpRevealDto, start: number | null | undefined, end: number | null | undefined): boolean` — function, line 84
+- `type Place = "here" | "elsewhere" | "earlier"` — type, line 90
+- `function criterionLine(partial: boolean, whole: boolean, at: string, place: Place): string` — function, line 93
+- `const some = partial ? "some help" : "help"` — const, line 94
+- `const help = place === "earlier" ? `$` — const, line 95
+- `const what = place === "here" ? partial ? "part of this step" : "this step" : place === "earlier" ? partial ? "part of a step" : "a step" : partial ? "part of a step of the answer" : "a step of the answer"` — const, line 98
+- `const onScreen = new Set(shownCriterionIds)` — const, line 125
+- `const view: HelpRevealView =` — const, line 126
+- `const at = shownAt(reply.displayedAt, now)` — const, line 128
+- `const line = (text: string, quote: string | null = null, whole = false): HelpLine` — const, line 129
+- `const reason = NOT_CHECKED_REASON[reply.status as keyof typeof NOT_CHECKED_REASON] ?? NOT_CHECKED_FALLBACK` — const, line 137
+- `const covered = reply.criteria.filter((row)` — const, line 141
+- `const graded = new Set(reply.matchingCriteria ?? [])` — const, line 144
+- `const quote = row.quote?.trim() ? row.quote : null` — const, line 146
+- `const whole = wholeReply(reply, row.start, row.end)` — const, line 147
+- `const place: Place = reply.matchingCriteria && !graded.has(row.criterionId) ? "earlier" : graded.has(row.criterionId) && onScreen.has(row.criterionId) ? "here" : "elsewhere"` — const, line 148
+- `const text = late(reply, criterionLine(row.revealed === "partial", whole, at, place))` — const, line 151
+- `const lines: string[] = []` — const, line 171
 
 ## Who imports or calls it
 
 > [!note] Static-evidence boundary
 > “Calls” here means an import/module edge plus a source reference to the imported name. React render callbacks, props, Tauri string dispatch, macro expansion, browser/Cargo entry points, and data-driven routing can add runtime consumers that static text cannot prove.
 
-- [[Reference/Desktop/TypeScript/screens/feedback/FeedbackSurface|src/screens/feedback/FeedbackSurface.tsx]] — import-or-re-export: `helpCountLines`, `helpRevealView`; references `helpCountLines`, `helpRevealView`
+- [[Reference/Desktop/TypeScript/screens/feedback/FeedbackSurface|src/screens/feedback/FeedbackSurface.tsx]] — import-or-re-export: `hasQuotes`, `helpCountLines`, `helpRevealView`, `withoutHelp`; references `hasQuotes`, `helpCountLines`, `helpRevealView`, `withoutHelp`
 - [[Reference/Desktop/TypeScript/screens/feedback/HelpReveals|src/screens/feedback/HelpReveals.tsx]] — import-or-re-export: `HelpLine`, `WHOLE_REPLY_LABEL`; references `HelpLine`, `WHOLE_REPLY_LABEL`
 
 ## Dependencies

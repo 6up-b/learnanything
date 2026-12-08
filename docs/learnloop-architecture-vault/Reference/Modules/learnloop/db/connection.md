@@ -930,6 +930,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_retrieval_spaces_migration.py](../../../../../../tests/test_retrieval_spaces_migration.py) — direct import
   - `test_220_on_the_durability_lane`
 - [tests/test_reveal_adjudication_stored_script.py](../../../../../../tests/test_reveal_adjudication_stored_script.py) — direct import
+- [tests/test_reveal_feedback_review.py](../../../../../../tests/test_reveal_feedback_review.py) — direct import
+  - `test_the_pending_read_uses_indexes_and_full_identities`
 - [tests/test_reveal_ledger.py](../../../../../../tests/test_reveal_ledger.py) — direct import
   - `test_migration_154_adds_the_ledger_and_the_question_event_columns`
 - [tests/test_reveal_read_identity.py](../../../../../../tests/test_reveal_read_identity.py) — direct import

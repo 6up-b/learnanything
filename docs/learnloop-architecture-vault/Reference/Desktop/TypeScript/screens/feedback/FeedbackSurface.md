@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/feedback/FeedbackSurface.tsx](../../../../../../../apps/learnloop-tauri/src/screens/feedback/FeedbackSurface.tsx) |
-| Source lines | 542 |
+| Source lines | 554 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/feedback/_area|TypeScript/screens/feedback]] |
 | Refactor status | `ACTIVE` |
@@ -71,7 +71,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export function answeredMaxPoints(f: FeedbackBundle): number | null` — function, line 155
 - `export function scoreOutOf(score: number, max: number | null, digits = 0): string` — function, line 161
 - `export function AnswerWaiting(` — function, line 168
-- `export function FeedbackSurface(` — function, line 208
+- `export function FeedbackSurface(` — function, line 209
 
 ## Internal implementation anchors
 
@@ -84,32 +84,33 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const byId = new Map(frozen.map((criterion)` — const, line 126
 - `const criterion = byId.get(row.criterionId)` — const, line 128
 - `const points = digits > 0 ? score.toFixed(digits) : String(score)` — const, line 162
-- `function honestyLines(f: FeedbackBundle): string[]` — function, line 189
-- `const lines: string[] = helpCountLines(f)` — const, line 191
-- `const check = f.coldCheckResult` — const, line 192
-- `const when = fmtDay(check.instructedAt)` — const, line 194
-- `const held = verdict === "held"` — const, line 262
-- `const unrecorded = gradedVersionUnrecorded(f)` — const, line 263
-- `const presentation = f.answeredPresentation ?? item?.presentation ?? null` — const, line 264
-- `const fullAnswer = answeredFullAnswer(f, item)` — const, line 265
-- `const currentAnswer = currentAnswerForUnrecorded(f, item)` — const, line 266
-- `const shownAnswer = fullAnswer || currentAnswer` — const, line 267
-- `const criteria = answeredCriterionRows(f)` — const, line 268
-- `const criteriaShown = !held && !unrecorded && criteria.length > 0` — const, line 269
-- `const help = helpRevealView(f, criteriaShown ? criteria.map((row)` — const, line 271
-- `const learnerAnswer = (f.learnerAnswerMd ?? "").trim()` — const, line 272
-- `const exposure = useAnswerExposure( f.attemptId, Boolean(shownAnswer) && !answerCovered, recordAnswerDisplay ? (displayId)` — const, line 275
-- `const diagnosisSummary = diagnosis.status === "done" && diagnosis.card?.cardEnabled !== false ? diagnosis.card?.summaryMd?.trim() || null : null` — const, line 280
-- `const sentence = diagnosisSummary ?? (matchedCorrection ? `You may be mixing two ideas up. $` — const, line 282
-- `const prerequisite = diagnosis.status === "done" ? diagnosis.card?.prerequisiteGap ?? null : null` — const, line 285
-- `const whyHasContent = why.causes.length > 0 || why.showed.length > 0 || Boolean(why.mechanism) || why.madeBefore.length > 0 || why.onNotRight !== null || why.notRightRecorded` — const, line 286
-- `const contestBox = useRef<HTMLInputElement>(null)` — const, line 293
-- `const tone = verdict === "right" ? COLOR.green : verdict === "partly" ? COLOR.amber : COLOR.text` — const, line 297
-- `const assessed = criterionAssessed(row)` — const, line 424
-- `const full = row.pointsAwarded >= row.pointsPossible` — const, line 425
-- `const some = row.pointsAwarded > 0` — const, line 426
-- `const mark = !assessed ? "·" : full ? "✓" : some ? "◐" : "✗"` — const, line 427
-- `const color = !assessed ? COLOR.textFaint : full ? COLOR.green : some ? COLOR.amber : COLOR.red` — const, line 428
+- `function honestyLines(f: FeedbackBundle, followupHeld: boolean): string[]` — function, line 189
+- `const lines: string[] = helpCountLines(withoutHelp(f, followupHeld))` — const, line 192
+- `const check = f.coldCheckResult` — const, line 193
+- `const when = fmtDay(check.instructedAt)` — const, line 195
+- `const held = verdict === "held"` — const, line 266
+- `const unrecorded = gradedVersionUnrecorded(f)` — const, line 267
+- `const presentation = f.answeredPresentation ?? item?.presentation ?? null` — const, line 268
+- `const fullAnswer = answeredFullAnswer(f, item)` — const, line 269
+- `const currentAnswer = currentAnswerForUnrecorded(f, item)` — const, line 270
+- `const shownAnswer = fullAnswer || currentAnswer` — const, line 271
+- `const criteria = answeredCriterionRows(f)` — const, line 272
+- `const criteriaShown = !held && !unrecorded && criteria.length > 0` — const, line 273
+- `const help = helpRevealView(withoutHelp(f, followupHeld), criteriaShown ? criteria.map((row)` — const, line 275
+- `const quotes = hasQuotes(help)` — const, line 276
+- `const learnerAnswer = (f.learnerAnswerMd ?? "").trim()` — const, line 277
+- `const exposure = useAnswerExposure( f.attemptId, (Boolean(shownAnswer) || quotes) && !answerCovered, recordAnswerDisplay ? (displayId)` — const, line 281
+- `const diagnosisSummary = diagnosis.status === "done" && diagnosis.card?.cardEnabled !== false ? diagnosis.card?.summaryMd?.trim() || null : null` — const, line 286
+- `const sentence = diagnosisSummary ?? (matchedCorrection ? `You may be mixing two ideas up. $` — const, line 288
+- `const prerequisite = diagnosis.status === "done" ? diagnosis.card?.prerequisiteGap ?? null : null` — const, line 291
+- `const whyHasContent = why.causes.length > 0 || why.showed.length > 0 || Boolean(why.mechanism) || why.madeBefore.length > 0 || why.onNotRight !== null || why.notRightRecorded` — const, line 292
+- `const contestBox = useRef<HTMLInputElement>(null)` — const, line 299
+- `const tone = verdict === "right" ? COLOR.green : verdict === "partly" ? COLOR.amber : COLOR.text` — const, line 303
+- `const assessed = criterionAssessed(row)` — const, line 430
+- `const full = row.pointsAwarded >= row.pointsPossible` — const, line 431
+- `const some = row.pointsAwarded > 0` — const, line 432
+- `const mark = !assessed ? "·" : full ? "✓" : some ? "◐" : "✗"` — const, line 433
+- `const color = !assessed ? COLOR.textFaint : full ? COLOR.green : some ? COLOR.amber : COLOR.red` — const, line 434
 
 ## Who imports or calls it
 
@@ -125,7 +126,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ### Desktop source modules
 
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `CriterionEvidenceRowDto`, `FeedbackBundle`, `GuidedRedoDto`, `PracticeItemDetail`, `criterionAssessed`
-- [[Reference/Desktop/TypeScript/app/helpReveals|src/app/helpReveals.ts]] — import-or-re-export; imports `helpCountLines`, `helpRevealView`
+- [[Reference/Desktop/TypeScript/app/helpReveals|src/app/helpReveals.ts]] — import-or-re-export; imports `hasQuotes`, `helpCountLines`, `helpRevealView`, `withoutHelp`
 - [[Reference/Desktop/TypeScript/app/practiceFeedback|src/app/practiceFeedback.ts]] — import-or-re-export; imports `FeedbackOrigin`, `HELD_GRADE_LINE`, `ORIGIN_LABEL`, `PROVISIONAL_GRADE_LINE`, `VERDICT_TEXT`, `Verdict`, `expectedAnswerText`, `unestablishedRepairCopy`
 - [[Reference/Desktop/TypeScript/components/DiagnosisCard|src/components/DiagnosisCard.tsx]] — import-or-re-export; imports `DiagnosisCardState`
 - [[Reference/Desktop/TypeScript/components/ItemPresentation|src/components/ItemPresentation.tsx]] — import-or-re-export; imports `ItemPresentation`

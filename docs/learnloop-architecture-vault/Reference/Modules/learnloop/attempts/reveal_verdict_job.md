@@ -47,28 +47,34 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py) |
-| Source lines | 398 |
+| Source lines | 472 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class SpendDeferred(Exception)` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 56) — The shared daily envelope refused the request: nothing was sent or stored; the display waits.
-- `judged_here(vault: Any) -> bool` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 60)
-- `judge_display(vault: Any, repository: Any, event_id: str, *, envelope: Any, client_factory: Callable[[], Any] | None=None, owner: str, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 139) — Judge one shown tutor reply once from its recorded input, and store its verdict; the stored row (an earlier one when it was judged already), or None when nothing was stored: not a judged display, below the tag, a live claim of another execution, or a cancellation (which leaves i…
-- `open_displays(vault: Any, repository: Any) -> list[str]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 271) — The sweep's displays: answered tutor replies on a practice item with no verdict, whose window is still open (no attempt on the item at or after the display's instant), oldest first.
-- `sweep(vault: Any, repository: Any, *, envelope: Any, client_factory: Callable[[], Any] | None=None, owner: str, clock: Clock | None=None, cancelled: Callable[[], bool] | None=None) -> int` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 294) — Judge every open display (:func:`open_displays`) in turn; how many verdicts were stored.
-- `help_reveals(repository: Any, attempt: dict[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 342) — What each tutor reply shown in an attempt's window (after the item's previous attempt, up to the attempt) was judged to show, for its feedback, oldest first: each display's status, whether it gave the answer away, and per criterion its judgment with the quote that proves it.
+- `class SpendDeferred(Exception)` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 57) — The shared daily envelope refused the request: nothing was sent or stored; the display waits.
+- `judged_here(vault: Any) -> bool` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 61)
+- `judge_display(vault: Any, repository: Any, event_id: str, *, envelope: Any, client_factory: Callable[[], Any] | None=None, owner: str, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 140) — Judge one shown tutor reply once from its recorded input, and store its verdict; the stored row (an earlier one when it was judged already), or None when nothing was stored: not a judged display, below the tag, a live claim of another execution, or a cancellation (which leaves i…
+- `open_displays(vault: Any, repository: Any) -> list[str]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 272) — The sweep's displays: answered tutor replies on a practice item with no verdict, whose window is still open (no attempt on the item at or after the display's instant), oldest first.
+- `sweep(vault: Any, repository: Any, *, envelope: Any, client_factory: Callable[[], Any] | None=None, owner: str, clock: Clock | None=None, cancelled: Callable[[], bool] | None=None) -> int` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 295) — Judge every open display (:func:`open_displays`) in turn; how many verdicts were stored.
+- `pending_read_statements(practice_item_id: str, *, until: str) -> list[tuple[str, list[Any]]]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 330) — Every statement the pending read runs, with representative parameters (for a query-plan check).
+- `help_reveals(repository: Any, attempt: dict[str, Any], graded_criteria: list[dict[str, Any]] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 430) — What each tutor reply shown in an attempt's window (after the item's previous attempt, up to the attempt) was judged to show, for its feedback, oldest first: each display's status, whether it gave the answer away, and per criterion its judgment with the quote that proves it.
+- `feedback_fields(repository: Any, attempt: dict[str, Any], *, debug_payload: Mapping[str, Any], graded_criteria: list[dict[str, Any]] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 445) — What feedback carries at the tag about tutor help: ``help_reveals``, and ``reveal_primed_by`` (what made the answer practice with help: the verdict, the count, or nothing) only when the window held a judgment input, so an attempt with none serializes exactly as before.
 
 ### Module constants
 
-- `LOG` ([src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 43)
-- `DISPLAY_KIND` ([src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 45)
-- `CLAIM_TASK` ([src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 47)
-- `LEASE_SECONDS` ([src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 49)
-- `NO_INPUT` ([src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 51)
-- `PENDING` ([src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 53)
+- `LOG` ([src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 44)
+- `DISPLAY_KIND` ([src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 46)
+- `CLAIM_TASK` ([src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 48)
+- `LEASE_SECONDS` ([src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 50)
+- `NO_INPUT` ([src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 52)
+- `PENDING` ([src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 54)
+- `_CANDIDATES_SQL` ([src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 321)
+- `_INPUT_SQL` ([src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 323)
+- `_VERDICT_SQL` ([src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 325)
+- `_SHOWN_AT_SQL` ([src/learnloop/attempts/reveal_verdict_job.py](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 326)
 
 ### Explicit exports
 
@@ -80,29 +86,34 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `NO_INPUT`
 - `PENDING`
 - `SpendDeferred`
+- `feedback_fields`
 - `help_reveals`
 - `judge_display`
 - `judged_here`
 - `open_displays`
+- `pending_read_statements`
 - `sweep`
 
 ## Internal implementation anchors
 
-- `_displayed_at(repository: Any, event: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 64) — When the reply was shown, as the ledger placed it: its ``tutor_answer`` row's instant when it wrote one, else when the answer completed.
-- `_judgment_input(payload: dict[str, Any]) -> RJ.JudgmentInput` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 75)
-- `_ledger_rows(repository: Any, event_id: str, judged: RJ.JudgmentInput, outcome: RJ.Judgment, clock: Clock | None) -> list[str]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 82) — One ``judgment_ledger`` row per question answered (every distribution kept), or one naming the status when the Decider was asked and gave no answer.
-- `_paid(repository: Any, event_id: str) -> int` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 107) — The calls already made for a display under this question set (its input is recorded once, so they were made on this same input), counted from their receipts.
-- `_ask(vault: Any, repository: Any, judged: RJ.JudgmentInput, event_id: str, client_factory: Any, envelope: Any, paid: int=0) -> RJ.Judgment` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 115) — The judgment under the shared daily envelope; :class:`SpendDeferred` when it refuses.
-- `_store_unasked(vault: Any, repository: Any, event: dict[str, Any], *, status: str, judged: RJ.JudgmentInput | None=None, digest: str | None=None, contract_version_id: str | None=None, claim_key: str | None=None, holder: str | None=None, clock: Clock | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 221) — A verdict that asks nothing and claims nothing: ``no_input`` (no input was recorded) or ``budget_spent`` (the display's calls were already made, by an execution that stored nothing).
-- `_unjudged_between(connection: Any, *, practice_item_id: str, since: str | None, until: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 316) — The displays of the item shown in ``(since, until]`` whose judgment input was recorded and that have no verdict yet, with the instant each was shown (as :func:`open_displays` places it) and its recorded input.
-- `_shown_length(recorded: dict[str, Any] | None) -> int | None` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 336) — The length of what the display showed, as its judgment read it (a quote from 0 to it is the whole reply).
+- `_displayed_at(repository: Any, event: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 65) — When the reply was shown, as the ledger placed it: its ``tutor_answer`` row's instant when it wrote one, else when the answer completed.
+- `_judgment_input(payload: dict[str, Any]) -> RJ.JudgmentInput` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 76)
+- `_ledger_rows(repository: Any, event_id: str, judged: RJ.JudgmentInput, outcome: RJ.Judgment, clock: Clock | None) -> list[str]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 83) — One ``judgment_ledger`` row per question answered (every distribution kept), or one naming the status when the Decider was asked and gave no answer.
+- `_paid(repository: Any, event_id: str) -> int` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 108) — The calls already made for a display under this question set (its input is recorded once, so they were made on this same input), counted from their receipts.
+- `_ask(vault: Any, repository: Any, judged: RJ.JudgmentInput, event_id: str, client_factory: Any, envelope: Any, paid: int=0) -> RJ.Judgment` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 116) — The judgment under the shared daily envelope; :class:`SpendDeferred` when it refuses.
+- `_store_unasked(vault: Any, repository: Any, event: dict[str, Any], *, status: str, judged: RJ.JudgmentInput | None=None, digest: str | None=None, contract_version_id: str | None=None, claim_key: str | None=None, holder: str | None=None, clock: Clock | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 222) — A verdict that asks nothing and claims nothing: ``no_input`` (no input was recorded) or ``budget_spent`` (the display's calls were already made, by an execution that stored nothing).
+- `_unjudged_between(connection: Any, *, practice_item_id: str, since: str | None, until: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 341) — The displays of the item shown in ``(since, until]`` whose judgment input was recorded and that have no verdict yet, with the instant each was shown (as :func:`open_displays` places it) and its recorded input, oldest first.
+- `_shown_length(recorded: dict[str, Any] | None) -> int | None` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 362) — The length of what the display showed, as its judgment read it (a quote from 0 to it is the whole reply).
+- `_matches_graded(criterion_id: str, recorded: dict[str, Any] | None, graded: dict[str, str]) -> bool` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 368) — Whether a judged criterion is the one the grade stands on: the same id with the same wording in the judgment's recorded input and in the graded contract.
+- `_window(repository: Any, attempt: dict[str, Any]) -> tuple[str, str, str | None]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 376)
+- `_entries(repository: Any, attempt: dict[str, Any], graded_criteria: list[dict[str, Any]] | None) -> tuple[list[dict[str, Any]], bool]` ([source](../../../../../../src/learnloop/attempts/reveal_verdict_job.py), line 383) — The feedback entries of :func:`help_reveals`, and whether any display in the window had a judgment input.
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]] — imports `help_reveals`, `judged_here`; statically calls `help_reveals`, `judged_here`
+- [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]] — imports `module`; statically calls `feedback_fields`, `judged_here`
 - [[Reference/Modules/learnloop_sidecar/reveal_judgments|learnloop_sidecar.reveal_judgments]] — imports `SpendDeferred`, `judge_display`, `judged_here`, `open_displays`, `sweep`; statically calls `judge_display`, `judged_here`, `open_displays`, `sweep`
 
 ## Dependencies
@@ -113,6 +124,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]] — imports `content_key`; calls `content_key`
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `spend_envelopes`; calls `spend_envelopes`
 - [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `reveal_verdicts_judged`; calls `reveal_verdicts_judged`
+- [[Reference/Modules/learnloop/attempts/reveal_decisions|learnloop.attempts.reveal_decisions]] — imports `recorded_primed_by`; calls `recorded_primed_by`
 - [[Reference/Modules/learnloop/attempts/reveal_judgment|learnloop.attempts.reveal_judgment]] — imports `module`; calls `Judgment`, `JudgmentInput`, `input_hash`, `judge`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
@@ -146,6 +158,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_reply_not_yet_judged_is_listed_pending`
   - `test_each_no_answer_status_is_listed_with_no_criteria`
   - `test_judged_and_pending_replies_are_listed_oldest_first`
+- [tests/test_reveal_feedback_review.py](../../../../../../tests/test_reveal_feedback_review.py) — direct import
+  - `test_a_lexical_only_priming_with_no_judgment_input_serializes_as_stage_1a`
+  - `test_an_attempt_with_no_help_in_its_window_serializes_as_stage_1a`
+  - `test_below_the_tag_the_help_fields_are_never_computed`
+  - `test_the_pending_read_uses_indexes_and_full_identities`
 - [tests/test_reveal_verdict_knowledge.py](../../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
   - `test_a_deferral_after_a_paid_call_resumes_with_what_is_left_of_the_budget`
   - `test_a_display_whose_calls_were_all_made_is_never_asked_again`

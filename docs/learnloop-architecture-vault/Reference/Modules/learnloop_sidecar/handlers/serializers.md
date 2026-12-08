@@ -139,8 +139,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/attempts/coldness_receipt|learnloop.attempts.coldness_receipt]] — imports `record_administration_snapshot`, `record_certification_administration_snapshot`; calls `record_administration_snapshot`, `record_certification_administration_snapshot`
 - [[Reference/Modules/learnloop/attempts/grading|learnloop.attempts.grading]] — imports `resolved_rubric`; calls `resolved_rubric`
 - [[Reference/Modules/learnloop/attempts/grading_support|learnloop.attempts.grading_support]] — imports `UNASSESSED_CRITERION_LABEL`
-- [[Reference/Modules/learnloop/attempts/reveal_decisions|learnloop.attempts.reveal_decisions]] — imports `recorded_primed_by`; calls `recorded_primed_by`
-- [[Reference/Modules/learnloop/attempts/reveal_verdict_job|learnloop.attempts.reveal_verdict_job]] — imports `help_reveals`, `judged_here`; calls `help_reveals`, `judged_here`
+- [[Reference/Modules/learnloop/attempts/reveal_verdict_job|learnloop.attempts.reveal_verdict_job]] — imports `module`; calls `feedback_fields`, `judged_here`
 - [[Reference/Modules/learnloop/attempts/trace_evidence|learnloop.attempts.trace_evidence]] — imports `learner_answer_part`, `volunteered_explanation`; calls `learner_answer_part`, `volunteered_explanation`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `SystemClock`, `parse_utc`; calls `SystemClock`, `parse_utc`
 - [[Reference/Modules/learnloop/content/pipeline/add_source|learnloop.content.pipeline.add_source]] — imports `learner_title`; calls `learner_title`
@@ -228,6 +227,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_every_surface_renders_the_instruction_only_for_a_method_item`
   - `test_f14_a_generated_update_quoting_the_sentence_is_stored_verbatim_and_the_block_rendered`
 - [tests/test_reveal_feedback.py](../../../../../../tests/test_reveal_feedback.py) — direct import
+- [tests/test_reveal_feedback_review.py](../../../../../../tests/test_reveal_feedback_review.py) — direct import
 - [tests/test_reveal_verdicts.py](../../../../../../tests/test_reveal_verdicts.py) — direct import
   - `test_a_verdict_after_the_submit_changes_nothing_about_that_attempt_and_shows_marked`
   - `test_a_verdict_in_force_at_the_submit_shows_in_its_feedback`

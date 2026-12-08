@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/FeedbackScreen.tsx](../../../../../../apps/learnloop-tauri/src/screens/FeedbackScreen.tsx) |
-| Source lines | 3803 |
+| Source lines | 3804 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -381,20 +381,20 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const regradeHistory: RegradeReceipt | null = regradeReceipt ?? (f.regrade ?` — const, line 2627
 - `const criteria = answeredCriterionRows(f)` — const, line 2639
 - `const showTier = f.criterionEvidence.some((row)` — const, line 2640
-- `const f = feedback` — const, line 3014
-- `const subject = item?.subject ?? item?.subjects?.[0] ?? null` — const, line 3015
-- `const tau = f.surprise.followupThresholdNats ?? algoConfig().tauFollowupNats` — const, line 3017
-- `const interventionNeed = f.interventionNeed` — const, line 3018
-- `const elicitingIndex = f.repairSuggestions.findIndex((s)` — const, line 3022
-- `const elicitingSuggestion = elicitingIndex >= 0 ? f.repairSuggestions[elicitingIndex] : null` — const, line 3023
-- `const matchedMisconception = f.matchedMisconception && f.matchedMisconception.correctionStatement?.trim() ? f.matchedMisconception : null` — const, line 3027
-- `const errorPanel = addingError ? ( <div style=` — const, line 3034
-- `const s = suggestions[selectedSuggestionIdx]` — const, line 3081
-- `const notePanel = addingNote ? ( <div style=` — const, line 3109
-- `const receipt: RegradeReceipt | null = regradeReceipt ?? (f.regrade ?` — const, line 3542
-- `function nextKeyLabel( autoAdvance: boolean, advancing: boolean, head: ScheduledItemDto | null, empty: boolean ): string` — function, line 3785
-- `const title = head.learningObjectTitle` — const, line 3794
-- `function uniqueIds(values: Array<string | null | undefined>): string[]` — function, line 3801
+- `const f = feedback` — const, line 3015
+- `const subject = item?.subject ?? item?.subjects?.[0] ?? null` — const, line 3016
+- `const tau = f.surprise.followupThresholdNats ?? algoConfig().tauFollowupNats` — const, line 3018
+- `const interventionNeed = f.interventionNeed` — const, line 3019
+- `const elicitingIndex = f.repairSuggestions.findIndex((s)` — const, line 3023
+- `const elicitingSuggestion = elicitingIndex >= 0 ? f.repairSuggestions[elicitingIndex] : null` — const, line 3024
+- `const matchedMisconception = f.matchedMisconception && f.matchedMisconception.correctionStatement?.trim() ? f.matchedMisconception : null` — const, line 3028
+- `const errorPanel = addingError ? ( <div style=` — const, line 3035
+- `const s = suggestions[selectedSuggestionIdx]` — const, line 3082
+- `const notePanel = addingNote ? ( <div style=` — const, line 3110
+- `const receipt: RegradeReceipt | null = regradeReceipt ?? (f.regrade ?` — const, line 3543
+- `function nextKeyLabel( autoAdvance: boolean, advancing: boolean, head: ScheduledItemDto | null, empty: boolean ): string` — function, line 3786
+- `const title = head.learningObjectTitle` — const, line 3795
+- `function uniqueIds(values: Array<string | null | undefined>): string[]` — function, line 3802
 
 ## Who imports or calls it
 

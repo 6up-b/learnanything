@@ -148,6 +148,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/ih2_lessons_compete_helpers.py](../../../../../../../tests/ih2_lessons_compete_helpers.py) — direct import
 - [tests/probe_router_lanes_helpers.py](../../../../../../../tests/probe_router_lanes_helpers.py) — direct import
 - [tests/protection_remaining_helpers.py](../../../../../../../tests/protection_remaining_helpers.py) — direct import
+- [tests/reveal_feedback_helpers.py](../../../../../../../tests/reveal_feedback_helpers.py) — direct import
 - [tests/test_followup_authoring_retry.py](../../../../../../../tests/test_followup_authoring_retry.py) — direct import
 - [tests/test_followup_codex_review.py](../../../../../../../tests/test_followup_codex_review.py) — direct import
   - `test_f2_another_decisions_card_is_held_too_since_cards_list_open_problems`

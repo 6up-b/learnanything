@@ -379,6 +379,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_changed_role_override_is_paid_and_recorded`
   - `test_a_new_concept_edge_is_paid_by_the_structuring_pass_and_recorded`
   - `test_the_curriculum_snapshot_names_the_concept_edges`
+- [tests/test_reveal_feedback_review.py](../../../../../../tests/test_reveal_feedback_review.py) — direct import
+  - `test_a_criterion_judged_against_an_earlier_wording_does_not_match_the_graded_one`
 - [tests/test_reveal_read_identity.py](../../../../../../tests/test_reveal_read_identity.py) — direct import
 - [tests/test_reveal_verdicts.py](../../../../../../tests/test_reveal_verdicts.py) — direct import
 - [tests/test_router_offer_log.py](../../../../../../tests/test_router_offer_log.py) — direct import

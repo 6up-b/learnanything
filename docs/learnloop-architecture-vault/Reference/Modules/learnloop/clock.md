@@ -693,6 +693,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/regrade_contract_upgrade_helpers.py](../../../../../tests/regrade_contract_upgrade_helpers.py) — direct import
 - [tests/remediation_cold_retry_helpers.py](../../../../../tests/remediation_cold_retry_helpers.py) — direct import
 - [tests/required_method_grading_helpers.py](../../../../../tests/required_method_grading_helpers.py) — direct import
+- [tests/reveal_feedback_helpers.py](../../../../../tests/reveal_feedback_helpers.py) — direct import
 - [tests/reveal_verdict_fakes.py](../../../../../tests/reveal_verdict_fakes.py) — direct import
 - [tests/revision_refresh_helpers.py](../../../../../tests/revision_refresh_helpers.py) — direct import
 - [tests/ro1_availability_reads_helpers.py](../../../../../tests/ro1_availability_reads_helpers.py) — direct import
@@ -2036,6 +2037,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_residual_diagnostics.py](../../../../../tests/test_residual_diagnostics.py) — direct import
   - `test_positive_residual_dependence_flags_missing_factor`
 - [tests/test_reveal_feedback.py](../../../../../tests/test_reveal_feedback.py) — direct import
+- [tests/test_reveal_feedback_review.py](../../../../../tests/test_reveal_feedback_review.py) — direct import
+  - `test_a_criterion_judged_against_an_earlier_wording_does_not_match_the_graded_one`
 - [tests/test_reveal_ledger.py](../../../../../tests/test_reveal_ledger.py) — direct import
   - `test_a_reveal_inside_a_live_repair_is_attributed_to_its_episode`
   - `test_a_revealed_cold_item_cannot_burn_its_cold_measurement`
