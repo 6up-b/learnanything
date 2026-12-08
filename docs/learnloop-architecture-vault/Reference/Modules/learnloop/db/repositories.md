@@ -703,6 +703,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/mobile_host_helpers.py](../../../../../../tests/mobile_host_helpers.py) — direct import
 - [tests/mobile_v2_plan_helpers.py](../../../../../../tests/mobile_v2_plan_helpers.py) — direct import
 - [tests/mobile_v4_reader_helpers.py](../../../../../../tests/mobile_v4_reader_helpers.py) — direct import
+- [tests/modelling_findings_helpers.py](../../../../../../tests/modelling_findings_helpers.py) — direct import
 - [tests/next_practice_helpers.py](../../../../../../tests/next_practice_helpers.py) — direct import
 - [tests/not_right_now_helpers.py](../../../../../../tests/not_right_now_helpers.py) — direct import
 - [tests/notes_fixtures.py](../../../../../../tests/notes_fixtures.py) — direct import
@@ -1859,6 +1860,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_modelling_findings_exam_readiness.py](../../../../../../tests/test_modelling_findings_exam_readiness.py) — direct import
   - `test_12_with_no_scored_exam_there_is_no_overlay`
   - `test_13_exam_readiness_and_the_goal_projection_read_one_facet_belief`
+- [tests/test_modelling_findings_history_report.py](../../../../../../tests/test_modelling_findings_history_report.py) — direct import
+  - `test_mp30_the_forecast_audit_sweep_reads_the_reports_points`
 - [tests/test_modelling_findings_review_log.py](../../../../../../tests/test_modelling_findings_review_log.py) — direct import
 - [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
   - `test_a_check_whose_answer_was_shown_is_practice_now_and_may_be_put_off`

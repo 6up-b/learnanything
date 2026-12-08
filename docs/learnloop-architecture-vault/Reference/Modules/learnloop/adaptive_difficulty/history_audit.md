@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/history_audit.py](../../../../../../src/learnloop/adaptive_difficulty/history_audit.py) |
-| Source lines | 214 |
+| Source lines | 210 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -77,7 +77,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `_decoded(row: Mapping[str, Any]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_audit.py), line 45)
 - `_plan(connection: Any, view: Any, *, limit: int | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_audit.py), line 55) — The permuted pairs: each frozen H3 card with a donor of a similar level served no later.
-- `_version_points(vault: Any, repository: Any) -> dict[str, list[tuple[float, float]]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_audit.py), line 194)
+- `_version_points(vault: Any, repository: Any) -> dict[str, list[tuple[float, float]]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/history_audit.py), line 194) — The report's slope population (``scoring.version_points``: H3 forecasts on first attempts), so the sweep at scale 1 is the report's own fit.
 
 ## Who imports or calls it
 
@@ -96,7 +96,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/adaptive_difficulty/material_view|learnloop.adaptive_difficulty.material_view]] — imports `material_view`; calls `material_view`
 - [[Reference/Modules/learnloop/adaptive_difficulty/operation|learnloop.adaptive_difficulty.operation]] — imports `entry`; calls `entry`
 - [[Reference/Modules/learnloop/adaptive_difficulty/outside|learnloop.adaptive_difficulty.outside]] — imports `Clients`, `ForecastOutcome`; calls `Clients`, `ForecastOutcome`
-- [[Reference/Modules/learnloop/adaptive_difficulty/scoring|learnloop.adaptive_difficulty.scoring]] — imports `calibration_slopes`, `score_rows`; calls `calibration_slopes`, `score_rows`
+- [[Reference/Modules/learnloop/adaptive_difficulty/scoring|learnloop.adaptive_difficulty.scoring]] — imports `calibration_slopes`, `score_rows`, `version_points`; calls `calibration_slopes`, `score_rows`, `version_points`
 - [[Reference/Modules/learnloop/adaptive_difficulty/sending|learnloop.adaptive_difficulty.sending]] — imports `ProtectedContent`, `SendGuard`, `refusal_status`; calls `SendGuard`, `refusal_status`
 - [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]] — imports `content_key`; calls `content_key`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`
@@ -122,6 +122,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_modelling_findings_history_report.py](../../../../../../tests/test_modelling_findings_history_report.py) — direct import
+  - `test_mp30_the_forecast_audit_sweep_reads_the_reports_points`
 - [tests/test_ro2_history_resolve.py](../../../../../../tests/test_ro2_history_resolve.py) — direct import
   - `test_the_audit_dry_run_calls_and_writes_nothing`
   - `test_the_dry_run_estimates_the_runs_own_output_budget_and_retry`

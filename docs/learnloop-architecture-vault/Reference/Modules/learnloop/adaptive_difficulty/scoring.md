@@ -104,7 +104,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/adaptive_difficulty/history_audit|learnloop.adaptive_difficulty.history_audit]] — imports `calibration_slopes`, `score_rows`; statically calls `calibration_slopes`, `score_rows`
+- [[Reference/Modules/learnloop/adaptive_difficulty/history_audit|learnloop.adaptive_difficulty.history_audit]] — imports `calibration_slopes`, `score_rows`, `version_points`; statically calls `calibration_slopes`, `score_rows`, `version_points`
 - [[Reference/Modules/learnloop/adaptive_difficulty/history_resolve|learnloop.adaptive_difficulty.history_resolve]] — imports `log_loss`; statically calls `log_loss`
 - [[Reference/Modules/learnloop/adaptive_difficulty/report|learnloop.adaptive_difficulty.report]] — imports `history_report`; statically calls `history_report`
 - [[Reference/Modules/learnloop/substrate/rebuild_orchestrator|learnloop.substrate.rebuild_orchestrator]] — imports `rebuild`; statically calls `rebuild`
@@ -158,6 +158,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_epp_receipt_repairs.py](../../../../../../tests/test_epp_receipt_repairs.py) — direct import
   - `test_epp1_unreadable_time_is_invalid_without_changing_other_scores`
 - [tests/test_modelling_findings_history_report.py](../../../../../../tests/test_modelling_findings_history_report.py) — direct import
+  - `test_mp30_the_forecast_audit_sweep_reads_the_reports_points`
   - `test_mp30_the_slopes_read_one_point_per_first_attempt_presentation`
 - [tests/test_rebuild_orchestrator.py](../../../../../../tests/test_rebuild_orchestrator.py) — direct import
   - `test_golden_projection_survives_one_umbrella_rebuild_exactly_and_stale_rows_clear`

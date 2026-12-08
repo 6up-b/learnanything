@@ -499,6 +499,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/ih2_lessons_compete_helpers.py](../../../../../../tests/ih2_lessons_compete_helpers.py) — direct import
 - [tests/mobile_v2_rereview_fixes_helpers.py](../../../../../../tests/mobile_v2_rereview_fixes_helpers.py) — direct import
 - [tests/mobile_v2_review_fixes_helpers.py](../../../../../../tests/mobile_v2_review_fixes_helpers.py) — direct import
+- [tests/modelling_findings_helpers.py](../../../../../../tests/modelling_findings_helpers.py) — direct import
 - [tests/packet_route_helpers.py](../../../../../../tests/packet_route_helpers.py) — direct import
 - [tests/plan_determinism_helpers.py](../../../../../../tests/plan_determinism_helpers.py) — direct import
 - [tests/router_card_helpers.py](../../../../../../tests/router_card_helpers.py) — direct import
