@@ -103,14 +103,18 @@ def _bin_totals(values: np.ndarray, bins: int) -> tuple[float, float]:
 def _option_p(values: np.ndarray, bins: int, option: str) -> float:
     """``P(Δ > 0)`` under a candidate amendment, each a Normal update with a different variance: ``"g_factor"`` (CR1:
     the CR0 variance times G/(G−1)) or ``"floor_iid"`` (the larger of CR1 and the i.i.d. variance of the mean,
-    ``s²/n``, which within-window correlation can only exceed). The ``t_{G−1}`` reference the first triage
-    recommended is not simulated here: its spike at two bins needs adaptive integration (the plan adjudication)."""
+    ``s²/n``, which the variance of the mean is at least when scores in a window covary nonnegatively). As in
+    ``weight.posterior``, a variance of 0 (every score equal) leaves the prior standing (``prior_zero_variance``),
+    after the floor. The ``t_{G−1}`` reference the first triage recommended is not simulated here: its spike at two
+    bins needs adaptive integration (the plan adjudication)."""
 
     mean, v = _bin_totals(values, bins)
     v *= bins / (bins - 1)
     if option == "floor_iid":
         v = max(v, float(np.var(values, ddof=1)) / len(values))
     m0, s0 = _SEEDS.m0, _SEEDS.s0
+    if v <= 0:
+        return NormalDist().cdf(m0 / s0)
     precision = 1 / s0 ** 2 + 1 / v
     return NormalDist().cdf((m0 / s0 ** 2 + mean / v) / precision * math.sqrt(precision))
 
@@ -141,6 +145,16 @@ def test_d2_the_simulation_reads_the_codes_estimator():
     precision = 1 / _SEEDS.s0 ** 2 + 1 / v
     assert (result.source, result.bins) == ("posterior", 2)
     assert result.mean == pytest.approx((_SEEDS.m0 / _SEEDS.s0 ** 2 + mean / v) / precision, rel=1e-9)
+
+
+def test_d2_constant_scores_leave_the_prior_standing_under_every_candidate():
+    """Every closed score equal: the code's ``prior_zero_variance`` fallback, and each candidate after its floor."""
+
+    values = np.full(40, 0.3)
+    result = posterior(_scored(values, 2), _SEEDS)
+    assert result.source == "prior_zero_variance"
+    for option in ("g_factor", "floor_iid"):
+        assert _option_p(values, 2, option) == result.p
 
 
 def test_d2_what_each_amendment_does_in_the_null_simulation():

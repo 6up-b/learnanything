@@ -700,7 +700,9 @@ in that window is drawn from it. Reached once RO5's randomized checks have produ
 spike; with exact integration it reaches a bound in 0.3–0.6% of null runs, still collapses at two bins near the prior,
 and moved `w` in only 8% of runs under a real effect at two bins. The amendment now taken is the CR1 variance floored by
 the i.i.d. variance of the mean, `max(V_CR1, s²/n)`: 0.0% of null runs at a bound, 84% moved under the same effect at
-two bins, no constant of its own; the options test simulates it in place of the grid t reference.)*
+two bins, no constant of its own; the options test simulates it in place of the grid t reference. The existing
+`prior_zero_variance` fallback applies after the floor (every closed score equal: the prior stands), and the floor's
+premise is nonnegative covariance within a window, under which the variance of the mean is at least `s²/n`.)*
 **Needs.** It changes live router mixes: a tag (`idempotent_projection`), with the spec amendment.
 
 ### D3: the review log chains attempts the live schedule never reviewed
@@ -917,7 +919,8 @@ rewritten (adjudicated interpretations are RAW_LEDGER rows that replay reads and
   instead of the blend. **Who reads the difference:** `EffectiveObservation` reads `shared_certainty_lcb` only through
   `min(1, c_LCB / c)`, which is 1 for both the old value (above `c`) and the new one (equal to `c`); certification's
   `p0_effective_evidence_mass` is `m·min(c, c_LCB)`, the same for both; `field/outcomes` reads `effective_mass`, the
-  same for both. `certainty_discount` is read by nothing (it is only copied forward when a head is re-pointed). So no
+  same for both. For `certainty_discount`, no numerical decision consumer uses it; raw traces, CLI grading receipts, the SQLite inspector and dataset exports (rows and JSONL hashes) differ between old-style and new-style rows, while derived credit and decisions do not (corrected after the branch review; an earlier wording said nothing
+  reads it). `shared_certainty_lcb` shows the same way, as stored, on those surfaces. So no
   credit moves: `test_17_the_invariant_moves_no_certification_mass` computes the mass of the new row and of the same
   row with the old blended values and finds them equal. Tests now passing:
   `test_17_an_adjudicated_lower_bound_never_exceeds_its_posteriors_certainty`,
@@ -938,6 +941,16 @@ rewritten (adjudicated interpretations are RAW_LEDGER rows that replay reads and
   the recovered slot can change; an admission (stored, and deciding which probe families are served) could then
   differ. With no benefit today, it waits for the owner's decision on 22(d)'s threshold, where it can move with the
   separation stage.
+
+**Branch review fixes (2026-12-08).** The review of the branch ("land after fixes") asked for three corrections, made
+here: the forecast audit's prior sweep (`history_audit._version_points`) now reads the report's population through
+`scoring.version_points`, so the sweep at scale 1 is the report's own fit
+(`test_mp30_the_forecast_audit_sweep_reads_the_reports_points`, seen failing first: n 2 against 1); D2's plan states
+that the existing `prior_zero_variance` fallback applies after the floor and that the floor's premise is nonnegative
+covariance within a window, with the options test's helper mirroring the fallback
+(`test_d2_constant_scores_leave_the_prior_standing_under_every_candidate`); and the records say accurately what reads
+`certainty_discount` (no numerical decision consumer; the raw traces, CLI grading receipts, SQLite inspector and
+dataset exports show old-style and new-style rows differently).
 
 ## Questions for the owner
 
@@ -1020,7 +1033,8 @@ The owner took the recommended answers, after an outside review (owner, 2026-12-
 11. **The router weight's variance.** Changed after the outside review: the t reference is rejected (with exact
     integration it still collapses at two bins near the prior, which this triage's grid hid, and moved `w` in 8% of
     runs against 84% for the floor under a real effect at two bins); D2's amendment is the CR1 variance floored by the
-    i.i.d. variance of the mean (no constant of its own). The review's ν0 = 4 shrinkage and effective-bin gate are not
+    i.i.d. variance of the mean (no constant of its own; the `prior_zero_variance` fallback applies after the floor; the
+    premise is nonnegative covariance within a window). The review's ν0 = 4 shrinkage and effective-bin gate are not
     adopted (hand-set constants).
 12. **Deterministic grades.** Changed after the outside review: not exempted now (one correct, possibly guessed,
     option-letter pick would certify a cell). Safe default taken: the three records are corrected to say deterministic

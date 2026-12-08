@@ -63,3 +63,34 @@ def discriminating(misconception_id: str, item_id: str) -> ItemMisconceptionDisc
         specificity_alpha=19.0, specificity_beta=1.0, n_planted_trials=10, n_clean_trials=20, source="sim",
         updated_at=NOW_ISO,
     )
+
+
+def history_presentation_vault(tmp_path):
+    """A plan vault with one served presentation, its own answer, and both ``llm_history_v1`` forecasts of it (the
+    anchor H3 and the drawn rung) recorded by the background job with a fake model: the shape the history report's
+    and the forecast audit's calibration slopes read. Returns ``(paths, start)``."""
+
+    from datetime import timedelta
+
+    from learnloop.adaptive_difficulty.history_forecast import forecast_history_presentation
+    from learnloop.adaptive_difficulty.outside import Clients
+    from learnloop.daily_plan.engine import advance, build_plan
+    from learnloop.db.repositories import Repository
+    from learnloop.vault.loader import load_vault
+
+    from tests.ad_fakes import ForecastLLM, ad_plan_vault, plan_env, rows
+    from tests.ro2_history_resolve_helpers import _attempt, _iso
+
+    paths = ad_plan_vault(tmp_path)
+    env, clock = plan_env(paths)
+    build_plan(env, kind="normal", budget=10.0, remembered=10, minutes_source="chip")
+    _record, step = advance(env, serve=True)
+    pid = step["presentation_id"]
+    presentation = rows(paths.sqlite_path, "SELECT * FROM plan_presentations WHERE id = ?", (pid,))[0]
+    start = clock.now()
+    _attempt(paths, "att_block", presentation["practice_item_id"], _iso(start + timedelta(minutes=2)), presentation=pid)
+    outcomes = forecast_history_presentation(load_vault(paths.root), Repository(paths.sqlite_path), pid,
+                                             clients=Clients(llm=ForecastLLM(p_correct=0.4)),
+                                             clock=FrozenClock(start + timedelta(minutes=10)))
+    assert {o.status for o in outcomes} == {"ok"}
+    return paths, start

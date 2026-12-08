@@ -192,7 +192,10 @@ def run_audit(vault: Any, repository: Any, *, mode: str, limit: int | None = Non
 
 
 def _version_points(vault: Any, repository: Any) -> dict[str, list[tuple[float, float]]]:
-    from learnloop.adaptive_difficulty.scoring import score_rows
+    """The report's slope population (``scoring.version_points``: H3 forecasts on first attempts), so the sweep at
+    scale 1 is the report's own fit."""
+
+    from learnloop.adaptive_difficulty.scoring import score_rows, version_points
 
     from learnloop.adaptive_difficulty.material_view import material_view
 
@@ -200,15 +203,8 @@ def _version_points(vault: Any, repository: Any) -> dict[str, list[tuple[float, 
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         receipts = {str(r["id"]): r for r in view.forecast_receipts(connection, kind="item_unassisted_success")
                     if str(r.get("forecaster", "")).startswith("llm_history_v1:")}
-        points: dict[str, list[tuple[float, float]]] = {}
-        for row in score_rows(connection, vault, repository):
-            receipt = receipts.get(str(row.get("receipt_id")))
-            if receipt is None or row.get("status") != "scored":
-                continue
-            versions = receipt.get("versions") or {}
-            points.setdefault(f"{versions.get('model')}|{versions.get('prompt')}", []).append(
-                (float(row["p"]), float(row["outcome"])))
-    return points
+        scored = [row for row in score_rows(connection, vault, repository) if row.get("status") == "scored"]
+    return version_points(scored, receipts)
 
 
 __all__ = ["MODES", "PERMUTED", "PRIOR_SCALES", "plan_audit", "run_audit"]

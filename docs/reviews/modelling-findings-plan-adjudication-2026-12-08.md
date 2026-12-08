@@ -41,7 +41,7 @@ Verdicts: **confirmed**, **partly** (right in substance, wrong or overstated in 
 | C3 (variant request restarts the review log's clock; `first_review`) | partly | The clock part is confirmed (MP-31, test); `first_review` is set wrong but nothing reads it. Fixed with D3. |
 | C4 (`required_capabilities_for_facet` ignores modality) | confirmed | MP-32 and a test; fixed with 14 (its readers are displays). |
 | C5 (virtual projection drops the cross-covariance of two new coupled facets) | confirmed by reading | MP-33; reached only with coupling on; landing 5. |
-| C6 (adjudication's `certainty_discount`) | confirmed | MP-34 and a test; nothing computes from the column; untagged with 17. |
+| C6 (adjudication's `certainty_discount`) | confirmed | MP-34 and a test; no numerical decision consumer uses the column; untagged with 17. |
 | C7 (`label` treats a flat curve as positive) | partly | MP-35 and a test; reached only by the simulation gate, and a curve of exactly 0.0 needs both coefficients exactly 0; with D1. |
 | C8 (no `created_at <= now` bound in the stop and return readers) | partly | MP-36; no historical caller exists today (every caller passes the real now), so latent; the bound comes with 11. |
 | C9 (Stage 3 on authored rows) | confirmed | Same as Q9's first part. |
@@ -177,8 +177,14 @@ Ran the triage's t reference with exact adaptive integration (prior N(m₀, s₀
 - With correlated scores (a shared component within blocks of ten decisions, 30% or 70% of the variance), the floor
   reached a bound in 1.8% and 4.8% of null runs at R = 10 and 0% at R = 100; the code 13–21%.
 
-So the floor `max(V_CR1, V_iid)` is the better amendment: no constant of its own (the i.i.d. variance of the mean is
-what within-window correlation can only exceed), Normal-Normal, and it moves with real effects. The review's ν₀ = 4
+So the floor `max(V_CR1, V_iid)` is the better amendment: no constant of its own, Normal-Normal, and it moves with real
+effects. Its premise is that scores in one window are nonnegatively correlated (they share uses of overlapping 14-day
+windows), in which case the variance of the mean is at least the i.i.d. variance; with negative covariance it could be
+smaller, and the floor would then be conservative, not anti-conservative. The existing `prior_zero_variance` fallback
+applies after the floor: when `max(V_CR1, V_iid)` is 0 (every closed score equal), the posterior stays at the prior, as
+the code does today for a zero CR0 variance. (Corrected 2026-12-08 after the branch review: an earlier wording said
+within-window correlation can only exceed the i.i.d. variance, which holds only for nonnegative covariance, and did not
+state the fallback.) The review's ν₀ = 4
 shrinkage and `G_eff ≥ 4` gate are hand-set constants and are not adopted. The triage's recommendation is changed. The
 options test (`test_d2_what_each_amendment_does_in_the_null_simulation`) now simulates the floor instead of the grid t
 reference.
@@ -242,7 +248,8 @@ Confirmed by reading; reached only with coupling on. No test (it needs a coupled
 
 `append_adjudication` writes `certainty_value` into `certainty_discount` too; `_interpretation_values` writes
 `reading.certainty`. Test `test_c6_an_adjudications_certainty_discount_is_its_posteriors_certainty` (0.495 against
-0.294). Only copied forward (`grade_resolution` re-heads); no computation reads it.
+0.294). It is copied forward when a head is re-pointed, and no numerical decision consumer uses it; raw traces, CLI grading receipts, the SQLite inspector and dataset exports (rows and JSONL hashes) differ between old-style and new-style rows, while derived credit and decisions do not (corrected 2026-12-08 after the branch review: an earlier
+wording said nothing reads it).
 
 ### C7. A flat curve
 
