@@ -179,6 +179,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_window_query_counts_what_the_freeze_will_not_reconstruct`
 - [tests/test_modelling_findings_evidence.py](../../../../../../tests/test_modelling_findings_evidence.py) — direct import
   - `test_17_an_adjudicated_lower_bound_never_exceeds_its_posteriors_certainty`
+  - `test_c6_an_adjudications_certainty_discount_is_its_posteriors_certainty`
 - [tests/test_p0_projection_cutover.py](../../../../../../tests/test_p0_projection_cutover.py) — direct import
   - `test_adjudicating_up_raises_credit_and_unchanged_direction_keeps_the_grade`
   - `test_adjudication_reverses_projection_and_preserves_history`

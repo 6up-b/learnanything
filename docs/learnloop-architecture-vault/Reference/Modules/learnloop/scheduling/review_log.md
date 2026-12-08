@@ -109,6 +109,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f8_the_fsrs_fitter_never_fits_a_review_that_never_happened`
   - `test_review_f1_a_regrade_into_a_hold_supersedes_the_assessed_grade_it_replaces`
 - [tests/test_modelling_findings_review_log.py](../../../../../../tests/test_modelling_findings_review_log.py) — direct import
+  - `test_c3_a_variant_request_does_not_restart_the_elapsed_clock`
   - `test_d3_the_review_log_applies_no_review_where_the_live_schedule_applied_none`
   - `test_d3_what_the_extra_reviews_do_to_the_chained_prediction`
 - [tests/test_review_log.py](../../../../../../tests/test_review_log.py) — direct import
