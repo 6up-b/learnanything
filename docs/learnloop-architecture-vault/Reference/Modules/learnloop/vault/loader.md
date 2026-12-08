@@ -658,10 +658,13 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_later_chapter_reconciles_against_an_earlier_chapters_applied_concept`
   - `test_a_learner_edit_made_while_the_append_waited_is_judged_as_compiled`
   - `test_a_learner_tap_after_the_append_still_applies_what_waits`
+  - `test_a_neighbour_gaining_a_repair_during_synthesis_holds_the_new_facets`
+  - `test_a_new_facet_or_concept_never_takes_an_existing_alias`
   - `test_an_appends_new_coverage_applies_with_its_routine_link`
   - `test_an_undo_while_the_append_waited_for_the_lock_keeps_everything_out`
   - `test_restructures_merges_notation_conflicts_and_their_dependents_wait`
   - `test_the_card_counts_only_what_waits_after_new_coverage_applies`
+  - `test_two_new_facets_claiming_one_name_both_wait`
   - `test_undo_treats_an_appends_auto_applied_coverage_as_it_treats_a_first_builds`
 - [tests/test_append_split_passes.py](../../../../../../tests/test_append_split_passes.py) — direct import
   - `test_each_pass_is_its_own_paid_request_under_the_appends_limits`
