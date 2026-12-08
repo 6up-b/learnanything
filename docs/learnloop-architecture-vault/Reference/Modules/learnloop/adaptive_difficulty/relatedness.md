@@ -231,6 +231,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_shared_terms_alone_never_show_likely_ready`
 - [tests/test_ad_epoch.py](../../../../../../tests/test_ad_epoch.py) — direct import
   - `test_a_relatedness_run_is_in_force_at_its_epoch_only`
+- [tests/test_modelling_findings_ad_model.py](../../../../../../tests/test_modelling_findings_ad_model.py) — direct import
+  - `test_09_the_prior_correlation_of_two_coupled_facets_does_not_depend_on_creation_order`
 - [tests/test_optional_answer_contracts.py](../../../../../../tests/test_optional_answer_contracts.py) — direct import
   - `test_relatedness_accepts_no_relations_and_reuses_them`
 

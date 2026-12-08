@@ -373,6 +373,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ux7_add_it_in_a_library_with_no_subject_yet_files_the_topic_under_a_first_subject`
   - `test_without_a_fake_the_models_are_off`
 - [tests/test_deliverable_work_claim.py](../../../../../../tests/test_deliverable_work_claim.py) — direct import
+- [tests/test_lesson_steps_ls1b.py](../../../../../../tests/test_lesson_steps_ls1b.py) — direct import
+- [tests/test_lesson_steps_ls3_table.py](../../../../../../tests/test_lesson_steps_ls3_table.py) — direct import
 - [tests/test_notes_as_learner_text.py](../../../../../../tests/test_notes_as_learner_text.py) — direct import
   - `test_gc1_exam_sentinels_never_reach_the_gap_model_via_a_notes_context`
 - [tests/test_notes_vault_search.py](../../../../../../tests/test_notes_vault_search.py) — direct import

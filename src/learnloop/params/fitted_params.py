@@ -53,7 +53,7 @@ class GraderChannelPrior:
 def resolve_grader_channel_prior(repository: Repository) -> GraderChannelPrior:
     """Active fitted grader-channel prior knobs, else the pinned defaults.
 
-    Hard-validates the payload (reliability_floor in [0.5, 0.999], lcb_quantile
+    Hard-validates the payload (reliability_floor in (0.5, 0.999], lcb_quantile
     in (0, 0.5]); a malformed fitted row falls back to defaults rather than
     crashing the grading path.
     """

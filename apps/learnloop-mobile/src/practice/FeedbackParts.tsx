@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { CommandError, FeedbackBundle, FollowupDto, HypothesisMark, HypothesisMarksDto } from "@desktop/api/dto";
 import { MarkdownMath } from "@desktop/render/MarkdownMath";
+import { type HelpLine, WHOLE_REPLY_LABEL } from "@desktop/app/helpReveals";
 import { staleRefusal } from "../api/http";
 import { phone } from "../api/phone";
 import { RemoteImageAsLink } from "../components/RemoteImageAsLink";
@@ -12,6 +13,7 @@ import { newUlid } from "../util/ulid";
 import { useVisibleInterval } from "../util/useVisibleInterval";
 import { RouterLine } from "./RouterLine";
 import { useAnswerDisplay } from "./useAnswerDisplay";
+import type { ExposureStatus } from "@desktop/screens/feedback/answerExposureGate";
 
 /** The desktop's interval for a follow-up's read (FG1 §6, `FeedbackScreen.tsx`): a `keep` bound. */
 const FOLLOWUP_POLL_MS = 2000;
@@ -182,19 +184,33 @@ export function fullAnswerOf(feedback: FeedbackBundle): string {
   return answerText(feedback.answeredExpectedAnswer).trim();
 }
 
+/** Whether the answer may show now, and how to ask for it: one recorded display (the desktop's gate) covers the full
+ *  answer and the quotes of what tutor help showed, which are the answer's own words. Asked once on a tap. */
+export interface AnswerShown {
+  asked: boolean;
+  ask: () => void;
+  exposure: { shown: boolean; status: ExposureStatus };
+}
+
+export function useAnswerShown(attemptId: string, wanted: boolean): AnswerShown {
+  const [asked, setAsked] = useState(false);
+  useEffect(() => setAsked(false), [attemptId]);
+  const exposure = useAnswerDisplay(attemptId, asked && wanted);
+  return { asked, ask: () => setAsked(true), exposure };
+}
+
 /**
  * J2's reveal recording: *A full answer* opens on a tap and shows only while a recorded display covers it
  * (`record_answer_display`, the desktop's gate). Held behind a follow-up, it is not offered at all.
  */
-export function FullAnswer({ feedback, held }: { feedback: FeedbackBundle; held: boolean }) {
+export function FullAnswer({ feedback, held, answer }: { feedback: FeedbackBundle; held: boolean; answer: AnswerShown }) {
   const text = fullAnswerOf(feedback);
-  const [asked, setAsked] = useState(false);
-  const exposure = useAnswerDisplay(feedback.attemptId, asked && !held && Boolean(text));
+  const { asked, exposure } = answer;
   if (!text || held) return null;
   if (!asked) {
     return (
       <div className="row">
-        <button className="plain" type="button" onClick={() => setAsked(true)}>Show the full answer</button>
+        <button className="plain" type="button" onClick={answer.ask}>Show the full answer</button>
       </div>
     );
   }
@@ -262,5 +278,62 @@ export function Contest({ attemptId, onBundle }: { attemptId: string; onBundle: 
         <button className="plain" type="button" disabled={busy} onClick={() => setOpen(false)}>Cancel</button>
       </div>
     </section>
+  );
+}
+
+/**
+ * What tutor help showed of the answer (UX audit P6, the desktop's words from `@desktop/app/helpReveals`): a line,
+ * then the reply's own words in quotes. A quote that is the whole reply opens on a tap ("the whole reply ▸"). A quote
+ * is the answer's own words: it shows only while the answer's display covers the screen (`quotes`); without it the
+ * line still says help was shown.
+ */
+function HelpLineView({ line, quotes }: { line: HelpLine; quotes: boolean }) {
+  const [open, setOpen] = useState(false);
+  if (!quotes || !line.quote) return <div className="dim help-line" data-testid="help-line"><span>{line.text}</span></div>;
+  const quote = line.quote ? (
+    <div className="markdown help-quote" data-testid="help-quote">
+      <MarkdownMath value={`“${line.quote}”`} components={RemoteImageAsLink} />
+    </div>
+  ) : null;
+  return (
+    <div className="dim help-line" data-testid="help-line">
+      <span>{line.text}{line.quote && !line.wholeReply ? " —" : ""}</span>
+      {line.quote && line.wholeReply ? (
+        <>
+          {" "}
+          <button className="link" type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+            {`${WHOLE_REPLY_LABEL} ${open ? "▾" : "▸"}`}
+          </button>
+          {open ? quote : null}
+        </>
+      ) : quote}
+    </div>
+  );
+}
+
+/** Lines about what help showed; nothing when there are none. */
+export function HelpLines({ lines, quotes, testId }: { lines: readonly HelpLine[] | undefined; quotes: boolean; testId?: string }) {
+  if (!lines || lines.length === 0) return null;
+  return (
+    <div data-testid={testId}>
+      {lines.map((line, index) => <HelpLineView key={`${line.displayId}-${index}`} line={line} quotes={quotes} />)}
+    </div>
+  );
+}
+
+/** With no full answer to show, the quotes' own way in: a tap asks for the same recorded display. */
+export function HelpQuotesShow({ answer }: { answer: AnswerShown }) {
+  if (!answer.asked) {
+    return (
+      <div className="row">
+        <button className="plain" type="button" onClick={answer.ask}>Show the tutor's words</button>
+      </div>
+    );
+  }
+  if (answer.exposure.shown) return null;
+  return (
+    <p className="dim" role="status" data-testid="help-quotes-waiting">
+      {answer.exposure.status === "unavailable" ? "The tutor's words can't be shown right now." : "Opening the tutor's words…"}
+    </p>
   );
 }

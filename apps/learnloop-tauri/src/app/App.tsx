@@ -104,6 +104,7 @@ import { feedbackOrigin, simplePracticeFeedback } from "./practiceFeedback";
 import { RETRY_RAN, errorMessage, getCommandError, type ErrorReport, type NoticeRetry } from "../errors";
 import { wrapUpOfferArmed, type WrapUpLanding } from "./wrapUpOffer";
 import { WrapUpOffer } from "../screens/reader/WrapUpOffer";
+import { lessonRecovery } from "../screens/lessonRecovery";
 
 /** UX-6: the palette's Ask with nothing here to ask about (a notice about this place). */
 const NOTHING_TO_ASK = "Nothing here to ask about: open a question, feedback or a note first.";
@@ -673,6 +674,8 @@ export function App() {
   // is a handful of indexed COUNTs, which is what makes hanging it off tab
   // changes affordable.
   const vaultRoot = snapshot?.vault?.root ?? null;
+  // Lessons LS3: unsent lesson words and input slots belong to the vault open now (a copy holds the same lesson ids).
+  lessonRecovery.setVault(vaultRoot);
   // The vault's inline checks (RD7, spec §12.6) belong to the app, not to the desks: a check open on the desks holds
   // every other place too. Nothing that shows study material renders before the read says whether one is open.
   const deskChecks = useMemo(() => (vaultRoot ? new CheckDesk(LIVE_CHECK_TRANSPORT, mintCheckId) : null), [vaultRoot]);
@@ -1903,6 +1906,7 @@ export function App() {
     setTodayStage("queue");
     setNotices([]);
     setKeysHelpOpen(false);
+    setLessonEntry(null);
     setTab("start");
   }
 
@@ -1939,6 +1943,9 @@ export function App() {
         flushSync(() => {
           setSnapshot(null);
           setSession(null);
+          // Lessons LS3: the lesson overlay is the vault being left's (a copy can hold the same lesson and question ids);
+          // it goes now, its unsent words staying filed under that vault.
+          setLessonEntry(null);
         });
         // Cached reads belong to the previous vault; drop them before any
         // screen can read through the cache for the new one.

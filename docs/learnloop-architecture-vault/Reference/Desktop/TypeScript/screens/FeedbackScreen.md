@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/FeedbackScreen.tsx](../../../../../../apps/learnloop-tauri/src/screens/FeedbackScreen.tsx) |
-| Source lines | 3799 |
+| Source lines | 3804 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -54,7 +54,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function FeedbackScreen(` — function, line 1494
+- `export function FeedbackScreen(` — function, line 1498
 
 ## Internal implementation anchors
 
@@ -87,314 +87,314 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const when = fmtDay(result.instructedAt)` — const, line 230
 - `const body = confirmed ? `This was the unassisted check for the repair you did on $` — const, line 231
 - `function AutoPrimedNote(` — function, line 266
-- `function ElicitingRepairCard(` — function, line 297
-- `const anchor = suggestion.targetRefs?.[0] ?? null` — const, line 309
-- `const answered = outcome != null` — const, line 310
-- `function ratingPill(r: string): string` — function, line 400
-- `function modePillTone(mode: string): string` — function, line 407
-- `function ScoreBlock(` — function, line 412
-- `const tone = score === max ? C.green : score >= max * 0.75 ? C.greenSoft : score >= max * 0.5 ? C.amber : C.red` — const, line 414
-- `const label = score === max ? "perfect" : score >= max * 0.75 ? "good" : score >= max * 0.5 ? "partial credit" : "needs work"` — const, line 418
-- `function CriterionRow(` — function, line 460
-- `const assessed = criterionAssessed(row)` — const, line 474
-- `const ok = maxKnown && row.pointsAwarded === row.pointsPossible` — const, line 475
-- `const partial = maxKnown && row.pointsAwarded > 0 && row.pointsAwarded < row.pointsPossible` — const, line 476
-- `const mark = !assessed ? "–" : !maxKnown ? "·" : ok ? "✓" : partial ? "◐" : "✗"` — const, line 477
-- `const tone = !assessed || !maxKnown ? C.textDim : ok ? C.green : partial ? C.amber : C.red` — const, line 478
-- `function ErrorAttribution(` — function, line 516
-- `const plan = ea.repairPlan` — const, line 517
-- `const resolutionStatus = typeof plan?.resolutionStatus === "string" ? plan.resolutionStatus : null` — const, line 518
-- `const causeScope = typeof plan?.causeScope === "string" ? plan.causeScope : null` — const, line 520
-- `const operation = typeof plan?.operation === "string" ? plan.operation : null` — const, line 521
-- `const abstentionReason = typeof plan?.abstentionReason === "string" ? plan.abstentionReason : null` — const, line 522
-- `const targetRef = plan?.targetRef && typeof plan.targetRef === "object" && !Array.isArray(plan.targetRef) ? plan.targetRef as Parameters<typeof formatCausalTarget>[0] : null` — const, line 524
-- `const firstDivergence = plan?.firstDivergence && typeof plan.firstDivergence === "object" && !Array.isArray(plan.firstDivergence) ? plan.firstDivergence as Parameters<typeof formatDivergenceAnchor>[0] : null` — const, line 528
-- `const SQRT_2PI = Math.sqrt(2 * Math.PI)` — const, line 594
-- `const PROB_TICKS = [0.1, 0.25, 0.5, 0.75, 0.9]` — const, line 595
-- `function logit(p: number): number` — function, line 597
-- `const c = Math.min(1 - 1e-4, Math.max(1e-4, p))` — const, line 598
-- `function toLogitSpace(mean: number, variance: number):` — function, line 604
-- `const m = Math.min(1 - 1e-4, Math.max(1e-4, mean))` — const, line 605
-- `const slope = m * (1 - m)` — const, line 606
-- `const logitVar = Math.max(1e-4, variance / (slope * slope))` — const, line 607
-- `function gaussianPdf(x: number, mu: number, sd: number): number` — function, line 611
-- `const z = (x - mu) / sd` — const, line 612
-- `function BeliefShiftChart(` — function, line 621
-- `const prior = toLogitSpace(before.mean, before.variance)` — const, line 636
-- `const post = toLogitSpace(after.mean, after.variance)` — const, line 637
-- `const padL = 8` — const, line 639
-- `const padR = 8` — const, line 640
-- `const padT = 20` — const, line 641
-- `const padB = 20` — const, line 642
-- `const plotW = width - padL - padR` — const, line 643
-- `const plotH = height - padT - padB` — const, line 644
-- `const lo = Math.min(prior.mu - 3.4 * prior.sd, post.mu - 3.4 * post.sd, logit(0.15))` — const, line 648
-- `const hi = Math.max(prior.mu + 3.4 * prior.sd, post.mu + 3.4 * post.sd, logit(0.85))` — const, line 649
-- `const span = Math.max(1e-3, hi - lo)` — const, line 650
-- `const xOf = (t: number)` — const, line 651
-- `const peak = Math.max(gaussianPdf(prior.mu, prior.mu, prior.sd), gaussianPdf(post.mu, post.mu, post.sd))` — const, line 654
-- `const yMax = peak * 1.12` — const, line 655
-- `const baseY = padT + plotH` — const, line 656
-- `const yOf = (d: number)` — const, line 657
-- `const N = 72` — const, line 659
-- `const curvePath = (mu: number, sd: number, close: boolean): string` — const, line 660
-- `let d = ""` — let, line 661
-- `const x = lo + (span * i) / N` — const, line 663
-- `const y = gaussianPdf(x, mu, sd)` — const, line 664
-- `const postColor = masteryTone(after.mean, C)` — const, line 671
-- `const shift = post.mu - prior.mu` — const, line 672
-- `const showArrow = bayesianSurprise > tau && Math.abs(shift) > 1e-3` — const, line 673
-- `const arrowColor = shift >= 0 ? C.green : C.red` — const, line 674
-- `const arrowY = 11` — const, line 675
-- `const xPrior = xOf(prior.mu)` — const, line 676
-- `const xPost = xOf(post.mu)` — const, line 677
-- `const yPrior = yOf(gaussianPdf(prior.mu, prior.mu, prior.sd))` — const, line 678
-- `const yPost = yOf(gaussianPdf(post.mu, post.mu, post.sd))` — const, line 679
-- `const t = logit(p)` — const, line 685
-- `const x = xOf(t)` — const, line 687
-- `const mid = p === 0.5` — const, line 688
-- `function MasteryStepBreakdown(` — function, line 743
-- `const pct = (v: number)` — const, line 745
-- `const dominant = factor.key === step.dominantFactorKey` — const, line 761
-- `const removed = 1 - factor.multiplier` — const, line 764
-- `const color = dominant ? C.amber : removed < 0 ? C.greenSoft : C.textDim` — const, line 765
-- `function MasteryDelta(` — function, line 815
-- `const tau = surprise.followupThresholdNats ?? algoConfig().tauFollowupNats` — const, line 821
-- `const bayes = surprise.bayesianSurprise ?? 0` — const, line 822
-- `const hasSurprise = bayes > tau` — const, line 823
-- `const postColor = masteryTone(after.mean, C)` — const, line 824
-- `const evidence = f.criterionEvidence ?? []` — const, line 825
-- `const assessed = criterionAssessed(row)` — const, line 873
-- `const ok = row.pointsAwarded === row.pointsPossible` — const, line 874
-- `const partial = row.pointsAwarded > 0 && row.pointsAwarded < row.pointsPossible` — const, line 875
-- `const mark = !assessed ? "–" : ok ? "✓" : partial ? "◐" : "✗"` — const, line 876
-- `const tone = !assessed ? C.textDim : ok ? C.green : partial ? C.amber : C.red` — const, line 877
-- `function followupStatus(f: FeedbackBundle, tau: number): string` — function, line 906
-- `const gate = f.surprise.gateDiagnostics` — const, line 910
-- `const reasons = interventionReasons(f.surprise.triggeredActions ?? [])` — const, line 913
-- `const suppressed = f.surprise.suppressedActions ?? []` — const, line 922
-- `const GATE_SIGNAL_LABELS: Record<string, string> =` — const, line 931
-- `const GATE_COMPARATORS: Record<string, string> =` — const, line 943
-- `function gateNum(value: number | boolean | null): string | null` — function, line 947
-- `function describeSignal(sig: FollowupGateSignalDto): string` — function, line 953
-- `const name = sig.name ?? ""` — const, line 954
-- `const label = GATE_SIGNAL_LABELS[name] ?? name.replace(/_/g, " ")` — const, line 960
-- `const value = gateNum(sig.value)` — const, line 961
-- `const cmp = sig.comparator ? GATE_COMPARATORS[sig.comparator] ?? sig.comparator : ""` — const, line 962
-- `let threshold = gateNum(sig.threshold)` — let, line 963
-- `const unit = sig.unit === "nats" ? " nats" : ""` — const, line 972
-- `function describeGate(gate: FollowupGateDiagnosticsDto): string` — function, line 980
-- `const sig = gate.decisiveSignal` — const, line 981
-- `const signalText = sig ? describeSignal(sig) : gate.decisiveReason.replace(/_/g, " ")` — const, line 982
-- `const scoreSuffix = typeof gate.gateScore === "number" && sig?.name !== "gate_score" ? ` · score $` — const, line 985
-- `const base = (()` — const, line 990
-- `const trigger = gate.triggeredReasons.find((r)` — const, line 1000
-- `const trigText = trigger ? trigger.replace(/_/g, " ") : "trigger"` — const, line 1001
-- `const v = gateNum(sig.value)` — const, line 1011
-- `function interventionReasons(actions: string[]): string[]` — function, line 1020
-- `const reasons = actions .map((action)` — const, line 1021
-- `function formatInterventionAction(action: string): string` — function, line 1032
-- `function fmtTimestamp(seconds: number): string` — function, line 1044
-- `const total = Math.max(0, Math.floor(seconds))` — const, line 1045
-- `const h = Math.floor(total / 3600)` — const, line 1046
-- `const m = Math.floor((total % 3600) / 60)` — const, line 1047
-- `const s = total % 60` — const, line 1048
-- `const mm = h > 0 ? String(m).padStart(2, "0") : String(m)` — const, line 1049
-- `function timeRangeLabel(video:` — function, line 1053
-- `function SourceRefCard(` — function, line 1059
-- `const video = sourceRef.video` — const, line 1068
-- `const openExternal = async (url: string)` — const, line 1070
-- `const externalVideoUrl = video ? `https://www.youtube.com/watch?v=$` — const, line 1079
-- `const openInReader = !externalVideoUrl && sourceId && onOpenPassage ? ()` — const, line 1084
-- `const embedUrl = video ? `https://www.youtube-nocookie.com/embed/$` — const, line 1089
-- `function SourceReviewPanel(` — function, line 1164
-- `const refs = (f.sourceRefs ?? []).filter((ref)` — const, line 1173
-- `const missed = f.rubricScore < f.maxPoints` — const, line 1176
-- `function statementPairCopy(m: MatchedMisconceptionDto): string` — function, line 1236
-- `const correction = m.correctionStatement.trim()` — const, line 1237
-- `const x = m.targetFacet?.trim()` — const, line 1238
-- `const y = m.confusedWithFacet?.trim()` — const, line 1239
-- `const head = x && y ? `Your last answer was consistent with confusing $` — const, line 1240
-- `function MisconceptionStatementCard(` — function, line 1247
-- `const claim: ClaimCandidateDto = useMemo( ()` — const, line 1262
-- `type RegradeSide =` — type, line 1309
-- `type RegradeReceipt =` — type, line 1310
-- `function gradeSide(f: FeedbackBundle): RegradeSide` — function, line 1312
-- `function newClientKey(prefix: "contest"): string` — function, line 1321
-- `const random = globalThis.crypto?.randomUUID?.()` — const, line 1322
-- `function regradeHistoryLine(` — function, line 1328
-- `const words = (side: RegradeSide)` — const, line 1330
-- `const side = (s: RegradeSide)` — const, line 1337
-- `function RegradeLedgerCard(` — function, line 1341
-- `const claim: ClaimCandidateDto = useMemo( ()` — const, line 1355
-- `const PROVISIONAL_PENDING_CLARIFICATION = "provisional_pending_clarification"` — const, line 1385
-- `const CLARIFICATION_REASON_COPY: Record<string, string> =` — const, line 1389
-- `function clarificationOutcomeCopy(result: AnswerGradingClarificationResultDto): string` — function, line 1397
-- `function ClarificationCard(` — function, line 1409
-- `const simple = simplePracticeFeedback()` — const, line 1582
-- `const reactionAvailable = typeof api.practiceRecordReaction === "function"` — const, line 1606
-- `const itemId = feedback?.practiceItemId` — const, line 1609
-- `const attemptId = feedback?.attemptId` — const, line 1610
-- `let cancelled = false` — let, line 1612
-- `const handleRecordReaction = useCallback( async (id: string, reaction: AttemptReactionCode): Promise<ReturnBridgeInfo | null>` — const, line 1626
-- `const raw = await api.practiceRecordReaction(` — const, line 1629
-- `const parsed = parseReturnBridge(raw)` — const, line 1630
-- `const ref = feedback?.sourceRefs?.find((entry)` — const, line 1633
-- `const handleOpenReturnBridge = useCallback( (bridge: ReturnBridgeInfo)` — const, line 1648
-- `const matchedRef = feedback?.sourceRefs?.find( (ref)` — const, line 1650
-- `const sourceId = matchedRef?.sourceId ?? null` — const, line 1654
-- `const visitId = useRef(mintVisitId()).current` — const, line 1682
-- `const planMode = Boolean(nextPlan && onPlanStep)` — const, line 1687
-- `const autoAdvance = Boolean(nextQueue && onOpenNext) && !planMode` — const, line 1688
-- `const nextItem = useNextQueueItem(autoAdvance ? nextQueue : null, feedback !== null)` — const, line 1689
-- `const nextPlanStep = useNextPlanStep(planMode && nextPlan ? nextPlan.sessionId : null, feedback !== null)` — const, line 1690
-- `const planDone = planMode && nextPlanStep.step?.kind === "done"` — const, line 1693
-- `const nextReading = useNextReadingQuestion(planMode ? nextQueue : null, planDone, feedback?.practiceItemId ?? null)` — const, line 1694
-- `const readingLabel = !planDone ? null : nextReading.known ? nextReading.item : "unknown"` — const, line 1695
-- `const nothingNext = planDone && readingLabel === null` — const, line 1699
-- `const planRead = useDailyPlan(nothingNext && nextPlan ? nextPlan.sessionId : null, nothingNext)` — const, line 1700
-- `const books = useCachedQuery<SourceLibrarySnapshot>(nothingNext ? ["get_source_library"] : null, ()` — const, line 1701
-- `const keptNote = nothingNext ? keptForCheckLine(planRead.data?.nextPractice, readingItemIds(books.data?.sources)) : null` — const, line 1702
-- `const advanceGeneration = useRef(0)` — const, line 1704
-- `const advancingRef = useRef(false)` — const, line 1705
-- `const pendingQueueWrites = useRef(new Set<Promise<void>>())` — const, line 1711
-- `const trackQueueWrite = useCallback(<T,>(write: Promise<T>): Promise<T>` — const, line 1712
-- `const settledWrite: Promise<void> = write.then(()` — const, line 1713
-- `const resolveNext = nextItem.resolve` — const, line 1718
-- `const resolvePlanStep = nextPlanStep.resolve` — const, line 1719
-- `const openNextReading = nextReading.open` — const, line 1720
-- `const followup = followupRead && followupRead.workflowId === feedback?.followup?.workflowId ? followupRead : feedback?.followup ?? null` — const, line 1730
-- `const followupRef = useRef<FollowupDto | null>(null)` — const, line 1734
-- `const followupHeldRef = useRef(false)` — const, line 1735
-- `const goOn = useCallback(async ()` — const, line 1738
-- `const generation = ++advanceGeneration.current` — const, line 1742
-- `let step: PlanStepDto | null = null` — let, line 1744
-- `const picked = await openNextReading(nextPlan.sessionId).catch(()` — const, line 1751
-- `const generation = ++advanceGeneration.current` — const, line 1769
-- `let head: ScheduledItemDto | null = null` — let, line 1771
-- `const actOnNext = useCallback((next: FollowupNextDto | null)` — const, line 1786
-- `const actOnNextRef = useRef(actOnNext)` — const, line 1798
-- `const advance = useCallback(async ()` — const, line 1800
-- `const owner = followupRef.current` — const, line 1801
-- `let next: FollowupNextDto | null = null` — let, line 1803
-- `const somethingElseChosen = useCallback((result: SomethingElseChosenDto)` — const, line 1816
-- `const entry = lessonEntryFor(result)` — const, line 1817
-- `const teachMe = useCallback(async (bundle: FeedbackBundle)` — const, line 1831
-- `const followupOpen = followup !== null && (followup.state === "pending" || followup.held)` — const, line 1841
-- `let stopped = false` — let, line 1844
-- `const timer = window.setInterval(()` — const, line 1845
-- `const asked = nextWaiting ? api.followupNext(attemptId).then((next)` — const, line 1848
-- `const wasHeld = useRef(false)` — const, line 1868
-- `const continueWithout = useCallback(async ()` — const, line 1876
-- `const status = await api.followupStatus(attemptId).catch(()` — const, line 1879
-- `const showAnyway = useCallback(async ()` — const, line 1886
-- `const status = await api.followupStatus(attemptId).catch(()` — const, line 1888
-- `const goBack = useCallback(()` — const, line 1894
-- `const refreshAfterDiagnosis = useCallback(()` — const, line 1903
-- `const diagnosis = useDiagnosisCard(attemptId, simple ? feedback?.diagnosisStatus : null, refreshAfterDiagnosis, onError)` — const, line 1912
-- `const contestKey = useRef<` — const, line 1924
-- `const marksKept = useRef<` — const, line 1930
-- `const marksRead = marksKept.current?.attemptId === attemptId ? marksKept.current.marks : null` — const, line 1932
-- `const tapReplaced = marksRead !== null && marksRead.attemptId === feedback?.attemptId && marksRead.replacesCardTap` — const, line 1933
-- `const listsOn = marksRead !== null && feedback?.attemptId === attemptId` — const, line 1934
-- `const causalHypotheses = feedback?.causalFeedback?.causalHypotheses ?? []` — const, line 1935
-- `const errorInputRef = useRef<HTMLInputElement>(null)` — const, line 1980
-- `const noteTitleRef = useRef<HTMLInputElement>(null)` — const, line 1989
-- `const noteBodyRef = useRef<HTMLTextAreaElement>(null)` — const, line 1990
-- `const suggestions = useMemo<CandidateErrorTypeDto[]>(()` — const, line 1992
-- `const all = item?.candidateErrorTypes ?? []` — const, line 1993
-- `const q = errorTypeInput.trim().toLowerCase()` — const, line 1994
-- `const filtered = q ? all.filter((e)` — const, line 1995
-- `let cancelled = false` — let, line 2002
-- `let cancelled = false` — let, line 2038
-- `const handleAnswerClarification = async ()` — const, line 2057
-- `const answer = clarificationAnswer.trim()` — const, line 2058
-- `const result = await trackQueueWrite(api.answerGradingClarification(feedback.attemptId, answer))` — const, line 2062
-- `const handleSkipClarification = ()` — const, line 2082
-- `const applyRepairStatus = useCallback( (next: CausalRepairStatusDto)` — const, line 2094
-- `const repairCaseId = useMemo(()` — const, line 2106
-- `const causal = feedback?.causalFeedback` — const, line 2107
-- `const need = causal?.probeNeed` — const, line 2108
-- `const repairAttemptId = feedback?.attemptId ?? null` — const, line 2124
-- `let cancelled = false` — let, line 2129
-- `const rereadRepairStatus = useCallback(()` — const, line 2149
-- `const inspectIds = feedback ? uniqueIds([ feedback.attemptId, feedback.practiceItemId, feedback.learningObjectId, ...feedback.errorAttributions.map((event)` — const, line 2177
-- `const practiceItemIds = feedback ? uniqueIds([feedback.practiceItemId]) : []` — const, line 2186
-- `const shownAttempt = useRef(attemptId)` — const, line 2206
-- `const refreshItemAfterRegrade = useCallback((bundle: FeedbackBundle)` — const, line 2208
-- `const handleRegrade = async ()` — const, line 2217
-- `const before = gradeSide(feedback)` — const, line 2220
-- `const updated = await trackQueueWrite(api.triggerRegrade(feedback.attemptId))` — const, line 2222
-- `const handleContest = async ()` — const, line 2241
-- `const before = verdictOf(` — const, line 2245
-- `const prior = gradeSide(feedback)` — const, line 2248
-- `const reason = contestReason.trim()` — const, line 2249
-- `const bound = contestKey.current` — const, line 2250
-- `const key = bound && bound.reason === reason ? bound.key : newClientKey("contest")` — const, line 2251
-- `const updated = await trackQueueWrite(api.triggerRegrade(feedback.attemptId, reason, key))` — const, line 2254
-- `const outcome = updated.contest` — const, line 2258
-- `const reviewed = outcome?.reviewRequested ? " It's marked for review." : ""` — const, line 2259
-- `const after = verdictOf(` — const, line 2264
-- `const contestCausal = (reason: UnresolvedCauseSelfReportResponse, factorId: string | null | undefined)` — const, line 2285
-- `const handleTriggerFollowup = async ()` — const, line 2308
-- `const updated = await trackQueueWrite(api.triggerFollowup(feedback.attemptId))` — const, line 2312
-- `const handlePrimedRetry = async ()` — const, line 2325
-- `const result = await api.startPrimedRetry(feedback.attemptId)` — const, line 2329
-- `const handleGuidedRedo = async ()` — const, line 2347
-- `const redo = await api.startGuidedRedo(feedback.attemptId)` — const, line 2351
-- `const handleRateFollowup = async (useful: boolean)` — const, line 2363
-- `const updated = await api.rateFollowup(feedback.attemptId, useful)` — const, line 2367
-- `const handleElicitingResponse = async (suggestionIndex: number, responseMd: string)` — const, line 2382
-- `const result = await trackQueueWrite(api.submitElicitingResponse(` — const, line 2386
-- `const doAddError = async (errorType: string, severity?: number)` — const, line 2403
-- `const updated = await api.addErrorEvent(feedback.attemptId, errorType.trim(), severity)` — const, line 2411
-- `const handleAddError = ()` — const, line 2422
-- `const sel = selectedSuggestionIdx >= 0 ? suggestions[selectedSuggestionIdx] : null` — const, line 2423
-- `const handleUnresolvedCauseReport = async ( factorId: string, response: UnresolvedCauseSelfReportResponse, candidateIndex?: number | null, )` — const, line 2427
-- `const resetNote = ()` — const, line 2444
-- `const openNoteCapture = ()` — const, line 2451
-- `const doSaveNote = async ()` — const, line 2457
-- `const title = noteTitle.trim()` — const, line 2459
-- `const body = noteBody.trim()` — const, line 2460
-- `const subjectId = item?.subject ?? item?.subjects?.[0] ?? null` — const, line 2465
-- `const stamp = new Date().toISOString().replace(/[-:T.]/g, "").slice(0, 14)` — const, line 2473
-- `const noteId = `$` — const, line 2474
-- `const result = await api.addNote(` — const, line 2477
-- `const onKey = (event: KeyboardEvent)` — const, line 2496
-- `const tag = (event.target as HTMLElement | null)?.tagName?.toLowerCase()` — const, line 2500
-- `const right = verdictOf(` — const, line 2516
-- `function simpleScreen( f: FeedbackBundle, matchedMisconception: FeedbackBundle["matchedMisconception"] | null, elicitingIndex: number, elicitingSuggestion: FeedbackBundle["repairSuggestions"][number] | null, errorPanel: ReactNode, notePanel: ReactNode, )` — function, line 2541
-- `const held = f.heldForReview === true` — const, line 2549
-- `const verdict = verdictOf(` — const, line 2550
-- `const contestAvailable = f.gradingSource !== "self" && verdict !== "right"` — const, line 2552
-- `const fixId = matchedMisconception?.id ?? (!repairStatus ? f.causalFeedback?.commonRepair?.misconceptionId ?? null : null)` — const, line 2556
-- `let step: FeedbackNextStep | null = null` — let, line 2559
-- `let stepIsRetry = false` — let, line 2560
-- `const probeIsNext = followup !== null && (followup.state === "pending" || followup.state === "ready")` — const, line 2562
-- `const teach: FeedbackNextStep | null = step && onStartLesson && !lessonsRefused && !f.assessmentHold ?` — const, line 2576
-- `const card = diagnosis.status === "done" ? diagnosis.card : null` — const, line 2582
-- `const causal = f.causalFeedback ?? null` — const, line 2583
-- `const canSayNotRight = !tapReplaced && Boolean(card?.diagnosisId && card.responses.some((option)` — const, line 2585
-- `const causalNotRightOk = Boolean(causal?.contestAction?.available && causal.contestAction.reasons.includes("diagnosis_wrong"))` — const, line 2586
-- `const why =` — const, line 2587
-- `const nextLabel = nextWaiting ? "preparing a question…" : origin === "reader" ? "back to the book" : planMode ? nextPlanKeyLabel(advancing, nextPlanStep.step, readingLabel) : autoAdvance ? nextKeyLabel(autoAdvance, advancing, nextItem.head, nextItem.empty) :…` — const, line 2613
-- `const regradeHistory: RegradeReceipt | null = regradeReceipt ?? (f.regrade ?` — const, line 2623
-- `const criteria = answeredCriterionRows(f)` — const, line 2635
-- `const showTier = f.criterionEvidence.some((row)` — const, line 2636
-- `const f = feedback` — const, line 3010
-- `const subject = item?.subject ?? item?.subjects?.[0] ?? null` — const, line 3011
-- `const tau = f.surprise.followupThresholdNats ?? algoConfig().tauFollowupNats` — const, line 3013
-- `const interventionNeed = f.interventionNeed` — const, line 3014
-- `const elicitingIndex = f.repairSuggestions.findIndex((s)` — const, line 3018
-- `const elicitingSuggestion = elicitingIndex >= 0 ? f.repairSuggestions[elicitingIndex] : null` — const, line 3019
-- `const matchedMisconception = f.matchedMisconception && f.matchedMisconception.correctionStatement?.trim() ? f.matchedMisconception : null` — const, line 3023
-- `const errorPanel = addingError ? ( <div style=` — const, line 3030
-- `const s = suggestions[selectedSuggestionIdx]` — const, line 3077
-- `const notePanel = addingNote ? ( <div style=` — const, line 3105
-- `const receipt: RegradeReceipt | null = regradeReceipt ?? (f.regrade ?` — const, line 3538
-- `function nextKeyLabel( autoAdvance: boolean, advancing: boolean, head: ScheduledItemDto | null, empty: boolean ): string` — function, line 3781
-- `const title = head.learningObjectTitle` — const, line 3790
-- `function uniqueIds(values: Array<string | null | undefined>): string[]` — function, line 3797
+- `function ElicitingRepairCard(` — function, line 301
+- `const anchor = suggestion.targetRefs?.[0] ?? null` — const, line 313
+- `const answered = outcome != null` — const, line 314
+- `function ratingPill(r: string): string` — function, line 404
+- `function modePillTone(mode: string): string` — function, line 411
+- `function ScoreBlock(` — function, line 416
+- `const tone = score === max ? C.green : score >= max * 0.75 ? C.greenSoft : score >= max * 0.5 ? C.amber : C.red` — const, line 418
+- `const label = score === max ? "perfect" : score >= max * 0.75 ? "good" : score >= max * 0.5 ? "partial credit" : "needs work"` — const, line 422
+- `function CriterionRow(` — function, line 464
+- `const assessed = criterionAssessed(row)` — const, line 478
+- `const ok = maxKnown && row.pointsAwarded === row.pointsPossible` — const, line 479
+- `const partial = maxKnown && row.pointsAwarded > 0 && row.pointsAwarded < row.pointsPossible` — const, line 480
+- `const mark = !assessed ? "–" : !maxKnown ? "·" : ok ? "✓" : partial ? "◐" : "✗"` — const, line 481
+- `const tone = !assessed || !maxKnown ? C.textDim : ok ? C.green : partial ? C.amber : C.red` — const, line 482
+- `function ErrorAttribution(` — function, line 520
+- `const plan = ea.repairPlan` — const, line 521
+- `const resolutionStatus = typeof plan?.resolutionStatus === "string" ? plan.resolutionStatus : null` — const, line 522
+- `const causeScope = typeof plan?.causeScope === "string" ? plan.causeScope : null` — const, line 524
+- `const operation = typeof plan?.operation === "string" ? plan.operation : null` — const, line 525
+- `const abstentionReason = typeof plan?.abstentionReason === "string" ? plan.abstentionReason : null` — const, line 526
+- `const targetRef = plan?.targetRef && typeof plan.targetRef === "object" && !Array.isArray(plan.targetRef) ? plan.targetRef as Parameters<typeof formatCausalTarget>[0] : null` — const, line 528
+- `const firstDivergence = plan?.firstDivergence && typeof plan.firstDivergence === "object" && !Array.isArray(plan.firstDivergence) ? plan.firstDivergence as Parameters<typeof formatDivergenceAnchor>[0] : null` — const, line 532
+- `const SQRT_2PI = Math.sqrt(2 * Math.PI)` — const, line 598
+- `const PROB_TICKS = [0.1, 0.25, 0.5, 0.75, 0.9]` — const, line 599
+- `function logit(p: number): number` — function, line 601
+- `const c = Math.min(1 - 1e-4, Math.max(1e-4, p))` — const, line 602
+- `function toLogitSpace(mean: number, variance: number):` — function, line 608
+- `const m = Math.min(1 - 1e-4, Math.max(1e-4, mean))` — const, line 609
+- `const slope = m * (1 - m)` — const, line 610
+- `const logitVar = Math.max(1e-4, variance / (slope * slope))` — const, line 611
+- `function gaussianPdf(x: number, mu: number, sd: number): number` — function, line 615
+- `const z = (x - mu) / sd` — const, line 616
+- `function BeliefShiftChart(` — function, line 625
+- `const prior = toLogitSpace(before.mean, before.variance)` — const, line 640
+- `const post = toLogitSpace(after.mean, after.variance)` — const, line 641
+- `const padL = 8` — const, line 643
+- `const padR = 8` — const, line 644
+- `const padT = 20` — const, line 645
+- `const padB = 20` — const, line 646
+- `const plotW = width - padL - padR` — const, line 647
+- `const plotH = height - padT - padB` — const, line 648
+- `const lo = Math.min(prior.mu - 3.4 * prior.sd, post.mu - 3.4 * post.sd, logit(0.15))` — const, line 652
+- `const hi = Math.max(prior.mu + 3.4 * prior.sd, post.mu + 3.4 * post.sd, logit(0.85))` — const, line 653
+- `const span = Math.max(1e-3, hi - lo)` — const, line 654
+- `const xOf = (t: number)` — const, line 655
+- `const peak = Math.max(gaussianPdf(prior.mu, prior.mu, prior.sd), gaussianPdf(post.mu, post.mu, post.sd))` — const, line 658
+- `const yMax = peak * 1.12` — const, line 659
+- `const baseY = padT + plotH` — const, line 660
+- `const yOf = (d: number)` — const, line 661
+- `const N = 72` — const, line 663
+- `const curvePath = (mu: number, sd: number, close: boolean): string` — const, line 664
+- `let d = ""` — let, line 665
+- `const x = lo + (span * i) / N` — const, line 667
+- `const y = gaussianPdf(x, mu, sd)` — const, line 668
+- `const postColor = masteryTone(after.mean, C)` — const, line 675
+- `const shift = post.mu - prior.mu` — const, line 676
+- `const showArrow = bayesianSurprise > tau && Math.abs(shift) > 1e-3` — const, line 677
+- `const arrowColor = shift >= 0 ? C.green : C.red` — const, line 678
+- `const arrowY = 11` — const, line 679
+- `const xPrior = xOf(prior.mu)` — const, line 680
+- `const xPost = xOf(post.mu)` — const, line 681
+- `const yPrior = yOf(gaussianPdf(prior.mu, prior.mu, prior.sd))` — const, line 682
+- `const yPost = yOf(gaussianPdf(post.mu, post.mu, post.sd))` — const, line 683
+- `const t = logit(p)` — const, line 689
+- `const x = xOf(t)` — const, line 691
+- `const mid = p === 0.5` — const, line 692
+- `function MasteryStepBreakdown(` — function, line 747
+- `const pct = (v: number)` — const, line 749
+- `const dominant = factor.key === step.dominantFactorKey` — const, line 765
+- `const removed = 1 - factor.multiplier` — const, line 768
+- `const color = dominant ? C.amber : removed < 0 ? C.greenSoft : C.textDim` — const, line 769
+- `function MasteryDelta(` — function, line 819
+- `const tau = surprise.followupThresholdNats ?? algoConfig().tauFollowupNats` — const, line 825
+- `const bayes = surprise.bayesianSurprise ?? 0` — const, line 826
+- `const hasSurprise = bayes > tau` — const, line 827
+- `const postColor = masteryTone(after.mean, C)` — const, line 828
+- `const evidence = f.criterionEvidence ?? []` — const, line 829
+- `const assessed = criterionAssessed(row)` — const, line 877
+- `const ok = row.pointsAwarded === row.pointsPossible` — const, line 878
+- `const partial = row.pointsAwarded > 0 && row.pointsAwarded < row.pointsPossible` — const, line 879
+- `const mark = !assessed ? "–" : ok ? "✓" : partial ? "◐" : "✗"` — const, line 880
+- `const tone = !assessed ? C.textDim : ok ? C.green : partial ? C.amber : C.red` — const, line 881
+- `function followupStatus(f: FeedbackBundle, tau: number): string` — function, line 910
+- `const gate = f.surprise.gateDiagnostics` — const, line 914
+- `const reasons = interventionReasons(f.surprise.triggeredActions ?? [])` — const, line 917
+- `const suppressed = f.surprise.suppressedActions ?? []` — const, line 926
+- `const GATE_SIGNAL_LABELS: Record<string, string> =` — const, line 935
+- `const GATE_COMPARATORS: Record<string, string> =` — const, line 947
+- `function gateNum(value: number | boolean | null): string | null` — function, line 951
+- `function describeSignal(sig: FollowupGateSignalDto): string` — function, line 957
+- `const name = sig.name ?? ""` — const, line 958
+- `const label = GATE_SIGNAL_LABELS[name] ?? name.replace(/_/g, " ")` — const, line 964
+- `const value = gateNum(sig.value)` — const, line 965
+- `const cmp = sig.comparator ? GATE_COMPARATORS[sig.comparator] ?? sig.comparator : ""` — const, line 966
+- `let threshold = gateNum(sig.threshold)` — let, line 967
+- `const unit = sig.unit === "nats" ? " nats" : ""` — const, line 976
+- `function describeGate(gate: FollowupGateDiagnosticsDto): string` — function, line 984
+- `const sig = gate.decisiveSignal` — const, line 985
+- `const signalText = sig ? describeSignal(sig) : gate.decisiveReason.replace(/_/g, " ")` — const, line 986
+- `const scoreSuffix = typeof gate.gateScore === "number" && sig?.name !== "gate_score" ? ` · score $` — const, line 989
+- `const base = (()` — const, line 994
+- `const trigger = gate.triggeredReasons.find((r)` — const, line 1004
+- `const trigText = trigger ? trigger.replace(/_/g, " ") : "trigger"` — const, line 1005
+- `const v = gateNum(sig.value)` — const, line 1015
+- `function interventionReasons(actions: string[]): string[]` — function, line 1024
+- `const reasons = actions .map((action)` — const, line 1025
+- `function formatInterventionAction(action: string): string` — function, line 1036
+- `function fmtTimestamp(seconds: number): string` — function, line 1048
+- `const total = Math.max(0, Math.floor(seconds))` — const, line 1049
+- `const h = Math.floor(total / 3600)` — const, line 1050
+- `const m = Math.floor((total % 3600) / 60)` — const, line 1051
+- `const s = total % 60` — const, line 1052
+- `const mm = h > 0 ? String(m).padStart(2, "0") : String(m)` — const, line 1053
+- `function timeRangeLabel(video:` — function, line 1057
+- `function SourceRefCard(` — function, line 1063
+- `const video = sourceRef.video` — const, line 1072
+- `const openExternal = async (url: string)` — const, line 1074
+- `const externalVideoUrl = video ? `https://www.youtube.com/watch?v=$` — const, line 1083
+- `const openInReader = !externalVideoUrl && sourceId && onOpenPassage ? ()` — const, line 1088
+- `const embedUrl = video ? `https://www.youtube-nocookie.com/embed/$` — const, line 1093
+- `function SourceReviewPanel(` — function, line 1168
+- `const refs = (f.sourceRefs ?? []).filter((ref)` — const, line 1177
+- `const missed = f.rubricScore < f.maxPoints` — const, line 1180
+- `function statementPairCopy(m: MatchedMisconceptionDto): string` — function, line 1240
+- `const correction = m.correctionStatement.trim()` — const, line 1241
+- `const x = m.targetFacet?.trim()` — const, line 1242
+- `const y = m.confusedWithFacet?.trim()` — const, line 1243
+- `const head = x && y ? `Your last answer was consistent with confusing $` — const, line 1244
+- `function MisconceptionStatementCard(` — function, line 1251
+- `const claim: ClaimCandidateDto = useMemo( ()` — const, line 1266
+- `type RegradeSide =` — type, line 1313
+- `type RegradeReceipt =` — type, line 1314
+- `function gradeSide(f: FeedbackBundle): RegradeSide` — function, line 1316
+- `function newClientKey(prefix: "contest"): string` — function, line 1325
+- `const random = globalThis.crypto?.randomUUID?.()` — const, line 1326
+- `function regradeHistoryLine(` — function, line 1332
+- `const words = (side: RegradeSide)` — const, line 1334
+- `const side = (s: RegradeSide)` — const, line 1341
+- `function RegradeLedgerCard(` — function, line 1345
+- `const claim: ClaimCandidateDto = useMemo( ()` — const, line 1359
+- `const PROVISIONAL_PENDING_CLARIFICATION = "provisional_pending_clarification"` — const, line 1389
+- `const CLARIFICATION_REASON_COPY: Record<string, string> =` — const, line 1393
+- `function clarificationOutcomeCopy(result: AnswerGradingClarificationResultDto): string` — function, line 1401
+- `function ClarificationCard(` — function, line 1413
+- `const simple = simplePracticeFeedback()` — const, line 1586
+- `const reactionAvailable = typeof api.practiceRecordReaction === "function"` — const, line 1610
+- `const itemId = feedback?.practiceItemId` — const, line 1613
+- `const attemptId = feedback?.attemptId` — const, line 1614
+- `let cancelled = false` — let, line 1616
+- `const handleRecordReaction = useCallback( async (id: string, reaction: AttemptReactionCode): Promise<ReturnBridgeInfo | null>` — const, line 1630
+- `const raw = await api.practiceRecordReaction(` — const, line 1633
+- `const parsed = parseReturnBridge(raw)` — const, line 1634
+- `const ref = feedback?.sourceRefs?.find((entry)` — const, line 1637
+- `const handleOpenReturnBridge = useCallback( (bridge: ReturnBridgeInfo)` — const, line 1652
+- `const matchedRef = feedback?.sourceRefs?.find( (ref)` — const, line 1654
+- `const sourceId = matchedRef?.sourceId ?? null` — const, line 1658
+- `const visitId = useRef(mintVisitId()).current` — const, line 1686
+- `const planMode = Boolean(nextPlan && onPlanStep)` — const, line 1691
+- `const autoAdvance = Boolean(nextQueue && onOpenNext) && !planMode` — const, line 1692
+- `const nextItem = useNextQueueItem(autoAdvance ? nextQueue : null, feedback !== null)` — const, line 1693
+- `const nextPlanStep = useNextPlanStep(planMode && nextPlan ? nextPlan.sessionId : null, feedback !== null)` — const, line 1694
+- `const planDone = planMode && nextPlanStep.step?.kind === "done"` — const, line 1697
+- `const nextReading = useNextReadingQuestion(planMode ? nextQueue : null, planDone, feedback?.practiceItemId ?? null)` — const, line 1698
+- `const readingLabel = !planDone ? null : nextReading.known ? nextReading.item : "unknown"` — const, line 1699
+- `const nothingNext = planDone && readingLabel === null` — const, line 1703
+- `const planRead = useDailyPlan(nothingNext && nextPlan ? nextPlan.sessionId : null, nothingNext)` — const, line 1704
+- `const books = useCachedQuery<SourceLibrarySnapshot>(nothingNext ? ["get_source_library"] : null, ()` — const, line 1705
+- `const keptNote = nothingNext ? keptForCheckLine(planRead.data?.nextPractice, readingItemIds(books.data?.sources)) : null` — const, line 1706
+- `const advanceGeneration = useRef(0)` — const, line 1708
+- `const advancingRef = useRef(false)` — const, line 1709
+- `const pendingQueueWrites = useRef(new Set<Promise<void>>())` — const, line 1715
+- `const trackQueueWrite = useCallback(<T,>(write: Promise<T>): Promise<T>` — const, line 1716
+- `const settledWrite: Promise<void> = write.then(()` — const, line 1717
+- `const resolveNext = nextItem.resolve` — const, line 1722
+- `const resolvePlanStep = nextPlanStep.resolve` — const, line 1723
+- `const openNextReading = nextReading.open` — const, line 1724
+- `const followup = followupRead && followupRead.workflowId === feedback?.followup?.workflowId ? followupRead : feedback?.followup ?? null` — const, line 1734
+- `const followupRef = useRef<FollowupDto | null>(null)` — const, line 1738
+- `const followupHeldRef = useRef(false)` — const, line 1739
+- `const goOn = useCallback(async ()` — const, line 1742
+- `const generation = ++advanceGeneration.current` — const, line 1746
+- `let step: PlanStepDto | null = null` — let, line 1748
+- `const picked = await openNextReading(nextPlan.sessionId).catch(()` — const, line 1755
+- `const generation = ++advanceGeneration.current` — const, line 1773
+- `let head: ScheduledItemDto | null = null` — let, line 1775
+- `const actOnNext = useCallback((next: FollowupNextDto | null)` — const, line 1790
+- `const actOnNextRef = useRef(actOnNext)` — const, line 1802
+- `const advance = useCallback(async ()` — const, line 1804
+- `const owner = followupRef.current` — const, line 1805
+- `let next: FollowupNextDto | null = null` — let, line 1807
+- `const somethingElseChosen = useCallback((result: SomethingElseChosenDto)` — const, line 1820
+- `const entry = lessonEntryFor(result)` — const, line 1821
+- `const teachMe = useCallback(async (bundle: FeedbackBundle)` — const, line 1835
+- `const followupOpen = followup !== null && (followup.state === "pending" || followup.held)` — const, line 1845
+- `let stopped = false` — let, line 1848
+- `const timer = window.setInterval(()` — const, line 1849
+- `const asked = nextWaiting ? api.followupNext(attemptId).then((next)` — const, line 1852
+- `const wasHeld = useRef(false)` — const, line 1872
+- `const continueWithout = useCallback(async ()` — const, line 1880
+- `const status = await api.followupStatus(attemptId).catch(()` — const, line 1883
+- `const showAnyway = useCallback(async ()` — const, line 1890
+- `const status = await api.followupStatus(attemptId).catch(()` — const, line 1892
+- `const goBack = useCallback(()` — const, line 1898
+- `const refreshAfterDiagnosis = useCallback(()` — const, line 1907
+- `const diagnosis = useDiagnosisCard(attemptId, simple ? feedback?.diagnosisStatus : null, refreshAfterDiagnosis, onError)` — const, line 1916
+- `const contestKey = useRef<` — const, line 1928
+- `const marksKept = useRef<` — const, line 1934
+- `const marksRead = marksKept.current?.attemptId === attemptId ? marksKept.current.marks : null` — const, line 1936
+- `const tapReplaced = marksRead !== null && marksRead.attemptId === feedback?.attemptId && marksRead.replacesCardTap` — const, line 1937
+- `const listsOn = marksRead !== null && feedback?.attemptId === attemptId` — const, line 1938
+- `const causalHypotheses = feedback?.causalFeedback?.causalHypotheses ?? []` — const, line 1939
+- `const errorInputRef = useRef<HTMLInputElement>(null)` — const, line 1984
+- `const noteTitleRef = useRef<HTMLInputElement>(null)` — const, line 1993
+- `const noteBodyRef = useRef<HTMLTextAreaElement>(null)` — const, line 1994
+- `const suggestions = useMemo<CandidateErrorTypeDto[]>(()` — const, line 1996
+- `const all = item?.candidateErrorTypes ?? []` — const, line 1997
+- `const q = errorTypeInput.trim().toLowerCase()` — const, line 1998
+- `const filtered = q ? all.filter((e)` — const, line 1999
+- `let cancelled = false` — let, line 2006
+- `let cancelled = false` — let, line 2042
+- `const handleAnswerClarification = async ()` — const, line 2061
+- `const answer = clarificationAnswer.trim()` — const, line 2062
+- `const result = await trackQueueWrite(api.answerGradingClarification(feedback.attemptId, answer))` — const, line 2066
+- `const handleSkipClarification = ()` — const, line 2086
+- `const applyRepairStatus = useCallback( (next: CausalRepairStatusDto)` — const, line 2098
+- `const repairCaseId = useMemo(()` — const, line 2110
+- `const causal = feedback?.causalFeedback` — const, line 2111
+- `const need = causal?.probeNeed` — const, line 2112
+- `const repairAttemptId = feedback?.attemptId ?? null` — const, line 2128
+- `let cancelled = false` — let, line 2133
+- `const rereadRepairStatus = useCallback(()` — const, line 2153
+- `const inspectIds = feedback ? uniqueIds([ feedback.attemptId, feedback.practiceItemId, feedback.learningObjectId, ...feedback.errorAttributions.map((event)` — const, line 2181
+- `const practiceItemIds = feedback ? uniqueIds([feedback.practiceItemId]) : []` — const, line 2190
+- `const shownAttempt = useRef(attemptId)` — const, line 2210
+- `const refreshItemAfterRegrade = useCallback((bundle: FeedbackBundle)` — const, line 2212
+- `const handleRegrade = async ()` — const, line 2221
+- `const before = gradeSide(feedback)` — const, line 2224
+- `const updated = await trackQueueWrite(api.triggerRegrade(feedback.attemptId))` — const, line 2226
+- `const handleContest = async ()` — const, line 2245
+- `const before = verdictOf(` — const, line 2249
+- `const prior = gradeSide(feedback)` — const, line 2252
+- `const reason = contestReason.trim()` — const, line 2253
+- `const bound = contestKey.current` — const, line 2254
+- `const key = bound && bound.reason === reason ? bound.key : newClientKey("contest")` — const, line 2255
+- `const updated = await trackQueueWrite(api.triggerRegrade(feedback.attemptId, reason, key))` — const, line 2258
+- `const outcome = updated.contest` — const, line 2262
+- `const reviewed = outcome?.reviewRequested ? " It's marked for review." : ""` — const, line 2263
+- `const after = verdictOf(` — const, line 2268
+- `const contestCausal = (reason: UnresolvedCauseSelfReportResponse, factorId: string | null | undefined)` — const, line 2289
+- `const handleTriggerFollowup = async ()` — const, line 2312
+- `const updated = await trackQueueWrite(api.triggerFollowup(feedback.attemptId))` — const, line 2316
+- `const handlePrimedRetry = async ()` — const, line 2329
+- `const result = await api.startPrimedRetry(feedback.attemptId)` — const, line 2333
+- `const handleGuidedRedo = async ()` — const, line 2351
+- `const redo = await api.startGuidedRedo(feedback.attemptId)` — const, line 2355
+- `const handleRateFollowup = async (useful: boolean)` — const, line 2367
+- `const updated = await api.rateFollowup(feedback.attemptId, useful)` — const, line 2371
+- `const handleElicitingResponse = async (suggestionIndex: number, responseMd: string)` — const, line 2386
+- `const result = await trackQueueWrite(api.submitElicitingResponse(` — const, line 2390
+- `const doAddError = async (errorType: string, severity?: number)` — const, line 2407
+- `const updated = await api.addErrorEvent(feedback.attemptId, errorType.trim(), severity)` — const, line 2415
+- `const handleAddError = ()` — const, line 2426
+- `const sel = selectedSuggestionIdx >= 0 ? suggestions[selectedSuggestionIdx] : null` — const, line 2427
+- `const handleUnresolvedCauseReport = async ( factorId: string, response: UnresolvedCauseSelfReportResponse, candidateIndex?: number | null, )` — const, line 2431
+- `const resetNote = ()` — const, line 2448
+- `const openNoteCapture = ()` — const, line 2455
+- `const doSaveNote = async ()` — const, line 2461
+- `const title = noteTitle.trim()` — const, line 2463
+- `const body = noteBody.trim()` — const, line 2464
+- `const subjectId = item?.subject ?? item?.subjects?.[0] ?? null` — const, line 2469
+- `const stamp = new Date().toISOString().replace(/[-:T.]/g, "").slice(0, 14)` — const, line 2477
+- `const noteId = `$` — const, line 2478
+- `const result = await api.addNote(` — const, line 2481
+- `const onKey = (event: KeyboardEvent)` — const, line 2500
+- `const tag = (event.target as HTMLElement | null)?.tagName?.toLowerCase()` — const, line 2504
+- `const right = verdictOf(` — const, line 2520
+- `function simpleScreen( f: FeedbackBundle, matchedMisconception: FeedbackBundle["matchedMisconception"] | null, elicitingIndex: number, elicitingSuggestion: FeedbackBundle["repairSuggestions"][number] | null, errorPanel: ReactNode, notePanel: ReactNode, )` — function, line 2545
+- `const held = f.heldForReview === true` — const, line 2553
+- `const verdict = verdictOf(` — const, line 2554
+- `const contestAvailable = f.gradingSource !== "self" && verdict !== "right"` — const, line 2556
+- `const fixId = matchedMisconception?.id ?? (!repairStatus ? f.causalFeedback?.commonRepair?.misconceptionId ?? null : null)` — const, line 2560
+- `let step: FeedbackNextStep | null = null` — let, line 2563
+- `let stepIsRetry = false` — let, line 2564
+- `const probeIsNext = followup !== null && (followup.state === "pending" || followup.state === "ready")` — const, line 2566
+- `const teach: FeedbackNextStep | null = step && onStartLesson && !lessonsRefused && !f.assessmentHold ?` — const, line 2580
+- `const card = diagnosis.status === "done" ? diagnosis.card : null` — const, line 2586
+- `const causal = f.causalFeedback ?? null` — const, line 2587
+- `const canSayNotRight = !tapReplaced && Boolean(card?.diagnosisId && card.responses.some((option)` — const, line 2589
+- `const causalNotRightOk = Boolean(causal?.contestAction?.available && causal.contestAction.reasons.includes("diagnosis_wrong"))` — const, line 2590
+- `const why =` — const, line 2591
+- `const nextLabel = nextWaiting ? "preparing a question…" : origin === "reader" ? "back to the book" : planMode ? nextPlanKeyLabel(advancing, nextPlanStep.step, readingLabel) : autoAdvance ? nextKeyLabel(autoAdvance, advancing, nextItem.head, nextItem.empty) :…` — const, line 2617
+- `const regradeHistory: RegradeReceipt | null = regradeReceipt ?? (f.regrade ?` — const, line 2627
+- `const criteria = answeredCriterionRows(f)` — const, line 2639
+- `const showTier = f.criterionEvidence.some((row)` — const, line 2640
+- `const f = feedback` — const, line 3015
+- `const subject = item?.subject ?? item?.subjects?.[0] ?? null` — const, line 3016
+- `const tau = f.surprise.followupThresholdNats ?? algoConfig().tauFollowupNats` — const, line 3018
+- `const interventionNeed = f.interventionNeed` — const, line 3019
+- `const elicitingIndex = f.repairSuggestions.findIndex((s)` — const, line 3023
+- `const elicitingSuggestion = elicitingIndex >= 0 ? f.repairSuggestions[elicitingIndex] : null` — const, line 3024
+- `const matchedMisconception = f.matchedMisconception && f.matchedMisconception.correctionStatement?.trim() ? f.matchedMisconception : null` — const, line 3028
+- `const errorPanel = addingError ? ( <div style=` — const, line 3035
+- `const s = suggestions[selectedSuggestionIdx]` — const, line 3082
+- `const notePanel = addingNote ? ( <div style=` — const, line 3110
+- `const receipt: RegradeReceipt | null = regradeReceipt ?? (f.regrade ?` — const, line 3543
+- `function nextKeyLabel( autoAdvance: boolean, advancing: boolean, head: ScheduledItemDto | null, empty: boolean ): string` — function, line 3786
+- `const title = head.learningObjectTitle` — const, line 3795
+- `function uniqueIds(values: Array<string | null | undefined>): string[]` — function, line 3802
 
 ## Who imports or calls it
 

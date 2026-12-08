@@ -420,7 +420,8 @@ def evaluate_selection(
         runner_ens, runner_secs = scored[1][2], scored[1][3]
         best_series = _ensemble_eig_per_second(best_ens, posterior, best_secs)
         runner_series = _ensemble_eig_per_second(runner_ens, posterior, runner_secs)
-        advantage = [b - r for b, r in zip(best_series, runner_series)]  # noqa: B905  the two ensembles' series lengths aren't checked here; whether a mismatch should raise is open (refactor-a5.md)
+        # Equal lengths: every candidate's ensemble has one size (EnsembleShapeError above), one value per member.
+        advantage = [b - r for b, r in zip(best_series, runner_series, strict=True)]
         lcb_advantage = robust_quantile(advantage, best_ens.quantile)
     else:
         # A single candidate has no runner-up; its advantage is its own robust value.
@@ -635,6 +636,6 @@ def certainty_lcb(
     for _ in range(draw_count):
         drawn = _draw_emission(rng, joint_alpha)
         samples.append(_posterior_certainty(drawn))
-    # Floor by the mean-member certainty: the LCB never exceeds the certainty of
+    # Cap at the mean-member certainty: the LCB never exceeds the certainty of
     # the un-drawn posterior mean (draws add uncertainty, never confidence).
     return min(point_certainty, robust_quantile(samples, quantile))

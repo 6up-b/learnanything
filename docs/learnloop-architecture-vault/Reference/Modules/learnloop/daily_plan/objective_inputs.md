@@ -191,6 +191,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ih2_lessons_compete.py](../../../../../../tests/test_ih2_lessons_compete.py) — direct import
   - `test_a_probe_mode_item_in_a_contest_is_valued_by_the_probe_bundle`
   - `test_a_question_not_yet_written_takes_the_probe_interface_only_with_the_lesson_in_the_support`
+- [tests/test_modelling_findings_router.py](../../../../../../tests/test_modelling_findings_router.py) — direct import
+  - `test_11_the_stop_acceptance_beta_counts_what_the_kappa_likelihood_counts`
 - [tests/test_objective_trace.py](../../../../../../tests/test_objective_trace.py) — direct import
   - `test_the_names_it_repeats_are_the_plans`
 - [tests/test_post_miss_choice.py](../../../../../../tests/test_post_miss_choice.py) — direct import

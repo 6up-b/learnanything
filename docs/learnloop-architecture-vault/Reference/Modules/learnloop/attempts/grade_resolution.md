@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/grade_resolution.py](../../../../../../src/learnloop/attempts/grade_resolution.py) |
-| Source lines | 1576 |
+| Source lines | 1590 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -67,7 +67,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `quarantine_observation(repository: Repository, *, observation_id: str, surface_id: str | None, reason: str, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/grade_resolution.py), line 976) — Immediately quarantine the observation's active interpretation (§4.4).
 - `flag_observation_for_review(repository: Repository, *, observation_id: str, reason: str, detail: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/grade_resolution.py), line 1036) — Queue the observation's active grade for review (§4.4), keeping its authority.
 - `append_adjudication_evidence_revision(repository: Repository, *, attempt_id: str, resolved_fraction: float, adjudication_id: str, adjudicator_source: str, rationale: str | None, vault: 'LoadedVault | None'=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/grade_resolution.py), line 1127) — Ruling A (2026-07-27): write the adjudicated DIRECTION into the ledger.
-- `append_adjudication(repository: Repository, *, observation_id: str, administration_id: str, reviewed_raw_event_ids: Sequence[str], adjudicator_source: str, resolved_class: str | None=None, resolved_distribution: Mapping[str, float] | None=None, rationale: str | None=None, bounded_trust_weight: float | None=None, superseded_adjudication_id: str | None=None, vault: 'LoadedVault | None'=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/grade_resolution.py), line 1377) — Append an adjudication + a NEW interpretation and repoint the head (§3.3/§4.4).
+- `append_adjudication(repository: Repository, *, observation_id: str, administration_id: str, reviewed_raw_event_ids: Sequence[str], adjudicator_source: str, resolved_class: str | None=None, resolved_distribution: Mapping[str, float] | None=None, rationale: str | None=None, bounded_trust_weight: float | None=None, superseded_adjudication_id: str | None=None, vault: 'LoadedVault | None'=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/grade_resolution.py), line 1391) — Append an adjudication + a NEW interpretation and repoint the head (§3.3/§4.4).
 
 ### Module constants
 
@@ -97,6 +97,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_leading_class(posterior: Mapping[str, float]) -> str | None` ([source](../../../../../../src/learnloop/attempts/grade_resolution.py), line 1105) — The unique argmax of a class posterior; ``None`` on empty or tied.
 - `_append_adjudication_evidence_revision(repository: Repository, *, attempt_id: str, resolved_fraction: float, adjudication_id: str, adjudicator_source: str, rationale: str | None, vault: 'LoadedVault | None', clock: Clock | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/grade_resolution.py), line 1172) — :func:`append_adjudication_evidence_revision` inside its transaction.
 - `_bind_key_adjudication(repository: Repository, vault: 'LoadedVault | None', attempt: Mapping[str, Any], *, adjudicator_source: str, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/attempts/grade_resolution.py), line 1357) — C3 (canonical sources §7.3a, "Replacement grades"): a verdict against the key binds like a regrade.
+- `_stored_certainty(posterior: Mapping[str, float]) -> float` ([source](../../../../../../src/learnloop/attempts/grade_resolution.py), line 1377) — The certainty of ``posterior`` as an adjudicated row stores it (its canonical JSON read back), so a reader recomputing it from the row gets the same float.
 
 ## Who imports or calls it
 
@@ -177,6 +178,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_review_f2_a_scored_cold_probe_regraded_into_a_hold_abstains`
 - [tests/test_lesson_weight_facts.py](../../../../../../tests/test_lesson_weight_facts.py) — direct import
   - `test_the_window_query_counts_what_the_freeze_will_not_reconstruct`
+- [tests/test_modelling_findings_evidence.py](../../../../../../tests/test_modelling_findings_evidence.py) — direct import
+  - `test_17_an_adjudicated_lower_bound_never_exceeds_its_posteriors_certainty`
+  - `test_17_the_invariant_moves_no_certification_mass`
+  - `test_c6_an_adjudications_certainty_discount_is_its_posteriors_certainty`
 - [tests/test_p0_projection_cutover.py](../../../../../../tests/test_p0_projection_cutover.py) — direct import
   - `test_adjudicating_up_raises_credit_and_unchanged_direction_keeps_the_grade`
   - `test_adjudication_reverses_projection_and_preserves_history`

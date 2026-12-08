@@ -324,10 +324,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/learner_text_gaps_flow_helpers.py](../../../../../../tests/learner_text_gaps_flow_helpers.py) — direct import
 - [tests/learner_text_gaps_helpers.py](../../../../../../tests/learner_text_gaps_helpers.py) — direct import
 - [tests/learner_text_gaps_review_helpers.py](../../../../../../tests/learner_text_gaps_review_helpers.py) — direct import
+- [tests/lesson_steps_ls3_helpers.py](../../../../../../tests/lesson_steps_ls3_helpers.py) — direct import
 - [tests/lesson_weight_fit_helpers.py](../../../../../../tests/lesson_weight_fit_helpers.py) — direct import
 - [tests/live_dialogue_contract_helpers.py](../../../../../../tests/live_dialogue_contract_helpers.py) — direct import
 - [tests/lp_claim_fixes_review_helpers.py](../../../../../../tests/lp_claim_fixes_review_helpers.py) — direct import
 - [tests/mcp_world.py](../../../../../../tests/mcp_world.py) — direct import
+- [tests/modelling_findings_helpers.py](../../../../../../tests/modelling_findings_helpers.py) — direct import
 - [tests/next_practice_helpers.py](../../../../../../tests/next_practice_helpers.py) — direct import
 - [tests/normalize_helpers.py](../../../../../../tests/normalize_helpers.py) — direct import
 - [tests/notes_linked_helpers.py](../../../../../../tests/notes_linked_helpers.py) — direct import
@@ -651,6 +653,21 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_presentation_after_a_grade_froze_its_contract_saves_the_revision_it_showed`
   - `test_an_answer_whose_contract_cites_an_unsaved_held_revision_is_withheld`
 - [tests/test_anti_double_count.py](../../../../../../tests/test_anti_double_count.py) — direct import
+- [tests/test_append_new_coverage_auto_apply.py](../../../../../../tests/test_append_new_coverage_auto_apply.py) — direct import
+  - `test_a_create_whose_id_another_writer_took_meanwhile_waits`
+  - `test_a_facet_registered_by_another_build_meanwhile_holds_the_new_facets`
+  - `test_a_facet_that_may_duplicate_one_on_the_map_or_in_the_proposal_waits`
+  - `test_a_later_chapter_reconciles_against_an_earlier_chapters_applied_concept`
+  - `test_a_learner_edit_made_while_the_append_waited_is_judged_as_compiled`
+  - `test_a_learner_tap_after_the_append_still_applies_what_waits`
+  - `test_a_neighbour_gaining_a_repair_during_synthesis_holds_the_new_facets`
+  - `test_a_new_facet_or_concept_never_takes_an_existing_alias`
+  - `test_an_appends_new_coverage_applies_with_its_routine_link`
+  - `test_an_undo_while_the_append_waited_for_the_lock_keeps_everything_out`
+  - `test_restructures_merges_notation_conflicts_and_their_dependents_wait`
+  - `test_the_card_counts_only_what_waits_after_new_coverage_applies`
+  - `test_two_new_facets_claiming_one_name_both_wait`
+  - `test_undo_treats_an_appends_auto_applied_coverage_as_it_treats_a_first_builds`
 - [tests/test_append_split_passes.py](../../../../../../tests/test_append_split_passes.py) — direct import
   - `test_each_pass_is_its_own_paid_request_under_the_appends_limits`
 - [tests/test_apply_recovery.py](../../../../../../tests/test_apply_recovery.py) — direct import
@@ -2196,6 +2213,16 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_routers_miss_cause_learning_credits_no_lesson_with_an_unapplied_answer`
 - [tests/test_lesson_paid_grade_recovery.py](../../../../../../tests/test_lesson_paid_grade_recovery.py) — direct import
   - `test_a_lesson_check_retried_after_its_recording_failed_records_the_paid_grade_at_the_retry`
+- [tests/test_lesson_steps_ls2.py](../../../../../../tests/test_lesson_steps_ls2.py) — direct import
+  - `test_ls2_3_a_read_only_view_never_verifies_an_old_sketch_again_and_the_next_holder_does_once`
+- [tests/test_lesson_steps_ls2_census.py](../../../../../../tests/test_lesson_steps_ls2_census.py) — direct import
+  - `test_ls2_8_every_outbox_write_happens_while_the_lesson_lock_is_held`
+- [tests/test_lesson_steps_ls3.py](../../../../../../tests/test_lesson_steps_ls3.py) — direct import
+  - `test_ls3_1_the_input_is_in_the_outbox_before_any_model_request_of_its_action`
+  - `test_ls3_6_an_opening_killed_during_its_resolution_is_listed_vault_wide_and_resent_under_its_id`
+  - `test_ls3_8_a_budget_close_journals_the_answer_it_keeps_in_the_same_transaction`
+- [tests/test_lesson_steps_ls3_table.py](../../../../../../tests/test_lesson_steps_ls3_table.py) — direct import
+  - `test_ls3_2_an_opening_whose_route_is_down_stays_pending_and_opens_under_its_minted_id`
 - [tests/test_lesson_weight_facts.py](../../../../../../tests/test_lesson_weight_facts.py) — direct import
   - `test_a_check_is_stamped_under_the_writer_lock`
   - `test_a_floor_bound_update_at_the_cap_with_equal_numbers_is_applied`
@@ -2338,6 +2365,15 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_model_grade_lane.py](../../../../../../tests/test_model_grade_lane.py) — direct import
   - `test_ai_graded_practice_takes_the_soft_score_lane_on_the_init_version`
   - `test_replay_reenters_each_attempts_stored_lane`
+- [tests/test_modelling_findings_evidence.py](../../../../../../tests/test_modelling_findings_evidence.py) — direct import
+  - `test_18_a_schedule_refusal_receipt_carries_the_version_its_vault_writes`
+- [tests/test_modelling_findings_exam_readiness.py](../../../../../../tests/test_modelling_findings_exam_readiness.py) — direct import
+  - `test_12_with_no_scored_exam_there_is_no_overlay`
+  - `test_13_exam_readiness_and_the_goal_projection_read_one_facet_belief`
+  - `test_c4_a_facilitating_component_requires_no_capability`
+- [tests/test_modelling_findings_history_report.py](../../../../../../tests/test_modelling_findings_history_report.py) — direct import
+  - `test_mp30_the_forecast_audit_sweep_reads_the_reports_points`
+- [tests/test_modelling_findings_review_log.py](../../../../../../tests/test_modelling_findings_review_log.py) — direct import
 - [tests/test_mvp017_route_check_replay.py](../../../../../../tests/test_mvp017_route_check_replay.py) — direct import
   - `test_an_mvp017_history_at_the_floor_replays_its_grades_and_then_changes_nothing`
 - [tests/test_next_practice.py](../../../../../../tests/test_next_practice.py) — direct import
@@ -3071,6 +3107,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_old_config_setting_every_removed_key_loads_as_if_it_did_not`
 - [tests/test_reveal_adjudication_stored_script.py](../../../../../../tests/test_reveal_adjudication_stored_script.py) — direct import
   - `test_hint_uses_matching_snapshot_hash_not_full_serialization_hash`
+- [tests/test_reveal_feedback_review.py](../../../../../../tests/test_reveal_feedback_review.py) — direct import
+  - `test_a_criterion_judged_against_an_earlier_wording_does_not_match_the_graded_one`
 - [tests/test_reveal_ledger.py](../../../../../../tests/test_reveal_ledger.py) — direct import
   - `test_a_reveal_inside_a_live_repair_is_attributed_to_its_episode`
   - `test_a_revealed_cold_item_cannot_burn_its_cold_measurement`

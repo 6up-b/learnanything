@@ -98,7 +98,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/figures/predictions|learnloop.figures.predictions]] | [[Reference/Modules/learnloop/figures/predictions#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/figures/prefetch|learnloop.figures.prefetch]] | [[Reference/Modules/learnloop/figures/prefetch#^module-purpose|purpose]] | `ACTIVE` | 1 | 17 |
 | [[Reference/Modules/learnloop/figures/prefetch_ledger|learnloop.figures.prefetch_ledger]] | [[Reference/Modules/learnloop/figures/prefetch_ledger#^module-purpose|purpose]] | `ACTIVE` | 4 | 8 |
-| [[Reference/Modules/learnloop/figures/prefetch_model|learnloop.figures.prefetch_model]] | [[Reference/Modules/learnloop/figures/prefetch_model#^module-purpose|purpose]] | `ACTIVE` | 3 | 6 |
+| [[Reference/Modules/learnloop/figures/prefetch_model|learnloop.figures.prefetch_model]] | [[Reference/Modules/learnloop/figures/prefetch_model#^module-purpose|purpose]] | `ACTIVE` | 3 | 7 |
 | [[Reference/Modules/learnloop/figures/protection|learnloop.figures.protection]] | [[Reference/Modules/learnloop/figures/protection#^module-purpose|purpose]] | `ACTIVE` | 12 | 5 |
 | [[Reference/Modules/learnloop/figures/records|learnloop.figures.records]] | [[Reference/Modules/learnloop/figures/records#^module-purpose|purpose]] | `ACTIVE` | 8 | 8 |
 | [[Reference/Modules/learnloop/figures/request|learnloop.figures.request]] | [[Reference/Modules/learnloop/figures/request#^module-purpose|purpose]] | `ACTIVE` | 7 | 27 |
@@ -112,7 +112,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/figures/source_check_harness|learnloop.figures.source_check_harness]] | [[Reference/Modules/learnloop/figures/source_check_harness#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
 | [[Reference/Modules/learnloop/figures/spec|learnloop.figures.spec]] | [[Reference/Modules/learnloop/figures/spec#^module-purpose|purpose]] | `ACTIVE` | 14 | 21 |
 | [[Reference/Modules/learnloop/figures/verify|learnloop.figures.verify]] | [[Reference/Modules/learnloop/figures/verify#^module-purpose|purpose]] | `ACTIVE` | 5 | 9 |
-| [[Reference/Modules/learnloop/figures/view|learnloop.figures.view]] | [[Reference/Modules/learnloop/figures/view#^module-purpose|purpose]] | `ACTIVE` | 7 | 11 |
+| [[Reference/Modules/learnloop/figures/view|learnloop.figures.view]] | [[Reference/Modules/learnloop/figures/view#^module-purpose|purpose]] | `ACTIVE` | 7 | 12 |
 
 ## Cross-package dependencies
 

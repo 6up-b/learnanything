@@ -1090,12 +1090,15 @@ def feedback_bundle(
             "regrade": regrade,
             **_diagnosis_status_field(repository, attempt_id),
         }
-    from learnloop.attempts.reveal_verdict_job import help_reveals, judged_here
+    from learnloop.attempts import reveal_verdict_job
 
-    if judged_here(vault):
-        # What each tutor reply in this attempt's window was judged to show, per criterion with its quote; one that
-        # arrived after the submit says so (it did not change how this answer was counted).
-        bundle["help_reveals"] = help_reveals(repository, attempt)
+    if reveal_verdict_job.judged_here(vault):
+        # What each tutor reply in this attempt's window was judged to show, per criterion with its quote (matched to
+        # the graded criteria by id and wording); one that arrived after the submit says so (it did not change how
+        # this answer was counted). What made the attempt practice with help (the verdict or the count) picks
+        # feedback's words in place of the count's total; it is sent only where a judgment input was recorded.
+        bundle.update(reveal_verdict_job.feedback_fields(repository, attempt, debug_payload=debug_payload,
+                                                         graded_criteria=grading_record["criteria"]))
     from learnloop.content.sources.exam_material import held_item
 
     hold = held_item(repository, item.id)

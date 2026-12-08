@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/scoring.py](../../../../../../src/learnloop/adaptive_difficulty/scoring.py) |
-| Source lines | 388 |
+| Source lines | 401 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -59,7 +59,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `score_rows(connection: Any, vault: Any, repository: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 44) — The scores of every item forecast receipt (pure reads; zero model calls).
 - `rebuild(vault: Any, repository: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 120) — Clear and rebuild ``item_forecast_scores`` (zero model calls).
 - `calibration_slopes(points: Mapping[str, list[tuple[float, float]]], *, scale: float=1.0, prior: Mapping[str, tuple[float, float]]=SLOPE_PRIOR) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 259) — Each model and prompt version's calibration slope under the hierarchical prior: the population (every version pooled) is fitted under the seeded prior, and each version under a prior centred at the population's posterior with the seeded spread, so a new version starts from the p…
-- `history_report(connection: Any, vault: Any, repository: Any, *, now: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 283) — RO2's comparisons (spec §6.4): ``llm_history_v1:H3`` against ``mastery_ekf``, ``lo_general+composite`` and ``llm_v3:llm`` on the same presentations (log loss and calibration on field's first-attempt split first, then repeats), delayed cold between the rungs (intention to treat)…
+- `version_points(scored: Iterable[Mapping[str, Any]], receipts: Mapping[str, Mapping[str, Any]]) -> dict[str, list[tuple[float, float]]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 282) — The calibration slopes' points per model and prompt version (the receipts' versions): ``(p, outcome)`` of each scored first attempt forecast by :data:`HISTORY_SUBJECT`.
+- `history_report(connection: Any, vault: Any, repository: Any, *, now: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 304) — RO2's comparisons (spec §6.4): ``llm_history_v1:H3`` against ``mastery_ekf``, ``lo_general+composite`` and ``llm_v3:llm`` on the same presentations (log loss and calibration on field's first-attempt split first, then repeats), delayed cold between the rungs (intention to treat)…
 
 ### Module constants
 
@@ -88,6 +89,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `log_loss`
 - `rebuild`
 - `score_rows`
+- `version_points`
 
 ## Internal implementation anchors
 
@@ -102,7 +104,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/adaptive_difficulty/history_audit|learnloop.adaptive_difficulty.history_audit]] — imports `calibration_slopes`, `score_rows`; statically calls `calibration_slopes`, `score_rows`
+- [[Reference/Modules/learnloop/adaptive_difficulty/history_audit|learnloop.adaptive_difficulty.history_audit]] — imports `calibration_slopes`, `score_rows`, `version_points`; statically calls `calibration_slopes`, `score_rows`, `version_points`
 - [[Reference/Modules/learnloop/adaptive_difficulty/history_resolve|learnloop.adaptive_difficulty.history_resolve]] — imports `log_loss`; statically calls `log_loss`
 - [[Reference/Modules/learnloop/adaptive_difficulty/report|learnloop.adaptive_difficulty.report]] — imports `history_report`; statically calls `history_report`
 - [[Reference/Modules/learnloop/substrate/rebuild_orchestrator|learnloop.substrate.rebuild_orchestrator]] — imports `rebuild`; statically calls `rebuild`
@@ -155,6 +157,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_snapshot_names_the_resolver_that_scores_it`
 - [tests/test_epp_receipt_repairs.py](../../../../../../tests/test_epp_receipt_repairs.py) — direct import
   - `test_epp1_unreadable_time_is_invalid_without_changing_other_scores`
+- [tests/test_modelling_findings_history_report.py](../../../../../../tests/test_modelling_findings_history_report.py) — direct import
+  - `test_mp30_the_forecast_audit_sweep_reads_the_reports_points`
+  - `test_mp30_the_slopes_read_one_point_per_first_attempt_presentation`
 - [tests/test_rebuild_orchestrator.py](../../../../../../tests/test_rebuild_orchestrator.py) — direct import
   - `test_golden_projection_survives_one_umbrella_rebuild_exactly_and_stale_rows_clear`
 - [tests/test_ro2_history_resolve.py](../../../../../../tests/test_ro2_history_resolve.py) — direct import

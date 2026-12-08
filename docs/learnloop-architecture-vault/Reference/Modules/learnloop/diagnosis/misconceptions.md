@@ -176,6 +176,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_primed_attempts_do_not_resolve_a_misconception`
   - `test_resolution_reactivates_when_posterior_climbs`
   - `test_statementless_events_create_nothing`
+- [tests/test_modelling_findings_evidence.py](../../../../../../tests/test_modelling_findings_evidence.py) — direct import
+  - `test_15_a_held_grade_leaves_a_misconceptions_posterior_where_it_was`
 - [tests/test_sidecar_adjudication.py](../../../../../../tests/test_sidecar_adjudication.py) — direct import
   - `test_record_reports_the_belief_effect_the_backend_confirms`
 - [tests/test_structured_transport_parity.py](../../../../../../tests/test_structured_transport_parity.py) — direct import

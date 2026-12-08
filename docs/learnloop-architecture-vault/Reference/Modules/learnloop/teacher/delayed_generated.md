@@ -180,6 +180,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_modelling_findings_reveal_screen.py](../../../../../../tests/test_modelling_findings_reveal_screen.py) — direct import
+  - `test_16_a_long_one_word_key_the_lesson_never_showed_passes_the_screen`
+  - `test_16_the_screen_refuses_a_check_whose_short_key_the_lesson_displayed`
 - [tests/test_teacher_te6_delayed_generated.py](../../../../../../tests/test_teacher_te6_delayed_generated.py) — direct import
   - `test_a_generated_check_is_committed_at_landing_written_screened_at_close_and_ready`
 - [tests/test_teacher_te6_job_handoffs.py](../../../../../../tests/test_teacher_te6_job_handoffs.py) — direct import

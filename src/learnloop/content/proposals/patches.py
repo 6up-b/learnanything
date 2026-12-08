@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import hashlib
 import json
 from pathlib import Path
@@ -116,6 +116,8 @@ class CompiledPatch:
 class PatchApplyResult:
     applied_count: int
     change_batch_ids: list[str]
+    #: The proposal items this apply accepted, in apply order.
+    applied_item_ids: list[str] = field(default_factory=list)
 
 
 def apply_accepted_items(
@@ -124,6 +126,7 @@ def apply_accepted_items(
     item_ids: list[str] | None = None,
     *,
     clock: Clock | None = None,
+    admit: Callable[[LoadedVault, list[dict[str, Any]]], list[str]] | None = None,
 ) -> PatchApplyResult:
     """Accept a dependency-closed set of proposal items as one logical transaction.
 
@@ -136,6 +139,15 @@ def apply_accepted_items(
     so a crash mid-flight is completed by recovery at the next sidecar bind or
     ``doctor --fix-state``. While an earlier intent is pending or conflicted it
     refuses with :class:`OutstandingApplyIntentError` (K3.5).
+
+    ``admit`` (an apply nobody tapped: an append's new coverage) decides again
+    under the lock, on one snapshot: the vault and the proposal's pending rows,
+    both read there (an edit of a pending row takes the same lock, so the rows
+    it judges are the rows compiled). It returns the ids to apply, a subset of
+    ``item_ids`` (none: nothing applies), and the apply stages exactly those
+    rows against that vault. A create whose id another writer took since it was
+    planned, or that a learner's edit gave an existing id, is left out there,
+    never staged over the existing entity. The result names what applied.
     """
 
     vault = load_vault(root)
@@ -144,7 +156,18 @@ def apply_accepted_items(
     # (review F1): no network call holds the lock other writers wait for.
     span_verdicts = _ask_span_support(vault, repository, patch_id, item_ids, clock)
     with vault_mutation_lock(vault.root, purpose="proposal_accept"):
-        return _apply_accepted_locked(vault, repository, patch_id, item_ids, clock, span_verdicts=span_verdicts)
+        requested = None
+        if admit is not None:
+            vault = load_vault(root)
+            snapshot = repository.pending_proposal_items(patch_id, None)
+            allowed = set(item_ids or ())
+            admitted = set(admit(vault, snapshot)) & allowed
+            requested = [row for row in snapshot if row["id"] in admitted]
+            if not requested:
+                return PatchApplyResult(applied_count=0, change_batch_ids=[])
+            item_ids = [row["id"] for row in requested]
+        return _apply_accepted_locked(vault, repository, patch_id, item_ids, clock, span_verdicts=span_verdicts,
+                                      requested=requested)
 
 
 def _ask_span_support(
@@ -199,7 +222,11 @@ def _apply_accepted_locked(
     clock: Clock | None,
     *,
     span_verdicts: Mapping[str, Mapping[str, Any]] | None = None,
+    requested: list[dict[str, Any]] | None = None,
 ) -> PatchApplyResult:
+    """``requested``: the pending rows to apply, already read under this lock (an ``admit`` snapshot); otherwise
+    they are read here."""
+
     from learnloop.content.proposals.apply_protocol import (
         ApplyTargetConflict,
         compute_dependency_closure,
@@ -213,7 +240,8 @@ def _apply_accepted_locked(
     # (K3.5; the sidecar recovers pending intents at every bind).
     refuse_while_an_apply_is_outstanding(repository, action="accept")
 
-    requested = repository.pending_proposal_items(patch_id, item_ids)
+    if requested is None:
+        requested = repository.pending_proposal_items(patch_id, item_ids)
     for item in requested:
         if item["validation_status"] == "invalid":
             raise PatchApplicationError(f"Proposal item {item['id']} is invalid and cannot be accepted")
@@ -287,7 +315,8 @@ def _apply_accepted_locked(
     change_batch_ids = perform_db_effects(repository, db_plan, clock=clock)
     recalibrate_applied_content(vault_after, repository, ordered_items, clock=clock)
     repository.mark_apply_intent_applied(intent_id, clock=clock)
-    return PatchApplyResult(applied_count=len(ordered_items), change_batch_ids=change_batch_ids)
+    return PatchApplyResult(applied_count=len(ordered_items), change_batch_ids=change_batch_ids,
+                            applied_item_ids=list(ordered_ids))
 
 
 def applied_content_learning_object_ids(items: list[dict[str, Any]]) -> list[str]:

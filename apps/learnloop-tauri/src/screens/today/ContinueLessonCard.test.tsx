@@ -21,7 +21,7 @@ it("lists each open lesson to continue or close, and offers a new one", async ()
   expect(onStartLesson).toHaveBeenCalledWith({ kind: "resume", lessonId: "les1" });
   api.lessonTurn.mockResolvedValueOnce({});
   await act(async () => { fireEvent.click(screen.getByText("Close it")); });
-  expect(api.lessonTurn).toHaveBeenCalledWith({ action: "close", lessonId: "les1" });
+  expect(api.lessonTurn).toHaveBeenCalledWith(expect.objectContaining({ action: "close", lessonId: "les1" }));
   expect(screen.queryByTestId("continue-lesson")).toBeNull();
   fireEvent.click(screen.getByTestId("learn-something-new"));
   expect(onStartLesson).toHaveBeenLastCalledWith({ kind: "typed" });

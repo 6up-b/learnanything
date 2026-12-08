@@ -247,6 +247,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_genuinely_unrelated_items_stay_distinct`
 - [tests/test_measurement_corrections.py](../../../../../../tests/test_measurement_corrections.py) — direct import
   - `test_attempted_item_correction_is_append_only_and_projection_versioned`
+- [tests/test_modelling_findings_evidence.py](../../../../../../tests/test_modelling_findings_evidence.py) — direct import
+  - `test_17_the_invariant_moves_no_certification_mass`
+  - `test_d5_a_deterministic_grade_banks_its_whole_attempt_mass`
 - [tests/test_observation_ledger_bulk.py](../../../../../../tests/test_observation_ledger_bulk.py) — direct import
   - `test_canonical_projection_bulk_loads_historical_contracts_once`
   - `test_p0_replays_bulk_load_calibration_references_once`

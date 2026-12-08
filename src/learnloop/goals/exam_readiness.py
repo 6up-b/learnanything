@@ -24,15 +24,20 @@ provider tokens (KM §12.9).
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from math import sqrt
 from typing import Any
 
 from learnloop.goals.certification import is_demonstrated_credit
+from learnloop.goals.goal_projection import blueprint_component_recall
+from learnloop.learner.facet_state_reader import CanonicalFacetStateReader, facet_recall_states_for_lo
 
 from learnloop.db.repositories import Repository
 from learnloop.learner.blueprint_projection import project_blueprint
 from learnloop.vault.models import LoadedVault
+
+LOG = logging.getLogger(__name__)
 
 # Ledger credit at/above which a (facet, capability) counts as Demonstrated.
 
@@ -73,6 +78,9 @@ class ExamReadinessReport:
     # weight-normalized demonstrated fraction, reported side by side (never blended).
     predicted_score: dict[str, Any] | None = None
     demonstrated_score: float | None = None
+    #: The pooled practice-exam calibration (``brier``, ``sample``) when exam predictions were scored; each row carries
+    #: the same dict (the rows' ``calibration`` is what the report's dict serializes).
+    calibration: dict[str, Any] | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -128,18 +136,12 @@ def exam_readiness_report(
     for row in repository.facet_capability_evidence_all():
         ledger[(row.facet_id, row.capability)] = row.certification_credit
 
-    # Canonical shared-facet recall means (Ready projection input).
-    recall_by_facet: dict[str, float] = {}
-    for state in repository.canonical_facet_recall_states():
-        if state.practice_item_id is not None:
-            continue
-        key = vault.canonical_facet_id(state.facet_id)
-        prior = recall_by_facet.get(key)
-        if prior is None or (state.recall_mean or 0.0) > prior:
-            recall_by_facet[key] = state.recall_mean or 0.0
-
-    def component_recall(facet: str, _capability: str) -> float:
-        return recall_by_facet.get(vault.canonical_facet_id(facet), 0.0)
+    # Ready reads each LO's facets as the goal screen does (``goal_projection.blueprint_component_recall``): the
+    # shared reader's fold of a facet's capability rows (Beta pseudo-counts add, merges resolved), blended with the
+    # LO's mastery, so one blueprint shows one Ready number on both screens.
+    reader = CanonicalFacetStateReader(vault, repository)
+    mastery_states = repository.mastery_states()
+    blend_count = vault.config.recall_coverage.facet_blend_evidence_count
 
     slip = float(vault.config.evidence.blueprints.slip)
     # Representative task for LO/blueprint readiness is treated as constructed
@@ -154,6 +156,9 @@ def exam_readiness_report(
             continue
         if not lo.blueprints:
             continue
+        component_recall = blueprint_component_recall(
+            vault, facet_recall_states_for_lo(vault, repository, lo_id, reader=reader), mastery_states.get(lo_id),
+            blend_count=blend_count)
         for blueprint in lo.blueprints:
             projection = project_blueprint(blueprint, component_recall, slip=slip, guess=guess)
             groups = _recipe_component_groups(blueprint)
@@ -229,17 +234,20 @@ def exam_readiness_report(
         }
         report.demonstrated_score = round(demonstrated_score, 4)
 
-    # Calibration overlay where practice-exam data exists (Brier, exam_calibration).
+    # Calibration overlay where practice-exam data exists (Brier, exam_calibration). The item table counts its
+    # pairs as ``n``. It is the whole vault's item calibration, pooled over every past exam prediction: the same
+    # overlay on every row, never a per-family number.
     try:
         from learnloop.goals.exam_calibration import calibration_report
 
         calib = calibration_report(vault, repository)
         items = (calib or {}).get("items", {}) if calib else {}
-        if items and items.get("count", 0) > 0:
+        if items and int(items.get("n") or 0) > 0:
             report.has_calibration = True
+            report.calibration = {"brier": items.get("brier"), "sample": int(items["n"])}
             for row in report.rows:
-                row.calibration = {"brier": items.get("brier"), "sample": items.get("count")}
-    except Exception:  # pragma: no cover - calibration is an optional overlay
-        pass
+                row.calibration = dict(report.calibration)
+    except Exception:  # an optional overlay: the table stands without it, and the log says why
+        LOG.warning("exam readiness: the calibration overlay was not read", exc_info=True)
 
     return report

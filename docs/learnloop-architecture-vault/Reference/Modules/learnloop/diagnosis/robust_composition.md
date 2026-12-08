@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/robust_composition.py](../../../../../../src/learnloop/diagnosis/robust_composition.py) |
-| Source lines | 640 |
+| Source lines | 641 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -67,9 +67,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class RobustDecision` ([source](../../../../../../src/learnloop/diagnosis/robust_composition.py), line 324) — Robust products of one selection decision, snapshotted so historical replay never re-runs the ensemble (§2.1/§3.3).
 - `robust_eig_per_second(ensemble: Ensemble, posterior: Mapping[str, float], expected_seconds: float, quantile: float | None=None) -> float` ([source](../../../../../../src/learnloop/diagnosis/robust_composition.py), line 349) — 10th-percentile of per-draw EIG per expected second (the robust rank score).
 - `evaluate_selection(*, candidates: Sequence[tuple[str, Ensemble, float]], posterior: Mapping[str, float], lambda_time: float=LAMBDA_TIME, burden_cost: float=BURDEN_COST, value_per_nat_minutes: float=VALUE_PER_NAT_MINUTES, agreement_threshold: float=ENSEMBLE_ACTION_AGREEMENT_THRESHOLD, distinct_instruments: bool=False) -> RobustDecision` ([source](../../../../../../src/learnloop/diagnosis/robust_composition.py), line 378) — Robust selection over candidate instruments (§3.1/§3.2).
-- `evaluate_series_selection(*, candidates: Sequence[tuple[str, Sequence[float], float]], winner_eig_nats: Sequence[float] | None=None, quantile: float=ROBUST_QUANTILE, lambda_time: float=LAMBDA_TIME, burden_cost: float=BURDEN_COST, value_per_nat_minutes: float=VALUE_PER_NAT_MINUTES, agreement_threshold: float=ENSEMBLE_ACTION_AGREEMENT_THRESHOLD, distinct_instruments: bool=False) -> RobustDecision` ([source](../../../../../../src/learnloop/diagnosis/robust_composition.py), line 478) — The robust selection rule over independent credible sets (canonical sources S2a, §8.3.4).
-- `evaluate_selection_credible_sets(*, candidates: Sequence[tuple[str, Ensemble, float]], posterior: Mapping[str, float], lambda_time: float=LAMBDA_TIME, burden_cost: float=BURDEN_COST, value_per_nat_minutes: float=VALUE_PER_NAT_MINUTES, agreement_threshold: float=ENSEMBLE_ACTION_AGREEMENT_THRESHOLD, distinct_instruments: bool=False) -> RobustDecision` ([source](../../../../../../src/learnloop/diagnosis/robust_composition.py), line 555) — :func:`evaluate_selection` for candidates whose credible sets differ in size or construction (canonical sources S2a, §8.3.4).
-- `certainty_lcb(*, joint_alpha: Mapping[str, Mapping[str, float]], observed_emission: str, calibration_model_hash: str, decision_context_hash: str, prior: Mapping[str, float] | None=None, draw_count: int=ROBUST_DRAW_COUNT, quantile: float=ROBUST_QUANTILE) -> float` ([source](../../../../../../src/learnloop/diagnosis/robust_composition.py), line 594) — Lower credible bound of ``certainty = 1 - H(P(Z|E))/log K`` across the calibration ensemble (§4.3).
+- `evaluate_series_selection(*, candidates: Sequence[tuple[str, Sequence[float], float]], winner_eig_nats: Sequence[float] | None=None, quantile: float=ROBUST_QUANTILE, lambda_time: float=LAMBDA_TIME, burden_cost: float=BURDEN_COST, value_per_nat_minutes: float=VALUE_PER_NAT_MINUTES, agreement_threshold: float=ENSEMBLE_ACTION_AGREEMENT_THRESHOLD, distinct_instruments: bool=False) -> RobustDecision` ([source](../../../../../../src/learnloop/diagnosis/robust_composition.py), line 479) — The robust selection rule over independent credible sets (canonical sources S2a, §8.3.4).
+- `evaluate_selection_credible_sets(*, candidates: Sequence[tuple[str, Ensemble, float]], posterior: Mapping[str, float], lambda_time: float=LAMBDA_TIME, burden_cost: float=BURDEN_COST, value_per_nat_minutes: float=VALUE_PER_NAT_MINUTES, agreement_threshold: float=ENSEMBLE_ACTION_AGREEMENT_THRESHOLD, distinct_instruments: bool=False) -> RobustDecision` ([source](../../../../../../src/learnloop/diagnosis/robust_composition.py), line 556) — :func:`evaluate_selection` for candidates whose credible sets differ in size or construction (canonical sources S2a, §8.3.4).
+- `certainty_lcb(*, joint_alpha: Mapping[str, Mapping[str, float]], observed_emission: str, calibration_model_hash: str, decision_context_hash: str, prior: Mapping[str, float] | None=None, draw_count: int=ROBUST_DRAW_COUNT, quantile: float=ROBUST_QUANTILE) -> float` ([source](../../../../../../src/learnloop/diagnosis/robust_composition.py), line 595) — Lower credible bound of ``certainty = 1 - H(P(Z|E))/log K`` across the calibration ensemble (§4.3).
 
 ### Module constants
 
@@ -91,7 +91,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_perturb_instrument(rng: random.Random, instrument_rows: Mapping[str, Mapping[str, float]], concentration: float) -> dict[str, dict[str, float]]` ([source](../../../../../../src/learnloop/diagnosis/robust_composition.py), line 173) — Dirichlet perturbation around each authored instrument row (§4.2).
 - `_ensemble_eig_per_second(ensemble: Ensemble, posterior: Mapping[str, float], expected_seconds: float) -> list[float]` ([source](../../../../../../src/learnloop/diagnosis/robust_composition.py), line 337)
 - `_distinct_ranked(ranked: list, members_of) -> list` ([source](../../../../../../src/learnloop/diagnosis/robust_composition.py), line 361) — ``ranked`` (best first) with every candidate dropped whose members equal an earlier candidate's.
-- `_certainty(posterior: Mapping[str, float]) -> float` ([source](../../../../../../src/learnloop/diagnosis/robust_composition.py), line 583)
+- `_certainty(posterior: Mapping[str, float]) -> float` ([source](../../../../../../src/learnloop/diagnosis/robust_composition.py), line 584)
 
 ## Who imports or calls it
 

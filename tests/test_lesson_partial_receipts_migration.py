@@ -12,6 +12,7 @@ from learnloop.db.connection import connect
 from learnloop.db.migrate import apply_migrations, discover_migrations
 from learnloop.db.stores import lessons as store
 from learnloop.db.table_roles import TABLE_ROLES, TableRole
+from tests.lesson_inputs_migration_helpers import LESSON_INPUTS_ADDED_OBJECTS
 from tests.lesson_partial_receipts_migration_helpers import (
     PARTIAL_RECEIPTS_ADDED_OBJECTS,
     PARTIAL_RECEIPTS_FENCE,
@@ -42,7 +43,8 @@ def test_the_migration_adds_only_its_table_and_its_guards(tmp_path, migration_up
         after = dict(connection.execute("SELECT name, sql FROM sqlite_master"))
         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
-    assert set(after) - set(before) == PARTIAL_RECEIPTS_ADDED_OBJECTS | PARTIAL_RECEIPTS_FENCE
+    # Migration 283 (lesson steps LS3) follows on the way to the head.
+    assert set(after) - set(before) - LESSON_INPUTS_ADDED_OBJECTS == PARTIAL_RECEIPTS_ADDED_OBJECTS | PARTIAL_RECEIPTS_FENCE
     assert {name for name in before if before[name] != after[name]} == set()
     assert dict(TABLE_ROLES)[TABLE] is TableRole.RECEIPT and dict(TABLE_ROLES)[SCREENS] is TableRole.RECEIPT
 

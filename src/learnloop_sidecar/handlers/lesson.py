@@ -30,6 +30,21 @@ Teacher TE1b (spec_teacher_v1 §15.1, §19; ``learnloop.daily_plan.lesson_sugges
   On a pending card (a Start whose lesson never opened) "Not now" is
   ``released``: the reservation is let go, the Start staying recorded.
 
+Teacher TE2 (§11.5) and lesson steps LS1b (spec_lesson_steps_background_v1 §13.3): ``lesson.goal`` resolves a typed
+goal off the serial loop. It answers at once with a polled job (``learnloop_sidecar.polled_jobs``) that runs C0b's
+resolver (one plan call; none for words resolved before) on a thread the context owns; ``lesson.goal_job`` reads the
+job's state at once and never waits. The id is the client's (``request_id``): a repeat with the same words answers the
+same job, other words under it are ``request_reused``. The job writes what the synchronous call wrote (the resolution and
+its ledger verdict), in the vault it started in: a vault switch interrupts it (its next model request is refused, its
+result is not delivered), and a poll from another vault does not find it. No lesson row, no lock.
+
+Lessons LS3 (spec_lesson_steps_background_v1 §5): ``lesson.turn`` takes the client's ``request_id`` (with a
+prediction's ``prediction_ref``, a reply's ``based_on_seq`` and a resend's ``replaces``); the input goes into the lesson
+outbox under the lesson lock before any work, its terminal state is written with the row it names, and the view
+carries ``input``. A retry of a terminal id is answered from its row. ``lesson.pending_inputs`` lists the inputs whose
+words are still the learner's (one lesson's, or the vault's) and the state of named ids; ``lesson.input_release`` is the
+learner's discard. Both model-free. Without ``request_id`` (older callers, the tests) no outbox row is written.
+
 Teacher TE2-log (spec_teacher_v1 §11.6): ``lesson.activity`` appends the lesson
 screen's activity intervals (start and end on the client's clock, foreground with
 input or not, the client's ``occurred_at`` and the sidecar's ``received_at``) to
@@ -74,9 +89,15 @@ LESSON_ACTIVITY_RPCS: tuple[str, ...] = ("lesson.activity",)
 #: Teacher TE2's RPCs (desktop only; pinned in tests/test_teacher_te2_sidecar.py; the blanket denial of
 #: tests/test_mobile_allowlist.py covers them): the typed goal's resolution, and Today's open lessons.
 LESSON_TE2_RPCS: tuple[str, ...] = ("lesson.goal", "lesson.open_lessons")
+#: Lessons LS1b's RPC (desktop only; the blanket denial of tests/test_mobile_allowlist.py covers it): the typed goal's
+#: resolution read back as a polled job.
+LESSON_GOAL_JOB_RPCS: tuple[str, ...] = ("lesson.goal_job",)
 #: Reader workbench RD9a's RPC (desktop only; pinned in tests/test_mobile_allowlist.py): the lessons a lesson window's
 #: tab and the path view's Teacher lesson row name.
 LESSON_WINDOW_RPCS: tuple[str, ...] = ("lesson.list",)
+#: Lessons LS3's RPCs (desktop only; the blanket denial of tests/test_mobile_allowlist.py covers them): the outbox's
+#: inputs whose words are still the learner's, and the learner's discard of them. Model-free.
+LESSON_INPUT_RPCS: tuple[str, ...] = ("lesson.pending_inputs", "lesson.input_release")
 
 
 class LessonSelection(ParamsModel):
@@ -113,6 +134,27 @@ class LessonTurnInput(ParamsModel):
     check_ref: str | None = None
     tap: int | None = None
     thinking: str | None = None
+    # Lessons LS3 (spec_lesson_steps_background_v1 §5): the client's id for this input, minted before it is sent and
+    # reused on every resend of the same input; the prediction an answer names (the turn that posed it); the lesson's
+    # last row the screen showed when a reply was written; the returned input these words are sent again for.
+    request_id: str | None = Field(default=None, min_length=1, max_length=128)
+    prediction_ref: str | None = Field(default=None, max_length=80)
+    based_on_seq: int | None = Field(default=None, ge=0)
+    replaces: str | None = Field(default=None, min_length=1, max_length=128)
+
+
+class LessonPendingInputsInput(ParamsModel):
+    """LS3 (§5.5): one lesson's inputs (``lesson_id``) or the vault's (an opening that died before its lesson row), and
+    the state of each request id named."""
+
+    lesson_id: str | None = None
+    request_ids: list[str] = Field(default_factory=list, max_length=50)
+
+
+class LessonInputReleaseInput(ParamsModel):
+    """LS3 (§5.4): the learner discards an input's words."""
+
+    request_id: str = Field(min_length=1, max_length=128)
 
 
 class LessonViewInput(ParamsModel):
@@ -122,9 +164,15 @@ class LessonViewInput(ParamsModel):
 
 
 class LessonGoalInput(ParamsModel):
-    """TE2 (§11.5): the typed goal to resolve (C0b's resolver; no lesson is written)."""
+    """TE2 (§11.5): the typed goal to resolve (C0b's resolver; no lesson is written), as a polled job (LS1b)."""
 
     text: str = Field(min_length=1, max_length=6000)
+    #: Client-minted: a repeat with the same id never resolves twice.
+    request_id: str = Field(min_length=1, max_length=128)
+
+
+class LessonGoalJobInput(ParamsModel):
+    request_id: str = Field(min_length=1, max_length=128)
 
 
 class LessonOpenLessonsInput(ParamsModel):
@@ -184,7 +232,8 @@ class LessonSuggestionRespondInput(ParamsModel):
 
 
 def _error(exc: S.LessonError) -> SidecarError:
-    retryable = exc.code in ("plan_unavailable", "teacher_unavailable", "grading_unavailable")
+    # LS2: ``lesson_busy`` (another step holds the lesson lock) is retried when that step ends.
+    retryable = exc.code in ("plan_unavailable", "teacher_unavailable", "grading_unavailable", "lesson_busy")
     # ``lesson_id`` once the lesson is saved (review F11): the screen resumes it, never opens another.
     return SidecarError(exc.code, str(exc), retryable=retryable, details=dict(exc.details))
 
@@ -271,17 +320,20 @@ def lesson_turn(ctx: SidecarContext, params: LessonTurnInput) -> dict[str, Any]:
                     lesson_id=params.lesson_id if suggested else None,
                     add_topics=params.add_topics, subject_id=params.subject_id,
                     preference_id=None if suggested else params.preference_id,
-                    probe_episode_id=None if suggested else params.probe_episode_id)
+                    probe_episode_id=None if suggested else params.probe_episode_id,
+                    request_id=params.request_id)
         else:
             if not params.lesson_id:
                 raise SidecarError("validation_error", "Reopen the lesson and answer the question it shows.")
             if params.frame == "window" and params.action == "answer_probe":
                 raise SidecarError("probe_on_lesson_screen", "Open the lesson to answer its quick question.")
             payload = {"text": params.text, "answer": params.answer, "check_ref": params.check_ref,
-                       "tap": params.tap, "thinking": params.thinking, "probe_ref": params.probe_ref}
+                       "tap": params.tap, "thinking": params.thinking, "probe_ref": params.probe_ref,
+                       "prediction_ref": params.prediction_ref}
             with PR.held_serving(params.frame == "window"):
                 result = S.take_turn(vault, repository, lesson_id=params.lesson_id, action=params.action,
-                                     payload=payload, clients=clients)
+                                     payload=payload, clients=clients, request_id=params.request_id,
+                                     based_on_seq=params.based_on_seq, replaces=params.replaces)
     except S.LessonError as exc:
         raise _error(exc) from exc
     except _RouteUnavailable as exc:
@@ -292,6 +344,10 @@ def lesson_turn(ctx: SidecarContext, params: LessonTurnInput) -> dict[str, Any]:
         if params.action != "open" and params.lesson_id:
             # Try again resumes a recorded step, or repeats an action that recorded nothing.
             details.setdefault("retry", S.retry_kind(repository, params.lesson_id))
+        if params.request_id:
+            # LS3: what became of the input (pending: Try again resends the same id).
+            details.setdefault("request_id", params.request_id)
+            details.setdefault("input", S.input_state(repository, params.request_id))
         raise SidecarError(exc.code, route_unavailable_message(exc.label, saved=saved), retryable=True,
                            details=details) from exc
     if result.get("vault_changed") or (params.action == "open" and params.entry == "typed_goal"):
@@ -333,22 +389,136 @@ def lesson_view(ctx: SidecarContext, params: LessonViewInput) -> dict[str, Any]:
     return versioned(view)
 
 
-@method("lesson.goal", LessonGoalInput)
-def lesson_goal(ctx: SidecarContext, params: LessonGoalInput) -> dict[str, Any]:
-    """Teacher TE2 (§11.5): a typed goal resolved by C0b's resolver (one plan call; none when the same words over
-    the same topics were resolved before): the topics it needs, each with the phrase it answers, and what nothing
-    matched with a proposed topic. Nothing is written but the resolution and its ledger verdict."""
+@method("lesson.pending_inputs", LessonPendingInputsInput)
+def lesson_pending_inputs(ctx: SidecarContext, params: LessonPendingInputsInput) -> dict[str, Any]:
+    """Lessons LS3 (spec §5.5): the inputs whose words are still the learner's to act on (``pending``: it never reached
+    the lesson, sent again under its own id only on the learner's press; ``returned``: refused, with its code, its words
+    kept until discarded or replaced), one lesson's or the vault's (an opening that died before its lesson row has none),
+    each with whether a step works on it now; and each named request id's state (``null``: never received). Model-free,
+    read-only, whatever ``teacher.enabled`` says."""
+
+    from learnloop.teacher import intake as I
+
+    _vault, repository = ctx.require_vault()
+    return versioned(I.pending_inputs(repository, lesson_id=params.lesson_id, request_ids=params.request_ids))
+
+
+@method("lesson.input_release", LessonInputReleaseInput)
+def lesson_input_release(ctx: SidecarContext, params: LessonInputReleaseInput) -> dict[str, Any]:
+    """Lessons LS3 (spec §5.4): the learner's *Discard*: a returned input's words are released; a pending one is
+    returned ``discarded`` and released, so it is never sent again; a text-free row (a tombstone) is kept. Model-free;
+    ``lesson_busy`` while a step holds the lesson lock past the admission wait."""
+
+    from learnloop.teacher import intake as I
+    from learnloop.teacher import step_lock as SL
+
+    _vault, repository = ctx.require_vault()
+    try:
+        return versioned(I.release(repository, params.request_id))
+    except SL.LessonBusy as exc:
+        raise SidecarError("lesson_busy", S.BUSY_MESSAGE, retryable=True) from exc
+    except SL.StepLockUnavailable as exc:
+        raise SidecarError("lessons_unavailable", SL.UNAVAILABLE_MESSAGE) from exc
+
+
+GOAL_KIND = "lesson.goal"
+_GOAL_REGISTRY = "lesson_goal_jobs"
+GOAL_NOT_FOUND_MESSAGE = "Finding these topics stopped (LearnLoop restarted or switched vaults). Select Find again."
+
+
+def _goal_jobs(ctx: SidecarContext) -> Any:
+    from learnloop_sidecar import polled_jobs as PJ
+
+    return PJ.registry(ctx, _GOAL_REGISTRY, remember_ids=True)
+
+
+def _goal_payload(request_id: str, status: str, *, finished: bool, result: dict[str, Any] | None,
+                  error: SidecarError | None) -> dict[str, Any]:
+    shown = None if error is None else {"code": error.code, "message": error.message, "retryable": error.retryable,
+                                        "details": error.details}
+    return versioned({"request_id": request_id, "status": status, "done": finished, "result": result,
+                      "error": shown})
+
+
+def _goal_job_payload(job: Any) -> dict[str, Any]:
+    from learnloop.ai import plan_fallback
+    from learnloop_sidecar import polled_jobs as PJ
+
+    state = job.state()
+    if state["finished"]:
+        # A plan-first fallback offer the resolver's request made is relayed once, by the poll that finds it finished.
+        plan_fallback.relay_job_offer(job)
+    status = state["status"]
+    return _goal_payload(job.job_id, status, finished=bool(state["finished"]),
+                         result=state["result"] if status == PJ.DONE else None,
+                         error=state["error"] if status == PJ.FAILED else None)
+
+
+def _resolve_goal(vault: Any, repository: Any, text: str) -> dict[str, Any]:
+    """The job's work: the resolution, in the vault the job started in (what the synchronous call returned)."""
 
     from learnloop.teacher import topics as TP
 
-    vault, repository = ctx.require_vault()
     try:
-        S.require_active(vault)
-        return versioned(TP.resolve(vault, repository, params.text))
+        return versioned(TP.resolve(vault, repository, text))
     except S.LessonError as exc:
         raise _error(exc) from exc
     except TP.TopicsRefused as exc:
         raise SidecarError(exc.code, str(exc)) from exc
+
+
+@method("lesson.goal", LessonGoalInput)
+def lesson_goal(ctx: SidecarContext, params: LessonGoalInput) -> dict[str, Any]:
+    """Teacher TE2 (§11.5): a typed goal resolved by C0b's resolver (one plan call; none when the same words over
+    the same topics were resolved before): the topics it needs, each with the phrase it answers, and what nothing
+    matched with a proposed topic. Nothing is written but the resolution and its ledger verdict.
+
+    LS1b (spec_lesson_steps_background_v1 §13.3): answers at once with the job (``{request_id, status, done, result,
+    error}``); the resolution runs off the serial loop and ``lesson.goal_job`` reads it."""
+
+    from learnloop_sidecar import polled_jobs as PJ
+
+    vault, repository = ctx.require_vault()
+    try:
+        S.require_active(vault)
+    except S.LessonError as exc:
+        raise _error(exc) from exc
+    jobs = _goal_jobs(ctx)
+    key = PJ.vault_key(ctx)
+    request_key = " ".join(params.text.split())
+    known = jobs.known(key, params.request_id)
+    if known is not None:
+        if known.request_key != request_key:
+            raise SidecarError("request_reused", "This request id was already used for other words. Select Find again.")
+        if isinstance(known, PJ.PolledJob):
+            return _goal_job_payload(known)
+        return _goal_payload(params.request_id, PJ.CANCELLED if known.status == PJ.CANCELLED else PJ.EXPIRED,
+                             finished=True, result=None, error=None)
+    text = params.text
+    job = jobs.start(ctx, kind=GOAL_KIND, job_id=params.request_id, request_key=request_key,
+                     work=lambda _job: _resolve_goal(vault, repository, text))
+    return _goal_job_payload(job)
+
+
+@method("lesson.goal_job", LessonGoalJobInput)
+def lesson_goal_job(ctx: SidecarContext, params: LessonGoalJobInput) -> dict[str, Any]:
+    """LS1b: the typed goal's resolution job, read at once (never a wait on the request path): ``running``, ``done``
+    with the resolution, ``failed`` with the error the synchronous call raised, or ``expired`` (its result dropped from
+    memory). Only the vault open now is searched: after a vault switch or a restart the job is ``job_not_found``."""
+
+    from learnloop_sidecar import polled_jobs as PJ
+
+    ctx.require_vault()
+    jobs = _goal_jobs(ctx)
+    key = PJ.vault_key(ctx)
+    job = jobs.get(key, params.request_id)
+    if job is not None:
+        return _goal_job_payload(job)
+    receipt = jobs.receipt(key, params.request_id)
+    if receipt is not None:
+        return _goal_payload(params.request_id, PJ.CANCELLED if receipt.status == PJ.CANCELLED else PJ.EXPIRED,
+                             finished=True, result=None, error=None)
+    raise SidecarError("job_not_found", GOAL_NOT_FOUND_MESSAGE, details={"request_id": params.request_id})
 
 
 @method("lesson.open_lessons", LessonOpenLessonsInput)
@@ -394,7 +564,10 @@ def lesson_list(ctx: SidecarContext, params: LessonListInput) -> dict[str, Any]:
                                               learning_object_ids=params.learning_object_ids)]
     with repository.connection() as connection:
         pads = pad_reads.lesson_additions_pads(connection, [lesson["lesson_id"] for lesson in lessons])
+    # LS2: the lesson a step is running on says so (the lessons place and the tabs); read once, nothing written.
+    working = S.working_lesson(repository) if lessons else None
     for lesson in lessons:
+        lesson["working"] = working is not None and working == lesson["lesson_id"]
         found = pads.get(lesson["lesson_id"]) or []
         lesson["additions_pad_id"] = found[0] if found else None
         lesson["additions_pad_ids"] = found

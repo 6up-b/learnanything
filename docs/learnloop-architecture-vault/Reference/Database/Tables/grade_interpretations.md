@@ -143,6 +143,7 @@ Indexes and uniqueness:
 - `tests/test_effective_observation.py`
 - `tests/test_grading_cli.py`
 - `tests/test_held_grade_evidence.py`
+- `tests/test_modelling_findings_evidence.py`
 - `tests/test_p0_projection_cutover.py`
 - `tests/test_probe_robust_cutover.py`
 - `tests/test_ux_phase4_feedback.py`

@@ -116,6 +116,7 @@ Indexes and uniqueness:
 
 ## Tests that define behavior
 
+- `tests/test_append_new_coverage_auto_apply.py`
 - `tests/test_migrations.py`
 - `tests/test_provenance_service.py`
 - `tests/test_source_append.py`

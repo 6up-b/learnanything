@@ -56,6 +56,8 @@ PREPARING = "Preparing a question on this…"
 #: A ready question shown to a desk window (spec §11.1; the owner's interim until RD7's administration guard): it is
 #: administered on the full lesson screen, never in a window, so a window's read leaves it unserved.
 WAITING = "A quick question is waiting · it is asked on the lesson screen"
+#: A ready question while a lesson step holds the lesson lock (lesson steps LS2 §7.4): the read-only view serves nothing.
+WAITING_FOR_STEP = "A quick question is waiting"
 
 _HELD = ContextVar("lesson_probe_serving_held", default=False)
 
@@ -253,43 +255,82 @@ def pending_request(repository: Any, lesson_id: str, node_id: str) -> tuple[dict
 
 
 def record_ready(vault: Any, repository: Any, *, lesson_id: str, node_id: str, item_id: str,
-                 receipt: Mapping[str, Any], clock: Clock | None = None) -> bool:
+                 receipt: Mapping[str, Any], clock: Clock | None = None,
+                 terminal: Callable[[Any], Any] | None = None) -> bool:
     """The generated question is admitted: its ``probe_ready`` entry with the admission receipt. A late generator
     (the probe was retired, or its lesson closed, while the model wrote) retires the item at once: it is never
-    served. Returns whether the probe can now be served."""
+    served. Returns whether the probe can now be served.
+
+    ``terminal`` (lesson steps LS2 §7.5, the worker's): the generation job's terminal state, written in the same
+    transaction as the entry (or the late retirement), so no outcome is left owed once the job is terminal."""
 
     from learnloop.followup_serve import identity
 
     with repository.atomic():
         connection = repository.connection()
         lesson, probe = _probe_of(connection, lesson_id, node_id)
-        if lesson is None or probe is None or probe.status != "preparing" or lesson.get("closed_at") is not None:
+        ready = not (lesson is None or probe is None or probe.status != "preparing"
+                     or lesson.get("closed_at") is not None)
+        if not ready:
             identity.retire(repository, item_id, reason="lesson_probe_unused", clock=clock)
-            return False
-        store.append_turn(connection, lesson_id=lesson_id, actor="code", action=READY, validation="ok",
-                          refs={"item": item_id}, payload={"probe_ref": probe.ref, "item_id": item_id,
-                                                           "admission": dict(receipt)},
-                          created_at=utc_now_iso(clock))
-    return True
+        else:
+            store.append_turn(connection, lesson_id=lesson_id, actor="code", action=READY, validation="ok",
+                              refs={"item": item_id}, payload={"probe_ref": probe.ref, "item_id": item_id,
+                                                               "admission": dict(receipt)},
+                              created_at=utc_now_iso(clock))
+        if terminal is not None:
+            terminal(repository.connection())
+    return ready
 
 
 def record_refused(vault: Any, repository: Any, *, lesson_id: str, node_id: str, reason: str,
-                   clock: Clock | None = None) -> bool:
+                   clock: Clock | None = None, terminal: Callable[[Any], Any] | None = None) -> bool:
     """No question passed: the ``probe_refused`` entry and its episode closed ``refused`` with the reason. The
-    teacher is told "couldn't prepare that question"."""
+    teacher is told "couldn't prepare that question". ``terminal``: as :func:`record_ready`'s (written whether or not
+    the probe was still preparing)."""
 
     reason = reason if reason in REFUSAL_REASONS else "not_admitted"
     now = utc_now_iso(clock)
     with repository.atomic():
         connection = repository.connection()
         lesson, probe = _probe_of(connection, lesson_id, node_id)
-        if lesson is None or probe is None or probe.status != "preparing":
-            return False
-        store.append_turn(connection, lesson_id=lesson_id, actor="code", action=REFUSED, validation="ok", refs={},
-                          payload={"probe_ref": probe.ref, "reason": reason}, created_at=now)
-        _close_episode(repository, lesson_id, probe, closed_at=now, reason="refused",
-                       outcome={"refusal_reason": reason})
-    return True
+        written = not (lesson is None or probe is None or probe.status != "preparing")
+        if written:
+            store.append_turn(connection, lesson_id=lesson_id, actor="code", action=REFUSED, validation="ok",
+                              refs={}, payload={"probe_ref": probe.ref, "reason": reason}, created_at=now)
+            _close_episode(repository, lesson_id, probe, closed_at=now, reason="refused",
+                           outcome={"refusal_reason": reason})
+        if terminal is not None:
+            terminal(repository.connection())
+    return written
+
+
+#: The job error the probe worker records when the lesson lock file could not be opened (lesson steps LS2, §7.6).
+LOCK_UNAVAILABLE_ERROR = "lesson_lock_unavailable"
+
+
+def reconcile_lock_failures(vault: Any, repository: Any, lesson_id: str, turns: Sequence[Mapping[str, Any]], *,
+                            clock: Clock | None = None) -> bool:
+    """LS2 review fix: a probe whose generation job ended ``failed`` because the lesson lock could not be opened is
+    still ``preparing`` (nothing could be written into the lesson then). Called by a lesson step or a writing view, under
+    the lesson lock: its refusal is recorded now (``generation_failed``: the teacher is told "couldn't prepare that
+    question"), with no new generation. Returns whether one was recorded."""
+
+    from learnloop.followup_serve.queue import lesson_dedupe_key
+
+    stranded = [probe for probe in probes(turns) if probe.status == "preparing"]
+    if not stranded:
+        return False
+    recorded = False
+    for probe in stranded:
+        with repository.connection() as connection:
+            found = connection.execute(
+                "SELECT state, last_error FROM followup_generation_jobs WHERE dedupe_key = ?",
+                (lesson_dedupe_key(lesson_id, probe.node),)).fetchone()
+        if found is not None and found[0] == "failed" and found[1] == LOCK_UNAVAILABLE_ERROR:
+            recorded = record_refused(vault, repository, lesson_id=lesson_id, node_id=probe.node,
+                                      reason="generation_failed", clock=clock) or recorded
+    return recorded
 
 
 def _close_episode(repository: Any, lesson_id: str, probe: Probe, *, closed_at: str, reason: str,
@@ -363,10 +404,12 @@ def serve(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequenc
 
 
 def retire(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]],
-           probe: Probe, *, reason: str, clock: Clock | None = None) -> None:
+           probe: Probe, *, reason: str, clock: Clock | None = None,
+           on_retired: Callable[[Any, str], None] | None = None) -> None:
     """Retire an unanswered probe unused ("Teach it anyway", the lesson's close, an unservable item): its queued job
     is skipped, a generated item retired (FG1's ledger: no door opens it again), a ``probe_retired`` entry, and its
-    episode closed ``retired``."""
+    episode closed ``retired``. ``on_retired(connection, turn_id)`` runs in the ``probe_retired`` entry's transaction
+    (lesson steps LS3: "Teach it anyway"'s input is done, naming it)."""
 
     from learnloop.followup_serve import identity, queue
 
@@ -378,9 +421,11 @@ def retire(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequen
     if probe.item_id:
         identity.retire(repository, probe.item_id, reason=f"lesson_{reason}", clock=clock)
     with repository.atomic():
-        store.append_turn(repository.connection(), lesson_id=lesson_id, actor="code", action=RETIRED, validation="ok",
-                          refs={"item": probe.item_id} if probe.item_id else {},
-                          payload={"probe_ref": probe.ref, "reason": reason}, created_at=now)
+        retired = store.append_turn(repository.connection(), lesson_id=lesson_id, actor="code", action=RETIRED,
+                                    validation="ok", refs={"item": probe.item_id} if probe.item_id else {},
+                                    payload={"probe_ref": probe.ref, "reason": reason}, created_at=now)
+        if on_retired is not None:
+            on_retired(repository.connection(), str(retired["id"]))
     _close_episode(repository, lesson_id, probe, closed_at=now, reason="retired", outcome={})
 
 
@@ -406,7 +451,8 @@ def _stored_feedback(repository: Any, attempt_id: str) -> str | None:
 def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe: Probe, *, answer: str | None,
                   tap: int | None, grading_client: Any, grading_source: str,
                   clock: Clock | None = None, taught: Sequence[str] = (),
-                  account: Callable[[str], list[dict[str, Any]]] | None = None) -> dict[str, Any]:
+                  account: Callable[[str], list[dict[str, Any]]] | None = None,
+                  on_answer: Callable[[Any, str], None] | None = None) -> dict[str, Any]:
     """The learner's answer to the open probe: blind-graded (the answer only), one ``diagnostic_probe`` attempt at
     full evidence through the attempts path, its independence from the reveal ledger's topic-wide check (carried
     into the attempt's activity class), the item retired (never served again), the ``probe_result`` entry and the
@@ -418,7 +464,10 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
     insert. ``answer`` None (the view's recovery) never grades: only such a stored attempt is finished.
 
     ``account`` (teacher v2 TE8a, the lesson service's, from the open-lessons tag): the display accounting the shown
-    feedback gets in this transaction (its reveals), its frozen identities kept on the result."""
+    feedback gets in this transaction (its reveals), its frozen identities kept on the result.
+
+    ``on_answer(connection, turn_id)`` (lesson steps LS3): runs in that one transaction with the learner's answer turn
+    (the one written now, or the one already recording this text), so the answer's input is journaled with it."""
 
     from learnloop.attempts.attempts import with_grade_forecast, ApplyAttemptInput, AttemptDraft, apply_attempt
     from learnloop.attempts.grading import vault_grading_calibration_identity
@@ -492,15 +541,19 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
                                                  learning_object_id=item.learning_object_id,
                                                  produced_at=produced_at, clock=clock, knowledge=known,
                                                  excluding_attempt_id=probe.attempt_id if account is not None else None)
-        if answer is not None and not any(
-                turn["action"] == ANSWER and (turn.get("payload") or {}).get("probe_ref") == probe.ref
-                and (turn.get("payload") or {}).get("answer") == answer
-                for turn in store.turns(connection, lesson_id)):
+        answered_turn = None if answer is None else next((
+            turn for turn in store.turns(connection, lesson_id)
+            if turn["action"] == ANSWER and (turn.get("payload") or {}).get("probe_ref") == probe.ref
+            and (turn.get("payload") or {}).get("answer") == answer), None)
+        if answer is not None and answered_turn is None:
             # The learner's answer turn, with the grade it is graded by; one per probe and text, a retry's included
             # (an answer edited after a stranded one is journaled as the revision that was graded).
-            store.append_turn(connection, lesson_id=lesson_id, actor="learner", action=ANSWER, validation="ok",
-                              refs={"item": probe.item_id},
-                              payload={"probe_ref": probe.ref, "answer": answer, "tap": tap}, created_at=now)
+            answered_turn = store.append_turn(connection, lesson_id=lesson_id, actor="learner", action=ANSWER,
+                                              validation="ok", refs={"item": probe.item_id},
+                                              payload={"probe_ref": probe.ref, "answer": answer, "tap": tap},
+                                              created_at=now)
+        if on_answer is not None and answered_turn is not None:
+            on_answer(connection, str(answered_turn["id"]))
         if stored is None:
             assert grade is not None
             correctness = max(0.0, min(1.0, float(grade.rubric_score) / max_points))
@@ -581,7 +634,7 @@ def transcript_entry(entry: Mapping[str, Any]) -> dict[str, Any] | None:
 
 
 __all__ = [
-    "ANSWER", "ATTEMPT_TYPE", "NOT_PREPARED", "PREPARING", "Probe", "READY", "REFUSAL_REASONS", "REFUSED", "REQUEST",
+    "ANSWER", "ATTEMPT_TYPE", "LOCK_UNAVAILABLE_ERROR", "NOT_PREPARED", "PREPARING", "Probe", "READY", "REFUSAL_REASONS", "REFUSED", "REQUEST",
     "RESULT", "RETIRED", "SERVED", "contract_problem", "finish_recorded", "logged_fields", "open_probe",
     "pending_request", "probes",
     "record_answer", "record_ready", "record_refused", "request", "retire", "serve", "transcript_entry", "unanswered",

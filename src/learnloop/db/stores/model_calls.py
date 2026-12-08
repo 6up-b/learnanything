@@ -236,6 +236,15 @@ class ModelCallStoreMixin:
         with allow_late_model_records(), closing(connect(self.sqlite_path, read_only=self._read_only)) as connection, connection:
             insert_checkpoint(connection, cache_key, purpose=purpose, result=result, usage=usage)
 
+    def replace_model_checkpoint(self, cache_key: str, *, purpose: str, result: dict[str, Any],
+                                 usage: dict[str, Any] | None = None) -> None:
+        """Replace whatever checkpoint ``cache_key`` holds with ``result`` in one transaction (a short connection of its
+        own, as a save is): a failure between the removal and the save leaves the old checkpoint, never none."""
+
+        with allow_late_model_records(), closing(connect(self.sqlite_path, read_only=self._read_only)) as connection, connection:
+            delete_checkpoint(connection, cache_key)
+            insert_checkpoint(connection, cache_key, purpose=purpose, result=result, usage=usage)
+
     def model_checkpoints_under(self, prefix: str) -> list[dict[str, Any]]:
         with self.connection() as connection:
             return checkpoints_under(connection, prefix)

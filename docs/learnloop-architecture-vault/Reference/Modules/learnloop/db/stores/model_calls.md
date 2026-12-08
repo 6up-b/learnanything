@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/model_calls.py](../../../../../../../src/learnloop/db/stores/model_calls.py) |
-| Source lines | 259 |
+| Source lines | 268 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -71,9 +71,10 @@ The authoritative system-level explanation remains in [[State and Persistence]],
   - `model_route_receipts(self) -> list[dict[str, Any]]` (line 209; public) — Root receipts, oldest first, for the doctor's route health.
   - `model_checkpoint(self, cache_key: str) -> dict[str, Any] | None` (line 227; public)
   - `save_model_checkpoint(self, cache_key: str, *, purpose: str, result: dict[str, Any], usage: dict[str, Any] | None=None) -> None` (line 232; public)
-  - `model_checkpoints_under(self, prefix: str) -> list[dict[str, Any]]` (line 239; public)
-  - `update_model_checkpoint(self, cache_key: str, *, expected: Any, result: Any) -> bool` (line 243; public)
-  - `discard_model_checkpoint(self, cache_key: str, *, result: Any=None) -> None` (line 248; public) — Delete a checkpoint whose stored result no longer validates, or whose answer the quality gates rejected.
+  - `replace_model_checkpoint(self, cache_key: str, *, purpose: str, result: dict[str, Any], usage: dict[str, Any] | None=None) -> None` (line 239; public) — Replace whatever checkpoint ``cache_key`` holds with ``result`` in one transaction (a short connection of its own, as a save is): a failure between the removal and the save leaves the old checkpoint, never none.
+  - `model_checkpoints_under(self, prefix: str) -> list[dict[str, Any]]` (line 248; public)
+  - `update_model_checkpoint(self, cache_key: str, *, expected: Any, result: Any) -> bool` (line 252; public)
+  - `discard_model_checkpoint(self, cache_key: str, *, result: Any=None) -> None` (line 257; public) — Delete a checkpoint whose stored result no longer validates, or whose answer the quality gates rejected.
 
 ### Module constants
 
@@ -96,6 +97,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/followup_run/contract_job|learnloop.followup_run.contract_job]] — imports `insert_checkpoint`; statically calls `insert_checkpoint`
 - [[Reference/Modules/learnloop/hints/map_builder|learnloop.hints.map_builder]] — imports `delete_checkpoint`, `finish_receipt`, `insert_checkpoint`; statically calls `delete_checkpoint`, `finish_receipt`, `insert_checkpoint`
 - [[Reference/Modules/learnloop/teacher/compaction|learnloop.teacher.compaction]] — imports `annotate_started_receipt`; statically calls `annotate_started_receipt`
+- [[Reference/Modules/learnloop/teacher/intake|learnloop.teacher.intake]] — imports `delete_checkpoint`; statically calls `delete_checkpoint`
 
 ## Dependencies
 
@@ -117,13 +119,15 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/claims|learnloop.adaptive_difficulty.claims]], [[Reference/Modules/learnloop/attempts/paid_results|learnloop.attempts.paid_results]], [[Reference/Modules/learnloop/attempts/reveal_verdict_job|learnloop.attempts.reveal_verdict_job]], [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]], [[Reference/Modules/learnloop/followup_run/contract_job|learnloop.followup_run.contract_job]] and 2 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/claims|learnloop.adaptive_difficulty.claims]], [[Reference/Modules/learnloop/attempts/paid_results|learnloop.attempts.paid_results]], [[Reference/Modules/learnloop/attempts/reveal_verdict_job|learnloop.attempts.reveal_verdict_job]], [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]], [[Reference/Modules/learnloop/followup_run/contract_job|learnloop.followup_run.contract_job]] and 3 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
 - [tests/ad23_contract_helpers.py](../../../../../../../tests/ad23_contract_helpers.py) — direct import
+- [tests/test_lesson_steps_ls1.py](../../../../../../../tests/test_lesson_steps_ls1.py) — direct import
+  - `test_ls1_2_a_failure_while_replacing_a_saved_answer_keeps_the_old_one`
 - [tests/test_practice_index_dossiers.py](../../../../../../../tests/test_practice_index_dossiers.py) — direct import
   - `test_a_paid_answer_whose_checkpoint_failed_is_recovered_from_its_receipt`
   - `test_a_receipt_for_another_request_or_an_invalid_answer_is_not_recovered`

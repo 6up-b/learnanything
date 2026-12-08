@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/coldness_receipt.py](../../../../../../src/learnloop/attempts/coldness_receipt.py) |
-| Source lines | 2186 |
+| Source lines | 2189 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -61,7 +61,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `record_administration_snapshot(vault: LoadedVault, repository: Repository, *, task: Mapping[str, Any], clock: Clock | None=None, draft: ServingDraft | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 1933) — Stage 1: the serving-time snapshot, idempotent per follow-up task.
 - `record_certification_administration_snapshot(vault: LoadedVault, repository: Repository, *, task: Mapping[str, Any], clock: Clock | None=None, draft: ServingDraft | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 2013) — Named certification-lane adapter for callers that require lane clarity.
 - `record_final_receipt(repository: Repository, *, task: Mapping[str, Any], evaluation: ColdnessEvaluation, outcome: str, cold_attempt_id: str | None=None, cold_verification_id: str | None=None, lane: str=LANE_REPAIR_COLD_RETRY, clock: Clock | None=None, vault: LoadedVault | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 2030) — Stage 2: the terminal receipt — measured verifications AND refusals.
-- `record_schedule_refusal_receipt(repository: Repository, *, opportunity: Mapping[str, Any], decision: str, reason: str, candidate_summary: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 2093) — Record a terminal receipt when no task could be scheduled.
+- `record_schedule_refusal_receipt(repository: Repository, *, vault: LoadedVault | None, opportunity: Mapping[str, Any], decision: str, reason: str, candidate_summary: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/coldness_receipt.py), line 2093) — Record a terminal receipt when no task could be scheduled.
 
 ### Module constants
 
@@ -202,6 +202,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_held_grade_evidence.py](../../../../../../tests/test_held_grade_evidence.py) — direct import
   - `test_f3_a_held_cold_probe_abstains_from_certification_validation`
   - `test_review_f2_a_scored_cold_probe_regraded_into_a_hold_abstains`
+- [tests/test_modelling_findings_evidence.py](../../../../../../tests/test_modelling_findings_evidence.py) — direct import
+  - `test_18_a_schedule_refusal_receipt_carries_the_version_its_vault_writes`
 - [tests/test_own_disclosure_tag.py](../../../../../../tests/test_own_disclosure_tag.py) — direct import
   - `test_another_reveal_in_the_window_is_still_a_leak_at_the_tag`
   - `test_the_frozen_answer_submitted_after_its_own_key_display`

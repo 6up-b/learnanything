@@ -396,6 +396,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_proposal_that_did_not_propose_the_item_is_refused`
   - `test_an_import_that_has_not_written_the_item_is_refused_before_serving`
   - `test_the_open_list_refuses_an_item_reserved_for_an_exam_after_its_pick`
+- [tests/test_lesson_steps_ls1b.py](../../../../../tests/test_lesson_steps_ls1b.py) — direct import
+  - `test_ls1b_the_same_request_id_answers_the_same_job_and_other_words_are_refused`
 - [tests/test_library_ask_review.py](../../../../../tests/test_library_ask_review.py) — direct import
   - `test_a_compare_without_its_session_stays_the_items_practice`
   - `test_a_held_out_selection_is_refused_before_any_retrieval`

@@ -47,7 +47,10 @@ export function LessonPaper({ host, itemKey, lessonId, entry, additions, hasAddi
     if (!lessonId) desk.opened(itemKey, next.lessonId);
     else desk.noteView(lessonId, next);
   }, [desk, itemKey, lessonId]);
-  const shareOpening = useCallback((send: () => Promise<LessonViewDto>) => desk.shareOpening(itemKey, send), [desk, itemKey]);
+  const shareOpening = useCallback((send: () => Promise<LessonViewDto>, again?: boolean) => desk.shareOpening(itemKey, send, again),
+    [desk, itemKey]);
+  // With lessons off a restored lesson is only read and closed (no Continue, no Stop: both need the teacher).
+  const shownEntry: LessonEntry = host.lessonsOff && entry.kind === "resume" ? { ...entry, readOnly: true } : entry;
   const closed = Boolean(view?.closed ?? (lessonId ? desk.summary(lessonId)?.closed : false));
   const shownId = lessonId ?? view?.lessonId ?? null;
   const notebook = view && shownId && lessonMedium(view) === "notebook" && host.notebookFrame ? host.notebookFrame(shownId, view) : null;
@@ -76,7 +79,7 @@ export function LessonPaper({ host, itemKey, lessonId, entry, additions, hasAddi
           // Folded under "your additions", or scrolled out of view: paused, its drafts kept.
           <PausedPart paused={mode !== "lesson" || !inView}>
           <LessonView
-            entry={entry}
+            entry={shownEntry}
             frame="window"
             onView={onView}
             onBusy={onBusy}

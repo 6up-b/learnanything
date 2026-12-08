@@ -276,6 +276,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_same_item_joint_variance_floor`
 - [tests/test_epp_repeat_receipts.py](../../../../../../tests/test_epp_repeat_receipts.py) — direct import
   - `test_the_inputs_state_signals_with_availability_and_the_memory_context`
+- [tests/test_modelling_findings_ad_model.py](../../../../../../tests/test_modelling_findings_ad_model.py) — direct import
+  - `test_09_the_prior_correlation_of_two_coupled_facets_does_not_depend_on_creation_order`
 - [tests/test_ro5_calibration.py](../../../../../../tests/test_ro5_calibration.py) — direct import
   - `test_the_rollouts_read_ads_fitted_learning_posterior_at_the_tag_and_priors_otherwise`
 - [tests/test_rofu_ad_latent.py](../../../../../../tests/test_rofu_ad_latent.py) — direct import

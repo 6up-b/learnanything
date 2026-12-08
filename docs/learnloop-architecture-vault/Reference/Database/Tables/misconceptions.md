@@ -159,6 +159,7 @@ Indexes and uniqueness:
 - `tests/diagnosis_input_provenance_helpers.py`
 - `tests/learner_data_relax_2_helpers.py`
 - `tests/mcp_world.py`
+- `tests/modelling_findings_helpers.py`
 - `tests/source_service_fakes.py`
 - `tests/test_assessment_hold_census.py`
 - `tests/test_capture_copies.py`
@@ -174,7 +175,6 @@ Indexes and uniqueness:
 - `tests/test_guided_redo.py`
 - `tests/test_hypothesis_sets.py`
 - `tests/test_independent_group_counting.py`
-- `tests/test_km4_taxonomy.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

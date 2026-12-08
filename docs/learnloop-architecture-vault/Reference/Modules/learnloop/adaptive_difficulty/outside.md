@@ -188,6 +188,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/ad1_codex_rereview_fixes_helpers.py](../../../../../../tests/ad1_codex_rereview_fixes_helpers.py) — direct import
 - [tests/ad23_contract_helpers.py](../../../../../../tests/ad23_contract_helpers.py) — direct import
+- [tests/modelling_findings_helpers.py](../../../../../../tests/modelling_findings_helpers.py) — direct import
 - [tests/test_ad1_codex_rereview_fixes.py](../../../../../../tests/test_ad1_codex_rereview_fixes.py) — direct import
   - `test_an_edit_during_a_preparation_prepares_the_new_revision_too`
   - `test_frozen_inputs_without_their_source_identities_are_never_sent`

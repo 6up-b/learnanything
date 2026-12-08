@@ -8,8 +8,11 @@ same foundations.
 **Review status:** reviewed three times (2026-12-07); the last verdict was "build after these changes", and revision 4
 applies them. The stages are built in order (§14), with an adversarial review after each stage.
 
-**Status:** draft, revision 4, 2026-12-07, for the owner's review. Not queued. Nothing here is built. Base:
-`origin/main` `253a0f832a` (head tag `mvp-0.87`, migration head 282). The owner chose this direction ("Lesson steps:
+**Status:** revision 4. LS0 and LS1 landed at `d1725e2642` on 2026-12-08 (record:
+`docs/reviews/lessons-ls0-ls1.md`). LS1b and LS2 landed at `30e6dec45c` on 2026-12-08 (record:
+`docs/reviews/lessons-ls1b-ls2.md`). LS3 is built on branch `lessons/ls3`, not landed (migration 283; record:
+`docs/reviews/lessons-ls3.md`). LS4 onwards are not built. The text below is the design as written; line references
+are at its base, `origin/main` `253a0f832a` (head tag `mvp-0.87`, migration head 282). The owner chose this direction ("Lesson steps:
 option A", 2026-12-07) after two designs were rejected in adversarial review. Revision 1 was itself reviewed "rework"
 the same day: its staging and most foundations stood, but its presentation-gated exposure (old LS6) changed how
 evidence is read everywhere and drew most blockers. Revision 2 keeps the two goals independent of it: exposure stays

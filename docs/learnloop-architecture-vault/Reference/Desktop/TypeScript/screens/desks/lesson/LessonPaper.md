@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/lesson/LessonPaper.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/lesson/LessonPaper.tsx) |
-| Source lines | 101 |
+| Source lines | 104 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/lesson/_area|TypeScript/screens/desks/lesson]] |
 | Refactor status | `ACTIVE` |
@@ -65,9 +65,10 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const onBusy = useCallback((busy: boolean)` — const, line 43
 - `const onView = useCallback((next: LessonViewDto)` — const, line 45
 - `const shareOpening = useCallback((send: ()` — const, line 50
-- `const closed = Boolean(view?.closed ?? (lessonId ? desk.summary(lessonId)?.closed : false))` — const, line 51
-- `const shownId = lessonId ?? view?.lessonId ?? null` — const, line 52
-- `const notebook = view && shownId && lessonMedium(view) === "notebook" && host.notebookFrame ? host.notebookFrame(shownId, view) : null` — const, line 53
+- `const shownEntry: LessonEntry = host.lessonsOff && entry.kind === "resume" ?` — const, line 53
+- `const closed = Boolean(view?.closed ?? (lessonId ? desk.summary(lessonId)?.closed : false))` — const, line 54
+- `const shownId = lessonId ?? view?.lessonId ?? null` — const, line 55
+- `const notebook = view && shownId && lessonMedium(view) === "notebook" && host.notebookFrame ? host.notebookFrame(shownId, view) : null` — const, line 56
 
 ## Who imports or calls it
 
@@ -99,6 +100,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 ## Tests that define behavior
 
 - [apps/learnloop-tauri/src/screens/desks/lesson/lessonWindows.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/lesson/lessonWindows.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [apps/learnloop-tauri/src/screens/LessonScreen.continue.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/LessonScreen.continue.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 
 ## Modification guidance
 

@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/reveal_decisions.py](../../../../../../src/learnloop/attempts/reveal_decisions.py) |
-| Source lines | 84 |
+| Source lines | 95 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -59,7 +59,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `record_attempt_knowledge(repository: Any, attempt_id: str, draft: Any, *, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/attempts/reveal_decisions.py), line 41) — Record what the attempt knew, in its transaction.
 - `primed_by(draft: Any) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_decisions.py), line 53)
 - `payload_reveal_facts(draft: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/reveal_decisions.py), line 59) — The attempt's debug payload keys for what decided it, where verdicts were in force (none otherwise, so a payload with no verdict is unchanged).
-- `replayed_reveal_facts(payload: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/reveal_decisions.py), line 69) — The replay draft's reveal facts, read back from the recorded payload (never re-derived).
+- `recorded_primed_by(payload: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_decisions.py), line 69) — What made an attempt practice with help, from its debug payload: ``verdict`` (a verdict in force at submit), ``count`` (the ledger's rows alone: no verdict was in force, or none decided it), or None (not made so by help).
+- `replayed_reveal_facts(payload: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/reveal_decisions.py), line 79) — The replay draft's reveal facts, read back from the recorded payload (never re-derived).
 
 ### Explicit exports
 
@@ -69,6 +70,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `payload_reveal_facts`
 - `primed_by`
 - `record_attempt_knowledge`
+- `recorded_primed_by`
 - `replayed_reveal_facts`
 - `stamp_watermark`
 
@@ -83,6 +85,7 @@ No private top-level function or class definition is declared in this file.
 
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `decision_knowledge`, `payload_reveal_facts`, `record_attempt_knowledge`, `replayed_reveal_facts`, `stamp_watermark`; statically calls `decision_knowledge`, `payload_reveal_facts`, `record_attempt_knowledge`, `replayed_reveal_facts`, `stamp_watermark`
 - [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] — imports `decision_knowledge`; statically calls `decision_knowledge`
+- [[Reference/Modules/learnloop/attempts/reveal_verdict_job|learnloop.attempts.reveal_verdict_job]] — imports `recorded_primed_by`; statically calls `recorded_primed_by`
 - [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `decision_knowledge`, `stamp_watermark`; statically calls `decision_knowledge`, `stamp_watermark`
 
 ## Dependencies
@@ -105,7 +108,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]].
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/attempts/reveal_verdict_job|learnloop.attempts.reveal_verdict_job]], [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

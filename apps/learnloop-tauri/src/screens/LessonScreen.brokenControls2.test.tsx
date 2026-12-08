@@ -6,7 +6,7 @@ import type { LessonViewDto } from "../api/dto";
 import { LessonScreen } from "./LessonScreen";
 
 const { api } = vi.hoisted(() => ({
-  api: { lessonTurn: vi.fn(), lessonView: vi.fn(), lessonActivity: vi.fn(), lessonGoal: vi.fn() }
+  api: { lessonTurn: vi.fn(), lessonView: vi.fn(), lessonActivity: vi.fn(), lessonGoal: vi.fn(), lessonGoalJob: vi.fn() }
 }));
 vi.mock("../api/client", () => ({ api }));
 vi.mock("../render/MarkdownMath", () => ({ MarkdownMath: ({ value }: { value: string }) => <span>{value}</span> }));

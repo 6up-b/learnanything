@@ -35,7 +35,7 @@ No nested ownership area.
 | Module | Status | Purpose | Imports | Imported by |
 |---|---|---|---:|---:|
 | [[Reference/Desktop/TypeScript/screens/today/CalmDailyRings|CalmDailyRings.tsx]] | `ACTIVE` | Implements the `CalmDailyRings` routed desktop screen and coordinates its learner-facing workflow state. | 2 | 3 |
-| [[Reference/Desktop/TypeScript/screens/today/ContinueLessonCard|ContinueLessonCard.tsx]] | `ACTIVE` | Implements the `ContinueLessonCard` routed desktop screen and coordinates its learner-facing workflow state. | 5 | 1 |
+| [[Reference/Desktop/TypeScript/screens/today/ContinueLessonCard|ContinueLessonCard.tsx]] | `ACTIVE` | Implements the `ContinueLessonCard` routed desktop screen and coordinates its learner-facing workflow state. | 7 | 1 |
 | [[Reference/Desktop/TypeScript/screens/today/DailyPlanView|DailyPlanView.tsx]] | `ACTIVE` | Implements the `DailyPlanView` routed desktop screen and coordinates its learner-facing workflow state. | 9 | 2 |
 | [[Reference/Desktop/TypeScript/screens/today/IgnitionLaunchCard|IgnitionLaunchCard.tsx]] | `ACTIVE` | Implements the `IgnitionLaunchCard` routed desktop screen and coordinates its learner-facing workflow state. | 1 | 3 |
 | [[Reference/Desktop/TypeScript/screens/today/LessonOfferBlock|LessonOfferBlock.tsx]] | `ACTIVE` | Implements the `LessonOfferBlock` routed desktop screen and coordinates its learner-facing workflow state. | 6 | 3 |

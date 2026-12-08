@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/vault_lock.py](../../../../../src/learnloop/vault_lock.py) |
-| Source lines | 236 |
+| Source lines | 244 |
 | Owning package | [[Reference/Modules/learnloop/_package|learnloop]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -54,12 +54,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `guard_vault_mutations(check: Callable[[Path], None])` ([source](../../../../../src/learnloop/vault_lock.py), line 40) — Install an owner's check, evaluated inside the publication lock.
-- `class VaultLockError(RuntimeError)` ([source](../../../../../src/learnloop/vault_lock.py), line 80) — Base class for vault mutation lock failures.
-- `class VaultLockTimeout(VaultLockError)` ([source](../../../../../src/learnloop/vault_lock.py), line 84) — Raised when the lock could not be acquired within the timeout.
-- `class LockHolder` ([source](../../../../../src/learnloop/vault_lock.py), line 89)
-- `vault_lock_path(root: Path) -> Path` ([source](../../../../../src/learnloop/vault_lock.py), line 94)
-- `read_lock_holder(root: Path) -> LockHolder | None` ([source](../../../../../src/learnloop/vault_lock.py), line 98) — Best-effort diagnostic read of the current holder metadata.
-- `vault_mutation_lock(root: Path, *, purpose: str, timeout_s: float=DEFAULT_TIMEOUT_S) -> Iterator[LockHolder]` ([source](../../../../../src/learnloop/vault_lock.py), line 125) — Acquire the exclusive vault mutation lock for the critical section.
+- `held_by_this_thread() -> bool` ([source](../../../../../src/learnloop/vault_lock.py), line 80) — This thread is inside a vault mutation lock's critical section (any vault): the lesson lock's order check (``teacher.step_lock``, lesson steps §7.3) refuses to start here.
+- `class VaultLockError(RuntimeError)` ([source](../../../../../src/learnloop/vault_lock.py), line 88) — Base class for vault mutation lock failures.
+- `class VaultLockTimeout(VaultLockError)` ([source](../../../../../src/learnloop/vault_lock.py), line 92) — Raised when the lock could not be acquired within the timeout.
+- `class LockHolder` ([source](../../../../../src/learnloop/vault_lock.py), line 97)
+- `vault_lock_path(root: Path) -> Path` ([source](../../../../../src/learnloop/vault_lock.py), line 102)
+- `read_lock_holder(root: Path) -> LockHolder | None` ([source](../../../../../src/learnloop/vault_lock.py), line 106) — Best-effort diagnostic read of the current holder metadata.
+- `vault_mutation_lock(root: Path, *, purpose: str, timeout_s: float=DEFAULT_TIMEOUT_S) -> Iterator[LockHolder]` ([source](../../../../../src/learnloop/vault_lock.py), line 133) — Acquire the exclusive vault mutation lock for the critical section.
 
 ### Module constants
 
@@ -70,11 +71,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `_check_mutation_owner(root: Path) -> None` ([source](../../../../../src/learnloop/vault_lock.py), line 49)
 - `_held_depths() -> dict[tuple[int, str], int]` ([source](../../../../../src/learnloop/vault_lock.py), line 73)
-- `_read_lock_holder_path(path: Path) -> LockHolder | None` ([source](../../../../../src/learnloop/vault_lock.py), line 109)
-- `_acquire_with_timeout(fd: int, path: Path, timeout_s: float) -> None` ([source](../../../../../src/learnloop/vault_lock.py), line 198)
-- `_write_holder_fd(fd: int, holder: LockHolder) -> None` ([source](../../../../../src/learnloop/vault_lock.py), line 221)
-- `_write_holder(path: Path, holder: LockHolder) -> None` ([source](../../../../../src/learnloop/vault_lock.py), line 228)
-- `_clear_holder(path: Path) -> None` ([source](../../../../../src/learnloop/vault_lock.py), line 232)
+- `_read_lock_holder_path(path: Path) -> LockHolder | None` ([source](../../../../../src/learnloop/vault_lock.py), line 117)
+- `_acquire_with_timeout(fd: int, path: Path, timeout_s: float) -> None` ([source](../../../../../src/learnloop/vault_lock.py), line 206)
+- `_write_holder_fd(fd: int, holder: LockHolder) -> None` ([source](../../../../../src/learnloop/vault_lock.py), line 229)
+- `_write_holder(path: Path, holder: LockHolder) -> None` ([source](../../../../../src/learnloop/vault_lock.py), line 236)
+- `_clear_holder(path: Path) -> None` ([source](../../../../../src/learnloop/vault_lock.py), line 240)
 
 ## Who imports or calls it
 
@@ -104,6 +105,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/source_retrieval/deliverables|learnloop.source_retrieval.deliverables]] — imports `vault_mutation_lock`; statically calls `vault_mutation_lock`
 - [[Reference/Modules/learnloop/substrate/canonical_projection_rollout|learnloop.substrate.canonical_projection_rollout]] — imports `vault_mutation_lock`; statically calls `vault_mutation_lock`
 - [[Reference/Modules/learnloop/substrate/families|learnloop.substrate.families]] — imports `vault_mutation_lock`; statically calls `vault_mutation_lock`
+- [[Reference/Modules/learnloop/teacher/step_lock|learnloop.teacher.step_lock]] — imports `module`; statically calls `held_by_this_thread`
 - [[Reference/Modules/learnloop/vault/repository|learnloop.vault.repository]] — imports `DEFAULT_TIMEOUT_S`
 - [[Reference/Modules/learnloop/vault/writer|learnloop.vault.writer]] — imports `vault_mutation_lock`; statically calls `vault_mutation_lock`
 - [[Reference/Modules/learnloop_sidecar/handlers/correspondents|learnloop_sidecar.handlers.correspondents]] — imports `VaultLockError`, `vault_mutation_lock`; statically calls `vault_mutation_lock`
@@ -126,7 +128,7 @@ Use this module in context through:
 
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/cli/data|learnloop.cli.data]], [[Reference/Modules/learnloop/content/authoring/item_authoring|learnloop.content.authoring.item_authoring]], [[Reference/Modules/learnloop/content/facet_identity/actions|learnloop.content.facet_identity.actions]], [[Reference/Modules/learnloop/content/pipeline/add_source|learnloop.content.pipeline.add_source]], [[Reference/Modules/learnloop/content/pipeline/runner|learnloop.content.pipeline.runner]] and 22 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/cli/data|learnloop.cli.data]], [[Reference/Modules/learnloop/content/authoring/item_authoring|learnloop.content.authoring.item_authoring]], [[Reference/Modules/learnloop/content/facet_identity/actions|learnloop.content.facet_identity.actions]], [[Reference/Modules/learnloop/content/pipeline/add_source|learnloop.content.pipeline.add_source]], [[Reference/Modules/learnloop/content/pipeline/runner|learnloop.content.pipeline.runner]] and 23 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -143,6 +145,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ingest_ownership.py](../../../../../tests/test_ingest_ownership.py) — direct import
   - `test_a_busy_vault_lock_defers_lease_work_instead_of_failing`
   - `test_stale_worker_cannot_finish_or_publish_after_replacement`
+- [tests/test_lesson_steps_ls2.py](../../../../../tests/test_lesson_steps_ls2.py) — direct import
+  - `test_ls2_5_the_acquire_refuses_inside_a_transaction_the_vault_lock_or_the_completion_lock`
 - [tests/test_plan_first_transport_offer_grants.py](../../../../../tests/test_plan_first_transport_offer_grants.py) — direct import
 - [tests/test_source_ingestion.py](../../../../../tests/test_source_ingestion.py) — direct import
   - `test_ingest_creates_a_new_subject_while_holding_the_vault_lock`

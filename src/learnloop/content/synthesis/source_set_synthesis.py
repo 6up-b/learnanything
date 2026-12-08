@@ -530,9 +530,10 @@ def gate_refusal(apply_gate: Callable[[], bool] | None) -> str:
 
 
 def auto_apply_record(*, proposal_id: str, synthesis_run_id: str | None, mode: str, applied: Sequence[str],
-                      waiting: Sequence[tuple[str, str]], rule: str) -> Any:
+                      waiting: Sequence[tuple[str, str]], rule: str, policy: str | None = None) -> Any:
     """What the apply step did with a run's proposal (pure): ``chosen`` when it applied items, ``deferred`` when it
-    left them all for review. Each item left waiting is an alternative with why it waits (``lost_by``)."""
+    left them all for review. Each item left waiting is an alternative with why it waits (``lost_by``). ``policy``
+    names the admission rule that decided (``versions["policy"]``), for a mode that has one."""
 
     from learnloop import provenance
 
@@ -544,20 +545,22 @@ def auto_apply_record(*, proposal_id: str, synthesis_run_id: str | None, mode: s
         rule=rule,
         alternatives=tuple({"ref": provenance.ref(item_id), "lost_by": why} for item_id, why in waiting),
         facts={"mode": mode, "applied_count": len(applied), "waiting_count": len(waiting)},
+        versions={"policy": policy} if policy else {},
         detail_table="synthesis_runs" if synthesis_run_id else None,
         detail_id=provenance.ref(synthesis_run_id),
     )
 
 
 def record_auto_apply(repository: Repository, outcome: Any, synthesis_run_id: str | None, *, mode: str,
-                      applied: Sequence[str], waiting: Sequence[tuple[str, str]], rule: str) -> None:
+                      applied: Sequence[str], waiting: Sequence[tuple[str, str]], rule: str,
+                      policy: str | None = None) -> None:
     """Write :func:`auto_apply_record` for a run that left a proposal; never raises."""
 
     if not getattr(outcome, "proposal_id", None):
         return
     _write_record(repository, INGEST_AUTO_APPLY, lambda: auto_apply_record(
         proposal_id=outcome.proposal_id, synthesis_run_id=synthesis_run_id, mode=mode,
-        applied=applied, waiting=waiting, rule=rule))
+        applied=applied, waiting=waiting, rule=rule, policy=policy))
 
 
 def _map_apply_rule(apply: bool, nothing_new: bool, apply_gate: Callable[[], bool] | None) -> str:
@@ -2964,6 +2967,13 @@ def _gate_context(vault, repository, inputs, findings, nominator=None, *, append
         # T5: the near-duplicate review diagnostic shows cosine beside Jaccard.
         facet_cosine=nominator.facet_cosine if nominator is not None else None,
         append_mode=append_mode,
+        # An append's new facets are compared with the registered ones (an append's new coverage applies by itself
+        # unless this gate pairs it with one: ``source_append.new_coverage_plan``). Bootstrap's run keeps its
+        # earlier, empty comparison.
+        registered_facet_texts=({
+            facet_id: " ".join(str(part or "") for part in (facet.title, facet.claim))
+            for facet_id, facet in vault.evidence_facets.items()
+        } if append_mode else {}),
     )
 
 

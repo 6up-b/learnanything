@@ -343,9 +343,8 @@ class PolledJobs:
 
         ``supersede_key``: every unfinished job of this vault with the same key is cancelled first.
         Refused (``jobs_busy``, retryable) while this registry already runs its bound of jobs, and
-        (``request_ids_full``) when a remembering registry has no room for a new id."""
-
-        from learnloop.ai import plan_fallback
+        (``request_ids_full``) when a remembering registry has no room for a new id. A thread that cannot start
+        leaves nothing registered."""
 
         vault, repository = ctx.require_vault()
         key = vault_key(ctx)
@@ -365,6 +364,26 @@ class PolledJobs:
             self._jobs[(key, job_id)] = job
             self._records[(key, job_id)] = Receipt(job_id, key, kind, request_key)
             self._drop_finished()
+        try:
+            job.thread = self._spawn(job, jobs, epoch, vault, repository, work, foreground_kind)
+        except BaseException:
+            # A job whose thread never started is taken back out of the registry, both of its entries: no queued job
+            # waits for ever without a thread, its id is not remembered (the same request may start again), and it
+            # holds no running slot. The failure answers the request that asked.
+            with self._lock:
+                if self._jobs.get((key, job_id)) is job:
+                    del self._jobs[(key, job_id)]
+                    self._records.pop((key, job_id), None)
+            raise
+        return job
+
+    def _spawn(self, job: PolledJob, jobs: Any, epoch: int, vault: Any, repository: Any,
+               work: Callable[[PolledJob], Any], foreground_kind: str | None) -> threading.Thread:
+        """Start ``job``'s thread (registered already); raises when it cannot start."""
+
+        from learnloop.ai import plan_fallback
+
+        kind, job_id = job.kind, job.job_id
         # The job belongs to the action whose request started it and carries that action's grant (taken
         # here, on the request), as a library job does.
         grant, origin = plan_fallback.unit_token(vault.root), plan_fallback.unit_origin()
@@ -392,8 +411,7 @@ class PolledJobs:
                     # Pruned as each job finishes, not only when the next starts.
                     self._finished()
 
-        job.thread = jobs.spawn(run, name=f"{kind}-{job_id}", epoch=epoch)
-        return job
+        return jobs.spawn(run, name=f"{kind}-{job_id}", epoch=epoch)
 
 
 def registry(ctx: Any, name: str, **kwargs: Any) -> PolledJobs:

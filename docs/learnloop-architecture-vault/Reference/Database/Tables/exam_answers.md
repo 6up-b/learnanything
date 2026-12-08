@@ -116,6 +116,7 @@ Indexes and uniqueness:
 - `tests/test_post_attempt_pipeline.py`
 - `tests/test_rebuild_writes_no_grade_record.py`
 - `tests/test_required_method_round3_review.py`
+- `tests/modelling_findings_helpers.py`
 - `tests/test_exam_calibration.py`
 - `tests/test_exam_protection_review.py`
 - `tests/test_sidecar_exams.py`

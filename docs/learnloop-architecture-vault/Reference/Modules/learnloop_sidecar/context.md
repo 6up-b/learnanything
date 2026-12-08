@@ -644,6 +644,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_rereview_f10_a_place_is_translated_onto_the_reading_the_reader_has_open`
   - `test_source_conflicts_open_the_span_they_cite_never_another_block`
   - `test_the_saved_reading_place_translates_through_the_aliases`
+- [tests/test_reveal_feedback_review.py](../../../../../tests/test_reveal_feedback_review.py) — direct import
+  - `test_the_held_response_through_the_handler_carries_no_quote`
 - [tests/test_reveal_verdict_knowledge.py](../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
   - `test_a_reload_during_a_sweep_starts_no_second_sweep`
 - [tests/test_reveal_verdicts.py](../../../../../tests/test_reveal_verdicts.py) — direct import

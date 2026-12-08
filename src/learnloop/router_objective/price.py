@@ -11,8 +11,10 @@
   ever it starts from the seed tail's average marginal gain per minute, ``(G(m̄) − G(0))/m̄``. A vanishing forecast
   gain cannot collapse it: the price is floored at the last positive value. **Until RO5, κ is the seed**, and the
   trace says so; in practice ``m̄`` acts as a soft budget.
-* **The runaway guard**: past ``session_guard_minutes`` (``keep``, ``3·m̄`` by default) a stop offer is forced into
-  the support and every crossing is reported. A numerical safeguard, not a budget: the learner can continue.
+* **The runaway guard**: past ``session_guard_minutes`` (``keep``, ``3·m̄`` by default) every crossing is recorded on
+  the decision's trace (``guard_crossed``) and reported. It changes no support: the soft-budget frame (§8.2) already
+  offers stop at every reversible boundary, and an IH2 contest (follow-ups against a lesson offer) never offers one,
+  guard or not. A numerical safeguard, not a budget: the learner can continue.
 * **Learning** (built, fed only by what exists): a grid posterior over ``κ0`` with a stated likelihood, a logistic
   choice between continuing and stopping given the forecast gain and the price, from frontier choices (an offered
   stop the learner took or overrode). Voluntary stops enter as censored inequalities whose selection term is not

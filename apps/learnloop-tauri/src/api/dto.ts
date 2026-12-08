@@ -1738,6 +1738,58 @@ export interface FeedbackBundle {
    *  response. `recorded`: the learner's note is kept; `regraded`: the grader
    *  looked again; `reviewRequested`: the grade went to the owner's review. */
   contest?: { recorded: boolean; regraded: boolean; reviewRequested: boolean };
+  /** What each tutor reply shown before this answer (since the item's previous answer) was judged to show of the
+   *  answer, oldest first, per criterion with the reply's own words that showed it. Present only at the reveal
+   *  verdicts' algorithm tag; `[]` while the item is held for an assessment. */
+  helpReveals?: HelpRevealDto[];
+  /** What made this answer practice with help: a verdict in force at submit, the word count's ledger rows, or
+   *  nothing (null). Present only where `helpReveals` is. */
+  revealPrimedBy?: "verdict" | "count" | null;
+}
+
+/** A judged reply's status: `ok` (judged), `pending` (not judged yet), or why it has no answer (the count decided). */
+export type HelpRevealStatus =
+  | "ok"
+  | "pending"
+  | "unavailable"
+  | "refused"
+  | "failed"
+  | "invalid"
+  | "no_rubric"
+  | "too_many_criteria"
+  | "no_input"
+  | "budget_spent";
+
+/** One rubric criterion as the judgment of one reply saw it. `quote`, `start` and `end` (offsets into the reply's
+ *  shown text) are present for `true` and `partial`. */
+export interface HelpRevealCriterionDto {
+  criterionId: string;
+  revealed: "true" | "partial" | "false";
+  quote?: string | null;
+  start?: number | null;
+  end?: number | null;
+}
+
+/** One tutor reply shown in the answer's window, and what it was judged to show. */
+export interface HelpRevealDto {
+  displayId: string;
+  /** When the reply was shown. */
+  displayedAt: IsoTimestamp;
+  status: HelpRevealStatus;
+  /** Whether the reply gave the answer away; null unless `ok`. */
+  gaveAwayAnswer: boolean | null;
+  criteria: HelpRevealCriterionDto[];
+  /** The submission knew this verdict when it decided. */
+  inForceAtSubmit: boolean;
+  /** The verdict came after the submission: it changed nothing about how this answer was counted. */
+  arrivedAfterSubmit: boolean;
+  /** The reply was counted as containing the full answer (its own count decides, whatever the verdict says). */
+  keyStated?: boolean;
+  /** The length of the reply's shown text the quotes index: a quote from 0 to it is the whole reply. */
+  shownLength?: number | null;
+  /** The ids of the judged criteria that are the graded ones (same id and wording as the grade's contract); a quote
+   *  on another criterion was judged against an earlier version. Null when the grade's version is unrecorded. */
+  matchingCriteria?: string[] | null;
 }
 
 /** What the cold check this attempt spent turned out to say.
@@ -10488,6 +10540,46 @@ export interface LessonTurnInput {
   preferenceId?: string;
   /** A lesson opened from a diagnostic check names its episode, so the brief carries what the check found. */
   probeEpisodeId?: string;
+  /** Lessons LS3 (spec_lesson_steps_background_v1 §5): this input's id, minted before it is sent and reused on every
+   *  resend of the same input; the lesson outbox answers a retry exactly from it. */
+  requestId?: string;
+  /** LS3: the prediction an answer is written for (the turn that posed it), so it never attaches to another. */
+  predictionRef?: string;
+  /** LS3: the lesson's last row the screen showed when a reply was written (`revision`); newer output returns it. */
+  basedOnSeq?: number;
+  /** LS3: the returned input these words are sent again for (its words are let go once these are recorded). */
+  replaces?: string;
+}
+
+/** Lessons LS3: what became of an input in the lesson outbox. `state` null: the outbox never received it. */
+export interface LessonInputDto {
+  requestId: string;
+  lessonId: string | null;
+  state: "pending" | "journaled" | "done" | "settled" | "returned" | null;
+  /** Why a returned input could not be used (`stale_revision`, `stale_check`, `lesson_closed`, …). */
+  disposition: string | null;
+  resultTurnId: string | null;
+}
+
+/** Lessons LS3: an input whose words are still the learner's to act on (pending, or returned with its words). */
+export interface LessonPendingInputDto extends LessonInputDto {
+  action: LessonTurnInput["action"];
+  ref: Record<string, unknown>;
+  basedOnSeq: number | null;
+  replaces: string | null;
+  payload: { text?: string; answer?: string; thinking?: string; tap?: number; goalText?: string } | null;
+  createdAt: string;
+  /** False for an opening that never reached its lesson row. */
+  lessonExists: boolean;
+  /** A lesson step is working on it now. */
+  running: boolean;
+}
+
+export interface LessonPendingInputsDto {
+  version?: number;
+  inputs: LessonPendingInputDto[];
+  /** The state of each request id asked about, in order. */
+  known: LessonInputDto[];
 }
 
 // ── Teacher TE1b: the router's lesson suggestion card in Today (spec_teacher_v1 §15.1, §19) ──
@@ -10572,8 +10664,11 @@ export interface LessonViewDto {
   feed: LessonFeedEntryDto[];
   /** Position, never completion. */
   plan: Array<{ id: string; statement: string | null; position: "current" | "visited" | "upcoming" }>;
-  openCheck: { checkRef: string; question: string; form: "choices" | "free"; choices: string[] } | null;
-  openPrediction: { node: string; prompt: string; choices: string[] } | null;
+  openCheck: { checkRef: string; question: string; form: "choices" | "free"; choices: string[];
+               /** An answer submitted before an interruption (saved, not graded yet): shown back in its fields. */
+               submitted?: LessonSubmittedAnswerDto | null } | null;
+  /** `predictionRef` (LS3): the turn that posed it, which an answer names. */
+  openPrediction: { node: string; prompt: string; choices: string[]; predictionRef?: string | null } | null;
   quickCheck: { learningObjectIds: string[] };
   /** Forecasts, receipts and routes: the inspector overlay only. */
   inspector: { doctrine: string | null; route: string | null; model: string | null; forecasts: string[] };
@@ -10582,6 +10677,9 @@ export interface LessonViewDto {
   vaultChanged?: boolean;
   /** A recorded step (a reply saved before a restart) still waits for the teacher; Continue resumes it. */
   awaitingTeacher?: boolean;
+  /** Lessons LS2 (§7.4): whether a lesson step holds the vault's lesson lock, and on which lesson. While one does, the
+   *  view is read-only (nothing recovered, no quick question served); `unavailable`: the lock file cannot be opened. */
+  step?: { running: boolean; lessonId: string | null; kind: string | null; unavailable?: boolean };
   /** Teacher TE2-log: set while the episode log is on; the screen then reports its activity intervals. */
   activityLog?: boolean;
   /** Teacher TE2: set on a TE2 lesson. */
@@ -10594,16 +10692,32 @@ export interface LessonViewDto {
   medium?: "notebook";
   /** The lesson's notebook, relative to the vault, with `medium`. */
   notebookPath?: string;
+  /** LS3: the lesson's last row this view shows; a reply sends it as `basedOnSeq`. */
+  revision?: number;
+  /** LS3: what became of the step's own input (a step's answer only). */
+  input?: LessonInputDto;
 }
 
 /** Teacher TE2 (spec_teacher_v1 §11.3, §19): a lesson's quick question. Never its answer. */
+/** A lesson answer saved before its grade (the check's or the quick question's), as the view sends it back. */
+export interface LessonSubmittedAnswerDto {
+  answer?: string | null;
+  thinking?: string | null;
+  tap?: number | null;
+}
+
 export interface LessonProbeDto {
   probeRef: string;
   /** `waiting`: ready, and asked on the full lesson screen (a desk window's read neither serves nor shows it). */
   status: "preparing" | "open" | "waiting";
   label: string;
+  /** Lessons LS2: `lesson_lock` when it waits because a lesson step (or a short shared holder) holds the vault's lesson
+   *  lock: the screen reads the lesson again until a view with the lock serves it. Absent for a desk window's waiting. */
+  heldBy?: "lesson_lock";
   question?: string;
   teachAnyway: boolean;
+  /** An answer submitted before an interruption (saved, not graded yet): shown back in its field. */
+  submitted?: LessonSubmittedAnswerDto | null;
 }
 
 /** Teacher TE2 (§11.5): what a typed goal needs, and what nothing in the learner's books covers yet. */
@@ -10615,6 +10729,16 @@ export interface LessonGoalDto {
   unmatched: Array<{ phrase: string; proposedTitle: string; proposedStatement: string }>;
   subjectId: string | null;
   subjects: Array<{ subjectId: string; title: string }>;
+}
+
+/** Lessons LS1b: the typed goal's resolution as a polled job (``lesson.goal`` and ``lesson.goal_job``). */
+export interface LessonGoalJobDto {
+  version?: number;
+  requestId: string;
+  status: "queued" | "running" | "done" | "failed" | "cancelled" | "expired";
+  done: boolean;
+  result: LessonGoalDto | null;
+  error: { code: string; message: string; retryable: boolean; details?: Record<string, unknown> | null } | null;
 }
 
 /** Teacher TE2 (§11.8): an open lesson for Today's "Continue your lesson on X". */
@@ -10630,6 +10754,8 @@ export interface OpenLessonDto {
   step?: LessonStepDto | null;
   /** A begun check covers its topic: the title is neutral and the goal withheld (the goal lens's protection). */
   held?: boolean;
+  /** Lessons LS2: a lesson step is running on this lesson now (absent from an older sidecar). */
+  working?: boolean;
 }
 
 /** The phone's open-lesson line: only what it shows. A held lesson names nothing (title null). */
@@ -10668,6 +10794,8 @@ export interface LessonSummaryDto {
   lastActiveAt?: string | null;
   step?: LessonStepDto | null;
   laterChecks?: LessonLaterCheckDto[] | null;
+  /** Lessons LS2: a lesson step is running on this lesson now (absent from an older sidecar). */
+  working?: boolean;
 }
 
 /** Reader workbench RD10 (spec §7.5): what a book window follows at a video's time (reader.follow_along). */

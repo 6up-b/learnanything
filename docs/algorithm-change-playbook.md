@@ -78,6 +78,16 @@ amendment is recorded beside the version and in
 Any other in-place amendment takes its own owner decision; by default a change
 to persisted meaning mints a new tag.
 
+Recorded exception, 2026-12-08 (owner: append auto-apply with no tag): KX4
+auto-applies an append's new coverage under the current tag. It changes which
+content is on the map and when, not which answers count or how: an
+auto-applied question goes through the same accept path, eligibility checks
+and serving rules as one the learner accepts with a tap, and the measurement
+admission rules of `mvp-0.27` apply to it unchanged. Each proposal records the
+admission rule that applied (`versions["policy"]`, `append_new_coverage/1`),
+so a later change of the rule is visible per proposal without a tag
+(`docs/reviews/refactor-kx4-append-auto-apply.md`, ledger KX4-3).
+
 Recorded amendments of `mvp-0.59`, 2026-11-13 and 2026-11-14, made while the
 owner's vault report showed every live vault at `mvp-0.58`: the corrections to
 the facet-belief fixes, under the tag's own switch

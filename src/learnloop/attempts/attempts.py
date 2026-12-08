@@ -875,11 +875,11 @@ def _try_deterministic_grade(
 ) -> AttemptResult | None:
     """Grade an unambiguous option-letter selection without the model grader.
 
-    Applies through the same proposal path as agent grades so every downstream
-    projection sees a normal graded attempt — but with grading_source
-    'deterministic' and grader_confidence 1.0, which the reliability resolver
-    exempts from the calibration-channel discount. Runs before the runtime
-    check: a constrained selection is gradable even when no agent is up. A
+    Applies through the same proposal path as agent grades, with grading_source 'deterministic' and
+    grader_confidence 1.0, which removes only mastery's grader-confidence factor: certification reads
+    the grade through the calibration channel like any grade (an exemption is an open owner question,
+    decided with the certification bar; a guessed pick would otherwise certify in one attempt). Runs
+    before the runtime check: a constrained selection is gradable even when no agent is up. A
     declared-stuck answer (mvp-0.13) never takes it: it goes to the grader.
     """
 
