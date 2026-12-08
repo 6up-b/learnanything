@@ -92,6 +92,7 @@ No non-exported declaration anchor was detected by the static extractor.
 - [[Reference/Desktop/TypeScript/screens/reader/NotesGapsSettings|src/screens/reader/NotesGapsSettings.tsx]] — import-or-re-export: `RefusalLine`; references `RefusalLine`
 - [[Reference/Desktop/TypeScript/screens/reader/ReaderCorrespondenceSettings|src/screens/reader/ReaderCorrespondenceSettings.tsx]] — import-or-re-export: `RefusalLine`; references `RefusalLine`
 - [[Reference/Desktop/TypeScript/screens/reader/ReaderCueSettings|src/screens/reader/ReaderCueSettings.tsx]] — import-or-re-export: `RefusalLine`; references `RefusalLine`
+- [[Reference/Desktop/TypeScript/screens/today/LessonOfferPage|src/screens/today/LessonOfferPage.tsx]] — import-or-re-export: `PrimaryAction`, `QuietAction`; references `PrimaryAction`, `QuietAction`
 - [[Reference/Desktop/TypeScript/screens/today/offerWords|src/screens/today/offerWords.tsx]] — import-or-re-export: `DetailsToggle`; references `DetailsToggle`
 - [[Reference/Desktop/TypeScript/screens/workbench/BookPassage|src/screens/workbench/BookPassage.tsx]] — import-or-re-export: `quietLink`; references `quietLink`
 - [[Reference/Desktop/TypeScript/screens/workbench/HelpLadder|src/screens/workbench/HelpLadder.tsx]] — import-or-re-export: `quietLink`; references `quietLink`

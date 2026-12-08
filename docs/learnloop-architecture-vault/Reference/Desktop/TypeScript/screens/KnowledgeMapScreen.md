@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/KnowledgeMapScreen.tsx](../../../../../../apps/learnloop-tauri/src/screens/KnowledgeMapScreen.tsx) |
-| Source lines | 842 |
+| Source lines | 849 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -55,7 +55,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ## Public API
 
 - `export function KnowledgeMapView(` — function, line 44
-- `export function FacetFieldDetail(` — function, line 551
+- `export function FacetFieldDetail(` — function, line 558
 
 ## Internal implementation anchors
 
@@ -70,51 +70,51 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const FRONTIER_LEVEL = 0.7` — const, line 42
 - `const snapshotQuery = useCachedQuery(["get_knowledge_map"], ()` — const, line 76
 - `const snapshot: KnowledgeMapSnapshot | null = snapshotQuery.data ?? null` — const, line 80
-- `const historyQuery = useCachedQuery(["get_knowledge_map_history"], ()` — const, line 97
-- `const history: KnowledgeMapHistory | null = historyQuery.data ?? null` — const, line 102
-- `const decayQuery = useCachedQuery(["get_decay_pressure", null], ()` — const, line 106
-- `const decay: DecayPressureDto | null = decayQuery.data?.pressure ?? null` — const, line 111
-- `const canvas = useElementSize<HTMLDivElement>()` — const, line 117
-- `const simple = simpleShell()` — const, line 124
-- `const loadError = snapshotQuery.error ?? historyQuery.error ?? decayQuery.error` — const, line 129
-- `const candidates = mode === "strata" ? snapshot.points : snapshot.facetField.points` — const, line 140
-- `const points = snapshot?.points ?? []` — const, line 148
-- `const facetPoints = snapshot?.facetField.points ?? []` — const, line 149
-- `const effectiveSummary = useMemo<ProgressSummaryData | null>(()` — const, line 153
-- `const demonstratedItems: ProgressMovedItem[] = facetPoints .filter((fp)` — const, line 156
-- `const pendingColdCheckCount = facetPoints.filter((fp)` — const, line 166
-- `const goalFacetSet = useMemo<ReadonlySet<string> | null>(()` — const, line 176
-- `const goalReadinessCounts = useMemo(()` — const, line 181
-- `let demonstrated = 0` — let, line 183
-- `let inProgress = 0` — let, line 184
-- `let untested = 0` — let, line 185
-- `const deltaBeforeDepths = useMemo<ReadonlyMap<string, number> | null>(()` — const, line 195
-- `const map = new Map<string, number>()` — const, line 197
-- `const newlyDemonstratedIds = useMemo<ReadonlySet<string> | null>(()` — const, line 202
-- `const set = new Set<string>()` — const, line 204
-- `const handleDeltaChange = (next: DeltaWindow)` — const, line 211
-- `const pointById = new Map(points.map((point)` — const, line 220
-- `const facetById = new Map(facetPoints.map((point)` — const, line 221
-- `const active = selected ? pointById.get(selected) ?? null : null` — const, line 222
-- `const activeFacet = selected ? facetById.get(selected) ?? null : null` — const, line 223
-- `const activeTargetId = mode === "strata" ? active?.learningObjectId ?? null : activeFacet?.id ?? null` — const, line 226
-- `const activeCone: DependencyConeData | null = activeTargetId ? dependencyCones?.[activeTargetId] ?? (activeFacet?.learningObjectIds[0] ? dependencyCones?.[activeFacet.learningObjectIds[0]] ?? null : null) : null` — const, line 227
-- `const highlightedFacetIds: ReadonlySet<string> | null = (()` — const, line 232
-- `const scopeSet = scope === "goal" && goalFacetSet ? goalFacetSet : null` — const, line 233
-- `let coneSet: Set<string> | null = null` — let, line 234
-- `const ids = coneDirection === "upstream" ? activeCone.upstreamFacetIds : activeCone.downstreamFacetIds` — const, line 238
-- `const highlightedLoIds: ReadonlySet<string> | null = (()` — const, line 253
-- `let scopeLos: Set<string> | null = null` — let, line 254
-- `let coneLos: Set<string> | null = null` — let, line 263
-- `const ids = coneDirection === "upstream" ? activeCone.upstreamLoIds : activeCone.downstreamLoIds` — const, line 266
-- `const activeReceipts: readonly CapabilityReceiptItem[] = (()` — const, line 275
-- `const handleSelectMovedItem = (item: ProgressMovedItem)` — const, line 284
-- `const targetFacetId = item.facetId ?? (facetById.has(item.id) ? item.id : null)` — const, line 285
-- `const stat = (label: string, value: string, color?: string)` — const, line 590
-- `const facetActionButton: CSSProperties =` — const, line 681
-- `function PointDetail(` — function, line 692
-- `const tone = point.mastery != null ? masteryTone(point.mastery, COLOR) : COLOR.textFaint` — const, line 724
-- `const stat = (label: string, value: string | null, color?: string)` — const, line 725
+- `const historyQuery = useCachedQuery(["get_knowledge_map_history"], ()` — const, line 101
+- `const history: KnowledgeMapHistory | null = historyQuery.data ?? null` — const, line 106
+- `const decayQuery = useCachedQuery(["get_decay_pressure", null], ()` — const, line 110
+- `const decay: DecayPressureDto | null = decayQuery.data?.pressure ?? null` — const, line 115
+- `const canvas = useElementSize<HTMLDivElement>()` — const, line 121
+- `const simple = simpleShell()` — const, line 128
+- `const loadError = snapshotQuery.error ?? historyQuery.error ?? decayQuery.error` — const, line 133
+- `const candidates = mode === "strata" ? snapshot.points : snapshot.facetField.points` — const, line 144
+- `const points = snapshot?.points ?? []` — const, line 152
+- `const facetPoints = snapshot?.facetField.points ?? []` — const, line 153
+- `const effectiveSummary = useMemo<ProgressSummaryData | null>(()` — const, line 157
+- `const demonstratedItems: ProgressMovedItem[] = facetPoints .filter((fp)` — const, line 160
+- `const pendingColdCheckCount = facetPoints.filter((fp)` — const, line 170
+- `const goalFacetSet = useMemo<ReadonlySet<string> | null>(()` — const, line 180
+- `const goalReadinessCounts = useMemo(()` — const, line 185
+- `let demonstrated = 0` — let, line 187
+- `let inProgress = 0` — let, line 188
+- `let untested = 0` — let, line 189
+- `const deltaBeforeDepths = useMemo<ReadonlyMap<string, number> | null>(()` — const, line 199
+- `const map = new Map<string, number>()` — const, line 201
+- `const newlyDemonstratedIds = useMemo<ReadonlySet<string> | null>(()` — const, line 206
+- `const set = new Set<string>()` — const, line 208
+- `const handleDeltaChange = (next: DeltaWindow)` — const, line 215
+- `const pointById = new Map(points.map((point)` — const, line 224
+- `const facetById = new Map(facetPoints.map((point)` — const, line 225
+- `const active = selected ? pointById.get(selected) ?? null : null` — const, line 226
+- `const activeFacet = selected ? facetById.get(selected) ?? null : null` — const, line 227
+- `const activeTargetId = mode === "strata" ? active?.learningObjectId ?? null : activeFacet?.id ?? null` — const, line 230
+- `const activeCone: DependencyConeData | null = activeTargetId ? dependencyCones?.[activeTargetId] ?? (activeFacet?.learningObjectIds[0] ? dependencyCones?.[activeFacet.learningObjectIds[0]] ?? null : null) : null` — const, line 231
+- `const highlightedFacetIds: ReadonlySet<string> | null = (()` — const, line 236
+- `const scopeSet = scope === "goal" && goalFacetSet ? goalFacetSet : null` — const, line 237
+- `let coneSet: Set<string> | null = null` — let, line 238
+- `const ids = coneDirection === "upstream" ? activeCone.upstreamFacetIds : activeCone.downstreamFacetIds` — const, line 242
+- `const highlightedLoIds: ReadonlySet<string> | null = (()` — const, line 257
+- `let scopeLos: Set<string> | null = null` — let, line 258
+- `let coneLos: Set<string> | null = null` — let, line 267
+- `const ids = coneDirection === "upstream" ? activeCone.upstreamLoIds : activeCone.downstreamLoIds` — const, line 270
+- `const activeReceipts: readonly CapabilityReceiptItem[] = (()` — const, line 279
+- `const handleSelectMovedItem = (item: ProgressMovedItem)` — const, line 288
+- `const targetFacetId = item.facetId ?? (facetById.has(item.id) ? item.id : null)` — const, line 289
+- `const stat = (label: string, value: string, color?: string)` — const, line 597
+- `const facetActionButton: CSSProperties =` — const, line 688
+- `function PointDetail(` — function, line 699
+- `const tone = point.mastery != null ? masteryTone(point.mastery, COLOR) : COLOR.textFaint` — const, line 731
+- `const stat = (label: string, value: string | null, color?: string)` — const, line 732
 
 ## Who imports or calls it
 
@@ -161,6 +161,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 - [apps/learnloop-tauri/src/screens/retryWiring.test.tsx](../../../../../../apps/learnloop-tauri/src/screens/retryWiring.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/classicErrors.test.tsx](../../../../../../apps/learnloop-tauri/src/screens/classicErrors.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [apps/learnloop-tauri/src/screens/KnowledgeMapScreen.wellLatch.test.tsx](../../../../../../apps/learnloop-tauri/src/screens/KnowledgeMapScreen.wellLatch.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/KnowledgeMapScreen.retry.test.tsx](../../../../../../apps/learnloop-tauri/src/screens/KnowledgeMapScreen.retry.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [tests/test_sidecar_knowledge_model.py](../../../../../../tests/test_sidecar_knowledge_model.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_graph_editor_reads.py](../../../../../../tests/test_graph_editor_reads.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.

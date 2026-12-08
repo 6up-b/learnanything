@@ -85,7 +85,11 @@ export function KnowledgeMapView({
   // pointer across the field can no longer steal the sidebar out from under
   // whatever the user was reading. The latch releases when the pointer reaches
   // the sidebar — by then they have arrived at what the pick was for, and
-  // coming back to the field is a fresh look.
+  // coming back to the field is a fresh look. A click that opens the inspector
+  // arrives there instead, so handing off to it releases the latch too: the
+  // inspector's full-window backdrop already keeps hover off the field while it
+  // is open, and a latch left behind would make the field ignore hover after
+  // it closes until the pointer happened to cross the sidebar.
   const [pinned, setPinned] = useState(false);
   const [mode, setMode] = useState<"terrain" | "well" | "strata">("terrain");
   // WB3 KM transparency controls: scope filter, delta ghost-ring window, and asymmetric cone direction.
@@ -423,7 +427,10 @@ export function KnowledgeMapView({
                         setSelected(id);
                         setPinned(true);
                       }}
-                      onInspect={onInspect}
+                      onInspect={(id) => {
+                        setPinned(false);
+                        onInspect(id);
+                      }}
                       width={canvas.width}
                       height={canvas.height}
                       deltaBeforeDepths={deltaBeforeDepths}

@@ -75,7 +75,7 @@ import { FiguresUnder } from "../../reader/figures/FigureInline";
 import { type FigureRequestOutcome, type FiguresCtl, useFigures } from "../../reader/figures/useFigures";
 import type { ShowMeLine } from "../../reader/figures/showMe";
 import { type CompareRequest, SCOPE_COPY, useLibraryAsk } from "../../reader/useLibraryAsk";
-import { LibraryPane, useComparingStacked } from "../../reader/LibraryPane";
+import { LibraryPane, useComparingStacked, useRowWidth } from "../../reader/LibraryPane";
 import { CompareKeepContext } from "../../reader/compareKeepContext";
 import { KeptMark } from "../../reader/KeptMark";
 import { useKeptComparisons } from "../../reader/useKeptComparisons";
@@ -1511,8 +1511,11 @@ export function ScopedSource({
   };
   const [libraryCompose, setLibraryCompose] = useState<string | null>(null);
   const comparing = Boolean(render) && !offline && !working && (libraryCtl.open || libraryCompose !== null);
-  // Reader CA4: below the breakpoint the comparing posture stacks (off: RW4a's split).
-  const comparingStacked = useComparingStacked(comparing && libraryCtl.byPoint);
+  // Reader CA4: below the breakpoint the comparing posture stacks (off: RW4a's split). Measured on the row it
+  // shares with the book, not the app window: in a narrow desk window it stacks (owner, Dec 7).
+  const sbsRowRef = useRef<HTMLDivElement | null>(null);
+  const comparingRowWidth = useRowWidth(sbsRowRef, comparing);
+  const comparingStacked = useComparingStacked(comparing, comparingRowWidth, libraryCtl.byPoint);
   // Reader CA6: side by side (off: no `sideBySide` in the contract, nothing renders and no key does anything new).
   const sbs = useSideBySide({
     enabled: Boolean(contract?.sideBySide?.enabled) && Boolean(render) && !offline && !working,
@@ -1716,7 +1719,6 @@ export function ScopedSource({
     if (!sbsPanes) setSbsRailOverlay(false);
   }, [sbsPanes]);
   const [sbsSplit, setSbsSplit] = useState(readSplit);
-  const sbsRowRef = useRef<HTMLDivElement | null>(null);
   const startSbsResize = (event: ReactPointerEvent<HTMLDivElement>) => {
     const row = sbsRowRef.current;
     if (!row) return;
@@ -4638,6 +4640,7 @@ export function ScopedSource({
             exercises={exerciseProps}
             onMakeExplorable={figureOffersOn ? (hit, offerRef) => makeExplorable(hit, "library", offerRef) : null}
             stacked={comparingStacked}
+            rowWidth={comparingRowWidth}
           />
         ) : null}
         {/* Right rail: annotation margin + capture + Ask */}

@@ -7,10 +7,14 @@
 // breakpoint the posture stacks (`stacked`: the comparison above the book, as
 // UX §3.1 asks), and a resized window re-clamps the remembered width; off, the
 // pane is RW4a's (side by side, its width computed once at mount).
-import { useEffect, useRef, useState } from "react";
+// Owner, Dec 7: on the desks the posture lives inside a window far narrower
+// than the app, so it measures the row it shares with the book (`rowWidth`),
+// not the app window: a row too narrow for both columns always stacks, and the
+// split never takes more than the row leaves the book.
+import { useEffect, useRef, useState, type RefObject } from "react";
 import type { LibraryHitDto, ProposedItemDto } from "../../api/dto";
 import { COLOR, FONT_MONO } from "../../components/term";
-import { MIN_WORKBENCH_WIDTH, SPLIT_STEP, clampSplitWidth, isNarrow } from "../workbench/splitWidth";
+import { MIN_SOURCE_WIDTH, MIN_WORKBENCH_WIDTH, SPLIT_STEP, clampSplitWidth, isNarrow } from "../workbench/splitWidth";
 import { LibraryAnswer, type ExplorableOutcome, type LibraryExercisesProps } from "./LibraryAnswer";
 import { LIBRARY_COPY, type LibraryAskController } from "./useLibraryAsk";
 import { screenLeavesKey } from "../../app/keymap";
@@ -35,18 +39,37 @@ function writeWidth(width: number): void {
   }
 }
 
-/** Reader CA4: whether the comparing posture stacks now (the window below the
- *  breakpoint), re-read on resize; always false while `enabled` is false. */
-export function useComparingStacked(enabled: boolean): boolean {
-  const [narrow, setNarrow] = useState(() => isNarrow(window.innerWidth));
+/** The width of the row the posture shares with the book, re-read as it resizes; null until measured or
+ *  where there is no ResizeObserver (the app window's width stands in then). */
+export function useRowWidth(ref: RefObject<HTMLElement | null>, enabled: boolean): number | null {
+  const [width, setWidth] = useState<number | null>(null);
+  useEffect(() => {
+    const row = ref.current;
+    if (!enabled || !row || typeof ResizeObserver === "undefined") return undefined;
+    const read = () => setWidth(row.clientWidth > 0 ? row.clientWidth : null);
+    read();
+    const observer = new ResizeObserver(read);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [ref, enabled]);
+  return enabled ? width : null;
+}
+
+/** Reader CA4: whether the comparing posture stacks now, re-read on resize; always false while `enabled` is
+ *  false. With `byPoint` (CA4 on) it stacks below the app's breakpoint; on or off, it stacks when the row
+ *  (`rowWidth`, else the app window) cannot hold the answer and a readable book column side by side. */
+export function useComparingStacked(enabled: boolean, rowWidth: number | null = null, byPoint = true): boolean {
+  const [windowWidth, setWindowWidth] = useState(() => window.innerWidth);
   const hub = useListenerHub();
   useEffect(() => {
     if (!enabled) return undefined;
-    const onResize = () => setNarrow(isNarrow(window.innerWidth));
+    const onResize = () => setWindowWidth(window.innerWidth);
     onResize();
     return hub.listen("window", "resize", onResize);
   }, [enabled, hub]);
-  return enabled && narrow;
+  if (!enabled) return false;
+  const width = rowWidth ?? windowWidth;
+  return (byPoint && isNarrow(width)) || width < MIN_WORKBENCH_WIDTH + MIN_SOURCE_WIDTH;
 }
 
 export function LibraryPane({
@@ -61,7 +84,10 @@ export function LibraryPane({
   onMakeExplorable = null,
   onReword = null,
   stacked = false,
+  rowWidth = null,
 }: {
+  /** The row's width the pane shares with the book (null: the app window's). */
+  rowWidth?: number | null;
   /** CA4: stacked above the book (the window below the breakpoint). */
   stacked?: boolean;
   ctl: LibraryAskController;
@@ -79,7 +105,9 @@ export function LibraryPane({
   /** CA3: "change" on the ask box's routed line reopens the box with these words. */
   onReword?: ((words: string) => void) | null;
 }) {
-  const [width, setWidth] = useState(() => clampSplitWidth(readWidth() ?? Math.floor(window.innerWidth / 2), window.innerWidth));
+  const [preferred, setWidth] = useState(() => clampSplitWidth(readWidth() ?? Math.floor((rowWidth ?? window.innerWidth) / 2), rowWidth ?? window.innerWidth));
+  // Never wider than the row leaves the book (a desk window shrinks under a remembered width).
+  const width = rowWidth === null ? preferred : clampSplitWidth(preferred, rowWidth);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const reclamp = ctl.byPoint;
   const hub = useListenerHub();
@@ -105,7 +133,7 @@ export function LibraryPane({
     return hub.listen("window", "keydown", onKey);
   }, [ctl, onClose, hub]);
   const resize = (next: number) => {
-    const clamped = clampSplitWidth(next, window.innerWidth);
+    const clamped = clampSplitWidth(next, rowWidth ?? window.innerWidth);
     setWidth(clamped);
     writeWidth(clamped);
   };

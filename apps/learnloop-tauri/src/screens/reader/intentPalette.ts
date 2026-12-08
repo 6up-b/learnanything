@@ -12,7 +12,7 @@ export const INTENT_COPY = {
   label: "What do you want to do with this?",
   keys: "↵ ask · tab actions · esc",
   paletteLabel: "what do you want to do?",
-  paletteKeys: "↑↓ move · ↵ · esc",
+  paletteKeys: "↑↓ move · ←→ group · ↵ · esc",
   routing: "choosing",
   change: "change",
   // UX §4.10: where the box's words go.

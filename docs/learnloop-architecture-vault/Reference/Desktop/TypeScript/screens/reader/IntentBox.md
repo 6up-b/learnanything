@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/IntentBox.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/IntentBox.tsx) |
-| Source lines | 116 |
+| Source lines | 120 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -60,8 +60,8 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - `const linkStyle =` — const, line 14
 - `const words = box.text.trim()` — const, line 29
-- `function IntentPalette(` — function, line 90
-- `const words = box.text.trim()` — const, line 91
+- `function IntentPalette(` — function, line 94
+- `const words = box.text.trim()` — const, line 95
 
 ## Who imports or calls it
 

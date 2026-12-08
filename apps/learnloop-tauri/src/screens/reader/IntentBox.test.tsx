@@ -293,3 +293,26 @@ it("the palette moves with the arrow keys and Enter presses the focused action",
   expect(enter.defaultPrevented).toBe(false); // the button's own press
   expect(api.readerRouteIntent).not.toHaveBeenCalled();
 });
+
+it("the palette is a context menu: one row per action under its intention, ↑↓ by row, ←→ by intention", async () => {
+  const { box } = await openBox();
+  fireEvent.keyDown(box, { key: "Tab" });
+  const palette = await screen.findByRole("group", { name: "what do you want to do?" });
+  const rows = Array.from(palette.querySelectorAll<HTMLButtonElement>("[data-intent-action]"));
+  expect(rows.length).toBeGreaterThan(6);
+  for (const row of rows) expect(row.className).toBe("ll-intent-menu-row");
+  const groupOf = (row: Element) => row.getAttribute("data-intent-group");
+  rows[0].focus();
+  fireEvent.keyDown(rows[0], { key: "ArrowDown" });
+  expect(document.activeElement).toBe(rows[1]);
+  // → jumps to the first row of the next intention.
+  fireEvent.keyDown(rows[1], { key: "ArrowRight" });
+  const firstApply = rows.find((row) => groupOf(row) === "1");
+  expect(document.activeElement).toBe(firstApply);
+  // ← goes back to the first row of the previous one; from the first, it wraps to the last intention.
+  fireEvent.keyDown(firstApply!, { key: "ArrowLeft" });
+  expect(document.activeElement).toBe(rows[0]);
+  fireEvent.keyDown(rows[0], { key: "ArrowLeft" });
+  const last = groupOf(rows[rows.length - 1]);
+  expect(document.activeElement).toBe(rows.find((row) => groupOf(row) === last));
+});

@@ -638,7 +638,9 @@ export function KnowledgeWellView({
         const onClick = (event: React.MouseEvent) => {
           event.stopPropagation();
           // Hard-select first either way, so the pick survives the pointer
-          // moving off the bead (and stays put behind the LO overlay).
+          // moving off the bead (and stays put behind the LO overlay). The
+          // owner may drop its latch on the hand-off to onInspect: the
+          // selection itself stays, only later hover is no longer ignored.
           pin(s.point.id);
           const lo = s.point.learningObjectIds[0];
           if (lo) onInspect(lo);
