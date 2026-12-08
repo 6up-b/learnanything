@@ -280,3 +280,69 @@ each. `ruff check` clean; `lint-imports --no-cache` 56 kept, 0 broken. Desktop: 
 workers over the same 31 files as the first round: 628 passed. Mutations: 8 for this round's items, each test above seen
 failing (and one combined mutation for item 6). Not run: the landing gate, the full vitest suite, `cargo check`, a real
 window.
+
+## Second review and fix round (2026-12-08: "land after fixes", two new blockers)
+
+The second review found the correction and compaction misses fixed, and restore by turn too permissive. The branch now
+also holds a merge of `origin/main` (`98503d19a9`); this round is on top of it. Each item has a test seen failing first
+by a mutation of the finished tree (one at a time, restored and compared), unless said otherwise. Python runs in a 5 GB
+scope at `-n 2`, at most 30 files per run.
+
+**B1 + B2, decided by the coordinator: a capture is reused only while its semantic identity matches.** A fresh teacher
+request's root receipts now carry `capture_identity` and `capture_context` in `budget_json` (no migration, no tag):
+
+- `capture_context` (`paid_work.context_digest`): the ledger rows the turn was produced in context of, every row of
+  the lesson but spend and usage bookkeeping (`spend_reserved`, `spend`, `usage`) and the teacher turns refused after
+  the row that opened the work (this work's own correction refusals). Any other row written since (a topic decision,
+  a goal, another process's row) changes it.
+- `capture_identity` (`service._turn_identity`): a hash of the producing route and model (`model_settings`, the
+  checkpoint key's own route identity), the turn's schema, the prompt the lesson's state renders with those refusals
+  removed and without the compaction projection (so instructions, doctrine, brief, plan, open questions, results and
+  transcript), and `capture_context`.
+
+Before Continue (any teacher call of a turn) builds or limits a prompt, `_restored_turn` recomputes the identity from
+the current state and the current client and compares it with the kept capture's. Match: the answer is restored,
+validated again, and published with the model that produced it (the receipt's, never the current client's).
+Mismatch (another model or route, other instructions, a changed lesson): the capture is not used, the turn is asked
+afresh, and the outcome's transaction (the accepted turn, or a refusal) deletes the stale capture. The lesson view
+reads `answer_kept_outdated` when the capture's context no longer matches (*the lesson changed since: Continue asks
+again, which may be paid a second time*); `answer_kept` now says the answer is kept for the lesson as it stands and is
+reused unless the teacher's route or instructions changed since, which the view cannot see. Nothing was tuned to a
+test: a context change the rule does not name is a mismatch (one more payment in a rare case).
+
+| # | Item | Change | Test | Seen failing first |
+|---|---|---|---|---|
+| B1 | restore after a model change, misattributed | the identity check; the restored turn keeps its producer's model | `test_ls4_a_capture_is_not_restored_for_another_model_and_the_new_answer_names_its_own` (asked afresh, the new answer under the new model, the stale capture deleted) | yes: the identity check removed; and the stale capture kept |
+| B1 | provenance of a restored answer | `payload.model` is the producing receipt's | `test_ls4_a_restored_answer_is_published_under_the_model_that_produced_it` | pins behaviour that held already: a match implies the same model, so the producer and the current client agree |
+| B1 | an activation that changes the teacher's instructions | the identity covers the rendered instructions | `test_ls4_a_capture_before_a_prompt_changing_activation_is_not_restored_after_it` (subprocess: a child dies after its capture, a real `learnloop upgrade`, then a child whose instructions differ, as a successor's code would: asked afresh, the capture deleted) | yes: the identity check removed; and the stale capture kept |
+| B1 | an activation with matching identity | restored, as before | `test_ls4_7_a_result_captured_before_an_activation_is_reused_after_it` | (the first round's test, still passing under the identity rule) |
+| B2 | crash, then *Skip tN* / *Add tN*, then Continue | the decision's rows change `capture_context` | `test_ls4_a_topic_decision_after_the_capture_means_continue_asks_afresh[skip, add]` (the view reads `answer_kept` before the decision and `answer_kept_outdated` after; Continue asks afresh; the old answer never published; the capture deleted) | yes: the identity check removed; the outdated reading removed; the stale capture kept |
+| B1/B2 | the correction and compaction cases still restore | the refusals and the projection are outside the identity | the first round's two tests | yes: restore by work removed |
+| B3 | a failed read while describing a fence refusal lost the disposition | `_describe_refusal` attaches the lesson and request id at once; reads the input's state separately (a failed read sets `outcome: unknown`, which the screen's existing uncertain path reconciles by request id: the recovery panel, never the composer); reads the retry advice separately (a failure leaves only the advice out) | `test_ls4_a_fence_refusal_whose_input_cannot_be_read_says_its_outcome_is_unknown`, `test_ls4_a_fence_refusal_whose_retry_advice_cannot_be_read_keeps_its_input_state`; vitest "an upgrade refusal whose input could not be read is reconciled as uncertain, never put back" | yes: the first round's all-or-nothing `_describe_refusal` put back fails both Python tests; the vitest case pins the screen's existing `outcome: unknown` path |
+| B4 | a command completed under another request id kept reading unknown | `_settle_matching_commands`: in the transaction that journals a topic decision (*Library*, *Add*, *Skip*, and a consumed Add's refusal), every other pending input of the lesson sending exactly that command on that offer is settled naming the row; other words, another offer and the opposite decision are left | `test_ls4_a_command_interrupted_in_its_resolution_is_settled_by_the_same_decision_under_another_id` (A dies in *Add tN*'s resolution; an interrupted *Skip tN* stays pending; B's *Add tN* settles A; both the view and the pending-input read stop saying unknown) | yes: the settling removed |
+
+**Which recovery tests pin what the older key-based reuse already gave.** Ordinary checkpoint reuse by the exact first
+prompt (main's, kept) restores an answer whenever nothing moved the prompt. So these pass without restore by turn and
+pin recovery, not the new mechanism: `test_ls4_7_a_result_captured_before_an_activation_is_reused_after_it`, the
+schema-repair test's resume, the fault sweep's resume after each death, the `SIGKILL` test, and
+`test_ls4_a_restored_answer_is_published_under_the_model_that_produced_it`. The tests that fail without restore by turn
+are the correction and compaction cases; the tests that fail without the identity rule are the model-change,
+prompt-changing activation and topic-decision cases.
+
+**Not done.** `continue_note`, `answer_kept_outdated` and the pending-input `outcome` are not worded on the screen (LS8).
+A stale capture left by a call that ends with only blank refusals (the loop's failure close) is not deleted (the lesson
+is closed, so nothing reads or restores it). The capture window stays provider-derived (measure-later item 7).
+
+**An identity pin added, none moved.** `_turn_identity` is a compared identity, so `tests/test_identity_pins.py`
+required it registered: site `LS4` in `tests/identity_pins_helpers.py` (a reply's turn with a correction refusal and
+a usage row after it), recorded with `--write`; the only change to `tests/goldens/identities.toml` is the added
+`LS4.identity` line. `tests/test_teacher_te5_compaction.py` now also expects `capture_identity` and `capture_context`
+on a teacher receipt's `budget_json`.
+
+**Counts (second round).** Python in a 5 GB scope at `-n 2`, at most 30 files per run, one run at a time: the directly
+touched set on the merged tree (386 files in 13 runs): 16,841 passed, 20 skipped, 8 xfailed, after the two runs that
+first failed on the pin registration and the compaction test's keys were run again (887 and 244 passed). The LS4
+files and the census (44 cases) also with `--durable-sqlite` and with `--fresh-connections`: 44 passed each. `ruff
+check` clean; `lint-imports --no-cache` 56 kept, 0 broken. Desktop: `npm run typecheck` clean; vitest at 2 workers over
+the 31 files: 629 passed. Mutations: 6 for this round, each listed test seen failing. Not run: the landing gate, the full
+vitest suite, `cargo check`, a real window.

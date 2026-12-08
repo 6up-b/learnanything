@@ -1912,7 +1912,36 @@ IDENTITY_SITES: tuple[IdentitySite, ...] = (
         "a video already judged is judged again (paid), and a chapter the learner decided comes back undecided",
         {"prompt": lambda: video_chapters_prompt_pin(), "chapter_id": lambda: video_chapter_id_pin(),
          "schema": _schema("learnloop.source_retrieval.video_chapters:VideoChaptersOutputV1")}),
+    IdentitySite(
+        "LS4", "a lesson turn's capture identity (route, schema, the unprojected prompt without this work's correction "
+        "refusals, and the ledger context)",
+        ("src/learnloop/teacher/service.py::_turn_identity",),
+        "model_call_receipts' budget_json.capture_identity, compared by Continue before a kept teacher answer is reused",
+        "every answer kept before the move is no longer reused: one more request for each interrupted turn",
+        {"identity": lambda: lesson_turn_identity_pin()}),
 )
+
+
+def lesson_turn_identity_pin() -> str:
+    """A lesson turn's capture identity (lesson steps LS4): a reply's turn with one correction refusal after it."""
+
+    from learnloop.teacher import service as teacher
+    from learnloop.teacher.brief import SourceBook
+    from learnloop.teacher.contracts import capabilities
+
+    def row(row_id: str, seq: int, actor: str, action: str, payload: dict, validation: str = "ok") -> dict:
+        return {"id": row_id, "seq": seq, "actor": actor, "action": action, "validation": validation, "refs": {},
+                "payload": payload, "created_at": "2026-12-08T09:00:00Z"}
+
+    turns = [row("lt_pin_open", 1, "code", "open", {}),
+             row("lt_pin_reply", 2, "learner", "learner_reply", {"text": "Go on.", "help": False}),
+             row("lt_pin_usage", 3, "code", "usage", {"usage": {"calls": 1}}),
+             row("lt_pin_blank", 4, "teacher", "teacher_turn", {"reason": "contract", "detail": "the turn is empty"},
+                 validation="invalid")]
+    state = teacher.LessonState(lesson={}, brief={}, book=SourceBook(), turns=turns, checks=[], plans=[])
+    allowed = capabilities(visuals=False, episodes=False, probes=True) | {"goal_topics"}
+    fields = dict(results=[], help_reply=False, visuals=False, episodes=False, te2=True, goal_topics=True)
+    return teacher._turn_identity(state, FakeStructuredClient(), teacher.wire_model(allowed), fields, "lt_pin_reply")
 
 
 def video_chapters_prompt_pin() -> str:

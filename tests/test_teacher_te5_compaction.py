@@ -90,9 +90,10 @@ def test_live_boundary_and_predecessor_bytes(tmp_path, limit, compact):
         assert (owner, purpose) == ("sidecar_rpc", "teacher_turn")
         # The sent prompt's estimate is kept for the next forecast (L42-R24): the request gate's, of that prompt.
         notes = json.loads(notes)
-        # Lesson steps LS4 (§8.1, §8.3): the lesson, its work and the captured turn's key ride beside these notes.
+        # Lesson steps LS4 (§8.1, §8.3): the lesson, its work, the captured turn's key and identity ride beside these notes.
         assert notes.pop("lesson_id") == lesson and notes.pop("lesson_work").startswith("turn:")
         assert notes.pop("capture_key").startswith(f"lesson_teacher_turn:{lesson}:")
+        assert notes.pop("capture_identity") and notes.pop("capture_context")
         assert notes == {"teacher_lesson_id": lesson, "transcript_prefix": 1,
                          "summary_version": C.VERSION, "context_summary": projected[0]["summary"],
                          "input_estimate": -(-len(fake.prompts[-1][1]) // _CHARS_PER_TOKEN)}
@@ -107,7 +108,8 @@ def test_live_boundary_and_predecessor_bytes(tmp_path, limit, compact):
                 notes = [json.loads(r[0]) for r in conn.execute("SELECT budget_json FROM model_call_receipts "
                                                                 "WHERE purpose='teacher_turn'")]
             # No compaction note: only lesson steps LS4's lesson, work and capture keys (§8.1, §8.3).
-            assert len(notes) == 3 and all(set(note) == {"lesson_id", "lesson_work", "capture_key"} for note in notes)
+            assert len(notes) == 3 and all(set(note) == {"lesson_id", "lesson_work", "capture_key", "capture_identity",
+                                                         "capture_context"} for note in notes)
     assert len(fake.contexts) == 3
 
 

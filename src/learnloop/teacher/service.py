@@ -66,6 +66,7 @@ from learnloop.ai.structured_contracts import (
     ContractFailure, ContractRejected, Predicate, RecoveryAllowance, checked_structured_call,
 )
 from learnloop.ai.errors import ResultNotSaved
+from learnloop.ai.execution import annotate_calls
 from learnloop.ai.transport import execute_structured_operation, render_structured_prompt
 from learnloop.clock import Clock, FrozenClock, parse_utc as _parse_utc, utc_now_iso
 from learnloop.db import writer_fence
@@ -1141,21 +1142,29 @@ def open_lesson(vault: Any, repository: Any, *, entry: str, learning_object_ids:
 
 
 def _describe_refusal(refusal: BaseException, repository: Any, lesson_id: str | None, request_id: str | None) -> None:
-    """Attach to a writer-fence refusal of a lesson step (``details``) its lesson, what *Try again* does, and what became
-    of its input (from the outbox, by request id: ``journaled`` words are in the lesson, ``pending`` ones are not). Reads
-    only; a read that fails leaves the refusal as it was."""
+    """Attach to a writer-fence refusal of a lesson step (``details``) its lesson and request id at once, then what
+    became of its input (from the outbox, by request id: ``journaled`` words are in the lesson, ``pending`` ones are
+    not) and, separately, what *Try again* does. A disposition that cannot be read is said to be unknown
+    (``outcome: unknown``), so the screen reconciles the request id as uncertain and never treats the words as
+    unjournaled; a retry advice that cannot be read is left out. Reads only."""
 
-    try:
-        found = I.find(repository, request_id) if request_id else None
-        if lesson_id is None and found is not None:
-            lesson_id = str(found["lesson_id"])
-        details: dict[str, Any] = {"lesson_id": lesson_id, "request_id": request_id,
-                                   "input": None if found is None else str(found["state"])}
-        if lesson_id is not None:
-            details["retry"] = retry_kind(repository, lesson_id)
-        refusal.details = details  # type: ignore[attr-defined]
-    except Exception:  # noqa: BLE001 - a description only; the refusal stands
-        LOG.warning("could not describe a lesson step's fence refusal", exc_info=True)
+    details: dict[str, Any] = {"lesson_id": lesson_id, "request_id": request_id, "input": None}
+    refusal.details = details  # type: ignore[attr-defined]
+    if request_id:
+        try:
+            found = I.find(repository, request_id)
+        except Exception:  # noqa: BLE001 - the refusal stands; its words' standing is unknown
+            LOG.warning("could not read a fence-refused lesson step's input", exc_info=True)
+            details["outcome"] = "unknown"
+            found = None
+        if found is not None:
+            details["input"] = str(found["state"])
+            details["lesson_id"] = details["lesson_id"] or str(found["lesson_id"])
+    if details["lesson_id"] is not None:
+        try:
+            details["retry"] = retry_kind(repository, str(details["lesson_id"]))
+        except Exception:  # noqa: BLE001 - advice only; the refusal and its input's standing stand
+            LOG.warning("could not read what Try again does after a fence refusal", exc_info=True)
 
 
 def _opening_refused(repository: Any, intake: I.Intake, exc: LessonError) -> None:
@@ -1834,9 +1843,11 @@ def _topic_decision(vault: Any, repository: Any, state: LessonState, verb: str, 
             # The learner pressed a command, not words of their own: the exact command and the offer it names
             # are journaled as an action. The query is the teacher's offered phrase (code data), never cited as the
             # learner's text (``LEARNER_TEXT_ACTIONS`` leaves this action out).
-            _acknowledge(repository, state, _append(
+            looked_up = _append(
                 repository, state, actor="learner", action=LIBRARY_LOOKUP, refs=refs,
-                payload={"command": command, "query": data["phrase"], "help": bool(state.open_check)}, clock=clock))
+                payload={"command": command, "query": data["phrase"], "help": bool(state.open_check)}, clock=clock)
+            _acknowledge(repository, state, looked_up)
+            _settle_matching_commands(repository, state, verb, offer["id"], looked_up)
             if state.open_check:
                 _record_help(repository, state, command, clock=clock)
             entry = _append(repository, state, actor="code", action="find_sources", refs=refs,
@@ -1861,16 +1872,20 @@ def _topic_decision(vault: Any, repository: Any, state: LessonState, verb: str, 
         late = current.closed or settled(current) is not None
         if not late and verb == "add" and checked != data:
             # LS3: the command was consumed (the resolution changed): journaled, naming the refusal.
-            _acknowledge(repository, state, _append(
+            refused = _append(
                 repository, current, actor="code", action="topic_refused", refs=refs,
                 payload={"reason": checked.get("reason") or checked["status"],
                          "message": TP.TOO_LARGE_LINE if checked.get("reason") == "too_large" else
-                         "The topic resolution changed. Ask the teacher to check the topic again."}, clock=clock))
+                         "The topic resolution changed. Ask the teacher to check the topic again."}, clock=clock)
+            _acknowledge(repository, state, refused)
+            _settle_matching_commands(repository, current, verb, offer["id"], refused)
             return view(vault, repository, state.lesson_id)
         if not late:
-            _acknowledge(repository, state, _append(
+            decided = _append(
                 repository, current, actor="learner", action="topic_declined" if verb == "skip" else "topic_requested",
-                refs=refs, payload={"phrase": data["phrase"]}, clock=clock))
+                refs=refs, payload={"phrase": data["phrase"]}, clock=clock)
+            _acknowledge(repository, state, decided)
+            _settle_matching_commands(repository, current, verb, offer["id"], decided)
     if late:
         current = load_state(repository, state.lesson_id)
         current.intake = state.intake
@@ -1881,6 +1896,28 @@ def _topic_decision(vault: Any, repository: Any, state: LessonState, verb: str, 
     if verb == "add":
         outcome.vault_changed = _finish_topic_requests(vault, repository, current, clock=clock, recheck=False)
     return view(load_vault(vault.root) if outcome.vault_changed else vault, repository, state.lesson_id, outcome=outcome)
+
+
+def _settle_matching_commands(repository: Any, state: LessonState, verb: str, offer_id: str,
+                              row: Mapping[str, Any]) -> None:
+    """Inside the transaction that journals a topic decision (LS4, the second review): every other pending input of
+    the lesson that sends exactly this decision (the same command on the same offer, from another window, or an earlier
+    request interrupted during its retrieval or resolution) is settled naming the row, as identical answers are
+    journaled with the answer that records them, so its started work no longer reads unknown. Other words, another
+    offer and the opposite decision are left as they are."""
+
+    from learnloop.db.stores import lesson_inputs as inputs
+
+    connection = repository.connection()
+    if not inputs.tables_present(connection):
+        return
+    own = state.intake.request_id if state.intake is not None else None
+    for pending in inputs.pending_of_lesson(connection, state.lesson_id):
+        if pending["request_id"] == own or pending["action"] != "reply":
+            continue
+        named = _named_offer(state.turns, str((pending.get("payload") or {}).get("text") or ""))
+        if named is not None and named[0] == verb and str(named[1]["id"]) == str(offer_id):
+            I.resolve_other(connection, pending["request_id"], I.SETTLED, str(row["id"]))
 
 
 def _offer_settled(vault: Any, repository: Any, state: LessonState, verb: str,
@@ -2409,7 +2446,8 @@ def _teach_loop(vault: Any, repository: Any, state: LessonState, *, client: Any,
         accepted += 1
         with PW.working_on(PW.turn_work(turn_entry["id"])):
             new_results = _execute(vault, repository, state, turn_obj, turn_entry=turn_entry,
-                                   model=_model_name(client), deferred=deferred, outcome=outcome, clock=clock,
+                                   model=(turn_entry.get("payload") or {}).get("model") or _model_name(client),
+                                   deferred=deferred, outcome=outcome, clock=clock,
                                    help_reply=help_reply, builder=builder, resolver=resolver)
         if state.closed:
             break
@@ -2620,14 +2658,16 @@ def _turn_checkpoint(repository: Any, state: LessonState, client: Any, model: ty
 
 
 def _refuse_turn(repository: Any, state: LessonState, checkpoint: Any, *, validation: str,
-                 payload: Mapping[str, Any], clock: Clock | None) -> None:
-    """A teacher's turn refused back to the model as correctable (its row), with its captured checkpoint discarded in
-    the same transaction (LS4): a crash between the two can no longer serve the refused turn again on resume."""
+                 payload: Mapping[str, Any], clock: Clock | None, stale: Sequence[str] = ()) -> None:
+    """A teacher's turn refused back to the model as correctable (its row), with its captured checkpoint (and kept
+    captures of the turn whose identity no longer matched, ``stale``) discarded in the same transaction (LS4): a crash
+    between the two can no longer serve the refused turn again on resume."""
 
     with repository.atomic():
         _append(repository, state, actor="teacher", action="teacher_turn", validation=validation, payload=payload,
                 clock=clock)
-        delete_checkpoint(repository.connection(), checkpoint.key)
+        for key in ([checkpoint.key] if checkpoint is not None else []) + list(stale):
+            delete_checkpoint(repository.connection(), key)
 
 
 def _request_teacher_turn(vault: Any, repository: Any, state: LessonState, client: Any, *, prompt: str,
@@ -2688,26 +2728,48 @@ def _request_teacher_turn(vault: Any, repository: Any, state: LessonState, clien
     )
 
 
-def _restored_turn(repository: Any, state: LessonState, model: type, work: str | None) -> tuple[Any, Any] | None:
-    """The answer captured for this unresolved logical turn and not yet published or refused (LS4): found by the
-    turn's work through its receipts (``paid_work.kept_turn``), read back as the turn's wire model and held to its
-    contract; one that no longer reads is discarded by its exact value, and the call is made as usual."""
+def _turn_identity(state: LessonState, client: Any, model: type, fields: Mapping[str, Any], boundary: str) -> str:
+    """The semantic identity of the turn a teacher's answer is for (LS4, the second review's decision): the producing
+    route and model (``model_settings``), the turn's schema, the prompt the lesson's state renders (instructions,
+    doctrine, brief, plan, open questions, results and transcript) and its ledger context (``paid_work.context_rows``),
+    both computed without the two bookkeeping effects a restore tolerates: this work's own correction refusals, and
+    the compaction projection (the prompt is rendered unprojected). Any other change is another turn."""
+
+    from dataclasses import replace
+
+    from learnloop.ai.execution import content_key, model_settings
+
+    kept = set(PW.context_rows(state.turns, boundary))
+    normalized = replace(state, turns=[turn for turn in state.turns if str(turn["id"]) in kept])
+    return content_key({"route": model_settings(client), "schema": model.model_json_schema(),
+                        "prompt": _prompt(normalized, **fields), "context": PW.context_digest(state.turns, boundary)})
+
+
+def _restored_turn(repository: Any, state: LessonState, model: type, work: str | None,
+                   identity: str | None) -> tuple[tuple[Any, Any, str | None] | None, list[str]]:
+    """The answer captured for this unresolved logical turn and not yet published or refused (LS4), with the model that
+    produced it, when its identity still matches the turn's now (``identity``); and the keys of kept captures that no
+    longer match, which the call's outcome deletes in its own transaction. A matching answer is read back as the turn's
+    wire model and held to its contract; one that no longer reads is discarded by its exact value."""
 
     from learnloop.ai.execution import ModelCheckpoint
     from learnloop.ai.structured_contracts import first_failure
 
-    key = PW.kept_turn(repository, state.lesson_id, work, purpose=TEACHER_PURPOSE)
-    if key is None:
-        return None
-    checkpoint = ModelCheckpoint(repository, key, TURN_CHECKPOINT_PURPOSE, model.model_validate)
+    kept = PW.kept_turn(repository, state.lesson_id, work, purpose=TEACHER_PURPOSE)
+    if kept is None:
+        return None, []
+    if identity is None or kept["identity"] != identity:
+        # Another model, other instructions, or a changed lesson: never shown for this turn; asked afresh.
+        return None, [kept["key"]]
+    checkpoint = ModelCheckpoint(repository, kept["key"], TURN_CHECKPOINT_PURPOSE, model.model_validate)
     fetched = checkpoint.fetch()
     if fetched is None:
-        return None
+        return None, []
     answer, stored = fetched
     if first_failure(TEACHER_MESSAGE_CONTRACT, answer) is not None:
         checkpoint.discard(stored)
-        return None
-    return checkpoint, answer
+        return None, []
+    return (checkpoint, answer, kept["model"]), []
 
 
 def _requested_turn(vault: Any, repository: Any, state: LessonState, client: Any, *, model: type,
@@ -2756,18 +2818,28 @@ def _call_teacher(vault: Any, repository: Any, state: LessonState, client: Any, 
     fields = dict(results=results, help_reply=help_reply, visuals=visuals, episodes=episodes, te2=te2,
                   goal_topics="goal_topics" in allowed)
     model = wire_model(allowed)
+    boundary = work[len("turn:"):] if work and work.startswith("turn:") else None
+    identity = _turn_identity(state, client, model, fields, boundary) if boundary is not None else None
+    restored, stale = _restored_turn(repository, state, model, work, identity)
+    producer = _model_name(client)
     try:
-        restored = _restored_turn(repository, state, model, work)
-        checkpoint, raw = restored if restored is not None else _requested_turn(
-            vault, repository, state, client, model=model, fields=fields, outcome=outcome, clock=clock)
+        if restored is not None:
+            checkpoint, raw, producer = restored
+        else:
+            # The receipts of a fresh request carry the identity a restore compares (and its ledger context, which the
+            # lesson view compares).
+            with annotate_calls(capture_identity=identity, capture_context=None if boundary is None else
+                                PW.context_digest(state.turns, boundary)):
+                checkpoint, raw = _requested_turn(vault, repository, state, client, model=model, fields=fields,
+                                                  outcome=outcome, clock=clock)
     except _BlankTeacherTurn:
         # Both blanks were already counted; the loop may use any remaining slot.
         return None
     except AIInvalidOutput as exc:
         # The provider could not produce a valid TeacherTurnV1 even after its own repair (review F12):
         # a correctable contract refusal, counted toward the consecutive-failure rule.
-        _append(repository, state, actor="teacher", action="teacher_turn", validation="invalid",
-                payload={"reason": "schema", "detail": _schema_detail(exc, model)}, clock=clock)
+        _refuse_turn(repository, state, None, stale=stale, validation="invalid",
+                     payload={"reason": "schema", "detail": _schema_detail(exc, model)}, clock=clock)
         return None
     try:
         wire = raw if type(raw) is model else model.model_validate(
@@ -2775,12 +2847,12 @@ def _call_teacher(vault: Any, repository: Any, state: LessonState, client: Any, 
         wire_data = wire.model_dump()
         turn_obj = parse_turn(wire_data, allowed)
     except ValidationError as exc:
-        _refuse_turn(repository, state, checkpoint, validation="invalid",
+        _refuse_turn(repository, state, checkpoint, stale=stale, validation="invalid",
                      payload={"reason": "schema", "detail": _schema_detail(exc, model)}, clock=clock)
         return None
     problem = _contract_problem(state, turn_obj, vault=vault if te2 else None)
     if problem is not None:
-        _refuse_turn(repository, state, checkpoint, validation="invalid",
+        _refuse_turn(repository, state, checkpoint, stale=stale, validation="invalid",
                      payload={"reason": "contract", "detail": problem, "turn": wire_data}, clock=clock)
         return None
     exempt = list(state.minted.values())
@@ -2801,7 +2873,7 @@ def _call_teacher(vault: Any, repository: Any, state: LessonState, client: Any, 
         verdict = G.check_all(text, keys=keys, unreadable=unreadable, book=state.book,
                               open_check=open_check, help_reply=help_reply, reserved=reserved)
         if not verdict.ok:
-            _refuse_turn(repository, state, checkpoint, validation="withheld",
+            _refuse_turn(repository, state, checkpoint, stale=stale, validation="withheld",
                          payload={"reason": verdict.reason, "detail": f"{name}: {verdict.detail}",
                                   "turn": wire_data}, clock=clock)
             return None
@@ -2811,7 +2883,7 @@ def _call_teacher(vault: Any, repository: Any, state: LessonState, client: Any, 
     verdict = (G.reserved_guard("\n".join(text for _name, text in displayed), reserved) if displayed
                else G.GuardVerdict(True))
     if not verdict.ok:
-        _refuse_turn(repository, state, checkpoint, validation="withheld",
+        _refuse_turn(repository, state, checkpoint, stale=stale, validation="withheld",
                      payload={"reason": verdict.reason, "detail": f"turn: {verdict.detail}",
                               "turn": wire_data}, clock=clock)
         return None
@@ -2824,7 +2896,7 @@ def _call_teacher(vault: Any, repository: Any, state: LessonState, client: Any, 
                               open_check=state.open_check and state.open_check.get("check"), help_reply=False,
                               reserved=reserved, vault_keys=vault_keys)
         if not verdict.ok:
-            _refuse_turn(repository, state, checkpoint, validation="withheld",
+            _refuse_turn(repository, state, checkpoint, stale=stale, validation="withheld",
                          payload={"reason": verdict.reason, "detail": f"{name}: {verdict.detail}",
                                   "turn": wire_data}, clock=clock)
             return None
@@ -2835,7 +2907,7 @@ def _call_teacher(vault: Any, repository: Any, state: LessonState, client: Any, 
     for name, text in _check_solution_fields(turn_obj):
         verdict = G.reserved_guard(text, reserved)
         if not verdict.ok:
-            _refuse_turn(repository, state, checkpoint, validation="withheld",
+            _refuse_turn(repository, state, checkpoint, stale=stale, validation="withheld",
                          payload={"reason": verdict.reason, "detail": f"{name}: {verdict.detail}",
                                   "turn": wire_data}, clock=clock)
             return None
@@ -2846,8 +2918,9 @@ def _call_teacher(vault: Any, repository: Any, state: LessonState, client: Any, 
             _append(repository, state, actor="code", action="results_delivered", payload={"turn_ids": list(deliver)},
                     clock=clock)
         payload = {"turn": wire_data, "turn_version": TURN_VERSION, "help_reply": bool(help_reply),
-                   # The model that produced this turn; its recovered effects (a forecast's family) use it.
-                   "model": _model_name(client)}
+                   # The model that produced this turn; its recovered effects (a forecast's family) use it. A restored
+                   # answer keeps the model that produced it (LS4).
+                   "model": producer}
         if visuals:
             payload["visuals"] = V.VISUALS_VERSION
         if episodes:
@@ -2864,8 +2937,10 @@ def _call_teacher(vault: Any, repository: Any, state: LessonState, client: Any, 
         if state.intake is not None and state.intake.action == "resume":
             # LS3 (§5.3): a Continue is done with the accepted turn it produced, in that turn's transaction.
             _acknowledge(repository, state, entry, I.DONE)
-        # LS4 (§8.1): the captured turn is published here, so its checkpoint goes in the same transaction.
-        delete_checkpoint(repository.connection(), checkpoint.key)
+        # LS4 (§8.1): the captured turn is published here, so its checkpoint goes in the same transaction, and so do
+        # kept captures of this turn whose identity no longer matched.
+        for key in (checkpoint.key, *stale):
+            delete_checkpoint(repository.connection(), key)
     if deliver:
         delivered = set(deliver)
         state.pending_results = [r for r in state.pending_results if str(r.get("turn_id")) not in delivered]
@@ -4222,8 +4297,14 @@ def view(vault: Any, repository: Any, lesson_id: str, *, outcome: _Outcome | Non
     out["step"] = dict(step) if step is not None else {"running": False, "lesson_id": None, "kind": None}
     # LS4 (§8.3): what Continue (or a resend) would meet for the lesson's unresolved work, read from its receipts; never
     # while a step works on it. Read-only.
-    out["continue_note"] = None if out["step"].get("running") else PW.continue_note(
-        repository, lesson_id, _unresolved_work(repository, state), optional=_pending_input_work(repository, state))
+    if out["step"].get("running"):
+        out["continue_note"] = None
+    else:
+        works = _unresolved_work(repository, state)
+        out["continue_note"] = PW.continue_note(
+            repository, lesson_id, works, optional=_pending_input_work(repository, state),
+            contexts={work: PW.context_digest(state.turns, work[len("turn:"):]) for work in works
+                      if work.startswith("turn:")})
     if "episodes" in state.capabilities:
         # TE2-log: the screen reports its activity intervals (lesson.activity) only while this is set (after the
         # close its last interval still arrives; the minutes clip every interval to the lesson's own span).

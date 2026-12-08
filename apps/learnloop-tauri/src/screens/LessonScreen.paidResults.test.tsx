@@ -94,3 +94,15 @@ it("LS4 review (UX-122): an upgrade refusal before the words were journaled give
   expect((screen.getByLabelText("Reply to the teacher") as HTMLTextAreaElement).value).toBe("Go ahead.");
   expect(onError).toHaveBeenCalledWith(UPGRADED);
 });
+
+it("LS4 second review: an upgrade refusal whose input could not be read is reconciled as uncertain, never put back", async () => {
+  const onError = await openLesson();
+  api.lessonTurn.mockRejectedValueOnce({ code: "vault_upgraded_while_open", message: UPGRADED, details: {
+    lesson_id: "les1", request_id: "req_x", input: null, outcome: "unknown" } });
+  api.lessonView.mockResolvedValue(lesson());
+  fireEvent.change(screen.getByLabelText("Reply to the teacher"), { target: { value: "Go ahead." } });
+  await act(async () => { fireEvent.click(screen.getByText("Send")); });
+  expect((screen.getByLabelText("Reply to the teacher") as HTMLTextAreaElement).value).toBe("");
+  expect(screen.getByTestId("lesson-unsent-text").textContent).toContain("Go ahead.");
+  expect(onError).not.toHaveBeenCalled();
+});

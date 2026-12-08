@@ -247,6 +247,10 @@ def receipts():
 
 if job["op"] == "step":
     fake = Logged([{"message": job.get("message", "A reply bought once.")}])
+    if job.get("doctrine_suffix"):
+        # The successor's code: the teacher's instructions differ from the ones the capture was made under.
+        real_doctrine = S.doctrine_text
+        S.doctrine_text = lambda: real_doctrine() + job["doctrine_suffix"]
     if job.get("die_after_capture") or job.get("hang_after_capture"):
         # After the answer was captured, before its turn is recorded (the accepted turn's exposure rows are written in
         # that turn's transaction): the process dies, or says so and waits to be killed.

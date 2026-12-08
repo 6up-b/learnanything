@@ -735,3 +735,170 @@ def test_ls4_each_sqlite_wait_of_a_capture_is_capped_by_what_remains_of_its_wind
     holder.join()
     assert raised.value.code == PW.RESULT_UNSAVED
     assert durations and durations[-1] < 1.5, durations
+
+
+def _activation_during_the_reply(lesson, after=None):
+    def activation_committed():
+        with closing(sqlite3.connect(lesson.repository.sqlite_path)) as connection:
+            writer_fence.advance(connection, predecessor=LATEST_ALGORITHM_VERSION, target="mvp-99.0",
+                                 recorded_at="2026-12-08T00:00:00Z")
+            connection.commit()
+        if after is not None:
+            after()
+
+    lesson.fake.on_teacher = activation_committed
+
+
+def test_ls4_a_fence_refusal_whose_input_cannot_be_read_says_its_outcome_is_unknown(tmp_path, monkeypatch):
+    """Second review B3: the outbox read that would say what became of the words fails; the refusal still names its
+    lesson and request, and says the outcome is unknown (the screen then reconciles the request id as uncertain)."""
+
+    from learnloop.teacher import intake as I
+
+    lesson = Observed(tmp_path, [plan_turn])
+
+    def outbox_unreadable(*_args, **_kwargs):
+        raise sqlite3.OperationalError("disk I/O error")
+
+    _activation_during_the_reply(lesson, after=lambda: monkeypatch.setattr(I, "find", outbox_unreadable))
+    with pytest.raises(writer_fence.WriterFenceRefusal) as refused:
+        lesson.step("reply", {"text": "Go on."}, request_id="req_reply", script=[{"message": "Refused."}])
+    details = refused.value.details
+    assert details["lesson_id"] == lesson.lesson_id and details["request_id"] == "req_reply"
+    assert details["outcome"] == "unknown" and details["input"] is None
+
+
+def test_ls4_a_fence_refusal_whose_retry_advice_cannot_be_read_keeps_its_input_state(tmp_path, monkeypatch):
+    """Second review B3: the read of what Try again does fails after the input was read as journaled; the refusal keeps
+    the lesson, the request and ``journaled`` (the words stay out of the composer), and only the advice is missing."""
+
+    lesson = Observed(tmp_path, [plan_turn])
+
+    def unreadable(*_args, **_kwargs):
+        raise sqlite3.OperationalError("database disk image is malformed")
+
+    _activation_during_the_reply(lesson, after=lambda: monkeypatch.setattr(S, "retry_kind", unreadable))
+    with pytest.raises(writer_fence.WriterFenceRefusal) as refused:
+        lesson.step("reply", {"text": "Go on."}, request_id="req_reply", script=[{"message": "Refused."}])
+    details = refused.value.details
+    assert details["lesson_id"] == lesson.lesson_id and details["request_id"] == "req_reply"
+    assert details["input"] == inputs.JOURNALED and "retry" not in details and "outcome" not in details
+
+
+# -- Second review B1 + B2: a capture is reused only while its semantic identity matches ----------------------------
+
+
+class _OtherModel(TeacherFake):
+    model = "another-teacher-model"
+
+
+def test_ls4_a_capture_is_not_restored_for_another_model_and_the_new_answer_names_its_own(tmp_path, monkeypatch):
+    lesson = Observed(tmp_path, [plan_turn])
+    publish = _die_publishing(monkeypatch)
+    with pytest.raises(Crash):
+        lesson.step("reply", {"text": "Go on."}, script=[{"message": "Written by the first model."}])
+    publish()
+    other = _OtherModel([{"message": "Written by the second model."}])
+    view = lesson.step("resume", teacher=other)
+    assert sum(1 for purpose, _ in other.prompts if purpose == TEACHER) == 1  # asked afresh
+    assert view["feed"][-1]["text"] == "Written by the second model."
+    assert lesson.accepted()[-1]["payload"]["model"] == "another-teacher-model"
+    assert checkpoints(lesson.repository, S.TURN_CHECKPOINT_PURPOSE) == []  # the stale capture went with the outcome
+
+
+def test_ls4_a_restored_answer_is_published_under_the_model_that_produced_it(tmp_path, monkeypatch):
+    lesson = Observed(tmp_path, [plan_turn])
+    publish = _die_publishing(monkeypatch)
+    with pytest.raises(Crash):
+        lesson.step("reply", {"text": "Go on."}, script=[{"message": "Kept."}])
+    produced_by = roots(lesson.repository, TEACHER)[-1]
+    publish()
+    lesson.step("resume", script=[{"message": "never bought"}])
+    assert lesson.accepted()[-1]["payload"]["turn"]["message"] == "Kept."
+    with lesson.repository.connection() as connection:
+        model = connection.execute("SELECT model FROM model_call_receipts WHERE id = ?",
+                                   (produced_by["id"],)).fetchone()[0]
+    assert lesson.accepted()[-1]["payload"]["model"] == model == "fake-teacher-model"
+
+
+@pytest.mark.parametrize("verb", ["skip", "add"])
+def test_ls4_a_topic_decision_after_the_capture_means_continue_asks_afresh(tmp_path, monkeypatch, verb):
+    """Crash after the capture of a reply's answer; the learner then decides an earlier topic offer (*Skip tN*, *Add
+    tN*); Continue: the kept answer was written for the lesson before that decision, so it is not shown; the lesson
+    view says so before Continue (``answer_kept_outdated``), and the outcome's transaction deletes the capture."""
+
+    from tests.deliverable_fixtures import DeliverableFake
+    from tests.lesson_steps_ls3_helpers import offer_of
+
+    lesson = Observed(tmp_path, [plan_turn, _offer_turn],
+                      resolver=DeliverableFake(unmatched=("when diagonalization fails",)))
+    lesson.step("reply", {"text": "What else could I study?"})
+    offer = offer_of(lesson.repository, lesson.lesson_id)
+    publish = _die_publishing(monkeypatch)
+    with pytest.raises(Crash):
+        lesson.step("reply", {"text": "Go on."}, script=[{"message": "Written before the decision."}])
+    publish()
+    assert lesson.read()["continue_note"]["kind"] == PW.ANSWER_KEPT
+    lesson.step("reply", {"text": f"{verb.capitalize()} t{offer['seq']}"}, request_id=f"req_{verb}")
+    assert lesson.read()["continue_note"]["kind"] == PW.ANSWER_KEPT_OUTDATED
+    calls = lesson.teacher_calls()
+    view = lesson.step("resume", script=[{"message": "Written after the decision."}])
+    assert lesson.teacher_calls() == calls + 1
+    assert view["feed"][-1]["text"] == "Written after the decision."
+    assert all("before the decision" not in json.dumps(turn["payload"]) for turn in lesson.accepted())
+    assert checkpoints(lesson.repository, S.TURN_CHECKPOINT_PURPOSE) == []
+
+
+def test_ls4_a_capture_before_a_prompt_changing_activation_is_not_restored_after_it(tmp_path):
+    """The successor's teacher instructions differ (an activation whose code changes them): the capture made before it
+    is not shown after it; Continue asks afresh, and the outcome deletes the capture."""
+
+    lesson, target = _vault_at_predecessor(tmp_path)
+    died = start_child("step", **_job(lesson, tmp_path, "A", action="reply", payload={"text": "Go on."},
+                                      die_after_capture=True, message="Under the old instructions."))
+    died.communicate(timeout=120)
+    assert died.returncode == 9
+    _activate_elsewhere(lesson.paths, target)
+    resumed = child_result(start_child("step", **_job(lesson, tmp_path, "B", action="resume", payload={},
+                                                      message="Under the new instructions.",
+                                                      doctrine_suffix=" (the successor's instructions)")))
+    assert resumed["code"] is None and resumed["last"] == "Under the new instructions."
+    assert _requests(tmp_path) == ["A:teacher_turn", "B:teacher_turn"]
+    assert checkpoints(lesson.repository, S.TURN_CHECKPOINT_PURPOSE) == []
+
+
+def test_ls4_a_command_interrupted_in_its_resolution_is_settled_by_the_same_decision_under_another_id(tmp_path,
+                                                                                                     monkeypatch):
+    """Second review B4: request A sends *Add tN* and dies in its resolution (its input pending, its receipt started);
+    request B sends the same decision and completes. A is settled in B's transaction, so neither the lesson view nor the
+    pending-input read says its outcome is unknown any more."""
+
+    from learnloop.teacher import actions as A
+    from learnloop.teacher import intake as I
+    from tests.deliverable_fixtures import DeliverableFake
+    from tests.lesson_steps_ls3_helpers import offer_of
+
+    lesson = Observed(tmp_path, [plan_turn, _offer_turn],
+                      resolver=DeliverableFake(unmatched=("when diagonalization fails",)))
+    lesson.step("reply", {"text": "What else could I study?"})
+    offer = offer_of(lesson.repository, lesson.lesson_id)
+    _phase_call(monkeypatch, lesson, A, "resolve_offer", "lesson_resolver")
+    crash_finishing(monkeypatch, {"lesson_resolver"})
+    with pytest.raises(Crash):
+        lesson.step("reply", {"text": f"Add t{offer['seq']}"}, request_id="req_a")
+    unknown = {"kind": PW.OUTCOME_UNKNOWN, "work": PW.input_work("req_a"), "purpose": "lesson_resolver"}
+    assert lesson.read()["continue_note"] == unknown
+    assert I.pending_inputs(lesson.repository, lesson_id=lesson.lesson_id)["inputs"][0]["outcome"] == unknown
+    # The opposite decision, interrupted too (before its row committed), is other words: it is left pending.
+    from tests.lesson_steps_ls3_helpers import Crash as OutboxCrash, crash_at
+
+    with crash_at(monkeypatch, "req_skip", "before"), pytest.raises(OutboxCrash):
+        lesson.step("reply", {"text": f"Skip t{offer['seq']}"}, request_id="req_skip")
+    lesson.step("reply", {"text": f"Add t{offer['seq']}"}, request_id="req_b")
+    with lesson.repository.connection() as connection:
+        a, b, skip = (inputs.get(connection, rid) for rid in ("req_a", "req_b", "req_skip"))
+    assert b["state"] == inputs.JOURNALED and a["state"] == inputs.SETTLED
+    assert a["result_turn_id"] == b["result_turn_id"] and skip["state"] == inputs.PENDING
+    assert lesson.read()["continue_note"] is None
+    assert [row["request_id"] for row in I.pending_inputs(lesson.repository, lesson_id=lesson.lesson_id)["inputs"]] \
+        == ["req_skip"]
