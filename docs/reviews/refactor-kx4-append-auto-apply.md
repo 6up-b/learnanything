@@ -68,6 +68,9 @@ choice:
   records the admission rule that applied (`versions["policy"]`), so a later change of the rule is visible per
   proposal without a tag. Recorded as an exception by the owner on <date>."
 
+**Decided 2026-12-08: a recorded exception, no tag** (the owner: "apend auto apply with no tag"). The paragraph above
+is in `docs/algorithm-change-playbook.md` with that date.
+
 No tag number was taken and no migration was needed.
 
 ## Tests
@@ -122,7 +125,7 @@ answers. Reverted in `4ff0f96cbd` and `a3b55413a7`.
   append and a first build alike.
 - **A learner's accept of a waiting create whose id the vault now holds** overwrites the existing entity silently
   (ledger KX4-1); the auto-apply refuses it, the accept path is unchanged.
-- **The tag decision** (ledger KX4-3).
+- The tag decision (ledger KX4-3) is closed: a recorded exception, 2026-12-08.
 - **The coverage frontier counts dormant topics** (ledger KX4-4), pre-existing.
 - **An Undo pressed after the apply and before the job saved its result misses the build** (ledger KX4-5), both paths.
 - K2-6, narrowed (ledger).
