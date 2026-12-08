@@ -77,6 +77,8 @@ export function ScreenFrame({
         ) : (
           <span className="topbar-spacer" />
         )}
+        {/* The desktop's title strip: the app's name as a prompt. VoiceOver hears the screen's title instead. */}
+        <span className="topbar-brand" aria-hidden="true">learnloop</span>
         <div className="topbar-actions">
           {actions.map((action) => (
             <button key={action.name} className="icon" type="button" aria-label={action.name} onClick={action.onClick}>
