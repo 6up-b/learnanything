@@ -604,6 +604,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_shell_switch_accepts_only_its_two_shells`
 - [tests/test_ux_phase4_feedback.py](../../../../../../tests/test_ux_phase4_feedback.py) — direct import
   - `test_the_switch_accepts_only_its_two_presentations`
+- [tests/test_vault_report.py](../../../../../../tests/test_vault_report.py) — direct import
+  - `test_the_floor_tables_match_the_schema_and_the_switch_table`
 - [tests/test_voi_merge_composition.py](../../../../../../tests/test_voi_merge_composition.py) — direct import
   - `test_misconception_labels_are_charged_the_learners_recurrence_measured_cost`
   - `test_rank_four_is_off_by_default`

@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/source_retrieval/display_accounting.py](../../../../../../src/learnloop/source_retrieval/display_accounting.py) |
-| Source lines | 177 |
+| Source lines | 182 |
 | Owning package | [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -58,7 +58,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `record_retrieval(repository: Repository, item: PracticeItem, hits: Sequence[Mapping[str, Any]], *, leaks_expected: Callable[[str, Any], bool], clock: Clock | None) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/display_accounting.py), line 44) — A ``post_attempt`` display of the item's own passages or solutions is a reveal: the family is treated as revealed afterwards (§5.1, §5.4 rule 2).
 - `record_shown_spans(repository: Repository, keys: Sequence[str], *, context: str, entity_type: str, entity_id: str, source_versions: Mapping[str, Any] | None=None, clock: Clock | None=None, exposure_fields: Mapping[str, Any] | None=None) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/display_accounting.py), line 60) — One ``source_exposure_events`` row per span whose text became visible.
 - `record_tutor_display(repository: Any, item: Any, *, leak_overlap: float, episode: str | None, context: str, event_id: str, attempt_id: str | None, bound_item: Any, citations: Sequence[Mapping[str, Any]], reader_view: Any, source_span_provider: Any, measure_citations: Callable[..., float], measure_span: Callable[[str, Any], float], clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/source_retrieval/display_accounting.py), line 101) — Record the answer and the displayed chips/excerpt with their existing separate amounts.
-- `record_lesson_display(repository: Any, items: Sequence[Any], message: str, passages: Sequence[str], *, basis: str, measure_answer: Callable[[str, Any], float], measure_span: Callable[[str, Any], float], clock: Clock | None) -> set[str]` ([source](../../../../../../src/learnloop/source_retrieval/display_accounting.py), line 158) — Strict writes stay inside the accepted lesson turn's transaction; a failure rolls it back.
+- `record_lesson_display(repository: Any, items: Sequence[Any], message: str, passages: Sequence[str], *, basis: str, measure_answer: Callable[[str, Any], float], measure_span: Callable[[str, Any], float], clock: Clock | None, attempt_id: str | None=None) -> set[str]` ([source](../../../../../../src/learnloop/source_retrieval/display_accounting.py), line 158) — Strict writes stay inside the accepted lesson turn's transaction; a failure rolls it back.
 
 ## Internal implementation anchors
 

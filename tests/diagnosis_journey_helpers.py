@@ -42,9 +42,15 @@ def snapshot(repository):
         if isinstance(value, bytes):
             if key == "state_z":
                 state = json.loads(zlib.decompress(value))
-                # A decision-state receipt names the checkout's commit, which changes with every landing.
-                if isinstance(state, dict) and isinstance(state.get("versions"), dict) and "code" in state["versions"]:
-                    state["versions"]["code"] = "<code-version>"
+                # A decision-state receipt names the checkout's commit, which changes with every landing, and a
+                # digest of the plain config dump, which moves whenever a config field is retired. Both are
+                # provenance that nothing reads or compares (tests/test_config_digests_are_provenance.py; ledger
+                # H6-2), so the golden records their presence, not their bytes.
+                if isinstance(state, dict) and isinstance(state.get("versions"), dict):
+                    if "code" in state["versions"]:
+                        state["versions"]["code"] = "<code-version>"
+                    if "config" in state["versions"]:
+                        state["versions"]["config"] = "<config-version>"
                 return {"zlib_json": state}
             return {"hex": value.hex()}
         if isinstance(value, str) and key.endswith("_json"):

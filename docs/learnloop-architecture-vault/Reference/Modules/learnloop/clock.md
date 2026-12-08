@@ -520,9 +520,10 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/teacher/brief|learnloop.teacher.brief]] — imports `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]] — imports `Clock`, `parse_utc`, `utc_now_iso`; statically calls `parse_utc`, `utc_now_iso`
-- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `Clock`
+- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/teacher/diagnosed_sources|learnloop.teacher.diagnosed_sources]] — imports `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/teacher/episodes|learnloop.teacher.episodes]] — imports `parse_utc`; statically calls `parse_utc`
+- [[Reference/Modules/learnloop/teacher/open_lessons|learnloop.teacher.open_lessons]] — imports `Clock`, `parse_utc`; statically calls `parse_utc`
 - [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `Clock`, `FrozenClock`, `parse_utc`, `utc_now_iso`; statically calls `FrozenClock`, `parse_utc`, `utc_now_iso`
 - [[Reference/Modules/learnloop/tui/minutes_memory|learnloop.tui.minutes_memory]] — imports `Clock`, `parse_utc`, `utc_now_iso`; statically calls `parse_utc`, `utc_now_iso`
@@ -590,7 +591,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/backfill|learnloop.adaptive_difficulty.backfill]], [[Reference/Modules/learnloop/adaptive_difficulty/claims|learnloop.adaptive_difficulty.claims]], [[Reference/Modules/learnloop/adaptive_difficulty/dose|learnloop.adaptive_difficulty.dose]], [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/history_audit|learnloop.adaptive_difficulty.history_audit]] and 486 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/backfill|learnloop.adaptive_difficulty.backfill]], [[Reference/Modules/learnloop/adaptive_difficulty/claims|learnloop.adaptive_difficulty.claims]], [[Reference/Modules/learnloop/adaptive_difficulty/dose|learnloop.adaptive_difficulty.dose]], [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/history_audit|learnloop.adaptive_difficulty.history_audit]] and 487 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -718,6 +719,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/teacher_te2_probes_helpers.py](../../../../../tests/teacher_te2_probes_helpers.py) — direct import
 - [tests/teacher_te2log_receipt_helpers.py](../../../../../tests/teacher_te2log_receipt_helpers.py) — direct import
 - [tests/teacher_te6_helpers.py](../../../../../tests/teacher_te6_helpers.py) — direct import
+- [tests/teacher_te8a_helpers.py](../../../../../tests/teacher_te8a_helpers.py) — direct import
 - [tests/test_action_loss.py](../../../../../tests/test_action_loss.py) — direct import
 - [tests/test_activity_backfill.py](../../../../../tests/test_activity_backfill.py) — direct import
   - `test_backfill_logs_attempt_duration_for_a_pre_substrate_attempt_of_a_live_vault`
@@ -2439,6 +2441,21 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_teacher_te6_retry_and_exposure.py](../../../../../tests/test_teacher_te6_retry_and_exposure.py) — direct import
   - `test_a_later_answer_never_changes_an_earlier_delivery_reading`
   - `test_a_recorded_exposure_holds_in_the_answers_transaction`
+- [tests/test_teacher_te8a_boundaries.py](../../../../../tests/test_teacher_te8a_boundaries.py) — direct import
+  - `test_a_reserved_only_offer_prices_no_check_and_keeps_its_delivery_statistics`
+  - `test_availability_and_the_dry_minutes_leave_out_an_item_another_check_waits_on`
+  - `test_below_the_tag_availability_reads_as_before`
+- [tests/test_teacher_te8a_open_lessons.py](../../../../../tests/test_teacher_te8a_open_lessons.py) — direct import
+  - `test_a_boundary_days_later_dates_its_checks_in_the_past_and_they_behave_as_te6s`
+  - `test_a_vault_check_receipted_days_later_is_one_due_check`
+  - `test_an_open_lesson_is_a_resume_candidate_and_never_a_new_one`
+  - `test_below_the_tag_an_open_lesson_writes_nothing_and_is_only_left_out`
+  - `test_the_lesson_weight_fit_resolves_each_forecast_once_after_resuming_and_finishing`
+- [tests/test_teacher_te8a_serve_screen.py](../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
+  - `test_a_question_whose_premise_gives_a_published_checks_answer_left_unanswered_makes_it_not_cold`
+  - `test_below_the_tag_a_written_question_whose_job_runs_after_its_date_is_missing`
+  - `test_feedback_after_a_generated_check_is_published_makes_its_answer_not_cold`
+  - `test_written_and_not_screened_until_its_date_and_never_missing_meanwhile`
 - [tests/test_today_headline.py](../../../../../tests/test_today_headline.py) — direct import
   - `test_a_blueprint_lo_with_an_integration_gap_is_learning`
 - [tests/test_today_surfaces.py](../../../../../tests/test_today_surfaces.py) — direct import

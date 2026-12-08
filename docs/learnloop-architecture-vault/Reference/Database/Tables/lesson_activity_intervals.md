@@ -95,6 +95,7 @@ None found by exact static reference scan.
 - `src/learnloop/daily_plan/lesson_offer.py`
 - `src/learnloop/db/stores/lessons.py`
 - `src/learnloop/router_objective/price.py`
+- `src/learnloop/teacher/open_lessons.py`
 
 ### Direct SQL writers
 

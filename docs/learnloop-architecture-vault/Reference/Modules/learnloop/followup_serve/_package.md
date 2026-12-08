@@ -54,8 +54,8 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/followup_serve/gates|learnloop.followup_serve.gates]] | [[Reference/Modules/learnloop/followup_serve/gates#^module-purpose|purpose]] | `ACTIVE` | 25 | 10 |
 | [[Reference/Modules/learnloop/followup_serve/identity|learnloop.followup_serve.identity]] | [[Reference/Modules/learnloop/followup_serve/identity#^module-purpose|purpose]] | `ACTIVE` | 25 | 32 |
 | [[Reference/Modules/learnloop/followup_serve/marks|learnloop.followup_serve.marks]] | [[Reference/Modules/learnloop/followup_serve/marks#^module-purpose|purpose]] | `ACTIVE` | 9 | 2 |
-| [[Reference/Modules/learnloop/followup_serve/publish|learnloop.followup_serve.publish]] | [[Reference/Modules/learnloop/followup_serve/publish#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
-| [[Reference/Modules/learnloop/followup_serve/queue|learnloop.followup_serve.queue]] | [[Reference/Modules/learnloop/followup_serve/queue#^module-purpose|purpose]] | `ACTIVE` | 9 | 4 |
+| [[Reference/Modules/learnloop/followup_serve/publish|learnloop.followup_serve.publish]] | [[Reference/Modules/learnloop/followup_serve/publish#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
+| [[Reference/Modules/learnloop/followup_serve/queue|learnloop.followup_serve.queue]] | [[Reference/Modules/learnloop/followup_serve/queue#^module-purpose|purpose]] | `ACTIVE` | 10 | 5 |
 | [[Reference/Modules/learnloop/followup_serve/workflow|learnloop.followup_serve.workflow]] | [[Reference/Modules/learnloop/followup_serve/workflow#^module-purpose|purpose]] | `ACTIVE` | 17 | 36 |
 
 ## Cross-package dependencies
@@ -73,8 +73,8 @@ For system intent, use [[Architecture Overview]].
 - [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 14 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 11 static module edges
 - [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] — 9 static module edges
+- [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 8 static module edges
 - [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] — 7 static module edges
-- [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 7 static module edges
 - [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] — 5 static module edges
 - [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] — 4 static module edges
 - [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 3 static module edges
@@ -96,8 +96,8 @@ flowchart LR
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
     n_learnloop_diagnosis["learnloop.diagnosis"]
     n_learnloop_sidecar["learnloop_sidecar"]
-    n_learnloop_diagnosis_split["learnloop.diagnosis.split"]
     n_learnloop_scheduling["learnloop.scheduling"]
+    n_learnloop_diagnosis_split["learnloop.diagnosis.split"]
     n_learnloop["learnloop"]
     n_learnloop_db_stores["learnloop.db.stores"]
     n_learnloop_daily_plan["learnloop.daily_plan"]
@@ -106,8 +106,8 @@ flowchart LR
     n_learnloop_sidecar_handlers -->|14| center
     n_learnloop_diagnosis -->|11| center
     n_learnloop_sidecar -->|9| center
+    n_learnloop_scheduling -->|8| center
     n_learnloop_diagnosis_split -->|7| center
-    n_learnloop_scheduling -->|7| center
     n_learnloop -->|1| center
     center -->|5| n_learnloop
     center -->|6| n_learnloop_db_stores

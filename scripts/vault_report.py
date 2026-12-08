@@ -13,7 +13,13 @@ Read-only. For each vault directory named on the command line it prints:
   key is present, even at its default: a vault that still carries the key keeps loading after the field goes only
   because the field is ignored, and ``router.lesson_suggestions.*`` refuses an unknown key.
 
-Switch values are printed (a switch is a boolean, a mode or a rate); no other value, id or learner text is. A value
+- the version floor's candidate (``--floor``, default ``CANDIDATE_FLOOR``, the second floor's working assumption in
+  ``docs/reviews/refactor-floor-2-design.md``): whether the vault's tag is below it (a vault with no tag is), which of
+  the switches that floor retires (``FLOOR_SWITCHES``) the TOML sets off its default, and which of the difficulty
+  label's config keys it retires (``LABEL_CONFIG``) the TOML sets, each with its value and default.
+
+Switch values and the label's config values are printed (a boolean, a mode or a number; a label key holding anything
+else prints only its kind); no other value, id or learner text is. A value
 that is a table or list prints as ``<table>`` or ``<list>``. The database is opened read-only (a ``file:...?mode=ro``
 URI, with ``immutable=1`` on a WAL-mode database that has no ``-wal``, so no companion file appears); nothing is
 written, migrated or checkpointed, and no journal mode is set. It reads a vault of any version (a vault below the
@@ -24,8 +30,9 @@ The owner runs it by hand on the live and the retired vaults (agents never open 
     uv run python scripts/vault_report.py ~/learnloop-vaults/linear_algebra ~/learnloop-vaults/probability \\
         ~/learnloop-vaults/arxiv_v2 ~/learnloop-retired/law [--json]
 
-and sends back the whole output (or, with ``--json``, the file): per vault, the tag, and the lines under "tagged
-switches set" and "other kill switches set". A vault with no line under either section sets none.
+and sends back the whole output (or, with ``--json``, the file): per vault, the tag, the lines under "tagged
+switches set" and "other kill switches set", and the floor's three lines. A vault with no line under a section sets
+none.
 One tag's switch is outside ``learnloop.toml``: the phone host's ``phone_probes`` in ``mobile.toml``; the report
 ends by naming it, and it is not read.
 
@@ -75,6 +82,35 @@ C4_KEYS = (
     "ai.routing.proof_check",
 )
 
+#: The second version floor's working assumption (``docs/reviews/refactor-floor-2-design.md`` §1.2); ``--floor``
+#: names another.
+CANDIDATE_FLOOR = "mvp-0.84"
+
+#: The kill switches a floor at the candidate retires (design §2.1, §2.5). Set off its default, a vault serves the
+#: predecessor's path, which the floor removes: the owner decides before they go. Defaults come from the switch table.
+FLOOR_SWITCHES = (
+    "facet_diagnostic.canonical_belief_fixes",
+    "probe.episode.robust_gate_fixes",
+    "figures.prefetch.pressed_waits",
+    "mastery.irt.difficulty_from_prior",
+)
+
+#: The difficulty label's config a floor at the candidate retires (design §2.1), with the schema's defaults
+#: (``tests/test_vault_report.py`` holds them to ``MasteryIRTConfig``).
+LABEL_CONFIG: tuple[tuple[str, bool | float], ...] = (
+    ("mastery.irt.difficulty_from_prior", True),
+    ("mastery.irt.difficulty_prior_scale", 2.5),
+    ("mastery.irt.difficulty_default", 0.0),
+    ("mastery.irt.eb_difficulty_enabled", False),
+    ("mastery.irt.b_prior_variance", 0.25),
+    ("mastery.irt.b_learning_rate_scale", 0.2),
+    ("mastery.irt.b_max_step", 0.25),
+    ("mastery.irt.b_var_min", 0.01),
+)
+
+_TAG_NUMBERS = re.compile(r"^mvp-(\d+)\.(\d+)$")
+
+
 def _paths(table: Mapping[str, Any], prefix: str = "") -> Iterator[str]:
     """Every dotted key path the TOML sets (tables included), never a value."""
 
@@ -119,6 +155,40 @@ def _switches_set(data: Mapping[str, Any], table: tuple[Any, ...]) -> list[dict[
             found.append({"path": switch.path, "tag": switch.tag, "value": _shown(value), "default": switch.default,
                           "differs": _differs(value, switch.default)})
     return found
+
+
+def _number(value: Any) -> bool | int | float | str:
+    """A label config value as the report prints it: a boolean or a number as is, anything else only by its kind."""
+
+    if isinstance(value, (bool, int, float)):
+        return value
+    return "<text>" if isinstance(value, str) else _shown(value)
+
+
+def _below(tag: Any, floor: str) -> bool | None:
+    """Whether a vault at ``tag`` is below ``floor``: True with no readable tag (such a vault predates the key and
+    is refused at every door), None for a tag of another shape (no order to compare)."""
+
+    if not isinstance(tag, str):
+        return True
+    found, wanted = _TAG_NUMBERS.match(tag), _TAG_NUMBERS.match(floor)
+    if found is None or wanted is None:
+        return None
+    return (int(found.group(1)), int(found.group(2))) < (int(wanted.group(1)), int(wanted.group(2)))
+
+
+def _floor(data: Mapping[str, Any], tag: Any, floor: str) -> dict[str, Any]:
+    """The floor's section: below it or not, the floor's switches set off their default, the label's config set."""
+
+    switches = {switch.path: switch for switch in (*TAGGED_SWITCHES, *UNTAGGED_SWITCHES)}
+    off = [row["path"] for row in _switches_set(data, tuple(switches[path] for path in FLOOR_SWITCHES)) if row["differs"]]
+    label = []
+    for path, default in LABEL_CONFIG:
+        present, value = _lookup(data, path)
+        if present:
+            label.append({"path": path, "value": _number(value), "default": default,
+                          "differs": _differs(value, default)})
+    return {"candidate": floor, "below": _below(tag, floor), "switches_off": off, "label_config": label}
 
 
 def _matches(pattern: str, path: str) -> bool:
@@ -203,8 +273,8 @@ def _journal(database: Path) -> dict[str, Any]:
                                  for key, value in tags.items()}}
 
 
-def report(root: Path) -> dict[str, Any]:
-    """One vault's report: tags, migration head, journal and the removal steps' keys it sets."""
+def report(root: Path, floor: str = CANDIDATE_FLOOR) -> dict[str, Any]:
+    """One vault's report: tags, migration head, journal, the removal steps' keys it sets and the floor's section."""
 
     config = root / "learnloop.toml"
     try:
@@ -224,6 +294,7 @@ def report(root: Path) -> dict[str, Any]:
         "c4_keys": [path for path in paths if path in C4_KEYS] + _codex_keys(data),
         "tagged_switches": _switches_set(data, TAGGED_SWITCHES),
         "untagged_switches": _switches_set(data, UNTAGGED_SWITCHES),
+        "floor": _floor(data, tag if isinstance(tag, str) and tag else None, floor),
     }
 
 
@@ -249,15 +320,32 @@ def _text(entry: Mapping[str, Any]) -> str:
     for label, key in (("tagged switches set", "tagged_switches"), ("other kill switches set", "untagged_switches")):
         lines.append(f"  {label}:" + ("" if entry[key] else " none"))
         lines.extend(_switch_line(switch) for switch in entry[key])
+    floor = entry["floor"]
+    verdict = {True: "below it: upgrade the vault before the floor moves", False: "at or above it",
+               None: "not comparable (a tag of another shape)"}[floor["below"]]
+    lines.append(f"  floor {floor['candidate']}: {verdict}")
+    lines.append("  floor switches set off: " + (", ".join(floor["switches_off"]) if floor["switches_off"] else "none"))
+    lines.append("  label config set:" + ("" if floor["label_config"] else " none"))
+    lines.extend(f"    {row['path']} = {json.dumps(row['value'])}  "
+                 f"({'DIFFERS from' if row['differs'] else 'equals'} the default {json.dumps(row['default'])})"
+                 for row in floor["label_config"])
     return "\n".join(lines)
+
+
+def _floor_tag(value: str) -> str:
+    if not _TAG_NUMBERS.match(value):
+        raise argparse.ArgumentTypeError(f"not a tag of the shape mvp-0.NN: {value!r}")
+    return value
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n", 1)[0])
     parser.add_argument("vaults", nargs="+", type=Path, help="vault directories (each holds learnloop.toml)")
     parser.add_argument("--json", action="store_true", help="print one JSON object per vault, in a list")
+    parser.add_argument("--floor", type=_floor_tag, default=CANDIDATE_FLOOR,
+                        help=f"the version floor to compare each vault's tag against (default {CANDIDATE_FLOOR})")
     args = parser.parse_args(argv)
-    entries = [report(path.expanduser()) for path in args.vaults]
+    entries = [report(path.expanduser(), args.floor) for path in args.vaults]
     if args.json:
         print(json.dumps(entries, indent=2))
     else:

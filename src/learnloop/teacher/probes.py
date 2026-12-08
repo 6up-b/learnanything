@@ -310,11 +310,18 @@ def _close_episode(repository: Any, lesson_id: str, probe: Probe, *, closed_at: 
 
 
 def serve(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], *,
-          clock: Clock | None = None) -> dict[str, Any] | None:
+          clock: Clock | None = None, account: Callable[..., list[dict[str, Any]]] | None = None
+          ) -> dict[str, Any] | None:
     """The question the screen may show now: a served probe again (the same administration), or a ready one served
     now (FG1's atomic first-serve claim, surface ``lesson``, and its ``probe_served`` entry, before any text leaves).
     None when no probe is open or ready, the lesson is closed, or the claim is refused (then the probe is retired).
-    Only the question: never its key or rubric."""
+    Only the question: never its key or rubric.
+
+    ``account`` (teacher v2 TE8a, the lesson service's, from the open-lessons tag): the display accounting the question
+    gets when it is first served, in the ``probe_served`` entry's transaction. It writes the reveals of the other items
+    whose answers the question states (the lesson's committed vault items, its published generated checks), linked
+    to the probe's own attempt (its answer's independence leaves them out, :func:`record_answer`), and their frozen
+    identities join the probe's own on the entry. Below the tag (None) only the probe's own identity."""
 
     from learnloop.followup_serve import identity
     from learnloop.teacher.te2 import LESSON_SURFACE
@@ -341,10 +348,16 @@ def serve(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequenc
 
         with repository.atomic():
             # Teacher TE3a landing ruling R1: the served question's revision, frozen on the record that shows it.
+            identities = exposed_identities(loaded, [probe.item_id])
+            if account is not None:
+                shown = account(item.prompt, exclude=(probe.item_id,), vault_now=loaded, attempt_id=probe.attempt_id)
+                own = {identity["practice_item_id"] for identity in identities}
+                identities = sorted([*identities, *(i for i in shown if i["practice_item_id"] not in own)],
+                                    key=lambda identity: str(identity["practice_item_id"]))
             store.append_turn(repository.connection(), lesson_id=str(lesson["id"]), actor="code", action=SERVED,
                               validation="ok", refs={"item": probe.item_id},
                               payload={"probe_ref": probe.ref, "item_id": probe.item_id, "first": bool(claim.first),
-                                       EXPOSURE_KEY: exposed_identities(loaded, [probe.item_id])},
+                                       EXPOSURE_KEY: identities},
                               created_at=utc_now_iso(clock))
     return {"probe_ref": probe.ref, "node": probe.node, "question": item.prompt, "item_id": probe.item_id}
 
@@ -392,7 +405,8 @@ def _stored_feedback(repository: Any, attempt_id: str) -> str | None:
 
 def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe: Probe, *, answer: str | None,
                   tap: int | None, grading_client: Any, grading_source: str,
-                  clock: Clock | None = None, taught: Sequence[str] = ()) -> dict[str, Any]:
+                  clock: Clock | None = None, taught: Sequence[str] = (),
+                  account: Callable[[str], list[dict[str, Any]]] | None = None) -> dict[str, Any]:
     """The learner's answer to the open probe: blind-graded (the answer only), one ``diagnostic_probe`` attempt at
     full evidence through the attempts path, its independence from the reveal ledger's topic-wide check (carried
     into the attempt's activity class), the item retired (never served again), the ``probe_result`` entry and the
@@ -401,7 +415,10 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
 
     Idempotent: a probe already answered returns its recorded result; an attempt already recorded under the probe's
     attempt id (an interrupted earlier write) is finished from the stored row, with no second grade and no second
-    insert. ``answer`` None (the view's recovery) never grades: only such a stored attempt is finished."""
+    insert. ``answer`` None (the view's recovery) never grades: only such a stored attempt is finished.
+
+    ``account`` (teacher v2 TE8a, the lesson service's, from the open-lessons tag): the display accounting the shown
+    feedback gets in this transaction (its reveals), its frozen identities kept on the result."""
 
     from learnloop.attempts.attempts import with_grade_forecast, ApplyAttemptInput, AttemptDraft, apply_attempt
     from learnloop.attempts.grading import vault_grading_calibration_identity
@@ -469,9 +486,12 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
             known = decision_knowledge(repository, prepared.draft)
         else:
             known = repository_knowledge(repository, attempt_id=probe.attempt_id)
+        # From the open-lessons tag the reveals its own question wrote (linked to its attempt, :func:`serve`) are
+        # the probe itself, never exposure before it.
         independence = production_admissibility(repository, practice_item_id=item.id,
                                                  learning_object_id=item.learning_object_id,
-                                                 produced_at=produced_at, clock=clock, knowledge=known)
+                                                 produced_at=produced_at, clock=clock, knowledge=known,
+                                                 excluding_attempt_id=probe.attempt_id if account is not None else None)
         if answer is not None and not any(
                 turn["action"] == ANSWER and (turn.get("payload") or {}).get("probe_ref") == probe.ref
                 and (turn.get("payload") or {}).get("answer") == answer
@@ -504,6 +524,10 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
                   "result": "right" if correctness >= 1.0 else ("wrong" if correctness <= 0.0 else "partly right"),
                   "grader_feedback": feedback, "independent": bool(independence.admissible),
                   "independence": independence.reason}
+        if account is not None:
+            from learnloop.teacher.exposure import EXPOSURE_KEY
+
+            result[EXPOSURE_KEY] = account(feedback or "")
         store.append_turn(repository.connection(), lesson_id=lesson_id, actor="code", action=RESULT,
                           validation="ok", refs={"attempt": probe.attempt_id, "item": item.id}, payload=result,
                           created_at=now)
@@ -513,7 +537,7 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
 
 
 def finish_recorded(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], *,
-                    clock: Clock | None = None) -> bool:
+                    clock: Clock | None = None, account: Callable[[str], list[dict[str, Any]]] | None = None) -> bool:
     """The view's recovery (no model call): a served probe whose attempt is already recorded but whose result is
     not (an interrupted write before Codex review F3's one transaction) is finished from the stored attempt, so
     its result reaches the feed and the teacher (``probe_result`` is a teacher-call boundary). Returns whether one
@@ -525,7 +549,7 @@ def finish_recorded(vault: Any, repository: Any, lesson: Mapping[str, Any], turn
     if probe is None or not probe.item_id or repository.fetch_practice_attempt(probe.attempt_id) is None:
         return False
     record_answer(vault, repository, lesson, probe, answer=None, tap=None, grading_client=None, grading_source="",
-                  clock=clock)
+                  clock=clock, account=account)
     return True
 
 

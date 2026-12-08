@@ -336,6 +336,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_teacher_te6_delayed_check_walk.py](../../../../../tests/test_teacher_te6_delayed_check_walk.py) — direct import
 - [tests/test_teacher_te6_delayed_doors.py](../../../../../tests/test_teacher_te6_delayed_doors.py) — direct import
   - `test_before_its_date_it_is_sealed_and_no_build_publishes_it`
+- [tests/test_teacher_te8a_boundaries.py](../../../../../tests/test_teacher_te8a_boundaries.py) — direct import
+  - `test_a_held_item_is_out_of_a_new_nodes_pick_even_when_its_node_is_not_among_the_nodes`
 
 ## Modification guidance
 

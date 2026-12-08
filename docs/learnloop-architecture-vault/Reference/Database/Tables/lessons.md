@@ -47,7 +47,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `raw_ledger` — Authoritative replay input or mixed authoritative state. The rebuild umbrella preserves it.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/234_teacher_lessons.sql`.
-- **Schema touched by:** `234_teacher_lessons.sql`, `236_router_lesson_suggestions.sql`, `247_lesson_episodes.sql`, `279_teacher_te6_delayed_generated.sql`.
+- **Schema touched by:** `234_teacher_lessons.sql`, `236_router_lesson_suggestions.sql`, `247_lesson_episodes.sql`, `279_teacher_te6_delayed_generated.sql`, `282_lesson_partial_receipts.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -107,6 +107,7 @@ None found by exact static reference scan.
 - `src/learnloop/router_objective/miss_cause.py`
 - `src/learnloop/router_objective/offer_report.py`
 - `src/learnloop/router_objective/preference_report.py`
+- `src/learnloop/teacher/open_lessons.py`
 - `src/learnloop/teacher/report.py`
 - `src/learnloop/teacher/service.py`
 - `src/learnloop/teacher/summaries.py`
@@ -132,6 +133,7 @@ None found by exact static reference scan.
 - `tests/teacher_te1_migration_helpers.py`
 - `tests/teacher_te2_probes_helpers.py`
 - `tests/teacher_te2log_receipt_helpers.py`
+- `tests/teacher_te8a_helpers.py`
 - `tests/test_ad3_monitoring.py`
 - `tests/test_architecture.py`
 - `tests/test_check_credit_activation.py`
@@ -139,12 +141,11 @@ None found by exact static reference scan.
 - `tests/test_check_credit_report.py`
 - `tests/test_check_delivery.py`
 - `tests/test_check_view_veil.py`
+- `tests/test_ep2_route_requests.py`
 - `tests/test_figures_prefetch_review_fixes.py`
 - `tests/test_followups_batch5_lesson.py`
 - `tests/test_followups_batch5_recap_dependencies.py`
 - `tests/test_followups_batch6_review_fixes.py`
-- `tests/test_followups_batch6_router_report.py`
-- `tests/test_ih2_lessons_compete.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

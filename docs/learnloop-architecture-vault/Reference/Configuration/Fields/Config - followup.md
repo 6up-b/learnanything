@@ -17,18 +17,18 @@ source_paths:
   - "src/learnloop/config/template.py"
   - "tests/test_config_refactor.py"
   - "src/learnloop/ai/plan_fallback.py"
+  - "tests/claim_card_helpers.py"
   - "tests/hypothesis_marks_migration_helpers.py"
   - "tests/sim_probe_validation_helpers.py"
   - "tests/successor_switches.py"
   - "tests/test_ad_surprise_kl_script.py"
   - "tests/test_architecture.py"
+  - "tests/test_claim_cards.py"
   - "tests/test_evidence_reading_successor.py"
   - "tests/test_followup_fg1c_r1_exposure_independence.py"
   - "tests/test_followup_successor.py"
   - "tests/test_hypothesis_marks.py"
   - "tests/test_hypothesis_marks_context.py"
-  - "tests/test_hypothesis_marks_migration.py"
-  - "tests/test_ih7_lesson_sources_follow_diagnosis.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/followup"
@@ -59,18 +59,18 @@ The main configuration contract, precedence rules, and safe-edit workflow live i
 
 Every row cites the exact Pydantic field declaration (or typed dynamic-key container). Additional anchors appear only when static analysis resolves the complete dotted path, a typed submodel parameter, or an alias derived from one of those paths; a declaration-only row means no direct runtime read was resolved, not that a same-named token was accepted as evidence. The broad tests most directly mentioning this section include:
 
+- `tests/claim_card_helpers.py`
 - `tests/hypothesis_marks_migration_helpers.py`
 - `tests/sim_probe_validation_helpers.py`
 - `tests/successor_switches.py`
 - `tests/test_ad_surprise_kl_script.py`
 - `tests/test_architecture.py`
+- `tests/test_claim_cards.py`
 - `tests/test_evidence_reading_successor.py`
 - `tests/test_followup_fg1c_r1_exposure_independence.py`
 - `tests/test_followup_successor.py`
 - `tests/test_hypothesis_marks.py`
 - `tests/test_hypothesis_marks_context.py`
-- `tests/test_hypothesis_marks_migration.py`
-- `tests/test_ih7_lesson_sources_follow_diagnosis.py`
 
 ## Extension and modification guidance
 

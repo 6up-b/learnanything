@@ -134,6 +134,7 @@ Database triggers:
 - `src/learnloop/db/stores/daily_plans.py`
 - `src/learnloop/db/stores/hypothesis_marks.py`
 - `src/learnloop/db/stores/recurrence.py`
+- `src/learnloop/diagnosis/claims.py`
 - `src/learnloop/diagnosis/recurrence/report.py`
 - `src/learnloop/diagnosis/split/embeddings.py`
 - `src/learnloop/diagnosis/split/history.py`
@@ -181,6 +182,7 @@ Database triggers:
 
 ## Tests that define behavior
 
+- `tests/claim_card_helpers.py`
 - `tests/hint_fakes.py`
 - `tests/router_card_helpers.py`
 - `tests/test_ad_surprise_kl_script.py`
@@ -192,6 +194,7 @@ Database triggers:
 - `tests/test_causal_p2_acceptance.py`
 - `tests/test_causal_repair_mapping_p2.py`
 - `tests/test_causal_trace_consistency_p2.py`
+- `tests/test_claim_cards.py`
 - `tests/test_diagnosis_history_modes.py`
 - `tests/test_diagnosis_input_provenance.py`
 - `tests/test_diagnosis_replay.py`
@@ -199,8 +202,6 @@ Database triggers:
 - `tests/test_evidence_reading_successor.py`
 - `tests/test_followup_fg1c_codex_review.py`
 - `tests/test_followup_reserved_only.py`
-- `tests/test_hint_discriminating.py`
-- `tests/test_hypothesis_marks_context.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

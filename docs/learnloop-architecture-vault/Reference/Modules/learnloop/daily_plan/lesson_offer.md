@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/lesson_offer.py](../../../../../../src/learnloop/daily_plan/lesson_offer.py) |
-| Source lines | 751 |
+| Source lines | 763 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -79,9 +79,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `sweep_due(connection: Any, *, today: str) -> bool` ([source](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 614) — :func:`sweep_ignored` has something to write (an ``ignored`` moves the acceptance model the offer is scored by).
 - `sweep_ignored(connection: Any, *, config: Any, today: str, now_iso: str) -> int` ([source](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 620) — Every offer :func:`_sweep_decisions` finds (the next boundary's step): ``ignored`` if the learner saw it and moved on; if they never did, released (:func:`release_never_shown`), since a draw on a background read is no refusal.
 - `typed_checks(record: Mapping[str, Any], lo: str) -> tuple[Any, ...]` ([source](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 651) — A record's checks as the rollouts' typed commitments, when the record carries their sensors (built at ``mvp-0.62`` or later); empty for a record without them, whose checks stay ``(LO, days)`` pairs.
-- `card(candidate: BlockCandidate) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 666) — The offer card a drawn offer's block shows and its decision records (``lesson_offer`` on the block's detail and the decision row): its context and candidates (the acceptance model's replay inputs), the value's sensors.
-- `action_inputs(candidate: BlockCandidate) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 673) — What the value estimator reads for the offer (``objective_inputs.action_for``).
-- `record_shown(repository: Any, *, block_id: str | None, surface: str, session_id: str | None=None, clock: Any=None) -> bool` ([source](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 707) — Write ``offer_shown`` on the offer's block: at most once per block and surface, only on a lesson offer's block that has not ended (an answered offer's card is not an offer any more).
+- `card(candidate: BlockCandidate) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 678) — The offer card a drawn offer's block shows and its decision records (``lesson_offer`` on the block's detail and the decision row): its context and candidates (the acceptance model's replay inputs), the value's sensors.
+- `action_inputs(candidate: BlockCandidate) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 685) — What the value estimator reads for the offer (``objective_inputs.action_for``).
+- `record_shown(repository: Any, *, block_id: str | None, surface: str, session_id: str | None=None, clock: Any=None) -> bool` ([source](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 719) — Write ``offer_shown`` on the offer's block: at most once per block and surface, only on a lesson offer's block that has not ended (an answered offer's card is not an offer any more).
 
 ### Module constants
 
@@ -102,8 +102,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `OFFER_OPEN` ([src/learnloop/daily_plan/lesson_offer.py](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 542)
 - `OFFER_TAKEN` ([src/learnloop/daily_plan/lesson_offer.py](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 543)
 - `OFFER_PASSED` ([src/learnloop/daily_plan/lesson_offer.py](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 544)
-- `SHOWN_EVENT` ([src/learnloop/daily_plan/lesson_offer.py](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 702)
-- `SHOWN_SURFACES` ([src/learnloop/daily_plan/lesson_offer.py](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 704)
+- `SHOWN_EVENT` ([src/learnloop/daily_plan/lesson_offer.py](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 714)
+- `SHOWN_SURFACES` ([src/learnloop/daily_plan/lesson_offer.py](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 716)
 
 ### Explicit exports
 
@@ -159,6 +159,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_record_taken_back(connection: Any, *, why: str, block_id: Any, decision_id: Any, shown_on: Any=None, forced: Sequence[Mapping[str, Any]]=(), superseded_by: Any=None, expired_row: bool | None=None) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 456) — The ``offer_withdrawn`` decision record of an offer taken back or replaced, in the act's own transaction, its parent the offer's own ``plan_block`` record when there is one.
 - `_sweep_decisions(connection: Any, *, today: str) -> list[Mapping[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 596) — Every drawn offer left unanswered whose boundary has passed (its block ended, its plan no longer open, or an earlier day).
 - `_with_sensors(vault: Any, repository: Any, checks: Sequence[Mapping[str, Any]], *, now_iso: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 633) — Each check with its delivery sensors (``check_inputs.check_sensors``), the receipts read once for the offer; receipts that cannot be read credit no check (the point mass at zero), never a guessed rate.
+- `_sensed(record: Mapping[str, Any]) -> list[Mapping[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 669)
+- `_unpriced_generated(check: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/daily_plan/lesson_offer.py), line 673)
 
 ## Who imports or calls it
 
@@ -167,7 +169,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]] — imports `module`; statically calls `end_block`, `offer_standing`, `offers_on`, `record_ignored`, `supersede`, `taken_back_record`, `withdraw`
 - [[Reference/Modules/learnloop/daily_plan/learner_action|learnloop.daily_plan.learner_action]] — imports `module`; statically calls `build`, `offers_on`, `supersede`
-- [[Reference/Modules/learnloop/daily_plan/lesson_suggestion|learnloop.daily_plan.lesson_suggestion]] — imports `end_block`, `module`, `offers_on`; statically calls `end_block`, `never_on_screen`, `offers_on`, `release_never_shown`, `withdrawn`
+- [[Reference/Modules/learnloop/daily_plan/lesson_suggestion|learnloop.daily_plan.lesson_suggestion]] — imports `WITHDRAWN`, `end_block`, `module`, `offers_on`; statically calls `end_block`, `never_on_screen`, `offers_on`, `release_never_shown`, `withdrawn`
 - [[Reference/Modules/learnloop/daily_plan/objective_chooser|learnloop.daily_plan.objective_chooser]] — imports `card`; statically calls `card`
 - [[Reference/Modules/learnloop/daily_plan/objective_inputs|learnloop.daily_plan.objective_inputs]] — imports `action_inputs`; statically calls `action_inputs`
 - [[Reference/Modules/learnloop/daily_plan/policy|learnloop.daily_plan.policy]] — imports `module`; statically calls `Offer`, `build`, `sweep_due`, `sweep_ignored`
@@ -265,6 +267,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_acceptance_posterior_is_moment_matched_to_a_beta`
   - `test_the_duration_sensor_reads_only_intervals_received_by_its_decision`
   - `test_the_lessons_duration_starts_at_the_seed_and_learns_from_active_minutes`
+- [tests/test_teacher_te8a_boundaries.py](../../../../../../tests/test_teacher_te8a_boundaries.py) — direct import
+  - `test_a_reserved_only_offer_prices_no_check_and_keeps_its_delivery_statistics`
 
 ## Modification guidance
 

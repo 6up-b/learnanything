@@ -46,7 +46,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `receipt` — Historical audit/decision receipt. It is preserved and never rebuilt.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/234_teacher_lessons.sql`.
-- **Schema touched by:** `234_teacher_lessons.sql`, `249_ad_lesson_opportunities.sql`.
+- **Schema touched by:** `234_teacher_lessons.sql`, `249_ad_lesson_opportunities.sql`, `282_lesson_partial_receipts.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -84,7 +84,6 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
-- `src/learnloop/daily_plan/check_delivery.py`
 - `src/learnloop/db/stores/lessons.py`
 - `src/learnloop/router_objective/offer_report.py`
 

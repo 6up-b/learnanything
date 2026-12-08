@@ -265,7 +265,11 @@ _config_seen: tuple[Any, str] | None = None
 
 
 def _config_hash(config: Any) -> str:
-    """The config's hash, once per loaded config: a large dump, read at every decision."""
+    """The config's hash, once per loaded config: a large dump, read at every decision.
+
+    Provenance only (ledger H6-2): it hashes the live model's plain dump, so a retired config field moves it at a
+    fixed input, and nothing reads or compares it (``tests/test_config_digests_are_provenance.py``). A reader needs
+    an explicit, pinned view first."""
 
     global _config_seen
     if _config_seen is None or _config_seen[0] is not config:

@@ -158,6 +158,9 @@ _ROLES: tuple[tuple[str, str], ...] = (
     # and a lesson whose record names a reading the withheld material touches is absent (Option B, §14.3).
     ("lesson_checks", DENIED),
     ("lesson_plans", PROTECTED),
+    # Teacher v2 TE8a (spec_teacher_v2 §8.3 D): an open lesson's partial receipt, READING as its final receipt is
+    # (the same rules: by its lesson and its own record's readings); AD reads the nodes its session finished.
+    ("lesson_partial_receipts", PROTECTED),
     ("lesson_receipts", PROTECTED),
     ("lesson_turn_payloads", DENIED),
     ("lesson_turns", DENIED),
@@ -170,6 +173,8 @@ _ROLES: tuple[tuple[str, str], ...] = (
     ("lesson_episodes", DENIED),
     # Teacher TE6 (migration 279): a delayed check's lifecycle, read only by the predicate (see the identity above).
     ("lesson_delayed_checks", PREDICATE),
+    # Teacher v2 TE8a (migration 282): a partial receipt's generated check's screens at serve; AD reads none.
+    ("lesson_delayed_screens", DENIED),
     ("learner_text_gap_reversals", DENIED),
     # Router objective RO2 (§6.3, rung H3 "gaps"): the gaps named from the learner's own text; a row
     # names its attempt, its item and what it matched or made.
@@ -558,6 +563,9 @@ COLUMNS: Mapping[str, Mapping[str, str]] = MappingProxyType({
         values="id version created_at"),
     "lesson_receipts": _table({"lesson_id": "lesson", "receipt_json": "self"},
         values="receipt_version close_reason created_at"),
+    # Teacher v2 TE8a: a partial receipt stands or falls as the final receipt does.
+    "lesson_partial_receipts": _table({"lesson_id": "lesson", "receipt_json": "self"},
+        values="id seq receipt_version session_ended_at algorithm_version created_at"),
     # Curriculum C0b: a scope input may name a passage of a reading (a syllabus page): a READING row;
     # the learner's words are never read as stored.
     "deliverable_scope_inputs": _table({"extraction_id": "extraction", "span_ids_json": "spans@extraction_id"},
@@ -773,6 +781,8 @@ READING = frozenset({
     # Teacher TE3a (rev 5 §14.2): a lesson, its plan and its receipt (a lesson grounded in a reading the
     # withheld material touches is absent, as the reading is: §14.3, Option B).
     "lessons", "lesson_plans", "lesson_receipts",
+    # Teacher v2 TE8a: an open lesson's partial receipt, as its final receipt.
+    "lesson_partial_receipts",
 })
 #: Tables with extraction-like references that are ITEM provenance, not reading: judged by the
 #: withheld material itself, as before (an item's own sources), each with why.

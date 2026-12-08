@@ -15,6 +15,10 @@ the state it came from:
   training cutoff, the model call's prompt and schema where a model forecast).
 * ``forecast_json.distribution``: the forecast as probabilities over named outcomes at the precision the
   producer had, and ``forecast_json.reason`` where no forecast was issued.
+* ``versions_json.snapshot.manifest`` (evidence packets EP2): where a producer's forecast came from a model call
+  whose input was recorded, the reference to that record (``detail_table``, ``detail_id``, a packet record's id
+  where there is one), read back by ``db.stores.packets.as_recorded``. Present only when stated, so a receipt from
+  a producer with no recorded input keeps its bytes.
 
 Evaluation-only metadata: nothing here enters ``inputs_json`` (whose digest may key reuse), the receipt key, the
 binary ``p``, a cache key, a seed or a decision, and building it mints no id. A producer states what only it knows
@@ -79,6 +83,8 @@ class SnapshotParts:
     target_absent: str | None = None
     distribution: Mapping[str, Any] | None = None
     provenance: Mapping[str, Any] = field(default_factory=dict)
+    #: The recorded input of the model call the forecast came from (module docstring), or None.
+    manifest: Mapping[str, Any] | None = None
 
 
 def as_of_status(value: Any, issued: str) -> str:
@@ -203,6 +209,7 @@ def snapshot(receipt: Any, issued: str, recorded_as_of: str) -> dict[str, Any]:
         "target": _target_block(receipt, parts),
         "provenance": _provenance_block(receipt, parts),
         "binding": {"kind": receipt.binding_kind, "censor_reason": receipt.columns.get("censor_reason")},
+        **({"manifest": dict(parts.manifest)} if parts.manifest else {}),
     }
 
 

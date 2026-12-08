@@ -2685,6 +2685,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_well_formed_teach_back_item_is_valid`
 - [tests/test_teacher_from_check.py](../../../../../../tests/test_teacher_from_check.py) — direct import
   - `test_the_stop_reports_its_episode_and_a_real_decision_reads_as_topic_words`
+- [tests/test_teacher_te8a_ad_partial_receipts.py](../../../../../../tests/test_teacher_te8a_ad_partial_receipts.py) — direct import
+  - `test_replay_of_the_recorded_partial_receipts_equals_the_live_and_rebuilt_state`
+- [tests/test_teacher_te8a_boundaries.py](../../../../../../tests/test_teacher_te8a_boundaries.py) — direct import
+  - `test_only_the_desktop_writes_a_partial_receipt`
 - [tests/test_tier1_decider.py](../../../../../../tests/test_tier1_decider.py) — direct import
   - `test_a_cancellation_is_never_a_fallback`
   - `test_a_decider_cancellation_in_misconception_matching_never_reaches_the_llm`

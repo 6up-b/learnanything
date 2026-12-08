@@ -210,12 +210,15 @@ def _run_components(runtime: RouterRuntime, entry: Prefetch, vault: Any, reposit
     def one(name: str) -> None:
         with entry.lock:
             entry.started_components.add(name)
+            # Published as each operation starts, so a timeout's stand-in knows one was started (EP2).
+            operations = entry.operations.setdefault(name, [])
         budget = entry.remaining(runtime.clock())
         call = call_decider if name == DECIDER else call_llm
         try:
             # The LLM's correction asks again only for what this parser refuses (its contract is the parser).
             extra = {"parse": parse[LLM]} if name == LLM else {}
-            result, raw = call(runtime, vault, repository, request, card_hash=card_hash, budget=budget, **extra)
+            result, raw = call(runtime, vault, repository, request, card_hash=card_hash, budget=budget,
+                               operations=operations, **extra)
             if result.status == ANSWERED:
                 try:
                     parsed = parse[name](raw, request)
@@ -357,6 +360,37 @@ def _card_fields(card: _Card) -> dict[str, Any]:
     if card.payload is None:
         return {"card_error": card.error} if card.error else {}
     return {"card_version": card.version, "card_hash": card.card_hash, "card": card.payload}
+
+
+def _packet_inputs(results: Mapping[str, ComponentResult], card: _Card, *, llm_card: Mapping[str, Any] | None = None,
+                   extra: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """What each model call of the decision was shown and which operations the router started for it (evidence
+    packets EP2, ``db.stores.packets.call_inputs``), computed here: after the decision took its answers, before the
+    block's write opens, so no hashing sits ahead of a request or inside the write. ``llm_card``: the action model's
+    own frozen state on the objective block path; ``extra``: what a follow-up's LLM state added to the card (its
+    counts).
+
+    Each call's preparation is guarded whole: a manifest describes the decision and must never change it, so a call
+    whose inputs cannot be prepared (an answer no hash can encode, say) is logged and gets no packet; the chosen
+    outcome and every other record stand."""
+
+    from learnloop.db.stores.packets import call_inputs, policy_card_inputs
+
+    out = {}
+    for name in (DECIDER, LLM):
+        result = results.get(name)
+        if result is None:
+            continue
+        try:
+            shown = card.payload if card.payload is not None else {"error": card.error}
+            own = (policy_card_inputs(llm_card, card=llm_card.get("card"))
+                   if name == LLM and isinstance(llm_card, Mapping) else None)
+            added = ({key: dict(counts) for key, counts in (extra or {}).items() if counts}
+                     if name == LLM else None)
+            out[name] = call_inputs(name, result, card=shown, llm_card=own, extra=added)
+        except Exception as exc:  # noqa: BLE001 - a manifest never changes the decision it describes
+            LOG.warning("router: the %s call's packet inputs were not prepared: %s", name, type(exc).__name__)
+    return {"packet_inputs": out} if out else {}
 
 
 @dataclass
@@ -610,6 +644,8 @@ class RouterChooser:
             cost_usd=round(sum(costs), 8) if costs else 0.0,
             payloads=_payloads(results),
             **_card_fields(card),
+            # What each model call was shown and what reached its transport (evidence packets EP2).
+            **_packet_inputs(results, card),
         )
         if context_vector is not None:
             record["context_vector"] = context_vector
@@ -776,6 +812,8 @@ class RestraintGate:
             cost_usd=round(sum(costs), 8) if costs else 0.0,
             payloads=_payloads(results),
             **_card_fields(card),
+            # What each model call was shown and what reached its transport (evidence packets EP2).
+            **_packet_inputs(results, card),
         )
         why = router_why.FOLLOWUP_WAITS if drawn.chosen == CONTINUE_CURRENT else ""
         return RestraintOutcome(drawn.chosen, drawn.logged_propensity(probe_router_fixes_on(config.algorithms.algorithm_version)), base, why=why)
@@ -959,6 +997,8 @@ class FollowupGate(RestraintGate):
             cost_usd=round(sum(costs), 8) if costs else 0.0,
             payloads=_payloads(results),
             **_card_fields(card),
+            # What each model call was shown and what reached its transport (evidence packets EP2).
+            **_packet_inputs(results, card),
         )
         why = router_why.FOLLOWUP_WAITS if drawn.chosen == CONTINUE_CURRENT else ""
         return RestraintOutcome(drawn.chosen, drawn.logged_propensity(probe_router_fixes_on(config.algorithms.algorithm_version)), base, why=why,

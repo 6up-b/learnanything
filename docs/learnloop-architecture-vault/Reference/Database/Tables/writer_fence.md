@@ -48,7 +48,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `workflow` — Mutable queue, session, lease, or other in-flight workflow state. It is preserved across rebuilds.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/275_writer_fence.sql`.
-- **Schema touched by:** `275_writer_fence.sql`, `276_writer_fence_more_writes.sql`, `279_teacher_te6_delayed_generated.sql`, `280_diagnosis_input_captures.sql`, `281_reveal_verdicts.sql`.
+- **Schema touched by:** `275_writer_fence.sql`, `276_writer_fence_more_writes.sql`, `279_teacher_te6_delayed_generated.sql`, `280_diagnosis_input_captures.sql`, `281_reveal_verdicts.sql`, `282_lesson_partial_receipts.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -101,6 +101,7 @@ None found by exact static reference scan.
 
 - `tests/connection_reuse.py`
 - `tests/helpers.py`
+- `tests/lesson_partial_receipts_migration_helpers.py`
 - `tests/reveal_verdicts_migration_helpers.py`
 - `tests/teacher_te6_migration_helpers.py`
 - `tests/test_architecture.py`
@@ -112,11 +113,12 @@ None found by exact static reference scan.
 - `tests/test_probe_held_release.py`
 - `tests/test_probe_router_episode_owner.py`
 - `tests/test_sidecar_contract.py`
+- `tests/test_teacher_te8a_boundaries.py`
+- `tests/test_teacher_te8a_sidecar_boundaries.py`
 - `tests/test_writer_fence.py`
 - `tests/test_writer_fence_recovery.py`
 - `tests/test_writer_fence_scopes.py`
 - `tests/writer_fence_helpers.py`
-- `tests/writer_fence_migration_helpers.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

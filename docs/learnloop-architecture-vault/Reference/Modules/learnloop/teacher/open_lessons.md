@@ -1,0 +1,151 @@
+---
+title: "learnloop.teacher.open_lessons"
+type: "module-reference"
+status: "current"
+refactor_status: "ACTIVE"
+version: "1.0.0"
+source_path: "src/learnloop/teacher/open_lessons.py"
+source_paths:
+  - "src/learnloop/teacher/open_lessons.py"
+generated: true
+generated_at: "2026-11-02"
+package: "learnloop.teacher"
+layer: "domain"
+concepts:
+  - "Architecture Overview"
+workflows:
+  - "Initialize a Vault"
+  - "Start a Learning Cycle"
+aliases:
+  - "learnloop.teacher.open_lessons module"
+  - "src/learnloop/teacher/open_lessons.py"
+tags:
+  - "docs/module"
+  - "architecture/reference"
+  - "refactor/active"
+  - "layer/domain"
+  - "package/learnloop-teacher"
+---
+
+# `learnloop.teacher.open_lessons`
+
+> [!info] Generated source reference
+> Facts in this note are generated from the Python AST and repository tests, at the commit in [[Reference/_generated|Generated Reference Provenance]]. Purpose and change guidance are conservative inferences from those facts. Regenerate with `.venv/bin/python docs/learnloop-architecture-vault/_scripts/module_generate.py`; do not hand-edit generated sections.
+
+Up: [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] · Root: [[Module Catalog]] · Jump to [[#Public API|API]], [[#Who imports or calls it|callers]], [[#Tests that define behavior|tests]], or [[#Modification guidance|change guidance]].
+
+## Why this module exists
+
+`learnloop.teacher.open_lessons` exists within [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] to own the behavior summarized by its module contract: Teacher v2 TE8a: a lesson left open leaves a partial record at each desktop boundary (spec_teacher_v2 §8.3 D, §7.2 step 1; docs/reviews/teacher-te8a.md).
+
+The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
+
+^module-purpose
+
+## Source facts
+
+| Fact | Value |
+|---|---|
+| Source | [src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py) |
+| Source lines | 138 |
+| Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
+| Architecture layer | `domain` |
+| Refactor status | `ACTIVE` |
+
+## Public API
+
+- `lesson_on(lesson: Mapping[str, Any] | None) -> bool` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 62) — Whether the lesson leaves partial receipts: opened at the open-lessons tag or later, and still open.
+- `may_write(vault: Any, repository: Any, origin: str | None) -> bool` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 70) — Whether a partial receipt may be written now (module docstring): the desktop's origin, at the tag, on a writable repository and outside every other transaction.
+- `last_activity(connection: Any, lesson_id: str) -> tuple[int, str] | None` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 80) — The lesson's last turn's ``seq`` and its last journalled activity (that turn, or the lesson screen's last foreground interval when it ended later), or None (no turn).
+- `write_at_boundary(vault: Any, repository: Any, *, origin: str | None, boundary: str, writer: Callable[..., bool], clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 111) — Write, by ``writer(vault, repository, lesson_id, boundary=..., origin=..., clock=...)`` (``teacher.service.write_partial_receipt``), the partial receipt of every open lesson opened at the tag that landed a node since its last one; returns the lessons written.
+
+### Module constants
+
+- `LOG` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 48)
+- `PARTIAL_RECEIPT_VERSION` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 51)
+- `DESKTOP` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 53)
+- `AT_SESSION_END` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 55)
+- `AT_SESSION_START` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 56)
+- `AT_OPEN` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 57)
+- `AT_NEW_DAY` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 58)
+- `BOUNDARIES` ([src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py), line 59)
+
+### Explicit exports
+
+`__all__` declares:
+
+- `AT_NEW_DAY`
+- `AT_OPEN`
+- `AT_SESSION_END`
+- `AT_SESSION_START`
+- `BOUNDARIES`
+- `DESKTOP`
+- `PARTIAL_RECEIPT_VERSION`
+- `last_activity`
+- `lesson_on`
+- `may_write`
+- `write_at_boundary`
+
+## Internal implementation anchors
+
+- `_stamp(value: Any) -> str | None` ([source](../../../../../../src/learnloop/teacher/open_lessons.py), line 101) — An instant in the ledger's own form (``clock.utc_now_iso``'s), so stamps compare as text in SQL too.
+
+## Who imports or calls it
+
+> [!note] Static evidence boundary
+> “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
+
+- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `lesson_on`, `module`; statically calls `last_activity`, `lesson_on`, `may_write`, `write_at_boundary`
+- [[Reference/Modules/learnloop_sidecar/lesson_boundaries|learnloop_sidecar.lesson_boundaries]] — imports `module`
+
+## Dependencies
+
+### LearnLoop dependencies
+
+- [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `open_lessons_on`; calls `open_lessons_on`
+- [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `parse_utc`; calls `parse_utc`
+
+### Platform and third-party dependencies
+
+- Standard library: `__future__`, `collections`, `logging`, `typing`
+- Third party: none imported directly
+
+## Larger workflow participation
+
+Use this module in context through:
+
+- [[Initialize a Vault]]
+- [[Start a Learning Cycle]]
+
+Static participation evidence comes from [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]], [[Reference/Modules/learnloop_sidecar/lesson_boundaries|learnloop_sidecar.lesson_boundaries]].
+
+The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
+
+## Tests that define behavior
+
+- [tests/teacher_te8a_helpers.py](../../../../../../tests/teacher_te8a_helpers.py) — direct import
+- [tests/test_teacher_te8a_boundaries.py](../../../../../../tests/test_teacher_te8a_boundaries.py) — direct import
+  - `test_a_receipt_while_the_learner_is_still_in_the_lesson_is_harmless`
+  - `test_only_the_desktop_writes_a_partial_receipt`
+- [tests/test_teacher_te8a_open_lessons.py](../../../../../../tests/test_teacher_te8a_open_lessons.py) — direct import
+  - `test_a_boundary_writes_only_when_a_node_landed_since_the_last_receipt`
+  - `test_a_lesson_left_open_writes_one_partial_receipt_with_its_landed_node_and_its_check`
+- [tests/test_teacher_te8a_sidecar_boundaries.py](../../../../../../tests/test_teacher_te8a_sidecar_boundaries.py) — direct import
+  - `test_end_session_returns_its_summary_when_its_boundary_meets_the_fence`
+  - `test_opening_the_vault_completes_when_its_boundary_meets_the_fence`
+  - `test_start_session_returns_its_session_when_its_boundary_meets_the_fence`
+  - `test_the_days_first_plan_returns_its_plan_when_its_boundary_meets_the_fence`
+  - `test_the_hooks_write_for_real_and_a_phones_request_writes_nothing`
+
+## Modification guidance
+
+- Make changes here when the responsibility remains open lessons within learnloop.teacher; otherwise move the behavior to its owning boundary.
+- Run the directly importing tests below, then the architecture/import-linter checks when imports or public ownership change.
+- Treat `__all__` as an intentional compatibility surface and update consumers and documentation when it changes.
+
+### Regeneration and review checklist
+
+1. Modify [src/learnloop/teacher/open_lessons.py](../../../../../../src/learnloop/teacher/open_lessons.py) and its owning tests.
+2. Regenerate [[Module Catalog]] so imports, symbols, source provenance, and test anchors remain current.
+3. Run `.venv/bin/python docs/learnloop-architecture-vault/_scripts/module_validate.py`.
+4. If ownership or workflow behavior changed, update the linked canonical concept or workflow note—not a duplicate explanation here.

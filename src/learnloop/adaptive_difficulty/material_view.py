@@ -185,7 +185,7 @@ _ENTITY_TABLES: dict[str, tuple[str, str]] = {
 }
 #: Teacher TE3a: each lesson table's own record, judged by :meth:`MaterialView._lesson_record_withheld`.
 _LESSON_RECORDS: dict[str, str] = {"lessons": "goal_json", "lesson_plans": "outline_json",
-                                   "lesson_receipts": "receipt_json"}
+                                   "lesson_receipts": "receipt_json", "lesson_partial_receipts": "receipt_json"}
 
 
 def _lesson_exposure(record: Any) -> tuple[set[str], bool, list[Mapping[str, Any]]] | None:
@@ -1908,8 +1908,10 @@ class MaterialView:
             if table == "reader_section_progress":
                 extraction, _sep, _rest = source.partition("/")
                 return self.reading_withheld(extraction)
-            if table == "lesson_receipts":
-                # Teacher TE3a: a lesson node's source is ``<lesson id>/<node id>``; its receipt, by its rule.
+            if table in ("lesson_receipts", "lesson_partial_receipts"):
+                # Teacher TE3a: a lesson node's source is ``<lesson id>/<node id>``; its receipt, by its rule. TE8a: a
+                # node from a partial receipt stands or falls with every partial receipt of its lesson, as a final
+                # receipt's node does with its one receipt (a later session's withheld reading hides the lesson).
                 lesson_id, _sep, _node = source.partition("/")
                 if not _has_table(connection, table):
                     return False

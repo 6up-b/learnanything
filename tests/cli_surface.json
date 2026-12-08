@@ -1014,6 +1014,14 @@
         "required": false,
         "type": "boolean"
       },
+      "--submission-id": {
+        "default": null,
+        "flag": false,
+        "multiple": false,
+        "nargs": 1,
+        "required": false,
+        "type": "text"
+      },
       "--vault": {
         "default": null,
         "flag": false,
@@ -9449,6 +9457,8 @@
       "--scope": {
         "choices": [
           "contract",
+          "layout",
+          "run",
           "structure"
         ],
         "default": null,
@@ -14929,7 +14939,7 @@
     "arguments": [],
     "options": {
       "--to": {
-        "default": "mvp-0.86",
+        "default": "mvp-0.87",
         "flag": false,
         "multiple": false,
         "nargs": 1,

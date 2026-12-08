@@ -131,12 +131,17 @@ class LearnerStateCard:
     card_hash: str
     tokens: int
     truncation: Mapping[str, Any]
+    #: The builder's account of what it was offered and removed, per section (evidence packets EP2,
+    #: ``db.stores.packets.card_inventory``): counts only, never in the card's bytes or its hash.
+    inventory: Mapping[str, Any] = field(default_factory=dict, compare=False)
 
     def payload(self) -> dict[str, Any]:
-        """What the decision stores (``router_decision_payloads``, kind card)."""
+        """What the decision stores (``router_decision_payloads``, kind card: its JSON and text; the inventory rides
+        to the call's packet manifest and is not stored with the card)."""
 
         return {"card_version": self.card_version, "card_hash": self.card_hash, "json": dict(self.json),
-                "text": self.text, "tokens": self.tokens, "truncation": dict(self.truncation)}
+                "text": self.text, "tokens": self.tokens, "truncation": dict(self.truncation),
+                **({"inventory": dict(self.inventory)} if self.inventory else {})}
 
 
 def _successful(entry: Mapping[str, Any]) -> bool:
@@ -580,6 +585,16 @@ def build_card(inputs: CardInputs, *, token_budget: int = DEFAULT_TOKEN_BUDGET) 
                                                    dict(value) if isinstance(value, Mapping) else value)
                                              for key, value in reader.items()}
 
+    # What the builder was offered, per section, before any trim (counts for the call's packet manifest): read from
+    # the inputs it trims, so nothing is copied or hashed while the card is built.
+    offered = {"candidates": inputs.candidates, "open_hypotheses": inputs.open_hypotheses,
+               "unknowns": inputs.unknowns, "self_reports": inputs.self_reports, "recent_work": work,
+               "learning_objects": inputs.learning_objects, "confidence_7d": confidence,
+               "evidence_sections": sections}
+    from learnloop.db.stores.packets import card_inventory, card_sections
+
+    offered_counts = {path: len(rows) for path, rows in card_sections(offered).items()}
+
     def size() -> int:
         card = _assemble(inputs, work, dropped, confidence, confidence_dropped, **shown,
                          evidence_sections=sections)
@@ -659,6 +674,7 @@ def build_card(inputs: CardInputs, *, token_budget: int = DEFAULT_TOKEN_BUDGET) 
         card_hash=digest,
         tokens=estimate_tokens(card) + estimate_tokens(text),
         truncation=dropped,
+        inventory=card_inventory(offered_counts, card, events=dropped),
     )
 
 

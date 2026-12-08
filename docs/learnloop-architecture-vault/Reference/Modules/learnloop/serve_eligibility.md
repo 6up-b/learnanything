@@ -392,6 +392,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_another_reveal_in_the_window_still_holds_the_check`
 - [tests/test_teacher_te6_retry_and_exposure.py](../../../../../tests/test_teacher_te6_retry_and_exposure.py) — direct import
   - `test_a_recorded_exposure_holds_in_the_answers_transaction`
+- [tests/test_teacher_te8a_serve_screen.py](../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
 - [tests/test_ux_phase4_feedback.py](../../../../../tests/test_ux_phase4_feedback.py) — direct import
 
 ## Modification guidance

@@ -181,6 +181,9 @@ class SidecarContext:
     # queue_revision bump failed. A host request on that vault pays it, and only
     # that vault's (request_origin.bump_for_host, Codex review F4, Sol verify V3).
     host_bumps_owed: set[Path] = field(default_factory=set, repr=False)
+    # Teacher v2 TE8a: ``(vault root, local day)`` of this process's last plan build that was a new day's first (a
+    # boundary for open lessons, ``lesson_boundaries``).
+    lessons_reconciled_on: tuple[str, str] | None = field(default=None, repr=False)
     # Why the bound vault is not served, or None. Set when a reload of it is refused below the oldest supported
     # tag or an activation journal is seen beside its database; it holds until a load succeeds, since the vault
     # still cached here is the one the refusal is about (a journal that goes away has changed the database under
@@ -376,6 +379,10 @@ class SidecarContext:
                 self.ingest_jobs.resume_book_preparation()
             except Exception:  # noqa: BLE001 - never block opening the library
                 _LOGGER.warning("could not resume a book's queued preparation", exc_info=True)
+            # Teacher v2 TE8a: the desktop opened the vault, a boundary for its open lessons, once the open is done.
+            from learnloop_sidecar.lesson_boundaries import at_boundary
+
+            at_boundary(self, self.vault, self.repository, "open")
 
     def load_secondary(self, vault_path: str | Path, *, bind_ingest: bool = False) -> None:
         """Attach to a vault another process is primary for, writing nothing while attaching.

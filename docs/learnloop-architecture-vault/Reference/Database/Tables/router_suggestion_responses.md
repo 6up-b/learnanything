@@ -121,6 +121,7 @@ None found by exact static reference scan.
 - `tests/test_teacher_te1b_landing_r2.py`
 - `tests/test_teacher_te1b_migration.py`
 - `tests/test_teacher_te1b_suggestions.py`
+- `tests/test_teacher_te8a_boundaries.py`
 - `tests/test_why_reader.py`
 - `tests/test_why_real_cases.py`
 - `tests/why_real_cases_helpers.py`

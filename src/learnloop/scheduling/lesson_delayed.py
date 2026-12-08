@@ -198,9 +198,21 @@ def state(repository: Any, check: DelayedCheck, *, due: str | None = None, now: 
         answer = answer_after(repository, check.item_id, check.ready_at, until=now, known=known)
         if answer is not None:
             out.update(state=ANSWERED, **answer)
-    if recorded == BEING_WRITTEN and out["due"] and now and past(out["due"], now):
+    if recorded == BEING_WRITTEN and out["due"] and now and past(out["due"], now) \
+            and not waits_for_serve_screen(check):
         out.update(state=MISSING, reason=NOT_WRITTEN_BY_ITS_DATE)
     return out
+
+
+def waits_for_serve_screen(check: DelayedCheck) -> bool:
+    """Teacher v2 TE8a: a question written (admitted) at the open-lessons tag and not screened yet waits for the screen
+    its serve asks for (``scheduling.lesson_delayed_serve``): never ``missing`` for that alone, however late, and never
+    served before it. Below the tag, TE6's reading exactly."""
+
+    from learnloop.algorithm_versions import open_lessons_on
+
+    admitted = check.events.get(ADMITTED)
+    return admitted is not None and open_lessons_on(str(admitted.get("algorithm_version") or ""))
 
 
 def exposure_since(repository: Any, check: DelayedCheck, *, now: str) -> str | None:
@@ -334,5 +346,5 @@ __all__ = [
     "MISSING",
     "NOT_WRITTEN_BY_ITS_DATE", "PURPOSE", "READY", "SERVED", "STATES", "VAULT", "VAULT_ITEM_GONE", "answer_after",
     "check_of", "checks", "current_state", "due_items", "due_now", "lifecycle", "record_exposures",
-    "exposure_since", "past", "serve_refusal", "state", "write_event",
+    "exposure_since", "past", "serve_refusal", "state", "waits_for_serve_screen", "write_event",
 ]

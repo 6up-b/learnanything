@@ -91,10 +91,30 @@ def check_available(vault: Any, repository: Any, learning_object_id: str, *, wit
     """Whether a delayed check could be committed on the LO now: the candidate rule finds an unseen, unrevealed,
     unwithheld, servable question, before any lesson shows anything (no exclusion of a lesson's own items). The
     brief's words (``teacher.te2.delayed_check_words``) and the lesson offer's availability read this one rule.
-    Protection that could not be read withholds every item (``Withheld.available``), so it answers False."""
+    Protection that could not be read withholds every item (``Withheld.available``), so it answers False. From the
+    open-lessons tag an item an unanswered lesson check is committed on is no candidate (:func:`reserved_items`, the
+    allocation's own reservation), so availability never names an item the allocation would refuse."""
 
-    return bool(candidates(vault, repository, learning_object_id, exclude=(), withheld=withheld, attempted=attempted,
-                           revealed=revealed_items(repository, "")))
+    return bool(candidates(vault, repository, learning_object_id, exclude=reserved_items(vault, repository),
+                           withheld=withheld, attempted=attempted, revealed=revealed_items(repository, "")))
+
+
+def reserved_items(vault: Any, repository: Any, *, at: str | None = None) -> frozenset[str]:
+    """Teacher v2 TE8a: every item an unanswered lesson check is committed on, whichever lesson committed it (a final
+    receipt's or a partial receipt's, ``db.stores.lessons.pending_delayed_checks``), as of ``at`` (default now). The
+    allocation, the forecast's reference, availability and the dry minutes never pick one for another check, so two
+    lessons never commit one pending item and one answer never settles two checks. Empty below the open-lessons tag
+    (the candidate rule as before)."""
+
+    from learnloop.algorithm_versions import open_lessons_on
+    from learnloop.clock import utc_now_iso
+    from learnloop.db.stores.lessons import pending_delayed_checks
+
+    if not open_lessons_on(getattr(getattr(vault.config, "algorithms", None), "algorithm_version", None)):
+        return frozenset()
+    with repository.connection() as connection:
+        rows = pending_delayed_checks(connection, at=at or utc_now_iso(), config=vault.config)
+    return frozenset(str(row["item_id"]) for row in rows if row.get("item_id"))
 
 
 def predicted_item_success(vault: Any, repository: Any, item: Any) -> float | None:

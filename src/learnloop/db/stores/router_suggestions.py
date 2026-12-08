@@ -211,6 +211,13 @@ def lesson_exists(connection: sqlite3.Connection, lesson_id: str) -> bool:
     return connection.execute("SELECT 1 FROM lessons WHERE id = ?", (lesson_id,)).fetchone() is not None
 
 
+def lesson_open(connection: sqlite3.Connection, lesson_id: str) -> bool:
+    """Teacher v2 TE8a: the lesson exists and has not closed (a resume card's Start)."""
+
+    return connection.execute("SELECT 1 FROM lessons WHERE id = ? AND closed_at IS NULL",
+                              (lesson_id,)).fetchone() is not None
+
+
 def open_lesson_learning_objects(connection: sqlite3.Connection) -> set[str]:
     """The LOs of every lesson still open."""
 
@@ -220,6 +227,15 @@ def open_lesson_learning_objects(connection: sqlite3.Connection) -> set[str]:
     for (raw,) in connection.execute("SELECT learning_object_ids_json FROM lessons WHERE closed_at IS NULL"):
         out.update(str(lo) for lo in json.loads(raw or "[]"))
     return out
+
+
+def open_lessons(connection: sqlite3.Connection) -> list[tuple[str, list[str]]]:
+    """Teacher v2 TE8a: every lesson still open, oldest first: ``(lesson id, its LOs)``."""
+
+    if connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='lessons'").fetchone() is None:
+        return []
+    return [(str(lesson_id), [str(lo) for lo in json.loads(raw or "[]")]) for lesson_id, raw in connection.execute(
+        "SELECT id, learning_object_ids_json FROM lessons WHERE closed_at IS NULL ORDER BY opened_at, id")]
 
 
 def last_lesson_opened_by_learning_object(connection: sqlite3.Connection) -> dict[str, str]:

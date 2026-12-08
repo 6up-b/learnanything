@@ -72,6 +72,8 @@ REASON_WORDS: Mapping[str, str] = {
     # The owner's decision 4 (Nov 9): any missed cold check since the topic's last lesson, however small (:func:`missed_since`).
     # The words a candidate shows name the miss's date (:func:`reason_words`); these are for a record that carries none.
     "cold_missed": "A check on it wasn't fully right.",
+    # Teacher v2 TE8a: an open lesson, offered to pick up (never as a new one).
+    "resume": "Pick up your lesson where you left it.",
 }
 WHY_LABEL = "Suggested by LearnLoop's planner"
 
@@ -88,6 +90,9 @@ def reason_words(entry: Mapping[str, Any] | LS.Candidate, *, as_of: str | None =
     came after it. A record with no date (none is written without one) reads :data:`REASON_WORDS`'s dateless sentence."""
 
     reason = str(entry.reason if isinstance(entry, LS.Candidate) else entry.get("reason"))
+    if reason == LS.RESUME:
+        title = str((entry.title if isinstance(entry, LS.Candidate) else entry.get("title")) or "").strip()
+        return f"Pick up your lesson on {title} where you left it." if title else REASON_WORDS[LS.RESUME]
     missed_at = entry.missed_at if isinstance(entry, LS.Candidate) else entry.get("missed_at")
     when = _local_day(str(missed_at)) if reason == "cold_missed" and missed_at else None
     if when is None:
@@ -275,7 +280,33 @@ def build_candidates(vault: Any, repository: Any, *, now_iso: str) -> tuple[list
         out.append(LS.Candidate(ref=LS.lesson_ref(lo), learning_object_ids=(lo,), reason=reason,
                                 predicted_success=predicted, title=str(learning_object.title),
                                 band=bands.get(lo) if reason == "below_band" else None, missed_at=missed_at))
-    return out, {key: value for key, value in excluded.items() if value}
+    return [*out, *_resume_candidates(vault, repository, now_iso=now_iso)], {
+        key: value for key, value in excluded.items() if value}
+
+
+def _resume_candidates(vault: Any, repository: Any, *, now_iso: str) -> list[LS.Candidate]:
+    """Teacher v2 TE8a (spec_teacher_v2 §8.3 D): one ``resume`` candidate per open lesson, oldest first, offered to
+    pick up where it was left (its Start reopens that lesson, never a new one), and only for an open lesson: its topics
+    stay out of the new candidates above. Its predicted success is the lesson's first topic's, the topic it opened on
+    (the room to learn, as every candidate's). None below the open-lessons tag (an open lesson's topics are only left
+    out, as before)."""
+
+    from learnloop.algorithm_versions import open_lessons_on
+
+    if not open_lessons_on(vault.config.algorithms.algorithm_version):
+        return []
+    with repository.connection() as connection:
+        lessons = store.open_lessons(connection)
+    out: list[LS.Candidate] = []
+    for lesson_id, los in lessons:
+        known = [lo for lo in los if lo in vault.learning_objects]
+        if not known:
+            continue  # nothing of it is in the vault any more: it can be closed, not picked up
+        out.append(LS.Candidate(ref=LS.resume_ref(lesson_id), learning_object_ids=tuple(known), reason=LS.RESUME,
+                                predicted_success=_predicted(vault, repository, known[0], now_iso),
+                                title=", ".join(str(vault.learning_objects[lo].title) for lo in known),
+                                lesson_id=lesson_id))
+    return out
 
 
 # =============================================================================
@@ -354,7 +385,9 @@ def _sweep_ignored(connection: Any, decisions: Sequence[Mapping[str, Any]], *, c
 
 def _card_entry(entry: Mapping[str, Any], *, as_of: str | None = None) -> dict[str, Any]:
     return {"ref": entry["ref"], "title": entry.get("title") or "", "learning_object_ids": list(entry["learning_object_ids"]),
-            "reason": entry["reason"], "why": reason_words(entry, as_of=as_of)}
+            "reason": entry["reason"], "why": reason_words(entry, as_of=as_of),
+            # TE8a: a resume card names the open lesson its Start picks up (absent on every other card).
+            **({"lesson_id": str(entry["lesson_id"])} if entry.get("lesson_id") else {})}
 
 
 def card_view(connection: Any, decision: Mapping[str, Any] | None) -> dict[str, Any] | None:
@@ -673,18 +706,50 @@ def respond(vault: Any, repository: Any, *, decision_id: str, response: str, can
             if existing["response"] != response or existing["candidate_ref"] != chosen["ref"]:
                 raise SuggestionError("already_answered", "You already answered this suggestion.")
             return _response_view(existing, chosen)
-        lesson_id = f"les_{new_ulid().lower()}" if response in ("accepted", "chose_alternative") else None
+        lesson_id = None
         offer_block = (decision["detail"] or {}).get("block_id") if (decision["detail"] or {}).get("plan_offer") else None
-        store.insert_response(
-            connection, decision_id=decision_id, response=response, candidate_ref=str(chosen["ref"]),
-            learning_object_ids=list(chosen["learning_object_ids"]), responded_at=now_iso, lesson_id=lesson_id,
-            session_id=session_id, detail={"card_hash": decision.get("card_hash"),
-                                           **({"plan_offer": True, "block_id": offer_block} if offer_block else {})})
-        if offer_block:
-            from learnloop.daily_plan.lesson_offer import end_block
+        stale = False
+        if response in ("accepted", "chose_alternative"):
+            # TE8a: a resume card's Start names the open lesson it picks up (the lesson screen then shows that lesson,
+            # ``teacher.service``'s ``lesson_exists``); any other Start reserves a new lesson's id.
+            lesson_id = str(chosen["lesson_id"]) if chosen.get("lesson_id") else f"les_{new_ulid().lower()}"
+            stale = bool(chosen.get("lesson_id")) and not store.lesson_open(connection, lesson_id)
+        if stale:
+            # Closed (or gone) since the card was drawn: the card is taken back in this transaction (an ``expired`` row,
+            # the plan's act, never the learner's answer) and nothing is resumed; the learner is told below.
+            _withdraw_stale_resume(connection, decision, chosen, offer_block, now_iso=now_iso)
+        else:
+            store.insert_response(
+                connection, decision_id=decision_id, response=response, candidate_ref=str(chosen["ref"]),
+                learning_object_ids=list(chosen["learning_object_ids"]), responded_at=now_iso, lesson_id=lesson_id,
+                session_id=session_id, detail={"card_hash": decision.get("card_hash"),
+                                               **({"plan_offer": True, "block_id": offer_block} if offer_block else {})})
+            if offer_block:
+                from learnloop.daily_plan.lesson_offer import end_block
 
-            end_block(connection, offer_block, response, at=now_iso)
-        return _response_view(store.response_for(connection, decision_id), chosen)
+                end_block(connection, offer_block, response, at=now_iso)
+            return _response_view(store.response_for(connection, decision_id), chosen)
+    raise SuggestionError("not_found", "That lesson is already finished, so there is nothing to pick up.")
+
+
+#: TE8a: why a resume card was taken back at its Start (its lesson had closed since the card was drawn).
+RESUME_LESSON_CLOSED = "resume_lesson_closed"
+
+
+def _withdraw_stale_resume(connection: Any, decision: Mapping[str, Any], chosen: Mapping[str, Any],
+                           offer_block: str | None, *, now_iso: str) -> None:
+    """TE8a: a resume card whose lesson is no longer open, taken back: an ``expired`` row naming why (never read as the
+    learner's answer by the acceptance model or the decline recovery), and an offer's block ended ``withdrawn``."""
+
+    store.insert_response(
+        connection, decision_id=str(decision["id"]), response="expired", candidate_ref=str(chosen.get("ref") or ""),
+        learning_object_ids=list(chosen.get("learning_object_ids") or []), responded_at=now_iso,
+        detail={"reason": RESUME_LESSON_CLOSED, "lesson_id": chosen.get("lesson_id"),
+                **({"plan_offer": True, "block_id": offer_block} if offer_block else {})})
+    if offer_block:
+        from learnloop.daily_plan.lesson_offer import WITHDRAWN, end_block
+
+        end_block(connection, offer_block, WITHDRAWN, at=now_iso, reason=RESUME_LESSON_CLOSED)
 
 
 def offer_card_view(block: Any) -> dict[str, Any]:

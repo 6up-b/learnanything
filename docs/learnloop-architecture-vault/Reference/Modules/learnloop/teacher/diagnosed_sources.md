@@ -122,7 +122,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/teacher/brief|learnloop.teacher.brief]] — imports `OVER_BUDGET`, `TOPIC_FILLS_BUDGET`, `module`; statically calls `follow`
-- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `consumed_preference`
+- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `book`, `consumed_preference`, `displayed_texts`, `minted`, `screen_inputs`, `stored_turn`, `taught`, `turn_texts`
 
 ## Dependencies
 

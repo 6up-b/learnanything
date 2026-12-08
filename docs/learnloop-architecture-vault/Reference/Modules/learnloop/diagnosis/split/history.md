@@ -178,7 +178,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/diagnosis/split/diagnoser|learnloop.diagnosis.split.diagnoser]] — imports `HistoryStore`
 - [[Reference/Modules/learnloop/diagnosis/split/live|learnloop.diagnosis.split.live]] — imports `VaultHistoryStore`; statically calls `VaultHistoryStore`
 - [[Reference/Modules/learnloop/diagnosis/split/retrieval|learnloop.diagnosis.split.retrieval]] — imports `HistoryAttempt`, `RegistryRecord`
-- [[Reference/Modules/learnloop/diagnosis/split/snapshot|learnloop.diagnosis.split.snapshot]] — imports `AttemptRef`, `HistoryAttempt`, `HistoryStore`, `HypothesisRecord`, `RegistryRecord`, `RepairRecord`
+- [[Reference/Modules/learnloop/diagnosis/split/snapshot|learnloop.diagnosis.split.snapshot]] — imports `AttemptRef`, `HistoryAttempt`, `HistoryStore`, `RegistryRecord`, `RepairRecord`
 - [[Reference/Modules/learnloop/diagnosis/split/validation|learnloop.diagnosis.split.validation]] — imports `HistoryAttempt`, `HistoryStore`
 - [[Reference/Modules/learnloop/field/probability_states|learnloop.field.probability_states]] — imports `AttemptRef`, `HistoryAttempt`, `HypothesisRecord`, `VaultHistoryStore`, `learning_object_neighborhood`; statically calls `AttemptRef`, `VaultHistoryStore`, `learning_object_neighborhood`
 
@@ -224,6 +224,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/learner_blindness_relax_helpers.py](../../../../../../../tests/learner_blindness_relax_helpers.py) — direct import
 - [tests/test_attempt_predicate_characterization.py](../../../../../../../tests/test_attempt_predicate_characterization.py) — direct import
 - [tests/test_chatgpt_plan_workspace.py](../../../../../../../tests/test_chatgpt_plan_workspace.py) — direct import
+- [tests/test_claim_cards.py](../../../../../../../tests/test_claim_cards.py) — direct import
+  - `test_since_lists_later_work_on_the_skill_including_after_the_last_rebuild`
+- [tests/test_claim_renderings.py](../../../../../../../tests/test_claim_renderings.py) — direct import
+  - `test_the_diagnoser_context_keeps_its_bytes_and_hash`
+  - `test_the_diagnoser_snapshot_export_keeps_its_bytes`
 - [tests/test_diagnosis_context.py](../../../../../../../tests/test_diagnosis_context.py) — direct import
   - `test_a_stored_grade_without_criterion_rows_is_still_a_non_pass`
   - `test_assembly_and_hash_are_deterministic`

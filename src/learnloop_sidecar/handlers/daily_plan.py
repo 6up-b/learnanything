@@ -435,7 +435,22 @@ def get_daily_plan(ctx: SidecarContext, params: PlanSessionInput) -> dict[str, A
     view["next_practice"] = next_practice_or_none(vault, repository, clock=env.clock)
     _schedule_ad(ctx, env, step=None)
     _schedule_prefetch(ctx, env)
-    return versioned(view)
+    response = versioned(view)
+    _lessons_on_new_day(ctx, vault, repository, env)
+    return response
+
+
+def _lessons_on_new_day(ctx: SidecarContext, vault: Any, repository: Any, env: PlanEnv) -> None:
+    """Teacher v2 TE8a: this process's first plan build of a local day on this vault is a boundary for the open
+    lessons (``lesson_boundaries``), after the response is built."""
+
+    from learnloop_sidecar.lesson_boundaries import at_boundary
+
+    day = (str(vault.root), str(env.today()))
+    if ctx.request_origin is not None or _secondary(ctx) or ctx.lessons_reconciled_on == day:
+        return
+    ctx.lessons_reconciled_on = day
+    at_boundary(ctx, vault, repository, "new_day", clock=env.clock)
 
 
 def _schedule_prefetch(ctx: SidecarContext, env: PlanEnv) -> None:

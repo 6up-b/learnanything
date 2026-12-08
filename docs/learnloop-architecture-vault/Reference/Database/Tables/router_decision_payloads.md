@@ -20,9 +20,9 @@ source_paths:
   - "src/learnloop/config/schema.py"
   - "src/learnloop/daily_plan/router_reader.py"
   - "src/learnloop/daily_plan/router_retrieval.py"
+  - "src/learnloop/db/stores/packets.py"
   - "src/learnloop/db/stores/router.py"
   - "src/learnloop/followup_run/decision_view.py"
-  - "src/learnloop/router/card.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -103,9 +103,13 @@ None found by exact static reference scan.
 ## Tests that define behavior
 
 - `tests/instruct_handoff_ih0_helpers.py`
+- `tests/packet_route_helpers.py`
 - `tests/router_card_helpers.py`
 - `tests/router_mixture_helpers.py`
 - `tests/test_data_capture_a5_not_ready_floor.py`
+- `tests/test_ep2_packet_claims.py`
+- `tests/test_ep2_packet_manifests.py`
+- `tests/test_ep2_route_requests.py`
 - `tests/test_router_card.py`
 - `tests/test_router_r2a_serving.py`
 - `tests/test_teacher_te1b_migration.py`

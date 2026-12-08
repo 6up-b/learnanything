@@ -20,9 +20,9 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/db/stores/input_captures.py"
   - "src/learnloop/db/stores/legacy_captures.py"
+  - "src/learnloop/db/stores/packets.py"
   - "src/learnloop/db/stores/write_provenance.py"
   - "src/learnloop/db/writer_fence.py"
-  - "src/learnloop/ops/doctor.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -122,6 +122,7 @@ None found by exact static reference scan.
 - `tests/test_capture_copies.py`
 - `tests/test_capture_payload_states.py`
 - `tests/test_capture_tag_activation.py`
+- `tests/test_ep2_packet_manifests.py`
 - `tests/test_gap_drafter_capture.py`
 - `tests/test_gap_reader_capture.py`
 - `tests/test_grading_capture.py`
@@ -135,7 +136,6 @@ None found by exact static reference scan.
 - `tests/test_offline_grading_capture.py`
 - `tests/test_reader_formative_texts.py`
 - `tests/test_regrade_paid_recovery.py`
-- `tests/test_rejected_grade_retry.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

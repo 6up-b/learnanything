@@ -650,17 +650,29 @@ def _with_sensors(vault: Any, repository: Any, checks: Sequence[Mapping[str, Any
 
 def typed_checks(record: Mapping[str, Any], lo: str) -> tuple[Any, ...]:
     """A record's checks as the rollouts' typed commitments, when the record carries their sensors (built at
-    ``mvp-0.62`` or later); empty for a record without them, whose checks stay ``(LO, days)`` pairs."""
+    ``mvp-0.62`` or later); empty for a record without them, whose checks stay ``(LO, days)`` pairs. From the
+    open-lessons tag a check whose record says it would be generated, and generated checks unpriced (no vault item
+    can be allocated, ``check_inputs.check_sensors``), is priced at nothing: it is left out here, while its recorded
+    delivery statistics stay on the record."""
 
     from learnloop.router_objective.types import CheckCommitment
 
-    checks = [check for check in record.get("checks") or () if isinstance(check, Mapping) and "delivery" in check]
+    checks = [check for check in _sensed(record) if not _unpriced_generated(check)]
     return tuple(CheckCommitment(lo=str(check.get("lo") or lo), days=float(check.get("days") or 0.0),
                                  minutes=float((check.get("minutes") or {}).get("minutes") or 0.0),
                                  delivery=(float(check["delivery"]["alpha"]), float(check["delivery"]["beta"])),
                                  key=str(check["key"]), purpose=str(check.get("purpose") or "retention"),
                                  group=str(check["group"]))
                  for check in checks)
+
+
+def _sensed(record: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    return [check for check in record.get("checks") or () if isinstance(check, Mapping) and "delivery" in check]
+
+
+def _unpriced_generated(check: Mapping[str, Any]) -> bool:
+    generated = check.get("generated") or {}
+    return bool(generated.get("would_generate")) and generated.get("priced") is False
 
 
 def card(candidate: BlockCandidate) -> dict[str, Any]:
@@ -679,7 +691,7 @@ def action_inputs(candidate: BlockCandidate) -> dict[str, Any]:
     p_accept = record.get("p_accept") or {}
     beta = p_accept.get("beta") or [1.0, 1.0]
     typed = typed_checks(record, lo)
-    if typed:
+    if typed or _sensed(record):
         # A record with its checks' sensors (mvp-0.62 or later): the checks are typed, and none is also untyped.
         return {"lo": lo, "minutes": float(duration.get("median_minutes") or candidate.est_minutes),
                 "log_sd": float(duration.get("log_sd") or 0.0),

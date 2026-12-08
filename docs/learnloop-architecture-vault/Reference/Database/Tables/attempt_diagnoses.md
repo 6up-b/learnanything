@@ -20,9 +20,9 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/db/stores/diagnoses.py"
   - "src/learnloop/db/stores/legacy_captures.py"
+  - "src/learnloop/db/stores/packets.py"
   - "src/learnloop/db/stores/recurrence.py"
   - "src/learnloop/db/stores/write_provenance.py"
-  - "src/learnloop/db/writer_fence.py"
   - "src/learnloop/attempts/attempts.py"
   - "src/learnloop/attempts/coldness_receipt.py"
   - "src/learnloop/cli/app.py"
@@ -160,6 +160,7 @@ Database triggers:
 
 ## Tests that define behavior
 
+- `tests/claim_card_helpers.py`
 - `tests/help_outcomes_helpers.py`
 - `tests/input_capture_migration_helpers.py`
 - `tests/test_ad_surprise_kl_script.py`
@@ -179,7 +180,6 @@ Database triggers:
 - `tests/test_offline_policy_readiness_script.py`
 - `tests/test_sg_slip_vs_gap.py`
 - `tests/test_split_diagnosis_capture.py`
-- `tests/test_workbench_step_graph.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

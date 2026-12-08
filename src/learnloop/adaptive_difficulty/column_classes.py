@@ -416,6 +416,14 @@ _CLASSES: dict[str, tuple[str, str]] = {
     "lesson_receipts": (
         "lesson_id receipt_version close_reason created_at",
         "receipt_json"),
+    # Teacher v2 TE8a: an open lesson's partial receipt (its record is content, as the final receipt's).
+    "lesson_partial_receipts": (
+        "id lesson_id seq receipt_version session_ended_at algorithm_version created_at",
+        "receipt_json"),
+    # Teacher v2 TE8a: a partial receipt's generated check's screens at serve (their receipt is content, in doubt).
+    "lesson_delayed_screens": (
+        "id lesson_id node_id purpose item_id turn_seq verdict algorithm_version created_at",
+        "screen_json"),
     "lesson_turn_payloads": (
         "turn_id lesson_id created_at",
         "payload_json"),

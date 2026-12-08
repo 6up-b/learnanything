@@ -11,6 +11,10 @@ run. FG1's output checks admit it (``admission.gated_item``: an ordinary mode an
 sealed (``db.stores.lesson_delayed_sealed``), never published as a practice item: its serve step publishes it when
 the check is served. When the lesson has closed, the teacher's screen runs at once.
 
+Teacher v2 TE8a: a check a partial receipt committed is screened only when it is served. The job writes its question
+and stops; on or after the check's date the serving build queues the job again (``scheduling.lesson_delayed_serve``),
+and it screens the question against the lesson's journal as it stands, in one transaction.
+
 While the plan route is down (no ready client, or only a metered one) or protection cannot be read, nothing is sent:
 the job is parked (:class:`Parked`) and tried again later, until the check's date, without spending a run.
 """
@@ -130,7 +134,8 @@ def _exposure(vault: Any, receipt: Any) -> Any:
     """The closed lesson's screen inputs, as its close kept them on the receipt (never re-read from its journal)."""
 
     inputs = (receipt or {}).get("delayed_screen") or {}
-    return DG.exposure_of(vault, inputs.get("texts") or (), inputs.get("minted") or (), inputs.get("shown") or ())
+    return DG.exposure_of(vault, inputs.get("texts") or (), inputs.get("minted") or (), inputs.get("shown") or (),
+                          unrecoverable=inputs.get("unrecoverable") or ())
 
 
 def _closed_entry(repository: Any, lesson_id: str, node_id: str) -> tuple[Any, dict[str, Any] | None]:
@@ -156,9 +161,14 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
         return
     lesson_id, node_id, _purpose = key
     check = DG.check_of(repository, lesson_id, node_id)
+    partial = DG.partial_commitment(repository, lesson_id, node_id)
+    if check is not None and partial is not None and check.item_id:
+        # Teacher v2 TE8a: written, and committed by a partial receipt: screened only when it is served.
+        _screen_at_serve(vault, repository, check, partial, clock=clock)
+        return
     if check is None or check.recorded_state()[0] != DG.BEING_WRITTEN:
         return
-    entry_receipt, entry = _closed_entry(repository, lesson_id, node_id)
+    entry_receipt, entry = _closed_entry(repository, lesson_id, node_id) if partial is None else (None, partial)
     due = str(entry["due"]) if entry and entry.get("due") else None
     now = utc_now_iso(clock)
     if due is not None and DG.past(due, now):
@@ -238,12 +248,33 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
                                "instance_gate": "passed", "never_before_seen": "passed", "reserved_check": "passed",
                                "sealed": True},
                        clock=clock)
-        entry_receipt, entry = _closed_entry(repository, lesson_id, node_id)
+        # TE8a: a check a partial receipt committed (read in this transaction too) is not screened when written.
+        entry_receipt, entry = ((None, None) if DG.partial_commitment(repository, lesson_id, node_id) is not None
+                                else _closed_entry(repository, lesson_id, node_id))
     if entry is not None:
         check = DG.check_of(repository, lesson_id, node_id)
         assert check is not None
         DG.screen_and_commit(vault, repository, check, exposure=_exposure(vault, entry_receipt),
                              due=str(entry.get("due") or ""), dated_by=entry.get("dated_by"), clock=clock)
+
+
+def _screen_at_serve(vault: Any, repository: Any, check: Any, entry: Mapping[str, Any], *,
+                     clock: Clock | None) -> None:
+    """Teacher v2 TE8a: on or after its date (the serving build queued this run), the check a partial receipt committed
+    is screened against its lesson's whole journal as it stands, in one write transaction: no turn is appended between
+    the read and the verdict, which is recorded with that turn (``delayed_generated.screen_at_serve``). It never
+    publishes: the serving build does. Before its date nothing happens. It needs no receipt or boundary: the journal
+    alone decides, so a run always finishes."""
+
+    from learnloop.teacher.displays import screen_exposure
+
+    due = str(entry.get("due") or "")
+    if not due or due[:10] > utc_now_iso(clock)[:10]:
+        return
+    with repository.atomic():
+        exposure, turn = screen_exposure(vault, repository, check.lesson_id)
+        DG.screen_at_serve(vault, repository, check, exposure=exposure, turn=turn, due=due,
+                           dated_by=entry.get("dated_by"), clock=clock)
 
 
 def _server_named(checked: Any, job_id: str) -> Any:

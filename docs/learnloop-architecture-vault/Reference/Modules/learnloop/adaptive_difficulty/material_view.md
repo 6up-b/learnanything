@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/material_view.py](../../../../../../src/learnloop/adaptive_difficulty/material_view.py) |
-| Source lines | 2005 |
+| Source lines | 2007 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -156,10 +156,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `open_questions(self, connection: Any, extraction_id: str, section_id: str) -> list[dict[str, Any]]` (line 1871; public) — A section's produced, unanswered, undismissed Reader questions that are not withheld.
   - `reading_opportunities(self, connection: Any, *, learning_object_ids: Sequence[str] | None=None) -> list[dict[str, Any]]` (line 1878; public) — ``ad_reading_opportunities`` receipts of the current epoch, revalidated now (Codex verify F20): a receipt whose source is withheld is invisible.
   - `_opportunity_withheld(self, connection: Any, row: Mapping[str, Any]) -> bool` (line 1900; internal) — Resolve a receipt's source again against the current predicate: the source row, by its own table's rule.
-- `material_view(vault: Any, repository: Any, protected: Any=None) -> MaterialView` ([source](../../../../../../src/learnloop/adaptive_difficulty/material_view.py), line 1956) — The open operation's view (the AD23 redesign): ``protected`` None returns the view of the operation open in this context (:mod:`~learnloop.adaptive_difficulty.operation`); outside an operation that is an error, so no AD reader computes a fresh, unguarded view by accident.
-- `current_view() -> MaterialView` ([source](../../../../../../src/learnloop/adaptive_difficulty/material_view.py), line 1975) — The view of the operation open in this context (an error outside one).
-- `detached_view(vault: Any, repository: Any, protected: Any=None) -> MaterialView` ([source](../../../../../../src/learnloop/adaptive_difficulty/material_view.py), line 1981) — A view computed here, outside any operation's guard: for the operation itself, the egress guards (which re-read protection afresh by design) and the incumbent's generation boundary (E1).
-- `closes_window(attempt: Mapping[str, Any], ledger_entry: Mapping[str, Any] | None) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/material_view.py), line 1994) — Whether a visible attempt closes its LO's reading windows (§5.6): graded (its ledger entry has evidence), and neither a skip nor a self-report (D8).
+- `material_view(vault: Any, repository: Any, protected: Any=None) -> MaterialView` ([source](../../../../../../src/learnloop/adaptive_difficulty/material_view.py), line 1958) — The open operation's view (the AD23 redesign): ``protected`` None returns the view of the operation open in this context (:mod:`~learnloop.adaptive_difficulty.operation`); outside an operation that is an error, so no AD reader computes a fresh, unguarded view by accident.
+- `current_view() -> MaterialView` ([source](../../../../../../src/learnloop/adaptive_difficulty/material_view.py), line 1977) — The view of the operation open in this context (an error outside one).
+- `detached_view(vault: Any, repository: Any, protected: Any=None) -> MaterialView` ([source](../../../../../../src/learnloop/adaptive_difficulty/material_view.py), line 1983) — A view computed here, outside any operation's guard: for the operation itself, the egress guards (which re-read protection afresh by design) and the incumbent's generation boundary (E1).
+- `closes_window(attempt: Mapping[str, Any], ledger_entry: Mapping[str, Any] | None) -> bool` ([source](../../../../../../src/learnloop/adaptive_difficulty/material_view.py), line 1996) — Whether a visible attempt closes its LO's reading windows (§5.6): graded (its ledger entry has evidence), and neither a skip nor a self-report (D8).
 
 ### Module constants
 
@@ -200,8 +200,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_value(row: Mapping[str, Any], column: str) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/material_view.py), line 161) — A column's value in a raw row, or in a store's decoded row (``x_json`` decoded as ``x``).
 - `_lesson_exposure(record: Any) -> tuple[set[str], bool, list[Mapping[str, Any]]] | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/material_view.py), line 191) — Teacher TE3a (Codex review F1): a lesson receipt's ``exposure`` as ``(the vault items it showed or revealed, whether the receipt cannot be judged, the frozen identities of the revisions it exposed)``; None for a record with no exposure (a goal, an outline).
 - `_spans(raw: Any) -> list[str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/material_view.py), line 233)
-- `_in_rules(method: Any) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/material_view.py), line 1931) — Run a view reader in the rules' read scope (the AD guard lets the rules read protected tables; their SQL carries the rules marker), through the scope's codec: a failure inside it leaves as a ``ViewFailure`` of its kind and type only (the final round).
-- `_wrap_readers(cls: type) -> None` ([source](../../../../../../src/learnloop/adaptive_difficulty/material_view.py), line 1947)
+- `_in_rules(method: Any) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/material_view.py), line 1933) — Run a view reader in the rules' read scope (the AD guard lets the rules read protected tables; their SQL carries the rules marker), through the scope's codec: a failure inside it leaves as a ``ViewFailure`` of its kind and type only (the final round).
+- `_wrap_readers(cls: type) -> None` ([source](../../../../../../src/learnloop/adaptive_difficulty/material_view.py), line 1949)
 
 ## Who imports or calls it
 

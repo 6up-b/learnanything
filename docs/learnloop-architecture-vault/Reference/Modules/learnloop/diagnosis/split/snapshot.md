@@ -54,18 +54,18 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `class SnapshotManifest` ([source](../../../../../../../src/learnloop/diagnosis/split/snapshot.py), line 47)
-  - `file_count(self) -> int` (line 59; public)
-  - `as_receipt(self) -> dict[str, Any]` (line 62; public)
-  - `as_context_note(self) -> dict[str, Any]` (line 71; public) — What the inline context says about the workspace (no learner text).
-- `render_attempt(attempt: HistoryAttempt, title: str) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/snapshot.py), line 102)
+- `class SnapshotManifest` ([source](../../../../../../../src/learnloop/diagnosis/split/snapshot.py), line 46)
+  - `file_count(self) -> int` (line 58; public)
+  - `as_receipt(self) -> dict[str, Any]` (line 61; public)
+  - `as_context_note(self) -> dict[str, Any]` (line 70; public) — What the inline context says about the workspace (no learner text).
+- `render_attempt(attempt: HistoryAttempt, title: str) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/snapshot.py), line 101)
 - `export_snapshot(vault: LoadedVault, store: HistoryStore, before: AttemptRef, destination: Path) -> SnapshotManifest` ([source](../../../../../../../src/learnloop/diagnosis/split/snapshot.py), line 240) — Write the as-of export into an empty ``destination`` directory.
 - `snapshot_workspace(vault: LoadedVault, store: HistoryStore, before: AttemptRef, *, parent: Path | None=None) -> Iterator[SnapshotManifest]` ([source](../../../../../../../src/learnloop/diagnosis/split/snapshot.py), line 358) — A fresh export that is always deleted, on success or failure.
 
 ### Module constants
 
-- `SNAPSHOT_EXPORT_VERSION` ([src/learnloop/diagnosis/split/snapshot.py](../../../../../../../src/learnloop/diagnosis/split/snapshot.py), line 38)
-- `_UNSAFE` ([src/learnloop/diagnosis/split/snapshot.py](../../../../../../../src/learnloop/diagnosis/split/snapshot.py), line 39)
+- `SNAPSHOT_EXPORT_VERSION` ([src/learnloop/diagnosis/split/snapshot.py](../../../../../../../src/learnloop/diagnosis/split/snapshot.py), line 37)
+- `_UNSAFE` ([src/learnloop/diagnosis/split/snapshot.py](../../../../../../../src/learnloop/diagnosis/split/snapshot.py), line 38)
 
 ### Explicit exports
 
@@ -79,9 +79,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_safe(value: str) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/snapshot.py), line 42)
-- `_bullets(rows: list[tuple[str, Any]]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/snapshot.py), line 91)
-- `_render_hypothesis(record: HypothesisRecord) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/snapshot.py), line 152)
+- `_safe(value: str) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/snapshot.py), line 41)
+- `_bullets(rows: list[tuple[str, Any]]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/snapshot.py), line 90)
+- `_render_hypothesis(claim: Any) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/snapshot.py), line 151)
 - `_render_registry(record: RegistryRecord) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/snapshot.py), line 178)
 - `_render_repairs(facet: str, records: list[RepairRecord]) -> str` ([source](../../../../../../../src/learnloop/diagnosis/split/snapshot.py), line 201)
 - `_render_graph(vault: LoadedVault) -> tuple[str, set[str]]` ([source](../../../../../../../src/learnloop/diagnosis/split/snapshot.py), line 213)
@@ -98,8 +98,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/diagnosis/split/context|learnloop.diagnosis.split.context]] — imports `KnownIds`; calls `KnownIds`
-- [[Reference/Modules/learnloop/diagnosis/split/history|learnloop.diagnosis.split.history]] — imports `AttemptRef`, `HistoryAttempt`, `HistoryStore`, `HypothesisRecord`, `RegistryRecord`, `RepairRecord`
+- [[Reference/Modules/learnloop/diagnosis/split/context|learnloop.diagnosis.split.context]] — imports `KnownIds`, `hypothesis_claims`; calls `KnownIds`, `hypothesis_claims`
+- [[Reference/Modules/learnloop/diagnosis/split/history|learnloop.diagnosis.split.history]] — imports `AttemptRef`, `HistoryAttempt`, `HistoryStore`, `RegistryRecord`, `RepairRecord`
 - [[Reference/Modules/learnloop/diagnosis/split/provenance|learnloop.diagnosis.split.provenance]] — imports `DiagnosisReads`, `SnapshotEntries`, `attempt_read`, `freeze_entries`, `hypothesis_read`, `registry_read`, `repair_read`, `shown_titles`; calls `DiagnosisReads`, `SnapshotEntries`, `attempt_read`, `freeze_entries`, `hypothesis_read`, `registry_read`, `repair_read`, `shown_titles`
 - [[Reference/Modules/learnloop/followup_serve/marks|learnloop.followup_serve.marks]] — imports `opinion_block`; calls `opinion_block`
 - [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `LoadedVault`, `learning_object_facet_union`; calls `learning_object_facet_union`
@@ -124,6 +124,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/test_chatgpt_plan_workspace.py](../../../../../../../tests/test_chatgpt_plan_workspace.py) — direct import
   - `test_served_paths_map_to_export_entries_under_input_provenance`
+- [tests/test_claim_renderings.py](../../../../../../../tests/test_claim_renderings.py) — direct import
+  - `test_the_diagnoser_snapshot_export_keeps_its_bytes`
 - [tests/test_diagnosis_history_modes.py](../../../../../../../tests/test_diagnosis_history_modes.py) — direct import
   - `test_snapshot_export_is_as_of_and_stripped`
   - `test_snapshot_workspace_is_deleted_on_success_and_on_failure`

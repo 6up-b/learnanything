@@ -325,6 +325,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_vault_without_a_generated_answer_writes_no_offset_row`
   - `test_below_the_tag_a_generated_answer_moves_nothing`
   - `test_the_live_rows_are_what_a_rebuild_writes_and_a_rebuild_writes_no_ledger_row`
+- [tests/test_teacher_te8a_open_lessons.py](../../../../../../tests/test_teacher_te8a_open_lessons.py) — direct import
+  - `test_the_lesson_weight_fit_resolves_each_forecast_once_after_resuming_and_finishing`
 
 ## Modification guidance
 

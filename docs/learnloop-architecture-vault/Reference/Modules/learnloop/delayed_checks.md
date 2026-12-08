@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/delayed_checks.py](../../../../../src/learnloop/delayed_checks.py) |
-| Source lines | 194 |
+| Source lines | 214 |
 | Owning package | [[Reference/Modules/learnloop/_package|learnloop]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -59,10 +59,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `lineage(item: Any) -> set[str]` ([source](../../../../../src/learnloop/delayed_checks.py), line 45) — The structural kin an item declares: its family, its contrast pair, its shared stimulus and the source exercise it presents (any shared key makes two items the same material).
 - `candidates(vault: Any, repository: Any, learning_object_id: str, *, exclude: Iterable[str], withheld: Any, attempted: set[str], revealed: set[str], excluded_lineage: set[str] | frozenset[str]=frozenset()) -> list[Any]` ([source](../../../../../src/learnloop/delayed_checks.py), line 63) — The candidate rule (§13 step 1) for one LO, in id order.
 - `check_available(vault: Any, repository: Any, learning_object_id: str, *, withheld: Any, attempted: set[str]) -> bool` ([source](../../../../../src/learnloop/delayed_checks.py), line 89) — Whether a delayed check could be committed on the LO now: the candidate rule finds an unseen, unrevealed, unwithheld, servable question, before any lesson shows anything (no exclusion of a lesson's own items).
-- `predicted_item_success(vault: Any, repository: Any, item: Any) -> float | None` ([source](../../../../../src/learnloop/delayed_checks.py), line 100) — The active predictor's predicted unassisted success on this item: the LO's mastery (its first update's prior when it has no evidence yet) through the item's own IRT parameters.
-- `seed_for(seed_key: str) -> str` ([source](../../../../../src/learnloop/delayed_checks.py), line 134) — The seed of a tie's draw: a function of the decision the pick serves (``seed_key``, a persisted id), never of the candidates or the run, and recorded on the pick's receipt with the draw it gives.
-- `pick_with_receipt(vault: Any, repository: Any, items: Sequence[Any], *, seed_key: str='') -> tuple[Any | None, dict[str, Any]]` ([source](../../../../../src/learnloop/delayed_checks.py), line 141) — The candidate pitched nearest the band's middle by its own prediction, and what was decided.
-- `due_days(vault: Any, repository: Any, *, purpose: str, lesson_item_ids: Sequence[str]) -> tuple[float, str]` ([source](../../../../../src/learnloop/delayed_checks.py), line 171) — Days until the check is due, and how they were set (``retrievability`` or ``fallback``).
+- `reserved_items(vault: Any, repository: Any, *, at: str | None=None) -> frozenset[str]` ([source](../../../../../src/learnloop/delayed_checks.py), line 102) — Teacher v2 TE8a: every item an unanswered lesson check is committed on, whichever lesson committed it (a final receipt's or a partial receipt's, ``db.stores.lessons.pending_delayed_checks``), as of ``at`` (default now).
+- `predicted_item_success(vault: Any, repository: Any, item: Any) -> float | None` ([source](../../../../../src/learnloop/delayed_checks.py), line 120) — The active predictor's predicted unassisted success on this item: the LO's mastery (its first update's prior when it has no evidence yet) through the item's own IRT parameters.
+- `seed_for(seed_key: str) -> str` ([source](../../../../../src/learnloop/delayed_checks.py), line 154) — The seed of a tie's draw: a function of the decision the pick serves (``seed_key``, a persisted id), never of the candidates or the run, and recorded on the pick's receipt with the draw it gives.
+- `pick_with_receipt(vault: Any, repository: Any, items: Sequence[Any], *, seed_key: str='') -> tuple[Any | None, dict[str, Any]]` ([source](../../../../../src/learnloop/delayed_checks.py), line 161) — The candidate pitched nearest the band's middle by its own prediction, and what was decided.
+- `due_days(vault: Any, repository: Any, *, purpose: str, lesson_item_ids: Sequence[str]) -> tuple[float, str]` ([source](../../../../../src/learnloop/delayed_checks.py), line 191) — Days until the check is due, and how they were set (``retrievability`` or ``fallback``).
 
 ### Module constants
 
@@ -86,18 +87,18 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_band_middle(vault: Any) -> float` ([source](../../../../../src/learnloop/delayed_checks.py), line 122)
-- `_uniform(seed: str) -> float` ([source](../../../../../src/learnloop/delayed_checks.py), line 127) — A uniform in [0, 1) from the seed (53 bits of a SHA-256, as the router's draws).
+- `_band_middle(vault: Any) -> float` ([source](../../../../../src/learnloop/delayed_checks.py), line 142)
+- `_uniform(seed: str) -> float` ([source](../../../../../src/learnloop/delayed_checks.py), line 147) — A uniform in [0, 1) from the seed (53 bits of a SHA-256, as the router's draws).
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/daily_plan/check_inputs|learnloop.daily_plan.check_inputs]] — imports `attempted_items`, `candidates`, `check_available`, `pick_with_receipt`, `revealed_items`; statically calls `attempted_items`, `candidates`, `check_available`, `pick_with_receipt`, `revealed_items`
+- [[Reference/Modules/learnloop/daily_plan/check_inputs|learnloop.daily_plan.check_inputs]] — imports `attempted_items`, `candidates`, `check_available`, `pick_with_receipt`, `reserved_items`, `revealed_items`; statically calls `attempted_items`, `candidates`, `check_available`, `pick_with_receipt`, `reserved_items`, `revealed_items`
 - [[Reference/Modules/learnloop/daily_plan/measurement|learnloop.daily_plan.measurement]] — imports `module`; statically calls `attempted_items`, `candidates`, `due_days`, `pick_with_receipt`, `revealed_items`
 - [[Reference/Modules/learnloop/daily_plan/objective_inputs|learnloop.daily_plan.objective_inputs]] — imports `module`; statically calls `candidates`
-- [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]] — imports `PICK_VERSION`, `attempted_items`, `candidates`, `due_days`, `lineage`, `pick_with_receipt`, `revealed_items`; statically calls `attempted_items`, `candidates`, `due_days`, `lineage`, `pick_with_receipt`, `revealed_items`
+- [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]] — imports `PICK_VERSION`, `attempted_items`, `candidates`, `due_days`, `lineage`, `pick_with_receipt`, `reserved_items`, `revealed_items`; statically calls `attempted_items`, `candidates`, `due_days`, `lineage`, `pick_with_receipt`, `reserved_items`, `revealed_items`
 - [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `lineage`; statically calls `lineage`
 - [[Reference/Modules/learnloop/teacher/te2|learnloop.teacher.te2]] — imports `check_available`; statically calls `check_available`
 
@@ -105,8 +106,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `label_retired`; calls `label_retired`
+- [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `label_retired`, `open_lessons_on`; calls `label_retired`, `open_lessons_on`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `utc_now_iso`; calls `utc_now_iso`
+- [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]] — imports `pending_delayed_checks`; calls `pending_delayed_checks`
 - [[Reference/Modules/learnloop/db/stores/reveal_verdicts|learnloop.db.stores.reveal_verdicts]] — imports `connection_knowledge`; calls `connection_knowledge`
 - [[Reference/Modules/learnloop/followup_serve/identity|learnloop.followup_serve.identity]] — imports `generated_probe_ids`; calls `generated_probe_ids`
 - [[Reference/Modules/learnloop/learner/lesson_weight|learnloop.learner.lesson_weight]] — imports `predicted_success`; calls `predicted_success`

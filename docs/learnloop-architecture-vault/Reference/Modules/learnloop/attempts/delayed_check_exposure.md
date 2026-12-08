@@ -123,6 +123,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_reveal_read_identity.py](../../../../../../tests/test_reveal_read_identity.py) — direct import
 - [tests/test_reveal_verdict_knowledge.py](../../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
   - `test_a_verdict_arriving_while_a_delayed_check_answer_is_graded_does_not_prime_it`
+- [tests/test_teacher_te8a_serve_screen.py](../../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
+  - `test_a_question_whose_premise_gives_a_published_checks_answer_left_unanswered_makes_it_not_cold`
+  - `test_feedback_after_a_generated_check_is_published_makes_its_answer_not_cold`
 
 ## Modification guidance
 

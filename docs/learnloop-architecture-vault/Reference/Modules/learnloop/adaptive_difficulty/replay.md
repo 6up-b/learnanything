@@ -293,6 +293,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_replay_equivalence_live_fresh_and_rebuilt`
   - `test_switch_off_is_the_predecessor_exactly`
   - `test_the_reports_lesson_row_at_the_prior_and_after_lessons`
+- [tests/test_teacher_te8a_ad_partial_receipts.py](../../../../../../tests/test_teacher_te8a_ad_partial_receipts.py) — direct import
+  - `test_replay_of_the_recorded_partial_receipts_equals_the_live_and_rebuilt_state`
 
 ## Modification guidance
 

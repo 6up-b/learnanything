@@ -20,6 +20,7 @@ source_paths:
   - "src/learnloop/diagnosis/causal_probe_commissioning.py"
   - "src/learnloop/diagnosis/causal_reads.py"
   - "src/learnloop/diagnosis/chain_records.py"
+  - "src/learnloop/diagnosis/claims.py"
   - "src/learnloop/diagnosis/content_ids.py"
   - "src/learnloop/diagnosis/contrast_pairs.py"
   - "src/learnloop/diagnosis/copy_capture.py"
@@ -126,6 +127,7 @@ For system intent, use [[Learning System]].
 | [[Reference/Modules/learnloop/diagnosis/causal_probe_commissioning|learnloop.diagnosis.causal_probe_commissioning]] | [[Reference/Modules/learnloop/diagnosis/causal_probe_commissioning#^module-purpose|purpose]] | `ACTIVE` | 2 | 3 |
 | [[Reference/Modules/learnloop/diagnosis/causal_reads|learnloop.diagnosis.causal_reads]] | [[Reference/Modules/learnloop/diagnosis/causal_reads#^module-purpose|purpose]] | `ACTIVE` | 11 | 5 |
 | [[Reference/Modules/learnloop/diagnosis/chain_records|learnloop.diagnosis.chain_records]] | [[Reference/Modules/learnloop/diagnosis/chain_records#^module-purpose|purpose]] | `ACTIVE` | 6 | 3 |
+| [[Reference/Modules/learnloop/diagnosis/claims|learnloop.diagnosis.claims]] | [[Reference/Modules/learnloop/diagnosis/claims#^module-purpose|purpose]] | `ACTIVE` | 6 | 1 |
 | [[Reference/Modules/learnloop/diagnosis/content_ids|learnloop.diagnosis.content_ids]] | [[Reference/Modules/learnloop/diagnosis/content_ids#^module-purpose|purpose]] | `ACTIVE` | 4 | 0 |
 | [[Reference/Modules/learnloop/diagnosis/contrast_pairs|learnloop.diagnosis.contrast_pairs]] | [[Reference/Modules/learnloop/diagnosis/contrast_pairs#^module-purpose|purpose]] | `ACTIVE` | 5 | 5 |
 | [[Reference/Modules/learnloop/diagnosis/copy_capture|learnloop.diagnosis.copy_capture]] | [[Reference/Modules/learnloop/diagnosis/copy_capture#^module-purpose|purpose]] | `ACTIVE` | 3 | 0 |
@@ -194,15 +196,15 @@ For system intent, use [[Learning System]].
 ### This package imports
 
 - [[Reference/Modules/learnloop/_package|learnloop]] — 98 static module edges
+- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 59 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 59 static module edges
-- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 58 static module edges
-- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 26 static module edges
+- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 27 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 23 static module edges
 - [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 23 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 21 static module edges
 - [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 18 static module edges
 - [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] — 11 static module edges
-- [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 9 static module edges
+- [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 10 static module edges
 - [[Reference/Modules/learnloop/config/_package|learnloop.config]] — 8 static module edges
 - [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] — 8 static module edges
 - [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] — 7 static module edges
@@ -226,15 +228,15 @@ For system intent, use [[Learning System]].
 ### Packages that import this package
 
 - [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 33 static module edges
+- [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] — 26 static module edges
 - [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] — 25 static module edges
-- [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] — 25 static module edges
-- [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] — 23 static module edges
+- [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] — 24 static module edges
 - [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 22 static module edges
 - [[Reference/Modules/learnloop/evsi_calibration/_package|learnloop.evsi_calibration]] — 13 static module edges
 - [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] — 13 static module edges
 - [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 11 static module edges
+- [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] — 10 static module edges
 - [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] — 9 static module edges
-- [[Reference/Modules/learnloop/diagnosis/split/_package|learnloop.diagnosis.split]] — 9 static module edges
 - [[Reference/Modules/learnloop/sim/_package|learnloop.sim]] — 7 static module edges
 - [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] — 5 static module edges
 - [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 5 static module edges
@@ -242,6 +244,7 @@ For system intent, use [[Learning System]].
 - [[Reference/Modules/learnloop/tui/screens/_package|learnloop.tui.screens]] — 5 static module edges
 - [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] — 4 static module edges
 - [[Reference/Modules/learnloop/diagnosis/recurrence/_package|learnloop.diagnosis.recurrence]] — 3 static module edges
+- [[Reference/Modules/learnloop/field/_package|learnloop.field]] — 3 static module edges
 - [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] — 3 static module edges
 - [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] — 3 static module edges
 - [[Reference/Modules/learnloop/content/proposals/_package|learnloop.content.proposals]] — 2 static module edges
@@ -249,7 +252,7 @@ For system intent, use [[Learning System]].
 - [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.diagnosis.offline_review]] — 2 static module edges
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/_package|learnloop.diagnosis.text_gaps]] — 2 static module edges
 - [[Reference/Modules/learnloop/scheduling/intent/_package|learnloop.scheduling.intent]] — 2 static module edges
-- [[Reference/Modules/learnloop/field/_package|learnloop.field]] — 1 static module edge
+- [[Reference/Modules/learnloop/_package|learnloop]] — 1 static module edge
 - [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] — 1 static module edge
 - [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] — 1 static module edge
 - [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 1 static module edge
@@ -264,26 +267,27 @@ This diagram compresses package-level static imports; edge labels are distinct m
 flowchart LR
     center["learnloop.diagnosis"]
     n_learnloop["learnloop"]
-    n_learnloop_vault["learnloop.vault"]
     n_learnloop_db["learnloop.db"]
+    n_learnloop_vault["learnloop.vault"]
     n_learnloop_attempts["learnloop.attempts"]
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
     n_learnloop_substrate["learnloop.substrate"]
-    n_learnloop_cli["learnloop.cli"]
     n_learnloop_followup_run["learnloop.followup_run"]
+    n_learnloop_cli["learnloop.cli"]
     n_learnloop_daily_plan["learnloop.daily_plan"]
     n_learnloop_db_stores["learnloop.db.stores"]
+    n_learnloop -->|1| center
     center -->|98| n_learnloop
+    center -->|59| n_learnloop_db
     center -->|59| n_learnloop_vault
-    center -->|58| n_learnloop_db
     n_learnloop_attempts -->|22| center
-    center -->|26| n_learnloop_attempts
+    center -->|27| n_learnloop_attempts
     n_learnloop_sidecar_handlers -->|33| center
     n_learnloop_substrate -->|5| center
     center -->|23| n_learnloop_substrate
+    n_learnloop_followup_run -->|26| center
     n_learnloop_cli -->|25| center
-    n_learnloop_followup_run -->|25| center
-    n_learnloop_daily_plan -->|23| center
+    n_learnloop_daily_plan -->|24| center
     center -->|23| n_learnloop_db_stores
 ```
 

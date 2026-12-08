@@ -6,6 +6,7 @@ import pytest
 
 from learnloop.db.connection import connect
 from learnloop.db.migrate import apply_migrations, discover_migrations
+from tests.lesson_partial_receipts_migration_helpers import PARTIAL_RECEIPTS_ADDED_OBJECTS, PARTIAL_RECEIPTS_FENCE
 from tests.reveal_verdicts_migration_helpers import REVEAL_VERDICTS_ADDED_OBJECTS, REVEAL_VERDICTS_FENCE_TRIGGERS
 
 
@@ -25,7 +26,9 @@ def test_migration_adds_only_the_verdicts_and_writes_nothing(tmp_path, migration
     with connect(database) as connection:
         after = dict(connection.execute("SELECT name, sql FROM sqlite_master"))
         assert connection.execute("SELECT count(*) FROM reveal_verdicts").fetchone()[0] == 0
-    assert set(after) - set(before) == REVEAL_VERDICTS_ADDED_OBJECTS | REVEAL_VERDICTS_FENCE_TRIGGERS
+    # Migrations later than this one are applied too: theirs are their own tests' to check.
+    later = PARTIAL_RECEIPTS_ADDED_OBJECTS | PARTIAL_RECEIPTS_FENCE
+    assert set(after) - set(before) - later == REVEAL_VERDICTS_ADDED_OBJECTS | REVEAL_VERDICTS_FENCE_TRIGGERS
     assert {name for name in before if before[name] != after[name]} == set()
 
 

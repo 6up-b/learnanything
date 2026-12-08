@@ -173,6 +173,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/ih2_lessons_compete_helpers.py](../../../../../../tests/ih2_lessons_compete_helpers.py) — direct import
 - [tests/teacher_te2_probes_helpers.py](../../../../../../tests/teacher_te2_probes_helpers.py) — direct import
 - [tests/teacher_te6_helpers.py](../../../../../../tests/teacher_te6_helpers.py) — direct import
+- [tests/teacher_te8a_helpers.py](../../../../../../tests/teacher_te8a_helpers.py) — direct import
 - [tests/test_followup_authoring_retry.py](../../../../../../tests/test_followup_authoring_retry.py) — direct import
   - `test_transport_retry_already_spent_the_only_second_attempt`
 - [tests/test_followup_codex_review.py](../../../../../../tests/test_followup_codex_review.py) — direct import
@@ -205,6 +206,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_probe_router_decision_integrity.py](../../../../../../tests/test_probe_router_decision_integrity.py) — direct import
 - [tests/test_teacher_te5_review_evidence.py](../../../../../../tests/test_teacher_te5_review_evidence.py) — direct import
   - `test_teaching_on_an_itemless_topic_makes_a_generated_probe_on_it_dependent`
+- [tests/test_teacher_te8a_serve_screen.py](../../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
+  - `test_below_the_tag_a_written_question_whose_job_runs_after_its_date_is_missing`
 
 ## Modification guidance
 

@@ -614,17 +614,30 @@ class StateRenderer:
                     "cold_successes": repair.cold_successes,
                     "cold_failures": repair.cold_failures,
                 })
+        from learnloop.diagnosis.claims import ClaimHead, SkillAttempt, claim_cards
+
+        records = store.hypotheses_before(reference, list(scope))
+        # Each hypothesis is read as its claim card (evidence packets §4.2) at the store's cutoff, its later work
+        # from the attempts this card already verified; the for/against lists below keep their own adapter.
+        later = tuple(SkillAttempt(
+            attempt_id=attempt.attempt_id, created_at=attempt.completed_at,
+            learning_object_id=attempt.learning_object_id, item_id=attempt.practice_item_id,
+            surface_group_id=attempt.surface_group, facets=facets_by_attempt.get(attempt.attempt_id, frozenset()),
+            outcome=history_row.outcome) for attempt, history_row in verified)
+        claims = claim_cards(self.connection, store.cutoff(reference), [ClaimHead.from_record(r) for r in records],
+                             since=lambda _los, _facets: later)
         rendered = []
-        for record in store.hypotheses_before(reference, list(scope)):
-            source = store.attempt(record.source_attempt_id) if record.source_attempt_id else None
-            targets = frozenset(self.vault.canonical_facet_id(str(facet)) for facet in record.target_facets)
+        for record, claim in zip(records, claims, strict=True):
+            head = claim.head
+            source = store.attempt(head.attempt_id) if head.attempt_id else None
+            targets = frozenset(self.vault.canonical_facet_id(str(facet)) for facet in head.target_facets)
             evidence_for: list[dict[str, Any]] = []
             evidence_against: list[dict[str, Any]] = []
             context: list[dict[str, Any]] = []
             for attempt, history_row in verified:
                 if source is None or attempt.attempt_id == source.attempt_id or attempt.key() <= source.key():
                     continue
-                same_lo = attempt.learning_object_id == record.learning_object_id
+                same_lo = attempt.learning_object_id == head.learning_object_id
                 bears = bool(targets & facets_by_attempt.get(attempt.attempt_id, frozenset())) if targets else same_lo
                 summary: dict[str, Any] = {
                     "ref": refs[attempt.attempt_id], "days_before": _days(attempt.completed_at, cutoff),
@@ -656,12 +669,12 @@ class StateRenderer:
                     "ref": source_view["ref"], "days_before": source_view["days_before"], "kind": "diagnosed_from",
                 })
             entry: dict[str, Any] = {
-                "kind": record.kind,
-                "learning_objective": titles.get(record.learning_object_id or "", "unmapped"),
-                "statement": excerpt(record.statement, STATEMENT_LIMIT),
-                "cause_scope": record.scope,
+                "kind": head.kind,
+                "learning_objective": titles.get(head.learning_object_id or "", "unmapped"),
+                "statement": excerpt(head.statement, STATEMENT_LIMIT),
+                "cause_scope": head.cause_scope,
                 "status": self._status_as_of(record, cutoff),
-                "written_days_before": _days(record.last_updated, cutoff),
+                "written_days_before": _days(claim.legacy.last_updated, cutoff),
                 "source_attempt": source_view,
                 "target_facets": sorted({self._facet_title(facet) for facet in targets}),
                 "evidence_basis": "target_facets" if targets else "learning_objective",
@@ -671,7 +684,7 @@ class StateRenderer:
                 "evidence_against": _bounded(evidence_against),
                 "same_lo_context_total": len(context),
                 "same_lo_context": _bounded(context),
-                "repairs_tried": repairs.get(record.id, []),
+                "repairs_tried": repairs.get(head.id, []),
             }
             rendered.append(entry)
         return rendered

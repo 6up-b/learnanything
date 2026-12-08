@@ -149,6 +149,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ties_go_to_the_item_level_then_the_higher_target`
 - [tests/test_reader_followups.py](../../../../../../../tests/test_reader_followups.py) — direct import
   - `test_each_follow_up_is_a_test_me_later_commitment_with_its_provenance`
+- [tests/test_teacher_te8a_open_lessons.py](../../../../../../../tests/test_teacher_te8a_open_lessons.py) — direct import
+  - `test_a_vault_check_receipted_days_later_is_one_due_check`
 
 ## Modification guidance
 

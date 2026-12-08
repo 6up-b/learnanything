@@ -19,6 +19,7 @@ from learnloop_sidecar.context import SidecarContext, session_snapshot
 from learnloop_sidecar.dto import EmptyParams, ParamsModel, versioned
 from learnloop_sidecar.errors import SidecarError
 from learnloop_sidecar.registry import method
+from learnloop_sidecar.lesson_boundaries import at_boundary
 from learnloop_sidecar.request_origin import host_mutation
 from learnloop_sidecar.serving import origin_ineligibility
 
@@ -111,6 +112,8 @@ def start_session(ctx: SidecarContext, params: SessionStartInput) -> dict[str, A
     snapshot = session_snapshot(repository, session_id)
     if snapshot is None:
         raise SidecarError("internal", "Session was created but could not be read.")
+    # Teacher v2 TE8a: a boundary for the open lessons, after the response is built.
+    at_boundary(ctx, vault, repository, "session_start")
     return snapshot
 
 
@@ -244,7 +247,7 @@ def end_session(ctx: SidecarContext, params: SessionEndInput) -> dict[str, Any]:
     learning_diff.pop("demonstrated_facet_ids", None)
     demonstrated_attempt_ids = learning_diff.pop("demonstrated_attempt_ids", [])
     cold_checks = _session_cold_checks(repository, params.session_id)
-    return versioned(
+    response = versioned(
         {
             "session_id": row["id"],
             "started_at": row["started_at"],
@@ -266,6 +269,9 @@ def end_session(ctx: SidecarContext, params: SessionEndInput) -> dict[str, Any]:
             **learning_diff,
         }
     )
+    # Teacher v2 TE8a: a boundary for the open lessons, after the response is built.
+    at_boundary(ctx, vault, repository, "session_end")
+    return response
 
 
 #: Attempt types that are help by construction (a walkthrough, its

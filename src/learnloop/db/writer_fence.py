@@ -124,6 +124,8 @@ GUARDED: tuple[tuple[str, str], ...] = (
     ("reveal_verdicts", "INSERT"),
     ("reveal_judgment_inputs", "INSERT"),
     ("reveal_watermarks", "INSERT"),
+    ("lesson_partial_receipts", "INSERT"),
+    ("lesson_delayed_screens", "INSERT"),
 )
 
 #: The writes of a fenced pair that the fence looks at, when not all of them: a Reader section's progress is fenced

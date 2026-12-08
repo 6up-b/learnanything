@@ -194,6 +194,7 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 - [[Reference/Modules/learnloop/source_retrieval/section_coverage|learnloop.source_retrieval.section_coverage]] — imports `settled_load_vault`; statically calls `settled_load_vault`
 - [[Reference/Modules/learnloop/source_retrieval/vault_notes|learnloop.source_retrieval.vault_notes]] — imports `load_vault`; statically calls `load_vault`
 - [[Reference/Modules/learnloop/substrate/families|learnloop.substrate.families]] — imports `load_vault`; statically calls `load_vault`
+- [[Reference/Modules/learnloop/teacher/displays|learnloop.teacher.displays]] — imports `load_vault`; statically calls `load_vault`
 - [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `load_vault`; statically calls `load_vault`
 - [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `load_vault`; statically calls `load_vault`
 - [[Reference/Modules/learnloop/teacher/topics|learnloop.teacher.topics]] — imports `load_vault`; statically calls `load_vault`
@@ -246,7 +247,7 @@ Use this module in context through:
 
 - [[Initialize a Vault]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/generation|learnloop.adaptive_difficulty.generation]], [[Reference/Modules/learnloop/adaptive_difficulty/operation|learnloop.adaptive_difficulty.operation]], [[Reference/Modules/learnloop/attempts/measurement_corrections|learnloop.attempts.measurement_corrections]], [[Reference/Modules/learnloop/bootstrap|learnloop.bootstrap]], [[Reference/Modules/learnloop/cli/ad|learnloop.cli.ad]] and 100 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/generation|learnloop.adaptive_difficulty.generation]], [[Reference/Modules/learnloop/adaptive_difficulty/operation|learnloop.adaptive_difficulty.operation]], [[Reference/Modules/learnloop/attempts/measurement_corrections|learnloop.attempts.measurement_corrections]], [[Reference/Modules/learnloop/bootstrap|learnloop.bootstrap]], [[Reference/Modules/learnloop/cli/ad|learnloop.cli.ad]] and 101 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -873,6 +874,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_check_inputs.py](../../../../../../tests/test_check_inputs.py) — direct import
 - [tests/test_check_view_veil.py](../../../../../../tests/test_check_view_veil.py) — direct import
   - `test_what_an_opening_writes_is_todays_measure_of_the_stored_text_and_a_rebuild_changes_nothing`
+- [tests/test_claim_renderings.py](../../../../../../tests/test_claim_renderings.py) — direct import
+  - `test_the_research_arm_states_keep_their_bytes`
 - [tests/test_cli_append_units.py](../../../../../../tests/test_cli_append_units.py) — direct import
 - [tests/test_cli_attempt.py](../../../../../../tests/test_cli_attempt.py) — direct import
   - `test_cli_show_attempt_includes_evidence_and_surprise`
@@ -3755,6 +3758,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_budget_refused_answer_says_it_was_saved_and_not_graded`
   - `test_a_metered_grader_with_the_settings_is_reserved_and_settled_into_the_close`
   - `test_a_metered_grader_without_the_lessons_settings_is_never_sent`
+- [tests/test_teacher_te8a_ad_partial_receipts.py](../../../../../../tests/test_teacher_te8a_ad_partial_receipts.py) — direct import
+  - `test_replay_of_the_recorded_partial_receipts_equals_the_live_and_rebuilt_state`
+- [tests/test_teacher_te8a_boundaries.py](../../../../../../tests/test_teacher_te8a_boundaries.py) — direct import
+  - `test_a_resume_cards_start_after_its_lesson_closed_is_taken_back`
+- [tests/test_teacher_te8a_open_lessons.py](../../../../../../tests/test_teacher_te8a_open_lessons.py) — direct import
+  - `test_a_resume_cards_start_picks_up_the_open_lesson_and_opens_no_other`
 - [tests/test_tier1_decider.py](../../../../../../tests/test_tier1_decider.py) — direct import
   - `test_a_decider_cancellation_in_misconception_matching_never_reaches_the_llm`
   - `test_a_review_resume_refuses_a_changed_decider_profile`

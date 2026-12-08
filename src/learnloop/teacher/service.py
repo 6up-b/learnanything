@@ -72,6 +72,7 @@ from learnloop.teacher import carried as CQ
 from learnloop.teacher import checks as CK
 from learnloop.teacher import compaction as C
 from learnloop.teacher import delayed_generated as DG
+from learnloop.teacher import displays as DS
 from learnloop.teacher import episodes as E
 from learnloop.teacher import exposure as X
 from learnloop.teacher import guards as G
@@ -172,10 +173,30 @@ class LessonState:
     gate: Any = None
     #: The protection state recorded when the brief was built (ruling R1; None: not recorded).
     protection: dict[str, Any] | None = None
+    #: TE8a: the lesson's partial receipts, oldest first (none below the open-lessons tag).
+    partials: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def lesson_id(self) -> str:
         return str(self.lesson["id"])
+
+    def partial_nodes(self) -> list[str]:
+        """TE8a: the nodes the lesson's partial receipts recorded as landed, in the order they were recorded."""
+
+        return list(dict.fromkeys(str(node["id"]) for partial in self.partials
+                                  for node in (partial["receipt"].get("nodes") or ()) if node.get("id")))
+
+    def partial_entries(self) -> list[dict[str, Any]]:
+        """TE8a: every delayed check the partial receipts committed, each marked with its receipt's ``seq``."""
+
+        return [{**entry, store.FROM_PARTIAL: int(partial["seq"])} for partial in self.partials
+                for entry in (partial["receipt"].get("delayed_checks") or ())]
+
+    def partial_checks(self) -> dict[str, dict[str, Any]]:
+        """TE8a: per node a partial receipt committed, its retention entry there (``teacher.delayed``'s ``fixed``)."""
+
+        return {str(entry["node_id"]): entry for entry in self.partial_entries()
+                if entry.get("purpose") == "retention" and entry.get("node_id")}
 
     @property
     def capabilities(self) -> Capabilities:
@@ -216,10 +237,12 @@ def load_state(repository: Any, lesson_id: str) -> LessonState:
         turns = store.turns(connection, lesson_id)
         checks = store.checks(connection, lesson_id)
         plans = store.plans(connection, lesson_id)
+        partials = store.partial_receipts(connection, lesson_id)
     opened = next((t for t in turns if t["action"] == "open"), None)
     payload = (opened or {}).get("payload") or {}
-    state = LessonState(lesson=lesson, brief=payload.get("brief") or {}, book=SourceBook.from_dict(payload.get("book")),
-                        turns=turns, checks=checks, plans=plans, protection=payload.get("protection"))
+    state = LessonState(lesson=lesson, brief=payload.get("brief") or {}, book=DS.book(turns),
+                        turns=turns, checks=checks, plans=plans, protection=payload.get("protection"),
+                        partials=partials, minted=DS.minted(turns))
     ended = {check["check_ref"] for check in checks}
     last_accepted: dict[str, Any] | None = None
     for entry in turns:
@@ -233,7 +256,6 @@ def load_state(repository: Any, lesson_id: str) -> LessonState:
         if entry["actor"] == "teacher" and action == "teacher_turn" and entry["validation"] == "ok":
             last_accepted = entry
         if action == "pose_check":
-            state.minted[data["check_ref"]] = data["item_id"]
             state.open_check = None if data["check_ref"] in ended else data
         elif action in ("check_result", "check_withdrawn") and state.open_check is not None \
                 and state.open_check.get("check_ref") == data.get("check_ref"):
@@ -242,8 +264,6 @@ def load_state(repository: Any, lesson_id: str) -> LessonState:
             state.open_prediction = data
         elif action == "prediction_answer":
             state.open_prediction = None
-        if action in READ_ACTIONS:
-            state.book.passages.update((data.get("result") or {}).get("book_additions") or {})
         if action in READ_ACTIONS and data.get("deferred"):
             state.pending_results.append({"turn_id": entry["id"], "action": action,
                                           "result": _model_result(data.get("result"))})
@@ -376,10 +396,14 @@ def protection_changed(vault: Any, repository: Any, state: LessonState) -> bool:
     from learnloop.source_retrieval.section_coverage import CoverageError, Library
     from learnloop.teacher.brief import protection_state, revoke_unteachable
 
+    from learnloop.teacher.open_lessons import lesson_on
+
     recorded = state.protection
     if not recorded:
         return True
-    now = protection_state(vault, repository, state.brief)
+    # TE8a: a lesson that commits checks while open is not ended by its own checks' holds when they are published.
+    now = protection_state(vault, repository, state.brief,
+                           own_lesson_id=state.lesson_id if lesson_on(state.lesson) else None)
     if now is None or now != recorded:
         return True
     if not state.book.passages:
@@ -522,12 +546,7 @@ def wire_model(allowed: Capabilities) -> type[TeacherTurnV1]:
 
 
 def _stored_turn(entry: Mapping[str, Any]) -> TeacherTurnV2:
-    payload = entry.get("payload") or {}
-    allowed = capabilities(visuals=bool(payload.get("visuals")), episodes=bool(payload.get("episodes")),
-                           probes=bool(payload.get("te2")))
-    if payload.get("goal_topics"):
-        allowed = allowed | {"goal_topics"}
-    return parse_turn(payload.get("turn") or {}, allowed)
+    return DS.stored_turn(entry)
 
 
 def _recovery_turn(entry: Mapping[str, Any]) -> TeacherTurnV2:
@@ -1493,7 +1512,8 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
                                           lesson_item_ids=[c["minted_item_id"] for c in state.checks
                                                            if c.get("minted_item_id")],
                                           prior_nodes=_landed_before(state, node_id),
-                                          draw=(committed.draw or None) if committed is not None else None)
+                                          draw=(committed.draw or None) if committed is not None else None,
+                                          fixed=_fixed_allocation(state))
         mass = CK.check_mass(vault, repository, learning_object_id=lo, tap=tap, hedge=hedge, correctness=correctness,
                              item=item, as_of=as_of, p_teacher_retained=(retained or {}).get("p"), family=family,
                              reference=reference)
@@ -1508,6 +1528,10 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
                   "result": "right" if correctness >= 1.0 else ("wrong" if correctness <= 0.0 else "partly right"),
                   "grader_feedback": feedback, "hedge": hedge, "mass_applied": mass["mass_applied"],
                   "attempt_id": attempt_id, "unanchored": not bool(open_check["check"].get("anchors"))}
+        account = _display_account(vault, repository, state, clock=clock)
+        if account is not None:
+            # TE8a: the feedback the feed shows beside the result is a display, accounted in this transaction.
+            result[EXPOSURE_KEY] = account(feedback or "")
         _append(repository, state, actor="code", action="check_result", refs={"attempt": attempt_id, "item": item.id},
                 payload=result, clock=clock)
         # The DERIVED weight tables are refreshed in the answer's own transaction, so no crash leaves an
@@ -1546,7 +1570,7 @@ def _answer_probe(vault: Any, repository: Any, state: LessonState, payload: Mapp
         # fails leaves no turn, and the retry records one.
         PR.record_answer(vault, repository, state.lesson, probe, answer=answer, tap=tap,
                          grading_client=clients.grading(), grading_source=clients.grading_source, clock=clock,
-                         taught=_taught(state))
+                         taught=_taught(state), account=_display_account(vault, repository, state, clock=clock))
     except PR.StaleProbe as exc:
         raise LessonError("stale_probe", str(exc)) from exc
     except LessonError:
@@ -1701,27 +1725,9 @@ def _record_usage(client: Any, outcome: _Outcome) -> None:
 
 
 def _displayed(turn_obj: TeacherTurnV1) -> list[tuple[str, str]]:
-    """Every learner-facing text of a turn, by field (review F3): the message and its choices, a
-    prediction, a check, plan statements (the map) and a close's recap."""
+    """Every learner-facing text of a turn, by field (``teacher.displays.turn_texts``)."""
 
-    out: list[tuple[str, str]] = [("message", turn_obj.message)]
-    out.extend(("choice", choice) for choice in turn_obj.choices or [])
-    if turn_obj.prediction is not None:
-        out.append(("prediction", turn_obj.prediction.prompt))
-        out.extend(("prediction", choice) for choice in turn_obj.prediction.choices)
-    if turn_obj.check is not None:
-        out.append(("check", turn_obj.check.question))
-        out.extend(("check", choice) for choice in turn_obj.check.choices)
-    for request in turn_obj.requests:
-        if request.action == "write_plan":
-            out.extend(("plan", str(node.statement or "")) for node in request.plan)
-        elif isinstance(request, CreateGoalLo):
-            out.append(("topic", TP.proposal_text(request)))
-        elif request.action == "close" and request.recap:
-            out.append(("recap", str(request.recap)))
-    # Reader RW5d P4b: a visual's goal is quoted on its figure's line (none in TE1's turn).
-    out.extend(V.displayed(turn_obj))
-    return [(name, text) for name, text in out if text]
+    return DS.turn_texts(turn_obj)
 
 
 def _logged(state: LessonState, turn_obj: TeacherTurnV1) -> list[tuple[str, str]]:
@@ -2183,11 +2189,38 @@ EXPOSURE_KEY = X.EXPOSURE_KEY
 _exposed_identities = X.exposed_identities
 
 
+def _display_account(vault: Any, repository: Any, state: LessonState, *,
+                     clock: Clock | None) -> Callable[..., list[dict[str, Any]]] | None:
+    """TE8a: from the open-lessons tag (a lesson opened at it), the accounting a text the lesson's own code shows gets
+    as it is shown (a check's or probe's grader feedback, a served probe's question): :func:`_record_reveals` on it, in
+    the transaction that journals it, its frozen identities on that record (the lesson's committed vault items and its
+    published, unanswered generated checks are among the items it judges, so a later answer to one whose answer the
+    text gave is not cold). ``exclude`` names items the text belongs to (a served question is its own item's
+    attempt, not a reveal of it) and ``attempt_id`` that attempt (its reveals are linked to it, so its own
+    independence leaves them out); ``vault_now`` the vault as the caller holds it, when it reloaded. None below the
+    tag."""
+
+    from learnloop.algorithm_versions import open_lessons_on
+
+    if not open_lessons_on(state.lesson.get("algorithm_version")):
+        return None
+
+    def account(text: str, *, exclude: Sequence[str] = (), vault_now: Any = None,
+                attempt_id: str | None = None) -> list[dict[str, Any]]:
+        return _record_reveals(vault_now if vault_now is not None else vault, repository, state, text, clock=clock,
+                               exclude=exclude, attempt_id=attempt_id)
+
+    return account
+
+
 def _record_reveals(vault: Any, repository: Any, state: LessonState, message: str, *,
-                    clock: Clock | None) -> list[dict[str, Any]]:
+                    clock: Clock | None, exclude: Sequence[str] = (),
+                    attempt_id: str | None = None) -> list[dict[str, Any]]:
     """Teaching text and cited passages (§12): ``tutor_answer`` for each item on the lesson's LOs whose key
     the text overlaps (amount = overlap, as the tutor), ``source_review`` for what a cited passage exposes;
-    basis ``lesson:<id>``. The lesson's own check items are the attempts themselves, not reveals.
+    basis ``lesson:<id>``. The lesson's own check items are the attempts themselves, not reveals, and so is each item
+    in ``exclude`` (a served probe's own item, judged by its question's display). ``attempt_id``: the attempt the text
+    belongs to (a served question's), linked on each row so that attempt's own independence leaves them out.
 
     The strict writer (re-review 2, F3; ruling R2): a failed write raises inside the accepted turn's
     transaction, so the turn and its exposure accounting commit or roll back together.
@@ -2205,13 +2238,13 @@ def _record_reveals(vault: Any, repository: Any, state: LessonState, message: st
     if not message:
         return []
     los = set(state.los)
-    minted = set(state.minted.values())
+    minted = set(state.minted.values()) | {str(item_id) for item_id in exclude}
     passages = [state.book.passages[alias]["text"] for alias in G.cited_aliases(message) if alias in state.book.passages]
     items = [item for item in sorted(vault.practice_items.values(), key=lambda value: value.id)
              if item.learning_object_id in los and item.id not in minted and not CK.lesson_item(item)]
     exposed_items = record_lesson_display(repository, items, message, passages, basis=f"lesson:{state.lesson_id}",
                                           measure_answer=answer_leak_overlap, measure_span=span_answer_overlap,
-                                          clock=clock)
+                                          clock=clock, attempt_id=attempt_id)
     exposed_items.update(D.shown_vault_items(vault, displayed_texts(state, extra=[message])))
     return _exposed_identities(vault, sorted(exposed_items))
 
@@ -2638,7 +2671,7 @@ def _forecast(vault: Any, repository: Any, state: LessonState, request: ActionRe
                                           exclude=_lesson_shown(vault, state),
                                           lesson_item_ids=[c["minted_item_id"] for c in state.checks
                                                            if c.get("minted_item_id")],
-                                          prior_nodes=_landed_before(state, node))
+                                          prior_nodes=_landed_before(state, node), fixed=_fixed_allocation(state))
             row = repository.mastery_state(lo)
             if row is not None:
                 recorded = {"mu": float(row.logit_mean), "variance": float(row.logit_variance),
@@ -2702,29 +2735,17 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
     if state.closed:
         return
     loaded = load_vault(vault.root) if any(i not in vault.practice_items for i in state.minted.values()) else vault
-    landed_ids = list(dict.fromkeys(state.landed))
     with repository.connection() as connection:
         rows = store.checks(connection, state.lesson_id)
-    right_nodes = {row["node_id"] for row in rows if row["status"] == "answered" and (row["correctness"] or 0) >= 1.0}
-    for node_id in right_nodes:
-        if node_id not in landed_ids:
-            landed_ids.append(node_id)
-    landed = []
-    for node_id in landed_ids:
-        lo = state.node_lo(node_id)
-        landed.append({"id": node_id, "lo_id": lo})
-    lesson_items_by_lo: dict[str, list[str]] = {}
-    forecast_items: dict[str, str] = {}
-    for row in rows:
-        lesson_items_by_lo.setdefault(row["learning_object_id"], []).append(row["minted_item_id"])
-        # The cold item each node's latest answered check weighed its mass against (its retention forecast's).
-        named = (((row.get("weight_inputs") or {}).get("pool") or {}).get("reference") or {}).get("item_id")
-        if row["status"] == "answered" and named:
-            forecast_items[str(row["node_id"])] = str(named)
+    landed = landed_nodes(state, rows)
+    lesson_items_by_lo, forecast_items = _check_items(rows)
     shown = D.shown_vault_items(loaded, displayed_texts(state, extra=[recap] if recap else []))
     delayed_checks: list[dict[str, Any]] = []
     warnings: list[str] = []
     now = utc_now_iso(clock)
+    # TE8a: the checks the lesson's partial receipts committed are its own already; the close re-lists them (marked
+    # with their partial receipt) and commits only the nodes finished since, plus the lesson's one transfer check.
+    committed_before = state.partial_checks()
     with repository.atomic():
         if reason in ("goal_reached", "learner_stop", "budget", "teacher_contract_failure", "plan_unavailable",
                       "protection_changed"):
@@ -2733,14 +2754,17 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
                 goal_learning_object_ids=(state.brief.get("goal") or {}).get("learning_object_ids") or [],
                 lesson_items_by_lo=lesson_items_by_lo, shown_items=[*state.minted.values(), *shown],
                 taught_learning_objects=[node["lo_id"] for node in landed if node.get("lo_id")],
-                forecast_items=forecast_items, draw_for=_draw_for(loaded, repository, state), clock=clock)
+                forecast_items=forecast_items, draw_for=_draw_for(loaded, repository, state), clock=clock,
+                fixed=committed_before)
             if DG.on(loaded):
                 # TE6: each retention check's commitment and events; a generated question admitted already is
                 # screened against everything the lesson displayed, the recap included.
-                screen = _delayed_screen(state, recap, shown)
-                exposure = DG.exposure_of(loaded, screen["texts"], screen["minted"], screen["shown"])
+                screen = _delayed_screen(loaded, state, recap, shown)
+                exposure = DG.exposure_of(loaded, screen["texts"], screen["minted"], screen["shown"],
+                                          unrecoverable=screen.get("unrecoverable") or ())
                 warnings = [*warnings, *DG.at_close(loaded, repository, lesson_id=state.lesson_id,
                                                     entries=delayed_checks, exposure=exposure, clock=clock)]
+            delayed_checks = [*_with_taught_again(state, rows), *delayed_checks]
         if T2.lesson_te2(state):
             # TE2: an unanswered probe is retired unused with its lesson (its job skipped, its item never served);
             # a gap's and an added topic's episodes close with their outcome.
@@ -2762,6 +2786,48 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
     state.lesson["closed_at"], state.lesson["close_reason"] = now, reason
     outcome.shown.append({"kind": "close", "reason": reason, "recap": recap,
                           "delayed_checks": [c for c in delayed_checks if c.get("commitment_id")]})
+
+
+def _with_taught_again(state: LessonState, rows: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """TE8a: the partial receipts' entries as the close re-lists them, each with the fact ``taught_again_after_commitment``:
+    how many of the lesson's own inline checks on the check's topic came after the sitting that committed it (a
+    covariate for later analysis of the check's outcome; it decides nothing: only the content screen withdraws a
+    check)."""
+
+    ended = {int(partial["seq"]): str(partial["session_ended_at"]) for partial in state.partials}
+    out = []
+    for entry in state.partial_entries():
+        after = ended.get(int(entry[store.FROM_PARTIAL]), "")
+        count = sum(1 for row in rows if str(row["learning_object_id"]) == str(entry.get("learning_object_id"))
+                    and str(row["created_at"]) > after)
+        out.append({**entry, "taught_again_after_commitment": count})
+    return out
+
+
+def landed_nodes(state: LessonState, rows: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """The nodes the lesson landed so far, ``{"id", "lo_id"}`` in landing order: each node its retention forecast
+    landed, then each node a check on it was answered fully right (the close's rule, and a partial receipt's)."""
+
+    landed_ids = list(dict.fromkeys(state.landed))
+    right_nodes = {row["node_id"] for row in rows if row["status"] == "answered" and (row["correctness"] or 0) >= 1.0}
+    for node_id in right_nodes:
+        if node_id not in landed_ids:
+            landed_ids.append(node_id)
+    return [{"id": node_id, "lo_id": state.node_lo(node_id)} for node_id in landed_ids]
+
+
+def _check_items(rows: Sequence[Mapping[str, Any]]) -> tuple[dict[str, list[str]], dict[str, str]]:
+    """The lesson's check items by LO, and per node the cold item its latest answered check weighed its mass against
+    (its retention forecast's)."""
+
+    lesson_items_by_lo: dict[str, list[str]] = {}
+    forecast_items: dict[str, str] = {}
+    for row in rows:
+        lesson_items_by_lo.setdefault(row["learning_object_id"], []).append(row["minted_item_id"])
+        named = (((row.get("weight_inputs") or {}).get("pool") or {}).get("reference") or {}).get("item_id")
+        if row["status"] == "answered" and named:
+            forecast_items[str(row["node_id"])] = str(named)
+    return lesson_items_by_lo, forecast_items
 
 
 def _close_delayed_checks(vault: Any, repository: Any, state: LessonState, data: Mapping[str, Any], *,
@@ -2786,12 +2852,11 @@ def _close_delayed_checks(vault: Any, repository: Any, state: LessonState, data:
             for c in LD.lifecycle(repository, state.lesson_id, entries, now=utc_now_iso(clock))]
 
 
-def _delayed_screen(state: LessonState, recap: str | None, shown_items: Sequence[str]) -> dict[str, Any]:
-    """TE6: what a generated delayed check is screened against: everything the lesson displayed with its cited
-    passages and recap, its own check items and the vault items it showed."""
+def _delayed_screen(vault: Any, state: LessonState, recap: str | None, shown_items: Sequence[str]) -> dict[str, Any]:
+    """TE6: what a generated delayed check is screened against (``teacher.displays.screen_inputs``)."""
 
-    return {"texts": [*_taught(state), *([recap] if recap else [])], "minted": sorted(state.minted.values()),
-            "shown": list(shown_items)}
+    return DS.screen_inputs(vault, state.lesson, state.turns, state.book.passages, list(state.minted.values()), recap,
+                            shown_items)
 
 
 def _draw_for(vault: Any, repository: Any, state: LessonState) -> Any:
@@ -2891,6 +2956,15 @@ def _landed_before(state: Any, node_id: Any) -> list[dict[str, Any]]:
     return [{"id": node, "lo_id": state.node_lo(node)} for node in before]
 
 
+def _fixed_allocation(state: Any) -> dict[str, str | None]:
+    """TE8a: the nodes the lesson's partial receipts committed, with the vault item each holds in the allocation
+    (``teacher.delayed.held_item``); empty without partial receipts."""
+
+    from learnloop.teacher import delayed as D
+
+    return {node: D.held_item(entry) for node, entry in state.partial_checks().items()}
+
+
 def _lesson_shown(vault: Any, state: LessonState) -> list[str]:
     """The lesson's own check items and the vault items its displayed text reproduced so far."""
 
@@ -2906,29 +2980,40 @@ def taught_texts(state: LessonState) -> list[str]:
 
 
 def _taught(state: LessonState) -> list[str]:
-    """What the lesson showed so far, its words and the passages they cited (a later question's answer is
-    measured against them)."""
+    """What the lesson showed so far, its words and the passages they cited (``teacher.displays.taught``)."""
 
-    shown = displayed_texts(state)
-    cited = {alias for text in shown for alias in G.cited_aliases(text)}
-    return [*shown, *(str(state.book.passages[alias]["text"]) for alias in sorted(cited)
-                      if alias in state.book.passages)]
+    return DS.taught(displayed_texts(state), state.book.passages)
 
 
 def displayed_texts(state: LessonState, *, extra: Sequence[str] = ()) -> list[str]:
-    """Everything the lesson displayed to the learner so far (accepted turns' fields), and ``extra``."""
+    """Everything the lesson displayed to the learner so far, and ``extra`` (``teacher.displays.displayed_texts``)."""
 
-    out: list[str] = []
-    for entry in state.turns:
-        if entry["action"] == "teacher_turn" and entry["validation"] == "ok":
-            turn = (entry.get("payload") or {}).get("turn")
-            if turn:
-                out.extend(text for _name, text in _displayed(_stored_turn(entry)))
-        elif entry["action"] == "visual" and (entry.get("payload") or {}).get("shown_text"):
-            # Reader RW5d P4b: a shown figure's words are displayed text too.
-            out.append(str(entry["payload"]["shown_text"]))
-    out.extend(text for text in extra if text)
-    return out
+    return DS.displayed_texts(state.lesson, state.turns, extra=extra)
+
+
+def _lesson_reveals(repository: Any, state: LessonState) -> list[Any]:
+    """The lesson's reveal rows so far, ``(item, kind, amount)`` in the order they were written."""
+
+    with repository.connection() as connection:
+        return connection.execute(
+            "SELECT practice_item_id, source_kind, amount FROM reveal_events WHERE basis = ? ORDER BY created_at, id",
+            (f"lesson:{state.lesson_id}",)).fetchall()
+
+
+def _receipt_exposure(vault: Any, state: LessonState, reveal_rows: Sequence[Any],
+                      shown_items: Sequence[str]) -> dict[str, Any]:
+    """A receipt's ``exposure``: what AD's guard judges the lesson by (the final receipt's, and from TE8a a partial
+    receipt's, as of its session's end)."""
+
+    return {"reveals": [{"item_id": r[0], "kind": r[1], "amount": r[2]} for r in reveal_rows],
+            "passages": sorted(state.book.passages), "shown_items": list(shown_items),
+            # Teacher TE3a (Codex review F1): each delivered passage's reading, ids only, so AD's guard can
+            # judge the lesson against later protection (Option B, §14.3) without reading its payloads.
+            "readings": _passage_readings(state.book),
+            # Codex re-review F1, landing ruling R1: every exposed revision's frozen identity (each display's,
+            # and the close's), so a revision protected after a public replacement, made before the close or
+            # after it, still withholds the lesson in AD's guard.
+            **_receipt_identities(vault, state, [r[0] for r in reveal_rows] + list(shown_items))}
 
 
 def _receipt(vault: Any, repository: Any, state: LessonState, *, reason: str, recap: str | None,
@@ -2938,10 +3023,7 @@ def _receipt(vault: Any, repository: Any, state: LessonState, *, reason: str, re
     """``LessonReceiptV1`` (§8.3). TE2-log adds ``episodes``, ``minutes`` and ``node_held_forecasts`` while
     ``teacher.episode_log`` is on (absent off: TE1's receipt)."""
 
-    with repository.connection() as connection:
-        reveal_rows = connection.execute(
-            "SELECT practice_item_id, source_kind, amount FROM reveal_events WHERE basis = ? ORDER BY created_at, id",
-            (f"lesson:{state.lesson_id}",)).fetchall()
+    reveal_rows = _lesson_reveals(repository, state)
     landed_ids = {node["id"] for node in landed}
     nodes = []
     plan = state.plans[-1]["outline"] if state.plans else []
@@ -2989,15 +3071,7 @@ def _receipt(vault: Any, repository: Any, state: LessonState, *, reason: str, re
         "plan_versions": state.plans,
         "nodes": nodes,
         "nodes_summary": [{"id": n["id"], "lo_id": n["lo_id"], "status": n["status"]} for n in nodes],
-        "exposure": {"reveals": [{"item_id": r[0], "kind": r[1], "amount": r[2]} for r in reveal_rows],
-                     "passages": sorted(state.book.passages), "shown_items": list(shown_items),
-                     # Teacher TE3a (Codex review F1): each delivered passage's reading, ids only, so AD's guard can
-                     # judge the lesson against later protection (Option B, §14.3) without reading its payloads.
-                     "readings": _passage_readings(state.book),
-                     # Codex re-review F1, landing ruling R1: every exposed revision's frozen identity (each display's,
-                     # and the close's), so a revision protected after a public replacement, made before the close or
-                     # after it, still withholds the lesson in AD's guard.
-                     **_receipt_identities(vault, state, [r[0] for r in reveal_rows] + list(shown_items))},
+        "exposure": _receipt_exposure(vault, state, reveal_rows, shown_items),
         "gaps": te2_fields.pop("gaps", []),
         "created_los": te2_fields.pop("created_los", []),
         "delayed_checks": list(delayed_checks),
@@ -3019,7 +3093,7 @@ def _receipt(vault: Any, repository: Any, state: LessonState, *, reason: str, re
         # TE6: what this lesson displayed, for every generated check (absent when it has none): a question still being
         # written is screened against it when it lands, and a job retried across the close reads the same inputs the
         # close's screen read, never an empty lesson. The job reads it here instead of the lesson's journal.
-        **({"delayed_screen": _delayed_screen(state, recap, shown_items)}
+        **({"delayed_screen": _delayed_screen(vault, state, recap, shown_items)}
            if any(entry.get("source") == DG.GENERATED for entry in delayed_checks) else {}),
     }
 
@@ -3039,11 +3113,16 @@ def _receipt_identities(vault: Any, state: LessonState, item_ids: Sequence[Any])
     identities (shown before this rule): the exposure cannot be told, so AD reads every exposed item as unidentified
     and withholds the receipt (fail closed)."""
 
+    from learnloop.algorithm_versions import open_lessons_on
+
+    feedback_shown = open_lessons_on(state.lesson.get("algorithm_version"))
     frozen: list[Any] = []
     for entry in state.turns:
         payload = entry.get("payload") or {}
         displayed = (entry["action"] == "teacher_turn" and entry["validation"] == "ok") or (
-            entry["action"] == "visual" and payload.get("shown_text")) or entry["action"] == PR.SERVED
+            entry["action"] == "visual" and payload.get("shown_text")) or entry["action"] == PR.SERVED or (
+            # TE8a: a result's grader feedback, shown beside it from the open-lessons tag.
+            feedback_shown and entry["action"] in ("check_result", PR.RESULT) and payload.get("grader_feedback"))
         if not displayed:
             continue
         if not isinstance(payload.get(EXPOSURE_KEY), list):
@@ -3232,8 +3311,9 @@ def view(vault: Any, repository: Any, lesson_id: str, *, outcome: _Outcome | Non
 
     state = load_state(repository, lesson_id)
     te2 = T2.lesson_te2(state)
-    if te2 and not state.closed and T2.on(vault) and PR.finish_recorded(vault, repository, state.lesson, state.turns,
-                                                                       clock=clock):
+    if te2 and not state.closed and T2.on(vault) and PR.finish_recorded(
+            vault, repository, state.lesson, state.turns, clock=clock,
+            account=_display_account(vault, repository, state, clock=clock)):
         # Codex review F3: a recorded answer whose result an interrupted write never appended is delivered now.
         state = load_state(repository, lesson_id)
     # A quick question is shown in the feed where it was served once it was answered (or the lesson closed); an
@@ -3386,11 +3466,89 @@ def _view_te2(vault: Any, repository: Any, state: LessonState, out: dict[str, An
         # A desk window: the question is asked on the lesson screen, so this read neither serves nor shows it.
         out["probe"] = {"probe_ref": probe.ref, "status": "waiting", "label": PR.WAITING, "teach_anyway": False}
         return
-    served = PR.serve(vault, repository, state.lesson, state.turns, clock=clock)
+    served = PR.serve(vault, repository, state.lesson, state.turns, clock=clock,
+                      account=_display_account(vault, repository, state, clock=clock))
     if served is not None:
         out["probe"] = {"probe_ref": served["probe_ref"], "status": "open", "label": "A quick question first",
                         "question": served["question"], "teach_anyway": False,
                         "submitted": _shown_submission(repository, state, str(served["probe_ref"]))}
+
+
+def write_partial_receipt(vault: Any, repository: Any, lesson_id: str, *, boundary: str, origin: str | None,
+                          clock: Clock | None = None) -> bool:
+    """TE8a (``teacher.open_lessons``): the lesson's partial receipt at a desktop ``boundary``, when a node landed that
+    no partial receipt recorded yet (one short transaction). Its ``seq`` is the lesson's last turn and its end the
+    lesson's last activity (``open_lessons.last_activity``), from which its checks are dated. It commits the new nodes'
+    retention checks and screens nothing: a generated check is screened when it is served
+    (``followup_run.lesson_delayed``). Authority is checked here, whoever calls (``open_lessons.may_write``). True when
+    it was written here."""
+
+    from learnloop.teacher import delayed as D
+    from learnloop.teacher import open_lessons as OL
+    from learnloop.vault.loader import load_vault
+
+    if not OL.may_write(vault, repository, origin):
+        return False
+    now = utc_now_iso(clock)
+    with repository.atomic():
+        connection = repository.connection()
+        if not OL.lesson_on(store.lesson(connection, lesson_id)):
+            return False
+        activity = OL.last_activity(connection, lesson_id)
+        if activity is None:
+            return False
+        seq, ended_at = activity
+        state = load_state(repository, lesson_id)
+        rows = store.checks(connection, lesson_id)
+        recorded = set(state.partial_nodes())
+        landed = landed_nodes(state, rows)
+        new = [node for node in landed if str(node["id"]) not in recorded]
+        if not new:
+            return False
+        loaded = (load_vault(vault.root) if any(i not in vault.practice_items for i in state.minted.values())
+                  else vault)
+        shown = D.shown_vault_items(loaded, displayed_texts(state))
+        lesson_items_by_lo, forecast_items = _check_items(rows)
+        entries, warnings = D.commit_checks(
+            loaded, repository, lesson_id=lesson_id, landed=landed,
+            goal_learning_object_ids=(state.brief.get("goal") or {}).get("learning_object_ids") or [],
+            lesson_items_by_lo=lesson_items_by_lo, shown_items=[*state.minted.values(), *shown],
+            taught_learning_objects=[node["lo_id"] for node in landed if node.get("lo_id")],
+            forecast_items=forecast_items, draw_for=_draw_for(loaded, repository, state), clock=clock,
+            fixed=state.partial_checks(), dated_from=ended_at, with_transfer=False)
+        if DG.on(loaded):
+            warnings = [*warnings, *DG.at_close(loaded, repository, lesson_id=lesson_id, entries=entries,
+                                                exposure=None, clock=clock)]
+        new_ids = {str(node["id"]) for node in new}
+        nodes = [{"id": str(node["id"]), "lo_id": node.get("lo_id"), "status": "landed"} for node in new]
+        receipt = {
+            "version": OL.PARTIAL_RECEIPT_VERSION,
+            "lesson_id": lesson_id,
+            "seq": seq,
+            "boundary": boundary,
+            "ended_at": ended_at,
+            "nodes": nodes,
+            "nodes_summary": nodes,
+            "delayed_checks": entries,
+            "forecasts": sorted(key for key, data in state.forecasts.items()
+                                if data.get("kind") == "lesson_step_retained" and str(data.get("node")) in new_ids),
+            "exposure": _receipt_exposure(loaded, state, _lesson_reveals(repository, state), shown),
+            "warnings": list(warnings),
+        }
+        return store.insert_partial_receipt(
+            connection, lesson_id=lesson_id, seq=seq, version=OL.PARTIAL_RECEIPT_VERSION, session_ended_at=ended_at,
+            receipt=receipt, algorithm_version=vault.config.algorithms.algorithm_version, created_at=now)
+
+
+def partial_receipts_at(vault: Any, repository: Any, *, boundary: str, origin: str | None,
+                        clock: Clock | None = None) -> list[str]:
+    """TE8a: a desktop boundary (``open_lessons.BOUNDARIES``): every open lesson opened at the tag that landed a node no
+    partial receipt recorded writes one (``open_lessons.write_at_boundary``). Nothing without the writer's authority."""
+
+    from learnloop.teacher import open_lessons as OL
+
+    return OL.write_at_boundary(vault, repository, origin=origin, boundary=boundary, writer=write_partial_receipt,
+                                clock=clock)
 
 
 def open_lessons(vault: Any, repository: Any) -> list[dict[str, Any]]:

@@ -27,11 +27,12 @@ from dataclasses import dataclass, field, replace
 import logging
 from typing import Any
 
-from learnloop import refusal_records
+from learnloop import provenance, refusal_records
 from learnloop.algorithm_versions import probe_router_on
 from learnloop.clock import Clock, utc_now_iso
 from learnloop.db.repositories import Repository
 from learnloop.db.stores import followup_serve as store
+from learnloop.db.stores import packets
 from learnloop.followup_serve.gates import SERVING_SURFACE
 from learnloop.plan_refs import LESSON_OFFER_PREFIX
 
@@ -451,9 +452,14 @@ def record_decision(vault: Any, repository: Repository, row: Mapping[str, Any], 
             store.update_workflow(connection, str(row["id"]), at=now, chosen_ref=decision.chosen_ref,
                                   decision_id=decision_id)
             logged = replace(decision, decision_id=decision_id)
-            # The gate's record, in the decision's own transaction (after the decision, holding the lock it took).
-            refusal_records.write_on(connection, refusal_records.FOLLOWUP_GATE,
-                                     lambda: _gate_record(row, logged, logged=decision_id is not None))
+            # The gate's record, in the decision's own transaction (after the decision, holding the lock it took), then
+            # what each routed call was shown (EP2): this writer writes no model answers, so the packets hang from the
+            # gate record, under ids derived from its own.
+            gate = refusal_records.built(refusal_records.FOLLOWUP_GATE,
+                                         lambda: _gate_record(row, logged, logged=decision_id is not None))
+            gate_id = provenance.write(connection, gate) if gate is not None else None
+            if gate is not None:
+                packets.write_under(connection, gate, gate_id, decision.record)
             return logged
     except Exception:  # noqa: BLE001 - logging never blocks the learner's plan
         LOG.warning("follow-up decision not logged for %s", row["id"], exc_info=True)

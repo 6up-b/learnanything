@@ -110,6 +110,17 @@ def enqueue_lesson_delayed(repository: Repository, lesson_id: str, node_id: str,
         )
 
 
+def screen_lesson_delayed_again(repository: Repository, lesson_id: str, node_id: str, *, purpose: str = "retention",
+                                clock: Clock | None = None) -> bool:
+    """Teacher v2 TE8a: the check's one job runs again to screen its written question when it is served
+    (``followup_run.lesson_delayed``); a job already queued or running is left as it is (one pending run per check).
+    True when it was queued here."""
+
+    with repository.atomic(), repository.connection() as connection:
+        return store.requeue_generation_job(connection, delayed_dedupe_key(lesson_id, node_id, purpose),
+                                            at=utc_now_iso(clock), finished_only=True)
+
+
 def delayed_job(repository: Repository, lesson_id: str, node_id: str, purpose: str = "retention") -> dict | None:
     with repository.connection() as connection:
         if not store.present(connection, "followup_generation_jobs"):
@@ -124,4 +135,4 @@ def pending_jobs(repository: Repository) -> int:
 
 __all__ = ["LESSON_DELAYED_KIND", "delayed_dedupe_key", "delayed_job", "enqueue_entry", "enqueue_factor",
            "enqueue_lesson", "enqueue_lesson_delayed", "enqueue_need", "enqueue_workflow", "lesson_dedupe_key",
-           "pending_jobs", "requeue_workflow", "skip_lesson_job"]
+           "pending_jobs", "requeue_workflow", "screen_lesson_delayed_again", "skip_lesson_job"]

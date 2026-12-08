@@ -143,6 +143,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/attempts/fact_predicates|learnloop.attempts.fact_predicates]] — imports `AttemptFacts`
 - [[Reference/Modules/learnloop/daily_plan/lesson_suggestion|learnloop.daily_plan.lesson_suggestion]] — imports `submitted_facts`; statically calls `submitted_facts`
 - [[Reference/Modules/learnloop/daily_plan/router_card|learnloop.daily_plan.router_card]] — imports `submitted_facts`; statically calls `submitted_facts`
+- [[Reference/Modules/learnloop/diagnosis/claims|learnloop.diagnosis.claims]] — imports `AttemptFacts`, `ConnectionReader`, `collect_facts`; statically calls `ConnectionReader`, `collect_facts`
 - [[Reference/Modules/learnloop/diagnosis/split/history|learnloop.diagnosis.split.history]] — imports `submitted_facts`; statically calls `submitted_facts`
 - [[Reference/Modules/learnloop/learner_context|learnloop.learner_context]] — imports `submitted_facts`; statically calls `submitted_facts`
 - [[Reference/Modules/learnloop/teacher/brief|learnloop.teacher.brief]] — imports `AttemptFacts`, `submitted_facts`; statically calls `submitted_facts`
@@ -166,7 +167,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/fact_predicates|learnloop.attempts.fact_predicates]], [[Reference/Modules/learnloop/daily_plan/lesson_suggestion|learnloop.daily_plan.lesson_suggestion]], [[Reference/Modules/learnloop/daily_plan/router_card|learnloop.daily_plan.router_card]], [[Reference/Modules/learnloop/diagnosis/split/history|learnloop.diagnosis.split.history]], [[Reference/Modules/learnloop/learner_context|learnloop.learner_context]] and 1 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/fact_predicates|learnloop.attempts.fact_predicates]], [[Reference/Modules/learnloop/daily_plan/lesson_suggestion|learnloop.daily_plan.lesson_suggestion]], [[Reference/Modules/learnloop/daily_plan/router_card|learnloop.daily_plan.router_card]], [[Reference/Modules/learnloop/diagnosis/claims|learnloop.diagnosis.claims]], [[Reference/Modules/learnloop/diagnosis/split/history|learnloop.diagnosis.split.history]] and 2 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

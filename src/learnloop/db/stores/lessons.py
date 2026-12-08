@@ -171,11 +171,126 @@ def receipt(connection: sqlite3.Connection, lesson_id: str) -> dict[str, Any] | 
     return json.loads(row[0]) if row is not None else None
 
 
+# --- Teacher v2 TE8a (migration 282): an open lesson's partial receipts ----------------------------------------------
+
+#: A final receipt's ``delayed_checks`` entry that re-lists a check a partial receipt committed carries the partial
+#: receipt's ``seq`` under this key: the check was committed then, and every reader takes it from the partial receipt.
+FROM_PARTIAL = "partial_receipt"
+
+
+def partial_present(connection: sqlite3.Connection) -> bool:
+    return connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'lesson_partial_receipts'"
+                              ).fetchone() is not None
+
+
+def insert_partial_receipt(connection: sqlite3.Connection, *, lesson_id: str, seq: int, version: str,
+                           session_ended_at: str, receipt: Mapping[str, Any], algorithm_version: str,
+                           created_at: str) -> bool:
+    """One boundary's partial receipt; False when the lesson's receipt for that ``seq`` exists (another boundary at
+    the same turn wrote it first: the table's UNIQUE key)."""
+
+    cursor = connection.execute(
+        "INSERT OR IGNORE INTO lesson_partial_receipts(id, lesson_id, seq, receipt_version, session_ended_at, "
+        "receipt_json, algorithm_version, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (f"lpr_{new_ulid().lower()}", lesson_id, int(seq), version, session_ended_at, _dumps(dict(receipt)),
+         algorithm_version, created_at))
+    return cursor.rowcount == 1
+
+
+def partial_receipts(connection: sqlite3.Connection, lesson_id: str) -> list[dict[str, Any]]:
+    """A lesson's partial receipts, oldest first, each with ``receipt`` parsed; [] before migration 282."""
+
+    if not partial_present(connection):
+        return []
+    cursor = connection.execute(
+        "SELECT id, lesson_id, seq, receipt_version, session_ended_at, receipt_json, algorithm_version, created_at "
+        "FROM lesson_partial_receipts WHERE lesson_id = ? ORDER BY seq", (lesson_id,))
+    out = []
+    for raw in cursor.fetchall():
+        row = _row(cursor, raw)
+        row["receipt"] = json.loads(row.pop("receipt_json") or "{}")
+        out.append(row)
+    return out
+
+
+def partial_retention_dues(connection: sqlite3.Connection) -> dict[tuple[str, str], str]:
+    """Every retention check a partial receipt committed, ``(lesson id, node id) -> due`` ({} before migration 282):
+    the checks screened when they are served (``scheduling.lesson_delayed_serve``)."""
+
+    if not partial_present(connection):
+        return {}
+    out: dict[tuple[str, str], str] = {}
+    for lesson_id, raw in connection.execute("SELECT lesson_id, receipt_json FROM lesson_partial_receipts ORDER BY seq"):
+        for entry in json.loads(raw or "{}").get("delayed_checks") or ():
+            if entry.get("purpose") == "retention" and entry.get("node_id") and entry.get("due"):
+                out.setdefault((str(lesson_id), str(entry["node_id"])), str(entry["due"]))
+    return out
+
+
+#: A screen at serve that let its check through (``lesson_delayed_screens.verdict``); any other verdict is its gate.
+SCREEN_PASSED = "passed"
+
+
+def insert_delayed_screen(connection: sqlite3.Connection, *, lesson_id: str, node_id: str, item_id: str, turn: int,
+                          verdict: str, screen: Mapping[str, Any], algorithm_version: str, created_at: str) -> bool:
+    """One screen at serve of a partial receipt's generated check; False when that check has one at that turn."""
+
+    cursor = connection.execute(
+        "INSERT OR IGNORE INTO lesson_delayed_screens(id, lesson_id, node_id, purpose, item_id, turn_seq, verdict, "
+        "screen_json, algorithm_version, created_at) VALUES (?, ?, ?, 'retention', ?, ?, ?, ?, ?, ?)",
+        (f"lds_{new_ulid().lower()}", lesson_id, node_id, item_id, int(turn), verdict, _dumps(dict(screen)),
+         algorithm_version, created_at))
+    return cursor.rowcount == 1
+
+
+def latest_passing_screen(connection: sqlite3.Connection, lesson_id: str, node_id: str) -> int | None:
+    """The lesson turn its latest passing screen at serve read, for a partial receipt's generated check; None when it
+    has none (or before migration 282)."""
+
+    if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'lesson_delayed_screens'"
+                          ).fetchone() is None:
+        return None
+    row = connection.execute("SELECT MAX(turn_seq) FROM lesson_delayed_screens WHERE lesson_id = ? AND node_id = ? "
+                             "AND purpose = 'retention' AND verdict = ?", (lesson_id, node_id, SCREEN_PASSED)).fetchone()
+    return None if row is None or row[0] is None else int(row[0])
+
+
+def receipt_check_entries(connection: sqlite3.Connection, *, until: str) -> list[tuple[str, str, list[dict[str, Any]]]]:
+    """Every receipt written by ``until`` that commits delayed checks, oldest first: ``(lesson id, after, entries)``,
+    ``after`` the instant from which an attempt on an entry's item answers it (the lesson's close for a final
+    receipt, its write for a partial one). A final receipt's entry re-listing a partial receipt's check
+    (:data:`FROM_PARTIAL`) is left out: its partial receipt gives it, once. Without partial receipts (below the
+    open-lessons tag) the final receipts as they were always read."""
+
+    def checks_of(raw: Any) -> list[dict[str, Any]]:
+        # An unreadable receipt commits nothing a reader can name (the delivery reader's rule since mvp-0.62).
+        try:
+            return list(json.loads(raw or "{}").get("delayed_checks") or ())
+        except ValueError:
+            return []
+
+    rows: list[tuple[str, str, str, list[dict[str, Any]]]] = []
+    for lesson_id, raw, written, closed in connection.execute(
+            "SELECT r.lesson_id, r.receipt_json, r.created_at, l.closed_at FROM lesson_receipts r "
+            "JOIN lessons l ON l.id = r.lesson_id WHERE r.created_at <= ? ORDER BY r.created_at, r.lesson_id",
+            (until,)):
+        entries = [entry for entry in checks_of(raw) if FROM_PARTIAL not in entry]
+        rows.append((str(written), str(lesson_id), str(closed or written), entries))
+    if partial_present(connection):
+        for lesson_id, raw, written in connection.execute(
+                "SELECT lesson_id, receipt_json, created_at FROM lesson_partial_receipts WHERE created_at <= ? "
+                "ORDER BY created_at, lesson_id, seq", (until,)):
+            rows.append((str(written), str(lesson_id), str(written), checks_of(raw)))
+        rows.sort(key=lambda row: (row[0], row[1]))
+    return [(lesson_id, after, entries) for _written, lesson_id, after, entries in rows]
+
+
 def pending_delayed_checks(connection: sqlite3.Connection, *, at: str, config: Any = None) -> list[dict[str, Any]]:
     """Teacher TE3b (spec_teacher_v1 rev 5 §15.1a, owner decision 5): every lesson delayed check committed by a
     receipt written by ``at`` and not yet answered as of ``at`` (no attempt on its item after the lesson closed, known
     at or before ``at``: RO1's availability predicate, a decision-time read), oldest receipt first: ``{lesson_id,
-    learning_object_id, item_id, purpose, due}``. None before migration 234. Ids, dates and purposes only."""
+    learning_object_id, item_id, purpose, due}``. None before migration 234. Ids, dates and purposes only. From TE8a a
+    lesson's partial receipts commit checks too (:func:`receipt_check_entries`)."""
 
     from learnloop.db.attempt_availability import attempt_time_sql
 
@@ -184,11 +299,8 @@ def pending_delayed_checks(connection: sqlite3.Connection, *, at: str, config: A
         return []
     known = attempt_time_sql(config)
     out: list[dict[str, Any]] = []
-    for lesson_id, raw, written, closed in connection.execute(
-            "SELECT r.lesson_id, r.receipt_json, r.created_at, l.closed_at FROM lesson_receipts r "
-            "JOIN lessons l ON l.id = r.lesson_id WHERE r.created_at <= ? ORDER BY r.created_at, r.lesson_id", (at,)):
-        after = str(closed or written)
-        for entry in (json.loads(raw or "{}").get("delayed_checks") or ()):
+    for lesson_id, after, entries in receipt_check_entries(connection, until=at):
+        for entry in entries:
             if entry.get("source") == "generated":
                 # Teacher TE6: its question was written after the receipt; it is pending once the ledger says ready
                 # (by ``at``), and never while it is still being written, missing or exposed.

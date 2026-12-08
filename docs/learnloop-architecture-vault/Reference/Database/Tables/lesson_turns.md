@@ -21,8 +21,8 @@ source_paths:
   - "src/learnloop/db/stores/lessons.py"
   - "src/learnloop/diagnosis/text_gaps/jobs.py"
   - "src/learnloop/diagnosis/text_gaps/sources.py"
+  - "src/learnloop/scheduling/lesson_delayed_serve.py"
   - "src/learnloop/teacher/diagnosed_sources.py"
-  - "src/learnloop/teacher/probes.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -46,7 +46,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `raw_ledger` — Authoritative replay input or mixed authoritative state. The rebuild umbrella preserves it.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/234_teacher_lessons.sql`.
-- **Schema touched by:** `234_teacher_lessons.sql`, `247_lesson_episodes.sql`, `248_teacher_te2_sources.sql`, `266_reader_workbench_pads.sql`.
+- **Schema touched by:** `234_teacher_lessons.sql`, `247_lesson_episodes.sql`, `248_teacher_te2_sources.sql`, `266_reader_workbench_pads.sql`, `282_lesson_partial_receipts.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -91,7 +91,9 @@ None found by exact static reference scan.
 
 - `src/learnloop/db/stores/lessons.py`
 - `src/learnloop/diagnosis/text_gaps/sources.py`
+- `src/learnloop/scheduling/lesson_delayed_serve.py`
 - `src/learnloop/teacher/diagnosed_sources.py`
+- `src/learnloop/teacher/open_lessons.py`
 - `src/learnloop/teacher/summaries.py`
 
 ### Direct SQL writers

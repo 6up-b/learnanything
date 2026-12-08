@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/salience_firewall.py](../../../../../../src/learnloop/attempts/salience_firewall.py) |
-| Source lines | 378 |
+| Source lines | 381 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -60,7 +60,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `reject_salience(obj: Any, *, context: str='evidence_ingestion') -> None` ([source](../../../../../../src/learnloop/attempts/salience_firewall.py), line 169) — Hard reject: raise if ``obj`` carries salience-only authority.
 - `proposal_priority_signal(events: list[Mapping[str, Any]]) -> dict[str, float]` ([source](../../../../../../src/learnloop/attempts/salience_firewall.py), line 181) — The ONE allowed downstream of salience (§8.2): reorder PROPOSAL priority only.
 - `salience_projection_v1(events: list[Mapping[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/salience_firewall.py), line 206) — Versioned salience projector v1 (§8.2, design B step 9).
-- `learning_opportunity_events(rows: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/attempts/salience_firewall.py), line 342) — The confirmed exception's only path (A12, §5.11): learning opportunities, never evidence.
+- `learning_opportunity_events(rows: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/attempts/salience_firewall.py), line 345) — The confirmed exception's only path (A12, §5.11): learning opportunities, never evidence.
 
 ### Module constants
 
@@ -75,15 +75,15 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `SELF_CHECK_SUBKINDS` ([src/learnloop/attempts/salience_firewall.py](../../../../../../src/learnloop/attempts/salience_firewall.py), line 284)
 - `LESSON_SUBKINDS` ([src/learnloop/attempts/salience_firewall.py](../../../../../../src/learnloop/attempts/salience_firewall.py), line 287)
 - `LEARNING_OPPORTUNITY_SOURCES` ([src/learnloop/attempts/salience_firewall.py](../../../../../../src/learnloop/attempts/salience_firewall.py), line 292)
-- `READING_OPPORTUNITY_KINDS` ([src/learnloop/attempts/salience_firewall.py](../../../../../../src/learnloop/attempts/salience_firewall.py), line 308)
-- `LEARNING_OPPORTUNITY_KINDS` ([src/learnloop/attempts/salience_firewall.py](../../../../../../src/learnloop/attempts/salience_firewall.py), line 311)
-- `LEARNING_OPPORTUNITY_FIELDS` ([src/learnloop/attempts/salience_firewall.py](../../../../../../src/learnloop/attempts/salience_firewall.py), line 314)
-- `_ALLOWED` ([src/learnloop/attempts/salience_firewall.py](../../../../../../src/learnloop/attempts/salience_firewall.py), line 318)
+- `READING_OPPORTUNITY_KINDS` ([src/learnloop/attempts/salience_firewall.py](../../../../../../src/learnloop/attempts/salience_firewall.py), line 311)
+- `LEARNING_OPPORTUNITY_KINDS` ([src/learnloop/attempts/salience_firewall.py](../../../../../../src/learnloop/attempts/salience_firewall.py), line 314)
+- `LEARNING_OPPORTUNITY_FIELDS` ([src/learnloop/attempts/salience_firewall.py](../../../../../../src/learnloop/attempts/salience_firewall.py), line 317)
+- `_ALLOWED` ([src/learnloop/attempts/salience_firewall.py](../../../../../../src/learnloop/attempts/salience_firewall.py), line 321)
 
 ## Internal implementation anchors
 
 - `_extract_authority_class(obj: Any) -> str | None` ([source](../../../../../../src/learnloop/attempts/salience_firewall.py), line 139) — Best-effort recovery of an authority class from a dict, an event row, or an object carrying a payload/metadata/draft.
-- `_doses(value: Any) -> dict[str, float]` ([source](../../../../../../src/learnloop/attempts/salience_firewall.py), line 321)
+- `_doses(value: Any) -> dict[str, float]` ([source](../../../../../../src/learnloop/attempts/salience_firewall.py), line 324)
 
 ## Who imports or calls it
 

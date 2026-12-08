@@ -155,6 +155,7 @@ Indexes and uniqueness:
 
 ## Tests that define behavior
 
+- `tests/claim_card_helpers.py`
 - `tests/diagnosis_input_provenance_helpers.py`
 - `tests/learner_data_relax_2_helpers.py`
 - `tests/mcp_world.py`
@@ -174,7 +175,6 @@ Indexes and uniqueness:
 - `tests/test_hypothesis_sets.py`
 - `tests/test_independent_group_counting.py`
 - `tests/test_km4_taxonomy.py`
-- `tests/test_learner_text_gaps.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 
