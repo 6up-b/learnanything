@@ -1,9 +1,17 @@
 // WB3 DA4: Apple-style 3-arc SVG Calm Daily Rings, explicit Pause / Rest Day toggle,
 // 14-day rolling rhythm dot strip, and 28-day capability trend arrows.
-import { useState } from "react";
+// Owner, 2026-12-07: an open Reading & Synthesis line is a hint with one click (into the Reader, where the last
+// source or desk is), a closed one says what closed it, and an arc moves only after something was done since the
+// rings were last seen (ringMotion.ts).
+import { useState, type CSSProperties } from "react";
 import { COLOR, FONT_MONO } from "../../components/term";
+import { RING_EASING, RING_MOTION_MS, useRingMotion, type RingMotion, type RingPhase } from "./ringMotion";
 
 export type PauseReason = "rest" | "travel" | "crunch" | "other";
+
+/** What closed Reading & Synthesis today (the sidecar's `sources`, in its order). */
+export type SynthesisSource = "pad" | "ink" | "note" | "teach_back" | "reading_time" | "section";
+export const SYNTHESIS_SOURCES: readonly SynthesisSource[] = ["pad", "ink", "note", "teach_back", "reading_time", "section"];
 
 export interface RingMetric {
   label: string;
@@ -11,6 +19,10 @@ export interface RingMetric {
   target: number;
   progress: number;
   closed: boolean;
+  /** Reading & Synthesis only: which kinds counted today, minutes of active reading and the minutes that close it. */
+  sources?: SynthesisSource[];
+  readingMinutes?: number | null;
+  readingMinutesToClose?: number | null;
 }
 
 export interface DailyRingsData {
@@ -63,27 +75,74 @@ interface CalmDailyRingsProps {
   streak: HumaneStreakData;
   trends28d?: Trends28dData | null;
   onTogglePauseDay?: (day: string, action: "pause" | "cancel", reason: PauseReason) => void | Promise<void>;
+  /** The open Reading & Synthesis line's one click: the Reader, on the last-read source (or the learner's desk). */
+  onOpenReading?: () => void;
   busy?: boolean;
+}
+
+/** The owner-approved reading minutes when an older sidecar does not say (rings.py READING_MINUTES_TO_CLOSE). */
+const DEFAULT_READING_MINUTES = 5;
+
+function sourcePhrase(source: SynthesisSource, ring: RingMetric): string {
+  switch (source) {
+    case "pad":
+      return "a line in a pad";
+    case "ink":
+      return "your handwriting";
+    case "note":
+      return "a note in the Reader";
+    case "teach_back":
+      return "a teach-back";
+    case "reading_time":
+      return `${Math.floor(ring.readingMinutes ?? ring.readingMinutesToClose ?? DEFAULT_READING_MINUTES)} min reading`;
+    case "section":
+      return "a section read";
+  }
+}
+
+/** "closed · a note in the Reader, 6 min reading", or "closed" when the sidecar names nothing. */
+export function synthesisClosedLine(ring: RingMetric): string {
+  const phrases = (ring.sources ?? []).map((source) => sourcePhrase(source, ring));
+  return phrases.length ? `closed · ${phrases.join(", ")}` : "closed";
+}
+
+/** "write a line in a pad, note a passage, or read 5 min" (what is left of the minutes once reading has begun). */
+export function synthesisHint(ring: RingMetric): string {
+  const toClose = ring.readingMinutesToClose ?? DEFAULT_READING_MINUTES;
+  const read = ring.readingMinutes ?? 0;
+  const left = Math.max(1, Math.ceil(toClose - read));
+  return `write a line in a pad, note a passage, or read ${read > 0 ? `${left} more` : toClose} min`;
+}
+
+/** A ring's line says "closed" once its arc has arrived (straight away when it did not move). */
+function shownClosed(closed: boolean, motion: RingMotion, phase: RingPhase): boolean {
+  return closed && !(motion.justClosed && phase !== "settled");
 }
 
 function RingArc({
   radius,
   strokeWidth,
-  progress,
+  motion,
+  phase,
   color,
   trackColor,
   testId
 }: {
   radius: number;
   strokeWidth: number;
-  progress: number;
+  motion: RingMotion;
+  phase: RingPhase;
   color: string;
   trackColor: string;
   testId: string;
 }) {
-  const clamped = Math.max(0, Math.min(1, progress));
   const circumference = 2 * Math.PI * radius;
-  const dashOffset = circumference * (1 - clamped);
+  const shown = motion.moving && phase === "from" ? motion.from : motion.to;
+  const dashOffset = circumference * (1 - Math.max(0, Math.min(1, shown)));
+  const running = motion.moving && phase !== "from";
+  const arcStyle: CSSProperties = {
+    transition: running ? `stroke-dashoffset ${RING_MOTION_MS}ms ${RING_EASING}` : "none"
+  };
   return (
     <g>
       <circle
@@ -97,6 +156,9 @@ function RingArc({
       />
       <circle
         data-testid={testId}
+        data-motion={motion.moving ? (phase === "settled" ? "arrived" : "moving") : "still"}
+        data-from={motion.from.toFixed(4)}
+        data-to={motion.to.toFixed(4)}
         cx={44}
         cy={44}
         r={radius}
@@ -107,10 +169,36 @@ function RingArc({
         strokeDasharray={`${circumference.toFixed(2)} ${circumference.toFixed(2)}`}
         strokeDashoffset={dashOffset.toFixed(2)}
         transform="rotate(-90 44 44)"
+        style={arcStyle}
       />
+      {motion.justClosed && phase === "settled" ? (
+        // One brief glow when the ring has just closed (app.css .ll-ring-glow; no loop, none under reduced motion).
+        <circle
+          data-testid={`${testId}-glow`}
+          className="ll-ring-glow"
+          cx={44}
+          cy={44}
+          r={radius}
+          fill="none"
+          stroke={color}
+          strokeWidth={strokeWidth + 4}
+          aria-hidden="true"
+        />
+      ) : null}
     </g>
   );
 }
+
+const hintButton: CSSProperties = {
+  border: "none",
+  background: "transparent",
+  padding: 0,
+  fontFamily: FONT_MONO,
+  fontSize: 11,
+  color: COLOR.textDim,
+  cursor: "pointer",
+  textAlign: "left"
+};
 
 const PAUSE_REASONS: { value: PauseReason; label: string }[] = [
   { value: "rest", label: "rest" },
@@ -124,10 +212,19 @@ export function CalmDailyRings({
   streak,
   trends28d,
   onTogglePauseDay,
+  onOpenReading,
   busy = false
 }: CalmDailyRingsProps) {
   const [reason, setReason] = useState<PauseReason>("rest");
   const { showUp, activeRecall, readingSynthesis } = rings.rings;
+  const { motion, phase } = useRingMotion(rings.day || streak.today, {
+    showUp: showUp.progress,
+    activeRecall: activeRecall.progress,
+    readingSynthesis: readingSynthesis.progress
+  });
+  const showUpClosed = shownClosed(showUp.closed, motion.showUp, phase);
+  const recallClosed = shownClosed(activeRecall.closed, motion.activeRecall, phase);
+  const synthesisClosed = shownClosed(readingSynthesis.closed, motion.readingSynthesis, phase);
 
   return (
     <section
@@ -156,7 +253,8 @@ export function CalmDailyRings({
           <RingArc
             radius={35}
             strokeWidth={6}
-            progress={readingSynthesis.progress}
+            motion={motion.readingSynthesis}
+            phase={phase}
             color={COLOR.cyan}
             trackColor={COLOR.borderStrong}
             testId="ring-arc-reading-synthesis"
@@ -164,7 +262,8 @@ export function CalmDailyRings({
           <RingArc
             radius={25}
             strokeWidth={6}
-            progress={activeRecall.progress}
+            motion={motion.activeRecall}
+            phase={phase}
             color={COLOR.green}
             trackColor={COLOR.borderStrong}
             testId="ring-arc-active-recall"
@@ -172,7 +271,8 @@ export function CalmDailyRings({
           <RingArc
             radius={15}
             strokeWidth={6}
-            progress={showUp.progress}
+            motion={motion.showUp}
+            phase={phase}
             color={COLOR.amber}
             trackColor={COLOR.borderStrong}
             testId="ring-arc-show-up"
@@ -187,14 +287,34 @@ export function CalmDailyRings({
             {streak.label}
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 3, fontSize: 11, color: COLOR.textDim }}>
-            <span>
-              <span style={{ color: COLOR.amber }}>●</span> Show Up: {showUp.closed ? "closed" : "60s to close"}
+            <span data-testid="ring-line-show-up" data-closed={showUpClosed ? "true" : "false"}>
+              <span style={{ color: COLOR.amber }}>●</span> Show Up: {showUpClosed ? "closed" : "60s to close"}
             </span>
-            <span>
+            <span data-testid="ring-line-active-recall" data-closed={recallClosed ? "true" : "false"}>
               <span style={{ color: COLOR.green }}>●</span> Active Recall: {activeRecall.current}/{activeRecall.target}
+              {recallClosed ? " · closed" : ""}
             </span>
-            <span>
-              <span style={{ color: COLOR.cyan }}>●</span> Reading &amp; Synthesis: {readingSynthesis.current}/{readingSynthesis.target}
+            <span data-testid="ring-line-reading-synthesis" data-closed={synthesisClosed ? "true" : "false"}>
+              {synthesisClosed ? (
+                <>
+                  <span style={{ color: COLOR.cyan }}>●</span> Reading &amp; Synthesis: {synthesisClosedLine(readingSynthesis)}
+                </>
+              ) : onOpenReading ? (
+                <button
+                  type="button"
+                  data-testid="reading-synthesis-hint"
+                  onClick={onOpenReading}
+                  title="Open the Reader where you left off"
+                  style={hintButton}
+                >
+                  <span style={{ color: COLOR.cyan }}>●</span> Reading &amp; Synthesis · {synthesisHint(readingSynthesis)}{" "}
+                  <span style={{ color: COLOR.amberLink }}>▸</span>
+                </button>
+              ) : (
+                <>
+                  <span style={{ color: COLOR.cyan }}>●</span> Reading &amp; Synthesis · {synthesisHint(readingSynthesis)}
+                </>
+              )}
             </span>
           </div>
           {trends28d ? (

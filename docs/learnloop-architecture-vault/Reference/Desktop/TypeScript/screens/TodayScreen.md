@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/TodayScreen.tsx](../../../../../../apps/learnloop-tauri/src/screens/TodayScreen.tsx) |
-| Source lines | 2081 |
+| Source lines | 2082 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -183,69 +183,69 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const wrapUpVisible = !wrapUpDismissed && (ended || wrapUpOpen || planCompleted) && adherence.wrapUpSummary !== null` — const, line 782
 - `const showIgnitionCard = adherence.surface !== null && !ended && !wrapUpVisible && !planData?.plan?.waiting` — const, line 784
 - `const adherenceBand = adherence.surface || wrapUpVisible ? ( <div data-testid="today-adherence-band" style=` — const, line 790
-- `const suggestion = onStartLesson && algoConfig().lessonSuggestions ? <LessonSuggestionCard sessionId=` — const, line 859
-- `const continueCard = onStartLesson && algoConfig().lessonGoals ? <ContinueLessonCard onStartLesson=` — const, line 863
-- `const suggestionCard = continueCard ? <>` — const, line 866
-- `const first = items[0]` — const, line 959
-- `const first = items.find((item)` — const, line 964
-- `function TodayHero(` — function, line 1169
-- `const remainingMinutes = remainingSessionMinutes(rawSession, now)` — const, line 1198
-- `const session = rawSession && remainingMinutes != null ?` — const, line 1199
-- `const stats: Array<` — const, line 1200
-- `const sep = <span style=` — const, line 1206
-- `const Stat = (` — const, line 1207
-- `function QueueSectionGroup(` — function, line 1306
-- `const isProbe = /probe/i.test(section.title)` — const, line 1321
-- `const isDue = /due|now|overdue/i.test(section.title)` — const, line 1322
-- `const color = isProbe ? COLOR.pink : isDue ? COLOR.amber : COLOR.textDim` — const, line 1323
-- `const mark = isProbe ? "◆" : "▸"` — const, line 1324
-- `function QueueRow(` — function, line 1353
-- `const dueOffset = relativeDue(item, now)` — const, line 1368
-- `const overdue = dueOffset.includes("ago")` — const, line 1369
-- `const mastery = item.mastery` — const, line 1370
-- `const borderLeft = focused || item.isFollowup ? COLOR.amber : item.isProbe ? COLOR.pink : "transparent"` — const, line 1371
-- `function SurpriseInsertionBanner(` — function, line 1455
-- `const coldProbe = followup.followupKind === "certification_cold_probe"` — const, line 1470
-- `const coldRetry = followup.followupKind === "cold_retry"` — const, line 1477
-- `const heading = coldProbe ? "validity check - held-out cold probe inserted" : coldRetry ? "unassisted check - answer this one cold" : "intervention gate - diagnostic follow-up inserted"` — const, line 1478
-- `const noun = coldProbe ? "cold probe" : coldRetry ? "unassisted check" : "follow-up"` — const, line 1483
-- `const WHY_ROWS: Array<` — const, line 1579
-- `function WhyRow(` — function, line 1586
-- `function QueueDetail(` — function, line 1598
-- `const components = detail?.scheduler?.components ?? item.components` — const, line 1641
-- `const variance = detail?.mastery?.variance ?? item.masteryVariance ?? 0.1` — const, line 1642
-- `const mastery = detail?.mastery?.mean ?? item.mastery` — const, line 1643
-- `const evidenceFacetButtonStyle: CSSProperties =` — const, line 1789
-- `function QueueRankingStrip(` — function, line 1796
-- `function scheduleChoiceClaim(item: ScheduledItemDto, producerVersion: string): ClaimCandidateDto` — function, line 1818
-- `function OverconfidenceList(` — function, line 1834
-- `const key = `$` — const, line 1865
-- `const done = started.has(key)` — const, line 1866
-- `function ReentryPanel(` — function, line 1892
-- `const named = summary.slippedTop.map((f)` — const, line 1893
-- `const sessionLine = reentryRefresherLine(refreshers)` — const, line 1894
-- `function NoGoalFallback(` — function, line 1924
-- `const action = (label: string, onClick: ()` — const, line 1937
-- `const dismiss = ( <button type="button" onClick=` — const, line 1953
-- `const dismissBannerButtonStyle: CSSProperties =` — const, line 2011
-- `function unique(values: string[]): string[]` — function, line 2022
-- `function queueItems(snapshot: QueueSnapshot | null): ScheduledItemDto[]` — function, line 2026
-- `function firstGoalFrontierItem(snapshot: QueueSnapshot | null): ScheduledItemDto | null` — function, line 2030
-- `function useNowMinute(): Date` — function, line 2034
-- `const id = window.setInterval(()` — const, line 2037
-- `function remainingSessionMinutes(session: SessionSnapshot | null, now: Date): number | null` — function, line 2043
-- `const startedAt = new Date(session.startedAt).getTime()` — const, line 2045
-- `const elapsedMinutes = Math.max(0, Math.floor((now.getTime() - startedAt) / 60_000))` — const, line 2047
-- `function formatHeroTime(date: Date): string` — function, line 2051
-- `function formatSessionNumber(sessionId: string): string` — function, line 2055
-- `const matches = sessionId.match(/\d+/g)` — const, line 2056
-- `const digits = matches ? matches[matches.length - 1] : undefined` — const, line 2057
-- `function relativeDue(item: ScheduledItemDto, now: Date): string` — function, line 2063
-- `const due = new Date(item.dueAt).getTime()` — const, line 2066
-- `const diffMs = due - now.getTime()` — const, line 2068
-- `const past = diffMs < 0` — const, line 2069
-- `const minutes = Math.round(Math.abs(diffMs) / 60_000)` — const, line 2070
-- `const span = minutes < 1 ? "now" : minutes < 60 ? `$` — const, line 2071
+- `const suggestion = onStartLesson && algoConfig().lessonSuggestions ? <LessonSuggestionCard sessionId=` — const, line 860
+- `const continueCard = onStartLesson && algoConfig().lessonGoals ? <ContinueLessonCard onStartLesson=` — const, line 864
+- `const suggestionCard = continueCard ? <>` — const, line 867
+- `const first = items[0]` — const, line 960
+- `const first = items.find((item)` — const, line 965
+- `function TodayHero(` — function, line 1170
+- `const remainingMinutes = remainingSessionMinutes(rawSession, now)` — const, line 1199
+- `const session = rawSession && remainingMinutes != null ?` — const, line 1200
+- `const stats: Array<` — const, line 1201
+- `const sep = <span style=` — const, line 1207
+- `const Stat = (` — const, line 1208
+- `function QueueSectionGroup(` — function, line 1307
+- `const isProbe = /probe/i.test(section.title)` — const, line 1322
+- `const isDue = /due|now|overdue/i.test(section.title)` — const, line 1323
+- `const color = isProbe ? COLOR.pink : isDue ? COLOR.amber : COLOR.textDim` — const, line 1324
+- `const mark = isProbe ? "◆" : "▸"` — const, line 1325
+- `function QueueRow(` — function, line 1354
+- `const dueOffset = relativeDue(item, now)` — const, line 1369
+- `const overdue = dueOffset.includes("ago")` — const, line 1370
+- `const mastery = item.mastery` — const, line 1371
+- `const borderLeft = focused || item.isFollowup ? COLOR.amber : item.isProbe ? COLOR.pink : "transparent"` — const, line 1372
+- `function SurpriseInsertionBanner(` — function, line 1456
+- `const coldProbe = followup.followupKind === "certification_cold_probe"` — const, line 1471
+- `const coldRetry = followup.followupKind === "cold_retry"` — const, line 1478
+- `const heading = coldProbe ? "validity check - held-out cold probe inserted" : coldRetry ? "unassisted check - answer this one cold" : "intervention gate - diagnostic follow-up inserted"` — const, line 1479
+- `const noun = coldProbe ? "cold probe" : coldRetry ? "unassisted check" : "follow-up"` — const, line 1484
+- `const WHY_ROWS: Array<` — const, line 1580
+- `function WhyRow(` — function, line 1587
+- `function QueueDetail(` — function, line 1599
+- `const components = detail?.scheduler?.components ?? item.components` — const, line 1642
+- `const variance = detail?.mastery?.variance ?? item.masteryVariance ?? 0.1` — const, line 1643
+- `const mastery = detail?.mastery?.mean ?? item.mastery` — const, line 1644
+- `const evidenceFacetButtonStyle: CSSProperties =` — const, line 1790
+- `function QueueRankingStrip(` — function, line 1797
+- `function scheduleChoiceClaim(item: ScheduledItemDto, producerVersion: string): ClaimCandidateDto` — function, line 1819
+- `function OverconfidenceList(` — function, line 1835
+- `const key = `$` — const, line 1866
+- `const done = started.has(key)` — const, line 1867
+- `function ReentryPanel(` — function, line 1893
+- `const named = summary.slippedTop.map((f)` — const, line 1894
+- `const sessionLine = reentryRefresherLine(refreshers)` — const, line 1895
+- `function NoGoalFallback(` — function, line 1925
+- `const action = (label: string, onClick: ()` — const, line 1938
+- `const dismiss = ( <button type="button" onClick=` — const, line 1954
+- `const dismissBannerButtonStyle: CSSProperties =` — const, line 2012
+- `function unique(values: string[]): string[]` — function, line 2023
+- `function queueItems(snapshot: QueueSnapshot | null): ScheduledItemDto[]` — function, line 2027
+- `function firstGoalFrontierItem(snapshot: QueueSnapshot | null): ScheduledItemDto | null` — function, line 2031
+- `function useNowMinute(): Date` — function, line 2035
+- `const id = window.setInterval(()` — const, line 2038
+- `function remainingSessionMinutes(session: SessionSnapshot | null, now: Date): number | null` — function, line 2044
+- `const startedAt = new Date(session.startedAt).getTime()` — const, line 2046
+- `const elapsedMinutes = Math.max(0, Math.floor((now.getTime() - startedAt) / 60_000))` — const, line 2048
+- `function formatHeroTime(date: Date): string` — function, line 2052
+- `function formatSessionNumber(sessionId: string): string` — function, line 2056
+- `const matches = sessionId.match(/\d+/g)` — const, line 2057
+- `const digits = matches ? matches[matches.length - 1] : undefined` — const, line 2058
+- `function relativeDue(item: ScheduledItemDto, now: Date): string` — function, line 2064
+- `const due = new Date(item.dueAt).getTime()` — const, line 2067
+- `const diffMs = due - now.getTime()` — const, line 2069
+- `const past = diffMs < 0` — const, line 2070
+- `const minutes = Math.round(Math.abs(diffMs) / 60_000)` — const, line 2071
+- `const span = minutes < 1 ? "now" : minutes < 60 ? `$` — const, line 2072
 
 ## Who imports or calls it
 

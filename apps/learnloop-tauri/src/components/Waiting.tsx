@@ -34,7 +34,7 @@ export interface WaitingProps {
   testId?: string;
 }
 
-function reducedMotion(): boolean {
+export function reducedMotion(): boolean {
   // jsdom and older webviews have no matchMedia: then the mark moves, as CSS also stills it under the media query.
   return typeof window !== "undefined" && typeof window.matchMedia === "function"
     && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

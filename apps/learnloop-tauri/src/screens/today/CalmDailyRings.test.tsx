@@ -133,6 +133,34 @@ describe("IgnitionLaunchCard", () => {
     fireEvent.click(screen.getByTestId("ignition-keep-going"));
     expect(onKeepGoing).toHaveBeenCalledOnce();
   });
+
+  // Owner, 2026-12-07: with a session under way the card stays, its one step continuing the session.
+  it("resume variant: one Continue step (click or Enter), no cold step, Fresh-Start or prompt", () => {
+    const onResume = vi.fn();
+    const onStartIgnition = vi.fn();
+    render(
+      <IgnitionLaunchCard
+        headline="Check why KL drops in §10.1.2"
+        headlineSource="cliffhanger"
+        ignitionStep={{ ...step, prompt: "Say the ELBO in one line" }}
+        freshStart={{ needed: true, unpausedGapDays: 4, message: "Fresh start" }}
+        onStartIgnition={onStartIgnition}
+        resume={{ label: "Continue · 3 questions left", onResume }}
+      />
+    );
+    const card = screen.getByTestId("ignition-launch-card");
+    expect(card.getAttribute("data-variant")).toBe("resume");
+    expect(screen.queryByTestId("start-ignition-btn")).toBeNull();
+    expect(screen.queryByTestId("fresh-start-banner")).toBeNull();
+    expect(screen.queryByTestId("ignition-prompt-preview")).toBeNull();
+    expect(screen.getByTestId("ignition-headline").textContent).toBe("Check why KL drops in §10.1.2");
+    const button = screen.getByTestId("ignition-resume-btn");
+    expect(button.textContent).toContain("Continue · 3 questions left");
+    fireEvent.click(button);
+    fireEvent.keyDown(card, { key: "Enter" });
+    expect(onResume).toHaveBeenCalledTimes(2);
+    expect(onStartIgnition).not.toHaveBeenCalled();
+  });
 });
 
 describe("ZeroSighWrapUp", () => {
