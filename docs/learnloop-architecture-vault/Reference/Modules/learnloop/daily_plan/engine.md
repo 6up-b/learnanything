@@ -1136,6 +1136,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_moving_on_without_an_answer_is_ignored_at_the_next_boundary`
 - [tests/test_teacher_te1b_suggestions.py](../../../../../../tests/test_teacher_te1b_suggestions.py) — direct import
   - `test_todays_plan_is_byte_identical_with_a_suggestion_drawn`
+- [tests/test_ux97_stale_lesson_ref.py](../../../../../../tests/test_ux97_stale_lesson_ref.py) — direct import
 - [tests/test_ux_phase4_feedback.py](../../../../../../tests/test_ux_phase4_feedback.py) — direct import
   - `test_f1j_a_planned_cold_check_revealed_before_it_is_served_is_not_served`
   - `test_f1j_no_serve_path_serves_a_cold_check_submit_would_prime`

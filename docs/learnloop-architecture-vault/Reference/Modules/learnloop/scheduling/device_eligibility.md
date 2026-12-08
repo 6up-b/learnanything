@@ -198,6 +198,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_phones_media_lift_admits_no_measurement`
 - [tests/test_te3b_offers.py](../../../../../../tests/test_te3b_offers.py) — direct import
   - `test_a_phone_step_holds_a_drawn_offer_for_the_desktop`
+- [tests/test_ux97_stale_lesson_ref.py](../../../../../../tests/test_ux97_stale_lesson_ref.py) — direct import
+  - `test_a_stale_lesson_ref_is_refused_and_writes_nothing`
 
 ## Modification guidance
 
