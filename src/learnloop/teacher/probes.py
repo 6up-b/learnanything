@@ -56,6 +56,8 @@ PREPARING = "Preparing a question on this…"
 #: A ready question shown to a desk window (spec §11.1; the owner's interim until RD7's administration guard): it is
 #: administered on the full lesson screen, never in a window, so a window's read leaves it unserved.
 WAITING = "A quick question is waiting · it is asked on the lesson screen"
+#: A ready question while a lesson step holds the lesson lock (lesson steps LS2 §7.4): the read-only view serves nothing.
+WAITING_FOR_STEP = "A quick question is waiting"
 
 _HELD = ContextVar("lesson_probe_serving_held", default=False)
 
@@ -253,43 +255,54 @@ def pending_request(repository: Any, lesson_id: str, node_id: str) -> tuple[dict
 
 
 def record_ready(vault: Any, repository: Any, *, lesson_id: str, node_id: str, item_id: str,
-                 receipt: Mapping[str, Any], clock: Clock | None = None) -> bool:
+                 receipt: Mapping[str, Any], clock: Clock | None = None,
+                 terminal: Callable[[Any], Any] | None = None) -> bool:
     """The generated question is admitted: its ``probe_ready`` entry with the admission receipt. A late generator
     (the probe was retired, or its lesson closed, while the model wrote) retires the item at once: it is never
-    served. Returns whether the probe can now be served."""
+    served. Returns whether the probe can now be served.
+
+    ``terminal`` (lesson steps LS2 §7.5, the worker's): the generation job's terminal state, written in the same
+    transaction as the entry (or the late retirement), so no outcome is left owed once the job is terminal."""
 
     from learnloop.followup_serve import identity
 
     with repository.atomic():
         connection = repository.connection()
         lesson, probe = _probe_of(connection, lesson_id, node_id)
-        if lesson is None or probe is None or probe.status != "preparing" or lesson.get("closed_at") is not None:
+        ready = not (lesson is None or probe is None or probe.status != "preparing"
+                     or lesson.get("closed_at") is not None)
+        if not ready:
             identity.retire(repository, item_id, reason="lesson_probe_unused", clock=clock)
-            return False
-        store.append_turn(connection, lesson_id=lesson_id, actor="code", action=READY, validation="ok",
-                          refs={"item": item_id}, payload={"probe_ref": probe.ref, "item_id": item_id,
-                                                           "admission": dict(receipt)},
-                          created_at=utc_now_iso(clock))
-    return True
+        else:
+            store.append_turn(connection, lesson_id=lesson_id, actor="code", action=READY, validation="ok",
+                              refs={"item": item_id}, payload={"probe_ref": probe.ref, "item_id": item_id,
+                                                               "admission": dict(receipt)},
+                              created_at=utc_now_iso(clock))
+        if terminal is not None:
+            terminal(repository.connection())
+    return ready
 
 
 def record_refused(vault: Any, repository: Any, *, lesson_id: str, node_id: str, reason: str,
-                   clock: Clock | None = None) -> bool:
+                   clock: Clock | None = None, terminal: Callable[[Any], Any] | None = None) -> bool:
     """No question passed: the ``probe_refused`` entry and its episode closed ``refused`` with the reason. The
-    teacher is told "couldn't prepare that question"."""
+    teacher is told "couldn't prepare that question". ``terminal``: as :func:`record_ready`'s (written whether or not
+    the probe was still preparing)."""
 
     reason = reason if reason in REFUSAL_REASONS else "not_admitted"
     now = utc_now_iso(clock)
     with repository.atomic():
         connection = repository.connection()
         lesson, probe = _probe_of(connection, lesson_id, node_id)
-        if lesson is None or probe is None or probe.status != "preparing":
-            return False
-        store.append_turn(connection, lesson_id=lesson_id, actor="code", action=REFUSED, validation="ok", refs={},
-                          payload={"probe_ref": probe.ref, "reason": reason}, created_at=now)
-        _close_episode(repository, lesson_id, probe, closed_at=now, reason="refused",
-                       outcome={"refusal_reason": reason})
-    return True
+        written = not (lesson is None or probe is None or probe.status != "preparing")
+        if written:
+            store.append_turn(connection, lesson_id=lesson_id, actor="code", action=REFUSED, validation="ok",
+                              refs={}, payload={"probe_ref": probe.ref, "reason": reason}, created_at=now)
+            _close_episode(repository, lesson_id, probe, closed_at=now, reason="refused",
+                           outcome={"refusal_reason": reason})
+        if terminal is not None:
+            terminal(repository.connection())
+    return written
 
 
 def _close_episode(repository: Any, lesson_id: str, probe: Probe, *, closed_at: str, reason: str,

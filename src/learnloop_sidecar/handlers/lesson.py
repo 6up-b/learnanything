@@ -201,7 +201,8 @@ class LessonSuggestionRespondInput(ParamsModel):
 
 
 def _error(exc: S.LessonError) -> SidecarError:
-    retryable = exc.code in ("plan_unavailable", "teacher_unavailable", "grading_unavailable")
+    # LS2: ``lesson_busy`` (another step holds the lesson lock) is retried when that step ends.
+    retryable = exc.code in ("plan_unavailable", "teacher_unavailable", "grading_unavailable", "lesson_busy")
     # ``lesson_id`` once the lesson is saved (review F11): the screen resumes it, never opens another.
     return SidecarError(exc.code, str(exc), retryable=retryable, details=dict(exc.details))
 
@@ -493,7 +494,10 @@ def lesson_list(ctx: SidecarContext, params: LessonListInput) -> dict[str, Any]:
                                               learning_object_ids=params.learning_object_ids)]
     with repository.connection() as connection:
         pads = pad_reads.lesson_additions_pads(connection, [lesson["lesson_id"] for lesson in lessons])
+    # LS2: the lesson a step is running on says so (the lessons place and the tabs); read once, nothing written.
+    working = S.working_lesson(repository) if lessons else None
     for lesson in lessons:
+        lesson["working"] = working is not None and working == lesson["lesson_id"]
         found = pads.get(lesson["lesson_id"]) or []
         lesson["additions_pad_id"] = found[0] if found else None
         lesson["additions_pad_ids"] = found

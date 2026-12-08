@@ -10584,6 +10584,9 @@ export interface LessonViewDto {
   vaultChanged?: boolean;
   /** A recorded step (a reply saved before a restart) still waits for the teacher; Continue resumes it. */
   awaitingTeacher?: boolean;
+  /** Lessons LS2 (§7.4): whether a lesson step holds the vault's lesson lock, and on which lesson. While one does, the
+   *  view is read-only (nothing recovered, no quick question served); `unavailable`: the lock file cannot be opened. */
+  step?: { running: boolean; lessonId: string | null; kind: string | null; unavailable?: boolean };
   /** Teacher TE2-log: set while the episode log is on; the screen then reports its activity intervals. */
   activityLog?: boolean;
   /** Teacher TE2: set on a TE2 lesson. */
@@ -10651,6 +10654,8 @@ export interface OpenLessonDto {
   step?: LessonStepDto | null;
   /** A begun check covers its topic: the title is neutral and the goal withheld (the goal lens's protection). */
   held?: boolean;
+  /** Lessons LS2: a lesson step is running on this lesson now (absent from an older sidecar). */
+  working?: boolean;
 }
 
 /** The phone's open-lesson line: only what it shows. A held lesson names nothing (title null). */
@@ -10689,6 +10694,8 @@ export interface LessonSummaryDto {
   lastActiveAt?: string | null;
   step?: LessonStepDto | null;
   laterChecks?: LessonLaterCheckDto[] | null;
+  /** Lessons LS2: a lesson step is running on this lesson now (absent from an older sidecar). */
+  working?: boolean;
 }
 
 /** Reader workbench RD10 (spec §7.5): what a book window follows at a video's time (reader.follow_along). */

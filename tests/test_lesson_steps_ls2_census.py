@@ -1,0 +1,263 @@
+"""Lesson steps LS2-8 (spec_lesson_steps_background_v1 §7.2, §7.3): the census of lesson writers, static.
+
+Every function under ``src/`` that reaches a lesson writer (``lessons.append_turn``, ``insert_lesson``, ``close_lesson``,
+``insert_receipt``, ``insert_partial_receipt``; the service's ``_append`` goes through ``append_turn``) is reached only
+through a function classified here: a **taker** that holds the vault's lesson lock itself (a step's exclusive hold, the
+view's non-blocking one, the probe worker's waiting shared hold), or a writer whose hold a later stage adds, with that
+stage named. A new path to a lesson writer from anywhere else fails until it is classified.
+
+The walk goes up a static call graph: calls and references (a function passed as a callback counts as called by the
+function that passes it) resolved through each module's imports; a nested function or class belongs to the top-level
+function it is defined in. Methods called on instances are not resolved, which is why the dynamic seam (the lesson's
+spend gate, a nested class) is covered by the nesting rule.
+
+**The order over indirect callers (§7.3).** From every taker the walk goes up to the roots (handlers, workers, the CLI)
+and fails if any call on the way sits lexically inside ``atomic()``, the vault mutation lock or the completion lock: no
+caller holds what the lesson lock must come before. The runtime assertion (``step_lock.check_order``) covers what a
+static walk cannot see.
+
+The census of answer writers (§6.1) is LS6's and the census of item writers (§9) is LS5's; they extend this file's
+classes when those stages land.
+"""
+
+from __future__ import annotations
+
+import ast
+from collections import defaultdict
+from functools import cache
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "src"
+
+PRIMITIVES = frozenset(f"learnloop.db.stores.lessons.{name}" for name in (
+    "append_turn", "insert_lesson", "close_lesson", "insert_receipt", "insert_partial_receipt"))
+
+#: Functions that hold the lesson lock themselves (§7.2), with the mode they take it in.
+TAKERS = {
+    "learnloop.teacher.service.take_turn": "exclusive, bounded by the admission wait: every lesson.turn action",
+    "learnloop.teacher.service.open_lesson": "exclusive, bounded by the admission wait: an opening",
+    "learnloop.teacher.service.view_lesson": "exclusive, non-blocking; without it the read-only view writes nothing",
+    "learnloop.followup_run.lesson_probe.run": "shared, waiting (the probe worker's report, §7.5)",
+    "learnloop.followup_run.lesson_probe.refuse": "shared, waiting (the probe worker's refusal, §7.5)",
+}
+#: Lesson writers whose hold a later stage of the spec adds (the stage, and what it adds).
+LATER = {
+    "learnloop.teacher.service.write_partial_receipt": (
+        "LS6", "a TE8a boundary takes the lock shared, non-blocking, and records a durable debt during a step (§6.2)"),
+}
+#: Locks and transactions the lesson lock is taken before, never inside (§7.3).
+INNER_LOCKS = frozenset({"atomic", "vault_mutation_lock", "attempt_completion_lock"})
+
+
+def _module_name(path: Path) -> str:
+    parts = list(path.relative_to(SRC).with_suffix("").parts)
+    if parts[-1] == "__init__":
+        parts.pop()
+    return ".".join(parts)
+
+
+class _Index:
+    def __init__(self) -> None:
+        self.functions: set[str] = set()
+        self.modules: set[str] = set()
+        # caller -> [(callee, inside an inner lock)]
+        self.edges: dict[str, list[tuple[str, bool]]] = defaultdict(list)
+        self.trees: dict[str, tuple[Path, ast.Module]] = {}
+
+
+def _aliases(module: str, tree: ast.Module, is_package: bool) -> dict[str, str]:
+    aliases: dict[str, str] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for name in node.names:
+                if name.asname:
+                    aliases[name.asname] = name.name
+        elif isinstance(node, ast.ImportFrom):
+            base = node.module or ""
+            if node.level:
+                package = module.split(".") if is_package else module.split(".")[:-1]
+                package = package[:len(package) - (node.level - 1)]
+                base = ".".join([*package, *([base] if base else [])])
+            for name in node.names:
+                aliases[name.asname or name.name] = f"{base}.{name.name}"
+    return aliases
+
+
+def _top_level(tree: ast.Module) -> list[tuple[str, ast.AST]]:
+    out: list[tuple[str, ast.AST]] = []
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            out.append((node.name, node))
+        elif isinstance(node, ast.ClassDef):
+            for item in node.body:
+                if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    out.append((f"{node.name}.{item.name}", item))
+    return out
+
+
+def _with_names(node: ast.With) -> set[str]:
+    names = set()
+    for item in node.items:
+        expr = item.context_expr
+        if isinstance(expr, ast.Call):
+            func = expr.func
+            names.add(func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", ""))
+    return names
+
+
+def _add_edges(index: _Index, module: str, path: Path, tree: ast.Module) -> None:
+    """Every call or reference each top-level function of ``module`` makes to an indexed function or a writer."""
+
+    aliases = _aliases(module, tree, path.name == "__init__.py")
+    local = {name for name, _node in _top_level(tree)}
+
+    def resolve(expr: ast.AST) -> str | None:
+        if isinstance(expr, ast.Name):
+            if expr.id in local:
+                return f"{module}.{expr.id}"
+            return aliases.get(expr.id)
+        if isinstance(expr, ast.Attribute):
+            base = resolve(expr.value)
+            return f"{base}.{expr.attr}" if base else None
+        return None
+
+    def visit(caller: str, node: ast.AST, inside: bool) -> None:
+        if isinstance(node, ast.With):
+            held = inside or bool(_with_names(node) & INNER_LOCKS)
+            for item in node.items:
+                visit(caller, item.context_expr, inside)
+            for statement in node.body:
+                visit(caller, statement, held)
+            return
+        if isinstance(node, (ast.Name, ast.Attribute)) and isinstance(getattr(node, "ctx", None), ast.Load):
+            target = resolve(node)
+            if target in index.functions or target in PRIMITIVES:
+                index.edges[caller].append((target, inside))
+                if isinstance(node, ast.Attribute):
+                    return
+        for child in ast.iter_child_nodes(node):
+            visit(caller, child, inside)
+
+    for name, function in _top_level(tree):
+        for statement in function.body:
+            visit(f"{module}.{name}", statement, False)
+
+
+@cache
+def _index() -> _Index:
+    index = _Index()
+    for path in sorted(SRC.rglob("*.py")):
+        module = _module_name(path)
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        index.modules.add(module)
+        index.trees[module] = (path, tree)
+        for name, _node in _top_level(tree):
+            index.functions.add(f"{module}.{name}")
+    for module, (path, tree) in index.trees.items():
+        _add_edges(index, module, path, tree)
+    return index
+
+
+def _callers() -> dict[str, list[tuple[str, bool]]]:
+    reverse: dict[str, list[tuple[str, bool]]] = defaultdict(list)
+    for caller, callees in _index().edges.items():
+        for callee, inside in callees:
+            if callee != caller:
+                reverse[callee].append((caller, inside))
+    return reverse
+
+
+def _reaching_writers() -> tuple[set[str], set[str]]:
+    """(every function that reaches a lesson writer below a classified one, the unclassified roots among them)."""
+
+    callers = _callers()
+    seen: set[str] = set()
+    unclassified: set[str] = set()
+    frontier = [caller for primitive in PRIMITIVES for caller, _inside in callers.get(primitive, [])]
+    while frontier:
+        name = frontier.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        if name in TAKERS or name in LATER:
+            continue
+        above = [caller for caller, _inside in callers.get(name, [])]
+        if not above:
+            unclassified.add(name)
+        frontier.extend(above)
+    return seen, unclassified
+
+
+def test_ls2_8_every_path_to_a_lesson_writer_passes_a_classified_holder():
+    seen, unclassified = _reaching_writers()
+    assert not unclassified, ("functions reach a lesson writer without the lesson lock: classify them in TAKERS (and "
+                              f"take the lock) or LATER (with the stage): {sorted(unclassified)}")
+    # Every classified name still exists and is still on a path to a writer (a stale row fails too).
+    for name in [*TAKERS, *LATER]:
+        assert name in _index().functions, f"{name} no longer exists"
+        assert name in seen, f"{name} no longer reaches a lesson writer"
+
+
+def test_ls2_8_the_census_sees_the_writers_it_names():
+    """The walk is not vacuous: the direct writers it starts from are where they are known to be."""
+
+    callers = _callers()
+    direct = {caller for primitive in PRIMITIVES for caller, _inside in callers.get(primitive, [])}
+    assert {"learnloop.teacher.service._append", "learnloop.teacher.service._open_lesson",
+            "learnloop.teacher.service._close", "learnloop.teacher.service.write_partial_receipt",
+            "learnloop.teacher.probes.record_ready", "learnloop.teacher.probes.record_refused",
+            "learnloop.teacher.probes.serve", "learnloop.teacher.probes.retire",
+            "learnloop.teacher.probes.record_answer"} <= direct
+    seen, _unclassified = _reaching_writers()
+    # The spend gate's reservation rows (a nested class) reach the writer through the steps that install the gate.
+    assert "learnloop.teacher.service._spend_gate_class" in seen
+    assert "learnloop.teacher.service._lesson_spend" in seen
+
+
+def test_ls2_8_the_takers_take_the_lock_around_what_writes():
+    """A taker classified here really holds the lock around its writes: the service's steps run their body inside
+    ``_step``, the view acquires before it recovers, and every report of the probe worker sits inside ``_shared``."""
+
+    path, tree = _index().trees["learnloop.teacher.service"]
+    source = path.read_text(encoding="utf-8")
+    for taker, body in (("take_turn", "_take_turn"), ("open_lesson", "_open_lesson")):
+        function = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == taker)
+        calls_inside_step = [
+            call for with_node in ast.walk(function) if isinstance(with_node, ast.With) and "_step" in _with_names(with_node)
+            for call in ast.walk(with_node) if isinstance(call, ast.Call) and getattr(call.func, "id", None) == body]
+        assert calls_inside_step, f"{taker} must run {body} inside _step"
+    view_lesson = ast.get_source_segment(source, next(node for node in tree.body if isinstance(node, ast.FunctionDef)
+                                                      and node.name == "view_lesson"))
+    assert view_lesson.index("SL.acquire(") < view_lesson.index("recover(")
+    _path, probe_tree = _index().trees["learnloop.followup_run.lesson_probe"]
+    reports = 0
+    for function in ast.walk(probe_tree):
+        if not isinstance(function, ast.With):
+            continue
+        if "_shared" in _with_names(function):
+            reports += sum(1 for call in ast.walk(function) if isinstance(call, ast.Call)
+                           and isinstance(call.func, ast.Attribute) and call.func.attr in ("record_ready", "record_refused"))
+    total = sum(1 for call in ast.walk(probe_tree) if isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
+                and call.func.attr in ("record_ready", "record_refused"))
+    assert total and reports == total, "a probe report outside the shared lesson lock"
+
+
+def test_ls2_8_no_caller_of_a_taker_holds_a_transaction_or_an_inner_lock():
+    """§7.3 over indirect callers: from each taker up to the roots, no call is made inside ``atomic()``, the vault
+    mutation lock or the completion lock."""
+
+    callers = _callers()
+    offending: list[tuple[str, str]] = []
+    for taker in TAKERS:
+        frontier, seen = [taker], set()
+        while frontier:
+            name = frontier.pop()
+            if name in seen:
+                continue
+            seen.add(name)
+            for caller, inside in callers.get(name, []):
+                if inside:
+                    offending.append((caller, name))
+                frontier.append(caller)
+    assert not offending, f"a caller takes the lesson lock inside a transaction or an inner lock: {offending}"
