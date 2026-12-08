@@ -202,6 +202,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls4_2_the_fences_refusal_rolls_back_the_receipt_and_the_capture_together`
   - `test_ls4_a_fence_refusal_names_an_input_that_never_journaled`
   - `test_ls4_a_fence_refusal_of_a_journaled_step_names_its_lesson_and_input_through_the_sidecar`
+  - `test_ls4_a_fence_refusal_whose_input_cannot_be_read_says_its_outcome_is_unknown`
+  - `test_ls4_a_fence_refusal_whose_retry_advice_cannot_be_read_keeps_its_input_state`
 - [tests/test_lesson_steps_ls4_faults.py](../../../../../../tests/test_lesson_steps_ls4_faults.py) — direct import
 - [tests/test_mcp_tools.py](../../../../../../tests/test_mcp_tools.py) — direct import
   - `test_a_write_the_writer_fence_refused_is_recorded_and_says_try_again`
