@@ -26,7 +26,7 @@ from learnloop.teacher import paid_work as PW
 from learnloop.teacher import service as S
 from learnloop.vault.loader import load_vault
 from tests.lesson_steps_ls4_helpers import (
-    GRADER, TEACHER, Crash, Observed, WriteLockHolder, checkpoints, child_result, crash_finishing, roots, start_child,
+    GRADER, TEACHER, Answering, Crash, Observed, WriteLockHolder, checkpoints, child_result, crash_finishing, roots, start_child,
     wait_for_file,
 )
 from tests.teacher_fakes import TeacherFake, check_turn, clients, plan_turn
@@ -415,6 +415,12 @@ def test_ls4_8_an_opening_killed_in_its_first_request_has_its_receipt_linked_to_
     assert receipt["budget"][PW.LESSON_KEY] == minted
     if entry == "typed_goal":
         assert receipt["budget"][PW.WORK_KEY] == PW.opening_work(minted)
+        # The pending-input read reports the opening's outcome (review item 4).
+        from learnloop.teacher import intake as I
+
+        (listed,) = I.pending_inputs(repository)["inputs"]
+        assert listed["outcome"] == {"kind": PW.OUTCOME_UNKNOWN, "work": PW.opening_work(minted),
+                                     "purpose": receipt["purpose"]}
     else:
         lesson = S.view_lesson(load_vault(paths.root), repository, minted)
         assert lesson["continue_note"] == {"kind": PW.OUTCOME_UNKNOWN, "work": receipt["budget"][PW.WORK_KEY],
@@ -444,48 +450,288 @@ def test_ls4_receipts_name_the_lesson_and_work_of_every_phase_they_serve(tmp_pat
 # -- The review focus: a correction's re-ask and a schema repair are captured too ------------------------------------
 
 
-def test_ls4_a_corrections_answer_is_captured_under_the_first_requests_key_with_its_receipt(tmp_path, monkeypatch):
-    from learnloop.ai.structured_contracts import RECOVERY_NOTE
+def _die_publishing(monkeypatch):
+    """The process dies after a teacher's answer was captured, before its turn is recorded (the accepted turn's exposure
+    rows are written in that turn's transaction). Returns what puts publishing back."""
+
     from learnloop.attempts import reveal_ledger
 
-    lesson = Observed(tmp_path, [plan_turn])
+    real = reveal_ledger.record_reveal_strict
 
     def died_publishing(*_args, **_kwargs):
-        raise Crash("the process died after the correction's answer was captured, before its turn was recorded")
+        raise Crash("the process died after the answer was captured, before its turn was recorded")
 
     monkeypatch.setattr(reveal_ledger, "record_reveal_strict", died_publishing)
+    return lambda: monkeypatch.setattr(reveal_ledger, "record_reveal_strict", real)
+
+
+def test_ls4_a_corrections_captured_answer_is_restored_by_continue_without_a_second_request(tmp_path, monkeypatch):
+    """Review blocker 1 (UX-123): the blank turn a correction answers enters the transcript, so the next first prompt
+    differs from the one the capture is keyed by; Continue finds the capture by its unresolved turn instead."""
+
+    from learnloop.ai.structured_contracts import RECOVERY_NOTE
+
+    lesson = Observed(tmp_path, [plan_turn])
+    publish = _die_publishing(monkeypatch)
     with pytest.raises(Crash):
         lesson.step("reply", {"text": "Go on."}, script=[{"message": "   "}, {"message": "The corrected turn."}])
     first, correction = roots(lesson.repository, TEACHER)[-2:]
     assert first["status"] == "failed" and "capture_key" not in first["budget"]  # rejected inside its receipt
     key = correction["budget"][RECOVERY_NOTE]["request_key"]
     assert correction["status"] == "completed" and correction["budget"]["capture_key"] == key
-    assert key.startswith(f"{S.TURN_CHECKPOINT_PURPOSE}:{lesson.lesson_id}:")
     assert [(row["key"], row["result"]["message"]) for row in checkpoints(lesson.repository,
                                                                           S.TURN_CHECKPOINT_PURPOSE)] == \
         [(key, "The corrected turn.")]
+    # The answer was paid for and never reached the learner: the lesson says it is kept, not that all is well.
+    assert lesson.read()["continue_note"] == {"kind": PW.ANSWER_KEPT, "work": correction["budget"][PW.WORK_KEY],
+                                              "purpose": TEACHER}
+    publish()
+    calls = lesson.teacher_calls()
+    view = lesson.step("resume", request_id="req_continue", script=[{"message": "A second purchase."}])
+    assert lesson.teacher_calls() == calls  # restored, not bought again
+    assert view["feed"][-1]["text"] == "The corrected turn." and view["continue_note"] is None
+    assert checkpoints(lesson.repository, S.TURN_CHECKPOINT_PURPOSE) == []  # consumed by its publication
 
 
-def test_ls4_a_schema_repairs_answer_is_captured_with_its_operation(tmp_path):
-    """A provider's schema repair is a second physical request inside one operation: the answer the operation returns
-    (the repaired one) is what is captured, at the operation's finish; the physical requests are child receipts."""
+def test_ls4_a_capture_tipping_the_compaction_forecast_is_restored_by_continue(tmp_path, monkeypatch):
+    """Review blocker 2: a restart near the context limit, the unpublished answer larger than any before it. Its own
+    receipt's token counts tip the compaction forecast, so the prompt Continue would build is projected differently
+    and hashes to another key; Continue restores the capture before it builds or limits a prompt."""
 
-    from learnloop.ai.execution import model_call
+    from tests.lesson_steps_ls4_helpers import Counted
 
-    class Repairing(TeacherFake):
-        def complete(self, request):
-            for purpose in ("chat_request", "chat_request"):  # the first answer, then its repair
-                with model_call(self, purpose=purpose, prompt=request.prompt):
-                    pass
-            return super().complete(request)
+    def opening(context):
+        turn = plan_turn(context)
+        turn["message"] = "Old explanation. " * 120  # history the projection can summarize
+        return turn
+
+    lesson = Observed(tmp_path, [], teacher=Counted([opening], [(1000, 60)]),
+                      config="[teacher]\nepisode_log = true\n[ingest.providers.fake_teacher]\ncontext_tokens = 40000\n")
+    lesson.step("reply", {"text": "And then?"}, teacher=Counted([{"message": "A short answer."}], [(1100, 60)]))
+    publish = _die_publishing(monkeypatch)
+    crashing = Counted([{"message": "A long answer, bigger than any before it."}], [(1200, 60000)])
+    with pytest.raises(Crash):
+        lesson.step("reply", {"text": "Go on."}, teacher=crashing)
+    sent = roots(lesson.repository, TEACHER)[-1]
+    assert sent["status"] == "completed" and sent["budget"]["transcript_prefix"] == 0
+    # The precondition, read without sending: the prompt a restart would build is now compacted (another prefix).
+    state = S.load_state(lesson.repository, lesson.lesson_id)
+    with S._lesson_spend(lesson.vault(), lesson.repository, state, clock=None):
+        _prompt, projection, _estimate = S._limited_prompt(
+            lesson.vault(), lesson.repository, state, crashing, 40000,
+            dict(results=[], help_reply=False, visuals=False, episodes=True, te2=True, goal_topics=True))
+    assert projection.prefix != 0
+    publish()
+    resumed = Counted([{"message": "A second purchase."}], [(900, 30)])
+    view = lesson.step("resume", teacher=resumed)
+    assert resumed.prompts == []  # restored, not bought again
+    assert view["feed"][-1]["text"] == "A long answer, bigger than any before it."
+
+
+def test_ls4_a_later_reply_never_picks_up_an_older_capture(tmp_path, monkeypatch):
+    """A captured answer belongs to its own unresolved turn: new words from the learner are other work, answered by a
+    request of their own, and the older capture is never published for them."""
 
     lesson = Observed(tmp_path, [plan_turn])
-    lesson.step("reply", {"text": "Go on."}, teacher=Repairing([{"message": "The repaired turn."}]))
-    with lesson.repository.connection() as connection:
-        children = connection.execute(
-            "SELECT c.purpose, c.status FROM model_call_receipts c JOIN model_call_receipts p ON c.parent_call_id = p.id "
-            "WHERE p.purpose = ? ORDER BY c.started_at", (TEACHER,)).fetchall()
-    assert [tuple(row) for row in children] == [("chat_request", "completed")] * 2
+    publish = _die_publishing(monkeypatch)
+    with pytest.raises(Crash):
+        lesson.step("reply", {"text": "Go on."}, script=[{"message": "The answer to the first words."}])
+    publish()
+    calls = lesson.teacher_calls()
+    view = lesson.step("reply", {"text": "Something else."}, script=[{"message": "The answer to the new words."}])
+    assert lesson.teacher_calls() == calls + 1
+    assert [e["text"] for e in view["feed"] if e["kind"] == "message"][-1] == "The answer to the new words."
+    assert all("first words" not in json.dumps(turn["payload"]) for turn in lesson.accepted())
+
+
+def test_ls4_a_schema_repairs_answer_is_captured_with_its_operation(tmp_path, monkeypatch):
+    """A provider's schema repair through the house fake (``tests/live_dialogue_contract_helpers.chat``: the real
+    OpenAI-compatible client over a fake endpoint): the first response is not JSON, the provider repairs it with a
+    second physical request, and the operation's repaired answer is what is captured, at the operation's finish."""
+
+    from tests.live_dialogue_contract_helpers import chat
+
+    lesson = Observed(tmp_path, [plan_turn], config="[teacher]\nallow_metered = true\nmetered_price_per_million = 1.0\n"
+                                                    "max_lesson_cost_usd = 10.0\n")
+    client, requests = chat(monkeypatch, ["not json", {"message": "The repaired turn."}])
+    publish = _die_publishing(monkeypatch)
+    with pytest.raises(Crash):
+        lesson.step("reply", {"text": "Go on."}, teacher=client)
+    assert len(requests) == 2  # the malformed answer, then the provider's repair
     operation = roots(lesson.repository, TEACHER)[-1]
     assert operation["status"] == "completed" and operation["budget"]["capture_key"]
-    assert lesson.view["feed"][-1]["text"] == "The repaired turn."
+    with lesson.repository.connection() as connection:
+        children = connection.execute("SELECT status FROM model_call_receipts WHERE parent_call_id = ?",
+                                      (operation["id"],)).fetchall()
+    assert [row[0] for row in children] == ["completed", "completed"]
+    assert [row["result"]["message"] for row in checkpoints(lesson.repository, S.TURN_CHECKPOINT_PURPOSE)] == \
+        ["The repaired turn."]
+    publish()
+    view = lesson.step("resume", teacher=client)
+    assert len(requests) == 2 and view["feed"][-1]["text"] == "The repaired turn."
+
+
+def test_ls4_a_process_killed_between_capture_and_publication_is_resumed_without_a_second_request(tmp_path):
+    """A real process death (``SIGKILL``) between the capture's commit and the turn's record; LearnLoop restarted
+    (this process) restores the captured answer on Continue, with no request."""
+
+    lesson = Observed(tmp_path, [plan_turn])
+    marker = tmp_path / "captured"
+    child = start_child("step", name="A", db=str(lesson.repository.sqlite_path), root=str(lesson.paths.root),
+                        lesson_id=lesson.lesson_id, log=str(tmp_path / "requests.log"), action="reply",
+                        payload={"text": "Go on."}, hang_after_capture=str(marker), message="Bought, then killed.")
+    wait_for_file(marker, child)
+    child.send_signal(signal.SIGKILL)
+    child.communicate(timeout=60)
+    assert [row["result"]["message"] for row in checkpoints(lesson.repository, S.TURN_CHECKPOINT_PURPOSE)] == \
+        ["Bought, then killed."]
+    calls = lesson.teacher_calls()
+    view = lesson.step("resume", script=[{"message": "A second purchase."}])
+    assert lesson.teacher_calls() == calls and view["feed"][-1]["text"] == "Bought, then killed."
+
+
+# -- Review blocker 3 (UX-122): a fence refusal after the step's words were journaled --------------------------------
+
+
+@pytest.mark.fresh_connections
+def test_ls4_a_fence_refusal_of_a_journaled_step_names_its_lesson_and_input_through_the_sidecar(tmp_path,
+                                                                                                monkeypatch):
+    """Through the sidecar's stdio loop: a reply is journaled, then the teacher's answer is refused at its capture by an
+    activation committed meanwhile. The sidecar still answers ``vault_upgraded_while_open`` (and reloads), now with the
+    lesson, the input's outbox state (``journaled``: the words are in the lesson) and what Try again does."""
+
+    from types import SimpleNamespace
+
+    from learnloop.ai import routing
+    from learnloop_sidecar.server import serve
+    from tests.teacher_fakes import build_teacher_vault
+
+    paths, _repository = build_teacher_vault(tmp_path / "vault")
+    fake = Answering([plan_turn, {"message": "Refused at its capture."}])
+    monkeypatch.setattr(routing, "ready_client_for_task",
+                        lambda *_args, **_kwargs: ("fake_teacher", SimpleNamespace(ready=True), fake))
+
+    def activation_committed():
+        with closing(sqlite3.connect(paths.sqlite_path)) as connection:
+            writer_fence.advance(connection, predecessor=LATEST_ALGORITHM_VERSION, target="mvp-99.0",
+                                 recorded_at="2026-12-08T00:00:00Z")
+            connection.commit()
+
+    opened: dict = {}
+
+    def lines():
+        yield json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                          "params": {"vaultPath": str(paths.root)}}) + "\n"
+        yield json.dumps({"jsonrpc": "2.0", "id": 2, "method": "lesson.turn", "params": {
+            "action": "open", "entry": "learning_object", "learningObjectIds": ["lo_eigen"],
+            "requestId": "req_open"}}) + "\n"
+        fake.on_teacher = activation_committed
+        yield json.dumps({"jsonrpc": "2.0", "id": 3, "method": "lesson.turn", "params": {
+            "action": "reply", "lessonId": opened["lessonId"], "text": "Go on.", "requestId": "req_reply",
+            "basedOnSeq": opened["revision"]}}) + "\n"
+
+    class Out:
+        def __init__(self):
+            self.responses = []
+
+        def write(self, text):
+            response = json.loads(text)
+            self.responses.append(response)
+            if response.get("id") == 2:
+                opened.update(response["result"])
+
+        def flush(self):
+            pass
+
+    out = Out()
+    serve(lines(), out)  # type: ignore[arg-type]
+    by_id = {response["id"]: response for response in out.responses}
+    error = by_id[3]["error"]["data"]
+    assert error["code"] == "vault_upgraded_while_open"
+    assert error["details"]["lesson_id"] == opened["lessonId"] and error["details"]["request_id"] == "req_reply"
+    assert error["details"]["input"] == inputs.JOURNALED and error["details"]["retry"] == "resume"
+
+
+def test_ls4_a_fence_refusal_names_an_input_that_never_journaled(tmp_path):
+    """The other disposition, through the service: a check's answer whose grade is refused at its capture stays
+    ``pending`` (its words are not in the lesson, and stay the learner's to send)."""
+
+    lesson = Observed(tmp_path, [plan_turn, check_turn()])
+    lesson.step("reply", {"text": "A check, please."})
+    answer = lesson.check_answer()
+
+    def activation_committed():
+        with closing(sqlite3.connect(lesson.repository.sqlite_path)) as connection:
+            writer_fence.advance(connection, predecessor=LATEST_ALGORITHM_VERSION, target="mvp-99.0",
+                                 recorded_at="2026-12-08T00:00:00Z")
+            connection.commit()
+
+    lesson.fake.on_grader = activation_committed
+    with pytest.raises(writer_fence.WriterFenceRefusal) as refused:
+        lesson.step("answer_check", answer, request_id="req_check")
+    assert refused.value.details["input"] == inputs.PENDING
+    assert refused.value.details["lesson_id"] == lesson.lesson_id and refused.value.details["request_id"] == "req_check"
+
+
+# -- Review item 4: pending command inputs and openings in the outcome reporting -------------------------------------
+
+
+def test_ls4_a_pending_commands_started_work_reads_unknown_until_the_input_is_discarded(tmp_path, monkeypatch):
+    """*Library tN* runs its retrieval before its row exists (its receipts name the request). A death there leaves the
+    input pending and its receipt started: the lesson view and the pending-input read say the outcome is unknown, until
+    the learner discards the input."""
+
+    from learnloop.teacher import actions as A
+    from learnloop.teacher import intake as I
+    from tests.deliverable_fixtures import DeliverableFake
+    from tests.lesson_steps_ls3_helpers import offer_of
+
+    lesson = Observed(tmp_path, [plan_turn, _offer_turn],
+                      resolver=DeliverableFake(unmatched=("when diagonalization fails",)))
+    lesson.step("reply", {"text": "What else could I study?"}, request_id="req_ask")
+    offer = offer_of(lesson.repository, lesson.lesson_id)
+    _phase_call(monkeypatch, lesson, A, "run_read", "lesson_read")
+    crash_finishing(monkeypatch, {"lesson_read"})
+    with pytest.raises(Crash):
+        lesson.step("reply", {"text": f"Library t{offer['seq']}"}, request_id="req_library")
+    with lesson.repository.connection() as connection:
+        assert inputs.get(connection, "req_library")["state"] == inputs.PENDING
+    note = {"kind": PW.OUTCOME_UNKNOWN, "work": PW.input_work("req_library"), "purpose": "lesson_read"}
+    assert lesson.read()["continue_note"] == note
+    (listed,) = I.pending_inputs(lesson.repository, lesson_id=lesson.lesson_id)["inputs"]
+    assert listed["request_id"] == "req_library" and listed["outcome"] == note
+    I.release(lesson.repository, "req_library")
+    assert lesson.read()["continue_note"] is None
+
+
+# -- Review item 5: no SQLite wait passes the capture window ---------------------------------------------------------
+
+
+@pytest.mark.fresh_connections
+def test_ls4_each_sqlite_wait_of_a_capture_is_capped_by_what_remains_of_its_window(tmp_path, monkeypatch):
+    """With the default ``busy_timeout`` (5 s) and a 0.5 s window, a capture that meets a writer holding the lock for
+    3 s gives up near 0.5 s: one SQLite wait cannot carry it past the window (before the cap, the first wait alone
+    lasted until the writer let go, and the capture then succeeded at 3 s)."""
+
+    import time
+
+    lesson = Observed(tmp_path, [plan_turn])
+    monkeypatch.setattr(MC, "capture_window", lambda _seconds: 0.5)
+    durations: list[float] = []
+    real = MC.PaidCapture.commit
+
+    def timed(self, receipt):
+        started = time.monotonic()
+        try:
+            return real(self, receipt)
+        finally:
+            durations.append(time.monotonic() - started)
+
+    monkeypatch.setattr(MC.PaidCapture, "commit", timed)
+    holder = WriteLockHolder(lesson.repository.sqlite_path, 3.0)
+    lesson.fake.on_teacher = holder.start
+    with pytest.raises(S.LessonError) as raised:
+        lesson.step("reply", {"text": "Go on."}, script=[{"message": "Held up."}])
+    holder.join()
+    assert raised.value.code == PW.RESULT_UNSAVED
+    assert durations and durations[-1] < 1.5, durations

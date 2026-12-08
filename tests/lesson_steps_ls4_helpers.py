@@ -63,19 +63,47 @@ class Answering(TeacherFake):
         return answer
 
 
-class Observed:
-    """A lesson opened through the service, every step observed under its own ``sidecar_rpc`` owner."""
+class Counted(TeacherFake):
+    """A teacher whose every turn is one physical request with the token counts given (``counts``), as a metered route
+    reports them: the compaction forecast reads them from the request's receipt."""
 
-    def __init__(self, root: Path, turns: list[Any], **vault: Any) -> None:
+    def __init__(self, turns: list[Any], counts: list[tuple[int, int]]) -> None:
+        super().__init__(turns)
+        self.counts = iter(counts)
+
+    def complete(self, request: Any) -> Any:
+        from learnloop.ai.execution import model_call
+
+        if request.purpose != TEACHER:
+            return super().complete(request)
+        with model_call(self, purpose="teacher_turn:physical", prompt=request.prompt) as metadata:
+            input_count, output_count = next(self.counts)
+            metadata.update(input_tokens=input_count, output_tokens=output_count)
+            return super().complete(request)
+
+
+class Observed:
+    """A lesson opened through the service, every step observed under its own ``sidecar_rpc`` owner (``teacher``: the
+    opening's teacher, when not the lesson's scripted one)."""
+
+    def __init__(self, root: Path, turns: list[Any], *, teacher: Any = None, resolver: Any = None,
+                 **vault: Any) -> None:
         self.paths, self.repository = build_teacher_vault(root / "vault", **vault)
         self.fake = Answering(turns)
+        self.resolver = resolver
         with self.receipts():
             self.view = S.open_lesson(self.vault(), self.repository, entry="learning_object",
-                                      learning_object_ids=["lo_eigen"], clients=clients(self.fake))
+                                      learning_object_ids=["lo_eigen"], clients=self.clients(teacher or self.fake))
         self.lesson_id = self.view["lesson_id"]
 
     def vault(self) -> Any:
         return load_vault(self.paths.root)
+
+    def clients(self, teacher: Any) -> Any:
+        used = clients(teacher)
+        if self.resolver is not None:
+            used.resolver = lambda: self.resolver
+        return used
 
     def receipts(self) -> Any:
         return record_model_calls(self.repository, owner_kind="sidecar_rpc", owner_id=f"ls4:{new_ulid()}")
@@ -87,7 +115,7 @@ class Observed:
         based_on = self.view.get("revision") if action == "reply" and request_id else None
         with self.receipts():
             self.view = S.take_turn(self.vault(), self.repository, lesson_id=self.lesson_id, action=action,
-                                    payload=payload or {}, clients=clients(teacher or self.fake),
+                                    payload=payload or {}, clients=self.clients(teacher or self.fake),
                                     request_id=request_id, based_on_seq=based_on)
         return self.view
 
@@ -219,12 +247,15 @@ def receipts():
 
 if job["op"] == "step":
     fake = Logged([{"message": job.get("message", "A reply bought once.")}])
-    if job.get("die_after_capture"):
-        # The process dies after the answer was captured, before its turn is recorded (the accepted turn's exposure
-        # rows are written in that turn's transaction).
+    if job.get("die_after_capture") or job.get("hang_after_capture"):
+        # After the answer was captured, before its turn is recorded (the accepted turn's exposure rows are written in
+        # that turn's transaction): the process dies, or says so and waits to be killed.
         from learnloop.attempts import reveal_ledger
 
         def die(*_args, **_kwargs):
+            if job.get("hang_after_capture"):
+                Path(job["hang_after_capture"]).write_text("captured", encoding="utf-8")
+                time.sleep(600)
             os._exit(9)
 
         reveal_ledger.record_reveal_strict = die
@@ -281,6 +312,6 @@ def wait_for_file(path: Path, child: subprocess.Popen) -> None:
 
 
 __all__ = [
-    "Answering", "CHILD", "Crash", "GRADER", "Observed", "REPO", "TEACHER", "WAIT", "WriteLockHolder", "checkpoints",
+    "Answering", "CHILD", "Counted", "Crash", "GRADER", "Observed", "REPO", "TEACHER", "WAIT", "WriteLockHolder", "checkpoints",
     "child_result", "crash_finishing", "roots", "start_child", "wait_for_file",
 ]

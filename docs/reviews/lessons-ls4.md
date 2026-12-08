@@ -102,6 +102,10 @@ margin, and decides only when the learner is told (nothing is resent). An activa
 the fence's refusal at its commit whatever the window, which is §8.1's second case. The owner may prefer a tighter value
 once a large vault's activation is measured.
 
+**This is not a measurement** (review fix round): §16's measurement of the longest legitimate writer on a real
+vault is still owed, entered as item 7 of `docs/reviews/measure-later.md`. Since the fix round each SQLite wait of a
+capture is capped by what remains of its window, so the total cannot pass it.
+
 ## Invariants and their tests
 
 `tests/test_lesson_steps_ls4.py` unless named; helpers in `tests/lesson_steps_ls4_helpers.py`. "Mutation" is the
@@ -173,18 +177,18 @@ the lesson and work (§8.3) but they are not captured (§8.1's table names only 
 
 - Today's card for an opening that never opened (LS3) does not yet say whether its request may have been paid; the
   receipts carry the minted lesson (LS4-8), and the wording is LS8's.
-- The words of a lesson step refused by the fence: see UX-122 below.
+- The words of a lesson step refused by the fence: UX-122, fixed in the review fix round (below).
 - The landing gate, the full vitest suite, `cargo check` and a real window: not run.
 
 ## Found on the way
 
-- **UX-122** (ledgered, open): a lesson step whose capture the writer fence refuses reaches the screen as the sidecar's
+- **UX-122** (ledgered; fixed in the review fix round below): a lesson step whose capture the writer fence refuses reaches the screen as the sidecar's
   generic `vault_upgraded_while_open` (*that change was not saved… try again*), and the screen's generic error path puts
   a reply's words back into an empty box, although the reply was journaled before the teacher was asked; sending them
   again adds a second copy and a second request. Pre-existing for any fence refusal during a lesson step; LS4 makes it
   reachable at every capture. Not fixed here: the wording and the state are LS8's (§12), and the sidecar's reload on a
   refusal must stay.
-- **UX-123** (ledgered, open; a question for the spec): a correction's captured answer is kept under the first
+- **UX-123** (ledgered; fixed in the review fix round below, as a clarification of §8.1): a correction's captured answer is kept under the first
   request's key, but the refused blank turn it corrects enters the transcript before the correction is sent, so after a
   death between the capture and the turn's record, Continue builds another first prompt, misses the kept answer and
   pays again (reproduced by a scratch test; not kept). The capture holds (LS4-3); restoration "as today" (§8.1's
@@ -193,7 +197,7 @@ the lesson and work (§8.3) but they are not captured (§8.1's table names only 
 
 ## Spec problems found
 
-- **§8.1, restoration by the exact first prompt, for a correction.** The table keeps the turn checkpoint's key "as
+- **§8.1, restoration by the exact first prompt, for a correction** (decided in the review fix round: restore by the unresolved turn's capture, below). The table keeps the turn checkpoint's key "as
   today" (the first prompt), and a correction's answer is captured under it; but the blank turn a correction answers is
   journaled first and the next prompt includes it, so a captured correction is never restored after a death before its
   turn is recorded (UX-123). Not changed here, since the fix changes what identifies a reusable turn (restore a lesson's
@@ -232,3 +236,47 @@ vitest at 2 workers in a 5 GB scope.
   isolated config directory and fake models only.
 
 Not run: the landing gate (both gates at `-n 8`), the full vitest suite, `cargo check` (no Rust change), a real window.
+
+## Review and fix round (2026-12-08: "land after fixes", three blockers)
+
+The review found the capture transaction, checkpoint consumption, the grader path and the census sound. Each item below
+has a test seen failing first, by a mutation of the finished tree (one at a time, by a script that restores and
+compares each file) unless said otherwise. Python runs in a 5 GB scope at `-n 2`, at most 30 files per run.
+
+**A clarification of §8.1, decided as the stage's design (the coordinator accepted it).** A captured answer is found
+again for the same unresolved logical turn, whatever its next prompt would hash to: the unresolved turn's work
+(`lesson_work`) and its receipts' `capture_key` are the reference. Before Continue (any teacher call of a turn) builds or
+limits a prompt, `service._restored_turn` asks `paid_work.kept_turn` for the newest completed teacher receipt naming
+exactly that work whose capture is still kept (unpublished: a turn checkpoint exists only until its publication or
+refusal deletes it); the answer is read back as the turn's wire model, held to `TEACHER_MESSAGE_CONTRACT`, then goes
+through the same contract check and guards as a fresh answer before it is published, and its publication deletes that
+checkpoint. Never by the lesson alone: new words from the learner are another pending row, other work. The compaction
+forecast is not consulted for a turn whose answer is restored (no prompt is built), so an unpublished answer's own
+token counts cannot change that turn's identity; once published it counts as any answer. The turn checkpoint's key
+(lesson, model, exact first prompt) is unchanged, still used for the request's own saved answer. No tag, no migration.
+
+| # | Item | Change | Test | Seen failing first |
+|---|---|---|---|---|
+| 1 | (blocker, UX-123) a captured correction bought again after a restart | the restore above | `test_ls4_a_corrections_captured_answer_is_restored_by_continue_without_a_second_request` (death after the correction's capture, before publication; the view's note `answer_kept`; Continue: no request, the corrected turn published, its checkpoint consumed) | yes: restore by work removed (`kept_turn` not asked) |
+| 2 | (blocker) the unpublished answer's token counts tip compaction and change the key | the restore above, before `_limited_prompt` | `test_ls4_a_capture_tipping_the_compaction_forecast_is_restored_by_continue` (a context limit; an answer 60,000 tokens long, larger than any before; precondition checked: the prompt a restart would build is now projected with another prefix; Continue: no request, the answer published) | yes: the same mutation |
+| 1-2 | never by the lesson alone | `kept_turn` filters by the exact work | `test_ls4_a_later_reply_never_picks_up_an_older_capture` | yes: the work filter removed |
+| 1-2 | `continue_note` must not read "resolved" for an answer that never reached the learner | new kind `answer_kept`: the work's newest attempt completed and its capture is still kept (a turn checkpoint, or a paid grade `retained`/`validated`) | the correction test's note | yes: `answer_kept` removed |
+| 3 | (blocker, UX-122) a fence refusal after the words were journaled put them back in the composer | `service._describe_refusal` (in `take_turn` and `open_lesson`) attaches to the refusal its lesson, request id, the input's outbox state and `retry`; the sidecar keeps its reload and passes them on (`_fenced_write_error(details=...)`); `LessonView` reconciles `vault_upgraded_while_open` with `input` journaled, done or settled as `result_unsaved` (its own line: *LearnLoop was upgraded while the teacher was writing, so the reply wasn't saved. Your words are in the lesson. Try again asks the teacher again, which may be paid a second time.*); an input that never journaled keeps the generic path | `test_ls4_a_fence_refusal_of_a_journaled_step_names_its_lesson_and_input_through_the_sidecar` (through `server.serve`: a reply journaled, then an activation committed before its capture); `test_ls4_a_fence_refusal_names_an_input_that_never_journaled` (a grade refused: `pending`); `LessonScreen.paidResults.test.tsx` "an upgrade refusal after the reply was journaled keeps the words out of the box", "… before the words were journaled gives them back, sendable" | yes: the description removed fails both Python tests; the sidecar dropping it fails the first; the screen branch removed fails the first vitest case. The second vitest case pins behaviour that already held |
+| 4 | pending command inputs and openings missing from outcome reporting | the view's note also reads each pending input of the lesson as work (`input:<id>`), counted only once a receipt names it (never by the legacy rule); `lesson.pending_inputs` gives each pending input an `outcome` (its `input:` work, and an opening's `opening:<lesson>` before its lesson row); both end when the input is journaled, replaced, discarded or returned by a close | `test_ls4_a_pending_commands_started_work_reads_unknown_until_the_input_is_discarded` (*Library tN*, a death at its retrieval's receipt finish; the view and the pending-input read say unknown; a discard ends it); the typed-goal case of LS4-8 now also checks the pending-input read | yes: the pending inputs left out of the view's work; the pending-input outcome removed (fails both) |
+| 5 | the capture window could be overrun by one SQLite wait | each attempt sets `busy_timeout` to what remains of the window (`PRAGMA busy_timeout` on the capture's short connection); the value stays `max(busy_timeout, provider timeout)`, stated as not a measurement; `docs/reviews/measure-later.md` item 7 | `test_ls4_each_sqlite_wait_of_a_capture_is_capped_by_what_remains_of_its_window` (default 5 s `busy_timeout`, a 0.5 s window, a writer holding the lock 3 s: the capture gives up under 1.5 s) | yes: the cap removed (the capture then waited out the writer and succeeded) |
+| 6 | tests stronger on storage than on recovery | the correction test resumes (item 1); the schema-repair test now runs the house fake for a real provider repair (`tests/live_dialogue_contract_helpers.chat`: the OpenAI-compatible client over a fake endpoint; the first response is not JSON, the provider's repair request answers), dies before publication, and resumes with no third request; the fault sweep resumes after each of its 120 deaths (the answer sent again under its id, then Continue) and fails on a kept grade asked for again or a kept turn bought again or not shown; a real `SIGKILL` between capture and publication, then Continue (`test_ls4_a_process_killed_between_capture_and_publication_is_resumed_without_a_second_request`) | as listed | the schema-repair resume, the sweep's resume and the `SIGKILL` case pass with the restore by work removed, because no refusal moved their prompt and the request's own saved answer is found by key; with both restorations removed (no restore by work and no checkpoint passed to the call) the sweep fails at its deaths between capture and publication (writes 109 to 111 among them) and the `SIGKILL` case fails |
+
+The sweep is now about 18 s and marked `slow` (the landing gate runs it).
+
+**Not done in this round.** Wording `continue_note` and the pending-input `outcome` on the screen stays LS8's.
+
+**Counts (fix round).** Python in a 5 GB scope at `-n 2`, at most 30 files per run, one run at a time: every test file
+naming the teacher or lessons, the writer fence or `vault_upgraded_while_open`, the model-call store or `PaidCapture`,
+the pending-input read, the sidecar server, paid results or the joint grading helper, plus the structural set (identity
+pins, structure ratchets, test layout, architecture, the desktop RPC contract, the mobile allowlist, the sidecar
+contract, public-tip guards, SQLite file copies): 385 files in 13 runs, **16,822 passed, 20 skipped, 8 xfailed, none
+failed**. The LS4 files and the census (36 cases) also with `--durable-sqlite` and with `--fresh-connections`: 36 passed
+each. `ruff check` clean; `lint-imports --no-cache` 56 kept, 0 broken. Desktop: `npm run typecheck` clean; vitest at 2
+workers over the same 31 files as the first round: 628 passed. Mutations: 8 for this round's items, each test above seen
+failing (and one combined mutation for item 6). Not run: the landing gate, the full vitest suite, `cargo check`, a real
+window.

@@ -11,7 +11,8 @@ from contextlib import closing
 
 from learnloop.db import writer_fence
 from learnloop.db.paid_capture import ResultNotSaved, capture_in_finish
-from learnloop.db.connection import BUSY_TIMEOUT_MS, connect
+from learnloop.db import connection as db_connection
+from learnloop.db.connection import connect
 from learnloop.db.scopes import allow_late_model_records
 from learnloop.db.stores.source_service import ReservationReleased, released_reservations
 
@@ -69,11 +70,12 @@ def finish_receipt(connection: Any, event: dict[str, Any], *, owner_kind: str, o
 def capture_window(request_seconds: float | None) -> float:
     """Lesson steps spec §16 ``capture_window``: how long a capture's transaction is retried while the database is
     busy, holding the paid answer in memory. It decides only when the learner is told (nothing is resent): the request's
-    own allowance (the provider timeout it was sent under), never less than one ``busy_timeout``. An activation that
-    holds the write lock ends with the fence's refusal at its commit whatever the window (§8.1); the stage record
-    (``docs/reviews/lessons-ls4.md``) gives the measured writers this covers."""
+    own allowance (the provider timeout it was sent under), never less than one ``busy_timeout``. This is not a
+    measurement: §16 asks for a bound measured from the longest legitimate writer on a real vault, still owed
+    (``docs/reviews/measure-later.md``). An activation that holds the write lock ends with the fence's refusal at its
+    commit whatever the window (§8.1)."""
 
-    return max(BUSY_TIMEOUT_MS / 1000.0, float(request_seconds or 0.0))
+    return max(db_connection.BUSY_TIMEOUT_MS / 1000.0, float(request_seconds or 0.0))
 
 
 def _busy(error: sqlite3.OperationalError) -> bool:
@@ -127,8 +129,10 @@ class PaidCapture:
             raise ResultNotSaved("a paid answer was finished without being bound to its capture")
         deadline = time.monotonic() + self.window_s
         while True:
+            # Each attempt's SQLite wait is capped by what remains of the window, so the total cannot pass it.
+            remaining_ms = int((deadline - time.monotonic()) * 1000)
             try:
-                self._transaction(receipt)
+                self._transaction(receipt, busy_ms=max(1, min(db_connection.BUSY_TIMEOUT_MS, remaining_ms)))
                 return
             except sqlite3.OperationalError as error:
                 if _busy(error) and time.monotonic() < deadline:
@@ -139,10 +143,11 @@ class PaidCapture:
                 raise ResultNotSaved(f"the paid answer could not be saved ({error}); its receipt stays started") \
                     from error
 
-    def _transaction(self, receipt: Callable[[Any, str], None] | None) -> None:
+    def _transaction(self, receipt: Callable[[Any, str], None] | None, *, busy_ms: int) -> None:
         assert self.row is not None
         key, purpose, stored = self.row
         with allow_late_model_records(), closing(connect(self.sqlite_path)) as connection:
+            connection.execute(f"PRAGMA busy_timeout = {int(busy_ms)}")
             connection.execute("BEGIN IMMEDIATE")
             try:
                 if receipt is not None:

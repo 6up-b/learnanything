@@ -52,3 +52,45 @@ it("a reply whose paid answer couldn't be saved keeps the box empty, says so, an
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-retry")); });
   expect(api.lessonTurn).toHaveBeenLastCalledWith(expect.objectContaining({ action: "resume", lessonId: "les1" }));
 });
+
+async function openLesson() {
+  api.lessonTurn.mockResolvedValueOnce(lesson());
+  api.lessonPendingInputs.mockResolvedValue({ inputs: [], known: [] });
+  const onError = vi.fn();
+  await act(async () => {
+    render(<LessonScreen entry={{ kind: "open", entry: "learning_object", learningObjectIds: ["lo_eigen"] }}
+                         onClose={vi.fn()} onError={onError} />);
+  });
+  return onError;
+}
+
+const UPGRADED = "LearnLoop was upgraded while this vault was open, so that change was not saved. "
+  + "The vault has been reloaded: try again.";
+
+it("LS4 review (UX-122): an upgrade refusal after the reply was journaled keeps the words out of the box", async () => {
+  const onError = await openLesson();
+  api.lessonTurn.mockRejectedValueOnce({ code: "vault_upgraded_while_open", message: UPGRADED, details: {
+    lesson_id: "les1", request_id: "req_x", input: "journaled", retry: "resume" } });
+  api.lessonView.mockResolvedValue(lesson({ feed: [{ kind: "message", text: "Here is the map.", choices: [] },
+                                                    { kind: "learner", text: "Go ahead.", checkRef: null }] }));
+  fireEvent.change(screen.getByLabelText("Reply to the teacher"), { target: { value: "Go ahead." } });
+  await act(async () => { fireEvent.click(screen.getByText("Send")); });
+  expect(screen.getByTestId("lesson-unavailable").textContent).toContain("Your words are in the lesson");
+  expect((screen.getByLabelText("Reply to the teacher") as HTMLTextAreaElement).value).toBe("");
+  expect(onError).not.toHaveBeenCalled();
+  expect(api.lessonTurn).toHaveBeenCalledTimes(2);
+  api.lessonTurn.mockResolvedValueOnce(lesson());
+  await act(async () => { fireEvent.click(screen.getByTestId("lesson-retry")); });
+  expect(api.lessonTurn).toHaveBeenLastCalledWith(expect.objectContaining({ action: "resume", lessonId: "les1" }));
+});
+
+it("LS4 review (UX-122): an upgrade refusal before the words were journaled gives them back, sendable", async () => {
+  const onError = await openLesson();
+  api.lessonTurn.mockRejectedValueOnce({ code: "vault_upgraded_while_open", message: UPGRADED, details: {
+    lesson_id: "les1", request_id: "req_x", input: "pending", retry: "repeat" } });
+  fireEvent.change(screen.getByLabelText("Reply to the teacher"), { target: { value: "Go ahead." } });
+  await act(async () => { fireEvent.click(screen.getByText("Send")); });
+  expect(screen.queryByTestId("lesson-unavailable")).toBeNull();
+  expect((screen.getByLabelText("Reply to the teacher") as HTMLTextAreaElement).value).toBe("Go ahead.");
+  expect(onError).toHaveBeenCalledWith(UPGRADED);
+});

@@ -7,13 +7,16 @@ those writes in turn, the step runs again on a fresh copy of the same lesson and
 each death every completed teacher or grader receipt must name its capture and either still have it (the turn
 checkpoint, the paid-result row) or have had it consumed by the transaction that published or refused it (the turn
 recorded); a paid-result row is never removed, so a grade's must always be there. And a recorded turn's checkpoint is
-never still kept: the publication discards it in the turn's own transaction.
+never still kept: the publication discards it in the turn's own transaction. Then LearnLoop resumes (the answer sent
+again under its id, Continue): an answer that was kept is published with no second request.
 """
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
+
+import pytest
 
 from learnloop.db import writer_fence
 from learnloop.db.copies import copy_tree_with_databases
@@ -60,6 +63,41 @@ def _step(root: Path, lesson_id: str, answer: dict) -> None:
                     clients=clients(fake), request_id="req_answer")
 
 
+def _kept(root: Path) -> dict[str, list]:
+    """The captured answers still unpublished: teacher turns (their messages) and grades (retained or validated)."""
+
+    repository = Repository.attach(root / "state.sqlite")
+    with repository.connection() as connection:
+        rows = [(row[0], json.loads(row[1])) for row in connection.execute(
+            "SELECT purpose, result_json FROM model_work_checkpoints")]
+    return {"teacher": [stored["message"] for purpose, stored in rows if purpose == S.TURN_CHECKPOINT_PURPOSE],
+            "grader": [stored for purpose, stored in rows
+                       if purpose == "paid_grading_result" and stored["state"] in ("retained", "validated")]}
+
+
+def _resume(root: Path, lesson_id: str, answer: dict) -> tuple[int, int, str | None]:
+    """LearnLoop after the death: the answer sent again under its own id (answered from the outbox if it was recorded),
+    then Continue if the lesson waits for the teacher. Returns the grader's and the teacher's requests, and the last
+    message the lesson shows."""
+
+    from learnloop.ai.execution import record_model_calls
+
+    repository = Repository.attach(root / "state.sqlite")
+    fake = TeacherFake([{"message": "A SECOND PURCHASE."}])
+    with record_model_calls(repository, owner_kind="sidecar_rpc", owner_id="ls4-3-resume"):
+        try:
+            view = S.take_turn(load_vault(root), repository, lesson_id=lesson_id, action="answer_check",
+                               payload=answer, clients=clients(fake), request_id="req_answer")
+        except S.LessonError:
+            view = S.view_lesson(load_vault(root), repository, lesson_id)
+        if view["awaiting_teacher"]:
+            view = S.take_turn(load_vault(root), repository, lesson_id=lesson_id, action="resume", payload={},
+                               clients=clients(fake), request_id="req_resume")
+    messages = [entry["text"] for entry in view["feed"] if entry["kind"] == "message"]
+    teacher = sum(1 for purpose, _prompt in fake.prompts if purpose == TEACHER)
+    return len(fake.grading_contexts), teacher, messages[-1] if messages else None
+
+
 def _violations(root: Path, lesson_id: str) -> list[str]:
     repository = Repository.attach(root / "state.sqlite")
     with repository.connection() as connection:
@@ -85,6 +123,7 @@ def _violations(root: Path, lesson_id: str) -> list[str]:
     return problems
 
 
+@pytest.mark.slow
 def test_ls4_3_no_teacher_or_grader_receipt_completes_without_its_envelope_under_a_fault_at_every_write(
         tmp_path, monkeypatch):
     lesson = Observed(tmp_path / "base", [plan_turn, check_turn()])
@@ -108,7 +147,7 @@ def test_ls4_3_no_teacher_or_grader_receipt_completes_without_its_envelope_under
     assert completed.count(GRADER) == 1 and completed.count(TEACHER) == 3
     total = counting.count
     assert total > 20, counting.statements
-    failures, died = [], 0
+    failures, died, resumed = [], 0, 0
     for at in range(1, total + 1):
         root = fresh(f"fault_{at}")
         with monkeypatch.context() as patch:
@@ -119,7 +158,16 @@ def test_ls4_3_no_teacher_or_grader_receipt_completes_without_its_envelope_under
                 died += 1
             except S.LessonError:
                 pass  # a later write failed under a handler that reports it; the state is still checked
-        failures.extend(f"write {at} ({faults.statements[at - 1] if at <= len(faults.statements) else '?'}): {problem}"
-                        for problem in _violations(root, lesson.lesson_id))
+        where = f"write {at} ({faults.statements[at - 1] if at <= len(faults.statements) else '?'})"
+        failures.extend(f"{where}: {problem}" for problem in _violations(root, lesson.lesson_id))
+        # Each captured answer is resumed with no second request (review item 6).
+        kept = _kept(root)
+        graded, taught, last = _resume(root, lesson.lesson_id, answer)
+        if kept["grader"] and graded:
+            failures.append(f"{where}: a kept grade was asked for again")
+        if kept["teacher"] and (taught or last != kept["teacher"][-1]):
+            failures.append(f"{where}: a kept turn was bought again or not shown ({taught} requests, shown {last!r})")
+        resumed += bool(kept["grader"] or kept["teacher"])
     assert died == total  # every write of the step was reached, and the process died there
+    assert resumed >= 10  # deaths after a capture and before its publication, each resumed
     assert not failures, "\n".join(failures)

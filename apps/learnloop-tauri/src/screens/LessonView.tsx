@@ -109,6 +109,9 @@ export type LessonEntry =
 export const PROBE_POLL_MS = DIAGNOSIS_POLL_MS;
 /** LS2: a quick question held back while the vault's lesson lock was held (on the lesson screen itself). */
 export const PROBE_LOCK_WAITING = "A quick question is waiting. It appears here as soon as the teacher has finished writing.";
+/** LS4: LearnLoop was upgraded while the teacher was writing, after the step's words were saved in the lesson. */
+export const UPGRADED_AFTER_JOURNAL = "LearnLoop was upgraded while the teacher was writing, so the reply wasn't saved. "
+  + "Your words are in the lesson. Try again asks the teacher again, which may be paid a second time.";
 
 const TAP_LABELS = ["1", "2", "3", "4", "5"];
 const CLOSE_WORDS: Record<string, string> = {
@@ -530,10 +533,15 @@ export function LessonView({
       // LS4: a paid answer that arrived but couldn't be saved (`result_unsaved`) is shown as an outage is, with its own
       // words: its step's words are already in the lesson (or saved with its question), never put back in the box, and
       // Try again does what the sidecar says (`resume`, or the same input again), never by itself.
+      // A writer-fence refusal of a step whose words the lesson already holds (`input` journaled, done or settled,
+      // from the outbox) is reconciled the same way, with words that say so; one whose input never journaled keeps the
+      // generic path below (its words go back, sendable).
+      const upgradedAfterJournal = code === "vault_upgraded_while_open"
+        && typeof failed.input === "string" && ["journaled", "done", "settled"].includes(failed.input);
       if (code === "plan_unavailable" || code === "teacher_unavailable" || code === "provider_unavailable"
-          || code === "result_unsaved") {
+          || code === "result_unsaved" || upgradedAfterJournal) {
         lastFailure.current = "unavailable";
-        setUnavailable(message);
+        setUnavailable(upgradedAfterJournal ? UPGRADED_AFTER_JOURNAL : message);
         const details = (err?.details ?? {}) as Record<string, unknown>;
         const saved = details.lesson_id ?? details.lessonId;
         // Only the sidecar's own word that the lesson was saved makes a resume possible. An opening's

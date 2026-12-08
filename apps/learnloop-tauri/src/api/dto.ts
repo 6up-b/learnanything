@@ -10573,6 +10573,9 @@ export interface LessonPendingInputDto extends LessonInputDto {
   lessonExists: boolean;
   /** A lesson step is working on it now. */
   running: boolean;
+  /** LS4 (§8.3): what resending it would meet, from the receipts its own work started (a command's retrieval or
+   *  resolution, an opening's plan); null when none names it. Not yet worded on the screen (LS8). */
+  outcome?: LessonViewDto["continueNote"];
 }
 
 export interface LessonPendingInputsDto {
@@ -10683,7 +10686,8 @@ export interface LessonViewDto {
   /** Lessons LS4 (§8.3): what Continue (or a resend) would meet for the lesson's unresolved work, read from its
    *  receipts while no step holds the lock: `outcome_unknown` (a request whose end was never recorded) or
    *  `may_be_paid_again` (one that failed); null when every attempt finished. Not yet worded on the screen (LS8). */
-  continueNote?: { kind: "outcome_unknown" | "may_be_paid_again"; work: string; purpose: string | null } | null;
+  continueNote?: { kind: "outcome_unknown" | "may_be_paid_again" | "answer_kept"; work: string;
+                   purpose: string | null } | null;
   /** Teacher TE2-log: set while the episode log is on; the screen then reports its activity intervals. */
   activityLog?: boolean;
   /** Teacher TE2: set on a TE2 lesson. */

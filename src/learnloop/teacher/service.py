@@ -68,6 +68,7 @@ from learnloop.ai.structured_contracts import (
 from learnloop.ai.errors import ResultNotSaved
 from learnloop.ai.transport import execute_structured_operation, render_structured_prompt
 from learnloop.clock import Clock, FrozenClock, parse_utc as _parse_utc, utc_now_iso
+from learnloop.db import writer_fence
 from learnloop.db.stores import lessons as store
 from learnloop.db.stores.model_calls import delete_checkpoint
 from learnloop.ids import new_ulid
@@ -1134,6 +1135,27 @@ def open_lesson(vault: Any, repository: Any, *, entry: str, learning_object_ids:
             exc.details.setdefault("request_id", request_id)
             exc.details.setdefault("input", input_state(repository, request_id))
         raise
+    except writer_fence.WriterFenceRefusal as refusal:
+        _describe_refusal(refusal, repository, None, request_id)
+        raise
+
+
+def _describe_refusal(refusal: BaseException, repository: Any, lesson_id: str | None, request_id: str | None) -> None:
+    """Attach to a writer-fence refusal of a lesson step (``details``) its lesson, what *Try again* does, and what became
+    of its input (from the outbox, by request id: ``journaled`` words are in the lesson, ``pending`` ones are not). Reads
+    only; a read that fails leaves the refusal as it was."""
+
+    try:
+        found = I.find(repository, request_id) if request_id else None
+        if lesson_id is None and found is not None:
+            lesson_id = str(found["lesson_id"])
+        details: dict[str, Any] = {"lesson_id": lesson_id, "request_id": request_id,
+                                   "input": None if found is None else str(found["state"])}
+        if lesson_id is not None:
+            details["retry"] = retry_kind(repository, lesson_id)
+        refusal.details = details  # type: ignore[attr-defined]
+    except Exception:  # noqa: BLE001 - a description only; the refusal stands
+        LOG.warning("could not describe a lesson step's fence refusal", exc_info=True)
 
 
 def _opening_refused(repository: Any, intake: I.Intake, exc: LessonError) -> None:
@@ -1452,6 +1474,21 @@ def _unresolved_work(repository: Any, state: LessonState) -> list[str]:
     return list(dict.fromkeys(works))
 
 
+def _pending_input_work(repository: Any, state: LessonState) -> list[str]:
+    """The lesson's pending inputs as work (§8.3): a typed command's own retrieval or resolution starts before its row
+    exists, so its receipts name the request (``input:<id>``). It counts only once a receipt names it, and ends when the
+    input is journaled, replaced, discarded or returned by a close (the row is no longer pending). Read-only."""
+
+    from learnloop.db.stores import lesson_inputs as inputs
+
+    if state.closed:
+        return []
+    with repository.connection() as connection:
+        if not inputs.tables_present(connection):
+            return []
+        return [PW.input_work(row["request_id"]) for row in inputs.pending_of_lesson(connection, state.lesson_id)]
+
+
 def _owes_followup(state: LessonState, accepted: Mapping[str, Any]) -> bool:
     """Whether ``accepted`` is the first accepted turn of its action, asked for reads, and they ran: its
     reads' results are owed one further call (the structural bound of :func:`_teach_loop`)."""
@@ -1557,6 +1594,11 @@ def take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, paylo
         if request_id:
             exc.details.setdefault("request_id", request_id)
             exc.details.setdefault("input", input_state(repository, request_id))
+        raise
+    except writer_fence.WriterFenceRefusal as refusal:
+        # LS4 (§8.1's second case): the refusal reaches the host as it is (it reloads the vault), carrying what the
+        # screen needs to keep words the lesson already holds out of the composer.
+        _describe_refusal(refusal, repository, lesson_id, request_id)
         raise
 
 
@@ -2336,10 +2378,11 @@ def _teach_loop(vault: Any, repository: Any, state: LessonState, *, client: Any,
             break
         try:
             # LS4 (§8.3): the call's receipts name the obligation it answers (the row that opened it).
-            with PW.working_on(PW.turn_work(_pending_work(state))):
+            work = PW.turn_work(_pending_work(state))
+            with PW.working_on(work):
                 parsed = _call_teacher(vault, repository, state, client, results=results, help_reply=help_reply,
                                        outcome=outcome, clock=clock, deliver=undelivered,
-                                       allowed=state.capabilities)
+                                       allowed=state.capabilities, work=work)
         except LessonError:
             raise
         except Exception as exc:  # noqa: BLE001 - the plan is down or the route refused: the lesson waits
@@ -2645,13 +2688,67 @@ def _request_teacher_turn(vault: Any, repository: Any, state: LessonState, clien
     )
 
 
+def _restored_turn(repository: Any, state: LessonState, model: type, work: str | None) -> tuple[Any, Any] | None:
+    """The answer captured for this unresolved logical turn and not yet published or refused (LS4): found by the
+    turn's work through its receipts (``paid_work.kept_turn``), read back as the turn's wire model and held to its
+    contract; one that no longer reads is discarded by its exact value, and the call is made as usual."""
+
+    from learnloop.ai.execution import ModelCheckpoint
+    from learnloop.ai.structured_contracts import first_failure
+
+    key = PW.kept_turn(repository, state.lesson_id, work, purpose=TEACHER_PURPOSE)
+    if key is None:
+        return None
+    checkpoint = ModelCheckpoint(repository, key, TURN_CHECKPOINT_PURPOSE, model.model_validate)
+    fetched = checkpoint.fetch()
+    if fetched is None:
+        return None
+    answer, stored = fetched
+    if first_failure(TEACHER_MESSAGE_CONTRACT, answer) is not None:
+        checkpoint.discard(stored)
+        return None
+    return checkpoint, answer
+
+
+def _requested_turn(vault: Any, repository: Any, state: LessonState, client: Any, *, model: type,
+                    fields: Mapping[str, Any], outcome: "_Outcome", clock: Clock | None) -> tuple[Any, Any]:
+    """The teacher's answer to the prompt the lesson builds now (limited to the route's context when it has one), and
+    the checkpoint it is kept under: the request's own saved answer, or a new request."""
+
+    with ExitStack() as stack:
+        limit = C.context_limit(vault.config, client)
+        sending = None
+        if limit is None:
+            prompt = _prompt(state, **fields)
+        else:
+            prompt, projection, sent_estimate = _limited_prompt(vault, repository, state, client, limit, dict(fields))
+            # Each receipt records the estimate of the prompt it sent: a correction re-send its own (FR3-18).
+            estimates = {"sent": sent_estimate}
+            if state.gate is not None:
+                gate = state.gate
+
+                def sending(text: str) -> None:
+                    estimates["sent"] = gate.estimate_tokens(client, prompt=text, budget=0)
+            stack.enter_context(C.record_requests(repository, state.lesson_id, projection,
+                                                  lambda: estimates["sent"]))
+        checkpoint = _turn_checkpoint(repository, state, client, model, prompt)
+        raw = _request_teacher_turn(vault, repository, state, client, prompt=prompt, model=model,
+                                    outcome=outcome, clock=clock, sending=sending, checkpoint=checkpoint)
+    return checkpoint, raw
+
+
 def _call_teacher(vault: Any, repository: Any, state: LessonState, client: Any, *, results: Sequence[Mapping[str, Any]],
                   help_reply: bool, outcome: _Outcome, clock: Clock | None,
-                  allowed: Capabilities, deliver: Sequence[str] = ()) -> tuple[TeacherTurnV2, dict[str, Any]] | None:
+                  allowed: Capabilities, deliver: Sequence[str] = (),
+                  work: str | None = None) -> tuple[TeacherTurnV2, dict[str, Any]] | None:
     """One teacher call: validated, guarded, recorded. None when refused (a correctable error).
     ``visuals`` (Reader RW5d P4b): the visuals paragraph and the turn's ``visual`` field; ``episodes``
     (TE2-log): the episode paragraph, ``note_detour`` and ``p_held``; ``te2`` (TE2): its paragraph,
-    ``serve_probe`` and ``propose_gap``; all off, TE1's prompt and schema exactly."""
+    ``serve_probe`` and ``propose_gap``; all off, TE1's prompt and schema exactly.
+
+    ``work`` (LS4, §8.1 as the stage clarifies it): the unresolved logical turn this call answers. An answer captured
+    for it and never published or refused is restored first, before any prompt is built or limited again, and goes
+    through the same validation and guards as a fresh one."""
 
     from learnloop.ai.errors import AIInvalidOutput
 
@@ -2660,25 +2757,9 @@ def _call_teacher(vault: Any, repository: Any, state: LessonState, client: Any, 
                   goal_topics="goal_topics" in allowed)
     model = wire_model(allowed)
     try:
-        with ExitStack() as stack:
-            limit = C.context_limit(vault.config, client)
-            sending = None
-            if limit is None:
-                prompt = _prompt(state, **fields)
-            else:
-                prompt, projection, sent_estimate = _limited_prompt(vault, repository, state, client, limit, fields)
-                # Each receipt records the estimate of the prompt it sent: a correction re-send its own (FR3-18).
-                estimates = {"sent": sent_estimate}
-                if state.gate is not None:
-                    gate = state.gate
-
-                    def sending(text: str) -> None:
-                        estimates["sent"] = gate.estimate_tokens(client, prompt=text, budget=0)
-                stack.enter_context(C.record_requests(repository, state.lesson_id, projection,
-                                                      lambda: estimates["sent"]))
-            checkpoint = _turn_checkpoint(repository, state, client, model, prompt)
-            raw = _request_teacher_turn(vault, repository, state, client, prompt=prompt, model=model,
-                                        outcome=outcome, clock=clock, sending=sending, checkpoint=checkpoint)
+        restored = _restored_turn(repository, state, model, work)
+        checkpoint, raw = restored if restored is not None else _requested_turn(
+            vault, repository, state, client, model=model, fields=fields, outcome=outcome, clock=clock)
     except _BlankTeacherTurn:
         # Both blanks were already counted; the loop may use any remaining slot.
         return None
@@ -4142,7 +4223,7 @@ def view(vault: Any, repository: Any, lesson_id: str, *, outcome: _Outcome | Non
     # LS4 (§8.3): what Continue (or a resend) would meet for the lesson's unresolved work, read from its receipts; never
     # while a step works on it. Read-only.
     out["continue_note"] = None if out["step"].get("running") else PW.continue_note(
-        repository, lesson_id, _unresolved_work(repository, state))
+        repository, lesson_id, _unresolved_work(repository, state), optional=_pending_input_work(repository, state))
     if "episodes" in state.capabilities:
         # TE2-log: the screen reports its activity intervals (lesson.activity) only while this is set (after the
         # close its last interval still arrives; the minutes clip every interval to the lesson's own span).

@@ -17,12 +17,15 @@ key of the obligation it serves (``lesson_work``) in its ``budget_json`` (``ai.e
 * ``opening:<lesson>``: an opening not yet written (a typed goal's plan), under the lesson id minted at admission.
 
 :func:`continue_note` reads only unresolved work: ``outcome_unknown`` when its latest attempt receipt is ``started``
-(and, by the legacy rule, when no receipt names it at all), ``may_be_paid_again`` when that attempt failed. A receipt
-of resolved work stays truthfully ``started``; it no longer makes anything unknown. Nothing here writes.
+(and, by the legacy rule, when no receipt names it at all), ``may_be_paid_again`` when that attempt failed,
+``answer_kept`` when it completed with a captured answer that never reached the learner. A receipt of resolved work
+stays truthfully ``started``; it no longer makes anything unknown. :func:`kept_turn` finds an unresolved turn's
+captured answer by its work, so Continue restores it before any prompt is built again. Nothing here writes.
 """
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager, nullcontext
 from typing import Any
@@ -36,6 +39,7 @@ WORK_KEY = "lesson_work"
 
 OUTCOME_UNKNOWN = "outcome_unknown"
 MAY_BE_PAID_AGAIN = "may_be_paid_again"
+ANSWER_KEPT = "answer_kept"
 #: A receipt status that ended its request without an answer: a new request is a new payment.
 _FAILED = frozenset({"failed", "truncated", "interrupted"})
 
@@ -85,46 +89,96 @@ def turn_capture(repository: Any, key: str, purpose: str, *, window_s: float) ->
 
 
 def latest_attempts(repository: Any, lesson_id: str, works: Sequence[str]) -> dict[str, dict[str, Any]]:
-    """The newest root receipt naming each of ``works`` for this lesson (absent: none names it). Read-only."""
+    """The newest root receipt naming each of ``works`` for this lesson (absent: none names it), with the capture it
+    names (``capture_key``) and whether that capture is still kept unpublished (``kept``). Read-only."""
 
     wanted = set(works)
     if not wanted:
         return {}
     with repository.connection() as connection:
         rows = connection.execute(
-            "SELECT json_extract(budget_json, '$.lesson_work') AS work, id, purpose, status, started_at "
+            "SELECT json_extract(budget_json, '$.lesson_work') AS work, json_extract(budget_json, '$.capture_key') "
+            "AS capture_key, id, purpose, status, started_at "
             "FROM model_call_receipts WHERE parent_call_id IS NULL AND budget_json IS NOT NULL "
             "AND json_valid(budget_json) AND json_extract(budget_json, '$.lesson_id') = ? "
             "ORDER BY started_at, rowid", (lesson_id,)).fetchall()
-    latest: dict[str, dict[str, Any]] = {}
-    for row in rows:
-        if row["work"] in wanted:
-            latest[str(row["work"])] = {"id": row["id"], "purpose": row["purpose"], "status": row["status"],
-                                        "started_at": row["started_at"]}
+        latest: dict[str, dict[str, Any]] = {}
+        for row in rows:
+            if row["work"] in wanted:
+                latest[str(row["work"])] = {"id": row["id"], "purpose": row["purpose"], "status": row["status"],
+                                            "started_at": row["started_at"], "capture_key": row["capture_key"]}
+        for attempt in latest.values():
+            attempt["kept"] = attempt["capture_key"] is not None and _kept(connection, attempt["capture_key"])
     return latest
 
 
-def continue_note(repository: Any, lesson_id: str, works: Sequence[str]) -> dict[str, Any] | None:
-    """What *Continue* (or a resend) would meet for the lesson's unresolved ``works``, the first that says anything:
-    ``{"kind": outcome_unknown | may_be_paid_again, "work", "purpose"}``, or None (every attempt finished, or nothing
-    is unresolved). Read-only; the caller asks only while no step holds the lesson lock."""
+def _kept(connection: Any, key: str) -> bool:
+    """Whether the capture under ``key`` is still unpublished: a turn checkpoint exists only until its publication or
+    refusal deletes it; a paid grade is kept while ``retained`` or ``validated``."""
 
-    if not works:
+    row = connection.execute("SELECT result_json FROM model_work_checkpoints WHERE cache_key = ?", (key,)).fetchone()
+    if row is None:
+        return False
+    try:
+        stored = json.loads(row[0])
+    except (TypeError, ValueError):
+        return False
+    state = stored.get("state") if isinstance(stored, dict) and "paid_id" in stored else None
+    return state is None or state in ("retained", "validated")
+
+
+def kept_turn(repository: Any, lesson_id: str, work: str | None, *, purpose: str) -> str | None:
+    """The key of the newest teacher answer captured for exactly this unresolved logical ``work`` and not yet
+    published or refused (§8.1, as clarified by the stage's review): what Continue restores before it builds or limits
+    a prompt again, so the answer is found whatever the next prompt would hash to (a refusal that entered the
+    transcript, a compaction its own token counts tip). Never by the lesson alone: a later reply is other work."""
+
+    if work is None:
         return None
-    latest = latest_attempts(repository, lesson_id, works)
-    for work in works:
+    with repository.connection() as connection:
+        rows = connection.execute(
+            "SELECT json_extract(budget_json, '$.capture_key') FROM model_call_receipts "
+            "WHERE parent_call_id IS NULL AND purpose = ? AND status = 'completed' AND budget_json IS NOT NULL "
+            "AND json_valid(budget_json) AND json_extract(budget_json, '$.lesson_id') = ? "
+            "AND json_extract(budget_json, '$.lesson_work') = ? "
+            "AND json_extract(budget_json, '$.capture_key') IS NOT NULL ORDER BY started_at DESC, rowid DESC",
+            (purpose, lesson_id, work)).fetchall()
+        for (key,) in rows:
+            if _kept(connection, key):
+                return str(key)
+    return None
+
+
+def continue_note(repository: Any, lesson_id: str, works: Sequence[str],
+                  optional: Sequence[str] = ()) -> dict[str, Any] | None:
+    """What *Continue* (or a resend) would meet for the lesson's unresolved ``works``, the first that says anything:
+    ``{"kind", "work", "purpose"}`` with ``kind`` ``outcome_unknown`` (the newest attempt's end was never recorded; or,
+    by the legacy rule, no receipt names the work), ``may_be_paid_again`` (it failed) or ``answer_kept`` (it completed
+    and its answer is captured but never reached the learner: Continue shows it without a new request); None when
+    every attempt finished and was published, or nothing is unresolved. ``optional``: work that counts only once a
+    receipt names it (a pending command input, an opening's plan), never by the legacy rule. Read-only; the caller asks
+    only while no step holds the lesson lock."""
+
+    if not works and not optional:
+        return None
+    latest = latest_attempts(repository, lesson_id, [*works, *optional])
+    for work in [*works, *optional]:
         attempt = latest.get(work)
+        if attempt is None and work not in works:
+            continue
         if attempt is None or attempt["status"] == "started":
             # A started receipt is a request whose end was never recorded; with none at all (work opened before
             # receipts carried their work) the outcome is unknown too.
             return {"kind": OUTCOME_UNKNOWN, "work": work, "purpose": attempt and attempt["purpose"]}
         if attempt["status"] in _FAILED:
             return {"kind": MAY_BE_PAID_AGAIN, "work": work, "purpose": attempt["purpose"]}
+        if attempt["kept"]:
+            return {"kind": ANSWER_KEPT, "work": work, "purpose": attempt["purpose"]}
     return None
 
 
 __all__ = [
-    "GRADE_UNSAVED_LINE", "LESSON_KEY", "MAY_BE_PAID_AGAIN", "OUTCOME_UNKNOWN", "RESULT_UNSAVED", "RESULT_UNSAVED_LINE",
-    "WORK_KEY", "answer_work", "continue_note", "input_work", "latest_attempts", "lesson_action", "opening_work",
+    "ANSWER_KEPT", "GRADE_UNSAVED_LINE", "LESSON_KEY", "MAY_BE_PAID_AGAIN", "OUTCOME_UNKNOWN", "RESULT_UNSAVED", "RESULT_UNSAVED_LINE",
+    "WORK_KEY", "answer_work", "continue_note", "input_work", "kept_turn", "latest_attempts", "lesson_action", "opening_work",
     "turn_capture", "turn_work", "working_on",
 ]
