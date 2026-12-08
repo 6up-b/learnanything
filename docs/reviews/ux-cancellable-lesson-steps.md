@@ -3,7 +3,9 @@
 The later stage named by the record of "Lessons you can find" ([`ux-lessons-you-can-find.md`](ux-lessons-you-can-find.md))
 and by the ledger's UX-110 and UX-97. Its design is
 [`ux-cancellable-lesson-steps-design.md`](ux-cancellable-lesson-steps-design.md) (Phase 1), which is with an adversarial
-reviewer: K1 to K5 are not built. By the orchestrator's ruling only K0 (UX-97) is built so far.
+reviewer: K1 to K5 are not built. Design v2 ([`ux-lesson-steps-in-background-design.md`](ux-lesson-steps-in-background-design.md))
+was reviewed too (verdict "redesign"); the stage's scope is with the owner. By the orchestrator's rulings only K0
+(UX-97) and K2 (UX-115) are built.
 
 Branch `ux/cancellable-lesson-steps`, cut from `origin/main` `40f568c66e` (head tag `mvp-0.87`). No algorithm tag, no
 migration.
@@ -56,3 +58,32 @@ After the change (memory-capped scope, `-n 3`):
   run on that tree changed nothing.
 
 Not run: the full suite, the durability lane, the arc-close gate, `cargo check` (no Rust touched), the desk harness.
+
+## K2: a close by the learner keeps a saved, ungraded answer (UX-115)
+
+**The defect** (pre-existing on main; the second design review's blocker 9). An answer to a lesson's check or quick
+question is saved before its grader is called. When the grade failed (an outage, not the cap), closing the lesson
+(*Close it* on Today, *Close the lesson* on the Lessons tab, *Stop the lesson*) closed it with that answer kept nowhere
+the transcript shows. Only the budget close kept such an answer.
+
+**The change** (`src/learnloop/teacher/service.py`). The budget close's writer is extracted as
+`_keep_answer_unassessed` (its payload is byte for byte what the budget close wrote); `_close` calls it, inside its
+transaction and before its checks and receipt, when the learner ended the lesson (`_closed_by_learner`: the reason is
+`learner_stop`, or the lesson journaled `learner_stop`, which covers a Stop whose recap turn closes with
+`goal_reached`), for the open check's and the open quick question's saved submission; each becomes the answer turn
+marked `assessed: false`, `unassessed_because` = the close's reason, once (a turn with the same text already is that
+answer), and the submission is dropped after the close. The view already shows such a turn with *Saved. This answer
+wasn't graded.* No app change. A close the teacher or the code makes without the learner (`goal_reached` with no
+stop, protection, contract failure) is unchanged: the ruling named the learner's closes.
+
+**Persisted meaning.** One more learner row of the kind the budget close already writes, and nothing else: the test
+compares a close with and without the hook (every table's count; the turn sequence) and finds only that turn (its row
+and its payload's row) and the dropped submission. A quick question still retires with its lesson (an answer row does
+not change a probe's status; only its result does). No tag.
+
+**Verification (K2).** Fail first, against `9edc2cb795`: `tests/test_lesson_close_keeps_saved_answer.py` 11 failed
+(the 8 behavioural cases with no answer row; the 3 guard cases name the new helpers). After: 11 passed. The 654 files
+`scripts/affected_tests.py --base HEAD` selects (`-m "not arc_close"`, `-n 3`, run in four memory-capped chunks after a
+single 4 GB run was stopped by its cap at 64%): 12,824 passed, 45 skipped, 1 xfailed, 0 failed. `ruff check` on the
+touched files clean; `lint-imports --no-cache` 56 kept, 0 broken. References regenerated after the code commit
+`89013b25f1` (17 notes, committed in `d524e4b415`); a second run on that tree changed nothing.

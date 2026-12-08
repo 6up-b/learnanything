@@ -1,5 +1,29 @@
 # Lesson steps in the background: design v2 ("leave and come back")
 
+> **Status: reviewed 2026-12-07, verdict "redesign": not to be built as written.** The two goals need durable input
+> reconciliation, a delivery/exposure rule for replies the learner has not seen, fair publication and honest boundary
+> semantics, which conflict with "whole, unchanged, no durable additions"; the scope is with the owner. The nine
+> blockers (the review is kept outside the repo):
+> 1. An uncertain paid request is still resent automatically (a receipt finished before its checkpoint was saved reads
+>    as settled; a `failed` timeout may have been paid). **Pre-existing on main** (the screen's auto-resume): UX-118.
+> 2. Sent text is volatile until the job journals it (recovery and unfinished topic decisions run first, for every
+>    action). Main has the window only for an app restart during the synchronous turn; v2 widens it to leaving.
+> 3. Acknowledging by "a learner row after the seq at Send" can clear another window's input. Introduced by v2.
+> 4. A reply the learner never sees records its reveals at once, so a check answered meanwhile turns warm by timing.
+>    Introduced by v2 (main's serial loop keeps the desktop from answering a check during a turn).
+> 5. A write-capable view (probe serving) skips the inventory check, so another process's published check is missed.
+>    **Pre-existing on main** across processes: UX-117.
+> 6. An ordinary item created on the lesson's topics during a turn gets no reveal record. **Pre-existing on main**
+>    across processes: UX-116 (v2 adds the in-process form).
+> 7. Publication deferral can starve generated checks (every serving build lands during a step). Introduced by v2.
+> 8. Deferred boundaries cannot reproduce a receipt as of their cutoff, and are lost on exit; R3's fallback backdates
+>    learning. Introduced by v2.
+> 9. Close hides a saved, ungraded answer. **Pre-existing on main**: UX-115, fixed on this branch (`take_turn` close,
+>    Stop and the sidecar's close keep it unassessed, as the budget close does).
+>
+> Another process publishing a lesson's check during a turn (the first review's blocker 1, cross-process) is part of
+> UX-117.
+
 Supersedes design D ([`ux-cancellable-lesson-steps-design.md`](ux-cancellable-lesson-steps-design.md)), which the
 adversarial review of 2026-12-07 rejected (verdict "redesign"; the review is kept outside the repo). That note's §1
 (what main does today, with file references) is the baseline here and is not repeated. Design only; nothing is built.
