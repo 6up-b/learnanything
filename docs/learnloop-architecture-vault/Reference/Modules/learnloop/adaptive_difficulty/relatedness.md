@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/relatedness.py](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py) |
-| Source lines | 883 |
+| Source lines | 884 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -83,18 +83,18 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `shadow_report(vault: Any, repository: Any, subject: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 626) — What adopting the candidate version would change, computed in memory (the playbook's shadow rebuild for a reinterpretation): the subject view's state hash and every attempt whose subject-view trace moves.
 - `class VaultStructure(M.Structure)` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 668) — The relatedness in force, as of the replay's current time (``now``, in days).
   - `__init__(self, *, facet_los: Mapping[str, Sequence[str]], lo_facets: Mapping[str, Sequence[str]], couplings: Mapping[str, Sequence[_UnitProposal]] | None=None, loadings: Mapping[str, Sequence[_UnitProposal]] | None=None, versions: Mapping[str, str] | None=None) -> None` (line 674; internal)
-  - `fixed(cls, *, facet_los: Mapping[str, Sequence[str]], lo_facets: Mapping[str, Sequence[str]], couplings: Mapping[str, Mapping[str, float]] | None=None, loadings: Mapping[str, Mapping[str, float]] | None=None) -> 'VaultStructure'` (line 688; public) — A structure whose proposals hold from the start (a synthetic vault's, ``learnloop.sim``): ``couplings`` LO -> {LO: C}, ``loadings`` revision -> {facet: Q}.
-  - `_in_force(props: Sequence[_UnitProposal], at: float) -> dict[str, float]` (line 702; internal)
-  - `named(self, lo: str, at: float | None=None) -> dict[str, float]` (line 709; public)
-  - `coupling(self, lo: str, at: float | None=None) -> dict[str, float]` (line 712; public) — Symmetrized strengths ``C_{LM}``: the mean of the two sides (0 for a side that names none), over the pairs the sparsity matching keeps (:meth:`kept_pairs`), so ``M`` is in ``coupling(L)`` exactly when ``L`` is in ``coupling(M)``.
-  - `kept_pairs(self, at: float) -> dict[str, dict[str, float]]` (line 719; public) — Sparsity (§5.10 safeguard 1) as a greedy symmetric b-matching: every pair either side names, at its symmetrized strength, taken strongest first (ties by the pair's ids) and kept while both of its LOs have fewer than ``MAX_COUPLED`` partners.
-  - `loadings(self, content_hash: str | None, at: float | None=None) -> dict[str, float]` (line 750; public)
-  - `_partners(self, facet: str) -> dict[str, float]` (line 755; internal)
-  - `_regression(self, facet: str, name_for: Callable[[str], str], existing: Callable[[str], bool]) -> M.Regression` (line 765; internal)
-  - `facet_regression(self, facet: str, existing: Callable[[str], bool]) -> M.Regression` (line 779; public)
-  - `cell_regression(self, facet: str, capability: str, existing: Callable[[str], bool]) -> M.Regression` (line 782; public)
-  - `coupled_facets(self, facet: str) -> tuple[str, ...]` (line 785; public)
-- `load_structure(connection: Any, vault: Any, *, view: Any, coupled: bool=True, override: Mapping[str, Mapping[str, Any]] | None=None) -> VaultStructure` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 792) — The relatedness in force for the replay: the adopted versions' runs from the start, later runs from their write time.
+  - `fixed(cls, *, facet_los: Mapping[str, Sequence[str]], lo_facets: Mapping[str, Sequence[str]], couplings: Mapping[str, Mapping[str, float]] | None=None, loadings: Mapping[str, Mapping[str, float]] | None=None) -> 'VaultStructure'` (line 690; public) — A structure whose proposals hold from the start (a synthetic vault's, ``learnloop.sim``): ``couplings`` LO -> {LO: C}, ``loadings`` revision -> {facet: Q}.
+  - `_in_force(props: Sequence[_UnitProposal], at: float) -> dict[str, float]` (line 704; internal)
+  - `named(self, lo: str, at: float | None=None) -> dict[str, float]` (line 711; public)
+  - `coupling(self, lo: str, at: float | None=None) -> dict[str, float]` (line 714; public) — Symmetrized strengths ``C_{LM}``: the mean of the two sides (0 for a side that names none), over the pairs the sparsity matching keeps (:meth:`kept_pairs`), so ``M`` is in ``coupling(L)`` exactly when ``L`` is in ``coupling(M)``.
+  - `kept_pairs(self, at: float) -> dict[str, dict[str, float]]` (line 721; public) — Sparsity (§5.10 safeguard 1) as a greedy symmetric b-matching: every pair either side names, at its symmetrized strength, taken strongest first (ties by the pair's ids) and kept while both of its LOs have fewer than ``MAX_COUPLED`` partners.
+  - `loadings(self, content_hash: str | None, at: float | None=None) -> dict[str, float]` (line 751; public)
+  - `_partners(self, facet: str) -> dict[str, float]` (line 756; internal)
+  - `_regression(self, facet: str, name_for: Callable[[str], str], existing: Callable[[str], bool]) -> M.Regression` (line 766; internal)
+  - `facet_regression(self, facet: str, existing: Callable[[str], bool]) -> M.Regression` (line 780; public)
+  - `cell_regression(self, facet: str, capability: str, existing: Callable[[str], bool]) -> M.Regression` (line 783; public)
+  - `coupled_facets(self, facet: str) -> tuple[str, ...]` (line 786; public)
+- `load_structure(connection: Any, vault: Any, *, view: Any, coupled: bool=True, override: Mapping[str, Mapping[str, Any]] | None=None) -> VaultStructure` ([source](../../../../../../src/learnloop/adaptive_difficulty/relatedness.py), line 793) — The relatedness in force for the replay: the adopted versions' runs from the start, later runs from their write time.
 
 ### Module constants
 
@@ -206,6 +206,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/ad23_contract_helpers.py](../../../../../../tests/ad23_contract_helpers.py) — direct import
+- [tests/ad_coupling_off_golden_helpers.py](../../../../../../tests/ad_coupling_off_golden_helpers.py) — direct import
 - [tests/test_ad23_contract.py](../../../../../../tests/test_ad23_contract.py) — direct import
   - `test_a_run_whose_quoted_revision_was_replaced_then_protected_is_not_used`
   - `test_a_saved_run_proposed_before_its_subject_was_protected_is_not_used`
@@ -234,6 +235,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_relatedness_run_is_in_force_at_its_epoch_only`
 - [tests/test_modelling_findings_ad_model.py](../../../../../../tests/test_modelling_findings_ad_model.py) — direct import
   - `test_09_a_proposal_in_force_later_changes_the_matching_only_from_its_time`
+  - `test_09_the_matching_cache_keeps_one_matching_whatever_the_proposal_history`
   - `test_09_the_matching_is_symmetric_and_capped_and_keeps_the_strongest_pairs`
   - `test_c5_two_new_coupled_facets_on_one_item_carry_their_mutual_covariance`
   - `test_with_learned_coupling_off_the_coupling_landing_is_never_reached`

@@ -226,7 +226,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_modelling_findings_ad_model.py](../../../../../../tests/test_modelling_findings_ad_model.py) — direct import
   - `test_09_the_prior_correlation_of_two_coupled_facets_does_not_depend_on_creation_order`
   - `test_c5_two_new_coupled_facets_on_one_item_carry_their_mutual_covariance`
-  - `test_with_learned_coupling_off_the_coupling_landing_is_never_reached`
 - [tests/test_ro2_history_resolve.py](../../../../../../tests/test_ro2_history_resolve.py) — direct import
   - `test_a_helped_answer_of_unknown_timing_scores_as_a_delayed_failure`
 - [tests/test_ro4_codex_review.py](../../../../../../tests/test_ro4_codex_review.py) — direct import

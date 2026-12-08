@@ -128,6 +128,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/ad_coupling_off_golden_helpers.py](../../../../../../tests/ad_coupling_off_golden_helpers.py) — direct import
 - [tests/ad_interface_helpers.py](../../../../../../tests/ad_interface_helpers.py) — direct import
 - [tests/test_ad23_fix_review.py](../../../../../../tests/test_ad23_fix_review.py) — direct import
   - `test_the_grid_arm_never_reads_a_later_answer`

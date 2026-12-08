@@ -31,6 +31,7 @@ source_paths:
   - "tests/ad1_codex_rereview_fixes_helpers.py"
   - "tests/ad23_contract_helpers.py"
   - "tests/ad23_inversion_helpers.py"
+  - "tests/ad_coupling_off_golden_helpers.py"
   - "tests/ad_fakes.py"
   - "tests/approach_map_fakes.py"
   - "tests/chatgpt_plan_fakes.py"
@@ -39,7 +40,6 @@ source_paths:
   - "tests/claim_card_helpers.py"
   - "tests/compare_sources_keep_helpers.py"
   - "tests/conftest.py"
-  - "tests/curriculum_c1_plan_follows_path_helpers.py"
 tags:
   - "learnloop/configuration/fields"
   - "learnloop/configuration/section/router"
@@ -93,6 +93,7 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/ad1_codex_rereview_fixes_helpers.py`
 - `tests/ad23_contract_helpers.py`
 - `tests/ad23_inversion_helpers.py`
+- `tests/ad_coupling_off_golden_helpers.py`
 - `tests/ad_fakes.py`
 - `tests/approach_map_fakes.py`
 - `tests/chatgpt_plan_fakes.py`
@@ -101,7 +102,6 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/claim_card_helpers.py`
 - `tests/compare_sources_keep_helpers.py`
 - `tests/conftest.py`
-- `tests/curriculum_c1_plan_follows_path_helpers.py`
 
 ## Extension and modification guidance
 
