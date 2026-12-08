@@ -47,39 +47,44 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/followup_run/lesson_probe.py](../../../../../../src/learnloop/followup_run/lesson_probe.py) |
-| Source lines | 196 |
+| Source lines | 243 |
 | Owning package | [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `parse_key(dedupe_key: str) -> tuple[str, str] | None` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 43) — ``(lesson id, node id)`` from a lesson job's key.
-- `enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 52)
-- `refuse(vault: Any, repository: Repository, job: Mapping[str, Any], reason: str, *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 58)
-- `failure_reason(error: str) -> str` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 64) — A job's last error as the probe's refusal reason (its runs exhausted).
-- `run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients: Any, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 107) — One lesson job: a typed refusal recorded in the lesson, or the admitted question.
+- `parse_key(dedupe_key: str) -> tuple[str, str] | None` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 53) — ``(lesson id, node id)`` from a lesson job's key.
+- `enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 62)
+- `terminal_state(job: Mapping[str, Any], state: str, error: str | None, *, clock: Clock | None) -> Callable[[Any], Any]` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 72) — The generation job's terminal state, written on the connection of the lesson report's own transaction.
+- `refuse(vault: Any, repository: Repository, job: Mapping[str, Any], reason: str, *, clock: Clock | None, finish: tuple[str, str | None] | None=None, cancelled: Callable[[], bool] | None=None, token: SL.StepToken | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 90) — The lesson's ``probe_refused`` (under the shared lesson lock), with the job's terminal state ``finish`` in its transaction.
+- `failure_reason(error: str) -> str` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 106) — A job's last error as the probe's refusal reason (its runs exhausted).
+- `run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients: Any, clock: Clock | None, cancelled: Callable[[], bool] | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 149) — One lesson job: a typed refusal recorded in the lesson, or the admitted question.
 
 ### Module constants
 
-- `ADMISSION_VERSION` ([src/learnloop/followup_run/lesson_probe.py](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 37)
-- `LESSON_DECISION` ([src/learnloop/followup_run/lesson_probe.py](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 39)
+- `ADMISSION_VERSION` ([src/learnloop/followup_run/lesson_probe.py](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 47)
+- `LESSON_DECISION` ([src/learnloop/followup_run/lesson_probe.py](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 49)
+- `HOLDER_KIND` ([src/learnloop/followup_run/lesson_probe.py](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 69)
 
 ### Explicit exports
 
 `__all__` declares:
 
 - `ADMISSION_VERSION`
+- `HOLDER_KIND`
 - `LESSON_DECISION`
 - `enabled`
 - `failure_reason`
 - `parse_key`
 - `refuse`
 - `run`
+- `terminal_state`
 
 ## Internal implementation anchors
 
-- `_context(vault: Any, repository: Repository, *, learning_object_id: str, readings: list[str], card: Any, template: Any) -> tuple[Any, dict[str, str]]` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 70) — FG1's context with the readings as the rival readings (no causal hypothesis row exists for them).
+- `_shared(repository: Repository, cancelled: Callable[[], bool] | None, token: SL.StepToken | None) -> Any` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 84) — The lesson lock, shared, waited for (holding nothing else): released by the block's end.
+- `_context(vault: Any, repository: Repository, *, learning_object_id: str, readings: list[str], card: Any, template: Any) -> tuple[Any, dict[str, str]]` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 112) — FG1's context with the readings as the rival readings (no causal hypothesis row exists for them).
 
 ## Who imports or calls it
 
@@ -93,15 +98,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `is_subscription_transport`; calls `is_subscription_transport`
-- [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`
+- [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/content/authoring/practice_leakage|learnloop.content.authoring.practice_leakage]] — imports `reserved_findings`; calls `reserved_findings`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
+- [[Reference/Modules/learnloop/db/stores/followup_serve|learnloop.db.stores.followup_serve]] — imports `module`; calls `finish_generation_job`
 - [[Reference/Modules/learnloop/diagnosis/ai_contracts|learnloop.diagnosis.ai_contracts]] — imports `FollowupProbeContext`; calls `FollowupProbeContext`
 - [[Reference/Modules/learnloop/diagnosis/probe_instance_generation|learnloop.diagnosis.probe_instance_generation]] — imports `family_measurement_intent`; calls `family_measurement_intent`
 - [[Reference/Modules/learnloop/followup_run/admission|learnloop.followup_run.admission]] — imports `module`; calls `_template_and_card`, `persist_item`
 - [[Reference/Modules/learnloop/followup_run/authoring|learnloop.followup_run.authoring]] — imports `admissible_item`, `module`, `protection_view`, `reserved_view`; calls `admissible_item`, `check_output`, `protection_view`, `request_authored_probe`, `reserved_view`
 - [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]] — imports `GenerationDeferred`, `_author_client`; calls `GenerationDeferred`, `_author_client`
 - [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `module`; calls `pending_request`, `record_ready`, `record_refused`
+- [[Reference/Modules/learnloop/teacher/step_lock|learnloop.teacher.step_lock]] — imports `module`; calls `hold`
 - [[Reference/Modules/learnloop/teacher/te2|learnloop.teacher.te2]] — imports `on`; calls `on`
 
 ### Platform and third-party dependencies

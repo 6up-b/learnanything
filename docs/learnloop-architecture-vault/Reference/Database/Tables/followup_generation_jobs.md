@@ -114,6 +114,7 @@ None found by exact static reference scan.
 - `tests/test_followup_generate_e2e.py`
 - `tests/test_followup_reserved_only.py`
 - `tests/test_ih2_lessons_compete.py`
+- `tests/test_lesson_steps_ls2.py`
 - `tests/test_teacher_exam_question_guard.py`
 - `tests/test_teacher_te2_migration.py`
 - `tests/test_teacher_te2_probes.py`

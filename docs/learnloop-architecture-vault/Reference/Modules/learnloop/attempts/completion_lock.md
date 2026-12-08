@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/completion_lock.py](../../../../../../src/learnloop/attempts/completion_lock.py) |
-| Source lines | 91 |
+| Source lines | 98 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,8 +55,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Public API
 
 - `class AttemptCompletionBusy(RuntimeError)` ([source](../../../../../../src/learnloop/attempts/completion_lock.py), line 33) — Another process kept the completion lock past the timeout.
-- `completion_lock_path(sqlite_path: Path) -> Path` ([source](../../../../../../src/learnloop/attempts/completion_lock.py), line 37) — One lock per database file, however its path is spelled.
-- `attempt_completion_lock(sqlite_path: Path, *, timeout_s: float | None=None) -> Iterator[None]` ([source](../../../../../../src/learnloop/attempts/completion_lock.py), line 48) — Hold the database's completion lock for the block.
+- `held_by_this_thread() -> bool` ([source](../../../../../../src/learnloop/attempts/completion_lock.py), line 37) — This thread holds a completion lock (any database): the lesson lock's order check (``teacher.step_lock``, lesson steps §7.3) refuses to start here.
+- `completion_lock_path(sqlite_path: Path) -> Path` ([source](../../../../../../src/learnloop/attempts/completion_lock.py), line 44) — One lock per database file, however its path is spelled.
+- `attempt_completion_lock(sqlite_path: Path, *, timeout_s: float | None=None) -> Iterator[None]` ([source](../../../../../../src/learnloop/attempts/completion_lock.py), line 55) — Hold the database's completion lock for the block.
 
 ### Module constants
 
@@ -65,7 +66,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_acquire(descriptor: int, path: Path, timeout_s: float) -> None` ([source](../../../../../../src/learnloop/attempts/completion_lock.py), line 78)
+- `_acquire(descriptor: int, path: Path, timeout_s: float) -> None` ([source](../../../../../../src/learnloop/attempts/completion_lock.py), line 85)
 
 ## Who imports or calls it
 
@@ -73,6 +74,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/attempts/post_attempt|learnloop.attempts.post_attempt]] — imports `attempt_completion_lock`; statically calls `attempt_completion_lock`
+- [[Reference/Modules/learnloop/teacher/step_lock|learnloop.teacher.step_lock]] — imports `module`; statically calls `held_by_this_thread`
 - [[Reference/Modules/learnloop_sidecar/server|learnloop_sidecar.server]] — imports `AttemptCompletionBusy`
 
 ## Dependencies
@@ -93,7 +95,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/post_attempt|learnloop.attempts.post_attempt]], [[Reference/Modules/learnloop_sidecar/server|learnloop_sidecar.server]].
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/post_attempt|learnloop.attempts.post_attempt]], [[Reference/Modules/learnloop/teacher/step_lock|learnloop.teacher.step_lock]], [[Reference/Modules/learnloop_sidecar/server|learnloop_sidecar.server]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -102,6 +104,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_attempt_completion.py](../../../../../../tests/test_attempt_completion.py) — direct import
   - `test_completion_lock_contention_raises_busy`
   - `test_completion_lock_is_shared_by_every_spelling_of_the_database_path`
+- [tests/test_lesson_steps_ls2.py](../../../../../../tests/test_lesson_steps_ls2.py) — direct import
+  - `test_ls2_5_the_acquire_refuses_inside_a_transaction_the_vault_lock_or_the_completion_lock`
 
 ## Modification guidance
 
