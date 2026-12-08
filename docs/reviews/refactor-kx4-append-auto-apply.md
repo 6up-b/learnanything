@@ -2,7 +2,9 @@
 
 Owner's decision, 2026-12-07 ("i agree with your reccomendation"), on the ingestion strategy's §5 item 1
 ([k2-ingestion-strategy-2026-11-11.md](k2-ingestion-strategy-2026-11-11.md)). Branch `ingest/append-auto-apply`:
-step A, then one fix round after an adversarial review that found six blockers and one major (Dec 7).
+step A; a fix round after an adversarial review (six blockers, one major, Dec 7); an Undo removal built on the
+orchestrator's ruling, then withdrawn after a second review (Dec 8) found it unsafe; and three fixes to the locked
+admission from that second review.
 
 ## The rule
 
@@ -29,8 +31,16 @@ none of these holds. The first that holds is the item's reason in the run's `ing
 Notation mappings and conflicts keep `review_only:notation_mapping` and `review_only:source_conflict`; provenance
 links keep their §10.3 lane. Bootstrap's apply is unchanged.
 
-The apply plans twice: once to decide whether anything applies, and again under the vault mutation lock with the
-vault reloaded there (`apply_accepted_items(..., admit=)`); the record holds the second plan. The append's gate
+The apply plans twice: once to decide whether anything applies, and again under the vault mutation lock
+(`apply_accepted_items(..., admit=)`), on one snapshot read there: the vault and the proposal's pending rows. An edit
+of a pending row takes the same lock, so the rows judged are the rows compiled: a learner's edit giving a waiting
+create an existing id while the append waited is refused for the automatic lane and waits. Under the lock the build's
+gate is read again first (an Undo or a switch may have closed it since; the routine-link fallback asks it too), and
+a refusal applies nothing and is recorded. When the facet registry changed since synthesis (a fingerprint of every
+facet's id, title, claim and aliases, taken from the vault the run's checks read, against the locked one), every new
+facet waits as `possible_duplicate` with its dependants: its duplicate and mint verdicts were read against a
+registry that is no longer the one it would join. The record counts what the apply returned as accepted
+(`PatchApplyResult.applied_item_ids`), not the plan. The append's gate
 context now carries the registered facets' texts, so the near-duplicate gate compares an append's new facets with
 the map (bootstrap's context is unchanged; an update row is never compared with its own registered facet).
 
@@ -67,11 +77,39 @@ the policy version (absent). Each review-round test also checks that every exist
 blueprints), concept and facet is unchanged, that no existing learning object's effective prerequisites
 (`placement.state.prerequisite_learning_objects`) changed, and that no evidence row changed or went away.
 
+Second review (Dec 8), the locked admission: `test_a_learner_edit_made_while_the_append_waited_is_judged_as_compiled`
+(on the earlier source the edited create was written over the existing concept), `test_an_undo_while_the_append_waited_for_the_lock_keeps_everything_out`
+and `test_an_undo_before_the_routine_link_fallback_keeps_the_links_out_too` (the gate was read once, before the lock),
+`test_a_facet_registered_by_another_build_meanwhile_holds_the_new_facets` (the facet applied), and
+`test_the_record_names_what_the_apply_accepted_not_the_plan` (red on the earlier source only through the hook's new
+signature: the earlier code recorded the plan). Each checks that no existing object or evidence row changed.
+
+## Undo
+
+Undo of an append behaves exactly as Undo of a first build does on main today, for the same kinds: a learning object
+the append applied by itself goes dormant, a question goes inactive, a link between ideas is removed, and the
+concepts, facets and question recipes it applied stay registered. What waited for a look still waits.
+`test_undo_treats_an_appends_auto_applied_coverage_as_it_treats_a_first_builds` pins that the outcome per kind equals
+the first build's, that every learning object the append applied goes dormant, and that nothing outside the book's
+builds changes.
+
+The honest consequence, the same as after a bootstrap Undo today: the concepts and facets an undone book leaves
+behind stay registered, and its dormant topics stay matchable, so a later book can attach to a concept or facet an
+undone book left behind, or be shown a dormant topic, and build on it. Fixing that needs a withdrawn state that
+matching and coverage both honour (ledger KX4-2, with KX4-4), a later step for both paths.
+
+An Undo that removed what an append applied (built on the orchestrator's ruling, Dec 8) was withdrawn after the second
+review: its reference scan missed references inside text and learner workflow records, a kept blueprint's file could
+still be deleted with its learning object, the deletion was neither journaled nor resumable, its ownership came from
+a best-effort record, and hiding dormant topics let a later book mint a replacement for one with the learner's
+answers. Reverted in `4ff0f96cbd` and `a3b55413a7`.
+
 ## Open
 
-- **Undo of auto-applied concepts, facets and blueprints** (review blocker 6): not built; a design proposal waits
-  for the orchestrator (ledger KX4-2).
+- **Undo leaves concepts and facets registered and dormant topics matchable** (ledger KX4-2, with KX4-4), for an
+  append and a first build alike.
 - **A learner's accept of a waiting create whose id the vault now holds** overwrites the existing entity silently
   (ledger KX4-1); the auto-apply refuses it, the accept path is unchanged.
 - **The tag decision** (ledger KX4-3).
+- **The coverage frontier counts dormant topics** (ledger KX4-4), pre-existing.
 - K2-6, narrowed (ledger).

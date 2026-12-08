@@ -555,12 +555,31 @@ def _apply_routine_items(
         items = [item for item in repository.proposal_items(outcome.proposal_id) if item["decision"] == "pending"]
     by_client = {item["client_item_id"]: item["id"] for item in items}
     link_ids = [by_client[c] for c in auto_apply_ids if c in by_client]
-    plan: dict[str, Any] = {}
+    # The facet registry the run's duplicate and mint checks read; re-read under the lock.
+    registry = _registry_fingerprint(vault)
+    plan: dict[str, Any] = {"items": items}
 
-    def replan(current: LoadedVault) -> list[str]:
+    def replan(current: LoadedVault, rows: Sequence[Mapping[str, Any]] | None = None) -> list[str]:
+        """The plan on one snapshot: before the lock the proposal as persisted, under it the vault and the pending
+        rows read there (the rows then compiled)."""
+
+        if rows is not None:
+            plan["items"] = list(rows)
         plan["coverage"], plan["kept"] = new_coverage_plan(
-            items, vault=current, repository=repository, diagnostics=outcome.gate_diagnostics, change_kind=change_kind)
-        return [*link_ids, *plan["coverage"]]
+            plan["items"], vault=current, repository=repository, diagnostics=outcome.gate_diagnostics,
+            change_kind=change_kind, registry_changed=_registry_fingerprint(current) != registry)
+        pending = {item["id"] for item in plan["items"]}
+        return [*(item_id for item_id in link_ids if item_id in pending), *plan["coverage"]]
+
+    def admit(current: LoadedVault, rows: list[dict[str, Any]], *, coverage: bool = True) -> list[str]:
+        """Under the vault lock: the build's gate again (an Undo or a switch may have closed it since), then the
+        plan on the locked snapshot."""
+
+        if apply_gate is not None and not apply_gate():
+            plan["gate_refused"] = gate_refusal(apply_gate)
+            return []
+        ids = replan(current, rows)
+        return ids if coverage else [item_id for item_id in ids if item_id in set(link_ids)]
 
     def review_ids(applied: Collection[str]) -> list[str]:
         return [item["id"] for item in items if item["id"] not in set(applied)]
@@ -583,25 +602,29 @@ def _apply_routine_items(
 
     snapshot = _snapshot(repository, vault)
     try:
-        apply_accepted_items(root, outcome.proposal_id, item_ids=auto_ids, clock=clock, admit=replan)
+        result = apply_accepted_items(root, outcome.proposal_id, item_ids=auto_ids, clock=clock, admit=admit)
     except OutstandingApplyIntentError:
         raise
     except PatchApplicationError as exc:
         if not plan["coverage"]:
             raise
         # The acceptance refused the new coverage (the facet-meaning chokepoint judges again there): it waits for a
-        # look, and the routine links apply alone, as before new coverage applied by itself.
+        # look, and the routine links apply alone, as before new coverage applied by itself (the gate asked again).
         logging.getLogger(__name__).warning("append new coverage kept for review: %s", exc)
-        plan["kept"].update(dict.fromkeys(plan["coverage"], "apply_refused"))
-        plan["coverage"], plan["refused"] = [], True
-        if link_ids:
-            apply_accepted_items(root, outcome.proposal_id, item_ids=link_ids, clock=clock)
-    auto_ids = [*link_ids, *plan["coverage"]]
+        refused_coverage = list(plan["coverage"])
+        result = apply_accepted_items(root, outcome.proposal_id, item_ids=link_ids, clock=clock,
+                                      admit=lambda current, rows: admit(current, rows, coverage=False)) \
+            if link_ids else None
+        plan["kept"].update(dict.fromkeys(refused_coverage, "apply_refused"))
+        plan["refused"] = True
+    # What the apply accepted, not what was planned.
+    auto_ids = list(result.applied_item_ids) if result is not None else []
     added["review_item_ids"] = review_ids(auto_ids)
     if not auto_ids:
-        # Refused, or planned again under the lock with nothing left to apply.
-        rule = "apply_refused" if plan.get("refused") else "nothing_routine"
-        record([], rule, lane_refusal=rule, kept=plan["kept"])
+        # The gate closed under the lock, the acceptance refused the coverage, or nothing was left to apply.
+        rule = plan.get("gate_refused") or ("apply_refused" if plan.get("refused") else "nothing_routine")
+        kept = {**plan["kept"], **dict.fromkeys(plan["coverage"], rule)} if plan.get("gate_refused") else plan["kept"]
+        record([], rule, lane_refusal=rule, kept=kept)
         return added
     record(auto_ids, "applied", lane_refusal=None, kept=plan["kept"])
     added["auto_applied_item_ids"] = auto_ids
@@ -629,9 +652,16 @@ APPEND_COVERAGE_POLICY = "append_new_coverage/1"
 _REVIEW_ONLY_CHANGE_KINDS = frozenset({"source_revision_changed"})
 
 
+def _registry_fingerprint(vault: LoadedVault) -> str:
+    """The facet registry as the duplicate and mint checks read it: each facet's id, title, claim and aliases."""
+
+    return content_hash({facet_id: [facet.title, facet.claim, sorted(facet.aliases or [])]
+                         for facet_id, facet in sorted(vault.evidence_facets.items())})
+
+
 def new_coverage_plan(
     items: Sequence[Mapping[str, Any]], *, vault: LoadedVault, repository: Repository,
-    diagnostics: Sequence[Mapping[str, Any]], change_kind: str = "source_added",
+    diagnostics: Sequence[Mapping[str, Any]], change_kind: str = "source_added", registry_changed: bool = False,
 ) -> tuple[list[str], dict[str, str]]:
     """Which of an append proposal's waiting new-coverage items apply by themselves, and why each other one waits.
 
@@ -658,7 +688,9 @@ def new_coverage_plan(
       name as a prerequisite; they would gain it as one.
     * ``possible_duplicate``: a facet the D2 mint gate could not test against its neighbour (minted ``proposed``:
       the identity judge was unavailable or out of budget, or the payload too thin), or one the near-duplicate gate
-      pairs with a registered facet or another facet of the proposal.
+      pairs with a registered facet or another facet of the proposal; and every new facet when the registry changed
+      since those checks ran (``registry_changed``: another build registered facets meanwhile), since their
+      verdicts were read against a registry that is no longer the one it would join.
     * ``conflicts_with_existing``: named by one of the proposal's source conflicts.
     * ``invalid``: an instrument gate held it; acceptance refuses it, as bootstrap's apply does.
     * ``depends_on_waiting``: something it depends on in this proposal waits or was rejected; it waits with it. Its
@@ -713,7 +745,7 @@ def new_coverage_plan(
                 return f"review_only:{kind}"
         if kind == "learning_object" and body.get("concept_id") in prerequisite_concepts:
             return "changes_existing_prerequisites"
-        if kind == "facet" and (body.get("status") == "proposed" or own in duplicates
+        if kind == "facet" and (registry_changed or body.get("status") == "proposed" or own in duplicates
                                 or item.get("client_item_id") in duplicates):
             return "possible_duplicate"
         if own in in_conflict or item.get("client_item_id") in in_conflict:

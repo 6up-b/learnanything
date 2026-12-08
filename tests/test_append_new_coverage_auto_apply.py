@@ -396,27 +396,215 @@ def test_a_later_chapter_reconciles_against_an_earlier_chapters_applied_concept(
     assert len(chapter_los) == 2 and {lo.concept for lo in chapter_los} == {"concept_eigenvector"}
 
 
-def test_undo_takes_the_applied_new_coverage_back_out_and_nothing_else(tmp_path):
+def test_undo_treats_an_appends_auto_applied_coverage_as_it_treats_a_first_builds(tmp_path):
+    """Undo of an append behaves exactly as Undo of a first build does for the same kinds: an auto-applied topic goes
+    dormant (every one the append applied), a link between ideas is removed, and ideas, skills and question recipes
+    stay registered; what waited still waits; nothing outside the book's builds changes."""
+
+    from learnloop.vault.writer import upsert_concept, upsert_learning_object
+
     root, repo, jobs, source_id, extraction_id, by_label = _book(tmp_path, _coverage_services())
+    subject = next(iter(load_vault(root).subjects))
+    upsert_concept(root, "concept_elsewhere", {"title": "Elsewhere"}, clock=CLOCK)
+    upsert_learning_object(root, {"id": "lo_elsewhere", "title": "Not from this book", "summary": "Elsewhere.",
+                                  "knowledge_type": "concept", "concept": "concept_elsewhere",
+                                  "subjects": [subject]}, clock=CLOCK)
     advance_reading_build(jobs, extraction_id, by_label["2 Conditional probability"])
-    (proposal_id,) = _append_proposals(repo)
-    vault = load_vault(root)
-    appended_lo = next(lo_id for lo_id in vault.learning_objects if lo_id.startswith("lo_eigen_"))
-    assert vault.learning_objects[appended_lo].status == "active"
-    notation = next(item for item in repo.proposal_items(proposal_id) if item["item_type"] == "notation_mapping")
+    (append_proposal,) = _append_proposals(repo)
+    bootstrap_proposal = next(
+        job["result"]["proposal_id"] for job in repo.ingest_jobs_by_types(("bootstrap_synthesis",))
+        if job["status"] == "completed" and "change_kind" not in (job.get("result") or {}))
+    before = load_vault(root)
+    elsewhere = (before.learning_objects["lo_elsewhere"].model_dump(mode="json"),
+                 before.concepts["concept_elsewhere"].model_dump(mode="json"))
+    evidence = _evidence(repo)
 
-    reverted = undo_source_questions(jobs, source_id, clock=CLOCK)
+    assert undo_source_questions(jobs, source_id, clock=CLOCK) > 0
 
-    assert reverted > 0
     after = load_vault(root)
-    assert after.learning_objects[appended_lo].status == "dormant"
-    items = {item["client_item_id"]: item for item in repo.proposal_items(proposal_id)}
-    assert items["lo_new"]["decision"] == "rejected"
-    # The idea and the skill stay as inert records, as a bootstrap build's do; what waited still waits.
-    assert "concept_eigenvector" in after.concepts and items["c_eig"]["decision"] == "accepted"
-    assert items["notation"]["decision"] == notation["decision"] == "pending"
-    line = source_status_line(repo, after, source_id)
-    assert line["text"] == "Questions for this book were taken back out"
+
+    def outcome(proposal_id):
+        """Per kind of auto-applied item: what Undo left of it (its decision, and its state in the vault)."""
+
+        result = {}
+        for item in repo.proposal_items(proposal_id):
+            kind, entity_id = item["item_type"], (item.get("payload") or {}).get("id")
+            if kind == "learning_object":
+                state = after.learning_objects[entity_id].status
+            elif kind == "concept":
+                state = "registered" if entity_id in after.concepts else "gone"
+            elif kind == "facet":
+                state = "registered" if entity_id in after.evidence_facets else "gone"
+            else:
+                continue
+            result.setdefault(kind, set()).add((item["decision"], state))
+        return result
+
+    first, appended = outcome(bootstrap_proposal), outcome(append_proposal)
+    assert first == appended == {"learning_object": {("rejected", "dormant")},
+                                 "concept": {("accepted", "registered")}, "facet": {("accepted", "registered")}}
+    # Every topic the append applied went dormant; what waited still waits.
+    appended_los = [lo for lo in after.learning_objects if lo.startswith("lo_eigen_")]
+    assert appended_los and all(after.learning_objects[lo].status == "dormant" for lo in appended_los)
+    items = {item["client_item_id"]: item["decision"] for item in repo.proposal_items(append_proposal)}
+    assert items["notation"] == "pending"
+    # Nothing outside the book's builds changed.
+    assert (after.learning_objects["lo_elsewhere"].model_dump(mode="json"),
+            after.concepts["concept_elsewhere"].model_dump(mode="json")) == elsewhere
+    assert _evidence(repo) == evidence
+    assert source_status_line(repo, after, source_id)["text"] == "Questions for this book were taken back out"
+
+
+# -- under the vault lock: one snapshot, the gate again, the registry again (second review) -----------------
+
+
+def test_a_learner_edit_made_while_the_append_waited_is_judged_as_compiled(tmp_path, monkeypatch):
+    """Review 2, finding 3: the learner edits the waiting concept create to an existing id while the append waits
+    for the lock; the edited row is what would be compiled, so it is what is judged: it waits, the existing concept
+    untouched."""
+
+    from learnloop.content.proposals import patches
+    from learnloop.content.proposals.proposals import edit_proposal_item
+
+    root, repo = _bootstrap_and_add(tmp_path, add_role="primary_textbook")
+    before, evidence = _registered(root), _evidence(repo)
+    real_lock = patches.vault_mutation_lock
+
+    def edit_then_lock(vault_root, *, purpose):
+        # The learner's edit lands just before the apply takes the lock.
+        if purpose == "proposal_accept":
+            with repo.connection() as connection:
+                patch_id = connection.execute("SELECT proposed_patch_id FROM proposed_patch_items "
+                                              "WHERE client_item_id = 'c_trace' AND decision = 'pending'").fetchone()[0]
+            concept = next(item for item in repo.pending_proposal_items(patch_id) if item["client_item_id"] == "c_trace")
+            edit_proposal_item(root, concept["proposed_patch_id"], concept["id"], {
+                **concept["payload"], "id": "concept_symmetric_matrix", "title": "The learner's edit"})
+        return real_lock(vault_root, purpose=purpose)
+
+    monkeypatch.setattr(patches, "vault_mutation_lock", edit_then_lock)
+
+    # The concept alone: nothing else in the proposal refuses the acceptance on its behalf.
+    result = _append(root, repo, lambda context, _n: _default_append(context).model_copy(update={
+        "concepts": [SynthConcept(client_item_id="c_trace", id="concept_matrix_trace", title="Matrix trace")]}))
+
+    reasons = _reasons(repo, result.proposal_id)
+    assert reasons == {"c_trace": "collides_with_existing", "plink_alt": "applied"}
+    assert load_vault(root).concepts["concept_symmetric_matrix"].title == "Symmetric matrix"
+    _assert_unchanged(root, before, repo, evidence)
+
+
+class _GateClosingAfter:
+    """An automatic build's gate that is open for its first ``open_for`` reads and then closed by an Undo."""
+
+    def __init__(self, open_for: int):
+        self.open_for, self.reads, self.refusal = open_for, 0, None
+
+    def __call__(self):
+        self.reads += 1
+        self.refusal = None if self.reads <= self.open_for else "undone"
+        return self.refusal is None
+
+
+def test_an_undo_while_the_append_waited_for_the_lock_keeps_everything_out(tmp_path):
+    """Review 2, finding 4: the gate is read again under the lock; an Undo in between applies nothing."""
+
+    root, repo = _bootstrap_and_add(tmp_path, add_role="primary_textbook")
+    before, evidence = _registered(root), _evidence(repo)
+    gate = _GateClosingAfter(1)
+
+    result = _append(root, repo, lambda context, _n: _default_append(context).model_copy(
+        update=_trace_coverage(context)), apply_gate=gate)
+
+    assert gate.reads == 2
+    assert result.auto_applied_item_ids == []
+    assert set(_reasons(repo, result.proposal_id).values()) == {"undone"}
+    record = _record(repo, result.proposal_id)
+    assert (record.status, record.rule, record.facts["applied_count"]) == ("deferred", "undone", 0)
+    _assert_unchanged(root, before, repo, evidence)
+    assert "lo_compute_trace" not in load_vault(root).learning_objects
+
+
+def test_an_undo_before_the_routine_link_fallback_keeps_the_links_out_too(tmp_path, monkeypatch):
+    """Review 2, finding 4: when the acceptance refuses the new coverage, the gate is read again before the routine
+    links apply alone."""
+
+    from learnloop.content.proposals import patches
+
+    root, repo = _bootstrap_and_add(tmp_path, add_role="primary_textbook")
+    before, evidence = _registered(root), _evidence(repo)
+    real_apply, calls = patches.apply_accepted_items, []
+
+    def refusing_first(root_, patch_id, item_ids=None, **kwargs):
+        calls.append(list(item_ids or []))
+        if len(calls) == 1:
+            raise patches.PatchApplicationError("refused at the facet-meaning chokepoint")
+        return real_apply(root_, patch_id, item_ids, **kwargs)
+
+    monkeypatch.setattr(patches, "apply_accepted_items", refusing_first)
+    gate = _GateClosingAfter(1)
+
+    result = _append(root, repo, lambda context, _n: _default_append(context).model_copy(
+        update=_trace_coverage(context)), apply_gate=gate)
+
+    assert len(calls) == 2 and gate.reads == 2
+    assert result.auto_applied_item_ids == []
+    assert _reasons(repo, result.proposal_id)["plink_alt"] == "undone"
+    assert _record(repo, result.proposal_id).rule == "undone"
+    _assert_unchanged(root, before, repo, evidence)
+
+
+def test_a_facet_registered_by_another_build_meanwhile_holds_the_new_facets(tmp_path):
+    """Review 2, finding 8: the duplicate and mint checks read the registry as it was at synthesis; another build
+    registering a facet meanwhile changes it, so every new facet (and what depends on it) waits."""
+
+    from learnloop.vault.writer import upsert_facet
+
+    root, repo = _bootstrap_and_add(tmp_path, add_role="primary_textbook")
+
+    def builder(context, _n):
+        # Another book's append, applied while this one is being written: the same skill, its own id.
+        upsert_facet(root, {"id": "facet_trace_from_another_book", "concept_id": "concept_symmetric_matrix",
+                            "kind": "definition", "status": "reviewed",
+                            "claim": "The trace of a square matrix is the sum of the entries on its main diagonal."},
+                     clock=_CLOCK)
+        return _default_append(context).model_copy(update=_trace_coverage(context))
+
+    before_append = load_vault(root)
+    result = _append(root, repo, builder)
+
+    reasons = _reasons(repo, result.proposal_id)
+    assert reasons["f_trace"] == "possible_duplicate"
+    assert reasons["bp_trace"] == reasons["pi_trace"] == "depends_on_waiting"
+    assert "facet_trace_definition" not in load_vault(root).evidence_facets
+    after = load_vault(root)
+    for lo_id, lo in before_append.learning_objects.items():
+        assert after.learning_objects[lo_id] == lo
+    for facet_id, facet in before_append.evidence_facets.items():
+        assert after.evidence_facets[facet_id] == facet
+
+
+def test_the_record_names_what_the_apply_accepted_not_the_plan(tmp_path, monkeypatch):
+    """Review 2, finding 6: the record counts what ``apply_accepted_items`` returned as applied."""
+
+    from learnloop.content.proposals import patches
+
+    root, repo = _bootstrap_and_add(tmp_path, add_role="primary_textbook")
+    real_apply = patches.apply_accepted_items
+
+    def links_only(root_, patch_id, item_ids=None, *, admit=None, **kwargs):
+        def admit_links(current, rows):
+            return [item_id for item_id in admit(current, rows)
+                    if next(row for row in rows if row["id"] == item_id)["item_type"] == "provenance_link"]
+        return real_apply(root_, patch_id, item_ids, admit=admit_links if admit else None, **kwargs)
+
+    monkeypatch.setattr(patches, "apply_accepted_items", links_only)
+    result = _append(root, repo, lambda context, _n: _default_append(context).model_copy(
+        update=_trace_coverage(context)))
+
+    items = _by_client(repo, result.proposal_id)
+    assert result.auto_applied_item_ids == [items["plink_alt"]["id"]]
+    record = _record(repo, result.proposal_id)
+    assert (record.facts["applied_count"], record.facts["waiting_count"]) == (1, 5)
 
 
 def test_new_coverage_the_acceptance_refuses_waits_and_the_routine_link_still_applies(tmp_path, monkeypatch):
