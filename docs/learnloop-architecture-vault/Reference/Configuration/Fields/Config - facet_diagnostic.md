@@ -20,6 +20,7 @@ source_paths:
   - "tests/test_facet_belief_successor.py"
   - "tests/test_facet_belief_successor_derivation.py"
   - "tests/test_facet_diagnostics_v03.py"
+  - "tests/test_kill_switches.py"
   - "tests/test_recall_coverage_interventions.py"
   - "tests/test_retired_config_identities.py"
   - "tests/test_teach_back.py"
@@ -60,6 +61,7 @@ Every row cites the exact Pydantic field declaration (or typed dynamic-key conta
 - `tests/test_facet_belief_successor.py`
 - `tests/test_facet_belief_successor_derivation.py`
 - `tests/test_facet_diagnostics_v03.py`
+- `tests/test_kill_switches.py`
 - `tests/test_recall_coverage_interventions.py`
 - `tests/test_retired_config_identities.py`
 - `tests/test_teach_back.py`
