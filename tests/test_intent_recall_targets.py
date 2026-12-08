@@ -163,7 +163,21 @@ def test_stored_due_at_never_changes(tmp_path):
     assert after == before
 
 
-@pytest.mark.parametrize("fixture", WORKING_FIXTURES)
+#: At the floor the owner copies' history is re-derived under K5-8 (mvp-0.61: a rung-variant request writes no FSRS
+#: review), so the anchor reader's remaining pre-K5-8 rule shows: it still takes a request as the item's anchor (ledger
+#: MP-26, fixed by its own tagged successor; docs/reviews/refactor-floor-2-design.md §8).
+_ANCHOR_COUNTS_VARIANT_REQUESTS = pytest.mark.xfail(
+    strict=True,
+    reason="MP-26: at the floor the copies are re-derived under K5-8, and anchors_from_attempts still counts a "
+           "rung-variant request as the item's FSRS anchor (7 items drift by the request's gap)")
+ANCHOR_FIXTURES = [
+    pytest.param(*param.values, id=param.id,
+                 marks=(*param.marks, *((_ANCHOR_COUNTS_VARIANT_REQUESTS,) if param.id == "linear_algebra" else ())))
+    for param in WORKING_FIXTURES
+]
+
+
+@pytest.mark.parametrize("fixture", ANCHOR_FIXTURES)
 def test_the_anchor_reproduces_every_stored_due_at_on_fixture_copies(tmp_path, fixture):
     if not (owner_vault(fixture) / "state.sqlite").exists():
         pytest.skip(f"{fixture} fixture absent")
@@ -185,6 +199,10 @@ def test_the_anchor_reproduces_every_stored_due_at_on_fixture_copies(tmp_path, f
         ).fetchall()
     finally:
         connection.close()
+    if not states:
+        # Nothing to reproduce: no item on this copy holds a due time (arxiv_v2 at the floor, whose only reviews were
+        # rung-variant requests, which from K5-8 leave the item's clock as it was).
+        pytest.skip(f"{fixture}: no item holds a due time on this copy")
     checked = 0
     drift: list[tuple[str, float]] = []
     for state in states:

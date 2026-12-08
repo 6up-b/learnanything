@@ -590,3 +590,28 @@ removed, no algorithm tag, no migration, no identity pin or golden moved.
 structure ratchets, test layout, identity pins, effective defaults, CLI surface, retired-config identities, kill
 switches, table roles), then 35 files reaching old tags through a helper; every failure was fixed and its file rerun.
 The full landing gate is the orchestrator's.
+
+**The owner lane at the floor (2026-12-08).** The orchestrator upgraded backup-API copies of the owner-lane copies
+(at mvp-0.58) to mvp-0.84 with main's code (`learnloop upgrade --to mvp-0.84`, exit 0; `doctor`, exit 0). On F1
+against fresh copies of that set, five owner-lane tests failed; main's own code (pre-F1) fails the same five on the
+same copies, and none of the readers involved changed in F1. All five share one cause, the mvp-0.61 row
+(`Link(mvp-0.61, whole_vault_rebuild)`, the evidence reading fixes, ledger K5-8): from that tag a rung-variant request
+(a `self_report` attempt that `rung_variant_requests` names) writes no FSRS review of its item, live or on replay;
+below it, it did. The copies' history had been derived below mvp-0.61, and the upgrade re-derived it under the fix.
+
+- `test_placement_fixture_copies.py`, three tests on arxiv_v2: their one placement-hole LO's item has exactly one
+  attempt, a request; re-derived, the item has no last attempt, no due time and no stability and the LO no evidence,
+  so it starts as new material at every tag and the copies hold no hole case. The tests now assert that the LO is
+  served (as new material under placement, at the latest tag, and at the old tag with the switch off) instead of
+  stranded; the hole stays pinned on a synthetic vault (`tests/test_placement_unevidenced_return.py`).
+- `test_intent_recall_targets.py::test_the_anchor_reproduces_every_stored_due_at_on_fixture_copies`: a reader that
+  kept the pre-K5-8 rule. On linear_algebra 53 items are checked and 7 drift; each drifting item's anchor is a request
+  (8 `self_report` attempts, all 8 requests, 7 of them anchors) made 10 s to 2,089 s after the review that set
+  `due_at`, and each drift is that gap plus the review's sub-second part (`due_at` is the earlier review plus
+  stability × factor, factor 1.0). `scheduling/intent/recall_targets.anchors_from_attempts` counts any unprimed
+  `self_report` as an FSRS anchor, so under a recall target other than 0.90 an item with a request scales from the
+  wrong anchor (by seconds to about 35 minutes on the copies). Ledgered by the modelling-paper findings stage as
+  MP-26 and fixed by that stage's tagged successor, not here: the linear_algebra case is a strict xfail naming MP-26
+  (it fails the strict mark once the fix lands, and the mark goes then). On arxiv_v2 no item holds a due time at
+  the floor (its 3 `self_report` attempts are all requests, and its only anchors are 2 of them), so the test had
+  nothing to reproduce and failed only its own "checked > 0" guard; it now skips there, saying so.
