@@ -1,0 +1,688 @@
+# Modelling paper findings: triage with evidence (phase 1)
+
+Owner, 2026-12-08: "handle these all as bug candidates to resolve. this should be a stage." The modelling paper's
+verification record (`docs/paper/VERIFY.md`, "Code observations for the owner", with detail in its section A.4 and in
+`docs/paper/CLAIMS.md`) lists 22 observations. This note is phase 1 of that stage: each observation re-read in the
+code at `origin/main` (head tag `mvp-0.87`), classified, and, where it is a defect or an unrecorded inconsistency,
+demonstrated by a strict xfail on the real code path. Nothing is fixed here.
+
+Classes: **DEFECT** (the code computes something its own contract, docstring, spec or sibling path says it should
+not), **BY DESIGN** (two definitions on purpose; where that is recorded), **DOC** (the code is right, the words are
+wrong), **DEAD** (unused code or config), **NOT A DEFECT**.
+
+The fail-first tests are in `tests/test_modelling_findings_*.py` (shared builders in
+`tests/modelling_findings_helpers.py`). Each is `xfail(strict=True)` with a reason naming its observation, and each
+was run with `--runxfail` to check it fails on the stated assertion, not on setup; the failing assertion is quoted
+below. Every defect and the one unrecorded inconsistency has a row in `refactor-bug-ledger.md` ("Modelling paper
+findings", ids `MP-<observation>`), status open. Numbers labelled **illustration** are computed by the code at the inputs named, to give a sense of size; they
+are not measurements of any vault.
+
+## Summary
+
+| # | Observation | Class | Fail-first test | Tag needed |
+|---|---|---|---|---|
+| 1 | Lesson weight's drift cap missing on `predicted_success` | DEFECT | `test_modelling_findings_lesson_weight.py` (2) | yes |
+| 2 | `Bank.update` reimplements the ADF step, no re-symmetrization | NOT A DEFECT | none | no |
+| 3 | Two mean-centred cosine definitions | NOT A DEFECT | none | no |
+| 4 | AD's band probability uses an approximate `erfc` | NOT A DEFECT | none | no |
+| 5 | `evaluate_selection` does not check series lengths | DOC | none | no |
+| 6 | Generated delayed check's reveal gate is a lexical stand-in | BY DESIGN (recorded) | none (see 16) | no |
+| 7 | `Bank.virtual` overwrites duplicate regressors `_regressed` sums | DEFECT | `test_modelling_findings_ad_model.py::test_07_...` | owner question 2 |
+| 8 | `confidence_sequence` tunes ρ from the data | DEFECT | `test_modelling_findings_monitoring.py::test_08_...` | no (pre-registration amendment) |
+| 9 | Coupling asymmetric after per-LO top-3 truncation | DEFECT | `test_modelling_findings_ad_model.py::test_09_...` | owner question 2 |
+| 10 | Runaway guard documented as forcing a stop, only logs | DEFECT (copy) + DOC | `test_modelling_findings_router.py::test_10_...` | no |
+| 11 | Stop acceptance counted two ways | DEFECT | `test_modelling_findings_router.py::test_11_...` | yes |
+| 12 | Exam-readiness calibration overlay never attached | DEFECT | `test_modelling_findings_exam_readiness.py::test_12_...` | no |
+| 13 | Exam readiness: max over capability slices vs the fold | DEFECT | `test_modelling_findings_exam_readiness.py::test_13_...` | no |
+| 14 | `any_of` modality: certification filters, projection does not | DEFECT | `test_modelling_findings_exam_readiness.py::test_14_...` | yes |
+| 15 | `misconception_posterior` reads held grades | DEFECT | `test_modelling_findings_evidence.py::test_15_...` | yes |
+| 16 | `tutor_qa` token list/set and measurability mismatches | DEFECT | `test_modelling_findings_reveal_screen.py` (3) | yes |
+| 17 | Adjudicated `shared_certainty_lcb` above the posterior's certainty; "Floor" comment | DEFECT + DOC | `test_modelling_findings_evidence.py::test_17_...` | yes |
+| 18 | Schedule-refusal receipts carry v4 | DEFECT (label) | `test_modelling_findings_evidence.py::test_18_...` | no |
+| 19 | Surprise uses the undrifted prior variance | DEFECT | `test_modelling_findings_evidence.py::test_19_...` | yes |
+| 20 | Unseen prefetch sources get no `β_src` uncertainty | DEFECT | `test_modelling_findings_prefetch.py` | yes |
+| 21 | `diagnosis.hybrid_keep` is dead | DEAD | none | no |
+| 22 | Labels and comments (five parts) | DOC; (b) existing ledger row ADM1-1; (d) unrecorded inconsistency | `test_modelling_findings_probe_admission.py` for (d) | (d) owner question 9 |
+
+"Tag needed" follows `docs/algorithm-change-playbook.md` (head `mvp-0.87`; no number is taken here).
+
+---
+
+## 1. Lesson weight: the drifted variance is held at `p_max` on two paths, not on the third
+
+**Class: DEFECT.**
+
+**Evidence.** `learner/lesson_weight.py`: `trajectory_success` and `forecast_p_a` compute
+`min(P + sigma2_drift·days, p_max)` (the docstring of `trajectory_success`: "held to `p_max` as the model holds
+it"), as mastery itself does (`learner/mastery.py: predicted_logit_variance`). `predicted_success(mu, variance, a, b,
+drift, days)` adds `drift·days` with no cap, and it is the function behind four live paths: the first-order check
+likelihood in `_resolve_check` (when an attempt left no record), `pool_implied_mass`, the check-time pool `p_A` in
+`teacher/checks.py: check_mass`, and the generated-check offset `_update_source_offset`. The last one is the clearest
+contradiction: it scores the answer against "the mastery model's predicted success on the question as mastery
+applied it", from the application's recorded prior, but mastery applied it at the capped `P_pred`. The check-time
+and resolution-time `p_A` of one forecast are also computed by the two definitions, so the forecast pool's `λ`
+compares `p_B` with a `p_A` that is not the number recorded when the forecast was made.
+
+**Tests.** `test_01_the_offset_likelihood_drifts_as_mastery_drifted` fails with
+`assert 0.7616579278239226 == 0.7768446945302134 ± 1.0e-09`;
+`test_01_the_pools_p_a_is_the_same_number_at_check_time_and_at_resolution` fails with
+`assert 0.7689342398530866 == 0.7768446945302134 ± 1.0e-09`.
+
+**Consequence.** Only when `P + 0.01·days > 4`, so for an LO whose last evidence is long past (the offset path reads
+days since the last evidence) or for a long check horizon on an already-wide state. Illustration: μ = 2, P = 1, 400
+days since the last evidence, a = 1, b = 0: 0.7617 uncapped against 0.7768 as mastery applied it (−0.015); μ = 2,
+P = 3.5 at a 100-day horizon: check-time `p_A` 0.7689 against resolution `p_A` 0.7768. The direction is always the
+same: the uncapped variance pulls the predicted success toward 0.5, so `δ_gen` (and, through `pool_implied_mass`,
+the applied mass) is learned from a prediction that is slightly too uncertain. In ordinary use the cap rarely binds
+(cold-start variance 3.0, horizons of days to weeks); rarely practised LOs and long horizons reach it.
+
+**Fix.** Apply the same `min(·, p_max)` inside `predicted_success` (it takes the mastery config or a `p_max`), so all
+five paths share one definition.
+
+**Needs.** Persisted meaning: the applied mass of new checks (recorded on `lesson_checks`), the replayed lesson-weight
+state and `δ_gen`. A tag with `Link(tag, whole_vault_rebuild)` (the lesson-weight state is DERIVED and replayed), an
+upgrade-table row and a test row. No migration. No identity pin is expected to move (the cap changes values, not
+keys); the effective-defaults golden moves only by the tag line.
+
+## 2. `Bank.update` reimplements the ADF step and does not re-symmetrize
+
+**Class: NOT A DEFECT** (with an optional comment).
+
+**Evidence.** `adaptive_difficulty/model.py: Bank.update` is the same moment-matching step as
+`adf_numeric.adf_update`, vectorized over the bank's `B` rows, with a per-row mask (`rows`) and the item residual
+`(a·τ₀)²` folded into the quadrature (the tilted moments of `η + ε` mapped back to `η` by `ratio = v/v_total`), none of
+which `adf_update`'s one-row signature carries. With the residual set to zero the two agree: one step on a one-row
+bank differs by at most 1.7e-16 in the mean, 1.1e-16 in the covariance and 3.3e-16 in `log Z` (checked for this note).
+The covariance update `S += gain_v·K Kᵀ` is an outer product, exactly symmetric in floating point (`K_i·K_j` and
+`K_j·K_i` are the same product), and every other transition (`add_linear`, `_append`, `drift`) writes symmetric
+entries; after 200 random updates and drifts on a six-facet bank `max |S − Sᵀ|` was exactly 0.0. `update_joint`,
+which inverts matrices, does re-symmetrize.
+
+**Test.** None: nothing computes a wrong value.
+
+**Fix.** Optional: one sentence in `Bank.update`'s docstring saying why it does not call `adf_update` (rows, mask,
+residual) and that the outer product keeps `S` symmetric. No persisted meaning.
+
+## 3. Two mean-centred cosine definitions
+
+**Class: NOT A DEFECT.**
+
+**Evidence.** `db/stores/embedding_vectors.py: retrieve` centres the stored vectors as they are;
+`source_retrieval/b4.py: _centered_scores` unit-normalizes first. They differ only for vectors that are not unit
+length. Every vector the provider path stores is normalized at write time
+(`ai/providers/openai_embedding.py`: "MRL truncation preserves direction after normalization", every row divided
+by its norm), and `retrieve` re-normalizes when it truncates. B4 is an offline benchmark (`b4.py`'s docstring: vectors
+"live in the output directory's cache, never in the vault"). On 50 random unit vectors stored as float16 the two
+scores differ by at most 9.2e-6 and rank identically (checked for this note).
+
+**Test.** None. **Fix.** None needed; a sentence in `_centered_scores`'s docstring that it matches `retrieve` on
+unit-length inputs would close the question.
+
+## 4. AD's band probability uses an approximate `erfc`
+
+**Class: NOT A DEFECT.**
+
+**Evidence.** `adaptive_difficulty/model.py: _erfc` is the Numerical Recipes Chebyshev fit, documented in its
+docstring ("fractional error < 1.2e-7 everywhere"). Measured against `math.erfc` on 200,001 points in [−8, 8], the
+largest absolute error of `normal_cdf` is 4.2e-8, so `band_probability` (a difference of two CDF values) is within
+8.3e-8. The node counts of the same module are declared numerical resolution (spec §18.4), and this is the same kind
+of choice.
+
+**Test.** None. **Fix.** None.
+
+## 5. `robust_composition.evaluate_selection` does not check series lengths
+
+**Class: DOC.**
+
+**Evidence.** The `zip` of the winner's and runner-up's per-member series carries
+`# noqa: B905  the two ensembles' series lengths aren't checked here`. They are checked: twenty lines earlier the
+function raises `EnsembleShapeError` when the candidates' ensembles differ in size (`sizes = {len(ens.members) ...}`),
+`_distinct_ranked` drops whole candidates and never members, and `_ensemble_eig_per_second` returns one value per
+member. The comment predates or ignores that guard; it is the eighth of the `refactor-a5.md` B905 owner list.
+
+**Test.** None (no value is wrong). **Fix.** `zip(..., strict=True)` and drop the `noqa`; strike the entry from
+`refactor-a5.md`'s owner list. No persisted meaning.
+
+## 6. The generated delayed check's reveal gate is a lexical stand-in
+
+**Class: BY DESIGN, recorded.**
+
+**Evidence.** `teacher/delayed_generated.py`, module docstring item 3 and `screen`'s docstring: the Decider's shared
+reveal judgment "is not built yet, so its lexical stand-in decides", the judge is stamped on every receipt as
+`REVEAL_JUDGE = "lexical_stand_in:span_answer_overlap"`, and where the stand-in cannot establish independence the
+verdict is `uncertain`, never `passed`. The replacement is queued (reveal adjudication by the Decider, owner
+2026-11-18). The design is recorded; the stand-in's own defects are observation 16.
+
+**Test.** None here; observation 16's screen tests exercise it. **Fix.** The queued reveal-adjudication work.
+
+## 7. `Bank.virtual` overwrites duplicate regressor indices that `Bank._regressed` sums
+
+**Class: DEFECT.**
+
+**Evidence.** `adaptive_difficulty/relatedness.py: VaultStructure._regression` appends one regressor per partner LO
+per present facet, so two partner LOs that share a facet list it twice (`('F:g', 'F:g')`). `Bank._regressed`
+contracts through `einsum`, which sums the duplicates (coefficient `c₁ + c₂`); `Bank.virtual` writes
+`coef_full[:, idx] = ...`, so the last write wins (coefficient `c₂`). `View.projection` (`state.py`) uses
+`virtual` for every facet or cell coordinate not yet created, so the subject view's prediction for an item whose
+facet is new disagrees with the coordinate created when that item is answered. `virtual`'s docstring promises the
+coordinate "as it would be created now".
+
+**Test.** `test_07_a_virtual_coordinate_predicts_what_the_created_one_holds` fails with
+`assert (np.float64(0...307560631086)) == approx((0.609...77 ± 1.0e-09))`.
+
+**Consequence.** Illustration (three unassisted successes on the shared facet, the grid row with the largest
+coupling): virtual mean 0.203 and variance 0.686 against the created coordinate's 0.610 and 0.970. The virtual
+prediction is pulled toward the prior and is too confident, so AD's `p̄` and `P_band` for items on new facets are
+wrong in the selection draw (logged propensities stay exact for the wrong distribution). **Reached only with
+`adaptive_difficulty.learned_coupling` on** (default off, on only after the owner adopts a coupling version,
+owner decision 2026-10-19) and only when two coupled LOs share a facet.
+
+**Fix.** `np.add.at(coef_full, (slice(None), idx), scale[:, None] * raw[None, :])`, or deduplicate the regression
+(summing raws) in `_regression` so both paths read one list.
+
+**Needs.** Changes AD's subject-view predictions and selection when coupling is on; AD is never evidence (no
+mastery, no certification). A tag if any vault can have `learned_coupling` on before it lands (owner question 2);
+if none can, it can land as an AD correction under the coupling switch without a tag. No migration, no pin.
+
+## 8. `monitoring.confidence_sequence` tunes ρ from the data
+
+**Class: DEFECT** (the contract is anytime validity: "Watching it continuously is honest").
+
+**Evidence.** `adaptive_difficulty/monitoring.py: confidence_sequence` sets
+`rho = n0 · mean(half_ranges²) / (L + log(1 + L))` over the increments seen so far. The two-sided normal-mixture
+boundary `|S_n| ≤ sqrt(2(V_n + ρ) log(sqrt((V_n + ρ)/ρ)/α))` is a time-uniform bound (miss probability at most α
+over all n at once) for a ρ fixed before the data. With ranges given (every live call passes them), ρ moves with n
+whenever the predictable ranges drift. Amendment A7 (`docs/reviews/adaptive-difficulty-ad23.md`) records the
+predictable-range variance process and "ρ tuned at n0 = 200 increments of the mean range"; it does not say the mean
+is the running realized one, and the guarantee it claims ("anytime-valid") is the fixed-ρ one. With constant ranges
+`rho_n` is constant and nothing is lost; the existing null test (`test_ad3_monitoring.py`) draws i.i.d. ranges and
+checks every 25 steps, which is why it passes.
+
+**Which guarantee is lost, and by how much.** The time-uniform coverage `P(∃n: |S_n − nμ| > B_n) ≤ α`. The
+simulation in the test file (seeded, deterministic; increments Rademacher × half-range, the extreme sub-Gaussian
+case; mean exactly 0; checked at every n; 20,000 runs of 2,000 increments, the first 500 at half-range 0.01, then
+half-range 1, the shape of early near-certain forecasts followed by contested ones) misses in **5.875%** of runs
+with the code's ρ, against **3.165%** with the same rule tuned once on the design's mean range. Other shapes measured
+for this note (20,000 runs each): constant ranges 3.3% for both; 100 quiet then 900 contested 4.7% (2.9% fixed);
+300/700 5.5% (3.1%); 1,000/2,000 6.2% (3.6%). So the miss rate roughly doubles and exceeds α = 5% by about a fifth
+under range drift; a reversed drift (contested first, then quiet) makes it more conservative.
+`test_08_the_vectorized_boundary_is_the_codes_boundary` (passing) checks the simulation's boundary equals
+`confidence_sequence`'s half-width × n.
+
+**Test.** `test_08_the_sequence_covers_a_zero_mean_at_every_time_in_at_least_95_percent_of_null_runs` fails with
+`AssertionError: (0.05875, 0.03165) / assert 0.05875 <= 0.05`.
+
+**Report lines that depend on it.** `report.py: _flags_and_lines` (the auto-flags `sharing_worse_than_topic_only`,
+`coupling_worse_than_uniform`, `reading_worse_than_no_reading`, `verdicts_worse_than_no_verdicts`,
+`lessons_worse_than_no_lessons` and their honest lines "helping / hurting / can't tell yet", each recommending a
+switch to the owner), `report.py: _field_rule` (the `sequence` beside each field-rule bootstrap), `dose_report.py`
+(the "tested by randomized offers" label's IPW sequence) and `scoring.py: _paired` (the forecast audit's paired
+log-loss intervals). The simulation gates in `sim/ad_gates.py` and `sim/ad_synthetic.py` use the same function. All
+are monitors: nothing is gated or stored, but a "hurting" flag that recommends turning a switch off fires falsely
+somewhat more often than its stated 5% when forecasts' confidence changes over time.
+
+**Fix.** Keep ρ data-free: either one ρ per comparison from an a-priori range (pre-registered), or, better, a
+discrete mixture of the normal-mixture supermartingales over a fixed ρ grid (a mixture of supermartingales is one,
+so the bound stays time-uniform while adapting to the scale). Either is a new pre-registration amendment.
+
+**Needs.** No persisted meaning (reports recompute on demand); no tag. It changes reported verdicts, so it needs the
+owner's amendment to the AD23 pre-registration (owner question 6) and the gate figures re-run under it.
+
+## 9. Coupling is asymmetric after per-LO top-3 truncation
+
+**Class: DEFECT.**
+
+**Evidence.** `relatedness.py: VaultStructure.coupling` symmetrizes (`C_LM` is the mean of the two sides, the spec's
+§5.10 pair rule: "A pair is coupled when either side names it") and then keeps each LO's top three independently
+(the comment: "symmetrizing can give an LO more partners than it named"). So `M ∈ coupling(L)` does not imply
+`L ∈ coupling(M)`. A facet coordinate is regressed on its LO's partners when it is created (`_partners` reads
+`coupling(lo)` of the facet's own LOs), so the a-priori correlation between two facets depends on which was created
+first. Neither the spec nor the code records that order dependence.
+
+**Test.** `test_09_the_prior_correlation_of_two_coupled_facets_does_not_depend_on_creation_order` fails in
+`np.testing.assert_allclose` (Not equal to tolerance) after the passing check
+`"M4" not in coupling("L") and "L" in coupling("M4")`.
+
+**Consequence.** Illustration: L named by four LOs (three strong, one moderate): at the most-coupled grid row,
+`corr₀(F:f, F:g4)` is 0.375 when `f` is created first and 0.0 when `g4` is. AD's sharing then depends on the order
+the learner met the topics. Reached only with `learned_coupling` on and an LO with more than three partners after
+symmetrizing (an LO many others name).
+
+**Fix.** Truncate pairs, not per LO: keep a pair when it is in both sides' top three (or in either's), so the kept
+set is symmetric; record the rule in §5.10.
+
+**Needs.** As 7 (owner question 2). No migration, no pin.
+
+## 10. The runaway guard is documented as forcing a stop offer but only logs
+
+**Class: DEFECT (one learner-visible line) + DOC.**
+
+**Evidence.** `router_objective/price.py`'s module docstring and spec `spec_router_objective_v1.md` §8.6 say that past
+`session_guard_minutes` (default `3·m̄`) "a stop offer is forced into the support". The built behaviour: only
+`router_objective/trace_assembly.py: block_trace` calls `guard_minutes`, to record `guard_crossed` on the trace. The
+stop is in every non-contest reversible support anyway (`daily_plan/objective_chooser.py`:
+`support_order(..., stop_offered=True)`; RO4 §8.2's soft-budget frame, "stop at every reversible boundary",
+`docs/reviews/router-ro4.md`), so the guard's forcing is already met there. Where it is not met is an IH2 contest
+(follow-ups against a lesson offer): the support is the contest alone (the engine: "a stop can't take a follow-up's
+place"), yet `router_objective/trace.py: explain` adds "This session ran long, so stopping was offered among the
+options; you can keep going." whenever `guard_crossed` is set, without reading `stop_in_support`.
+
+**Intended behaviour.** The documented forcing predates RO4's frame; RO4's always-offered stop subsumes it, and IH2's
+rule deliberately keeps stop out of a contest. So the built behaviour is the intended one except for the explanation
+line; the docs are stale. The one open point is whether a guard crossing should override IH2's rule (owner
+question 3; recommendation: no).
+
+**Test.** `test_10_the_guard_line_claims_a_stop_offer_only_when_the_support_held_one` fails with
+`assert not ['This session ran long, so stopping was offered among the options; you can keep going.']`.
+
+**Consequence.** A false sentence in the glass-box "how was this chosen" text, only after a session of three times
+the remembered minutes that reaches an IH2 contest: rare. Nothing else reads `guard_minutes`.
+
+**Fix.** Condition the line on `stop_in_support`; reword `price.py`'s docstring (the guard is recorded and reported;
+the soft-budget frame already offers stop at every reversible boundary outside contests); the spec's §8.6 sentence is
+the owner's to amend.
+
+**Needs.** Nothing persisted (the trace row is unchanged; `explain` renders at read time). No tag.
+
+## 11. Stop acceptance is counted two ways
+
+**Class: DEFECT.**
+
+**Evidence.** `daily_plan/objective_inputs.py: _stop_accept` (the stop-acceptance Beta, §4 row 7, an input of the
+router objective's rollouts) counts raw `session_receipts` rows: an acceptance only from a `kind = 'end'` row, every
+`offered_stop_overridden` row whatever its kind, no per-decision deduplication. `router_objective/stop_coin.py:
+_decision_stop_responses` (the κ₀ likelihood) keeps one response per `stop_decision_id`, the last `stop_response`
+winning, and reads a `stop_response` with `offered_stop_accepted` as an acceptance (mobile v2 landing ruling R2:
+*Done for today* on a pending stop, `sessions.record_stop_acceptance`). `stop_response` rows have no uniqueness
+(`migrations/243`: the unique index covers only `availability` and `end`), so *Keep going* twice on one standing stop
+writes two overrides (`engine._keep_going_past_pending_stop`). `_stop_accept` was not updated for R2.
+
+**Test.** `test_11_the_stop_acceptance_beta_counts_what_the_kappa_likelihood_counts` fails with
+`{'overridden': 2} != {'overridden': 1}` and `{'accepted': 0} != {'accepted': 1}` for one stop a device took
+(the session then closed with `app_closed`) and one stop overridden twice.
+
+**Consequence.** Illustration: the default prior Beta(1, 1) becomes Beta(1, 3) (mean 0.25) where the per-decision
+count gives Beta(2, 2) (mean 0.5). The rollouts value the stop branch with a lower acceptance probability than the
+learner shows, biased toward override whenever a stop is overridden more than once or a device acceptance ends in
+anything but an accepted end. Reached on every vault with RO0 receipts; the size grows with phone use and repeated
+*Keep going*. (A plan-complete end with no stop decision counts in `_stop_accept` and not in `stop_coin`: a
+difference in scope that the fix should decide explicitly.)
+
+**Fix.** One reader: `_stop_accept` counts `_decision_stop_responses(connection)` (per decision, R2-aware), with a
+`created_at <= now` bound for replayed decisions, plus an explicit rule for plan-complete ends.
+
+**Needs.** It changes the router objective's input and hence live router decisions (logged propensities); RO changes
+have each carried a tag. A tag with `Link(tag, idempotent_projection)` (only new decisions change). No migration.
+
+## 12. The exam-readiness calibration overlay is never attached
+
+**Class: DEFECT.**
+
+**Evidence.** `goals/exam_readiness.py: exam_readiness_report` attaches the overlay when
+`items.get("count", 0) > 0`; `goals/exam_calibration.py: _reliability_table` returns the size as `"n"` (only its
+bins carry `"count"`). So `has_calibration` is always false and `row.calibration` is never set, end to end: the
+overlay is read in `cli/app.py` (the `if report.has_calibration:` block) and the sidecar's
+`handlers/ingest.py` exam-readiness handler, and neither has ever shown it. The `except Exception: # pragma: no
+cover` around it would also hide any error.
+
+**Test.** `test_12_the_calibration_overlay_attaches_when_exam_predictions_were_scored` (a blueprint vault with four
+scored exam predictions; `calibration_report` reads n = 4, Brier 0.025) fails with
+`assert report.has_calibration` / `where False = ExamReadinessReport(... has_calibration=False ...)`.
+
+**Consequence.** The learner never sees "how well past predictions held up" beside the predicted score, which the
+module docstring (ING M8) promises. Reached every time the report runs on a vault with practice-exam data. Note for
+the fix: the overlay is the whole vault's item Brier attached identically to every family row, not a per-family
+calibration; label it so.
+
+**Fix.** Read `items["n"]` (and narrow the bare `except`).
+
+**Needs.** Report only; nothing persisted. No tag. The sidecar serializer snapshot may need its `calibration` field
+shown when present.
+
+## 13. Exam readiness takes a maximum over capability slices where the shared reader folds them
+
+**Class: DEFECT.**
+
+**Evidence.** `exam_readiness.py` reads `repository.canonical_facet_recall_states()` directly and keeps, per alias-
+resolved facet, the largest `recall_mean` over its capability rows; its `component_recall` ignores the capability.
+`learner/facet_state_reader.py` is the one adapter consumers are to use ("each read site calls one wrapper instead
+of a hand-rolled canonical query"): `_fold` adds Beta pseudo-counts across capabilities and resolves facet merges
+(`facet_merge_map`), which `canonical_facet_id` (aliases only) does not. The goal screen's blueprint readiness
+(`goal_projection.project_lo_blueprint_readiness`) reads the fold and the mastery-blended `predicted_facet_recall`.
+
+**Test.** `test_13_exam_readiness_and_the_goal_projection_read_one_facet_belief` fails with
+`assert 0.855 == 0.5277777777777778 ± 1.0e-09`.
+
+**Consequence.** Illustration: a facet strong at one capability (0.9) and weak at the one the blueprint names (0.2):
+exam readiness shows Ready 0.855, the goal screen 0.528 for the same blueprint (slip 0.05). Max is optimistic, so the
+exam table overstates readiness whenever a facet has been observed at several capabilities, which is ordinary for
+LOs with blueprints; a merged facet's evidence is also split across its old ids.
+
+**Fix.** Build exam readiness's `component_recall` from `CanonicalFacetStateReader` and the same
+`predicted_facet_recall` blend as the goal projection (or call `project_lo_blueprint_readiness`), so the two screens
+show one number.
+
+**Needs.** Report only (exam readiness is not stored). No tag.
+
+## 14. `goal_certification` and `blueprint_projection` treat `any_of` modality differently
+
+**Class: DEFECT** (in the projection).
+
+**Evidence.** Knowledge-model §8.2 (`vault/models.py`'s `RequirementModality` comment): "only `hard` and exercised
+`path_specific` requirements materially affect task likelihood/attribution". `blueprint_projection.project_recipe`
+applies that filter (`GATING_MODALITIES`) to `all_of` and `integration` but takes `max` over every `any_of`
+alternative whatever its modality. `goal_certification.recipe_gaps` filters `any_of` by `CONTRACT_MODALITIES` (the
+same set) and its docstring claims "the semantics `project_recipe` already projects with". The synthesis contract
+(`content/synthesis/ai_contracts.py`) lets the model emit any modality on an `any_of` component, so the case is
+reachable from generated blueprints.
+
+**Test.** `test_14_a_facilitating_alternative_moves_the_projection_no_more_than_a_facilitating_conjunct` passes its
+`all_of` control and fails on the `any_of` side with `assert 0.9025 == 0.19 ± 1.9e-07`.
+
+**Consequence.** Illustration: recall 0.2 on the hard alternative and 0.95 on a facilitating one projects 0.9025;
+the hard alternative alone projects 0.19, and certification counts only the hard one. An `any_of` group of only
+facilitating alternatives is the reverse: it lowers the projection by its max while certification ignores the group.
+The projection feeds the goal screen's readiness and `scheduling/selection_rewards.predict_item_success` (item
+predicted correctness in selection). Reached only for blueprints with a non-contract `any_of` component.
+
+**Fix.** Filter `recipe.any_of` by `GATING_MODALITIES` in `project_recipe` (an empty filtered group contributes no
+factor), matching certification.
+
+**Needs.** It changes scheduling selection's predicted correctness: a tag, `Link(tag, idempotent_projection)` (the
+projection is computed live, not stored). No migration.
+
+## 15. `misconception_posterior` does not skip held grades
+
+**Class: DEFECT.**
+
+**Evidence.** `diagnosis/misconceptions.py: misconception_posterior` multiplies the odds by `(1 − sens)/spec` for every
+attempt on a discriminating item with no fire. A held grade writes no error event at all
+(`attempts/attempts.py`: "A held grade asserts no learner error ... write no error event"), so every held attempt on
+a discriminating item reads as a clean answer. `held_grades.py`: a held grade "is no evidence anywhere: no outcome
+... no observation"; probe evidence (`diagnosis/probe_evidence.py`) and the exam calibration filter it, and the
+verification pass found error-event auto-resolution does too.
+`update_misconception_posteriors_and_resolve` runs after every attempt and in replay, and resolves below
+`tau_misconception_resolved` (0.15).
+
+**Test.** `test_15_a_held_grade_leaves_a_misconceptions_posterior_where_it_was` (a held grade through the shared
+attempt step, confirmed held by the ledger predicate) fails with `assert 0.19718309859154926 == 0.7 ± 1.0e-12`.
+
+**Consequence.** Illustration (sensitivity 0.9, specificity 0.95): a severity-0.7 belief falls to 0.197 after one held
+grade and to 0.025 after two, below 0.15, so the registry row is resolved (and its source events with it) on grades
+nothing validated, possibly grades held precisely because the grader saw something it could not locate. Reached when
+an LO with a registry misconception and a discrimination row gets a held grade on that item.
+
+**Fix.** Skip attempts in `held_attempt_ids(repository, ...)` in the loop (LR 1, as an unlinked item), as the other
+readers do.
+
+**Needs.** The registry's status is re-derived in replay (`substrate/replay.py`), so a tag with
+`Link(tag, whole_vault_rebuild)`; the shadow rebuild reports rows whose status flips back to active. No migration.
+
+## 16. Token list/set and measurability mismatches in `tutor_qa.py`
+
+**Class: DEFECT** (two related ones).
+
+**Evidence.** `tutor/tutor_qa.py`. (a) `span_answer_overlap` decides whether a key is "short" by its content tokens
+as a **list** (`len(content) >= _LEAK_MIN_TOKENS` defers to `answer_leak_overlap`), and `answer_leak_overlap` counts
+them as a **set** and returns 0 below three distinct tokens. A key such as `True False False` (three listed, two
+distinct) falls between the two: neither the token-sequence match nor the overlap measures it. (b)
+`span_answer_measurable` returns False for a one-token key without a digit, its docstring saying such keys are left
+"to `answer_leak_overlap`"; but `answer_leak_overlap` does measure a key of 12 or more characters (the normalized
+substring case), so e.g. `diagonalizable` is measurable and is called unmeasurable. Both feed the generated delayed
+check's screen (`teacher/delayed_generated.screen`, observation 6) and (a) also the tutor's span withholding and the
+reveal debits.
+
+**Tests.** `test_16_a_span_that_states_a_short_repeated_token_key_leaks_it` fails with
+`assert False / where False = span_leaks_expected('Checking the three claims: true, false, false.', 'True False False')`;
+`test_16_the_screen_refuses_a_check_whose_short_key_the_lesson_displayed` fails with the screen's verdict `passed`
+(`independence: key_measurable True`); `test_16_a_long_one_word_key_the_lesson_never_showed_passes_the_screen`
+passes its control (a lesson that shows `diagonalizable` is refused as `answer_shown`) and fails with
+`('screen_uncertain', {'key_measurable': False, ...}) / assert 'uncertain' == 'passed'`.
+
+**Consequence.** (a) is under-strict: a generated check whose short multi-part key the lesson displayed verbatim
+passes the screen and its answer is served as a cold measurement; a retrieved span that states such a key is not
+withheld from the tutor. (b) is over-strict: every generated check whose answer is one long word is withdrawn
+(`missing`, gate `screen_uncertain`) even when the lesson never mentioned it. Reached for those answer shapes, which
+are ordinary in generated checks (multi-part true/false; single technical terms).
+
+**Fix.** Count distinct content tokens in `span_answer_overlap`'s "short" test (and in `span_answer_measurable`), and
+make `span_answer_measurable` true for a one-token key of 12+ characters; bump `SCREEN_VERSION`.
+
+**Needs.** It changes which generated checks pass the screen, which spans the tutor sees and the reveal accounting,
+hence which answers count as cold (the 2026-10-17 rule: a change to which items are served as measurements is a
+successor): a tag with `Link(tag, idempotent_projection)` and a new `SCREEN_VERSION`. Screens already recorded keep
+their receipts. No migration.
+
+## 17. Adjudicated `shared_certainty_lcb` can exceed the posterior's certainty; the "Floor" comment
+
+**Class: DEFECT** (bounded-trust adjudications) **+ DOC** (the comment).
+
+**Evidence.** `attempts/grade_resolution.py: append_adjudication` stores
+`certainty_value = trust·c(posterior) + (1 − trust)·c(base)` (1.0 at full trust) as the interpretation's
+`shared_certainty_lcb`. `attempts/effective_observation.py`: `epistemic_factor = min(1, certainty_lcb / certainty)`
+with `certainty = c(posterior)`. A lower credible bound above its point value contradicts
+`robust_composition.certainty_lcb`'s own contract ("the LCB never exceeds the certainty of the un-drawn posterior
+mean"). For a full-trust anchor (certainty 1, a point or near-point posterior) the clip to 1 is the intended
+"deterministic authority". For a bounded-trust learner clarification it inverts the intent ("so a bounded-trust
+clarification reflects its incomplete authority"): a clarification that agrees with the grade sharpens the posterior,
+so `certainty_value < c(posterior)` and the mass is discounted; one that disagrees spreads it, so
+`certainty_value > c(posterior)` and the mass is not discounted at all. Separately, `certainty_lcb`'s comment
+"Floor by the mean-member certainty" sits above `min(point, quantile)`, a cap.
+
+**Test.** `test_17_an_adjudicated_lower_bound_never_exceeds_its_posteriors_certainty` fails with
+`AssertionError: (0.4949507556081092, 0.2941227088678231, 0.6957788023483953)`
+(stored LCB, posterior certainty, the grade's own certainty before the clarification).
+
+**Consequence.** Illustration: on a graded answer with certainty 0.696, a learner clarification for its least likely
+class stores LCB 0.495 against a posterior certainty of 0.294; the epistemic factor is 1.0 where the bounded trust
+meant less. Certification mass (Demonstrated credit) from disagreeing clarifications is overstated relative to
+agreeing ones. Reached on every learner-clarification adjudication that moves away from the grade's leading class.
+
+**Fix.** Owner question 5 decides the intended discount; the minimal fix keeps the LCB a lower bound
+(`min(certainty_value, c(posterior))` on write, and the same `min` at read time for stored rows), and rewords the
+comment to "Cap".
+
+**Needs.** Certification mass is derived on replay from stored interpretations, so a read-time cap is a projection
+change: a tag with `Link(tag, whole_vault_rebuild)`. Interpretation rows stay immutable. No migration.
+
+## 18. Schedule-refusal coldness receipts carry v4 at `mvp-0.85` and later
+
+**Class: DEFECT (label only).**
+
+**Evidence.** `attempts/coldness_receipt.py: record_schedule_refusal_receipt` passes
+`receipt_version=COLDNESS_RECEIPT_VERSION` (`coldness_receipt_v4`); every other writer uses `receipt_version(vault)`,
+`coldness_receipt_v5` from the own-disclosure tag ("The version a receipt written now for `vault` carries"). The
+refusal writer takes no vault. v5's difference is how the reveal scan treats the cold answer's own key display; a
+refusal has no administration and no scan, so no dimension differs. No code reads `receipt_version` back (searched:
+only the writers name the constants), and the receipt id hashes the opportunity, stage, decision and reason, not the
+version.
+
+**Test.** `test_18_a_schedule_refusal_receipt_carries_the_version_its_vault_writes` fails with
+`AssertionError: assert 'coldness_receipt_v4' == 'coldness_receipt_v5'`.
+
+**Consequence.** An auditor reading receipts by version sees refusals written today labelled as the older scan
+version. No computed value is wrong. Reached on every schedule refusal (repair and certification lanes).
+
+**Fix.** Pass the vault (the six callers in `diagnosis/remediation.py` and `goals/certification_cold_probe.py` have
+it) and write `receipt_version(vault)`.
+
+**Needs.** Nothing: receipts already written stay as written; no reader branches on the label. No tag.
+
+## 19. Surprise uses the undrifted prior variance
+
+**Class: DEFECT.**
+
+**Evidence.** `attempts/surprise.py: compute_surprise` computes the Bayesian surprise as
+`KL(N(μ_post, P_post) || N(μ_prior, P_prior))` with `P_prior = prior.logit_variance`, the stored variance before
+drift, while the posterior came from the update that started at `P_pred = min(P + σ²_drift·Δt, p_max)`; the function's
+own docstring calls it "the mastery update's KL". With IRT off (`mastery.irt.enabled = false`) the predictive
+variance is also undrifted, unlike `_legacy_update_mastery`. The Bayesian surprise is the `negative_surprise` trigger
+of the follow-up gate (`diagnosis/followups.py`: `bayesian_surprise > tau_followup_nats`, default 0.05), a signal of
+its score mode, and the learner's logged distribution from which `resolve_followup_thresholds` learns the thresholds.
+
+**Test.** `test_19_the_bayesian_surprise_is_the_mastery_updates_kl` fails with
+`assert 1.281735050453707 == 0.3443121104976362 ± 1.0e-09`.
+
+**Consequence.** Illustration (μ 1.5, P 0.5, a full miss, a = 1, b = 0): 0 days since the last evidence 0.146 both
+ways; 30 days 0.378 against 0.217; 100 days 1.282 against 0.344. The drift's own growth of the variance is counted as
+surprise, so after a gap every answer looks more surprising than the update found it: follow-ups after a gap fire
+more readily in score mode, and the learned thresholds drift upward with the learner's gaps. Reached on every graded
+attempt with time since the last evidence (IRT-off part: only with IRT disabled, not the default).
+
+**Fix.** Use `predicted_logit_variance(prior, observation, config.mastery)` as the KL's prior variance and in the
+IRT-off predictive variance.
+
+**Needs.** Surprise rows and follow-up decisions for new attempts change, and replay recomputes surprise: a tag with
+`Link(tag, whole_vault_rebuild)`: `attempt_surprise` is DERIVED and replay recomputes it, restoring each row's
+follow-up gate record, so past follow-ups stay as queued (owner question 7). No migration.
+
+## 20. Unseen prefetch sources contribute no `β_src` uncertainty
+
+**Class: DEFECT.**
+
+**Evidence.** `figures/prefetch_model.py` states `beta_src[s] ~ N(0, sigma²)` for every source, σ on the pooling grid.
+`OpenPosterior.features` adds a source's coordinate only for sources present in the filtered history (`if source in
+self.sources`), so a Thompson draw for a source never built for before treats its offset as exactly 0. The lesson
+weight's analogous unseen-LO case adds its prior variance (`WeightState._ensure_lo`).
+
+**Test.** `test_20_an_unseen_sources_offset_is_drawn_from_its_prior` fails with
+`assert np.float64(1.913971629279672) == 3.2956196534278424 ± 1.0e-09`.
+
+**Consequence.** Illustration: after two decisions from source `a`, an unseen source's opening logit has predictive
+variance 1.914 where its prior says 3.296 (E[σ²] = 1.382 missing). Thompson sampling explores new sources less than
+the stated model, and the logged propensities are exact for the narrower distribution. Reached on the first
+decisions for every new source. Figures are help, never certification; the cost is a few prebuilds more or fewer.
+
+**Fix.** Carry an extra coordinate for an unseen source at decision time (or add `σ²` of the drawn grid point to the
+logit draw for a source outside `self.sources`); bump `MODEL_VERSION` (`prefetch_decision_v3`).
+
+**Needs.** It changes served prefetch decisions; the model's previous change (v2) was gated by a tag
+(`FIGURE_WAIT_VERSIONS`), so by that precedent a tag with `Link(tag, idempotent_projection)` and the new model
+version. Posteriors are never stored. No migration.
+
+## 21. `diagnosis.hybrid_keep` is dead configuration
+
+**Class: DEAD.**
+
+**Evidence.** `config/schema.py` declares `hybrid_keep` ("Hybrid kNN: shortlist size, fused top-N"),
+`diagnosis/split/live.py` passes it into `DiagnosisSettings`, and `diagnosis/split/context.py` keeps
+`keep=max(limit, 0)` with `limit = settings.history_error_limit`; nothing reads `hybrid_keep`. Inert under the default
+`history_mode = "full"`, and both default to 6, so the hybrid mode's behaviour equals the documented one at defaults.
+
+**Test.** None (no reachable value differs at defaults; a test would need a hybrid-mode diagnosis with a retriever to
+show that setting the field does nothing).
+
+**Fix.** Either read `settings.hybrid_keep` for the fused list or retire the field (`config/retired.py`'s
+`RETIRED_FIELDS`). Check `tests/test_identity_pins.py` before removing it from `DiagnosisSettings` if the settings are
+dumped into a context or receipt hash.
+
+**Needs.** No persisted meaning at defaults. No tag.
+
+## 22. Labels and comments (A.4 items 20 to 23 and 25)
+
+**(a) EVSI exclusion reason. Class: DOC (label).** `scheduling/evsi.py: rank_feasible` labels every non-
+`support_weighted` prior basis `uniform_fallback_prior`, including `model_verbalized_prior`; the basis itself is in
+`detail`. Nothing branches on the reason. Fix: name the reason for the rule (`prior_basis_not_live`). No tag.
+
+**(b) AD `primed_unbound` for a missing correctness. Class: existing ledger row ADM1-1** (open, ADM2a, due at ADM's
+close): `adaptive_difficulty/outcomes.eligibility` reports `primed_unbound` for an unprimed attempt excluded because
+its correctness is missing. No new row.
+
+**(c) The history report's split comment. Class: DOC, intent to confirm.** `adaptive_difficulty/scoring.history_report`
+says the per-version slopes use "p_now on the first-attempt split"; the loop reads every scored row. Report only.
+Recommendation: make the code follow the comment (every other table in that report is keyed by split); owner
+question 8.
+
+**(d) The family admission gate on authored rows. Class: INCONSISTENCY, unrecorded.**
+`diagnosis/probe_families.run_family_admission_gate` measures pairwise total variation on `instrument.rows`; every
+live use (EIG, selection, updates) reads `instrument_conditionals`, the rows composed with the grader channel, whose
+separations are about 12% smaller for the default card.
+`test_22d_an_admitted_family_separates_its_hypotheses_as_the_live_updates_see_them` (the default card with one word
+moved) fails with `assert 0.23099999999999998 >= 0.25` after the passing checks that the authored separation (0.262)
+passes and the gate admits. Consequence: a family the gate admits as separating its hypotheses may not separate them
+as the probes see them; its low EIG usually keeps it from being picked, so the cost is an admitted but weak family.
+Fix if wanted: run the separation stage on `instrument_conditionals(instrument)`. Owner question 9 (it changes which
+families are admitted, so which probes are served: a tag if changed).
+
+**(e) Grouped docstring drift. Class: DOC / DEAD.** `params/fitted_params.resolve_grader_channel_prior`'s docstring
+says `[0.5, 0.999]`, `_validated_float` checks `(0.5, 0.999]`; the `EVIDENCE_READING_FIX_VERSIONS` comment omits K5-8;
+`config/schema.py`'s comment "Kill switch of `HELP_FOLD_ATTACH_ALGORITHM_VERSION`" is orphaned (no field follows); the
+stale pre-floor tag-gate docstrings the pass listed; `a = 1` hard-coded in `adaptive_difficulty/state.py`'s simulation
+helpers; `AttemptEvent.in_passage_kind` (`adaptive_difficulty/replay.py`) is never set, so the reading transition
+argument it feeds is always None (DEAD); `router_objective/price.py: choice_log_likelihood` and `grid_posterior` are
+exported and unused (the κ posterior now lives in `stop_coin`; DEAD). None changes a computed value. No tag.
+
+---
+
+## Not on the owner's list
+
+A.4 items 15, 17 and 24 were judged not inconsistencies by the verification pass (two documented rules; the hedge is a
+grader reading, the tap the learner's own input; the FSRS fitter's streak behaves as described) and item 16 duplicates
+observation 1. This triage did not re-open them.
+
+## Proposed landings
+
+Ordered so that what changes no persisted meaning lands first, and each tagged landing is one successor.
+
+1. **No persisted meaning: copy, comments, labels, dead config, report readers.** 5, 10 (the why-line and the
+   docstrings), 12 (the overlay key), 13 (exam readiness reads the shared reader), 18 (the receipt label), 21 (retire
+   or wire `hybrid_keep`), 22 (a), (c) and (e), the "Floor" comment of 17, the optional comments of 2 and 3. No tag.
+   Risks: the sidecar serializer snapshot and the CLI output gain the overlay (12); exam readiness numbers change on
+   screen (13), which is the point; retiring `hybrid_keep` must keep the config golden and identity pins steady.
+2. **Monitoring: 8.** No tag; needs the owner's pre-registration amendment (question 6) and the AD gate simulations
+   re-run under the data-free ρ (their recorded figures stand as reported, as with earlier amendments). Risk: flags
+   that fired near the boundary may stop firing, and the reverse.
+3. **Evidence successor: 15, 16, 17, 19 (and 1).** One tag, `whole_vault_rebuild` (15's statuses, 17's projection,
+   19's surprise rows and 1's lesson-weight state are all re-derived in replay). Shadow rebuild on copies first:
+   misconception statuses that flip, certification credit from clarifications, follow-up decisions and the
+   lesson-weight masses. Risks: largest blast radius of the set; 16 changes generated-check screens (new
+   `SCREEN_VERSION`), so it must not land between a check's commitment and its screen without the screen reading its
+   own version; 19 moves learned follow-up thresholds.
+4. **Decision successor: 11, 14, 20.** One tag, `idempotent_projection` (all three change only new decisions: router
+   stop-branch values, selection's predicted correctness, prefetch draws). Risks: router and selection golden traces
+   move; 20 needs `prefetch_decision_v3`.
+5. **AD subject view: 7, 9.** Before `learned_coupling` is turned on anywhere; untagged if no vault can have it on,
+   else folded into landing 4's tag (owner question 2). Risk: AD's simulation gate figures with coupling move.
+6. **Probe admission: 22 (d).** Only if the owner wants the gate on composed rows (question 9); then a tag of its own
+   or folded into landing 4.
+
+Landings 3 and 4 could be one tag if the owner prefers fewer activations; keeping them apart keeps the
+whole-vault rebuild separate from the decision-only changes and lets each be shadowed on its own.
+
+## Questions for the owner
+
+1. **Tags for this stage.** Two successors (evidence with a whole-vault rebuild; decisions with an idempotent
+   projection), or one? Recommendation: two, in that order, so each shadow report reads one kind of change.
+2. **AD coupling (7, 9).** Is `adaptive_difficulty.learned_coupling` on, or about to be, in any vault? Recommendation:
+   if not, land 7 and 9 untagged before it is ever turned on; if yes, fold them into the decision successor.
+3. **Runaway guard (10).** Should a guard crossing put stop into an IH2 contest's support (overriding "a stop can't
+   take a follow-up's place")? Recommendation: no: keep the built behaviour, fix the why-line, and amend §8.6's
+   sentence to say the soft-budget frame already offers stop at every reversible boundary and the guard is recorded
+   and reported.
+4. **Stop acceptance scope (11).** Should a plan-complete end with no stop decision count as an accepted offered stop?
+   `_stop_accept` counts it, `stop_coin` cannot (no trace, no gain). Recommendation: count per stop decision only,
+   in both, so the Beta and the κ₀ likelihood describe the same offers.
+5. **Bounded-trust clarifications (17).** What should a learner clarification's mass discount be? Recommendation: keep
+   the LCB a lower bound (cap at the posterior's certainty, read-time for stored rows), so a disagreeing clarification
+   is discounted at least as much as an agreeing one; a trust-weight discount stated outright is the alternative.
+6. **Confidence sequence (8).** May the AD23 pre-registration be amended to a data-free ρ? Recommendation: a fixed
+   discrete mixture over a ρ grid (time-uniform at every n, adapts to scale); record it as a new amendment made
+   after the reported results, as amendment A7's successor.
+7. **Surprise history (19).** Should past attempts' surprise rows be recomputed by the rebuild, or keep their recorded
+   values with only new attempts changing (the fix gated on each attempt's recorded tag)? Recommendation: recompute
+   (the evidence successor's whole-vault rebuild does it anyway; follow-ups already queued are kept by the gate
+   records replay restores), so the learned follow-up thresholds are fitted to one definition.
+8. **History report slopes (22c).** First-attempt split (as the comment says) or all scored rows (as the code does)?
+   Recommendation: first-attempt split, like the rest of that report.
+9. **Probe admission gate (22d).** Should the separation stage read the grader-composed rows? Recommendation: yes,
+   since every live use reads them; it changes only future admissions.
+
+## What could not be established here
+
+- Whether any vault has `learned_coupling` on (7, 9), how many registry misconceptions have discrimination rows
+  (15), how often generated checks have one-long-word or repeated-token keys (16), how often a guard crossing meets an
+  IH2 contest (10) or blueprints carry facilitating `any_of` components (14): each needs the owner's vaults, which
+  this stage does not open. The frequencies above are therefore stated as conditions, not counts.
+- Whether `DiagnosisSettings` reaches a compared identity (21): to be checked by the landing that retires the field.
+- The live size of 8 in the AD report itself: the simulation bounds the loss under a stylized range drift; the real
+  ranges' drift depends on how forecasts' confidence evolves in a vault.
