@@ -182,6 +182,26 @@ elif job["op"] == "ready":
     outcome = process_next_job(vault, repository, owner="ls1-child", clients=SimpleNamespace(author=ProbeAuthor()),
                                clock=clock)
     print(json.dumps(outcome is not None))
+elif job["op"] == "check_saved":
+    # Another process's lesson turn poses a check; the learner answers it and the grade fails, so the answer is saved.
+    from learnloop.teacher import checks as CK
+    from tests.teacher_fakes import TeacherFake, check_turn, clients
+
+    fake = TeacherFake([check_turn()])
+    S.take_turn(vault, repository, lesson_id=lesson_id, action="reply", payload={"text": "and?"},
+                clients=clients(fake), clock=clock)
+
+    def grader_down(*args, **kwargs):
+        raise RuntimeError("the grader is unavailable")
+
+    CK.grade_answer = grader_down
+    try:
+        S.take_turn(load_vault(Path(root)), repository, lesson_id=lesson_id, action="answer_check",
+                    payload={"answer": "det(A - tI) = 0", "thinking": "the characteristic polynomial", "tap": 4},
+                    clients=clients(fake), clock=clock)
+    except S.LessonError as failed:
+        assert failed.code == "grading_unavailable", failed.code
+    print(json.dumps(True))
 elif job["op"] == "close":
     from tests.teacher_fakes import TeacherFake, clients
 
@@ -279,6 +299,29 @@ def test_ls1_3_a_close_by_another_process_during_the_recap_is_not_closed_twice(t
     assert actions.count("close") == 1
     retention = [key for key, _item in commitments(lesson) if ":retention:" in key]
     assert retention == [f"lesson:{lesson.lesson_id}:retention:n1"]
+
+
+def test_ls1_3_an_answer_saved_by_another_process_during_the_recap_is_kept_unassessed(tmp_path):
+    """The close reads the open check from the ledger inside its transaction (UX-115's keeping included): a check posed
+    and answered (its grade failed) by another process while the recap is written is kept, unassessed, once."""
+
+    lesson = _Lesson(tmp_path, [{"message": "Shall we start?"}])
+    at = lesson.clock().now().isoformat()
+    saved: list[Any] = []
+    view = _stop_while(lesson, lambda: saved.append(_in_another_process("check_saved", lesson, at)))
+    assert saved == [True] and view["closed"]
+    with lesson.repository.connection() as connection:
+        turns = store.turns(connection, lesson.lesson_id)
+    kept = [t["payload"] for t in turns if t["action"] == "check_answer"]
+    assert len(kept) == 1, "the saved answer is not in the transcript"
+    assert kept[0]["answer"] == "det(A - tI) = 0" and kept[0]["assessed"] is False
+    # Kept with the reason the lesson closed with (the teacher's recap closes it).
+    assert [(kept[0]["unassessed_because"],)] == lesson.rows("SELECT close_reason FROM lessons WHERE id = ?",
+                                                              (lesson.lesson_id,))
+    assert [t["action"] for t in turns].count("close") == 1
+    assert lesson.rows("SELECT COUNT(*) FROM lesson_receipts WHERE lesson_id = ?", (lesson.lesson_id,)) == [(1,)]
+    assert lesson.rows("SELECT COUNT(*) FROM model_work_checkpoints WHERE purpose = ?", (S.SUBMISSION_PURPOSE,)) == [
+        (0,)]
 
 
 # -- LS1-4: the usage append never replaces the teacher's failure ------------------------------------------------------

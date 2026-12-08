@@ -56,7 +56,7 @@ import logging
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import ExitStack, contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields as dataclass_fields
 from pathlib import Path
 from typing import Any
 
@@ -2874,14 +2874,15 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
 
 
 def _reread_ledger(repository: Any, state: LessonState) -> None:
-    """Refresh ``state``'s recorded parts (the lesson row, its turns, checks, plans, partial receipts and what they
-    imply) from the ledger as it stands now, on the caller's connection (inside its transaction, the caller's own
-    writes included). What only this action holds in memory (its spend gate, open check or prediction) is kept."""
+    """Refresh every part of ``state`` that is rebuilt from the ledger (the lesson row, brief and book, turns, checks,
+    plans, partial receipts, the open check and prediction, forecasts, what landed or waits) from the ledger as it
+    stands now, on the caller's connection (inside its transaction, the caller's own writes included). Only the spend
+    gate is this action's alone, and kept: every other field mirrors rows this or another process wrote."""
 
     fresh = load_state(repository, state.lesson_id)
-    state.lesson, state.turns, state.checks, state.plans = fresh.lesson, fresh.turns, fresh.checks, fresh.plans
-    state.partials, state.minted, state.landed, state.forecasts = (fresh.partials, fresh.minted, fresh.landed,
-                                                                   fresh.forecasts)
+    for name in (f.name for f in dataclass_fields(LessonState)):
+        if name != "gate":
+            setattr(state, name, getattr(fresh, name))
 
 
 def _with_taught_again(state: LessonState, rows: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
