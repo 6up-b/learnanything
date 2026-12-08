@@ -141,6 +141,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_grader_channel_prior_knobs.py](../../../../../../tests/test_grader_channel_prior_knobs.py) — direct import
 - [tests/test_modelling_findings_evidence.py](../../../../../../tests/test_modelling_findings_evidence.py) — direct import
   - `test_17_an_adjudicated_lower_bound_never_exceeds_its_posteriors_certainty`
+  - `test_17_the_invariant_moves_no_certification_mass`
   - `test_c6_an_adjudications_certainty_discount_is_its_posteriors_certainty`
 - [tests/test_outcome_schema_ids.py](../../../../../../tests/test_outcome_schema_ids.py) — direct import
   - `test_each_bound_is_repeatable_for_its_own_seed`
