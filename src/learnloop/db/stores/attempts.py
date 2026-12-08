@@ -13,7 +13,6 @@ from typing import Any, Iterable, Mapping, Sequence
 from learnloop.db.stores.grade_curves import capture_grade_curve
 from learnloop.clock import Clock, SystemClock, parse_utc, utc_now_iso
 from learnloop.db.records import (
-    ItemParameterState,
     MasteryState,
     PracticeItemState,
     _decode_attempt,
@@ -1371,7 +1370,6 @@ class AttemptStoreMixin:
         quality_state: Mapping[str, Any] | None = None,
         ability_transition: Mapping[str, Any] | None = None,
         attempt_debug_payload: Mapping[str, Any] | None = None,
-        item_parameter_state: ItemParameterState | None = None,
         lifecycle_inputs: LifecycleInputs | None = None,
         mastery_seed_inputs: MasterySeedInputs | None = None,
     ) -> None:
@@ -1408,8 +1406,6 @@ class AttemptStoreMixin:
                 self._upsert_practice_item_quality_state(connection, quality_state)
             if ability_transition is not None:
                 self._upsert_ability_transition_event(connection, ability_transition)
-            if item_parameter_state is not None:
-                self._upsert_item_parameter_state_record(connection, item_parameter_state)
             if attempt_debug_payload is not None:
                 connection.execute(
                     """

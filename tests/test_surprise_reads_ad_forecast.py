@@ -114,8 +114,6 @@ def test_history_before_the_tag_falls_back_to_mastery_marked(tmp_path):
     paths = build_vault(tmp_path / "old", served=True, version=PROBE_ROUTER_ALGORITHM_VERSION)
     repository = Repository(paths.sqlite_path)
     assert _grade_receipts(repository) == {}
-    old = _surprise(repository)
-    assert all("prediction_source" not in row["dist"] for row in old.values())
     set_algorithm_version(paths, LABEL_RETIRED_ALGORITHM_VERSION)
     rebuild_all_derived_state(load_vault(paths.root), repository)
     rows = _surprise(repository)

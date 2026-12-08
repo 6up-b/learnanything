@@ -264,8 +264,7 @@ def test_the_floor_section_names_the_verdict_the_switches_set_off_and_the_label_
     below, at_head = json.loads(printed)
     assert below["floor"] == {
         "candidate": "mvp-0.84", "below": True,
-        "switches_off": ["facet_diagnostic.canonical_belief_fixes", "figures.prefetch.pressed_waits",
-                         "mastery.irt.difficulty_from_prior"],
+        "switches_off": ["facet_diagnostic.canonical_belief_fixes", "figures.prefetch.pressed_waits"],
         "label_config": [
             {"path": "mastery.irt.difficulty_from_prior", "value": False, "default": True, "differs": True},
             {"path": "mastery.irt.difficulty_prior_scale", "value": 2.5, "default": 2.5, "differs": False},
@@ -276,10 +275,9 @@ def test_the_floor_section_names_the_verdict_the_switches_set_off_and_the_label_
 
     assert vault_report.main([str(paths.root), str(head.root)]) == 0
     text = capsys.readouterr().out
-    assert ("  other kill switches set:\n    mastery.irt.difficulty_from_prior = false  (DIFFERS from the default true)\n"
+    assert ("  other kill switches set: none\n"
             "  floor mvp-0.84: below it: upgrade the vault before the floor moves\n"
-            "  floor switches set off: facet_diagnostic.canonical_belief_fixes, figures.prefetch.pressed_waits, "
-            "mastery.irt.difficulty_from_prior\n"
+            "  floor switches set off: facet_diagnostic.canonical_belief_fixes, figures.prefetch.pressed_waits\n"
             "  label config set:\n"
             "    mastery.irt.difficulty_from_prior = false  (DIFFERS from the default true)\n"
             "    mastery.irt.difficulty_prior_scale = 2.5  (equals the default 2.5)\n"
@@ -321,15 +319,15 @@ def test_the_floor_option_takes_only_a_tag(tmp_path, vault_report, capsys):
 
 def test_the_floor_tables_match_the_schema_and_the_switch_table(vault_report):
     from learnloop.config.kill_switches import TAGGED_SWITCHES, UNTAGGED_SWITCHES
-    from learnloop.config.schema import MasteryIRTConfig
+    from learnloop.config.retired import RETIRED_FIELDS
 
     from learnloop.algorithm_versions import OLDEST_SUPPORTED
 
     assert vault_report.CANDIDATE_FLOOR == OLDEST_SUPPORTED  # the default --floor is this checkout's floor
     switches = {switch.path for switch in (*TAGGED_SWITCHES, *UNTAGGED_SWITCHES)}
     assert set(vault_report.FLOOR_SWITCHES) <= switches
-    irt = MasteryIRTConfig()
+    retired = {retired.path[0]: retired.default for retired in RETIRED_FIELDS if retired.model == "MasteryIRTConfig"}
     for path, default in vault_report.LABEL_CONFIG:
         assert path.startswith("mastery.irt.")
         field = path.removeprefix("mastery.irt.")
-        assert getattr(irt, field) == default and type(getattr(irt, field)) is type(default), path
+        assert retired[field] == default and type(retired[field]) is type(default), path

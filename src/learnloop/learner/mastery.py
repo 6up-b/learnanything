@@ -20,18 +20,15 @@ from contextlib import nullcontext
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from math import copysign, exp, log, sqrt
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from learnloop.clock import parse_utc, utc_now_iso
 from learnloop.config import MasteryConfig
-from learnloop.algorithm_versions import label_retired, mastery_seed_on
-from learnloop.db.repositories import ItemParameterState, MasteryState
+from learnloop.algorithm_versions import mastery_seed_on
+from learnloop.db.repositories import MasteryState
 from learnloop.db.mastery_seed_inputs import BASIS_CAPTURED, MasterySeedInputs
 from learnloop.numeric import clamp
 from learnloop.attempts.evidence import attempt_evidence_mass
-
-if TYPE_CHECKING:  # pragma: no cover - typing only
-    from learnloop.vault.models import LearningObject, PracticeItem
 
 
 @dataclass(frozen=True)
@@ -831,110 +828,16 @@ def predicted_logit_variance(
     return min(prior.logit_variance + config.sigma2_drift * days_since, config.p_max)
 
 
-def item_irt_params(
-    item: "PracticeItem | None",
-    learning_object: "LearningObject | None",
-    config: MasteryConfig,
-    *,
-    algorithm_version: str | None,
-) -> tuple[float, float]:
-    """Resolve ``(a, b)`` from the **static** authored/LLM scalar (spec §4.3).
+def item_irt_params(config: MasteryConfig) -> tuple[float, float]:
+    """``(a, b)`` for any item: the configured discrimination and no item term (``b = 0``).
 
-    ``b`` falls back ``PracticeItem.difficulty`` -> ``LearningObject.difficulty_prior``
-    -> ``difficulty_default``. The FSRS ``practice_item_state.difficulty`` is never
-    consulted — only the static vault field.
+    The difficulty label is not read: mastery stopped reading it at its retirement (mvp-0.71,
+    ``docs/reviews/algorithm-mvp-0.71.md``), and the version floor passed that tag (ADR-019's second floor), so the
+    label branch, the dormant empirical-Bayes difficulty and their config are gone. ``b = 0`` is no value chosen for
+    any item; the priming offset a caller subtracts afterwards is a fact about the answer and stays. The FSRS
+    ``practice_item_state.difficulty`` is a different quantity and was never read here."""
 
-    From the label's retirement (``algorithm_version``, the vault's tag) the label is not read: the 2PL keeps
-    its learner term and has no item term (``b = 0``, which is no value chosen for any item); the priming offset a
-    caller subtracts afterwards is a fact about the answer and stays.
-    """
-
-    irt = config.irt
-    a = irt.discrimination_default
-    if label_retired(algorithm_version):
-        return a, 0.0
-    if not irt.difficulty_from_prior:
-        return a, irt.difficulty_default
-    scalar_difficulty = getattr(item, "difficulty", None) if item is not None else None
-    if scalar_difficulty is None and learning_object is not None:
-        scalar_difficulty = getattr(learning_object, "difficulty_prior", None)
-    if scalar_difficulty is None:
-        return a, irt.difficulty_default
-    b = irt.difficulty_prior_scale * (float(scalar_difficulty) - 0.5) * 2.0
-    return a, clamp(b, -irt.b_abs_max, irt.b_abs_max)
-
-
-def resolve_item_irt_params(
-    item: "PracticeItem | None",
-    learning_object: "LearningObject | None",
-    config: MasteryConfig,
-    item_state: "ItemParameterState | None" = None,
-    *,
-    algorithm_version: str | None,
-) -> tuple[float, float]:
-    """``(a, b)`` with the EB scalar/IRT posterior b when enabled, else authored.
-
-    ``item_state`` is an ItemParameterState (b_mean), never FSRS memory state
-    (difficulty). Without that posterior, the authored scalar fallback applies
-    even when EB is enabled; replay must not substitute today's posterior.
-    From the label's retirement neither is read: :func:`item_irt_params`.
-    """
-
-    a, authored_b = item_irt_params(item, learning_object, config, algorithm_version=algorithm_version)
-    irt = config.irt
-    if label_retired(algorithm_version) or not irt.eb_difficulty_enabled or item_state is None:
-        return a, authored_b
-    return a, clamp(item_state.b_mean, -irt.b_abs_max, irt.b_abs_max)
-
-
-def update_item_difficulty(
-    prior: "ItemParameterState | None",
-    *,
-    practice_item_id: str,
-    authored_b: float,
-    item_a: float,
-    learner_mu_posterior: float,
-    observation: MasteryObservation,
-    config: MasteryConfig,
-    algorithm_version: str,
-    updated_at: str,
-) -> "ItemParameterState":
-    """Alternating conditional EKF step on scalar/IRT item difficulty b.
-
-    Symmetric to the mu update but holding the learner's posterior mean fixed:
-    dp/db = -a*p(1-p), same reliability-gated measurement noise. Identifiability
-    at N=1 is handled by a strong prior (b_prior_variance), a slowed gain
-    (b_learning_rate_scale) and a per-attempt step clamp — b must drift only
-    when the evidence persistently contradicts the authored scalar difficulty.
-    """
-
-    irt = config.irt
-    b0 = prior.b_mean if prior is not None else authored_b
-    v0 = prior.b_var if prior is not None else irt.b_prior_variance
-    evidence_count = prior.evidence_count if prior is not None else 0
-
-    p_raw = sigmoid(item_a * (learner_mu_posterior - b0))
-    p = clamp(p_raw, irt.p_clip, 1.0 - irt.p_clip)
-    pq = p * (1.0 - p)
-    sensitivity_h = -item_a * pq  # success pushes b DOWN
-    weight = observation_weight(observation)
-    measurement_noise = config.base_observation_variance * pq / max(weight, 0.10)
-    innovation_variance = sensitivity_h * sensitivity_h * v0 + measurement_noise
-    gain = (v0 * sensitivity_h / innovation_variance) if innovation_variance > 0 else 0.0
-    gain *= irt.b_learning_rate_scale
-
-    y = observation.rubric_score / max(observation.max_points, 1)
-    step = clamp(gain * (y - p), -irt.b_max_step, irt.b_max_step)
-    b1 = clamp(b0 + step, -irt.b_abs_max, irt.b_abs_max)
-    v1 = max((1.0 - gain * sensitivity_h) * v0, irt.b_var_min)  # no drift: items don't change
-    return ItemParameterState(
-        practice_item_id=practice_item_id,
-        b_mean=b1,
-        b_var=v1,
-        evidence_count=evidence_count + 1,
-        algorithm_version=algorithm_version,
-        updated_at=updated_at,
-    )
+    return config.irt.discrimination_default, 0.0
 
 
 def irt_observation(

@@ -29,7 +29,6 @@ from learnloop.learner.mastery_seed import attempt_seed_capture
 from learnloop.db.attempt_order import attempt_order_for
 from learnloop.db.records import FacetUncertaintyState
 from learnloop.db.repositories import (
-    ItemParameterState,
     MasteryState,
     PracticeItemState,
     Repository,
@@ -81,8 +80,6 @@ from learnloop.learner.facet_diagnostics import (
     read_breadth,
     read_lo_coverage,
 )
-from learnloop.algorithm_versions import LESSON_WEIGHT_CURVE_VERSIONS
-from learnloop.db.stores.grade_curves import current_curve
 from learnloop.learner.lesson_weight import lesson_check_mass
 from learnloop.learner.mastery import (
     MasteryObservation,
@@ -92,8 +89,6 @@ from learnloop.learner.mastery import (
     item_irt_params,
     mastery_application_facts,
     seed_for_learning_object,
-    resolve_item_irt_params,
-    update_item_difficulty,
     update_mastery_traced,
 )
 from learnloop.db.connection import connect
@@ -151,7 +146,7 @@ from learnloop.attempts.surprise import SurpriseResult, compute_surprise
 from learnloop.adaptive_difficulty.surprise_forecast import (
     read_surprise_forecast, record_grade_forecast, validate_live_binding, with_grade_forecast,
 )
-from learnloop.algorithm_versions import forecast_scoring_fixed, label_retired, mastery_facts_recorded
+from learnloop.algorithm_versions import forecast_scoring_fixed, mastery_facts_recorded
 from learnloop.vault.hashes import practice_item_hash
 from learnloop.vault.models import LearningObject, LoadedVault, PracticeItem, Rubric
 
@@ -567,7 +562,6 @@ class AttemptPriorState:
     aggregate_facet_recall: dict[str, FacetRecallState | None]
     item_facet_recall: dict[str, FacetRecallState | None]
     facet_uncertainty: dict[str, FacetUncertaintyState | None]
-    item_parameter_state: ItemParameterState | None = None
     #: The seed ``mastery`` was built from when the learning object had no row yet (None when the row was read).
     mastery_seed: MasterySeed | None = None
 
@@ -607,7 +601,6 @@ class AttemptApplication:
     ability_transition: dict[str, Any]
     attempt_debug_payload: dict[str, object]
     result: AttemptResult
-    item_parameter_state: ItemParameterState | None = None
     #: held-grade-evidence: THE held predicate (``outcome_contract.
     #: grade_is_held``) evaluated in flight for the grade being applied. The
     #: attempt step's own readers (the certification cold probe, the probe
@@ -3777,7 +3770,6 @@ def _persist_attempt_application(
             quality_state=application.quality_state,
             ability_transition=application.ability_transition,
             attempt_debug_payload=application.attempt_debug_payload,
-            item_parameter_state=application.item_parameter_state,
         )
     else:
         repository.record_attempt_outcome(
@@ -3793,7 +3785,6 @@ def _persist_attempt_application(
             quality_state=application.quality_state,
             ability_transition=application.ability_transition,
             attempt_debug_payload=application.attempt_debug_payload,
-            item_parameter_state=application.item_parameter_state,
         )
 
 
@@ -4146,11 +4137,6 @@ def load_attempt_prior_state(
             facet: _recall(facet, practice_item_id) for facet in facet_ids
         },
         facet_uncertainty=attempt_uncertainty_priors(vault, repository, learning_object_id, facet_ids),
-        item_parameter_state=(
-            repository.item_parameter_state(practice_item_id)
-            if vault.config.mastery.irt.eb_difficulty_enabled and not label_retired(vault.config.algorithms.algorithm_version)
-            else None
-        ),
         mastery_seed=mastery_seed,
     )
 
@@ -4242,7 +4228,6 @@ class GradeReads:
     reference_status: str
     error_event_ids: list[str]
     grading_evidence: Any = None
-    recorded_curve: tuple[float, float] | None = None
     surprise_forecast: Any = None  # AD's forecast the surprise is scored against (None: mastery's own prediction)
 
 
@@ -4346,14 +4331,7 @@ def _compute_resolved_grade_application(
         for index in range(0 if scope.held else len(grade.error_attributions))
     ]
     grading_evidence = None if grade.evidence_rows else repository.fetch_grading_evidence(attempt_id)
-    recorded_curve = None
-    if replay and vault.config.algorithms.algorithm_version in LESSON_WEIGHT_CURVE_VERSIONS:
-        with repository.connection() as connection:
-            curve = current_curve(connection, attempt_id)
-        if curve.item_a is not None and curve.item_b is not None:
-            recorded_curve = (curve.item_a, curve.item_b)
     reads = GradeReads(
-        recorded_curve=recorded_curve,
         prior_state=prior_state,
         interpretation_variance=interpretation_variance,
         recorded_mass=recorded_mass,
@@ -4552,7 +4530,6 @@ class BeliefUpdate:
     posterior_mastery: MasteryState
     mastery_trace: MasteryObservationTrace | None
     mastery_variance_floor: float | None
-    next_item_parameters: ItemParameterState | None
     surprise: SurpriseResult
 
 
@@ -4714,7 +4691,6 @@ def grade_application(inputs: GradeInputs, scope: GradeScope, reads: GradeReads)
         ability_transition=ability_transition_event,
         attempt_debug_payload=debug_payload,
         result=result,
-        item_parameter_state=belief.next_item_parameters,
         grade_held=held,
         rubric=rubric,
         grade_contract_unrecorded=inputs.grade_contract_unrecorded,
@@ -4749,24 +4725,15 @@ def _grade_evidence(inputs: GradeInputs, scope: GradeScope, reads: GradeReads) -
     prior_state = reads.prior_state
     prior_mastery = prior_state.mastery
     grade_attributions, repair_suggestions, attribution_audit_events = _kept_attributions(inputs, scope)
-    # Mastery's replay applies a recorded curve only where the seam could differ from it: before the label's
-    # retirement. The curves' tag follows the retirement, so wherever curves are read the label-free seam rules here
-    # (it re-derives each epoch's pair with no item term); the lesson-weight fit reads the frozen pair itself.
-    if reads.recorded_curve is None or label_retired(config.algorithms.algorithm_version):
-        item_a, item_b = resolve_item_irt_params(
-            item, learning_object, config.mastery, prior_state.item_parameter_state,
-            algorithm_version=config.algorithms.algorithm_version,
-        )
-        if draft.primed:
-            # Source just re-read: the item is effectively easier. Shifting b (rather
-            # than dampening the observation weight) keeps the evidence asymmetric —
-            # a primed success barely moves mu, a primed failure moves it strongly.
-            # Prediction and surprise read the same shifted b, staying consistent.
-            item_b -= config.mastery.irt.priming_b_offset
-    else:
-        # Regenerating the posterior delta with a different curve corrupts the fit's recovered noise.
-        # The effective difficulty already includes any priming offset.
-        item_a, item_b = reads.recorded_curve
+    # The label-free seam (no item term) rules at every supported tag; a recorded curve, which the lesson-weight fit
+    # reads itself, never differs from it here, so replay re-derives each epoch's pair.
+    item_a, item_b = item_irt_params(config.mastery)
+    if draft.primed:
+        # Source just re-read: the item is effectively easier. Shifting b (rather
+        # than dampening the observation weight) keeps the evidence asymmetric —
+        # a primed success barely moves mu, a primed failure moves it strongly.
+        # Prediction and surprise read the same shifted b, staying consistent.
+        item_b -= config.mastery.irt.priming_b_offset
     expected_correctness, prediction_trace = predicted_correctness_from_prior(
         prior_state.aggregate_facet_recall,
         item,
@@ -5017,11 +4984,11 @@ def _kept_attributions(
 def _belief_update(
     inputs: GradeInputs, scope: GradeScope, prior_state: AttemptPriorState, evidence: GradeEvidence
 ) -> BeliefUpdate:
-    """The learning object's mastery after the observation (the EKF and the breadth floor), the item's fitted
-    difficulty, and the surprise the grade carries."""
+    """The learning object's mastery after the observation (the EKF and the breadth floor) and the surprise the grade
+    carries."""
 
-    item, learning_object, draft = inputs.item, inputs.learning_object, inputs.draft
-    config, now_iso = inputs.config, inputs.now_iso
+    item, draft = inputs.item, inputs.draft
+    config = inputs.config
     nothing_assessed, held = scope.nothing_assessed, scope.held
     prior_mastery = prior_state.mastery
     mastery_observation, item_a, item_b = evidence.observation, evidence.item_a, evidence.item_b
@@ -5050,27 +5017,6 @@ def _belief_update(
             config,
             covered_fraction=breadth_fraction,
         )
-    # Empirical-Bayes per-item difficulty: alternating conditional update on b
-    # using the learner's fresh posterior mean (dark unless eb_difficulty_enabled).
-    next_item_parameters: ItemParameterState | None = None
-    # Primed outcomes are conditioned on the source being fresh in working
-    # memory — they must not move the fitted *cold* difficulty. An attempt
-    # with nothing assessed observed nothing about it either.
-    retired = label_retired(config.algorithms.algorithm_version)
-    if config.mastery.irt.eb_difficulty_enabled and not retired and not draft.primed and not nothing_assessed:
-        _authored_a, authored_b = item_irt_params(item, learning_object, config.mastery,
-                                                  algorithm_version=config.algorithms.algorithm_version)
-        next_item_parameters = update_item_difficulty(
-            prior_state.item_parameter_state,
-            practice_item_id=item.id,
-            authored_b=authored_b,
-            item_a=item_a,
-            learner_mu_posterior=posterior_mastery.logit_mean,
-            observation=mastery_observation,
-            config=config.mastery,
-            algorithm_version=config.algorithms.algorithm_version,
-            updated_at=now_iso,
-        )
     surprise = compute_surprise(
         prior=prior_mastery,
         posterior=posterior_mastery,
@@ -5082,7 +5028,7 @@ def _belief_update(
         item_b=item_b,
         forecast=evidence.surprise_forecast,
         priming_offset=config.mastery.irt.priming_b_offset if draft.primed else 0.0,
-        record_source=retired, direct=forecast_scoring_fixed(config.algorithms.algorithm_version),
+        record_source=True, direct=forecast_scoring_fixed(config.algorithms.algorithm_version),
     )
     if held:
         # A held grade rests on mark-downs nobody located: it is no
@@ -5102,7 +5048,6 @@ def _belief_update(
         posterior_mastery=posterior_mastery,
         mastery_trace=mastery_trace,
         mastery_variance_floor=mastery_variance_floor,
-        next_item_parameters=next_item_parameters,
         surprise=surprise,
     )
 

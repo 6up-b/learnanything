@@ -790,7 +790,7 @@ def _placement_version(config_name: str) -> Callable[[], Any]:
     def compute() -> Any:
         from learnloop.placement.predictor import LiveMasteryPredictor
 
-        repository = SimpleNamespace(mastery_states=lambda: {}, item_parameter_states=lambda: {})
+        repository = SimpleNamespace(mastery_states=lambda: {})
         return LiveMasteryPredictor(SimpleNamespace(config=CONFIGS[config_name]()), repository).version_hash
     return compute
 

@@ -260,53 +260,31 @@ def test_an_unapplied_adjudication_before_the_upgrade_is_not_given_the_applied_e
     assert rows[(applied.attempt_id, "revision:0")][-1] == "reconstructed_at_upgrade"
 
 
+def _measured_difficulty_rows(repository, item_id: str) -> int:
+    """Rows of the retired empirical-Bayes difficulty for an item (the table stays until arc J drops it)."""
+
+    with repository.connection() as connection:
+        return connection.execute("SELECT COUNT(*) FROM item_parameter_state WHERE practice_item_id = ?",
+                                  (item_id,)).fetchone()[0]
+
+
 def test_measured_difficulty_stays_off_at_the_curves_tag_and_an_edit_moves_no_curve(tmp_path):
-    """L42-R13, superseded by the label's retirement (mvp-0.71): measured difficulty no longer runs, so nothing reseeds
-    it; an authored edit and a rebuild leave the next grade's captured curve as before."""
+    """L42-R13, superseded by the label's retirement (mvp-0.71) and since the second floor by the code's removal:
+    measured difficulty never runs (its key, still set here, is retired), so nothing reseeds it; an authored edit and a
+    rebuild leave the next grade's captured curve as before."""
 
     paths, repository = build_teacher_vault(tmp_path / "vault")
     set_config(paths.root, {("mastery", "irt", "eb_difficulty_enabled"): True})
     first = _cold(paths, repository, "pi_eig_2", T, points=4)
-    assert repository.item_parameter_state("pi_eig_2") is None
+    assert _measured_difficulty_rows(repository, "pi_eig_2") == 0
     vault = load_vault(paths.root)
     data = vault.practice_items["pi_eig_2"].model_dump(mode="json")
     data["difficulty"] = 0.93
     upsert_practice_item(paths.root, data)
     rebuild_all_derived_state(load_vault(paths.root), repository)
-    assert repository.item_parameter_state("pi_eig_2") is None
+    assert _measured_difficulty_rows(repository, "pi_eig_2") == 0
     second = _cold(paths, repository, "pi_eig_2", T + timedelta(days=1), points=4)
     with repository.connection() as connection:
         curves = [current_curve(connection, attempt.attempt_id) for attempt in (first, second)]
     assert (curves[0].item_a, curves[0].item_b) == (curves[1].item_a, curves[1].item_b)
 
-
-def test_a_copy_graded_with_the_label_freezes_the_label_free_curve_after_the_walk(tmp_path):
-    """L4-2 on the label's retirement: an owner's copy graded before mvp-0.71 walks through the retirement's
-    whole-vault rebuild first, so the freeze reads surprise rows re-derived without the label. The frozen pair is the
-    one mastery's replay applies at the curves' tag (no item term), never the label's."""
-
-    from learnloop.algorithm_versions import LABEL_RETIRED_ALGORITHM_VERSION, SUCCESSOR_CHAIN
-
-    before = SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(LABEL_RETIRED_ALGORITHM_VERSION) - 1]
-    paths, repository = build_teacher_vault(tmp_path / "vault", version=before)
-    data = load_vault(paths.root).practice_items["pi_eig_2"].model_dump(mode="json")
-    data["difficulty"] = 0.93  # a label the predecessor's mastery reads
-    upsert_practice_item(paths.root, data)
-    graded = _cold(paths, repository, "pi_eig_2", T, points=4)
-    primed = _cold(paths, repository, "pi_eig_2", T + timedelta(days=1), points=0, primed=True)
-    labelled = repository.latest_attempt_surprise(graded.attempt_id)["predicted_score_dist"]
-    assert labelled["b"] != 0.0
-    forget_captures(repository)
-    assert upgrades.upgrade(paths.root, to=TAG).upgraded
-    vault = load_vault(paths.root)
-    mastery = vault.config.mastery
-    with repository.connection() as connection:
-        curves = {attempt.attempt_id: current_curve(connection, attempt.attempt_id) for attempt in (graded, primed)}
-    assert {(c.provenance, c.algorithm_version) for c in curves.values()} == {
-        ("reconstructed_at_upgrade", LABEL_RETIRED_ALGORITHM_VERSION)}
-    assert (curves[graded.attempt_id].item_a, curves[graded.attempt_id].item_b) == (mastery.irt.discrimination_default, 0.0)
-    assert curves[primed.attempt_id].item_b == -mastery.irt.priming_b_offset
-    # What the curves' tag replays for those answers is that pair too.
-    for attempt_id, curve in curves.items():
-        dist = repository.latest_attempt_surprise(attempt_id)["predicted_score_dist"]
-        assert (dist["a"], dist["b"]) == (curve.item_a, curve.item_b)

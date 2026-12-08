@@ -8,25 +8,22 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from learnloop.algorithm_versions import LABEL_RETIRED_ALGORITHM_VERSION, PROBE_ROUTER_ALGORITHM_VERSION
+from learnloop.algorithm_versions import LABEL_RETIRED_ALGORITHM_VERSION
 from learnloop.config import EvidenceConfig, MasteryConfig, ProbeConfig
 from learnloop.daily_plan.lesson_suggestion import _predicted
 from learnloop.delayed_checks import predicted_item_success
 from learnloop.diagnosis.probes import resolve_item_irt
 from learnloop.learner import lesson_weight as LW
-from learnloop.learner.mastery import resolve_item_irt_params
+from learnloop.learner.mastery import item_irt_params
 from learnloop.scheduling.selection_rewards import item_demand_vector
 from learnloop.teacher import checks, delayed
 from learnloop.teacher.brief import lo_prediction
 
 
-#: The tag before the label's retirement: the literal values below are the predecessor's.
-BEFORE_RETIREMENT = PROBE_ROUTER_ALGORITHM_VERSION
-
-
-def _literal_inputs(scalar_difficulty, lo_scalar_difficulty, algorithm_version=BEFORE_RETIREMENT):
+#: The tag the literal values below were captured at (the label's retirement); later successors' own gates (open
+#: lessons' reservations, for one) would ask these stand-in objects for more than they offer.
+def _literal_inputs(scalar_difficulty, lo_scalar_difficulty, algorithm_version=LABEL_RETIRED_ALGORITHM_VERSION):
     mastery = MasteryConfig()
-    assert mastery.irt.eb_difficulty_enabled is False
     item = NS(id="pi", learning_object_id="lo", difficulty=scalar_difficulty,
               evidence_weights={"f": 1.0}, evidence_facets=["f"], retrieval_demand=0.7,
               transfer_distance=0.0, scaffold_level=0.0, surface_family=None, repair_targets=[])
@@ -38,90 +35,36 @@ def _literal_inputs(scalar_difficulty, lo_scalar_difficulty, algorithm_version=B
                learning_object_for_item=lambda _: lo, rubric_for_item=lambda _: None)
     state = NS(logit_mean=0.4, logit_variance=0.3, last_evidence_at="2026-11-01T00:00:00Z")
     repository = NS(mastery_state=lambda _: state,
-                    item_parameter_state=lambda _: NS(b_mean=-3.0),
                     practice_item_states=lambda: {"pi": NS(difficulty=9.0)})
     return vault, repository, item, lo
 
 
-# Captured from the unchanged callers at bcccfa2174 before routing edits.
-EXPECTED = [{'probe': (1.0, 1.5000000000000002),
-  'suggestion': 0.8577942484315435,
-  'demand': (1.0, 1.5000000000000002),
-  'brief': {'source': 'mastery_ekf',
-            'p': 0.8578,
-            'interval': [0.6956, 0.9514],
-            'words': "about 86% on a fresh question on your own (between 70% and 95%; LearnLoop's mastery "
-                     'model)',
-            'mu': 0.4,
-            'variance': 0.3,
-            'item_a': 1.0,
-            'item_b': -1.5,
-            'last_evidence_at': '2026-11-01T00:00:00Z'},
-  'cold_reference': {'item_id': 'pi', 'a': 1.0, 'b': 1.5000000000000002, 'days': 3.0, 'dated_by': 'legacy'},
-  'check': {'a': 1.0,
-            'b': 1.5000000000000002,
-            'learned': 0.5,
-            'applied': 0.9999938558253978,
-            'pool': {'family': 'family',
-                     'lambda': 0.18065079365079373,
-                     'p_b': 0.65,
-                     'p_a': 0.2822500859661234,
-                     'target': 0.34868439980135435,
-                     'reference': {}}},
-  'delayed': 0.26106893902450123,
-  'seam': (1.0, 1.5000000000000002)},
- {'probe': (1.0, -1.5),
-  'suggestion': 0.8577942484315435,
-  'demand': (1.0, -1.5),
-  'brief': {'source': 'mastery_ekf',
-            'p': 0.8578,
-            'interval': [0.6956, 0.9514],
-            'words': "about 86% on a fresh question on your own (between 70% and 95%; LearnLoop's mastery "
-                     'model)',
-            'mu': 0.4,
-            'variance': 0.3,
-            'item_a': 1.0,
-            'item_b': -1.5,
-            'last_evidence_at': '2026-11-01T00:00:00Z'},
-  'cold_reference': {'item_id': 'pi', 'a': 1.0, 'b': -1.5, 'days': 3.0, 'dated_by': 'legacy'},
-  'check': {'a': 1.0,
-            'b': -1.5,
-            'learned': 0.5,
-            'applied': 6.144174602214718e-06,
-            'pool': {'family': 'family',
-                     'lambda': 0.18065079365079373,
-                     'p_b': 0.65,
-                     'p_a': 0.8598870147006229,
-                     'target': 0.8219707589179596,
-                     'reference': {}}},
-  'delayed': 0.8577942484315435,
-  'seam': (1.0, -1.5)},
- {'probe': (1.0, 0.0),
-  'suggestion': 0.5934713636269644,
-  'demand': (1.0, 0.0),
-  'brief': {'source': 'mastery_ekf',
-            'p': 0.5935,
-            'interval': [0.3377, 0.8136],
-            'words': "about 59% on a fresh question on your own (between 34% and 81%; LearnLoop's mastery "
-                     'model)',
-            'mu': 0.4,
-            'variance': 0.3,
-            'item_a': 1.0,
-            'item_b': 0.0,
-            'last_evidence_at': '2026-11-01T00:00:00Z'},
-  'cold_reference': {'item_id': 'pi', 'a': 1.0, 'b': 0.0, 'days': 3.0, 'dated_by': 'legacy'},
-  'check': {'a': 1.0,
-            'b': 0.0,
-            'learned': 0.5,
-            'applied': 0.7996425075277717,
-            'pool': {'family': 'family',
-                     'lambda': 0.18065079365079373,
-                     'p_b': 0.65,
-                     'p_a': 0.6071010703748768,
-                     'target': 0.6148507960584249,
-                     'reference': {}}},
-  'delayed': 0.5934713636269644,
-  'seam': (1.0, 0.0)}]
+# Captured from the unchanged callers at bcccfa2174 before routing edits: an unlabelled item, no LO prior.
+EXPECTED = {'probe': (1.0, 0.0),
+ 'suggestion': 0.5934713636269644,
+ 'demand': (1.0, 0.0),
+ 'brief': {'source': 'mastery_ekf',
+           'p': 0.5935,
+           'interval': [0.3377, 0.8136],
+           'words': "about 59% on a fresh question on your own (between 34% and 81%; LearnLoop's mastery model)",
+           'mu': 0.4,
+           'variance': 0.3,
+           'item_a': 1.0,
+           'item_b': 0.0,
+           'last_evidence_at': '2026-11-01T00:00:00Z'},
+ 'cold_reference': {'item_id': 'pi', 'a': 1.0, 'b': 0.0, 'days': 3.0, 'dated_by': 'legacy'},
+ 'check': {'a': 1.0,
+           'b': 0.0,
+           'learned': 0.5,
+           'applied': 0.7996425075277717,
+           'pool': {'family': 'family',
+                    'lambda': 0.18065079365079373,
+                    'p_b': 0.65,
+                    'p_a': 0.6071010703748768,
+                    'target': 0.6148507960584249,
+                    'reference': {}}},
+ 'delayed': 0.5934713636269644,
+ 'seam': (1.0, 0.0)}
 
 
 def _caller_values(monkeypatch, vault, repository, item, lo) -> dict:
@@ -148,29 +91,19 @@ def _caller_values(monkeypatch, vault, repository, item, lo) -> dict:
         "check": {"a": mass["sensitivity"]["item_a"], "b": mass["sensitivity"]["item_b"],
                   "learned": mass["mass_learned"], "applied": mass["mass_applied"], "pool": mass["pool"]},
         "delayed": predicted_item_success(vault, repository, item),
-        "seam": resolve_item_irt_params(item, lo, vault.config.mastery, repository.item_parameter_state("pi"),
-                                        algorithm_version=vault.config.algorithms.algorithm_version),
+        "seam": item_irt_params(vault.config.mastery),
     }
 
 
 @pytest.mark.parametrize("case", range(3), ids=["item_scalar", "lo_scalar", "default"])
-@pytest.mark.parametrize("caller", tuple(EXPECTED[0]))
-def test_switch_off_literal_caller_values(monkeypatch, case, caller):
+@pytest.mark.parametrize("caller", tuple(EXPECTED))
+def test_every_caller_reads_no_label(monkeypatch, case, caller):
+    """The label is read by no caller: an item label, an LO prior or neither give the same no-label values, the ones
+    the predecessor gave an unlabelled item (captured below). Since the second floor the seam has no label branch."""
+
     scalar_difficulty, lo_scalar_difficulty = [(0.8, 0.2), (None, 0.2), (None, None)][case]
     vault, repository, item, lo = _literal_inputs(scalar_difficulty, lo_scalar_difficulty)
-    assert _caller_values(monkeypatch, vault, repository, item, lo)[caller] == EXPECTED[case][caller]
-
-
-@pytest.mark.parametrize("case", range(3), ids=["item_scalar", "lo_scalar", "default"])
-@pytest.mark.parametrize("caller", tuple(EXPECTED[0]))
-def test_from_the_label_retirement_every_caller_reads_no_label(monkeypatch, case, caller):
-    """At the retirement's tag the label (and the empirical-Bayes posterior the repository offers, b = -3) is read
-    by no caller: every case gives the predecessor's no-label values exactly."""
-
-    scalar_difficulty, lo_scalar_difficulty = [(0.8, 0.2), (None, 0.2), (None, None)][case]
-    vault, repository, item, lo = _literal_inputs(scalar_difficulty, lo_scalar_difficulty,
-                                                  algorithm_version=LABEL_RETIRED_ALGORITHM_VERSION)
-    assert _caller_values(monkeypatch, vault, repository, item, lo)[caller] == EXPECTED[2][caller]
+    assert _caller_values(monkeypatch, vault, repository, item, lo)[caller] == EXPECTED[caller]
 
 
 def test_the_terminal_practice_line_shows_no_difficulty_scalar():
@@ -193,12 +126,6 @@ REPOSITORY = Path(__file__).resolve().parents[1]
 # state.difficulty must fail even when the number of reads stays the same.
 # Each entry is audited, not a claim that a source scan can infer Python types.
 AUDITED_READERS = {
-    'src/learnloop/adaptive_difficulty/forecasters.py': (
-        'scalar/IRT: incumbent features, omitting LLM-estimated labels',
-        {
-            '_features: resolve_item_irt_params(None if llm_estimate else item, None, vault.config.mastery, algorithm_version=vault.config.algorithms.algorithm_version)': 1,
-        },
-    ),
     'src/learnloop/adaptive_difficulty/replay.py': (
         'scalar: reconstruct z_llm for historical AD events, below the AD label retirement only',
         {
@@ -218,11 +145,9 @@ AUDITED_READERS = {
     'src/learnloop/attempts/attempts.py': (
         'separate: scalar/IRT mastery (the EB prior starts at its b); FSRS review, summary and state conversion',
         {
-            '_belief_update: item_irt_params(item, learning_object, config.mastery, algorithm_version=config.algorithms.algorithm_version)': 1,
             "_fsrs_review_summary: 'difficulty'": 3,
             "_fsrs_review_summary: getattr(next_memory, 'difficulty', None)": 1,
             "_fsrs_review_summary: getattr(previous_state, 'difficulty', None)": 1,
-            '_grade_evidence: resolve_item_irt_params(item, learning_object, config.mastery, prior_state.item_parameter_state, algorithm_version=config.algorithms.algorithm_version)': 1,
             '_memory_state: state.difficulty': 2,
             'grade_application: next_memory.difficulty': 1,
         },
@@ -249,12 +174,6 @@ AUDITED_READERS = {
             '_apply_reject_side_effect: state.difficulty': 1,
         },
     ),
-    'src/learnloop/daily_plan/lesson_suggestion.py': (
-        'scalar/IRT: LO prediction, no item posterior',
-        {
-            '_predicted: resolve_item_irt_params(None, learning_object, vault.config.mastery, algorithm_version=vault.config.algorithms.algorithm_version)': 1,
-        },
-    ),
     'src/learnloop/daily_plan/objective_inputs.py': (
         'FSRS: read practiced items for the topic memory summary',
         {
@@ -276,18 +195,6 @@ AUDITED_READERS = {
             '_upsert_practice_item_state_record: state.difficulty': 1,
         },
     ),
-    'src/learnloop/delayed_checks.py': (
-        'scalar/IRT: item prediction with the EB item-parameter posterior',
-        {
-            'predicted_item_success: resolve_item_irt_params(item, learning_object, vault.config.mastery, None if label_retired(version) else repository.item_parameter_state(item.id), algorithm_version=version)': 1,
-        },
-    ),
-    'src/learnloop/diagnosis/probes.py': (
-        'scalar/IRT: probe response curve, no item posterior',
-        {
-            'resolve_item_irt: resolve_item_irt_params(item, learning_object, vault.config.mastery, algorithm_version=vault.config.algorithms.algorithm_version)': 1,
-        },
-    ),
     'src/learnloop/field/item_content.py': (
         'metadata: solver-panel feature coverage report',
         {
@@ -298,7 +205,6 @@ AUDITED_READERS = {
         'scalar/IRT: historical features and uncertainty flag, omitting LLM-estimated labels',
         {
             '_load: item.difficulty': 1,
-            '_load: resolve_item_irt_params(None if llm_estimate else item, None, vault.config.mastery, algorithm_version=vault.config.algorithms.algorithm_version)': 1,
         },
     ),
     'src/learnloop/field/probability_states.py': (
@@ -331,29 +237,6 @@ AUDITED_READERS = {
             '_difficulty_stratum: item.difficulty': 1,
         },
     ),
-    'src/learnloop/learner/lesson_weight.py': (
-        'scalar/IRT: current-content reconstruction; retain L4-2 until recorded inputs exist',
-        {
-            '_outcome_item_params: item_irt_params(item, learning_object, mastery_config, algorithm_version=vault.config.algorithms.algorithm_version)': 1,
-            'recorded_trajectory: item_irt_params(item, vault.learning_objects.get(lo), mastery_config, algorithm_version=vault.config.algorithms.algorithm_version)': 1,
-        },
-    ),
-    'src/learnloop/learner/mastery.py': (
-        'scalar/IRT: static label-to-b map and EB seam; never FSRS D',
-        {
-            "item_irt_params: 'difficulty'": 1,
-            "item_irt_params: 'difficulty_prior'": 1,
-            "item_irt_params: getattr(item, 'difficulty', None)": 1,
-            "item_irt_params: getattr(learning_object, 'difficulty_prior', None)": 1,
-            'resolve_item_irt_params: item_irt_params(item, learning_object, config, algorithm_version=algorithm_version)': 1,
-        },
-    ),
-    'src/learnloop/placement/predictor.py': (
-        'scalar/IRT: resolve placement item parameters, including EB state',
-        {
-            '_item: resolve_item_irt_params(practice_item, learning_object, self._vault.config.mastery, self._item_params.get(item), algorithm_version=self._vault.config.algorithms.algorithm_version)': 1,
-        },
-    ),
     'src/learnloop/router_objective/decision_state.py': (
         'FSRS: item memory projection in the decision receipt',
         {
@@ -381,18 +264,6 @@ AUDITED_READERS = {
             'apply_review: previous.difficulty': 1,
         },
     ),
-    'src/learnloop/scheduling/scheduler.py': (
-        'scalar/IRT: information prediction with authored fallback',
-        {
-            '_practice_information: resolve_item_irt_params(item, learning_object, config.mastery, algorithm_version=config.algorithms.algorithm_version)': 1,
-        },
-    ),
-    'src/learnloop/scheduling/selection_rewards.py': (
-        'scalar/IRT: demand vector, no item posterior',
-        {
-            'item_demand_vector: resolve_item_irt_params(item, learning_object, vault.config.mastery, algorithm_version=vault.config.algorithms.algorithm_version)': 1,
-        },
-    ),
     'src/learnloop/substrate/card_lineage.py': (
         'separate: scalar contract edit axis; FSRS card projection from review memory',
         {
@@ -410,19 +281,6 @@ AUDITED_READERS = {
         'FSRS: named projection fields compared by the generic shadow reader',
         {
             "<module>: 'difficulty'": 2,
-        },
-    ),
-    'src/learnloop/teacher/brief.py': (
-        'scalar/IRT: LO success prediction and interval, no item posterior',
-        {
-            'lo_prediction: resolve_item_irt_params(None, learning_object, vault.config.mastery, algorithm_version=vault.config.algorithms.algorithm_version)': 1,
-        },
-    ),
-    'src/learnloop/teacher/checks.py': (
-        'scalar/IRT: retention reference and check sensitivity, no item posterior',
-        {
-            'check_mass: resolve_item_irt_params(item, learning_object, vault.config.mastery, algorithm_version=vault.config.algorithms.algorithm_version)': 1,
-            'cold_reference: resolve_item_irt_params(found, vault.learning_objects.get(learning_object_id), vault.config.mastery, algorithm_version=vault.config.algorithms.algorithm_version)': 1,
         },
     ),
     'src/learnloop/vault/hashes.py': (
@@ -466,9 +324,6 @@ def _reads(source: str) -> Counter[str]:
                 read = isinstance(node.args[0], ast.Constant) and node.args[0].value in {'difficulty', 'difficulty_prior'}
         if isinstance(node, ast.Constant) and isinstance(node.value, str):
             read = node.value in {'difficulty', 'difficulty_prior'} or bool(re.search(r"^\s*SELECT\b[\s\S]*\b(?:difficulty|difficulty_prior)\b", node.value, re.I))
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
-            if node.func.id in {'item_irt_params', 'resolve_item_irt_params'}:
-                read = True
         if read:
             parent = parents.get(node)
             while parent is not None and not isinstance(parent, (ast.FunctionDef, ast.AsyncFunctionDef)):

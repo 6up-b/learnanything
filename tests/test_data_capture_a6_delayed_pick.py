@@ -1,8 +1,8 @@
 """Data capture A6: the teacher's delayed-check picker reads each item's own prediction.
 
-``lo_prediction`` asks ``item_irt_params(None, ...)``, so every item of an LO gets the same prediction and
-the smallest id wins. From mvp-0.44 the prediction is the item's own (the one IRT seam
-``resolve_item_irt_params``), and an exact tie is a uniform draw with probability 1/n, on the receipt (its
+``lo_prediction`` asked the IRT seam without the item, so every item of an LO got the same prediction and
+the smallest id won. From mvp-0.44 the prediction is the item's own (the one IRT seam, ``item_irt_params``,
+label-free since mvp-0.71), and an exact tie is a uniform draw with probability 1/n, on the receipt (its
 switch went once every vault was past the tag).
 """
 
@@ -24,7 +24,6 @@ from learnloop.algorithm_versions import (
 )
 from learnloop import delayed_checks as DC
 from learnloop.clock import FrozenClock, parse_utc
-from learnloop.teacher import brief as B
 from learnloop.teacher import delayed as D
 from learnloop.vault.loader import load_vault
 from learnloop.vault.yaml_io import write_yaml
@@ -41,8 +40,9 @@ def _with_difficulties(paths, **difficulties):
         write_yaml(paths.practice_item_path("linear-algebra", item_id), payload)
 
 
-# The pick's per-item predictions come from the items' labels; from the difficulty label's retirement mastery reads
-# none, so these tests run at the newest tag before it (the retirement's own case is the last test).
+# These tests run at the newest tag before the difficulty label's retirement (their vaults still carry labels); the
+# per-item predictions the labels gave are gone with the label's code (the second floor), so what the pick does with
+# items that tie is the retirement's case (``test_from_the_label_retirement_an_los_items_tie_and_the_pick_draws``).
 LABEL_READ_VERSION = PROBE_ROUTER_ALGORITHM_VERSION
 
 
@@ -54,33 +54,6 @@ def _vault(tmp_path, *, version=LABEL_READ_VERSION, config="", **difficulties):
 
 def _candidates(vault, ids):
     return [vault.practice_items[item_id] for item_id in ids]
-
-
-def test_the_same_lo_has_a_different_prediction_per_item(tmp_path):
-    _paths, repository, vault = _vault(tmp_path, pi_a=0.1, pi_b=0.9)
-    easy = DC.predicted_item_success(vault, repository, vault.practice_items["pi_a"])
-    hard = DC.predicted_item_success(vault, repository, vault.practice_items["pi_b"])
-    assert easy > hard
-    # The brief's LO prediction stays what it was: the LO's own, one number.
-    assert B.lo_prediction(vault, repository, "lo_eigen")["p"] not in (round(easy, 4), round(hard, 4))
-
-
-def test_the_pick_is_the_item_nearest_the_band_not_the_smallest_id(tmp_path):
-    """Reproduced first: below the tag every item gets one prediction, so pi_a wins whatever its pitch."""
-
-    _paths, repository, vault = _vault(tmp_path, pi_a=0.99, pi_b=0.99, pi_mid=0.5)
-    items = _candidates(vault, ["pi_a", "pi_b", "pi_mid"])
-    predictions = {item.id: DC.predicted_item_success(vault, repository, item) for item in items}
-    band = vault.config.adaptive_difficulty.practice_band
-    middle = (band[0] + band[1]) / 2.0
-    nearest = min(predictions, key=lambda item_id: abs(predictions[item_id] - middle))
-    assert predictions["pi_a"] != predictions["pi_mid"]
-    item, receipt = D.pick_with_receipt(vault, repository, items, seed_key="k")
-    assert item.id == nearest
-    assert receipt["tied"] == [nearest] and receipt["n"] == 1 and receipt["propensity"] == 1.0
-    assert receipt["draw"] is None
-    assert {row["item_id"] for row in receipt["considered"]} == {"pi_a", "pi_b", "pi_mid"}
-    assert receipt["version"] == D.PICK_VERSION and receipt["predictor"] == "mastery_ekf_item"
 
 
 def test_an_exact_tie_is_a_logged_uniform_draw_with_probability_one_over_n(tmp_path):
@@ -97,14 +70,6 @@ def test_an_exact_tie_is_a_logged_uniform_draw_with_probability_one_over_n(tmp_p
     counts = Counter(D.pick_with_receipt(vault, repository, items, seed_key=f"lesson:{i}")[0].id for i in range(300))
     assert set(counts) == {"pi_a", "pi_b", "pi_c"}
     assert min(counts.values()) > 60
-
-
-def test_a_near_tie_is_no_tie(tmp_path):
-    """Exact ties only: two pitches a hair apart keep the nearer, whatever their display rounds to."""
-
-    _paths, repository, vault = _vault(tmp_path, pi_a=0.5, pi_b=0.50001)
-    _item_chosen, receipt = D.pick_with_receipt(vault, repository, _candidates(vault, ["pi_a", "pi_b"]), seed_key="k")
-    assert receipt["n"] == 1 and receipt["draw"] is None
 
 
 def test_commit_checks_carry_the_delayed_check_receipt_fields(tmp_path):

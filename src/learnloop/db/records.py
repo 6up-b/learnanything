@@ -99,18 +99,6 @@ class MasteryState:
 
 
 @dataclass(frozen=True)
-class ItemParameterState:
-    """Per-item empirical-Bayes difficulty posterior (b in the 2PL link)."""
-
-    practice_item_id: str
-    b_mean: float
-    b_var: float
-    evidence_count: int
-    algorithm_version: str
-    updated_at: str
-
-
-@dataclass(frozen=True)
 class ProbeStateRecord:
     learning_object_id: str
     status: str

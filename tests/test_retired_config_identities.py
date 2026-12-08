@@ -86,15 +86,19 @@ BASE_FACET_IDENTITY_DUMP = {
 }
 #: Recorded at 88607cb3fe: ``LiveMasteryPredictor(...).version_hash`` and ``create_predictor(name,
 #: config=config.mastery).version_hash`` (no mastery states, no item parameters).
+#: ``live_mastery`` is the label-free placement predictor's (it names its missing item term): since the second version
+#: floor the code has no other, and these are the bytes every vault at a tag from the label's retirement computed for
+#: these configs before (main's code at the head tag gives the same). The values recorded at 88607cb3fe
+#: (``cf2f953e…``, ``10730014…``) named the label-reading predictor that a config below the retirement took.
 BASE_VERSION_HASHES = {
     "default": {
-        "live_mastery": "cf2f953ebde8596e5f0b90b0c836d8740ad55e0701a01f7d0fd45c498431479f",
+        "live_mastery": "1cccd5967ef87c5111ee43cdecc3026243d7cbf64630d758ac5bdec8d53b5303",
         "lo_general": "6ebe01dffc5633e41eaae22fb2e93c7640782ab53d4e4258d49a213f626b3c48",
         "mastery_ekf": "257294998cc4abcaaeceef883bcf550f02171523baefe0ea8cea56e698e0bb35",
         "lo_general+composite": "fb014a375436e38b9ce93f671f2cf8dd838476b83f4fcc2ed5315fea01a9c7f1",
     },
     "legacy": {
-        "live_mastery": "107300143852038d2579e92f3b33f55738c4eb0fe66361dbbd89bebb8e28ce3f",
+        "live_mastery": "3c152868ba0f0f495cf69007ed4800eb224d75946caefdcdd287cdc9b58af304",
         "lo_general": "4405086b93e548c3f8498c240a5f9e5038362cad1558692479b05bd890e7ad90",
         "mastery_ekf": "ebc2f528ee012224305742089ebd0d35dfb8cc836e185012bba2c7c7521646b7",
         "lo_general+composite": "f30ae1c4207bbaaf743ee6cb0c808fc6a36930eab52a8a7e3fdc123812012cc4",
@@ -264,7 +268,7 @@ def test_an_append_run_completed_before_arc_c_is_reused_for_the_same_request(tmp
 def test_predictor_version_hashes_are_the_ones_recorded_before_arc_c(tmp_path, case):
     config = _configs(tmp_path)[case]
     expected = BASE_VERSION_HASHES[case]
-    repository = SimpleNamespace(mastery_states=lambda: {}, item_parameter_states=lambda: {})
+    repository = SimpleNamespace(mastery_states=lambda: {})
     assert LiveMasteryPredictor(SimpleNamespace(config=config), repository).version_hash == expected["live_mastery"]
     for name in ("lo_general", "mastery_ekf", "lo_general+composite"):
         assert create_predictor(name, config=config.mastery).version_hash == expected[name], name
@@ -316,6 +320,11 @@ def _pre_arc_c_shape(dump: dict) -> dict:
     shaped["adaptive_difficulty"]["priors"] = "ad_priors_v1"
     shaped["practice_generation"] = {"practice_success_band": [0.7, 0.85], "probe_success_band": [0.45, 0.55],
                                      "difficulty_floor": 0.15, "min_band_width": 0.1}
+    # The difficulty label's mastery config and the empirical-Bayes difficulty, retired at the second floor (F2), at
+    # their defaults.
+    shaped["mastery"]["irt"].update(difficulty_default=0.0, difficulty_from_prior=True, difficulty_prior_scale=2.5,
+                                    b_abs_max=4.0, eb_difficulty_enabled=False, b_prior_variance=0.25,
+                                    b_learning_rate_scale=0.2, b_max_step=0.25, b_var_min=0.01)
     return shaped
 
 
@@ -407,18 +416,20 @@ source = "parametric"
 
 #: Recorded at ``b4c8fbad98`` (the switches all present) from a ``git archive`` extract on the same inputs:
 #: ``content_key(identity_dump(config))``, the sha256 of ``identity_dump(config.mastery)`` (C1's section), and the
-#: two predictor version hashes that dump the mastery section.
+#: two predictor version hashes that dump the mastery section. ``live_mastery`` is the label-free predictor's, as in
+#: :data:`BASE_VERSION_HASHES` (main's code at the head tag gives these bytes; ``cf2f953e…`` and ``30ece97b…`` were
+#: the label-reading predictor's, which these tagless configs took before the second floor).
 SWITCHES_BASE_IDENTITIES = {
     "default": {
         "config": "31b289ba4099f83919ec2226a9349e8457d20b8d8b18ecce318cd6cc0057771c",
         "mastery": "3b21afb8e641f0b1970adc413ec64320ebcdfd2bfdfa432db91118ef3b3c8239",
-        "live_mastery": "cf2f953ebde8596e5f0b90b0c836d8740ad55e0701a01f7d0fd45c498431479f",
+        "live_mastery": "1cccd5967ef87c5111ee43cdecc3026243d7cbf64630d758ac5bdec8d53b5303",
         "lo_general": "6ebe01dffc5633e41eaae22fb2e93c7640782ab53d4e4258d49a213f626b3c48",
     },
     "switched": {
         "config": "1f18b851de9635a025cb9adb50726302ffe7e605cc0b6432195125e60aed3162",
         "mastery": "df3572352b5d0f68c3ed12007910a56ebd5b40de248bd7fe9a063573a0cd280e",
-        "live_mastery": "30ece97b76db29523d151958e3929b024ac871ab6844636fc7cb4878ec8fcfa5",
+        "live_mastery": "7038103f3caecf43d8a1ce51df148079df0318901f0c4fd2f6d99c0cac4e4f10",
         "lo_general": "6ebe01dffc5633e41eaae22fb2e93c7640782ab53d4e4258d49a213f626b3c48",
     },
 }
@@ -455,7 +466,7 @@ def test_a_config_setting_the_removed_switches_keeps_every_identity(tmp_path, ca
     path.write_text(SWITCHES_TOML, encoding="utf-8")
     config = LearnLoopConfig() if case == "default" else load_config(path, load_environment=False)
     expected = SWITCHES_BASE_IDENTITIES[case]
-    repository = SimpleNamespace(mastery_states=lambda: {}, item_parameter_states=lambda: {})
+    repository = SimpleNamespace(mastery_states=lambda: {})
     assert content_key(_without_additions_since_switches_base(identity_dump(config))) == expected["config"]
     assert _sha256(identity_dump(config.mastery)) == expected["mastery"]
     assert LiveMasteryPredictor(SimpleNamespace(config=config), repository).version_hash == expected["live_mastery"]

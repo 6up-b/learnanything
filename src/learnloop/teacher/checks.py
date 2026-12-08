@@ -135,7 +135,7 @@ def cold_reference(vault: Any, repository: Any, learning_object_id: str, *, less
     (``delayed.retention_picks``): the allocation keeps them, as the next commitment will."""
 
     from learnloop.algorithm_versions import delayed_generated_on, retention_forecast_shares_allocation
-    from learnloop.learner.mastery import resolve_item_irt_params
+    from learnloop.learner.mastery import item_irt_params
     from learnloop.learner_protection import withheld_items
     from learnloop.teacher import delayed as D
 
@@ -170,8 +170,7 @@ def cold_reference(vault: Any, repository: Any, learning_object_id: str, *, less
         if taken is not None and taken["source"] == GENERATED:
             found, pick = None, None
     draw = taken
-    a, b = resolve_item_irt_params(found, vault.learning_objects.get(learning_object_id), vault.config.mastery,
-                                   algorithm_version=vault.config.algorithms.algorithm_version)
+    a, b = item_irt_params(vault.config.mastery)
     days, basis = D.due_days(vault, repository, purpose="retention", lesson_item_ids=list(lesson_item_ids))
     return {"item_id": found.id if found is not None else None, "a": float(a), "b": float(b),
             "days": float(days), "dated_by": basis, **({"pick": pick} if pick is not None and found is not None else {}),
@@ -186,7 +185,7 @@ def check_mass(vault: Any, repository: Any, *, learning_object_id: str, tap: int
     pool's ``p_A`` and its inversion are both computed for it, never for the check's own item."""
 
     from learnloop.attempts.evidence import attempt_evidence_mass
-    from learnloop.learner.mastery import resolve_item_irt_params
+    from learnloop.learner.mastery import item_irt_params
 
     fixed = float(attempt_evidence_mass(CHECK_ATTEMPT_TYPE, vault.config.evidence))
     frozen = vault.config.algorithms.algorithm_version in LESSON_WEIGHT_CURVE_VERSIONS
@@ -196,9 +195,7 @@ def check_mass(vault: Any, repository: Any, *, learning_object_id: str, tap: int
     band = tuple(getattr(vault.config.adaptive_difficulty, "practice_band", (0.70, 0.80)))
     z_p = LW.prediction_term(prediction.get("p"), band)
     learned = state.learned_mass(learning_object_id, z_c, z_p)
-    learning_object = vault.learning_objects.get(learning_object_id)
-    a, b = resolve_item_irt_params(item, learning_object, vault.config.mastery,
-                                   algorithm_version=vault.config.algorithms.algorithm_version)
+    a, b = item_irt_params(vault.config.mastery)
     state_row = repository.mastery_state(learning_object_id)
     if state_row is not None:
         mu, var, last = float(state_row.logit_mean), float(state_row.logit_variance), state_row.last_evidence_at

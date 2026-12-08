@@ -15,7 +15,7 @@ from scipy.stats import t as student_t
 
 from learnloop.adaptive_difficulty import model as M
 from learnloop.config import MasteryConfig
-from learnloop.learner.mastery import MasteryObservation, initial_mastery_state, update_mastery
+from learnloop.learner.mastery import MasteryObservation, initial_mastery_state, item_irt_params, update_mastery
 from learnloop.sim import ad_memory_synthetic as S
 
 
@@ -47,13 +47,13 @@ def baseline_predictions(data: S.Dataset) -> dict[str, np.ndarray]:
         out["last"].append(last.copy())
         for name, a in (("rate:.5", .5), ("rate:1", 1.), ("rate:2", 2.)):
             out[name].append((counts + a) / (event.index + 2 * a))
-        out["mastery_ekf"].append(M.sigmoid(np.array([state.logit_mean for state in states]) - config.irt.difficulty_default))
+        out["mastery_ekf"].append(M.sigmoid(np.array([state.logit_mean for state in states]) - item_irt_params(config)[1]))
         for i, state in enumerate(states):
             observation = MasteryObservation(rubric_score=int(category[i]) * 2, max_points=4,
                                              evidence_coverage=1., hint_dampening=1., grader_confidence=1.,
                                              attempt_type="independent_attempt", observed_at=origin + timedelta(days=event.at),
                                              attempt_evidence_mass=1.)
-            states[i] = update_mastery(state, observation, config, "sim", item_a=1., item_b=config.irt.difficulty_default)
+            states[i] = update_mastery(state, observation, config, "sim", item_a=1., item_b=item_irt_params(config)[1])
         last = (category == 2).astype(float)
         counts += last
     return {name: np.array(values) for name, values in out.items()}

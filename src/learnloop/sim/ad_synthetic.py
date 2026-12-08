@@ -45,7 +45,13 @@ from learnloop.adaptive_difficulty.relatedness import VaultStructure
 from learnloop.adaptive_difficulty.state import ItemSpec, View
 from learnloop.config import MasteryConfig
 from learnloop.curriculum.depth_rungs import DEFAULT_TRAJECTORY, UNCERTAIN_EVIDENCE_COUNT, UNCERTAIN_OPTIMISM_STEPS
-from learnloop.learner.mastery import MasteryObservation, display_mastery, initial_mastery_state, update_mastery
+from learnloop.learner.mastery import (
+    MasteryObservation,
+    display_mastery,
+    initial_mastery_state,
+    item_irt_params,
+    update_mastery,
+)
 from learnloop.scheduling.randomization_layer import draw_from, reading_dose_propensities
 
 ITEMS_PER_POINT = 8
@@ -276,7 +282,7 @@ class Arm:
 
 class Incumbent:
     """``select_rung``'s band ladder and optimism step on the mastery EKF, per LO; uniform among the
-    waypoint's items. Difficulty-blind (no item difficulty label: ``b = difficulty_default``)."""
+    waypoint's items. Difficulty-blind (no item term: ``b = 0``, mastery's seam)."""
 
     name = "incumbent"
 
@@ -316,7 +322,7 @@ class Incumbent:
                                              attempt_type="independent_attempt", observed_at=when,
                                              attempt_evidence_mass=1.0)
             states[i] = update_mastery(states[i], observation, self.config, "sim", item_a=1.0,
-                                       item_b=float(self.config.irt.difficulty_default))
+                                       item_b=float(item_irt_params(self.config)[1]))
 
 
 # -- item pools -------------------------------------------------------------------------------
