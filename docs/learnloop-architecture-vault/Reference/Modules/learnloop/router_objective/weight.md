@@ -139,6 +139,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_modelling_findings_router.py](../../../../../../tests/test_modelling_findings_router.py) — direct import
+  - `test_d2_the_simulation_reads_the_codes_estimator`
 - [tests/test_offline_policy_readiness_script.py](../../../../../../tests/test_offline_policy_readiness_script.py) — direct import
   - `test_mixture_ess_and_shared_outcomes`
 - [tests/test_ro4_weight.py](../../../../../../tests/test_ro4_weight.py) — direct import

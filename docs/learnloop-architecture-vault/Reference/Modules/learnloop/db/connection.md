@@ -787,6 +787,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_model_route_health.py](../../../../../../tests/test_model_route_health.py) — direct import
   - `test_doctor_flags_a_route_whose_current_model_never_completed`
   - `test_doctor_reports_routes_in_json_and_text_and_flags_the_dead_one`
+- [tests/test_modelling_findings_review_log.py](../../../../../../tests/test_modelling_findings_review_log.py) — direct import
+  - `test_d4_a_variant_request_is_not_the_items_anchor`
 - [tests/test_modelling_findings_router.py](../../../../../../tests/test_modelling_findings_router.py) — direct import
   - `test_11_the_stop_acceptance_beta_counts_what_the_kappa_likelihood_counts`
 - [tests/test_mvp017_route_check_replay.py](../../../../../../tests/test_mvp017_route_check_replay.py) — direct import

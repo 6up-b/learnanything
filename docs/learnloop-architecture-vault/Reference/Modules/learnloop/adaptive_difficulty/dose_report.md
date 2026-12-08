@@ -162,6 +162,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_helps_when_lines_only_when_the_moderated_contrast_excludes_zero`
   - `test_recommendations_never_act`
   - `test_tested_label_only_when_the_offers_agree_in_sign_and_exclude_zero`
+- [tests/test_modelling_findings_monitoring.py](../../../../../../tests/test_modelling_findings_monitoring.py) — direct import
 - [tests/test_te3a_lesson_opportunity.py](../../../../../../tests/test_te3a_lesson_opportunity.py) — direct import
   - `test_the_reports_lesson_row_at_the_prior_and_after_lessons`
 

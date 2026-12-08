@@ -141,6 +141,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_retuned_knob_reaches_an_already_seeded_vault`
 - [tests/test_intent_codex_review.py](../../../../../../tests/test_intent_codex_review.py) — direct import
   - `test_f4_a_held_grade_never_becomes_the_anchor_through_the_real_attempt_path`
+- [tests/test_modelling_findings_review_log.py](../../../../../../tests/test_modelling_findings_review_log.py) — direct import
+  - `test_d3_what_the_extra_reviews_do_to_the_chained_prediction`
 - [tests/test_reader_followups.py](../../../../../../tests/test_reader_followups.py) — direct import
   - `test_without_fsrs_state_the_date_is_the_schedulers_first_interval`
 - [tests/test_ro1_interval_factor.py](../../../../../../tests/test_ro1_interval_factor.py) — direct import

@@ -142,6 +142,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_anchor_reproduces_every_stored_due_at_on_fixture_copies`
   - `test_the_anchor_skips_primed_retries_and_diagnostic_attempts_but_an_ordinary_review_moves_it`
   - `test_the_ratio_is_the_fsrs_interval_ratio_and_exactly_one_at_090`
+- [tests/test_modelling_findings_review_log.py](../../../../../../../tests/test_modelling_findings_review_log.py) — direct import
+  - `test_d4_a_variant_request_is_not_the_items_anchor`
 - [tests/test_untaken_repair_episode.py](../../../../../../../tests/test_untaken_repair_episode.py) — direct import
   - `test_the_sweeps_due_read_is_the_plans`
 

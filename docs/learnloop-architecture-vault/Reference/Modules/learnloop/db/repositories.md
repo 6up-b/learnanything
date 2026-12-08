@@ -1859,6 +1859,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_modelling_findings_exam_readiness.py](../../../../../../tests/test_modelling_findings_exam_readiness.py) — direct import
   - `test_12_with_no_scored_exam_there_is_no_overlay`
   - `test_13_exam_readiness_and_the_goal_projection_read_one_facet_belief`
+- [tests/test_modelling_findings_review_log.py](../../../../../../tests/test_modelling_findings_review_log.py) — direct import
 - [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
   - `test_a_check_whose_answer_was_shown_is_practice_now_and_may_be_put_off`
   - `test_an_exam_reserved_item_is_never_put_off`

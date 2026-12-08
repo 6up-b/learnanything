@@ -172,6 +172,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_modelling_findings_monitoring.py](../../../../../../tests/test_modelling_findings_monitoring.py) — direct import
   - `test_08_the_sequence_covers_a_zero_mean_at_every_time_in_at_least_95_percent_of_null_runs`
   - `test_08_the_vectorized_boundary_is_the_codes_boundary`
+  - `test_d1_the_randomized_offer_sequence_covers_a_zero_effect_under_continuous_monitoring`
 
 ## Modification guidance
 

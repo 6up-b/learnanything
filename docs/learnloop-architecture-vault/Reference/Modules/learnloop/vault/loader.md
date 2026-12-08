@@ -2343,6 +2343,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_modelling_findings_exam_readiness.py](../../../../../../tests/test_modelling_findings_exam_readiness.py) — direct import
   - `test_12_with_no_scored_exam_there_is_no_overlay`
   - `test_13_exam_readiness_and_the_goal_projection_read_one_facet_belief`
+- [tests/test_modelling_findings_review_log.py](../../../../../../tests/test_modelling_findings_review_log.py) — direct import
 - [tests/test_mvp017_route_check_replay.py](../../../../../../tests/test_mvp017_route_check_replay.py) — direct import
   - `test_an_mvp017_history_at_the_floor_replays_its_grades_and_then_changes_nothing`
 - [tests/test_next_practice.py](../../../../../../tests/test_next_practice.py) — direct import

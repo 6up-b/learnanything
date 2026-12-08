@@ -132,6 +132,7 @@ Indexes and uniqueness:
 
 - `tests/ad23_fakes.py`
 - `tests/test_ingest_jobs.py`
+- `tests/test_modelling_findings_review_log.py`
 - `tests/intent_fakes.py`
 - `tests/test_daily_loop_reader_retire.py`
 - `tests/test_evidence_reading_successor.py`
