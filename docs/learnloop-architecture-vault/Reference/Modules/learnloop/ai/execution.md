@@ -470,7 +470,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_render_never_calls_a_model_or_writes`
 - [tests/test_label_roles_cli.py](../../../../../../tests/test_label_roles_cli.py) — direct import
 - [tests/test_lesson_steps_ls4.py](../../../../../../tests/test_lesson_steps_ls4.py) — direct import
-  - `test_ls4_a_schema_repairs_answer_is_captured_with_its_operation`
 - [tests/test_lesson_steps_ls4_faults.py](../../../../../../tests/test_lesson_steps_ls4_faults.py) — direct import
 - [tests/test_model_call_receipt_owners.py](../../../../../../tests/test_model_call_receipt_owners.py) — direct import
   - `test_a_database_below_the_receipt_schema_lets_the_model_call_run_unrecorded`

@@ -91,6 +91,7 @@ Indexes and uniqueness:
 - `src/learnloop/db/stores/model_calls.py`
 - `src/learnloop/db/stores/practice_index.py`
 - `src/learnloop/teacher/intake.py`
+- `src/learnloop/teacher/paid_work.py`
 
 ### Direct SQL writers
 

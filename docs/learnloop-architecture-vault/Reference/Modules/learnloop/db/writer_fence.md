@@ -153,6 +153,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/ops/upgrades|learnloop.ops.upgrades]] — imports `module`; statically calls `advance`, `observe`, `recorded_tag`, `writing_under`
 - [[Reference/Modules/learnloop/remote/errors|learnloop.remote.errors]] — imports `module`; statically calls `is_refusal`
 - [[Reference/Modules/learnloop/remote/runtime|learnloop.remote.runtime]] — imports `module`
+- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`
 - [[Reference/Modules/learnloop/vault/loader|learnloop.vault.loader]] — imports `module`; statically calls `observe`
 - [[Reference/Modules/learnloop/vault/repository|learnloop.vault.repository]] — imports `module`; statically calls `bind_scope`, `recorded_tag`, `scoped`, `writing_under`
 - [[Reference/Modules/learnloop_sidecar/background_jobs|learnloop_sidecar.background_jobs]] — imports `module`; statically calls `current_scope`, `restored_scope`
@@ -182,7 +183,7 @@ Use this module in context through:
 
 - [[Initialize a Vault]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]], [[Reference/Modules/learnloop/content/pipeline/jobs|learnloop.content.pipeline.jobs]], [[Reference/Modules/learnloop/daily_plan/probe_continuation|learnloop.daily_plan.probe_continuation]], [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]], [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] and 21 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]], [[Reference/Modules/learnloop/content/pipeline/jobs|learnloop.content.pipeline.jobs]], [[Reference/Modules/learnloop/daily_plan/probe_continuation|learnloop.daily_plan.probe_continuation]], [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]], [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] and 22 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -199,6 +200,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_capture_and_delayed_output_refuse_a_stale_writer`
 - [tests/test_lesson_steps_ls4.py](../../../../../../tests/test_lesson_steps_ls4.py) — direct import
   - `test_ls4_2_the_fences_refusal_rolls_back_the_receipt_and_the_capture_together`
+  - `test_ls4_a_fence_refusal_names_an_input_that_never_journaled`
+  - `test_ls4_a_fence_refusal_of_a_journaled_step_names_its_lesson_and_input_through_the_sidecar`
 - [tests/test_lesson_steps_ls4_faults.py](../../../../../../tests/test_lesson_steps_ls4_faults.py) — direct import
 - [tests/test_mcp_tools.py](../../../../../../tests/test_mcp_tools.py) — direct import
   - `test_a_write_the_writer_fence_refused_is_recorded_and_says_try_again`

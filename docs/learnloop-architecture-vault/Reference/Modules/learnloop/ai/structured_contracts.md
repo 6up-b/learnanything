@@ -154,7 +154,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - [[Reference/Modules/learnloop/source_retrieval/compare_contracts|learnloop.source_retrieval.compare_contracts]] — imports `Predicate`, `contract_of`; statically calls `Predicate`, `contract_of`
 - [[Reference/Modules/learnloop/source_retrieval/path_contracts|learnloop.source_retrieval.path_contracts]] — imports `Predicate`, `contract_of`; statically calls `Predicate`, `contract_of`
 - [[Reference/Modules/learnloop/source_retrieval/student_data|learnloop.source_retrieval.student_data]] — imports `Predicate`, `contract_of`; statically calls `Predicate`, `contract_of`
-- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `ContractFailure`, `ContractRejected`, `Predicate`, `RecoveryAllowance`, `checked_structured_call`; statically calls `Predicate`, `RecoveryAllowance`, `checked_structured_call`
+- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `ContractFailure`, `ContractRejected`, `Predicate`, `RecoveryAllowance`, `checked_structured_call`, `first_failure`; statically calls `Predicate`, `RecoveryAllowance`, `checked_structured_call`, `first_failure`
 - [[Reference/Modules/learnloop/workbench/answer_contracts|learnloop.workbench.answer_contracts]] — imports `Predicate`, `contract_of`; statically calls `Predicate`, `contract_of`
 - [[Reference/Modules/learnloop/workbench/check|learnloop.workbench.check]] — imports `Contract`
 
@@ -209,7 +209,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_generated_content_contracts.py](../../../../../../tests/test_generated_content_contracts.py) — direct import
   - `test_recovery_has_exact_safe_suffix_and_separate_persisted_receipts`
 - [tests/test_lesson_steps_ls4.py](../../../../../../tests/test_lesson_steps_ls4.py) — direct import
-  - `test_ls4_a_corrections_answer_is_captured_under_the_first_requests_key_with_its_receipt`
+  - `test_ls4_a_corrections_captured_answer_is_restored_by_continue_without_a_second_request`
 - [tests/test_model_work_checkpoints.py](../../../../../../tests/test_model_work_checkpoints.py) — direct import
 - [tests/test_paid_guard_contracts.py](../../../../../../tests/test_paid_guard_contracts.py) — direct import
   - `test_existing_guard_corrects_inside_receipt`

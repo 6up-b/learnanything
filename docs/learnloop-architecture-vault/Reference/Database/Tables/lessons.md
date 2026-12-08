@@ -91,7 +91,7 @@ Database triggers:
 
 ### Repository access surface
 
-- `Repository.capture_window()`
+None found by exact static reference scan.
 
 ### Direct SQL readers
 

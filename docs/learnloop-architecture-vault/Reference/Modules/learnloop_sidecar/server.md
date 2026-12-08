@@ -50,7 +50,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/server.py](../../../../../src/learnloop_sidecar/server.py) |
-| Source lines | 456 |
+| Source lines | 459 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -75,16 +75,16 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_with_fallback_offer(result: Any, hint: dict[str, Any] | None) -> Any` ([source](../../../../../src/learnloop_sidecar/server.py), line 255) — The same hint on a result that degraded instead of failing (a dict result only).
 - `_foreground(method_name: str)` ([source](../../../../../src/learnloop_sidecar/server.py), line 267) — RW5d P5 (spec §10b.4): a learner-facing method in flight is foreground work, which background figure prebuilds yield to (no prebuild starts while it runs).
 - `_observed_model_calls(ctx: SidecarContext, method_name: str, params: Any)` ([source](../../../../../src/learnloop_sidecar/server.py), line 277) — Record every model call the handler makes, owned by its submission or RPC.
-- `_fenced_write_error(ctx: SidecarContext) -> SidecarError` ([source](../../../../../src/learnloop_sidecar/server.py), line 289) — The writer fence refused a write (``learnloop.db.writer_fence``): the vault was upgraded after this process loaded it.
-- `_config_behind(ctx: SidecarContext) -> str | None` ([source](../../../../../src/learnloop_sidecar/server.py), line 315)
-- `_reload_after_a_refusal_elsewhere(ctx: SidecarContext) -> None` ([source](../../../../../src/learnloop_sidecar/server.py), line 323) — Background work of this process met the fence since this context's last request (a job, a worker): reload the vault now if its tag is no longer the database's, so this request computes under the database's tag.
-- `_refused_again(request: Any) -> dict[str, Any] | None` ([source](../../../../../src/learnloop_sidecar/server.py), line 349) — The answer to a refusal raised while another failure was being answered: nothing was saved, and this process could not recover by itself (it builds a response and logs; it calls nothing that writes).
-- `_busy_error(exc: Exception) -> SidecarError | None` ([source](../../../../../src/learnloop_sidecar/server.py), line 366) — Map lock contention to a retryable error; None for any other failure.
-- `_internal_error(request_id: Any, method_name: str, started: float, *, offer: dict[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../src/learnloop_sidecar/server.py), line 390)
-- `_elapsed_ms(started: float) -> float` ([source](../../../../../src/learnloop_sidecar/server.py), line 408)
-- `_write(stdout: TextIO, response: dict[str, Any]) -> None` ([source](../../../../../src/learnloop_sidecar/server.py), line 412)
-- `_request_id(request: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/server.py), line 436)
-- `_safe_validation_errors(exc: ValidationError) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop_sidecar/server.py), line 440) — Return actionable Pydantic diagnostics without echoing request values.
+- `_fenced_write_error(ctx: SidecarContext, *, details: dict[str, Any] | None=None) -> SidecarError` ([source](../../../../../src/learnloop_sidecar/server.py), line 289) — The writer fence refused a write (``learnloop.db.writer_fence``): the vault was upgraded after this process loaded it.
+- `_config_behind(ctx: SidecarContext) -> str | None` ([source](../../../../../src/learnloop_sidecar/server.py), line 318)
+- `_reload_after_a_refusal_elsewhere(ctx: SidecarContext) -> None` ([source](../../../../../src/learnloop_sidecar/server.py), line 326) — Background work of this process met the fence since this context's last request (a job, a worker): reload the vault now if its tag is no longer the database's, so this request computes under the database's tag.
+- `_refused_again(request: Any) -> dict[str, Any] | None` ([source](../../../../../src/learnloop_sidecar/server.py), line 352) — The answer to a refusal raised while another failure was being answered: nothing was saved, and this process could not recover by itself (it builds a response and logs; it calls nothing that writes).
+- `_busy_error(exc: Exception) -> SidecarError | None` ([source](../../../../../src/learnloop_sidecar/server.py), line 369) — Map lock contention to a retryable error; None for any other failure.
+- `_internal_error(request_id: Any, method_name: str, started: float, *, offer: dict[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../src/learnloop_sidecar/server.py), line 393)
+- `_elapsed_ms(started: float) -> float` ([source](../../../../../src/learnloop_sidecar/server.py), line 411)
+- `_write(stdout: TextIO, response: dict[str, Any]) -> None` ([source](../../../../../src/learnloop_sidecar/server.py), line 415)
+- `_request_id(request: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/server.py), line 439)
+- `_safe_validation_errors(exc: ValidationError) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop_sidecar/server.py), line 443) — Return actionable Pydantic diagnostics without echoing request values.
 
 ## Who imports or calls it
 
@@ -161,6 +161,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_steps_ls1b.py](../../../../../tests/test_lesson_steps_ls1b.py) — direct import
   - `test_ls1b_1_ping_and_a_today_read_answer_while_the_resolver_is_blocked`
   - `test_ls1b_a_vault_switch_during_the_job_keeps_the_job_its_own_vaults`
+- [tests/test_lesson_steps_ls4.py](../../../../../tests/test_lesson_steps_ls4.py) — direct import
+  - `test_ls4_a_fence_refusal_of_a_journaled_step_names_its_lesson_and_input_through_the_sidecar`
 - [tests/test_modelling_findings_exam_readiness.py](../../../../../tests/test_modelling_findings_exam_readiness.py) — direct import
   - `test_12_the_sidecar_report_carries_the_overlay`
 - [tests/test_one_ai_ok.py](../../../../../tests/test_one_ai_ok.py) — direct import

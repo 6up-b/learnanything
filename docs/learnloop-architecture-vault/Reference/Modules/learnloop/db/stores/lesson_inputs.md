@@ -145,6 +145,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls4_1_a_busy_capture_is_retried_within_its_window_and_only_then_reported_unsaved`
   - `test_ls4_5_a_grade_whose_capture_fails_is_not_reported_as_grading_unavailable`
   - `test_ls4_8_an_opening_killed_in_its_first_request_has_its_receipt_linked_to_the_minted_lesson`
+  - `test_ls4_a_fence_refusal_names_an_input_that_never_journaled`
+  - `test_ls4_a_fence_refusal_of_a_journaled_step_names_its_lesson_and_input_through_the_sidecar`
+  - `test_ls4_a_pending_commands_started_work_reads_unknown_until_the_input_is_discarded`
 
 ## Modification guidance
 

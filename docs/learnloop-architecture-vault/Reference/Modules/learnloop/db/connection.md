@@ -139,7 +139,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `connect`; statically calls `connect`
 - [[Reference/Modules/learnloop/db/scopes|learnloop.db.scopes]] — imports `connect`; statically calls `connect`
 - [[Reference/Modules/learnloop/db/stores/embedding_vectors|learnloop.db.stores.embedding_vectors]] — imports `connect`; statically calls `connect`
-- [[Reference/Modules/learnloop/db/stores/model_calls|learnloop.db.stores.model_calls]] — imports `BUSY_TIMEOUT_MS`, `connect`; statically calls `connect`
+- [[Reference/Modules/learnloop/db/stores/model_calls|learnloop.db.stores.model_calls]] — imports `connect`, `module`; statically calls `connect`
 - [[Reference/Modules/learnloop/db/stores/provenance|learnloop.db.stores.provenance]] — imports `connect`; statically calls `connect`
 - [[Reference/Modules/learnloop/diagnosis/followups|learnloop.diagnosis.followups]] — imports `connect`; statically calls `connect`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/links|learnloop.diagnosis.offline_review.links]] — imports `connect`; statically calls `connect`
@@ -731,6 +731,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls4_2_the_fences_refusal_rolls_back_the_receipt_and_the_capture_together`
   - `test_ls4_6_the_note_is_read_only_and_absent_while_a_step_holds_the_lock`
   - `test_ls4_8_an_opening_killed_in_its_first_request_has_its_receipt_linked_to_the_minted_lesson`
+  - `test_ls4_a_fence_refusal_names_an_input_that_never_journaled`
+  - `test_ls4_a_fence_refusal_of_a_journaled_step_names_its_lesson_and_input_through_the_sidecar`
+  - `test_ls4_a_pending_commands_started_work_reads_unknown_until_the_input_is_discarded`
   - `test_ls4_a_schema_repairs_answer_is_captured_with_its_operation`
 - [tests/test_library_asks_migration.py](../../../../../../tests/test_library_asks_migration.py) — direct import
 - [tests/test_library_exercises.py](../../../../../../tests/test_library_exercises.py) — direct import

@@ -128,6 +128,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_over_budget_the_added_section_falls_to_the_outline_and_the_linked_one_stays_whole`
 - [tests/test_lesson_steps_ls4.py](../../../../../../tests/test_lesson_steps_ls4.py) — direct import
   - `test_ls4_6_a_started_receipt_makes_its_unresolved_work_unknown_until_continue_resolves_it`
+  - `test_ls4_a_pending_commands_started_work_reads_unknown_until_the_input_is_discarded`
 - [tests/test_reader_rw5d_p4b_teacher_visuals.py](../../../../../../tests/test_reader_rw5d_p4b_teacher_visuals.py) — direct import
   - `test_switching_visuals_off_hides_a_lessons_figures_and_stops_a_pending_one`
 - [tests/test_teacher_te5_review_recovery.py](../../../../../../tests/test_teacher_te5_review_recovery.py) — direct import
