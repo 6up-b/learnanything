@@ -768,6 +768,8 @@ def _gate_near_duplicate_facets(proposal: GateProposal, ctx: GateContext) -> lis
     registered = {fid: _text_tokens(text) for fid, text in ctx.registered_facet_texts.items()}
     for index, (fid, tokens) in enumerate(texts):
         for rid, rtokens in registered.items():
+            if rid == fid:
+                continue  # an update row of a registered facet is that facet, not a duplicate of it
             sim = _jaccard(tokens, rtokens)
             if sim >= ctx.near_duplicate_threshold:
                 cosine = _cosine_note(ctx, facets[index].payload, rid)

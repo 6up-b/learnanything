@@ -44,7 +44,7 @@ Review the pinned revisions, selected units, roles and readiness flags. Fix the 
 | Mode | What it sends | What happens on success |
 |---|---|---|
 | Bootstrap | The brief's scoped inventories, divided into shards and combined into a graph. | A proposal. `--apply` accepts it after the gates pass. |
-| Append | Newly inventoried units and a bounded neighborhood of the current map. | One proposal across the passes. Routine links that pass the auto-apply conditions, and new concepts, facets, learning objects and their items whose dependencies apply with them, can be applied immediately. Restructures, merges into registered facets, notation mappings, conflicts and their dependants wait for review. |
+| Append | Newly inventoried units and a bounded neighborhood of the current map. | One proposal across the passes. Routine links that pass the auto-apply conditions, and new concepts, facets, learning objects and their items that nothing existing depends on, can be applied immediately. Restructures, merges into registered facets, notation mappings, conflicts, possible duplicates, anything that would reorder existing topics, a revision refresh's new coverage, and their dependants wait for review. |
 
 CLI `--mode auto` chooses append when the loaded vault already has evidence facets, including facets in another subject. The desktop chooses per subject. Use an explicit mode when that difference matters.
 

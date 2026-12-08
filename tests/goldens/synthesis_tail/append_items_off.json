@@ -103,7 +103,9 @@
      "subject_kind": null,
      "trace_id": "01M3250V00HPT3VB0Y0486EAJM",
      "versions_json": {
-      "<json>": {}
+      "<json>": {
+       "policy": "append_new_coverage/1"
+      }
      }
     }
    ]

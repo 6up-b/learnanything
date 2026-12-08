@@ -124,6 +124,7 @@ def apply_accepted_items(
     item_ids: list[str] | None = None,
     *,
     clock: Clock | None = None,
+    admit: Callable[[LoadedVault], list[str]] | None = None,
 ) -> PatchApplyResult:
     """Accept a dependency-closed set of proposal items as one logical transaction.
 
@@ -136,6 +137,12 @@ def apply_accepted_items(
     so a crash mid-flight is completed by recovery at the next sidecar bind or
     ``doctor --fix-state``. While an earlier intent is pending or conflicted it
     refuses with :class:`OutstandingApplyIntentError` (K3.5).
+
+    ``admit`` (an apply nobody tapped: an append's new coverage) decides again
+    under the lock: it is given the vault as it is then and returns the ids to
+    apply, a subset of ``item_ids``, and the apply stages against that vault. A
+    create whose id another writer took since it was planned is left out there,
+    never staged over the other writer's entity.
     """
 
     vault = load_vault(root)
@@ -144,6 +151,12 @@ def apply_accepted_items(
     # (review F1): no network call holds the lock other writers wait for.
     span_verdicts = _ask_span_support(vault, repository, patch_id, item_ids, clock)
     with vault_mutation_lock(vault.root, purpose="proposal_accept"):
+        if admit is not None:
+            vault = load_vault(root)
+            allowed = set(item_ids or ())
+            item_ids = [item_id for item_id in admit(vault) if item_id in allowed]
+            if not item_ids:
+                return PatchApplyResult(applied_count=0, change_batch_ids=[])
         return _apply_accepted_locked(vault, repository, patch_id, item_ids, clock, span_verdicts=span_verdicts)
 
 

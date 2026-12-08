@@ -1,0 +1,77 @@
+# KX4: an append's new coverage applies by itself
+
+Owner's decision, 2026-12-07 ("i agree with your reccomendation"), on the ingestion strategy's §5 item 1
+([k2-ingestion-strategy-2026-11-11.md](k2-ingestion-strategy-2026-11-11.md)). Branch `ingest/append-auto-apply`:
+step A, then one fix round after an adversarial review that found six blockers and one major (Dec 7).
+
+## The rule
+
+One function, `source_append.new_coverage_plan`, run in the append's apply step (`_apply_routine_items`) after the
+proposal is persisted, because it reads what the instrument gates and the stored dependencies say. Its principle,
+from the review round: **an auto-apply only adds what nothing existing depends on; when in doubt an item waits.**
+
+A create of a concept, facet, learning object, task blueprint, practice item or concept edge applies by itself when
+none of these holds. The first that holds is the item's reason in the run's `ingest_auto_apply` record:
+
+| Reason | Why it waits |
+|---|---|
+| `changes_existing:<kind>` | Any update or deactivate: restructures, facet rewords, aliases and absorbs into a registered facet (merges). |
+| `revision_refresh` | The append is a revision refresh (`source_revision_changed`); the book's Undo does not take its proposal back. |
+| `collides_with_existing` | A create whose id the vault already holds (blueprints included). Read again under the vault lock: a create whose id another writer took meanwhile waits too. |
+| `review_only:<kind>` | A question or blueprint whose learning object this proposal does not create (or that exists); a concept edge whose effect reaches an existing concept: a prerequisite edge into one, or any other relation touching one. |
+| `changes_existing_prerequisites` | A learning object on an existing concept that an existing learning object names as a prerequisite (directly or through a prerequisite edge): that learning object would gain it. |
+| `possible_duplicate` | A facet D2 minted `proposed` (it could not test it against a neighbour: the identity judge was unavailable or out of budget, or the payload too thin), or one the near-duplicate gate pairs with a registered facet or with another facet of the proposal. |
+| `conflicts_with_existing` | Named by one of the proposal's source conflicts. |
+| `invalid` | Held by an instrument gate. |
+| `depends_on_waiting` | Something it depends on waits or was rejected. Its dependencies are the recorded ones plus every id of another item of the proposal its payload names, so a blueprint or question naming its learning object by id alone waits with it. |
+| `apply_refused` | The acceptance refused the new coverage; the routine links then apply alone. |
+
+Notation mappings and conflicts keep `review_only:notation_mapping` and `review_only:source_conflict`; provenance
+links keep their §10.3 lane. Bootstrap's apply is unchanged.
+
+The apply plans twice: once to decide whether anything applies, and again under the vault mutation lock with the
+vault reloaded there (`apply_accepted_items(..., admit=)`); the record holds the second plan. The append's gate
+context now carries the registered facets' texts, so the near-duplicate gate compares an append's new facets with
+the map (bootstrap's context is unchanged; an update row is never compared with its own registered facet).
+
+Every append's record names its admission rule: `versions["policy"] = "append_new_coverage/1"`
+(`APPEND_COVERAGE_POLICY`); the record's other fields keep their meaning.
+
+## Persisted meaning: the owner's call
+
+The playbook's recorded rule of 2026-10-17 (mvp-0.27) versions "a change to which items are served as measurements
+... even when replay is unchanged". This policy admits an append's new learning objects and questions into serving
+without a tap. Which way it goes is the owner's decision; both paragraphs are written so the record needs only the
+choice:
+
+- **If it takes the next tag.** "KX4's admission rule (`append_new_coverage/1`) is a successor: below it an append
+  applies only its §10.3 routine links, as before; at and above it new coverage applies by `new_coverage_plan`. The
+  upgrade row is an `idempotent_projection` link (only new appends behave differently; nothing derived from history
+  moves), and the append's apply step reads the vault's tag before planning new coverage."
+- **If it is a recorded exception.** "KX4 changes which content is on the map and when, not which answers count or
+  how: an auto-applied question goes through the same accept path, eligibility checks and serving rules as one the
+  learner accepts with a tap, and the measurement admission rules of mvp-0.27 apply to it unchanged. Each proposal
+  records the admission rule that applied (`versions["policy"]`), so a later change of the rule is visible per
+  proposal without a tag. Recorded as an exception by the owner on <date>."
+
+No tag number was taken and no migration was needed.
+
+## Tests
+
+`tests/test_append_new_coverage_auto_apply.py`, on the real append path with the house fakes (no model calls). Step
+A's seven (6 red on the base), the refusal fallback, and the review round's seven (each red on step A's source,
+`854355d626`): a blueprint and question onto an existing learning object (they applied there) or onto a waiting one
+(the acceptance refused the whole coverage); a create whose id another writer took during generation (applied over
+it); a possible duplicate facet (applied); an edge into an existing concept (applied); a revision refresh (applied);
+the policy version (absent). Each review-round test also checks that every existing learning object (with its
+blueprints), concept and facet is unchanged, that no existing learning object's effective prerequisites
+(`placement.state.prerequisite_learning_objects`) changed, and that no evidence row changed or went away.
+
+## Open
+
+- **Undo of auto-applied concepts, facets and blueprints** (review blocker 6): not built; a design proposal waits
+  for the orchestrator (ledger KX4-2).
+- **A learner's accept of a waiting create whose id the vault now holds** overwrites the existing entity silently
+  (ledger KX4-1); the auto-apply refuses it, the accept path is unchanged.
+- **The tag decision** (ledger KX4-3).
+- K2-6, narrowed (ledger).

@@ -511,7 +511,7 @@ def _append(
         run, APPEND,
         apply=lambda outcome: _apply_routine_items(
             root, repository, vault, outcome, auto_apply=auto_apply, apply_gate=apply_gate, clock=clock,
-            synthesis_run_id=run.synthesis_run_id,
+            synthesis_run_id=run.synthesis_run_id, change_kind=change_kind,
         ),
     )
     return AppendResult(
@@ -535,14 +535,17 @@ def _apply_routine_items(
     apply_gate: Callable[[], bool] | None,
     clock: Clock | None,
     synthesis_run_id: str | None = None,
+    change_kind: str = "source_added",
 ) -> dict[str, Any]:
     """The append's apply step: what applies under the vault lock and what waits for review. §10.3's routine
     span/assessment attachments apply, and so does the new coverage :func:`new_coverage_plan` lets through
     (owner, KX4); everything else stays a pending review proposal, and the run's ``ingest_auto_apply`` decision
-    record names why each waits. Returns the fields it adds to the :class:`AppendResult`.
+    record names why each waits and the admission rule (:data:`APPEND_COVERAGE_POLICY`). Returns the fields it adds
+    to the :class:`AppendResult`.
 
     ``apply_gate`` is read immediately before applying: an automatic build re-reads its kill switches and Undo
-    state there."""
+    state there. The new coverage is planned again under the vault lock, against the vault as it is then
+    (``apply_accepted_items``' ``admit``): a create whose id another writer took meanwhile waits."""
 
     rows, auto_apply_ids = outcome.normalized.rows, outcome.normalized.auto_apply_ids or []
     if outcome.match is None:
@@ -552,41 +555,55 @@ def _apply_routine_items(
         items = [item for item in repository.proposal_items(outcome.proposal_id) if item["decision"] == "pending"]
     by_client = {item["client_item_id"]: item["id"] for item in items}
     link_ids = [by_client[c] for c in auto_apply_ids if c in by_client]
-    coverage_ids, kept = new_coverage_plan(items, vault=vault, repository=repository,
-                                           diagnostics=outcome.gate_diagnostics)
-    auto_ids = [*link_ids, *coverage_ids]
-    added: dict[str, Any] = {"review_item_ids": [item["id"] for item in items if item["id"] not in set(auto_ids)]}
+    plan: dict[str, Any] = {}
+
+    def replan(current: LoadedVault) -> list[str]:
+        plan["coverage"], plan["kept"] = new_coverage_plan(
+            items, vault=current, repository=repository, diagnostics=outcome.gate_diagnostics, change_kind=change_kind)
+        return [*link_ids, *plan["coverage"]]
+
+    def review_ids(applied: Collection[str]) -> list[str]:
+        return [item["id"] for item in items if item["id"] not in set(applied)]
+
+    auto_ids = replan(vault)
+    added: dict[str, Any] = {"review_item_ids": review_ids(auto_ids)}
     refusals = outcome.normalized.auto_apply_refusals
+
+    def record(applied: Sequence[str], rule: str, *, lane_refusal: str | None, kept: Mapping[str, str]) -> None:
+        record_auto_apply(repository, outcome, synthesis_run_id, mode="append", applied=applied, rule=rule,
+                          waiting=_waiting_reasons(items, set(applied), refusals, lane_refusal=lane_refusal, kept=kept),
+                          policy=APPEND_COVERAGE_POLICY)
+
     if not (auto_apply and auto_ids and (apply_gate is None or apply_gate())):
         refused = _lane_refusal(auto_apply, auto_ids, apply_gate)
-        record_auto_apply(repository, outcome, synthesis_run_id, mode="append", applied=[], rule=refused,
-                          waiting=_waiting_reasons(items, set(), refusals, lane_refusal=refused,
-                                                   kept={**kept, **dict.fromkeys(coverage_ids, refused)}))
+        record([], refused, lane_refusal=refused, kept={**plan["kept"], **dict.fromkeys(plan["coverage"], refused)})
         return added
 
     from learnloop.content.proposals.patches import OutstandingApplyIntentError, PatchApplicationError, apply_accepted_items
 
     snapshot = _snapshot(repository, vault)
     try:
-        apply_accepted_items(root, outcome.proposal_id, item_ids=auto_ids, clock=clock)
+        apply_accepted_items(root, outcome.proposal_id, item_ids=auto_ids, clock=clock, admit=replan)
     except OutstandingApplyIntentError:
         raise
     except PatchApplicationError as exc:
-        if not coverage_ids:
+        if not plan["coverage"]:
             raise
         # The acceptance refused the new coverage (the facet-meaning chokepoint judges again there): it waits for a
         # look, and the routine links apply alone, as before new coverage applied by itself.
         logging.getLogger(__name__).warning("append new coverage kept for review: %s", exc)
-        kept.update(dict.fromkeys(coverage_ids, "apply_refused"))
-        auto_ids = link_ids
-        added["review_item_ids"] = [item["id"] for item in items if item["id"] not in set(auto_ids)]
-        if not auto_ids:
-            record_auto_apply(repository, outcome, synthesis_run_id, mode="append", applied=[], rule="apply_refused",
-                              waiting=_waiting_reasons(items, set(), refusals, lane_refusal=None, kept=kept))
-            return added
-        apply_accepted_items(root, outcome.proposal_id, item_ids=auto_ids, clock=clock)
-    record_auto_apply(repository, outcome, synthesis_run_id, mode="append", applied=auto_ids, rule="applied",
-                      waiting=_waiting_reasons(items, set(auto_ids), refusals, lane_refusal=None, kept=kept))
+        plan["kept"].update(dict.fromkeys(plan["coverage"], "apply_refused"))
+        plan["coverage"], plan["refused"] = [], True
+        if link_ids:
+            apply_accepted_items(root, outcome.proposal_id, item_ids=link_ids, clock=clock)
+    auto_ids = [*link_ids, *plan["coverage"]]
+    added["review_item_ids"] = review_ids(auto_ids)
+    if not auto_ids:
+        # Refused, or planned again under the lock with nothing left to apply.
+        rule = "apply_refused" if plan.get("refused") else "nothing_routine"
+        record([], rule, lane_refusal=rule, kept=plan["kept"])
+        return added
+    record(auto_ids, "applied", lane_refusal=None, kept=plan["kept"])
     added["auto_applied_item_ids"] = auto_ids
     vault_after = load_vault(root)
     added["study_map_diff"] = _diff_from_snapshot(repository, vault_after, snapshot, outcome.proposal_id)
@@ -604,32 +621,49 @@ def _apply_routine_items(
 #: :func:`new_coverage_plan`'s rule.
 NEW_COVERAGE_TYPES = frozenset({"concept", "facet", "learning_object", "task_blueprint", "practice_item", "concept_edge"})
 
+#: The admission rule :func:`new_coverage_plan` implements, recorded on every append's ``ingest_auto_apply`` record
+#: (``versions["policy"]``). A change to which items apply by themselves takes the next one.
+APPEND_COVERAGE_POLICY = "append_new_coverage/1"
+
+#: An append whose new coverage always waits: a revision refresh's proposal is not one the book's Undo takes back.
+_REVIEW_ONLY_CHANGE_KINDS = frozenset({"source_revision_changed"})
+
 
 def new_coverage_plan(
     items: Sequence[Mapping[str, Any]], *, vault: LoadedVault, repository: Repository,
-    diagnostics: Sequence[Mapping[str, Any]],
+    diagnostics: Sequence[Mapping[str, Any]], change_kind: str = "source_added",
 ) -> tuple[list[str], dict[str, str]]:
     """Which of an append proposal's waiting new-coverage items apply by themselves, and why each other one waits.
 
     Returns ``(applying item ids in item order, {item id: reason kept})``; items of other kinds (links, notation
-    mappings, conflicts) are in neither, the §10.3 lane decides those.
+    mappings, conflicts) are in neither, the §10.3 lane decides those. ``vault`` is the vault as it is when the plan
+    is read: the apply reads it again under the vault lock, against the files as they are then.
 
     Why (owner, KX4, 2026-12-07): an append's new concepts, facets, learning objects and their items apply as a
     bootstrap's do, so the map a later chapter's append reconciles against holds the earlier chapters' material
-    (refactor bug K2-6), and the book's one-tap Undo is the net. What can move evidence or rewrite what the learner
-    already has stays for a look, and when in doubt an item waits. The first reason that holds is recorded:
+    (refactor bug K2-6), and the book's one-tap Undo is the net. An auto-apply only ADDS things nothing existing
+    depends on: whatever could move evidence, rewrite what the learner has, or change how existing topics are
+    ordered waits for a look, and when in doubt an item waits. The first reason that holds is recorded:
 
     * ``changes_existing:<kind>``: an update or deactivate, whatever its label: a restructure, a facet reword, an
       alias or absorb into a registered facet (a merge).
+    * ``revision_refresh``: an append for a new revision of a source; its proposal is outside the book's Undo.
     * ``collides_with_existing``: a create whose id the vault already holds; a create never takes over an existing
       entity's identity.
-    * ``review_only:<kind>``: a question or question recipe for a learning object this proposal does not create, or
-      a link between ideas joining none it creates. It extends what the learner already has, not new coverage, so
-      it is reviewed as before (the reason the record always gave it).
-    * ``conflicts_with_existing``: named by one of the proposal's source conflicts, or a facet the near-duplicate
-      gate pairs with a registered one (a merge to look at; never auto-merged).
+    * ``review_only:<kind>``: a question or question recipe whose learning object this proposal does not create, or
+      a link between ideas whose effect reaches an existing idea: a prerequisite edge into an existing concept
+      (every learning object on it would gain prerequisites, ``placement.state.prerequisite_learning_objects``) or
+      any other relation touching one. It extends what the learner already has, so it is reviewed as before.
+    * ``changes_existing_prerequisites``: a learning object on an existing concept that existing learning objects
+      name as a prerequisite; they would gain it as one.
+    * ``possible_duplicate``: a facet the D2 mint gate could not test against its neighbour (minted ``proposed``:
+      the identity judge was unavailable or out of budget, or the payload too thin), or one the near-duplicate gate
+      pairs with a registered facet or another facet of the proposal.
+    * ``conflicts_with_existing``: named by one of the proposal's source conflicts.
     * ``invalid``: an instrument gate held it; acceptance refuses it, as bootstrap's apply does.
-    * ``depends_on_waiting``: something it depends on (in this proposal) waits or was rejected; it waits with it.
+    * ``depends_on_waiting``: something it depends on in this proposal waits or was rejected; it waits with it. Its
+      dependencies are the recorded ones and every id of another item of the proposal its payload names (a
+      learning object named only by id, say), so nothing applies ahead of what it refers to.
 
     Everything else passed the gates bootstrap applies to the same kinds (a hard gate failure fails the run before
     any of this) and depends only on the applied map or on items applying with it."""
@@ -646,42 +680,63 @@ def new_coverage_plan(
         "learning_object": set(vault.learning_objects),
         "practice_item": set(vault.practice_items),
         "concept_edge": {edge.id for edge in vault.edges},
-        "task_blueprint": set(),
+        "task_blueprint": {blueprint.id for lo in vault.learning_objects.values() for blueprint in lo.blueprints},
     }
-    creates = [item for item in items if item.get("item_type") in NEW_COVERAGE_TYPES and item.get("operation") == "create"]
+    coverage = [item for item in items if item.get("item_type") in NEW_COVERAGE_TYPES]
+    creates = [item for item in coverage if item.get("operation") == "create"]
     new_learning_objects = {entity_id(item) for item in creates if item["item_type"] == "learning_object"}
-    new_concepts = {entity_id(item) for item in creates if item["item_type"] == "concept"}
+    new_concepts = {entity_id(item) for item in creates if item["item_type"] == "concept"} - existing["concept"]
+    prerequisite_concepts = {concept for lo in vault.learning_objects.values() for concept in lo.prerequisites} | {
+        edge.source for edge in vault.edges if edge.relation_type == "prerequisite"}
     in_conflict = {str(payload(item).get("entity_id") or "") for item in items if item.get("item_type") == "source_conflict"}
-    for diagnostic in diagnostics:
-        refs = [str(ref) for ref in diagnostic.get("entity_refs") or ()]
-        if diagnostic.get("gate") == "near_duplicate_facet" and any(ref in vault.evidence_facets for ref in refs):
-            in_conflict.update(ref for ref in refs if ref not in vault.evidence_facets)
+    duplicates = {str(ref) for diagnostic in diagnostics if diagnostic.get("gate") == "near_duplicate_facet"
+                  for ref in diagnostic.get("entity_refs") or ()}
     in_conflict.discard("")
 
-    kept: dict[str, str] = {}
-    for item in items:
-        kind = item.get("item_type")
-        if kind not in NEW_COVERAGE_TYPES:
-            continue
-        own = entity_id(item)
+    def kept_reason(item: Mapping[str, Any]) -> str | None:
+        kind, own, body = item["item_type"], entity_id(item), payload(item)
         if item.get("operation") != "create":
-            kept[item["id"]] = f"changes_existing:{kind}"
-        elif own in existing[kind]:
-            kept[item["id"]] = "collides_with_existing"
-        elif kind in {"practice_item", "task_blueprint"} and payload(item).get("learning_object_id") not in new_learning_objects:
-            kept[item["id"]] = f"review_only:{kind}"
-        elif kind == "concept_edge" and not ({payload(item).get("source_concept_id"),
-                                               payload(item).get("target_concept_id")} & new_concepts):
-            kept[item["id"]] = f"review_only:{kind}"
-        elif own in in_conflict or item.get("client_item_id") in in_conflict:
-            kept[item["id"]] = "conflicts_with_existing"
-        elif item.get("validation_status", "valid") != "valid":
-            kept[item["id"]] = "invalid"
+            return f"changes_existing:{kind}"
+        if change_kind in _REVIEW_ONLY_CHANGE_KINDS:
+            return "revision_refresh"
+        if own in existing[kind]:
+            return "collides_with_existing"
+        if kind in {"practice_item", "task_blueprint"}:
+            owner = str(body.get("learning_object_id") or "")
+            if owner not in new_learning_objects or owner in existing["learning_object"]:
+                return f"review_only:{kind}"
+        if kind == "concept_edge":
+            source, target = body.get("source_concept_id"), body.get("target_concept_id")
+            confined = target in new_concepts if body.get("relation_type") == "prerequisite" else (
+                source in new_concepts and target in new_concepts)
+            if not confined:
+                return f"review_only:{kind}"
+        if kind == "learning_object" and body.get("concept_id") in prerequisite_concepts:
+            return "changes_existing_prerequisites"
+        if kind == "facet" and (body.get("status") == "proposed" or own in duplicates
+                                or item.get("client_item_id") in duplicates):
+            return "possible_duplicate"
+        if own in in_conflict or item.get("client_item_id") in in_conflict:
+            return "conflicts_with_existing"
+        if item.get("validation_status", "valid") != "valid":
+            return "invalid"
+        return None
+
+    kept: dict[str, str] = {}
+    for item in coverage:
+        reason = kept_reason(item)
+        if reason is not None:
+            kept[item["id"]] = reason
 
     # Dependencies, to a fixed point: an item waits with anything it depends on that neither applies with it nor was
     # accepted before (a rerun's earlier proposal).
     applying = {item["id"] for item in creates if item["id"] not in kept}
-    dependencies = {item_id: repository.proposal_item_dependencies(item_id) for item_id in applying}
+    by_entity = {entity_id(item): item["id"] for item in coverage if entity_id(item)}
+    dependencies = {
+        item["id"]: {*repository.proposal_item_dependencies(item["id"]),
+                     *(by_entity[ref] for ref in _strings(payload(item)) if ref in by_entity)} - {item["id"]}
+        for item in creates if item["id"] in applying
+    }
     accepted: dict[str, bool] = {}
 
     def satisfied(dep_id: str) -> bool:
@@ -700,6 +755,18 @@ def new_coverage_plan(
                 kept[item_id] = "depends_on_waiting"
                 changed = True
     return [item["id"] for item in items if item["id"] in applying], kept
+
+
+def _strings(value: Any) -> set[str]:
+    """Every string a payload holds, at any depth: the ids it may name."""
+
+    if isinstance(value, str):
+        return {value}
+    if isinstance(value, Mapping):
+        return set().union(*(_strings(item) for item in value.values())) if value else set()
+    if isinstance(value, (list, tuple)):
+        return set().union(*(_strings(item) for item in value)) if value else set()
+    return set()
 
 
 def _lane_refusal(auto_apply: bool, auto_ids: Sequence[str], apply_gate: Callable[[], bool] | None) -> str:

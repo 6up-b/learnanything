@@ -10,6 +10,8 @@ concept instead of minting it again. Every model call is a house fake.
 
 from __future__ import annotations
 
+import pytest
+
 from learnloop import provenance
 from learnloop.content.pipeline.add_source import (
     AddSourceOptions,
@@ -445,3 +447,250 @@ def test_new_coverage_the_acceptance_refuses_waits_and_the_routine_link_still_ap
     record = _record(repo, result.proposal_id)
     assert record.rule == "applied"
     assert {alt["lost_by"] for alt in record.alternatives} == {"apply_refused"}
+
+
+# -- the review round (Dec 7): an auto-apply only adds what nothing existing depends on ------------------------
+
+
+def _registered(root):
+    """What the learner already has, as it is: every learning object (with its blueprints), concept, facet and
+    edge, and every learning object's effective prerequisites."""
+
+    from learnloop.placement.state import prerequisite_learning_objects
+
+    vault = load_vault(root)
+    return {
+        "learning_objects": {lo_id: lo.model_dump(mode="json") for lo_id, lo in vault.learning_objects.items()},
+        "concepts": {cid: concept.model_dump(mode="json") for cid, concept in vault.concepts.items()},
+        "facets": {fid: facet.model_dump(mode="json") for fid, facet in vault.evidence_facets.items()},
+        "edges": sorted(edge.id for edge in vault.edges),
+        "prerequisites": {lo_id: prerequisite_learning_objects(vault, lo_id) for lo_id in vault.learning_objects},
+    }
+
+
+def _assert_unchanged(root, before, repo, evidence_before):
+    """Every entity in ``before`` is as it was, and no evidence moved."""
+
+    after = _registered(root)
+    for kind in ("learning_objects", "concepts", "facets"):
+        for entity_id, dumped in before[kind].items():
+            assert after[kind][entity_id] == dumped, (kind, entity_id)
+    assert set(before["edges"]) <= set(after["edges"])
+    for lo_id, prerequisites in before["prerequisites"].items():
+        assert after["prerequisites"][lo_id] == prerequisites, lo_id
+    evidence_after = _evidence(repo)
+    for table in _EVIDENCE_TABLES:
+        assert evidence_before[table] <= evidence_after[table], table
+
+
+def _reasons(repo, proposal_id):
+    items = _by_client(repo, proposal_id)
+    reasons = {alt["ref"]: alt["lost_by"] for alt in _record(repo, proposal_id).alternatives}
+    return {client: ("applied" if item["decision"] == "accepted" else reasons.get(item["id"], item["decision"]))
+            for client, item in items.items()}
+
+
+def _onto(case):
+    """An append whose blueprint and question are named only by the id of a learning object that is either an
+    existing one (``"existing"``: a create reusing its id waits, the blueprint reuses a registered blueprint's id) or
+    a new one waiting with the concept a conflict names (``"waiting"``)."""
+
+    def builder(context, _n):
+        prov = _prov(context)
+        coverage = _trace_coverage(context)
+        recipe = [SynthRecipe(id="recipe_other", all_of=[
+            SynthRecipeComponent(facet_client_id="f_trace", capability="schema_interpretation")])]
+        extra: dict = {}
+        if case == "existing":
+            coverage["learning_objects"] += [SynthLearningObject(
+                client_item_id="lo_onto", id="lo_diagonalize_symmetric", concept_client_id="c_trace",
+                title="Diagonalize, reworded", summary="Another reading.", provenance=prov)]
+            lo_id, bp_id = "lo_diagonalize_symmetric", "bp_select_and_apply_spectral"
+        else:
+            coverage["concepts"] += [SynthConcept(client_item_id="c_disputed", id="concept_skew_matrix",
+                                                  title="Skew-symmetric matrix")]
+            coverage["learning_objects"] += [SynthLearningObject(
+                client_item_id="lo_onto", id="lo_recognize_skew", concept_client_id="c_disputed",
+                title="Recognize a skew-symmetric matrix", summary="Check A^T = -A.", provenance=prov)]
+            lo_id, bp_id = "lo_recognize_skew", "bp_recognize_skew"
+            extra["conflicts"] = [AppendConflict(
+                client_item_id="conflict_skew", entity_type="concept", entity_id="concept_skew_matrix",
+                statement="the sources disagree", right=prov[0],
+                left=SynthSpanRef(extraction_id="ext_text", unit_id="chapter_symmetry", span_id="s1"))]
+        coverage["blueprints"] += [SynthBlueprint(client_item_id="bp_onto", id=bp_id, learning_object_id=lo_id,
+                                                  recipes=recipe)]
+        coverage["practice_items"] += [_item("pi_onto", "", "f_trace", "State the definition of the trace once more.",
+                                             lo_id=lo_id, prov=prov)]
+        return _default_append(context).model_copy(update={**coverage, **extra})
+
+    return builder
+
+
+@pytest.mark.parametrize(("case", "expected"), [
+    ("existing", {"lo_onto": "collides_with_existing", "bp_onto": "collides_with_existing",
+                  "pi_onto": "review_only:practice_item"}),
+    ("waiting", {"lo_onto": "depends_on_waiting", "bp_onto": "depends_on_waiting", "pi_onto": "depends_on_waiting"}),
+])
+def test_a_blueprint_or_question_never_applies_onto_an_existing_or_waiting_learning_object(tmp_path, case, expected):
+    """Review blocker 1: a waiting LO create must not authorize its blueprint or question (named by the LO's id
+    alone, no client reference), and an existing blueprint's id is never replaced."""
+
+    root, repo = _bootstrap_and_add(tmp_path, add_role="primary_textbook")
+    before, evidence = _registered(root), _evidence(repo)
+
+    result = _append(root, repo, _onto(case))
+
+    reasons = _reasons(repo, result.proposal_id)
+    assert {client: reasons[client] for client in expected} == expected
+    assert {client for client, why in reasons.items() if why == "applied"} == {
+        "c_trace", "f_trace", "lo_trace", "bp_trace", "pi_trace", "plink_alt"}
+    _assert_unchanged(root, before, repo, evidence)
+
+
+def test_a_create_whose_id_another_writer_took_meanwhile_waits(tmp_path):
+    """Review blocker 2: the plan is read again under the vault lock; a concept and a learning object another
+    writer made while this append was being written are not written over."""
+
+    from learnloop.vault.writer import upsert_concept, upsert_learning_object
+
+    root, repo = _bootstrap_and_add(tmp_path, add_role="primary_textbook")
+
+    def builder(context, _n):
+        # Another writer, while the model writes this answer.
+        upsert_concept(root, "concept_matrix_trace", {"title": "Trace (the other writer's)"}, clock=_CLOCK)
+        upsert_learning_object(root, {
+            "id": "lo_compute_trace", "title": "The other writer's trace topic", "concept": "concept_matrix_trace",
+            "summary": "Written elsewhere.", "knowledge_type": "concept", "subjects": ["linear-algebra"]}, clock=_CLOCK)
+        return _default_append(context).model_copy(update=_trace_coverage(context))
+
+    result = _append(root, repo, builder)
+
+    reasons = _reasons(repo, result.proposal_id)
+    assert reasons == {
+        "c_trace": "collides_with_existing", "lo_trace": "collides_with_existing",
+        "f_trace": "depends_on_waiting", "plink_alt": "applied",
+        # Their learning object is now the other writer's.
+        "bp_trace": "review_only:task_blueprint", "pi_trace": "review_only:practice_item",
+    }
+    vault = load_vault(root)
+    assert vault.concepts["concept_matrix_trace"].title == "Trace (the other writer's)"
+    assert vault.learning_objects["lo_compute_trace"].title == "The other writer's trace topic"
+    assert vault.learning_objects["lo_compute_trace"].blueprints == []
+
+
+def test_a_facet_that_may_duplicate_one_on_the_map_or_in_the_proposal_waits(tmp_path):
+    """Review blocker 3: a facet D2 could not test (minted ``proposed``), or one the near-duplicate gate pairs with
+    a registered facet or another new one, waits with what depends on it."""
+
+    root, repo = _bootstrap_and_add(tmp_path, add_role="primary_textbook")
+    before, evidence = _registered(root), _evidence(repo)
+    registered_claim = before["facets"]["facet_symmetry_definition"]["claim"]
+
+    def builder(context, _n):
+        prov = _prov(context)
+        facets = [
+            # The registered facet's claim again, with nothing to test it by.
+            SynthFacet(client_item_id="f_again", id="facet_symmetry_again", concept_id="concept_symmetric_matrix",
+                       kind="definition", claim=registered_claim, provenance=prov),
+            # Two new facets saying the same thing to each other.
+            *(SynthFacet(client_item_id=f"f_twin_{n}", id=f"facet_kernel_twin_{n}", concept_id="concept_symmetric_matrix",
+                         kind="definition", claim="The kernel of a matrix is the set of vectors it sends to zero.",
+                         error_signatures=[f"confuses the kernel with the image ({n})"],
+                         instructional_repairs=[f"map a vector and check for zero ({n})"], provenance=prov)
+              for n in (1, 2)),
+        ]
+        learning_objects = [SynthLearningObject(
+            client_item_id="lo_again", id="lo_symmetry_again", concept_id="concept_symmetric_matrix",
+            title="State symmetry again", summary="Use A^T = A.", provenance=prov)]
+        blueprints = [SynthBlueprint(client_item_id="bp_again", id="bp_symmetry_again", learning_object_client_id="lo_again",
+                                     recipes=[SynthRecipe(id="recipe_again", all_of=[
+                                         SynthRecipeComponent(facet_client_id="f_again",
+                                                              capability="schema_interpretation")])])]
+        return AppendReconciliation(summary="possible duplicates", facets=facets, learning_objects=learning_objects,
+                                    blueprints=blueprints)
+
+    result = _append(root, repo, builder)
+
+    reasons = _reasons(repo, result.proposal_id)
+    assert reasons["f_again"] == "possible_duplicate"
+    assert reasons["f_twin_1"] == reasons["f_twin_2"] == "possible_duplicate"
+    assert reasons["bp_again"] == "depends_on_waiting"
+    vault = load_vault(root)
+    assert not {"facet_symmetry_again", "facet_kernel_twin_1", "facet_kernel_twin_2"} & set(vault.evidence_facets)
+    _assert_unchanged(root, before, repo, evidence)
+
+
+def test_an_edge_that_reaches_existing_topics_waits(tmp_path):
+    """Review blocker 4: a prerequisite edge into an existing concept, or a new learning object on a concept
+    existing learning objects need first, would change existing topics' prerequisites: it waits. An edge whose
+    effect stays on the new topic applies."""
+
+    from learnloop.vault.writer import upsert_concept, upsert_learning_object
+
+    root, repo = _bootstrap_and_add(tmp_path, add_role="primary_textbook")
+    upsert_concept(root, "concept_transpose", {"title": "Transpose"}, clock=_CLOCK)
+    upsert_learning_object(root, {"id": "lo_diagonalize_symmetric", "prerequisites": ["concept_transpose"],
+                                  "subjects": ["linear-algebra"]}, clock=_CLOCK)
+    before, evidence = _registered(root), _evidence(repo)
+
+    def builder(context, _n):
+        prov = _prov(context)
+        return AppendReconciliation(
+            summary="edges",
+            concepts=[SynthConcept(client_item_id="c_new", id="concept_orthogonal_matrix", title="Orthogonal matrix"),
+                      SynthConcept(client_item_id="c_after", id="concept_spectral_decomposition",
+                                   title="Spectral decomposition")],
+            learning_objects=[
+                # On an existing concept, needing a new one first: the edge new -> existing would order every
+                # existing topic on that concept.
+                SynthLearningObject(client_item_id="lo_on_existing", id="lo_symmetric_needs_orthogonal",
+                                    concept_id="concept_symmetric_matrix", prerequisite_concept_client_ids=["c_new"],
+                                    title="Symmetric matrices, after orthogonal ones", summary="...", provenance=prov),
+                # On a new concept needing an existing one: the edge's effect stays on the new topic.
+                SynthLearningObject(client_item_id="lo_after", id="lo_decompose", concept_client_id="c_after",
+                                    prerequisites=["concept_symmetric_matrix"], title="Decompose a symmetric matrix",
+                                    summary="...", provenance=prov),
+                # On a concept an existing topic needs first: that topic would gain it as a prerequisite.
+                SynthLearningObject(client_item_id="lo_on_prerequisite", id="lo_transpose_rules",
+                                    concept_id="concept_transpose", title="Transpose rules", summary="...",
+                                    provenance=prov),
+            ],
+        )
+
+    result = _append(root, repo, builder)
+
+    items = _by_client(repo, result.proposal_id)
+    reasons = _reasons(repo, result.proposal_id)
+    edges = {(item["payload"]["source_concept_id"], item["payload"]["target_concept_id"]): reasons[client]
+             for client, item in items.items() if item["item_type"] == "concept_edge"}
+    assert edges[("concept_orthogonal_matrix", "concept_symmetric_matrix")] == "review_only:concept_edge"
+    assert edges[("concept_symmetric_matrix", "concept_spectral_decomposition")] == "applied"
+    assert reasons["lo_on_prerequisite"] == "changes_existing_prerequisites"
+    assert reasons["lo_after"] == reasons["c_after"] == "applied"
+    _assert_unchanged(root, before, repo, evidence)
+
+
+def test_a_revision_refresh_keeps_its_new_coverage_for_review(tmp_path):
+    """Review blocker 5: the book's Undo does not take a refresh proposal back, so a refresh's new coverage waits;
+    its routine link applies as before."""
+
+    root, repo = _bootstrap_and_add(tmp_path, add_role="primary_textbook")
+    before, evidence = _registered(root), _evidence(repo)
+
+    def builder(context, _n):
+        return _default_append(context).model_copy(update=_trace_coverage(context))
+
+    result = _append(root, repo, builder, change_kind="source_revision_changed")
+
+    assert _reasons(repo, result.proposal_id) == {
+        **dict.fromkeys(["c_trace", "f_trace", "lo_trace", "bp_trace", "pi_trace"], "revision_refresh"),
+        "plink_alt": "applied",
+    }
+    _assert_unchanged(root, before, repo, evidence)
+
+
+def test_every_append_records_its_admission_policy(tmp_path):
+    root, repo = _bootstrap_and_add(tmp_path, add_role="primary_textbook")
+    result = _append(root, repo, lambda context, _n: AppendReconciliation(summary="coverage", **_trace_coverage(context)),
+                     auto_apply=False)
+    assert _record(repo, result.proposal_id).versions == {"policy": "append_new_coverage/1"}
