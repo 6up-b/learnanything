@@ -804,8 +804,11 @@ export function LessonView({
             </article>
           </div>
           <aside data-testid="lesson-plan" className="ls-rail">
-            <span className="ls-label">Lesson outline</span>
-            {plan.length === 0 ? <Faint style={{ display: "block", marginTop: 8 }}>The outline appears after the teacher plans the lesson.</Faint> : null}
+            {/* The pane's heading and its empty state as their own elements, as the windowed pane has them (owner, Dec 7). */}
+            <h2 className="ls-label" data-testid="lesson-plan-heading" style={{ display: "block", margin: 0, fontWeight: 400 }}>Lesson outline</h2>
+            {plan.length === 0 ? (
+              <p data-testid="lesson-plan-empty" style={{ margin: "8px 0 0", color: COLOR.textFaint }}>The outline appears after the teacher plans the lesson.</p>
+            ) : null}
             <OutlineList plan={plan} />
             {plan.length ? <Faint style={{ display: "block", marginTop: 10 }}>Where the lesson is, not what you&apos;ve finished.</Faint> : null}
           </aside>
@@ -907,8 +910,14 @@ export function LessonView({
           ) : null}
         </article>
         <aside data-testid="lesson-plan" {...look.plan}>
-          <Faint style={{ fontSize: 10, letterSpacing: "0.14em" }}>Lesson outline</Faint>
-          {(view?.plan ?? []).length === 0 ? <Faint>The outline appears after the teacher plans the lesson.</Faint> : null}
+          {/* The pane's heading is its own line (a block, not an inline span the empty-state text runs into), in the
+              screens' small spaced label; the empty state is a quiet line at the pane's own body size. */}
+          <h2 data-testid="lesson-plan-heading" style={PLAN_HEADING}>Lesson outline</h2>
+          {(view?.plan ?? []).length === 0 ? (
+            <p data-testid="lesson-plan-empty" style={{ margin: "0 0 4px", color: COLOR.textDim, lineHeight: 1.5 }}>
+              The outline appears after the teacher plans the lesson.
+            </p>
+          ) : null}
           <ol style={{ paddingLeft: 18 }}>
             {(view?.plan ?? []).map((node, index) => (
               <li key={node.id} data-position={node.position}
@@ -944,6 +953,12 @@ function LessonRoot({ windowed, children }: { windowed: boolean; children: React
     </div>
   );
 }
+
+/** The side pane's section heading: the app's small spaced uppercase label (Today's and Proposals' section labels). */
+const PLAN_HEADING: CSSProperties = {
+  display: "block", margin: "0 0 6px", fontFamily: FONT_MONO, fontSize: 10, fontWeight: 400, lineHeight: 1.4,
+  letterSpacing: "0.14em", textTransform: "uppercase", color: COLOR.textFaint,
+};
 
 type Look = Record<"bar" | "body" | "article" | "plan", { style?: CSSProperties; className?: string }>;
 /** A window's: one column (a pad is too narrow for the map beside the lesson), styled by the desk's sheet. */

@@ -1564,3 +1564,19 @@ button { color: inherit; }
   color: var(--text); font-family: inherit; font-size: 12px; line-height: 1.4; text-align: left; cursor: pointer;
 }
 .ll-intent-menu-row:hover, .ll-intent-menu-row:focus-visible { background: var(--wash-amber); color: var(--amber); outline: none; box-shadow: inset 2px 0 0 var(--amber); }
+
+/* The lesson offer page's other topics (screens/today/LessonOfferPage.tsx): a list of quiet full-width choices, each
+   the topic and its reason on one row, lit like the intent menu's rows when pointed at or focused. */
+.lesson-offer-alt {
+  display: flex; align-items: baseline; gap: 8px; box-sizing: border-box; width: 100%; padding: 6px 8px; border: 0;
+  border-radius: 2px; background: transparent; color: var(--text); font-family: inherit; font-size: 13px; line-height: 1.45;
+  text-align: left; cursor: pointer;
+}
+.lesson-offer-alt:hover:not(:disabled), .lesson-offer-alt:focus-visible {
+  background: var(--wash-amber); outline: none; box-shadow: inset 2px 0 0 var(--amber);
+}
+.lesson-offer-alt:hover:not(:disabled) .lesson-offer-alt-title, .lesson-offer-alt:focus-visible .lesson-offer-alt-title { color: var(--amber); }
+.lesson-offer-alt:disabled { color: var(--faint); cursor: default; }
+.lesson-offer-alt-mark { flex: none; color: var(--amber); }
+.lesson-offer-alt-title { flex: none; max-width: 60%; overflow-wrap: anywhere; }
+.lesson-offer-alt-why { flex: 1 1 auto; min-width: 0; color: var(--dim); font-size: 12px; overflow-wrap: anywhere; }

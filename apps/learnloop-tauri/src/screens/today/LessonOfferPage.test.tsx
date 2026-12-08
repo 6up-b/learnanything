@@ -1,6 +1,6 @@
 // Instruct hand-off IH1 (spec_instruct_handoff_v1 §4): the offer page's wording, its actions, and the `offer_shown`
 // call (once per render path, never disturbing the page).
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { PlanLessonOfferDto, PlanLessonOfferStepDto } from "../../api/dto";
 import { LessonOfferBlock } from "./LessonOfferBlock";
@@ -54,6 +54,56 @@ it("has Start, Not right now and up to two other topics, and leaves a place for 
   expect(screen.getByRole("button", { name: "Or: Determinants" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Or: The SVD" })).toBeTruthy();
   expect(screen.getByTestId("lesson-offer-something-else-slot")).toBeTruthy();
+});
+
+it("reads in the app's language: a label, the topic emphasised, Start primary and Not right now quiet, the other topics a list", () => {
+  mount();
+  // A small label heads the card, apart from the sentence.
+  expect(screen.getByTestId("lesson-offer-kicker").textContent).toBe("Lesson offer");
+  // The sentence keeps its exact words, with the ask on its own line and the topic and minutes in their own elements.
+  const sentence = screen.getByTestId("lesson-offer-sentence");
+  expect(screen.getByTestId("lesson-offer-ask").textContent).toBe("Start a 12 minute lesson on ReLU?");
+  expect(sentence.contains(screen.getByTestId("lesson-offer-ask"))).toBe(true);
+  expect(screen.getByTestId("lesson-offer-topic").tagName).toBe("STRONG");
+  expect(screen.getByTestId("lesson-offer-topic").textContent).toBe("ReLU");
+  expect(screen.getByTestId("lesson-offer-minutes").textContent).toBe("12 minute");
+  // Who suggested it is a meaning label (--dim, never --faint), apart from the reason.
+  // L0: the planner's tail is under why? ▸ inside the reason block, not a line of its own.
+  expect(within(screen.getByTestId("lesson-offer-reason")).getByRole("button", { name: /why\?/ })).toBeTruthy();
+  // One primary action (Start) and a quiet one (Not right now), through the shared actions.
+  const start = screen.getByRole("button", { name: "Start" });
+  const notNow = screen.getByRole("button", { name: "Not right now" });
+  expect(start.className).toBe("plain-action primary");
+  expect(notNow.className).toBe("plain-action");
+  expect(screen.getByTestId("lesson-offer-page").querySelectorAll(".plain-action.primary")).toHaveLength(1);
+  // The other topics are a labelled list of choices, each with its reason visible and as its description.
+  const list = screen.getByRole("list", { name: "Or another topic" });
+  const items = within(list).getAllByRole("listitem");
+  expect(items).toHaveLength(2);
+  const det = within(items[0]).getByRole("button", { name: "Or: Determinants" });
+  expect(det.className).toBe("lesson-offer-alt");
+  expect(det.textContent).toContain("It's on your goal.");
+  expect(det.getAttribute("aria-describedby")).toBeTruthy();
+  expect(document.getElementById(det.getAttribute("aria-describedby") ?? "")?.textContent).toBe("It's on your goal.");
+  expect(within(items[1]).getByRole("button", { name: "Or: The SVD" })).toBeTruthy();
+});
+
+it("a model's rationale speaks in the model's voice; an offer with no other topics shows no list", () => {
+  mount({ ...STEP, why: "A model wrote: you keep missing the sign.", whyKind: "model_written",
+          offer: { ...OFFER, alternatives: [] } });
+  const reason = screen.getByTestId("lesson-offer-reason");
+  expect(reason.querySelector('[data-voice="model"]')?.textContent).toContain("you keep missing the sign");
+  expect(screen.queryByTestId("lesson-offer-alternatives")).toBeNull();
+  expect(screen.queryByRole("list")).toBeNull();
+});
+
+it("choosing another topic answers chose_alternative with its ref", async () => {
+  const { onAnswered } = mount();
+  api.lessonSuggestionRespond.mockResolvedValueOnce({ decisionId: "dec1", response: "chose_alternative", candidateRef: "lesson:lo_det", lesson: null });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Or: Determinants" })); });
+  expect(api.lessonSuggestionRespond).toHaveBeenCalledWith({ decisionId: "dec1", response: "chose_alternative", sessionId: "sess1",
+                                                            candidateRef: "lesson:lo_det" });
+  expect(onAnswered).toHaveBeenCalledWith("chose_alternative");
 });
 
 it("shows the router's rationale only when its guard let a model's through, else the plain reason", () => {
