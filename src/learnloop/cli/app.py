@@ -108,7 +108,7 @@ def upgrade(
             "--to",
             help=(
                 "Target algorithm version, from the oldest supported one up; default: the latest. "
-                "An older target is upgraded by the code tagged pre-floor (ADR-019)."
+                "A vault below it is upgraded by the code of the git tags its refusal names (ADR-019)."
             ),
         ),
     ] = LATEST_ALGORITHM_VERSION,
@@ -118,20 +118,21 @@ def upgrade(
     Walks the upgrade table (``learnloop.ops.upgrades``) from the vault's version to ``--to``, one activation
     per version, each in one transaction with the config's version published last; on a vault already at
     ``--to`` whose activation did not finish, it finishes it. A vault older than the oldest supported version
-    is refused, naming the commands that upgrade it with the code tagged ``pre-floor``."""
+    is refused, naming the commands that upgrade it with the code tagged for its route (``version_floor``)."""
 
     from learnloop.ops.upgrades import targets
     from learnloop.ops.upgrades import upgrade as upgrade_vault
+    from learnloop.version_floor import route_tags
 
     if to not in targets():
         typer.echo(
             f"Unknown target version {to!r}; this LearnLoop upgrades to {', '.join(targets())}. "
-            "An older version is reached with the code tagged pre-floor (ADR-019)."
+            f"An older version is reached with the code tagged {' or '.join(reversed(route_tags(None)))} (ADR-019)."
         )
         raise typer.Exit(code=2)
     # The AD guard's denial log as the command found it: only these lines are archived after a
     # successful upgrade; a denial logged after this stays counted.
-    # The table refuses a vault below the floor itself, naming the route through pre-floor.
+    # The table refuses a vault below the floor itself, naming the route (version_floor.upgrade_commands).
     root = _root(vault, below_floor=True)
     denial_mark = _mark_ad_denial_log(root)
     result = upgrade_vault(root, to=to)

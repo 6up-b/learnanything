@@ -47,7 +47,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `raw_ledger` — Authoritative replay input or mixed authoritative state. The rebuild umbrella preserves it.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/234_teacher_lessons.sql`.
-- **Schema touched by:** `234_teacher_lessons.sql`, `236_router_lesson_suggestions.sql`, `247_lesson_episodes.sql`, `279_teacher_te6_delayed_generated.sql`, `282_lesson_partial_receipts.sql`.
+- **Schema touched by:** `234_teacher_lessons.sql`, `236_router_lesson_suggestions.sql`, `247_lesson_episodes.sql`, `279_teacher_te6_delayed_generated.sql`, `282_lesson_partial_receipts.sql`, `283_lesson_inputs.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -128,6 +128,7 @@ None found by exact static reference scan.
 
 - `tests/check_credit_report_helpers.py`
 - `tests/conftest.py`
+- `tests/lesson_steps_ls3_helpers.py`
 - `tests/protection_matrix_helpers.py`
 - `tests/te3b_value_helpers.py`
 - `tests/teacher_te1_migration_helpers.py`
@@ -145,7 +146,6 @@ None found by exact static reference scan.
 - `tests/test_figures_prefetch_review_fixes.py`
 - `tests/test_followups_batch5_lesson.py`
 - `tests/test_followups_batch5_recap_dependencies.py`
-- `tests/test_followups_batch6_review_fixes.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

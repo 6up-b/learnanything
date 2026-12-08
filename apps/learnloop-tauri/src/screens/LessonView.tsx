@@ -49,7 +49,8 @@ import { api } from "../api/client";
 import { poller } from "../api/poller";
 import { createLessonActivity, type LessonActivityTracker } from "./lessonActivity";
 import {
-  learnerCount, lessonRecovery, questionRef, type NotSentReason, type UnresolvedKind, type UnresolvedState,
+  inputFromRow, lessonRecovery, newRequestId, questionRef, resendable, type NotSentReason, type UnresolvedKind,
+  type UnresolvedState, type UnresolvedStep,
 } from "./lessonRecovery";
 
 /** Each lesson view's own name in the shared input slot (lessonRecovery.ts). */
@@ -68,7 +69,7 @@ function newGoalRequestId(): string {
 }
 import type {
   FigureViewDto, LessonDelayedCheckDto, LessonFeedEntryDto, LessonFigureStatus, LessonGoalDto, LessonGoalJobDto,
-  LessonTurnInput, LessonViewDto,
+  LessonPendingInputDto, LessonPendingInputsDto, LessonTurnInput, LessonViewDto,
 } from "../api/dto";
 import { getCommandError } from "../errors";
 import { COLOR, FONT_MONO, Faint } from "../components/term";
@@ -99,7 +100,10 @@ export type LessonEntry =
    *  nothing is sent to the teacher (no resume, no reply, no answer, no stop). */
   | { kind: "resume"; lessonId: string; readOnly?: boolean }
   /** Teacher TE2: start from what the learner types. */
-  | { kind: "typed" };
+  | { kind: "typed" }
+  /** Lessons LS3 (§5.5): an opening that never reached its lesson row, started again from Today under its own request id
+   *  (the outbox opens it once, with the lesson id minted for it). */
+  | { kind: "reopen"; input: LessonTurnInput; title?: string };
 
 /** How often the screen checks back on a question being prepared (the diagnosis card's own interval, reused). */
 export const PROBE_POLL_MS = DIAGNOSIS_POLL_MS;
@@ -181,19 +185,29 @@ export const CONTINUE_COPY = Object.freeze({
     + "may already have been paid for, so continuing can be paid for a second time.",
 });
 
-/** Words whose step had an unknown outcome, by where they stand against the lesson as last read (lessonRecovery.ts).
- *  They are kept until the lesson shows them recorded or the learner discards them; nothing sends them by itself. */
+/** Unsent words, by where they stand in the lesson's outbox (lessonRecovery.ts, LS3). They are kept until the lesson
+ *  holds them or the learner discards them; nothing sends them by itself. */
 export const UNSENT_COPY = Object.freeze({
   checking: { line: "This may not have been sent.", note: "Checking whether it reached the lesson…" },
-  unconfirmed: {
-    line: "This may not have been sent.",
-    note: "LearnLoop lost contact while sending it, and the lesson doesn’t show it. If it did arrive, sending it again "
-      + "adds a second copy to the conversation and asks the teacher, and pays, a second time.",
+  pending: {
+    line: "This didn’t reach the lesson.",
+    note: "Nothing of it was recorded. Send it again? It is sent once, however often LearnLoop was interrupted.",
   },
-  recorded: {
-    line: "Your words reached the lesson.",
-    note: "The lesson saved them and is waiting for the teacher. Continue asks the teacher about them now; if the "
-      + "teacher was already writing when contact was lost, that answer may already have been paid for.",
+  stale_revision: {
+    line: "The teacher said something new.",
+    note: "Read it, then send your message again.",
+  },
+  lesson_closed: {
+    line: "This lesson closed before these words reached it.",
+    note: "They weren’t sent. Copy them if you want them.",
+  },
+  probe_open: {
+    line: "This wasn’t sent: a quick question comes first.",
+    note: "Answer the quick question first, then send this again.",
+  },
+  returned: {
+    line: "This wasn’t sent.",
+    note: "Read the lesson as it is now, then send it again.",
   },
   not_sent: {
     line: "This wasn’t sent: the lesson was busy.",
@@ -213,14 +227,27 @@ export const UNSENT_COPY = Object.freeze({
   blocked: "Nothing else is sent in this lesson until you send these words again or discard them.",
   elsewhere: "Another window of this lesson is sending a step. Nothing else is sent here until it is answered.",
   lessonsOff: "Lessons are switched off, so these words can’t be sent. Copy them or discard them.",
-  kept: "Kept until you send or discard them, while LearnLoop stays open.",
+  /** Words the lesson's outbox keeps (pending or returned): they come back after LearnLoop restarts. */
+  kept: "Kept until you send or discard them, even if LearnLoop closes.",
+  /** Words refused before anything was written (the lesson was busy): kept here only. */
+  keptHere: "Kept until you send or discard them, while LearnLoop stays open.",
 });
 
-/** An opening whose outcome is unknown: shown again by any later view of the same opening, sent again only on a press. */
+/** The copy for returned words, by why the lesson's outbox refused them (a question that moved on: kept for copying). */
+function returnedCopy(disposition: string | null | undefined): { line: string; note: string } {
+  if (disposition === "stale_revision") return UNSENT_COPY.stale_revision;
+  if (disposition === "lesson_closed") return UNSENT_COPY.lesson_closed;
+  if (disposition === "probe_open") return UNSENT_COPY.probe_open;
+  if (disposition && disposition.startsWith("stale_")) return UNSENT_COPY.moved_on;
+  return UNSENT_COPY.returned;
+}
+
+/** An opening whose outcome is unknown: shown again by any later view of the same opening, sent again only on a press,
+ *  under the same request id (LS3), so a lesson that did begin is opened, never begun twice. */
 export const OPENING_UNSURE_COPY = Object.freeze({
   line: "This lesson may have started.",
-  note: "LearnLoop lost contact while starting it, so it may or may not have begun. Starting it again can start, "
-    + "and pay for, a second lesson.",
+  note: "LearnLoop lost contact while starting it. Start it again: if it began, it opens; if not, it starts now, and "
+    + "whatever the teacher was already asked may be paid for again.",
 });
 
 /** A lesson read (model-free) that failed: read it again; nothing is sent to the teacher. */
@@ -232,6 +259,58 @@ export function outcomeUnknown(error: { code?: string; details?: unknown } | nul
   if (!error) return false;
   const details = (error.details ?? {}) as Record<string, unknown>;
   return error.code === "sidecar_timeout" || details.outcome === "unknown";
+}
+
+/** The panel's words for unsent words, by where they stand (lessonRecovery.ts). */
+function unsentWords(step: UnresolvedStep): { line: string; note: string } {
+  if (step.state === "not_sent") return step.reason === "lessons_unavailable" ? UNSENT_COPY.not_sent_unavailable
+    : UNSENT_COPY.not_sent;
+  if (step.state === "returned") return returnedCopy(step.disposition);
+  return UNSENT_COPY[step.state];
+}
+
+/** An answer as the outbox identifies it (LS3): its words, its thinking and its confidence, normalized as the sidecar
+ *  records them. Two inputs are the same only when all three are. */
+export interface SubmittedAnswer { answer: string; thinking: string | null; tap: number | null }
+
+export function submittedAnswer(fields: { answer?: string | null; thinking?: string | null; tap?: number | null }):
+SubmittedAnswer {
+  const tap = typeof fields.tap === "number" && fields.tap >= 1 && fields.tap <= 5 ? fields.tap : null;
+  return { answer: String(fields.answer ?? "").trim(), thinking: String(fields.thinking ?? "").trim() || null, tap };
+}
+
+function sameAnswer(a: SubmittedAnswer, b: SubmittedAnswer): boolean {
+  return a.answer === b.answer && a.thinking === b.thinking && a.tap === b.tap;
+}
+
+/** Where a saved, ungraded answer's request id is remembered: per vault, lesson, kind and question. */
+export function pendingKey(vault: string, lessonId: string, kind: UnresolvedKind, ref: string | null): string {
+  return [vault, lessonId, kind, ref ?? ""].join("\u0000");
+}
+
+/** Per question, the request a saved, ungraded answer was sent as (exactly: its id, binding, words and the input it
+ *  replaces), with the submission it carries: Submit with that same submission sends it again verbatim. */
+type PendingIds = Map<string, { request: LessonTurnInput; answer: SubmittedAnswer }>;
+
+/** A pending answer whose own field shows its words back (the question it answers is still open with exactly this
+ *  saved, ungraded submission: answer, thinking and confidence): not a panel of its own; Submit sends it again under
+ *  its id (LS3, §5.3 "Submit resends the same id"), which is remembered here. */
+function savedInField(vault: string, input: LessonPendingInputDto, shown: LessonViewDto | null,
+                      pendingIds: PendingIds): boolean {
+  if (input.state !== "pending" || !shown || input.lessonId !== shown.lessonId) return false;
+  const kept = submittedAnswer(input.payload ?? {});
+  const check = input.action === "answer_check" && shown.openCheck && shown.openCheck.checkRef === input.ref.checkRef
+    && shown.openCheck.submitted && sameAnswer(submittedAnswer(shown.openCheck.submitted), kept)
+    ? shown.openCheck.checkRef : null;
+  const probe = input.action === "answer_probe" && shown.probe && shown.probe.probeRef === input.ref.probeRef
+    && shown.probe.submitted && sameAnswer(submittedAnswer({ ...shown.probe.submitted, thinking: null }),
+                                           { ...kept, thinking: null })
+    ? shown.probe.probeRef : null;
+  const ref = check ?? probe;
+  if (!ref) return false;
+  pendingIds.set(pendingKey(vault, shown.lessonId, check ? "check" : "probe", ref),
+                 { request: inputFromRow(input), answer: check ? kept : { ...kept, thinking: null } });
+  return true;
 }
 
 /** Where the lesson is shown: the full screen (its own place), or a desk's window or stack tab. */
@@ -308,15 +387,16 @@ export function LessonView({
   if (!owner.current) owner.current = `lesson-view-${(viewCount += 1)}`;
   /** A lesson read: the view shows it, and it judges the lesson's unresolved words for every view when it started
    *  after their unknown outcome (the store orders reads and outcomes by ticket). */
+  /** A saved, ungraded answer's request id, by its question (LS3): Submit with the same words sends the same id; edited
+   *  words are a new input that replaces it. */
+  const pendingIds = useRef<PendingIds>(new Map());
   const readLesson = useCallback((lessonId: string) => {
-    const ticket = lessonRecovery.ticket();
-    return api.lessonView({ lessonId, ...framed }).then((next) => {
-      lessonRecovery.observe(next, ticket);
-      return next;
-    });
+    return api.lessonView({ lessonId, ...framed });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const setView = useCallback((next: LessonViewDto) => {
+    // A late answer from before a vault change is never shown (the lesson it names may be another vault's copy).
+    if (lessonRecovery.generation() !== openedIn.current) return;
     viewRef.current = next;
     setViewState(next);
     setReadFailed(null);
@@ -338,7 +418,14 @@ export function LessonView({
   // How the last step ended when it returned nothing: "error" lost the step (its words go back in the box),
   // "unavailable" kept it for Try again, "unknown" may or may not have reached the lesson (its words are offered back).
   // "refused": the sidecar refused the step before writing anything (LS2: the lesson lock); its words are kept.
-  const lastFailure = useRef<"error" | "unavailable" | "unknown" | "refused" | null>(null);
+  // "returned": the lesson's outbox refused it (LS3), its words kept there and in the store, never put in the box.
+  const lastFailure = useRef<"error" | "unavailable" | "unknown" | "refused" | "returned" | null>(null);
+  /** What the outbox said of the last failed step's input (LS3): `pending` means nothing used it. */
+  const lastInput = useRef<string | null>(null);
+  /** The last failed step's error code. */
+  const lastCode = useRef<string | null>(null);
+  /** The vault this view was opened in (its generation): an answer arriving after a vault change is not shown. */
+  const openedIn = useRef(lessonRecovery.generation());
   // An opening whose outcome is unknown (kept by the desks' host across a window's remount): Start it again, pressed.
   const [openingUnsure, setOpeningUnsure] = useState<LessonTurnInput | null>(null);
   // A lesson read that failed: the lesson to read again (a model-free Retry).
@@ -369,28 +456,41 @@ export function LessonView({
   const [detailsOpen, setDetailsOpen] = useState(false);
 
   const run = useCallback(async (input: LessonTurnInput, options: { onUnknown?: () => void; again?: boolean;
-                                                                   onRefused?: (reason: NotSentReason) => void } = {}) => {
-    const { onUnknown, again = false, onRefused } = options;
+                                                                   onRefused?: (reason: NotSentReason) => void;
+                                                                   onReturned?: (disposition: string) => void } = {}) => {
+    const { onUnknown, again = false, onRefused, onReturned } = options;
+    // LS3: every input carries its request id, minted once before it is sent; a resend of the same input reuses it.
+    const sending: LessonTurnInput = input.requestId ? input : { ...input, requestId: newRequestId() };
+    const vault = lessonRecovery.vault();
     setBusy(true);
     // An answer to a check or a probe is graded before the teacher writes: the wait says which.
     setBusyFor(input.action === "answer_check" || input.action === "answer_probe" ? "check" : "turn");
     setUnavailable(null);
     setRetry(null);
     lastFailure.current = null;
+    lastInput.current = null;
+    lastCode.current = null;
     if (input.action === "open") setOpeningUnsure(null);
-    const ticket = lessonRecovery.ticket();
     // TE2-log: the intervals so far reach the sidecar before the step (a close's receipt counts them).
     activity.current?.flush();
     try {
-      const next = input.action === "open" && shareOpening ? await shareOpening(() => api.lessonTurn({ ...input, ...framed }), again) : await api.lessonTurn({ ...input, ...framed });
-      lessonRecovery.observe(next, ticket);
+      const next = input.action === "open" && shareOpening ? await shareOpening(() => api.lessonTurn({ ...sending, ...framed }), again) : await api.lessonTurn({ ...sending, ...framed });
+      // Words whose own id the lesson now holds are done with, in every view (LS3: exact, by id).
+      const held = next.input && next.input.state && ["journaled", "done", "settled"].includes(next.input.state);
+      if (held && next.input) lessonRecovery.drop(next.lessonId, next.input.requestId, vault);
+      if (lessonRecovery.generation() !== openedIn.current) return null;
       setView(next);
       return next;
     } catch (error) {
+      // After a vault change the words are still filed under their own vault by the callbacks below (each step carries
+      // it); only this view's own state is no longer shown.
       const err = getCommandError(error);
       const code = err?.code ?? "";
       const message = err?.message ?? String(error);
-      const existing = ((err?.details ?? {}) as Record<string, unknown>).lesson_id;
+      const failed = (err?.details ?? {}) as Record<string, unknown>;
+      lastInput.current = typeof failed.input === "string" ? failed.input : null;
+      lastCode.current = code;
+      const existing = failed.lesson_id;
       if (code === "lesson_exists" && typeof existing === "string" && existing) {
         // TE1b: a suggested lesson already opened (a second Start): show it, never another.
         readWhenLive(existing);
@@ -404,7 +504,8 @@ export function LessonView({
         // The step may have been recorded (and paid for) or not: nothing is sent again by itself. The lesson as it
         // stands is read, so a step that did reach it shows (and one still waiting for the teacher offers Continue).
         lastFailure.current = "unknown";
-        if (input.action === "open") setOpeningUnsure(input);
+        // The same id again, on the press: the outbox opens a lesson that began, and starts one that did not (LS3).
+        if (input.action === "open") setOpeningUnsure(sending);
         else if (onUnknown) onUnknown();
         else onError(message);
         if (input.action !== "open" && input.lessonId) readWhenLive(input.lessonId);
@@ -415,6 +516,15 @@ export function LessonView({
         // words are known not sent and kept in the shared store, never dropped and never put over a newer draft.
         lastFailure.current = "refused";
         onRefused(code);
+        return null;
+      }
+      if (failed.input === "returned" && onReturned) {
+        // LS3: the lesson's outbox refused the input (newer output, a question that moved on, a closed lesson…); its
+        // words are kept there and offered back, never put over a newer draft and never sent by themselves.
+        lastFailure.current = "returned";
+        onReturned(typeof failed.disposition === "string" ? failed.disposition : code);
+        // The lesson as it is now (the newer output the words were refused for, §5.2), read without a model.
+        if (input.lessonId) readWhenLive(input.lessonId);
         return null;
       }
       if (code === "plan_unavailable" || code === "teacher_unavailable" || code === "provider_unavailable") {
@@ -429,11 +539,12 @@ export function LessonView({
         if (lessonId) {
           // The sidecar says what Try again does: `repeat` when nothing of the failed step was recorded (an
           // Add whose topic check failed), so the same step is sent again; otherwise the recorded step is resumed.
-          setRetry(details.retry === "repeat" && input.action !== "open" ? input : { action: "resume", lessonId });
+          // LS3: a repeat sends the same input under the same id (it was not used); a resume is a new input.
+          setRetry(details.retry === "repeat" && input.action !== "open" ? sending : { action: "resume", lessonId });
           readWhenLive(lessonId);
         } else {
-          // Nothing was saved (the opening never reached the teacher): repeat it.
-          setRetry(input);
+          // Nothing was saved (the opening never reached the teacher): repeat it, under the same id.
+          setRetry(sending);
         }
       } else {
         lastFailure.current = "error";
@@ -459,23 +570,46 @@ export function LessonView({
   const sendStep = useCallback(async (input: LessonTurnInput, text: string, kind: UnresolvedKind,
                                       restore?: (text: string) => void) => {
     const lessonId = input.lessonId;
+    const vault = lessonRecovery.vault();
     // The lesson's one input slot: refused while another view's step is in flight or words are unresolved.
-    if (!lessonId || !lessonRecovery.reserve(lessonId, owner.current)) {
+    if (!lessonId || !lessonRecovery.reserve(lessonId, owner.current, false, vault)) {
       restore?.(text);
       return;
     }
     const before = viewRef.current;
+    const ref = questionRef(kind, before);
+    // LS3: an answer saved under an id that nothing used yet (its grading failed) is sent again under that id only
+    // when the whole input is the same (answer, thinking, confidence, lesson); any change is a new input replacing it.
+    const key = pendingKey(vault, lessonId, kind, ref);
+    const answered = submittedAnswer(kind === "probe" ? { ...input, thinking: null } : input);
+    const prior = kind === "check" || kind === "probe" ? pendingIds.current.get(key) : undefined;
+    const same = prior !== undefined && sameAnswer(prior.answer, answered);
+    // The same submission again is the same request, verbatim (its `replaces` included); any change is a new request
+    // replacing it.
+    const sending: LessonTurnInput = prior && same ? { ...prior.request }
+      : { ...input, requestId: newRequestId(), ...(prior ? { replaces: prior.request.requestId } : {}) };
     const shown = kind === "reply" || kind === "prediction";
     if (shown) setSent(text);
     try {
-      const step = { lessonId, input, text, kind, ref: questionRef(kind, before), learnersBefore: learnerCount(before) };
-      const next = await run(input, { onUnknown: () => lessonRecovery.unresolved(step),
-                                      onRefused: (reason) => lessonRecovery.notSent(step, reason) });
+      const step = { vault, lessonId, input: sending, text, kind, ref };
+      const next = await run(sending, { onUnknown: () => lessonRecovery.unresolved(step),
+                                        onRefused: (reason) => lessonRecovery.notSent(step, reason),
+                                        onReturned: (disposition) => lessonRecovery.returned(step, disposition) });
+      if (next) pendingIds.current.delete(key);
+      else if (lastInput.current === "pending" && (kind === "check" || kind === "probe")) {
+        pendingIds.current.set(key, { request: sending, answer: answered });
+      }
+      if (!next && lastCode.current === "replacement_refused") {
+        // The input it replaced can no longer be replaced (another window used it, say): forget it, keep the fields,
+        // and read the lesson as it is now; the next Submit is a new input of its own, sent only on the press.
+        pendingIds.current.delete(key);
+        readWhenLive(lessonId);
+      }
       if (shown && (next || lastFailure.current === "error" || lastFailure.current === "unknown"
-                    || lastFailure.current === "refused")) setSent(null);
+                    || lastFailure.current === "refused" || lastFailure.current === "returned")) setSent(null);
       if (!next && lastFailure.current === "error") restore?.(text);
     } finally {
-      lessonRecovery.release(lessonId, owner.current);
+      lessonRecovery.release(lessonId, owner.current, vault);
     }
   }, [run]);
 
@@ -495,6 +629,8 @@ export function LessonView({
         setReadFailed(entry.lessonId);
         onError(getCommandError(error)?.message ?? String(error));
       });
+    } else if (entry.kind === "reopen") {
+      void run(entry.input);
     } else {
       void run({ action: "open", entry: entry.entry, learningObjectIds: entry.learningObjectIds ?? [],
                  ...(entry.selection ? { selection: entry.selection } : {}),
@@ -518,6 +654,42 @@ export function LessonView({
   // The lesson's unresolved words (an unknown outcome), kept outside this view: Back or a closed window keeps them.
   const recoveryKey = lessonId ?? (entry.kind === "resume" ? entry.lessonId : null);
   const unresolved = useSyncExternalStore(lessonRecovery.subscribe, () => lessonRecovery.get(recoveryKey));
+  // The lesson's outbox (LS3, model-free): what became of unsent words whose outcome was unknown (asked again at the
+  // probe poll's cadence while a step works on them, and after a failed read); and, while the lesson has none here, its
+  // words still pending or returned (after LearnLoop restarted they are only there), fetched again after each one is
+  // resolved, so a second one is shown next. An answer is filed under the vault its read was made in.
+  const [outboxTick, setOutboxTick] = useState(0);
+  const unresolvedState = unresolved?.state ?? null;
+  const unresolvedId = unresolved?.input.requestId ?? null;
+  const shownLesson = view?.lessonId ?? null;
+  useEffect(() => {
+    const id = recoveryKey;
+    if (!id || paused) return;
+    const step = lessonRecovery.get(id);
+    if (step ? step.state !== "checking" : shownLesson !== id) return;
+    const vault = lessonRecovery.vault();
+    const asking = step && step.input.requestId ? [step.input.requestId] : [];
+    let live = true;
+    let timer: number | undefined;
+    const again = () => { if (live) timer = window.setTimeout(() => setOutboxTick((tick) => tick + 1), PROBE_POLL_MS); };
+    const ticket = lessonRecovery.ticket();
+    void Promise.resolve()
+      .then(() => api.lessonPendingInputs({ lessonId: id, requestIds: asking }) as Promise<LessonPendingInputsDto | undefined>)
+      .then((found) => {
+        if (!live) return;
+        const inputs = found?.inputs ?? [];
+        if (asking.length) {
+          lessonRecovery.reconcile(vault, id, found?.known ?? [], ticket,
+                                   new Set(inputs.filter((input) => input.running).map((input) => input.requestId)));
+          if (lessonRecovery.get(id, vault)?.state === "checking") again();  // a step still works on it
+          return;
+        }
+        lessonRecovery.restore(vault, id, inputs, ticket,
+                               (input) => savedInField(vault, input, viewRef.current, pendingIds.current));
+      })
+      .catch(again);
+    return () => { live = false; if (timer !== undefined) window.clearTimeout(timer); };
+  }, [recoveryKey, paused, unresolvedState, unresolvedId, shownLesson, outboxTick]);
   // How they stand is the entry's, judged once from a read made after their unknown outcome: every view shows the same.
   const unresolvedNow: UnresolvedState | null = unresolved ? unresolved.state : null;
   const reservedBy = useSyncExternalStore(lessonRecovery.subscribe, () => lessonRecovery.reservedBy(recoveryKey));
@@ -675,14 +847,18 @@ export function LessonView({
 
   const teachAnyway = useCallback(async () => {
     if (!lessonId) return;
-    await run({ action: "teach_anyway", lessonId });
-  }, [lessonId, run]);
+    // LS3: it names the question being prepared, so it never retires another.
+    await run({ action: "teach_anyway", lessonId, ...(probe?.probeRef ? { probeRef: probe.probeRef } : {}) });
+  }, [lessonId, probe, run]);
 
   const send = useCallback(async () => {
     if (!lessonId || !reply.trim()) return;
     const text = reply.trim();
     setReply("");
-    await sendStep({ action: "reply", lessonId, text }, text, "reply", (lost) => setReply((box) => (box.trim() ? box : lost)));
+    // LS3: based on the lesson as this view last showed it; newer output returns the words to be read first.
+    const revision = viewRef.current?.revision;
+    await sendStep({ action: "reply", lessonId, text, ...(typeof revision === "number" ? { basedOnSeq: revision } : {}) },
+                   text, "reply", (lost) => setReply((box) => (box.trim() ? box : lost)));
   }, [lessonId, reply, sendStep]);
 
   const submitCheck = useCallback(async () => {
@@ -696,41 +872,65 @@ export function LessonView({
     if (!lessonId || !predictionAnswer.trim()) return;
     const value = predictionAnswer.trim();
     setPredictionAnswer("");
-    await sendStep({ action: "answer_prediction", lessonId, answer: value }, value, "prediction",
-                    (lost) => setPredictionAnswer((box) => (box.trim() ? box : lost)));
+    // LS3: it names the prediction it answers, so it never attaches to another opened since.
+    const predictionRef = viewRef.current?.openPrediction?.predictionRef;
+    await sendStep({ action: "answer_prediction", lessonId, answer: value, ...(predictionRef ? { predictionRef } : {}) },
+                   value, "prediction", (lost) => setPredictionAnswer((box) => (box.trim() ? box : lost)));
   }, [lessonId, predictionAnswer, sendStep]);
 
   const stop = useCallback(async () => {
     if (!lessonId) return;
     await run({ action: "stop", lessonId });
   }, [lessonId, run]);
-  /** The learner's Continue on a step still waiting for the teacher (never sent by opening the lesson). Words whose
-   *  step the lesson recorded are resolved once the teacher has answered them. */
+  /** The learner's Continue on a step still waiting for the teacher (never sent by opening the lesson). */
   const continueLesson = useCallback(async () => {
     const id = lessonId ?? recoveryKey;
-    if (!id || !lessonRecovery.reserve(id, owner.current, true)) return;
+    const vault = lessonRecovery.vault();
+    if (!id || !lessonRecovery.reserve(id, owner.current, false, vault)) return;
     try {
-      const next = await run({ action: "resume", lessonId: id });
-      if (next) lessonRecovery.drop(id);
+      await run({ action: "resume", lessonId: id });
     } finally {
-      lessonRecovery.release(id, owner.current);
+      lessonRecovery.release(id, owner.current, vault);
     }
   }, [lessonId, recoveryKey, run]);
-  /** Send again: the same step once more, on the press. Confirmed accepted only by its answer; an answered failure or
-   *  another unknown outcome keeps the words and the panel. */
+  /** Send again, on the press (LS3, §5.5): pending or not-sent words under their own id; returned words as a new input,
+   *  bound to the lesson as it is now, that replaces them (their old words are let go once these are recorded).
+   *  Confirmed only by the outbox: an answered failure or another unknown outcome keeps the words and the panel. */
   const sendAgain = useCallback(async () => {
-    if (!unresolved || !lessonRecovery.reserve(unresolved.lessonId, owner.current, true)) return;
+    if (!unresolved || !resendable(unresolved)
+        || !lessonRecovery.reserve(unresolved.lessonId, owner.current, true, unresolved.vault)) return;
     const step = unresolved;
     try {
-      const again = { lessonId: step.lessonId, input: step.input, text: step.text, kind: step.kind, ref: step.ref,
-                      learnersBefore: step.learnersBefore };
-      const next = await run(step.input, { onUnknown: () => lessonRecovery.unresolved(again),
-                                           onRefused: (reason) => lessonRecovery.notSent(again, reason) });
-      if (next) lessonRecovery.drop(step.lessonId);
+      const revision = viewRef.current?.revision;
+      const input: LessonTurnInput = step.state !== "returned" ? step.input : {
+        ...step.input, requestId: newRequestId(), replaces: step.input.requestId,
+        ...(typeof revision === "number" ? { basedOnSeq: revision } : {}),
+      };
+      const again = { vault: step.vault, lessonId: step.lessonId, input, text: step.text, kind: step.kind, ref: step.ref };
+      const next = await run(input, { onUnknown: () => lessonRecovery.unresolved(again),
+                                      onRefused: (reason) => lessonRecovery.notSent(again, reason),
+                                      onReturned: (disposition) => lessonRecovery.returned(again, disposition) });
+      if (next) lessonRecovery.drop(step.lessonId, undefined, step.vault);
     } finally {
-      lessonRecovery.release(step.lessonId, owner.current);
+      lessonRecovery.release(step.lessonId, owner.current, step.vault);
     }
   }, [unresolved, run]);
+  /** Discard (LS3, §5.4): the outbox lets the words go (a pending input is never sent after); refused before anything
+   *  was written, they were only ever here. Kept, and said, if the outbox could not be reached. */
+  const discard = useCallback(async () => {
+    const step = unresolved;
+    if (!step) return;
+    if (step.state === "not_sent" || !step.input.requestId) {
+      lessonRecovery.drop(step.lessonId, step.input.requestId, step.vault);
+      return;
+    }
+    try {
+      await api.lessonInputRelease({ requestId: step.input.requestId });
+      lessonRecovery.drop(step.lessonId, step.input.requestId, step.vault);
+    } catch (error) {
+      onError(getCommandError(error)?.message ?? String(error));
+    }
+  }, [unresolved, onError]);
   // With lessons switched off a lesson is only read, and closed with the lesson's own close (no teacher call, its
   // delayed checks committed), as Today's "Close it" does: stop asks the teacher for a recap and is refused then.
   const readOnly = entry.kind === "resume" && entry.readOnly === true;
@@ -926,9 +1126,7 @@ export function LessonView({
   // Unresolved words, by where they stand: being checked, recorded and waiting (Continue), unconfirmed (Send again),
   // or written for a question that has moved on (kept for copying). Shown with or without a lesson read.
   // Words known not sent say why: the lesson was busy, or lessons can't be changed now (LS2).
-  const unsentCopy = unresolved && unresolvedNow
-    ? (unresolvedNow === "not_sent" && unresolved.reason === "lessons_unavailable" ? UNSENT_COPY.not_sent_unavailable
-      : UNSENT_COPY[unresolvedNow]) : null;
+  const unsentCopy = unresolved && unresolvedNow ? unsentWords(unresolved) : null;
   const unresolvedBlock = (primary: boolean) => unresolved && unresolvedNow && unsentCopy ? (
     <section role="status" data-testid="lesson-unsent" data-state={unresolvedNow} style={{ margin: "10px 0" }}>
       <div style={{ fontWeight: 600 }}>{unsentCopy.line}</div>
@@ -939,25 +1137,20 @@ export function LessonView({
       </div>
       <Faint style={{ display: "block" }}>{unsentCopy.note}</Faint>
       <div style={{ marginTop: 8, display: "flex", gap: 8 }}>
-        {(unresolvedNow === "unconfirmed" || unresolvedNow === "not_sent") && !readOnly ? (
+        {resendable(unresolved) && !readOnly ? (
           <button type="button" data-testid="lesson-send-again" disabled={busy} className={buttonClass(primary)}
                   onClick={() => void sendAgain()}>
             Send again
           </button>
         ) : null}
-        {unresolvedNow === "recorded" && !retryStands && !readOnly ? (
-          <button type="button" data-testid="lesson-continue" disabled={busy} className={buttonClass(primary)}
-                  onClick={() => void continueLesson()}>
-            Continue
-          </button>
-        ) : null}
         <button type="button" data-testid="lesson-discard" disabled={busy} className={buttonClass(false)}
-                onClick={() => lessonRecovery.drop(unresolved.lessonId)}>
+                onClick={() => void discard()}>
           Discard
         </button>
       </div>
       <Faint style={{ display: "block", marginTop: 6 }}>
-        {readOnly ? UNSENT_COPY.lessonsOff : UNSENT_COPY.blocked} {UNSENT_COPY.kept}
+        {readOnly ? UNSENT_COPY.lessonsOff : UNSENT_COPY.blocked}{" "}
+        {unresolvedNow === "not_sent" ? UNSENT_COPY.keptHere : UNSENT_COPY.kept}
       </Faint>
     </section>
   ) : null;
@@ -1003,8 +1196,7 @@ export function LessonView({
     const answerIsPrimary = !retrying && answering && !held;
     const sayIsPrimary = !retrying && !answering && predicting && !held;
     const continueIsPrimary = !retrying && !answering && !predicting && continuing;
-    const unresolvedIsPrimary = !retrying && !readOnly && (unresolvedNow === "unconfirmed" || unresolvedNow === "recorded"
-                                                           || unresolvedNow === "not_sent");
+    const unresolvedIsPrimary = !retrying && !readOnly && Boolean(unresolved && resendable(unresolved));
     const sendIsPrimary = !answering && !predicting && !retrying && !continuing && !unresolved;
     return (
       <LessonRoot windowed={false}>

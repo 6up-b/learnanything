@@ -25,7 +25,7 @@ journal beside the database. Nothing may serve the vault in that state:
 A journal whose upgrade starts below the oldest supported tag is not completed
 by an opener: :func:`complete` raises
 :class:`learnloop.version_floor.BelowOldestSupported`, naming the code tagged
-``pre-floor``, which finishes it.
+for the route (``version_floor.FLOOR_ROUTE``), which finishes it.
 
 The journal's path follows from the database's alone, so the database layer
 can refuse without knowing the vault. This module is a leaf: it imports

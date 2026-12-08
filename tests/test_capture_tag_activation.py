@@ -43,6 +43,10 @@ from tests.diagnosis_input_provenance_helpers import (
 from tests.helpers import MIGRATION_HEAD_FIXTURE, NOW, _set_algorithm_version_at, set_algorithm_version
 from tests.mcp_world import build_world, hold_att_held, no_model_calls
 from tests.split_live_helpers import at, drain_jobs, split_vault, submit
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
+
+#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
+pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 CLOCK = FrozenClock(NOW)
 RAW = tuple(sorted(set(tables_for_role(TableRole.RAW_LEDGER)) | set(tables_for_role(TableRole.RECEIPT))

@@ -697,6 +697,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/learner_text_gaps_flow_helpers.py](../../../../../../tests/learner_text_gaps_flow_helpers.py) — direct import
 - [tests/learner_text_gaps_helpers.py](../../../../../../tests/learner_text_gaps_helpers.py) — direct import
 - [tests/learner_text_gaps_review_helpers.py](../../../../../../tests/learner_text_gaps_review_helpers.py) — direct import
+- [tests/lesson_steps_ls3_helpers.py](../../../../../../tests/lesson_steps_ls3_helpers.py) — direct import
 - [tests/lp_claim_fixes_review_helpers.py](../../../../../../tests/lp_claim_fixes_review_helpers.py) — direct import
 - [tests/mcp_world.py](../../../../../../tests/mcp_world.py) — direct import
 - [tests/mobile_host_auth_helpers.py](../../../../../../tests/mobile_host_auth_helpers.py) — direct import
@@ -1856,6 +1857,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ingest_job_and_direct_inventory_key_windows_identically`
   - `test_inventory_window_checkpoint_that_no_longer_validates_is_discarded`
   - `test_synthesis_pass_checkpoint_that_no_longer_validates_is_discarded`
+- [tests/test_modelling_findings_ad_model.py](../../../../../../tests/test_modelling_findings_ad_model.py) — direct import
+  - `test_with_learned_coupling_off_the_coupling_landing_is_never_reached`
 - [tests/test_modelling_findings_evidence.py](../../../../../../tests/test_modelling_findings_evidence.py) — direct import
   - `test_18_a_schedule_refusal_receipt_carries_the_version_its_vault_writes`
   - `test_19_the_bayesian_surprise_is_the_mastery_updates_kl`

@@ -152,9 +152,10 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `module`; statically calls `insert_delayed_screen`, `partial_receipts`, `receipt`
 - [[Reference/Modules/learnloop/teacher/displays|learnloop.teacher.displays]] — imports `module`; statically calls `lesson`, `turns`
 - [[Reference/Modules/learnloop/teacher/episodes|learnloop.teacher.episodes]] — imports `module`; statically calls `close_episode`, `episode_tables_present`, `episodes`, `insert_episode`, `insert_interval`, `intervals`, `lesson`, `turns`
+- [[Reference/Modules/learnloop/teacher/intake|learnloop.teacher.intake]] — imports `module`; statically calls `lesson`
 - [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `module`; statically calls `append_turn`, `lesson`, `turns`
 - [[Reference/Modules/learnloop/teacher/report|learnloop.teacher.report]] — imports `module`; statically calls `episode_tables_present`, `episodes`, `receipt`
-- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `append_turn`, `checks`, `close_lesson`, `episode_tables_present`, `episodes`, `insert_lesson`, `insert_partial_receipt`, `insert_plan`, `insert_receipt`, `lesson`, `partial_receipts`, `plans`, `turns`
+- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `append_turn`, `checks`, `close_lesson`, `episode_tables_present`, `episodes`, `insert_lesson`, `insert_partial_receipt`, `insert_plan`, `insert_receipt`, `lesson`, `next_seq`, `partial_receipts`, `plans`, `turns`
 - [[Reference/Modules/learnloop/teacher/summaries|learnloop.teacher.summaries]] — imports `module`; statically calls `lesson`
 - [[Reference/Modules/learnloop/teacher/te2|learnloop.teacher.te2]] — imports `module`; statically calls `lessons_on`, `plans`
 
@@ -177,12 +178,13 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]], [[Reference/Modules/learnloop/daily_plan/objective_inputs|learnloop.daily_plan.objective_inputs]], [[Reference/Modules/learnloop/delayed_checks|learnloop.delayed_checks]], [[Reference/Modules/learnloop/diagnosis/text_gaps/sources|learnloop.diagnosis.text_gaps.sources]] and 15 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]], [[Reference/Modules/learnloop/daily_plan/objective_inputs|learnloop.daily_plan.objective_inputs]], [[Reference/Modules/learnloop/delayed_checks|learnloop.delayed_checks]], [[Reference/Modules/learnloop/diagnosis/text_gaps/sources|learnloop.diagnosis.text_gaps.sources]] and 16 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
+- [tests/lesson_steps_ls3_helpers.py](../../../../../../../tests/lesson_steps_ls3_helpers.py) — direct import
 - [tests/protection_matrix_helpers.py](../../../../../../../tests/protection_matrix_helpers.py) — direct import
 - [tests/teacher_te2_probes_helpers.py](../../../../../../../tests/teacher_te2_probes_helpers.py) — direct import
 - [tests/teacher_te2log_receipt_helpers.py](../../../../../../../tests/teacher_te2log_receipt_helpers.py) — direct import
@@ -209,6 +211,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls2_7_a_probe_stranded_while_the_lock_was_unavailable_is_refused_once_the_lock_is_back`
 - [tests/test_lesson_steps_ls2_census.py](../../../../../../../tests/test_lesson_steps_ls2_census.py) — direct import
   - `test_ls2_8_every_lesson_write_happens_while_the_lesson_lock_is_held`
+  - `test_ls2_8_every_outbox_write_of_probe_answers_teach_anyway_and_topic_commands_holds_the_lock`
+- [tests/test_lesson_steps_ls3_bindings.py](../../../../../../../tests/test_lesson_steps_ls3_bindings.py) — direct import
+  - `test_a_probe_answer_with_another_confidence_is_returned`
+  - `test_a_protection_close_keeps_a_saved_probe_answer_with_no_attempt_grade_or_evidence`
+- [tests/test_lesson_steps_ls3_table.py](../../../../../../../tests/test_lesson_steps_ls3_table.py) — direct import
 - [tests/test_reveal_verdict_knowledge.py](../../../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
 - [tests/test_te3a_lesson_opportunity.py](../../../../../../../tests/test_te3a_lesson_opportunity.py) — direct import
   - `test_landing_r1_a_probe_lesson_freezes_every_display_and_its_receipt_is_judged_not_failed_closed`

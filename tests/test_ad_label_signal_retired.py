@@ -24,7 +24,12 @@ from learnloop.ops.upgrades import upgrade
 from learnloop.vault.loader import load_vault
 from learnloop.vault.paths import VaultPaths
 
+from tests.helpers import allow_below_floor
 from tests.difficulty_replay_helpers import HISTORY, LLM_LABELLED, build_vault
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
+
+#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
+pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 #: The predecessor's subject-view and LO-view state over the served synthetic vault at the tag before, as the code
 #: before this tag computed it (``Snapshot.state_hash``): below the tag the replay must reproduce it exactly.
@@ -107,6 +112,7 @@ def test_below_the_tag_the_replay_reads_the_label_and_reproduces_the_predecessor
 def test_from_the_tag_the_replay_reads_no_label_and_the_recorded_rows_stand(before, tmp_path):
     root = tmp_path / "upgraded"
     copy_tree_with_databases(before.root, root)
+    allow_below_floor(root)  # a copy of the module's vault, at mvp-0.82: below the second floor
     recorded = _signals_json(before.sqlite_path)
     result = upgrade(root, to=TAG)
     assert result.upgraded, result.problems
@@ -142,6 +148,7 @@ def test_a_vault_born_at_the_tag_replays_as_an_upgraded_one(before, at_tag, tmp_
     # recorded at its serves stand as recorded and are not compared.
     root = tmp_path / "upgraded"
     copy_tree_with_databases(before.root, root)
+    allow_below_floor(root)  # a copy of the module's vault, at mvp-0.82: below the second floor
     assert upgrade(root, to=TAG).upgraded
     upgraded_settings, upgraded_events, upgraded = _replayed(root)
     assert upgraded_settings.key() == settings.key()

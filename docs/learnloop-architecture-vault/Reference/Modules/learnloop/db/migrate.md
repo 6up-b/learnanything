@@ -297,6 +297,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_learner_text_source_widening.py](../../../../../../tests/test_learner_text_source_widening.py) — direct import
   - `test_the_migration_names_both_kinds_in_one_rebuild`
 - [tests/test_legacy_capture_certification.py](../../../../../../tests/test_legacy_capture_certification.py) — direct import
+- [tests/test_lesson_inputs_migration.py](../../../../../../tests/test_lesson_inputs_migration.py) — direct import
+  - `test_a_row_is_pending_until_one_terminal_state_and_returned_rows_keep_their_words`
+  - `test_the_head_fixture_holds_the_outbox_empty`
+  - `test_the_migration_adds_only_the_outbox`
 - [tests/test_lesson_partial_receipts_migration.py](../../../../../../tests/test_lesson_partial_receipts_migration.py) — direct import
   - `test_a_partial_receipt_is_append_only_and_one_per_turn`
   - `test_a_screen_at_serve_is_append_only_one_per_turn_and_the_latest_pass_is_read`

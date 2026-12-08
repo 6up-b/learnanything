@@ -13,7 +13,7 @@ Read-only. For each vault directory named on the command line it prints:
   key is present, even at its default: a vault that still carries the key keeps loading after the field goes only
   because the field is ignored, and ``router.lesson_suggestions.*`` refuses an unknown key.
 
-- the version floor's candidate (``--floor``, default ``CANDIDATE_FLOOR``, the second floor's working assumption in
+- the version floor (``--floor``, default this checkout's ``OLDEST_SUPPORTED``; see
   ``docs/reviews/refactor-floor-2-design.md``): whether the vault's tag is below it (a vault with no tag is), which of
   the switches that floor retires (``FLOOR_SWITCHES``) the TOML sets off its default, and which of the difficulty
   label's config keys it retires (``LABEL_CONFIG``) the TOML sets, each with its value and default.
@@ -56,6 +56,7 @@ try:
 except ModuleNotFoundError:  # run with a bare interpreter from a checkout: the package is under src/
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
     from learnloop.config.kill_switches import OUTSIDE_LEARNLOOP_TOML, TAGGED_SWITCHES, UNTAGGED_SWITCHES
+from learnloop.algorithm_versions import OLDEST_SUPPORTED  # a leaf module: it imports nothing
 
 TAG = re.compile(r"^mvp-\d+\.\d+$")
 JOURNAL_SUFFIX = ".claim-fixes-activation"
@@ -82,9 +83,9 @@ C4_KEYS = (
     "ai.routing.proof_check",
 )
 
-#: The second version floor's working assumption (``docs/reviews/refactor-floor-2-design.md`` §1.2); ``--floor``
-#: names another.
-CANDIDATE_FLOOR = "mvp-0.84"
+#: The floor ``--floor`` defaults to: this checkout's own (``algorithm_versions.OLDEST_SUPPORTED``, ADR-019). Run
+#: from a checkout before a floor move, ``--floor`` names the tag the move will set.
+CANDIDATE_FLOOR = OLDEST_SUPPORTED
 
 #: The kill switches a floor at the candidate retires (design §2.1, §2.5). Set off its default, a vault serves the
 #: predecessor's path, which the floor removes: the owner decides before they go. Defaults come from the switch table.

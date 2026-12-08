@@ -171,6 +171,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_rebuild_changes_no_attempt_and_a_shadow_rebuild_is_zero`
 - [tests/test_hint_telemetry.py](../../../../../../tests/test_hint_telemetry.py) — direct import
   - `test_rebuild_with_help_assists_populated_calls_no_model_and_never_reads_it`
+- [tests/test_lesson_steps_ls3_bindings.py](../../../../../../tests/test_lesson_steps_ls3_bindings.py) — direct import
+  - `test_a_protection_close_keeps_a_saved_probe_answer_with_no_attempt_grade_or_evidence`
 - [tests/test_lesson_weight_facts_integration.py](../../../../../../tests/test_lesson_weight_facts_integration.py) — direct import
   - `test_the_shadow_reports_forecast_digests_hold_across_two_rebuilds_at_the_facts_tag`
 - [tests/test_model_grade_lane.py](../../../../../../tests/test_model_grade_lane.py) — direct import

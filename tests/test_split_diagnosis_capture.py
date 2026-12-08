@@ -13,6 +13,10 @@ from learnloop.db.repositories import Repository
 from learnloop.db.stores import input_captures
 from tests.diagnosis_input_provenance_helpers import ProvenanceFake, forbid_captures
 from tests.split_live_helpers import at, drain_jobs, split_vault, submit
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
+
+#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
+pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 
 @pytest.mark.parametrize("mode", ["full", "snapshot"])

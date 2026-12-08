@@ -38,7 +38,10 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 
 PRIMITIVES = frozenset(f"learnloop.db.stores.lessons.{name}" for name in (
-    "append_turn", "insert_lesson", "close_lesson", "insert_receipt", "insert_partial_receipt"))
+    "append_turn", "insert_lesson", "close_lesson", "insert_receipt", "insert_partial_receipt")) | frozenset(
+    # Lesson steps LS3 (§5): the lesson outbox's writers. An input is admitted, resolved and released only under the
+    # lesson lock, as a lesson row is written.
+    f"learnloop.db.stores.lesson_inputs.{name}" for name in ("insert", "readmit", "resolve", "release_payload"))
 
 #: Functions that hold the lesson lock themselves (§7.2), with the mode they take it in.
 TAKERS = {
@@ -47,6 +50,14 @@ TAKERS = {
     "learnloop.teacher.service.view_lesson": "exclusive, non-blocking; without it the read-only view writes nothing",
     "learnloop.followup_run.lesson_probe.run": "shared, waiting (the probe worker's report, §7.5)",
     "learnloop.followup_run.lesson_probe.refuse": "shared, waiting (the probe worker's refusal, §7.5)",
+    "learnloop.teacher.intake.release": "shared, bounded by the admission wait (the learner's discard of an input, §5.4)",
+}
+#: LS3: the outbox handle (``intake.Intake``) a step creates under its lock (``intake.admit``, called by a taker) and
+#: passes down to the sites that write the input's terminal state. Its methods are called only on that instance, which
+#: the static walk cannot follow (dynamic dispatch); the behavioural census checks each outbox write against the lock.
+HANDLE = {
+    # ``journaled``, ``settle``, ``done`` and ``refuse`` call it on ``self``, which adds no static edge either.
+    "learnloop.teacher.intake.Intake.acknowledge": "the input's terminal state, in the caller's transaction",
 }
 #: Lesson writers whose hold a later stage of the spec adds (the stage, and what it adds).
 LATER = {
@@ -204,7 +215,7 @@ def _reaching_writers() -> tuple[set[str], set[str]]:
         if name in seen:
             continue
         seen.add(name)
-        if name in TAKERS or name in LATER:
+        if name in TAKERS or name in LATER or name in HANDLE:
             continue
         above = [caller for caller, _inside in callers.get(name, [])]
         if not above:
@@ -218,7 +229,7 @@ def test_ls2_8_every_path_to_a_lesson_writer_passes_a_classified_holder():
     assert not unclassified, ("functions reach a lesson writer without the lesson lock: classify them in TAKERS (and "
                               f"take the lock) or LATER (with the stage): {sorted(unclassified)}")
     # Every classified name still exists and is still on a path to a writer (a stale row fails too).
-    for name in [*TAKERS, *LATER]:
+    for name in [*TAKERS, *LATER, *HANDLE]:
         assert name in _index().functions, f"{name} no longer exists"
         assert name in seen, f"{name} no longer reaches a lesson writer"
 
@@ -265,6 +276,18 @@ def test_ls2_8_the_takers_take_the_lock_around_what_writes():
     total = sum(1 for call in ast.walk(probe_tree) if isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
                 and call.func.attr in ("record_ready", "record_refused"))
     assert total and reports == total, "a probe report outside the shared lesson lock"
+    # LS3: the discard holds the lock (shared) around its transaction; admission happens inside the steps' ``_step``.
+    _path, intake_tree = _index().trees["learnloop.teacher.intake"]
+    release = next(node for node in intake_tree.body if isinstance(node, ast.FunctionDef) and node.name == "release")
+    held = [node for node in ast.walk(release) if isinstance(node, ast.With) and "hold" in _with_names(node)]
+    assert held and any(isinstance(inner, ast.With) and "atomic" in _with_names(inner)
+                        for inner in ast.walk(held[0])), "the discard writes outside the shared lesson lock"
+    for taker in ("take_turn", "open_lesson"):
+        function = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == taker)
+        admits = [call for with_node in ast.walk(function) if isinstance(with_node, ast.With)
+                  and "_step" in _with_names(with_node) for call in ast.walk(with_node)
+                  if isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute) and call.func.attr == "admit"]
+        assert admits, f"{taker} must admit its input inside _step"
 
 
 def test_ls2_8_no_caller_of_a_taker_holds_a_transaction_or_an_inner_lock():
@@ -291,7 +314,7 @@ def test_ls2_8_every_exemption_names_a_function_that_exists():
     for name, reason in EXEMPT.items():
         assert name in _index().functions, f"{name} no longer exists"
         assert reason
-    assert not set(EXEMPT) & (set(TAKERS) | set(LATER))
+    assert not set(EXEMPT) & (set(TAKERS) | set(LATER) | set(HANDLE))
 
 
 def test_ls2_8_every_lesson_write_happens_while_the_lesson_lock_is_held(tmp_path, monkeypatch):
@@ -337,3 +360,156 @@ def test_ls2_8_every_lesson_write_happens_while_the_lesson_lock_is_held(tmp_path
     assert {name for name, _state in states} >= {"append_turn", "insert_lesson", "close_lesson", "insert_receipt"}
     free = [entry for entry in states if entry[1] == "free"]
     assert not free, f"lesson writes made without the lesson lock: {free}"
+
+
+def _watch_outbox(monkeypatch) -> list[tuple[str, str]]:
+    """Every outbox writer, recording whether its database's lock file was held when it was called (a separate open is
+    refused). The database is the one the writer's connection is on."""
+
+    import fcntl
+    import os
+
+    from learnloop.db.stores import lesson_inputs as inputs
+    from learnloop.teacher import step_lock as SL
+
+    states: list[tuple[str, str]] = []
+
+    def watched(name):
+        real = getattr(inputs, name)
+
+        def call(connection, *args, **kwargs):
+            database = connection.execute("PRAGMA database_list").fetchone()[2]
+            descriptor = os.open(SL.lock_path(database), os.O_RDWR | os.O_CREAT, 0o644)
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                states.append((name, "held"))
+            else:
+                fcntl.flock(descriptor, fcntl.LOCK_UN)
+                states.append((name, "free"))
+            finally:
+                os.close(descriptor)
+            return real(connection, *args, **kwargs)
+
+        return call
+
+    for name in ("insert", "readmit", "resolve", "release_payload"):
+        monkeypatch.setattr(inputs, name, watched(name))
+    return states
+
+
+def test_ls2_8_every_outbox_write_of_probe_answers_teach_anyway_and_topic_commands_holds_the_lock(tmp_path,
+                                                                                                monkeypatch):
+    """LS3, behavioural, the rest of the action matrix: a quick question's answer, Teach it anyway on one being prepared,
+    and a topic command (*Skip tN*), each under a request id, write the outbox only while the lock file is held."""
+
+    from learnloop.db.stores import lessons as store
+    from learnloop.teacher import probes as PR
+    from learnloop.teacher import service as S
+    from tests.deliverable_fixtures import DeliverableFake
+    from tests.lesson_steps_ls3_helpers import Lesson, offer_of, outbox, proposal
+    from tests.teacher_fakes import clients
+    from tests.teacher_te2_probes_helpers import _Lesson, probe_turn
+
+    served = _Lesson(tmp_path / "served", [probe_turn, {"message": "Thanks."}])
+    served.generate()
+    served.look()
+    preparing = _Lesson(tmp_path / "preparing", [probe_turn, {"message": "Then let me teach it."}])
+    offered = Lesson(tmp_path / "offered", [proposal, {"message": "Next."}],
+                     resolver=DeliverableFake(unmatched=("when diagonalization fails",)))
+
+    def probe_of(lesson):
+        with lesson.repository.connection() as connection:
+            return PR.probes(store.turns(connection, lesson.lesson_id))[0]
+
+    states = _watch_outbox(monkeypatch)
+    S.take_turn(served.vault(), served.repository, lesson_id=served.lesson_id, action="answer_probe",
+                payload={"probe_ref": probe_of(served).ref, "answer": "(1, 0), by three"}, clients=clients(served.fake),
+                clock=served.clock(), request_id="req_probe")
+    S.take_turn(preparing.vault(), preparing.repository, lesson_id=preparing.lesson_id, action="teach_anyway",
+                payload={"probe_ref": probe_of(preparing).ref}, clients=clients(preparing.fake),
+                clock=preparing.clock(), request_id="req_teach")
+    offered.step("reply", {"text": f"Skip t{offer_of(offered.repository, offered.lesson_id)['seq']}"},
+                 request_id="req_skip")
+    assert [outbox(lesson.repository, rid)["state"] for lesson, rid in
+            ((served, "req_probe"), (preparing, "req_teach"), (offered, "req_skip"))] == ["journaled", "done",
+                                                                                          "journaled"]
+    assert [name for name, _state in states].count("insert") == 3 and len(states) >= 6
+    free = [entry for entry in states if entry[1] == "free"]
+    assert not free, f"outbox writes made without the lesson lock: {free}"
+
+
+def test_ls2_8_every_outbox_write_happens_while_the_lesson_lock_is_held(tmp_path, monkeypatch):
+    """LS3, behavioural, across the action matrix: each write of the lesson outbox (an opening, a reply, a prediction, a
+    check answer whose grading failed and its resend under the same id, which is taken up again (``readmit``), a
+    Continue, a refused and a returned input, Stop, Close resolving the lesson's other inputs, discards) finds the lock
+    file held. This is what stands behind the ``HANDLE`` class, which the static walk cannot follow."""
+
+    import fcntl
+    import os
+
+    import pytest
+
+    from learnloop.db.stores import lesson_inputs as inputs
+    from learnloop.teacher import intake as I
+    from learnloop.teacher import service as S
+    from learnloop.teacher import step_lock as SL
+    from learnloop.vault.loader import load_vault
+    from tests.teacher_fakes import TeacherFake, build_teacher_vault, clients, plan_turn
+
+    paths, repository = build_teacher_vault(tmp_path / "vault")
+    states: list[tuple[str, str]] = []
+
+    def watched(name):
+        real = getattr(inputs, name)
+
+        def call(connection, *args, **kwargs):
+            descriptor = os.open(SL.lock_path(repository.sqlite_path), os.O_RDWR | os.O_CREAT, 0o644)
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                states.append((name, "held"))
+            else:
+                fcntl.flock(descriptor, fcntl.LOCK_UN)
+                states.append((name, "free"))
+            finally:
+                os.close(descriptor)
+            return real(connection, *args, **kwargs)
+
+        return call
+
+    for name in ("insert", "readmit", "resolve", "release_payload"):
+        monkeypatch.setattr(inputs, name, watched(name))
+    from tests.lesson_steps_ls3_helpers import Down, prediction_turn
+    from tests.teacher_fakes import check_turn
+
+    fake = TeacherFake([plan_turn, prediction_turn(), {"message": "Noted."}, check_turn(), {"message": "Right."},
+                        {"message": "Go on."}])
+
+    def step(action, payload, rid, teacher=None, **kwargs):
+        return S.take_turn(load_vault(paths.root), repository, lesson_id=lesson_id, action=action, payload=payload,
+                           clients=clients(teacher or fake), request_id=rid, **kwargs)
+
+    view = S.open_lesson(load_vault(paths.root), repository, entry="learning_object", learning_object_ids=["lo_eigen"],
+                         clients=clients(fake), request_id="req_open")
+    lesson_id = view["lesson_id"]
+    view = step("reply", {"text": "More."}, "req_reply", based_on_seq=view["revision"])
+    with pytest.raises(S.LessonError):
+        step("reply", {"text": "Stale."}, "req_stale", based_on_seq=1)
+    view = step("answer_prediction", {"answer": "It doubles.",
+                                      "prediction_ref": view["open_prediction"]["prediction_ref"]}, "req_pred")
+    view = step("reply", {"text": "A check please."}, "req_ask", based_on_seq=view["revision"])
+    check = {"check_ref": view["open_check"]["check_ref"], "answer": "det(A - tI) = 0"}
+    with pytest.raises(S.LessonError):
+        step("answer_check", check, "req_check", teacher=Down(grading=True))
+    step("answer_check", check, "req_check")  # the same id again: taken up again (readmit) under the lock
+    step("resume", {}, "req_resume")
+    with pytest.raises(S.LessonError):
+        step("answer_check", {**check, "answer": "again"}, "req_late")
+    step("stop", {}, "req_stop")
+    step("close", {}, "req_close")
+    I.release(repository, "req_stale")
+    I.release(repository, "req_late")
+    assert {name for name, _state in states} == {"insert", "readmit", "resolve", "release_payload"}
+    free = [entry for entry in states if entry[1] == "free"]
+    assert not free, f"outbox writes made without the lesson lock: {free}"

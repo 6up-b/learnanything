@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/model.py](../../../../../../src/learnloop/adaptive_difficulty/model.py) |
-| Source lines | 772 |
+| Source lines | 835 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -62,48 +62,52 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `band_probability(m: np.ndarray, v_e: np.ndarray, guess: float, band: tuple[float, float]) -> np.ndarray` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 157) — ``P_band = P(p_θ ∈ band)``, exact because ``F_x`` is monotone (§5.7).
 - `expected_success(m: np.ndarray, v_e: np.ndarray, guess: float) -> np.ndarray` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 174) — ``p̄``: the posterior predictive unassisted success, ``η ~ N(m, v_e + a²τ0²)``.
 - `class Regression` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 183) — How a new topic-specific coordinate is created (§5.10): its regressors and raw weights.
-- `class Structure` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 191) — The relatedness a bank reads when it creates a coordinate: none (the LO view, uniform sharing).
-  - `facet_regression(self, facet: str, existing: Callable[[str], bool]) -> Regression` (line 194; public)
-  - `cell_regression(self, facet: str, capability: str, existing: Callable[[str], bool]) -> Regression` (line 197; public)
-  - `coupled_facets(self, facet: str) -> tuple[str, ...]` (line 200; public)
-- `class UpdateRecord` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 205) — One factor's trace (§5.6 step 6), per row.
-- `facet_name(facet: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 220)
-- `cell_name(facet: str, capability: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 224)
-- `subject_name(subject: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 228)
-- `capability_name(subject: str, capability: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 232)
-- `class Bank` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 236) — ``B = groups x len(points)`` filters sharing one event skeleton (see the module docstring).
-  - `__init__(self, points: Sequence[P.HyperPoint], *, groups: int=1, structure: Structure | None=None, reading: bool=False, verdict: bool=False, rating: bool=False, timing: bool=False, outside: bool=False, capacity: int=64, label_signal: bool=True) -> None` (line 239; internal)
-  - `_reserve(self, capacity: int) -> None` (line 281; internal)
-  - `_views(self) -> None` (line 295; internal)
-  - `_append(self, name: str, mean: np.ndarray, var: np.ndarray, *, cov: np.ndarray | None=None, s0_row: np.ndarray | None=None, s0_var: np.ndarray | None=None, topic: bool=False) -> int` (line 300; internal)
-  - `has(self, name: str) -> bool` (line 328; public)
-  - `copy(self) -> 'Bank'` (line 331; public)
-  - `marginalize(self, names: Iterable[str]) -> None` (line 346; public) — Drop coordinates (exact for a Gaussian); only for coordinates no later event touches (sims).
-  - `ensure_subject(self, subject: str, at: float | None=None) -> int` (line 373; public)
-  - `ensure_lessons(self) -> None` (line 380; public) — The lesson curves' coefficients (``ad_lesson_priors_v1``; spec_teacher_v1 §14.2), created at the subject view's first lesson opportunity, as a subject or a facet is at its first observation: a bank no lesson has reached has exactly its predecessor's coordinates, means and covari…
-  - `ensure_capability(self, subject: str, capability: str) -> int | None` (line 390; public)
-  - `_regressed(self, name: str, regression: Regression) -> int` (line 399; internal)
-  - `ensure_facet(self, facet: str, at: float | None=None) -> int` (line 417; public)
-  - `ensure_cell(self, facet: str, capability: str, at: float | None=None) -> int` (line 424; public)
-  - `virtual(self, name: str, regression: Regression | None, *, mean: float=0.0, variance: np.ndarray | None=None) -> tuple[np.ndarray, np.ndarray, np.ndarray]` (line 432; public) — A coordinate that does not exist yet, as it would be created now, without creating it: ``(coefficients over existing coordinates (B, d), mean (B,), own variance (B,))``.
-  - `corr0(self, a: str, b: str) -> np.ndarray` (line 452; public) — The a-priori correlation a coupling set between two topic coordinates (§5.10's ``corr₀``).
-  - `add_linear(self, target: str, coefficients: Mapping[str, np.ndarray | float]) -> None` (line 463; public) — ``s_target ← s_target + Σ c_j s_j`` (a linear map: the covariance propagates exactly).
-  - `drift(self, name: str, at: float) -> None` (line 482; public) — §5.6 step 3: ``Var(e_{f,k}) += σ²_drift · Δdays`` since the cell's last update.
-  - `reanchor_mean(self, name: str, mean: np.ndarray | float, prior_variance: np.ndarray | float) -> None` (line 492; public) — A claim moves a mean and never shrinks a variance (§5.5, Claims).
-  - `moments(self, u: np.ndarray, extra_mean: np.ndarray | None=None, extra_var: np.ndarray | None=None) -> tuple[np.ndarray, np.ndarray]` (line 502; public) — ``(m, v_e)`` of ``η_e = ũᵀs`` (plus a virtual coordinates' contribution).
-  - `update(self, u: np.ndarray, category: np.ndarray | int, guess: np.ndarray | float=0.0, *, rows: np.ndarray | None=None, residual_variance: np.ndarray | float | None=None) -> UpdateRecord` (line 515; public) — One base-arm factor: §5.3's category (or the censored ``{0, 1}``) on ``η_e = ũᵀs``.
-  - `update_joint(self, u: np.ndarray, *, category: int, guess: float=0.0, rating: str | None=None, log_latency_ratio: float | None=None) -> UpdateRecord` (line 559; public) — The joint factor with the sub-arms (§5.4, §5.6 step 4): outcome, rating and timing share ``η`` and the residual, integrated once by tensor quadrature (32 nodes on ``η``, 5 per link).
-  - `weights(self) -> np.ndarray` (line 608; public) — ``W(ξ)``, normalized within each group: shape ``(groups, points)``.
-  - `restricted_weights(self, mask: np.ndarray) -> np.ndarray` (line 616; public) — Weights renormalized over the points where ``mask`` (``(points,)``) holds.
-  - `mean(self, name: str) -> np.ndarray` (line 625; public)
-  - `variance(self, name: str) -> np.ndarray` (line 628; public)
-  - `state_hash(self) -> str` (line 632; public)
-- `rating_likelihood(eta: np.ndarray, rho: np.ndarray, c1: np.ndarray, c2: np.ndarray, rating: str) -> np.ndarray` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 677) — ``+rating``'s ordinal link (§5.4): valid for every value of ``(c_1, d̃, ρ̃)``.
-- `rating_probabilities(eta: float, rho_t: float, c1: float, d_t: float) -> dict[str, float]` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 689)
-- `cell_information(m: np.ndarray, v_e: np.ndarray, cov_c: np.ndarray, var_c: np.ndarray, guess: float=0.0, *, chunk: int=4096) -> np.ndarray` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 698) — ``I(θ_c; Y | x)`` per row: 24 outer nodes over ``θ_c``, 24 inner over the rest plus ``ε`` (the pre-registered rule, ``docs/reviews/adaptive-difficulty-ad23.md`` §1.1).
-- `dose_basis(n: float) -> tuple[float, float]` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 728)
-- `dose_increments(n: np.ndarray, dose: np.ndarray) -> np.ndarray` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 732) — :func:`dose_increment` per row, vectorized: ``(B, 2)``.
-- `dose_increment(n: float, dose: float) -> tuple[float, float]` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 741) — ``b_m(n + D) - b_m(n)`` for both scales: the known weights of a reading transition.
+- `class VirtualCoordinate` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 192) — A not-yet-created topic coordinate (:meth:`Bank.virtual_after`): ``coef·s + mean + Σ_k loads[k]·e_k``, with ``own`` and ``own0`` its own part's posterior and a-priori variance; a load of ``None`` is 1 (the own part).
+  - `unit_loads(self, B: int) -> dict[str, np.ndarray]` (line 202; public)
+- `class Structure` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 206) — The relatedness a bank reads when it creates a coordinate: none (the LO view, uniform sharing).
+  - `facet_regression(self, facet: str, existing: Callable[[str], bool]) -> Regression` (line 209; public)
+  - `cell_regression(self, facet: str, capability: str, existing: Callable[[str], bool]) -> Regression` (line 212; public)
+  - `coupled_facets(self, facet: str) -> tuple[str, ...]` (line 215; public)
+- `class UpdateRecord` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 220) — One factor's trace (§5.6 step 6), per row.
+- `facet_name(facet: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 235)
+- `cell_name(facet: str, capability: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 239)
+- `subject_name(subject: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 243)
+- `capability_name(subject: str, capability: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 247)
+- `class Bank` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 251) — ``B = groups x len(points)`` filters sharing one event skeleton (see the module docstring).
+  - `__init__(self, points: Sequence[P.HyperPoint], *, groups: int=1, structure: Structure | None=None, reading: bool=False, verdict: bool=False, rating: bool=False, timing: bool=False, outside: bool=False, capacity: int=64, label_signal: bool=True) -> None` (line 254; internal)
+  - `_reserve(self, capacity: int) -> None` (line 296; internal)
+  - `_views(self) -> None` (line 310; internal)
+  - `_append(self, name: str, mean: np.ndarray, var: np.ndarray, *, cov: np.ndarray | None=None, s0_row: np.ndarray | None=None, s0_var: np.ndarray | None=None, topic: bool=False) -> int` (line 315; internal)
+  - `has(self, name: str) -> bool` (line 343; public)
+  - `copy(self) -> 'Bank'` (line 346; public)
+  - `marginalize(self, names: Iterable[str]) -> None` (line 361; public) — Drop coordinates (exact for a Gaussian); only for coordinates no later event touches (sims).
+  - `ensure_subject(self, subject: str, at: float | None=None) -> int` (line 388; public)
+  - `ensure_lessons(self) -> None` (line 395; public) — The lesson curves' coefficients (``ad_lesson_priors_v1``; spec_teacher_v1 §14.2), created at the subject view's first lesson opportunity, as a subject or a facet is at its first observation: a bank no lesson has reached has exactly its predecessor's coordinates, means and covari…
+  - `ensure_capability(self, subject: str, capability: str) -> int | None` (line 405; public)
+  - `_regression_terms(self, regression: Regression, variance: np.ndarray) -> tuple[list[int], np.ndarray | None, np.ndarray]` (line 414; internal) — ``(idx, coef, share)``: the regressors present now, their coefficients per row ``(B, len(idx))`` (``None`` when nothing is shared) and the coupled share.
+  - `_regressed(self, name: str, regression: Regression) -> int` (line 431; internal)
+  - `ensure_facet(self, facet: str, at: float | None=None) -> int` (line 443; public)
+  - `ensure_cell(self, facet: str, capability: str, at: float | None=None) -> int` (line 450; public)
+  - `virtual(self, name: str, regression: Regression | None, *, mean: float=0.0, variance: np.ndarray | None=None) -> tuple[np.ndarray, np.ndarray, np.ndarray]` (line 458; public) — A coordinate that does not exist yet, as it would be created now, without creating it: ``(coefficients over existing coordinates (B, d), mean (B,), own variance (B,))``.
+  - `virtual_after(self, name: str, regression: Regression | None, earlier: Mapping[str, 'VirtualCoordinate']) -> 'VirtualCoordinate'` (line 473; public) — :meth:`virtual` for a coordinate created after the not-yet-created coordinates ``earlier`` (one item's facets and cells, created in order by one answer), so that two new coupled facets on one item carry the covariance their creation gives them (the outside review's C5).
+  - `corr0(self, a: str, b: str) -> np.ndarray` (line 514; public) — The a-priori correlation a coupling set between two topic coordinates (§5.10's ``corr₀``).
+  - `add_linear(self, target: str, coefficients: Mapping[str, np.ndarray | float]) -> None` (line 525; public) — ``s_target ← s_target + Σ c_j s_j`` (a linear map: the covariance propagates exactly).
+  - `drift(self, name: str, at: float) -> None` (line 544; public) — §5.6 step 3: ``Var(e_{f,k}) += σ²_drift · Δdays`` since the cell's last update.
+  - `reanchor_mean(self, name: str, mean: np.ndarray | float, prior_variance: np.ndarray | float) -> None` (line 554; public) — A claim moves a mean and never shrinks a variance (§5.5, Claims).
+  - `moments(self, u: np.ndarray, extra_mean: np.ndarray | None=None, extra_var: np.ndarray | None=None) -> tuple[np.ndarray, np.ndarray]` (line 564; public) — ``(m, v_e)`` of ``η_e = ũᵀs`` (plus a virtual coordinates' contribution).
+  - `update(self, u: np.ndarray, category: np.ndarray | int, guess: np.ndarray | float=0.0, *, rows: np.ndarray | None=None, residual_variance: np.ndarray | float | None=None) -> UpdateRecord` (line 577; public) — One base-arm factor: §5.3's category (or the censored ``{0, 1}``) on ``η_e = ũᵀs``.
+  - `update_joint(self, u: np.ndarray, *, category: int, guess: float=0.0, rating: str | None=None, log_latency_ratio: float | None=None) -> UpdateRecord` (line 621; public) — The joint factor with the sub-arms (§5.4, §5.6 step 4): outcome, rating and timing share ``η`` and the residual, integrated once by tensor quadrature (32 nodes on ``η``, 5 per link).
+  - `weights(self) -> np.ndarray` (line 670; public) — ``W(ξ)``, normalized within each group: shape ``(groups, points)``.
+  - `restricted_weights(self, mask: np.ndarray) -> np.ndarray` (line 678; public) — Weights renormalized over the points where ``mask`` (``(points,)``) holds.
+  - `mean(self, name: str) -> np.ndarray` (line 687; public)
+  - `variance(self, name: str) -> np.ndarray` (line 690; public)
+  - `state_hash(self) -> str` (line 694; public)
+- `rating_likelihood(eta: np.ndarray, rho: np.ndarray, c1: np.ndarray, c2: np.ndarray, rating: str) -> np.ndarray` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 739) — ``+rating``'s ordinal link (§5.4): valid for every value of ``(c_1, d̃, ρ̃)``.
+- `rating_probabilities(eta: float, rho_t: float, c1: float, d_t: float) -> dict[str, float]` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 751)
+- `cell_information(m: np.ndarray, v_e: np.ndarray, cov_c: np.ndarray, var_c: np.ndarray, guess: float=0.0, *, chunk: int=4096) -> np.ndarray` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 760) — ``I(θ_c; Y | x)`` per row: 24 outer nodes over ``θ_c``, 24 inner over the rest plus ``ε`` (the pre-registered rule, ``docs/reviews/adaptive-difficulty-ad23.md`` §1.1).
+- `dose_basis(n: float) -> tuple[float, float]` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 790)
+- `dose_increments(n: np.ndarray, dose: np.ndarray) -> np.ndarray` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 794) — :func:`dose_increment` per row, vectorized: ``(B, 2)``.
+- `dose_increment(n: float, dose: float) -> tuple[float, float]` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 803) — ``b_m(n + D) - b_m(n)`` for both scales: the known weights of a reading transition.
 
 ### Module constants
 
@@ -121,6 +125,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `Regression`
 - `Structure`
 - `UpdateRecord`
+- `VirtualCoordinate`
 - `band_probability`
 - `capability_name`
 - `category_likelihood`
@@ -144,7 +149,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `_erfc(x: np.ndarray) -> np.ndarray` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 135) — ``erfc`` by the Chebyshev fit of Numerical Recipes (fractional error < 1.2e-7 everywhere).
 - `_phi(x: np.ndarray) -> np.ndarray` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 153)
-- `_joint_moments(mu_q: np.ndarray, S_q: np.ndarray, links: Sequence[str], *, category: int, guess: float, rating: str | None, log_latency_ratio: float | None) -> tuple[float, np.ndarray, np.ndarray]` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 643) — ``Z`` and the posterior moments of ``q = (η, links)`` by tensor Gauss-Hermite quadrature.
+- `_joint_moments(mu_q: np.ndarray, S_q: np.ndarray, links: Sequence[str], *, category: int, guess: float, rating: str | None, log_latency_ratio: float | None) -> tuple[float, np.ndarray, np.ndarray]` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 705) — ``Z`` and the posterior moments of ``q = (η, links)`` by tensor Gauss-Hermite quadrature.
 
 ## Who imports or calls it
 
@@ -220,6 +225,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_residual_seam_rejects_invalid_values_without_mutating_state`
 - [tests/test_modelling_findings_ad_model.py](../../../../../../tests/test_modelling_findings_ad_model.py) — direct import
   - `test_09_the_prior_correlation_of_two_coupled_facets_does_not_depend_on_creation_order`
+  - `test_c5_two_new_coupled_facets_on_one_item_carry_their_mutual_covariance`
 - [tests/test_ro2_history_resolve.py](../../../../../../tests/test_ro2_history_resolve.py) — direct import
   - `test_a_helped_answer_of_unknown_timing_scores_as_a_delayed_failure`
 - [tests/test_ro4_codex_review.py](../../../../../../tests/test_ro4_codex_review.py) — direct import

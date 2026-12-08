@@ -22,7 +22,7 @@ from learnloop.vault.loader import load_vault
 from learnloop.vault.paths import VaultPaths
 
 from tests.difficulty_replay_helpers import HISTORY, RETRY, UNBOUND, build_vault
-from tests.helpers import NOW, set_algorithm_version
+from tests.helpers import NOW, allow_below_floor, set_algorithm_version
 from tests.surprise_reads_ad_forecast_helpers import _surprise
 
 
@@ -43,6 +43,14 @@ def _attempt_ids(repository) -> list[str]:
 def served(tmp_path_factory):
     paths = build_vault(tmp_path_factory.mktemp("h3") / "vault", served=True, version=LABEL_RETIRED_ALGORITHM_VERSION)
     return paths, load_vault(paths.root), Repository(paths.sqlite_path)
+
+
+@pytest.fixture(autouse=True)
+def _vault_below_the_floor(served):
+    """The module's vault (mvp-0.71, below the second floor) and the copies a test makes of it open in every test:
+    the suite's allowance is per test, and the test that built the vault registered it."""
+
+    allow_below_floor(served[0].root)
 
 
 def test_every_answer_records_a_grade_time_forecast_and_surprise_names_its_source(served):

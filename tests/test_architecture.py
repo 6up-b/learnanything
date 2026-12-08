@@ -80,6 +80,8 @@ REGISTERED_SQL_OWNERS = frozenset(
         "src/learnloop/db/stores/lessons.py",
         # Teacher TE6 (migration 279): a generated delayed check's sealed question, written once by its author.
         "src/learnloop/db/stores/lesson_delayed_sealed.py",
+        # Lesson steps LS3 (migration 283): the lesson outbox, admitted and resolved under the lesson lock.
+        "src/learnloop/db/stores/lesson_inputs.py",
         # Reader RW5d P5 (migration 237): the prefetch decisions (append-only, set once) and the
         # plan's observed usage-limit pauses.
         "src/learnloop/db/stores/figure_prefetch.py",

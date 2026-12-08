@@ -5,6 +5,7 @@ from learnloop.db.migrate import apply_migrations, discover_migrations
 from learnloop.db.stores.write_provenance import Inputs, WriteRecord, record_text_write
 from tests.input_capture_migration_helpers import INPUT_CAPTURE_ADDED_OBJECTS, INPUT_CAPTURE_ALTERED_TABLES
 from tests.lesson_partial_receipts_migration_helpers import PARTIAL_RECEIPTS_ADDED_OBJECTS, PARTIAL_RECEIPTS_FENCE
+from tests.lesson_inputs_migration_helpers import LESSON_INPUTS_ADDED_OBJECTS
 from tests.reveal_verdicts_migration_helpers import REVEAL_VERDICTS_ADDED_OBJECTS, REVEAL_VERDICTS_FENCE_TRIGGERS
 
 
@@ -34,6 +35,6 @@ def test_migration_preserves_raw_evidence_without_backfill(tmp_path, migration_u
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
     # Migrations later than this one are applied too: theirs are their own tests' to check.
     later = REVEAL_VERDICTS_ADDED_OBJECTS | REVEAL_VERDICTS_FENCE_TRIGGERS | PARTIAL_RECEIPTS_ADDED_OBJECTS \
-        | PARTIAL_RECEIPTS_FENCE
+        | PARTIAL_RECEIPTS_FENCE | LESSON_INPUTS_ADDED_OBJECTS
     assert set(after) - set(before) - later == INPUT_CAPTURE_ADDED_OBJECTS
     assert {name for name in before if before[name] != after[name]} == INPUT_CAPTURE_ALTERED_TABLES

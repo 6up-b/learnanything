@@ -933,6 +933,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f6_the_check_is_a_phone_origins_too`
 - [tests/test_mobile_v3_carried.py](../../../../../../tests/test_mobile_v3_carried.py) — direct import
 - [tests/test_mobile_v3_codex_review.py](../../../../../../tests/test_mobile_v3_codex_review.py) — direct import
+- [tests/test_modelling_findings_ad_model.py](../../../../../../tests/test_modelling_findings_ad_model.py) — direct import
+  - `test_with_learned_coupling_off_the_coupling_landing_is_never_reached`
 - [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
   - `test_the_days_randomized_check_is_a_measurement_with_a_deadline`
 - [tests/test_objective_decision_record.py](../../../../../../tests/test_objective_decision_record.py) — direct import

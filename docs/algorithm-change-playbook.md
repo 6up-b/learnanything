@@ -48,10 +48,13 @@ it; existing vault history must remain interpretable and reproducible.
    runs every row of the table on one small vault (activation, recovery after a
    death at each point, an idempotent re-run), and the shadow rebuild of step 7
    on copies shows what the activation changes. The upgrade below
-   `OLDEST_SUPPORTED` is not in this code: it is the code tagged `pre-floor`
-   (ADR-019), so a fixture below the floor (`fixtures/migration_head` is at
-   `mvp-0.6`) is opened only through the tests' allowance and never upgraded
-   here.
+   `OLDEST_SUPPORTED` is not in this code: it is the code of each floor's git
+   tag (`pre-floor`, then `pre-floor-mvp-0.84`; ADR-019), so a fixture below
+   the floor (`fixtures/migration_head` is at `mvp-0.6`) is opened only through
+   the tests' allowance and never upgraded here. When the floor rises, its
+   rows leave the table in the same commit and the orchestrator tags the
+   commit before it `pre-floor-mvp-0.NN`; a test that still upgrades across a
+   removed row puts the rows back for itself (`tests/below_floor_upgrades.py`).
 
 New vaults start at `LATEST_ALGORITHM_VERSION` (owner decision 2026-10-12,
 Slice 1 M2 open question 1). The successors form one linear chain,

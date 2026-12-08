@@ -46,13 +46,13 @@ it("a lesson asked for with \"learn this\" names its preference when it opens (I
     render(<LessonScreen entry={{ kind: "open", entry: "learning_object", learningObjectIds: ["lo_eigen"], preferenceId: "pref_1" }}
                          onClose={vi.fn()} onQuickCheck={vi.fn()} onError={vi.fn()} />);
   });
-  expect(api.lessonTurn).toHaveBeenCalledWith({ action: "open", entry: "learning_object", learningObjectIds: ["lo_eigen"],
-                                               preferenceId: "pref_1" });
+  expect(api.lessonTurn).toHaveBeenCalledWith(expect.objectContaining({ action: "open", entry: "learning_object", learningObjectIds: ["lo_eigen"],
+                                               preferenceId: "pref_1" }));
 });
 
 it("opens a lesson on the topic and shows the document and the map as positions", async () => {
   await open(lesson());
-  expect(api.lessonTurn).toHaveBeenCalledWith({ action: "open", entry: "learning_object", learningObjectIds: ["lo_eigen"] });
+  expect(api.lessonTurn).toHaveBeenCalledWith(expect.objectContaining({ action: "open", entry: "learning_object", learningObjectIds: ["lo_eigen"] }));
   expect(screen.getByText("Here is the map.")).toBeTruthy();
   const map = screen.getByTestId("lesson-plan");
   expect(map.querySelector('[data-position="current"]')?.textContent).toContain("scales its eigenvector");
@@ -103,8 +103,8 @@ it("keeps a check collapsed until opened, shows the tap only after a draft, and 
   fireEvent.change(screen.getByLabelText("Your thinking (optional)"), { target: { value: "char poly" } });
   api.lessonTurn.mockResolvedValueOnce(lesson());
   await act(async () => { fireEvent.click(screen.getByText("Submit answer")); });
-  expect(api.lessonTurn).toHaveBeenLastCalledWith({ action: "answer_check", lessonId: "les1", checkRef: "c1",
-                                                    answer: "det(A - tI) = 0", tap: 4, thinking: "char poly" });
+  expect(api.lessonTurn).toHaveBeenLastCalledWith(expect.objectContaining({ action: "answer_check", lessonId: "les1", checkRef: "c1",
+                                                    answer: "det(A - tI) = 0", tap: 4, thinking: "char poly" }));
 });
 
 it("TE2-log: with the activity log on, the screen reports its intervals before a step and when it closes", async () => {
@@ -159,7 +159,7 @@ it("a lesson ended by a protection change offers a fresh lesson with a fresh bri
   expect(screen.queryByText("Send")).toBeNull();
   api.lessonTurn.mockResolvedValueOnce(lesson({ lessonId: "les2" }));
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-start-fresh")); });
-  expect(api.lessonTurn).toHaveBeenLastCalledWith({ action: "open", entry: "learning_object", learningObjectIds: ["lo_eigen"] });
+  expect(api.lessonTurn).toHaveBeenLastCalledWith(expect.objectContaining({ action: "open", entry: "learning_object", learningObjectIds: ["lo_eigen"] }));
   expect(screen.queryByTestId("lesson-start-fresh")).toBeNull();
 });
 
@@ -191,7 +191,7 @@ it("an opening that failed after the lesson was saved is resumed, never opened t
   expect(api.lessonView).toHaveBeenCalledWith({ lessonId: "les1" });
   api.lessonTurn.mockResolvedValueOnce(lesson());
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-retry")); });
-  expect(api.lessonTurn).toHaveBeenLastCalledWith({ action: "resume", lessonId: "les1" });
+  expect(api.lessonTurn).toHaveBeenLastCalledWith(expect.objectContaining({ action: "resume", lessonId: "les1" }));
   expect(api.lessonTurn).toHaveBeenCalledTimes(2);
   expect(screen.getByText("Here is the map.")).toBeTruthy();
   expect(screen.queryByTestId("lesson-retry")).toBeNull();
@@ -205,8 +205,8 @@ it("an opening that saved nothing is repeated by Try again", async () => {
   });
   api.lessonTurn.mockResolvedValueOnce(lesson());
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-retry")); });
-  expect(api.lessonTurn).toHaveBeenLastCalledWith({ action: "open", entry: "learning_object",
-                                                    learningObjectIds: ["lo_eigen"] });
+  expect(api.lessonTurn).toHaveBeenLastCalledWith(expect.objectContaining({ action: "open", entry: "learning_object",
+                                                    learningObjectIds: ["lo_eigen"] }));
   expect(screen.getByText("Here is the map.")).toBeTruthy();
 });
 
@@ -221,11 +221,13 @@ it("a suggested lesson whose opening failed before it was saved is opened again,
   });
   const opening = { action: "open", entry: "learning_object", learningObjectIds: ["lo_eigen"],
                     origin: "router_suggestion", suggestionDecisionId: "rd1", lessonId: "les_reserved" };
-  expect(api.lessonTurn).toHaveBeenLastCalledWith(opening);
+  expect(api.lessonTurn).toHaveBeenLastCalledWith({ ...opening, requestId: expect.stringMatching(/^req_/) });
+  const sent = api.lessonTurn.mock.calls[api.lessonTurn.mock.calls.length - 1]?.[0] as { requestId: string };
   expect(api.lessonView).not.toHaveBeenCalled();
   api.lessonTurn.mockResolvedValueOnce(lesson({ lessonId: "les_reserved" }));
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-retry")); });
-  expect(api.lessonTurn).toHaveBeenLastCalledWith(opening);
+  // LS3: the same opening under the same request id (nothing used it), so the outbox opens it once.
+  expect(api.lessonTurn).toHaveBeenLastCalledWith({ ...opening, requestId: sent.requestId });
   expect(api.lessonTurn).not.toHaveBeenCalledWith({ action: "resume", lessonId: "les_reserved" });
   expect(screen.getByText("Here is the map.")).toBeTruthy();
 });
@@ -241,7 +243,7 @@ it("a suggested lesson saved before the failure is resumed under the sidecar's s
   });
   api.lessonTurn.mockResolvedValueOnce(lesson());
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-retry")); });
-  expect(api.lessonTurn).toHaveBeenLastCalledWith({ action: "resume", lessonId: "les_reserved" });
+  expect(api.lessonTurn).toHaveBeenLastCalledWith(expect.objectContaining({ action: "resume", lessonId: "les_reserved" }));
 });
 
 it("a reply that hit an outage resumes the saved lesson", async () => {
@@ -254,7 +256,7 @@ it("a reply that hit an outage resumes the saved lesson", async () => {
   expect(screen.getByText("Go ahead.")).toBeTruthy();
   api.lessonTurn.mockResolvedValueOnce(lesson());
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-retry")); });
-  expect(api.lessonTurn).toHaveBeenLastCalledWith({ action: "resume", lessonId: "les1" });
+  expect(api.lessonTurn).toHaveBeenLastCalledWith(expect.objectContaining({ action: "resume", lessonId: "les1" }));
 });
 
 it("Try again after an Add that recorded nothing sends the Add again (TE5-R8)", async () => {
@@ -278,7 +280,7 @@ it("a lesson whose saved reply waits for the teacher is answered by the learner'
   expect(api.lessonTurn).not.toHaveBeenCalled();
   api.lessonTurn.mockResolvedValueOnce(lesson({ feed: [{ kind: "message", text: "Next step.", choices: [] }] }));
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-continue")); });
-  expect(api.lessonTurn).toHaveBeenCalledWith({ action: "resume", lessonId: "les1" });
+  expect(api.lessonTurn).toHaveBeenCalledWith(expect.objectContaining({ action: "resume", lessonId: "les1" }));
   expect(screen.getByText("Next step.")).toBeTruthy();
 });
 
@@ -359,8 +361,8 @@ it("a lesson opened from a diagnostic check names its episode when it opens", as
     render(<LessonScreen entry={{ kind: "open", entry: "learning_object", learningObjectIds: ["lo_eigen"], probeEpisodeId: "ep_7" }}
                          onClose={vi.fn()} onQuickCheck={vi.fn()} onError={vi.fn()} />);
   });
-  expect(api.lessonTurn).toHaveBeenCalledWith({ action: "open", entry: "learning_object", learningObjectIds: ["lo_eigen"],
-                                               probeEpisodeId: "ep_7" });
+  expect(api.lessonTurn).toHaveBeenCalledWith(expect.objectContaining({ action: "open", entry: "learning_object", learningObjectIds: ["lo_eigen"],
+                                               probeEpisodeId: "ep_7" }));
 });
 
 it.each([

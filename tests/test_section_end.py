@@ -42,6 +42,10 @@ from tests.helpers import create_basic_vault, set_algorithm_version
 from tests.mobile_host_helpers import HOSTNAME, Phone, pair, rows
 from tests.ih2_lessons_compete_helpers import draw  # noqa: F401 - a fixture, used by parameter name
 from tests.mobile_v4_reader_helpers import EXTRACTION, READER_APP, add_book, call, desktop, host, job
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
+
+#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
+pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 pytest.importorskip("starlette")
 

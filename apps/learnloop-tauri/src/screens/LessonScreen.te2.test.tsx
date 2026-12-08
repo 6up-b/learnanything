@@ -93,7 +93,7 @@ it("Teach it anyway retires the question and the lesson goes on", async () => {
   await open(lesson({ probe: PREPARING }));
   api.lessonTurn.mockResolvedValueOnce(lesson({ probe: null }));
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-teach-anyway")); });
-  expect(api.lessonTurn).toHaveBeenLastCalledWith({ action: "teach_anyway", lessonId: "les1" });
+  expect(api.lessonTurn).toHaveBeenLastCalledWith(expect.objectContaining({ action: "teach_anyway", lessonId: "les1" }));
   expect(screen.queryByTestId("lesson-probe-preparing")).toBeNull();
 });
 
@@ -105,8 +105,8 @@ it("an open question is answered on its own, the tap only after a draft, and its
   api.lessonTurn.mockResolvedValueOnce(lesson({
     probe: null, feed: [{ kind: "probe_result", probeRef: "p1", result: "right", graderFeedback: "Yes." }] }));
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-probe-submit")); });
-  expect(api.lessonTurn).toHaveBeenLastCalledWith({ action: "answer_probe", lessonId: "les1", probeRef: "p1",
-                                                    answer: "(1, 0)", tap: 3 });
+  expect(api.lessonTurn).toHaveBeenLastCalledWith(expect.objectContaining({ action: "answer_probe", lessonId: "les1", probeRef: "p1",
+                                                    answer: "(1, 0)", tap: 3 }));
   expect(screen.getByTestId("lesson-probe-result").textContent).toContain("right");
   expect(screen.getByLabelText("Reply to the teacher")).toBeTruthy();
 });
@@ -140,9 +140,9 @@ it("a typed goal lists what it covers, offers each leftover once, and starts wit
   expect(leftover.textContent).toContain("taught from LearnLoop's model");
   api.lessonTurn.mockResolvedValueOnce(lesson());
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-goal-start-button")); });
-  expect(api.lessonTurn).toHaveBeenCalledWith({
+  expect(api.lessonTurn).toHaveBeenCalledWith(expect.objectContaining({
     action: "open", entry: "typed_goal", goalText: "how do I find eigenvalues, and when diagonalization fails",
-    addTopics: ["when diagonalization fails"], subjectId: "linear-algebra" });
+    addTopics: ["when diagonalization fails"], subjectId: "linear-algebra" }));
 });
 
 it("no to every leftover still starts on what the books cover", async () => {
@@ -155,8 +155,8 @@ it("no to every leftover still starts on what the books cover", async () => {
   fireEvent.click(screen.getByText("No"));
   api.lessonTurn.mockResolvedValueOnce(lesson());
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-goal-start-button")); });
-  expect(api.lessonTurn).toHaveBeenCalledWith({ action: "open", entry: "typed_goal", goalText: "eigenvalues",
-                                                addTopics: [] });
+  expect(api.lessonTurn).toHaveBeenCalledWith(expect.objectContaining({ action: "open", entry: "typed_goal", goalText: "eigenvalues",
+                                                addTopics: [] }));
 });
 
 it("a leftover offers 'Look in my library' first, with its words, before 'Create it' (landing ruling R2)", async () => {

@@ -267,7 +267,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/learner/mastery|learnloop.learner.mastery]] — imports `label_retired`, `mastery_seed_on`; statically calls `label_retired`, `mastery_seed_on`
 - [[Reference/Modules/learnloop/learner/mastery_seed|learnloop.learner.mastery_seed]] — imports `mastery_seed_on`; statically calls `mastery_seed_on`
 - [[Reference/Modules/learnloop/learner/recall_calibration|learnloop.learner.recall_calibration]] — imports `LEGACY_ALGORITHM_VERSION`
-- [[Reference/Modules/learnloop/ops/upgrades|learnloop.ops.upgrades]] — imports `AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION`, `APPLICATION_ORDER_ALGORITHM_VERSION`, `COMMITTED_CHECK_DELIVERY_ALGORITHM_VERSION`, `DELAYED_GENERATED_ALGORITHM_VERSION`, `DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION`, `EVIDENCE_READING_FIX_ALGORITHM_VERSION`, `EXAM_STRATA_RETIRED_ALGORITHM_VERSION`, `FACET_BELIEF_FIX_ALGORITHM_VERSION`, `FORECAST_SCORING_ALGORITHM_VERSION`, `GRADE_CHANNEL_FIX_ALGORITHM_VERSION`, `INLINE_CHECK_ALGORITHM_VERSION`, `LABEL_RETIRED_ALGORITHM_VERSION`, `LATEST_ALGORITHM_VERSION`, `LESSON_WEIGHT_CURVES_ALGORITHM_VERSION`, `LESSON_WEIGHT_FACTS_ALGORITHM_VERSION`, `LIFECYCLE_INPUTS_ALGORITHM_VERSION`, `MASTERY_SEED_ALGORITHM_VERSION`, `NOT_RIGHT_NOW_ALGORITHM_VERSION`, `OPEN_LESSONS_ALGORITHM_VERSION`, `OUTCOME_FIXES_ALGORITHM_VERSION`, `OWN_DISCLOSURE_ALGORITHM_VERSION`, `PAD_TEXT_ALGORITHM_VERSION`, `PROBE_ROUTER_ALGORITHM_VERSION`, `PROBE_ROUTER_FIXES_ALGORITHM_VERSION`, `REVEAL_VERDICT_ALGORITHM_VERSION`, `REVISED_PROBE_READING_ALGORITHM_VERSION`, `SECTION_END_ALGORITHM_VERSION`, `SELECTED_FORECAST_ALGORITHM_VERSION`, `SUCCESSOR_CHAIN`, `UNTAKEN_EPISODE_END_ALGORITHM_VERSION`, `WB3_ALGORITHM_VERSION`
+- [[Reference/Modules/learnloop/ops/upgrades|learnloop.ops.upgrades]] — imports `LATEST_ALGORITHM_VERSION`, `OPEN_LESSONS_ALGORITHM_VERSION`, `OWN_DISCLOSURE_ALGORITHM_VERSION`, `REVEAL_VERDICT_ALGORITHM_VERSION`, `SUCCESSOR_CHAIN`
 - [[Reference/Modules/learnloop/pads/emission|learnloop.pads.emission]] — imports `pad_text_on`, `wb3_on`; statically calls `pad_text_on`, `wb3_on`
 - [[Reference/Modules/learnloop/placement/predictor|learnloop.placement.predictor]] — imports `label_retired`; statically calls `label_retired`
 - [[Reference/Modules/learnloop/placement/report|learnloop.placement.report]] — imports `PLACEMENT_VERSIONS`
@@ -291,7 +291,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/teacher/open_lessons|learnloop.teacher.open_lessons]] — imports `open_lessons_on`; statically calls `open_lessons_on`
 - [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `open_lessons_on`; statically calls `open_lessons_on`
 - [[Reference/Modules/learnloop/tutor/tutor_qa|learnloop.tutor.tutor_qa]] — imports `reveal_verdicts_judged`; statically calls `reveal_verdicts_judged`
-- [[Reference/Modules/learnloop/version_floor|learnloop.version_floor]] — imports `LATEST_ALGORITHM_VERSION`, `OLDEST_SUPPORTED`, `RECURRENCE_GROUP_ALGORITHM_VERSION`, `SUCCESSOR_CHAIN`
+- [[Reference/Modules/learnloop/version_floor|learnloop.version_floor]] — imports `FIGURE_WAIT_ALGORITHM_VERSION`, `LATEST_ALGORITHM_VERSION`, `OLDEST_SUPPORTED`, `RECURRENCE_GROUP_ALGORITHM_VERSION`, `SUCCESSOR_CHAIN`
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `probe_router_on`; statically calls `probe_router_on`
 - [[Reference/Modules/learnloop_sidecar/deferral_view|learnloop_sidecar.deferral_view]] — imports `not_right_now_on`; statically calls `not_right_now_on`
 - [[Reference/Modules/learnloop_sidecar/handlers/adherence|learnloop_sidecar.handlers.adherence]] — imports `not_right_now_on`; statically calls `not_right_now_on`
@@ -304,6 +304,7 @@ No private top-level function or class definition is declared in this file.
 - [scripts/offline_policy_readiness.py](../../../../../scripts/offline_policy_readiness.py)
 - [scripts/probe_router_copy_counts.py](../../../../../scripts/probe_router_copy_counts.py)
 - [scripts/refactor_measures.py](../../../../../scripts/refactor_measures.py)
+- [scripts/vault_report.py](../../../../../scripts/vault_report.py)
 
 ## Dependencies
 
@@ -332,6 +333,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/ad23_fakes.py](../../../../../tests/ad23_fakes.py) — direct import
 - [tests/ad_fakes.py](../../../../../tests/ad_fakes.py) — direct import
 - [tests/assumed_known_helpers.py](../../../../../tests/assumed_known_helpers.py) — direct import
+- [tests/below_floor_upgrades.py](../../../../../tests/below_floor_upgrades.py) — direct import
 - [tests/canonical_facet_helpers.py](../../../../../tests/canonical_facet_helpers.py) — direct import
 - [tests/causal_p2_acceptance_helpers.py](../../../../../tests/causal_p2_acceptance_helpers.py) — direct import
 - [tests/certification_cold_probe_helpers.py](../../../../../tests/certification_cold_probe_helpers.py) — direct import
@@ -691,6 +693,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls1b_a_refusal_before_any_call_is_the_jobs_failure_with_its_words`
   - `test_ls1b_a_vault_switch_during_the_job_keeps_the_job_its_own_vaults`
   - `test_ls1b_the_same_request_id_answers_the_same_job_and_other_words_are_refused`
+- [tests/test_lesson_steps_ls3_table.py](../../../../../tests/test_lesson_steps_ls3_table.py) — direct import
 - [tests/test_lesson_weight_facts.py](../../../../../tests/test_lesson_weight_facts.py) — direct import
   - `test_a_reanchoring_claim_breaks_the_chain_on_both_sides_of_the_tag`
   - `test_every_reader_of_a_lesson_outcome_takes_the_fits_order`
@@ -1200,6 +1203,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f2_every_plan_version_serves_the_reading_step_behind_its_kill_switch`
 - [tests/test_value_candidates.py](../../../../../tests/test_value_candidates.py) — direct import
   - `test_an_instrument_only_request_matches_robust_selection`
+- [tests/test_vault_report.py](../../../../../tests/test_vault_report.py) — direct import
+  - `test_the_floor_tables_match_the_schema_and_the_switch_table`
 - [tests/test_version_floor.py](../../../../../tests/test_version_floor.py) — direct import
   - `test_a_journal_from_the_floor_is_still_completed_by_an_opener`
   - `test_a_journal_naming_a_link_below_the_floor_is_refused`
@@ -1208,6 +1213,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_vault_at_the_floor_or_the_head_opens`
   - `test_a_vault_whose_config_names_no_tag_is_refused`
   - `test_the_floor_is_a_tag_of_the_chain_and_the_chain_counts_up`
+  - `test_the_route_ends_at_the_floor_this_code_opens`
   - `test_the_upgrade_command_refuses_a_journal_from_below_the_floor_with_the_route`
 - [tests/test_voi_merge_composition.py](../../../../../tests/test_voi_merge_composition.py) — direct import
   - `test_a_value_stop_is_logged_once_at_the_completion`

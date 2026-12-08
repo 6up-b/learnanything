@@ -404,10 +404,12 @@ def serve(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequenc
 
 
 def retire(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]],
-           probe: Probe, *, reason: str, clock: Clock | None = None) -> None:
+           probe: Probe, *, reason: str, clock: Clock | None = None,
+           on_retired: Callable[[Any, str], None] | None = None) -> None:
     """Retire an unanswered probe unused ("Teach it anyway", the lesson's close, an unservable item): its queued job
     is skipped, a generated item retired (FG1's ledger: no door opens it again), a ``probe_retired`` entry, and its
-    episode closed ``retired``."""
+    episode closed ``retired``. ``on_retired(connection, turn_id)`` runs in the ``probe_retired`` entry's transaction
+    (lesson steps LS3: "Teach it anyway"'s input is done, naming it)."""
 
     from learnloop.followup_serve import identity, queue
 
@@ -419,9 +421,11 @@ def retire(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequen
     if probe.item_id:
         identity.retire(repository, probe.item_id, reason=f"lesson_{reason}", clock=clock)
     with repository.atomic():
-        store.append_turn(repository.connection(), lesson_id=lesson_id, actor="code", action=RETIRED, validation="ok",
-                          refs={"item": probe.item_id} if probe.item_id else {},
-                          payload={"probe_ref": probe.ref, "reason": reason}, created_at=now)
+        retired = store.append_turn(repository.connection(), lesson_id=lesson_id, actor="code", action=RETIRED,
+                                    validation="ok", refs={"item": probe.item_id} if probe.item_id else {},
+                                    payload={"probe_ref": probe.ref, "reason": reason}, created_at=now)
+        if on_retired is not None:
+            on_retired(repository.connection(), str(retired["id"]))
     _close_episode(repository, lesson_id, probe, closed_at=now, reason="retired", outcome={})
 
 
@@ -447,7 +451,8 @@ def _stored_feedback(repository: Any, attempt_id: str) -> str | None:
 def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe: Probe, *, answer: str | None,
                   tap: int | None, grading_client: Any, grading_source: str,
                   clock: Clock | None = None, taught: Sequence[str] = (),
-                  account: Callable[[str], list[dict[str, Any]]] | None = None) -> dict[str, Any]:
+                  account: Callable[[str], list[dict[str, Any]]] | None = None,
+                  on_answer: Callable[[Any, str], None] | None = None) -> dict[str, Any]:
     """The learner's answer to the open probe: blind-graded (the answer only), one ``diagnostic_probe`` attempt at
     full evidence through the attempts path, its independence from the reveal ledger's topic-wide check (carried
     into the attempt's activity class), the item retired (never served again), the ``probe_result`` entry and the
@@ -459,7 +464,10 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
     insert. ``answer`` None (the view's recovery) never grades: only such a stored attempt is finished.
 
     ``account`` (teacher v2 TE8a, the lesson service's, from the open-lessons tag): the display accounting the shown
-    feedback gets in this transaction (its reveals), its frozen identities kept on the result."""
+    feedback gets in this transaction (its reveals), its frozen identities kept on the result.
+
+    ``on_answer(connection, turn_id)`` (lesson steps LS3): runs in that one transaction with the learner's answer turn
+    (the one written now, or the one already recording this text), so the answer's input is journaled with it."""
 
     from learnloop.attempts.attempts import with_grade_forecast, ApplyAttemptInput, AttemptDraft, apply_attempt
     from learnloop.attempts.grading import vault_grading_calibration_identity
@@ -533,15 +541,19 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
                                                  learning_object_id=item.learning_object_id,
                                                  produced_at=produced_at, clock=clock, knowledge=known,
                                                  excluding_attempt_id=probe.attempt_id if account is not None else None)
-        if answer is not None and not any(
-                turn["action"] == ANSWER and (turn.get("payload") or {}).get("probe_ref") == probe.ref
-                and (turn.get("payload") or {}).get("answer") == answer
-                for turn in store.turns(connection, lesson_id)):
+        answered_turn = None if answer is None else next((
+            turn for turn in store.turns(connection, lesson_id)
+            if turn["action"] == ANSWER and (turn.get("payload") or {}).get("probe_ref") == probe.ref
+            and (turn.get("payload") or {}).get("answer") == answer), None)
+        if answer is not None and answered_turn is None:
             # The learner's answer turn, with the grade it is graded by; one per probe and text, a retry's included
             # (an answer edited after a stranded one is journaled as the revision that was graded).
-            store.append_turn(connection, lesson_id=lesson_id, actor="learner", action=ANSWER, validation="ok",
-                              refs={"item": probe.item_id},
-                              payload={"probe_ref": probe.ref, "answer": answer, "tap": tap}, created_at=now)
+            answered_turn = store.append_turn(connection, lesson_id=lesson_id, actor="learner", action=ANSWER,
+                                              validation="ok", refs={"item": probe.item_id},
+                                              payload={"probe_ref": probe.ref, "answer": answer, "tap": tap},
+                                              created_at=now)
+        if on_answer is not None and answered_turn is not None:
+            on_answer(connection, str(answered_turn["id"]))
         if stored is None:
             assert grade is not None
             correctness = max(0.0, min(1.0, float(grade.rubric_score) / max_points))

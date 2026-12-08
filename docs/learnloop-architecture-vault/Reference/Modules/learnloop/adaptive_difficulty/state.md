@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/state.py](../../../../../../src/learnloop/adaptive_difficulty/state.py) |
-| Source lines | 408 |
+| Source lines | 429 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -62,23 +62,23 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `__init__(self, bank: M.Bank, *, subject_view: bool, reading: bool=False, verdicts: bool=False, signals: Sequence[str]=P.BASE_SIGNALS, lessons: bool=False) -> None` (line 80; internal)
   - `_extended_weights(self, spec: ItemSpec) -> dict[str, np.ndarray]` (line 95; internal) — ``w̃``: the own weights, less the loadings' share, plus the loaded facets (§5.4).
   - `projection(self, spec: ItemSpec, warmth: float | np.ndarray=0.0) -> tuple[np.ndarray, np.ndarray, np.ndarray]` (line 109; public) — ``ũ`` over the existing coordinates, plus the mean and variance not-yet-created coordinates would bring, created as they would be now (never created by a prediction).
-  - `prediction(self, spec: ItemSpec, warmth: float | np.ndarray=0.0) -> tuple[np.ndarray, np.ndarray]` (line 162; public) — ``(m(x), v_e(x))`` per row (§5.7).
-  - `with_cell(self, subject: str, facet: str, capability: str) -> 'View'` (line 168; public) — A copy of this view with one cell's coordinates created as they would be now (the selection's ``I_c`` reads the cell ability; nothing is created in this view).
-  - `cell_vector(self, subject: str, facet: str, capability: str) -> np.ndarray` (line 182; public) — The projection of the cell ability ``θ_{f,k}`` (its coordinates must exist).
-  - `cell_moments(self, spec: ItemSpec) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]` (line 193; public) — ``(m, v_e, Cov(η_e, θ_c), Var(θ_c))`` for the spec's cell.
-  - `point_moments(self, spec: ItemSpec, codings: np.ndarray, names: Sequence[str], *, warmth: float | np.ndarray=0.0) -> tuple[np.ndarray, np.ndarray]` (line 206; public) — ``(m, v_e)`` of ``K`` feature points at the spec's cell, shape ``(B, K)``.
-  - `point_cell_covariance(self, spec: ItemSpec, codings: np.ndarray, names: Sequence[str]) -> tuple[np.ndarray, np.ndarray]` (line 230; public) — ``(Cov(η_e, θ_c), Var(θ_c))`` per row and point (the calibrate rule's ``I_c``, §5.7).
-  - `observe_points(self, spec: ItemSpec, coding_rows: np.ndarray, names: Sequence[str], category: np.ndarray, at: float, *, rows: np.ndarray | None=None, learn: bool=True) -> M.UpdateRecord` (line 244; public) — :meth:`observe` with each row's own feature point (``coding_rows``: ``(B, len(names))``).
-  - `ensure(self, spec: ItemSpec, at: float) -> None` (line 262; public)
-  - `ensure_facet(self, subject: str, facet: str, at: float) -> None` (line 270; public)
-  - `observe(self, spec: ItemSpec, category: int | np.ndarray, at: float, *, warmth: float | np.ndarray=0.0, rows: np.ndarray | None=None, in_passage_kind: str | None=None, rating: str | None=None, log_latency_ratio: float | None=None, learn: bool=True) -> M.UpdateRecord` (line 276; public) — §5.6 steps 3-5 for one eligible attempt.
-  - `learn(self, spec: ItemSpec, *, rows: np.ndarray | None=None, in_passage_kind: str | None=None) -> None` (line 296; public) — §5.6 step 5: a practice opportunity for every topic the item draws on, with the coupled transfer; an in-passage answer takes its kind's increment in place of ``γ``.
-  - `_reading_transition(self, doses: Mapping[str, np.ndarray], kind: str) -> None` (line 319; internal)
-  - `_dose_transition(self, doses: Mapping[str, np.ndarray], window: str, names: Any) -> None` (line 322; internal) — A dose-curve transition (§5.11) on each facet: ``θ_f ← θ_f + Σ_m c_m·(b_m(n + D) − b_m(n))``, the coefficients ``names(m)`` (reading: ``γ̄_m + δ_{κ,m}``; a lesson: its subkind's own), the window ``(window, f)``; with the coupled transfer.
-  - `reading(self, subject: str, kind: str, facet_doses: Mapping[str, float | np.ndarray], at: float, *, subkind: str | None=None) -> None` (line 349; public) — A reading opportunity (§5.11): its kind's next dose-curve increment on each facet.
-  - `verdict(self, subject: str, verdict_class: str, facet_doses: Mapping[str, float | np.ndarray], at: float) -> None` (line 373; public) — A self-check verdict (D22): ``θ_f ← θ_f + λ_v·D_f``, with the coupled transfer.
-  - `close_windows(self, facets: Sequence[str], rows: np.ndarray | None=None) -> None` (line 394; public) — §5.6 step 5: a graded attempt on a facet resets its reading windows.
-  - `claim(self, coordinate: str, mean: float, prior_variance: np.ndarray | float) -> None` (line 404; public)
+  - `prediction(self, spec: ItemSpec, warmth: float | np.ndarray=0.0) -> tuple[np.ndarray, np.ndarray]` (line 183; public) — ``(m(x), v_e(x))`` per row (§5.7).
+  - `with_cell(self, subject: str, facet: str, capability: str) -> 'View'` (line 189; public) — A copy of this view with one cell's coordinates created as they would be now (the selection's ``I_c`` reads the cell ability; nothing is created in this view).
+  - `cell_vector(self, subject: str, facet: str, capability: str) -> np.ndarray` (line 203; public) — The projection of the cell ability ``θ_{f,k}`` (its coordinates must exist).
+  - `cell_moments(self, spec: ItemSpec) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]` (line 214; public) — ``(m, v_e, Cov(η_e, θ_c), Var(θ_c))`` for the spec's cell.
+  - `point_moments(self, spec: ItemSpec, codings: np.ndarray, names: Sequence[str], *, warmth: float | np.ndarray=0.0) -> tuple[np.ndarray, np.ndarray]` (line 227; public) — ``(m, v_e)`` of ``K`` feature points at the spec's cell, shape ``(B, K)``.
+  - `point_cell_covariance(self, spec: ItemSpec, codings: np.ndarray, names: Sequence[str]) -> tuple[np.ndarray, np.ndarray]` (line 251; public) — ``(Cov(η_e, θ_c), Var(θ_c))`` per row and point (the calibrate rule's ``I_c``, §5.7).
+  - `observe_points(self, spec: ItemSpec, coding_rows: np.ndarray, names: Sequence[str], category: np.ndarray, at: float, *, rows: np.ndarray | None=None, learn: bool=True) -> M.UpdateRecord` (line 265; public) — :meth:`observe` with each row's own feature point (``coding_rows``: ``(B, len(names))``).
+  - `ensure(self, spec: ItemSpec, at: float) -> None` (line 283; public)
+  - `ensure_facet(self, subject: str, facet: str, at: float) -> None` (line 291; public)
+  - `observe(self, spec: ItemSpec, category: int | np.ndarray, at: float, *, warmth: float | np.ndarray=0.0, rows: np.ndarray | None=None, in_passage_kind: str | None=None, rating: str | None=None, log_latency_ratio: float | None=None, learn: bool=True) -> M.UpdateRecord` (line 297; public) — §5.6 steps 3-5 for one eligible attempt.
+  - `learn(self, spec: ItemSpec, *, rows: np.ndarray | None=None, in_passage_kind: str | None=None) -> None` (line 317; public) — §5.6 step 5: a practice opportunity for every topic the item draws on, with the coupled transfer; an in-passage answer takes its kind's increment in place of ``γ``.
+  - `_reading_transition(self, doses: Mapping[str, np.ndarray], kind: str) -> None` (line 340; internal)
+  - `_dose_transition(self, doses: Mapping[str, np.ndarray], window: str, names: Any) -> None` (line 343; internal) — A dose-curve transition (§5.11) on each facet: ``θ_f ← θ_f + Σ_m c_m·(b_m(n + D) − b_m(n))``, the coefficients ``names(m)`` (reading: ``γ̄_m + δ_{κ,m}``; a lesson: its subkind's own), the window ``(window, f)``; with the coupled transfer.
+  - `reading(self, subject: str, kind: str, facet_doses: Mapping[str, float | np.ndarray], at: float, *, subkind: str | None=None) -> None` (line 370; public) — A reading opportunity (§5.11): its kind's next dose-curve increment on each facet.
+  - `verdict(self, subject: str, verdict_class: str, facet_doses: Mapping[str, float | np.ndarray], at: float) -> None` (line 394; public) — A self-check verdict (D22): ``θ_f ← θ_f + λ_v·D_f``, with the coupled transfer.
+  - `close_windows(self, facets: Sequence[str], rows: np.ndarray | None=None) -> None` (line 415; public) — §5.6 step 5: a graded attempt on a facet resets its reading windows.
+  - `claim(self, coordinate: str, mean: float, prior_variance: np.ndarray | float) -> None` (line 425; public)
 
 ### Explicit exports
 
@@ -128,6 +128,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/ad_coupling_off_golden_helpers.py](../../../../../../tests/ad_coupling_off_golden_helpers.py) — direct import
 - [tests/ad_interface_helpers.py](../../../../../../tests/ad_interface_helpers.py) — direct import
 - [tests/test_ad23_fix_review.py](../../../../../../tests/test_ad23_fix_review.py) — direct import
   - `test_the_grid_arm_never_reads_a_later_answer`
@@ -140,6 +141,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_proposal_recorded_after_a_coordinate_exists_changes_no_earlier_state`
   - `test_hyperparameters_learned_and_replayable`
   - `test_subject_view_mixture_keeps_propensities_exact`
+- [tests/test_modelling_findings_ad_model.py](../../../../../../tests/test_modelling_findings_ad_model.py) — direct import
+  - `test_c5_two_new_coupled_facets_on_one_item_carry_their_mutual_covariance`
+  - `test_with_learned_coupling_off_the_coupling_landing_is_never_reached`
 - [tests/test_te3a_lesson_opportunity.py](../../../../../../tests/test_te3a_lesson_opportunity.py) — direct import
   - `test_a_lesson_raises_the_prediction_and_never_evidence_or_mastery`
   - `test_the_reports_lesson_row_at_the_prior_and_after_lessons`

@@ -212,6 +212,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/ad23_contract_helpers.py](../../../../../../tests/ad23_contract_helpers.py) — direct import
+- [tests/ad_coupling_off_golden_helpers.py](../../../../../../tests/ad_coupling_off_golden_helpers.py) — direct import
 - [tests/ad_interface_helpers.py](../../../../../../tests/ad_interface_helpers.py) — direct import
 - [tests/epp_repeat_helpers.py](../../../../../../tests/epp_repeat_helpers.py) — direct import
 - [tests/epp_snapshot_helpers.py](../../../../../../tests/epp_snapshot_helpers.py) — direct import
@@ -279,6 +280,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ad_replay_with_an_unreadable_as_of_raises_like_the_predecessor`
 - [tests/test_evidence_cutoff_readers.py](../../../../../../tests/test_evidence_cutoff_readers.py) — direct import
   - `test_ad_replay_and_field_rows_admit_an_attempt_at_exactly_as_of`
+- [tests/test_modelling_findings_ad_model.py](../../../../../../tests/test_modelling_findings_ad_model.py) — direct import
+  - `test_with_learned_coupling_off_the_coupling_landing_is_never_reached`
 - [tests/test_rebuild_orchestrator.py](../../../../../../tests/test_rebuild_orchestrator.py) — direct import
   - `test_golden_projection_survives_one_umbrella_rebuild_exactly_and_stale_rows_clear`
 - [tests/test_rospeed_join.py](../../../../../../tests/test_rospeed_join.py) — direct import

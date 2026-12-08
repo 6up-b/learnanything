@@ -674,6 +674,8 @@ fn main() {
                 lesson_activity,
                 lesson_goal,
                 lesson_goal_job,
+                lesson_pending_inputs,
+                lesson_input_release,
                 lesson_open_lessons,
                 lesson_list,
                 reader_follow_along,
