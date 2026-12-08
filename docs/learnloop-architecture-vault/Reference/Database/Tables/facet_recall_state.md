@@ -25,8 +25,8 @@ source_paths:
   - "src/learnloop/db/stores/facet_projection.py"
   - "src/learnloop/content/facet_identity/actions.py"
   - "src/learnloop/goals/certification_cold_probe.py"
-  - "src/learnloop/goals/exam_readiness.py"
   - "src/learnloop/learner/facet_evidence_timeline.py"
+  - "src/learnloop/learner/facet_state_reader.py"
   - "src/learnloop/substrate/rebuild_orchestrator.py"
 tags:
   - "learnloop/database/table"
@@ -113,7 +113,6 @@ None found by exact static reference scan.
 - `src/learnloop/attempts/attempts.py`
 - `src/learnloop/content/facet_identity/actions.py`
 - `src/learnloop/goals/certification_cold_probe.py`
-- `src/learnloop/goals/exam_readiness.py`
 - `src/learnloop/learner/facet_evidence_timeline.py`
 - `src/learnloop/learner/facet_state_reader.py`
 - `src/learnloop/learner/recall_coverage.py`

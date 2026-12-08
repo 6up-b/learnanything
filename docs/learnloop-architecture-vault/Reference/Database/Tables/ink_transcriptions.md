@@ -16,6 +16,7 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/267_reader_workbench_ink.sql"
+  - "src/learnloop/daily_plan/adherence/rings.py"
   - "src/learnloop/db/stores/ink_strokes.py"
   - "src/learnloop/pads/ink_transcribe.py"
 tags:

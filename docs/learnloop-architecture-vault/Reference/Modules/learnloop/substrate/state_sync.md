@@ -329,6 +329,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_mobile_two_process.py](../../../../../../tests/test_mobile_two_process.py) — direct import
   - `test_the_desktop_and_the_host_coexist_with_no_lost_writes`
 - [tests/test_mobile_v3_probes.py](../../../../../../tests/test_mobile_v3_probes.py) — direct import
+- [tests/test_modelling_findings_evidence.py](../../../../../../tests/test_modelling_findings_evidence.py) — direct import
 - [tests/test_observation_ledger_bulk.py](../../../../../../tests/test_observation_ledger_bulk.py) — direct import
 - [tests/test_one_instant_per_grade.py](../../../../../../tests/test_one_instant_per_grade.py) — direct import
   - `test_a_grade_reads_the_clock_once_for_its_instant_and_a_rebuild_reproduces_it`

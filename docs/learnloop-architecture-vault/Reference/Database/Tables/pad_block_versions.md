@@ -127,6 +127,7 @@ None found by exact static reference scan.
 
 - `tests/reader_rd0_migration_helpers.py`
 - `tests/test_compare_table_quotes_and_provenance.py`
+- `tests/test_daily_rings_reading_synthesis.py`
 - `tests/test_reader_rd0_guards_migration.py`
 - `tests/test_reader_rd0_migration.py`
 - `tests/test_reader_rd0_protocol.py`

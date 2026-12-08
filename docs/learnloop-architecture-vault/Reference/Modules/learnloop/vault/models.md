@@ -613,6 +613,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_plan_rows_preview_keeps_the_sentence_whole`
   - `test_check_me_keeps_the_sentence_whole_when_it_clips`
 - [tests/test_minimal_repair_selection_a1.py](../../../../../../tests/test_minimal_repair_selection_a1.py) — direct import
+- [tests/test_modelling_findings_exam_readiness.py](../../../../../../tests/test_modelling_findings_exam_readiness.py) — direct import
+  - `test_14_a_facilitating_alternative_moves_the_projection_no_more_than_a_facilitating_conjunct`
 - [tests/test_placement_signals.py](../../../../../../tests/test_placement_signals.py) — direct import
 - [tests/test_primed_attempts.py](../../../../../../tests/test_primed_attempts.py) — direct import
   - `test_bare_video_timestamp_resolves_single_cue`

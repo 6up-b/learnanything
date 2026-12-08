@@ -865,7 +865,7 @@ def schedule_certification_cold_probes(
                     clock=clock,
                 )
                 record_schedule_refusal_receipt(
-                    repository,
+                    repository, vault=vault,
                     opportunity=opportunity,
                     decision="policy_refused",
                     reason="certificate_recipe_unresolved",
@@ -1000,7 +1000,7 @@ def schedule_certification_cold_probes(
                 clock=clock,
             )
             record_schedule_refusal_receipt(
-                repository,
+                repository, vault=vault,
                 opportunity=opportunity,
                 decision=decision,
                 reason=selection.decision,

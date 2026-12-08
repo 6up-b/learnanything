@@ -151,7 +151,7 @@ Indexes and uniqueness:
 - `tests/test_grade_resolution_pipeline.py`
 - `tests/test_grading_cli.py`
 - `tests/test_held_grade_evidence.py`
-- `tests/test_p0_projection_cutover.py`
+- `tests/test_modelling_findings_evidence.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

@@ -105,6 +105,7 @@ Indexes and uniqueness:
 ## Tests that define behavior
 
 - `tests/test_required_method_round3_review.py`
+- `tests/modelling_findings_helpers.py`
 - `tests/test_exam_calibration.py`
 - `tests/test_exam_finish_doors.py`
 - `tests/test_exam_protection_review.py`

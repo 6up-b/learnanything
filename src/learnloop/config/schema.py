@@ -210,7 +210,7 @@ class MasteryConfig(BaseModel):
     # re-anchor, claims replay in (created_at, id) order, a claim never lowers
     # a variance (cold or warm), ties go by recency then pseudo-count, never
     # level, and the resolving review says "You marked this as known".
-    # Off, or below the tag: every claim path exactly as the predecessor.
+    # Off: every claim path exactly as the predecessor.
     claim_fixes_enabled: bool = True
     # Display banding for mastery means: > strong renders green, > developing
     # renders amber, else red. Owned here (not in the frontend) so the breakpoints
@@ -2239,8 +2239,6 @@ class HintsConfig(KeepsRetiredFields):
     #: report can say whether the learner got past the hint's target.
     #: Measurement only; off, no call is made.
     outcome_placement_enabled: bool = True
-    #: Kill switch of ``HELP_FOLD_ATTACH_ALGORITHM_VERSION``: a keyed fold
-    #: counts exactly the help rows that attach (see the class docstring).
 
 
 class ReaderInquiryConfig(BaseModel):
@@ -4227,9 +4225,9 @@ class FollowupServeConfig(BaseModel):
 class VoiStoppingConfig(BaseModel):
     """Four count caps lifted onto value of information.
 
-    Acts only on a vault at a value-of-information successor (``mvp-0.21`` or
-    later). ``enabled`` is the kill switch: off (or
-    below ``mvp-0.21``) the four former caps serve exactly as the predecessor:
+    Introduced at ``mvp-0.21``; every supported vault is past it (the version
+    floor), so ``enabled`` alone decides. It is the kill switch: off, the four
+    former caps serve exactly as the predecessor:
     ``probe.episode.session_qualifying_observation_cap``,
     ``scheduler.followup.max_interventions_per_lo_per_session``,
     ``teach_back.session_cap`` and ``plan.project_probes_max_per_day``. Each

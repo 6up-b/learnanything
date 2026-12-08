@@ -147,6 +147,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/reader_report_helpers.py](../../../../../../tests/reader_report_helpers.py) — direct import
 - [tests/recap_fixtures.py](../../../../../../tests/recap_fixtures.py) — direct import
+- [tests/test_daily_rings_reading_synthesis.py](../../../../../../tests/test_daily_rings_reading_synthesis.py) — direct import
+  - `test_five_minutes_of_active_reading_closes_it_and_four_do_not`
 - [tests/test_figure_rich_rpc.py](../../../../../../tests/test_figure_rich_rpc.py) — direct import
   - `test_rich_build_cancelled_is_a_salience_only_event_without_words`
 - [tests/test_figures_rpc.py](../../../../../../tests/test_figures_rpc.py) — direct import

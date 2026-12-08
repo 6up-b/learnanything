@@ -34,7 +34,7 @@ No nested ownership area.
 
 | Module | Status | Purpose | Imports | Imported by |
 |---|---|---|---:|---:|
-| [[Reference/Desktop/TypeScript/screens/today/CalmDailyRings|CalmDailyRings.tsx]] | `ACTIVE` | Implements the `CalmDailyRings` routed desktop screen and coordinates its learner-facing workflow state. | 1 | 3 |
+| [[Reference/Desktop/TypeScript/screens/today/CalmDailyRings|CalmDailyRings.tsx]] | `ACTIVE` | Implements the `CalmDailyRings` routed desktop screen and coordinates its learner-facing workflow state. | 2 | 3 |
 | [[Reference/Desktop/TypeScript/screens/today/ContinueLessonCard|ContinueLessonCard.tsx]] | `ACTIVE` | Implements the `ContinueLessonCard` routed desktop screen and coordinates its learner-facing workflow state. | 5 | 1 |
 | [[Reference/Desktop/TypeScript/screens/today/DailyPlanView|DailyPlanView.tsx]] | `ACTIVE` | Implements the `DailyPlanView` routed desktop screen and coordinates its learner-facing workflow state. | 9 | 2 |
 | [[Reference/Desktop/TypeScript/screens/today/IgnitionLaunchCard|IgnitionLaunchCard.tsx]] | `ACTIVE` | Implements the `IgnitionLaunchCard` routed desktop screen and coordinates its learner-facing workflow state. | 1 | 3 |
@@ -47,6 +47,7 @@ No nested ownership area.
 | [[Reference/Desktop/TypeScript/screens/today/ZeroSighWrapUp|ZeroSighWrapUp.tsx]] | `ACTIVE` | Implements the `ZeroSighWrapUp` routed desktop screen and coordinates its learner-facing workflow state. | 1 | 3 |
 | [[Reference/Desktop/TypeScript/screens/today/offerWords|offerWords.tsx]] | `ACTIVE` | Implements the `offerWords` routed desktop screen and coordinates its learner-facing workflow state. | 3 | 4 |
 | [[Reference/Desktop/TypeScript/screens/today/reentry|reentry.ts]] | `ACTIVE` | Provides `reentryRefreshers`, `reentryRefresherLine` within the desktop's TypeScript/screens/today ownership area. | 1 | 1 |
+| [[Reference/Desktop/TypeScript/screens/today/ringMotion|ringMotion.ts]] | `ACTIVE` | Provides `RingKey`, `RING_KEYS`, `RingProgress`, `RING_MOTION_MS` and related exports within the desktop's TypeScript/screens/today ownership area. | 1 | 1 |
 | [[Reference/Desktop/TypeScript/screens/today/useAdherenceSurface|useAdherenceSurface.ts]] | `ACTIVE` | Provides `AdherenceLaunchSurface`, `PracticeDeferralResult`, `parseHumaneStreak`, `parseLaunchSurface` and related exports within the desktop's TypeScript/screens/today ownership area. | 6 | 4 |
 
 ## Modification guidance

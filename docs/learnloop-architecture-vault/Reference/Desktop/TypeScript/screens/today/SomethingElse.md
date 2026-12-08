@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/SomethingElse.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/SomethingElse.tsx) |
-| Source lines | 172 |
+| Source lines | 203 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -56,25 +56,28 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - `export type SomethingElseSurface = "feedback" | "offer_page" | "today"` — type, line 19
 - `export const SOMETHING_ELSE_LINK = "Something else would help"` — const, line 22
-- `export function useSomethingElseOn(sessionId: string | null, enabled?: boolean): boolean` — function, line 25
-- `export function lessonEntryFor(result: SomethingElseChosenDto): LessonEntry | null` — function, line 31
-- `export function SomethingElse(` — function, line 51
+- `export const STALE_LESSON_LINE = "That lesson is no longer offered. Here is what the plan can do now."` — const, line 26
+- `export function staleLesson(error: unknown): boolean` — function, line 29
+- `export function useSomethingElseOn(sessionId: string | null, enabled?: boolean): boolean` — function, line 35
+- `export function lessonEntryFor(result: SomethingElseChosenDto): LessonEntry | null` — function, line 41
+- `export function SomethingElse(` — function, line 61
 
 ## Internal implementation anchors
 
-- `const plan = useDailyPlan(sessionId, enabled === undefined && Boolean(sessionId))` — const, line 26
-- `const lesson = result.preference?.outcome === "lesson" ? result.preference.lesson : null` — const, line 32
-- `function newKey(): string` — function, line 41
-- `const c = (globalThis as` — const, line 42
-- `const linkStyle =` — const, line 46
-- `const on = useSomethingElseOn(sessionId, enabled)` — const, line 75
-- `const key = useRef<` — const, line 83
-- `async function show()` — function, line 86
-- `async function choose(option: SomethingElseOptionDto)` — function, line 100
-- `const result = await api.planSomethingElse(` — const, line 105
-- `const shown = (options?.options ?? []).filter( (option)` — const, line 120
-- `const lesson = shown.find((option)` — const, line 123
-- `const lessonWhy = lesson && lesson.why ? offerReasonLine(lesson) : ""` — const, line 125
+- `const details = getCommandError(error)?.details as` — const, line 30
+- `const plan = useDailyPlan(sessionId, enabled === undefined && Boolean(sessionId))` — const, line 36
+- `const lesson = result.preference?.outcome === "lesson" ? result.preference.lesson : null` — const, line 42
+- `function newKey(): string` — function, line 51
+- `const c = (globalThis as` — const, line 52
+- `const linkStyle =` — const, line 56
+- `const on = useSomethingElseOn(sessionId, enabled)` — const, line 85
+- `const key = useRef<` — const, line 94
+- `async function show()` — function, line 97
+- `async function choose(option: SomethingElseOptionDto)` — function, line 112
+- `const result = await api.planSomethingElse(` — const, line 117
+- `const shown = (options?.options ?? []).filter( (option)` — const, line 148
+- `const lesson = shown.find((option)` — const, line 151
+- `const lessonWhy = lesson && lesson.why ? offerReasonLine(lesson) : ""` — const, line 153
 
 ## Who imports or calls it
 

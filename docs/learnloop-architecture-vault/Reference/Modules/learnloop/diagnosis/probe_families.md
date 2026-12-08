@@ -220,6 +220,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_candidates_are_ranked_by_the_existing_instrument_eig`
 - [tests/test_km4_taxonomy.py](../../../../../../tests/test_km4_taxonomy.py) — direct import
   - `test_compositional_record_parameterizes_contrast_probe`
+- [tests/test_modelling_findings_probe_admission.py](../../../../../../tests/test_modelling_findings_probe_admission.py) — direct import
+  - `test_22d_an_admitted_family_separates_its_hypotheses_as_the_live_updates_see_them`
 - [tests/test_p2_leakage_suite.py](../../../../../../tests/test_p2_leakage_suite.py) — direct import
 - [tests/test_probe_coverage.py](../../../../../../tests/test_probe_coverage.py) — direct import
   - `test_direct_plus_shifted_bindings_cover_a_contrast`

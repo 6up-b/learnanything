@@ -153,6 +153,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_modelling_findings_router.py](../../../../../../tests/test_modelling_findings_router.py) — direct import
+  - `test_11_the_stop_acceptance_beta_counts_what_the_kappa_likelihood_counts`
 - [tests/test_ro0_gate.py](../../../../../../tests/test_ro0_gate.py) — direct import
   - `test_rebuild_leaves_the_receipts_alone`
 - [tests/test_ro0_report.py](../../../../../../tests/test_ro0_report.py) — direct import

@@ -75,6 +75,7 @@ import {
   GOAL_NOTHING_READY,
   planWasEmpty,
   reentrySentence,
+  resumeLabel,
   reentryWhy,
   splitWhy,
   streakLine,
@@ -745,8 +746,9 @@ export function TodayPlace({
   const rows = plan && !done ? todayRows(plan) : [];
 
   // WB3 daily adherence (spec §6.1, §6.4, §6.5), as on the classic Today: the rings always; before a session, one
-  // launch card whose step is the plan's own Begin (the router picks the question and records it); once the day is
-  // done, the wrap-up. Nothing shows below the tag (the surface says `enabled: false`).
+  // launch card whose step is the plan's own Begin (the router picks the question and records it), and during one the
+  // same card with the plan's own Continue (owner, 2026-12-07); once the day is done, the wrap-up. Nothing shows
+  // below the tag (the surface says `enabled: false`).
   const adherence = useAdherenceSurface({ refreshKey: session?.sessionId ?? null });
   const adherenceOn = adherence.surface?.enabled === true;
   const [wrapUpDismissed, setWrapUpDismissed] = useState(false);
@@ -1274,8 +1276,12 @@ export function TodayPlace({
               trends28d={adherence.surface.trends28d}
               busy={adherence.busy}
               onTogglePauseDay={adherence.togglePauseDay}
+              onOpenReading={onOpenReader}
             />
-            {!session && plan && !done && !waiting ? (
+            {/* Owner, 2026-12-07: with a session under way the card stays, its step the session's own Continue
+                (shown exactly when the plan's Continue is: something ahead, a block being chosen, or a question
+                in progress). */}
+            {plan && !done && !waiting && (!session || rows.length > 0 || deciding || inProgress) ? (
               <IgnitionLaunchCard
                 headline={adherence.surface.headline}
                 headlineSource={adherence.surface.headlineSource}
@@ -1286,6 +1292,7 @@ export function TodayPlace({
                 busy={busy || adherence.busy}
                 onStartIgnition={startIgnition}
                 onOpenFullPlan={() => setList(true)}
+                resume={session ? { label: resumeLabel(plan), onResume: () => void begin() } : null}
               />
             ) : null}
             {done && !emptyDay && !wrapUpDismissed && adherence.wrapUpSummary ? (

@@ -16,6 +16,7 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/090_source_annotations.sql"
+  - "src/learnloop/daily_plan/adherence/rings.py"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/reader.py"
   - "src/learnloop/pads/salience.py"
@@ -89,6 +90,7 @@ Indexes and uniqueness:
 
 ### Direct SQL readers
 
+- `src/learnloop/daily_plan/adherence/rings.py`
 - `src/learnloop/db/stores/reader.py`
 - `src/learnloop/pads/salience.py`
 - `src/learnloop/source_retrieval/vault_notes.py`
@@ -117,6 +119,7 @@ Indexes and uniqueness:
 ## Tests that define behavior
 
 - `tests/desk_helpers.py`
+- `tests/test_daily_rings_reading_synthesis.py`
 - `tests/test_notes_vault_search.py`
 - `tests/test_reader_capture.py`
 - `tests/wb3_migration_helpers.py`

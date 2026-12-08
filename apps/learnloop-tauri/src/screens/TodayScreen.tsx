@@ -806,6 +806,7 @@ export function TodayScreen({
             trends28d={adherence.surface.trends28d}
             busy={adherence.busy}
             onTogglePauseDay={adherence.togglePauseDay}
+            onOpenReading={onGotoReader}
           />
         ) : null}
         {showIgnitionCard && adherence.surface ? (

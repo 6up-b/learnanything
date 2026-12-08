@@ -219,7 +219,8 @@ class View:
         m_ref = np.einsum("bi,bi->b", u, bank.mu)
         s = np.einsum("bij,bj->bi", bank.S, u)
         v_ref = np.einsum("bi,bi->b", u, s)
-        codings = np.asarray(codings, dtype=np.float64)
+        # A feature point's coding enters η as -a·coding, as in :meth:`projection`.
+        codings = P.A * np.asarray(codings, dtype=np.float64)
         m = m_ref[:, None] - bank.mu[:, idx] @ codings.T
         S_bb = bank.S[:, idx][:, :, idx]
         quad = np.einsum("kj,bjl,kl->bk", codings, S_bb, codings)
@@ -237,7 +238,7 @@ class View:
         sc = np.einsum("bij,j->bi", bank.S, a_c)
         var_c = sc @ a_c
         idx = [bank.index[name] for name in names]
-        cov = np.einsum("bi,bi->b", u, sc)[:, None] - sc[:, idx] @ np.asarray(codings, dtype=np.float64).T
+        cov = np.einsum("bi,bi->b", u, sc)[:, None] - sc[:, idx] @ (P.A * np.asarray(codings, dtype=np.float64)).T
         return cov, var_c
 
     def observe_points(self, spec: ItemSpec, coding_rows: np.ndarray, names: Sequence[str],
@@ -250,7 +251,7 @@ class View:
             self.bank.drift(M.cell_name(facet, spec.capability), at)
         u, _m, _v = self.projection(spec, 0.0)
         idx = [self.bank.index[name] for name in names]
-        u[:, idx] -= np.asarray(coding_rows, dtype=np.float64)
+        u[:, idx] -= P.A * np.asarray(coding_rows, dtype=np.float64)
         record = self.bank.update(u, category, spec.guess, rows=rows)
         if learn:
             self.learn(spec, rows=rows)

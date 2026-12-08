@@ -1,0 +1,953 @@
+# Lesson steps in the background (LS): leave a long wait, use the app meanwhile, come back
+
+A lesson turn takes 30 to 83 seconds today, and the whole desktop app waits behind it. This spec makes a lesson step
+run in the background, so that (goal 1) the rest of the app is usable while the teacher writes and (goal 2) the
+learner can leave a long wait and come back to it, even after LearnLoop restarts. True Cancel comes later, on the
+same foundations.
+
+**Review status:** reviewed three times (2026-12-07); the last verdict was "build after these changes", and revision 4
+applies them. The stages are built in order (§14), with an adversarial review after each stage.
+
+**Status:** draft, revision 4, 2026-12-07, for the owner's review. Not queued. Nothing here is built. Base:
+`origin/main` `253a0f832a` (head tag `mvp-0.87`, migration head 282). The owner chose this direction ("Lesson steps:
+option A", 2026-12-07) after two designs were rejected in adversarial review. Revision 1 was itself reviewed "rework"
+the same day: its staging and most foundations stood, but its presentation-gated exposure (old LS6) changed how
+evidence is read everywhere and drew most blockers. Revision 2 keeps the two goals independent of it: exposure stays
+at acceptance exactly as on main, and the timing problem is removed at the other end, by holding every
+evidence-bearing answer while a lesson step runs (§6). Presentation-gated exposure becomes an optional later stage
+(LP, §13.12), with that review's findings as its entry requirements. Revision 2 was reviewed "build after these
+changes": revision 3 replaces LS5's item registry with the same exclusion idea (no item write commits while a step
+runs, so a step's inventory read at admission is complete), and answers the remaining majors. Revision 3 was reviewed
+"build after these changes" with no blocker; revision 4 applies its four majors and one minor exactly: a verified complete
+snapshot before the admission drains (§9), nonblocking adoption on request threads (§9), a retryable outcome for
+publication at admission (§6.3), an admission handshake for boundary debts (§6.2), and TE8a's dating kept (§6.2).
+
+**Built from five reviews.** Design D ("accept, then resume in a job; cancel stops further requests") and design v2
+("the whole turn in a job, one lock per vault") were reviewed "redesign" (their notes and stage record are on branch
+`ux/cancellable-lesson-steps`, `docs/reviews/ux-cancellable-lesson-steps-design.md` and
+`ux-lesson-steps-in-background-design.md`, not on main at this writing). Revisions 1, 2 and 3 of this spec were reviewed
+"rework", "build after these changes" and "build after these changes". All five reviews are kept outside the
+repository. §3 says what is kept and what is not proposed again; §18 traces every blocker and major of all five to the
+section or stage that answers it.
+
+**Depends on:** UX-115 (Close keeps a saved, ungraded answer as an unassessed answer), being fixed now on branch
+`ux/cancellable-lesson-steps`; LS3 and LS7 must not land before it.
+
+References are repo-relative. `S` = `src/learnloop/teacher/service.py`, `H` = `src/learnloop_sidecar/handlers/lesson.py`,
+`PJ` = `src/learnloop_sidecar/polled_jobs.py`, `LDS` = `src/learnloop/scheduling/lesson_delayed_serve.py`,
+`LV` = `apps/learnloop-tauri/src/screens/LessonView.tsx`. Line numbers are at the base commit.
+
+## 1. Standing rules that bind this spec
+
+- **Avoid strictness that starves cold-check data** (the owner's standing lean). §6.4 says what the chosen rule costs
+  and why it is small.
+- **Proportionate protection** (owner, 2026-10-24): block only on realistic learner-visible harm or unapproved spend.
+- **No made-up constants** (owner, 2026-10-24): every bound is a named parameter derived from an existing one (§16).
+- **No kill switch** unless argued (owner, 2026-11-16); none is argued. **No shadow stages.** **Persisted meaning**
+  changes follow `docs/algorithm-change-playbook.md`; this spec says "next tag" and assigns no number (another session
+  may take `mvp-0.88`).
+- **Public repository:** no learner data in tests or fixtures; synthetic text only.
+- **Never resend a paid request on the learner's behalf.** A second paid call is an explicit act with honest words.
+
+## 2. What exists today (checked at the base commit)
+
+### 2.1 Why everything waits
+
+The sidecar's stdin loop calls each handler inline (`src/learnloop_sidecar/server.py:37-53`); the desktop's Rust client
+keeps one mutex across the whole call, one request in flight (`apps/learnloop-tauri/src-tauri/src/sidecar.rs`,
+`call_issued_in` from line 219; 16-minute timeout at line 14). A polled job passes both: the starting request answers at
+once, the work runs on a thread the context owns, short polls read its state (`PJ:1-30`; the companion's answer already
+works so). All three reviews found this sound.
+
+### 2.2 What a lesson step writes, in order
+
+`take_turn` (`S:1142-1205`): load the state; the lesson's spend gate (`S:674-694`); the protection check; `recover`
+(an interrupted turn's effects; reads and a visual can call models, `S:1013-1034`); `_finish_topic_requests` (the
+resolver may be called, `S:1192`, for `close` too); then the action. A reply journals `learner_reply`, then calls the
+teacher. A typed command (*Add t7*, *Library t7*) retrieves or resolves **before** its row is written (`S:1290-1343`).
+`answer_prediction` attaches to whatever prediction is open now (`S:1275-1281`). A check answer saves its submission as a
+checkpoint (`S:754-761`, a discard then a save), grades, then journals answer, application and `check_result` in one
+transaction (`S:1429-1547`). Each teacher call saves its answer in a turn checkpoint after the receipt has finished,
+and journals the accepted turn **with its reveal rows** in one transaction (`S:2083-2105`). Every write is its own
+transaction, every effect is marked with its turn, and what waits is durable (`_pending_call`, `S:1079-1110`).
+
+### 2.3 Defects on main that this spec fixes
+
+| Defect | Where | Ledger |
+|---|---|---|
+| Close hides a saved, ungraded answer | `S:1239-1246` vs `S:785-808` | UX-115 (other branch) |
+| After an unknown outcome the screen puts the words back although the ledger may hold them | `LV:326-330` | (D §1.7) |
+| Saved answers come back with empty fields (`openCheck.submitted` unused) | `S:3394` | (D §1.6) |
+| A lesson auto-resumes on mount, buying an uncertain paid request again | `LV:342` | UX-118 |
+| Two app instances buy one pending turn twice, each with its own spend reading | `S:581-595` | (reviews 1, 2) |
+| An answer (practice, phone, inline check) can commit while a lesson turn runs in another process, so its coldness depends on whether the turn's reveal rows committed first | no rule | (review 2, blocker 4) |
+| Another process's published check is missing from a turn's guards and reveal rows; a view's probe serve reloads only when the probe's own item is missing | `S:2243`, `LDS:184-221`, `teacher/probes.py:339` | UX-117 |
+| An item written or edited during a turn (any process, any writer) is not in the turn's inventory, which is the context's snapshot | `S:2243`, `vault/writer.py:265`, `content/authoring/item_authoring.py:140` | UX-116 |
+| `lesson.goal` makes a model call on the serial loop | `H:336-351` | (v2 L2) |
+| A polled job whose thread fails to start stays registered | `PJ:339-396` (registration `:365`, spawn `:395`) | (review 2) |
+| The close reads partial receipts and probe statuses before its transaction | `S:2737-2750` | (new) |
+| A paid answer can be marked finished on its receipt and lost before it is saved: the receipt's finish precedes the save and is itself best-effort; the grader keeps its paid result after the call returns | `ai/transport.py:263`, `ai/structured_contracts.py:454`, `ai/execution.py:681-691`, `teacher/checks.py:262-330` | (review 2) |
+| A capture failure loses its type in `_teach_loop`, `_teach`'s `finally` and grading's broad `except`; Stop's fallback closes the lesson on any teacher failure | `S:1667-1690`, `S:1641-1645`, `S:1466` | (review 3) |
+
+### 2.4 Exposure today, and the one assumption that breaks
+
+Every accepted turn writes `tutor_answer` (and `source_review`) reveal rows for each item on the lesson's LOs, in the
+turn's own transaction, basis `lesson:<id>` (`source_retrieval/display_accounting.py:158-181`); from TE8a, grader
+feedback and a served probe's question likewise (`S:2192-2213`). Every "was the answer shown" reader reads these rows:
+`serve_eligibility`, `reveal_ledger.production_admissibility`, `attempts/delayed_check_exposure.py`, the probe answer's
+independence, AD's pre-exposure, lesson weight, intervention outcomes. On main the screen shows a turn within
+milliseconds of its acceptance, so "accepted" and "shown" coincide. In the background they come apart. Revision 1 tried
+to move every reader to "shown"; revision 2 keeps "accepted" and stops answers from being given in the gap (§6).
+
+## 3. The rejected designs: kept, and not proposed again
+
+**Not proposed again:** D's accept/resume split with a step id written into lesson rows; D's in-memory exclusivity;
+request-boundary cancellation as the first deliverable; v2's "turn whole and unchanged, no durable additions"; v2's
+lock **as a publication gate** (starvation) and its deferred boundaries replayed "as of" a cutoff (backdating);
+acknowledgment by "a learner row after the seq at Send"; a completed receipt as proof the answer was saved; revision
+1's presentation-gated exposure as a dependency of the goals (deferred to LP); revision 1's "settled prefix" boundary;
+revision 2's item registry and its reconciliation writes; revision 2's in-memory owed boundaries.
+
+**Kept, because the reviews found them sound:** the polled-job transport; an independently loaded worker vault; an OS
+lock released on process death, never on a timer, re-entrant by explicit token; contended views that write nothing;
+every model-reaching action through the job, Close included; atomic journal acknowledgment in a separate outbox; a
+durable `started` receipt read as "unknown" (never as proof of a charge); provider work outside transactions with
+bounded capture retry and no resend; WORKFLOW classification of the outbox; Cancel optional and later.
+
+## 4. The design in one page
+
+1. **Ownership (LS2).** One `flock` per vault beside the database, released on process death. A lesson step holds it
+   **exclusively**. Everything that must not overlap a step holds it **shared**: an answer's acceptance and grading, an
+   item write, a boundary, the probe worker's commit. So nothing that changes evidence or the vault's servable items
+   commits while a step runs, on any process on the machine, and two steps never overlap.
+2. **Durable input (LS3).** What the learner sent goes into an outbox before any work, keyed by a client request id,
+   bound to its lesson, reference and revision, validated under ownership, acknowledged exactly in the transaction that
+   records it, with text-free tombstones that outlive every run.
+3. **Paid results (LS4).** A teacher's or grader's answer is captured in the same fenced transaction that finishes its
+   receipt; "outcome unknown" belongs to unresolved logical work, not to old receipts; nothing resends by itself.
+4. **A complete inventory (LS5).** A step reads the vault's items once, under its exclusive lock; since no item write can
+   commit until it releases, that inventory is complete for the whole step on every process. No registry, no
+   reconciliation, no new reveal rows, no migration, no tag.
+5. **The hold (LS6, "LS6-lite").** Exposure stays at acceptance exactly as on main. While a step runs, no evidence-bearing
+   answer can be accepted anywhere on the vault (§6.1 has the per-workflow table). A boundary that meets a step becomes a
+   durable debt drained before any later step's first write; every exclusive admission first screens and publishes the
+   vault's due generated checks.
+6. Then **LS7** runs every model-reaching lesson action as a polled job (with the minimum desktop wiring to use it),
+   **LS8** gives the screen its states, **LS9** (if wanted) adds Cancel, and **LP** (optional, later) is
+   presentation-gated exposure. **LS0, LS1, LS1b** fix pre-existing defects early.
+
+## 5. Durable input (LS3)
+
+### 5.1 The table
+
+`lesson_inputs` (role `WORKFLOW`; never cleared by a rebuild, never replayed; added to `CAPTURE_EXCLUDED_TABLES`, so it
+is excluded from the dataset JSONL; it is included in database backups, of which the export's `snapshot.sqlite` is one;
+read by no rule and by no AD reader).
+
+| Column | Meaning |
+|---|---|
+| `request_id` | primary key; a ULID the client mints before dispatch and reuses on every resend of the same input |
+| `lesson_id` | the lesson; for an opening, the id minted at admission (§10.2) |
+| `action`, `ref_json` | the action and its exact reference: `check_ref`, `probe_ref`, `prediction_ref` (the id of the turn that posed the prediction), the offer a typed command names, an opening's entry, LOs and selection |
+| `based_on_seq` | the revision: the lesson's last row the screen had shown when the learner pressed Send |
+| `replaces` | a `returned` request this input replaces, if any |
+| `payload_json` | the learner's words; released per §5.4 |
+| `input_hash` | hash of lesson, action, reference, revision and payload: the same id with another input is `request_reused` |
+| `state` | `pending`, then one terminal: `journaled`, `done`, `settled`, `returned` (§5.3) |
+| `disposition`, `result_turn_id` | the refusal code for `returned`; the lesson row the terminal state names otherwise |
+| `admitted_by`, `created_at`, `resolved_at` | the sidecar run that admitted it (a `pending` row of a gone run is orphaned); instants |
+
+### 5.2 Validation under ownership
+
+The input is checked inside the job, holding the exclusive lock, before anything is consumed:
+
+- **Referenced actions** (`answer_check`, `answer_probe`, `answer_prediction`, `teach_anyway`, a typed command) must
+  name exactly the open check, probe, prediction, preparing probe, or unsettled offer; otherwise `returned` with
+  `stale_check`, `stale_probe`, `stale_prediction`, `stale_offer`. `answer_prediction` gains `prediction_ref`, so an
+  answer typed against prediction P1 in one window can never attach to P2 opened by another.
+- **Free replies and commands** must be based on the lesson's latest learner-visible row (a teacher turn, a check
+  result, a probe served, a close): if newer output exists past `based_on_seq`, the input is `returned(stale_revision)`,
+  and the screen shows the new output with the words back in the box (*The teacher said something new. Read it, then
+  send your message again.*). This is how "the learner sees intervening output before continuing" is enforced.
+- **Control actions** (`stop`, `close`, `resume`) are not bound to content; `close` from Today needs no revision.
+
+### 5.3 Every action's resolution
+
+`journaled`: the input itself is recorded in a journal row. `done`: a control action, naming the durable row its work
+produced. `settled`: the lesson already holds exactly this input or decision (same reference and text, or the offer
+already settled), naming that row; decided by exact identity, never by "a later row". `returned`: the input cannot be
+used; the code says why. Each terminal state is written **in the transaction of the row it names**.
+
+| Action | Success | No-op | Refused | Interrupted |
+|---|---|---|---|---|
+| `reply` (words) | `journaled` (`learner_reply`) | — | `returned` (empty, `probe_open`, `stale_revision`, lesson closed) | `pending` |
+| `reply` (*Library t7*) | `journaled` (`library_lookup`) | `settled` (offer settled) | `returned(stale_offer)` | `pending` (the retrieval ran or not) |
+| `reply` (*Add t7*, *Skip*) | `journaled` (`topic_requested`, `topic_declined`, or `topic_refused` when the resolution changed: the command was consumed) | `settled` | `returned(stale_offer)`; an outage of the resolver: `pending` | `pending` |
+| `answer_prediction` | `journaled` (`prediction_answer`) | — | `returned(stale_prediction)` | `pending` |
+| `answer_check` | `journaled` (the answer row, in the grade's transaction) | `settled` (this text already answered under its attempt) | `returned(stale_check)`; grading failed: `pending`, submission saved, Submit resends the same id | `pending` |
+| `answer_probe` | `journaled` (`probe_answer`, in `record_answer`'s transaction) | `settled` | `returned(stale_probe)`; grading failed: `pending` | `pending` |
+| `stop` | `journaled` (`learner_stop`) | — | `returned(lesson_closed)` | `pending` |
+| `teach_anyway` | `done` (`probe_retired`) | — | `returned(stale_probe)` | `pending` |
+| `resume` | `done` (the accepted turn, or the close, it produced) | `done` (nothing pending: names the lesson's last row) | `returned` (code) | `pending` (text-free; the lesson's own state offers *Continue*) |
+| `close` | `done` (`close`) **and**, in the same transaction, the request that saved an ungraded submission `journaled` (the unassessed answer row, UX-115), and every other pending input of the lesson `returned(lesson_closed)` | `done` (already closed) | — | `pending` |
+| `open` | `journaled` (the lesson row and its `open` turn) | `settled` (`lesson_exists`) | `returned` (code) | `pending`, found vault-wide (§5.5) |
+
+The service receives an `intake` handle (`acknowledge(connection, state, row_id)`, `settle`, `done`); each site in the
+table calls it. No lesson row gains a key, so no transcript, prompt, checkpoint key or identity pin moves.
+
+### 5.4 Retention
+
+- **Payloads** are released (set NULL) only when the input is `journaled` or `settled` (the journal holds the words),
+  or when the learner explicitly discards it, or when a replacement naming it in `replaces` is itself `journaled`.
+  Rendering returned words in a box never releases them. A `returned` or `pending` row keeps its words across crashes.
+- **Tombstones** (terminal rows with no payload: id, lesson, action, state, result row, hash, times) are kept
+  indefinitely; they are about a hundred bytes per input, and they are what makes a retry of a lost response exact
+  after any restart or from another instance. No run prunes them.
+- The export: excluded from the dataset JSONL; included in database backups, as `lesson_turns` is. Main's saved,
+  ungraded answers (`lesson_answer_submission`) are in the exported `model_work_checkpoints`; Q8.
+- The migration-head fixture gains the table **empty**, asserted by a test.
+
+### 5.5 Reconciliation and resending
+
+**Same id only for unresolved work.** A request id is resent only while its row is `pending` (its work never reached a
+terminal state). A `returned` input sent again after the learner reviewed or corrected it is a **new** request: a new id,
+the current binding (reference, revision), and `replaces = <old id>`; the old payload stays until the replacement is
+`journaled` or the learner discards it (§5.4).
+
+| Situation | What the screen does |
+|---|---|
+| Leaving the screen, the job running | Today and the lesson show "the teacher is writing"; on return the screen attaches by `request_id` |
+| A lost response | `lesson.step_job(request_id)` answers from the job or the outbox row; new words are never sent |
+| `pending`, no live job (a failure before journaling, or an orphan after a restart) | the words in the box: *This didn't reach the lesson. Send it again?*; Send resends the **same** id after validation (§5.2); never sent by itself |
+| `returned` (including `stale_revision`) | the words in the box with the refusal's line; Send mints a new id with `replaces`; *Discard* releases the old payload |
+| An opening `pending` with no lesson row (died during its resolution) | `lesson.pending_inputs` is vault-wide: Today shows *A lesson you started didn't open: "…"* with *Start it again* (same id) or *Discard* |
+| The same id with another input | `request_reused` |
+| Two windows | each clears only on its own ids' terminal states |
+
+## 6. The hold (LS6, "LS6-lite"): exposure at acceptance, no answers during a step
+
+### 6.1 The rule
+
+Exposure accounting stays exactly as on main: reveal rows at acceptance, in the accepting transaction. **While a lesson
+step runs on a vault, no evidence-bearing answer can be accepted on that vault.** "A step runs" means the exclusive
+lesson lock is held by a step (LS2). The lesson's own answers inside the step pass by its token.
+
+- **How:** the step of a workflow that accepts, grades or applies a learner's answer takes the lesson lock **shared**,
+  non-blocking, for that request only, before any other lock; if a step holds it, that request is refused at once
+  (`step_running`) before anything is graded or paid. A step's admission waits at most `admission_wait` for shared holders,
+  then answers `lesson_busy`. A shared hold never spans the learner's typing, a sitting, or a human prompt (the CLI asks
+  for the answer first, then takes the lock). **Already-accepted work is never undone by a later refusal:** a saved exam
+  answer, a paid grade (kept by `paid_results`), a frozen disclosure, a teach-back turn all stay; only the step that was
+  refused is retried.
+- **Not held:** reading, the Reader, browsing, Today and the plan, opening and typing into any question, hints and the
+  tutor, beginning an inline check, lesson views, notes; and maintenance that creates no new learner answer (regrades,
+  rebuilds).
+
+| Workflow | Step that takes the shared lock (one request each) | Refused during a step |
+|---|---|---|
+| Practice, Check once, cold and delayed checks, diagnostic probes, placement answers (desktop, phone host, TUI) | the submission: grading and the attempt's commit | the submission; the field keeps the text |
+| Reader inline check | `check.submit_inline` (grading and commit); `check.begin_inline` is not held | the submit |
+| Exam sitting | each Next (the immutable `exam_answers` save, `goals/exam_session.py:329`) and Finish (grading and the attempts, `:551`); an unfinished sitting holds nothing | that Next or Finish; saved answers stay saved |
+| Teach-back | each turn whose text is later graded as evidence (its save and any model call of that request), and the final grading | that turn or the grading; earlier turns stay |
+| Self-grade | the disclosure freeze (the frozen trace) and the final submission, each its own request | that request; a frozen disclosure stays |
+| CLI attempt | after the answer is typed: grading and commit | the commit; the CLI prints why and keeps the answer on screen |
+| Imports writing historical attempts | not held as answers (they answer no current exposure); held as item writers where they write items (LS5) | — |
+| Regrades | not held (no new answer; each reads as of its attempt) | — |
+
+LS6's step 0 is a census of every writer of `practice_attempts`, `exam_answers`, teach-back and disclosure checkpoints and
+every grading door, each classified by this table; a test fails on an unclassified one.
+
+- **What the learner sees:** the held control reads *Submit · when the teacher finishes* (*Next ·*, *Finish ·*) and is
+  disabled while a step runs, re-enabling itself when it ends (a cheap `step_running` field on the surfaces' existing
+  reads; the phone likewise, *Answers wait while your lesson's teacher is writing on the desktop*). The server refusal is
+  the backstop. **A typed answer is never lost:** a refused request clears nothing, and surfaces with draft persistence
+  keep the text across a restart as today. Nothing is auto-submitted when the step ends.
+
+**Refuse, not queue.** A queued answer would be committed after the step, judged against the step's reveal rows anyway,
+and sent automatically. Refusing with the control disabled says the same thing honestly. Neither side is fair to the
+other under `flock` (a stream of submissions can delay a step, steps can delay Submit); with one learner that is accepted.
+
+### 6.2 Boundaries: a boundary that meets a step becomes a durable debt
+
+A TE8a boundary (session end and start, vault open, the day's first plan) takes the lesson lock **shared**,
+non-blocking. If no step runs, it writes as today. If a step runs, it inserts a row in `lesson_boundary_debts` (new;
+role `WORKFLOW`: boundary, origin, recorded_at, drained_at) and returns. A debt is drained, writing every open lesson's
+partial receipt as `write_partial_receipt` does today, by whichever comes first:
+
+- **every exclusive admission**, in any context or process, before its step's first write (§10.3), so no later step can
+  overtake it;
+- **a waiter** the recording context starts at once (a background job blocking on the shared lock, holding nothing else),
+  which drains when the blocking step releases, with no further request needed;
+- the next boundary, which drains outstanding debts first.
+
+**The admission handshake.** A failed shared attempt and the debt's insertion are two acts, and an exclusive admission
+could fall between them. So both sides take a second, short lock first: `lesson-admission.lock`, an exclusive `flock`
+beside the step lock, released on process death. A boundary holds it across "try the step lock shared; on failure, insert
+and commit its debt row". An exclusive admission holds it across "acquire the step lock exclusively (bounded by
+`admission_wait`); read the debt rows". It is never held across model work, a drain, or anything but those acts plus one
+short transaction. **Invariant:** every debt whose boundary failed its shared attempt is committed before any exclusive
+admission that acquires the step lock after that failure reads the debts, so that admission's step drains it before its
+first write. Order: the admission lock before the step lock, always. A boundary that cannot get the admission lock within
+`admission_wait` (only a stuck holder could cause it) still inserts its debt and starts its waiter, so the debt is never
+lost; only then can one step overtake it.
+
+The debt lives in the vault's database, so it survives the recording context, a vault switch (drained when the vault is
+next open, whose own open is a boundary) and process death; the desktop's next vault open is the fallback after a crash,
+not the live guarantee. A lesson closed meanwhile is skipped (its close committed its nodes; the writer refuses a closed
+lesson). The receipt's meaning is **main's, unchanged**: what had landed when it is written, each lesson dated from its own
+last activity at drain time (`teacher/open_lessons.py:80-107`, TE8a's rule, so no scheduling meaning changes). No cutoff is
+reproduced, nothing is backdated, and no boundary reads a live step's partial journal (only a crash can leave one, as on
+main).
+
+### 6.3 Delayed-check publication: a critical section at every exclusive admission
+
+With no answer possible during a step, publication needs no holding beyond LS5's: publishing a generated check is an item
+write, so it takes the shared lock and, during a step, waits (a background writer) or is skipped by a serving build.
+TE8a's rule stays as built (a partial receipt's check is claimed only while its lesson's `MAX(seq)` equals its latest
+passing screen's turn).
+
+**The drain.** The screen at serve is model-free (`teacher/delayed_generated.py:297-337`, one write transaction). Every
+exclusive admission (any lesson, any process), after its verified snapshot (§9) and before its step's first write, runs a
+**priority drain** over **all due generated checks on the vault** whose question is written (`ready`, or written and
+awaiting its screen at serve), using that snapshot, never a reload of its own. Checks whose generation is unfinished are
+left to their job: there is nothing to screen. Each eligible check is **attempted once per drain**, isolated from the
+others, with one of three outcomes:
+
+- **published**: screened if it needs one, passed, claimed, its file written (vault lock, then database), and added to the
+  snapshot;
+- **rejected by its screen**: recorded `exposed`, terminal (a screening verdict);
+- **operational failure** (its content or learning object unreadable for the moment, as `_record_content_gone` already
+  treats an unsettled file; a file write that raises): nothing is recorded as a verdict; the check stays in its durable
+  state (ready, due, unpublished, or claimed and unfiled), which is its retry obligation for every later drain and serving
+  build; the failure is logged by id and kind and counted. The admission continues.
+
+Under the exclusive lock no lesson's journal can move, so each screen's turn is still the latest at its claim. **The
+guarantee, exactly:** every due generated check whose question is written is attempted at every exclusive admission on the
+vault, and when no step comes, at every serving build and screen job; it is published at the first attempt that finds its
+content readable and its file writable, unless its screen rejects it. No check can block an admission. A crash between
+claim and file is repaired by a later drain or serving build before any later turn, under TE8a's claimed-check rule.
+
+### 6.4 What it costs
+
+- **An answer given after a step finished but before the learner read the reply** is judged against the reply's reveal
+  rows, so on items the reply's text overlaps it counts primed (or the delayed check is withdrawn) although the reply was
+  unseen. Conservative in one direction only: an answer is never counted cold after its answer was shown.
+- **AD counts a landed node's lesson opportunity** from its receipt even if the reply that landed it is never read (as
+  on main when the learner closes the window on a reply).
+- **Answers and item writes wait** while a step runs (30 to 83 s today; §6.1, §9); everything else in the app stays usable.
+
+**Mitigation.** Today and every practice entry point (Today's practice start, Check once, the phone's queue) show, when
+a lesson has a reply the learner has not opened, *The teacher replied in your lesson on X. Read it first?* with *Read it*
+and *Practise anyway*. "Not opened" is derived from durable rows: the lesson's last accepted teacher turn is later than
+the end of its lesson screen's last foreground interval (`lesson_activity_intervals`). It is a hint, read by no evidence
+rule. If the learner practises anyway, the answer is recorded as usual; where it counts primed, the feedback says *Your
+lesson's last reply covered this answer, so it counts as practice*, never that the learner was shown it.
+
+**Why it is small, and what would make it large.** It touches only answers on items of the lesson's LOs whose answers
+the reply overlaps, given in the window between the step's end and the learner opening the lesson, by a learner who
+ignored the prompt. It becomes large if the learner habitually leaves lessons and practises the same topic before
+reading replies, or if replies restate keys broadly. **The counter** (a proxy: a foreground interval shows the lesson
+was opened, not read): the teacher report gains "answered before opening the reply": attempts whose priming or
+admissibility read found a `lesson:<id>` reveal row from a teacher turn with no later foreground interval of that lesson
+before the attempt; and, separately, generated or cold checks withdrawn or recorded `exposed` on such a row before any
+attempt existed. By month. If they grow, LP is the remedy.
+
+### 6.5 Lessons opened before these stages
+
+Nothing in LS6-lite has a tag, so no lesson is "below" it: the hold applies to every lesson on the vault, which answers
+review 3's below-tag blocker (a lesson running in the background with acceptance-time reveals can no longer warm an
+answer by timing, because no answer can be given while it runs). What still distinguishes old lessons is what already
+did: TE8a's per-lesson tag (partial receipts only for lessons opened at `mvp-0.87`). Background execution (LS7)
+requires LS5 and LS6 to have landed.
+
+## 7. Ownership (LS2)
+
+### 7.1 The lock
+
+`teacher/step_lock.py`: one advisory `flock` on `lesson-step.lock` beside the database, one per database however spelled
+(as `attempts/completion_lock.py`), released on close, exit and process death, never on a timer. Exclusive (`LOCK_EX`)
+for a step; shared (`LOCK_SH`) for short holders that must not overlap a step but may overlap each other. Holding it is
+a token, handed from the admitting request to its job and passed to internal calls (re-entrancy by token: `flock`
+excludes separate opens in one process, so the loop and a job exclude each other like two processes). The holder writes
+`{pid, mode, kind, lesson_id, request_id, started_at}` into the file, for words only, trusted only after a non-blocking
+attempt failed. One per vault (Q3): one learner runs one lesson at a time; per-lesson ownership needs cross-lesson proofs
+for a second desk window writing at once.
+
+### 7.2 Who takes it
+
+| Taker | Mode | On contention |
+|---|---|---|
+| A lesson step: synchronous `lesson.turn` (until LS7), `lesson.step` admission, every action incl. Close | exclusive, bounded `admission_wait` | `lesson_busy`, nothing written |
+| `lesson.view` with writes (recovery, `finish_recorded`, a probe serve) | exclusive, non-blocking | the read-only view (§7.4) |
+| An answer workflow's held step (§6.1) | shared, non-blocking | `step_running`, nothing graded |
+| An item writer (§9): foreground authoring and edits | shared, non-blocking | refused with words, the editor keeps its content |
+| An item writer: background jobs (follow-up and probe generation, synthesis, imports, the delayed-check publisher, the adoption of files changed outside LearnLoop) | shared, waiting, holding no other lock, before its transaction | its commit lands after the step |
+| A serving build's publication attempt | shared, non-blocking | skipped; the next admission's drain or a later build publishes (§6.3) |
+| A TE8a boundary (§6.2); the worker's screen job | shared, non-blocking | a durable debt / re-queued |
+
+A census test lists every caller of `lessons.append_turn`, `_append`, `close_lesson`, `insert_receipt`, every attempt and
+answer writer (§6.1) and every item writer (§9), and fails on one outside the protocol.
+
+### 7.3 Order
+
+Lesson lock first, then the completion lock and the vault mutation lock in the order the code already uses, then
+SQLite's writer last. The acquire asserts it is not inside a transaction, the vault lock or the completion lock. No
+model request runs inside a transaction or under the vault lock. The lesson lock (either mode) is held across model
+requests, and so, deliberately and unchanged, is `completion_lock` across the post-attempt pipeline's provider-backed
+normalization (`attempts/post_attempt.py:126`): that serialization prevents duplicate completion work and stays. `_spent_usd` is read under the exclusive lock. LS2 proves the order over indirect callers (review 3 could not
+determine it); until proved it is a requirement, checked by the assertion.
+
+### 7.4 The read-only view
+
+Without the lock a view runs no `recover`, no `finish_recorded`, no probe serve (a ready probe reads *A quick question
+is waiting*), and adds `step: {running, lesson_id}`. With it, main's view, its inventory read under the lock (§9).
+
+### 7.5 The probe worker
+
+The probe worker is an item writer: after generation (no lock), it waits for the shared lock, then persists the item and,
+in one transaction, its `READY` (with the admission receipt) or `REFUSED` (with the reason) and the generation job's
+terminal state. Nothing is owed and nothing is drained, so no outcome can be lost or regenerated after the job is
+terminal. If the lesson closed or the probe is no longer preparing by then, the item is retired at once
+(`lesson_probe_unused`, `record_ready`'s late path). A process death while waiting leaves the job non-terminal; its lease
+expires and it runs again (probes are written on the subscription plan only, so no money). A death between the item's
+persist and its `READY` leaves an unserved orphan item, as on main (ledgered).
+
+### 7.6 Where the guarantee holds
+
+- **POSIX hosts** (the platforms the app targets): the guarantee is cross-process.
+- **No `fcntl`** (Windows): there is no cross-process ownership. The lock is in-process only, background execution is
+  off, and two instances or a second host on one vault can still buy one turn twice and commit an answer during a step,
+  as on main today. This is a scoped guarantee, not a fail-closed one (Q11 asks whether to refuse lessons there instead).
+- **The lock file cannot be created or opened**: lesson writers and held submissions are refused (*Lessons can't be
+  changed on this vault right now*); views are read-only.
+- **Synced or network vaults**: `flock` covers one machine's inode; SQLite on such folders is already unsafe. Out of
+  scope.
+
+## 8. Paid results (LS4)
+
+### 8.1 The capture contract
+
+A capture is the paid answer, stored restorably, in **the same transaction that finishes its receipt**, with an explicit
+writer-fence check in that transaction (receipts and checkpoints have no fence trigger today; the capture writes a fenced
+marker or calls the fence's check, so a stale writer's capture rolls back whole). Provider work stays outside it.
+
+| | Teacher turn | Grader (lesson check, probe) |
+|---|---|---|
+| Envelope | the turn checkpoint (key: lesson, model, exact first prompt, as today), result = the wire turn as returned, `state: retained` | the existing paid-result row (`attempts/paid_results.py`: operation `lesson_check:<attempt>` or the probe's, request hash, binding `run_id`), `state: retained` |
+| Validation inside the receipt | the structured contract (schema and `TEACHER_MESSAGE_CONTRACT`) | the response's parse |
+| Validation after the capture | `_contract_problem` and the guards, on the restored answer; a refusal discards it (as today) | `_validated` (pure), then `retained` → `validated` |
+| Restoration | `_turn_checkpoint(...).fetch()` (as today) | `find_paid` restores `validated`; a `retained` row is validated again (validation is pure) and never re-requested |
+| Publication | the accepted turn's transaction discards the checkpoint (moved inside it) | `published` in the check result's transaction (as today) |
+
+On a busy error the job keeps the answer in memory and retries **only the capture transaction**, holding the lock, for at
+most `capture_window` (§16). At the bound, or on the fence's refusal, the step ends `result_unsaved` or
+`vault_upgraded_while_open`, the receipt stays `started`, and nothing is resent.
+
+**Across an activation** (an upgrade while a step runs), two cases, never one promise: a result **captured before** the
+activation survives its refused publication and is reused by the next process when its request identity still matches
+(the turn checkpoint's key includes the exact prompt; the grader's request hash includes the revisions); a result
+**returning after** the activation is refused at its capture by the fence, so the step ends `vault_upgraded_while_open`,
+the work stays unresolved and unknown (§8.3), and only an explicit *Continue* asks again.
+
+### 8.2 Typed failures survive every handler
+
+`ResultNotSaved` (and the fence's refusal, already a `BaseException`) is re-raised before `_teach_loop`'s translation to
+`plan_unavailable` / `teacher_unavailable` and **before Stop's fallback close** (a capture failure never closes a lesson
+without its recap); through `_teach`'s `finally` (LS1 (d)); and through grading's broad `except` before its translation
+to `grading_unavailable`. The unsafe-to-repeat state is read from durable receipts, never from the job's memory.
+
+### 8.3 Outcome unknown belongs to unresolved logical work
+
+**Logical work** is a lesson obligation: a pending call (`_pending_call`), an unexecuted turn, an unfinished topic request,
+an ungraded submission, an opening not yet written, each named by the journal row (or outbox request) that opened it.
+Every root receipt started inside a lesson action carries `lesson_id` and that work's key in `budget_json` (the existing
+annotation mechanism), for every model-reaching phase: teacher, grader, resolver, retrieval reads, figure author; an
+opening's id is minted at admission (§10.2). Work is **resolved** by the row that answers it: an accepted teacher turn,
+a successful recovery's `turn_executed`, a published grade, a topic row, a replacement that is journaled, or the close.
+`continue_note` reads only unresolved work with no step holding the lock: `outcome_unknown` when its latest attempt receipt
+is `started`; `may_be_paid_again` when it failed at the transport. A receipt of resolved work stays truthfully `started`
+and is never marked completed; it just no longer makes anything unknown. **Legacy rule:** unresolved work with no annotated
+receipt since the row that opened it reads `outcome_unknown`. Nothing sends a lesson's request without the learner's act in
+that lesson (LS0 removes the auto-resume). A strict "never charged twice" needs provider idempotency; this makes a second
+charge explicit.
+
+## 9. A complete inventory (LS5)
+
+**The rule.** While a step holds the exclusive lock, nothing that changes the vault's servable items may commit. Every item
+writer takes the lock **shared** for its commit (§7.2): authoring and edits (`vault/writer.py`'s `upsert_practice_item`,
+`content/authoring/item_authoring.py`), lesson check minting outside a step, follow-up and probe generation, synthesis,
+imports and ingestion, the delayed-check publisher, and the adoption of files changed outside LearnLoop. A background
+writer waits; a foreground authoring action is refused with *Saving this waits until the teacher finishes writing in your
+lesson*, its content kept. The step's own writes (minting its check items, the drain's publications, a topic it adds) pass
+by its token.
+
+**Adoption on request threads is nonblocking.** The watcher's `refresh_vault_files` (`learnloop_sidecar/context.py:787`)
+and the phone host's refresh before each request (`learnloop_mobile/runtime.py:270`) try the shared lock without waiting.
+During a step they keep the previous snapshot, schedule a deferred adoption, and the request goes on. Only that background
+adopter waits on the shared lock. An operation that needs the new revision (editing or saving the changed item) is refused
+at once with *This question changed on disk; LearnLoop picks up the change when the teacher finishes writing.*
+
+**The admission order.** (1) Take exclusivity (§10.2). (2) Obtain a **verified complete snapshot**: in LS7 the job's own
+vault load (§10.3); on the synchronous path `lesson.turn` loads it, or keeps the context's snapshot when an exact staleness
+test shows no item write since it was loaded (step 0 picks the cheapest exact test; a fresh load is the fallback). A load
+that reports an unreadable or unsettled file (`load_vault` returns issues and omits such items, `vault/loader.py:312`;
+`lesson_delayed_serve.unsettled`) is **not** complete: the admission retries the load within `admission_wait` and, if the
+inventory is still unsettled, releases the lock and refuses with *A file in your vault is being saved; try again in a
+moment.* (3) Drain boundary debts (§6.2) and screen and publish due checks (§6.3) **using that snapshot** (the screen's own
+reload of missing items, `teacher/displays.py:158`, is not used). (4) Add each publication, and later each item the step
+mints and each topic it adds, **to the snapshot explicitly**. The step's internal wholesale reloads are replaced by those
+updates: the reload after topic completion in `take_turn` (`S:1192-1196`), the missing-item reloads in `_answer_check`,
+`_close`, `write_partial_receipt` and `probes.serve`; an item absent from the snapshot that the step did not add is an
+error, never a reason to reload. Since no item write can commit until the step releases, the snapshot is complete for the
+whole step on every process: guards' key sets and every reveal row the step writes use it. A writing view (§7.4) holds the
+exclusive lock and obtains its snapshot the same way.
+
+**What is not needed.** No registry, no bootstrap of existing items, no reconciliation and no reveal row written later
+than the display it accounts, so no new same-second ordering. LS5 changes no rule: the lesson's accounting already means
+"every item on its LOs"; LS5 makes the inventory that rule reads complete. **No migration, no algorithm tag, no fence
+triggers.**
+
+**What remains, pre-existing and ledgered (main's behaviour):** an item written or edited between steps is in the next
+step's inventory, not in a display already written; so an item created or changed after a display is not accounted
+against it (UX-116's remaining form). A step's first reveal row can fall in the same second as an attempt committed just
+before the step took the lock, which historical inclusive-timestamp readers may count (main allows the same: an attempt,
+then a turn, in one second).
+
+**Could it fail?** LS5's step 0 checks two things and keeps the smallest registry only for a case it finds: every item
+writer can take the shared lock before its other locks (an in-transaction writer would be the concrete exception), and
+every way an item becomes servable to a context goes through a writer or an adoption that takes it. None is known to fail
+at the base commit.
+
+Cost: an item write waits up to the remainder of one step (a background job's commit lands after it; the post-attempt
+worker's other jobs queue behind a waiting one); a foreground save is refused during a step; an admission can be refused
+while a file is being saved; a vault load per step, measured.
+
+## 10. Background execution (LS7)
+
+### 10.1 What runs where
+
+Every `lesson.turn` action that can reach a model is a polled job: `open`, `reply` (and commands), `answer_prediction`,
+`answer_check`, `answer_probe`, `stop`, `resume`, `teach_anyway`, `close` (it can reach the resolver, `S:1192`).
+Synchronous and model-free: `lesson.view`, `lesson.list`, `lesson.open_lessons`, `lesson.activity`, `lesson.suggestion`,
+`lesson.suggestion_respond`, `lesson.pending_inputs`, `lesson.input_release`. New desktop-only RPCs (pinned in
+`tests/test_mobile_allowlist.py`): `lesson.step(request_id, …)`, `lesson.step_job(request_id)`. `lesson.turn` stays a thin
+wrapper over the same path, waiting inline (tests, the harness). Requires the background capability (POSIX locking), LS5
+and LS6. **LS7 lands with the minimum desktop wiring** (the Tauri passthroughs, the client, and `LessonView` sending by
+`lesson.step` and polling `lesson.step_job` with today's waiting line), so the new transport is live when it lands; LS8
+adds the states and words.
+
+### 10.2 Admission
+
+On the request thread: (1) the handler's no-write checks and owed after-hooks; (2) under the admission lock (§6.2), the
+exclusive lock, bounded, and the debt rows read; busy: `lesson_busy`, nothing written; (3) reserve registry capacity and the request id without inserting; (4) write the outbox
+row (an opening's lesson id minted into it); (5) register and spawn as one step: if the thread cannot start, both
+registry entries are removed (LS1 (a)), the outbox row is `returned(admission_failed)` with its words kept, the lock is
+released; (6) the job owns the token from here and releases it in its `finally` after its last write. A death between (4)
+and (6) leaves an orphaned `pending` row and an OS-released lock.
+
+### 10.3 The job
+
+First, under the exclusive lock, in §9's order: the verified snapshot, the boundary debts read at admission (§6.2), the
+priority drain of due generated checks (§6.3), each publication added to the snapshot. Then the handler's body with the intake handle, the token, the lesson annotation, the
+receipts owner `lesson.step:<request_id>`, its writer-fence scope from `background_jobs.spawn`, and **its own vault**
+(that snapshot), loaded off the loop. The job's result is **job state**,
+not a delivery: `lesson.step_job` answers `running` (with `phase` and whether a request was sent), `done` (the lesson
+view), or `failed` (the typed error; the plan-first fallback offer relayed once under the action `lesson.turn`, so one
+"Use OpenRouter instead" grant covers the lesson). After a restart it answers from the outbox.
+
+### 10.4 After a step, leaving, exiting
+
+After-hooks (a reload when the vault changed or a typed goal opened, the worker's wake, figure prefetch) carry the job's
+vault key and epoch and run once on the loop at the next request whose context still has them; otherwise dropped. Leaving
+the screen stops nothing. Exiting the app ends the process: the lock goes with it, a `started` receipt stays, an
+unjournaled input stays `pending`; the next run shows both. A wedged worker keeps the lock until restart (never on a
+timer); after `slow_notice_after` the screen says restarting stops it and the words are kept.
+
+## 11. True Cancel (LS9, later, if wanted)
+
+Cancel refuses the step's **next** model request before it is admitted; it never unsends an admitted request (finished,
+paid, kept) and never takes back journaled words. The lesson gate's `admit` takes the job's control lock, checks
+`cancelled`, writes `spend_reserved`, returns; Cancel takes the same lock, so after `admit` returns the request is "already
+sent; it will be kept". Grading's cancel check moves before its `agent_run` row. Postconditions, each an outage state
+*Continue* answers:
+
+| Cancelled | Ledger after | Outbox |
+|---|---|---|
+| reply or prediction, before the teacher's request | the step journaled, awaiting the teacher | `journaled` |
+| any action, during recovery or `_finish_topic_requests`, before journaling; a command before its retrieval or resolution | what recovery committed; nothing of the command | `returned(cancelled)`, words kept |
+| check or probe answer, before the grader's request | submission saved, no attempt, no run row | `pending` |
+| during the grader's request | grade, application, result as without cancel; the teacher not asked | `journaled` |
+| a read follow-up or re-ask not yet admitted | the accepted turn kept; the follow-up owed | `journaled` |
+| stop, before the recap | `learner_stop` journaled, lesson open awaiting its recap (Q10) | `journaled` |
+| an opening, before its lesson row | no lesson; topics a typed opening's plan created stay, and the words say so | `returned(cancelled)` |
+| an opening, after its lesson row | the lesson awaiting its first turn | `journaled` |
+
+## 12. The screen (LS8)
+
+The remade lesson screen's look, no new visual language.
+
+| State | Words | Controls |
+|---|---|---|
+| Waiting | *◐ The teacher is writing… · Stop waiting* / *This can take a minute or two. You can leave: the reply will be here when you come back.* (likewise checking, planning) | *Stop waiting* |
+| Left / back still running / back finished | *The teacher is still writing. Your lesson is on Today.* / the waiting line, attached / the reply in place | — |
+| Failed (outage) | as today, with *Use OpenRouter instead* when offered | *Try again* |
+| Outcome unknown | *LearnLoop closed while the teacher was working, so it isn't known whether it finished. Continue asks again, which may be paid a second time.* (subscription: *…counts against your plan again.*) | *Continue*, never automatic |
+| Reply not saved | *The teacher's reply arrived but couldn't be saved. Continue asks again, which may be paid a second time.* | *Continue* |
+| Unsent (`pending`) | §5.5's line, the words in the box | Send (same id), *Discard* |
+| Returned / stale revision | §5.2's or the refusal's line, the words in the box | Send (a new id replacing the old), *Discard* |
+| Another step running | *The teacher is writing in another lesson* (*another LearnLoop window*)*. You can send this when that's done.* | Send returns when it ends |
+| Very long | *This is taking much longer than it should. Restarting LearnLoop stops it; your words are kept.* | *Stop waiting* |
+
+**Reason codes and copy for withdrawn checks** (review 3, minor): a check withdrawn because generated lesson text
+overlapped its answer says *a lesson reply covered the answer to this question*, never "the lesson had already shown the
+answer" (`LV:110` today), unless the learner had opened that reply; a check refused because accounting was unavailable
+says so; a guard failure names its kind (exam material, a check's key), never always "exam". **Keyboard:** *Stop waiting*
+right after the waiting line in the tab order; focus to the state's primary on settle; no new shortcut (Q12). **Desk
+window:** the waiting line without the link, polling only while live. **Today / Lessons tab:** *· the teacher is writing*,
+*· the teacher replied* (the §6.4 derivation), *· needs you* (unknown outcome, unsent words); pending openings (§5.5);
+*Close it* hidden while a step runs. **Held surfaces:** §6.1's Submit wording. **Phone:** the held Submit and the
+read-it-first prompt; no lesson writer.
+
+## 13. Stages
+
+Each stage lands alone from a clean worktree; per step `scripts/affected_tests.py`'s files, ruff, lint-imports, identity
+pins, ratchets, references regenerated; the landing gate before push; an adversarial review after the stage. Lanes:
+default (in-process through `server._handle`, `StructuredClientFake` doubles that block on an event), durability/WAL,
+subprocess (a second process, or one killed), frontend (vitest, the harness).
+
+### 13.1 LS0: the screen's pre-existing defects
+
+Scope: no auto-resume on mount (`LV:342`), Today's *Continue* only opens; after `outcome_unknown` / `sidecar_timeout` the
+words go into a *This may not have been sent* panel (*Send again* / *Discard*), never silently into the box (interim until
+LS3); saved answers fill empty fields from `submitted`; withdrawn-check copy per §12. Persisted: nothing; no migration,
+no tag. Invariants (frontend): LS0-1 no `resume` without a press, from mount, Today, a desk restore or a suggestion Start;
+LS0-2 an unknown outcome never refills the box silently; LS0-3 saved fields fill, typed ones are never overwritten.
+Cost: one press after an outage. Review focus: any remaining automatic `resume`.
+
+### 13.2 LS1: the sidecar's pre-existing defects
+
+Scope: (a) `PJ.start` removes both registry entries when its thread cannot start, for every polled-job user; (b)
+`_save_submission` in one transaction; (c) `_close` re-reads closed state, partial receipts and probe statuses inside its
+transaction; (d) `_teach`'s `finally` chains a cleanup failure instead of replacing the primary one. Persisted: nothing;
+no migration, no tag. Invariants: LS1-1 a forced thread-start failure leaves no job or remembered id (default); LS1-2 a
+crash between discard and save leaves old or new, never none (default, fault injection); LS1-3 a partial receipt or a
+READY committed by another connection before a close is re-listed or retired once (subprocess); LS1-4 a busy usage append
+raises the teacher's failure (default). Review focus: that (c) re-reads everything the close decides on.
+
+### 13.3 LS1b: `lesson.goal` off the loop
+
+Scope: `lesson.goal_job`, the goal box polling; it writes what it writes today. No lesson row, no lock. Persisted:
+nothing; no migration, no tag. Invariant: LS1b-1 `rpc.ping` and a Today read answer while the resolver is blocked
+(default, through `serve()`). Review focus: a vault switch during the job.
+
+### 13.4 LS2: ownership
+
+Scope: §7: the lock with both modes, the takers, the read-only view, `_spent_usd` under it, the order assertion, the
+census of lesson writers, the probe worker as a waiting shared holder, the scoped guarantee, `working` on `lesson.list` /
+`lesson.open_lessons`. Persisted: the lock file only; no migration, no tag. Invariants: LS2-1 two sidecars resuming one
+pending turn send one request, one turn, one reservation (subprocess); LS2-2 SIGKILL of the holder frees the lock at once
+(subprocess; never a context drop as a stand-in); LS2-3 a view while another process holds the lock writes nothing, and
+the next holder writes the owed result once (subprocess); LS2-4 a probe generated while a step runs commits its item,
+`READY` and terminal job state together after the step, once (subprocess); LS2-5 the acquire refuses inside a
+transaction, the vault lock or the completion lock (default); LS2-6 without `fcntl` the background capability is off
+(default, simulated); LS2-7 an unopenable lock file refuses writers and held requests (default); LS2-8 the census
+(static). Cost: a second lesson waits; probe commits wait. Review focus: writers outside the census; the order over
+indirect callers; the token handoff.
+
+### 13.5 LS3: durable input
+
+Scope: §5 whole; `lesson.turn` takes `request_id` and the exact references; `lesson.pending_inputs`,
+`lesson.input_release`; the screen's app-level map replaces LS0's panel. After UX-115 and LS2. Persisted: **migration**
+(`lesson_inputs`, `WORKFLOW`, `CAPTURE_EXCLUDED_TABLES`, the empty-fixture assertion, earlier migrations' added-object
+sets); the submission record gains `request_id`. Tag: none (transport state). Invariants: LS3-1 the input is in the outbox
+before any model request of its action (default); LS3-2 each row of §5.3's table, for success, no-op, refusal and an
+injected crash before and after the named row's commit (default); LS3-3 the same id twice: one row, one request; another
+input: `request_reused` (default); LS3-4 a P1 answer from a second window after P2 opened is `returned(stale_prediction)`,
+and a reply based on an old revision is `returned(stale_revision)` (default); LS3-5 a retry of a journaled id after a
+restart and from another instance is answered from its tombstone (subprocess); LS3-6 an opening killed during its
+resolution is listed vault-wide and resent under its id (subprocess); LS3-7 returned words survive a crash after being
+restored into the box, and are released only by discard or a journaled replacement (frontend + default); LS3-8 Close
+resolves its own request, the saved submission's and the lesson's other pending inputs in one transaction (default);
+LS3-9 no JSONL file of the export contains an outbox row (default). Cost: one short write per input. Review focus:
+exactness of every terminal state; revision validation; the export wording.
+
+### 13.6 LS4: paid results
+
+Scope: §8. Persisted: no table; receipts gain `budget_json` keys (lesson and work); no migration. Tag: none (step 0
+confirms no identity pin hashes `budget_json`, and that the teacher's prompt and checkpoint key are unchanged).
+Invariants: LS4-1 the write lock held by another connection at the capture, below the window: one request, the turn
+recorded; above: one request, no turn, receipt `started`, `result_unsaved` on the screen (durability); LS4-2 the fence's
+refusal rolls back receipt and capture together (default); LS4-3 no receipt of a teacher or grader purpose is `completed`
+without its restorable envelope, under faults at every write (default); LS4-4 a `retained` grade is validated again and
+published without a second request (default); LS4-5 a capture failure during Stop leaves the lesson open and the error
+typed (default); LS4-6 a `started` receipt of any phase makes its unresolved work read `outcome_unknown`; once a later
+*Continue* resolves the work (or the lesson closes) nothing reads unknown, and the old receipt is still `started`
+(default); LS4-7 a result captured before an activation is reused after it when its identity matches; a result returning
+after an activation is refused at capture and leaves the work unknown (subprocess); LS4-8 an opening killed in its first
+request has its receipt linked to the minted lesson (subprocess). Cost: latency only under contention. Review focus:
+uncovered capture paths (a correction's re-ask, a schema repair).
+
+### 13.7 LS5: a complete inventory
+
+Scope: §9: every item writer takes the shared lock for its commit (census, background waits, foreground words);
+nonblocking adoption on request threads with a deferred background adopter; the admission order with a verified complete
+snapshot, explicit snapshot updates replacing the step's internal reloads; writing views likewise. Persisted: nothing; **no
+migration, no tag**. Invariants: LS5-1 another process's item write (authoring, publication, generation, an import) during
+a step commits only after it (subprocess); LS5-2 an item written by another process before the step is in its guards and
+its reveal rows: a turn stating its key is withheld, a turn overlapping its answer writes its row (subprocess); LS5-3 a
+known item edited by another process before the step is accounted by its new revision (subprocess); LS5-4 a view's probe
+serve accounts another process's publication made before it (subprocess); LS5-5 a foreground save during a step is refused
+with its content kept (frontend + default); LS5-6 the census lists every item writer (static); LS5-7 an item file truncated
+at admission makes the admission retry, then refuse with its words, never run on a snapshot missing it (default); LS5-8 an
+external save during a step leaves the watcher's and the phone's requests answering at once on the previous snapshot, and
+the background adopter adopts it after the step (default + subprocess); LS5-9 a step that completes a topic or mints a
+check item never reloads the vault (default). Cost: §9. Review focus:
+every item writer and every adoption path; the synchronous path's staleness test.
+
+### 13.8 LS6: the hold ("LS6-lite")
+
+Scope: §6: the per-workflow gate with its census; `step_running` on held surfaces' reads and their wording; boundary debts
+with the waiter and the admission drain; the vault-wide priority drain of due checks (in the synchronous `lesson.turn`
+too) with its three outcomes; the admission handshake; the screen job's skip; the read-it-first prompt and the report's two counters. Persisted: **migration**
+(`lesson_boundary_debts`, `WORKFLOW`, the fixture). Tag: **none** (exposure, receipts and publication keep main's
+meanings). Invariants: LS6-1 with a step blocked mid-request, a practice submission, an inline check submission, an exam
+Next and Finish, a teach-back graded turn, a self-grade freeze and a phone submission are each refused before any grade,
+and nothing already saved is lost (subprocess for the phone host); LS6-2 a request already grading makes a step admission
+answer `lesson_busy`, and its attempt commits (durability); LS6-3 the step's own check answer passes (default); LS6-4 a
+boundary during a step writes a debt; the debt is drained once, by the waiter at the step's release with no further
+request, or by a later admission in another process before its first write; with the boundary paused between its failed
+shared attempt and its insert, a competing admission waits on the admission lock and drains the debt before its first
+write; a debt survives a vault switch and a process death (subprocess); LS6-5 every due written generated check on the
+vault, of any lesson, is attempted once per admission before the step's first write: passed ones are published, rejected
+ones recorded `exposed`, an unreadable one or a failing file write leaves the check as it was and the admission continues;
+an unfinished one is left; a crash between claim and file is repaired before the next turn (default); LS6-6 the counters count an attempt after a step and before the lesson was opened, and a withdrawal on such a row
+(default); LS6-7 a refused request keeps its field (frontend). Cost: §6.4. Review focus: the census; the drain's ordering;
+the waiter.
+
+### 13.9 LS7: background execution
+
+Scope: §10, with the minimum desktop wiring (§10.1). Persisted: nothing new; no migration, no tag. Invariants: LS7-1
+`rpc.ping`, a Today read and `lesson.list` answer through `serve()` while the teacher is blocked; the Rust mutex is free
+between polls (default; Rust unit test); LS7-2 forced `jobs_busy` and thread-start failure leave no registry entry, the
+lock free, the outbox row `returned` with its words or absent (default); LS7-3 a scripted lesson through `lesson.step` and
+through `lesson.turn` writes equal ledgers, receipts and outbox states, ids and times aside (default); LS7-4 a Close whose
+resolver blocks leaves the loop free (default); LS7-5 after-hooks run once, and not after a vault switch (default); LS7-6 a
+loop refresh of the vault during a step raises nothing in the job (durability); LS7-7 a sidecar killed mid-request: lock
+free, outbox and receipt as reached, nothing resent (subprocess); LS7-8 the desktop sends a reply through `lesson.step`
+and shows it when the poll finds it done (frontend). Cost: a vault load per step off the loop (measured). Review focus:
+admission failure paths; hook binding; app exit.
+
+### 13.10 LS8: the screen
+
+Scope: §12. Persisted: nothing. Invariants (frontend, harness): LS8-1 words cleared only on their own id's terminal state;
+LS8-2 leaving and returning attaches without a request; LS8-3 each state renders with its words and focus; LS8-4 nothing
+auto-sends; LS8-5 no copy calls unseen material shown. Walk (owner or orchestrator): send, leave, practise (Submit waits),
+return to a finished reply; kill the app mid-step; see the unknown state and unsent words.
+
+### 13.11 LS9: true Cancel (if the owner wants it)
+
+Scope: §11. Persisted: nothing; no migration, no tag. Invariants: LS9-1 a cancel racing `admit` either refuses with no
+reservation and no receipt or reports the request admitted and keeps it (default, a barrier in the double); LS9-2 each row
+of §11's table (default); LS9-3 a cancelled grade writes no run row (default). Review focus: the admission boundary.
+
+### 13.12 LP: presentation-gated exposure (optional, later; not designed further)
+
+The remedy if §6.4's counter shows the cost growing. Revision 1 designed it; review 3 found the following, recorded
+verbatim as its entry requirements (scenario and smallest change, as the review wrote them):
+
+1. **Generated views are not actual presentation.** "`_teach` returns `view(...)` inside the worker. LS6 enforces
+   presentation in that builder; LS7 runs the handler body unchanged. Consequently a completed job can write presentations
+   while the learner is away, before any poll. Even when moved to polling, an RPC can commit its presentation and then be
+   discarded because the desk window paused, navigation occurred, or the connection died. Evidence still depends on
+   delivery timing." Change: "Separate non-presenting job completion/state reads from delivery. Define an explicit surface
+   presentation protocol and its ordering with check admission. Record what is actually observable—delivery authorization,
+   render acknowledgment, or uncertain delivery—and specify uncertain-delivery treatment. Do not claim that any of these
+   proves the learner read the text."
+2. **Historical display ordering.** "An answer commits at 12:00:00, followed by a presentation later in that same second.
+   `utc_now_iso` truncates microseconds. Historical readers using `<= attempt.created_at` can subsequently include the new
+   reveal, although the original decision could not. The mvp-0.86 watermark limits **verdicts**, not raw reveal rows.
+   Intervention outcomes and coldness reads are affected; lesson weight also reads reveal rows, contrary to §6.3's 'not
+   displays.'" Change: "Freeze display knowledge as well as verdict knowledge, using durable commit ordering or an
+   equivalent recorded exposure set. Require all historical readers to use it. Include both same-second orderings in the
+   replay requirements; preserving ledger tables alone is insufficient."
+3. **Generated facts still enter evidence readers.** "A background help reply withdraws another lesson's check before
+   anyone sees the help. `topic_exposure` treats **any** later `lesson_checks` row, including that withdrawal, as
+   `retaught_since`; an answer to the delayed check becomes primed despite no shown teaching. Separately, probe answering
+   can synthesize reveals from `_taught(state)`, which reads generated text." Change: "Split protection decisions from
+   evidence decisions at these readers. Bind re-teaching and probe backfill exposure to presented content and its
+   historical cutoff. Keep generated-content withdrawal available without treating it as proof of shown teaching."
+4. **AD opportunities and protection identities.** "An unpresented turn lands a node through its retention forecast; a
+   boundary or close records it, and AD counts a lesson opportunity even if the reply is never delivered. Also, keeping
+   frozen identities only at generation misses revisions first encountered at presentation and replaced before close.
+   `_receipt_exposure` currently obtains reveals from the reveal ledger, so its advertised 'all generated' meaning would
+   itself change." Change: "Explicitly distinguish generated node completion from delivered teaching opportunities.
+   Specify what an abandoned, never-presented node contributes. Preserve presentation-time protection identities as well as
+   generation-time identities, and define receipt protection exposure independently of evidence reveal rows."
+5. **The settled-prefix boundary.** "A turn lands a forecast and then blocks in a read/visual before `turn_executed`. The
+   proposed prefix excludes it, but the existing receipt writer independently reads all checks, forecasts, partial
+   allocations, and reveals. Merely truncating `state.turns` does not define all those reads. Presentation rows and
+   foreground intervals also have no journal-sequence membership rule; a newly opened, never-presented lesson may have no
+   qualifying learner row at all." Change: "Define one transactional boundary snapshot, including the cutoff for every
+   dependent collection, activity membership, and opening-time fallback. Persist enough cutoff information to reproduce
+   the receipt's interpretation. Preserve the existing legitimate retry behavior for a boundary write that fails."
+6. **Publication liveness.** "§6.5's argument assumes presentations are separated by 30–83 seconds. Views can deliver an
+   accumulated sequence of already-generated rows, including feedback and visuals, from multiple processes. Its own
+   'unless the screen job takes longer' exception also defeats the claimed bound. Counting refusals detects starvation but
+   does not prevent it." Change: "Replace the timing argument with a specified publication opportunity: for example, a
+   screen-and-claim critical section or a priority drain before admitting further presentation. Define the crash/restart
+   and claim-to-file behavior without relying on teacher latency."
+7. **Below-tag lessons.** "Q14 allows a lesson opened below LS6's tag to run in the background while retaining
+   acceptance-time reveals. The learner leaves, practices, and receives warm/withdrawn evidence because an unseen reply
+   finished. This is exactly the timing-dependent evidence blocker LS6 is meant to remove." Change: "Keep below-tag lessons
+   synchronous until closed, or specify a durable, tagged transition for their remaining turns. Do not enable background
+   execution for the legacy exposure path."
+8. **Learner-visible explanations** (minor). "A generated but never-presented reply can legitimately withdraw a check
+   under the chosen protection policy. Existing copy says 'the lesson had already shown the answer,' and §11's
+   presentation-withheld copy attributes every refusal to an exam even though key/inventory guards can fail for other
+   reasons." Change: "Separate generated-content conflict, demonstrated presentation, and unavailable accounting in reason
+   codes and copy. Never tell the learner that unseen material was shown." (LS0 and LS8 already apply this to LS6-lite.)
+
+Section numbers quoted above (§6.3, §6.5, §11, Q14) are revision 1's. LP would need its own migration and tag, and would
+keep the hold (§6.1) or replace it explicitly.
+
+## 14. Stage order and dependencies
+
+| Stage | Depends on | Migration | Tag |
+|---|---|---|---|
+| LS0 screen defects | — | no | no |
+| LS1 sidecar defects | — | no | no |
+| LS1b `lesson.goal` job | LS1 (a) | no | no |
+| LS2 ownership | LS1 | no | no |
+| LS3 durable input | LS2, UX-115 | **yes** (`lesson_inputs`) | no |
+| LS4 paid results | LS0, LS2 | no | no |
+| LS5 a complete inventory | LS2 | no | no |
+| LS6 the hold | LS2 | **yes** (`lesson_boundary_debts`) | no |
+| LS7 background execution (with minimum desktop wiring) | LS1, LS3, LS4, LS5, LS6 | no | no |
+| LS8 the screen | LS7 | no | no |
+| LS9 true Cancel | LS7, owner yes | no | no |
+| LP presentation-gated exposure | LS7, the counters' evidence, owner yes | yes | yes |
+
+Built in this order, with an adversarial review after each stage. LS0, LS1, LS1b may run at once; LS3, LS4, LS5 and LS6
+beside each other after LS2. LS5 and LS6 are each useful alone on the synchronous path (they close main's cross-process
+"item written during a turn" and "answer during a turn" races). The two lock files (`lesson-step.lock`,
+`lesson-admission.lock`) are files beside the database, not migrations.
+
+## 15. Persisted meaning, in one place
+
+**No stage up to LS9 changes persisted meaning, so none takes an algorithm tag.** LS5 completes the inventory an unchanged
+rule reads; LS6-lite refuses requests and moves when owed work runs, while exposure, receipts and publication keep main's
+meanings. LS3's and LS6's tables and LS4's receipt keys are workflow and audit state no rule reads. No stage backdates a row
+or writes a reveal row later than the display it accounts. Replay reads ledgers and recomputes none; no `DERIVED` table is
+added. Only LP, if ever built, would take a tag.
+
+## 16. Parameters
+
+| Name | Value | Why |
+|---|---|---|
+| `admission_wait` | the connection's `busy_timeout` | other holders hold the lock briefly (one transaction, or one submission) |
+| `capture_window` | from `busy_timeout` and the longest legitimate writer (an activation, a backup), measured in LS4 | decides only when the learner is told; nothing is resent |
+| `slow_notice_after` | the step's own request deadline (provider timeout plus a correction's remainder, `S:1921-1925`) | before it, a slow reply is normal |
+
+## 17. Owner questions
+
+1. **Answers during a step:** refused with the control disabled and re-enabled at the step's end (the answer kept), or
+   queued and sent automatically after? *Recommended: refused;* a queued answer is judged after the step anyway.
+2. **Item writes during a step** (authoring saves, generation, imports, publication) wait for the step's end, foreground
+   saves refused with words? *Recommended: yes;* it is what makes the inventory complete without a registry.
+3. **One lesson step per vault** (a second lesson or window waits)? *Recommended: yes.*
+4. **Answering before reading the reply:** accept §6.4's cost with the read-it-first prompt and the counters, and build LP
+   only if they grow? *Recommended: yes.*
+5. **The read-it-first prompt** on Today and practice entry points (*Read it* / *Practise anyway*)? *Recommended: yes.*
+6. **Items written or edited after a lesson display** are not accounted against it (main's behaviour): ledger it rather
+   than build reconciliation now? *Recommended: ledger.*
+7. **Tombstones kept indefinitely** (about a hundred bytes per lesson input)? *Recommended: yes.*
+8. **Exclude `lesson_answer_submission` checkpoints from the dataset JSONL?** *Recommended: yes, a small step beside LS3*
+   (the export's collection version moves).
+9. **Build true Cancel (LS9)?** *Recommended: not until "stop waiting" has been used.*
+10. **Cancelling Stop before its recap** leaves the lesson open awaiting the recap? *Recommended: yes.*
+11. **Without cross-process locking** (Windows): keep lessons synchronous with the duplicate-call risk stated, or refuse
+    lesson mutations there? *Recommended: synchronous, stated;* the app targets POSIX hosts.
+12. **A keyboard shortcut for Stop waiting?** *Recommended: none.*
+
+## 18. Traceability: every blocker and major of all five reviews
+
+R1 = design D's review, R2 = design v2's, R3 = this spec's revision 1, R4 = revision 2, R5 = revision 3.
+
+| Finding | Resolved by |
+|---|---|
+| R1 B: a published check missing from the job's exposure inventory; `reserved_digests` | §9 no item write commits during a step; the inventory loaded under the exclusive lock, LS5-2, LS5-4 |
+| R1 B: two instances buy one turn twice; separate spend readings | §7 exclusive lock, `_spent_usd` under it, LS2-1 |
+| R1 B: submission step id lost through grading; non-atomic replacement | §5.3 acknowledgment on the outbox in the answer row's transaction, the submission's `request_id`, LS3; LS1 (b) |
+| R1 B: busy database or fence discards a paid result | §8.1, LS4 |
+| R1 B: restart repeats an uncertain paid request | §8.3, LS0 + LS4 |
+| R1 B: command inputs volatile | §5, LS3 |
+| R1 B: admission failure leaves a lock with no job | §10.2, LS1 (a) + LS7-2 |
+| R1 M: cancel/send boundary not atomic; "nothing written after accept" false | §11, LS9 |
+| R1 M: the read-only view writes through `finish_recorded` | §7.4, LS2-3 |
+| R1 M: skipped boundaries never delivered; the day latch | §6.2 durable debts, LS6-4 |
+| R1 M: Close not reliably model-free | §10.1, LS7-4 |
+| R1 notes: context drop; wedged worker; `refs.step`; app exit | LS2-2, LS7-7; §10.4; no lesson-row key (§5.3); §10.4 |
+| R2 B1 (UX-118): automatic repayment; completed before saved; failed may be paid; unlinked owners | §8.1, §8.3, LS0 + LS4 |
+| R2 B2, B3: volatile sent text; acknowledgment by a later row | §5, §5.3, LS3 |
+| R2 B4: unseen background replies change evidence; one admission rule | §6.1 no answer accepted during a step, every workflow, every host; §6.4 cost stated, mitigated, counted |
+| R2 B5 (UX-117): write-capable views bypass inventory | §9 writing views read their inventory under the exclusive lock, LS5-4 |
+| R2 B6 (UX-116): items created during a turn | §9 no item write commits during a step, LS5-1..3; after a display: pre-existing, ledgered (Q6) |
+| R2 B7: generated checks starve | §6.3 vault-wide priority drain at every exclusive admission, LS6-5 |
+| R2 B8: deferred boundaries cannot reproduce their cutoff | §6.2 main's meaning kept, nothing reproduced or backdated |
+| R2 B9 (UX-115): Close hides a saved answer | dependency; §5.3 acknowledges its conversion |
+| R2 M: probe-worker commits outside the census | §7.5 the worker is a waiting shared holder, LS2-4 |
+| R2 M: capture failures lose their classification | §8.2, LS1 (d) + LS4-5 |
+| R2 M: failed admission not rolled back | §10.2, LS1 (a) |
+| R2 notes: lock order; shallow copy; cross-machine; hooks | §7.3; §10.3; §7.6; §10.4 |
+| R3 M (LS2): owed probe commits incomplete | §7.5 nothing owed: item, `READY`/`REFUSED` and terminal job state commit together |
+| R3 M (LS2): unsupported locking called fail-closed | §7.6 scoped, Q11 |
+| R3 B (LS3): acknowledgments pruned; cross-window binding; orphan openings; returned words released | §5.4 tombstones; §5.2 exact references and revisions; §5.5 vault-wide pending openings; §5.4 release rules |
+| R3 M (LS3): incomplete acknowledgment matrix; R3 m: export wording | §5.3; §5.1, §5.4 |
+| R3 M (LS4): capture contract; typed failures; uncertainty coverage | §8.1, §8.2, §8.3 |
+| R3 B (LS5): registration and revision gaps | §9: no registry; item writes excluded during a step, so revisions in the admission inventory are current |
+| R3 B (LS5): activation fencing | moot: LS5 changes no meaning and takes no tag; activation reuse handled in §8.1 |
+| R3 B/M (LS6/LS7/LS8): presentation, historical ordering, generated facts, AD, settled prefix, publication liveness, below-tag, explanations | LS6-lite (no presentation rule), §6.2, §6.3, §6.5, §12; recorded verbatim as LP's entry requirements (§13.12) |
+| R4 B1 (LS5): no route into the registry for existing items | moot: no registry (§9) |
+| R4 B2 (LS5/LS6): registration-time reveal rows in the same second as an attempt | moot: no reveal row is written after its display (§9); the pre-existing same-second case is ledgered (§9) |
+| R4 M3: publication guaranteed only for the stepping lesson | §6.3 all due written checks on the vault, at every exclusive admission; unfinished generation distinguished, LS6-5 |
+| R4 M4: owed boundaries not guaranteed; delay unbounded | §6.2 durable debts, a waiter independent of requests, the admission drain; crash fallback named, LS6-4 |
+| R4 M5: staged answer paths | §6.1 per-workflow gate table with finite holds and accepted work preserved, LS6-1 |
+| R4 M6: a returned input cannot be resent under the same id | §5.5 same id only for `pending`; a new id with `replaces` otherwise |
+| R4 M7: an old `started` receipt keeps a recovered lesson unknown | §8.3 unknown belongs to unresolved logical work, LS4-6 |
+| R4 M8: reuse across activation overclaimed; dependency graph | §8.1 the two cases, LS4-7; LS5 no longer depends on LS4 (no fencing) |
+| R4 m: the counter | §6.4 a proxy, plus withdrawals |
+| R4 m: `completion_lock` across normalization | §7.3 kept, stated |
+| R4 note: LS7 needs desktop wiring | §10.1, LS7-8 |
+| R5 M1: drains ran before a complete snapshot; unreadable items omitted; internal reloads mid-step | §9 admission order: exclusivity, a verified complete snapshot (refuse or retry when unsettled), drains on it, explicit snapshot updates replacing internal reloads, LS5-7, LS5-9 |
+| R5 M2: adoption on request threads would block | §9 nonblocking adoption, deferred background adopter, prompt refusal for operations needing the new revision, LS5-8 |
+| R5 M3: publication at admission had no retryable-failure outcome | §6.3 once per drain, screening rejection versus operational failure, durable retry state, admission continues, isolation, the exact guarantee, LS6-5 |
+| R5 M4: no handshake between a failed boundary attempt and an exclusive admission | §6.2 `lesson-admission.lock` and its invariant, never held across model work, LS6-4 |
+| R5 m: "dated from the blocking step's end" | deleted; each lesson keeps TE8a's last-activity dating at drain time (§6.2) |
+| Pre-existing: restored words; empty saved fields; `lesson.goal` on the loop; close reads before its transaction | LS0; LS0; LS1b; LS1 (c) |
+
+## 19. Checked, and not checked
+
+**Checked in code at `253a0f832a`:** the serial loop; polled jobs' registration before spawn; `take_turn`'s order, the close
+path, `_learner_action` (the prediction attaches to the open one), `_topic_decision`, `_answer_check`, `_answer_probe`,
+`_teach` and `_teach_loop` (the broad handler and Stop's fallback close), `_call_teacher`'s one transaction with reveals,
+`_close` reading partials before its transaction, `write_partial_receipt`, `last_activity`; `probes.record_ready`,
+`record_refused`, `serve`, `finish_recorded`; `followup_run/lesson_probe.py` (the item persisted before `record_ready`);
+`followup_generation_jobs`' columns; `record_lesson_display`; `delayed_check_exposure`; `production_admissibility`;
+`publish_due`, `_publish`; `delayed_generated.screen_at_serve` (model-free, one transaction); `completion_lock`,
+`vault_lock`, the writer fence and its `GUARDED` list (no `lesson_turns`, `reveal_events`, receipts or checkpoints);
+`Repository.atomic` (`BEGIN IMMEDIATE`); `model_call`, `_record_finish`; `finish_receipt`'s `receipt_checkpoint`;
+`attempts/paid_results.py`'s states; `teacher/checks.py`'s `grade_answer`; table roles; the dataset export's tables; the
+lesson handler; `LV:110`, `LV:342`.
+
+**From the reviews, not re-read by me:** the Rust client's lines; `vault/writer.py:265` and `item_authoring.py:140`;
+`intervention_outcomes.py:159`, `:178`, `lesson_weight.py:1170`; `teacher/topics.py:155`; `goals/exam_session.py:329`,
+`:551`; `attempts/post_attempt.py:126`; `followup_run/lesson_delayed.py:261`.
+
+**Could not determine:** the lock order over indirect callers (LS2 proves it); whether every item writer and every
+adoption path can take the shared lock before its other locks (LS5 step 0; a writer that cannot is the one case that would
+bring back a minimal registry); every answer workflow's correct place in §6.1's table (LS6's census); whether any identity
+pin hashes `budget_json` (LS4 step 0); an exact staleness test for the synchronous path (LS5 step 0); the costs of a vault
+load per step, the drains and the capture window on a large vault. Full loads and vault-wide scans also add to synchronous
+`lesson.turn` and to a writing `lesson.view`: each stage that adds one measures it there, and "bounded by the number of due
+checks" is not a latency bound. Lease behaviour of background jobs during exceptionally long waits. No test was run and no
+model was called.

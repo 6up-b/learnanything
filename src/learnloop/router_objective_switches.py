@@ -94,8 +94,8 @@ def learned_tail_on(config: Any) -> bool:
 
 
 def followup_on(config: Any, key: str) -> bool:
-    """One part of the follow-up batch serves: the tag, the objective serving and its own ``[router_objective]``
-    switch ``key`` (default true). Off, or below the tag, that part is mvp-0.49's exactly."""
+    """One part of the follow-up batch serves: the objective serving and its own ``[router_objective]``
+    switch ``key`` (default true). Off, that part is mvp-0.49's exactly."""
 
     section = getattr(config, "router_objective", None)
     return objective_on(config) and bool(getattr(section, key, False))
@@ -103,8 +103,8 @@ def followup_on(config: Any, key: str) -> bool:
 
 def monotone_combiner_on(config: Any) -> bool:
     """The follow-up batch's landing ruling R6: the memory model's combiner is monotone in ability by construction
-    (``memory.FORM_MONOTONE``), in its prior and its fit: the tag, the objective serving and ``[router_objective]
-    monotone_combiner`` (a structural kill switch, default true); off, or below the tag, mvp-0.49's linear combiner."""
+    (``memory.FORM_MONOTONE``), in its prior and its fit: the objective serving and ``[router_objective]
+    monotone_combiner`` (a structural kill switch, default true); off, mvp-0.49's linear combiner."""
 
     return followup_on(config, "monotone_combiner")
 
@@ -179,8 +179,8 @@ def lesson_offers_on(config: Any) -> bool:
 
 
 def failure_share_to_other_policy_on(config: Any) -> bool:
-    """IH5: a failed policy's share of the objective's mix goes to the other policy, not staged: the tag, the
-    objective serving and ``[router_objective] failure_share_to_other_policy`` (default true). Off, or below the tag,
+    """IH5: a failed policy's share of the objective's mix goes to the other policy, not staged: the
+    objective serving and ``[router_objective] failure_share_to_other_policy`` (default true). Off,
     mvp-0.54's mix exactly."""
 
     section = getattr(config, "router_objective", None)
@@ -189,10 +189,10 @@ def failure_share_to_other_policy_on(config: Any) -> bool:
 
 
 def lessons_compete_with_followups_on(config: Any) -> bool:
-    """IH2 (spec_instruct_handoff_v1 §5, the same unreleased tag as IH5): a lesson offer and a follow-up compete in one
-    logged decision wherever a lesson is available: the tag, lesson offers on (:func:`lesson_offers_on`: the objective
-    serving and TE1b's suggestions) and ``[router_objective] lessons_compete_with_followups`` (default true). Off, or
-    below the tag, mvp-0.54's boundary exactly: forced items keep offers out and take a drawn one back."""
+    """IH2 (spec_instruct_handoff_v1 §5): a lesson offer and a follow-up compete in one logged decision wherever a
+    lesson is available: lesson offers on (:func:`lesson_offers_on`: the objective serving and TE1b's suggestions) and
+    ``[router_objective] lessons_compete_with_followups`` (default true). Off, mvp-0.54's boundary exactly: forced
+    items keep offers out and take a drawn one back."""
 
     section = getattr(config, "router_objective", None)
     return lesson_offers_on(config) and bool(
@@ -200,9 +200,9 @@ def lessons_compete_with_followups_on(config: Any) -> bool:
 
 
 def learner_preferences_on(config: Any) -> bool:
-    """IH3 (spec_instruct_handoff_v1 §6, the same unreleased tag as IH5): the learner may name what would help and have
-    it served: the tag and ``[router_objective] learner_preferences`` (default true). It needs no lesson offers and no
-    objective: the options are whatever the plan can serve. Off, or below the tag, there is no link, nothing is served
+    """IH3 (spec_instruct_handoff_v1 §6): the learner may name what would help and have
+    it served: ``[router_objective] learner_preferences`` (default true). It needs no lesson offers and no
+    objective: the options are whatever the plan can serve. Off, there is no link, nothing is served
     through it and no preference is written, as mvp-0.54."""
 
     section = getattr(config, "router_objective", None)
@@ -210,10 +210,10 @@ def learner_preferences_on(config: Any) -> bool:
 
 
 def workbench_is_open_item_on(config: Any) -> bool:
-    """IH6 (spec_instruct_handoff_v1 §7b, the same unreleased tag as IH5): an open workbench is an open item for the plan:
-    the tag, the workbench itself on (off, nothing can resume the problem, so it holds nothing) and
+    """IH6 (spec_instruct_handoff_v1 §7b): an open workbench is an open item for the plan:
+    the workbench itself on (off, nothing can resume the problem, so it holds nothing) and
     ``[router_objective] workbench_is_open_item`` (default true). It needs no objective: any chooser's boundary crosses on
-    a read. Off, or below the tag, mvp-0.54's reads exactly."""
+    a read. Off, mvp-0.54's reads exactly."""
 
     section = getattr(config, "router_objective", None)
     workbench = getattr(config, "workbench", None)
@@ -222,31 +222,31 @@ def workbench_is_open_item_on(config: Any) -> bool:
 
 
 def lesson_sources_follow_diagnosis_on(config: Any) -> bool:
-    """IH7 (spec_instruct_handoff_v1 §7c, the same unreleased tag as IH5): a lesson opened from an offer or a suggestion
-    reads the sections matching the diagnosed confusion beside the topic's linked ones: the tag and ``[router_objective]
+    """IH7 (spec_instruct_handoff_v1 §7c): a lesson opened from an offer or a suggestion
+    reads the sections matching the diagnosed confusion beside the topic's linked ones: ``[router_objective]
     lesson_sources_follow_diagnosis`` (default true). It needs no objective: it changes what a lesson reads, never what
-    the router decides. Off, or below the tag, the brief is mvp-0.54's, byte for byte."""
+    the router decides. Off, the brief is mvp-0.54's, byte for byte."""
 
     section = getattr(config, "router_objective", None)
     return bool(getattr(section, "lesson_sources_follow_diagnosis", False))
 
 
 def lesson_candidate_after_cold_miss_on(config: Any) -> bool:
-    """The owner's decision 4 of Nov 9 (spec_instruct_handoff_v1 §8, the same unreleased tag as IH5): a topic with a missed
+    """The owner's decision 4 of Nov 9 (spec_instruct_handoff_v1 §8): a topic with a missed
     cold check since its last lesson is a lesson candidate, with no threshold on the miss's size, count or error type (the
     router, the diagnosis and the teacher then decide through the algorithm), and its reason says when ("On Nov 3, a check
-    on it wasn't fully right."): the tag and ``[router_objective] lesson_candidate_after_cold_miss`` (default true). It needs no
-    objective: it says what is offerable wherever lesson candidates are built (an offer, TE1b's card, IH3's options). Off,
-    or below the tag, mvp-0.54's ``cold_failing`` rule (the two latest cold checks below full) and its wording exactly."""
+    on it wasn't fully right."): ``[router_objective] lesson_candidate_after_cold_miss`` (default true). It needs no
+    objective: it says what is offerable wherever lesson candidates are built (an offer, TE1b's card, IH3's options).
+    Off, mvp-0.54's ``cold_failing`` rule (the two latest cold checks below full) and its wording exactly."""
 
     section = getattr(config, "router_objective", None)
     return bool(getattr(section, "lesson_candidate_after_cold_miss", False))
 
 
 def preferences_inform_router_on(config: Any) -> bool:
-    """IH4 (spec_instruct_handoff_v1 §7, the same unreleased tag as IH5): what the learner said would help informs the
-    objective's non-LLM parts and its LLM card: the tag, the objective serving and ``[router_objective]
-    preferences_inform_router`` (default true). Staged reads nothing, whatever this says. Off, or below the tag, the
+    """IH4 (spec_instruct_handoff_v1 §7): what the learner said would help informs the
+    objective's non-LLM parts and its LLM card: the objective serving and ``[router_objective]
+    preferences_inform_router`` (default true). Staged reads nothing, whatever this says. Off, the
     acceptance model, the numeric policy, the trace and the card are the predecessor's exactly, and a preference
     freezes no inputs for them."""
 
@@ -256,8 +256,8 @@ def preferences_inform_router_on(config: Any) -> bool:
 
 def miss_cause_sensor_on(config: Any) -> bool:
     """SG1 (spec_slip_vs_gap_v1 §3): each candidate topic's ``miss_cause`` sensor is frozen in the objective's trace, on a
-    lesson offer's card record and on the LLM policy's card: the tag, the objective serving and ``[router_objective]
-    miss_cause_sensor`` (default true). No numeric value moves. Off, or below the tag, the trace, the offer's record and
+    lesson offer's card record and on the LLM policy's card: the objective serving and ``[router_objective]
+    miss_cause_sensor`` (default true). No numeric value moves. Off, the trace, the offer's record and
     the card are the predecessor's byte for byte."""
 
     section = getattr(config, "router_objective", None)
@@ -267,7 +267,7 @@ def miss_cause_sensor_on(config: Any) -> bool:
 def miss_cause_in_value_on(config: Any) -> bool:
     """SG2 (spec_slip_vs_gap_v1 §3): the numeric policy's lesson and repair effect slopes split by the miss's cause, with
     the surprise calibrating ``p_gap``: SG1 on (it reads SG1's sensor) and ``[router_objective] miss_cause_in_value``
-    (default true). Off, or below the tag, every value is the predecessor's."""
+    (default true). Off, every value is the predecessor's."""
 
     section = getattr(config, "router_objective", None)
     return miss_cause_sensor_on(config) and bool(getattr(section, "miss_cause_in_value", False))

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/app/todayPlan.ts](../../../../../../apps/learnloop-tauri/src/app/todayPlan.ts) |
-| Source lines | 417 |
+| Source lines | 436 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/app/_area|TypeScript/app]] |
 | Refactor status | `ACTIVE` |
@@ -59,21 +59,23 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export function onYourOwnItem(item: PlanItemDto): boolean` — function, line 152
 - `export function todayRows(plan: Plan): TodayRow[]` — function, line 158
 - `export function planSentence(plan: Plan): string | null` — function, line 201
-- `export function reentrySentence(plan: Plan): string` — function, line 243
-- `export function reentryWhy(plan: Plan): string | null` — function, line 249
-- `export function splitWhy(plan: Plan): string[]` — function, line 258
-- `export function doneLine(data: DailyPlanDto): string` — function, line 277
-- `export const GOAL_NOTHING_READY = "Nothing for this goal is ready to practise yet."` — const, line 285
-- `export function planWasEmpty(data: DailyPlanDto): boolean` — function, line 288
-- `export function streakLine(streak: StreakSummary | null | undefined): string | null` — function, line 293
-- `export const THREADS_SHOWN = 3` — const, line 301
-- `export type TodayThread = |` — type, line 303
-- `export function questionThread(row: QuestionQueueRowDto): TodayThread` — function, line 314
-- `export function problemThread(problem: WorkbenchOpenProblemDto): TodayThread` — function, line 325
-- `export function todayThreads(questionRows: readonly QuestionQueueRowDto[], problems: readonly WorkbenchOpenProblemDto[]): TodayThread[]` — function, line 331
-- `export function fullListWhy(item: ScheduledItemDto, now: number = Date.now(), next?: NextPracticeDto | null): string` — function, line 350
-- `export function onYourOwnWhy(item: ScheduledItemDto): string | null` — function, line 388
-- `export async function implicitSessionMinutes(): Promise<number | null>` — function, line 403
+- `export function questionsLeft(plan: Plan): number` — function, line 244
+- `export function resumeLabel(plan: Plan): string` — function, line 255
+- `export function reentrySentence(plan: Plan): string` — function, line 262
+- `export function reentryWhy(plan: Plan): string | null` — function, line 268
+- `export function splitWhy(plan: Plan): string[]` — function, line 277
+- `export function doneLine(data: DailyPlanDto): string` — function, line 296
+- `export const GOAL_NOTHING_READY = "Nothing for this goal is ready to practise yet."` — const, line 304
+- `export function planWasEmpty(data: DailyPlanDto): boolean` — function, line 307
+- `export function streakLine(streak: StreakSummary | null | undefined): string | null` — function, line 312
+- `export const THREADS_SHOWN = 3` — const, line 320
+- `export type TodayThread = |` — type, line 322
+- `export function questionThread(row: QuestionQueueRowDto): TodayThread` — function, line 333
+- `export function problemThread(problem: WorkbenchOpenProblemDto): TodayThread` — function, line 344
+- `export function todayThreads(questionRows: readonly QuestionQueueRowDto[], problems: readonly WorkbenchOpenProblemDto[]): TodayThread[]` — function, line 350
+- `export function fullListWhy(item: ScheduledItemDto, now: number = Date.now(), next?: NextPracticeDto | null): string` — function, line 369
+- `export function onYourOwnWhy(item: ScheduledItemDto): string | null` — function, line 407
+- `export async function implicitSessionMinutes(): Promise<number | null>` — function, line 422
 
 ## Internal implementation anchors
 
@@ -107,29 +109,31 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const past = Math.round(plan.minutesPastPlan ?? 0)` — const, line 227
 - `const suggested = begun ? past > 0 ? `About $` — const, line 228
 - `const head = begun ? `Room for $` — const, line 235
-- `const minutes = plan.reentry ? Math.max(1, Math.round(plan.reentry.planMinutes)) : Math.max(1, Math.round(plan.minutesBudget))` — const, line 244
-- `const reentry = plan.reentry` — const, line 250
-- `const away = `You were away $` — const, line 252
-- `const named = reentry.slippedNames.length ? ` Today's catch-up starts with what faded most: $` — const, line 253
-- `const words: Record<PlanLane, string> =` — const, line 259
-- `const lines = plan.split.lanes .filter((lane)` — const, line 265
-- `const minutes = wholeMinutes(data.day?.actualMinutes)` — const, line 278
-- `const reading = (data.day?.readingBlocks ?? 0) > 0 ? " and reading" : ""` — const, line 280
-- `const days = `$` — const, line 295
-- `function oneLine(markdown: string, limit = 80): string` — function, line 308
-- `const text = plainMathLine(markdown)` — const, line 309
-- `const steps = problem.stepCount === 1 ? "1 step written" : problem.stepCount > 1 ? `$` — const, line 326
-- `const open = questionRows.filter((row)` — const, line 332
-- `const dated: Array<` — const, line 333
-- `function localDay(time: number): string` — function, line 371
-- `const date = new Date(time)` — const, line 372
-- `function laterWhy(dueAt: string | null, now: number): string` — function, line 376
-- `const due = dueAt ? Date.parse(dueAt) : Number.NaN` — const, line 377
-- `const today = localDay(now)` — const, line 380
-- `const day = localDay(due)` — const, line 381
-- `const days = daysFrom(today, day) ?? 0` — const, line 382
-- `const plan = await api.getDailyPlan(null)` — const, line 405
-- `const summary = await api.getStartSummary()` — const, line 411
+- `let count = 0` — let, line 245
+- `const left = questionsLeft(plan)` — const, line 256
+- `const minutes = plan.reentry ? Math.max(1, Math.round(plan.reentry.planMinutes)) : Math.max(1, Math.round(plan.minutesBudget))` — const, line 263
+- `const reentry = plan.reentry` — const, line 269
+- `const away = `You were away $` — const, line 271
+- `const named = reentry.slippedNames.length ? ` Today's catch-up starts with what faded most: $` — const, line 272
+- `const words: Record<PlanLane, string> =` — const, line 278
+- `const lines = plan.split.lanes .filter((lane)` — const, line 284
+- `const minutes = wholeMinutes(data.day?.actualMinutes)` — const, line 297
+- `const reading = (data.day?.readingBlocks ?? 0) > 0 ? " and reading" : ""` — const, line 299
+- `const days = `$` — const, line 314
+- `function oneLine(markdown: string, limit = 80): string` — function, line 327
+- `const text = plainMathLine(markdown)` — const, line 328
+- `const steps = problem.stepCount === 1 ? "1 step written" : problem.stepCount > 1 ? `$` — const, line 345
+- `const open = questionRows.filter((row)` — const, line 351
+- `const dated: Array<` — const, line 352
+- `function localDay(time: number): string` — function, line 390
+- `const date = new Date(time)` — const, line 391
+- `function laterWhy(dueAt: string | null, now: number): string` — function, line 395
+- `const due = dueAt ? Date.parse(dueAt) : Number.NaN` — const, line 396
+- `const today = localDay(now)` — const, line 399
+- `const day = localDay(due)` — const, line 400
+- `const days = daysFrom(today, day) ?? 0` — const, line 401
+- `const plan = await api.getDailyPlan(null)` — const, line 424
+- `const summary = await api.getStartSummary()` — const, line 430
 
 ## Who imports or calls it
 
@@ -137,7 +141,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 > “Calls” here means an import/module edge plus a source reference to the imported name. React render callbacks, props, Tauri string dispatch, macro expansion, browser/Cargo entry points, and data-driven routing can add runtime consumers that static text cannot prove.
 
 - [[Reference/Desktop/TypeScript/app/App|src/app/App.tsx]] — import-or-re-export: `implicitSessionMinutes`; references `implicitSessionMinutes`
-- [[Reference/Desktop/TypeScript/screens/today/TodayPlace|src/screens/today/TodayPlace.tsx]] — import-or-re-export: `GOAL_NOTHING_READY`, `THREADS_SHOWN`, `TodayThread`, `dayPhrase`, `doneLine`, `fullListWhy`, `onYourOwnWhy`, `planSentence`, `planWasEmpty`, `reentrySentence`, `reentryWhy`, `splitWhy`, `streakLine`, `todayRows`, `todayThreads`; references `GOAL_NOTHING_READY`, `THREADS_SHOWN`, `TodayThread`, `dayPhrase`, `doneLine`, `fullListWhy`, `onYourOwnWhy`, `planSentence`, `planWasEmpty`, `reentrySentence`, `reentryWhy`, `splitWhy`, `streakLine`, `todayRows`, `todayThreads`
+- [[Reference/Desktop/TypeScript/screens/today/TodayPlace|src/screens/today/TodayPlace.tsx]] — import-or-re-export: `GOAL_NOTHING_READY`, `THREADS_SHOWN`, `TodayThread`, `dayPhrase`, `doneLine`, `fullListWhy`, `onYourOwnWhy`, `planSentence`, `planWasEmpty`, `reentrySentence`, `reentryWhy`, `resumeLabel`, `splitWhy`, `streakLine`, `todayRows`, `todayThreads`; references `GOAL_NOTHING_READY`, `THREADS_SHOWN`, `TodayThread`, `dayPhrase`, `doneLine`, `fullListWhy`, `onYourOwnWhy`, `planSentence`, `planWasEmpty`, `reentrySentence`, `reentryWhy`, `resumeLabel`, `splitWhy`, `streakLine`, `todayRows`, `todayThreads`
 
 ## Dependencies
 

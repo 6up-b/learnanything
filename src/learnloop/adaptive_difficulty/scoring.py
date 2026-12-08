@@ -327,7 +327,9 @@ def history_report(connection: Any, vault: Any, repository: Any, *, now: str | N
             pp_points.setdefault(row["forecaster"], []).append((float(row["p"]), float(row["y"])))
     delayed = {rung: _paired(itt.get(HISTORY_SUBJECT, {}), itt.get(rung, {}))
                for rung in sorted(itt) if rung != HISTORY_SUBJECT}
-    # The slopes per model and prompt version (p_now on the first-attempt split; the receipts' versions).
+    # The slopes per model and prompt version (the receipts' versions), over every scored row: first attempts and
+    # repeats together, unlike the split tables above. Whether they should read the first-attempt split alone is
+    # an open owner question (modelling-paper-findings-triage.md, question 8).
     versions: dict[str, list[tuple[float, float]]] = {}
     receipts = {str(r["id"]): r for r in view.forecast_receipts(connection, kind="item_unassisted_success")
                 if str(r.get("forecaster", "")).startswith("llm_history_v1:")}

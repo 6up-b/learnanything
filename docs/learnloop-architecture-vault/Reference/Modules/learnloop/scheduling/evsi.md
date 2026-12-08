@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/evsi.py](../../../../../../src/learnloop/scheduling/evsi.py) |
-| Source lines | 672 |
+| Source lines | 675 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -68,12 +68,12 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class RankResult` ([source](../../../../../../src/learnloop/scheduling/evsi.py), line 320)
   - `as_dict(self) -> dict[str, Any]` (line 334; public)
 - `rank_feasible(candidates: Sequence[DiagnosticCandidate], loss_table: AL.LossTable, *, quantile: float=ROBUST_QUANTILE, lambda_time: float=LAMBDA_TIME, burden_cost: float=BURDEN_COST, perturbation_delta: float=PERTURBATION_DELTA) -> RankResult` ([source](../../../../../../src/learnloop/scheduling/evsi.py), line 366) — Rank feasible diagnostic questions by robust EVSI per minute and apply the LCB stop rule (spec §6.4).
-- `joint_conditionals(tables: Sequence[Mapping[str, Mapping[Any, float]]], hypotheses: Sequence[str]) -> dict[str, dict[tuple[Any, ...], float]]` ([source](../../../../../../src/learnloop/scheduling/evsi.py), line 512) — ``P(e_1, ..., e_k | h)`` for checks conditionally independent given the hypothesis: the product of their ``P(E | H)`` rows.
-- `class BatchEVSI` ([source](../../../../../../src/learnloop/scheduling/evsi.py), line 535) — The robust EVSI of k checks asked together (minutes), persistable.
-  - `k(self) -> int` (line 556; public)
-  - `pays(self) -> bool` (line 560; public)
-  - `as_dict(self) -> dict[str, Any]` (line 563; public)
-- `robust_batch_evsi(candidates: Sequence[DiagnosticCandidate], loss_table: AL.LossTable, *, k: int, quantile: float=ROBUST_QUANTILE, lambda_time: float=LAMBDA_TIME, burden_cost: float=BURDEN_COST) -> BatchEVSI` ([source](../../../../../../src/learnloop/scheduling/evsi.py), line 580) — Robust EVSI of the first ``k`` candidates asked together.
+- `joint_conditionals(tables: Sequence[Mapping[str, Mapping[Any, float]]], hypotheses: Sequence[str]) -> dict[str, dict[tuple[Any, ...], float]]` ([source](../../../../../../src/learnloop/scheduling/evsi.py), line 515) — ``P(e_1, ..., e_k | h)`` for checks conditionally independent given the hypothesis: the product of their ``P(E | H)`` rows.
+- `class BatchEVSI` ([source](../../../../../../src/learnloop/scheduling/evsi.py), line 538) — The robust EVSI of k checks asked together (minutes), persistable.
+  - `k(self) -> int` (line 559; public)
+  - `pays(self) -> bool` (line 563; public)
+  - `as_dict(self) -> dict[str, Any]` (line 566; public)
+- `robust_batch_evsi(candidates: Sequence[DiagnosticCandidate], loss_table: AL.LossTable, *, k: int, quantile: float=ROBUST_QUANTILE, lambda_time: float=LAMBDA_TIME, burden_cost: float=BURDEN_COST) -> BatchEVSI` ([source](../../../../../../src/learnloop/scheduling/evsi.py), line 583) — Robust EVSI of the first ``k`` candidates asked together.
 
 ### Module constants
 
@@ -87,8 +87,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_perturb_row(row: Mapping[str, float], delta: float, *, toward_mode: bool) -> dict[str, float]` ([source](../../../../../../src/learnloop/scheduling/evsi.py), line 254) — Move ``delta`` probability mass between the modal and the least-likely emission of a row, then renormalize (bounded ±0.15, renormalized per row, §6.5).
 - `_rank_value(ev: RobustEVSI, expected_minutes: float, burden_minutes: float) -> float` ([source](../../../../../../src/learnloop/scheduling/evsi.py), line 353)
 - `_stop_threshold(c: 'DiagnosticCandidate', lambda_time: float, burden_cost: float) -> float` ([source](../../../../../../src/learnloop/scheduling/evsi.py), line 358) — Minutes the robust EVSI must clear to be worth measuring (spec §6.4): the minutes-numeraire time cost PLUS this candidate's own administration burden (matching the ranking denominator), plus the global burden floor.
-- `_action_flips_under_stress(best: DiagnosticCandidate, loss_table: AL.LossTable, delta: float) -> bool` ([source](../../../../../../src/learnloop/scheduling/evsi.py), line 459) — Does the winning candidate's per-emission recommended action flip between its nominal mean-member table and either ±``delta`` stressed table?
-- `_winner_flips_under_stress(scored: Sequence[tuple[DiagnosticCandidate, RobustEVSI, float]], loss_table: AL.LossTable, quantile: float, delta: float, lambda_time: float, burden_cost: float) -> bool` ([source](../../../../../../src/learnloop/scheduling/evsi.py), line 485)
+- `_action_flips_under_stress(best: DiagnosticCandidate, loss_table: AL.LossTable, delta: float) -> bool` ([source](../../../../../../src/learnloop/scheduling/evsi.py), line 462) — Does the winning candidate's per-emission recommended action flip between its nominal mean-member table and either ±``delta`` stressed table?
+- `_winner_flips_under_stress(scored: Sequence[tuple[DiagnosticCandidate, RobustEVSI, float]], loss_table: AL.LossTable, quantile: float, delta: float, lambda_time: float, burden_cost: float) -> bool` ([source](../../../../../../src/learnloop/scheduling/evsi.py), line 488)
 
 ## Who imports or calls it
 

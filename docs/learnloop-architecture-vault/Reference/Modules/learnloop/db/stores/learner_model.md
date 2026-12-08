@@ -175,6 +175,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/modelling_findings_helpers.py](../../../../../../../tests/modelling_findings_helpers.py) — direct import
 - [tests/test_cold_start_revision.py](../../../../../../../tests/test_cold_start_revision.py) — direct import
   - `test_scheduler_excludes_assessment_side_errors`
 - [tests/test_diagnostic_gate.py](../../../../../../../tests/test_diagnostic_gate.py) — direct import

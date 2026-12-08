@@ -1580,3 +1580,13 @@ button { color: inherit; }
 .lesson-offer-alt-mark { flex: none; color: var(--amber); }
 .lesson-offer-alt-title { flex: none; max-width: 60%; overflow-wrap: anywhere; }
 .lesson-offer-alt-why { flex: 1 1 auto; min-width: 0; color: var(--dim); font-size: 12px; overflow-wrap: anywhere; }
+
+/* ── the Calm Daily Rings' one glow (screens/today/ringMotion.ts) ──
+   Once, when a ring has just closed since the rings were last seen; it fades
+   out and stays out. Never a loop, and nothing under reduced motion (the
+   component also never mounts it then). */
+.ll-ring-glow { opacity: 0; pointer-events: none; animation: ll-ring-glow 900ms ease-out 1 both; }
+@keyframes ll-ring-glow { 0% { opacity: 0; } 30% { opacity: 0.55; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ll-ring-glow { animation: none; }
+}

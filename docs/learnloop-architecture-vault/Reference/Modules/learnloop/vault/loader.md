@@ -2196,6 +2196,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_budget_refused_check_answer_is_saved_unassessed_with_the_close`
   - `test_a_lesson_check_answer_turn_commits_with_its_grade`
   - `test_a_retry_of_a_stranded_check_answer_turn_appends_no_second`
+- [tests/test_lesson_close_keeps_saved_answer.py](../../../../../../tests/test_lesson_close_keeps_saved_answer.py) — direct import
 - [tests/test_lesson_grade_forecast.py](../../../../../../tests/test_lesson_grade_forecast.py) — direct import
   - `test_lesson_forecast_is_prepared_once_outside_the_writer`
   - `test_withdrawal_during_preparation_discards_the_losing_grade`
@@ -2352,6 +2353,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_model_grade_lane.py](../../../../../../tests/test_model_grade_lane.py) — direct import
   - `test_ai_graded_practice_takes_the_soft_score_lane_on_the_init_version`
   - `test_replay_reenters_each_attempts_stored_lane`
+- [tests/test_modelling_findings_evidence.py](../../../../../../tests/test_modelling_findings_evidence.py) — direct import
+  - `test_18_a_schedule_refusal_receipt_carries_the_version_its_vault_writes`
+- [tests/test_modelling_findings_exam_readiness.py](../../../../../../tests/test_modelling_findings_exam_readiness.py) — direct import
+  - `test_12_with_no_scored_exam_there_is_no_overlay`
+  - `test_13_exam_readiness_and_the_goal_projection_read_one_facet_belief`
+- [tests/test_modelling_findings_review_log.py](../../../../../../tests/test_modelling_findings_review_log.py) — direct import
 - [tests/test_mvp017_route_check_replay.py](../../../../../../tests/test_mvp017_route_check_replay.py) — direct import
   - `test_an_mvp017_history_at_the_floor_replays_its_grades_and_then_changes_nothing`
 - [tests/test_next_practice.py](../../../../../../tests/test_next_practice.py) — direct import

@@ -219,6 +219,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f14_known_tokens_move_the_load_and_missing_tokens_count_as_an_average_request`
 - [tests/test_followups_batch6_prefetch_decided_once.py](../../../../../../tests/test_followups_batch6_prefetch_decided_once.py) — direct import
 - [tests/test_followups_batch7_prefetch_capped_resume.py](../../../../../../tests/test_followups_batch7_prefetch_capped_resume.py) — direct import
+- [tests/test_modelling_findings_prefetch.py](../../../../../../tests/test_modelling_findings_prefetch.py) — direct import
+  - `test_20_an_unseen_sources_offset_is_drawn_from_its_prior`
+  - `test_d6_a_decision_logs_a_propensity_its_own_action_could_have`
 
 ## Modification guidance
 

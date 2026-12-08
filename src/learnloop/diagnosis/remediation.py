@@ -597,7 +597,7 @@ def start_remediation_treatment(
             clock=clock,
         )
         record_schedule_refusal_receipt(
-            repository,
+            repository, vault=vault,
             opportunity=opportunity,
             decision=decision,
             reason=reason,
@@ -649,7 +649,7 @@ def start_remediation_treatment(
             clock=clock,
         )
         record_schedule_refusal_receipt(
-            repository,
+            repository, vault=vault,
             opportunity=opportunity,
             decision="structurally_refused",
             reason="no_independent_surface",
@@ -765,7 +765,7 @@ def _record_unbound_primed_disposition(
         clock=clock,
     )
     record_schedule_refusal_receipt(
-        repository,
+        repository, vault=vault,
         opportunity=opportunity,
         decision="structurally_refused",
         reason="no_episode",
@@ -947,7 +947,7 @@ def record_remediation_attempt(
                 clock=clock,
             )
             record_schedule_refusal_receipt(
-                repository,
+                repository, vault=vault,
                 opportunity=opportunity,
                 decision="structurally_refused",
                 reason=reason,
@@ -1026,7 +1026,7 @@ def record_remediation_attempt(
                 clock=clock,
             )
             record_schedule_refusal_receipt(
-                repository,
+                repository, vault=vault,
                 opportunity=opportunity,
                 decision="policy_refused",
                 reason="no_repair_class",
@@ -1148,8 +1148,7 @@ def reschedule_assisted_cold_retry(
       seen or its group administered: the final receipt's own scan, Codex
       review F1); none left is recorded as a refused opportunity
       (``no_independent_surface``, or ``no_uncontaminated_surface`` when the
-      exposure history ruled them all out) and the repair stays unmeasurable,
-      as below the tag;
+      exposure history ruled them all out) and the repair stays unmeasurable;
     * its timing is the lane's existing rule, read from the attempt that took
       the help (the latest exposure): due ``COLD_RETRIEVAL_DELAY`` after it,
       open for ``COLD_RETRY_WINDOW`` (no new delay);
@@ -1301,7 +1300,7 @@ def _reschedule_assisted_cold_retry(
             reason=reason, candidate_summary=candidate_summary, clock=clock,
         )
         record_schedule_refusal_receipt(
-            repository, opportunity=opportunity, decision="structurally_refused",
+            repository, vault=vault, opportunity=opportunity, decision="structurally_refused",
             reason=reason, candidate_summary=candidate_summary, clock=clock,
         )
         return None

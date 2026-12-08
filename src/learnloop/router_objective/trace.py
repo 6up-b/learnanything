@@ -170,7 +170,8 @@ def explain(row: Mapping[str, Any]) -> list[str]:
         lines.append(f"A short lesson ({entry.get('label') or ref}) was one of the options. From how you've answered "
                      f"lesson suggestions so far, you'd start it about {_pct(accept)} of the time; its value counts "
                      "both what the lesson would teach and the block you'd do instead if you said not now.")
-    if session.get("guard_crossed"):
+    if session.get("guard_crossed") and trace.get("stop_in_support"):
+        # Past the guard a stop was offered only if this support held one: an IH2 contest never does.
         lines.append("This session ran long, so stopping was offered among the options; you can keep going.")
     frontier = trace.get("frontier") or {}
     if frontier.get("display"):

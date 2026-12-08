@@ -46,22 +46,26 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/goals/exam_readiness.py](../../../../../../src/learnloop/goals/exam_readiness.py) |
-| Source lines | 245 |
+| Source lines | 253 |
 | Owning package | [[Reference/Modules/learnloop/goals/_package|learnloop.goals]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class TaskFamilyReadiness` ([source](../../../../../../src/learnloop/goals/exam_readiness.py), line 41)
-  - `as_dict(self) -> dict[str, Any]` (line 53; public)
-- `class ExamReadinessReport` ([source](../../../../../../src/learnloop/goals/exam_readiness.py), line 68)
-  - `as_dict(self) -> dict[str, Any]` (line 77; public)
-- `exam_readiness_report(vault: LoadedVault, repository: Repository, *, subject_id: str | None=None, exam_profile: dict[str, Any] | None=None, total_exam_items: int | None=None) -> ExamReadinessReport` ([source](../../../../../../src/learnloop/goals/exam_readiness.py), line 111) — Build the deterministic exam-readiness table + predicted score distribution (§15).
+- `class TaskFamilyReadiness` ([source](../../../../../../src/learnloop/goals/exam_readiness.py), line 46)
+  - `as_dict(self) -> dict[str, Any]` (line 58; public)
+- `class ExamReadinessReport` ([source](../../../../../../src/learnloop/goals/exam_readiness.py), line 73)
+  - `as_dict(self) -> dict[str, Any]` (line 85; public)
+- `exam_readiness_report(vault: LoadedVault, repository: Repository, *, subject_id: str | None=None, exam_profile: dict[str, Any] | None=None, total_exam_items: int | None=None) -> ExamReadinessReport` ([source](../../../../../../src/learnloop/goals/exam_readiness.py), line 119) — Build the deterministic exam-readiness table + predicted score distribution (§15).
+
+### Module constants
+
+- `LOG` ([src/learnloop/goals/exam_readiness.py](../../../../../../src/learnloop/goals/exam_readiness.py), line 40)
 
 ## Internal implementation anchors
 
-- `_recipe_component_groups(blueprint) -> list[list[tuple[str, str]]]` ([source](../../../../../../src/learnloop/goals/exam_readiness.py), line 88) — The blueprint's requirement slots, each as the cells that can fill it.
+- `_recipe_component_groups(blueprint) -> list[list[tuple[str, str]]]` ([source](../../../../../../src/learnloop/goals/exam_readiness.py), line 96) — The blueprint's requirement slots, each as the cells that can fill it.
 
 ## Who imports or calls it
 
@@ -78,12 +82,14 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/goals/certification|learnloop.goals.certification]] — imports `is_demonstrated_credit`; calls `is_demonstrated_credit`
 - [[Reference/Modules/learnloop/goals/exam_calibration|learnloop.goals.exam_calibration]] — imports `calibration_report`; calls `calibration_report`
+- [[Reference/Modules/learnloop/goals/goal_projection|learnloop.goals.goal_projection]] — imports `blueprint_component_recall`; calls `blueprint_component_recall`
 - [[Reference/Modules/learnloop/learner/blueprint_projection|learnloop.learner.blueprint_projection]] — imports `project_blueprint`; calls `project_blueprint`
+- [[Reference/Modules/learnloop/learner/facet_state_reader|learnloop.learner.facet_state_reader]] — imports `CanonicalFacetStateReader`, `facet_recall_states_for_lo`; calls `CanonicalFacetStateReader`, `facet_recall_states_for_lo`
 - [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `LoadedVault`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `dataclasses`, `math`, `typing`
+- Standard library: `__future__`, `dataclasses`, `logging`, `math`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -101,6 +107,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_exam_readiness_and_conflict.py](../../../../../../tests/test_exam_readiness_and_conflict.py) — direct import
   - `test_exam_readiness_predicted_score_distribution_is_analytic`
   - `test_exam_readiness_report_is_deterministic_and_labels_ready_vs_demonstrated`
+- [tests/test_modelling_findings_exam_readiness.py](../../../../../../tests/test_modelling_findings_exam_readiness.py) — direct import
+  - `test_12_the_calibration_overlay_attaches_when_exam_predictions_were_scored`
+  - `test_12_with_no_scored_exam_there_is_no_overlay`
+  - `test_13_exam_readiness_and_the_goal_projection_read_one_facet_belief`
 
 ## Modification guidance
 

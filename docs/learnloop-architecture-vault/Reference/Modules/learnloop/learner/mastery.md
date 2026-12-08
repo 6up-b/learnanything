@@ -250,6 +250,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_mastery_seed_replay.py](../../../../../../tests/test_mastery_seed_replay.py) — direct import
   - `test_a_reanchoring_claim_that_materializes_the_row_is_in_its_seed_and_never_applied_again`
   - `test_asking_for_a_hypothetical_prior_records_nothing`
+- [tests/test_modelling_findings_evidence.py](../../../../../../tests/test_modelling_findings_evidence.py) — direct import
+  - `test_19_the_bayesian_surprise_is_the_mastery_updates_kl`
 - [tests/test_planted_misgrade.py](../../../../../../tests/test_planted_misgrade.py) — direct import
 - [tests/test_practice_information.py](../../../../../../tests/test_practice_information.py) — direct import
 - [tests/test_primed_attempts.py](../../../../../../tests/test_primed_attempts.py) — direct import

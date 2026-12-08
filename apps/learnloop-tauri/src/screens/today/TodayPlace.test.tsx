@@ -3087,6 +3087,47 @@ describe("WB3 daily adherence on the simple Today", () => {
     expect(wrapUp).not.toHaveBeenCalled();
   });
 
+  // Owner, 2026-12-07: with a session under way the launch card stays, its one step the plan's own Continue.
+  it("with a session under way the card continues it exactly as Today's Continue does", async () => {
+    const f = apis(dto(body()), { adherenceLaunchSurface: vi.fn(async () => SURFACE) });
+    const props = show({ session: SESSION });
+    const card = await screen.findByTestId("ignition-launch-card");
+    expect(card.getAttribute("data-variant")).toBe("resume");
+    expect(screen.queryByTestId("start-ignition-btn")).toBeNull();
+    // The reading block holds no questions: the next block's two and the projection's one.
+    const resume = screen.getByTestId("ignition-resume-btn");
+    expect(resume.textContent).toContain("Continue · 3 questions left");
+    fireEvent.click(resume);
+    await waitFor(() => expect(f.nextPlanItem).toHaveBeenCalledWith({ sessionId: "s1", serve: true }));
+    await waitFor(() => expect(props.onOpenPractice).toHaveBeenCalledWith("pi_a", "cand_a", null, "pres_a"));
+    expect(f.startSession).not.toHaveBeenCalled();
+    // The plan's own Continue makes the same request and opens the same question.
+    fireEvent.click(screen.getByTestId("today-begin"));
+    await waitFor(() => expect(f.nextPlanItem).toHaveBeenCalledTimes(2));
+    expect(f.nextPlanItem.mock.calls[1]).toEqual(f.nextPlanItem.mock.calls[0]);
+    await waitFor(() => expect(props.onOpenPractice).toHaveBeenCalledTimes(2));
+    expect((props.onOpenPractice as ReturnType<typeof vi.fn>).mock.calls[1]).toEqual((props.onOpenPractice as ReturnType<typeof vi.fn>).mock.calls[0]);
+  });
+
+  it("before a session the card keeps its cold-start step", async () => {
+    apis(dto(body()), { adherenceLaunchSurface: vi.fn(async () => SURFACE) });
+    show();
+    const card = await screen.findByTestId("ignition-launch-card");
+    expect(card.getAttribute("data-variant")).toBe("start");
+    expect(screen.getByTestId("start-ignition-btn").textContent).toContain("Start 60s Ignition");
+    expect(screen.queryByTestId("ignition-resume-btn")).toBeNull();
+  });
+
+  it("the open Reading & Synthesis line's click opens the Reader", async () => {
+    apis(dto(body()), { adherenceLaunchSurface: vi.fn(async () => SURFACE) });
+    const onOpenReader = vi.fn();
+    show({ onOpenReader });
+    const hint = await screen.findByTestId("reading-synthesis-hint");
+    expect(hint.textContent).toContain("write a line in a pad, note a passage, or read 5 min");
+    fireEvent.click(hint);
+    expect(onOpenReader).toHaveBeenCalledTimes(1);
+  });
+
   it("below the tag (the surface off) shows nothing of it", async () => {
     apis(dto(body()), { adherenceLaunchSurface: vi.fn(async () => ({ ...SURFACE, enabled: false })) });
     show();

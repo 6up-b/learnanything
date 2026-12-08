@@ -57,12 +57,12 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export const WAIT_DELAY_MS = 350` — const, line 19
 - `export const WAIT_LATER_MS = 5000` — const, line 21
 - `export interface WaitingProps` — interface, line 23
+- `export function reducedMotion(): boolean` — function, line 37
 - `export function WaitMark(` — function, line 45
 - `export function Waiting(` — function, line 50
 
 ## Internal implementation anchors
 
-- `function reducedMotion(): boolean` — function, line 37
 - `const moving = !still && !reducedMotion()` — const, line 46
 - `const hasLater = Boolean(later)` — const, line 52
 - `const shown = window.setTimeout(()` — const, line 54
@@ -85,6 +85,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/reader/ModelActionState|src/screens/reader/ModelActionState.tsx]] — import-or-re-export: `WaitMark`; references `WaitMark`
 - [[Reference/Desktop/TypeScript/screens/today/SomethingElse|src/screens/today/SomethingElse.tsx]] — import-or-re-export: `Waiting`; references `Waiting`
 - [[Reference/Desktop/TypeScript/screens/today/TodayPlace|src/screens/today/TodayPlace.tsx]] — import-or-re-export: `Waiting`; references `Waiting`
+- [[Reference/Desktop/TypeScript/screens/today/ringMotion|src/screens/today/ringMotion.ts]] — import-or-re-export: `reducedMotion`; references `reducedMotion`
 
 ## Dependencies
 
