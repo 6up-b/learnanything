@@ -13,7 +13,7 @@
 // LS0-3: a saved, ungraded answer fills its empty fields from the view's `submitted`; a field the learner typed in is
 // never overwritten.
 // No model is called: lesson.turn and lesson.view are fakes.
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { LessonViewDto } from "../api/dto";
 import { findJargon } from "../copy/denyList";
@@ -333,6 +333,113 @@ it("a check answer whose check moved on is kept for copying; Submit on the new c
   expect(screen.getByTestId("lesson-unsent-text").textContent).toBe("det(A - tI) = 0");
   expect(screen.queryByTestId("lesson-send-again")).toBeNull();
   expect(api.lessonTurn).toHaveBeenCalledTimes(2);
+});
+
+// -- two views of one lesson share its input slot and its unresolved words -----------------------------------------
+
+async function twoViews() {
+  api.lessonView.mockResolvedValue(lesson());
+  const views: HTMLElement[] = [];
+  for (let i = 0; i < 2; i += 1) {
+    await act(async () => {
+      views.push(render(<LessonView entry={{ kind: "resume", lessonId: "les1" }} frame="window" onError={vi.fn()} />).container);
+    });
+  }
+  return views.map((container) => within(container));
+}
+
+it("two views of one lesson: while A's step is in flight B cannot send; A's unknown outcome shows A's words in both", async () => {
+  const [a, b] = await twoViews();
+  let fail: (error: unknown) => void = () => undefined;
+  api.lessonTurn.mockImplementationOnce(() => new Promise((_resolve, reject) => { fail = reject; }));
+  fireEvent.change(a.getByLabelText("Reply to the teacher"), { target: { value: "Why does it scale?" } });
+  await act(async () => { fireEvent.click(a.getByText("Send")); });
+  fireEvent.change(b.getByLabelText("Reply to the teacher"), { target: { value: "Something else." } });
+  expect((b.getByText("Send") as HTMLButtonElement).disabled).toBe(true);
+  expect(b.getByTestId("lesson-held").textContent).toBe(UNSENT_COPY.elsewhere);
+  fireEvent.click(b.getByText("Send"));
+  expect(api.lessonTurn).toHaveBeenCalledTimes(1);
+  api.lessonView.mockResolvedValue(lesson());
+  await act(async () => { fail(TIMED_OUT); });
+  for (const view of [a, b]) {
+    expect(view.getByTestId("lesson-unsent").getAttribute("data-state")).toBe("unconfirmed");
+    expect(view.getByTestId("lesson-unsent-text").textContent).toBe("Why does it scale?");
+    expect((view.getByText("Send") as HTMLButtonElement).disabled).toBe(true);
+  }
+  // B's own words were never sent and are still in its box; nothing overwrote A's.
+  expect((b.getByLabelText("Reply to the teacher") as HTMLTextAreaElement).value).toBe("Something else.");
+  expect(lessonRecovery.get("les1")?.text).toBe("Why does it scale?");
+  expect(api.lessonTurn).toHaveBeenCalledTimes(1);
+});
+
+it("two views of one lesson: the words' standing is the entry's, so a view with an older read offers what the newer read showed", async () => {
+  const [a, b] = await twoViews();
+  api.lessonTurn.mockRejectedValueOnce(TIMED_OUT);
+  // A's read after the unknown outcome shows the reply recorded and waiting; B has read nothing since.
+  api.lessonView.mockResolvedValue(lesson({ feed: RECORDED_FEED, awaitingTeacher: true }));
+  fireEvent.change(a.getByLabelText("Reply to the teacher"), { target: { value: "Why does it scale?" } });
+  await act(async () => { fireEvent.click(a.getByText("Send")); });
+  expect(api.lessonView).toHaveBeenCalledTimes(3); // two mounts, A's one recovery read
+  for (const view of [a, b]) {
+    expect(view.getByTestId("lesson-unsent").getAttribute("data-state")).toBe("recorded");
+    expect(view.queryByTestId("lesson-send-again")).toBeNull();
+    expect(view.getByTestId("lesson-continue")).toBeTruthy();
+  }
+  expect(lessonRecovery.get("les1")?.judgedFrom).toEqual({ learners: 1, awaitingTeacher: true, openRef: null });
+  // A view mounted later shows the same, even before its own read returns.
+  api.lessonView.mockImplementationOnce(() => new Promise<LessonViewDto>(() => undefined));
+  let c = within(document.body);
+  await act(async () => {
+    c = within(render(<LessonView entry={{ kind: "resume", lessonId: "les1" }} frame="window" onError={vi.fn()} />).container);
+  });
+  expect(c.getByTestId("lesson-unsent").getAttribute("data-state")).toBe("recorded");
+  expect(c.queryByTestId("lesson-send-again")).toBeNull();
+  // Continue from B, which never read the lesson again, asks the teacher once.
+  api.lessonTurn.mockResolvedValueOnce(lesson({ feed: [...RECORDED_FEED, { kind: "message", text: "Because…", choices: [] }] }));
+  await act(async () => { fireEvent.click(b.getByTestId("lesson-continue")); });
+  expect(api.lessonTurn).toHaveBeenLastCalledWith({ action: "resume", lessonId: "les1", frame: "window" });
+  expect(api.lessonTurn.mock.calls.filter(([input]) => input.action === "reply")).toHaveLength(1);
+  expect(lessonRecovery.get("les1")).toBeNull();
+});
+
+it("two views of one lesson: a prediction whose question moved on is withheld in the view that still shows the old one", async () => {
+  const first = { node: "n1", prompt: "What happens to the eigenvalue?", choices: [] };
+  api.lessonView.mockResolvedValue(lesson({ openPrediction: first }));
+  const views: HTMLElement[] = [];
+  for (let i = 0; i < 2; i += 1) {
+    await act(async () => {
+      views.push(render(<LessonView entry={{ kind: "resume", lessonId: "les1" }} frame="window" onError={vi.fn()} />).container);
+    });
+  }
+  const [a, b] = views.map((container) => within(container));
+  api.lessonTurn.mockRejectedValueOnce(LOST_CONTACT);
+  api.lessonView.mockResolvedValue(lesson({ openPrediction: { node: "n2", prompt: "And the eigenvector?", choices: [] } }));
+  fireEvent.change(a.getByLabelText("Your prediction"), { target: { value: "It doubles." } });
+  await act(async () => { fireEvent.click(a.getByText("Say it")); });
+  // B still shows the first prediction, yet offers no Send again: the entry was judged moved on.
+  expect(b.getByLabelText("Your prediction")).toBeTruthy();
+  expect(b.getByTestId("lesson-unsent").getAttribute("data-state")).toBe("moved_on");
+  expect(b.queryByTestId("lesson-send-again")).toBeNull();
+  expect(api.lessonTurn).toHaveBeenCalledTimes(1);
+});
+
+// -- read-only (lessons off) keeps the words and Discard -------------------------------------------------------------
+
+it("with lessons off unresolved words stay visible with Discard; only Send again and Continue are withheld, and it says why", async () => {
+  lessonRecovery.unresolved({ lessonId: "les1", input: { action: "reply", lessonId: "les1", text: "Why does it scale?" },
+                              text: "Why does it scale?", kind: "reply", ref: null, learnersBefore: 1 });
+  await resumeEntry(lesson(), { kind: "resume", lessonId: "les1", readOnly: true });
+  const panel = screen.getByTestId("lesson-unsent");
+  expect(panel.getAttribute("data-state")).toBe("unconfirmed");
+  expect(screen.getByTestId("lesson-unsent-text").textContent).toBe("Why does it scale?");
+  expect(panel.textContent).toContain(UNSENT_COPY.lessonsOff);
+  expect(findJargon(UNSENT_COPY.lessonsOff)).toEqual([]);
+  expect(screen.queryByTestId("lesson-send-again")).toBeNull();
+  expect(screen.queryByTestId("lesson-continue")).toBeNull();
+  fireEvent.click(screen.getByTestId("lesson-discard"));
+  expect(screen.queryByTestId("lesson-unsent")).toBeNull();
+  expect(lessonRecovery.get("les1")).toBeNull();
+  expect(api.lessonTurn).not.toHaveBeenCalled();
 });
 
 // -- an opening whose outcome is unknown, in a desk window ---------------------------------------------------------
