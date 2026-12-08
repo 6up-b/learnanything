@@ -156,10 +156,7 @@ cell also of `test_ls3_2_a_crash_at_the_named_rows_commit[before|after]`.
 
 ## Deferred, and why
 
-- **Today's card for an opening that never opened** (§5.5's row: *A lesson you started didn't open: "…"* with *Start it
-  again* / *Discard*): the server side is built and tested (LS3-6: `lesson.pending_inputs` lists it vault-wide with
-  `lessonExists: false`, and a resend under its id opens it), the desktop's Today card is not. §12 lists pending openings
-  among LS8's Today states; the lesson screen restores only rows of lessons that exist.
+- Today's card for an opening that never opened: built in the review's fix round (item 8 below).
 - Words refused as busy across a restart (decision 9).
 - The landing gate, the full vitest suite, `cargo check` (two more `sidecar_passthrough!` lines and their handler
   entries, as LS1b's), and a real window: not run.
@@ -189,3 +186,38 @@ All Python runs in a 5 GB scope at `-n 4`; vitest at 2 workers in a 5 GB scope.
 - Vault references regenerated after the source commit (`_scripts/generate_all.py`, its own commit); `db_validate_reference.py`
   (no errors), `desktop_validate.py` (476/476 TypeScript files, 6/6 Rust), `module_validate.py` and `validate_vault.py`
   pass.
+
+## Review and fix round (2026-12-08: "land after fixes", three blockers)
+
+Every item of the adversarial review is fixed; none needed a design change. Each fix has a test, run first against
+the tree before the fix (the pre-fix `service.py` and `intake.py`, or the pre-fix `LessonView.tsx`, `lessonRecovery.ts`
+and `ContinueLessonCard.tsx`, copied in and back). Several of those runs fail on the new API itself (an export or a
+parameter the old code lacks); the reason each test fails for its defect is named where it differs.
+
+| # | Finding | Fix | Test (seen failing first) |
+|---|---|---|---|
+| 1 (blocker) | `replaces` could release another lesson's words | Under the lock, before the row is written, `intake.replacement_problem`: only a pending or returned input of the same lesson and action, for the same question (the same reference; any reply of the lesson for a reply), may be replaced; anything else is `replacement_refused` with nothing written. `intake.replace` checks lesson and action again before releasing. `replaces` is part of the request's identity hash. The screen's pending-answer keys are per vault, lesson, kind and question (`pendingKey`) | `tests/test_lesson_steps_ls3_bindings.py`: `test_replaces_naming_another_lessons_input_is_refused_and_its_words_are_kept`, `…_another_question_or_a_used_input_is_refused`, `test_the_replacement_relationship_is_part_of_the_requests_identity`, `test_a_replacement_releases_only_its_own_lessons_predecessor_even_unchecked`; `LessonScreen.outbox.test.tsx`: "a pending answer's id is remembered per vault and lesson…" (all failed) |
+| 2 (blocker) | An input under a request id could omit its binding and answer a newer question | With a request id the binding is required (`intake.REQUIRED_BINDINGS`: a reply's `based_on_seq`, a prediction's `prediction_ref`, a check's `check_ref`, a probe answer's and Teach it anyway's `probe_ref`); a missing one is `binding_required` before anything is written. Without an id the old optional bindings stand | `test_an_input_under_a_request_id_without_its_binding_is_refused_and_nothing_is_written` (every action), `test_a_resend_of_an_unbound_prediction_can_never_attach_to_a_newer_one` (both failed) |
+| 3 (blocker) | "Already answered" settled on the answer text alone, clearing different thinking | `_answered_already` compares the whole normalized submission (answer, thinking, confidence; a probe's answer and confidence); a differing one is `returned` (`stale_check` / `stale_probe`) with its words kept | `test_an_answer_with_the_same_text_but_other_thinking_is_returned_with_its_words_never_settled` (other thinking, other confidence, the same submission settled), `test_a_probe_answer_with_another_confidence_is_returned` (both failed) |
+| 4 | Discarding a pending answer left its saved submission active | `intake.release` removes the answer's saved submission in the discard's transaction, only while the saved record still names that request (`model_calls.delete_checkpoint` with the stored record) | `test_discarding_a_pending_answer_drops_its_saved_submission_only_while_it_is_still_that_requests` (a newer submission survives the older request's discard; a close afterwards keeps nothing; failed) |
+| 5 | Editing thinking or confidence reused an incompatible request id | The screen keeps the whole submitted answer (`submittedAnswer`: answer, thinking, confidence) per vault, lesson, kind and question; it reuses the id only for an identical input, and any change is a new id with `replaces`. Restoration after a restart matches the whole saved submission | `LessonScreen.outbox.test.tsx`: "after a failed grading, other thinking or another confidence is a new id…", "restoration matches the whole saved submission…" (both failed) |
+| 6 | Outbox reconciliation stopped early | One effect drives it: while words are `checking` the outbox is asked for their id, again at the probe poll's cadence (`PROBE_POLL_MS`, the interval LS2 already reuses) while a step works on them; a failed read is retried at the same cadence; while the lesson has no words here its pending and returned words are fetched, and fetched again after each one is resolved (dropped), so the next one shows; nothing is marked done before a successful answer | "a request a step is still working on is asked about again until it resolves", "a failed first outbox read is tried again…", "after one kept input is resolved the next one is fetched and shown" (all failed) |
+| 7 | A call without an id could consume a saved submission without acknowledging it | A saved submission keeps the request that saved it when the same submission is sent again without an id (`_submitted_by`, `_owner_of`); the grade's transaction journals that request with the answer row (`_acknowledge_answer`), also when a second window sends the identical submission under another id | `test_a_call_without_an_id_that_sends_a_saved_answer_again_journals_the_request_that_saved_it` (failed) |
+| 8 | An opening that never opened had no recovery surface | Today's lesson card (`ContinueLessonCard`) lists, from `lesson.pending_inputs` vault-wide, each opening with no lesson row: *A lesson you started didn't open: "…"*, *Start it again* (a new lesson entry kind, `reopen`, that sends the opening as it was under its own request id: `reopening`) and *Discard* (`lesson.input_release`). Plain words; LS8 may restyle | "Today lists an opening that never opened…", "a suggestion's opening is sent again as the suggestion it was", "the lesson screen started from Today's list sends the opening under its own request id" (all failed) |
+| 9 | Automatic closes did not keep an earlier saved submission | `_close` keeps eligible saved submissions unassessed for every close reason (budget, goal reached, protection, the learner's, a contract failure), journaling each one's request with its row in the close's transaction, then returns the remaining pending inputs | `test_a_teacher_close_keeps_an_earlier_saved_answer_unassessed_and_journals_its_request` (goal reached during a help reply; failed: the request was returned `lesson_closed`) |
+| 10 | Recovery memory was not scoped to a vault | `lessonRecovery` keys words and reservations by vault and lesson; the app sets the open vault (`App.tsx`, `lessonRecovery.setVault(vaultRoot)`); every asynchronous answer (a step's outcome, an outbox read, a discard) is filed under the vault its request was made in | "unsent words of one vault never show in another holding the same lesson id…", "an outbox answer that arrives after a vault switch is filed under the vault it was asked in" (both failed) |
+| 11 | Tests left guarantees partly untested | The cases above; a truly overlapping two-process test on one request id (`test_two_processes_overlapping_on_one_request_id_make_one_request_and_one_row`: A holds the lock in its teacher request, B sends the same id meanwhile, waits, and is answered from A's row: one request, one row); the behavioural census now runs the action matrix (opening, reply, refusal, prediction, a check whose grading failed and its resend, which is taken up again, `readmit`, Continue, a returned answer, Stop, Close, discards) and requires all four outbox writers to be seen under the lock; `test_ls3_9_the_exclusion_alone_keeps_the_outbox_out_even_were_its_role_exported` gives the table an exported role and checks the exclusion alone keeps it out | the overlap test passes before and after (it pins an existing guarantee); the census matrix fails with the step lock made a no-op (every write "free", `readmit` among them); the exclusion test fails with `lesson_inputs` removed from `CAPTURE_EXCLUDED_TABLES` |
+
+**Decisions on the way.** `binding_required` and `replacement_refused` write nothing (no outbox row): the input was not
+accepted, so there is nothing to return; the screen's ordinary answered-failure path keeps the words. A reply in the
+test helper `Lesson.step` is bound to the revision the helper last saw, as the screen does; tests of a missing binding
+say so (`unbound=True`). The automatic closes now add an unassessed answer turn for a saved, ungraded submission
+(learner-visible in the transcript, *Saved. This answer wasn't graded.*); no grade, attempt or evidence, as UX-115's
+close.
+
+**Counts (fix round).** Python, 5 GB scope, `-n 4`: the directly touched set again with the new file (210 files):
+3,337 passed, 5 skipped, none failed; the LS3 files and the census (132 cases) also with `--durable-sqlite` and with
+`--fresh-connections`, 132 passed each. `ruff check` clean; `lint-imports --no-cache` 56 kept, 0 broken. Desktop:
+`npm run typecheck` clean; vitest at 2 workers over 37 files (the earlier 34, `LessonScreen.outbox.test.tsx`,
+`App.shell.test.tsx`, `App.lessonSuggestion.test.tsx`): 884 passed. Not run: the landing gate, the full vitest suite,
+`cargo check`, a real window.
