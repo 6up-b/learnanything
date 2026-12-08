@@ -40,7 +40,9 @@ class TableRole(str, Enum):
 # sets out of the dataset's JSONL inventory and adjudication evidence, and a
 # lesson's sealed delayed checks (teacher TE6): their questions travel with the
 # database (a backup or the export's snapshot keeps them) but are never rendered.
-CAPTURE_EXCLUDED_TABLES = frozenset({"hypothesis_sets", "lesson_delayed_sealed"})
+# Likewise the lesson outbox (lesson steps LS3, §5.1): the learner's unsent and
+# returned words travel with the database, never in the JSONL.
+CAPTURE_EXCLUDED_TABLES = frozenset({"hypothesis_sets", "lesson_delayed_sealed", "lesson_inputs"})
 
 
 # Keep this list alphabetical so schema diffs and review are mechanical.  An
@@ -465,6 +467,10 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     # Teacher v2 TE8a (migration 282): each screen of a partial receipt's generated check, made when it is served (the
     # lesson's latest turn it read, its verdict). Append-only; the serving build reads it, replay never does.
     ("lesson_delayed_screens", TableRole.RECEIPT),
+    # Lesson steps LS3 (migration 283; spec_lesson_steps_background_v1 §5.1): the lesson's outbox, one row per input
+    # keyed by the client's request id, with its terminal state and text-free tombstones. Transport state: a rebuild
+    # never clears it, nothing replays it, and no rule or AD reader reads it.
+    ("lesson_inputs", TableRole.WORKFLOW),
     # Deliverable curriculum C2 (migration 229): snapshots of the learner's
     # notes taken only when linked, and the link decisions (the model's
     # proposals, the learner's links and hides). Learner-voice records, never

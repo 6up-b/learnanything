@@ -10,6 +10,7 @@ import type { OpenLessonDto } from "../../api/dto";
 import { getCommandError } from "../../errors";
 import { COLOR, FONT_MONO } from "../../components/term";
 import type { LessonEntry } from "../LessonScreen";
+import { newRequestId } from "../lessonRecovery";
 
 export function ContinueLessonCard({
   onStartLesson,
@@ -33,7 +34,9 @@ export function ContinueLessonCard({
   async function closeLesson(lesson: OpenLessonDto) {
     setBusy(true);
     try {
-      await api.lessonTurn({ action: "close", lessonId: lesson.lessonId });
+      // Lessons LS3: Close from Today carries its request id (no revision: a control action), so the outbox records it
+      // exactly and a lost answer can be asked again.
+      await api.lessonTurn({ action: "close", lessonId: lesson.lessonId, requestId: newRequestId() });
       setLessons((current) => current.filter((entry) => entry.lessonId !== lesson.lessonId));
     } catch (error) {
       onError(getCommandError(error)?.message ?? String(error));

@@ -77,6 +77,7 @@ from learnloop.teacher import displays as DS
 from learnloop.teacher import episodes as E
 from learnloop.teacher import exposure as X
 from learnloop.teacher import guards as G
+from learnloop.teacher import intake as I
 from learnloop.teacher import probes as PR
 from learnloop.teacher import step_lock as SL
 from learnloop.teacher import te2 as T2
@@ -148,14 +149,15 @@ def _busy_details(holder: SL.Holder | None) -> dict[str, Any]:
 
 
 @contextmanager
-def _step(repository: Any, *, kind: str, lesson_id: str | None, token: SL.StepToken | None) -> Iterator[SL.StepToken]:
+def _step(repository: Any, *, kind: str, lesson_id: str | None, token: SL.StepToken | None,
+          request_id: str | None = None) -> Iterator[SL.StepToken]:
     """Lesson steps LS2 (§7.1, §7.2): a lesson step holds the vault's lesson lock exclusively for its whole action,
     bounded by the admission wait, so no other step (another lesson, window or process) overlaps it, and the lesson's
     state, its spend (``_spent_usd``) included, is read under it. ``token``: the lock already held by the caller."""
 
     try:
         held = SL.acquire(repository, mode=SL.EXCLUSIVE, wait_s=SL.ADMISSION_WAIT_S, kind=kind, lesson_id=lesson_id,
-                          token=token)
+                          request_id=request_id, token=token)
     except SL.LessonBusy as busy:
         raise LessonError("lesson_busy", BUSY_MESSAGE, details=_busy_details(busy.holder)) from busy
     except SL.StepLockUnavailable as unavailable:
@@ -165,6 +167,109 @@ def _step(repository: Any, *, kind: str, lesson_id: str | None, token: SL.StepTo
     finally:
         if held is not token:
             held.release()
+
+
+# -- LS3 (§5): the input's outbox -------------------------------------------------------------------------------------
+
+#: An opening's failures that leave its input ``pending`` (an outage or a busy lock: the same id may be sent again);
+#: every other refusal before the lesson row is written returns it (§5.3, ``open``).
+_OPEN_STAYS_PENDING = frozenset({"plan_unavailable", "teacher_unavailable", "grading_unavailable", "provider_unavailable",
+                                 "protection_changed", "lesson_busy", "lessons_unavailable"})
+REUSED_MESSAGE = "This message's id was already used for other words. Send it again."
+
+
+def _acknowledge(repository: Any, state: "LessonState", row: Mapping[str, Any] | None, outcome: str = I.JOURNALED) -> None:
+    """Inside the caller's transaction: this action's input reaches ``outcome``, naming ``row`` (§5.3). Nothing without
+    a request id, or once this action has resolved it."""
+
+    intake = state.intake
+    if intake is None or intake.resolved is not None:
+        return
+    intake.acknowledge(repository.connection(), outcome, str(row["id"]) if row is not None else None)
+
+
+def _refuse(repository: Any, state: "LessonState", disposition: str, message: str, *, code: str | None = None) -> None:
+    """The input cannot be used: ``returned`` with ``disposition`` (its words kept, §5.4), then the refusal is raised.
+    Without a request id only the refusal (``code``, else the disposition), as before LS3."""
+
+    intake = state.intake
+    details: dict[str, Any] = {}
+    if intake is not None and intake.resolved is None:
+        intake.refuse(repository, disposition)
+        details = {"request_id": intake.request_id, "input": I.RETURNED, "disposition": disposition}
+    raise LessonError(code or disposition, message, details=details)
+
+
+def input_state(repository: Any, request_id: str) -> str | None:
+    """LS3: the outbox state of a request id (None: never received)."""
+
+    row = I.find(repository, request_id)
+    return None if row is None else str(row["state"])
+
+
+def _answered(result: dict[str, Any], repository: Any, request_id: str | None) -> dict[str, Any]:
+    """The step's view, with what became of its input (§5.5: the screen clears only on its own id's terminal state)."""
+
+    if request_id:
+        row = I.find(repository, request_id)
+        if row is not None:
+            result["input"] = I.answer(row)
+    return result
+
+
+def _from_tombstone(vault: Any, repository: Any, row: Mapping[str, Any], *, locked: bool) -> dict[str, Any]:
+    """A retry of an input already terminal is answered from its row, with no work and no model request (§5.4, §5.5):
+    a returned one with its refusal, any other with the lesson as it stands."""
+
+    if row["state"] == I.RETURNED:
+        code, words = I.refusal(row)
+        details = {"request_id": row["request_id"], "input": I.RETURNED, "disposition": row.get("disposition")}
+        if row["action"] != "open":
+            details["lesson_id"] = row["lesson_id"]
+        raise LessonError(code, words, details=details)
+    lesson_id = str(row["lesson_id"])
+    if row["action"] == "open" and row["state"] == I.SETTLED:
+        # A suggestion's Start whose lesson was already open: answered as it was (the screen reads that lesson).
+        raise LessonError("lesson_exists", "That lesson is already open.",
+                          details={"lesson_id": lesson_id, "request_id": row["request_id"], "input": I.SETTLED})
+    out = view(vault, repository, lesson_id) if locked else view_lesson(vault, repository, lesson_id)
+    out["input"] = I.answer(row)
+    return out
+
+
+def _closed_input(vault: Any, repository: Any, state: "LessonState", action: str) -> dict[str, Any]:
+    """The lesson is closed (§5.3): Close is ``done`` naming its close row; any other action is ``returned``
+    ``lesson_closed``. Without a request id, or once the close resolved the input, the lesson as it stands."""
+
+    intake = state.intake
+    if intake is None or intake.resolved is not None:
+        return view(vault, repository, state.lesson_id)
+    if action == "close":
+        close = next((turn for turn in reversed(state.turns) if turn["action"] == "close"), None)
+        with repository.atomic():
+            _acknowledge(repository, state, close, I.DONE)
+        return view(vault, repository, state.lesson_id)
+    _refuse(repository, state, "lesson_closed", I.RETURNED_WORDS["lesson_closed"])
+    raise AssertionError("unreachable")
+
+
+#: The rows the screen shows as output (a teacher turn, a check result, a probe served, a close, and the rest of what the
+#: feed carries that the learner did not write): a reply based on an older revision did not see them (§5.2).
+_LEARNER_VISIBLE = frozenset({"pose_prediction", "pose_check", "check_result", "check_withdrawn", "topic_offer",
+                              "topic_refused", "visual", "close", "goal_lo", PR.SERVED, PR.RESULT, PR.REFUSED})
+
+
+def _newer_output(state: "LessonState", based_on_seq: int | None) -> bool:
+    if based_on_seq is None:
+        return False
+    return any(int(turn["seq"]) > int(based_on_seq) and (
+        turn["action"] in _LEARNER_VISIBLE or (turn["action"] == "teacher_turn" and turn["validation"] == "ok"))
+        for turn in state.turns)
+
+
+def _revision(repository: Any, lesson_id: str) -> int:
+    with repository.connection() as connection:
+        return int(store.next_seq(connection, lesson_id)) - 1
 
 
 def working_lesson(repository: Any) -> str | None:
@@ -221,6 +326,10 @@ class LessonState:
     protection: dict[str, Any] | None = None
     #: TE8a: the lesson's partial receipts, oldest first (none below the open-lessons tag).
     partials: list[dict[str, Any]] = field(default_factory=list)
+    #: LS3 (§5.1): the turn that posed the open prediction (an answer names it as ``prediction_ref``).
+    open_prediction_ref: str | None = None
+    #: LS3 (§5.3): the outbox handle of the input this action works on (None: no request id), this action's alone.
+    intake: Any = None
 
     @property
     def lesson_id(self) -> str:
@@ -307,9 +416,9 @@ def load_state(repository: Any, lesson_id: str) -> LessonState:
                 and state.open_check.get("check_ref") == data.get("check_ref"):
             state.open_check = None
         elif action == "pose_prediction":
-            state.open_prediction = data
+            state.open_prediction, state.open_prediction_ref = data, str(entry["id"])
         elif action == "prediction_answer":
-            state.open_prediction = None
+            state.open_prediction, state.open_prediction_ref = None, None
         if action in READ_ACTIONS and data.get("deferred"):
             state.pending_results.append({"turn_id": entry["id"], "action": action,
                                           "result": _model_result(data.get("result"))})
@@ -840,8 +949,10 @@ def _close_for_budget_keeping_answer(vault: Any, repository: Any, state: LessonS
     outcome = _Outcome()
     _record_budget_close(repository, state, exc)
     with repository.atomic():
-        _keep_answer_unassessed(repository, state, action=action, key=key, ref=ref, refs=refs, answer=answer,
-                                because="budget", clock=clock)
+        # LS3: the answer's input is journaled, naming the unassessed answer row, in the close's transaction.
+        _acknowledge(repository, state, _keep_answer_unassessed(
+            repository, state, action=action, key=key, ref=ref, refs=refs, answer=answer, because="budget",
+            clock=clock))
         _close(vault, repository, state, reason="budget", recap=None, clock=clock, outcome=outcome)
     _drop_submission(repository, state, ref)
     _budget_notice(state, outcome)
@@ -850,17 +961,19 @@ def _close_for_budget_keeping_answer(vault: Any, repository: Any, state: LessonS
 
 def _keep_answer_unassessed(repository: Any, state: LessonState, *, action: str, key: str, ref: str,
                             refs: Mapping[str, Any], answer: Mapping[str, Any], because: str,
-                            clock: Clock | None) -> None:
+                            clock: Clock | None) -> Mapping[str, Any]:
     """Inside the caller's close transaction: the learner's submitted text for one check or probe kept as its answer
     turn marked unassessed (``assessed: false``; the view says *Saved. This answer wasn't graded.*), once: a turn
     already recording that exact text is that answer. No grade, no attempt, no evidence: the closed question cannot be
-    answered again, so the text is kept nowhere else."""
+    answered again, so the text is kept nowhere else. Returns the answer turn (LS3: what its input is journaled as)."""
 
     with repository.connection() as connection:
         stored = store.turns(connection, state.lesson_id)
-    if _answer_turn(stored, action, key, ref, str(answer.get("answer"))) is None:
-        _append(repository, state, actor="learner", action=action, refs=refs,
-                payload={key: ref, **answer, "assessed": False, "unassessed_because": because}, clock=clock)
+    existing = _answer_turn(stored, action, key, ref, str(answer.get("answer")))
+    if existing is not None:
+        return existing
+    return _append(repository, state, actor="learner", action=action, refs=refs,
+                   payload={key: ref, **answer, "assessed": False, "unassessed_because": because}, clock=clock)
 
 
 def _closed_by_learner(state: LessonState, reason: str) -> bool:
@@ -875,25 +988,28 @@ def _keep_saved_answers_unassessed(repository: Any, state: LessonState, *, becau
     """UX-115: a lesson the learner closes while an answer to its open check or its open quick question is saved but
     ungraded (its grading failed, or never ran) keeps that answer in the transcript, unassessed, as the budget close
     does (:func:`_keep_answer_unassessed`), in the close's transaction. Returns the refs whose saved submission is to be
-    dropped once the close commits."""
+    dropped once the close commits. LS3 (§5.3, ``close``): the request that saved it is journaled, naming that row."""
 
     kept: list[str] = []
     check = state.open_check
     if check is not None:
         saved = submission(repository, state, str(check["check_ref"]))
         if saved is not None and str(saved.get("answer") or "").strip():
-            _keep_answer_unassessed(repository, state, action="check_answer", key="check_ref",
-                                    ref=str(check["check_ref"]), refs={"item": check["item_id"]},
-                                    answer={k: saved.get(k) for k in ("answer", "thinking", "tap")},
-                                    because=because, clock=clock)
+            row = _keep_answer_unassessed(repository, state, action="check_answer", key="check_ref",
+                                          ref=str(check["check_ref"]), refs={"item": check["item_id"]},
+                                          answer={k: saved.get(k) for k in ("answer", "thinking", "tap")},
+                                          because=because, clock=clock)
+            I.resolve_other(repository.connection(), saved.get("request_id"), I.JOURNALED, str(row["id"]), clock=clock)
             kept.append(str(check["check_ref"]))
     probe = PR.open_probe(state.turns)
     if probe is not None:
         saved = submission(repository, state, probe.ref)
         if saved is not None and str(saved.get("answer") or "").strip():
-            _keep_answer_unassessed(repository, state, action=PR.ANSWER, key="probe_ref", ref=probe.ref,
-                                    refs={"item": probe.item_id},
-                                    answer={k: saved.get(k) for k in ("answer", "tap")}, because=because, clock=clock)
+            row = _keep_answer_unassessed(repository, state, action=PR.ANSWER, key="probe_ref", ref=probe.ref,
+                                          refs={"item": probe.item_id},
+                                          answer={k: saved.get(k) for k in ("answer", "tap")}, because=because,
+                                          clock=clock)
+            I.resolve_other(repository.connection(), saved.get("request_id"), I.JOURNALED, str(row["id"]), clock=clock)
             kept.append(probe.ref)
     return kept
 
@@ -956,17 +1072,70 @@ def open_lesson(vault: Any, repository: Any, *, entry: str, learning_object_ids:
                 origin: str = "learner_pick", origin_ref: str | None = None,
                 lesson_id: str | None = None, add_topics: Sequence[str] = (),
                 subject_id: str | None = None, preference_id: str | None = None,
-                probe_episode_id: str | None = None, token: SL.StepToken | None = None) -> dict[str, Any]:
+                probe_episode_id: str | None = None, token: SL.StepToken | None = None,
+                request_id: str | None = None) -> dict[str, Any]:
     """An opening is a lesson step (LS2, §7.2): it holds the vault's lesson lock exclusively from before the typed
     goal's plan to the first turn's view (``lesson_busy`` while another step runs, nothing written). See
-    :func:`_open_lesson` for what it does."""
+    :func:`_open_lesson` for what it does.
+
+    LS3 (§5.3, ``open``): with the client's ``request_id`` the opening is written to the outbox under the lock before
+    any work, with the lesson id minted for it at admission (a suggestion's own id), and journaled with its lesson row
+    and open turn; refused before its lesson row it is returned with the refusal's code; an outage leaves it pending,
+    found vault-wide (``intake.pending_inputs``) and resent under its id, which opens the lesson under the same minted
+    id. A suggestion's lesson already open is settled (``lesson_exists``)."""
 
     require_active(vault)
-    with _step(repository, kind="lesson.turn", lesson_id=lesson_id, token=token):
-        return _open_lesson(vault, repository, entry=entry, learning_object_ids=learning_object_ids,
-                            selection=selection, goal_text=goal_text, clients=clients, driver=driver, clock=clock,
-                            origin=origin, origin_ref=origin_ref, lesson_id=lesson_id, add_topics=add_topics,
-                            subject_id=subject_id, preference_id=preference_id, probe_episode_id=probe_episode_id)
+    ref = {"entry": entry, "learning_object_ids": list(learning_object_ids), "selection": selection,
+           "origin": origin, "origin_ref": origin_ref, "lesson_id": lesson_id, "add_topics": list(add_topics),
+           "subject_id": subject_id, "preference_id": preference_id, "probe_episode_id": probe_episode_id}
+    identity = dict(hash_lesson_id=lesson_id, action="open", ref=ref, based_on_seq=None,
+                    payload={"goal_text": goal_text} if goal_text is not None else {})
+    try:
+        if request_id:
+            terminal = I.reused_or_terminal(repository, request_id=request_id, **identity)
+            if terminal is not None:
+                return _from_tombstone(vault, repository, terminal, locked=False)
+        with _step(repository, kind="lesson.turn", lesson_id=lesson_id, token=token, request_id=request_id):
+            intake = None
+            if request_id:
+                minted = lesson_id if origin == "router" and lesson_id else f"les_{new_ulid().lower()}"
+                admitted = I.admit(repository, request_id=request_id, lesson_id=minted, replaces=None, clock=clock,
+                                   **identity)
+                if not isinstance(admitted, I.Intake):
+                    return _from_tombstone(vault, repository, admitted, locked=True)
+                intake = admitted
+            try:
+                result = _open_lesson(
+                    vault, repository, entry=entry, learning_object_ids=learning_object_ids, selection=selection,
+                    goal_text=goal_text, clients=clients, driver=driver, clock=clock, origin=origin,
+                    origin_ref=origin_ref, lesson_id=lesson_id, add_topics=add_topics, subject_id=subject_id,
+                    preference_id=preference_id, probe_episode_id=probe_episode_id, intake=intake)
+            except LessonError as exc:
+                if intake is not None and intake.resolved is None:
+                    _opening_refused(repository, intake, exc)
+                raise
+            return _answered(result, repository, request_id)
+    except I.InputReused as exc:
+        raise LessonError("request_reused", REUSED_MESSAGE, details={"request_id": request_id}) from exc
+    except LessonError as exc:
+        if request_id:
+            exc.details.setdefault("request_id", request_id)
+            exc.details.setdefault("input", input_state(repository, request_id))
+        raise
+
+
+def _opening_refused(repository: Any, intake: I.Intake, exc: LessonError) -> None:
+    """An opening that failed before its lesson row (§5.3, ``open``): a suggestion's lesson already open is settled,
+    naming that lesson's open turn; an outage stays pending; any other refusal is returned with its code."""
+
+    if exc.code == "lesson_exists":
+        existing = str(exc.details.get("lesson_id") or "")
+        with repository.connection() as connection:
+            opened = next((turn for turn in store.turns(connection, existing) if turn["action"] == "open"), None)
+        with repository.atomic():
+            intake.settle(repository.connection(), str(opened["id"]) if opened is not None else None)
+    elif exc.code not in _OPEN_STAYS_PENDING:
+        intake.refuse(repository, exc.code)
 
 
 def _open_lesson(vault: Any, repository: Any, *, entry: str, learning_object_ids: Sequence[str] = (),
@@ -975,7 +1144,7 @@ def _open_lesson(vault: Any, repository: Any, *, entry: str, learning_object_ids
                  origin: str = "learner_pick", origin_ref: str | None = None,
                  lesson_id: str | None = None, add_topics: Sequence[str] = (),
                  subject_id: str | None = None, preference_id: str | None = None,
-                 probe_episode_id: str | None = None) -> dict[str, Any]:
+                 probe_episode_id: str | None = None, intake: I.Intake | None = None) -> dict[str, Any]:
     """Open a lesson the learner started (TE1: an LO's or a Reader selection's "Teach me this"; TE1b: the
     Start of a router suggestion, ``origin = 'router'`` with the decision id and the lesson id its
     response recorded), build its brief from the ledger and run the teacher's first turn. A failure
@@ -1009,7 +1178,7 @@ def _open_lesson(vault: Any, repository: Any, *, entry: str, learning_object_ids
     if entry == "typed_goal":
         from learnloop.vault.loader import load_vault
 
-        lesson_id = f"les_{new_ulid().lower()}"
+        lesson_id = intake.lesson_id if intake is not None else f"les_{new_ulid().lower()}"
         try:
             typed = TP.plan_open(vault, repository, text=str(goal_text or ""), lesson_id=lesson_id,
                                  add_topics=add_topics, subject_id=subject_id,
@@ -1031,7 +1200,7 @@ def _open_lesson(vault: Any, repository: Any, *, entry: str, learning_object_ids
         how = {lo: "the lesson LearnLoop suggested and you started" for lo in los}
     titles = [vault.learning_objects[lo].title for lo in los]
     text = (goal_text or "").strip() or ", ".join(titles)
-    lesson_id = lesson_id or f"les_{new_ulid().lower()}"
+    lesson_id = lesson_id or (intake.lesson_id if intake is not None else f"les_{new_ulid().lower()}")
     constraints = {"max_lesson_cost_usd": vault.config.teacher.max_lesson_cost_usd,
                    "sources_tokens": vault.config.teacher.context.sources_tokens}
     from learnloop.teacher import diagnosed_sources as DS
@@ -1084,13 +1253,16 @@ def _open_lesson(vault: Any, repository: Any, *, entry: str, learning_object_ids
             "algorithm_version": vault.config.algorithms.algorithm_version, "opened_at": now})
         # Review 3, m3: a "learn this" request opens one lesson; the open turn names the one it consumed.
         consumed = DS.consumed_preference(follow_record) if follow_record else None
-        store.append_turn(connection, lesson_id=lesson_id, actor="code", action="open", validation="ok",
+        opened = store.append_turn(connection, lesson_id=lesson_id, actor="code", action="open", validation="ok",
                           refs={"selection": selected, **({"preference": consumed} if consumed else {}),
                                 **({"probe_episode": str(probe_episode_id)} if check_entry is not None else {})},
                           payload={"brief": brief, "book": book.as_dict(), "protection": protection,
                                    **({"sources_follow": follow_record} if follow_record else {}),
                                    **({"from_check": check_record} if check_record is not None else {})},
                           created_at=now)
+        if intake is not None:
+            # LS3 (§5.3): the opening is journaled with its lesson row and open turn.
+            intake.journaled(connection, str(opened["id"]))
     if typed is not None and typed.created:
         _record_goal_los(vault, repository, lesson_id, typed.created, clock=clock)
     state = load_state(repository, lesson_id)
@@ -1273,40 +1445,69 @@ def view_lesson(vault: Any, repository: Any, lesson_id: str, *, clock: Clock | N
 
 
 def take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, payload: Mapping[str, Any],
-              clients: Clients, clock: Clock | None = None, token: SL.StepToken | None = None) -> dict[str, Any]:
+              clients: Clients, clock: Clock | None = None, token: SL.StepToken | None = None,
+              request_id: str | None = None, based_on_seq: int | None = None,
+              replaces: str | None = None) -> dict[str, Any]:
     """One learner action on an open lesson (``reply``, ``answer_prediction``, ``answer_check``, ``stop``),
     or ``resume``: run the teacher's turn an outage interrupted (nothing new from the learner). ``close`` (no model
     call) works whatever ``teacher.enabled`` says (switching lessons off never strands an open lesson).
 
     LS2 (§7.2): every action, Close included, is a lesson step: it holds the vault's lesson lock exclusively, bounded by
     the admission wait (``lesson_busy``, nothing written, while another step runs), and reads the lesson's state, its
-    spend included, under it."""
+    spend included, under it.
+
+    LS3 (§5): with the client's ``request_id`` the input is written to the outbox under the lock before any work, bound
+    to its reference (``payload``'s ``check_ref``, ``probe_ref``, ``prediction_ref``) and its revision
+    (``based_on_seq``), and its terminal state is written in the transaction of the row it names. The same id again is
+    answered from that row once it is terminal (no work, no request); another input under it is ``request_reused``.
+    ``replaces``: the returned input these words are sent again for. The view carries ``input`` (what became of it)."""
 
     if action != "close":
         require_active(vault)
     if action not in LEARNER_ACTIONS and action not in TE2_LEARNER_ACTIONS:
         raise LessonError("validation_error", f"Unknown lesson action {action!r}.")
+    ref, words = I.split(action, payload)
+    identity = dict(hash_lesson_id=lesson_id, action=action, ref=ref, based_on_seq=based_on_seq, payload=words)
     try:
-        with _step(repository, kind="lesson.turn", lesson_id=lesson_id, token=token):
-            return _take_turn(vault, repository, lesson_id=lesson_id, action=action, payload=payload,
-                              clients=clients, clock=clock)
+        if request_id:
+            terminal = I.reused_or_terminal(repository, request_id=request_id, **identity)
+            if terminal is not None:
+                return _from_tombstone(vault, repository, terminal, locked=False)
+        with _step(repository, kind="lesson.turn", lesson_id=lesson_id, token=token, request_id=request_id):
+            intake = None
+            if request_id:
+                admitted = I.admit(repository, request_id=request_id, lesson_id=lesson_id, replaces=replaces,
+                                   clock=clock, **identity)
+                if not isinstance(admitted, I.Intake):
+                    return _from_tombstone(vault, repository, admitted, locked=True)
+                intake = admitted
+            result = _take_turn(vault, repository, lesson_id=lesson_id, action=action, payload=payload,
+                                clients=clients, clock=clock, intake=intake, based_on_seq=based_on_seq)
+            return _answered(result, repository, request_id)
+    except I.InputReused as exc:
+        raise LessonError("request_reused", REUSED_MESSAGE, details={"request_id": request_id}) from exc
     except LessonError as exc:
         if exc.code in ("lesson_busy", "lessons_unavailable"):
             exc.details.setdefault("lesson_id", lesson_id)
             exc.details.setdefault("retry", "repeat")
+        if request_id:
+            exc.details.setdefault("request_id", request_id)
+            exc.details.setdefault("input", input_state(repository, request_id))
         raise
 
 
 def _take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, payload: Mapping[str, Any],
-               clients: Clients, clock: Clock | None) -> dict[str, Any]:
-    """:func:`take_turn` under the lesson lock."""
+               clients: Clients, clock: Clock | None, intake: I.Intake | None = None,
+               based_on_seq: int | None = None) -> dict[str, Any]:
+    """:func:`take_turn` under the lesson lock (``intake``: the input's outbox handle, LS3)."""
 
     state = load_state(repository, lesson_id)
     if not state.closed and PR.reconcile_lock_failures(vault, repository, lesson_id, state.turns, clock=clock):
         # LS2 review fix: a probe stranded while the lock file could not be opened gets its refusal now.
         state = load_state(repository, lesson_id)
+    state.intake = intake
     if state.closed:
-        return view(vault, repository, lesson_id)
+        return _closed_input(vault, repository, state, action)
     # Today's "Close it" (§11.8) lists every open lesson once TE2 serves, a TE1 lesson left open before the upgrade
     # too, so it closes any of them (Codex review, §11.8 row); the probe actions are a TE2 lesson's only.
     te2_ok = True if action == "close" else _te2_now(vault, state)
@@ -1315,7 +1516,7 @@ def _take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, payl
     if (T2.lesson_te2(state) and action in ("reply", "answer_prediction", "answer_check")
             and PR.open_probe(state.turns) is not None):
         # §9.1 cold_attempt: while the probe is open, the teacher is silent and nothing else is asked.
-        raise LessonError("probe_open", "Submit your answer to the quick question to continue the lesson.")
+        _refuse(repository, state, "probe_open", I.RETURNED_WORDS["probe_open"])
     try:
         with _lesson_spend(vault, repository, state, clock=clock):
             # Before any model call of this action (the teacher's, the grader's, and a recovered turn's
@@ -1339,7 +1540,7 @@ def _take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, payl
                 _budget_notice(state, outcome)
                 return view(vault, repository, lesson_id, outcome=outcome)
             if state.closed:
-                return view(vault, repository, lesson_id)
+                return _closed_input(vault, repository, state, action)
             if changed or (recovered is not None and protection_changed(vault, repository, state)):
                 outcome = _Outcome()
                 _end_for_protection(vault, repository, state, clock=clock, outcome=outcome)
@@ -1350,7 +1551,11 @@ def _take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, payl
 
                 vault = load_vault(vault.root)
                 state.turns = load_state(repository, lesson_id).turns
-            result = _learner_action(vault, repository, state, action, payload, clients=clients, clock=clock)
+            try:
+                result = _learner_action(vault, repository, state, action, payload, clients=clients, clock=clock,
+                                         based_on_seq=based_on_seq)
+            except _Settled:
+                return view(vault, repository, lesson_id)
             if finished_topic:
                 result["vault_changed"] = True
             return result
@@ -1358,6 +1563,26 @@ def _take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, payl
         exc.details.setdefault("lesson_id", lesson_id)
         exc.details.setdefault("retry", retry_kind(repository, lesson_id))
         raise
+
+
+def _reloaded(repository: Any, state: LessonState) -> LessonState:
+    """The lesson read again from the ledger, keeping this action's input handle (LS3). The spend gate is not carried,
+    as before (refactor ledger: a budget refusal after such a reload is not read as the budget's)."""
+
+    fresh = load_state(repository, state.lesson_id)
+    fresh.intake = state.intake
+    return fresh
+
+
+def _named_offer(turns: Sequence[Mapping[str, Any]], text: str) -> tuple[str, Mapping[str, Any]] | None:
+    """A typed command (*Library t7*, *Add t7*, *Skip t7*) and the topic offer it names, whatever the offer's status (the
+    writer's own rule, ``topics.offer_decision``, finds only offers that can be decided)."""
+
+    words = text.casefold().split()
+    if len(words) != 2 or words[0] not in ("library", "add", "skip"):
+        return None
+    return next(((words[0], entry) for entry in turns
+                 if entry["action"] == "topic_offer" and words[1] == f"t{entry['seq']}"), None)
 
 
 def awaiting_teacher(state: LessonState) -> bool:
@@ -1383,17 +1608,20 @@ def retry_kind(repository: Any, lesson_id: str) -> str:
 
 
 def _learner_action(vault: Any, repository: Any, state: LessonState, action: str, payload: Mapping[str, Any], *,
-                    clients: Clients, clock: Clock | None) -> dict[str, Any]:
+                    clients: Clients, clock: Clock | None, based_on_seq: int | None = None) -> dict[str, Any]:
     if action == "resume":
         pending = _pending_call(state)
         if pending is None:
+            # LS3 (§5.3): nothing waits: done, naming the lesson's last row.
+            with repository.atomic():
+                _acknowledge(repository, state, state.turns[-1] if state.turns else None, I.DONE)
             return view(vault, repository, state.lesson_id)
         return _teach(vault, repository, state, clients=clients, client=clients.teacher(),
                       help_reply=pending.help_reply, clock=clock, closing=pending.closing,
                       followup=pending.followup, results=pending.results)
     if action == "close":
         # TE2 (§11.8): Today's "Close it": the lesson closes as learner_stop, its delayed checks committed, with no
-        # teacher call (no recap).
+        # teacher call (no recap). LS3: its input is done in the close's own transaction (``_close``).
         _append(repository, state, actor="learner", action="learner_stop", payload={"from": "continue_card"},
                 clock=clock)
         outcome = _Outcome()
@@ -1403,39 +1631,59 @@ def _learner_action(vault: Any, repository: Any, state: LessonState, action: str
         return _answer_probe(vault, repository, state, payload, clients=clients, clock=clock)
     if action == "teach_anyway":
         probe = PR.unanswered(state.turns)
-        if probe is None or probe.status == "served":
-            raise LessonError("validation_error", "There is no question being prepared.")
-        PR.retire(vault, repository, state.lesson, state.turns, probe, reason="teach_anyway", clock=clock)
-        state = load_state(repository, state.lesson_id)
+        named = payload.get("probe_ref")
+        if probe is None or probe.status == "served" or (named and str(named) != probe.ref):
+            if state.intake is None and not named:
+                raise LessonError("validation_error", "There is no question being prepared.")
+            _refuse(repository, state, "stale_probe", I.RETURNED_WORDS["stale_probe"])
+        PR.retire(vault, repository, state.lesson, state.turns, probe, reason="teach_anyway", clock=clock,
+                  on_retired=lambda connection, row_id: _acknowledge(repository, state, {"id": row_id}, I.DONE))
+        state = _reloaded(repository, state)
         return _teach(vault, repository, state, clients=clients, client=clients.teacher(), help_reply=False,
                       clock=clock)
     if action == "stop":
-        _append(repository, state, actor="learner", action="learner_stop", payload={}, clock=clock)
+        with repository.atomic():
+            _acknowledge(repository, state, _append(repository, state, actor="learner", action="learner_stop",
+                                                    payload={}, clock=clock))
         client = clients.teacher()
         return _teach(vault, repository, state, clients=clients, client=client, help_reply=False, clock=clock,
                       closing="learner_stop")
     if action == "reply":
         text = str(payload.get("text") or "").strip()
         if not text:
-            raise LessonError("validation_error", "Write something first.")
+            _refuse(repository, state, "empty", I.RETURNED_WORDS["empty"], code="validation_error")
+        if _newer_output(state, based_on_seq):
+            # §5.2: newer output exists past the revision the learner wrote against: they read it first.
+            _refuse(repository, state, "stale_revision", I.RETURNED_WORDS["stale_revision"])
+        named = _named_offer(state.turns, text)
+        if named is not None and state.intake is not None and named[1]["payload"].get("status") != "pending":
+            # §5.2: a command naming an offer that cannot be decided (the library matched it, or it was unavailable).
+            _refuse(repository, state, "stale_offer", I.RETURNED_WORDS["stale_offer"])
         decision = TP.offer_decision(state.turns, text)
         if decision is not None:
             verb, offer = decision
             return _topic_decision(vault, repository, state, verb, offer, clients=clients, clock=clock, command=text)
         help_request = state.open_check is not None
-        _append(repository, state, actor="learner", action="learner_reply", payload={"text": text, "help": help_request},
-                clock=clock)
+        with repository.atomic():
+            _acknowledge(repository, state, _append(repository, state, actor="learner", action="learner_reply",
+                                                    payload={"text": text, "help": help_request}, clock=clock))
         if help_request:
             _record_help(repository, state, text, clock=clock)
         client = clients.teacher()
         return _teach(vault, repository, state, clients=clients, client=client, help_reply=help_request, clock=clock)
     if action == "answer_prediction":
-        if state.open_prediction is None:
-            raise LessonError("validation_error", "There is no open prediction.")
-        _append(repository, state, actor="learner", action="prediction_answer",
+        named = payload.get("prediction_ref")
+        if state.open_prediction is None or (named and str(named) != state.open_prediction_ref):
+            if state.intake is None and state.open_prediction is None:
+                raise LessonError("validation_error", "There is no open prediction.")
+            # §5.2: an answer typed against one prediction never attaches to another opened since.
+            _refuse(repository, state, "stale_prediction", I.RETURNED_WORDS["stale_prediction"])
+        with repository.atomic():
+            _acknowledge(repository, state, _append(
+                repository, state, actor="learner", action="prediction_answer",
                 payload={"answer": str(payload.get("answer") or ""), "node": state.open_prediction.get("node")},
-                clock=clock)
-        state.open_prediction = None
+                clock=clock))
+        state.open_prediction, state.open_prediction_ref = None, None
         client = clients.teacher()
         return _teach(vault, repository, state, clients=clients, client=client, help_reply=False, clock=clock)
     # answer_check
@@ -1448,12 +1696,13 @@ def _topic_decision(vault: Any, repository: Any, state: LessonState, verb: str, 
 
     refs = {"offer": offer["id"]}
     data = offer["payload"]
-    def settled(current: LessonState) -> bool:
-        return any(row["action"] in ("topic_requested", "topic_declined", "topic_refused") and
-                   row["refs"].get("offer") == offer["id"] for row in current.turns)
+    def settled(current: LessonState) -> Mapping[str, Any] | None:
+        return next((row for row in current.turns if row["action"] in ("topic_requested", "topic_declined",
+                                                                         "topic_refused")
+                     and row["refs"].get("offer") == offer["id"]), None)
 
-    if settled(state):
-        return view(vault, repository, state.lesson_id)
+    if settled(state) is not None:
+        return _offer_settled(vault, repository, state, verb, settled(state))
     if verb == "library":
         lookup = ActionRequestV1(action="find_sources", query=data["phrase"], intent="explain")
         result = _read_action(vault, repository, state, lookup, model=state.lesson.get("model"))
@@ -1461,9 +1710,9 @@ def _topic_decision(vault: Any, repository: Any, state: LessonState, verb: str, 
             # The learner pressed a command, not words of their own: the exact command and the offer it names
             # are journaled as an action. The query is the teacher's offered phrase (code data), never cited as the
             # learner's text (``LEARNER_TEXT_ACTIONS`` leaves this action out).
-            _append(repository, state, actor="learner", action=LIBRARY_LOOKUP, refs=refs,
-                    payload={"command": command, "query": data["phrase"], "help": bool(state.open_check)},
-                    clock=clock)
+            _acknowledge(repository, state, _append(
+                repository, state, actor="learner", action=LIBRARY_LOOKUP, refs=refs,
+                payload={"command": command, "query": data["phrase"], "help": bool(state.open_check)}, clock=clock))
             if state.open_check:
                 _record_help(repository, state, command, clock=clock)
             entry = _append(repository, state, actor="code", action="find_sources", refs=refs,
@@ -1482,20 +1731,47 @@ def _topic_decision(vault: Any, repository: Any, state: LessonState, verb: str, 
             raise LessonError("plan_unavailable", "LearnLoop could not check the current topics. Try again.")
     with repository.atomic():
         current = load_state(repository, state.lesson_id)
-        if current.closed or settled(current):
+        # Under the lesson lock nothing else decides the offer or closes the lesson meanwhile (LS2); were it to,
+        # the input is settled or refused below, outside this transaction.
+        late = current.closed or settled(current) is not None
+        if not late and verb == "add" and checked != data:
+            # LS3: the command was consumed (the resolution changed): journaled, naming the refusal.
+            _acknowledge(repository, state, _append(
+                repository, current, actor="code", action="topic_refused", refs=refs,
+                payload={"reason": checked.get("reason") or checked["status"],
+                         "message": TP.TOO_LARGE_LINE if checked.get("reason") == "too_large" else
+                         "The topic resolution changed. Ask the teacher to check the topic again."}, clock=clock))
             return view(vault, repository, state.lesson_id)
-        if verb == "add" and checked != data:
-            _append(repository, current, actor="code", action="topic_refused", refs=refs,
-                    payload={"reason": checked.get("reason") or checked["status"],
-                             "message": TP.TOO_LARGE_LINE if checked.get("reason") == "too_large" else
-                             "The topic resolution changed. Ask the teacher to check the topic again."}, clock=clock)
-            return view(vault, repository, state.lesson_id)
-        _append(repository, current, actor="learner", action="topic_declined" if verb == "skip" else "topic_requested",
-                refs=refs, payload={"phrase": data["phrase"]}, clock=clock)
+        if not late:
+            _acknowledge(repository, state, _append(
+                repository, current, actor="learner", action="topic_declined" if verb == "skip" else "topic_requested",
+                refs=refs, payload={"phrase": data["phrase"]}, clock=clock))
+    if late:
+        current = load_state(repository, state.lesson_id)
+        current.intake = state.intake
+        if current.closed:
+            return _closed_input(vault, repository, current, "reply")
+        return _offer_settled(vault, repository, current, verb, settled(current))
     outcome = _Outcome()
     if verb == "add":
         outcome.vault_changed = _finish_topic_requests(vault, repository, current, clock=clock, recheck=False)
     return view(load_vault(vault.root) if outcome.vault_changed else vault, repository, state.lesson_id, outcome=outcome)
+
+
+def _offer_settled(vault: Any, repository: Any, state: LessonState, verb: str,
+                   decision: Mapping[str, Any]) -> dict[str, Any]:
+    """The offer a command names is already decided (§5.3): the same decision (an Add already requested or consumed, a
+    Skip already declined; a Library lookup on any decided offer) is ``settled`` naming that row; another decision (Add
+    after Skip, Skip after Add) is ``returned`` ``stale_offer``. Without a request id the lesson as it stands."""
+
+    if state.intake is None:
+        return view(vault, repository, state.lesson_id)
+    same = verb == "library" or (verb == "skip") == (decision["action"] == "topic_declined")
+    if not same:
+        _refuse(repository, state, "stale_offer", I.RETURNED_WORDS["stale_offer"])
+    with repository.atomic():
+        _acknowledge(repository, state, decision, I.SETTLED)
+    return view(vault, repository, state.lesson_id)
 
 
 def _published(vault: Any, state: LessonState, offer: Mapping[str, Any]) -> bool:
@@ -1586,13 +1862,14 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
     from learnloop.vault.loader import load_vault
 
     open_check = state.open_check
-    if open_check is None:
-        raise LessonError("validation_error", "Reopen the lesson and answer the question it shows.")
-    if payload.get("check_ref") and str(payload["check_ref"]) != str(open_check["check_ref"]):
-        raise LessonError("stale_check", "This question closed. Reopen the lesson to see what’s next.")
     answer = str(payload.get("answer") or "").strip()
+    named = payload.get("check_ref")
+    if open_check is None or (named and str(named) != str(open_check["check_ref"])):
+        if state.intake is None and open_check is None:
+            raise LessonError("validation_error", "Reopen the lesson and answer the question it shows.")
+        _answered_already(repository, state, "check_answer", "check_ref", named, answer, "stale_check")
     if not answer:
-        raise LessonError("validation_error", "Write an answer first.")
+        _refuse(repository, state, "empty", "Write an answer first.", code="validation_error")
     tap = payload.get("tap")
     tap = int(tap) if tap is not None and int(tap) in (1, 2, 3, 4, 5) else None
     thinking = str(payload.get("thinking") or "").strip() or None
@@ -1612,7 +1889,8 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
     # graded.
     attempt_id = _bound_attempt(repository, state, "check_answer", "check_ref", open_check["check_ref"], answer)
     _save_submission(repository, state, open_check["check_ref"],
-                     {"attempt_id": attempt_id, "answer": answer, "thinking": thinking, "tap": tap})
+                     {"attempt_id": attempt_id, "answer": answer, "thinking": thinking, "tap": tap,
+                      **_submitted_by(state)})
     # The blind grader sees the answer only: never the thinking note, the lesson or the learner's history.
     grading_client = clients.grading()
     try:
@@ -1653,10 +1931,12 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
         as_of = utc_now_iso(clock)
         recorded = _answer_turn(current.turns, "check_answer", "check_ref", open_check["check_ref"], answer)
         if recorded is None or str((recorded.get("refs") or {}).get("attempt") or "") != attempt_id:
-            _append(repository, state, actor="learner", action="check_answer",
-                    refs={"item": item.id, "attempt": attempt_id},
-                    payload={"check_ref": open_check["check_ref"], "answer": answer, "thinking": thinking, "tap": tap},
-                    clock=clock)
+            recorded = _append(repository, state, actor="learner", action="check_answer",
+                               refs={"item": item.id, "attempt": attempt_id},
+                               payload={"check_ref": open_check["check_ref"], "answer": answer, "thinking": thinking,
+                                        "tap": tap}, clock=clock)
+        # LS3 (§5.3): the answer row, in the grade's transaction.
+        _acknowledge(repository, state, recorded)
         reference = None
         if retained is not None:
             # The node closed before this answer: its reference reads the draw committed when it closed (none for a
@@ -1708,24 +1988,27 @@ def _answer_probe(vault: Any, repository: Any, state: LessonState, payload: Mapp
     ``diagnostic_probe`` attempt with the attempt id its forecast is bound to; then the teacher reads the result."""
 
     probe = PR.open_probe(state.turns)
-    if probe is None:
-        raise LessonError("validation_error", "There is no open question.")
-    if payload.get("probe_ref") and str(payload["probe_ref"]) != probe.ref:
-        raise LessonError("stale_probe", "That question is no longer open.")
     answer = str(payload.get("answer") or "").strip()
+    named = payload.get("probe_ref")
+    if probe is None or (named and str(named) != probe.ref):
+        if state.intake is None and probe is None:
+            raise LessonError("validation_error", "There is no open question.")
+        _answered_already(repository, state, PR.ANSWER, "probe_ref", named, answer, "stale_probe")
     if not answer:
-        raise LessonError("validation_error", "Write an answer first (what you can is fine).")
+        _refuse(repository, state, "empty", "Write an answer first (what you can is fine).", code="validation_error")
     tap = payload.get("tap")
     tap = int(tap) if tap is not None and int(tap) in (1, 2, 3, 4, 5) else None
     # Saved before the grader is called (the reopened lesson shows it); the grade is saved under the
     # answer's identity (``CK.grade_answer``), so a crash before the write costs no second grade of the same text.
-    _save_submission(repository, state, probe.ref, {"attempt_id": probe.attempt_id, "answer": answer, "tap": tap})
+    _save_submission(repository, state, probe.ref, {"attempt_id": probe.attempt_id, "answer": answer, "tap": tap,
+                                                    **_submitted_by(state)})
     try:
         # The learner's answer turn commits with the grade, inside ``record_answer``'s one transaction: a grade that
-        # fails leaves no turn, and the retry records one.
+        # fails leaves no turn, and the retry records one. LS3: the input is journaled there, naming that turn.
         PR.record_answer(vault, repository, state.lesson, probe, answer=answer, tap=tap,
                          grading_client=clients.grading(), grading_source=clients.grading_source, clock=clock,
-                         taught=_taught(state), account=_display_account(vault, repository, state, clock=clock))
+                         taught=_taught(state), account=_display_account(vault, repository, state, clock=clock),
+                         on_answer=lambda _connection, row_id: _acknowledge(repository, state, {"id": row_id}))
     except PR.StaleProbe as exc:
         raise LessonError("stale_probe", str(exc)) from exc
     except LessonError:
@@ -1739,8 +2022,36 @@ def _answer_probe(vault: Any, repository: Any, state: LessonState, payload: Mapp
     _drop_submission(repository, state, probe.ref)
     # No weight-state refresh: the DERIVED weight tables describe the ledgers through the latest answered lesson
     # check (TE1 as built), and a probe is no check; the next check's refresh and every rebuild read it as of then.
-    state = load_state(repository, state.lesson_id)
+    state = _reloaded(repository, state)
     return _teach(vault, repository, state, clients=clients, client=clients.teacher(), help_reply=False, clock=clock)
+
+
+def _submitted_by(state: LessonState) -> dict[str, str]:
+    """LS3 (§13.5): a saved, ungraded answer names the request that saved it, so the close that keeps it unassessed
+    journals that request (§5.3, ``close``)."""
+
+    return {"request_id": state.intake.request_id} if state.intake is not None else {}
+
+
+def _answered_already(repository: Any, state: LessonState, action: str, key: str, ref: Any, answer: str,
+                      stale: str) -> None:
+    """A check or probe answer that names a question no longer open (§5.3): ``settled`` when that question was answered
+    with exactly this text (its answer row, under its attempt), ``returned`` ``stale`` otherwise; raised either way
+    (settled: :class:`_Settled`)."""
+
+    recorded = _answer_turn(state.turns, action, key, str(ref), answer) if ref and answer else None
+    graded = recorded is not None and any(
+        turn["action"] in ("check_result", PR.RESULT) and str((turn.get("payload") or {}).get(key)) == str(ref)
+        for turn in state.turns)
+    if state.intake is not None and graded:
+        with repository.atomic():
+            _acknowledge(repository, state, recorded, I.SETTLED)
+        raise _Settled()
+    _refuse(repository, state, stale, I.RETURNED_WORDS[stale])
+
+
+class _Settled(Exception):
+    """The input was settled (the lesson already holds it): the action answers with the lesson as it stands."""
 
 
 def _latest_forecast(state: LessonState, kind: str, ref: str) -> dict[str, Any] | None:
@@ -2278,6 +2589,9 @@ def _call_teacher(vault: Any, repository: Any, state: LessonState, client: Any, 
                                                 "\n".join(text for _name, text in displayed), clock=clock)
         entry = _append(repository, state, actor="teacher", action="teacher_turn", validation="ok",
                         payload=payload, clock=clock)
+        if state.intake is not None and state.intake.action == "resume":
+            # LS3 (§5.3): a Continue is done with the accepted turn it produced, in that turn's transaction.
+            _acknowledge(repository, state, entry, I.DONE)
     repository.discard_model_checkpoint(checkpoint.key)
     if deliver:
         delivered = set(deliver)
@@ -2966,10 +3280,11 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
         store.insert_receipt(connection, lesson_id=state.lesson_id, version=RECEIPT_VERSION, close_reason=reason,
                              receipt=receipt, created_at=now)
         store.close_lesson(connection, state.lesson_id, reason=reason, closed_at=now)
-        _append(repository, state, actor="code", action="close",
-                refs=_effect_refs(turn_entry, effect,
-                                  {"commitments": [c["commitment_id"] for c in delayed_checks if c.get("commitment_id")]}),
-                payload={"reason": reason, "recap": recap, "delayed_checks": delayed_checks}, clock=clock)
+        closed = _append(repository, state, actor="code", action="close",
+                         refs=_effect_refs(turn_entry, effect, {"commitments": [
+                             c["commitment_id"] for c in delayed_checks if c.get("commitment_id")]}),
+                         payload={"reason": reason, "recap": recap, "delayed_checks": delayed_checks}, clock=clock)
+        _inputs_at_close(repository, state, closed, clock=clock)
     for ref in kept_answers:
         _drop_submission(repository, state, ref)
     state.lesson["closed_at"], state.lesson["close_reason"] = now, reason
@@ -2977,15 +3292,34 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
                           "delayed_checks": [c for c in delayed_checks if c.get("commitment_id")]})
 
 
+def _inputs_at_close(repository: Any, state: LessonState, closed: Mapping[str, Any], *, clock: Clock | None) -> None:
+    """LS3 (§5.3, ``close``), in the close's transaction: a Close's (or a Continue's) own input is ``done`` naming the
+    close row; every other pending input of the lesson is ``returned`` ``lesson_closed``, its words kept (the saved
+    answer's request was journaled just before, with its unassessed row)."""
+
+    from learnloop.db.stores import lesson_inputs as inputs
+
+    connection = repository.connection()
+    if state.intake is not None and state.intake.resolved is None and state.intake.action in ("close", "resume"):
+        _acknowledge(repository, state, closed, I.DONE)
+    if not inputs.tables_present(connection):
+        return
+    for row in inputs.pending_of_lesson(connection, state.lesson_id):
+        I.resolve_other(connection, row["request_id"], I.RETURNED, None, disposition="lesson_closed", clock=clock)
+        if state.intake is not None and row["request_id"] == state.intake.request_id:
+            state.intake.resolved = I.RETURNED
+
+
 def _reread_ledger(repository: Any, state: LessonState) -> None:
     """Refresh every part of ``state`` that is rebuilt from the ledger (the lesson row, brief and book, turns, checks,
     plans, partial receipts, the open check and prediction, forecasts, what landed or waits) from the ledger as it
     stands now, on the caller's connection (inside its transaction, the caller's own writes included). Only the spend
-    gate is this action's alone, and kept: every other field mirrors rows this or another process wrote."""
+    gate and the input's outbox handle are this action's alone, and kept: every other field mirrors rows this or another
+    process wrote."""
 
     fresh = load_state(repository, state.lesson_id)
     for name in (f.name for f in dataclass_fields(LessonState)):
-        if name != "gate":
+        if name not in ("gate", "intake"):
             setattr(state, name, getattr(fresh, name))
 
 
@@ -3597,8 +3931,10 @@ def view(vault: Any, repository: Any, lesson_id: str, *, outcome: _Outcome | Non
             "form": state.open_check["check"]["form"], "choices": state.open_check["check"].get("choices") or [],
             # An answer submitted before an interruption, shown back so Submit grades the same text.
             "submitted": _shown_submission(repository, state, str(state.open_check["check_ref"]))}),
+        # LS3 (§5.2): the prediction's own turn, which an answer names (``prediction_ref``).
         "open_prediction": state.open_prediction and screen.entry(
-            {k: state.open_prediction.get(k) for k in ("node", "prompt", "choices")}),
+            {**{k: state.open_prediction.get(k) for k in ("node", "prompt", "choices")},
+             "prediction_ref": state.open_prediction_ref}),
         "quick_check": {"learning_object_ids": (state.brief.get("goal") or {}).get("learning_object_ids") or []},
         "inspector": {"doctrine": state.lesson.get("doctrine_version"), "route": state.lesson.get("route"),
                       "model": state.lesson.get("model"), "forecasts": sorted(state.forecasts)},
@@ -3617,6 +3953,10 @@ def view(vault: Any, repository: Any, lesson_id: str, *, outcome: _Outcome | Non
         out["activity_log"] = True
     if T2.lesson_te2(state):
         _view_te2(vault, repository, state, out, clock=clock, writes=writes)
+    # LS3 (§5.2): the lesson's last row this view shows, which a reply is based on (``based_on_seq``). With the lock
+    # (``writes``) no other process appends meanwhile, so the rows this view wrote (a quick question's serve) count.
+    out["revision"] = (_revision(repository, lesson_id) if writes
+                       else max((int(turn["seq"]) for turn in state.turns), default=0))
     return out
 
 

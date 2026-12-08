@@ -392,6 +392,7 @@ import type {
   AdjudicationScoreboardDto,
   LessonActivityIntervalDto,
   LessonGoalJobDto,
+  LessonPendingInputsDto,
   LessonTurnInput,
   LessonViewDto,
   OpenLessonDto,
@@ -1737,6 +1738,12 @@ export const api = {
   // lessonGoalJob through the one poller; the request id is the client's, so a repeat never resolves twice.
   lessonGoal: (input: { text: string; requestId: string }) => call<LessonGoalJobDto>("lesson_goal", { input }),
   lessonGoalJob: (input: { requestId: string }) => call<LessonGoalJobDto>("lesson_goal_job", { input }),
+  // Lessons LS3: the lesson outbox's inputs whose words are still the learner's (one lesson's, or the vault's), and the
+  // learner's discard of one (model-free).
+  lessonPendingInputs: (input: { lessonId?: string; requestIds?: string[] }) =>
+    call<LessonPendingInputsDto>("lesson_pending_inputs", { input }),
+  lessonInputRelease: (input: { requestId: string }) =>
+    call<{ requestId: string; released: boolean; state: string | null }>("lesson_input_release", { input }),
   lessonOpenLessons: () => call<{ lessons: OpenLessonDto[] }>("lesson_open_lessons", { input: {} }),
   // Reader workbench RD9a: the lessons a lesson window's tab and the path view name (no model call).
   lessonList: (input: { lessonIds?: string[]; learningObjectIds?: string[] }) =>

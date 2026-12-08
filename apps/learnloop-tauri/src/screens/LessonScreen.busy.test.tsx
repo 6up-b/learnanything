@@ -14,7 +14,8 @@ import { lessonRecovery } from "./lessonRecovery";
 
 const { api } = vi.hoisted(() => ({
   api: { lessonTurn: vi.fn(), lessonView: vi.fn(), lessonActivity: vi.fn(), readerLogActivity: vi.fn(),
-         readerFigurePredict: vi.fn(), readerFigureRevise: vi.fn(), figureRequest: vi.fn() }
+         readerFigurePredict: vi.fn(), readerFigureRevise: vi.fn(), figureRequest: vi.fn(),
+         lessonPendingInputs: vi.fn(), lessonInputRelease: vi.fn() }
 }));
 vi.mock("../api/client", () => ({ api }));
 vi.mock("../render/MarkdownMath", () => ({ MarkdownMath: ({ value }: { value: string }) => <span>{value}</span> }));
@@ -81,7 +82,7 @@ it("a reply refused because the lesson was busy is kept as not sent, beside a ne
   api.lessonTurn.mockResolvedValueOnce(lesson({ feed: [...lesson().feed,
     { kind: "learner", text: "Why does it scale?", checkRef: null }, { kind: "message", text: "Because…", choices: [] }] }));
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-send-again")); });
-  expect(api.lessonTurn).toHaveBeenLastCalledWith({ action: "reply", lessonId: "les1", text: "Why does it scale?" });
+  expect(api.lessonTurn).toHaveBeenLastCalledWith(expect.objectContaining({ action: "reply", lessonId: "les1", text: "Why does it scale?" }));
   expect(screen.queryByTestId("lesson-unsent")).toBeNull();
   expect(replyBox().value).toBe("And what about rotations?");
 });
@@ -112,13 +113,18 @@ it("words refused after the view was left are kept, and shown when the lesson is
   expect(screen.getByTestId("lesson-unsent-text").textContent).toBe("Why does it scale?");
 });
 
-it("a later read showing another window's learner entry does not count the refused words as recorded", async () => {
+it("words refused before anything was written are never counted recorded, whatever a later read shows", async () => {
   await resumed();
   api.lessonTurn.mockRejectedValueOnce(BUSY);
   fireEvent.change(replyBox(), { target: { value: "Why does it scale?" } });
   await act(async () => { fireEvent.click(screen.getByText("Send")); });
-  lessonRecovery.observe(lesson({ awaitingTeacher: true, feed: [...lesson().feed,
-    { kind: "learner", text: "Something another window sent.", checkRef: null }] }), lessonRecovery.ticket());
+  // LS3: only the outbox's word on their own id could resolve them, and nothing of them reached it.
+  const words = lessonRecovery.get("les1");
+  expect(words?.input.requestId).toBeTruthy();
+  api.lessonView.mockResolvedValueOnce(lesson({ awaitingTeacher: true, feed: [...lesson().feed,
+    { kind: "learner", text: "Something another window sent.", checkRef: null }] }));
+  lessonRecovery.reconcile("les1", [{ requestId: "req_another_window", lessonId: "les1", state: "journaled",
+                                      disposition: null, resultTurnId: "lt_x" }], lessonRecovery.ticket());
   expect(lessonRecovery.get("les1")?.state).toBe("not_sent");
 });
 
@@ -141,7 +147,8 @@ it("a prediction refused because the lesson was busy is kept as not sent", async
   await act(async () => { fireEvent.click(screen.getByText("Say it")); });
   expect(screen.getByTestId("lesson-unsent").getAttribute("data-state")).toBe("not_sent");
   expect(screen.getByTestId("lesson-unsent-text").textContent).toBe("It doubles.");
-  expect(lessonRecovery.get("les1")?.input).toEqual({ action: "answer_prediction", lessonId: "les1", answer: "It doubles." });
+  expect(lessonRecovery.get("les1")?.input).toEqual({ action: "answer_prediction", lessonId: "les1", answer: "It doubles.",
+                                                     requestId: expect.stringMatching(/^req_/) });
 });
 
 it("a check answer refused because the lesson was busy is kept as not sent", async () => {

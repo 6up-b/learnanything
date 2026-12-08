@@ -1430,6 +1430,9 @@ sidecar_passthrough!(lesson_activity, "lesson.activity");
 // resolution answers at once with a polled job (off the sidecar's serial loop), read with lesson.goal_job.
 sidecar_passthrough!(lesson_goal, "lesson.goal");
 sidecar_passthrough!(lesson_goal_job, "lesson.goal_job");
+// Lessons LS3: the lesson outbox's inputs whose words are still the learner's, and their discard (model-free).
+sidecar_passthrough!(lesson_pending_inputs, "lesson.pending_inputs");
+sidecar_passthrough!(lesson_input_release, "lesson.input_release");
 sidecar_passthrough!(lesson_open_lessons, "lesson.open_lessons");
 // Reader workbench RD9a: the lessons a lesson window's tab and the path view name (no model call; desktop only).
 sidecar_passthrough!(lesson_list, "lesson.list");

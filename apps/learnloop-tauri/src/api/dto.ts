@@ -10488,6 +10488,46 @@ export interface LessonTurnInput {
   preferenceId?: string;
   /** A lesson opened from a diagnostic check names its episode, so the brief carries what the check found. */
   probeEpisodeId?: string;
+  /** Lessons LS3 (spec_lesson_steps_background_v1 §5): this input's id, minted before it is sent and reused on every
+   *  resend of the same input; the lesson outbox answers a retry exactly from it. */
+  requestId?: string;
+  /** LS3: the prediction an answer is written for (the turn that posed it), so it never attaches to another. */
+  predictionRef?: string;
+  /** LS3: the lesson's last row the screen showed when a reply was written (`revision`); newer output returns it. */
+  basedOnSeq?: number;
+  /** LS3: the returned input these words are sent again for (its words are let go once these are recorded). */
+  replaces?: string;
+}
+
+/** Lessons LS3: what became of an input in the lesson outbox. `state` null: the outbox never received it. */
+export interface LessonInputDto {
+  requestId: string;
+  lessonId: string | null;
+  state: "pending" | "journaled" | "done" | "settled" | "returned" | null;
+  /** Why a returned input could not be used (`stale_revision`, `stale_check`, `lesson_closed`, …). */
+  disposition: string | null;
+  resultTurnId: string | null;
+}
+
+/** Lessons LS3: an input whose words are still the learner's to act on (pending, or returned with its words). */
+export interface LessonPendingInputDto extends LessonInputDto {
+  action: LessonTurnInput["action"];
+  ref: Record<string, unknown>;
+  basedOnSeq: number | null;
+  replaces: string | null;
+  payload: { text?: string; answer?: string; thinking?: string; tap?: number; goalText?: string } | null;
+  createdAt: string;
+  /** False for an opening that never reached its lesson row. */
+  lessonExists: boolean;
+  /** A lesson step is working on it now. */
+  running: boolean;
+}
+
+export interface LessonPendingInputsDto {
+  version?: number;
+  inputs: LessonPendingInputDto[];
+  /** The state of each request id asked about, in order. */
+  known: LessonInputDto[];
 }
 
 // ── Teacher TE1b: the router's lesson suggestion card in Today (spec_teacher_v1 §15.1, §19) ──
@@ -10575,7 +10615,8 @@ export interface LessonViewDto {
   openCheck: { checkRef: string; question: string; form: "choices" | "free"; choices: string[];
                /** An answer submitted before an interruption (saved, not graded yet): shown back in its fields. */
                submitted?: LessonSubmittedAnswerDto | null } | null;
-  openPrediction: { node: string; prompt: string; choices: string[] } | null;
+  /** `predictionRef` (LS3): the turn that posed it, which an answer names. */
+  openPrediction: { node: string; prompt: string; choices: string[]; predictionRef?: string | null } | null;
   quickCheck: { learningObjectIds: string[] };
   /** Forecasts, receipts and routes: the inspector overlay only. */
   inspector: { doctrine: string | null; route: string | null; model: string | null; forecasts: string[] };
@@ -10599,6 +10640,10 @@ export interface LessonViewDto {
   medium?: "notebook";
   /** The lesson's notebook, relative to the vault, with `medium`. */
   notebookPath?: string;
+  /** LS3: the lesson's last row this view shows; a reply sends it as `basedOnSeq`. */
+  revision?: number;
+  /** LS3: what became of the step's own input (a step's answer only). */
+  input?: LessonInputDto;
 }
 
 /** Teacher TE2 (spec_teacher_v1 §11.3, §19): a lesson's quick question. Never its answer. */

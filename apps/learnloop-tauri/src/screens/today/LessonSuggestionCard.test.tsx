@@ -132,9 +132,9 @@ it("the lesson screen opens a suggested lesson with its origin, the decision and
                                   suggestion: { decisionId: "dec1", lessonId: "les_1" } }}
                          onClose={vi.fn()} onError={vi.fn()} />);
   });
-  expect(api.lessonTurn).toHaveBeenCalledWith({
+  expect(api.lessonTurn).toHaveBeenCalledWith(expect.objectContaining({
     action: "open", entry: "learning_object", learningObjectIds: ["lo_eigen"], origin: "router_suggestion",
-    suggestionDecisionId: "dec1", lessonId: "les_1" });
+    suggestionDecisionId: "dec1", lessonId: "les_1" }));
 });
 
 // Landing ruling R2 (codex verify F8): a Start whose lesson never opened offers "Open the lesson" and "Not right now";

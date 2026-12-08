@@ -62,7 +62,7 @@ it("with lessons off Close the lesson sends the lesson's own close, never stop",
   api.lessonTurn.mockResolvedValueOnce(lesson({ closed: true, closeReason: "learner_stop", openCheck: null, openPrediction: null }));
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-close-it")); });
   expect(api.lessonTurn).toHaveBeenCalledTimes(1);
-  expect(api.lessonTurn).toHaveBeenCalledWith({ action: "close", lessonId: "les1" });
+  expect(api.lessonTurn).toHaveBeenCalledWith(expect.objectContaining({ action: "close", lessonId: "les1" }));
   expect(screen.queryByTestId("lesson-close-it")).toBeNull();
 });
 
@@ -76,5 +76,5 @@ it("with lessons on the same lesson offers Continue for a waiting reply (sent on
   expect(screen.queryByTestId("lesson-read-only")).toBeNull();
   api.lessonTurn.mockResolvedValueOnce(lesson());
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-continue")); });
-  expect(api.lessonTurn).toHaveBeenCalledWith({ action: "resume", lessonId: "les1" });
+  expect(api.lessonTurn).toHaveBeenCalledWith(expect.objectContaining({ action: "resume", lessonId: "les1" }));
 });

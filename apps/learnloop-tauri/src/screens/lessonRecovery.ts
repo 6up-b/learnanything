@@ -1,81 +1,92 @@
-// A lesson's input slot and its unresolved words (spec_lesson_steps_background_v1 §13.1, LS0). One store for the app,
-// in memory, keyed by lesson, shared by every view of the lesson (the lesson screen and any desk windows showing it).
+// A lesson's input slot and its unsent words (spec_lesson_steps_background_v1 §5.5; LS0, then LS3). One store for the
+// app, in memory, keyed by lesson, shared by every view of the lesson (the lesson screen and any desk windows showing
+// it). Since LS3 the lesson outbox (`lesson_inputs`) is the truth: every step carries a request id minted here before it
+// is sent, and the words' standing is read from the outbox by that id, never guessed from the feed.
 //
 // The slot: a view reserves its lesson's slot before it sends a step the learner wrote (a reply, a prediction, a check
-// or quick-question answer). While one view's step is in flight, or its words are unresolved, every view of that
-// lesson holds its Send, Say it and Submit. The reservation ends on the step's answer (a success, or an answered
-// failure that puts the words back in that view's box), or becomes unresolved words on an unknown outcome; those end
-// only when the lesson shows them recorded and answered, or the learner discards them. So two unknown outcomes can
-// never overwrite each other. (An opening has no lesson yet: the desks' host shares one opening turn among all views
-// of it, keyed by the opening, which serializes it the same way.)
+// or quick-question answer). While one view's step is in flight, or the lesson has unsent words, every view of that
+// lesson holds its Send, Say it and Submit. The reservation ends on the step's answer; on an unknown outcome the words
+// stay here, `checking`, until the outbox says what became of their id. So two unknown outcomes can never overwrite
+// each other. (An opening has no lesson yet: the desks' host shares one opening turn among all views of it.)
 //
-// Words known not sent (LS2 fix round): a step the sidecar refused before writing anything because a lesson step held
-// the vault's lesson lock (`lesson_busy`) or the lock could not be opened (`lessons_unavailable`). They are kept here as
-// well, never put back in a box a newer draft may hold, until Send again is accepted or the learner discards them.
-//
-// Unresolved words: their words, the question they answer, and how they stand, judged from a lesson read made after
-// the unknown outcome and stored here with the facts it was judged from, so every view shows the same panel and the
-// same actions, and no view acts on its own older read. Leaving the lesson screen (Back) or closing a desk window keeps
-// them; quitting LearnLoop does not (durable input is the spec's LS3).
-import type { LessonTurnInput, LessonViewDto } from "../api/dto";
+// The words stand as their id stands (§5.5):
+// * `checking`: the outcome was unknown; the outbox has not been read since.
+// * `pending`: the outbox holds the input but nothing used it (or never received it): Send sends the **same** id.
+// * `returned`: the outbox refused it (`disposition`); its words are kept there. Send sends a **new** id that
+//   `replaces` it, bound to the lesson as it is now; Discard releases the old words.
+// * `not_sent`: refused before anything was written (the lesson lock was busy or cannot be opened): Send again, same id.
+// Journaled, done or settled: the lesson holds the words; they are dropped. Pending and returned words are in the
+// outbox, so they come back after LearnLoop restarts (`restore`); words refused as busy were never written and are kept
+// here only while LearnLoop stays open.
+import type { LessonInputDto, LessonPendingInputDto, LessonTurnInput, LessonViewDto } from "../api/dto";
 
 export type UnresolvedKind = "reply" | "prediction" | "check" | "probe";
 
-/** Where unresolved words stand, as judged from the latest lesson read made after their unknown outcome. */
-export type UnresolvedState =
-  /** No lesson read since the outcome became unknown: nothing is offered yet. */
-  | "checking"
-  /** A learner step was recorded after the send and waits for the teacher: Continue asks the teacher about it. */
-  | "recorded"
-  /** The question the words were written for is no longer the open one: kept for copying, or discarded. */
-  | "moved_on"
-  /** Nothing shows the step recorded: Send again (which may add a second copy and a second payment) or discard. */
-  | "unconfirmed"
-  /** Known not sent (LS2): refused before anything was written (the lesson was busy, or can't be changed now). */
-  | "not_sent";
+/** Where unsent words stand, as the lesson outbox says (or `checking` until it has been read). */
+export type UnresolvedState = "checking" | "pending" | "returned" | "not_sent";
 
-/** Why words are known not sent (the sidecar's refusal codes). */
+/** Why words are known not sent (the sidecar's refusal codes; nothing reached the outbox). */
 export type NotSentReason = "lesson_busy" | "lessons_unavailable";
 
 export interface UnresolvedStep {
   lessonId: string;
+  /** The input as it was sent, its `requestId` included: a resend of a pending or not-sent input sends it as it is. */
   input: LessonTurnInput;
   text: string;
   kind: UnresolvedKind;
-  /** The question the words answer: a check's or quick question's ref, a prediction's node and prompt; null for a
-   *  reply (a reply answers no one question). */
+  /** The question the words answer: a check's or quick question's ref, a prediction's turn; null for a reply. */
   ref: string | null;
-  /** How many of the learner's own entries the lesson showed when the words were sent. */
-  learnersBefore: number;
-  /** Reads started before this ticket are older than the unknown outcome and judge nothing. */
+  /** Reads (and outbox reads) started before this ticket are older than the words' last outcome and judge nothing. */
   since: number;
   state: UnresolvedState;
-  /** The read the state was judged from (absent while checking). */
-  judgedFrom?: { learners: number; awaitingTeacher: boolean; openRef: string | null };
-  /** Set with ``not_sent``: the refusal that kept the words out of the lesson. */
+  /** Set with `returned`: why the outbox refused the words. */
+  disposition?: string | null;
+  /** Set with `not_sent`: the refusal that kept the words out of the lesson. */
   reason?: NotSentReason;
 }
 
-export function learnerCount(view: LessonViewDto | null | undefined): number {
-  return (view?.feed ?? []).filter((entry) => entry.kind === "learner").length;
+/** Terminal states whose lesson row holds the words: nothing is left for the learner to act on. */
+const HELD = new Set(["journaled", "done", "settled"]);
+
+/** Crockford's base-32, as a ULID spells it. */
+const ULID_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+/** A new request id (a ULID: the time, then randomness), minted once per input before it is sent (§5.1). */
+export function newRequestId(now: number = Date.now()): string {
+  let time = "";
+  let rest = now;
+  for (let i = 0; i < 10; i += 1) {
+    time = ULID_ALPHABET[rest % 32] + time;
+    rest = Math.floor(rest / 32);
+  }
+  const bytes = new Uint8Array(16);
+  try {
+    crypto.getRandomValues(bytes);
+  } catch {
+    for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  return `req_${time}${Array.from(bytes, (byte) => ULID_ALPHABET[byte % 32]).join("")}`;
 }
 
 /** The ref of the question a step answers, read from the view it was sent from. */
 export function questionRef(kind: UnresolvedKind, view: LessonViewDto | null | undefined): string | null {
   if (kind === "check") return view?.openCheck?.checkRef ?? null;
   if (kind === "probe") return view?.probe?.probeRef ?? null;
-  if (kind === "prediction") return view?.openPrediction ? `${view.openPrediction.node}\u0000${view.openPrediction.prompt}` : null;
+  if (kind === "prediction") return view?.openPrediction?.predictionRef ?? null;
   return null;
 }
 
-/** The words against a lesson read made after their unknown outcome; "resolved" when the lesson recorded the step and
- *  the teacher already answered it. Recorded comes first: a step the lesson recorded is the lesson's now, whatever is
- *  open. The count of learner entries is the screen's interim evidence; exact acknowledgment by request id is LS3's. */
-export function judge(step: UnresolvedStep, view: LessonViewDto): UnresolvedState | "resolved" {
-  if (learnerCount(view) > step.learnersBefore) return view.awaitingTeacher ? "recorded" : "resolved";
-  if (step.kind !== "reply" && questionRef(step.kind, view) !== step.ref) return "moved_on";
-  return "unconfirmed";
+/** Whether unsent words can be sent again: pending or not-sent ones under their own id; a returned reply as a new input
+ *  bound to the lesson as it is now (the learner has read what was new); never an answer written for a question that
+ *  moved on (it would answer another), and nothing into a closed lesson. */
+export function resendable(step: UnresolvedStep): boolean {
+  if (step.state === "pending" || step.state === "not_sent") return true;
+  return step.state === "returned" && step.kind === "reply" && step.disposition !== "lesson_closed";
 }
+
+const KINDS: Partial<Record<LessonTurnInput["action"], UnresolvedKind>> = {
+  reply: "reply", answer_prediction: "prediction", answer_check: "check", answer_probe: "probe",
+};
 
 class LessonRecoveryStore {
   private steps = new Map<string, UnresolvedStep>();
@@ -93,14 +104,14 @@ class LessonRecoveryStore {
   /** Which view holds the lesson's slot for a step in flight (null: none). */
   reservedBy = (lessonId: string | null | undefined): string | null => (lessonId ? this.slots.get(lessonId) ?? null : null);
 
-  /** A ticket taken when a lesson read starts: reads are ordered against unknown outcomes by it. */
+  /** A ticket taken when a read starts: reads are ordered against outcomes by it. */
   ticket(): number {
     this.tickets += 1;
     return this.tickets;
   }
 
-  /** Reserve the lesson's slot for ``owner``'s step. Refused while another step is in flight, and while words are
-   *  unresolved unless ``overUnresolved`` (Send again and Continue act on those words themselves). */
+  /** Reserve the lesson's slot for `owner`'s step. Refused while another step is in flight, and while words are unsent
+   *  unless `overUnresolved` (Send again and Continue act on those words themselves). */
   reserve(lessonId: string, owner: string, overUnresolved = false): boolean {
     if (this.slots.has(lessonId) || (this.steps.has(lessonId) && !overUnresolved)) return false;
     this.slots.set(lessonId, owner);
@@ -114,45 +125,76 @@ class LessonRecoveryStore {
     this.emit();
   }
 
-  /** Words whose step had an unknown outcome (again, after Send again): to be judged by the next read. */
-  unresolved(step: Omit<UnresolvedStep, "since" | "state" | "judgedFrom">): void {
-    this.steps.set(step.lessonId, { ...step, since: this.ticket(), state: "checking" });
-    this.emit();
+  /** Words whose step had an unknown outcome: `checking` until the outbox is read for their id. */
+  unresolved(step: Omit<UnresolvedStep, "since" | "state">): void {
+    this.set({ ...step, since: this.ticket(), state: "checking" });
   }
 
-  /** Words the sidecar refused before writing anything (LS2: the lesson lock): known not sent, offered back with Send
-   *  again and Discard, never judged recorded by a later read (another window's step can add learner entries). */
-  notSent(step: Omit<UnresolvedStep, "since" | "state" | "judgedFrom" | "reason">, reason: NotSentReason): void {
-    this.steps.set(step.lessonId, { ...step, since: this.ticket(), state: "not_sent", reason });
-    this.emit();
+  /** Words the sidecar refused before writing anything (the lesson lock): kept, offered back with the same id. */
+  notSent(step: Omit<UnresolvedStep, "since" | "state" | "reason">, reason: NotSentReason): void {
+    this.set({ ...step, since: this.ticket(), state: "not_sent", reason });
   }
 
-  /** A lesson read that started at ``ticket``: if it is newer than the words' unknown outcome, it judges them for
-   *  every view; recorded and already answered, they are resolved and dropped. Words known not sent change only when
-   *  the question they answer moved on. */
-  observe(view: LessonViewDto, ticket: number): void {
-    const step = this.steps.get(view.lessonId);
-    if (!step || ticket <= step.since) return;
-    if (step.state === "not_sent") {
-      if (step.kind === "reply" || questionRef(step.kind, view) === step.ref) return;
-      this.steps.set(view.lessonId, { ...step, state: "moved_on", judgedFrom: {
-        learners: learnerCount(view), awaitingTeacher: Boolean(view.awaitingTeacher), openRef: questionRef(step.kind, view) } });
-      this.emit();
+  /** Words the outbox returned (an answered refusal): kept there and here, until a replacement or a discard. */
+  returned(step: Omit<UnresolvedStep, "since" | "state" | "disposition">, disposition: string): void {
+    this.set({ ...step, since: this.ticket(), state: "returned", disposition });
+  }
+
+  /** What the outbox says of the lesson's unsent words' id, from a read that started at `ticket`. Held by the lesson:
+   *  dropped. Returned: kept with why. Pending, or never received: `pending` (the same id may be sent). A step working
+   *  on it now: still `checking`. Only the words' own id ever changes them. */
+  reconcile(lessonId: string, known: LessonInputDto[], ticket: number, running: Set<string> = new Set()): void {
+    const step = this.steps.get(lessonId);
+    if (!step || ticket <= step.since || step.state === "not_sent") return;
+    const found = known.find((entry) => entry.requestId === step.input.requestId);
+    if (!found) return;
+    if (found.state && HELD.has(found.state)) {
+      this.drop(lessonId, step.input.requestId);
       return;
     }
-    const state = judge(step, view);
-    if (state === "resolved") {
-      this.drop(view.lessonId);
+    if (found.state === "returned") {
+      this.set({ ...step, state: "returned", disposition: found.disposition });
       return;
     }
-    this.steps.set(view.lessonId, { ...step, state, judgedFrom: {
-      learners: learnerCount(view), awaitingTeacher: Boolean(view.awaitingTeacher), openRef: questionRef(step.kind, view) } });
-    this.emit();
+    const state: UnresolvedState = running.has(found.requestId) ? "checking" : "pending";
+    if (state !== step.state) this.set({ ...step, state });
   }
 
-  /** The words were confirmed accepted, or the learner discarded them. */
-  drop(lessonId: string): void {
-    if (this.steps.delete(lessonId)) this.emit();
+  /** After LearnLoop restarted (or another window sent them), the lesson's unsent words as the outbox keeps them: the
+   *  oldest is shown when the lesson has none here. Skipped (`skip`): an answer whose own field shows its words back (a
+   *  saved, ungraded answer, which Submit sends again under the same id). */
+  restore(lessonId: string, inputs: LessonPendingInputDto[], ticket: number,
+          skip: (input: LessonPendingInputDto) => boolean = () => false): void {
+    if (this.steps.has(lessonId)) return;
+    const row = inputs.find((entry) => entry.lessonId === lessonId && entry.lessonExists && KINDS[entry.action]
+                            && !skip(entry));
+    if (!row) return;
+    const kind = KINDS[row.action] as UnresolvedKind;
+    const text = String(row.payload?.text ?? row.payload?.answer ?? "");
+    const ref = (row.ref.checkRef ?? row.ref.probeRef ?? row.ref.predictionRef ?? null) as string | null;
+    const input: LessonTurnInput = {
+      action: row.action, lessonId, requestId: row.requestId,
+      ...(row.action === "reply" ? { text } : { answer: text }),
+      ...(row.basedOnSeq !== null && row.basedOnSeq !== undefined ? { basedOnSeq: row.basedOnSeq } : {}),
+      ...(row.replaces ? { replaces: row.replaces } : {}),
+      ...(row.ref.checkRef ? { checkRef: String(row.ref.checkRef) } : {}),
+      ...(row.ref.probeRef ? { probeRef: String(row.ref.probeRef) } : {}),
+      ...(row.ref.predictionRef ? { predictionRef: String(row.ref.predictionRef) } : {}),
+      ...(typeof row.payload?.tap === "number" ? { tap: row.payload.tap } : {}),
+      ...(row.payload?.thinking ? { thinking: row.payload.thinking } : {}),
+    };
+    this.set({ lessonId, input, text, kind, ref, since: ticket,
+               state: row.state === "returned" ? "returned" : row.running ? "checking" : "pending",
+               disposition: row.disposition });
+  }
+
+  /** The words reached a terminal state, or the learner discarded them. With `requestId`, only if they are still those
+   *  words (another view may have replaced them meanwhile). */
+  drop(lessonId: string, requestId?: string): void {
+    const step = this.steps.get(lessonId);
+    if (!step || (requestId && step.input.requestId !== requestId)) return;
+    this.steps.delete(lessonId);
+    this.emit();
   }
 
   /** Tests only: start from nothing. */
@@ -162,10 +204,15 @@ class LessonRecoveryStore {
     this.emit();
   }
 
+  private set(step: UnresolvedStep): void {
+    this.steps.set(step.lessonId, step);
+    this.emit();
+  }
+
   private emit(): void {
     for (const listener of this.listeners) listener();
   }
 }
 
-/** The app's one store of lesson input slots and unresolved lesson words. */
+/** The app's one store of lesson input slots and unsent lesson words. */
 export const lessonRecovery = new LessonRecoveryStore();
