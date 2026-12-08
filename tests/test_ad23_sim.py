@@ -14,6 +14,8 @@ outlive the finding. Nothing was tuned to pass. Fakes only; no model is called.
 
 from __future__ import annotations
 
+import functools
+
 import pytest
 
 from learnloop.adaptive_difficulty import priors as P
@@ -163,15 +165,28 @@ def test_reading_raises_prediction_synthetic():
     _assert_pass(G.g_ad3_8())
 
 
-def test_auto_flags_fire_on_synthetic_logs():
-    """G-AD3-9: every flag fires when its condition holds (>= 80%), each naming its switch, and
-    none fires when nothing is worse in >= 95% of seeds."""
+@functools.cache
+def _g_ad3_9() -> dict:
+    return G.g_ad3_9()
 
-    result = G.g_ad3_9()
-    _assert_pass(result)
+
+def test_auto_flags_stay_quiet_when_nothing_is_worse():
+    """G-AD3-9: none fires when nothing is worse in >= 95% of seeds; each flag names its switch."""
+
+    result = _g_ad3_9()
+    assert result["pass"]["quiet_when_not"], result
     from learnloop.adaptive_difficulty import monitoring as MON
 
     assert result["recommends"] == MON.FLAG_SWITCHES
+
+
+@pytest.mark.xfail(strict=True, reason=FAILED_GATE + "the five comparison flags fire in 75% of seeds (< 80%) with the "
+                   "two-sided fixed rho-grid mixture (amendment A19, owner 2026-12-08: the power condition recorded as "
+                   "a failing pre-registration; threshold, 300 attempts and 200 seeds unchanged); the other flags fire")
+def test_auto_flags_fire_on_synthetic_logs():
+    """G-AD3-9: every flag fires when its condition holds (>= 80%)."""
+
+    assert _g_ad3_9()["pass"]["fire_when_worse"], _g_ad3_9()
 
 
 @pytest.mark.parametrize("floor", [0.10, 0.30])
@@ -197,8 +212,8 @@ def test_reading_downturn_found():
 @pytest.mark.parametrize("floor", [0.10, 0.30])
 def test_randomized_offers_unconfounded(floor):
     """G-AD3-11, confounding (no true effect, more reading after a failure): the randomized offer
-    estimate's 95% interval covers 0 in 90-100% of seeds, and no line is labelled "tested by
-    randomized offers" in more than 5% (amendment A3)."""
+    estimate's 95% interval covers 0 in 90-100% of seeds. Its other condition, no line labelled "tested by
+    randomized offers" in more than 5% (amendment A3), holds by construction since amendment A19 retired the label."""
 
     _assert_pass(G.g_ad3_11("confounding", floor=floor))
 

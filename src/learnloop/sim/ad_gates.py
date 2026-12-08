@@ -248,19 +248,15 @@ def g_ad3_11(scenario: str, *, floor: float = 0.10, n: int = 200) -> dict[str, A
     elif scenario == "confounding":
         from learnloop.adaptive_difficulty import dose_report as DR
 
+        # Amendment A19 retired the "tested by randomized offers" label: no line can carry it, so the gate's "never
+        # labelled tested" condition holds by construction and only the interval's coverage is measured.
         for variant, kind in A.OFFER_KIND.items():
             covers = []
-            tested = []
             for i in range(n):
-                effect = DR.offer_effect(result.offers[i], variant)
-                ci = effect.get("ci95")
+                ci = DR.offer_effect(result.offers[i], variant).get("ci95")
                 covers.append(ci is not None and ci[0] <= 0.0 <= ci[1])
-                c = result.mean[kind][i]
-                curve_sign = float(c[0] * M.dose_basis(1)[0] + c[1] * M.dose_basis(1)[1])
-                tested.append(DR.label(curve_sign, effect) == DR.TESTED)
-            out["kinds"][kind] = {"ci_covers_zero": float(np.mean(covers)), "labelled_tested": float(np.mean(tested))}
+            out["kinds"][kind] = {"ci_covers_zero": float(np.mean(covers))}
             checks[f"{kind}:covers"] = 0.90 <= float(np.mean(covers)) <= 1.0
-            checks[f"{kind}:never_tested"] = float(np.mean(tested)) <= 0.05
     out["pass"] = checks
     return out
 

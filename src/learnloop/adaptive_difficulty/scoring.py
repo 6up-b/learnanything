@@ -150,9 +150,14 @@ HISTORY_COMPARATORS = ("mastery_ekf", "lo_general+composite", "llm_v3:llm")
 SLOPE_PRIOR = {"intercept": (0.0, 1.0), "slope": (1.0, 0.5)}
 def _paired(left: Mapping[str, tuple[float, float]], right: Mapping[str, tuple[float, float]]) -> dict[str, Any]:
     """The mean paired log-loss difference ``left - right`` (below zero, ``left`` scores better) on the keys
-    both hold (each ``(p, y)``, the same outcome), with AD's anytime-valid confidence sequence on it
-    (``monitoring.confidence_sequence`` over each difference's predictable range, §8.3 ``[choe2023]``);
-    an interval covering zero is never read as "no difference"."""
+    both hold (each ``(p, y)``, the same outcome), with AD's anytime-valid confidence sequence for the running average
+    of the conditional differences (``monitoring.confidence_sequence`` over each difference's predictable range, §8.3
+    ``[choe2023]``; amendment A19); an interval covering zero is never read as "no difference". The rows are the
+    presentations resolved so far, in presentation order (ids are minted at creation); the interval does not depend
+    on their order, and it is valid while whether and when a presentation resolves does not depend on its outcome
+    (a presentation never answered is left out under that assumption). Its endpoints are rounded outward."""
+
+    import math
 
     from learnloop.adaptive_difficulty import monitoring as MON
 
@@ -163,7 +168,7 @@ def _paired(left: Mapping[str, tuple[float, float]], right: Mapping[str, tuple[f
         return out
     sequence = MON.confidence_sequence([value for value, _range in terms], ranges=[rng for _value, rng in terms])
     out["mean"] = round(float(sequence["mean"]), 6)
-    out["interval"] = [round(float(sequence["lower"]), 6), round(float(sequence["upper"]), 6)]
+    out["interval"] = [math.floor(float(sequence["lower"]) * 1e6) / 1e6, math.ceil(float(sequence["upper"]) * 1e6) / 1e6]
     return out
 
 

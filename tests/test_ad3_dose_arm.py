@@ -273,22 +273,31 @@ def test_helps_when_lines_only_when_the_moderated_contrast_excludes_zero():
         records.append({"y": y, "p": p, "doses": {"reader_tutor_exchange": tutor,
                                                   "reader_tutor_exchange:help_me_reason": tutor}})
     contrasts = DR.moderated_contrasts(records)
-    lines = DR.helps_when_lines(contrasts, {})
+    lines = DR.helps_when_lines(contrasts)
     assert "Tutor exchanges while reading helped when your predicted chance on the topic was below 50% " \
            f"({DR.OBSERVATIONAL})." in lines
     assert not any("above 80%" in line for line in lines)
     assert all(not line.startswith("Worked examples") for line in lines)  # no contrast, no line
     # With no effect anywhere, no line at all.
     flat = [{**r, "y": float(rng.random() < r["p"])} for r in records]
-    assert DR.helps_when_lines(DR.moderated_contrasts(flat), {}) == [] or all(
-        "below" not in line for line in DR.helps_when_lines(DR.moderated_contrasts(flat), {}))
+    assert DR.helps_when_lines(DR.moderated_contrasts(flat)) == [] or all(
+        "below" not in line for line in DR.helps_when_lines(DR.moderated_contrasts(flat)))
 
 
-def test_tested_label_only_when_the_offers_agree_in_sign_and_exclude_zero():
-    assert DR.label(0.1, {"sequence": {"n": 50, "lower": 0.02, "upper": 0.3}}) == DR.TESTED
-    assert DR.label(-0.1, {"sequence": {"n": 50, "lower": 0.02, "upper": 0.3}}) == DR.OBSERVATIONAL
-    assert DR.label(0.1, {"sequence": {"n": 50, "lower": -0.02, "upper": 0.3}}) == DR.OBSERVATIONAL
-    assert DR.label(0.1, None) == DR.OBSERVATIONAL
+def test_no_line_is_labelled_tested_by_randomized_offers():
+    """Amendment A19 retired the label: with offers showing a large effect in every row and a curve agreeing in sign,
+    every recommendation keeps the observational wording and the offers' estimate stays, with its fixed-n interval."""
+
+    rows = [DR.OfferOutcome("extra_worked_example" if k % 5 == 0 else "none",
+                            {"none": 0.8, "extra_worked_example": 0.1, "extra_question": 0.1},
+                            1.0 if k % 5 == 0 else 0.0) for k in range(400)]
+    report = DR.analyse(_fitted_view({k: (0.3, 0.3) for k in P.READING_KINDS}), visits=[], answer_minutes=3.0,
+                        median_doses={}, offers={"extra_worked_example": rows})
+    worked = report["kinds"]["worked_example"]
+    assert worked["label"] == DR.OBSERVATIONAL
+    assert worked["randomized"]["effect"] > 0 and worked["randomized"]["ci95"][0] > 0
+    assert "sequence" not in worked["randomized"]
+    assert not any("tested by randomized offers" in line for line in report["lines"])
 
 
 def test_recommendations_never_act(tmp_path, monkeypatch):

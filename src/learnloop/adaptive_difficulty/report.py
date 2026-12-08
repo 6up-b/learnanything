@@ -425,7 +425,6 @@ def _offer_outcomes(connection: Any, snapshot: RP.Snapshot, *, view: Any,
         cold = (decided + timedelta(days=1)).isoformat().replace("+00:00", "Z")
         los = set(draw.get("learning_object_ids") or [])
         outcome = None
-        matured_at = None
         for attempt in attempts:
             if delayed_definition:
                 if attempt.learning_object_id not in los or attempt.created_at <= str(draw["created_at"]):
@@ -439,13 +438,13 @@ def _offer_outcomes(connection: Any, snapshot: RP.Snapshot, *, view: Any,
                     correctness=1.0 if attempt.category == 2 else 0.0,
                 ))
                 if completion.is_outcome:
-                    outcome, matured_at = completion.value, attempt.created_at
+                    outcome = completion.value
                     break
                 continue
             if attempt.learning_object_id in los and attempt.created_at >= cold:
                 if any(str(draw["created_at"]) <= r <= attempt.created_at for r in reveals.get(attempt.practice_item_id, ())):
                     continue
-                outcome, matured_at = (1.0 if attempt.category == 2 else 0.0), attempt.created_at
+                outcome = 1.0 if attempt.category == 2 else 0.0
                 break
         forecast = draw.get("forecast_p")
         band = None if forecast is None else ("below_50" if forecast < 0.5 else "50_80" if forecast <= 0.8 else "above_80")
@@ -456,7 +455,7 @@ def _offer_outcomes(connection: Any, snapshot: RP.Snapshot, *, view: Any,
                 kind = {"extra_worked_example": "worked_example", "extra_question": "in_passage_question"}.get(variant)
                 by_variant[variant].append(DR.OfferOutcome(str(draw.get("chosen_variant")), propensities, outcome,
                                                            int(taken_doses.get(kind, 0) or 0), band,
-                                                           draw["id"] in taken, matured_at))
+                                                           draw["id"] in taken))
     return by_variant
 
 
@@ -662,7 +661,8 @@ def build(vault: Any, repository: Any, connection: Any, *, arms: Sequence[str] =
         "generated_at": now,
         "algorithm_version": vault.config.algorithms.algorithm_version,
         "versions": {**snapshot.settings.versions(), "replay": RP.REPLAY_VERSION, "select": S.SELECT_VERSION,
-                     "dose": DR.DOSE_REPORT_VERSION, "sequence": MON.SEQUENCE_VERSION, **({"lesson_priors": P.LESSON_PRIORS_VERSION} if lessons else {})},
+                     "dose": DR.DOSE_REPORT_VERSION, "sequence": MON.SEQUENCE_VERSION,
+                     **({"lesson_priors": P.LESSON_PRIORS_VERSION} if lessons else {})},
         "inputs": dict(log["events"].summary),
         # The material view the whole report read (A8): with the held-out predicate unavailable it
         # read nothing item-derived, and says so.
