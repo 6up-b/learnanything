@@ -75,6 +75,23 @@ export function newRequestId(now: number = Date.now()): string {
 }
 
 /** The ref of the question a step answers, read from the view it was sent from. */
+/** A pending or returned input as the outbox keeps it, rebuilt as the request it was: its id, its binding, its words
+ *  and the input it replaces, exactly, so a resend under the same id is the same input (the outbox's identity). */
+export function inputFromRow(row: LessonPendingInputDto): LessonTurnInput {
+  const text = String(row.payload?.text ?? row.payload?.answer ?? "");
+  return {
+    action: row.action, lessonId: row.lessonId ?? undefined, requestId: row.requestId,
+    ...(row.action === "reply" ? { text } : { answer: text }),
+    ...(row.basedOnSeq !== null && row.basedOnSeq !== undefined ? { basedOnSeq: row.basedOnSeq } : {}),
+    ...(row.replaces ? { replaces: row.replaces } : {}),
+    ...(row.ref.checkRef ? { checkRef: String(row.ref.checkRef) } : {}),
+    ...(row.ref.probeRef ? { probeRef: String(row.ref.probeRef) } : {}),
+    ...(row.ref.predictionRef ? { predictionRef: String(row.ref.predictionRef) } : {}),
+    ...(typeof row.payload?.tap === "number" ? { tap: row.payload.tap } : {}),
+    ...(row.payload?.thinking ? { thinking: row.payload.thinking } : {}),
+  };
+}
+
 export function questionRef(kind: UnresolvedKind, view: LessonViewDto | null | undefined): string | null {
   if (kind === "check") return view?.openCheck?.checkRef ?? null;
   if (kind === "probe") return view?.probe?.probeRef ?? null;
@@ -102,6 +119,7 @@ class LessonRecoveryStore {
   private tickets = 0;
   private listeners = new Set<() => void>();
   private openVault = "";
+  private vaultGeneration = 0;
 
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -110,10 +128,16 @@ class LessonRecoveryStore {
 
   /** The open vault (its root), set by the app as it opens one; "" outside it (tests, a screen on its own). */
   setVault(vault: string | null | undefined): void {
-    this.openVault = vault ?? "";
+    const next = vault ?? "";
+    if (next !== this.openVault) this.vaultGeneration += 1;
+    this.openVault = next;
   }
 
   vault = (): string => this.openVault;
+
+  /** Moves on every change of the open vault (to another, or to none while one is being opened): a lesson screen's
+   *  late answer from before the change is not shown. */
+  generation = (): number => this.vaultGeneration;
 
   get = (lessonId: string | null | undefined, vault: string = this.openVault): UnresolvedStep | null =>
     (lessonId ? this.steps.get(key(vault, lessonId)) ?? null : null);
@@ -193,17 +217,7 @@ class LessonRecoveryStore {
     const kind = KINDS[row.action] as UnresolvedKind;
     const text = String(row.payload?.text ?? row.payload?.answer ?? "");
     const ref = (row.ref.checkRef ?? row.ref.probeRef ?? row.ref.predictionRef ?? null) as string | null;
-    const input: LessonTurnInput = {
-      action: row.action, lessonId, requestId: row.requestId,
-      ...(row.action === "reply" ? { text } : { answer: text }),
-      ...(row.basedOnSeq !== null && row.basedOnSeq !== undefined ? { basedOnSeq: row.basedOnSeq } : {}),
-      ...(row.replaces ? { replaces: row.replaces } : {}),
-      ...(row.ref.checkRef ? { checkRef: String(row.ref.checkRef) } : {}),
-      ...(row.ref.probeRef ? { probeRef: String(row.ref.probeRef) } : {}),
-      ...(row.ref.predictionRef ? { predictionRef: String(row.ref.predictionRef) } : {}),
-      ...(typeof row.payload?.tap === "number" ? { tap: row.payload.tap } : {}),
-      ...(row.payload?.thinking ? { thinking: row.payload.thinking } : {}),
-    };
+    const input: LessonTurnInput = { ...inputFromRow(row), lessonId };
     this.set({ vault, lessonId, input, text, kind, ref, since: ticket,
                state: row.state === "returned" ? "returned" : row.running ? "checking" : "pending",
                disposition: row.disposition });
@@ -223,6 +237,7 @@ class LessonRecoveryStore {
     this.steps.clear();
     this.slots.clear();
     this.openVault = "";
+    this.vaultGeneration = 0;
     this.emit();
   }
 

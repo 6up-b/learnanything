@@ -264,20 +264,105 @@ def test_a_teacher_close_keeps_an_earlier_saved_answer_unassessed_and_journals_i
 
 @pytest.mark.slow
 def test_two_processes_overlapping_on_one_request_id_make_one_request_and_one_row(tmp_path):
-    lesson = Lesson(tmp_path, [plan_turn])
-    revision = lesson.view["revision"]
+    """A answers a check under request R and holds the lesson lock in its grader, R still pending (an answer is journaled
+    only with its grade). B sends R meanwhile: it finds R pending, so it must wait at admission (the handshake proves it
+    tried while A held the lock), and once A commits it is answered from A's row: one grading request, one row."""
+
+    lesson = Lesson(tmp_path, [check_turn(), {"message": "Right."}])
+    ref = lesson.view["open_check"]["check_ref"]
     log, release = tmp_path / "requests.log", tmp_path / "release"
     job = {"root": str(lesson.paths.root), "db": str(lesson.repository.sqlite_path), "lesson_id": lesson.lesson_id,
-           "action": "reply", "payload": {"text": "Tell me more."}, "request_id": "req_same", "based_on_seq": revision,
-           "log": str(log), "release": str(release)}
+           "action": "answer_check", "payload": {"check_ref": ref, "answer": "det(A - tI) = 0"},
+           "request_id": "req_same", "log": str(log), "release": str(release)}
     first = start_child("step_held", name="A", marker=str(tmp_path / "A"), **job)
     wait_for_file(tmp_path / "A", first)
-    # A holds the lesson lock in its teacher request, its input admitted; B sends the same id now.
-    other = start_child("step_held", name="B", marker=str(tmp_path / "B"), **job)
-    time.sleep(0.5)
+    assert outbox(lesson.repository, "req_same")["state"] == "pending"
+    other = start_child("step_held", name="B", marker=str(tmp_path / "B"), attempting=str(tmp_path / "B_trying"), **job)
+    wait_for_file(tmp_path / "B_trying", other)  # B reached its admission while A still holds the lock
+    time.sleep(0.3)
+    if other.poll() is not None:
+        raise AssertionError(f"B finished while A held the lesson lock: {other.communicate()}")
+    assert first.poll() is None and not release.exists()
     release.touch()
     a, b = child_result(first), child_result(other)
     assert a["input"]["state"] == "journaled"
     assert b["input"] == a["input"], "the second process was not answered from the first's row"
-    assert log.read_text(encoding="utf-8").splitlines() == ["A:teacher_turn"], "one request id bought twice"
-    assert actions(lesson.repository, lesson.lesson_id).count("learner_reply") == 1 and _rows(lesson.repository) == 1
+    assert log.read_text(encoding="utf-8").splitlines().count("A:grader") == 1
+    assert not [line for line in log.read_text(encoding="utf-8").splitlines() if line.startswith("B:")], "B bought it"
+    assert actions(lesson.repository, lesson.lesson_id).count("check_answer") == 1 and _rows(lesson.repository) == 1
+
+
+# -- identical submissions under two request ids ----------------------------------------------------------------------
+
+
+def _two_identical_failures(tmp_path, turns=None):
+    lesson = Lesson(tmp_path, turns or [check_turn(), {"message": "Right."}])
+    ref = lesson.view["open_check"]["check_ref"]
+    for rid in ("req_a", "req_b"):
+        with pytest.raises(S.LessonError):
+            lesson.step("answer_check", {"check_ref": ref, "answer": "det(A - tI) = 0", "thinking": "same"},
+                        request_id=rid, teacher=Down(grading=True))
+    assert [outbox(lesson.repository, rid)["state"] for rid in ("req_a", "req_b")] == ["pending", "pending"]
+    return lesson, ref
+
+
+@pytest.mark.parametrize("then", ["legacy", "retry_b", "retry_a"])
+def test_identical_submissions_under_two_ids_are_both_journaled_when_the_answer_is_graded(tmp_path, then):
+    lesson, ref = _two_identical_failures(tmp_path)
+    payload = {"check_ref": ref, "answer": "det(A - tI) = 0", "thinking": "same"}
+    lesson.step("answer_check", payload, request_id={"legacy": None, "retry_b": "req_b", "retry_a": "req_a"}[then])
+    rows = [outbox(lesson.repository, rid) for rid in ("req_a", "req_b")]
+    assert [row["state"] for row in rows] == ["journaled", "journaled"]
+    assert rows[0]["result_turn_id"] == rows[1]["result_turn_id"]
+    assert actions(lesson.repository, lesson.lesson_id).count("check_answer") == 1
+
+
+def test_identical_submissions_under_two_ids_are_both_journaled_when_a_close_keeps_the_answer(tmp_path):
+    lesson, _ref = _two_identical_failures(tmp_path)
+    lesson.step("close", request_id="req_close")
+    states = [outbox(lesson.repository, rid)["state"] for rid in ("req_a", "req_b", "req_close")]
+    assert states == ["journaled", "journaled", "done"], states
+
+
+def test_a_protection_close_keeps_a_saved_probe_answer_with_no_attempt_grade_or_evidence(tmp_path):
+    """An automatic close (the vault's protection changed) with a quick question's answer saved and ungraded: the answer
+    is kept unassessed and its request journaled in the close's transaction; no attempt, grade or evidence row is
+    written, and a rebuild finds the derived learner state equal."""
+
+    from learnloop.db.stores import lessons as store
+    from learnloop.substrate.shadow_rebuild import shadow_rebuild
+    from learnloop.teacher import probes as PR
+    from tests.teacher_fakes import clients
+
+    inner = _Lesson(tmp_path, [probe_turn, {"message": "never sent"}])
+    inner.generate()
+    inner.look()
+    with inner.repository.connection() as connection:
+        probe = PR.probes(store.turns(connection, inner.lesson_id))[0]
+
+    def send(action, payload, rid, teacher):
+        return S.take_turn(inner.vault(), inner.repository, lesson_id=inner.lesson_id, action=action, payload=payload,
+                           clients=clients(teacher), clock=inner.clock(), request_id=rid)
+
+    with pytest.raises(S.LessonError):
+        send("answer_probe", {"probe_ref": probe.ref, "answer": "(1, 0), by three"}, "req_probe", Down(grading=True))
+    tables = ("practice_attempts", "grading_evidence", "raw_grade_events", "blind_grade_records")
+    counts = {table: inner.rows(f"SELECT COUNT(*) FROM {table}")[0][0] for table in tables}
+    before = shadow_rebuild(inner.vault())
+    goal_id = inner.rows("SELECT goal_id FROM exam_pool_items LIMIT 1")[0][0]
+    inner.repository.insert_exam_pool_items([{"id": "epi_ls3", "goal_id": goal_id, "practice_item_id": "pi_det_1",
+                                              "reserved_at": "2026-11-01T08:00:00Z"}])
+    closed = send("stop", {}, "req_stop", inner.fake)
+    assert closed["closed"] and closed["close_reason"] == "protection_changed"
+    row = outbox(inner.repository, "req_probe")
+    assert row["state"] == "journaled"
+    kept = turn_by_id(inner.repository, inner.lesson_id, row["result_turn_id"])
+    assert kept["action"] == PR.ANSWER and kept["payload"]["assessed"] is False
+    assert kept["payload"]["unassessed_because"] == "protection_changed"
+    assert {table: inner.rows(f"SELECT COUNT(*) FROM {table}")[0][0] for table in tables} == counts
+    assert inner.repository.fetch_practice_attempt(probe.attempt_id) is None
+    after = shadow_rebuild(inner.vault())
+    assert after.live_database_unchanged
+    # The rebuild compares the same before and after the close: the kept answer changes no derived learner state (the
+    # fixture's untouched topics differ alike either way: the replay adds their zero-evidence rows).
+    assert after.learner_state_diff == before.learner_state_diff

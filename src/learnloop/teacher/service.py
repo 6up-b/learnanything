@@ -952,10 +952,12 @@ def _close_for_budget_keeping_answer(vault: Any, repository: Any, state: LessonS
     outcome = _Outcome()
     _record_budget_close(repository, state, exc)
     with repository.atomic():
-        # LS3: the answer's input is journaled, naming the unassessed answer row, in the close's transaction.
-        _acknowledge(repository, state, _keep_answer_unassessed(
-            repository, state, action=action, key=key, ref=ref, refs=refs, answer=answer, because="budget",
-            clock=clock))
+        # LS3: the answer's input is journaled, naming the unassessed answer row, in the close's transaction, and so is
+        # every other pending input of the lesson holding this very submission for this question.
+        kept = _keep_answer_unassessed(repository, state, action=action, key=key, ref=ref, refs=refs, answer=answer,
+                                       because="budget", clock=clock)
+        _acknowledge_answer(repository, state, kept, action=action, key=key, ref=ref,
+                            submitted=_normalized_submission(answer, thinking=action == "check_answer"))
         _close(vault, repository, state, reason="budget", recap=None, clock=clock, outcome=outcome)
     _drop_submission(repository, state, ref)
     _budget_notice(state, outcome)
@@ -996,6 +998,9 @@ def _keep_saved_answers_unassessed(repository: Any, state: LessonState, *, becau
                                           answer={k: saved.get(k) for k in ("answer", "thinking", "tap")},
                                           because=because, clock=clock)
             I.resolve_other(repository.connection(), saved.get("request_id"), I.JOURNALED, str(row["id"]), clock=clock)
+            _acknowledge_answer(repository, state, row, action="check_answer", key="check_ref",
+                                ref=str(check["check_ref"]), submitted=_normalized_submission(saved, thinking=True),
+                                by_this_action=False)
             kept.append(str(check["check_ref"]))
     probe = PR.open_probe(state.turns)
     if probe is not None:
@@ -1006,6 +1011,8 @@ def _keep_saved_answers_unassessed(repository: Any, state: LessonState, *, becau
                                           answer={k: saved.get(k) for k in ("answer", "tap")}, because=because,
                                           clock=clock)
             I.resolve_other(repository.connection(), saved.get("request_id"), I.JOURNALED, str(row["id"]), clock=clock)
+            _acknowledge_answer(repository, state, row, action=PR.ANSWER, key="probe_ref", ref=probe.ref,
+                                submitted=_normalized_submission(saved, thinking=False), by_this_action=False)
             kept.append(probe.ref)
     return kept
 
@@ -1895,7 +1902,6 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
     attempt_id = _bound_attempt(repository, state, "check_answer", "check_ref", open_check["check_ref"], answer)
     record = {"attempt_id": attempt_id, "answer": answer, "thinking": thinking, "tap": tap}
     saved_before = submission(repository, state, open_check["check_ref"])
-    owner = _owner_of(saved_before, record)
     _save_submission(repository, state, open_check["check_ref"], {**record, **_submitted_by(state, saved_before, record)})
     # The blind grader sees the answer only: never the thinking note, the lesson or the learner's history.
     grading_client = clients.grading()
@@ -1942,7 +1948,8 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
                                payload={"check_ref": open_check["check_ref"], "answer": answer, "thinking": thinking,
                                         "tap": tap}, clock=clock)
         # LS3 (§5.3): the answer row, in the grade's transaction (and the earlier request that saved this answer).
-        _acknowledge_answer(repository, state, recorded, owner)
+        _acknowledge_answer(repository, state, recorded, action="check_answer", key="check_ref",
+                            ref=open_check["check_ref"], submitted=_normalized_submission(record, thinking=True))
         reference = None
         if retained is not None:
             # The node closed before this answer: its reference reads the draw committed when it closed (none for a
@@ -2009,7 +2016,6 @@ def _answer_probe(vault: Any, repository: Any, state: LessonState, payload: Mapp
     # answer's identity (``CK.grade_answer``), so a crash before the write costs no second grade of the same text.
     record = {"attempt_id": probe.attempt_id, "answer": answer, "tap": tap}
     saved_before = submission(repository, state, probe.ref)
-    owner = _owner_of(saved_before, record)
     _save_submission(repository, state, probe.ref, {**record, **_submitted_by(state, saved_before, record)})
     try:
         # The learner's answer turn commits with the grade, inside ``record_answer``'s one transaction: a grade that
@@ -2017,8 +2023,9 @@ def _answer_probe(vault: Any, repository: Any, state: LessonState, payload: Mapp
         PR.record_answer(vault, repository, state.lesson, probe, answer=answer, tap=tap,
                          grading_client=clients.grading(), grading_source=clients.grading_source, clock=clock,
                          taught=_taught(state), account=_display_account(vault, repository, state, clock=clock),
-                         on_answer=lambda _connection, row_id: _acknowledge_answer(repository, state, {"id": row_id},
-                                                                                   owner))
+                         on_answer=lambda _connection, row_id: _acknowledge_answer(
+                             repository, state, {"id": row_id}, action=PR.ANSWER, key="probe_ref", ref=probe.ref,
+                             submitted=_normalized_submission(record, thinking=False)))
     except PR.StaleProbe as exc:
         raise LessonError("stale_probe", str(exc)) from exc
     except LessonError:
@@ -2056,13 +2063,36 @@ def _owner_of(saved: Mapping[str, Any] | None, record: Mapping[str, Any]) -> str
     return str(saved["request_id"]) if all(saved.get(k) == record.get(k) for k in fields) else None
 
 
-def _acknowledge_answer(repository: Any, state: LessonState, row: Mapping[str, Any], owner: str | None) -> None:
-    """Inside the grade's transaction: this action's input is journaled with its answer row, and so is the request that
-    saved exactly this submission before, when it is another one (a call without an id, or a second window)."""
+def _acknowledge_answer(repository: Any, state: LessonState, row: Mapping[str, Any], *, action: str, key: str,
+                        ref: str, submitted: Mapping[str, Any], by_this_action: bool = True) -> None:
+    """Inside the transaction that records an answer (its grade, or its keeping unassessed at a close): this action's
+    input is journaled with the answer row, and so is every other pending input of the lesson that holds this very
+    submission for this question (a request whose grading failed before, a second window's, the owner a call without an
+    id sent again), so no owner of identical, recorded words is left pending or later returned as unused.
+    ``by_this_action`` False (a close keeping a saved answer): this action's own input is not this answer's, unless it
+    holds this very submission (then it is journaled with it like the others)."""
 
-    _acknowledge(repository, state, row)
-    if owner and (state.intake is None or owner != state.intake.request_id):
-        I.resolve_other(repository.connection(), owner, I.JOURNALED, str(row["id"]))
+    from learnloop.db.stores import lesson_inputs as inputs
+
+    if by_this_action:
+        _acknowledge(repository, state, row)
+    connection = repository.connection()
+    if not inputs.tables_present(connection):
+        return
+    own = state.intake.request_id if state.intake is not None else None
+    for pending in inputs.pending_of_lesson(connection, state.lesson_id):
+        if (by_this_action and pending["request_id"] == own) or pending["action"] != _INPUT_ACTION[action]:
+            continue
+        if str((pending.get("ref") or {}).get(key)) != str(ref):
+            continue
+        if _normalized_submission(pending.get("payload") or {}, thinking="thinking" in submitted) == dict(submitted):
+            I.resolve_other(connection, pending["request_id"], I.JOURNALED, str(row["id"]))
+            if pending["request_id"] == own:
+                state.intake.resolved = I.JOURNALED
+
+
+#: The outbox action of each answer turn's action.
+_INPUT_ACTION = {"check_answer": "answer_check", PR.ANSWER: "answer_probe"}
 
 
 def _normalized_submission(payload: Mapping[str, Any], *, thinking: bool) -> dict[str, Any]:

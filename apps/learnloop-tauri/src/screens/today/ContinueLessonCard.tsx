@@ -5,14 +5,17 @@
 // "Learn something new" opens the lesson start, where the learner types what they want to learn. Rendered only
 // while the sidecar says TE2 serves (`teacher.te2`), so with the switch off Today is exactly what it was.
 //
-// Lessons LS3 (spec_lesson_steps_background_v1 §5.5): a lesson the learner started that never opened (LearnLoop closed
-// while it was being set up, before the lesson existed) is listed from the lesson outbox, vault-wide, with "Start it
-// again" (the same request id: it opens once, under the id minted for it) and "Discard". Plain words; LS8 restyles.
+// Lessons LS3 (spec_lesson_steps_background_v1 §5.5): a lesson the learner started that never opened is listed from the
+// lesson outbox, vault-wide, by where it stands: still being set up in another window (said so, nothing offered, read
+// again until it settles); stopped before it existed (LearnLoop closed meanwhile): "Start it again" under the same
+// request id, which opens it once under the id minted for it, and "Discard"; refused (its words kept for copying, and
+// "Discard"; a new start is a new request). Plain words; LS8 restyles.
 import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import type { LessonPendingInputDto, LessonTurnInput, OpenLessonDto } from "../../api/dto";
 import { getCommandError } from "../../errors";
 import { COLOR, FONT_MONO } from "../../components/term";
+import { DIAGNOSIS_POLL_MS } from "../../components/DiagnosisCard";
 import type { LessonEntry } from "../LessonScreen";
 import { newRequestId } from "../lessonRecovery";
 
@@ -26,6 +29,7 @@ export function ContinueLessonCard({
   const [lessons, setLessons] = useState<OpenLessonDto[]>([]);
   const [openings, setOpenings] = useState<LessonPendingInputDto[]>([]);
   const [busy, setBusy] = useState(false);
+  const [readAgain, setReadAgain] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -33,15 +37,26 @@ export function ContinueLessonCard({
       .then((result) => { if (!cancelled) setLessons(result.lessons ?? []); })
       // Optional: a failed read shows no card and never blocks Today.
       .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    let timer: number | undefined;
     void Promise.resolve()
       .then(() => api.lessonPendingInputs({}))
       .then((found) => {
         if (cancelled || !found) return;
-        setOpenings((found.inputs ?? []).filter((input) => input.action === "open" && !input.lessonExists));
+        const listed = (found.inputs ?? []).filter((input) => input.action === "open" && !input.lessonExists);
+        setOpenings(listed);
+        // One still being set up elsewhere is read again until it settles (opened, stopped or refused).
+        if (listed.some((input) => input.running)) {
+          timer = window.setTimeout(() => setReadAgain((count) => count + 1), DIAGNOSIS_POLL_MS);
+        }
       })
       .catch(() => undefined);
-    return () => { cancelled = true; };
-  }, []);
+    return () => { cancelled = true; if (timer !== undefined) window.clearTimeout(timer); };
+  }, [readAgain]);
 
   async function discardOpening(opening: LessonPendingInputDto) {
     setBusy(true);
@@ -84,14 +99,18 @@ export function ContinueLessonCard({
         </div>
       ))}
       {openings.map((opening) => (
-        <div key={opening.requestId} data-testid="pending-opening" style={{ display: "flex", flexWrap: "wrap", gap: 8,
-                                                                           alignItems: "center", marginBottom: 6 }}>
-          <span style={{ color: COLOR.text }}>{openingLine(opening)}</span>
-          <button type="button" disabled={busy}
-                  onClick={() => onStartLesson({ kind: "reopen", input: reopening(opening) })}>
-            Start it again
-          </button>
-          <button type="button" disabled={busy} onClick={() => void discardOpening(opening)}>Discard</button>
+        <div key={opening.requestId} data-testid="pending-opening" data-state={openingState(opening)}
+             style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 6 }}>
+          <span style={{ color: COLOR.text, userSelect: "text" }}>{openingLine(opening)}</span>
+          {openingState(opening) === "stopped" ? (
+            <button type="button" disabled={busy}
+                    onClick={() => onStartLesson({ kind: "reopen", input: reopening(opening) })}>
+              Start it again
+            </button>
+          ) : null}
+          {openingState(opening) !== "running" ? (
+            <button type="button" disabled={busy} onClick={() => void discardOpening(opening)}>Discard</button>
+          ) : null}
         </div>
       ))}
       <button type="button" data-testid="learn-something-new" disabled={busy}
@@ -102,9 +121,20 @@ export function ContinueLessonCard({
   );
 }
 
-/** What Today says of an opening that never opened: the words the learner typed for it, when there are any. */
+/** Where an opening that never opened stands: being set up in another window, stopped before it existed (it can be
+ *  started again under its own id), or refused (its words kept for copying). */
+export function openingState(opening: LessonPendingInputDto): "running" | "stopped" | "refused" {
+  if (opening.state === "returned") return "refused";
+  return opening.running ? "running" : "stopped";
+}
+
+/** What Today says of an opening that never opened, by where it stands, with the words the learner typed for it. */
 export function openingLine(opening: LessonPendingInputDto): string {
   const words = String(opening.payload?.goalText ?? "").trim();
+  const quoted = words ? `: “${words}”` : "";
+  const state = openingState(opening);
+  if (state === "running") return `A lesson you started is still being set up in another LearnLoop window${quoted}`;
+  if (state === "refused") return `A lesson you started couldn’t open${quoted}. Start a new one to try again.`;
   return words ? `A lesson you started didn’t open: “${words}”` : "A lesson you started didn’t open.";
 }
 

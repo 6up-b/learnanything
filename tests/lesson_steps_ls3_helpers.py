@@ -201,24 +201,35 @@ class Logged(TeacherFake):
 
 
 class Held(Logged):
-    # A teacher whose first request writes the marker, then waits for the release file (the lock held meanwhile).
+    # A grader whose request writes the marker, then waits for the release file (the lock held meanwhile, the answer's
+    # input still pending: it is journaled only with the grade).
 
-    def complete(self, request):
-        if request.purpose == "teacher_turn":
-            with open(job["log"], "a", encoding="utf-8") as log:
-                log.write(job["name"] + ":" + request.purpose + "\n")
-            Path(job["marker"]).write_text("in the teacher", encoding="utf-8")
-            deadline = time.monotonic() + 120
-            while not Path(job["release"]).exists():
-                if time.monotonic() > deadline:
-                    raise SystemExit("never released")
-                time.sleep(0.02)
-            return TeacherFake.complete(self, request)
-        return super().complete(request)
+    def run_blind_grading_proposal(self, context):
+        with open(job["log"], "a", encoding="utf-8") as log:
+            log.write(job["name"] + ":grader\n")
+        Path(job["marker"]).write_text("in the grader", encoding="utf-8")
+        deadline = time.monotonic() + 120
+        while not Path(job["release"]).exists():
+            if time.monotonic() > deadline:
+                raise SystemExit("never released")
+            time.sleep(0.02)
+        return TeacherFake.run_blind_grading_proposal(self, context)
 
 
 if job["op"] in ("step", "step_held"):
     fake = (Held if job["op"] == "step_held" else Logged)([{"message": "A reply that must not be bought twice."}])
+    if job.get("attempting"):
+        # The handshake: this process says when it tries to take the lesson lock (its admission), so the parent knows
+        # it tried while the other process still held it.
+        from learnloop.teacher import step_lock as SL
+
+        real_acquire = SL.acquire
+
+        def acquire(*args, **kwargs):
+            Path(job["attempting"]).write_text("trying", encoding="utf-8")
+            return real_acquire(*args, **kwargs)
+
+        SL.acquire = acquire
 
     # Another instance (or LearnLoop after a restart) sends an input again under its id.
     try:

@@ -1906,6 +1906,7 @@ export function App() {
     setTodayStage("queue");
     setNotices([]);
     setKeysHelpOpen(false);
+    setLessonEntry(null);
     setTab("start");
   }
 
@@ -1942,6 +1943,9 @@ export function App() {
         flushSync(() => {
           setSnapshot(null);
           setSession(null);
+          // Lessons LS3: the lesson overlay is the vault being left's (a copy can hold the same lesson and question ids);
+          // it goes now, its unsent words staying filed under that vault.
+          setLessonEntry(null);
         });
         // Cached reads belong to the previous vault; drop them before any
         // screen can read through the cache for the new one.

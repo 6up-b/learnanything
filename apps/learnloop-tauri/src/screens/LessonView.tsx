@@ -49,8 +49,8 @@ import { api } from "../api/client";
 import { poller } from "../api/poller";
 import { createLessonActivity, type LessonActivityTracker } from "./lessonActivity";
 import {
-  lessonRecovery, newRequestId, questionRef, resendable, type NotSentReason, type UnresolvedKind, type UnresolvedState,
-  type UnresolvedStep,
+  inputFromRow, lessonRecovery, newRequestId, questionRef, resendable, type NotSentReason, type UnresolvedKind,
+  type UnresolvedState, type UnresolvedStep,
 } from "./lessonRecovery";
 
 /** Each lesson view's own name in the shared input slot (lessonRecovery.ts). */
@@ -288,7 +288,9 @@ export function pendingKey(vault: string, lessonId: string, kind: UnresolvedKind
   return [vault, lessonId, kind, ref ?? ""].join("\u0000");
 }
 
-type PendingIds = Map<string, { requestId: string; answer: SubmittedAnswer }>;
+/** Per question, the request a saved, ungraded answer was sent as (exactly: its id, binding, words and the input it
+ *  replaces), with the submission it carries: Submit with that same submission sends it again verbatim. */
+type PendingIds = Map<string, { request: LessonTurnInput; answer: SubmittedAnswer }>;
 
 /** A pending answer whose own field shows its words back (the question it answers is still open with exactly this
  *  saved, ungraded submission: answer, thinking and confidence): not a panel of its own; Submit sends it again under
@@ -307,7 +309,7 @@ function savedInField(vault: string, input: LessonPendingInputDto, shown: Lesson
   const ref = check ?? probe;
   if (!ref) return false;
   pendingIds.set(pendingKey(vault, shown.lessonId, check ? "check" : "probe", ref),
-                 { requestId: input.requestId, answer: check ? kept : { ...kept, thinking: null } });
+                 { request: inputFromRow(input), answer: check ? kept : { ...kept, thinking: null } });
   return true;
 }
 
@@ -393,6 +395,8 @@ export function LessonView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const setView = useCallback((next: LessonViewDto) => {
+    // A late answer from before a vault change is never shown (the lesson it names may be another vault's copy).
+    if (lessonRecovery.generation() !== openedIn.current) return;
     viewRef.current = next;
     setViewState(next);
     setReadFailed(null);
@@ -418,6 +422,10 @@ export function LessonView({
   const lastFailure = useRef<"error" | "unavailable" | "unknown" | "refused" | "returned" | null>(null);
   /** What the outbox said of the last failed step's input (LS3): `pending` means nothing used it. */
   const lastInput = useRef<string | null>(null);
+  /** The last failed step's error code. */
+  const lastCode = useRef<string | null>(null);
+  /** The vault this view was opened in (its generation): an answer arriving after a vault change is not shown. */
+  const openedIn = useRef(lessonRecovery.generation());
   // An opening whose outcome is unknown (kept by the desks' host across a window's remount): Start it again, pressed.
   const [openingUnsure, setOpeningUnsure] = useState<LessonTurnInput | null>(null);
   // A lesson read that failed: the lesson to read again (a model-free Retry).
@@ -461,6 +469,7 @@ export function LessonView({
     setRetry(null);
     lastFailure.current = null;
     lastInput.current = null;
+    lastCode.current = null;
     if (input.action === "open") setOpeningUnsure(null);
     // TE2-log: the intervals so far reach the sidecar before the step (a close's receipt counts them).
     activity.current?.flush();
@@ -469,14 +478,18 @@ export function LessonView({
       // Words whose own id the lesson now holds are done with, in every view (LS3: exact, by id).
       const held = next.input && next.input.state && ["journaled", "done", "settled"].includes(next.input.state);
       if (held && next.input) lessonRecovery.drop(next.lessonId, next.input.requestId, vault);
+      if (lessonRecovery.generation() !== openedIn.current) return null;
       setView(next);
       return next;
     } catch (error) {
+      // After a vault change the words are still filed under their own vault by the callbacks below (each step carries
+      // it); only this view's own state is no longer shown.
       const err = getCommandError(error);
       const code = err?.code ?? "";
       const message = err?.message ?? String(error);
       const failed = (err?.details ?? {}) as Record<string, unknown>;
       lastInput.current = typeof failed.input === "string" ? failed.input : null;
+      lastCode.current = code;
       const existing = failed.lesson_id;
       if (code === "lesson_exists" && typeof existing === "string" && existing) {
         // TE1b: a suggested lesson already opened (a second Start): show it, never another.
@@ -571,8 +584,10 @@ export function LessonView({
     const answered = submittedAnswer(kind === "probe" ? { ...input, thinking: null } : input);
     const prior = kind === "check" || kind === "probe" ? pendingIds.current.get(key) : undefined;
     const same = prior !== undefined && sameAnswer(prior.answer, answered);
-    const sending: LessonTurnInput = { ...input, requestId: prior && same ? prior.requestId : newRequestId(),
-                                       ...(prior && !same ? { replaces: prior.requestId } : {}) };
+    // The same submission again is the same request, verbatim (its `replaces` included); any change is a new request
+    // replacing it.
+    const sending: LessonTurnInput = prior && same ? { ...prior.request }
+      : { ...input, requestId: newRequestId(), ...(prior ? { replaces: prior.request.requestId } : {}) };
     const shown = kind === "reply" || kind === "prediction";
     if (shown) setSent(text);
     try {
@@ -582,7 +597,13 @@ export function LessonView({
                                         onReturned: (disposition) => lessonRecovery.returned(step, disposition) });
       if (next) pendingIds.current.delete(key);
       else if (lastInput.current === "pending" && (kind === "check" || kind === "probe")) {
-        pendingIds.current.set(key, { requestId: sending.requestId as string, answer: answered });
+        pendingIds.current.set(key, { request: sending, answer: answered });
+      }
+      if (!next && lastCode.current === "replacement_refused") {
+        // The input it replaced can no longer be replaced (another window used it, say): forget it, keep the fields,
+        // and read the lesson as it is now; the next Submit is a new input of its own, sent only on the press.
+        pendingIds.current.delete(key);
+        readWhenLive(lessonId);
       }
       if (shown && (next || lastFailure.current === "error" || lastFailure.current === "unknown"
                     || lastFailure.current === "refused" || lastFailure.current === "returned")) setSent(null);

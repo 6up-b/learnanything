@@ -362,6 +362,83 @@ def test_ls2_8_every_lesson_write_happens_while_the_lesson_lock_is_held(tmp_path
     assert not free, f"lesson writes made without the lesson lock: {free}"
 
 
+def _watch_outbox(monkeypatch) -> list[tuple[str, str]]:
+    """Every outbox writer, recording whether its database's lock file was held when it was called (a separate open is
+    refused). The database is the one the writer's connection is on."""
+
+    import fcntl
+    import os
+
+    from learnloop.db.stores import lesson_inputs as inputs
+    from learnloop.teacher import step_lock as SL
+
+    states: list[tuple[str, str]] = []
+
+    def watched(name):
+        real = getattr(inputs, name)
+
+        def call(connection, *args, **kwargs):
+            database = connection.execute("PRAGMA database_list").fetchone()[2]
+            descriptor = os.open(SL.lock_path(database), os.O_RDWR | os.O_CREAT, 0o644)
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                states.append((name, "held"))
+            else:
+                fcntl.flock(descriptor, fcntl.LOCK_UN)
+                states.append((name, "free"))
+            finally:
+                os.close(descriptor)
+            return real(connection, *args, **kwargs)
+
+        return call
+
+    for name in ("insert", "readmit", "resolve", "release_payload"):
+        monkeypatch.setattr(inputs, name, watched(name))
+    return states
+
+
+def test_ls2_8_every_outbox_write_of_probe_answers_teach_anyway_and_topic_commands_holds_the_lock(tmp_path,
+                                                                                                monkeypatch):
+    """LS3, behavioural, the rest of the action matrix: a quick question's answer, Teach it anyway on one being prepared,
+    and a topic command (*Skip tN*), each under a request id, write the outbox only while the lock file is held."""
+
+    from learnloop.db.stores import lessons as store
+    from learnloop.teacher import probes as PR
+    from learnloop.teacher import service as S
+    from tests.deliverable_fixtures import DeliverableFake
+    from tests.lesson_steps_ls3_helpers import Lesson, offer_of, outbox, proposal
+    from tests.teacher_fakes import clients
+    from tests.teacher_te2_probes_helpers import _Lesson, probe_turn
+
+    served = _Lesson(tmp_path / "served", [probe_turn, {"message": "Thanks."}])
+    served.generate()
+    served.look()
+    preparing = _Lesson(tmp_path / "preparing", [probe_turn, {"message": "Then let me teach it."}])
+    offered = Lesson(tmp_path / "offered", [proposal, {"message": "Next."}],
+                     resolver=DeliverableFake(unmatched=("when diagonalization fails",)))
+
+    def probe_of(lesson):
+        with lesson.repository.connection() as connection:
+            return PR.probes(store.turns(connection, lesson.lesson_id))[0]
+
+    states = _watch_outbox(monkeypatch)
+    S.take_turn(served.vault(), served.repository, lesson_id=served.lesson_id, action="answer_probe",
+                payload={"probe_ref": probe_of(served).ref, "answer": "(1, 0), by three"}, clients=clients(served.fake),
+                clock=served.clock(), request_id="req_probe")
+    S.take_turn(preparing.vault(), preparing.repository, lesson_id=preparing.lesson_id, action="teach_anyway",
+                payload={"probe_ref": probe_of(preparing).ref}, clients=clients(preparing.fake),
+                clock=preparing.clock(), request_id="req_teach")
+    offered.step("reply", {"text": f"Skip t{offer_of(offered.repository, offered.lesson_id)['seq']}"},
+                 request_id="req_skip")
+    assert [outbox(lesson.repository, rid)["state"] for lesson, rid in
+            ((served, "req_probe"), (preparing, "req_teach"), (offered, "req_skip"))] == ["journaled", "done",
+                                                                                          "journaled"]
+    assert [name for name, _state in states].count("insert") == 3 and len(states) >= 6
+    free = [entry for entry in states if entry[1] == "free"]
+    assert not free, f"outbox writes made without the lesson lock: {free}"
+
+
 def test_ls2_8_every_outbox_write_happens_while_the_lesson_lock_is_held(tmp_path, monkeypatch):
     """LS3, behavioural, across the action matrix: each write of the lesson outbox (an opening, a reply, a prediction, a
     check answer whose grading failed and its resend under the same id, which is taken up again (``readmit``), a
