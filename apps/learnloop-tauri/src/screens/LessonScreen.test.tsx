@@ -270,12 +270,14 @@ it("Try again after an Add that recorded nothing sends the Add again (TE5-R8)", 
   expect(api.lessonTurn).not.toHaveBeenCalledWith({ action: "resume", lessonId: "les1" });
 });
 
-it("Continue on a lesson whose saved reply waits for the teacher answers it (TE5-R8)", async () => {
+it("a lesson whose saved reply waits for the teacher is answered by the learner's Continue, never by opening it (TE5-R8, UX-118)", async () => {
   api.lessonView.mockResolvedValueOnce(lesson({ awaitingTeacher: true }));
-  api.lessonTurn.mockResolvedValueOnce(lesson({ feed: [{ kind: "message", text: "Next step.", choices: [] }] }));
   await act(async () => {
     render(<LessonScreen entry={{ kind: "resume", lessonId: "les1" }} onClose={vi.fn()} onError={vi.fn()} />);
   });
+  expect(api.lessonTurn).not.toHaveBeenCalled();
+  api.lessonTurn.mockResolvedValueOnce(lesson({ feed: [{ kind: "message", text: "Next step.", choices: [] }] }));
+  await act(async () => { fireEvent.click(screen.getByTestId("lesson-continue")); });
   expect(api.lessonTurn).toHaveBeenCalledWith({ action: "resume", lessonId: "les1" });
   expect(screen.getByText("Next step.")).toBeTruthy();
 });

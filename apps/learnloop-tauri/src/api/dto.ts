@@ -10572,7 +10572,9 @@ export interface LessonViewDto {
   feed: LessonFeedEntryDto[];
   /** Position, never completion. */
   plan: Array<{ id: string; statement: string | null; position: "current" | "visited" | "upcoming" }>;
-  openCheck: { checkRef: string; question: string; form: "choices" | "free"; choices: string[] } | null;
+  openCheck: { checkRef: string; question: string; form: "choices" | "free"; choices: string[];
+               /** An answer submitted before an interruption (saved, not graded yet): shown back in its fields. */
+               submitted?: LessonSubmittedAnswerDto | null } | null;
   openPrediction: { node: string; prompt: string; choices: string[] } | null;
   quickCheck: { learningObjectIds: string[] };
   /** Forecasts, receipts and routes: the inspector overlay only. */
@@ -10597,6 +10599,13 @@ export interface LessonViewDto {
 }
 
 /** Teacher TE2 (spec_teacher_v1 §11.3, §19): a lesson's quick question. Never its answer. */
+/** A lesson answer saved before its grade (the check's or the quick question's), as the view sends it back. */
+export interface LessonSubmittedAnswerDto {
+  answer?: string | null;
+  thinking?: string | null;
+  tap?: number | null;
+}
+
 export interface LessonProbeDto {
   probeRef: string;
   /** `waiting`: ready, and asked on the full lesson screen (a desk window's read neither serves nor shows it). */
@@ -10604,6 +10613,8 @@ export interface LessonProbeDto {
   label: string;
   question?: string;
   teachAnyway: boolean;
+  /** An answer submitted before an interruption (saved, not graded yet): shown back in its field. */
+  submitted?: LessonSubmittedAnswerDto | null;
 }
 
 /** Teacher TE2 (§11.5): what a typed goal needs, and what nothing in the learner's books covers yet. */

@@ -108,9 +108,11 @@ function dueWords(due: string | null | undefined, now: number = Date.now()): str
 const MISSING_WORDS: Record<string, string> = {
   not_written_by_its_date: "the question couldn’t be written in time",
   screen_uncertain: "we couldn’t be sure the question was different enough from the lesson to test you fairly",
-  restates_lesson: "the question we wrote repeated what the lesson showed",
+  restates_lesson: "the question we wrote repeated the lesson’s own words",
   same_as_lesson_check: "the question we wrote repeated one of the lesson’s own questions",
-  answer_shown: "the lesson had already shown the answer to the question we wrote",
+  // A reply's text covered the answer; whether the learner had read that reply is not known, so never "shown".
+  answer_shown: "a lesson reply covered the answer to this question",
+  displayed_content_unrecoverable: "we couldn’t check the question against everything the lesson wrote",
   question_lost: "the question we wrote was lost",
   reserved_match: "the question we wrote was too close to one kept for a test",
   content_gone: "the topic the question was written for has since been removed",
@@ -149,6 +151,29 @@ export const READ_ONLY_LINE = "Lessons are switched off: you can read this lesso
 
 /** The close card's line when its lesson set no later cold check. */
 export const NO_LATER_CHECK = "No later cold check could be set this time.";
+
+/** A lesson whose last step still waits for the teacher: it is continued only when the learner asks, never by opening
+ *  it (that step's first request may have been sent, and paid for, before LearnLoop closed or lost contact). */
+export const CONTINUE_COPY = Object.freeze({
+  line: "The teacher hasn’t answered your last step yet.",
+  note: "Continue asks the teacher now. If LearnLoop closed or lost contact while the teacher was writing, that answer "
+    + "may already have been paid for, so continuing can be paid for a second time.",
+});
+
+/** Words whose sending LearnLoop could not confirm: offered back, never put back in the box or sent again by itself. */
+export const UNSENT_COPY = Object.freeze({
+  line: "This may not have been sent.",
+  note: "LearnLoop lost contact while sending it, so it may or may not have reached the teacher. If it did, sending it "
+    + "again asks the teacher a second time, which can be paid for twice.",
+});
+
+/** A step whose outcome is unknown: the local service timed out or the connection to it broke after the request left
+ *  (the desktop host's `outcome: "unknown"`), so the step may have been recorded, and paid for, or not. */
+export function outcomeUnknown(error: { code?: string; details?: unknown } | null | undefined): boolean {
+  if (!error) return false;
+  const details = (error.details ?? {}) as Record<string, unknown>;
+  return error.code === "sidecar_timeout" || details.outcome === "unknown";
+}
 
 /** Where the lesson is shown: the full screen (its own place), or a desk's window or stack tab. */
 export type LessonFrame = "screen" | "window";
@@ -237,8 +262,10 @@ export function LessonView({
   // cleared at Send and a turn takes up to a minute or more, and without this the words vanished meanwhile.
   const [sent, setSent] = useState<string | null>(null);
   // How the last step ended when it returned nothing: "error" lost the step (its words go back in the box),
-  // "unavailable" kept it for Try again.
-  const lastFailure = useRef<"error" | "unavailable" | null>(null);
+  // "unavailable" kept it for Try again, "unknown" may or may not have reached the lesson (its words are offered back).
+  const lastFailure = useRef<"error" | "unavailable" | "unknown" | null>(null);
+  // Words whose step had an unknown outcome: shown with Send again and Discard, never refilled into the box.
+  const [unsent, setUnsent] = useState<{ input: LessonTurnInput; text: string } | null>(null);
   const [answer, setAnswer] = useState("");
   const [thinking, setThinking] = useState("");
   const [tap, setTap] = useState<number | null>(null);
@@ -259,7 +286,7 @@ export function LessonView({
   const [outlineOpen, setOutlineOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
 
-  const run = useCallback(async (input: LessonTurnInput) => {
+  const run = useCallback(async (input: LessonTurnInput, onUnknown?: () => void) => {
     setBusy(true);
     // An answer to a check or a probe is graded before the teacher writes: the wait says which.
     setBusyFor(input.action === "answer_check" || input.action === "answer_probe" ? "check" : "turn");
@@ -284,6 +311,15 @@ export function LessonView({
       }
       if (input.action === "open" && onOpenFailed) {
         onOpenFailed(message);
+        return null;
+      }
+      if (outcomeUnknown(err)) {
+        // The step may have been recorded (and paid for) or not: nothing is sent again by itself. The lesson as it
+        // stands is read, so a step that did reach it shows (and one still waiting for the teacher offers Continue).
+        lastFailure.current = "unknown";
+        if (onUnknown) onUnknown();
+        else onError(message);
+        if (input.action !== "open" && input.lessonId) readWhenLive(input.lessonId);
         return null;
       }
       if (code === "plan_unavailable" || code === "teacher_unavailable" || code === "provider_unavailable") {
@@ -321,13 +357,19 @@ export function LessonView({
   }, [recover, paused, setView]);
 
   /** Send what the learner wrote, keeping it on screen while the teacher writes. A step that failed outright puts it
-   *  back in its box (unless something new was typed there); one kept for Try again stays shown. */
+   *  back in its box (unless something new was typed there); one kept for Try again stays shown. One whose outcome is
+   *  unknown is offered back (Send again / Discard), never put back in the box and never sent again by itself. */
   const sendShown = useCallback(async (input: LessonTurnInput, text: string, restore: (text: string) => void) => {
+    setUnsent(null);
     setSent(text);
-    const next = await run(input);
-    if (next || lastFailure.current === "error") setSent(null);
+    const next = await run(input, () => setUnsent({ input, text }));
+    if (next || lastFailure.current === "error" || lastFailure.current === "unknown") setSent(null);
     if (!next && lastFailure.current === "error") restore(text);
   }, [run]);
+  const sendAgain = useCallback(async () => {
+    if (!unsent) return;
+    await sendShown(unsent.input, unsent.text, () => undefined);
+  }, [unsent, sendShown]);
 
   useEffect(() => {
     let cancelled = false;
@@ -335,11 +377,11 @@ export function LessonView({
     if (entry.kind === "typed") {
       // TE2: nothing opens until the learner says what they want to learn.
     } else if (entry.kind === "resume") {
+      // Opening a lesson only reads it. A step still waiting for the teacher is continued only by the learner's own
+      // Continue (below), with its words: that step's first request may already have been sent and paid for.
       void api.lessonView({ lessonId: entry.lessonId, ...framed }).then((next) => {
         if (cancelled) return;
         setView(next);
-        // A reply saved before a restart still waits for the teacher: Continue answers it (never with lessons off).
-        if (next.awaitingTeacher && !next.closed && !entry.readOnly) void run({ action: "resume", lessonId: entry.lessonId });
       }).catch((error: unknown) => onError(getCommandError(error)?.message ?? String(error)));
     } else {
       void run({ action: "open", entry: entry.entry, learningObjectIds: entry.learningObjectIds ?? [],
@@ -402,6 +444,15 @@ export function LessonView({
     setTap(null);
     setCheckOpen(false);
   }, [openCheck?.checkRef]);
+  // An answer saved before an interruption comes back in its fields, so Submit grades the same text; a field the
+  // learner has typed in is never overwritten.
+  const savedCheck = openCheck?.submitted ?? null;
+  useEffect(() => {
+    if (!savedCheck) return;
+    if (savedCheck.answer) setAnswer((typed) => (typed.trim() ? typed : savedCheck.answer ?? ""));
+    if (savedCheck.thinking) setThinking((typed) => (typed.trim() ? typed : savedCheck.thinking ?? ""));
+    if (typeof savedCheck.tap === "number") setTap((typed) => typed ?? savedCheck.tap ?? null);
+  }, [openCheck?.checkRef, savedCheck?.answer, savedCheck?.thinking, savedCheck?.tap]);
   const probe = view?.probe ?? null;
   // In a window a quick question only waits: it is answered on the lesson screen.
   const probeOpen = Boolean(probe && probe.status === "open" && !windowed);
@@ -410,6 +461,12 @@ export function LessonView({
     setProbeAnswer("");
     setProbeTap(null);
   }, [probe?.probeRef]);
+  const savedProbe = probe?.submitted ?? null;
+  useEffect(() => {
+    if (!savedProbe) return;
+    if (savedProbe.answer) setProbeAnswer((typed) => (typed.trim() ? typed : savedProbe.answer ?? ""));
+    if (typeof savedProbe.tap === "number") setProbeTap((typed) => typed ?? savedProbe.tap ?? null);
+  }, [probe?.probeRef, savedProbe?.answer, savedProbe?.tap]);
   useEffect(() => {
     // TE2: check back on a question being prepared (no model call: lesson.view), until it is ready.
     // A paused window polls nothing; live again, it checks back on the same question.
@@ -480,6 +537,11 @@ export function LessonView({
   const stop = useCallback(async () => {
     if (!lessonId) return;
     await run({ action: "stop", lessonId });
+  }, [lessonId, run]);
+  /** The learner's Continue on a step still waiting for the teacher (never sent by opening the lesson). */
+  const continueLesson = useCallback(async () => {
+    if (!lessonId) return;
+    await run({ action: "resume", lessonId });
   }, [lessonId, run]);
   // With lessons switched off a lesson is only read, and closed with the lesson's own close (no teacher call, its
   // delayed checks committed), as Today's "Close it" does: stop asks the teacher for a recap and is refused then.
@@ -652,6 +714,46 @@ export function LessonView({
         : <Waiting testId="lesson-wait" line={WAITING_COPY.teacherWriting} later={WAITING_COPY.teacherWritingLater} />
   ) : null;
 
+  // A step still waiting for the teacher (a reply saved before LearnLoop closed, or one whose outcome was unknown) is
+  // continued only by this Continue, with its honest words, never by opening the lesson. Not while Try again stands
+  // for it after an outage, not while a step runs, never with lessons switched off.
+  const continuing = Boolean(view && !view.closed && !readOnly && view.awaitingTeacher && !(unavailable && retry) && !busy);
+  const continueBlock = (primary: boolean) => continuing ? (
+    <section role="status" data-testid="lesson-continue-waiting" style={{ margin: "10px 0" }}>
+      <div>{CONTINUE_COPY.line}</div>
+      <Faint style={{ display: "block", marginTop: 4 }}>{CONTINUE_COPY.note}</Faint>
+      <div style={{ marginTop: 8 }}>
+        <button type="button" data-testid="lesson-continue" disabled={busy}
+                className={windowed ? undefined : primary ? "plain-action primary" : "plain-action"}
+                onClick={() => void continueLesson()}>
+          Continue
+        </button>
+      </div>
+    </section>
+  ) : null;
+  // Words whose step had an unknown outcome: offered back, with what sending them again may cost.
+  const unsentBlock = (primary: boolean) => unsent && !readOnly && !(view?.closed) ? (
+    <section role="status" data-testid="lesson-unsent" style={{ margin: "10px 0" }}>
+      <div style={{ fontWeight: 600 }}>{UNSENT_COPY.line}</div>
+      <div data-testid="lesson-unsent-text" className={windowed ? undefined : "ls-you"}
+           style={windowed ? { margin: "6px 0", padding: "8px 12px", border: `1px solid ${COLOR.border}` } : undefined}>
+        {unsent.text}
+      </div>
+      <Faint style={{ display: "block" }}>{UNSENT_COPY.note}</Faint>
+      <div style={{ marginTop: 8, display: "flex", gap: 8 }}>
+        <button type="button" data-testid="lesson-send-again" disabled={busy}
+                className={windowed ? undefined : primary ? "plain-action primary" : "plain-action"}
+                onClick={() => void sendAgain()}>
+          Send again
+        </button>
+        <button type="button" data-testid="lesson-discard" disabled={busy}
+                className={windowed ? undefined : "plain-action"} onClick={() => setUnsent(null)}>
+          Discard
+        </button>
+      </div>
+    </section>
+  ) : null;
+
   if (!windowed) {
     // The lesson screen in the app's own look: one primary action at a time (below), Back to <place> once finished.
     const plan = view?.plan ?? [];
@@ -662,10 +764,12 @@ export function LessonView({
     const predicting = Boolean(view && !closed && view.openPrediction);
     const retrying = Boolean(unavailable && retry);
     // One primary, by what the learner is in the middle of: Try again after an outage, then Submit answer, then Say it,
-    // else Send.
+    // then Continue on a step waiting for the teacher, then Send again on words that may not have been sent, else Send.
     const answerIsPrimary = !retrying && answering;
     const sayIsPrimary = !retrying && !answering && predicting;
-    const sendIsPrimary = !answering && !predicting && !retrying;
+    const continueIsPrimary = !retrying && !answering && !predicting && continuing;
+    const sendAgainIsPrimary = !retrying && !answering && !predicting && !continuing && Boolean(unsent);
+    const sendIsPrimary = !answering && !predicting && !retrying && !continuing && !unsent;
     return (
       <LessonRoot windowed={false}>
         <div className="ls-bar">
@@ -714,6 +818,8 @@ export function LessonView({
               {startFreshAction}
               {readOnly ? readOnlyLine : probeSections}
               {waitLine}
+              {continueBlock(continueIsPrimary)}
+              {unsentBlock(sendAgainIsPrimary)}
               {unavailable ? (
                 <div role="status" data-testid="lesson-unavailable" style={{ color: COLOR.textDim }}>
                   {unavailable}
@@ -850,6 +956,8 @@ export function LessonView({
           {startFreshAction}
           {readOnly ? readOnlyLine : probeSections}
           {waitLine}
+          {continueBlock(false)}
+          {unsentBlock(false)}
           {unavailable ? (
             <div role="status" data-testid="lesson-unavailable" style={{ color: COLOR.textDim }}>
               {unavailable}

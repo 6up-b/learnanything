@@ -1,5 +1,5 @@
 // A lesson opened with lessons switched off (the Lessons place's open lessons): it is read, and closed with the
-// lesson's own close. Nothing is sent to the teacher: no automatic resume (even for a reply still waiting), no reply,
+// lesson's own close. Nothing is sent to the teacher: no resume (no Continue even for a reply still waiting), no reply,
 // answer or prediction controls, and no stop (which asks the teacher for a recap and is refused with lessons off).
 // Server-shaped replies.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -66,13 +66,15 @@ it("with lessons off Close the lesson sends the lesson's own close, never stop",
   expect(screen.queryByTestId("lesson-close-it")).toBeNull();
 });
 
-it("with lessons on the same lesson still resumes a waiting reply and offers Stop the lesson", async () => {
+it("with lessons on the same lesson offers Continue for a waiting reply (sent only when pressed) and Stop the lesson", async () => {
   api.lessonView.mockResolvedValue(lesson({ awaitingTeacher: true }));
-  api.lessonTurn.mockResolvedValueOnce(lesson());
   await act(async () => {
     render(<LessonScreen entry={{ kind: "resume", lessonId: "les1" }} onClose={vi.fn()} onError={vi.fn()} />);
   });
-  expect(api.lessonTurn).toHaveBeenCalledWith({ action: "resume", lessonId: "les1" });
+  expect(api.lessonTurn).not.toHaveBeenCalled();
   expect(screen.getByText("Stop the lesson")).toBeTruthy();
   expect(screen.queryByTestId("lesson-read-only")).toBeNull();
+  api.lessonTurn.mockResolvedValueOnce(lesson());
+  await act(async () => { fireEvent.click(screen.getByTestId("lesson-continue")); });
+  expect(api.lessonTurn).toHaveBeenCalledWith({ action: "resume", lessonId: "les1" });
 });
