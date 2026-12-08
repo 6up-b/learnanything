@@ -1307,7 +1307,7 @@ def _build_state(repo, outcome: Mapping[str, Any], *, generation: int | None = N
     batch = repo.get_ingest_batch(batch_id) if batch_id else None
     state: dict[str, Any] = {"batch": batch, "status": (batch or {}).get("status"), "proposal_id": None,
                              "applied": False, "undone": False, "pending": 0, "error": None,
-                             "error_code": None, "error_details": {}, "no_topics": False, "append": False}
+                             "error_code": None, "error_details": {}, "no_topics": False}
     source_id = outcome.get("source_id")
     if generation is None and source_id:
         generation = current_generation(repo, str(source_id))
@@ -1327,7 +1327,6 @@ def _build_state(repo, outcome: Mapping[str, Any], *, generation: int | None = N
         result = job.get("result") or {}
         state["proposal_id"] = result.get("proposal_id")
         state["applied"] = bool(result.get("applied") or result.get("auto_applied_item_ids"))
-        state["append"] = "change_kind" in result
         state["no_topics"] = found_no_topics(job)
     if state["proposal_id"]:
         items = repo.proposal_items(state["proposal_id"])
@@ -2391,10 +2390,7 @@ def undo_source_questions(ingest_jobs, source_id: str, *, clock: Clock | None = 
     can no longer apply, queued work for the book is cancelled, and reading
     stops growing the book's questions until the learner builds them again.
     Then every applied proposal of the book is reverted, and the verdict is
-    recorded in ``judgment_ledger`` (review F12). Of an append's proposal, what
-    the append applied by itself is removed when nothing uses it and no learner
-    evidence names it (``undo_removal``; the card names what is kept and why);
-    the rest is reverted as before. A bootstrap's is reverted as before.
+    recorded in ``judgment_ledger`` (review F12).
 
     Refused (:class:`OutstandingApplyIntentError`) before any of that while an
     earlier apply is pending or conflicted: the revert would be refused after
@@ -2425,86 +2421,22 @@ def undo_source_questions(ingest_jobs, source_id: str, *, clock: Clock | None = 
                 # Waiting jobs are cancelled now; a running one stops at its next
                 # checkpoint and, either way, can no longer apply (generation).
                 ingest_jobs.cancel_batch(batch_id)
-        builds = []
+        reverted = 0
         for job in auto_jobs(repo, source_id):
             outcome = planner_outcome(repo, job)
             if not outcome or outcome.get("outcome") != "building":
                 continue
             state = _build_state(repo, outcome, generation=-1)
-            if state["proposal_id"]:
-                builds.append(state)
-        revertable = {state["proposal_id"]: [
-            item for item in repo.proposal_items(state["proposal_id"])
-            if _revertable(item) and item.get("decision") in {"accepted", "pending"}
-        ] for state in builds}
-        rejected_pending = {item["id"] for items in revertable.values() for item in items
-                            if item.get("decision") == "pending"}
-        reverted = 0
-        for state in builds:
-            proposal_id = state["proposal_id"]
-            removed: list[str] = []
-            if state["append"]:
-                # What the append applied by itself and nothing uses goes; the rest is reverted as before.
-                removed = _remove_unused_auto_applied(ingest_jobs, source_id, proposal_id, rejected_pending, clock)
-            item_ids = [item["id"] for item in revertable[proposal_id] if item["id"] not in set(removed)]
+            if not state["proposal_id"]:
+                continue
+            item_ids = [
+                item["id"] for item in repo.proposal_items(state["proposal_id"])
+                if _revertable(item) and item.get("decision") in {"accepted", "pending"}
+            ]
             if item_ids:
-                reverted += reject_items(ingest_jobs.vault_root, proposal_id, item_ids)
-            reverted += len(removed)
-            if item_ids or removed:
-                _record_undo_judgment(repo, source_id, proposal_id, [*item_ids, *removed], generation, clock=clock)
+                reverted += reject_items(ingest_jobs.vault_root, state["proposal_id"], item_ids)
+                _record_undo_judgment(repo, source_id, state["proposal_id"], item_ids, generation, clock=clock)
         return reverted
-
-
-#: What a kept item is called on the card.
-_KEPT_NOUNS = {"concept": "idea", "facet": "skill", "learning_object": "topic", "practice_item": "question",
-               "concept_edge": "link between ideas", "task_blueprint": "question recipe"}
-
-
-def _undo_kept_details(repo, vault, source_id: str) -> str | None:
-    """What the book's Undo kept and why, in one sentence for the card's details (``None`` when it kept nothing).
-    A question or recipe kept only because its topic is kept is not named apart from the topic."""
-
-    from learnloop.content.pipeline.undo_removal import KEPT_WORDS, kept_after_undo, kept_title
-
-    proposals = []
-    for job in auto_jobs(repo, source_id):
-        outcome = planner_outcome(repo, job)
-        if outcome and outcome.get("outcome") == "building":
-            proposal_id = _build_state(repo, outcome, generation=-1)["proposal_id"]
-            if proposal_id:
-                proposals.append(proposal_id)
-    named = [entry for entry in kept_after_undo(repo, proposals)
-             if not (entry["entity_type"] in {"practice_item", "task_blueprint"} and entry["reason"] == "topic_kept")]
-    if not named:
-        return None
-    parts = [f"the {_KEPT_NOUNS.get(entry['entity_type'], 'item')} “{kept_title(vault, entry)}” "
-             f"({KEPT_WORDS.get(entry['reason'], entry['reason'])})" for entry in named]
-    return "Kept: " + "; ".join(parts) + "."
-
-
-def _remove_unused_auto_applied(ingest_jobs, source_id: str, proposal_id: str, rejected_pending: set[str],
-                                clock: Clock | None) -> list[str]:
-    """Delete what an append applied by itself that holds no learner evidence and nothing else uses
-    (``undo_removal``), record what it removed and kept, and return the removed items' ids. The caller holds
-    the vault mutation lock."""
-
-    from learnloop.content.pipeline.undo_removal import (
-        INGEST_UNDO_REMOVAL,
-        execute_removal,
-        kept_after_undo,
-        plan_removal,
-        removal_record,
-    )
-    from learnloop.content.synthesis.source_set_synthesis import _write_record
-    from learnloop.vault.loader import load_vault
-
-    repo, root = ingest_jobs.repository, Path(ingest_jobs.vault_root)
-    removal = plan_removal(load_vault(root), repo, proposal_id, rejected_by_undo=rejected_pending)
-    if not removal.removed and (not removal.kept or kept_after_undo(repo, [proposal_id])):
-        return []  # nothing to remove, and an earlier Undo already recorded what it keeps
-    execute_removal(root, repo, removal, clock=clock)
-    _write_record(repo, INGEST_UNDO_REMOVAL, lambda: removal_record(removal, source_id=source_id))
-    return removal.removed_item_ids
 
 
 def _import_waiting_for_upload_ok(repo, source_id: str) -> dict[str, Any] | None:
@@ -3368,8 +3300,7 @@ def _source_status_line(repo, vault, source_id: str | None, *, batch_id: str | N
         return None
     state = _build_state(repo, outcome)
     if state["undone"]:
-        return _line(f"Questions for this {noun} were taken back out", "quiet", ("build_now", "Build them again"),
-                     _undo_kept_details(repo, vault, source_id))
+        return _line(f"Questions for this {noun} were taken back out", "quiet", ("build_now", "Build them again"))
     if _active(state["batch"]):
         return _building_line(repo, state["batch"], outcome, phrase)
     if state["batch"] is None or state["status"] in {"failed", "blocked", "cancelled"}:

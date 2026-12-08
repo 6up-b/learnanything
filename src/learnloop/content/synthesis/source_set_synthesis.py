@@ -544,10 +544,7 @@ def auto_apply_record(*, proposal_id: str, synthesis_run_id: str | None, mode: s
         decided_by="synthesis_apply",
         rule=rule,
         alternatives=tuple({"ref": provenance.ref(item_id), "lost_by": why} for item_id, why in waiting),
-        # A mode with an admission policy (an append) also names what it applied: the book's Undo removes only
-        # those (``content.pipeline.undo_removal``); bootstrap's record keeps its earlier shape.
-        facts={"mode": mode, "applied_count": len(applied), "waiting_count": len(waiting),
-               **({"applied": list(applied)} if policy else {})},
+        facts={"mode": mode, "applied_count": len(applied), "waiting_count": len(waiting)},
         versions={"policy": policy} if policy else {},
         detail_table="synthesis_runs" if synthesis_run_id else None,
         detail_id=provenance.ref(synthesis_run_id),

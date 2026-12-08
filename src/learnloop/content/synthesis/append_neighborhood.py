@@ -446,8 +446,7 @@ def _materialize(
         neighborhood.entity_hashes[f"concept:{concept_id}"] = _hash_entity({"id": concept.id})
 
     for lo_id, lo in sorted(vault.learning_objects.items()):
-        # A dormant topic (a book's Undo took it back out) is never matched or built on by a later append.
-        if lo.concept not in included_concepts or lo.status == "dormant":
+        if lo.concept not in included_concepts:
             continue
         included_los.add(lo_id)
         neighborhood.learning_objects.append(

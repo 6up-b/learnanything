@@ -178,9 +178,6 @@
      "error_where": null,
      "facts_json": {
       "<json>": {
-       "applied": [
-        "01M3250V00TP209AYDNCPVR75K"
-       ],
        "applied_count": 1,
        "mode": "append",
        "waiting_count": 0
