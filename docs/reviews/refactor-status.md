@@ -180,7 +180,7 @@ The orchestrator updates this file in each landing commit. This snapshot is main
 
 | Step | What | State | Landing commit | Record | Waits on |
 |---|---|---|---|---|---|
-| Z1 | Write and verify the modelling paper | waiting on | — | — | E5, arc G's belief decision and arc H |
+| Z1 | Write and verify the modelling paper | landed | this commit | [docs/paper](../paper/README.md), [claims](../paper/CLAIMS.md), [verification](../paper/VERIFY.md) | As of mvp-0.87: 97 numbered equations, each mapped to its code in CLAIMS.md; drafted by Gemini 4 Neon, the equations checked against the code by Opus, verified by Gemini, its changes adjudicated by Opus. The PDF is built locally and is not tracked. Code observations for the owner are at the end of VERIFY.md |
 | Z2 | Measure the refactor and report the savings | waiting on | — | — | Refactor close |
 | Documentation rewrite, part 1 | The hand-written vault notes of the finished arcs (A, B, C, I, most of D, E and K) checked against the code and rewritten: 61 notes checked, 94 stale claims, 44 rewritten, 1 marked superseded | landed | this commit | [docs-rewrite-audit.md](docs-rewrite-audit.md) | Started early by the owner (2026-11-23). Arcs G and H and the modelling paper follow at the close. Written by a Codex worker |
 | Z3 | Archive superseded and abandoned specs after documentation | waiting on | — | — | Documentation rewrite and owner's archive review |
