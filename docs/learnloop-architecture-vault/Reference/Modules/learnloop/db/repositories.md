@@ -1857,7 +1857,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_18_a_schedule_refusal_receipt_carries_the_version_its_vault_writes`
   - `test_19_the_bayesian_surprise_is_the_mastery_updates_kl`
 - [tests/test_modelling_findings_exam_readiness.py](../../../../../../tests/test_modelling_findings_exam_readiness.py) — direct import
-  - `test_12_the_calibration_overlay_attaches_when_exam_predictions_were_scored`
+  - `test_12_with_no_scored_exam_there_is_no_overlay`
   - `test_13_exam_readiness_and_the_goal_projection_read_one_facet_belief`
 - [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
   - `test_a_check_whose_answer_was_shown_is_practice_now_and_may_be_put_off`

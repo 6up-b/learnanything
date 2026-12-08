@@ -93,6 +93,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `CanonicalFacetStateReader`, `DERIVED_WITH_BELIEF_FIXES_KEY`, `attempt_uncertainty_priors`, `canonical_facet_uncertainty_on`, `canonical_uncertainty_rows`, `facet_belief_corrections_on`; statically calls `CanonicalFacetStateReader`, `attempt_uncertainty_priors`, `canonical_facet_uncertainty_on`, `canonical_uncertainty_rows`, `facet_belief_corrections_on`
 - [[Reference/Modules/learnloop/content/authoring/practice_generation|learnloop.content.authoring.practice_generation]] — imports `facet_recall_states_for_lo`; statically calls `facet_recall_states_for_lo`
 - [[Reference/Modules/learnloop/diagnosis/followups|learnloop.diagnosis.followups]] — imports `facet_recall_state_for_lo`, `facet_recall_states_for_lo`, `facet_uncertainty_states_for_lo`; statically calls `facet_recall_state_for_lo`, `facet_recall_states_for_lo`, `facet_uncertainty_states_for_lo`
+- [[Reference/Modules/learnloop/goals/exam_readiness|learnloop.goals.exam_readiness]] — imports `CanonicalFacetStateReader`, `facet_recall_states_for_lo`; statically calls `CanonicalFacetStateReader`, `facet_recall_states_for_lo`
 - [[Reference/Modules/learnloop/goals/exam_session|learnloop.goals.exam_session]] — imports `facet_recall_states_for_lo`; statically calls `facet_recall_states_for_lo`
 - [[Reference/Modules/learnloop/goals/goal_projection|learnloop.goals.goal_projection]] — imports `facet_states_by_lo`, `facet_uncertainty_states_for_lo`; statically calls `facet_states_by_lo`, `facet_uncertainty_states_for_lo`
 - [[Reference/Modules/learnloop/instructional/reader_followups|learnloop.instructional.reader_followups]] — imports `stored_facet_uncertainty_state`; statically calls `stored_facet_uncertainty_state`
@@ -132,7 +133,7 @@ Use this module in context through:
 
 - [[Reader to Practice Workflow]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/content/authoring/practice_generation|learnloop.content.authoring.practice_generation]], [[Reference/Modules/learnloop/diagnosis/followups|learnloop.diagnosis.followups]], [[Reference/Modules/learnloop/goals/exam_session|learnloop.goals.exam_session]], [[Reference/Modules/learnloop/goals/goal_projection|learnloop.goals.goal_projection]] and 13 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/content/authoring/practice_generation|learnloop.content.authoring.practice_generation]], [[Reference/Modules/learnloop/diagnosis/followups|learnloop.diagnosis.followups]], [[Reference/Modules/learnloop/goals/exam_readiness|learnloop.goals.exam_readiness]], [[Reference/Modules/learnloop/goals/exam_session|learnloop.goals.exam_session]] and 14 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

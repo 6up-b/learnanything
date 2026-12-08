@@ -124,12 +124,12 @@ Database triggers:
 - `src/learnloop/diagnosis/probe_episodes.py`
 - `src/learnloop/diagnosis/probe_hypotheses.py`
 - `src/learnloop/diagnosis/probes.py`
+- `src/learnloop/goals/exam_readiness.py`
 - `src/learnloop/goals/exam_session.py`
 - `src/learnloop/goals/goal_projection.py`
 - `src/learnloop/hints/state.py`
 - `src/learnloop/learner/capability_grid.py`
 - `src/learnloop/learner/facet_diagnostics.py`
-- `src/learnloop/learner/mastery.py`
 
 > [!note] Static-reference boundary
 > These lists are evidence from exact table-name SQL and repository-method calls. Dynamic dispatch and higher-level tests may exercise the table without spelling its name.
