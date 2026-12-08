@@ -10628,6 +10628,16 @@ export interface LessonGoalDto {
   subjects: Array<{ subjectId: string; title: string }>;
 }
 
+/** Lessons LS1b: the typed goal's resolution as a polled job (``lesson.goal`` and ``lesson.goal_job``). */
+export interface LessonGoalJobDto {
+  version?: number;
+  requestId: string;
+  status: "queued" | "running" | "done" | "failed" | "cancelled" | "expired";
+  done: boolean;
+  result: LessonGoalDto | null;
+  error: { code: string; message: string; retryable: boolean; details?: Record<string, unknown> | null } | null;
+}
+
 /** Teacher TE2 (§11.8): an open lesson for Today's "Continue your lesson on X". */
 export interface OpenLessonDto {
   lessonId: string;

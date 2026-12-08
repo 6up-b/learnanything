@@ -1426,8 +1426,10 @@ sidecar_passthrough!(lesson_turn, "lesson.turn");
 sidecar_passthrough!(lesson_view, "lesson.view");
 // Teacher TE2-log: the lesson screen's activity intervals (logging only; desktop only).
 sidecar_passthrough!(lesson_activity, "lesson.activity");
-// Teacher TE2: a typed goal's resolution and Today's open lessons (no lesson written; desktop only).
+// Teacher TE2: a typed goal's resolution and Today's open lessons (no lesson written; desktop only). Lessons LS1b: the
+// resolution answers at once with a polled job (off the sidecar's serial loop), read with lesson.goal_job.
 sidecar_passthrough!(lesson_goal, "lesson.goal");
+sidecar_passthrough!(lesson_goal_job, "lesson.goal_job");
 sidecar_passthrough!(lesson_open_lessons, "lesson.open_lessons");
 // Reader workbench RD9a: the lessons a lesson window's tab and the path view name (no model call; desktop only).
 sidecar_passthrough!(lesson_list, "lesson.list");

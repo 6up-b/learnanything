@@ -391,7 +391,7 @@ import type {
   AdjudicationRecordResultDto,
   AdjudicationScoreboardDto,
   LessonActivityIntervalDto,
-  LessonGoalDto,
+  LessonGoalJobDto,
   LessonTurnInput,
   LessonViewDto,
   OpenLessonDto,
@@ -1733,7 +1733,10 @@ export const api = {
   lessonActivity: (input: { lessonId: string; intervals: LessonActivityIntervalDto[]; occurredAt?: string }) =>
     call<{ recorded: number; enabled: boolean }>("lesson_activity", { input }),
   // Teacher TE2: a typed goal resolved (one plan call; none for words resolved before) and Today's open lessons.
-  lessonGoal: (input: { text: string }) => call<LessonGoalDto>("lesson_goal", { input }),
+  // Lessons LS1b: the resolution answers at once with a polled job (off the sidecar's serial loop), read back with
+  // lessonGoalJob through the one poller; the request id is the client's, so a repeat never resolves twice.
+  lessonGoal: (input: { text: string; requestId: string }) => call<LessonGoalJobDto>("lesson_goal", { input }),
+  lessonGoalJob: (input: { requestId: string }) => call<LessonGoalJobDto>("lesson_goal_job", { input }),
   lessonOpenLessons: () => call<{ lessons: OpenLessonDto[] }>("lesson_open_lessons", { input: {} }),
   // Reader workbench RD9a: the lessons a lesson window's tab and the path view name (no model call).
   lessonList: (input: { lessonIds?: string[]; learningObjectIds?: string[] }) =>

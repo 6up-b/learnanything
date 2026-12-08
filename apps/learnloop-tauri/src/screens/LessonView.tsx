@@ -46,6 +46,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { api } from "../api/client";
+import { poller } from "../api/poller";
 import { createLessonActivity, type LessonActivityTracker } from "./lessonActivity";
 import {
   learnerCount, lessonRecovery, questionRef, type UnresolvedKind, type UnresolvedState,
@@ -53,9 +54,21 @@ import {
 
 /** Each lesson view's own name in the shared input slot (lessonRecovery.ts). */
 let viewCount = 0;
+
+/** LS1b: what the goal box says when its job ended without a resolution or an error of its own. */
+const GOAL_STOPPED = "Finding these topics stopped. Select Find again.";
+
+/** LS1b: a typed goal's request id (the client's, so a repeat of the same request never resolves twice). */
+function newGoalRequestId(): string {
+  try {
+    return `goal_${crypto.randomUUID()}`;
+  } catch {
+    return `goal_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+  }
+}
 import type {
-  FigureViewDto, LessonDelayedCheckDto, LessonFeedEntryDto, LessonFigureStatus, LessonGoalDto, LessonTurnInput,
-  LessonViewDto,
+  FigureViewDto, LessonDelayedCheckDto, LessonFeedEntryDto, LessonFigureStatus, LessonGoalDto, LessonGoalJobDto,
+  LessonTurnInput, LessonViewDto,
 } from "../api/dto";
 import { getCommandError } from "../errors";
 import { COLOR, FONT_MONO, Faint } from "../components/term";
@@ -331,6 +344,9 @@ export function LessonView({
   const [probeTap, setProbeTap] = useState<number | null>(null);
   const [goalText, setGoalText] = useState("");
   const [goal, setGoal] = useState<LessonGoalDto | null>(null);
+  /** LS1b: the typed goal's resolution job being polled (its removal), so a new Find or leaving the screen stops it. */
+  const goalPoll = useRef<(() => void) | null>(null);
+  useEffect(() => () => { goalPoll.current?.(); goalPoll.current = null; }, []);
   const [addTopics, setAddTopics] = useState<Record<string, boolean>>({});
   const [subjectId, setSubjectId] = useState<string>("");
   /** The screen's outline list under the strip (narrow windows), and its "How this lesson was made". */
@@ -563,16 +579,50 @@ export function LessonView({
   const findGoal = useCallback(async () => {
     const text = goalText.trim();
     if (!text) return;
+    goalPoll.current?.();
+    goalPoll.current = null;
     setBusy(true);
     setBusyFor("goal");
+    // LS1b: the resolution runs as a job off the sidecar's loop (the rest of the app answers meanwhile); this screen
+    // reads it back through the one poller. The id is minted here, once per Find, so a repeat never resolves twice.
+    const requestId = newGoalRequestId();
+    const settle = (job: LessonGoalJobDto): boolean => {
+      if (!job.done) return false;
+      if (job.status === "done" && job.result) {
+        const found = job.result;
+        setGoal(found);
+        setAddTopics({});
+        setSubjectId(found.subjectId ?? found.subjects[0]?.subjectId ?? "");
+      } else {
+        onError(job.error?.message ?? GOAL_STOPPED);
+      }
+      setBusy(false);
+      return true;
+    };
     try {
-      const found = await api.lessonGoal({ text });
-      setGoal(found);
-      setAddTopics({});
-      setSubjectId(found.subjectId ?? found.subjects[0]?.subjectId ?? "");
+      const first = await api.lessonGoal({ text, requestId });
+      if (settle(first)) return;
+      goalPoll.current = poller.register<LessonGoalJobDto>({
+        key: `lesson-goal:${requestId}`,
+        request: () => api.lessonGoalJob({ requestId }),
+        onResult: (job) => {
+          const done = settle(job);
+          if (done) goalPoll.current = null;
+          return { done };
+        },
+        onError: (error) => {
+          // A lost poll is asked again (the poller backs off); a job the sidecar no longer knows (it restarted, or
+          // another vault is open) ends the wait with its words.
+          const err = getCommandError(error);
+          if (err?.code !== "job_not_found") return;
+          goalPoll.current?.();
+          goalPoll.current = null;
+          onError(err.message);
+          setBusy(false);
+        },
+      });
     } catch (error) {
       onError(getCommandError(error)?.message ?? String(error));
-    } finally {
       setBusy(false);
     }
   }, [goalText, onError]);
