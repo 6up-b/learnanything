@@ -108,7 +108,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/followup_serve/workflow|learnloop.followup_serve.workflow]] — imports `enqueue_workflow`, `requeue_workflow`; statically calls `enqueue_workflow`, `requeue_workflow`
 - [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]] — imports `module`; statically calls `screen_lesson_delayed_again`
 - [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `module`; statically calls `delayed_job`, `enqueue_lesson_delayed`
-- [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `module`; statically calls `enqueue_lesson`, `skip_lesson_job`
+- [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `lesson_dedupe_key`, `module`; statically calls `enqueue_lesson`, `lesson_dedupe_key`, `skip_lesson_job`
 - [[Reference/Modules/learnloop_sidecar/context|learnloop_sidecar.context]] — imports `pending_jobs`; statically calls `pending_jobs`
 
 ## Dependencies

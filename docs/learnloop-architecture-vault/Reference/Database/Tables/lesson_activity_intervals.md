@@ -112,6 +112,7 @@ None found by exact static reference scan.
 
 - `tests/te3b_value_helpers.py`
 - `tests/teacher_te2log_migration_helpers.py`
+- `tests/test_lesson_steps_ls2_census.py`
 - `tests/test_te3b_population.py`
 - `tests/test_teacher_te2log_activity.py`
 - `tests/test_teacher_te2log_episodes.py`
