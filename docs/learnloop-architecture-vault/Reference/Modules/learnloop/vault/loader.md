@@ -653,13 +653,16 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_anti_double_count.py](../../../../../../tests/test_anti_double_count.py) — direct import
 - [tests/test_append_new_coverage_auto_apply.py](../../../../../../tests/test_append_new_coverage_auto_apply.py) — direct import
   - `test_a_create_whose_id_another_writer_took_meanwhile_waits`
+  - `test_a_facet_registered_by_another_build_meanwhile_holds_the_new_facets`
   - `test_a_facet_that_may_duplicate_one_on_the_map_or_in_the_proposal_waits`
   - `test_a_later_chapter_reconciles_against_an_earlier_chapters_applied_concept`
+  - `test_a_learner_edit_made_while_the_append_waited_is_judged_as_compiled`
   - `test_a_learner_tap_after_the_append_still_applies_what_waits`
   - `test_an_appends_new_coverage_applies_with_its_routine_link`
+  - `test_an_undo_while_the_append_waited_for_the_lock_keeps_everything_out`
   - `test_restructures_merges_notation_conflicts_and_their_dependents_wait`
   - `test_the_card_counts_only_what_waits_after_new_coverage_applies`
-  - `test_undo_takes_the_applied_new_coverage_back_out_and_nothing_else`
+  - `test_undo_treats_an_appends_auto_applied_coverage_as_it_treats_a_first_builds`
 - [tests/test_append_split_passes.py](../../../../../../tests/test_append_split_passes.py) — direct import
   - `test_each_pass_is_its_own_paid_request_under_the_appends_limits`
 - [tests/test_apply_recovery.py](../../../../../../tests/test_apply_recovery.py) — direct import

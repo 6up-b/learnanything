@@ -413,7 +413,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_append_new_coverage_auto_apply.py](../../../../../../../tests/test_append_new_coverage_auto_apply.py) — direct import
   - `test_a_later_chapter_reconciles_against_an_earlier_chapters_applied_concept`
   - `test_the_card_counts_only_what_waits_after_new_coverage_applies`
-  - `test_undo_takes_the_applied_new_coverage_back_out_and_nothing_else`
+  - `test_undo_treats_an_appends_auto_applied_coverage_as_it_treats_a_first_builds`
 - [tests/test_auto_build_spend_report.py](../../../../../../../tests/test_auto_build_spend_report.py) — direct import
   - `test_a_build_still_running_is_held_back_by_the_guard`
   - `test_the_report_shows_automatic_builds_daily_spend_under_their_guard`

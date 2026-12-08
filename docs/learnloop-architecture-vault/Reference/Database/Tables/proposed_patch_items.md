@@ -163,6 +163,7 @@ Indexes and uniqueness:
 
 - `tests/test_ad23_owner_decisions.py`
 - `tests/test_ad_epoch.py`
+- `tests/test_append_new_coverage_auto_apply.py`
 - `tests/test_apply_recovery.py`
 - `tests/test_held_topic_work_review.py`
 - `tests/test_patch_applier.py`
@@ -174,7 +175,6 @@ Indexes and uniqueness:
 - `tests/patch_applier_helpers.py`
 - `tests/section_question_parts_helpers.py`
 - `tests/test_agent_runs.py`
-- `tests/test_append_new_coverage_auto_apply.py`
 - `tests/test_append_split_passes.py`
 - `tests/test_apply_write_ahead.py`
 - `tests/test_attempt_ai_flow.py`

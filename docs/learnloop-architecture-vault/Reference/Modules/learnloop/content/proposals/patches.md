@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/proposals/patches.py](../../../../../../../src/learnloop/content/proposals/patches.py) |
-| Source lines | 1436 |
+| Source lines | 1452 |
 | Owning package | [[Reference/Modules/learnloop/content/proposals/_package|learnloop.content.proposals]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -62,53 +62,53 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `refuse_while_an_apply_names_items(repository: Repository, patch_id: str, item_ids: list[str] | None, *, action: str) -> None` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 74) — Raise :class:`OutstandingApplyIntentError` when an outstanding intent names any of ``item_ids`` (every item of ``patch_id`` when ``None``).
 - `class CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 96)
 - `class PatchApplyResult` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 116)
-- `apply_accepted_items(root: Path, patch_id: str, item_ids: list[str] | None=None, *, clock: Clock | None=None, admit: Callable[[LoadedVault], list[str]] | None=None) -> PatchApplyResult` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 121) — Accept a dependency-closed set of proposal items as one logical transaction.
-- `applied_content_learning_object_ids(items: list[dict[str, Any]]) -> list[str]` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 306) — The learning objects whose LO or blueprint content an applied closure changed.
-- `recalibrate_applied_content(vault_after: LoadedVault, repository: Repository, items: list[dict[str, Any]], *, clock: Clock | None) -> None` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 324) — Stamp the recalibration boundary at an apply that changed LO or blueprint content.
-- `compute_target_hash(vault: LoadedVault, item_type: str, entity_id: str) -> str | None` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 352) — Content hash of the current on-vault target entity (§8.2 expected_target_hash).
-- `reject_applied_items(root: Path, patch_id: str, item_ids: list[str] | None=None, *, clock: Clock | None=None) -> int` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 419)
-- `compile_proposal_item(vault: LoadedVault, item: dict[str, Any], *, facet_authority: authority.ProposalAuthority | None=None) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 456) — Compile one proposal item against ``vault`` (the staging vault at apply).
+- `apply_accepted_items(root: Path, patch_id: str, item_ids: list[str] | None=None, *, clock: Clock | None=None, admit: Callable[[LoadedVault, list[dict[str, Any]]], list[str]] | None=None) -> PatchApplyResult` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 123) — Accept a dependency-closed set of proposal items as one logical transaction.
+- `applied_content_learning_object_ids(items: list[dict[str, Any]]) -> list[str]` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 322) — The learning objects whose LO or blueprint content an applied closure changed.
+- `recalibrate_applied_content(vault_after: LoadedVault, repository: Repository, items: list[dict[str, Any]], *, clock: Clock | None) -> None` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 340) — Stamp the recalibration boundary at an apply that changed LO or blueprint content.
+- `compute_target_hash(vault: LoadedVault, item_type: str, entity_id: str) -> str | None` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 368) — Content hash of the current on-vault target entity (§8.2 expected_target_hash).
+- `reject_applied_items(root: Path, patch_id: str, item_ids: list[str] | None=None, *, clock: Clock | None=None) -> int` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 435)
+- `compile_proposal_item(vault: LoadedVault, item: dict[str, Any], *, facet_authority: authority.ProposalAuthority | None=None) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 472) — Compile one proposal item against ``vault`` (the staging vault at apply).
 
 ### Module constants
 
-- `_LINK_RELATIONS` ([src/learnloop/content/proposals/patches.py](../../../../../../../src/learnloop/content/proposals/patches.py), line 498)
-- `_LABEL_KEYS` ([src/learnloop/content/proposals/patches.py](../../../../../../../src/learnloop/content/proposals/patches.py), line 974)
+- `_LINK_RELATIONS` ([src/learnloop/content/proposals/patches.py](../../../../../../../src/learnloop/content/proposals/patches.py), line 514)
+- `_LABEL_KEYS` ([src/learnloop/content/proposals/patches.py](../../../../../../../src/learnloop/content/proposals/patches.py), line 990)
 
 ## Internal implementation anchors
 
-- `_ask_span_support(vault: LoadedVault, repository: Repository, patch_id: str, item_ids: list[str] | None, clock: Clock | None) -> dict[str, dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 163) — Each facet item's span-support verdict, asked before the vault lock, by input hash (review F1).
-- `_apply_accepted_locked(vault: LoadedVault, repository: Repository, patch_id: str, item_ids: list[str] | None, clock: Clock | None, *, span_verdicts: Mapping[str, Mapping[str, Any]] | None=None) -> PatchApplyResult` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 207)
-- `_accept_time_rechecks(vault: LoadedVault, repository: Repository, ordered_items: list[dict[str, Any]]) -> None` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 382)
-- `_noop_apply(root: Path, clock: Clock | None) -> None` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 501)
-- `_compile_provenance_link(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 505) — `provenance_link` create: insert a supporting entity_source_links row (§10.3).
-- `_compile_notation_mapping(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 558) — `notation_mapping` create: append a contextual notation equivalence (§10.2).
-- `_compile_source_conflict(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 600) — `source_conflict` create: persist an OPEN two-sided conflict (§10.2).
-- `_compile_facet(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any], *, facet_authority: authority.ProposalAuthority | None=None) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 645) — A facet create or update, through the meaning-authority chokepoint.
-- `_held_for_confirm(item: dict[str, Any], entity_id: str, before: dict[str, Any] | None, data: dict[str, Any], payload: dict[str, Any], verdict: authority.MeaningVerdict, contributed: tuple[authority.Contribution, ...], facet_authority: authority.ProposalAuthority) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 730) — A reword with no explanatory support, held for the owner's one-tap confirm (owner, 2026-10-13).
-- `_facet_version(vault: LoadedVault, item: dict[str, Any], entity_id: str, data: dict[str, Any], *, sources: list[dict[str, Any]] | None=None, span_support: dict[str, Any] | None=None) -> tuple[dict[str, Any], dict[str, Any] | None]` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 788) — A write that changes an existing facet's meaning becomes a facet version.
-- `_compile_task_blueprint(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 853)
-- `_proposal_apply_order(item: dict[str, Any]) -> tuple[int, int, str]` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 884)
-- `_proposal_origin(repository: Repository, patch_id: str) -> str` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 907)
-- `_compile_concept(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 920)
-- `_compile_concept_edge(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 936)
-- `_applied_fields(item: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 977) — The payload's fields an apply writes: a generated payload without the label's keys; the owner's ``edited_payload`` exactly as given (a value or an explicit null the owner set is theirs, like a YAML edit).
-- `_compile_learning_object(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 986)
-- `_upsert_learning_object_with_concept(root: Path, data: dict[str, Any], *, auto_create_concept: bool, clock: Clock | None) -> Path` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1019)
-- `_concept_from_learning_object(data: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1032)
-- `_compile_practice_item(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1053)
-- `_reject_unregistered_facets(vault: LoadedVault, entity_id: str, data: dict[str, Any]) -> None` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1107) — Generated-item facet gate (knowledge-model §3.2, mirrors the probe gate).
-- `_compile_rubric(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1153)
-- `_compile_error_type(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1172)
-- `_compile_deactivate(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1191)
-- `_compile_concept_edge_deactivate(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1214) — Retire a concept edge: accepting removes it from relations.yaml.
-- `_apply_reject_side_effect(vault: LoadedVault, repository: Repository, item: dict[str, Any], *, origin: str, clock: Clock | None) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1238)
-- `_revert_deactivate_side_effect(vault: LoadedVault, repository: Repository, item: dict[str, Any], payload: dict[str, Any], entity_id: str, *, origin: str, now: str, clock: Clock | None) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1325) — Revert an applied ``deactivate``.
-- `_concept_revert_blockers(vault: LoadedVault, concept_id: str) -> list[str]` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1372)
-- `_normalize_rubric_payload(payload: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1404)
-- `_entity_id(item: dict[str, Any], payload: dict[str, Any], default: str | None=None) -> str` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1412)
-- `_default_edge_id(payload: dict[str, Any]) -> str | None` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1419)
-- `_edge_by_id(vault: LoadedVault, edge_id: str) -> Any | None` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1428)
-- `_event_type(operation: str) -> str` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1435)
+- `_ask_span_support(vault: LoadedVault, repository: Repository, patch_id: str, item_ids: list[str] | None, clock: Clock | None) -> dict[str, dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 173) — Each facet item's span-support verdict, asked before the vault lock, by input hash (review F1).
+- `_apply_accepted_locked(vault: LoadedVault, repository: Repository, patch_id: str, item_ids: list[str] | None, clock: Clock | None, *, span_verdicts: Mapping[str, Mapping[str, Any]] | None=None, requested: list[dict[str, Any]] | None=None) -> PatchApplyResult` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 217) — ``requested``: the pending rows to apply, already read under this lock (an ``admit`` snapshot); otherwise they are read here.
+- `_accept_time_rechecks(vault: LoadedVault, repository: Repository, ordered_items: list[dict[str, Any]]) -> None` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 398)
+- `_noop_apply(root: Path, clock: Clock | None) -> None` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 517)
+- `_compile_provenance_link(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 521) — `provenance_link` create: insert a supporting entity_source_links row (§10.3).
+- `_compile_notation_mapping(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 574) — `notation_mapping` create: append a contextual notation equivalence (§10.2).
+- `_compile_source_conflict(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 616) — `source_conflict` create: persist an OPEN two-sided conflict (§10.2).
+- `_compile_facet(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any], *, facet_authority: authority.ProposalAuthority | None=None) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 661) — A facet create or update, through the meaning-authority chokepoint.
+- `_held_for_confirm(item: dict[str, Any], entity_id: str, before: dict[str, Any] | None, data: dict[str, Any], payload: dict[str, Any], verdict: authority.MeaningVerdict, contributed: tuple[authority.Contribution, ...], facet_authority: authority.ProposalAuthority) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 746) — A reword with no explanatory support, held for the owner's one-tap confirm (owner, 2026-10-13).
+- `_facet_version(vault: LoadedVault, item: dict[str, Any], entity_id: str, data: dict[str, Any], *, sources: list[dict[str, Any]] | None=None, span_support: dict[str, Any] | None=None) -> tuple[dict[str, Any], dict[str, Any] | None]` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 804) — A write that changes an existing facet's meaning becomes a facet version.
+- `_compile_task_blueprint(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 869)
+- `_proposal_apply_order(item: dict[str, Any]) -> tuple[int, int, str]` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 900)
+- `_proposal_origin(repository: Repository, patch_id: str) -> str` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 923)
+- `_compile_concept(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 936)
+- `_compile_concept_edge(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 952)
+- `_applied_fields(item: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 993) — The payload's fields an apply writes: a generated payload without the label's keys; the owner's ``edited_payload`` exactly as given (a value or an explicit null the owner set is theirs, like a YAML edit).
+- `_compile_learning_object(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1002)
+- `_upsert_learning_object_with_concept(root: Path, data: dict[str, Any], *, auto_create_concept: bool, clock: Clock | None) -> Path` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1035)
+- `_concept_from_learning_object(data: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1048)
+- `_compile_practice_item(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1069)
+- `_reject_unregistered_facets(vault: LoadedVault, entity_id: str, data: dict[str, Any]) -> None` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1123) — Generated-item facet gate (knowledge-model §3.2, mirrors the probe gate).
+- `_compile_rubric(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1169)
+- `_compile_error_type(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1188)
+- `_compile_deactivate(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1207)
+- `_compile_concept_edge_deactivate(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1230) — Retire a concept edge: accepting removes it from relations.yaml.
+- `_apply_reject_side_effect(vault: LoadedVault, repository: Repository, item: dict[str, Any], *, origin: str, clock: Clock | None) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1254)
+- `_revert_deactivate_side_effect(vault: LoadedVault, repository: Repository, item: dict[str, Any], payload: dict[str, Any], entity_id: str, *, origin: str, now: str, clock: Clock | None) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1341) — Revert an applied ``deactivate``.
+- `_concept_revert_blockers(vault: LoadedVault, concept_id: str) -> list[str]` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1388)
+- `_normalize_rubric_payload(payload: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1420)
+- `_entity_id(item: dict[str, Any], payload: dict[str, Any], default: str | None=None) -> str` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1428)
+- `_default_edge_id(payload: dict[str, Any]) -> str | None` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1435)
+- `_edge_by_id(vault: LoadedVault, edge_id: str) -> Any | None` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1444)
+- `_event_type(operation: str) -> str` ([source](../../../../../../../src/learnloop/content/proposals/patches.py), line 1451)
 
 ## Who imports or calls it
 
@@ -176,8 +176,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/facet_reword_confirm_helpers.py](../../../../../../../tests/facet_reword_confirm_helpers.py) — direct import
 - [tests/identity_pins_helpers.py](../../../../../../../tests/identity_pins_helpers.py) — direct import
 - [tests/test_append_new_coverage_auto_apply.py](../../../../../../../tests/test_append_new_coverage_auto_apply.py) — direct import
+  - `test_a_learner_edit_made_while_the_append_waited_is_judged_as_compiled`
   - `test_a_learner_tap_after_the_append_still_applies_what_waits`
+  - `test_an_undo_before_the_routine_link_fallback_keeps_the_links_out_too`
   - `test_new_coverage_the_acceptance_refuses_waits_and_the_routine_link_still_applies`
+  - `test_the_record_names_what_the_apply_accepted_not_the_plan`
 - [tests/test_apply_recovery.py](../../../../../../../tests/test_apply_recovery.py) — direct import
   - `test_a_file_edited_while_staging_ran_is_not_overwritten_with_the_stale_copy`
   - `test_a_target_changed_while_staging_ran_is_refused_and_keeps_the_edit`
