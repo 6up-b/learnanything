@@ -128,6 +128,7 @@ None found by exact static reference scan.
 - `tests/identity_pins_helpers.py`
 - `tests/reveal_verdicts_migration_helpers.py`
 - `tests/test_architecture.py`
+- `tests/test_reveal_feedback.py`
 - `tests/test_reveal_verdict_knowledge.py`
 - `tests/test_reveal_verdicts.py`
 - `tests/test_reveal_verdicts_migration.py`

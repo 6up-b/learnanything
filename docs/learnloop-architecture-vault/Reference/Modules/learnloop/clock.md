@@ -2035,6 +2035,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_rerun_proposals.py](../../../../../tests/test_rerun_proposals.py) — direct import
 - [tests/test_residual_diagnostics.py](../../../../../tests/test_residual_diagnostics.py) — direct import
   - `test_positive_residual_dependence_flags_missing_factor`
+- [tests/test_reveal_feedback.py](../../../../../tests/test_reveal_feedback.py) — direct import
 - [tests/test_reveal_ledger.py](../../../../../tests/test_reveal_ledger.py) — direct import
   - `test_a_reveal_inside_a_live_repair_is_attributed_to_its_episode`
   - `test_a_revealed_cold_item_cannot_burn_its_cold_measurement`

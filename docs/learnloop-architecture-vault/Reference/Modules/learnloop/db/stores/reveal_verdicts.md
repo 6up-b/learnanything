@@ -167,6 +167,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_reveal_feedback.py](../../../../../../../tests/test_reveal_feedback.py) — direct import
 - [tests/test_reveal_verdict_knowledge.py](../../../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
   - `test_below_the_tag_an_unmigrated_read_only_database_reads_as_before`
   - `test_below_the_tag_no_reader_reads_verdicts_on_a_migrated_copy`
