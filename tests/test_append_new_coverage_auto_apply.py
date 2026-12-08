@@ -882,3 +882,81 @@ def test_every_append_records_its_admission_policy(tmp_path):
     result = _append(root, repo, lambda context, _n: AppendReconciliation(summary="coverage", **_trace_coverage(context)),
                      auto_apply=False)
     assert _record(repo, result.proposal_id).versions == {"policy": "append_new_coverage/1"}
+
+
+# -- third review (Dec 8): aliases, and the whole registry D2 reads -------------------------------------------
+
+
+def test_a_new_facet_or_concept_never_takes_an_existing_alias(tmp_path):
+    """Review 3, finding 1: a facet alias is how existing questions resolve, and the later facet would win it; a new
+    facet whose alias is an existing facet's alias (or a new concept whose alias is an existing concept's id) waits,
+    with its dependants, and the existing question still resolves to the existing facet."""
+
+    from learnloop.vault.writer import upsert_facet, upsert_practice_item
+
+    root, repo = _bootstrap_and_add(tmp_path, add_role="primary_textbook")
+    upsert_facet(root, {"id": "facet_symmetry_definition", "aliases": ["symmetry_condition"]}, clock=_CLOCK)
+    upsert_practice_item(root, {"id": "pi_identify_symmetry", "learning_object_id": "lo_diagonalize_symmetric",
+                                "evidence_facets": ["symmetry_condition"]}, clock=_CLOCK)
+    assert load_vault(root).practice_items["pi_identify_symmetry"].evidence_facets == ["facet_symmetry_definition"]
+    before, evidence = _registered(root), _evidence(repo)
+
+    def builder(context, _n):
+        coverage = _trace_coverage(context)
+        coverage["facets"] = [coverage["facets"][0].model_copy(update={"aliases": ["symmetry_condition"]})]
+        coverage["concepts"] += [SynthConcept(client_item_id="c_alias", id="concept_symmetric_form",
+                                              title="Symmetric form", aliases=["concept_symmetric_matrix"])]
+        return _default_append(context).model_copy(update=coverage)
+
+    result = _append(root, repo, builder)
+
+    reasons = _reasons(repo, result.proposal_id)
+    assert reasons["f_trace"] == reasons["c_alias"] == "collides_with_existing"
+    assert reasons["bp_trace"] == reasons["pi_trace"] == "depends_on_waiting"
+    vault = load_vault(root)
+    assert vault.canonical_facet_id("symmetry_condition") == "facet_symmetry_definition"
+    assert vault.practice_items["pi_identify_symmetry"].evidence_facets == ["facet_symmetry_definition"]
+    _assert_unchanged(root, before, repo, evidence)
+
+
+def test_two_new_facets_claiming_one_name_both_wait(tmp_path):
+    root, repo = _bootstrap_and_add(tmp_path, add_role="primary_textbook")
+
+    def builder(context, _n):
+        coverage = _trace_coverage(context)
+        twin = coverage["facets"][0].model_copy(update={
+            "client_item_id": "f_twin", "id": "facet_trace_sum", "aliases": ["facet_trace_definition"],
+            "claim": "Adding the diagonal entries of a square matrix gives a number called its trace.",
+            "error_signatures": ["multiplies the diagonal entries"], "instructional_repairs": ["add, do not multiply"]})
+        coverage["facets"] += [twin]
+        return _default_append(context).model_copy(update=coverage)
+
+    result = _append(root, repo, builder)
+
+    reasons = _reasons(repo, result.proposal_id)
+    assert reasons["f_trace"] == reasons["f_twin"] == "collides_with_existing"
+    assert not {"facet_trace_definition", "facet_trace_sum"} & set(load_vault(root).evidence_facets)
+
+
+def test_a_neighbour_gaining_a_repair_during_synthesis_holds_the_new_facets(tmp_path):
+    """Review 3, finding 2: D2 reads a registered facet's error signatures and repairs too; one changing while the
+    append is written changes what the new facet would join, so the new facets wait."""
+
+    from learnloop.vault.writer import upsert_facet
+
+    root, repo = _bootstrap_and_add(tmp_path, add_role="primary_textbook")
+    before = load_vault(root).evidence_facets["facet_symmetry_definition"]
+
+    def builder(context, _n):
+        upsert_facet(root, {"id": "facet_symmetry_definition", "instructional_repairs": [
+            *before.instructional_repairs, "point at the main diagonal before adding"]}, clock=_CLOCK)
+        return _default_append(context).model_copy(update=_trace_coverage(context))
+
+    result = _append(root, repo, builder)
+
+    reasons = _reasons(repo, result.proposal_id)
+    assert reasons["f_trace"] == "possible_duplicate"
+    assert reasons["bp_trace"] == reasons["pi_trace"] == "depends_on_waiting"
+    after = load_vault(root).evidence_facets["facet_symmetry_definition"]
+    assert (after.title, after.claim, after.aliases) == (before.title, before.claim, before.aliases)
+    assert "facet_trace_definition" not in load_vault(root).evidence_facets

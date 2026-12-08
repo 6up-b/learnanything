@@ -652,11 +652,24 @@ APPEND_COVERAGE_POLICY = "append_new_coverage/1"
 _REVIEW_ONLY_CHANGE_KINDS = frozenset({"source_revision_changed"})
 
 
-def _registry_fingerprint(vault: LoadedVault) -> str:
-    """The facet registry as the duplicate and mint checks read it: each facet's id, title, claim and aliases."""
+#: What the duplicate and mint checks read of a registered facet, and so what the locked admission compares: D2's
+#: neighbour nomination and mint-versus-alias verdict (``facet_mint_gate``: ``id``, ``title``, ``claim`` and
+#: ``description`` through ``facet_tokens``, ``error_signatures``, ``instructional_repairs``), the near-duplicate
+#: gate's registered texts (``title``, ``claim``), alias resolution (``aliases``), and, beyond those, every meaning
+#: field (``facet_identity.authority.AUTHORITY_FIELDS``) and ``status``, since a change there also changes what a new
+#: facet would join. More fields only make a new facet wait more often.
+_REGISTRY_FIELDS = ("title", "claim", "description", "error_signatures", "instructional_repairs", "aliases", "status",
+                    "kind", "preconditions", "postconditions", "applicability", "non_goals", "positive_examples",
+                    "negative_examples")
 
-    return content_hash({facet_id: [facet.title, facet.claim, sorted(facet.aliases or [])]
-                         for facet_id, facet in sorted(vault.evidence_facets.items())})
+
+def _registry_fingerprint(vault: LoadedVault) -> str:
+    """The facet registry as the duplicate and mint checks read it (:data:`_REGISTRY_FIELDS`, per facet id)."""
+
+    return content_hash({
+        facet_id: {name: getattr(facet, name, None) for name in _REGISTRY_FIELDS}
+        for facet_id, facet in sorted(vault.evidence_facets.items())
+    })
 
 
 def new_coverage_plan(
@@ -678,8 +691,10 @@ def new_coverage_plan(
     * ``changes_existing:<kind>``: an update or deactivate, whatever its label: a restructure, a facet reword, an
       alias or absorb into a registered facet (a merge).
     * ``revision_refresh``: an append for a new revision of a source; its proposal is outside the book's Undo.
-    * ``collides_with_existing``: a create whose id the vault already holds; a create never takes over an existing
-      entity's identity.
+    * ``collides_with_existing``: a create whose id the vault already holds, or a facet or concept create whose
+      aliases name an existing facet's (concept's) id or alias, or another new facet's (concept's) id or alias in
+      the proposal; a create never takes over an existing entity's identity, and a facet alias is how existing
+      questions and recipes resolve (``vault.loader._facet_aliases``: the later facet would win it).
     * ``review_only:<kind>``: a question or question recipe whose learning object this proposal does not create, or
       a link between ideas whose effect reaches an existing idea: a prerequisite edge into an existing concept
       (every learning object on it would gain prerequisites, ``placement.state.prerequisite_learning_objects``) or
@@ -724,6 +739,24 @@ def new_coverage_plan(
     duplicates = {str(ref) for diagnostic in diagnostics if diagnostic.get("gate") == "near_duplicate_facet"
                   for ref in diagnostic.get("entity_refs") or ()}
     in_conflict.discard("")
+    # Alias namespaces: every id and alias the vault resolves, and every id and alias each new facet (concept) claims.
+    taken_names = {
+        "facet": set(vault.facet_aliases) | set(vault.evidence_facets),
+        "concept": set(vault.concepts) | {alias for concept in vault.concepts.values() for alias in concept.aliases or ()},
+    }
+    claimed: dict[str, dict[str, set[str]]] = {"facet": {}, "concept": {}}
+    for item in creates:
+        if item["item_type"] in claimed:
+            for name in {entity_id(item), *(str(alias) for alias in payload(item).get("aliases") or ())} - {""}:
+                claimed[item["item_type"]].setdefault(name, set()).add(item["id"])
+
+    def alias_collides(item: Mapping[str, Any]) -> bool:
+        kind = item["item_type"]
+        if kind not in claimed:
+            return False
+        aliases = {str(alias) for alias in payload(item).get("aliases") or ()} - {"", entity_id(item)}
+        return bool(aliases & taken_names[kind]) or any(
+            claimed[kind].get(name, set()) - {item["id"]} for name in {entity_id(item), *aliases})
 
     def kept_reason(item: Mapping[str, Any]) -> str | None:
         kind, own, body = item["item_type"], entity_id(item), payload(item)
@@ -731,7 +764,7 @@ def new_coverage_plan(
             return f"changes_existing:{kind}"
         if change_kind in _REVIEW_ONLY_CHANGE_KINDS:
             return "revision_refresh"
-        if own in existing[kind]:
+        if own in existing[kind] or alias_collides(item):
             return "collides_with_existing"
         if kind in {"practice_item", "task_blueprint"}:
             owner = str(body.get("learning_object_id") or "")

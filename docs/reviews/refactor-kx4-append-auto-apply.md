@@ -19,7 +19,7 @@ none of these holds. The first that holds is the item's reason in the run's `ing
 |---|---|
 | `changes_existing:<kind>` | Any update or deactivate: restructures, facet rewords, aliases and absorbs into a registered facet (merges). |
 | `revision_refresh` | The append is a revision refresh (`source_revision_changed`); the book's Undo does not take its proposal back. |
-| `collides_with_existing` | A create whose id the vault already holds (blueprints included). Read again under the vault lock: a create whose id another writer took meanwhile waits too. |
+| `collides_with_existing` | A create whose id the vault already holds (blueprints included), or a facet or concept create whose aliases name an existing facet's (concept's) id or alias, or another new facet's (concept's) id or alias in the proposal: a facet alias is how existing questions and recipes resolve, and the later facet would win it (`vault.loader._facet_aliases`). Read again under the vault lock: a create whose id another writer took meanwhile waits too. Learning objects carry no aliases; concept aliases are not resolved when the vault loads (only when a later synthesis reads references), so a concept alias collision is held for the same reason, more cautiously than strictly needed. |
 | `review_only:<kind>` | A question or blueprint whose learning object this proposal does not create (or that exists); a concept edge whose effect reaches an existing concept: a prerequisite edge into one, or any other relation touching one. |
 | `changes_existing_prerequisites` | A learning object on an existing concept that an existing learning object names as a prerequisite (directly or through a prerequisite edge): that learning object would gain it. |
 | `possible_duplicate` | A facet D2 minted `proposed` (it could not test it against a neighbour: the identity judge was unavailable or out of budget, or the payload too thin), or one the near-duplicate gate pairs with a registered facet or with another facet of the proposal. |
@@ -36,11 +36,15 @@ The apply plans twice: once to decide whether anything applies, and again under 
 of a pending row takes the same lock, so the rows judged are the rows compiled: a learner's edit giving a waiting
 create an existing id while the append waited is refused for the automatic lane and waits. Under the lock the build's
 gate is read again first (an Undo or a switch may have closed it since; the routine-link fallback asks it too), and
-a refusal applies nothing and is recorded. When the facet registry changed since synthesis (a fingerprint of every
-facet's id, title, claim and aliases, taken from the vault the run's checks read, against the locked one), every new
-facet waits as `possible_duplicate` with its dependants: its duplicate and mint verdicts were read against a
-registry that is no longer the one it would join. The record counts what the apply returned as accepted
-(`PatchApplyResult.applied_item_ids`), not the plan. The append's gate
+a refusal applies nothing and is recorded. When the facet registry changed since synthesis, every new facet waits as
+`possible_duplicate` with its dependants: its duplicate and mint verdicts were read against a registry that is no
+longer the one it would join. The fingerprint, taken from the vault the run's checks read and compared with the
+locked one, covers per facet id what those checks read: D2's neighbour nomination and mint-versus-alias verdict
+(`facet_mint_gate`: `id`, `title`, `claim` and `description` through `facet_tokens`, `error_signatures`,
+`instructional_repairs`), the near-duplicate gate's registered texts (`title`, `claim`), alias resolution
+(`aliases`), and every meaning field and `status`. The record's counts (`applied_count`, `waiting_count`) are what
+the apply returned as accepted (`PatchApplyResult.applied_item_ids`), not the plan; the record stores the counts and
+each waiting item with its reason, not a list of the applied ids. The append's gate
 context now carries the registered facets' texts, so the near-duplicate gate compares an append's new facets with
 the map (bootstrap's context is unchanged; an update row is never compared with its own registered facet).
 
@@ -84,6 +88,10 @@ and `test_an_undo_before_the_routine_link_fallback_keeps_the_links_out_too` (the
 `test_the_record_names_what_the_apply_accepted_not_the_plan` (red on the earlier source only through the hook's new
 signature: the earlier code recorded the plan). Each checks that no existing object or evidence row changed.
 
+Third review (Dec 8): `test_a_new_facet_or_concept_never_takes_an_existing_alias` (on the earlier source the facet
+applied and would have taken the alias an existing question resolves through), `test_two_new_facets_claiming_one_name_both_wait`,
+and `test_a_neighbour_gaining_a_repair_during_synthesis_holds_the_new_facets` (the fingerprint missed the repair).
+
 ## Undo
 
 Undo of an append behaves exactly as Undo of a first build does on main today, for the same kinds: a learning object
@@ -97,6 +105,10 @@ The honest consequence, the same as after a bootstrap Undo today: the concepts a
 behind stay registered, and its dormant topics stay matchable, so a later book can attach to a concept or facet an
 undone book left behind, or be shown a dormant topic, and build on it. Fixing that needs a withdrawn state that
 matching and coverage both honour (ledger KX4-2, with KX4-4), a later step for both paths.
+
+One window is not closed, for an append and a first build alike (ledger KX4-5): the proposal reaches the build's
+job row only when the job finishes, after its apply and the work that follows (the facet doctor, epigraphs). An Undo
+pressed in between cannot find the proposal: the applied topics stay active, though the build is cancelled.
 
 An Undo that removed what an append applied (built on the orchestrator's ruling, Dec 8) was withdrawn after the second
 review: its reference scan missed references inside text and learner workflow records, a kept blueprint's file could
@@ -112,4 +124,5 @@ answers. Reverted in `4ff0f96cbd` and `a3b55413a7`.
   (ledger KX4-1); the auto-apply refuses it, the accept path is unchanged.
 - **The tag decision** (ledger KX4-3).
 - **The coverage frontier counts dormant topics** (ledger KX4-4), pre-existing.
+- **An Undo pressed after the apply and before the job saved its result misses the build** (ledger KX4-5), both paths.
 - K2-6, narrowed (ledger).
