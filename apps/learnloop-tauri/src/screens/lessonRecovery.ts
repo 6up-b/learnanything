@@ -9,6 +9,10 @@
 // never overwrite each other. (An opening has no lesson yet: the desks' host shares one opening turn among all views
 // of it, keyed by the opening, which serializes it the same way.)
 //
+// Words known not sent (LS2 fix round): a step the sidecar refused before writing anything because a lesson step held
+// the vault's lesson lock (`lesson_busy`) or the lock could not be opened (`lessons_unavailable`). They are kept here as
+// well, never put back in a box a newer draft may hold, until Send again is accepted or the learner discards them.
+//
 // Unresolved words: their words, the question they answer, and how they stand, judged from a lesson read made after
 // the unknown outcome and stored here with the facts it was judged from, so every view shows the same panel and the
 // same actions, and no view acts on its own older read. Leaving the lesson screen (Back) or closing a desk window keeps
@@ -26,7 +30,12 @@ export type UnresolvedState =
   /** The question the words were written for is no longer the open one: kept for copying, or discarded. */
   | "moved_on"
   /** Nothing shows the step recorded: Send again (which may add a second copy and a second payment) or discard. */
-  | "unconfirmed";
+  | "unconfirmed"
+  /** Known not sent (LS2): refused before anything was written (the lesson was busy, or can't be changed now). */
+  | "not_sent";
+
+/** Why words are known not sent (the sidecar's refusal codes). */
+export type NotSentReason = "lesson_busy" | "lessons_unavailable";
 
 export interface UnresolvedStep {
   lessonId: string;
@@ -43,6 +52,8 @@ export interface UnresolvedStep {
   state: UnresolvedState;
   /** The read the state was judged from (absent while checking). */
   judgedFrom?: { learners: number; awaitingTeacher: boolean; openRef: string | null };
+  /** Set with ``not_sent``: the refusal that kept the words out of the lesson. */
+  reason?: NotSentReason;
 }
 
 export function learnerCount(view: LessonViewDto | null | undefined): number {
@@ -109,11 +120,26 @@ class LessonRecoveryStore {
     this.emit();
   }
 
+  /** Words the sidecar refused before writing anything (LS2: the lesson lock): known not sent, offered back with Send
+   *  again and Discard, never judged recorded by a later read (another window's step can add learner entries). */
+  notSent(step: Omit<UnresolvedStep, "since" | "state" | "judgedFrom" | "reason">, reason: NotSentReason): void {
+    this.steps.set(step.lessonId, { ...step, since: this.ticket(), state: "not_sent", reason });
+    this.emit();
+  }
+
   /** A lesson read that started at ``ticket``: if it is newer than the words' unknown outcome, it judges them for
-   *  every view; recorded and already answered, they are resolved and dropped. */
+   *  every view; recorded and already answered, they are resolved and dropped. Words known not sent change only when
+   *  the question they answer moved on. */
   observe(view: LessonViewDto, ticket: number): void {
     const step = this.steps.get(view.lessonId);
     if (!step || ticket <= step.since) return;
+    if (step.state === "not_sent") {
+      if (step.kind === "reply" || questionRef(step.kind, view) === step.ref) return;
+      this.steps.set(view.lessonId, { ...step, state: "moved_on", judgedFrom: {
+        learners: learnerCount(view), awaitingTeacher: Boolean(view.awaitingTeacher), openRef: questionRef(step.kind, view) } });
+      this.emit();
+      return;
+    }
     const state = judge(step, view);
     if (state === "resolved") {
       this.drop(view.lessonId);

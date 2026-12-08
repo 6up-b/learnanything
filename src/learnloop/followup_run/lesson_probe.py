@@ -22,16 +22,26 @@ physical runs, every call recorded as ``followup_generation``):
    it is recorded ``not_applicable``.
 4. The lesson is told (:func:`learnloop.teacher.probes.record_ready` / ``record_refused``). A probe retired while the
    model wrote is retired again as it lands, so it is never served.
+
+**Lesson steps LS2 (spec_lesson_steps_background_v1 §7.5): a waiting shared holder.** Everything the worker writes into a
+lesson (its item, ``probe_ready`` or ``probe_refused``) waits, after generation and holding no other lock, for the
+vault's lesson lock in shared mode, so it never commits while a lesson step runs; and the generation job's terminal
+state is written in the same transaction as ``probe_ready`` or ``probe_refused`` (:func:`run` and :func:`refuse` return
+whether they wrote it, so the job runner does not settle it again). Nothing is owed or drained: once the job is terminal
+its outcome is in the lesson. A process death while waiting leaves the job leased and non-terminal; its lease expires
+and it runs again (probes are written on the subscription plan only). A death between the item's persist and its
+``probe_ready`` leaves an unserved orphan item, as before (ledgered).
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any
 
-from learnloop.clock import Clock
+from learnloop.clock import Clock, utc_now_iso
 from learnloop.db.repositories import Repository
 from learnloop.teacher import probes as P
+from learnloop.teacher import step_lock as SL
 
 #: The admission receipt's version (what a lesson probe's ``probe_ready`` entry records).
 ADMISSION_VERSION = "lesson_probe_admission_v1"
@@ -55,10 +65,42 @@ def enabled(vault: Any) -> bool:
     return on(vault)
 
 
-def refuse(vault: Any, repository: Repository, job: Mapping[str, Any], reason: str, *, clock: Clock | None) -> None:
+#: The worker's lesson-lock holder kind (the lock file's words name only exclusive holders; this is for errors).
+HOLDER_KIND = "lesson_probe_worker"
+
+
+def terminal_state(job: Mapping[str, Any], state: str, error: str | None, *,
+                   clock: Clock | None) -> Callable[[Any], Any]:
+    """The generation job's terminal state, written on the connection of the lesson report's own transaction."""
+
+    from learnloop.db.stores import followup_serve as jobs_store
+
+    def write(connection: Any) -> Any:
+        return jobs_store.finish_generation_job(connection, job, state=state, at=utc_now_iso(clock), error=error)
+
+    return write
+
+
+def _shared(repository: Repository, cancelled: Callable[[], bool] | None, token: SL.StepToken | None) -> Any:
+    """The lesson lock, shared, waited for (holding nothing else): released by the block's end."""
+
+    return SL.hold(repository, mode=SL.SHARED, wait_s=None, kind=HOLDER_KIND, token=token, cancelled=cancelled)
+
+
+def refuse(vault: Any, repository: Repository, job: Mapping[str, Any], reason: str, *, clock: Clock | None,
+           finish: tuple[str, str | None] | None = None, cancelled: Callable[[], bool] | None = None,
+           token: SL.StepToken | None = None) -> bool:
+    """The lesson's ``probe_refused`` (under the shared lesson lock), with the job's terminal state ``finish`` in its
+    transaction. Returns whether that terminal state was written here."""
+
     key = parse_key(str(job.get("dedupe_key") or ""))
-    if key is not None:
-        P.record_refused(vault, repository, lesson_id=key[0], node_id=key[1], reason=reason, clock=clock)
+    if key is None:
+        return False
+    terminal = None if finish is None else terminal_state(job, finish[0], finish[1], clock=clock)
+    with _shared(repository, cancelled, token):
+        P.record_refused(vault, repository, lesson_id=key[0], node_id=key[1], reason=reason, clock=clock,
+                         terminal=terminal)
+    return terminal is not None
 
 
 def failure_reason(error: str) -> str:
@@ -104,9 +146,11 @@ def _context(vault: Any, repository: Repository, *, learning_object_id: str, rea
     return context, refs
 
 
-def run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients: Any, clock: Clock | None) -> None:
+def run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients: Any, clock: Clock | None,
+        cancelled: Callable[[], bool] | None = None) -> bool:
     """One lesson job: a typed refusal recorded in the lesson, or the admitted question. A transport failure or a
-    route not ready raises (the worker's bounded retry); everything else ends here."""
+    route not ready raises (the worker's bounded retry); everything else ends here. Returns whether the job's terminal
+    state (``done``) was written here, in the lesson report's transaction (LS2 §7.5); False: the runner settles it."""
 
     from learnloop.ai.spend import is_subscription_transport
     from learnloop.content.authoring.practice_leakage import reserved_findings
@@ -115,44 +159,43 @@ def run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients: 
 
     key = parse_key(str(job.get("dedupe_key") or ""))
     if key is None:
-        return
+        return False
     lesson_id, node_id = key
     lesson, probe = P.pending_request(repository, lesson_id, node_id)
     if lesson is None or probe is None or probe.status != "preparing":
-        return
+        return False
+    done = terminal_state(job, "done", None, clock=clock)
+
+    def refused(reason: str, token: SL.StepToken | None = None) -> bool:
+        # Under the shared lesson lock (waited for, holding nothing else), with the job's terminal state.
+        with _shared(repository, cancelled, token):
+            P.record_refused(vault, repository, lesson_id=lesson_id, node_id=node_id, reason=reason, clock=clock,
+                             terminal=done)
+        return True
+
     if not enabled(vault):
-        P.record_refused(vault, repository, lesson_id=lesson_id, node_id=node_id, reason="switch_off", clock=clock)
-        return
+        return refused("switch_off")
     if lesson.get("closed_at") is not None:
-        P.record_refused(vault, repository, lesson_id=lesson_id, node_id=node_id, reason="lesson_closed", clock=clock)
-        return
+        return refused("lesson_closed")
     lo = probe.learning_object_id
     if not lo or lo not in vault.learning_objects:
-        P.record_refused(vault, repository, lesson_id=lesson_id, node_id=node_id, reason="not_admitted", clock=clock)
-        return
-
-    def refused(reason: str) -> None:
-        P.record_refused(vault, repository, lesson_id=lesson_id, node_id=node_id, reason=reason, clock=clock)
+        return refused("not_admitted")
 
     try:
         reserved = authoring.reserved_view(vault, repository)
     except authoring.AuthoringRejected:
-        refused("protection_unavailable")
-        return
+        return refused("protection_unavailable")
     # FG1 §8: a reading that reproduces a reserved question sends its words nowhere: no probe.
     if any(reserved_findings(reading, reserved) for reading in probe.readings):
-        refused("reserved_match")
-        return
+        return refused("reserved_match")
     try:
         template, card = admission._template_and_card(vault, repository, lo, clock)
         context, refs = _context(vault, repository, learning_object_id=lo, readings=probe.readings, card=card,
                                  template=template)
     except admission.AdmissionFailed:
-        refused("not_admitted")
-        return
+        return refused("not_admitted")
     except authoring.AuthoringRejected:
-        refused("protection_unavailable")
-        return
+        return refused("protection_unavailable")
     client = _author_client(vault, clients)
     if client is None:
         raise GenerationDeferred("author_route_not_ready")
@@ -160,37 +203,41 @@ def run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients: 
         # §24 row TE2 (Codex review F5): a lesson's probe is written on the subscription plan only, nothing
         # metered. The exact client that would send is checked (a granted fallback or an OpenRouter routing is
         # metered): it is sent nothing, and the teacher is told "couldn't prepare that question".
-        refused("route_unavailable")
-        return
+        return refused("route_unavailable")
     authored = authoring.request_authored_probe(client, context)
     try:
         checked = authoring.check_output(vault, repository, authored, refs=refs, learning_object_id=lo)
     except authoring.AuthoringRejected as rejected:
-        refused("protection_unavailable" if str(rejected) == "protection_unavailable" else "not_admitted")
-        return
-    # Late: the learner chose "Teach it anyway", or the lesson closed, while the model wrote: nothing is written.
-    lesson, probe = P.pending_request(repository, lesson_id, node_id)
-    if lesson is None or probe is None or probe.status != "preparing" or lesson.get("closed_at") is not None:
-        return
-    try:
-        item_id = admission.persist_item(vault, repository, checked, template=template, card=card, workflow_id=None,
-                                         episode_id=None, source="lesson", client=client, clock=clock)
-    except admission.AdmissionFailed as failed:
-        refused("reserved_match" if failed.reason in authoring.RESERVED_MATCHES else
-                "protection_unavailable" if failed.reason == "protection_unavailable" else "not_admitted")
-        return
-    receipt = {
-        "version": ADMISSION_VERSION, "instance_gate": "passed", "never_before_seen": "passed",
-        "reserved_check": "passed", "manipulation_audit": "not_applicable_no_source_question",
-        "adversarial_review": "not_run", "generation_job_id": str(job["id"]),
-        "model": getattr(client, "model", None), "readings": len(probe.readings),
-        # The blind bundle over the readings, pinned before any serve: a learner with only that reading misses
-        # these criteria (the author's observation-free predictions, by reading).
-        "predictions": {refs_name: list(criteria) for refs_name, criteria in sorted(checked.failing.items())},
-        "criteria": sorted(criterion.id.strip() for criterion in checked.authored.criteria),
-    }
-    P.record_ready(vault, repository, lesson_id=lesson_id, node_id=node_id, item_id=item_id, receipt=receipt,
-                   clock=clock)
+        return refused("protection_unavailable" if str(rejected) == "protection_unavailable" else "not_admitted")
+    # LS2 §7.5: generation is done (no lock held while the model wrote); what is written into the lesson now waits for
+    # the shared lesson lock, so it never commits while a lesson step runs.
+    with _shared(repository, cancelled, None) as held:
+        # Late: the learner chose "Teach it anyway", or the lesson closed, while the model wrote or while the worker
+        # waited: nothing is written (the job ends ``done``).
+        lesson, probe = P.pending_request(repository, lesson_id, node_id)
+        if lesson is None or probe is None or probe.status != "preparing" or lesson.get("closed_at") is not None:
+            return False
+        try:
+            item_id = admission.persist_item(vault, repository, checked, template=template, card=card,
+                                             workflow_id=None, episode_id=None, source="lesson", client=client,
+                                             clock=clock)
+        except admission.AdmissionFailed as failed:
+            return refused("reserved_match" if failed.reason in authoring.RESERVED_MATCHES else
+                           "protection_unavailable" if failed.reason == "protection_unavailable" else
+                           "not_admitted", held)
+        receipt = {
+            "version": ADMISSION_VERSION, "instance_gate": "passed", "never_before_seen": "passed",
+            "reserved_check": "passed", "manipulation_audit": "not_applicable_no_source_question",
+            "adversarial_review": "not_run", "generation_job_id": str(job["id"]),
+            "model": getattr(client, "model", None), "readings": len(probe.readings),
+            # The blind bundle over the readings, pinned before any serve: a learner with only that reading misses
+            # these criteria (the author's observation-free predictions, by reading).
+            "predictions": {refs_name: list(criteria) for refs_name, criteria in sorted(checked.failing.items())},
+            "criteria": sorted(criterion.id.strip() for criterion in checked.authored.criteria),
+        }
+        P.record_ready(vault, repository, lesson_id=lesson_id, node_id=node_id, item_id=item_id, receipt=receipt,
+                       clock=clock, terminal=done)
+    return True
 
-
-__all__ = ["ADMISSION_VERSION", "LESSON_DECISION", "enabled", "failure_reason", "parse_key", "refuse", "run"]
+__all__ = ["ADMISSION_VERSION", "HOLDER_KIND", "LESSON_DECISION", "enabled", "failure_reason", "parse_key", "refuse",
+           "run", "terminal_state"]

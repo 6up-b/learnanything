@@ -2196,6 +2196,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_routers_miss_cause_learning_credits_no_lesson_with_an_unapplied_answer`
 - [tests/test_lesson_paid_grade_recovery.py](../../../../../../tests/test_lesson_paid_grade_recovery.py) — direct import
   - `test_a_lesson_check_retried_after_its_recording_failed_records_the_paid_grade_at_the_retry`
+- [tests/test_lesson_steps_ls2.py](../../../../../../tests/test_lesson_steps_ls2.py) — direct import
+  - `test_ls2_3_a_read_only_view_never_verifies_an_old_sketch_again_and_the_next_holder_does_once`
 - [tests/test_lesson_weight_facts.py](../../../../../../tests/test_lesson_weight_facts.py) — direct import
   - `test_a_check_is_stamped_under_the_writer_lock`
   - `test_a_floor_bound_update_at_the_cap_with_equal_numbers_is_applied`

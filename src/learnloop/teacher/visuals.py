@@ -328,10 +328,14 @@ def summary(row: Mapping[str, Any] | None) -> dict[str, Any] | None:
     return {"tier": row.get("tier") or "grammar", "demonstrates": data.get("demonstrates"), "controls": controls}
 
 
-def lesson_view(vault: Any, repository: Any, figure_id: str) -> dict[str, Any] | None:
+def lesson_view(vault: Any, repository: Any, figure_id: str, *, reverify: bool = True) -> dict[str, Any] | None:
     """A lesson figure as the lesson shows it NOW, or None (gone, held out since, switched off): the
     figure service's view with **no predictions** (suppressed in a lesson) and no fuller version (a
-    lesson host is grammar and sketch only)."""
+    lesson host is grammar and sketch only).
+
+    ``reverify`` False (lesson steps LS2, the read-only view, which writes nothing): a sketch that still needs verifying
+    under this engine (a verdict the ledger would record) is withheld for now (None) rather than shown with its stale
+    check lines; the next view that holds the lesson lock verifies and shows it."""
 
     from learnloop.db.stores.figures import SHOWN as SHOWN_VERIFICATIONS
     from learnloop.figures import view as FV
@@ -341,6 +345,8 @@ def lesson_view(vault: Any, repository: Any, figure_id: str) -> dict[str, Any] |
         return None
     row = figure_row(repository, figure_id)
     if row is None or FV.rich_row(row):
+        return None
+    if not reverify and FV.sketch_ready(vault) and FV.sketch_reverification_pending(FV.available_row(vault, FV.shown_row(row))):
         return None
     view = FV.figure_view(vault, repository, row)
     if view.get("verification") not in SHOWN_VERIFICATIONS or not view.get("spec_json"):

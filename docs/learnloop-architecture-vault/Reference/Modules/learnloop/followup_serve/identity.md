@@ -250,8 +250,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_first_serve_is_one_atomic_claim`
 - [tests/test_followup_workflow.py](../../../../../../tests/test_followup_workflow.py) — direct import
   - `test_a_generated_probe_attempt_opens_no_workflow`
-- [tests/test_lesson_steps_ls1.py](../../../../../../tests/test_lesson_steps_ls1.py) — direct import
-  - `test_ls1_3_a_question_made_ready_during_the_recap_is_retired_once`
 - [tests/test_mobile_v2_followup.py](../../../../../../tests/test_mobile_v2_followup.py) — direct import
   - `test_f3_a_ready_question_says_on_the_phone_that_it_waits_for_the_desktop_and_no_phone_door_opens_it`
 - [tests/test_mobile_v3_codex_review.py](../../../../../../tests/test_mobile_v3_codex_review.py) — direct import

@@ -4,8 +4,11 @@
   every polled-job user (the registry itself, and the companion's ask through the sidecar).
 * LS1-2: replacing a saved lesson answer is one transaction: a failure between the old checkpoint's removal and the
   new one's save leaves the old answer, never none.
-* LS1-3: the close reads what it decides on inside its own transaction: a partial receipt, a ready quick question
-  or a close committed by another process while the teacher writes the recap is counted once (subprocess).
+* LS1-3: the close reads what it decides on inside its own transaction: a partial receipt committed by another process
+  while the teacher writes the recap is counted once (subprocess). Since LS2 (the lesson lock) a close, a lesson turn or
+  a quick question's report from another process cannot commit during the recap at all: the other process's step is
+  refused (``lesson_busy``, nothing written) and the worker's report waits for the step to end (it then finds the probe
+  retired and writes nothing); those cases now pin that.
 * LS1-4: when recording a failed action's usage also fails (a busy database), the learner gets the teacher's failure,
   not the bookkeeping's.
 
@@ -179,7 +182,13 @@ elif job["op"] == "ready":
     from learnloop.followup_run.jobs import process_next_job
     from tests.teacher_te2_probes_helpers import ProbeAuthor
 
-    outcome = process_next_job(vault, repository, owner="ls1-child", clients=SimpleNamespace(author=ProbeAuthor()),
+    class MarkedAuthor(ProbeAuthor):
+        def run_followup_probe_authoring(self, context):
+            done = super().run_followup_probe_authoring(context)
+            Path(job["marker"]).write_text("authored", encoding="utf-8")
+            return done
+
+    outcome = process_next_job(vault, repository, owner="ls1-child", clients=SimpleNamespace(author=MarkedAuthor()),
                                clock=clock)
     print(json.dumps(outcome is not None))
 elif job["op"] == "check_saved":
@@ -188,8 +197,12 @@ elif job["op"] == "check_saved":
     from tests.teacher_fakes import TeacherFake, check_turn, clients
 
     fake = TeacherFake([check_turn()])
-    S.take_turn(vault, repository, lesson_id=lesson_id, action="reply", payload={"text": "and?"},
-                clients=clients(fake), clock=clock)
+    try:
+        S.take_turn(vault, repository, lesson_id=lesson_id, action="reply", payload={"text": "and?"},
+                    clients=clients(fake), clock=clock)
+    except S.LessonError as busy:  # LS2: another process's step holds the lesson lock
+        print(json.dumps(busy.code))
+        raise SystemExit(0)
 
     def grader_down(*args, **kwargs):
         raise RuntimeError("the grader is unavailable")
@@ -205,21 +218,29 @@ elif job["op"] == "check_saved":
 elif job["op"] == "close":
     from tests.teacher_fakes import TeacherFake, clients
 
-    view = S.take_turn(vault, repository, lesson_id=lesson_id, action="close", payload={},
-                       clients=clients(TeacherFake([])), clock=clock)
+    try:
+        view = S.take_turn(vault, repository, lesson_id=lesson_id, action="close", payload={},
+                           clients=clients(TeacherFake([])), clock=clock)
+    except S.LessonError as busy:  # LS2: another process's step holds the lesson lock
+        print(json.dumps(busy.code))
+        raise SystemExit(0)
     print(json.dumps(view["closed"]))
 """
+
+
+def _child_args(op: str, lesson: Any, at: str, **extra: Any) -> tuple[list[str], dict[str, str]]:
+    environment = dict(os.environ)
+    environment["PYTHONPATH"] = os.pathsep.join([str(REPO), str(REPO / "src"), environment.get("PYTHONPATH", "")])
+    job = {"op": op, "root": str(lesson.paths.root), "db": str(lesson.repository.sqlite_path),
+           "lesson_id": lesson.lesson_id, "at": at, **extra}
+    return [sys.executable, "-c", _CHILD, json.dumps(job)], environment
 
 
 def _in_another_process(op: str, lesson: Any, at: str) -> Any:
     """``op`` run by a second process on the same vault (its own connections, its own commit)."""
 
-    environment = dict(os.environ)
-    environment["PYTHONPATH"] = os.pathsep.join([str(REPO), str(REPO / "src"), environment.get("PYTHONPATH", "")])
-    job = {"op": op, "root": str(lesson.paths.root), "db": str(lesson.repository.sqlite_path),
-           "lesson_id": lesson.lesson_id, "at": at}
-    done = subprocess.run([sys.executable, "-c", _CHILD, json.dumps(job)],
-                          capture_output=True, text=True, env=environment, cwd=str(REPO), timeout=120)
+    args, environment = _child_args(op, lesson, at)
+    done = subprocess.run(args, capture_output=True, text=True, env=environment, cwd=str(REPO), timeout=120)
     assert done.returncode == 0, done.stderr[-4000:]
     return json.loads(done.stdout.strip().splitlines()[-1])
 
@@ -269,30 +290,49 @@ def test_ls1_3_a_partial_receipt_committed_during_the_recap_is_not_committed_aga
 
 
 def test_ls1_3_a_question_made_ready_during_the_recap_is_retired_once(tmp_path):
-    from learnloop.followup_serve import identity
+    """Since LS2 the worker's report waits for the lesson lock (§7.5): authored while the recap is written, it commits
+    nothing until the close ends, then finds its probe retired by the close and writes nothing (no item served, ever)."""
+
+    import time
+
     from learnloop.teacher import probes as PR
 
     lesson = _Lesson(tmp_path, [probe_turn])
     at = lesson.clock().now().isoformat()
-    made: list[Any] = []
-    view = _stop_while(lesson, lambda: made.append(_in_another_process("ready", lesson, at)))
-    assert made == [True] and view["closed"]
+    marker = tmp_path / "authored"
+    args, environment = _child_args("ready", lesson, at, marker=str(marker))
+    children: list[Any] = []
+
+    def meanwhile() -> None:
+        children.append(subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                         env=environment, cwd=str(REPO)))
+        deadline = time.monotonic() + 120
+        while not marker.exists():
+            assert time.monotonic() < deadline and children[0].poll() is None, "the worker never authored"
+            time.sleep(0.05)
+
+    view = _stop_while(lesson, meanwhile)
+    out, err = children[0].communicate(timeout=120)
+    assert children[0].returncode == 0, err[-4000:]
+    assert json.loads(out.strip().splitlines()[-1]) is True and view["closed"]
     with lesson.repository.connection() as connection:
         turns = store.turns(connection, lesson.lesson_id)
     (probe,) = PR.probes(turns)
-    assert probe.status == "retired" and probe.item_id
-    assert [t["action"] for t in turns].count(PR.READY) == 1
+    assert probe.status == "retired"
+    assert [t["action"] for t in turns].count(PR.READY) == 0
     assert [t["action"] for t in turns].count(PR.RETIRED) == 1
-    assert identity.door_refusal(lesson.repository, probe.item_id) == identity.GENERATED_PROBE_CLOSED
 
 
 def test_ls1_3_a_close_by_another_process_during_the_recap_is_not_closed_twice(tmp_path, monkeypatch):
+    """Since LS2 the other process's Close is a step: it waits the admission bound for the lesson lock the recap holds,
+    then is refused (``lesson_busy``) with nothing written. One close, one receipt, n1's check committed once."""
+
     lesson = open_lesson(tmp_path, monkeypatch)
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
     at = lesson.clock().now().isoformat()
     closed: list[Any] = []
     view = _stop_while(lesson, lambda: closed.append(_in_another_process("close", lesson, at)))
-    assert closed == [True] and view["closed"]
+    assert closed == ["lesson_busy"] and view["closed"]
     assert lesson.rows("SELECT COUNT(*) FROM lesson_receipts WHERE lesson_id = ?", (lesson.lesson_id,)) == [(1,)]
     with lesson.repository.connection() as connection:
         actions = [t["action"] for t in store.turns(connection, lesson.lesson_id)]
@@ -302,23 +342,20 @@ def test_ls1_3_a_close_by_another_process_during_the_recap_is_not_closed_twice(t
 
 
 def test_ls1_3_an_answer_saved_by_another_process_during_the_recap_is_kept_unassessed(tmp_path):
-    """The close reads the open check from the ledger inside its transaction (UX-115's keeping included): a check posed
-    and answered (its grade failed) by another process while the recap is written is kept, unassessed, once."""
+    """Before LS2 another process could pose a check and save its answer while the recap was written (the close then
+    kept it unassessed, read inside its transaction). Since LS2 that process's turn is refused (``lesson_busy``) before
+    it writes anything, so the close has nothing of it to keep: no check, no answer, one close, one receipt."""
 
     lesson = _Lesson(tmp_path, [{"message": "Shall we start?"}])
     at = lesson.clock().now().isoformat()
     saved: list[Any] = []
     view = _stop_while(lesson, lambda: saved.append(_in_another_process("check_saved", lesson, at)))
-    assert saved == [True] and view["closed"]
+    assert saved == ["lesson_busy"] and view["closed"]
     with lesson.repository.connection() as connection:
         turns = store.turns(connection, lesson.lesson_id)
-    kept = [t["payload"] for t in turns if t["action"] == "check_answer"]
-    assert len(kept) == 1, "the saved answer is not in the transcript"
-    assert kept[0]["answer"] == "det(A - tI) = 0" and kept[0]["assessed"] is False
-    # Kept with the reason the lesson closed with (the teacher's recap closes it).
-    assert [(kept[0]["unassessed_because"],)] == lesson.rows("SELECT close_reason FROM lessons WHERE id = ?",
-                                                              (lesson.lesson_id,))
-    assert [t["action"] for t in turns].count("close") == 1
+    actions = [t["action"] for t in turns]
+    assert "pose_check" not in actions and "check_answer" not in actions and "learner_reply" not in actions
+    assert actions.count("close") == 1
     assert lesson.rows("SELECT COUNT(*) FROM lesson_receipts WHERE lesson_id = ?", (lesson.lesson_id,)) == [(1,)]
     assert lesson.rows("SELECT COUNT(*) FROM model_work_checkpoints WHERE purpose = ?", (S.SUBMISSION_PURPOSE,)) == [
         (0,)]

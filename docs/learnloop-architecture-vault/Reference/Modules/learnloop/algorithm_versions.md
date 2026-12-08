@@ -686,6 +686,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_paid_grade_recovery.py](../../../../../tests/test_lesson_paid_grade_recovery.py) — direct import
   - `test_a_lesson_check_retried_after_its_recording_failed_records_the_paid_grade_at_the_retry`
   - `test_a_lesson_probe_retried_after_its_recording_failed_records_the_paid_grade_at_the_retry`
+- [tests/test_lesson_steps_ls1b.py](../../../../../tests/test_lesson_steps_ls1b.py) — direct import
+  - `test_ls1b_1_ping_and_a_today_read_answer_while_the_resolver_is_blocked`
+  - `test_ls1b_a_refusal_before_any_call_is_the_jobs_failure_with_its_words`
+  - `test_ls1b_a_vault_switch_during_the_job_keeps_the_job_its_own_vaults`
+  - `test_ls1b_the_same_request_id_answers_the_same_job_and_other_words_are_refused`
 - [tests/test_lesson_weight_facts.py](../../../../../tests/test_lesson_weight_facts.py) — direct import
   - `test_a_reanchoring_claim_breaks_the_chain_on_both_sides_of_the_tag`
   - `test_every_reader_of_a_lesson_outcome_takes_the_fits_order`

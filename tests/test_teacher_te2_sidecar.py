@@ -23,6 +23,9 @@ def test_the_rpcs_are_registered_desktop_only():
     # The typed goal stays the desktop's; the open lessons are a read the phone's Today shows too (the owner's Q5 of
     # Dec 6: "continue it on your desktop"), as a short, retry-safe read with no constraint.
     assert "lesson.goal" not in ALLOWLIST
+    # LS1b: the typed goal's resolution is read back as a polled job, desktop only too.
+    assert H.LESSON_GOAL_JOB_RPCS == ("lesson.goal_job",) and "lesson.goal_job" in METHOD_REGISTRY
+    assert "lesson.goal_job" not in ALLOWLIST
     assert ALLOWLIST["lesson.open_lessons"].kind == "short" and ALLOWLIST["lesson.open_lessons"].retry_safe
     assert not set(H.LESSON_TE2_RPCS) & (set(H.LESSON_RPCS) | set(H.LESSON_ACTIVITY_RPCS))
     turn = H.LessonTurnInput.model_validate({"action": "answer_probe", "lessonId": "l", "probeRef": "p1", "answer": "x"})
@@ -48,7 +51,13 @@ def test_lesson_goal_and_open_lessons_through_the_handlers(tmp_path, monkeypatch
     fake = DeliverableFake(unmatched=("when diagonalization fails",))
     original = DL.resolve_typed_goal
     monkeypatch.setattr(DL, "resolve_typed_goal", lambda *a, **k: original(*a, **{**k, "client": fake}))
-    found = H.lesson_goal(ctx, H.LessonGoalInput.model_validate({"text": "eigenvalues, and when diagonalization fails"}))
+    started = H.lesson_goal(ctx, H.LessonGoalInput.model_validate({"text": "eigenvalues, and when diagonalization fails",
+                                                                   "requestId": "goal_1"}))
+    # LS1b: a polled job (off the serial loop); the poll reads what the synchronous call returned.
+    assert ctx.lesson_goal_jobs.get("", "goal_1").done.wait(20)
+    polled = H.lesson_goal_job(ctx, H.LessonGoalJobInput.model_validate({"requestId": started["requestId"]}))
+    assert polled["status"] == "done"
+    found = polled["result"]
     assert found["status"] == "ready" and found["unmatched"][0]["phrase"] == "when diagonalization fails"
     assert H.lesson_open_lessons(ctx, H.LessonOpenLessonsInput())["lessons"] == []
     view = S.open_lesson(load_vault(paths.root), repository, entry="learning_object", learning_object_ids=["lo_eigen"],

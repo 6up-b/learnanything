@@ -10636,6 +10636,9 @@ export interface LessonViewDto {
   vaultChanged?: boolean;
   /** A recorded step (a reply saved before a restart) still waits for the teacher; Continue resumes it. */
   awaitingTeacher?: boolean;
+  /** Lessons LS2 (§7.4): whether a lesson step holds the vault's lesson lock, and on which lesson. While one does, the
+   *  view is read-only (nothing recovered, no quick question served); `unavailable`: the lock file cannot be opened. */
+  step?: { running: boolean; lessonId: string | null; kind: string | null; unavailable?: boolean };
   /** Teacher TE2-log: set while the episode log is on; the screen then reports its activity intervals. */
   activityLog?: boolean;
   /** Teacher TE2: set on a TE2 lesson. */
@@ -10663,6 +10666,9 @@ export interface LessonProbeDto {
   /** `waiting`: ready, and asked on the full lesson screen (a desk window's read neither serves nor shows it). */
   status: "preparing" | "open" | "waiting";
   label: string;
+  /** Lessons LS2: `lesson_lock` when it waits because a lesson step (or a short shared holder) holds the vault's lesson
+   *  lock: the screen reads the lesson again until a view with the lock serves it. Absent for a desk window's waiting. */
+  heldBy?: "lesson_lock";
   question?: string;
   teachAnyway: boolean;
   /** An answer submitted before an interruption (saved, not graded yet): shown back in its field. */
@@ -10680,6 +10686,16 @@ export interface LessonGoalDto {
   subjects: Array<{ subjectId: string; title: string }>;
 }
 
+/** Lessons LS1b: the typed goal's resolution as a polled job (``lesson.goal`` and ``lesson.goal_job``). */
+export interface LessonGoalJobDto {
+  version?: number;
+  requestId: string;
+  status: "queued" | "running" | "done" | "failed" | "cancelled" | "expired";
+  done: boolean;
+  result: LessonGoalDto | null;
+  error: { code: string; message: string; retryable: boolean; details?: Record<string, unknown> | null } | null;
+}
+
 /** Teacher TE2 (§11.8): an open lesson for Today's "Continue your lesson on X". */
 export interface OpenLessonDto {
   lessonId: string;
@@ -10693,6 +10709,8 @@ export interface OpenLessonDto {
   step?: LessonStepDto | null;
   /** A begun check covers its topic: the title is neutral and the goal withheld (the goal lens's protection). */
   held?: boolean;
+  /** Lessons LS2: a lesson step is running on this lesson now (absent from an older sidecar). */
+  working?: boolean;
 }
 
 /** The phone's open-lesson line: only what it shows. A held lesson names nothing (title null). */
@@ -10731,6 +10749,8 @@ export interface LessonSummaryDto {
   lastActiveAt?: string | null;
   step?: LessonStepDto | null;
   laterChecks?: LessonLaterCheckDto[] | null;
+  /** Lessons LS2: a lesson step is running on this lesson now (absent from an older sidecar). */
+  working?: boolean;
 }
 
 /** Reader workbench RD10 (spec §7.5): what a book window follows at a video's time (reader.follow_along). */

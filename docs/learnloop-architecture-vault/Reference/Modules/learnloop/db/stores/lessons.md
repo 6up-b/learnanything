@@ -204,6 +204,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls1_3_a_question_made_ready_during_the_recap_is_retired_once`
   - `test_ls1_3_an_answer_saved_by_another_process_during_the_recap_is_kept_unassessed`
   - `test_ls1_4_a_busy_usage_append_raises_the_teachers_failure`
+- [tests/test_lesson_steps_ls2.py](../../../../../../../tests/test_lesson_steps_ls2.py) — direct import
+  - `test_ls2_4_a_probe_generated_while_a_step_runs_commits_after_the_step_once`
+  - `test_ls2_7_a_probe_stranded_while_the_lock_was_unavailable_is_refused_once_the_lock_is_back`
+- [tests/test_lesson_steps_ls2_census.py](../../../../../../../tests/test_lesson_steps_ls2_census.py) — direct import
+  - `test_ls2_8_every_lesson_write_happens_while_the_lesson_lock_is_held`
 - [tests/test_reveal_verdict_knowledge.py](../../../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
 - [tests/test_te3a_lesson_opportunity.py](../../../../../../../tests/test_te3a_lesson_opportunity.py) — direct import
   - `test_landing_r1_a_probe_lesson_freezes_every_display_and_its_receipt_is_judged_not_failed_closed`

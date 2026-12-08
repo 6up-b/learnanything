@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src-tauri/src/main.rs](../../../../../apps/learnloop-tauri/src-tauri/src/main.rs) |
-| Source lines | 912 |
+| Source lines | 913 |
 | Language | `Rust` |
 | Area | [[Reference/Desktop/Rust/_area|Rust]] |
 | Refactor status | `ACTIVE` |
@@ -69,13 +69,13 @@ No library export; `fn main` is the Cargo binary entry point.
 - `fn serve_media_file( path: &std::path::Path, range_header: Option<&str>, ) -> tauri::http::Response<Cow<'static, [u8]>>` — fn, line 134
 - `fn debug_zoom_enabled() -> bool` — fn, line 180
 - `fn main()` — fn, line 189
-- `fn llpdf_rejects_non_content_addressed_names()` — fn, line 806
-- `fn llpdf_404s_for_absent_store_file()` — fn, line 821
-- `fn llmedia_rejects_non_content_addressed_names()` — fn, line 827
-- `fn llmedia_404s_for_absent_animation()` — fn, line 844
-- `fn content_range(response: &tauri::http::Response<Cow<'static, [u8]>>) -> String` — fn, line 852
-- `fn llmedia_serves_bounded_ranges_from_a_real_file()` — fn, line 857
-- `fn slice_range_math()` — fn, line 896
+- `fn llpdf_rejects_non_content_addressed_names()` — fn, line 807
+- `fn llpdf_404s_for_absent_store_file()` — fn, line 822
+- `fn llmedia_rejects_non_content_addressed_names()` — fn, line 828
+- `fn llmedia_404s_for_absent_animation()` — fn, line 845
+- `fn content_range(response: &tauri::http::Response<Cow<'static, [u8]>>) -> String` — fn, line 853
+- `fn llmedia_serves_bounded_ranges_from_a_real_file()` — fn, line 858
+- `fn slice_range_math()` — fn, line 897
 
 ## Who imports or calls it
 

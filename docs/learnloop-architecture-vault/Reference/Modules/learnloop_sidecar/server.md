@@ -158,6 +158,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_k1_unreadable_adapters.py](../../../../../tests/test_k1_unreadable_adapters.py) — direct import
   - `test_a_method_that_reads_no_exam_material_is_unaffected`
   - `test_the_sidecar_answers_a_typed_error_where_exam_material_is_read`
+- [tests/test_lesson_steps_ls1b.py](../../../../../tests/test_lesson_steps_ls1b.py) — direct import
+  - `test_ls1b_1_ping_and_a_today_read_answer_while_the_resolver_is_blocked`
+  - `test_ls1b_a_vault_switch_during_the_job_keeps_the_job_its_own_vaults`
 - [tests/test_modelling_findings_exam_readiness.py](../../../../../tests/test_modelling_findings_exam_readiness.py) — direct import
   - `test_12_the_sidecar_report_carries_the_overlay`
 - [tests/test_one_ai_ok.py](../../../../../tests/test_one_ai_ok.py) — direct import
