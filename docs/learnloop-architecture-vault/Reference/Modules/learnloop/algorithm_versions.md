@@ -1192,6 +1192,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_command_reaches_the_tag_by_name_and_the_latest_by_default`
   - `test_the_floor_reaches_each_tag_through_the_table`
   - `test_the_table_is_the_chain_from_the_floor_one_row_per_tag`
+- [tests/test_ux97_stale_lesson_ref.py](../../../../../tests/test_ux97_stale_lesson_ref.py) — direct import
 - [tests/test_ux_phase1_round2_rereview.py](../../../../../tests/test_ux_phase1_round2_rereview.py) — direct import
   - `test_f2_every_plan_version_serves_the_reading_step_behind_its_kill_switch`
 - [tests/test_value_candidates.py](../../../../../tests/test_value_candidates.py) — direct import

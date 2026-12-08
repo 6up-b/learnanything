@@ -3,13 +3,15 @@
 // unit-test mocks without WB3 stubs degrade quietly without firing onError.
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../../api/client";
-import type {
-  DailyRingsData,
-  HumaneStreakData,
-  PauseReason,
-  RhythmDot,
-  RingMetric,
-  Trends28dData
+import {
+  SYNTHESIS_SOURCES,
+  type DailyRingsData,
+  type HumaneStreakData,
+  type PauseReason,
+  type RhythmDot,
+  type RingMetric,
+  type SynthesisSource,
+  type Trends28dData
 } from "./CalmDailyRings";
 import type { FreshStartData, IgnitionStepData } from "./IgnitionLaunchCard";
 import type { EvergreenRevisitData, PeakReceipt, WrapUpSummaryData } from "./ZeroSighWrapUp";
@@ -66,16 +68,28 @@ function asBool(value: unknown, fallback = false): boolean {
   return typeof value === "boolean" ? value : fallback;
 }
 
+function parseSynthesisSources(raw: unknown): SynthesisSource[] {
+  if (!Array.isArray(raw)) return [];
+  return SYNTHESIS_SOURCES.filter((source) => raw.includes(source));
+}
+
 function parseRingMetric(raw: unknown, fallbackLabel: string): RingMetric | null {
   const obj = asRecord(raw);
   if (!obj) return null;
-  return {
+  const metric: RingMetric = {
     label: asString(obj.label) ?? fallbackLabel,
     current: asNumber(obj.current, 0),
     target: asNumber(obj.target, 1),
     progress: asNumber(obj.progress, 0),
     closed: asBool(obj.closed, false)
   };
+  // Reading & Synthesis (owner, 2026-12-07): what closed it, and the reading minutes so far and to close.
+  if ("sources" in obj) metric.sources = parseSynthesisSources(obj.sources);
+  const readingMinutes = asNullableNumber(pick(obj, "readingMinutes", "reading_minutes"));
+  if (readingMinutes !== null) metric.readingMinutes = readingMinutes;
+  const toClose = asNullableNumber(pick(obj, "readingMinutesToClose", "reading_minutes_to_close"));
+  if (toClose !== null) metric.readingMinutesToClose = toClose;
+  return metric;
 }
 
 function parseRings(raw: unknown): DailyRingsData | null {

@@ -56,7 +56,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/daily_plan/adherence/deferrals|learnloop.daily_plan.adherence.deferrals]] | [[Reference/Modules/learnloop/daily_plan/adherence/deferrals#^module-purpose|purpose]] | `ACTIVE` | 3 | 2 |
 | [[Reference/Modules/learnloop/daily_plan/adherence/ignition|learnloop.daily_plan.adherence.ignition]] | [[Reference/Modules/learnloop/daily_plan/adherence/ignition#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
 | [[Reference/Modules/learnloop/daily_plan/adherence/pause_days|learnloop.daily_plan.adherence.pause_days]] | [[Reference/Modules/learnloop/daily_plan/adherence/pause_days#^module-purpose|purpose]] | `ACTIVE` | 3 | 1 |
-| [[Reference/Modules/learnloop/daily_plan/adherence/rings|learnloop.daily_plan.adherence.rings]] | [[Reference/Modules/learnloop/daily_plan/adherence/rings#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
+| [[Reference/Modules/learnloop/daily_plan/adherence/rings|learnloop.daily_plan.adherence.rings]] | [[Reference/Modules/learnloop/daily_plan/adherence/rings#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
 | [[Reference/Modules/learnloop/daily_plan/adherence/waiting_room|learnloop.daily_plan.adherence.waiting_room]] | [[Reference/Modules/learnloop/daily_plan/adherence/waiting_room#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/daily_plan/adherence/wrap_up|learnloop.daily_plan.adherence.wrap_up]] | [[Reference/Modules/learnloop/daily_plan/adherence/wrap_up#^module-purpose|purpose]] | `ACTIVE` | 2 | 3 |
 

@@ -269,6 +269,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_lessons_duration_starts_at_the_seed_and_learns_from_active_minutes`
 - [tests/test_teacher_te8a_boundaries.py](../../../../../../tests/test_teacher_te8a_boundaries.py) — direct import
   - `test_a_reserved_only_offer_prices_no_check_and_keeps_its_delivery_statistics`
+- [tests/test_ux97_stale_lesson_ref.py](../../../../../../tests/test_ux97_stale_lesson_ref.py) — direct import
 
 ## Modification guidance
 

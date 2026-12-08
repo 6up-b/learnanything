@@ -190,6 +190,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ih7_lesson_sources_follow_diagnosis.py](../../../../../../../tests/test_ih7_lesson_sources_follow_diagnosis.py) — direct import
 - [tests/test_lesson_answer_turns.py](../../../../../../../tests/test_lesson_answer_turns.py) — direct import
   - `test_a_retry_of_a_stranded_check_answer_turn_appends_no_second`
+- [tests/test_lesson_close_keeps_saved_answer.py](../../../../../../../tests/test_lesson_close_keeps_saved_answer.py) — direct import
 - [tests/test_lesson_delayed_sealed_census.py](../../../../../../../tests/test_lesson_delayed_sealed_census.py) — direct import
   - `test_the_open_names_return_no_word_of_the_question`
 - [tests/test_lesson_grade_forecast.py](../../../../../../../tests/test_lesson_grade_forecast.py) — direct import

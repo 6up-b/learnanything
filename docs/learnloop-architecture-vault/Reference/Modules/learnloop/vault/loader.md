@@ -2181,6 +2181,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_budget_refused_check_answer_is_saved_unassessed_with_the_close`
   - `test_a_lesson_check_answer_turn_commits_with_its_grade`
   - `test_a_retry_of_a_stranded_check_answer_turn_appends_no_second`
+- [tests/test_lesson_close_keeps_saved_answer.py](../../../../../../tests/test_lesson_close_keeps_saved_answer.py) — direct import
 - [tests/test_lesson_grade_forecast.py](../../../../../../tests/test_lesson_grade_forecast.py) — direct import
   - `test_lesson_forecast_is_prepared_once_outside_the_writer`
   - `test_withdrawal_during_preparation_discards_the_losing_grade`

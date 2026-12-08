@@ -1067,6 +1067,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f13_a_pick_ignores_a_used_or_unshown_offer`
   - `test_f5_plan_rpcs_finalize_no_offer_and_picks_keep_the_list_offer`
 - [tests/test_daily_plan_rpc.py](../../../../../tests/test_daily_plan_rpc.py) — direct import
+- [tests/test_daily_rings_reading_synthesis.py](../../../../../tests/test_daily_rings_reading_synthesis.py) — direct import
+  - `test_five_minutes_of_active_reading_closes_it_and_four_do_not`
 - [tests/test_data_capture_a3_time_metric.py](../../../../../tests/test_data_capture_a3_time_metric.py) — direct import
   - `test_enrollment_is_the_learners_commitment_and_a_system_dated_check_is_none`
 - [tests/test_data_capture_a6_delayed_pick.py](../../../../../tests/test_data_capture_a6_delayed_pick.py) — direct import
@@ -1603,6 +1605,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_budget_refused_check_answer_is_saved_unassessed_with_the_close`
   - `test_a_lesson_check_answer_turn_commits_with_its_grade`
   - `test_a_retry_of_a_stranded_check_answer_turn_appends_no_second`
+- [tests/test_lesson_close_keeps_saved_answer.py](../../../../../tests/test_lesson_close_keeps_saved_answer.py) — direct import
+  - `test_the_answer_is_kept_once`
 - [tests/test_lesson_outcome_assessed.py](../../../../../tests/test_lesson_outcome_assessed.py) — direct import
 - [tests/test_lesson_paid_grade_recovery.py](../../../../../tests/test_lesson_paid_grade_recovery.py) — direct import
   - `test_a_lesson_check_retried_after_its_recording_failed_records_the_paid_grade_at_the_retry`

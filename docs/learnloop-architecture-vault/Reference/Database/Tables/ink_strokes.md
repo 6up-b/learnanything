@@ -16,6 +16,7 @@ generated: true
 source_paths:
   - "src/learnloop/db/table_roles.py"
   - "migrations/267_reader_workbench_ink.sql"
+  - "src/learnloop/daily_plan/adherence/rings.py"
   - "src/learnloop/db/stores/ink_strokes.py"
   - "src/learnloop/pads/ink.py"
   - "src/learnloop/pads/ink_transcribe.py"
@@ -86,6 +87,7 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/daily_plan/adherence/rings.py`
 - `src/learnloop/db/stores/ink_strokes.py`
 
 ### Direct SQL writers
@@ -103,6 +105,7 @@ None found by exact static reference scan.
 
 - `tests/reader_rd8a_migration_helpers.py`
 - `tests/test_architecture.py`
+- `tests/test_daily_rings_reading_synthesis.py`
 - `tests/test_reader_rd8a_ink.py`
 - `tests/test_reader_rd8a_migration.py`
 

@@ -238,6 +238,25 @@ export function planSentence(plan: Plan): string | null {
   return `${head}. ${list}`;
 }
 
+/** The questions still ahead in the plan, counted as its sentence counts them: each unfinished chosen block's
+ *  questions not yet answered (a reading or a lesson offer has none), then the projection's. The launch card's
+ *  "Continue · N questions left" (owner, 2026-12-07); 0 when nothing ahead is a question. */
+export function questionsLeft(plan: Plan): number {
+  let count = 0;
+  for (const block of plan.blocks) {
+    if (block.status === "done" || block.reading || block.lessonOffer) continue;
+    count += block.items.filter((item) => item.state === "planned" || item.state === "served").length;
+  }
+  for (const block of plan.projected) if (!block.readingTitle) count += block.itemCount;
+  return count;
+}
+
+/** "Continue · 3 questions left", or plain "Continue" when nothing ahead is a question. */
+export function resumeLabel(plan: Plan): string {
+  const left = questionsLeft(plan);
+  return left > 0 ? `Continue · ${left} question${left === 1 ? "" : "s"} left` : "Continue";
+}
+
 /** Re-entry after a break (DL P6): a short plan, and no debt screen. What
  *  slipped is behind why?, never on the surface. */
 export function reentrySentence(plan: Plan): string {

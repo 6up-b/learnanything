@@ -1,5 +1,5 @@
 import { listen } from "@tauri-apps/api/event";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { CheckDesk, LIVE_CHECK_TRANSPORT } from "../screens/desks/checks/controller";
 import { CheckOpenGate, checkGateOf, useNoticesClearedWhenACheckHolds } from "./checkGate";
 import { flushSync } from "react-dom";
@@ -1709,6 +1709,21 @@ export function App() {
     setTab("today");
     setTodayStage("queue");
   }
+
+  // Owner bug (Dec 7): feedback's Ask belongs to that feedback. It docks beside
+  // it (Reader CA2) but lives in the one ask state the modal below also reads,
+  // so whatever left feedback (Next, Back, a key that reached feedback's
+  // shortcuts) carried the question onto Today as the old modal. Leaving an
+  // attempt's feedback closes its Ask, before paint; a feedback question
+  // continued from Today's question line opens after this and is kept.
+  const feedbackOnScreen = tab === "today" && todayStage === "feedback" ? attemptId : null;
+  const feedbackOnScreenRef = useRef(feedbackOnScreen);
+  useLayoutEffect(() => {
+    const left = feedbackOnScreenRef.current;
+    feedbackOnScreenRef.current = feedbackOnScreen;
+    if (left === null || left === feedbackOnScreen) return;
+    setAskTarget((target) => (target?.context === "feedback" && target.attemptId === left ? null : target));
+  }, [feedbackOnScreen]);
 
   // Open the ask overlay for the current context if one is determinable
   // (command palette entry). Screens with richer context (practice timer)

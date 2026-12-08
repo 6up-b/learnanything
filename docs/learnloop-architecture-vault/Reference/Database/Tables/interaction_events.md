@@ -130,6 +130,7 @@ Indexes and uniqueness:
 - `src/learnloop/cli/field_classification.py`
 - `src/learnloop/companion/search.py`
 - `src/learnloop/daily_plan/adherence/ignition.py`
+- `src/learnloop/daily_plan/adherence/rings.py`
 - `src/learnloop/db/stores/activity.py`
 - `src/learnloop/db/stores/source_service.py`
 - `src/learnloop/db/stores/workbench.py`
