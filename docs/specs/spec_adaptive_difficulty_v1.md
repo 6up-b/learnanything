@@ -1292,7 +1292,7 @@ Its kill switches and the monitoring below guard it from then on.
 - for `ad_threshold@subject` against `mastery_ekf`, against `@lo` (topic-only) and against `@subject_uniform` (uniform sharing): report 1's attempt-level log loss overall *and* on field's first-attempt split (the first attempt on a never-seen LO, the primary split, §8.3); the bootstrap interval at the margin fixed before the run (field D9); report 2's fast-track miss rate, recomputed with AD as the predictor;
 - this spec's additions: a first-surface-in-a-never-seen-*cell* split (a new cell can belong to a seen LO), and the band-region reliability error.
 
-Each first-attempt comparison also runs as an anytime-valid confidence sequence on the log-loss difference `[choe2023]`, so watching it continuously is honest.
+Each first-attempt comparison also runs as an anytime-valid confidence sequence on the log-loss difference `[choe2023]`, so watching it continuously is honest. Its construction is pre-registered in `docs/reviews/adaptive-difficulty-ad23.md`: since amendment A18 (2026-12-08, made after the reported results) the predictable plug-in betting sequence on each difference's predictable range, for these comparisons and for the dose report's randomized offers.
 
 **The honest line.** The AD report and the glass box say in plain words whether sharing is beating topic-only for this learner and vault: "helping", "hurting" or "can't tell yet", with the number of first attempts behind it. They say the same for the learned coupling against uniform sharing, and for reading against no reading.
 

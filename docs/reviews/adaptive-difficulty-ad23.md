@@ -383,6 +383,69 @@ conditions are unchanged, so the re-run's figures (§3.4) are reported beside th
 gate that failed still fails. The code's default, the config default and the defaults snapshots
 carry 0.25.
 
+**A18 (a separate, later amendment, made AFTER the results of §3.1 and §3.4 were reported; the confidence
+sequence; 2026-12-08).** The modelling paper's verification found that A7's sequence tunes `ρ` from the realized
+half-ranges (`ρ = n0 · mean(h²)/(L + log(1 + L))` over the increments seen so far), so its time-uniform guarantee
+fails when the predictable ranges drift: 5.875% of 20,000 adverse null runs missed a zero mean against α = 5%, and
+3.165% with the same rule at a fixed `ρ` (`docs/reviews/modelling-paper-findings-triage.md`, finding 8). The outside
+assessment found the dose report's ranges were set by the arm drawn for each row, so not predictable (finding D1:
+40% of seeded null runs excluded 0 under monitoring). The fix plan adjudicated on 2026-12-08 took a fixed discrete
+mixture over a `ρ` grid as the first choice for finding 8, with the predictable plug-in betting sequence recorded as
+the fallback should G-AD3-9's power fall below its registered 80% (A11).
+
+**The order of events.** The `ρ`-grid mixture (12 geometric points `10⁻³ · 4^k`, `k = 0..11`, equal weights,
+inverted by bisection) was measured first and gave G-AD3-9 power **0.75** against the required **0.80**. Neither the
+gate nor the grid was changed. The betting sequence, the plan's pre-recorded fallback, was measured next and kept
+every passing gate passing. The orchestrator chose it on 2026-12-08 for both callers (finding 8 and D1), the owner
+to be told before it lands. Measured on the gates' own seeds (`learnloop.sim.ad_gates`; a measurement script with the
+sequence substituted, before the code changed):
+
+| Gate | Requirement | Before (A7) | `ρ`-grid mixture | Betting (measurement) |
+|---|---|---|---|---|
+| G-AD3-9, power of each comparison flag (0.15 nats worse, 300 first attempts) | ≥ 0.80 | 0.865 | **0.75 (fails)** | 0.83 |
+| G-AD3-9, seeds where no flag fires under the null | ≥ 0.95 | 0.99 | 0.99 | 0.975 |
+| G-AD3-8, flat-scenario reading flag (the gate already fails, on its own condition) | ≤ 0.05 | 0.0 | 0.0 | 0.005 |
+| G-AD3-7 shrink "correct", false coupling flag | ≤ 0.05 | 0.0 | 0.0 | 0.0 |
+| G-AD3-7 shrink "wrong" (already failing) | flags ≥ 0.80 | 0.0 (shrinks 0.47) | 0.0 (0.47) | 0.0 (0.47) |
+| G-AD3-11 confounding, floor 0.10, labelled "tested" (predictable range) | ≤ 0.05 | 0.01 / 0.02 | not applicable | 0.025 / 0.02 |
+
+Adverse null (ranges 0.01 for 500 increments, then 1; Rademacher increments; watched at every step): the betting
+sequence missed a zero mean in 4.15% of 2,000 runs in the measurement script and **4.2%** with the committed code,
+against 5.875% for A7's sequence. **The costs:** G-AD3-9's power falls from 0.865 to 0.83 (measurement) and **0.815**
+(committed code, below; the code follows the published plug-in exactly where the measurement script used a simpler
+running mean), null quiet from 0.99 to 0.975 (0.97 committed), and the flat-scenario reading flag from 0.0 to 0.005.
+
+**The sequence now registered.** `monitoring.confidence_sequence` is the predictable plug-in betting sequence of
+Waudby-Smith & Ramdas, "Estimating means of bounded random variables by betting", JRSS-B 86(1), 2024 (their
+hedged-capital PrPl-EB construction), on each increment's predictable range `[a_i, b_i]`, inverted over candidate
+means: `θ = ½`; the bet `λ_i = sqrt(2 log(2/α)/(σ̂²_{i−1} · i · log(1 + i)))` with the paper's running mean and variance
+(priors 1/2 and 1/4 on [0, 1], read on the first row's range: its midpoint and squared half-range); each bet truncated
+at half its positivity limit (`1/(m − a_i)` or `1/(b_i − m)`); a mean leaves the sequence once
+`max(θK⁺, (1 − θ)K⁻) ≥ 1/α` at any time (the running intersection); candidate means on 512 evenly spaced points
+across the ranges' hull plus 0 exactly (numerical resolution of the reported endpoints). These are the published
+method's parameters, taken as published and pre-registered here with that reason; none was tuned on a result. The
+dose report passes every row the predictable range `(−1/p_none, 1/p_v)` (set by the propensities before the draw)
+and takes rows in the order their outcomes became known. α = 0.05 two-sided, as registered.
+
+**This is a change made in the light of results, not a pre-registered value: every figure reported earlier (§3.1,
+§3.4) stands as reported**, and no gate's pass condition, scenario, seed or other constant changed. With the
+committed code (`python -m learnloop.sim.ad_gates <gate>`): G-AD3-9 flags fire in **0.815** of seeds when worse and no
+flag fires in **0.97** of null seeds (passes); G-AD3-8's flat reading flag **0.005** (that condition passes; the gate
+still fails on its own `flat_shrinks`); G-AD3-7 shrink "correct" **0.0** false flags (passes), "wrong" flags **0.0**
+and shrinks **0.47** (still fails); G-AD3-11 confounding labelled "tested" **0.02 / 0.005** at floor 0.10 and
+**0.025 / 0.015** at 0.30, intervals covering 0 in 0.945 / 0.93 and 0.93 / 0.935 (passes). The betting sequence also
+gives D1 power the predictable range alone could not (under A7's mixture its half-width at 200 rows exceeded the
+largest possible effect): a 0.3 effect is shown by 200 rows in 10% of seeded runs and by 1,000 in 40%
+(`tests/test_modelling_findings_monitoring.py`).
+
+**Reproducing the table.** The "Before" column is `python -m learnloop.sim.ad_gates G-AD3-9 G-AD3-8
+G-AD3-7:shrink:correct G-AD3-7:shrink:wrong G-AD3-11:confounding:0.10` at commit `bc5aae0565`. The mixture column
+substitutes for `monitoring.confidence_sequence` the boundary that solves `Σ_k w_k sqrt(ρ_k/(V + ρ_k))
+exp(B²/(2(V + ρ_k))) = 1/α` (the grid above, `V = Σ h_i²`, half-width `B/n`) and runs the same gates. The betting
+measurement column substitutes a two-sided betting test of a zero mean with the parameters above but the running mean
+started at 0 without the prior term. The committed figures come from the committed code and its tests
+(`tests/test_ad23_sim.py`, `tests/test_modelling_findings_monitoring.py`).
+
 **What ran when.** The exploratory runs before the gate module existed (G-AD2-18's one-cell and
 wrong-prior scenarios, a 50-learner G-AD3-7 practice run, G-AD3-11's base and downturn scenarios)
 changed nothing registered: A4-A16 were fixed before the runs whose figures §3 reports, all on

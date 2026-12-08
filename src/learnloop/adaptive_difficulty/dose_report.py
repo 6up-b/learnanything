@@ -168,6 +168,8 @@ class OfferOutcome:
     dose_taken: int = 0
     level_band: str | None = None
     taken: bool = False
+    #: When the outcome became known (the resolving attempt's time); the sequence takes rows in that order.
+    matured_at: str | None = None
 
 
 def offer_effect(outcomes: Sequence[OfferOutcome], variant: str) -> dict[str, Any]:
@@ -177,19 +179,20 @@ def offer_effect(outcomes: Sequence[OfferOutcome], variant: str) -> dict[str, An
     def contrast(rows: Sequence[OfferOutcome]) -> dict[str, Any]:
         terms = []
         ranges = []
-        for row in rows:
-            if row.outcome is None or variant not in row.propensities or "none" not in row.propensities:
-                continue
+        # Rows enter the sequence in the order their outcomes became known (a row still pending has no term), so a
+        # later read only adds rows after the earlier ones; rows without a time keep the draws' order.
+        resolved = [row for row in rows
+                    if row.outcome is not None and variant in row.propensities and "none" in row.propensities]
+        timed = all(row.matured_at for row in resolved)
+        for row in sorted(resolved, key=lambda r: str(r.matured_at)) if timed else resolved:
             term = 0.0
-            # The term's predictable range: fixed by the draw, before the outcome.
             if row.variant == variant:
                 term += row.outcome / row.propensities[variant]
-                ranges.append((0.0, 1.0 / row.propensities[variant]))
             elif row.variant == "none":
                 term -= row.outcome / row.propensities["none"]
-                ranges.append((-1.0 / row.propensities["none"], 0.0))
-            else:
-                ranges.append((0.0, 0.0))
+            # The term's predictable range is set by the propensities alone, before the draw: the arm drawn is part
+            # of the increment, so a range read off it would not be predictable (finding D1).
+            ranges.append((-1.0 / row.propensities["none"], 1.0 / row.propensities[variant]))
             terms.append(term)
         if len(terms) < 2:
             return {"n": len(terms), "effect": None, "ci95": None, "sequence": None}
@@ -210,7 +213,8 @@ def label(curve_sign: float | None, randomized: Mapping[str, Any] | None) -> str
     """"tested by randomized offers" only when the arm's sequence excludes 0 and agrees in sign."""
 
     sequence = (randomized or {}).get("sequence") if randomized else None
-    if sequence and sequence.get("n") and curve_sign is not None:
+    # A flat curve (sign 0) agrees with no sign (copysign would read 0.0 as positive; finding C7).
+    if sequence and sequence.get("n") and curve_sign is not None and curve_sign != 0.0:
         lower, upper = sequence.get("lower"), sequence.get("upper")
         if lower is not None and upper is not None and (lower > 0 or upper < 0):
             if math.copysign(1.0, curve_sign) == math.copysign(1.0, (lower + upper) / 2.0):

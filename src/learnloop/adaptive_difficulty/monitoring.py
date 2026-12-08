@@ -19,7 +19,12 @@ import numpy as np
 CLIP = (0.005, 0.995)
 LOG_LOSS_BOUND = math.log(1.0 / CLIP[0])  # ≈ 5.30
 ALPHA = 0.05
-CS_N0 = 200
+#: The confidence sequence's method and its pre-registered parameters (amendment A18; :func:`confidence_sequence`).
+SEQUENCE_VERSION = "prpl_hedged_capital_v1"
+HEDGE_THETA = 0.5   # the published method's hedge between the two capital processes
+BET_CAP = 0.5       # the published method's truncation: half of each bet's positivity limit
+#: ``keep`` (numerical): the candidate means the reported endpoints are read on (0 is always added exactly).
+MEAN_GRID_POINTS = 512
 BOOTSTRAP_SAMPLES = 2000
 BOOTSTRAP_SEED = "ad-report-v1"
 BAND_REGION_BINS = ((0.6, 0.7), (0.7, 0.8), (0.8, 0.9))
@@ -66,34 +71,62 @@ def bootstrap_interval(values: Sequence[float], *, samples: int = BOOTSTRAP_SAMP
 
 
 def confidence_sequence(differences: Sequence[float], *, ranges: Sequence[tuple[float, float]] | None = None,
-                        bound: float = LOG_LOSS_BOUND, alpha: float = ALPHA, n0: int = CS_N0) -> dict[str, Any]:
-    """An anytime-valid confidence sequence for the running mean of differences ``[choe2023]``.
+                        bound: float = LOG_LOSS_BOUND, alpha: float = ALPHA) -> dict[str, Any]:
+    """An anytime-valid confidence sequence for the mean of differences: the predictable plug-in betting sequence
+    (hedged capital, Waudby-Smith & Ramdas 2024, "Estimating means of bounded random variables by betting", JRSS-B
+    86(1); their PrPl-EB bets) on each increment's predictable range ``[a_i, b_i]``.
 
-    The two-sided normal-mixture boundary (Howard et al. 2021) on the sum of the increments,
-    sub-Gaussian with the variance process ``V_n = Σ ((b_i - a_i)/2)²`` (Hoeffding's lemma on each
-    increment's predictable range ``[a_i, b_i]``): ``|S_n - nμ| <= sqrt(2(V_n + ρ) log(sqrt((V_n + ρ)/ρ)/α))``
-    for every ``n`` at once, ``ρ = V_0/(L + log(1 + L))``, ``L = -2 log α``, tuned at ``V_0``, the
-    variance process of ``n0`` increments of the realized mean range. A log-loss difference's range
-    is the two values it can take given both forecasts, known before the outcome (amendment A7);
-    without ``ranges`` every increment's is ``[-bound, bound]``. Watching it continuously is honest."""
+    For every candidate mean ``m`` two capital processes bet on the increments, ``K⁺ = Π(1 + λ⁺_i(X_i − m))`` and
+    ``K⁻ = Π(1 − λ⁻_i(X_i − m))``; ``m`` leaves the sequence once ``max(θK⁺, (1 − θ)K⁻)`` has reached ``1/α`` at
+    any time (Ville's inequality makes that a time-uniform level-α test of ``m``, and the sequence is the running
+    intersection). The pre-registered parameters are the published method's (amendment A18 of
+    ``docs/reviews/adaptive-difficulty-ad23.md``): ``θ = ½`` (:data:`HEDGE_THETA`); the bet
+    ``λ_i = sqrt(2 log(2/α) / (σ̂²_{i−1} · i · log(1 + i)))`` with the running variance's prior term, the paper's
+    ``1/4`` on [0, 1], rescaled to the first row's squared half-range; each bet truncated at
+    :data:`BET_CAP` of its positivity limit (``1/(m − a_i)`` for ``λ⁺``, ``1/(b_i − m)`` for ``λ⁻``). Every
+    quantity a bet reads is known before its increment (the ranges are predictable), so the guarantee holds under
+    any drift of the ranges, which the earlier data-tuned normal mixture lost (modelling-paper-findings-triage.md,
+    finding 8). A log-loss difference's range is the two values it can take given both forecasts, known before the
+    outcome (amendment A7); without ``ranges`` every increment's is ``[−bound, bound]``. Candidate means lie on
+    :data:`MEAN_GRID_POINTS` evenly spaced points across the ranges' hull, plus 0 exactly (the resolution of the
+    reported endpoints, not a modelling choice), so whether 0 is excluded is decided exactly. Watching it
+    continuously is honest."""
 
     values = np.asarray(list(differences), dtype=float)
     n = len(values)
     if n == 0:
-        return {"n": 0, "mean": None, "lower": None, "upper": None}
+        return {"n": 0, "mean": None, "lower": None, "upper": None, "method": SEQUENCE_VERSION}
     if ranges is None:
         values = np.clip(values, -bound, bound)
-        half_ranges = np.full(n, float(bound))
+        lows, highs = np.full(n, -float(bound)), np.full(n, float(bound))
     else:
-        bounds = np.asarray(list(ranges), dtype=float).reshape(n, 2)
-        half_ranges = np.maximum(np.abs(bounds[:, 1] - bounds[:, 0]) / 2.0, 1e-12)
-    variance = float(np.sum(half_ranges ** 2))
-    log_term = -2.0 * math.log(alpha)
-    rho = n0 * float(np.mean(half_ranges ** 2)) / (log_term + math.log(1.0 + log_term))
-    half = math.sqrt(2.0 * (variance + rho) * math.log(math.sqrt((variance + rho) / rho) / alpha)) / n
+        edges = np.asarray(list(ranges), dtype=float).reshape(n, 2)
+        lows, highs = np.minimum(edges[:, 0], edges[:, 1]), np.maximum(edges[:, 0], edges[:, 1])
+    lo, hi = float(lows.min()), float(highs.max())
+    grid = np.union1d(np.linspace(lo, hi, MEAN_GRID_POINTS), [0.0] if lo <= 0.0 <= hi else [])
+    half = np.maximum((highs - lows) / 2.0, 1e-12)
+    # The predictable plug-in bet (the paper's PrPl-EB): ``μ̂_t = (μ₀ + Σ_{i≤t} X_i)/(t + 1)``,
+    # ``σ̂²_t = (σ₀² + Σ_{i≤t} (X_i − μ̂_i)²)/(t + 1)``, and increment ``t`` bets with ``σ̂²_{t−1}``; the priors are the
+    # paper's 1/2 and 1/4 on [0, 1], read on the first row's range (its midpoint and squared half-range).
+    t = np.arange(1, n + 1, dtype=float)
+    mean_through = (0.5 * (lows[0] + highs[0]) + np.cumsum(values)) / (t + 1.0)
+    var_through = (half[0] ** 2 + np.cumsum((values - mean_through) ** 2)) / (t + 1.0)
+    var_before = np.concatenate(([half[0] ** 2], var_through[:-1]))
+    bet = np.sqrt(2.0 * math.log(2.0 / alpha) / (var_before * t * np.log1p(t)))
+    gap = values[:, None] - grid[None, :]
+    with np.errstate(divide="ignore"):
+        up_limit = np.where(grid[None, :] > lows[:, None], 1.0 / (grid[None, :] - lows[:, None]), np.inf)
+        down_limit = np.where(highs[:, None] > grid[None, :], 1.0 / (highs[:, None] - grid[None, :]), np.inf)
+    up = np.minimum(bet[:, None], BET_CAP * up_limit)
+    down = np.minimum(bet[:, None], BET_CAP * down_limit)
+    log_up = np.cumsum(np.log1p(up * gap), axis=0)
+    log_down = np.cumsum(np.log1p(-down * gap), axis=0)
+    hedged = np.maximum(math.log(HEDGE_THETA) + log_up, math.log(1.0 - HEDGE_THETA) + log_down)
+    kept = grid[np.max(hedged, axis=0) < math.log(1.0 / alpha)]
     mean = float(values.mean())
-    return {"n": n, "mean": mean, "lower": mean - half, "upper": mean + half, "half_width": half,
-            "variance_process": variance}
+    lower, upper = (float(kept.min()), float(kept.max())) if kept.size else (mean, mean)
+    return {"n": n, "mean": mean, "lower": lower, "upper": upper, "half_width": (upper - lower) / 2.0,
+            "method": SEQUENCE_VERSION}
 
 
 def verdict(sequence: Mapping[str, Any]) -> str:
@@ -260,6 +293,10 @@ def differences(records: Iterable[Mapping[str, Any]], challenger: str, comparato
 
 __all__ = [
     "ALPHA",
+    "BET_CAP",
+    "HEDGE_THETA",
+    "MEAN_GRID_POINTS",
+    "SEQUENCE_VERSION",
     "BAND_MISSED",
     "CANT_TELL",
     "CLIP",
