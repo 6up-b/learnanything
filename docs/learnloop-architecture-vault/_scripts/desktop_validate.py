@@ -249,8 +249,9 @@ def main() -> int:
     # A check's veiled book reads refreshed in place (RD7-96, RD7-97): api/readGeneration.ts (entry-reachable).
     # Lessons you can find: screens/lessons/LessonsPage.tsx, screens/lessons/lessonWords.ts, screens/lessonStep.ts,
     # screens/today/offerWords.tsx and screens/feedback/teachMe.ts (entry-reachable).
-    if len(ts_sources) != 475:
-        errors.append(f"source inventory drift: expected 475 TypeScript/TSX files, found {len(ts_sources)}")
+    # Lesson steps LS0: screens/lessonRecovery.ts, the unresolved lesson words (entry-reachable).
+    if len(ts_sources) != 476:
+        errors.append(f"source inventory drift: expected 476 TypeScript/TSX files, found {len(ts_sources)}")
     if len(rust_sources) != 6:
         errors.append(f"source inventory drift: expected 6 authored Rust modules, found {len(rust_sources)}")
     for path in sorted(expected - actual):
@@ -373,7 +374,8 @@ def main() -> int:
         # Lessons you can find: lessons/LessonsPage.tsx, lessons/lessonWords.ts, lessonStep.ts, today/offerWords.tsx,
         # feedback/teachMe.ts.
         # Calm Daily Rings motion (owner, Dec 7): screens/today/ringMotion.ts.
-        "entry-reachable build graph": 445,
+        # Lesson steps LS0: screens/lessonRecovery.ts.
+        "entry-reachable build graph": 446,
         # RW5d P2 sketch compartment: sketch.worker.ts and sketchWorkerCore.ts, bundled by vite.config.mjs.
         "bundled worker entry": 2,
         "compiler-implicit": 2,
@@ -393,7 +395,7 @@ def main() -> int:
     status_counts: dict[str, int] = defaultdict(int)
     for info in audited_infos.values():
         status_counts[info.refactor_status] += 1
-    if dict(status_counts) != {"ACTIVE": 481}:
+    if dict(status_counts) != {"ACTIVE": 482}:
         errors.append(f"lifecycle classification drift requires review: {dict(status_counts)}")
 
     link_errors, wikilinks, fragments, markdown_links = validate_links(sorted(actual))

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/lesson/host.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/lesson/host.ts) |
-| Source lines | 270 |
+| Source lines | 283 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/lesson/_area|TypeScript/screens/desks/lesson]] |
 | Refactor status | `ACTIVE` |
@@ -58,25 +58,25 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export const LIVE_LESSONS_TRANSPORT: LessonsTransport =` — const, line 14
 - `export interface Opening` — interface, line 19
 - `export class LessonDesk` — class, line 28
-- `export interface LessonsHost` — interface, line 257
+- `export interface LessonsHost` — interface, line 267
 
 ## Internal implementation anchors
 
-- `const known = this.summaries.get(lessonId)` — const, line 63
-- `const fresh = lessonIds.filter((id)` — const, line 78
-- `const wanted = [...this.queued]` — const, line 86
-- `const own = this.additions.get(lessonId)` — const, line 115
-- `const known = this.summaries.get(lessonId)` — const, line 142
-- `const key = `$` — const, line 151
-- `const before = this.openings.length` — const, line 166
-- `const opening = this.openings.find((each)` — const, line 174
-- `const known = this.openingTurns.get(key)` — const, line 186
-- `const turn = send().then((view)` — const, line 188
-- `const before = this.openings.length` — const, line 201
-- `const lessonId = lessonOfKey(key)` — const, line 210
-- `const lessonId = lessonOfKey(key)` — const, line 217
-- `const entry = this.openings.find((opening)` — const, line 223
-- `const key = this.reveals.get(windowId)` — const, line 238
+- `const known = this.summaries.get(lessonId)` — const, line 66
+- `const fresh = lessonIds.filter((id)` — const, line 81
+- `const wanted = [...this.queued]` — const, line 89
+- `const own = this.additions.get(lessonId)` — const, line 118
+- `const known = this.summaries.get(lessonId)` — const, line 145
+- `const key = `$` — const, line 154
+- `const before = this.openings.length` — const, line 169
+- `const opening = this.openings.find((each)` — const, line 177
+- `const known = this.openingTurns.get(key)` — const, line 191
+- `const turn = send().then((view)` — const, line 194
+- `const before = this.openings.length` — const, line 211
+- `const lessonId = lessonOfKey(key)` — const, line 220
+- `const lessonId = lessonOfKey(key)` — const, line 227
+- `const entry = this.openings.find((opening)` — const, line 233
+- `const key = this.reveals.get(windowId)` — const, line 248
 
 ## Who imports or calls it
 
@@ -111,6 +111,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 - [apps/learnloop-tauri/src/screens/desks/lesson/model.test.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/lesson/model.test.ts) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/desks/lesson/lessonWindows.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/lesson/lessonWindows.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [apps/learnloop-tauri/src/screens/LessonScreen.continue.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/LessonScreen.continue.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 
 ## Modification guidance
 

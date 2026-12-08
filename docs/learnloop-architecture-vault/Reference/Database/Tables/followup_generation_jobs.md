@@ -21,8 +21,8 @@ source_paths:
   - "src/learnloop/followup_run/lesson_probe.py"
   - "src/learnloop/followup_serve/queue.py"
   - "src/learnloop/teacher/delayed_generated.py"
+  - "src/learnloop/teacher/probes.py"
   - "src/learnloop/why/reconstructed.py"
-  - "src/learnloop_sidecar/post_attempt_worker.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -92,6 +92,7 @@ None found by exact static reference scan.
 ### Direct SQL readers
 
 - `src/learnloop/db/stores/followup_serve.py`
+- `src/learnloop/teacher/probes.py`
 
 ### Direct SQL writers
 
@@ -114,6 +115,7 @@ None found by exact static reference scan.
 - `tests/test_followup_generate_e2e.py`
 - `tests/test_followup_reserved_only.py`
 - `tests/test_ih2_lessons_compete.py`
+- `tests/test_lesson_steps_ls2.py`
 - `tests/test_teacher_exam_question_guard.py`
 - `tests/test_teacher_te2_migration.py`
 - `tests/test_teacher_te2_probes.py`

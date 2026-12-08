@@ -39,6 +39,9 @@ export class LessonDesk {
   /** Each opening's turn, owned here and not by the view that sent it: a window closed and brought back (undo)
    * joins the same turn, so a lesson is opened once and its identity settled once, even while no view shows it. */
   private openingTurns = new Map<string, Promise<LessonViewDto>>();
+  /** Openings whose turn failed, or whose outcome is unknown: their failure is kept, so a view mounted again (a window
+   * closed and brought back) shows it and sends nothing; only the learner's press sends the opening again. */
+  private failedOpenings = new Set<string>();
   private all: LessonSummaryDto[] | null = null;
   private allAsked = false;
   private listeners = new Set<() => void>();
@@ -181,23 +184,30 @@ export class LessonDesk {
   }
 
   /** The opening's turn: sent once (``send``), then shared by every view of the opening; its answer settles the
-   * opening's lesson whether or not a view is mounted then. A failed send can be sent again. */
-  shareOpening(key: string, send: () => Promise<LessonViewDto>): Promise<LessonViewDto> {
+   * opening's lesson whether or not a view is mounted then. A failed send (an answered failure or an unknown outcome,
+   * which may have opened and paid for a lesson) stays failed for every later view: it is sent again only with
+   * ``again``, the learner's own press. */
+  shareOpening(key: string, send: () => Promise<LessonViewDto>, again = false): Promise<LessonViewDto> {
     const known = this.openingTurns.get(key);
-    if (known) return known;
+    if (known && !(again && this.failedOpenings.has(key))) return known;
+    this.failedOpenings.delete(key);
     const turn = send().then((view) => {
       this.opened(key, view.lessonId);
       return view;
     }, (error: unknown) => {
-      this.openingTurns.delete(key);
+      if (this.openingTurns.get(key) === turn) this.failedOpenings.add(key);
       throw error;
     });
+    // The kept failure is read by the next view of the opening; it is never an unhandled rejection meanwhile.
+    turn.catch(() => undefined);
     this.openingTurns.set(key, turn);
     return turn;
   }
 
   /** An opening the learner gave up on (its window closed, or the opening failed before saving anything). */
   dropOpening(key: string): void {
+    this.openingTurns.delete(key);
+    this.failedOpenings.delete(key);
     const before = this.openings.length;
     this.openings = this.openings.filter((opening) => opening.key !== key);
     if (this.openings.length !== before) this.emit();
@@ -256,6 +266,9 @@ export class LessonDesk {
 /** What a stack's lesson tabs and the path view ask of the desks. */
 export interface LessonsHost {
   desk: LessonDesk;
+  /** Lessons are switched off: a restored lesson is read-only, closed with the lesson's own model-free close
+   * (UX-112's behaviour on the Lessons page), and nothing is sent to the teacher. */
+  lessonsOff?: boolean;
   onError: (message: string) => void;
   /** The existing quick check over a lesson's topics. */
   onQuickCheck?: (learningObjectIds: string[]) => void;

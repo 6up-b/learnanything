@@ -85,6 +85,8 @@ def process_next_job(
 ) -> JobOutcome | None:
     """Lease and run the next runnable job; None when none is."""
 
+    from learnloop.teacher import step_lock as SL
+
     if cancelled is not None and cancelled():
         return None
     _record_delayed_exposures(vault, repository, clock)
@@ -95,6 +97,30 @@ def process_next_job(
         )
     if job is None:
         return None
+    try:
+        return _process_leased(vault, repository, job, clients=clients, cancelled=cancelled, clock=clock)
+    except SL.StepWaitCancelled:
+        # Lesson steps LS2 §7.5: the worker was stopped while a lesson's report waited for the lesson lock. The job
+        # stays leased and non-terminal; its lease expires and it runs again (nothing is owed elsewhere).
+        return JobOutcome(job_id=str(job["id"]), kind=str(job["kind"]), state="interrupted",
+                          error="stopped_waiting_for_lesson_lock", workflow_id=job.get("workflow_id"))
+    except SL.StepLockUnavailable:
+        # §7.6: the lesson lock file cannot be opened, so nothing may be written into the lesson; the job ends failed
+        # (a job-table write only) rather than generating again on every lease.
+        # The lesson's next step or writing view records the probe's refusal (``probes.reconcile_lock_failures``).
+        from learnloop.teacher.probes import LOCK_UNAVAILABLE_ERROR
+
+        _finish(repository, job, "failed", LOCK_UNAVAILABLE_ERROR, clock)
+        return JobOutcome(job_id=str(job["id"]), kind=str(job["kind"]), state="failed",
+                          error=LOCK_UNAVAILABLE_ERROR, workflow_id=job.get("workflow_id"))
+
+
+def _process_leased(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients: Any,
+                    cancelled: Callable[[], bool] | None, clock: Clock | None) -> JobOutcome:
+    """Run one leased job to its outcome."""
+
+    from learnloop.teacher import step_lock as SL
+
     # The generation continues the trace that queued it (the attempt's diagnosis, or a re-decision).
     decision_store.continue_job_trace(repository, str(job["id"]))
     outcome = JobOutcome(job_id=str(job["id"]), kind=str(job["kind"]), state="done",
@@ -110,23 +136,25 @@ def process_next_job(
         enabled = (lesson_probe.enabled(vault) if lesson_job else delayed_generated.on(vault) if delayed_job
                    else generate_and_serve_on(vault.config))
         if not enabled:
-            if lesson_job:
-                lesson_probe.refuse(vault, repository, job, "switch_off", clock=clock)
-            _finish(repository, job, "skipped", "switch_off", clock)
+            # LS2 §7.5: a lesson's refusal and the job's terminal state commit together, under the shared lesson lock.
+            if not (lesson_job and lesson_probe.refuse(vault, repository, job, "switch_off", clock=clock,
+                                                       finish=("skipped", "switch_off"), cancelled=cancelled)):
+                _finish(repository, job, "skipped", "switch_off", clock)
             outcome.state, outcome.error = "skipped", "switch_off"
             return outcome
         if job["kind"] != "workflow" and int(job.get("attempt_count") or 0) > MAX_GENERATION_ATTEMPTS:
             # F20: no learner waits on an entry or a need, so its job just ends. A workflow's ends in
             # ``_run_probe_lane``, where other ways out cost nothing and it has feedback to release.
-            if lesson_job:
-                lesson_probe.refuse(vault, repository, job, "generation_failed", clock=clock)
+            finished = lesson_job and lesson_probe.refuse(vault, repository, job, "generation_failed", clock=clock,
+                                                          finish=("failed", ATTEMPTS_EXHAUSTED), cancelled=cancelled)
             if delayed_job:
                 delayed_generated.refuse(vault, repository, job, "generation_failed", clock=clock)
-            _finish(repository, job, "failed", ATTEMPTS_EXHAUSTED, clock)
+            if not finished:
+                _finish(repository, job, "failed", ATTEMPTS_EXHAUSTED, clock)
             outcome.state, outcome.error = "failed", ATTEMPTS_EXHAUSTED
             return outcome
-        _run(vault, repository, job, clients=clients, clock=clock, cancelled=cancelled)
-        _finish(repository, job, "done", None, clock)
+        if not _run(vault, repository, job, clients=clients, clock=clock, cancelled=cancelled):
+            _finish(repository, job, "done", None, clock)
         return outcome
     except Parked as parked:
         # Teacher TE6: the plan route is down and nothing was sent; the check waits for it (until its date).
@@ -140,12 +168,14 @@ def process_next_job(
         outcome.state, outcome.error = "retry", str(echo)
         return outcome
     except GenerationDeferred as deferred:
-        return _retry_or_fail(vault, repository, job, outcome, str(deferred), clock)
+        return _retry_or_fail(vault, repository, job, outcome, str(deferred), clock, cancelled=cancelled)
+    except (SL.StepWaitCancelled, SL.StepLockUnavailable):
+        raise  # LS2: answered by process_next_job (the job left leased, or ended failed), never retried here
     except Exception as exc:  # noqa: BLE001 - a job's failure is a typed outcome, never the worker's
         LOG.warning("follow-up generation job %s failed", job["id"], exc_info=True)
         # A failure that carries only its kind (``lesson_delayed.AuthorFailed``) is recorded as that kind.
         return _retry_or_fail(vault, repository, job, outcome,
-                              str(getattr(exc, "failure_kind", "") or type(exc).__name__), clock)
+                              str(getattr(exc, "failure_kind", "") or type(exc).__name__), clock, cancelled=cancelled)
 
 
 def _record_delayed_exposures(vault: Any, repository: Repository, clock: Clock | None) -> None:
@@ -170,21 +200,25 @@ def _finish(repository: Repository, job: Mapping[str, Any], state: str, error: s
 
 
 def _retry_or_fail(vault: Any, repository: Repository, job: Mapping[str, Any], outcome: JobOutcome, error: str,
-                   clock: Clock | None) -> JobOutcome:
+                   clock: Clock | None, *, cancelled: Callable[[], bool] | None = None) -> JobOutcome:
     outcome.error = error
     if int(job.get("attempt_count") or 0) < MAX_GENERATION_ATTEMPTS:
         _finish(repository, job, "queued", error, clock, not_before=_iso_after(clock, RETRY_BACKOFF_SECONDS))
         outcome.state = "retry"
         return outcome
-    _finish(repository, job, "failed", error, clock)
+    finished = False
+    if job.get("kind") == "lesson":
+        # Teacher TE2: its two runs failed; the lesson is told "couldn't prepare that question" (LS2 §7.5: with the
+        # job's terminal state, under the shared lesson lock).
+        from learnloop.followup_run import lesson_probe
+
+        finished = lesson_probe.refuse(vault, repository, job, lesson_probe.failure_reason(error), clock=clock,
+                                       finish=("failed", error), cancelled=cancelled)
+    if not finished:
+        _finish(repository, job, "failed", error, clock)
     outcome.state = "failed"
     if job.get("workflow_id"):
         fail_workflow(vault, repository, str(job["workflow_id"]), reason=error, clock=clock)
-    if job.get("kind") == "lesson":
-        # Teacher TE2: its two runs failed; the lesson is told "couldn't prepare that question".
-        from learnloop.followup_run import lesson_probe
-
-        lesson_probe.refuse(vault, repository, job, lesson_probe.failure_reason(error), clock=clock)
     if job.get("kind") == LESSON_DELAYED_KIND:
         # Teacher TE6: its two runs failed; the check is missing, with the last error as its reason.
         from learnloop.teacher import delayed_generated
@@ -252,7 +286,9 @@ def recover_pending_workflows(vault: Any, repository: Repository, *, clock: Cloc
 
 
 def _run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients: Any, clock: Clock | None,
-         cancelled: Callable[[], bool] | None = None) -> None:
+         cancelled: Callable[[], bool] | None = None) -> bool:
+    """Run the job's work; True when the work itself wrote the job's terminal state (a lesson probe's report, LS2)."""
+
     from learnloop.daily_plan.router_runtime import default_runtime
 
     kind = str(job["kind"])
@@ -270,7 +306,7 @@ def _run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients:
             # Teacher TE2 (spec_teacher_v1 §11.3): a lesson's probe, through FG1's authoring and admission.
             from learnloop.followup_run import lesson_probe
 
-            lesson_probe.run(vault, repository, job, clients=clients, clock=clock)
+            return lesson_probe.run(vault, repository, job, clients=clients, clock=clock, cancelled=cancelled)
         elif kind == LESSON_DELAYED_KIND:
             # Teacher TE6 (spec_teacher_v2 §7.2): a lesson's generated delayed check, through FG1's authoring.
             from learnloop.followup_run import lesson_delayed
@@ -281,6 +317,7 @@ def _run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients:
             _run_need(vault, repository, str(job["need_id"]), clients=clients, clock=clock)
         else:
             _run_factor_need(vault, repository, str(job["dedupe_key"]).split(":", 1)[1], clients=clients, clock=clock)
+    return False
 
 
 def _run_entry(vault: Any, repository: Repository, episode_id: str, *, clients: Any, clock: Clock | None) -> None:

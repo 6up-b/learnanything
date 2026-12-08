@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/visuals.py](../../../../../../src/learnloop/teacher/visuals.py) |
-| Source lines | 381 |
+| Source lines | 387 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -70,7 +70,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `figure_row(repository: Any, figure_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 287)
 - `figure_text(row: Mapping[str, Any] | None) -> str` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 297) — The figure's words and displayed values as the lesson shows it (P3's reveal text over the stored spec or program **without its predictions**: a lesson suppresses them, :func:`lesson_view`), so a hidden prediction's prompt is neither exposure nor a reason to withhold the figure (…
 - `summary(row: Mapping[str, Any] | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 316) — What the teacher is told a shown figure is: its tier, what it demonstrates and what the learner can move (names, labels, ranges and defaults), read from the stored spec or program.
-- `lesson_view(vault: Any, repository: Any, figure_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 331) — A lesson figure as the lesson shows it NOW, or None (gone, held out since, switched off): the figure service's view with **no predictions** (suppressed in a lesson) and no fuller version (a lesson host is grammar and sketch only).
+- `lesson_view(vault: Any, repository: Any, figure_id: str, *, reverify: bool=True) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/visuals.py), line 331) — A lesson figure as the lesson shows it NOW, or None (gone, held out since, switched off): the figure service's view with **no predictions** (suppressed in a lesson) and no fuller version (a lesson host is grammar and sketch only).
 
 ### Module constants
 
@@ -141,7 +141,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/figures/help|learnloop.figures.help]] — imports `reveal_text`; calls `reveal_text`
 - [[Reference/Modules/learnloop/figures/protection|learnloop.figures.protection]] — imports `figure_withheld`; calls `figure_withheld`
 - [[Reference/Modules/learnloop/figures/request|learnloop.figures.request]] — imports `FigureRequest`, `module`; calls `FigureRequest`
-- [[Reference/Modules/learnloop/figures/view|learnloop.figures.view]] — imports `module`; calls `figure_view`, `rich_row`
+- [[Reference/Modules/learnloop/figures/view|learnloop.figures.view]] — imports `module`; calls `available_row`, `figure_view`, `rich_row`, `shown_row`, `sketch_ready`, `sketch_reverification_pending`
 - [[Reference/Modules/learnloop/teacher/contracts|learnloop.teacher.contracts]] — imports `PROMPT_VERSION`, `PlannedVisualV1`, `TeacherTurnV1`, `TeacherTurnVisualsEpisodesV1`, `TeacherTurnVisualsV1`
 
 ### Platform and third-party dependencies

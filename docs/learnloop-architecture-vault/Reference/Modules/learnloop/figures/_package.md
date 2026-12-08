@@ -112,7 +112,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/figures/source_check_harness|learnloop.figures.source_check_harness]] | [[Reference/Modules/learnloop/figures/source_check_harness#^module-purpose|purpose]] | `ACTIVE` | 0 | 0 |
 | [[Reference/Modules/learnloop/figures/spec|learnloop.figures.spec]] | [[Reference/Modules/learnloop/figures/spec#^module-purpose|purpose]] | `ACTIVE` | 14 | 21 |
 | [[Reference/Modules/learnloop/figures/verify|learnloop.figures.verify]] | [[Reference/Modules/learnloop/figures/verify#^module-purpose|purpose]] | `ACTIVE` | 5 | 9 |
-| [[Reference/Modules/learnloop/figures/view|learnloop.figures.view]] | [[Reference/Modules/learnloop/figures/view#^module-purpose|purpose]] | `ACTIVE` | 7 | 11 |
+| [[Reference/Modules/learnloop/figures/view|learnloop.figures.view]] | [[Reference/Modules/learnloop/figures/view#^module-purpose|purpose]] | `ACTIVE` | 7 | 12 |
 
 ## Cross-package dependencies
 

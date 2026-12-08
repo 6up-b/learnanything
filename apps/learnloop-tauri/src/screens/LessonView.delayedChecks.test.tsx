@@ -43,7 +43,9 @@ it("a missing or exposed check is never a promise, and says why in plain words",
   const cases: Array<[Partial<LessonDelayedCheckDto>, string]> = [
     [{ state: "missing", reason: "not_written_by_its_date" }, "the question couldn’t be written in time"],
     [{ state: "missing", reason: "screen_uncertain", due: null }, "different enough from the lesson"],
-    [{ state: "missing", reason: "restates_lesson" }, "repeated what the lesson showed"],
+    [{ state: "missing", reason: "restates_lesson" }, "repeated the lesson’s own words"],
+    [{ state: "missing", reason: "answer_shown" }, "a lesson reply covered the answer to this question"],
+    [{ state: "missing", reason: "displayed_content_unrecoverable" }, "couldn’t check the question against everything the lesson wrote"],
     [{ state: "missing", reason: "content_gone" }, "has since been removed"],
     [{ state: "missing", reason: "not_admitted:criteria_contract_invalid" }, "it couldn’t be set"],
     [{ state: "missing", reason: null, due: null }, "it couldn’t be set"],
@@ -58,6 +60,14 @@ it("a missing or exposed check is never a promise, and says why in plain words",
     expect(text).not.toMatch(/_/);
   }
   expect(delayedCheckWords(check({ state: "answered" }), NOW)).toBe("You answered the cold check.");
+});
+
+it("a check withdrawn because a lesson reply covered its answer never says the answer was shown (LS0, §12)", () => {
+  // Whether the learner read that reply is not known: the words say what the text did, not what the learner saw.
+  for (const reason of ["answer_shown", "restates_lesson", "displayed_content_unrecoverable", "screen_uncertain"]) {
+    const text = delayedCheckWords(check({ state: "missing", reason }), NOW);
+    expect(text).not.toMatch(/\bshown\b|\bshowed\b|had already/);
+  }
 });
 
 it("the close card of a numeric lesson whose checks were all too close to call promises none of them", async () => {

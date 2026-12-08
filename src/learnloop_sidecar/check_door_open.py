@@ -55,7 +55,7 @@ OPEN: frozenset[str] = frozenset({
     "goals_list", "import_source_exercise", "initialize", "ink.erase", "ink.list", "ink.save", "ink.transcribe",
     "ink.transcribe_cancel", "ink.transcribe_job", "inspect_entity", "knowledge_map.capability_receipts",
     "knowledge_map.delta_snapshot", "knowledge_map.dependency_cone", "knowledge_map.progress_summary",
-    "lesson.activity", "lesson.goal", "lesson.list", "lesson.open_lessons", "lesson.suggestion",
+    "lesson.activity", "lesson.goal", "lesson.goal_job", "lesson.list", "lesson.open_lessons", "lesson.suggestion",
     "lesson.suggestion_respond", "lesson.turn", "lesson.view", "list_capture_inbox", "list_concept_animations",
     "list_facet_identity_actions", "list_facets", "list_ingest_batches", "list_question_queue", "list_source_conflicts",
     "list_source_sets", "load_vault", "maintenance_feed", "maintenance_notice_action", "next_plan_item",

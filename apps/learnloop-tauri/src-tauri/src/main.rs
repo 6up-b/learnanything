@@ -673,6 +673,7 @@ fn main() {
                 lesson_view,
                 lesson_activity,
                 lesson_goal,
+                lesson_goal_job,
                 lesson_open_lessons,
                 lesson_list,
                 reader_follow_along,

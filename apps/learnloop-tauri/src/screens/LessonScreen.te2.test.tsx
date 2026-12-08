@@ -2,11 +2,13 @@
 // the learner types.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import type { LessonGoalDto, LessonViewDto } from "../api/dto";
+import type { LessonGoalDto, LessonGoalJobDto, LessonViewDto } from "../api/dto";
+import { poller } from "../api/poller";
 import { LessonScreen, PROBE_POLL_MS } from "./LessonScreen";
+import { LessonView, PROBE_LOCK_WAITING } from "./LessonView";
 
 const { api } = vi.hoisted(() => ({
-  api: { lessonTurn: vi.fn(), lessonView: vi.fn(), lessonActivity: vi.fn(), lessonGoal: vi.fn() }
+  api: { lessonTurn: vi.fn(), lessonView: vi.fn(), lessonActivity: vi.fn(), lessonGoal: vi.fn(), lessonGoalJob: vi.fn() }
 }));
 vi.mock("../api/client", () => ({ api }));
 vi.mock("../render/MarkdownMath", () => ({ MarkdownMath: ({ value }: { value: string }) => <span>{value}</span> }));
@@ -51,6 +53,42 @@ it("while a question is prepared it says so, offers Teach it anyway, and checks 
   expect(screen.queryByLabelText("Reply to the teacher")).toBeNull();
 });
 
+const LOCK_WAITING = { probeRef: "p1", status: "waiting" as const, label: "A quick question is waiting",
+                      teachAnyway: false, heldBy: "lesson_lock" as const };
+
+it("LS2: a question held back by the lesson lock says so on the screen and checks back until a view serves it", async () => {
+  vi.useFakeTimers();
+  api.lessonView.mockResolvedValueOnce(lesson({ probe: LOCK_WAITING, step: { running: false, lessonId: null, kind: null } }));
+  await act(async () => {
+    render(<LessonScreen entry={{ kind: "resume", lessonId: "les1" }} onClose={vi.fn()} onError={vi.fn()} />);
+  });
+  const waiting = screen.getByTestId("lesson-probe-waiting");
+  expect(waiting.textContent).toBe(PROBE_LOCK_WAITING);
+  expect(waiting.textContent).not.toContain("on the lesson screen");
+  expect(screen.queryByTestId("lesson-probe-screen")).toBeNull();
+  // Still held at the next read (a short shared holder: no step running): it checks back again.
+  api.lessonView.mockResolvedValueOnce(lesson({ probe: LOCK_WAITING }));
+  await act(async () => { await vi.advanceTimersByTimeAsync(PROBE_POLL_MS); });
+  api.lessonView.mockResolvedValueOnce(lesson({ probe: OPEN }));
+  await act(async () => { await vi.advanceTimersByTimeAsync(PROBE_POLL_MS); });
+  expect(api.lessonView).toHaveBeenCalledTimes(3);
+  expect(screen.getByTestId("lesson-probe").textContent).toContain("Name a vector the map only stretches.");
+  await act(async () => { await vi.advanceTimersByTimeAsync(PROBE_POLL_MS * 3); });
+  expect(api.lessonView).toHaveBeenCalledTimes(3);  // served: no more reads
+});
+
+it("LS2: a desk window's waiting question keeps its own words and does not poll", async () => {
+  vi.useFakeTimers();
+  api.lessonView.mockResolvedValueOnce(lesson({ probe: { ...LOCK_WAITING, heldBy: undefined,
+    label: "A quick question is waiting · it is asked on the lesson screen" } }));
+  await act(async () => {
+    render(<LessonView entry={{ kind: "resume", lessonId: "les1" }} frame="window" onError={vi.fn()} />);
+  });
+  expect(screen.getByTestId("lesson-probe-waiting").textContent).toContain("it is asked on the lesson screen");
+  await act(async () => { vi.advanceTimersByTime(PROBE_POLL_MS * 3); });
+  expect(api.lessonView).toHaveBeenCalledTimes(1);
+});
+
 it("Teach it anyway retires the question and the lesson goes on", async () => {
   await open(lesson({ probe: PREPARING }));
   api.lessonTurn.mockResolvedValueOnce(lesson({ probe: null }));
@@ -81,6 +119,11 @@ const GOAL: LessonGoalDto = {
   subjectId: "linear-algebra", subjects: [{ subjectId: "linear-algebra", title: "Linear algebra" }],
 };
 
+/** LS1b: ``lesson.goal`` answers with a polled job; a goal resolved before answers it done at once. */
+function goalDone(found: LessonGoalDto, requestId = "goal_1"): LessonGoalJobDto {
+  return { requestId, status: "done", done: true, result: found, error: null };
+}
+
 it("a typed goal lists what it covers, offers each leftover once, and starts with the learner's yes", async () => {
   await act(async () => {
     render(<LessonScreen entry={{ kind: "typed" }} onClose={vi.fn()} onError={vi.fn()} />);
@@ -88,7 +131,7 @@ it("a typed goal lists what it covers, offers each leftover once, and starts wit
   expect(api.lessonTurn).not.toHaveBeenCalled();
   fireEvent.change(screen.getByLabelText("What do you want to learn?"),
                    { target: { value: "how do I find eigenvalues, and when diagonalization fails" } });
-  api.lessonGoal.mockResolvedValueOnce(GOAL);
+  api.lessonGoal.mockResolvedValueOnce(goalDone(GOAL));
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-goal-find")); });
   expect(screen.getByTestId("lesson-goal-topics").textContent).toContain("Eigenvalues");
   const leftover = screen.getByTestId("lesson-goal-unmatched");
@@ -107,7 +150,7 @@ it("no to every leftover still starts on what the books cover", async () => {
     render(<LessonScreen entry={{ kind: "typed" }} onClose={vi.fn()} onError={vi.fn()} />);
   });
   fireEvent.change(screen.getByLabelText("What do you want to learn?"), { target: { value: "eigenvalues" } });
-  api.lessonGoal.mockResolvedValueOnce(GOAL);
+  api.lessonGoal.mockResolvedValueOnce(goalDone(GOAL));
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-goal-find")); });
   fireEvent.click(screen.getByText("No"));
   api.lessonTurn.mockResolvedValueOnce(lesson());
@@ -123,7 +166,7 @@ it("a leftover offers 'Look in my library' first, with its words, before 'Create
                          onLookInLibrary={onLookInLibrary} />);
   });
   fireEvent.change(screen.getByLabelText("What do you want to learn?"), { target: { value: "eigenvalues" } });
-  api.lessonGoal.mockResolvedValueOnce(GOAL);
+  api.lessonGoal.mockResolvedValueOnce(goalDone(GOAL));
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-goal-find")); });
   const buttons = Array.from(screen.getByTestId("lesson-goal-unmatched").querySelectorAll("button"))
     .map((button) => button.textContent);
@@ -138,7 +181,79 @@ it("without a library to look in, a leftover offers only 'Create it' and 'No'", 
     render(<LessonScreen entry={{ kind: "typed" }} onClose={vi.fn()} onError={vi.fn()} />);
   });
   fireEvent.change(screen.getByLabelText("What do you want to learn?"), { target: { value: "eigenvalues" } });
-  api.lessonGoal.mockResolvedValueOnce(GOAL);
+  api.lessonGoal.mockResolvedValueOnce(goalDone(GOAL));
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-goal-find")); });
   expect(screen.queryByTestId("lesson-goal-look-in-library")).toBeNull();
+});
+
+it("LS1b: the goal box sends one request id, polls the job until it is done, and only then shows the topics", async () => {
+  vi.useFakeTimers();  // the poller's own interval never fires: each poll is the test's tick
+  await act(async () => {
+    render(<LessonScreen entry={{ kind: "typed" }} onClose={vi.fn()} onError={vi.fn()} />);
+  });
+  fireEvent.change(screen.getByLabelText("What do you want to learn?"), { target: { value: "eigenvalues" } });
+  api.lessonGoal.mockImplementationOnce(async ({ requestId }: { requestId: string }) =>
+    ({ requestId, status: "running", done: false, result: null, error: null }));
+  await act(async () => { fireEvent.click(screen.getByTestId("lesson-goal-find")); });
+  const { requestId, text } = api.lessonGoal.mock.calls[0][0];
+  expect(text).toBe("eigenvalues");
+  expect(requestId).toMatch(/^goal_/);
+  expect(screen.queryByTestId("lesson-goal-topics")).toBeNull();
+  expect((screen.getByTestId("lesson-goal-find") as HTMLButtonElement).disabled).toBe(true);
+  api.lessonGoalJob.mockResolvedValueOnce({ requestId, status: "running", done: false, result: null, error: null });
+  await act(async () => { await poller.tick(); });
+  expect(api.lessonGoalJob).toHaveBeenLastCalledWith({ requestId });
+  expect(screen.queryByTestId("lesson-goal-topics")).toBeNull();
+  api.lessonGoalJob.mockResolvedValueOnce(goalDone(GOAL, requestId));
+  await act(async () => { await poller.tick(); });
+  expect(screen.getByTestId("lesson-goal-topics").textContent).toContain("Eigenvalues");
+  expect(api.lessonGoal).toHaveBeenCalledTimes(1);  // never asked again: the poll reads the one job
+  await act(async () => { await poller.tick(); });
+  expect(api.lessonGoalJob).toHaveBeenCalledTimes(2);  // done: no further poll
+});
+
+it("LS1b: a goal job that failed ends the wait with its words; one the sidecar no longer knows likewise", async () => {
+  vi.useFakeTimers();
+  const onError = vi.fn();
+  await act(async () => {
+    render(<LessonScreen entry={{ kind: "typed" }} onClose={vi.fn()} onError={onError} />);
+  });
+  fireEvent.change(screen.getByLabelText("What do you want to learn?"), { target: { value: "eigenvalues" } });
+  api.lessonGoal.mockImplementationOnce(async ({ requestId }: { requestId: string }) =>
+    ({ requestId, status: "running", done: false, result: null, error: null }));
+  await act(async () => { fireEvent.click(screen.getByTestId("lesson-goal-find")); });
+  const { requestId } = api.lessonGoal.mock.calls[0][0];
+  api.lessonGoalJob.mockResolvedValueOnce({ requestId, status: "failed", done: true, result: null,
+    error: { code: "protected", message: "That's kept for your exam.", retryable: false } });
+  await act(async () => { await poller.tick(); });
+  expect(onError).toHaveBeenLastCalledWith("That's kept for your exam.");
+  expect((screen.getByTestId("lesson-goal-find") as HTMLButtonElement).disabled).toBe(false);
+
+  api.lessonGoal.mockImplementationOnce(async ({ requestId: next }: { requestId: string }) =>
+    ({ requestId: next, status: "running", done: false, result: null, error: null }));
+  await act(async () => { fireEvent.click(screen.getByTestId("lesson-goal-find")); });
+  const second = api.lessonGoal.mock.calls[1][0].requestId;
+  expect(second).not.toBe(requestId);  // a new Find is a new request
+  api.lessonGoalJob.mockRejectedValueOnce({ code: "job_not_found", message: "Finding these topics stopped.", retryable: false });
+  await act(async () => { await poller.tick(); });
+  expect(onError).toHaveBeenLastCalledWith("Finding these topics stopped.");
+  expect((screen.getByTestId("lesson-goal-find") as HTMLButtonElement).disabled).toBe(false);
+  expect(poller.size).toBe(0);
+});
+
+it("LS1b review: leaving the screen before the first answer registers no poll afterwards", async () => {
+  vi.useFakeTimers();
+  await act(async () => {
+    render(<LessonScreen entry={{ kind: "typed" }} onClose={vi.fn()} onError={vi.fn()} />);
+  });
+  fireEvent.change(screen.getByLabelText("What do you want to learn?"), { target: { value: "eigenvalues" } });
+  let answer: (job: LessonGoalJobDto) => void = () => undefined;
+  api.lessonGoal.mockImplementationOnce(() => new Promise<LessonGoalJobDto>((resolve) => { answer = resolve; }));
+  await act(async () => { fireEvent.click(screen.getByTestId("lesson-goal-find")); });
+  const { requestId } = api.lessonGoal.mock.calls[0][0];
+  cleanup();  // Back, before the job's first answer
+  await act(async () => { answer({ requestId, status: "running", done: false, result: null, error: null }); });
+  expect(poller.size).toBe(0);
+  await act(async () => { await poller.tick(); });
+  expect(api.lessonGoalJob).not.toHaveBeenCalled();
 });

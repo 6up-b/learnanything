@@ -34,6 +34,13 @@ class AttemptCompletionBusy(RuntimeError):
     """Another process kept the completion lock past the timeout."""
 
 
+def held_by_this_thread() -> bool:
+    """This thread holds a completion lock (any database): the lesson lock's order check (``teacher.step_lock``,
+    lesson steps §7.3) refuses to start here."""
+
+    return bool(getattr(_held, "paths", set()))
+
+
 def completion_lock_path(sqlite_path: Path) -> Path:
     """One lock per database file, however its path is spelled.
 

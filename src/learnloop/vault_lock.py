@@ -77,6 +77,14 @@ def _held_depths() -> dict[tuple[int, str], int]:
     return depths
 
 
+def held_by_this_thread() -> bool:
+    """This thread is inside a vault mutation lock's critical section (any vault): the lesson lock's order check
+    (``teacher.step_lock``, lesson steps §7.3) refuses to start here."""
+
+    pid = os.getpid()
+    return any(depth > 0 and key[0] == pid for key, depth in _held_depths().items())
+
+
 class VaultLockError(RuntimeError):
     """Base class for vault mutation lock failures."""
 
