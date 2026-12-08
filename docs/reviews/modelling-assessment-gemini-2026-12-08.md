@@ -1,3 +1,4 @@
+> Its claims about the code are adjudicated in [modelling-assessment-adjudication-2026-12-08.md](modelling-assessment-adjudication-2026-12-08.md) (5 found wrong, 37 partly right).
 # Mathematical Modelling Assessment of LearnLoop (`mvp-0.87`)
 
 **Target commit / algorithm tag:** `mvp-0.87` (`OLDEST_SUPPORTED = "mvp-0.58"`)  
