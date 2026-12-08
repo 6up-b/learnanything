@@ -1,5 +1,10 @@
 # Cancellable lesson steps: design (Phase 1)
 
+> **Status: rejected in adversarial review (2026-12-07, verdict "redesign": 7 blockers, 5 majors) and superseded by
+> [`ux-lesson-steps-in-background-design.md`](ux-lesson-steps-in-background-design.md) (design v2, "leave and come
+> back").** Design D below (§3-§10) is not to be built. Its §1 (what main does today) and §2 (why the withdrawn design
+> failed) stay as the analysis v2 builds on; K0 (UX-97, §6) was built separately and stands.
+
 The later stage named by the record of "Lessons you can find" ([`ux-lessons-you-can-find.md`](ux-lessons-you-can-find.md),
 "Tried and withdrawn") and by the ledger's open rows UX-110 (no Cancel on a lesson wait) and UX-97 (a stale lesson ref
 served as another lesson). Design only: nothing here is built. Base: `origin/main` at `40f568c66e` (head tag
