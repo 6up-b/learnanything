@@ -93,8 +93,10 @@ def test_ls3_1_the_input_is_in_the_outbox_before_any_model_request_of_its_action
         payload = {"reply": {"text": "Tell me more."}, "stop": {}, "resume": {},
                    "answer_check": {"check_ref": (state.open_check or {}).get("check_ref"),
                                     "answer": "det(A - tI) = 0"}}[action]
+        revision = S.view(load_vault(paths.root), repository, lesson_id)["revision"]
         S.take_turn(load_vault(paths.root), repository, lesson_id=lesson_id, action=action, payload=payload,
-                    clients=clients(fake), request_id=fake.request_id)
+                    clients=clients(fake), request_id=fake.request_id,
+                    based_on_seq=revision if action == "reply" else None)
     assert seen, "the action made no model request"
     # At the first request the input is already there, and not yet anything but what that request decides.
     assert seen[0][1] is not None, f"the {seen[0][0]} request came before the input reached the outbox"
@@ -471,6 +473,23 @@ def test_ls3_9_no_jsonl_file_of_the_export_contains_an_outbox_row(tmp_path):
     # The export's database copy (a backup) keeps the outbox, as it keeps lesson_turns.
     with closing(connect(out / "snapshot.sqlite", read_only=True)) as connection:
         assert {row[0] for row in connection.execute("SELECT request_id FROM lesson_inputs")} >= {"req_back", "req_kept"}
+
+
+def test_ls3_9_the_exclusion_alone_keeps_the_outbox_out_even_were_its_role_exported(tmp_path, monkeypatch):
+    """The capture exclusion is its own guard: with the table's role made one the export renders (a receipt), the
+    outbox is still left out of every JSONL file because it is in ``CAPTURE_EXCLUDED_TABLES``."""
+
+    from learnloop.db.table_roles import TABLE_ROLES, TableRole
+    from learnloop.substrate import dataset
+
+    lesson = _returned(tmp_path)
+    monkeypatch.setattr(dataset, "TABLE_ROLES", {**TABLE_ROLES, "lesson_inputs": TableRole.RECEIPT})
+    out = tmp_path / "export"
+    dataset.export_dataset(lesson.repository.sqlite_path, out)
+    assert not (out / "lesson_inputs.jsonl").exists()
+    assert not any("My returned words." in path.read_text(encoding="utf-8") for path in out.rglob("*.jsonl"))
+    # The role swap reached the export: another receipt table under that role is still rendered.
+    assert (out / "lesson_receipts.jsonl").exists() or (out / "lesson_checks.jsonl").exists()
 
 
 def test_ls3_9_the_outbox_is_workflow_state_kept_out_of_the_captured_tables():

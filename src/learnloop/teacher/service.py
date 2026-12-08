@@ -176,6 +176,9 @@ def _step(repository: Any, *, kind: str, lesson_id: str | None, token: SL.StepTo
 _OPEN_STAYS_PENDING = frozenset({"plan_unavailable", "teacher_unavailable", "grading_unavailable", "provider_unavailable",
                                  "protection_changed", "lesson_busy", "lessons_unavailable"})
 REUSED_MESSAGE = "This message's id was already used for other words. Send it again."
+BINDING_MESSAGE = ("This couldn't be sent: it didn't say which part of the lesson it answers. Read the lesson, then send "
+                   "it again.")
+REPLACEMENT_MESSAGE = "These words can't take the place of the earlier ones. Send them as a new message."
 
 
 def _acknowledge(repository: Any, state: "LessonState", row: Mapping[str, Any] | None, outcome: str = I.JOURNALED) -> None:
@@ -892,11 +895,11 @@ def _answer_turn(turns: Sequence[Mapping[str, Any]], action: str, key: str, ref:
 
 
 #: The checkpoint purpose of a submitted lesson answer awaiting its grade.
-SUBMISSION_PURPOSE = "lesson_answer_submission"
+SUBMISSION_PURPOSE = I.SUBMISSION_PURPOSE
 
 
 def _submission_key(state: LessonState, ref: str) -> str:
-    return f"{SUBMISSION_PURPOSE}:{state.lesson_id}:{ref}"
+    return I.submission_key(state.lesson_id, ref)
 
 
 def submission(repository: Any, state: LessonState, ref: str) -> dict[str, Any] | None:
@@ -974,13 +977,6 @@ def _keep_answer_unassessed(repository: Any, state: LessonState, *, action: str,
         return existing
     return _append(repository, state, actor="learner", action=action, refs=refs,
                    payload={key: ref, **answer, "assessed": False, "unassessed_because": because}, clock=clock)
-
-
-def _closed_by_learner(state: LessonState, reason: str) -> bool:
-    """The learner ended the lesson: *Stop the lesson* (whatever reason the teacher's recap turn then closes with) or
-    *Close it* / *Close the lesson* (``close``), each of which journals ``learner_stop`` first."""
-
-    return reason == "learner_stop" or any(entry["action"] == "learner_stop" for entry in state.turns)
 
 
 def _keep_saved_answers_unassessed(repository: Any, state: LessonState, *, because: str,
@@ -1467,10 +1463,14 @@ def take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, paylo
     if action not in LEARNER_ACTIONS and action not in TE2_LEARNER_ACTIONS:
         raise LessonError("validation_error", f"Unknown lesson action {action!r}.")
     ref, words = I.split(action, payload)
+    if request_id and (unbound := I.missing_binding(action, ref, based_on_seq)) is not None:
+        # §5.2: an input under a request id names exactly what it answers, so a resend can never attach elsewhere.
+        raise LessonError("binding_required", BINDING_MESSAGE,
+                          details={"request_id": request_id, "input": None, "missing": unbound, "lesson_id": lesson_id})
     identity = dict(hash_lesson_id=lesson_id, action=action, ref=ref, based_on_seq=based_on_seq, payload=words)
     try:
         if request_id:
-            terminal = I.reused_or_terminal(repository, request_id=request_id, **identity)
+            terminal = I.reused_or_terminal(repository, request_id=request_id, replaces=replaces, **identity)
             if terminal is not None:
                 return _from_tombstone(vault, repository, terminal, locked=False)
         with _step(repository, kind="lesson.turn", lesson_id=lesson_id, token=token, request_id=request_id):
@@ -1486,6 +1486,10 @@ def take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, paylo
             return _answered(result, repository, request_id)
     except I.InputReused as exc:
         raise LessonError("request_reused", REUSED_MESSAGE, details={"request_id": request_id}) from exc
+    except I.ReplacementRefused as exc:
+        raise LessonError("replacement_refused", REPLACEMENT_MESSAGE,
+                          details={"request_id": request_id, "input": None, "replaces": replaces,
+                                   "reason": str(exc)}) from exc
     except LessonError as exc:
         if exc.code in ("lesson_busy", "lessons_unavailable"):
             exc.details.setdefault("lesson_id", lesson_id)
@@ -1867,7 +1871,8 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
     if open_check is None or (named and str(named) != str(open_check["check_ref"])):
         if state.intake is None and open_check is None:
             raise LessonError("validation_error", "Reopen the lesson and answer the question it shows.")
-        _answered_already(repository, state, "check_answer", "check_ref", named, answer, "stale_check")
+        _answered_already(repository, state, "check_answer", "check_ref", named,
+                          _normalized_submission(payload, thinking=True), "stale_check")
     if not answer:
         _refuse(repository, state, "empty", "Write an answer first.", code="validation_error")
     tap = payload.get("tap")
@@ -1888,9 +1893,10 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
     # is a new revision with its own attempt id, journaled beside the stranded one, so the transcript shows what was
     # graded.
     attempt_id = _bound_attempt(repository, state, "check_answer", "check_ref", open_check["check_ref"], answer)
-    _save_submission(repository, state, open_check["check_ref"],
-                     {"attempt_id": attempt_id, "answer": answer, "thinking": thinking, "tap": tap,
-                      **_submitted_by(state)})
+    record = {"attempt_id": attempt_id, "answer": answer, "thinking": thinking, "tap": tap}
+    saved_before = submission(repository, state, open_check["check_ref"])
+    owner = _owner_of(saved_before, record)
+    _save_submission(repository, state, open_check["check_ref"], {**record, **_submitted_by(state, saved_before, record)})
     # The blind grader sees the answer only: never the thinking note, the lesson or the learner's history.
     grading_client = clients.grading()
     try:
@@ -1935,8 +1941,8 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
                                refs={"item": item.id, "attempt": attempt_id},
                                payload={"check_ref": open_check["check_ref"], "answer": answer, "thinking": thinking,
                                         "tap": tap}, clock=clock)
-        # LS3 (§5.3): the answer row, in the grade's transaction.
-        _acknowledge(repository, state, recorded)
+        # LS3 (§5.3): the answer row, in the grade's transaction (and the earlier request that saved this answer).
+        _acknowledge_answer(repository, state, recorded, owner)
         reference = None
         if retained is not None:
             # The node closed before this answer: its reference reads the draw committed when it closed (none for a
@@ -1993,22 +1999,26 @@ def _answer_probe(vault: Any, repository: Any, state: LessonState, payload: Mapp
     if probe is None or (named and str(named) != probe.ref):
         if state.intake is None and probe is None:
             raise LessonError("validation_error", "There is no open question.")
-        _answered_already(repository, state, PR.ANSWER, "probe_ref", named, answer, "stale_probe")
+        _answered_already(repository, state, PR.ANSWER, "probe_ref", named,
+                          _normalized_submission(payload, thinking=False), "stale_probe")
     if not answer:
         _refuse(repository, state, "empty", "Write an answer first (what you can is fine).", code="validation_error")
     tap = payload.get("tap")
     tap = int(tap) if tap is not None and int(tap) in (1, 2, 3, 4, 5) else None
     # Saved before the grader is called (the reopened lesson shows it); the grade is saved under the
     # answer's identity (``CK.grade_answer``), so a crash before the write costs no second grade of the same text.
-    _save_submission(repository, state, probe.ref, {"attempt_id": probe.attempt_id, "answer": answer, "tap": tap,
-                                                    **_submitted_by(state)})
+    record = {"attempt_id": probe.attempt_id, "answer": answer, "tap": tap}
+    saved_before = submission(repository, state, probe.ref)
+    owner = _owner_of(saved_before, record)
+    _save_submission(repository, state, probe.ref, {**record, **_submitted_by(state, saved_before, record)})
     try:
         # The learner's answer turn commits with the grade, inside ``record_answer``'s one transaction: a grade that
         # fails leaves no turn, and the retry records one. LS3: the input is journaled there, naming that turn.
         PR.record_answer(vault, repository, state.lesson, probe, answer=answer, tap=tap,
                          grading_client=clients.grading(), grading_source=clients.grading_source, clock=clock,
                          taught=_taught(state), account=_display_account(vault, repository, state, clock=clock),
-                         on_answer=lambda _connection, row_id: _acknowledge(repository, state, {"id": row_id}))
+                         on_answer=lambda _connection, row_id: _acknowledge_answer(repository, state, {"id": row_id},
+                                                                                   owner))
     except PR.StaleProbe as exc:
         raise LessonError("stale_probe", str(exc)) from exc
     except LessonError:
@@ -2026,20 +2036,65 @@ def _answer_probe(vault: Any, repository: Any, state: LessonState, payload: Mapp
     return _teach(vault, repository, state, clients=clients, client=clients.teacher(), help_reply=False, clock=clock)
 
 
-def _submitted_by(state: LessonState) -> dict[str, str]:
+def _submitted_by(state: LessonState, saved: Mapping[str, Any] | None, record: Mapping[str, Any]) -> dict[str, str]:
     """LS3 (§13.5): a saved, ungraded answer names the request that saved it, so the close that keeps it unassessed
-    journals that request (§5.3, ``close``)."""
+    journals that request (§5.3, ``close``). A call without a request id that sends exactly the saved submission again
+    keeps that request's ownership (an optional transport id never erases a durable one)."""
 
-    return {"request_id": state.intake.request_id} if state.intake is not None else {}
+    if state.intake is not None:
+        return {"request_id": state.intake.request_id}
+    owner = _owner_of(saved, record)
+    return {"request_id": owner} if owner else {}
 
 
-def _answered_already(repository: Any, state: LessonState, action: str, key: str, ref: Any, answer: str,
-                      stale: str) -> None:
+def _owner_of(saved: Mapping[str, Any] | None, record: Mapping[str, Any]) -> str | None:
+    """The request that saved ``saved``, when ``record`` is exactly that submission (attempt and request aside)."""
+
+    if not saved or not saved.get("request_id"):
+        return None
+    fields = [k for k in record if k not in ("attempt_id", "request_id")]
+    return str(saved["request_id"]) if all(saved.get(k) == record.get(k) for k in fields) else None
+
+
+def _acknowledge_answer(repository: Any, state: LessonState, row: Mapping[str, Any], owner: str | None) -> None:
+    """Inside the grade's transaction: this action's input is journaled with its answer row, and so is the request that
+    saved exactly this submission before, when it is another one (a call without an id, or a second window)."""
+
+    _acknowledge(repository, state, row)
+    if owner and (state.intake is None or owner != state.intake.request_id):
+        I.resolve_other(repository.connection(), owner, I.JOURNALED, str(row["id"]))
+
+
+def _normalized_submission(payload: Mapping[str, Any], *, thinking: bool) -> dict[str, Any]:
+    """A check's or probe's submission as it is recorded: the answer and the thinking stripped (empty thinking is none),
+    the confidence tap 1 to 5 or none (a probe records no thinking)."""
+
+    tap = payload.get("tap")
+    try:
+        tap = int(tap) if tap is not None and int(tap) in (1, 2, 3, 4, 5) else None
+    except (TypeError, ValueError):
+        tap = None
+    out = {"answer": str(payload.get("answer") or "").strip(), "tap": tap}
+    if thinking:
+        out["thinking"] = str(payload.get("thinking") or "").strip() or None
+    return out
+
+
+def _same_submission(recorded: Mapping[str, Any], submitted: Mapping[str, Any]) -> bool:
+    data = recorded.get("payload") or {}
+    return all(_normalized_submission(data, thinking="thinking" in submitted).get(k) == v for k, v in submitted.items())
+
+
+def _answered_already(repository: Any, state: LessonState, action: str, key: str, ref: Any,
+                      submitted: Mapping[str, Any], stale: str) -> None:
     """A check or probe answer that names a question no longer open (§5.3): ``settled`` when that question was answered
-    with exactly this text (its answer row, under its attempt), ``returned`` ``stale`` otherwise; raised either way
-    (settled: :class:`_Settled`)."""
+    with exactly this submission (answer, thinking, confidence: its answer row, under its attempt), ``returned``
+    ``stale`` otherwise, its words kept; raised either way (settled: :class:`_Settled`)."""
 
-    recorded = _answer_turn(state.turns, action, key, str(ref), answer) if ref and answer else None
+    answer = str(submitted.get("answer") or "")
+    recorded = next((turn for turn in state.turns if turn["action"] == action
+                     and str((turn.get("payload") or {}).get(key)) == str(ref)
+                     and _same_submission(turn, submitted)), None) if ref and answer else None
     graded = recorded is not None and any(
         turn["action"] in ("check_result", PR.RESULT) and str((turn.get("payload") or {}).get(key)) == str(ref)
         for turn in state.turns)
@@ -3244,10 +3299,10 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
         # (marked with their partial receipt) and commits only the nodes finished since, plus the lesson's one
         # transfer check.
         committed_before = state.partial_checks()
-        if _closed_by_learner(state, reason):
-            # UX-115: an answer saved but ungraded is kept, unassessed, before the close's checks and receipt (the
-            # budget close's order).
-            kept_answers = _keep_saved_answers_unassessed(repository, state, because=reason, clock=clock)
+        # UX-115, and since LS3 for every close reason (budget, goal reached, protection, the learner's): an answer saved
+        # but ungraded is kept, unassessed, before the close's checks and receipt (the budget close's order), and the
+        # request that saved it is journaled with it; the lesson's other pending inputs are returned after.
+        kept_answers = _keep_saved_answers_unassessed(repository, state, because=reason, clock=clock)
         if reason in ("goal_reached", "learner_stop", "budget", "teacher_contract_failure", "plan_unavailable",
                       "protection_changed"):
             delayed_checks, warnings = D.commit_checks(

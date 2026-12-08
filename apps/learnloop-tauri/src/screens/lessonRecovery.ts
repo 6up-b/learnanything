@@ -18,6 +18,10 @@
 // Journaled, done or settled: the lesson holds the words; they are dropped. Pending and returned words are in the
 // outbox, so they come back after LearnLoop restarts (`restore`); words refused as busy were never written and are kept
 // here only while LearnLoop stays open.
+//
+// Everything here is keyed by the vault as well as the lesson (the app sets the open vault, `setVault`): a copy of a
+// vault holds the same lesson ids, and words or a reservation of one vault must never show, or be sent, in another. An
+// asynchronous answer is filed under the vault its request was made in, never the one open when it arrives.
 import type { LessonInputDto, LessonPendingInputDto, LessonTurnInput, LessonViewDto } from "../api/dto";
 
 export type UnresolvedKind = "reply" | "prediction" | "check" | "probe";
@@ -29,6 +33,8 @@ export type UnresolvedState = "checking" | "pending" | "returned" | "not_sent";
 export type NotSentReason = "lesson_busy" | "lessons_unavailable";
 
 export interface UnresolvedStep {
+  /** The vault the words belong to (the open vault when they were sent). */
+  vault: string;
   lessonId: string;
   /** The input as it was sent, its `requestId` included: a resend of a pending or not-sent input sends it as it is. */
   input: LessonTurnInput;
@@ -88,21 +94,33 @@ const KINDS: Partial<Record<LessonTurnInput["action"], UnresolvedKind>> = {
   reply: "reply", answer_prediction: "prediction", answer_check: "check", answer_probe: "probe",
 };
 
+const key = (vault: string, lessonId: string): string => `${vault}\u0000${lessonId}`;
+
 class LessonRecoveryStore {
   private steps = new Map<string, UnresolvedStep>();
   private slots = new Map<string, string>();
   private tickets = 0;
   private listeners = new Set<() => void>();
+  private openVault = "";
 
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   };
 
-  get = (lessonId: string | null | undefined): UnresolvedStep | null => (lessonId ? this.steps.get(lessonId) ?? null : null);
+  /** The open vault (its root), set by the app as it opens one; "" outside it (tests, a screen on its own). */
+  setVault(vault: string | null | undefined): void {
+    this.openVault = vault ?? "";
+  }
+
+  vault = (): string => this.openVault;
+
+  get = (lessonId: string | null | undefined, vault: string = this.openVault): UnresolvedStep | null =>
+    (lessonId ? this.steps.get(key(vault, lessonId)) ?? null : null);
 
   /** Which view holds the lesson's slot for a step in flight (null: none). */
-  reservedBy = (lessonId: string | null | undefined): string | null => (lessonId ? this.slots.get(lessonId) ?? null : null);
+  reservedBy = (lessonId: string | null | undefined, vault: string = this.openVault): string | null =>
+    (lessonId ? this.slots.get(key(vault, lessonId)) ?? null : null);
 
   /** A ticket taken when a read starts: reads are ordered against outcomes by it. */
   ticket(): number {
@@ -112,16 +130,18 @@ class LessonRecoveryStore {
 
   /** Reserve the lesson's slot for `owner`'s step. Refused while another step is in flight, and while words are unsent
    *  unless `overUnresolved` (Send again and Continue act on those words themselves). */
-  reserve(lessonId: string, owner: string, overUnresolved = false): boolean {
-    if (this.slots.has(lessonId) || (this.steps.has(lessonId) && !overUnresolved)) return false;
-    this.slots.set(lessonId, owner);
+  reserve(lessonId: string, owner: string, overUnresolved = false, vault: string = this.openVault): boolean {
+    const at = key(vault, lessonId);
+    if (this.slots.has(at) || (this.steps.has(at) && !overUnresolved)) return false;
+    this.slots.set(at, owner);
     this.emit();
     return true;
   }
 
-  release(lessonId: string, owner: string): void {
-    if (this.slots.get(lessonId) !== owner) return;
-    this.slots.delete(lessonId);
+  release(lessonId: string, owner: string, vault: string = this.openVault): void {
+    const at = key(vault, lessonId);
+    if (this.slots.get(at) !== owner) return;
+    this.slots.delete(at);
     this.emit();
   }
 
@@ -143,13 +163,14 @@ class LessonRecoveryStore {
   /** What the outbox says of the lesson's unsent words' id, from a read that started at `ticket`. Held by the lesson:
    *  dropped. Returned: kept with why. Pending, or never received: `pending` (the same id may be sent). A step working
    *  on it now: still `checking`. Only the words' own id ever changes them. */
-  reconcile(lessonId: string, known: LessonInputDto[], ticket: number, running: Set<string> = new Set()): void {
-    const step = this.steps.get(lessonId);
+  reconcile(vault: string, lessonId: string, known: LessonInputDto[], ticket: number,
+            running: Set<string> = new Set()): void {
+    const step = this.steps.get(key(vault, lessonId));
     if (!step || ticket <= step.since || step.state === "not_sent") return;
     const found = known.find((entry) => entry.requestId === step.input.requestId);
     if (!found) return;
     if (found.state && HELD.has(found.state)) {
-      this.drop(lessonId, step.input.requestId);
+      this.drop(lessonId, step.input.requestId, vault);
       return;
     }
     if (found.state === "returned") {
@@ -163,9 +184,9 @@ class LessonRecoveryStore {
   /** After LearnLoop restarted (or another window sent them), the lesson's unsent words as the outbox keeps them: the
    *  oldest is shown when the lesson has none here. Skipped (`skip`): an answer whose own field shows its words back (a
    *  saved, ungraded answer, which Submit sends again under the same id). */
-  restore(lessonId: string, inputs: LessonPendingInputDto[], ticket: number,
+  restore(vault: string, lessonId: string, inputs: LessonPendingInputDto[], ticket: number,
           skip: (input: LessonPendingInputDto) => boolean = () => false): void {
-    if (this.steps.has(lessonId)) return;
+    if (this.steps.has(key(vault, lessonId))) return;
     const row = inputs.find((entry) => entry.lessonId === lessonId && entry.lessonExists && KINDS[entry.action]
                             && !skip(entry));
     if (!row) return;
@@ -183,17 +204,17 @@ class LessonRecoveryStore {
       ...(typeof row.payload?.tap === "number" ? { tap: row.payload.tap } : {}),
       ...(row.payload?.thinking ? { thinking: row.payload.thinking } : {}),
     };
-    this.set({ lessonId, input, text, kind, ref, since: ticket,
+    this.set({ vault, lessonId, input, text, kind, ref, since: ticket,
                state: row.state === "returned" ? "returned" : row.running ? "checking" : "pending",
                disposition: row.disposition });
   }
 
   /** The words reached a terminal state, or the learner discarded them. With `requestId`, only if they are still those
    *  words (another view may have replaced them meanwhile). */
-  drop(lessonId: string, requestId?: string): void {
-    const step = this.steps.get(lessonId);
+  drop(lessonId: string, requestId?: string, vault: string = this.openVault): void {
+    const step = this.steps.get(key(vault, lessonId));
     if (!step || (requestId && step.input.requestId !== requestId)) return;
-    this.steps.delete(lessonId);
+    this.steps.delete(key(vault, lessonId));
     this.emit();
   }
 
@@ -201,11 +222,12 @@ class LessonRecoveryStore {
   clearAll(): void {
     this.steps.clear();
     this.slots.clear();
+    this.openVault = "";
     this.emit();
   }
 
   private set(step: UnresolvedStep): void {
-    this.steps.set(step.lessonId, step);
+    this.steps.set(key(step.vault, step.lessonId), step);
     this.emit();
   }
 

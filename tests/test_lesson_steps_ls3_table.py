@@ -112,6 +112,9 @@ class _ProbeLesson:
                            payload=payload or {}, clients=clients(teacher or self.inner.fake),
                            clock=self.inner.clock(), request_id=request_id, based_on_seq=based_on_seq)
 
+    def revision(self):
+        return S.view(self.inner.vault(), self.repository, self.lesson_id)["revision"]
+
     def calls(self):
         return sum(1 for purpose, _p in self.inner.fake.prompts if purpose == "teacher_turn") + len(
             self.inner.fake.grading_contexts)
@@ -120,7 +123,8 @@ class _ProbeLesson:
 def _reply_probe_open(tmp_path, outcome):
     lesson = _ProbeLesson(tmp_path, [probe_turn])
     return Case(lesson.repository, lesson.lesson_id,
-                lambda rid: lesson.step("reply", {"text": "Can I skip this?"}, request_id=rid), lesson.calls,
+                lambda rid: lesson.step("reply", {"text": "Can I skip this?"}, request_id=rid,
+                                        based_on_seq=lesson.revision()), lesson.calls,
                 "returned", disposition="probe_open")
 
 

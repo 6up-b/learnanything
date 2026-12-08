@@ -116,9 +116,12 @@ class Lesson:
 
     def step(self, action: str, payload: dict[str, Any] | None = None, *, request_id: str | None = None,
              based_on_seq: int | None = None, replaces: str | None = None, script: list[Any] | None = None,
-             teacher: Any = None) -> dict[str, Any]:
+             teacher: Any = None, unbound: bool = False) -> dict[str, Any]:
         if script is not None:
             self.fake.turns = list(script)
+        if request_id and action == "reply" and based_on_seq is None and not unbound:
+            # As the screen does: a reply under an id is based on the lesson as last shown (§5.2's binding).
+            based_on_seq = self.view.get("revision")
         used = self.clients if teacher is None else clients(teacher)
         if teacher is not None and self.clients.resolver is not None:
             used.resolver = self.clients.resolver
@@ -197,9 +200,27 @@ class Logged(TeacherFake):
         return super().run_blind_grading_proposal(context)
 
 
-if job["op"] == "step":
+class Held(Logged):
+    # A teacher whose first request writes the marker, then waits for the release file (the lock held meanwhile).
+
+    def complete(self, request):
+        if request.purpose == "teacher_turn":
+            with open(job["log"], "a", encoding="utf-8") as log:
+                log.write(job["name"] + ":" + request.purpose + "\n")
+            Path(job["marker"]).write_text("in the teacher", encoding="utf-8")
+            deadline = time.monotonic() + 120
+            while not Path(job["release"]).exists():
+                if time.monotonic() > deadline:
+                    raise SystemExit("never released")
+                time.sleep(0.02)
+            return TeacherFake.complete(self, request)
+        return super().complete(request)
+
+
+if job["op"] in ("step", "step_held"):
+    fake = (Held if job["op"] == "step_held" else Logged)([{"message": "A reply that must not be bought twice."}])
+
     # Another instance (or LearnLoop after a restart) sends an input again under its id.
-    fake = Logged([{"message": "A reply that must not be bought twice."}])
     try:
         view = S.take_turn(load_vault(Path(job["root"])), repository, lesson_id=job["lesson_id"],
                            action=job["action"], payload=job["payload"], clients=clients(fake),

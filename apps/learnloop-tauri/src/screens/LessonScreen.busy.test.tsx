@@ -123,7 +123,7 @@ it("words refused before anything was written are never counted recorded, whatev
   expect(words?.input.requestId).toBeTruthy();
   api.lessonView.mockResolvedValueOnce(lesson({ awaitingTeacher: true, feed: [...lesson().feed,
     { kind: "learner", text: "Something another window sent.", checkRef: null }] }));
-  lessonRecovery.reconcile("les1", [{ requestId: "req_another_window", lessonId: "les1", state: "journaled",
+  lessonRecovery.reconcile("", "les1", [{ requestId: "req_another_window", lessonId: "les1", state: "journaled",
                                       disposition: null, resultTurnId: "lt_x" }], lessonRecovery.ticket());
   expect(lessonRecovery.get("les1")?.state).toBe("not_sent");
 });

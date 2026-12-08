@@ -55,6 +55,27 @@ WORD_KEYS: dict[str, tuple[str, ...]] = {
     "open": ("goal_text",),
 }
 
+#: The binding each referenced action must carry when it has a request id (§5.2): a resend under the same id is then
+#: bound to exactly what it was written for, never to whatever is open by then. Without an id (older callers) a missing
+#: binding is accepted as before.
+REQUIRED_BINDINGS: dict[str, str] = {
+    "reply": "based_on_seq",
+    "answer_prediction": "prediction_ref",
+    "answer_check": "check_ref",
+    "answer_probe": "probe_ref",
+    "teach_anyway": "probe_ref",
+}
+
+#: The checkpoint purpose of a submitted lesson answer awaiting its grade (the service saves it; a discard drops it).
+SUBMISSION_PURPOSE = "lesson_answer_submission"
+#: The actions whose words are saved as such a submission, and the reference key it is saved under.
+SUBMITTED_ACTIONS: dict[str, str] = {"answer_check": "check_ref", "answer_probe": "probe_ref"}
+
+
+def submission_key(lesson_id: str, ref: str) -> str:
+    return f"{SUBMISSION_PURPOSE}:{lesson_id}:{ref}"
+
+
 #: What a returned input says, by its disposition, when it is answered again (a retry of a lost response, §5.5).
 RETURNED_WORDS: dict[str, str] = {
     "empty": "Write something first.",
@@ -76,6 +97,11 @@ class InputReused(ValueError):
     """The request id was already used for another input (§5.5)."""
 
 
+class ReplacementRefused(ValueError):
+    """``replaces`` names no input these words may replace: another lesson's, another action's or another question's, or
+    one already used. Nothing is written."""
+
+
 class IntakeLost(RuntimeError):
     """The input's row was no longer pending when its terminal state was written: the transaction rolls back."""
 
@@ -88,13 +114,24 @@ def split(action: str, payload: Mapping[str, Any]) -> tuple[dict[str, Any], dict
     return ref, words
 
 
+def missing_binding(action: str, ref: Mapping[str, Any], based_on_seq: int | None) -> str | None:
+    """The binding an input under a request id lacks (§5.2), or None."""
+
+    key = REQUIRED_BINDINGS.get(action)
+    if key is None:
+        return None
+    present = based_on_seq is not None if key == "based_on_seq" else bool(ref.get(key))
+    return None if present else key
+
+
 def input_hash(*, lesson_id: str | None, action: str, ref: Mapping[str, Any], based_on_seq: int | None,
-               payload: Mapping[str, Any]) -> str:
-    """The input's identity (§5.1): lesson, action, reference, revision and words. The same id with another one is
-    ``request_reused``; an opening's minted lesson id is not part of it (the client never saw it)."""
+               payload: Mapping[str, Any], replaces: str | None = None) -> str:
+    """The input's identity (§5.1): lesson, action, reference, revision, words, and the input it replaces. The same id
+    with another one is ``request_reused``; an opening's minted lesson id is not part of it (the client never saw it)."""
 
     body = json.dumps({"lesson_id": lesson_id, "action": action, "ref": dict(ref), "based_on_seq": based_on_seq,
-                       "payload": dict(payload)}, sort_keys=True, ensure_ascii=False, default=str)
+                       "payload": dict(payload), "replaces": replaces}, sort_keys=True, ensure_ascii=False,
+                      default=str)
     return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
 
@@ -141,7 +178,7 @@ class Intake:
                              resolved_at=now):
             raise IntakeLost(f"lesson input {self.request_id} is no longer pending")
         if state == JOURNALED and self.replaces:
-            replace(connection, self.replaces, clock=self.clock)
+            replace(connection, self.replaces, lesson_id=self.lesson_id, action=self.action, clock=self.clock)
         self.resolved = state
 
     def journaled(self, connection: Any, row_id: str) -> None:
@@ -160,12 +197,30 @@ class Intake:
             self.acknowledge(repository.connection(), RETURNED, None, disposition=disposition)
 
 
-def replace(connection: Any, request_id: str, *, clock: Clock | None) -> None:
+def replacement_problem(connection: Any, replaces: str, *, lesson_id: str, action: str,
+                        ref: Mapping[str, Any]) -> str | None:
+    """Why ``replaces`` cannot be replaced by an input of ``lesson_id``, ``action`` and ``ref`` (None: it can). Only a
+    pending or returned input of the same lesson and action, written for the same question, may be replaced."""
+
+    row = store.get(connection, replaces)
+    if row is None:
+        return "unknown"
+    if row["lesson_id"] != lesson_id or row["action"] != action:
+        return "another_input"
+    if action != "reply" and dict(row["ref"]) != dict(ref):
+        return "another_question"
+    if row["state"] not in (PENDING, RETURNED):
+        return "already_used"
+    return None
+
+
+def replace(connection: Any, request_id: str, *, lesson_id: str, action: str, clock: Clock | None) -> None:
     """A journaled replacement's predecessor: a returned one's words are released; one still pending (the learner sent
-    edited words under a new id) is returned ``replaced`` and released, since its words were sent again."""
+    edited words under a new id) is returned ``replaced`` and released, since its words were sent again. Only an input of
+    the same lesson and action (admission checked it; checked again here, so nothing else is ever released)."""
 
     row = store.get(connection, request_id)
-    if row is None:
+    if row is None or row["lesson_id"] != lesson_id or row["action"] != action:
         return
     if row["state"] == PENDING:
         store.resolve(connection, request_id, state=RETURNED, result_turn_id=None, disposition="replaced",
@@ -190,13 +245,19 @@ def admit(repository: Any, *, request_id: str, lesson_id: str, hash_lesson_id: s
     """Under the lesson lock: the input's row, written before any work (§5.2). A new id is inserted ``pending``; a
     ``pending`` row of the same input is taken up again by this run (its opening keeps the lesson id minted for it); a
     terminal row is returned as it is, to be answered from (a retry of a lost response). Raises :class:`InputReused`
-    for the same id with another input."""
+    for the same id with another input, and :class:`ReplacementRefused` for a ``replaces`` naming no input these words
+    may replace (nothing written either way)."""
 
-    digest = input_hash(lesson_id=hash_lesson_id, action=action, ref=ref, based_on_seq=based_on_seq, payload=payload)
+    digest = input_hash(lesson_id=hash_lesson_id, action=action, ref=ref, based_on_seq=based_on_seq, payload=payload,
+                        replaces=replaces)
     with repository.atomic():
         connection = repository.connection()
         row = store.get(connection, request_id)
         if row is None:
+            if replaces:
+                problem = replacement_problem(connection, replaces, lesson_id=lesson_id, action=action, ref=ref)
+                if problem is not None:
+                    raise ReplacementRefused(problem)
             store.insert(connection, request_id=request_id, lesson_id=lesson_id, action=action, ref=ref,
                          based_on_seq=based_on_seq, replaces=replaces, payload=payload, input_hash=digest,
                          admitted_by=run, created_at=utc_now_iso(clock))
@@ -210,15 +271,16 @@ def admit(repository: Any, *, request_id: str, lesson_id: str, hash_lesson_id: s
 
 
 def reused_or_terminal(repository: Any, *, request_id: str, hash_lesson_id: str | None, action: str,
-                       ref: Mapping[str, Any], based_on_seq: int | None,
-                       payload: Mapping[str, Any]) -> dict[str, Any] | None:
+                       ref: Mapping[str, Any], based_on_seq: int | None, payload: Mapping[str, Any],
+                       replaces: str | None = None) -> dict[str, Any] | None:
     """Before the lock: a terminal row of the same input (answered from at once, whatever step runs), or None. Raises
     :class:`InputReused` for the same id with another input. A pending row is taken up only under the lock."""
 
     row = find(repository, request_id)
     if row is None:
         return None
-    digest = input_hash(lesson_id=hash_lesson_id, action=action, ref=ref, based_on_seq=based_on_seq, payload=payload)
+    digest = input_hash(lesson_id=hash_lesson_id, action=action, ref=ref, based_on_seq=based_on_seq, payload=payload,
+                        replaces=replaces)
     if row["input_hash"] != digest or row["action"] != action:
         raise InputReused(request_id)
     return row if row["state"] != PENDING else None
@@ -257,6 +319,25 @@ def _unknown(request_id: str) -> dict[str, Any]:
     return {"request_id": request_id, "lesson_id": None, "state": None, "disposition": None, "result_turn_id": None}
 
 
+def _drop_own_submission(connection: Any, row: Mapping[str, Any]) -> None:
+    """A discarded pending answer's saved submission goes with it, in the discard's transaction, only while the saved
+    one is still this request's (a newer submission under the same question is kept)."""
+
+    from learnloop.db.stores.model_calls import delete_checkpoint
+
+    key_name = SUBMITTED_ACTIONS.get(str(row["action"]))
+    ref = (row.get("ref") or {}).get(key_name) if key_name else None
+    if not ref:
+        return
+    key = submission_key(str(row["lesson_id"]), str(ref))
+    stored = connection.execute("SELECT result_json FROM model_work_checkpoints WHERE cache_key = ?", (key,)).fetchone()
+    if stored is None:
+        return
+    saved = json.loads(stored[0])
+    if isinstance(saved, Mapping) and saved.get("request_id") == row["request_id"]:
+        delete_checkpoint(connection, key, result=saved)
+
+
 def release(repository: Any, request_id: str, *, clock: Clock | None = None) -> dict[str, Any]:
     """``lesson.input_release`` (§5.4): the learner discards an input's words. A ``returned`` row's words are released;
     a ``pending`` row is returned ``discarded`` with its words released, so it is never resent; a row already terminal
@@ -274,6 +355,7 @@ def release(repository: Any, request_id: str, *, clock: Clock | None = None) -> 
             if row["state"] == PENDING:
                 store.resolve(connection, request_id, state=RETURNED, result_turn_id=None, disposition="discarded",
                               resolved_at=utc_now_iso(clock))
+                _drop_own_submission(connection, row)
             if row["state"] in (PENDING, RETURNED):
                 released = store.release_payload(connection, request_id)
             after = store.get(connection, request_id)
@@ -281,7 +363,8 @@ def release(repository: Any, request_id: str, *, clock: Clock | None = None) -> 
 
 
 __all__ = [
-    "DONE", "JOURNALED", "PENDING", "RETURNED", "RUN_ID", "SETTLED", "InputReused", "Intake", "IntakeLost", "admit",
-    "answer", "find", "input_hash", "pending_inputs", "refusal", "release", "replace", "resolve_other",
-    "reused_or_terminal", "split",
+    "DONE", "JOURNALED", "PENDING", "REQUIRED_BINDINGS", "RETURNED", "RUN_ID", "SETTLED", "SUBMISSION_PURPOSE",
+    "SUBMITTED_ACTIONS", "InputReused", "Intake", "IntakeLost", "ReplacementRefused", "admit", "answer", "find",
+    "input_hash", "missing_binding", "pending_inputs", "refusal", "release", "replace", "replacement_problem",
+    "resolve_other", "reused_or_terminal", "split", "submission_key",
 ]

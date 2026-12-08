@@ -236,6 +236,7 @@ it("returned and pending words come back after LearnLoop restarts, and only Disc
   expect(screen.getByTestId("lesson-unsent-text").textContent).toBe("My kept words.");
   expect(api.lessonInputRelease).not.toHaveBeenCalled();
   api.lessonInputRelease.mockResolvedValueOnce({ requestId: "req_kept", released: true, state: "returned" });
+  outbox([]); // the outbox no longer lists the discarded words
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-discard")); });
   expect(api.lessonInputRelease).toHaveBeenCalledWith({ requestId: "req_kept" });
   expect(screen.queryByTestId("lesson-unsent")).toBeNull();
@@ -256,6 +257,7 @@ it("a pending reply found after a restart is sent again under its own id", async
   await resumed();
   expect(screen.getByTestId("lesson-unsent").getAttribute("data-state")).toBe("pending");
   api.lessonTurn.mockResolvedValueOnce(lesson({ input: known("req_orphan", "journaled") }));
+  outbox([]);
   await act(async () => { fireEvent.click(screen.getByTestId("lesson-send-again")); });
   expect(lastTurn()).toMatchObject({ action: "reply", lessonId: "les1", text: "Never arrived.", requestId: "req_orphan",
                                      basedOnSeq: 7 });
