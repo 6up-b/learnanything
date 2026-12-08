@@ -181,6 +181,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f3_a_cold_success_whose_grade_is_now_held_is_not_measured`
 - [tests/test_held_grade_evidence.py](../../../../../tests/test_held_grade_evidence.py) — direct import
   - `test_the_predicate_is_the_record_and_the_current_evidence`
+- [tests/test_modelling_findings_monitoring.py](../../../../../tests/test_modelling_findings_monitoring.py) — direct import
+  - `test_08_a_held_grade_in_a_seeded_vault_cuts_the_prefix`
 - [tests/test_mvp017_route_check_replay.py](../../../../../tests/test_mvp017_route_check_replay.py) — direct import
 - [tests/test_projection_timeline_agreement.py](../../../../../tests/test_projection_timeline_agreement.py) — direct import
   - `test_a_held_regrade_that_kept_its_marks_takes_its_credit_off_the_curve`

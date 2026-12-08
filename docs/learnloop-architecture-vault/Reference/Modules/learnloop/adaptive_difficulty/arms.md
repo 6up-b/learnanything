@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/arms.py](../../../../../../src/learnloop/adaptive_difficulty/arms.py) |
-| Source lines | 245 |
+| Source lines | 253 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,9 +55,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `hyper_fixed_name(point: P.HyperPoint) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/arms.py), line 56)
-- `class Record` ([source](../../../../../../src/learnloop/adaptive_difficulty/arms.py), line 61)
-  - `as_dict(self) -> dict[str, Any]` (line 80; public)
-- `prequential(vault: Any, repository: Any, connection: Any, *, arms: Sequence[str]=DEFAULT_ARMS, view: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/arms.py), line 201) — Every arm's prequential predictions, keyed by attempt (zero model calls).
+- `class Record` ([source](../../../../../../src/learnloop/adaptive_difficulty/arms.py), line 65)
+  - `as_dict(self) -> dict[str, Any]` (line 84; public)
+- `prequential(vault: Any, repository: Any, connection: Any, *, arms: Sequence[str]=DEFAULT_ARMS, view: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/arms.py), line 205) — Every arm's prequential predictions, keyed by attempt (zero model calls).
 
 ### Module constants
 
@@ -72,6 +72,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `FIELD_ARMS` ([src/learnloop/adaptive_difficulty/arms.py](../../../../../../src/learnloop/adaptive_difficulty/arms.py), line 50)
 - `DEFAULT_ARMS` ([src/learnloop/adaptive_difficulty/arms.py](../../../../../../src/learnloop/adaptive_difficulty/arms.py), line 51)
 - `GRID_POINTS` ([src/learnloop/adaptive_difficulty/arms.py](../../../../../../src/learnloop/adaptive_difficulty/arms.py), line 53)
+- `UNRESOLVED_REASONS` ([src/learnloop/adaptive_difficulty/arms.py](../../../../../../src/learnloop/adaptive_difficulty/arms.py), line 61)
 
 ### Explicit exports
 
@@ -88,16 +89,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `Record`
 - `SUBJECT`
 - `UNIFORM`
+- `UNRESOLVED_REASONS`
 - `hyper_fixed_name`
 - `prequential`
 
 ## Internal implementation anchors
 
-- `_p(view: View, spec: Any, warmth: float, weights: np.ndarray | None=None) -> tuple[float, np.ndarray]` ([source](../../../../../../src/learnloop/adaptive_difficulty/arms.py), line 91)
-- `_uniform_weights(view: View) -> np.ndarray` ([source](../../../../../../src/learnloop/adaptive_difficulty/arms.py), line 99)
-- `_run(events: RP.Events, settings: RP.ReplaySettings, *, base: bool, sink: dict[str, Record], names: Mapping[str, str], grid: '_GridArm | None'=None) -> None` ([source](../../../../../../src/learnloop/adaptive_difficulty/arms.py), line 104)
-- `class _GridArm` ([source](../../../../../../src/learnloop/adaptive_difficulty/arms.py), line 132) — ``:grid``: a QUEST+-exact grid for each cell's ability (cold-start prior), demand from the subject view's posterior feature effects and signal weights, learning at ``E[γ]``.
-- `_field_arms(connection: Any, vault: Any, view: Any, sink: dict[str, Record]) -> dict[str, int]` ([source](../../../../../../src/learnloop/adaptive_difficulty/arms.py), line 170) — Field's ``mastery_ekf`` and ``lo_general`` on field's rows (read through AD's history fallback), prequentially (predict, observe).
+- `_p(view: View, spec: Any, warmth: float, weights: np.ndarray | None=None) -> tuple[float, np.ndarray]` ([source](../../../../../../src/learnloop/adaptive_difficulty/arms.py), line 95)
+- `_uniform_weights(view: View) -> np.ndarray` ([source](../../../../../../src/learnloop/adaptive_difficulty/arms.py), line 103)
+- `_run(events: RP.Events, settings: RP.ReplaySettings, *, base: bool, sink: dict[str, Record], names: Mapping[str, str], grid: '_GridArm | None'=None) -> None` ([source](../../../../../../src/learnloop/adaptive_difficulty/arms.py), line 108)
+- `class _GridArm` ([source](../../../../../../src/learnloop/adaptive_difficulty/arms.py), line 136) — ``:grid``: a QUEST+-exact grid for each cell's ability (cold-start prior), demand from the subject view's posterior feature effects and signal weights, learning at ``E[γ]``.
+- `_field_arms(connection: Any, vault: Any, view: Any, sink: dict[str, Record]) -> dict[str, int]` ([source](../../../../../../src/learnloop/adaptive_difficulty/arms.py), line 174) — Field's ``mastery_ekf`` and ``lo_general`` on field's rows (read through AD's history fallback), prequentially (predict, observe).
 
 ## Who imports or calls it
 
@@ -145,6 +147,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_grid_arm_never_reads_a_later_answer`
 - [tests/test_ad3_monitoring.py](../../../../../../tests/test_ad3_monitoring.py) — direct import
   - `test_monitoring_applies_field_rule_as_monitor_never_gate`
+- [tests/test_modelling_findings_monitoring.py](../../../../../../tests/test_modelling_findings_monitoring.py) — direct import
+  - `test_08_a_held_grade_in_a_seeded_vault_cuts_the_prefix`
 
 ## Modification guidance
 
