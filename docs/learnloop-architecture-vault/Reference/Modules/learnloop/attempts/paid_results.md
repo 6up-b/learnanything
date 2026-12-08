@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/paid_results.py](../../../../../../src/learnloop/attempts/paid_results.py) |
-| Source lines | 203 |
+| Source lines | 220 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -62,15 +62,16 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `binding(self) -> dict[str, Any]` (line 71; public) — The ids the door minted for the paid request (the attempt, the run): a restore publishes under them.
   - `state(self) -> str` (line 76; public)
 - `request_hash(*, prompt: str, schema: Any, sample_count: int, route: Mapping[str, Any], revisions: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 80) — The identity of one complete grading request.
-- `restorable(repository: Any, operation: Operation, request_now: Callable[[Mapping[str, Any]], str]) -> Paid | None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 95) — The operation's validated result whose request is the one the door would send now, oldest first, if any.
-- `awaiting(repository: Any, operation: Operation) -> bool` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 115) — Whether the operation holds a validated result awaiting publication.
-- `retain(repository: Any, operation: Operation, *, request: str, binding: Mapping[str, Any], result: Mapping[str, Any]) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 122) — Keep a response the door has not validated yet.
-- `keep_validated(repository: Any, operation: Operation, *, request: str, binding: Mapping[str, Any], result: Mapping[str, Any]) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 129) — Keep a response the door validated as it returned, awaiting publication.
-- `validated(repository: Any, paid: Paid | None) -> Paid | None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 136) — The retained response passed the door's validation: restorable until it is published.
-- `reject(repository: Any, paid: Paid | None, *, reason: str) -> None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 144) — The door's validation refused the response: kept as evidence, never restored.
-- `class AlreadyPublished(Exception)` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 152) — The selected paid result was published (or superseded) since it was restored: another retry got there first.
-- `claim(connection: Any, paid: Paid | None) -> None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 157) — Move exactly this paid result from validated to published, on the publication's connection inside its transaction, or raise :class:`AlreadyPublished`: two retries that restored one result publish it once.
-- `published(connection: Any, operation: Operation | None) -> None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 171) — Mark the operation's validated results published, on the publication's own connection inside its transaction: the mark commits with the rows it published or not at all, so a committed result is never restored again.
+- `restorable(repository: Any, operation: Operation, request_now: Callable[[Mapping[str, Any]], str], *, retained: bool=False) -> Paid | None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 95) — The operation's validated result whose request is the one the door would send now, oldest first, if any.
+- `awaiting(repository: Any, operation: Operation) -> bool` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 119) — Whether the operation holds a validated result awaiting publication.
+- `retain(repository: Any, operation: Operation, *, request: str, binding: Mapping[str, Any], result: Mapping[str, Any]) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 126) — Keep a response the door has not validated yet.
+- `keep_validated(repository: Any, operation: Operation, *, request: str, binding: Mapping[str, Any], result: Mapping[str, Any]) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 133) — Keep a response the door validated as it returned, awaiting publication.
+- `validated(repository: Any, paid: Paid | None) -> Paid | None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 140) — The retained response passed the door's validation: restorable until it is published.
+- `reject(repository: Any, paid: Paid | None, *, reason: str) -> None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 148) — The door's validation refused the response: kept as evidence, never restored.
+- `class AlreadyPublished(Exception)` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 156) — The selected paid result was published (or superseded) since it was restored: another retry got there first.
+- `claim(connection: Any, paid: Paid | None) -> None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 161) — Move exactly this paid result from validated to published, on the publication's connection inside its transaction, or raise :class:`AlreadyPublished`: two retries that restored one result publish it once.
+- `published(connection: Any, operation: Operation | None) -> None` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 175) — Mark the operation's validated results published, on the publication's own connection inside its transaction: the mark commits with the rows it published or not at all, so a committed result is never restored again.
+- `retained_row(operation: Operation, *, request: str, binding: Mapping[str, Any], result: Mapping[str, Any]) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 187) — A ``retained`` row as it would be stored, not yet written: what a capture writes in the transaction that finishes the paid call's receipt (``learnloop.db.stores.model_calls.PaidCapture``).
 
 ### Module constants
 
@@ -97,13 +98,15 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `request_hash`
 - `restorable`
 - `retain`
+- `retained_row`
 - `validated`
 
 ## Internal implementation anchors
 
 - `_rows(rows: list[dict[str, Any]], operation: Operation) -> list[Paid]` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 91)
-- `_insert(repository: Any, operation: Operation, state: str, *, request: str, binding: Mapping[str, Any], result: Mapping[str, Any]) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 183)
-- `_move(repository: Any, paid: Paid, state: str, **fields: Any) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 193)
+- `_row(operation: Operation, state: str, *, request: str, binding: Mapping[str, Any], result: Mapping[str, Any]) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 194)
+- `_insert(repository: Any, operation: Operation, state: str, *, request: str, binding: Mapping[str, Any], result: Mapping[str, Any]) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 203)
+- `_move(repository: Any, paid: Paid, state: str, **fields: Any) -> Paid` ([source](../../../../../../src/learnloop/attempts/paid_results.py), line 210)
 
 ## Who imports or calls it
 
@@ -117,7 +120,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] — imports `module`; statically calls `claim`, `reject`
 - [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]] — imports `module`; statically calls `Operation`, `awaiting`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `module`; statically calls `published`, `reject`
-- [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `module`; statically calls `published`, `reject`
+- [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `module`; statically calls `Paid`, `published`, `reject`, `retained_row`, `validated`
 - [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `module`; statically calls `published`
 
 ## Dependencies
@@ -148,6 +151,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_paid_grade_recovery.py](../../../../../../tests/test_lesson_paid_grade_recovery.py) — direct import
   - `test_a_lesson_check_retried_after_its_recording_failed_records_the_paid_grade_at_the_retry`
   - `test_a_lesson_probe_retried_after_its_recording_failed_records_the_paid_grade_at_the_retry`
+- [tests/test_lesson_steps_ls4.py](../../../../../../tests/test_lesson_steps_ls4.py) — direct import
+  - `test_ls4_4_a_retained_grade_is_validated_again_and_published_without_a_second_request`
+  - `test_ls4_5_a_grade_whose_capture_fails_is_not_reported_as_grading_unavailable`
 
 ## Modification guidance
 

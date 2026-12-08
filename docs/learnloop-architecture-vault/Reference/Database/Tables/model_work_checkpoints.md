@@ -115,6 +115,7 @@ Indexes and uniqueness:
 
 ## Tests that define behavior
 
+- `tests/lesson_steps_ls4_helpers.py`
 - `tests/paid_result_helpers.py`
 - `tests/test_ad1_fix_round4.py`
 - `tests/test_ad1_fix_round5.py`
@@ -130,11 +131,10 @@ Indexes and uniqueness:
 - `tests/test_ingestion_checkpoints.py`
 - `tests/test_lesson_close_keeps_saved_answer.py`
 - `tests/test_lesson_steps_ls1.py`
+- `tests/test_lesson_steps_ls4_faults.py`
 - `tests/test_model_work_checkpoints.py`
 - `tests/test_notes_linked.py`
 - `tests/test_paid_guard_contracts.py`
-- `tests/test_path_contracts.py`
-- `tests/test_practice_index_dossiers.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

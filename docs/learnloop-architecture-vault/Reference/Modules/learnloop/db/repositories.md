@@ -1778,6 +1778,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_withdrawal_during_preparation_discards_the_losing_grade`
 - [tests/test_lesson_outcome_assessed.py](../../../../../../tests/test_lesson_outcome_assessed.py) — direct import
   - `test_the_routers_miss_cause_learning_credits_no_lesson_with_an_unapplied_answer`
+- [tests/test_lesson_steps_ls4_faults.py](../../../../../../tests/test_lesson_steps_ls4_faults.py) — direct import
+  - `test_ls4_3_no_teacher_or_grader_receipt_completes_without_its_envelope_under_a_fault_at_every_write`
 - [tests/test_lesson_weight_facts_integration.py](../../../../../../tests/test_lesson_weight_facts_integration.py) — direct import
 - [tests/test_library_exercises.py](../../../../../../tests/test_library_exercises.py) — direct import
 - [tests/test_local_index.py](../../../../../../tests/test_local_index.py) — direct import

@@ -22,8 +22,8 @@ source_paths:
   - "src/learnloop/db/connection.py"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/input_captures.py"
+  - "src/learnloop/db/stores/model_calls.py"
   - "src/learnloop/db/stores/questions.py"
-  - "src/learnloop/db/stores/reveal_verdicts.py"
   - "src/learnloop/projects/experiment_store.py"
 tags:
   - "learnloop/database/table"
@@ -79,6 +79,7 @@ Database triggers:
 
 - `Repository._connect()`
 - `Repository._initialize()`
+- `Repository._transaction()`
 - `Repository.reveal_knowledge()`
 
 ### Direct SQL readers
@@ -92,6 +93,7 @@ None found by exact static reference scan.
 ### Upstream callers of the repository access surface
 
 - `src/learnloop/db/repositories.py`
+- `src/learnloop/db/stores/model_calls.py`
 - `src/learnloop/projects/experiment_store.py`
 
 > [!note] Static-reference boundary
@@ -109,6 +111,8 @@ None found by exact static reference scan.
 - `tests/test_gap_capture_publication.py`
 - `tests/test_input_capture_store.py`
 - `tests/test_lesson_delayed_sealed_census.py`
+- `tests/test_lesson_steps_ls4.py`
+- `tests/test_lesson_steps_ls4_faults.py`
 - `tests/test_mcp_tools.py`
 - `tests/test_probe_held_release.py`
 - `tests/test_probe_router_episode_owner.py`
@@ -117,8 +121,6 @@ None found by exact static reference scan.
 - `tests/test_teacher_te8a_sidecar_boundaries.py`
 - `tests/test_writer_fence.py`
 - `tests/test_writer_fence_recovery.py`
-- `tests/test_writer_fence_scopes.py`
-- `tests/writer_fence_helpers.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

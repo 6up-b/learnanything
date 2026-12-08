@@ -207,6 +207,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_capture_tag_is_the_immediate_successor_and_has_an_activation`
 - [tests/test_learner_report_superseded.py](../../../../../../tests/test_learner_report_superseded.py) — direct import
   - `test_a_global_claim_made_after_materialization_rebuilds_to_live`
+- [tests/test_lesson_steps_ls4.py](../../../../../../tests/test_lesson_steps_ls4.py) — direct import
 - [tests/test_lesson_weight_facts.py](../../../../../../tests/test_lesson_weight_facts.py) — direct import
   - `test_the_window_query_counts_what_the_freeze_will_not_reconstruct`
 - [tests/test_mastery_seed_replay.py](../../../../../../tests/test_mastery_seed_replay.py) — direct import

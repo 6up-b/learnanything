@@ -26,6 +26,7 @@ source_paths:
   - "src/learnloop/db/stores/input_captures.py"
   - "src/learnloop/adaptive_difficulty/claims.py"
   - "src/learnloop/attempts/reveal_judgment.py"
+  - "src/learnloop/cli/app.py"
   - "src/learnloop/cli/probability_arms.py"
 tags:
   - "learnloop/database/table"
@@ -115,6 +116,7 @@ Indexes and uniqueness:
 
 ### Repository access surface
 
+- `Repository.__call__()`
 - `Repository.annotate_started_receipt()`
 - `Repository.finish_receipt()`
 - `Repository.ingest_batch_spend_rows()`
@@ -149,6 +151,7 @@ Indexes and uniqueness:
 - `src/learnloop/substrate/data_quality.py`
 - `src/learnloop/substrate/model_usage.py`
 - `src/learnloop/teacher/compaction.py`
+- `src/learnloop/teacher/paid_work.py`
 - `src/learnloop/why/reader.py`
 - `src/learnloop/why/reconstructed.py`
 - `src/learnloop/workbench/check.py`
@@ -162,6 +165,7 @@ Indexes and uniqueness:
 - `src/learnloop/adaptive_difficulty/claims.py`
 - `src/learnloop/ai/execution.py`
 - `src/learnloop/attempts/reveal_judgment.py`
+- `src/learnloop/cli/app.py`
 - `src/learnloop/cli/probability_arms.py`
 - `src/learnloop/cli/receipts.py`
 - `src/learnloop/content/authoring/source_exercise_import.py`
@@ -178,7 +182,6 @@ Indexes and uniqueness:
 - `src/learnloop/diagnosis/split/jobs.py`
 - `src/learnloop/field/classification.py`
 - `src/learnloop/field/probability_prep.py`
-- `src/learnloop/hints/map_builder.py`
 
 > [!note] Static-reference boundary
 > These lists are evidence from exact table-name SQL and repository-method calls. Dynamic dispatch and higher-level tests may exercise the table without spelling its name.
@@ -191,6 +194,7 @@ Indexes and uniqueness:
 - `tests/figures_prefetch_helpers.py`
 - `tests/hint_fakes.py`
 - `tests/instruct_handoff_ih0_helpers.py`
+- `tests/lesson_steps_ls4_helpers.py`
 - `tests/path_contract_helpers.py`
 - `tests/reader_passage_check_helpers.py`
 - `tests/summary_contract_helpers.py`
@@ -204,7 +208,6 @@ Indexes and uniqueness:
 - `tests/test_ad_protected_tables.py`
 - `tests/test_ai_compare.py`
 - `tests/test_approach_maps.py`
-- `tests/test_arcb_close_fixes.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

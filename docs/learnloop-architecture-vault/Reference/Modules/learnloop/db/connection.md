@@ -139,7 +139,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `connect`; statically calls `connect`
 - [[Reference/Modules/learnloop/db/scopes|learnloop.db.scopes]] — imports `connect`; statically calls `connect`
 - [[Reference/Modules/learnloop/db/stores/embedding_vectors|learnloop.db.stores.embedding_vectors]] — imports `connect`; statically calls `connect`
-- [[Reference/Modules/learnloop/db/stores/model_calls|learnloop.db.stores.model_calls]] — imports `connect`; statically calls `connect`
+- [[Reference/Modules/learnloop/db/stores/model_calls|learnloop.db.stores.model_calls]] — imports `BUSY_TIMEOUT_MS`, `connect`; statically calls `connect`
 - [[Reference/Modules/learnloop/db/stores/provenance|learnloop.db.stores.provenance]] — imports `connect`; statically calls `connect`
 - [[Reference/Modules/learnloop/diagnosis/followups|learnloop.diagnosis.followups]] — imports `connect`; statically calls `connect`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/links|learnloop.diagnosis.offline_review.links]] — imports `connect`; statically calls `connect`
@@ -727,6 +727,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls3_3_the_same_id_twice_is_one_row_and_one_request`
   - `test_ls3_6_an_opening_killed_during_its_resolution_is_listed_vault_wide_and_resent_under_its_id`
   - `test_ls3_9_no_jsonl_file_of_the_export_contains_an_outbox_row`
+- [tests/test_lesson_steps_ls4.py](../../../../../../tests/test_lesson_steps_ls4.py) — direct import
+  - `test_ls4_2_the_fences_refusal_rolls_back_the_receipt_and_the_capture_together`
+  - `test_ls4_6_the_note_is_read_only_and_absent_while_a_step_holds_the_lock`
+  - `test_ls4_8_an_opening_killed_in_its_first_request_has_its_receipt_linked_to_the_minted_lesson`
+  - `test_ls4_a_schema_repairs_answer_is_captured_with_its_operation`
 - [tests/test_library_asks_migration.py](../../../../../../tests/test_library_asks_migration.py) — direct import
 - [tests/test_library_exercises.py](../../../../../../tests/test_library_exercises.py) — direct import
   - `test_a_long_exercise_opens_on_its_complete_statement_not_the_cards_preview`

@@ -91,7 +91,7 @@ Database triggers:
 
 ### Repository access surface
 
-None found by exact static reference scan.
+- `Repository.capture_window()`
 
 ### Direct SQL readers
 
@@ -129,6 +129,7 @@ None found by exact static reference scan.
 - `tests/check_credit_report_helpers.py`
 - `tests/conftest.py`
 - `tests/lesson_steps_ls3_helpers.py`
+- `tests/lesson_steps_ls4_helpers.py`
 - `tests/protection_matrix_helpers.py`
 - `tests/te3b_value_helpers.py`
 - `tests/teacher_te1_migration_helpers.py`
@@ -145,7 +146,6 @@ None found by exact static reference scan.
 - `tests/test_ep2_route_requests.py`
 - `tests/test_figures_prefetch_review_fixes.py`
 - `tests/test_followups_batch5_lesson.py`
-- `tests/test_followups_batch5_recap_dependencies.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

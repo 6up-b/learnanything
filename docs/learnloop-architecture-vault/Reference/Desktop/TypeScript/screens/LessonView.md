@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/LessonView.tsx](../../../../../../apps/learnloop-tauri/src/screens/LessonView.tsx) |
-| Source lines | 1726 |
+| Source lines | 1730 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -71,8 +71,8 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export type LessonFrame = "screen" | "window"` — type, line 317
 - `export interface LessonViewProps` — interface, line 319
 - `export function LessonView(` — function, line 352
-- `export const LESSON_FIGURE_COPY: Readonly<Record<Exclude<LessonFigureStatus, "shown">, string>> = Object.freeze(` — const, line 1521
-- `export const LESSON_FIGURE_CONTRACT: FiguresContract = Object.freeze(` — const, line 1528
+- `export const LESSON_FIGURE_COPY: Readonly<Record<Exclude<LessonFigureStatus, "shown">, string>> = Object.freeze(` — const, line 1525
+- `export const LESSON_FIGURE_CONTRACT: FiguresContract = Object.freeze(` — const, line 1532
 
 ## Internal implementation anchors
 
@@ -132,139 +132,139 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const message = err?.message ?? String(error)` — const, line 489
 - `const failed = (err?.details ??` — const, line 490
 - `const existing = failed.lesson_id` — const, line 493
-- `const details = (err?.details ??` — const, line 533
-- `const saved = details.lesson_id ?? details.lessonId` — const, line 534
-- `const lessonId = typeof saved === "string" && saved ? saved : input.action === "open" ? undefined : input.lessonId` — const, line 538
-- `const lessonId = recover` — const, line 560
-- `const sendStep = useCallback(async (input: LessonTurnInput, text: string, kind: UnresolvedKind, restore?: (text: string)` — const, line 570
-- `const lessonId = input.lessonId` — const, line 572
-- `const vault = lessonRecovery.vault()` — const, line 573
-- `const before = viewRef.current` — const, line 579
-- `const ref = questionRef(kind, before)` — const, line 580
-- `const key = pendingKey(vault, lessonId, kind, ref)` — const, line 583
-- `const answered = submittedAnswer(kind === "probe" ?` — const, line 584
-- `const prior = kind === "check" || kind === "probe" ? pendingIds.current.get(key) : undefined` — const, line 585
-- `const same = prior !== undefined && sameAnswer(prior.answer, answered)` — const, line 586
-- `const sending: LessonTurnInput = prior && same ?` — const, line 589
-- `const shown = kind === "reply" || kind === "prediction"` — const, line 591
-- `const step =` — const, line 594
-- `const next = await run(sending,` — const, line 595
-- `let cancelled = false` — let, line 617
-- `const start = ()` — const, line 618
-- `const lessonId = view?.lessonId` — const, line 652
-- `const openCheck = view?.openCheck ?? null` — const, line 653
-- `const recoveryKey = lessonId ?? (entry.kind === "resume" ? entry.lessonId : null)` — const, line 655
-- `const unresolved = useSyncExternalStore(lessonRecovery.subscribe, ()` — const, line 656
-- `const unresolvedState = unresolved?.state ?? null` — const, line 662
-- `const unresolvedId = unresolved?.input.requestId ?? null` — const, line 663
-- `const shownLesson = view?.lessonId ?? null` — const, line 664
-- `const id = recoveryKey` — const, line 666
-- `const step = lessonRecovery.get(id)` — const, line 668
-- `const vault = lessonRecovery.vault()` — const, line 670
-- `const asking = step && step.input.requestId ? [step.input.requestId] : []` — const, line 671
-- `let live = true` — let, line 672
-- `let timer: number | undefined` — let, line 673
-- `const again = ()` — const, line 674
-- `const ticket = lessonRecovery.ticket()` — const, line 675
-- `const inputs = found?.inputs ?? []` — const, line 680
-- `const unresolvedNow: UnresolvedState | null = unresolved ? unresolved.state : null` — const, line 694
-- `const reservedBy = useSyncExternalStore(lessonRecovery.subscribe, ()` — const, line 695
-- `const sendingElsewhere = Boolean(reservedBy && reservedBy !== owner.current)` — const, line 697
-- `const held = Boolean(unresolved) || sendingElsewhere` — const, line 699
-- `const activityLog = Boolean(view?.activityLog) && seenOpen` — const, line 704
-- `const inForeground = ()` — const, line 708
-- `const tracker = createLessonActivity(` — const, line 709
-- `const onInput = ()` — const, line 714
-- `const onForeground = ()` — const, line 715
-- `const inputs = ["keydown", "pointerdown", "wheel", "scroll"] as const` — const, line 716
-- `const removals = [ ...inputs.map((name)` — const, line 719
-- `const savedCheck = openCheck?.submitted ?? null` — const, line 743
-- `const probe = view?.probe ?? null` — const, line 750
-- `const probeOpen = Boolean(probe && probe.status === "open" && !windowed)` — const, line 752
-- `const probeWaiting = Boolean(probe && (probe.status === "waiting" || (probe.status === "open" && windowed)))` — const, line 753
-- `const probeLockWaiting = Boolean(probe && probe.status === "waiting" && probe.heldBy === "lesson_lock" && !windowed)` — const, line 756
-- `const savedProbe = probe?.submitted ?? null` — const, line 761
-- `const timer = window.setTimeout(()` — const, line 772
-- `const findGoal = useCallback(async ()` — const, line 778
-- `const text = goalText.trim()` — const, line 779
-- `const requestId = newGoalRequestId()` — const, line 787
-- `const generation = goalRequest.current` — const, line 789
-- `const settle = (job: LessonGoalJobDto): boolean` — const, line 790
-- `const found = job.result` — const, line 794
-- `const first = await api.lessonGoal(` — const, line 805
-- `const done = settle(job)` — const, line 812
-- `const err = getCommandError(error)` — const, line 819
-- `const startTyped = useCallback(async ()` — const, line 834
-- `const text = goalText.trim()` — const, line 835
-- `const accepted = Object.entries(addTopics).filter(([, yes])` — const, line 837
-- `const submitProbe = useCallback(async ()` — const, line 842
-- `const teachAnyway = useCallback(async ()` — const, line 848
-- `const send = useCallback(async ()` — const, line 854
-- `const text = reply.trim()` — const, line 856
-- `const revision = viewRef.current?.revision` — const, line 859
-- `const submitCheck = useCallback(async ()` — const, line 864
-- `const submitPrediction = useCallback(async ()` — const, line 871
-- `const value = predictionAnswer.trim()` — const, line 873
-- `const predictionRef = viewRef.current?.openPrediction?.predictionRef` — const, line 876
-- `const stop = useCallback(async ()` — const, line 881
-- `const continueLesson = useCallback(async ()` — const, line 886
-- `const id = lessonId ?? recoveryKey` — const, line 887
-- `const vault = lessonRecovery.vault()` — const, line 888
-- `const sendAgain = useCallback(async ()` — const, line 899
-- `const step = unresolved` — const, line 902
-- `const revision = viewRef.current?.revision` — const, line 904
-- `const input: LessonTurnInput = step.state !== "returned" ? step.input :` — const, line 905
-- `const again =` — const, line 909
-- `const next = await run(input,` — const, line 910
-- `const discard = useCallback(async ()` — const, line 920
-- `const step = unresolved` — const, line 921
-- `const readOnly = entry.kind === "resume" && entry.readOnly === true` — const, line 936
-- `const closeIt = useCallback(async ()` — const, line 937
-- `const endButton = (className?: string)` — const, line 941
-- `const readOnlyLine = readOnly && view && !view.closed ? ( <div role="status" data-testid="lesson-read-only" style=` — const, line 944
-- `const startFresh = useCallback(async ()` — const, line 949
-- `const learningObjectIds = view?.learningObjectIds ?? []` — const, line 950
-- `const feed = useMemo(()` — const, line 955
-- `const title = entry.kind === "open" ? entry.title : undefined` — const, line 960
-- `const heading = view?.goal ?? title ?? null` — const, line 961
-- `const goalStart = entry.kind === "typed" && !view ? ( <section data-testid="lesson-goal-start"> <label htmlFor="lesson-goal-text" style=` — const, line 964
-- `const startFreshAction = view && view.closed && view.closeReason === "protection_changed" && view.learningObjectIds?.length && (!windowed || onStartFresh) ? ( <div style=` — const, line 1028
-- `const probeSections = ( <>` — const, line 1039
-- `const waitLine = busy ? ( busyFor === "goal" ? <Waiting testId="lesson-wait" line=` — const, line 1097
-- `const retryStands = Boolean(unavailable && retry)` — const, line 1109
-- `const continuing = Boolean(view && !view.closed && !readOnly && view.awaitingTeacher && !retryStands && !busy && !unresolved && !sendingElsewhere)` — const, line 1110
-- `const continueBlock = (primary: boolean)` — const, line 1112
-- `const buttonClass = (primary: boolean)` — const, line 1125
-- `const unsentCopy = unresolved && unresolvedNow ? unsentWords(unresolved) : null` — const, line 1129
-- `const unresolvedBlock = (primary: boolean)` — const, line 1130
-- `const heldBlock = sendingElsewhere && !unresolved && !readOnly ? ( <div role="status" data-testid="lesson-held" style=` — const, line 1158
-- `const openingUnsureBlock = openingUnsure && !busy ? ( <section role="status" data-testid="lesson-opening-unsure" style=` — const, line 1162
-- `const readFailedBlock = readFailed && !busy ? ( <div role="status" data-testid="lesson-read-failed" style=` — const, line 1175
-- `const plan = view?.plan ?? []` — const, line 1187
-- `const step = stepOfPlan(plan)` — const, line 1188
-- `const current = step ? plan[step.at - 1] : null` — const, line 1189
-- `const closed = Boolean(view?.closed)` — const, line 1190
-- `const answering = Boolean(view && !closed && ((openCheck && checkOpen) || probeOpen))` — const, line 1191
-- `const predicting = Boolean(view && !closed && view.openPrediction)` — const, line 1192
-- `const retrying = Boolean(unavailable && retry)` — const, line 1193
-- `const answerIsPrimary = !retrying && answering && !held` — const, line 1196
-- `const sayIsPrimary = !retrying && !answering && predicting && !held` — const, line 1197
-- `const continueIsPrimary = !retrying && !answering && !predicting && continuing` — const, line 1198
-- `const unresolvedIsPrimary = !retrying && !readOnly && Boolean(unresolved && resendable(unresolved))` — const, line 1199
-- `const sendIsPrimary = !answering && !predicting && !retrying && !continuing && !unresolved` — const, line 1200
-- `const look = WINDOW_LOOK` — const, line 1358
-- `function LessonRoot(` — function, line 1489
-- `const PLAN_HEADING: CSSProperties =` — const, line 1500
-- `type Look = Record<"bar" | "body" | "article" | "plan",` — type, line 1505
-- `const WINDOW_LOOK: Look =` — const, line 1507
-- `function Prose(` — function, line 1515
-- `function useLessonFigureCtl(figure: FigureViewDto): FiguresCtl` — function, line 1531
-- `function LessonFigure(` — function, line 1556
-- `const shown = useMemo(()` — const, line 1558
-- `const ctl = useLessonFigureCtl(shown)` — const, line 1559
-- `function OutlineList(` — function, line 1564
-- `function FeedEntry(` — function, line 1578
-- `const open = item.checkRef === openCheckRef` — const, line 1647
+- `const details = (err?.details ??` — const, line 537
+- `const saved = details.lesson_id ?? details.lessonId` — const, line 538
+- `const lessonId = typeof saved === "string" && saved ? saved : input.action === "open" ? undefined : input.lessonId` — const, line 542
+- `const lessonId = recover` — const, line 564
+- `const sendStep = useCallback(async (input: LessonTurnInput, text: string, kind: UnresolvedKind, restore?: (text: string)` — const, line 574
+- `const lessonId = input.lessonId` — const, line 576
+- `const vault = lessonRecovery.vault()` — const, line 577
+- `const before = viewRef.current` — const, line 583
+- `const ref = questionRef(kind, before)` — const, line 584
+- `const key = pendingKey(vault, lessonId, kind, ref)` — const, line 587
+- `const answered = submittedAnswer(kind === "probe" ?` — const, line 588
+- `const prior = kind === "check" || kind === "probe" ? pendingIds.current.get(key) : undefined` — const, line 589
+- `const same = prior !== undefined && sameAnswer(prior.answer, answered)` — const, line 590
+- `const sending: LessonTurnInput = prior && same ?` — const, line 593
+- `const shown = kind === "reply" || kind === "prediction"` — const, line 595
+- `const step =` — const, line 598
+- `const next = await run(sending,` — const, line 599
+- `let cancelled = false` — let, line 621
+- `const start = ()` — const, line 622
+- `const lessonId = view?.lessonId` — const, line 656
+- `const openCheck = view?.openCheck ?? null` — const, line 657
+- `const recoveryKey = lessonId ?? (entry.kind === "resume" ? entry.lessonId : null)` — const, line 659
+- `const unresolved = useSyncExternalStore(lessonRecovery.subscribe, ()` — const, line 660
+- `const unresolvedState = unresolved?.state ?? null` — const, line 666
+- `const unresolvedId = unresolved?.input.requestId ?? null` — const, line 667
+- `const shownLesson = view?.lessonId ?? null` — const, line 668
+- `const id = recoveryKey` — const, line 670
+- `const step = lessonRecovery.get(id)` — const, line 672
+- `const vault = lessonRecovery.vault()` — const, line 674
+- `const asking = step && step.input.requestId ? [step.input.requestId] : []` — const, line 675
+- `let live = true` — let, line 676
+- `let timer: number | undefined` — let, line 677
+- `const again = ()` — const, line 678
+- `const ticket = lessonRecovery.ticket()` — const, line 679
+- `const inputs = found?.inputs ?? []` — const, line 684
+- `const unresolvedNow: UnresolvedState | null = unresolved ? unresolved.state : null` — const, line 698
+- `const reservedBy = useSyncExternalStore(lessonRecovery.subscribe, ()` — const, line 699
+- `const sendingElsewhere = Boolean(reservedBy && reservedBy !== owner.current)` — const, line 701
+- `const held = Boolean(unresolved) || sendingElsewhere` — const, line 703
+- `const activityLog = Boolean(view?.activityLog) && seenOpen` — const, line 708
+- `const inForeground = ()` — const, line 712
+- `const tracker = createLessonActivity(` — const, line 713
+- `const onInput = ()` — const, line 718
+- `const onForeground = ()` — const, line 719
+- `const inputs = ["keydown", "pointerdown", "wheel", "scroll"] as const` — const, line 720
+- `const removals = [ ...inputs.map((name)` — const, line 723
+- `const savedCheck = openCheck?.submitted ?? null` — const, line 747
+- `const probe = view?.probe ?? null` — const, line 754
+- `const probeOpen = Boolean(probe && probe.status === "open" && !windowed)` — const, line 756
+- `const probeWaiting = Boolean(probe && (probe.status === "waiting" || (probe.status === "open" && windowed)))` — const, line 757
+- `const probeLockWaiting = Boolean(probe && probe.status === "waiting" && probe.heldBy === "lesson_lock" && !windowed)` — const, line 760
+- `const savedProbe = probe?.submitted ?? null` — const, line 765
+- `const timer = window.setTimeout(()` — const, line 776
+- `const findGoal = useCallback(async ()` — const, line 782
+- `const text = goalText.trim()` — const, line 783
+- `const requestId = newGoalRequestId()` — const, line 791
+- `const generation = goalRequest.current` — const, line 793
+- `const settle = (job: LessonGoalJobDto): boolean` — const, line 794
+- `const found = job.result` — const, line 798
+- `const first = await api.lessonGoal(` — const, line 809
+- `const done = settle(job)` — const, line 816
+- `const err = getCommandError(error)` — const, line 823
+- `const startTyped = useCallback(async ()` — const, line 838
+- `const text = goalText.trim()` — const, line 839
+- `const accepted = Object.entries(addTopics).filter(([, yes])` — const, line 841
+- `const submitProbe = useCallback(async ()` — const, line 846
+- `const teachAnyway = useCallback(async ()` — const, line 852
+- `const send = useCallback(async ()` — const, line 858
+- `const text = reply.trim()` — const, line 860
+- `const revision = viewRef.current?.revision` — const, line 863
+- `const submitCheck = useCallback(async ()` — const, line 868
+- `const submitPrediction = useCallback(async ()` — const, line 875
+- `const value = predictionAnswer.trim()` — const, line 877
+- `const predictionRef = viewRef.current?.openPrediction?.predictionRef` — const, line 880
+- `const stop = useCallback(async ()` — const, line 885
+- `const continueLesson = useCallback(async ()` — const, line 890
+- `const id = lessonId ?? recoveryKey` — const, line 891
+- `const vault = lessonRecovery.vault()` — const, line 892
+- `const sendAgain = useCallback(async ()` — const, line 903
+- `const step = unresolved` — const, line 906
+- `const revision = viewRef.current?.revision` — const, line 908
+- `const input: LessonTurnInput = step.state !== "returned" ? step.input :` — const, line 909
+- `const again =` — const, line 913
+- `const next = await run(input,` — const, line 914
+- `const discard = useCallback(async ()` — const, line 924
+- `const step = unresolved` — const, line 925
+- `const readOnly = entry.kind === "resume" && entry.readOnly === true` — const, line 940
+- `const closeIt = useCallback(async ()` — const, line 941
+- `const endButton = (className?: string)` — const, line 945
+- `const readOnlyLine = readOnly && view && !view.closed ? ( <div role="status" data-testid="lesson-read-only" style=` — const, line 948
+- `const startFresh = useCallback(async ()` — const, line 953
+- `const learningObjectIds = view?.learningObjectIds ?? []` — const, line 954
+- `const feed = useMemo(()` — const, line 959
+- `const title = entry.kind === "open" ? entry.title : undefined` — const, line 964
+- `const heading = view?.goal ?? title ?? null` — const, line 965
+- `const goalStart = entry.kind === "typed" && !view ? ( <section data-testid="lesson-goal-start"> <label htmlFor="lesson-goal-text" style=` — const, line 968
+- `const startFreshAction = view && view.closed && view.closeReason === "protection_changed" && view.learningObjectIds?.length && (!windowed || onStartFresh) ? ( <div style=` — const, line 1032
+- `const probeSections = ( <>` — const, line 1043
+- `const waitLine = busy ? ( busyFor === "goal" ? <Waiting testId="lesson-wait" line=` — const, line 1101
+- `const retryStands = Boolean(unavailable && retry)` — const, line 1113
+- `const continuing = Boolean(view && !view.closed && !readOnly && view.awaitingTeacher && !retryStands && !busy && !unresolved && !sendingElsewhere)` — const, line 1114
+- `const continueBlock = (primary: boolean)` — const, line 1116
+- `const buttonClass = (primary: boolean)` — const, line 1129
+- `const unsentCopy = unresolved && unresolvedNow ? unsentWords(unresolved) : null` — const, line 1133
+- `const unresolvedBlock = (primary: boolean)` — const, line 1134
+- `const heldBlock = sendingElsewhere && !unresolved && !readOnly ? ( <div role="status" data-testid="lesson-held" style=` — const, line 1162
+- `const openingUnsureBlock = openingUnsure && !busy ? ( <section role="status" data-testid="lesson-opening-unsure" style=` — const, line 1166
+- `const readFailedBlock = readFailed && !busy ? ( <div role="status" data-testid="lesson-read-failed" style=` — const, line 1179
+- `const plan = view?.plan ?? []` — const, line 1191
+- `const step = stepOfPlan(plan)` — const, line 1192
+- `const current = step ? plan[step.at - 1] : null` — const, line 1193
+- `const closed = Boolean(view?.closed)` — const, line 1194
+- `const answering = Boolean(view && !closed && ((openCheck && checkOpen) || probeOpen))` — const, line 1195
+- `const predicting = Boolean(view && !closed && view.openPrediction)` — const, line 1196
+- `const retrying = Boolean(unavailable && retry)` — const, line 1197
+- `const answerIsPrimary = !retrying && answering && !held` — const, line 1200
+- `const sayIsPrimary = !retrying && !answering && predicting && !held` — const, line 1201
+- `const continueIsPrimary = !retrying && !answering && !predicting && continuing` — const, line 1202
+- `const unresolvedIsPrimary = !retrying && !readOnly && Boolean(unresolved && resendable(unresolved))` — const, line 1203
+- `const sendIsPrimary = !answering && !predicting && !retrying && !continuing && !unresolved` — const, line 1204
+- `const look = WINDOW_LOOK` — const, line 1362
+- `function LessonRoot(` — function, line 1493
+- `const PLAN_HEADING: CSSProperties =` — const, line 1504
+- `type Look = Record<"bar" | "body" | "article" | "plan",` — type, line 1509
+- `const WINDOW_LOOK: Look =` — const, line 1511
+- `function Prose(` — function, line 1519
+- `function useLessonFigureCtl(figure: FigureViewDto): FiguresCtl` — function, line 1535
+- `function LessonFigure(` — function, line 1560
+- `const shown = useMemo(()` — const, line 1562
+- `const ctl = useLessonFigureCtl(shown)` — const, line 1563
+- `function OutlineList(` — function, line 1568
+- `function FeedEntry(` — function, line 1582
+- `const open = item.checkRef === openCheckRef` — const, line 1651
 
 ## Who imports or calls it
 

@@ -141,6 +141,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_steps_ls3.py](../../../../../../../tests/test_lesson_steps_ls3.py) — direct import
 - [tests/test_lesson_steps_ls3_bindings.py](../../../../../../../tests/test_lesson_steps_ls3_bindings.py) — direct import
   - `test_a_replacement_releases_only_its_own_lessons_predecessor_even_unchecked`
+- [tests/test_lesson_steps_ls4.py](../../../../../../../tests/test_lesson_steps_ls4.py) — direct import
+  - `test_ls4_1_a_busy_capture_is_retried_within_its_window_and_only_then_reported_unsaved`
+  - `test_ls4_5_a_grade_whose_capture_fails_is_not_reported_as_grading_unavailable`
+  - `test_ls4_8_an_opening_killed_in_its_first_request_has_its_receipt_linked_to_the_minted_lesson`
 
 ## Modification guidance
 
