@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { CommandError, DiagnosisCardDto, ElicitingResponseResultDto, FeedbackBundle, GradingClarificationDto } from "@desktop/api/dto";
 import { NOT_ASSESSED_LABEL, criterionAssessed } from "@desktop/api/dto";
 import { reviewReasonLine } from "@desktop/app/practiceFeedback";
+import { helpCountLines, helpRevealView } from "@desktop/app/helpReveals";
 import { MarkdownMath } from "@desktop/render/MarkdownMath";
 import { staleRefusal } from "../api/http";
 import { phone, type PhoneSomethingElseDto } from "../api/phone";
@@ -11,7 +12,7 @@ import { Waiting } from "../components/Waiting";
 import { newUlid } from "../util/ulid";
 import { useVisibleInterval } from "../util/useVisibleInterval";
 import { RemoteImageAsLink } from "../components/RemoteImageAsLink";
-import { Contest, FollowupPanel, FullAnswer, HypothesisMarks, useFollowup } from "./FeedbackParts";
+import { Contest, FollowupPanel, FullAnswer, HelpLines, HypothesisMarks, useFollowup } from "./FeedbackParts";
 import { PrintedAfterFeedback } from "../read/AsPrinted";
 
 /** The desktop's own interval for a pending diagnosis (`diagnosis_card.py`: every 2-3 s). */
@@ -224,12 +225,16 @@ export function FeedbackScreen({
   // FG1 §3 step 8: this answered a generated probe, so what the earlier miss held appears there now.
   const heldFrom = feedback.heldFeedbackAttemptId ?? null;
   const reviewLine = reviewReasonLine(feedback.manualReviewReason);
+  // What tutor help showed, under the criterion it covered, as on the desktop (UX audit P6); the rest below them.
+  const help = helpRevealView(feedback, feedback.criterionEvidence.map((row) => row.criterionId));
   return (
     <div className="screen">
       <h1>{feedback.learningObjectTitle}</h1>
       <p className="score">{feedback.rubricScore} / {feedback.maxPoints}</p>
       {/* The reason is a code: only its words, as the desktop says them, or nothing. */}
       {reviewLine ? <p className="dim" data-testid="review-reason">{reviewLine}</p> : null}
+      {/* Practice with help, and what a late read of the help means, in the desktop's words. */}
+      {helpCountLines(feedback).map((line) => <p className="dim" key={line} data-testid="help-count">{line}</p>)}
       {/* Mobile v2 V4 (CA7): the problem as printed, as the desktop's Feedback shows it. */}
       <PrintedAfterFeedback practiceItemId={feedback.practiceItemId} />
       {feedback.feedbackMd ? (
@@ -244,8 +249,10 @@ export function FeedbackScreen({
             </span>
           </div>
           {row.notes ? <div className="dim markdown"><MarkdownMath value={row.notes} components={RemoteImageAsLink} /></div> : null}
+          <HelpLines lines={help.byCriterion[row.criterionId]} />
         </div>
       ))}
+      <HelpLines lines={help.replyLines} testId="help-reply-lines" />
       {followup && (followup.line || followup.held || followup.canContinueWithout || followup.routerDecision) ? (
         <FollowupPanel
           attemptId={attemptId}

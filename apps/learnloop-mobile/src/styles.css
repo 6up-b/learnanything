@@ -124,6 +124,9 @@ code { font: 0.88rem ui-monospace, monospace; overflow-wrap: anywhere; }
 .bad { color: var(--bad); }
 .score { font-size: 1.5rem; font-weight: 600; }
 .criterion { border-top: 1px solid var(--border); padding: 0.5rem 0; }
+/* What tutor help showed (UX audit P6): a quiet line, then the reply's own words, indented. */
+.help-line { margin-top: 0.25rem; }
+.help-quote { color: var(--text); margin: 0.15rem 0 0 0.75rem; }
 .markdown { overflow-x: auto; overflow-wrap: anywhere; }
 .markdown p:first-child { margin-top: 0; }
 /* KaTeX inherits currentColor in both themes; wide display math scrolls in its own box (§3.1). */

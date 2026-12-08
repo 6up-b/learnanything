@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { CommandError, FeedbackBundle, FollowupDto, HypothesisMark, HypothesisMarksDto } from "@desktop/api/dto";
 import { MarkdownMath } from "@desktop/render/MarkdownMath";
+import { type HelpLine, WHOLE_REPLY_LABEL } from "@desktop/app/helpReveals";
 import { staleRefusal } from "../api/http";
 import { phone } from "../api/phone";
 import { RemoteImageAsLink } from "../components/RemoteImageAsLink";
@@ -262,5 +263,42 @@ export function Contest({ attemptId, onBundle }: { attemptId: string; onBundle: 
         <button className="plain" type="button" disabled={busy} onClick={() => setOpen(false)}>Cancel</button>
       </div>
     </section>
+  );
+}
+
+/**
+ * What tutor help showed of the answer (UX audit P6, the desktop's words from `@desktop/app/helpReveals`): a line,
+ * then the reply's own words in quotes. A quote that is the whole reply opens on a tap ("the whole reply ▸").
+ */
+function HelpLineView({ line }: { line: HelpLine }) {
+  const [open, setOpen] = useState(false);
+  const quote = line.quote ? (
+    <div className="markdown help-quote" data-testid="help-quote">
+      <MarkdownMath value={`“${line.quote}”`} components={RemoteImageAsLink} />
+    </div>
+  ) : null;
+  return (
+    <div className="dim help-line" data-testid="help-line">
+      <span>{line.text}{line.quote && !line.wholeReply ? " —" : ""}</span>
+      {line.quote && line.wholeReply ? (
+        <>
+          {" "}
+          <button className="link" type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+            {`${WHOLE_REPLY_LABEL} ${open ? "▾" : "▸"}`}
+          </button>
+          {open ? quote : null}
+        </>
+      ) : quote}
+    </div>
+  );
+}
+
+/** Lines about what help showed; nothing when there are none. */
+export function HelpLines({ lines, testId }: { lines: readonly HelpLine[] | undefined; testId?: string }) {
+  if (!lines || lines.length === 0) return null;
+  return (
+    <div data-testid={testId}>
+      {lines.map((line, index) => <HelpLineView key={`${line.displayId}-${index}`} line={line} />)}
+    </div>
   );
 }

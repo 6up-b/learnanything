@@ -49,6 +49,8 @@ CLAIM_TASK = "reveal_verdict"
 LEASE_SECONDS = 900
 #: The status of a display whose input was never recorded.
 NO_INPUT = "no_input"
+#: Feedback's status for a display whose input was recorded and that has no verdict yet (never stored as a verdict).
+PENDING = "pending"
 
 
 class SpendDeferred(Exception):
@@ -311,12 +313,40 @@ def sweep(vault: Any, repository: Any, *, envelope: Any, client_factory: Callabl
     return stored
 
 
+def _unjudged_between(connection: Any, *, practice_item_id: str, since: str | None,
+                      until: str) -> list[dict[str, Any]]:
+    """The displays of the item shown in ``(since, until]`` whose judgment input was recorded and that have no verdict
+    yet, with the instant each was shown (as :func:`open_displays` places it) and its recorded input. A display with no
+    recorded input (shown before the tag) is never judged on less, so it is not pending: the count decides it."""
+
+    shown_at = ("COALESCE((SELECT MIN(r.created_at) FROM reveal_events r WHERE r.question_event_id = i.display_id "
+                "AND r.practice_item_id = i.practice_item_id AND r.source_kind = 'tutor_answer'), "
+                "q.answered_at, q.created_at)")
+    window = " AND shown_at > ?" if since is not None else ""
+    rows = connection.execute(
+        f"SELECT * FROM (SELECT i.display_id, i.input_json, {shown_at} AS shown_at FROM {store.INPUTS} i "
+        "JOIN question_events q ON q.id = i.display_id WHERE i.display_kind = ? AND i.practice_item_id = ? "
+        f"AND NOT EXISTS (SELECT 1 FROM {store.TABLE} v WHERE v.display_kind = i.display_kind "
+        "AND v.display_id = i.display_id AND v.practice_item_id = i.practice_item_id)) "
+        f"WHERE shown_at <= ?{window} ORDER BY shown_at, display_id",
+        [DISPLAY_KIND, practice_item_id, until, *([since] if since is not None else [])]).fetchall()
+    return [{"display_id": str(row[0]), "input": json.loads(row[1]), "displayed_at": str(row[2])} for row in rows]
+
+
+def _shown_length(recorded: dict[str, Any] | None) -> int | None:
+    """The length of what the display showed, as its judgment read it (a quote from 0 to it is the whole reply)."""
+
+    return len(str(recorded.get("shown") or "")) if recorded is not None else None
+
+
 def help_reveals(repository: Any, attempt: dict[str, Any]) -> list[dict[str, Any]]:
-    """The verdicts on the tutor replies shown in an attempt's window (after the item's previous attempt, up to the
-    attempt), for its feedback: each display's status, whether it gave the answer away, and per criterion its judgment
-    with the quote that proves it. ``in_force_at_submit``: the submission knew the verdict (its sequence at or below
-    the attempt's watermark); ``arrived_after_submit``: it came later and changed nothing about how this answer was
-    counted."""
+    """What each tutor reply shown in an attempt's window (after the item's previous attempt, up to the attempt) was
+    judged to show, for its feedback, oldest first: each display's status, whether it gave the answer away, and per
+    criterion its judgment with the quote that proves it. ``in_force_at_submit``: the submission knew the verdict (its
+    sequence at or below the attempt's watermark); ``arrived_after_submit``: it came later and changed nothing about how
+    this answer was counted. A display whose input was recorded and that has no verdict yet is listed as ``pending``
+    (the count decided for it). ``key_stated``: its shown text states the key exactly, so its own rows decide whatever
+    the verdict says; ``shown_length``: the length of the shown text the quotes' offsets index (None: none recorded)."""
 
     submitted_at, item_id = str(attempt["created_at"]), str(attempt["practice_item_id"])
     earlier = [row for row in repository.list_recent_attempts_by_practice_item(item_id, limit=5, until=submitted_at)
@@ -325,10 +355,15 @@ def help_reveals(repository: Any, attempt: dict[str, Any]) -> list[dict[str, Any
     with repository.connection() as connection:
         rows = store.verdicts_between(connection, practice_item_id=item_id, since=since, until=submitted_at)
         watermark = store.watermark_of(connection, "attempt", str(attempt["id"])) or 0
+        recorded = {str(row["display_id"]): store.input_for(connection, display_kind=DISPLAY_KIND,
+                                                             display_id=str(row["display_id"]),
+                                                             practice_item_id=item_id) for row in rows}
+        pending = _unjudged_between(connection, practice_item_id=item_id, since=since, until=submitted_at)
     shown = []
     for row in rows:
         ok = row["status"] == RJ.OK
         known = int(row["seq"]) <= watermark
+        found = recorded.get(str(row["display_id"]))
         shown.append({
             "display_id": row["display_id"], "displayed_at": row["displayed_at"], "status": row["status"],
             "gave_away_answer": bool(row["gave_away_answer"]) if ok else None,
@@ -336,8 +371,16 @@ def help_reveals(repository: Any, attempt: dict[str, Any]) -> list[dict[str, Any
                           if key in entry} for entry in store.decoded_criteria(row)] if ok else [],
             "in_force_at_submit": ok and known,
             "arrived_after_submit": not known,
+            "key_stated": bool(row["key_stated"]),
+            "shown_length": _shown_length(found["input"] if found is not None else None),
         })
-    return shown
+    for display in pending:
+        shown.append({
+            "display_id": display["display_id"], "displayed_at": display["displayed_at"], "status": PENDING,
+            "gave_away_answer": None, "criteria": [], "in_force_at_submit": False, "arrived_after_submit": False,
+            "key_stated": bool(display["input"].get("key_stated")), "shown_length": _shown_length(display["input"]),
+        })
+    return sorted(shown, key=lambda entry: (str(entry["displayed_at"]), str(entry["display_id"])))
 
 
 __all__ = [
@@ -345,6 +388,7 @@ __all__ = [
     "DISPLAY_KIND",
     "LEASE_SECONDS",
     "NO_INPUT",
+    "PENDING",
     "SpendDeferred",
     "help_reveals",
     "judge_display",

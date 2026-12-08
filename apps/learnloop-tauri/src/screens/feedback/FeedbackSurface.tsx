@@ -29,6 +29,8 @@ import type { DiagnosisCardState } from "../../components/DiagnosisCard";
 import { ItemPresentation } from "../../components/ItemPresentation";
 import { DetailsToggle, PrimaryAction, QuietAction, VoicePanel, quietLine, quietLink } from "../../components/PlainParts";
 import { useAnswerExposure, type ExposureStatus } from "./answerExposure";
+import { HelpLines } from "./HelpReveals";
+import { helpCountLines, helpRevealView } from "../../app/helpReveals";
 import { COLOR } from "../../components/term";
 import { Waiting } from "../../components/Waiting";
 import { WAITING_COPY } from "../../copy/waiting";
@@ -185,12 +187,8 @@ export function AnswerWaiting({ status, onShow }: { status: ExposureStatus; onSh
 
 /** The quiet honesty lines that qualify the grade, in a few plain words. */
 function honestyLines(f: FeedbackBundle): string[] {
-  const lines: string[] = [];
-  if (f.autoPrimed) {
-    lines.push("Counted as practice with help: the tutor had already shown part of this answer.");
-  } else if (f.primed) {
-    lines.push("◌ Practice with help.");
-  }
+  // Practice with help, by a check of the tutor's help or by the word count, and what a late check means.
+  const lines: string[] = helpCountLines(f);
   const check = f.coldCheckResult;
   if (check) {
     const when = fmtDay(check.instructedAt);
@@ -268,6 +266,9 @@ export function FeedbackSurface({
   const currentAnswer = currentAnswerForUnrecorded(f, item);
   const shownAnswer = fullAnswer || currentAnswer;
   const criteria = answeredCriterionRows(f);
+  const criteriaShown = !held && !unrecorded && criteria.length > 0;
+  // What tutor help showed, under the criterion it covered (UX audit P6); the rest in lines below the criteria.
+  const help = helpRevealView(f, criteriaShown ? criteria.map((row) => row.criterionId) : []);
   const learnerAnswer = (f.learnerAnswerMd ?? "").trim();
   // The answer shown (the graded one, or the current one labelled as such) is
   // an exposure: it is on screen only while a committed row covers it.
@@ -417,7 +418,7 @@ export function FeedbackSurface({
 
       {/* The criteria as plain ✓ / ✗ lines; a criterion the answer's route
           never exercised is a quiet "·" line. */}
-      {!held && !unrecorded && criteria.length > 0 ? (
+      {criteriaShown ? (
         <div style={{ marginTop: 14, display: "grid", gap: 4, fontSize: 13 }}>
           {criteria.map((row) => {
             const assessed = criterionAssessed(row);
@@ -426,15 +427,24 @@ export function FeedbackSurface({
             const mark = !assessed ? "·" : full ? "✓" : some ? "◐" : "✗";
             const color = !assessed ? COLOR.textFaint : full ? COLOR.green : some ? COLOR.amber : COLOR.red;
             return (
-              <div key={row.criterionId} data-criterion={row.criterionId} style={{ display: "flex", gap: 10 }}>
-                <span aria-hidden="true" style={{ color, width: 14, textAlign: "center" }}>{mark}</span>
-                <span style={{ color: assessed ? COLOR.text : COLOR.textDim }}>
-                  {row.criterionDescription}
-                  {!assessed ? <span style={{ color: COLOR.textFaint }}> · not judged</span> : null}
-                </span>
+              <div key={row.criterionId} data-criterion={row.criterionId}>
+                <div style={{ display: "flex", gap: 10 }}>
+                  <span aria-hidden="true" style={{ color, width: 14, textAlign: "center" }}>{mark}</span>
+                  <span style={{ color: assessed ? COLOR.text : COLOR.textDim }}>
+                    {row.criterionDescription}
+                    {!assessed ? <span style={{ color: COLOR.textFaint }}> · not judged</span> : null}
+                  </span>
+                </div>
+                <HelpLines lines={help.byCriterion[row.criterionId]} indent={24} />
               </div>
             );
           })}
+        </div>
+      ) : null}
+
+      {help.replyLines.length > 0 ? (
+        <div style={{ marginTop: 10 }}>
+          <HelpLines lines={help.replyLines} testId="help-reply-lines" />
         </div>
       ) : null}
 
