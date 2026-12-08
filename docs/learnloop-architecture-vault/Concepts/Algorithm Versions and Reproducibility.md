@@ -4,9 +4,9 @@ aliases:
   - Algorithm Versioning
   - Reproducibility
 status: active
-doc_version: 1.0.0
+doc_version: 1.1.0
 implementation_version: mvp-0.68
-last_reviewed: 2026-11-23
+last_reviewed: 2026-12-07
 source_commit: 86f29b0d390ed2ecdbb0347d98ccb1175ac52728
 source_commit_timestamp: "2026-11-23T23:12:28-05:00"
 source_paths:
@@ -28,7 +28,7 @@ Algorithm versions identify persisted meaning, not package releases.
 
 ## Current vocabulary
 
-New vaults start at the last entry in `SUCCESSOR_CHAIN`, currently `mvp-0.68`. The floor is `mvp-0.58`. The [[Reference/Modules/learnloop/algorithm_versions|algorithm version module]] owns both constants and the successor predicates. Each successor adds its change to the predecessor. Additions to the chain propagate through `successors_from`.
+New vaults start at the last entry in `SUCCESSOR_CHAIN`, currently `mvp-0.87`. The floor is `mvp-0.84`. The [[Reference/Modules/learnloop/algorithm_versions|algorithm version module]] owns both constants and the successor predicates. Each successor adds its change to the predecessor. Additions to the chain propagate through `successors_from`.
 
 The following rows describe historical changes as they shipped. Switches mentioned in an old row may have been retired. Use [[Configuration Field Catalog]] and [[Reference/Modules/learnloop/config/kill_switches|the current switch registry]] for active settings.
 
@@ -70,13 +70,13 @@ The D close rebuild fix and the three landed replay captures are described in [[
 
 ## The oldest supported tag
 
-The supported floor is `mvp-0.58`. Vault openers require an explicit `algorithm_version` and refuse a tag below the floor. The same floor applies to upgrades and forced shadow candidates. A backup below it is upgraded with the code at `pre-floor`. Follow [[ADR-019 The oldest supported tag]] for those steps and the test-only allowance.
+The supported floor is `mvp-0.84` (the second floor, 2026-12-07; it was `mvp-0.58` from 2026-11-12). Vault openers require an explicit `algorithm_version` and refuse a tag below the floor. The same floor applies to upgrades and forced shadow candidates. A backup below it is upgraded with the code of each floor's git tag: `pre-floor-mvp-0.84` from `mvp-0.58`, and `pre-floor` first for a vault older than that. Follow [[ADR-019 The oldest supported tag]] for those steps and the test-only allowance.
 
 The floor removed predecessor paths whose tag check was constant. New grades are learner-blind, and canonical state is used throughout the supported range. History written with earlier row shapes remains readable. Retired settings, including the diagnosis split, old intent and follow-up gates, and the bounded-ledger switch, no longer select a runtime branch. [[Reference/Modules/learnloop/config/retired|The retired-fields registry]] preserves their compatibility and identity rules. `mastery.claim_fixes_enabled` remains in the live schema.
 
 ## The upgrade table
 
-[[Reference/Modules/learnloop/ops/upgrades|The upgrade module]] holds one activation per successor after the floor. An activation can refresh the projection registry, rebuild the vault, or capture a predecessor's inputs and then rebuild. The application-order, lifecycle and mastery-seed activations each do the last of these. The workflow is [[Rebuild and Shadow Compare]].
+[[Reference/Modules/learnloop/ops/upgrades|The upgrade module]] holds one activation per successor after the floor. An activation can refresh the projection registry, rebuild the vault, or capture a predecessor's inputs and then rebuild. Since the second floor the table holds three rows: a whole-vault rebuild (`mvp-0.85`) and two projection activations (`mvp-0.86`, `mvp-0.87`). The activations that captured a predecessor's inputs (application order, lifecycle inputs, mastery seeds, frozen grade curves, revised probe beliefs, the input captures) served only rows below it; tests that still exercise them put the old rows back (`tests/below_floor_upgrades.py`) until the floor's later steps remove them. The workflow is [[Rebuild and Shadow Compare]].
 
 The command walks the links to the head, or to the requested `--to` target. Each link runs under the vault mutation lock, freezes the predecessor manifest, performs the activation and refreshes the registry. It writes a recovery journal before atomically publishing the config tag. The activation receipt lets the next writable opener complete an interrupted publication. A failure before commit restores the predecessor's tag. The upgrade tests exercise each link and the recovery boundaries.
 

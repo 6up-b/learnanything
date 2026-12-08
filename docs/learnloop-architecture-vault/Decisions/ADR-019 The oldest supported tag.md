@@ -5,12 +5,12 @@ aliases:
   - The floor
   - OLDEST_SUPPORTED
 status: active
-doc_version: 1.1.0
-implementation_version: mvp-0.68
+doc_version: 1.2.0
+implementation_version: mvp-0.87
 decision_date: 2026-11-12
 decision_status: accepted
 amends: ADR-012 Freeze the compatibility substrate
-last_reviewed: 2026-11-23
+last_reviewed: 2026-12-07
 source_commit: 86f29b0d390ed2ecdbb0347d98ccb1175ac52728
 source_commit_timestamp: "2026-11-23T23:12:28-05:00"
 source_paths:
@@ -30,6 +30,8 @@ source_paths:
   - tests/helpers.py
   - docs/reviews/refactor-d1.md
   - docs/reviews/refactor-d3.md
+  - docs/reviews/refactor-floor-2-design.md
+  - tests/below_floor_upgrades.py
 tags:
   - learnloop/decision
   - learnloop/algorithm
@@ -44,14 +46,14 @@ Every algorithm successor since `mvp-0.9` kept its predecessor's code reachable:
 
 ## Decision
 
-One constant, `algorithm_versions.OLDEST_SUPPORTED`, names the oldest tag a vault is opened at (the floor). It is `mvp-0.58`, the chain's head when it landed; the owner upgraded all three live vaults to it on 2026-11-12. Moving it is that one line.
+One constant, `algorithm_versions.OLDEST_SUPPORTED`, names the oldest tag a vault is opened at (the floor). It was `mvp-0.58`, the chain's head when it landed; the owner upgraded all three live vaults to it on 2026-11-12. Since the second floor (below) it is `mvp-0.84`. Moving it is that one line, one hop in the route and the table's rows at or below it.
 
 - **A vault below the floor is refused at open** with `learnloop.version_floor.BelowOldestSupported`, which names the vault's tag, the floor and the commands that bring the vault there. Every door checks: `load_vault` (every CLI command, the desktop sidecar, the TUI, scripts, and the MCP server's and phone host's per-request loads), `learnloop doctor` before `--fix-state` writes anything, the MCP server's and phone host's attach (as their own `SchemaMismatch`, exit 78, so a supervisor does not restart them in a loop), and the desktop's `initialize` (error code `vault_below_oldest_supported`).
 - **A vault whose `learnloop.toml` names no `algorithm_version` is refused the same way.** `learnloop init` always writes the key and the upgrade only rewrites it in place, so only a vault from before the key lacks it; the field's default exists for configs built in code and never stands for a vault's tag.
 - **A journal of an unfinished upgrade from below the floor is refused the same way**: completing it runs that link's upgrade code, which is old-vault code.
 - **A shadow rebuild cannot be forced below the floor** (`--set algorithms.algorithm_version=...` below it is refused).
 - **A tag this code does not know is refused the same way** (refactor D6, ledger D-31): a vault, or a journal, naming a tag outside `SUCCESSOR_CHAIN` that is not below the floor (a newer checkout's, or another shape) raises `version_floor.UnknownAlgorithmVersion`, a `BelowOldestSupported` with no upgrade route whose message says a newer LearnLoop wrote the vault, at every door above (the desktop's error code stays `vault_below_oldest_supported`; its message says the rest). A shadow rebuild cannot be forced to such a tag either.
-- **Nothing on this code opens a vault below the floor, `learnloop upgrade` included** (amended by refactor D3: the upgrade chain has left the code). The refusal names the route through the code tagged `pre-floor` (below): `git worktree add ../learnloop-pre-floor pre-floor`, then `uv run --directory ../learnloop-pre-floor learnloop upgrade --vault <path>` (preceded by its `--to mvp-0.7`, `--to mvp-0.8` and `--to mvp-0.9` for a vault older than the chain), then open the vault here. `version_floor.upgrade_commands` is the one place that names the route.
+- **Nothing on this code opens a vault below the floor, `learnloop upgrade` included** (amended by refactor D3: the upgrade chain has left the code). The refusal names the route through the code of each floor's git tag (`version_floor.FLOOR_ROUTE`, oldest first; below): for a vault at `mvp-0.58` or later, `git worktree add ../learnloop-pre-floor-mvp-0.84 pre-floor-mvp-0.84`, then `uv run --directory ../learnloop-pre-floor-mvp-0.84 learnloop upgrade --vault <path>`; for an older one, first `git worktree add ../learnloop-pre-floor pre-floor` and `uv run --directory ../learnloop-pre-floor learnloop upgrade --vault <path>` (preceded by its `--to mvp-0.7`, `--to mvp-0.8` and `--to mvp-0.9` for a vault older than the chain); then open the vault here. `version_floor.upgrade_commands` is the one place that names the route.
 
 ## The upgrade table (refactor D3)
 
@@ -61,15 +63,16 @@ When the floor rises, the rows at or below it go with the gates and kill switche
 
 ## Restoring a backup below the floor
 
-A vault below the floor is upgraded by the code that still has every link: the annotated git tag `pre-floor`, the last commit before the chain left.
+A vault below the floor is upgraded by the code that still has the links it needs, one annotated git tag per floor: `pre-floor`, the last commit before the chain left (it upgrades any vault to `mvp-0.59`), and `pre-floor-mvp-0.84`, the last commit whose table ran from `mvp-0.58` (it upgrades a vault at `mvp-0.58` or later to its own head, past the second floor).
 
 1. Restore the backup to its own folder (never over a live vault).
-2. Check out `pre-floor` in a separate worktree (`git worktree add ../learnloop-pre-floor pre-floor`), `uv sync` there, and run `uv run learnloop upgrade --vault <restored vault>` from it (with the `--to` steps the refusal names for a vault older than `mvp-0.9`).
-3. Open the upgraded vault with the current code. It is at `pre-floor`'s latest tag, at or past the floor; `learnloop doctor` and `learnloop rebuild --shadow --json` check it, and `learnloop upgrade` takes it on from there if the current code has later rows.
+2. For a vault below `mvp-0.58`: check out `pre-floor` in a separate worktree (`git worktree add ../learnloop-pre-floor pre-floor`), `uv sync` there, and run `uv run learnloop upgrade --vault <restored vault>` from it (with the `--to` steps the refusal names for a vault older than `mvp-0.9`).
+3. Then, for every vault below the floor: the same with `pre-floor-mvp-0.84` (`git worktree add ../learnloop-pre-floor-mvp-0.84 pre-floor-mvp-0.84`, `uv run --directory ../learnloop-pre-floor-mvp-0.84 learnloop upgrade --vault <restored vault>`).
+4. Open the upgraded vault with the current code. It is at `pre-floor-mvp-0.84`'s latest tag, at or past the floor; `learnloop doctor` and `learnloop rebuild --shadow --json` check it, and `learnloop upgrade` takes it on from there if the current code has later rows.
 
-The refusal at every door prints steps 2's commands for the vault's own path (`version_floor.upgrade_commands`).
+The refusal at every door prints these commands for the vault's own path (`version_floor.upgrade_commands`). A clone fetched without tags cannot follow the route; `git fetch --tags` brings them.
 
-**What `pre-floor` can and cannot do.** At that tag only `learnloop upgrade` opens a vault below the floor (its `version_floor.upgrading` allowance); every other command there refuses it, as here. So a link whose upgrade refuses until another command has run cannot be completed by running that command. Read from the tagged code, one link does that: `mvp-0.12`'s same-cause guard. With `recurrence.require_guard = true` and the guard not passed for the configured judge, that upgrade refuses and asks for `learnloop recurrence guard` (`--from-run` for the citation path), which is refused below the floor at `pre-floor` and on this code. The only route is the tag's documented switch: set `recurrence.require_guard = false` under `[recurrence]` (the default since 2026-10-12), and the upgrade reports the guard's status as notes and proceeds. A vault that must keep the guard required cannot be upgraded through `pre-floor`; the guard's verdicts can be recorded once it is at the floor. The refusal names this for a vault below `mvp-0.12` whose config requires the guard. No other link's refusal asks for a command: `mvp-0.7`'s readiness problems are vault files to edit (unregistered evidence facets, incomplete facet contracts), and the same-cause judge's model is a config setting (`ai.routing.same_cause_judge`), consulted only while the guard is required.
+**What a route tag can and cannot do.** At either tag only `learnloop upgrade` opens a vault below that tag's own floor. At `pre-floor` only `learnloop upgrade` opens a vault below the floor (its `version_floor.upgrading` allowance); every other command there refuses it, as here. So a link whose upgrade refuses until another command has run cannot be completed by running that command. Read from the tagged code, one link does that: `mvp-0.12`'s same-cause guard. With `recurrence.require_guard = true` and the guard not passed for the configured judge, that upgrade refuses and asks for `learnloop recurrence guard` (`--from-run` for the citation path), which is refused below the floor at `pre-floor` and on this code. The only route is the tag's documented switch: set `recurrence.require_guard = false` under `[recurrence]` (the default since 2026-10-12), and the upgrade reports the guard's status as notes and proceeds. A vault that must keep the guard required cannot be upgraded through `pre-floor`; the guard's verdicts can be recorded once it is at the floor. The refusal names this for a vault below `mvp-0.12` whose config requires the guard. No other link's refusal asks for a command: `mvp-0.7`'s readiness problems are vault files to edit (unregistered evidence facets, incomplete facet contracts), and the same-cause judge's model is a config setting (`ai.routing.same_cause_judge`), consulted only while the guard is required.
 
 ## The floor follows the vaults
 
@@ -78,6 +81,15 @@ A standing rule (owner-approved, refactor strategy v3 §2.18 L7): when the owner
 A removed switch's field goes into `config/retired.py`'s `RETIRED_FIELDS`, so a vault whose `learnloop.toml` still sets it loads (the key is read by nothing) and every identity that dumped its section keeps its bytes. The kept-because list (`tests/test_kill_switches.py`'s `KEPT_BECAUSE_AT_OR_BELOW_THE_FLOOR`) names each tagged switch at or below the floor that is still in the schema, with the reason it stays; a switch at or below the floor that is in the schema and not on the list fails the test, and a removal deletes the field, its row in `config/kill_switches.py` and its line on the list together. Refactor D7's first batch began the removals at the floor `mvp-0.58` (`docs/reviews/refactor-d7a.md`): the list went from 94 switches to 87, to 85 with its second part, to 84 with its third (`eligibility.enabled`), and to 82 with its fourth (`diagnosis.split_enabled` and `diagnosis.shadow`: every vault grades new answers blind; jointly graded history is read by its missing blind record, and tests that need it build it with `tests/joint_grading_helpers.py`). D7's third batch (Today: the plan, the router frame, reading paths, intent, capture; `docs/reviews/refactor-d7e.md`) took it to 75 with its first part: `adaptive_difficulty.generation_contract`, `router.probe_tie_admission`, `intent.enabled`, `intent.recall_targets_enabled`, `followups.enabled`, `reading_paths.plan_uses_path` and `curriculum.plan_uses_path`; and to 71 with its second: `router.lesson_suggestions.enabled` and `.in_objective`, `teacher.probes` and `data_capture.serving` (the one replay-read switch of the batch: every vault's router outcomes are derived as `router_outcomes_v3`, as they were with it on). The section that refuses unknown keys (`[router.lesson_suggestions]`) still refuses them; its retired keys are taken out before validation, so a vault that sets them loads. Where a switch's off branch was also a kept feature switch's (the Guide's paths, the curriculum, AD's master switch), that switch now reaches it, and a test of that branch goes through it. A test vault put at an older tag (`tests/successor_switches.py`) no longer turns off a successor whose switch is gone.
 
 The bounded-ledger switch subsequently left the list. Every replay reads up to the replayed attempt’s position. The claim-fixes switch stays because retiring it changes the pinned C1/C2 shape of `MasteryConfig`. See [the replay comparisons and pin check](../../reviews/refactor-d7f.md).
+
+## The second floor (2026-12-07)
+
+The owner moved the floor past `mvp-0.71` on 2026-12-07 ("move the floor up"); it is `mvp-0.84`, the lowest tag at which every tag-gated reader of the retired difficulty label is unreachable ([the design](../../reviews/refactor-floor-2-design.md)). The move waits for the owner's `scripts/vault_report.py`, whose default `--floor` is this constant, to show every live vault at or past it, each upgraded with the code before the move.
+
+- **The route gains a hop.** `version_floor.FLOOR_ROUTE` lists `(None, "pre-floor")` and `("mvp-0.58", "pre-floor-mvp-0.84")`; a vault takes every hop from the last one that opens its tag. The orchestrator places the annotated tag `pre-floor-mvp-0.84` on the floor move's first parent and pushes it with the landing. `pre-floor` is never moved or renamed: the code at the new tag names it.
+- **The table loses its rows at or below `mvp-0.84`** (26 rows, `mvp-0.59` to `mvp-0.84`), keeping `mvp-0.85` (a whole-vault rebuild), `mvp-0.86` and `mvp-0.87` (projections). The activations only those rows used stay in `ops/upgrades` until the floor's step that removes them; tests that still exercise a removed row put the rows back for themselves (`tests/below_floor_upgrades.py`, like `allow_below_floor` a test-only allowance).
+- **Switches.** `facet_diagnostic.canonical_belief_fixes` and `probe.episode.robust_gate_fixes` (`mvp-0.59`) are on the kept-because list until they are retired with their gates; `mastery.irt.difficulty_from_prior` (untagged) goes with the label's code by the owner's decision.
+- **Gates.** The floor move removes no gate; the gates at or below `mvp-0.84` go in the steps that follow it, each with its predecessor tests.
 
 ## Consequences
 
