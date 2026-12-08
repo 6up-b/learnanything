@@ -6,16 +6,16 @@ version: "2.0.0"
 generated: true
 generators:
   module_generate.py:
-    source_commit: "3a76fd395f6ec2ddf0096f2aad4b219862d9524c"
-    source_commit_timestamp: "2026-12-07T20:41:43-05:00"
+    source_commit: "efc8c9cdda58d8f0ed930a748bd9b621b3f3d362"
+    source_commit_timestamp: "2026-12-07T21:45:10-05:00"
     uncommitted_inputs: []
   desktop_generate.py:
-    source_commit: "3a76fd395f6ec2ddf0096f2aad4b219862d9524c"
-    source_commit_timestamp: "2026-12-07T20:41:43-05:00"
+    source_commit: "efc8c9cdda58d8f0ed930a748bd9b621b3f3d362"
+    source_commit_timestamp: "2026-12-07T21:45:10-05:00"
     uncommitted_inputs: []
   db_generate_reference.py:
-    source_commit: "3a76fd395f6ec2ddf0096f2aad4b219862d9524c"
-    source_commit_timestamp: "2026-12-07T20:41:43-05:00"
+    source_commit: "efc8c9cdda58d8f0ed930a748bd9b621b3f3d362"
+    source_commit_timestamp: "2026-12-07T21:45:10-05:00"
     uncommitted_inputs: []
 source_paths:
   - "src"
@@ -36,9 +36,9 @@ Each generator records here the commit its notes were generated from, instead of
 
 | Generator | Writes | Source commit | Commit timestamp | Inputs since that commit |
 |---|---|---|---|---|
-| `_scripts/module_generate.py` | Reference/Modules/ (module notes, package maps, Module Catalog) | `3a76fd395f6ec2ddf0096f2aad4b219862d9524c` | `2026-12-07T20:41:43-05:00` | none |
-| `_scripts/desktop_generate.py` | Reference/Desktop/ (TypeScript and Rust notes, area maps, Desktop Module Catalog) | `3a76fd395f6ec2ddf0096f2aad4b219862d9524c` | `2026-12-07T20:41:43-05:00` | none |
-| `_scripts/db_generate_reference.py` | Reference/Database/Tables/, Reference/Configuration/Fields/, Database Catalog, Configuration Field Catalog | `3a76fd395f6ec2ddf0096f2aad4b219862d9524c` | `2026-12-07T20:41:43-05:00` | none |
+| `_scripts/module_generate.py` | Reference/Modules/ (module notes, package maps, Module Catalog) | `efc8c9cdda58d8f0ed930a748bd9b621b3f3d362` | `2026-12-07T21:45:10-05:00` | none |
+| `_scripts/desktop_generate.py` | Reference/Desktop/ (TypeScript and Rust notes, area maps, Desktop Module Catalog) | `efc8c9cdda58d8f0ed930a748bd9b621b3f3d362` | `2026-12-07T21:45:10-05:00` | none |
+| `_scripts/db_generate_reference.py` | Reference/Database/Tables/, Reference/Configuration/Fields/, Database Catalog, Configuration Field Catalog | `efc8c9cdda58d8f0ed930a748bd9b621b3f3d362` | `2026-12-07T21:45:10-05:00` | none |
 
 `_scripts/generate_all.py` runs all three. A regeneration on a clean tree changes nothing; one after a source change touches only the notes whose facts changed, plus a generator's row here when its recorded commit moves.
 
