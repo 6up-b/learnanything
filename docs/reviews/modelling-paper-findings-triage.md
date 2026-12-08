@@ -37,12 +37,12 @@ are not measurements of any vault.
 | 14 | `any_of` modality: certification filters, projection does not | DEFECT | `test_modelling_findings_exam_readiness.py::test_14_...` | yes | open (decision successor) |
 | 15 | `misconception_posterior` reads held grades | DEFECT | `test_modelling_findings_evidence.py::test_15_...` | yes | open (evidence successor) |
 | 16 | `tutor_qa` token list/set and measurability mismatches | DEFECT | `test_modelling_findings_reveal_screen.py` (3) | yes | open (evidence successor) |
-| 17 | Adjudicated `shared_certainty_lcb` above the posterior's certainty; "Floor" comment | DEFECT + DOC | `test_modelling_findings_evidence.py::test_17_...` | yes | comment fixed on branch (landing 1); LCB open |
+| 17 | Adjudicated `shared_certainty_lcb` above the posterior's certainty; "Floor" comment | DEFECT + DOC | `test_modelling_findings_evidence.py::test_17_...` | no (write-time invariant; the review showed no mass moves) | comment fixed on branch (landing 1); the LCB as a write-time invariant in the untagged follow-up |
 | 18 | Schedule-refusal receipts carry v4 | DEFECT (label) | `test_modelling_findings_evidence.py::test_18_...` | no | fixed on branch (landing 1) |
 | 19 | Surprise uses the undrifted prior variance | DEFECT | `test_modelling_findings_evidence.py::test_19_...` | yes | open (evidence successor) |
 | 20 | Unseen prefetch sources get no `β_src` uncertainty | DEFECT | `test_modelling_findings_prefetch.py` | yes | open (decision successor) |
 | 21 | `diagnosis.hybrid_keep` is dead | DEAD | none | no | moved out of landing 1 (needs a golden move) |
-| 22 | Labels and comments (five parts) | DOC; (b) existing ledger row ADM1-1; (d) unrecorded inconsistency | `test_modelling_findings_probe_admission.py` for (d) | (d) owner question 9 | (a), (c), (e) comments fixed on branch (landing 1); (e)'s dead code and (d) open |
+| 22 | Labels and comments (five parts) | DOC; (b) existing ledger row ADM1-1; (d) unrecorded inconsistency | `test_modelling_findings_probe_admission.py` for (d) | (d) owner question 9 | (a), (c), (e) comments fixed on branch (landing 1); (c)'s filter in the untagged follow-up; (e)'s dead code open; (d) returns to the owner (threshold on composed rows) |
 
 "Tag needed" follows `docs/algorithm-change-playbook.md` (head `mvp-0.87`; no number is taken here).
 
@@ -249,7 +249,11 @@ the learner met the topics. Reached only with `learned_coupling` on and an LO wi
 symmetrizing (an LO many others name).
 
 **Fix.** Truncate pairs, not per LO: keep a pair when it is in both sides' top three (or in either's), so the kept
-set is symmetric; record the rule in §5.10.
+set is symmetric; record the rule in §5.10. *(Corrected 2026-12-08 after the plan review: "either's" would break the
+three-partner cap; the fix is a greedy symmetric b-matching, pairs by strength then id, kept while both ends have fewer
+than `MAX_COUPLED`. Lazy regression also stays order dependent for a facet with several coupled partners (measured
+0.75 against 0.53), so this removes only the asymmetry's share; §5.10 records it. If coupling is on anywhere, the tag
+is the evidence successor's rebuild: AD's tables are DERIVED.)*
 
 **Needs.** As 7 (owner question 2). No migration, no pin.
 
@@ -477,13 +481,18 @@ so `certainty_value < c(posterior)` and the mass is discounted; one that disagre
 class stores LCB 0.495 against a posterior certainty of 0.294; the epistemic factor is 1.0 where the bounded trust
 meant less. Certification mass (Demonstrated credit) from disagreeing clarifications is overstated relative to
 agreeing ones. Reached on every learner-clarification adjudication that moves away from the grade's leading class.
+*(Corrected 2026-12-08 after the plan review: wrong. Certification mass is `m·min(c, c_LCB)` because the epistemic
+factor clips at 1, so the disagreeing clarification banks `m·c(post)` = 0.294·m, below the agreeing one's 0.760·m, and a
+cap at `c` changes no computed quantity. What remains is a stored LCB that breaks its own contract.)*
 
 **Fix.** Owner question 5 decides the intended discount; the minimal fix keeps the LCB a lower bound
 (`min(certainty_value, c(posterior))` on write, and the same `min` at read time for stored rows), and rewords the
 comment to "Cap".
 
 **Needs.** Certification mass is derived on replay from stored interpretations, so a read-time cap is a projection
-change: a tag with `Link(tag, whole_vault_rebuild)`. Interpretation rows stay immutable. No migration.
+change: a tag with `Link(tag, whole_vault_rebuild)`. Interpretation rows stay immutable. No migration. *(Corrected
+2026-12-08: the cap moves no mass, so no tag and no rebuild: a write-time invariant for new rows, with C6's
+`certainty_discount`, in the untagged follow-up landing.)*
 
 ## 18. Schedule-refusal coldness receipts carry v4 at `mvp-0.85` and later
 
@@ -623,12 +632,12 @@ placeholder, a design question rather than a defect, and is left to the owner as
 
 | # | Where | Class | Fail-first test | Tag needed | Status |
 |---|---|---|---|---|---|
-| D1 (MP-23) | `adaptive_difficulty/dose_report.offer_effect` | DEFECT | `test_modelling_findings_monitoring.py::test_d1_the_randomized_offer_sequence_covers_a_zero_effect_under_continuous_monitoring` | no (pre-registration amendment, with 8) | open |
-| D2 (MP-24) | `router_objective/weight.posterior` (spec §8.7) | DEFECT in the spec (the code follows it) | `test_modelling_findings_router.py::test_d2_with_no_effect_two_bins_rarely_push_w_to_a_bound` | yes (+ spec amendment) | open (owner question 11) |
+| D1 (MP-23) | `adaptive_difficulty/dose_report.offer_effect` | DEFECT | `test_modelling_findings_monitoring.py::test_d1_the_randomized_offer_sequence_covers_a_zero_effect_under_continuous_monitoring` | no (pre-registration amendment, with 8) | open (monitoring landing: predictable range in a betting sequence) |
+| D2 (MP-24) | `router_objective/weight.posterior` (spec §8.7) | DEFECT in the spec (the code follows it) | `test_modelling_findings_router.py::test_d2_with_no_effect_two_bins_rarely_push_w_to_a_bound` | yes (+ spec amendment) | open (decision successor: CR1 floored by the i.i.d. variance, spec amendment) |
 | D3 (MP-25) | `scheduling/review_log.review_log_from_attempts` | DEFECT | `test_modelling_findings_review_log.py::test_d3_the_review_log_applies_no_review_where_the_live_schedule_applied_none` | yes | open |
 | D4 (MP-26) | `scheduling/intent/recall_targets.anchors_from_attempts` | DEFECT | `test_modelling_findings_review_log.py::test_d4_a_variant_request_is_not_the_items_anchor` | yes | open |
-| D5 (MP-27) | `attempts/attempts._try_deterministic_grade` vs `canonical_projection.p0_effective_evidence_mass` | DEFECT (the contract is recorded three times) | `test_modelling_findings_evidence.py::test_d5_a_deterministic_grade_banks_its_whole_attempt_mass` | yes | open (owner question 12) |
-| D6 (MP-28) | `figures/prefetch_model.Model.decide` | DEFECT | `test_modelling_findings_prefetch.py::test_d6_a_decision_logs_a_propensity_its_own_action_could_have` | with 20's model version | open |
+| D5 (MP-27) | `attempts/attempts._try_deterministic_grade` vs `canonical_projection.p0_effective_evidence_mass` | DEFECT (the contract is recorded three times) | `test_modelling_findings_evidence.py::test_d5_a_deterministic_grade_banks_its_whole_attempt_mass` | no for the records; the exemption returns to the owner | open (records corrected in the untagged follow-up; exemption with NEW-5's bar) |
+| D6 (MP-28) | `figures/prefetch_model.Model.decide` | DEFECT | `test_modelling_findings_prefetch.py::test_d6_a_decision_logs_a_propensity_its_own_action_could_have` | with 20's model version | open (decision successor: exact propensity by quadrature) |
 
 ### D1: the dose report's randomized-offer sequence uses ranges set by the drawn arm
 
@@ -649,6 +658,11 @@ Report only; nothing stored.
 
 **Fix.** Pass the predictable range `(−1/p_none, 1/p_v)` on every row (it is then constant, which also fixes ρ for
 this caller). **Needs.** No tag; the AD23 pre-registration amendment of observation 8 (owner question 10).
+*(Corrected 2026-12-08 after the plan review: the range is not constant (two or three feasible variants give 0.9 or 0.8
+on `none`), and with Hoeffding ranges the sequence cannot exclude 0 at n = 200 even for the largest effect (half-width
+1.207). The fix is the predictable range in a pre-registered two-sided betting sequence, measured valid (0.7–2.7% null
+rejections) and with power (60% at a 0.3 effect and n = 1,000, against 0% for Hoeffding), increments ordered by when
+their outcome became known. The live "helps when" lines read the same sequence, so D1 reaches them too.)*
 
 ### D2: the router weight's posterior with two 28-day bins
 
@@ -669,7 +683,8 @@ these numbers):
 |---|---|---|
 | as specified (CR0, Normal, known variance) | 11.15% | 0.25% |
 | the `G/(G−1)` factor alone (CR1, still Normal) | 7.4% | 0.2% |
-| a `t_{G−1}` reference (CR1 variance, Student-t likelihood, prior kept) | 0.0% | 0.0% |
+| a `t_{G−1}` reference (CR1 variance, Student-t likelihood, prior kept), on a fixed grid (see the correction) | 0.0% | 0.0% |
+| the CR1 variance floored by the i.i.d. variance of the mean (taken, 2026-12-08) | 0.0% | 0.0% |
 | a minimum of five bins before the update activates (as specified above it) | 0% (the prior stands) | 0.25% |
 
 The factor halves the collapse but does not fix it; the t reference never pushes `w` to a bound under the null (it is
@@ -681,6 +696,11 @@ in nine at this noise level (4–19% across the spec's expected noise range, per
 in that window is drawn from it. Reached once RO5's randomized checks have produced scores in two bins.
 
 **Fix.** A spec amendment (§8.7) to one of the options; recommendation: the `t_{G−1}` reference with the CR1 variance.
+*(Corrected 2026-12-08 after the plan review: the t reference's 0.0% above came from a fixed grid that cannot see its
+spike; with exact integration it reaches a bound in 0.3–0.6% of null runs, still collapses at two bins near the prior,
+and moved `w` in only 8% of runs under a real effect at two bins. The amendment now taken is the CR1 variance floored by
+the i.i.d. variance of the mean, `max(V_CR1, s²/n)`: 0.0% of null runs at a bound, 84% moved under the same effect at
+two bins, no constant of its own; the options test simulates it in place of the grid t reference.)*
 **Needs.** It changes live router mixes: a tag (`idempotent_projection`), with the spec amendment.
 
 ### D3: the review log chains attempts the live schedule never reviewed
@@ -740,7 +760,9 @@ contract. Fixing it means one correct deterministic pick banks a full unit, whic
 clean cold attempt should certify at all): owner question 12.
 
 **Fix.** Either give deterministic grades a point channel (certainty 1) at interpretation time, or correct the three
-records to say they are discounted like any grade. **Needs.** The first changes certification mass derived in replay:
+records to say they are discounted like any grade. *(2026-12-08, after the plan review: the records are corrected now;
+the point channel waits for the owner's certification bar, since alone it would let one correct, possibly guessed,
+multiple-choice pick certify a cell, and `dont_know` answers share the `deterministic` source.)* **Needs.** The first changes certification mass derived in replay:
 a tag with `whole_vault_rebuild`; the second is DOC only.
 
 ### D6: a built prefetch decision can log propensity 0.0
@@ -758,7 +780,30 @@ Reached near EU 0, on every trigger kind.
 **Fix.** Count the deciding draw (`(k + 1[build]) / 65`), which keeps every decision and only corrects the logged
 value; or decide by the first of the 64 draws (which changes the RNG use and so the decisions).
 **Needs.** With the first fix no decision moves (a logged value of new rows only); bundle it with observation 20's
-`prefetch_decision_v3`.
+`prefetch_decision_v3`. *(Changed 2026-12-08 after the plan review: the propensity is computed exactly by quadrature over
+the pause logit, the opening logit's Normal CDF inside (checked: 0.07209 against 0.07246 ± 0.00058 from 200,000 draws);
+exactly 1 with no measured pause cost; the deciding draw and every decision unchanged. The pooled count would
+attenuate rare builds' IPS weights by up to half.)*
+
+## From the review of this plan (C1 to C8)
+
+The outside review of this plan listed defects near the findings that the triage missed; its adjudication
+(`modelling-findings-plan-adjudication-2026-12-08.md`, section C) confirmed them as below. Ledger rows MP-29 to MP-36,
+open.
+
+| # | Where | Class | Fail-first test | Tag needed | Landing |
+|---|---|---|---|---|---|
+| C1 (MP-29) | `tutor/tutor_qa._normalize` keeps whitespace runs, so `states_key` and the substring case miss a key shown with other punctuation | DEFECT | `test_modelling_findings_reveal_screen.py::test_c1_a_key_shown_with_different_punctuation_is_stated` | yes (with 16) | decision successor |
+| C2 (MP-30) | `adaptive_difficulty/scoring.history_report`: the slopes pool rungs, each drawn presentation counted twice | DEFECT (report) | none (forecast-receipt fixture heavy; a filter) | no | untagged follow-up |
+| C3 (MP-31) | `scheduling/review_log.review_log_from_attempts` restarts the elapsed clock at a variant request | DEFECT | `test_modelling_findings_review_log.py::test_c3_a_variant_request_does_not_restart_the_elapsed_clock` | yes (with D3) | evidence successor |
+| C4 (MP-32) | `goals/goal_certification.required_capabilities_for_facet` ignores modality | DEFECT (display) | `test_modelling_findings_exam_readiness.py::test_c4_a_facilitating_component_requires_no_capability` | rides with 14 | decision successor |
+| C5 (MP-33) | `adaptive_difficulty/state.View.projection` gives two new coupled facets on one item no mutual covariance | DEFECT (coupling on only) | none (needs a coupled multi-facet item) | as 7 and 9 | AD coupling |
+| C6 (MP-34) | `attempts/grade_resolution.append_adjudication` stores the blended certainty as `certainty_discount` | DEFECT (column only) | `test_modelling_findings_evidence.py::test_c6_an_adjudications_certainty_discount_is_its_posteriors_certainty` | no | untagged follow-up |
+| C7 (MP-35) | `adaptive_difficulty/dose_report.label` reads a flat curve as positive | DEFECT (simulation gate only) | `test_modelling_findings_monitoring.py::test_c7_a_flat_curve_never_agrees_in_sign` | no | monitoring |
+| C8 (MP-36) | stop and return readers (`stop_coin`, `objective_inputs`) take no upper time bound | latent (no historical caller today) | none | with 11 | decision successor |
+
+The review's C9 (the admission gate's Stage 3 on authored rows) is part of MP-22d; `first_review` set before
+`applies_review` (part of its C3) is unread and needs no row.
 
 ## Not on the owner's list
 
@@ -768,37 +813,48 @@ observation 1. This triage did not re-open them.
 
 ## Proposed landings
 
-Ordered so that what changes no persisted meaning lands first, and each tagged landing is one successor. The outside
-assessment's D1 to D6 are placed below (updated 2026-12-08): D1 with 8 (the same amendment), D3, D4 and D5 in the
-evidence successor (D3's outcome view and D5's certification mass are re-derived in its rebuild; D4 rides with D3),
-D2 and D6 in the decision successor (D2 after its spec amendment; D6 with 20's model version).
+Revised 2026-12-08 after the outside review of this plan and its adjudication
+(`modelling-findings-plan-adjudication-2026-12-08.md`). Each tagged landing is one successor; what changes no persisted
+meaning lands first; the rebuild tag holds only what replay re-derives.
 
-1. **No persisted meaning: copy, comments, labels, dead config, report readers.** (Built on the branch; 21 and
-   22(e)'s dead code moved out: see "Landing 1" below.) 5, 10 (the why-line and the
-   docstrings), 12 (the overlay key), 13 (exam readiness reads the shared reader), 18 (the receipt label), 21 (retire
-   or wire `hybrid_keep`), 22 (a), (c) and (e), the "Floor" comment of 17, the optional comments of 2 and 3. No tag.
-   Risks: the sidecar serializer snapshot and the CLI output gain the overlay (12); exam readiness numbers change on
-   screen (13), which is the point; retiring `hybrid_keep` must keep the config golden and identity pins steady.
-2. **Monitoring: 8 and D1.** No tag; needs the owner's pre-registration amendment (question 6) and the AD gate simulations
-   re-run under the data-free ρ (their recorded figures stand as reported, as with earlier amendments). Risk: flags
-   that fired near the boundary may stop firing, and the reverse.
-3. **Evidence successor: 15, 16, 17, 19, 1, D3, D4 and D5.** One tag, `whole_vault_rebuild` (15's statuses, 17's projection,
-   19's surprise rows and 1's lesson-weight state are all re-derived in replay). Shadow rebuild on copies first:
-   misconception statuses that flip, certification credit from clarifications, follow-up decisions and the
-   lesson-weight masses. Risks: largest blast radius of the set; 16 changes generated-check screens (new
-   `SCREEN_VERSION`), so it must not land between a check's commitment and its screen without the screen reading its
-   own version; 19 moves learned follow-up thresholds.
-4. **Decision successor: 11, 14, 20, D6 and D2.** One tag, `idempotent_projection` (each changes only new decisions: router
-   stop-branch values and its policy mix, selection's predicted correctness, prefetch draws and their logged
-   propensities). Risks: router and selection golden traces
-   move; 20 needs `prefetch_decision_v3`.
-5. **AD subject view: 7, 9.** Before `learned_coupling` is turned on anywhere; untagged if no vault can have it on,
-   else folded into landing 4's tag (owner question 2). Risk: AD's simulation gate figures with coupling move.
-6. **Probe admission: 22 (d).** Only if the owner wants the gate on composed rows (question 9); then a tag of its own
-   or folded into landing 4.
+1. **No persisted meaning (landing 1, built on the branch).** 5, 10, 12, 13, 18, 17's comment, 22 (a), (c)'s comment
+   and (e)'s comments. Moved out: 21 (to landing 3) and 22(e)'s dead code (left for decisions, see "Landing 1").
+2. **Untagged follow-up: stored values, records and report readers.** 17 as a write-time invariant
+   (`shared_certainty_lcb = min(certainty_value, c(posterior))`) with C6 (`certainty_discount = c(posterior)`): no
+   computed mass moves (the adjudication's Q5), only new rows' stored columns; D5's three records corrected
+   (deterministic grades go through the channel like any grade, until the owner's certification-bar decision);
+   22(c)'s slopes filtered to `HISTORY_SUBJECT` and the first-attempt split, with C2; 22(d)'s Stage 3 on composed rows
+   (argmax-invariant today). Report and records only; no tag.
+3. **Monitoring (untagged, under one AD23 pre-registration amendment).** 8: a fixed ρ-grid mixture, the grid derived
+   from each caller's range bounds and pre-registered with that reason, inverted by bisection; D1: the predictable
+   range `(−1/p_none, 1/p_v)` per row in a pre-registered two-sided betting sequence (the Hoeffding boundary cannot
+   exclude 0 at realistic n), increments ordered by when their outcome became known; C7 with D1. Then re-run the AD
+   gates; G-AD3-9's power under the wider mixture boundary is a precondition (else the betting or empirical-Bernstein
+   form for the log-loss callers too). Changes the AD report's flags and the "helps when" lines; nothing stored.
+4. **Evidence successor (tag A, `whole_vault_rebuild`).** 1, 15, 19 (only the KL's and the IRT-off predictive
+   variance; `posterior_delta["P_before"]` stays undrifted), D3 with C3 (the live gate's rule per observation and the
+   variant request's kept clock), and 21 (retiring `hybrid_keep` rides on the golden line every tag moves); 7 and 9 here
+   too if any vault has `learned_coupling` on (AD's tables are DERIVED). Shadow rebuild on copies first: misconception
+   statuses, lesson-weight masses, surprise rows (with the restored gate diagnostics keeping the old KL, and the
+   miss-cause reference moving), the router outcome view. Risk: the largest blast radius; it is now four derived
+   families instead of eight findings.
+5. **Decision and serving successor (tag B, `idempotent_projection`).** 11 (one per-decision reader with an upper time
+   bound, with C8), 14 with C4 (C4's readers are displays), 16 with C1 (new `SCREEN_VERSION`; must not land between a
+   check's commitment and its screen without the screen reading its own version), 20 with D6 (`prefetch_decision_v3`:
+   the unseen source's prior and the exact propensity by quadrature, the deciding draw unchanged), D2 (the CR1
+   variance floored by the i.i.d. variance of the mean, with the spec §8.7 amendment), D4. Risks: router, selection and
+   prefetch golden traces move; it reads landing 4's corrected surprise and lesson-weight state, so it follows it.
+6. **AD coupling (untagged if coupling is off everywhere; else into landing 4).** 7 (deduplicate and `np.add.at`), 9
+   (greedy symmetric b-matching), C5; record in spec §5.10 that lazy regression stays order dependent beyond one-to-one
+   pairs; re-run the coupled AD gates after landing 3.
 
-Landings 3 and 4 could be one tag if the owner prefers fewer activations; keeping them apart keeps the
-whole-vault rebuild separate from the decision-only changes and lets each be shadowed on its own.
+**Returns to the owner** (each with the safe default in force meanwhile):
+- **D5's exemption, with NEW-5's certification bar.** Exempting option-letter grades alone would let one correct
+  (possibly guessed) multiple-choice pick certify a cell; default: deterministic grades go through the channel like
+  any grade (the records are corrected to say so) until the bar is decided.
+- **22(d)'s separation threshold on composed rows.** The built-in `proof_skeleton` card composes to 0.2267 < 0.25, so
+  the switch would refuse every newly generated proof-skeleton family; default: the separation stage stays on authored
+  rows (as now) and its xfail stays.
 
 ## Landing 1: no persisted meaning (built 2026-12-08, on the branch, not landed)
 
@@ -886,6 +942,57 @@ xfail flipped to a passing test where one existed; no algorithm tag, migration, 
     decided together with NEW-5's bar ("two distinct surface groups" stated explicitly if that is the intent).
 13. **Prefetch propensities (D6).** Count the deciding draw (decisions unchanged) or decide by the first of the 64
     draws? Recommendation: count the deciding draw.
+
+### Answers in force (2026-12-08)
+
+The owner took the recommended answers, after an outside review (owner, 2026-12-08). The review and its adjudication
+(`modelling-findings-plan-adjudication-2026-12-08.md`) changed some of them; each is recorded here with its reason.
+
+1. **Tags.** Changed after the outside review: two tags, but the rebuild tag holds only what replay re-derives (1, 15,
+   19, D3, and 21's golden line; 7 and 9 if coupling is on anywhere); 16 and D4 move to the decision successor and 17
+   to an untagged landing (see "Proposed landings").
+2. **AD coupling.** Changed after the outside review: 9's fix is a greedy symmetric b-matching (the "either side's top
+   three" variant would break the three-partner cap), the spec records that lazy regression stays order dependent
+   beyond one-to-one pairs (measured 0.75 against 0.53), and if any vault has coupling on, 7 and 9 go into the
+   evidence successor's rebuild (AD's tables are DERIVED), not the decision successor. Whether coupling is on anywhere
+   remains a fact for the owner to state; the plan covers both cases.
+3. **Runaway guard.** Recommended answer taken (orchestrator, 2026-12-08); built in landing 1.
+4. **Stop acceptance scope.** Recommended answer taken, owner 2026-12-08, with the review's additions: the shared
+   per-decision reader takes an upper time bound, and the scope is stated (the acceptance Beta counts every stop that
+   names a decision; the κ0 likelihood only traced stops, since it needs each trace's gain).
+5. **Bounded-trust clarifications.** Changed after the outside review: the cap moves no computed mass (certification
+   mass is `m·min(c, c_LCB)`, so a disagreeing clarification already banks `m·c(post)`, 0.294 against an agreeing
+   one's 0.760); the triage's stated consequence was wrong. 17 becomes a write-time invariant with C6, untagged, no
+   rebuild. No new trust-discount rule is introduced; none is asked for.
+6. **Confidence sequence.** Recommended answer taken, owner 2026-12-08, made precise: the grid is derived from each
+   caller's range bounds and pre-registered with that reason, inverted by bisection; the mixture's boundary is 14–19%
+   wider than the oracle ρ, so G-AD3-9's power is checked before the amendment is locked, with a betting or
+   empirical-Bernstein sequence as the fallback.
+7. **Surprise history.** Recommended answer taken, owner 2026-12-08, with the review's limits: only the KL's and the
+   IRT-off predictive variance change (`P_before` stays undrifted, the lesson weight reads it), and the shadow rebuild
+   reports the restored gate diagnostics' old KL and the miss-cause reference.
+8. **History report slopes.** Recommended answer taken, owner 2026-12-08, with the review's addition: the slopes also
+   read only `HISTORY_SUBJECT` (each drawn presentation was counted once per rung; C2, MP-30).
+9. **Probe admission gate.** Changed after the outside review: not switched now. Stage 3 moves to composed rows
+   (argmax-invariant today); the separation stage stays on authored rows because the built-in `proof_skeleton` card
+   composes below the 0.25 threshold; the threshold on composed rows returns to the owner.
+10. **The dose report's sequence.** Changed after the outside review: the predictable range is not constant (two or
+    three feasible variants), and with Hoeffding ranges the sequence cannot exclude 0 at n = 200 even for the largest
+    effect; D1 uses the predictable range in a pre-registered two-sided betting sequence (measured valid, with power),
+    under the same amendment as 8. D1 also reaches the live "helps when" lines, not only `label`.
+11. **The router weight's variance.** Changed after the outside review: the t reference is rejected (with exact
+    integration it still collapses at two bins near the prior, which this triage's grid hid, and moved `w` in 8% of
+    runs against 84% for the floor under a real effect at two bins); D2's amendment is the CR1 variance floored by the
+    i.i.d. variance of the mean (no constant of its own). The review's ν0 = 4 shrinkage and effective-bin gate are not
+    adopted (hand-set constants).
+12. **Deterministic grades.** Changed after the outside review: not exempted now (one correct, possibly guessed,
+    option-letter pick would certify a cell). Safe default taken: the three records are corrected to say deterministic
+    grades go through the channel like any grade; the exemption returns to the owner with NEW-5's certification bar.
+    D5's xfail stays as the record of the documented-but-absent exemption until that decision.
+13. **Prefetch propensities.** Changed after the outside review: the logged propensity is computed exactly by
+    quadrature (checked against 200,000 draws), the deciding draw and every decision unchanged; with no measured
+    pause cost it is exactly 1. The triage's pooled count `(K + A)/65` would attenuate rare builds' IPS weights by up to
+    half.
 
 ## What could not be established here
 

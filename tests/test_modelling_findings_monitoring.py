@@ -117,3 +117,12 @@ def test_d1_the_ranges_the_report_passes_understate_the_predictable_range():
     "offers' sequence excludes 0 in 40% of 300 seeded null runs read every 5 rows up to 200 (nominal at most 5%)"))
 def test_d1_the_randomized_offer_sequence_covers_a_zero_effect_under_continuous_monitoring():
     assert _ever_excludes_zero(300, 200, 2026) <= MON.ALPHA
+
+
+@pytest.mark.xfail(strict=True, reason=(
+    "C7 (plan review): dose_report.label reads math.copysign(1.0, 0.0) = +1, so a flat curve (sign 0.0) 'agrees' with "
+    "a positive randomized sequence and is labelled tested (read only by the simulation gate G-AD3-11 today)"))
+def test_c7_a_flat_curve_never_agrees_in_sign():
+    from learnloop.adaptive_difficulty.dose_report import TESTED, label
+
+    assert label(0.0, {"sequence": {"n": 10, "lower": 0.1, "upper": 0.5}}) != TESTED

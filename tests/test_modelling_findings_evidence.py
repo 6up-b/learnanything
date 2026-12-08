@@ -145,3 +145,23 @@ def test_d5_a_deterministic_grade_banks_its_whole_attempt_mass(tmp_path):
     mass = attempt_evidence_mass("independent_attempt", vault.config.evidence)
     banked = p0_effective_evidence_mass(repository, interpretation=head, attempt_type_mass=mass)
     assert banked == pytest.approx(mass), (banked, mass)
+
+
+@pytest.mark.xfail(strict=True, reason=(
+    "C6 (plan review): append_adjudication stores the trust-blended certainty as certainty_discount, where every "
+    "other interpretation stores the certainty of its own posterior (0.495 against 0.294 on a disagreeing "
+    "clarification); nothing computes from the column today"))
+def test_c6_an_adjudications_certainty_discount_is_its_posteriors_certainty(tmp_path):
+    _paths, vault, repository = split_vault(tmp_path)
+    graded = _graded_apply(vault, repository, ITEM, {"setup": 2.0, "result": 2.0}, attempt_id="att_graded", when=T)
+    observation = repository.observation_by_attempt(graded.attempt_id)
+    head = repository.active_interpretation_for_observation(observation["id"])
+    posterior = json.loads(head["response_posterior_json"])
+    raw = repository.raw_grade_events_for_observation(observation["id"])
+    append_adjudication(repository, observation_id=observation["id"],
+                        administration_id=observation["administration_id"], reviewed_raw_event_ids=[raw[-1]["id"]],
+                        adjudicator_source="learner_clarification", resolved_class=min(posterior, key=posterior.get),
+                        vault=vault)
+    adjudicated = repository.active_interpretation_for_observation(observation["id"])
+    assert float(adjudicated["certainty_discount"]) == pytest.approx(
+        gc.certainty(json.loads(adjudicated["response_posterior_json"])), abs=1e-9)

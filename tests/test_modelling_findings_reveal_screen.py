@@ -53,3 +53,13 @@ def test_16_the_screen_refuses_a_check_whose_short_key_the_lesson_displayed():
     item.prompt = "Mark each of the three claims about eigenvectors as true or false."
     gate, receipt = screen(item, _lesson("Checking the three claims: true, false, false."))
     assert gate == "answer_shown", receipt
+
+
+@pytest.mark.xfail(strict=True, reason=(
+    "C1 (plan review): tutor_qa._normalize turns punctuation into spaces without collapsing runs, so a 16-character "
+    "key 'True False False' is not a substring of 'true, false, false' ('true  false  false') and states_key says the "
+    "text does not state it"))
+def test_c1_a_key_shown_with_different_punctuation_is_stated():
+    from learnloop.tutor.tutor_qa import states_key
+
+    assert states_key("Checking the three claims: true, false, false.", "True False False")
