@@ -19,6 +19,7 @@ import numpy as np
 import pytest
 
 from learnloop.adaptive_difficulty import monitoring as MON
+from learnloop.adaptive_difficulty.dose_report import OfferOutcome, offer_effect
 
 RUNS = 20_000
 STEPS = 2_000
@@ -74,3 +75,45 @@ def test_08_the_sequence_covers_a_zero_mean_at_every_time_in_at_least_95_percent
     tuned, fixed = _miss_rates()
     assert fixed <= MON.ALPHA
     assert tuned <= MON.ALPHA, (tuned, fixed)
+
+
+# -- D1 (the outside assessment): the dose report's randomized-offer sequence ------------------------------------------
+
+#: The default reading-dose propensities: ``dose_floor`` 0.1 per variant, the rest on ``none``.
+_PROPENSITIES = {"none": 0.8, "extra_worked_example": 0.1, "extra_question": 0.1}
+
+
+def _ever_excludes_zero(runs: int, rows_per_run: int, seed: int, success: float = 0.6) -> float:
+    """Null runs (every arm's cold outcome Bernoulli(``success``), so the offer's effect is 0), the sequence of
+    ``offer_effect`` read every 5 rows from row 10, as the report allows ("watching it continuously is honest"):
+    the share of runs in which the 95% sequence ever excluded 0."""
+
+    arms = list(_PROPENSITIES)
+    rng = np.random.default_rng(seed)
+    hits = 0
+    for _ in range(runs):
+        draws = rng.choice(len(arms), size=rows_per_run, p=[_PROPENSITIES[a] for a in arms])
+        outcomes = rng.random(rows_per_run) < success
+        rows = [OfferOutcome(arms[d], _PROPENSITIES, float(y)) for d, y in zip(draws, outcomes, strict=True)]
+        for m in range(10, rows_per_run + 1, 5):
+            sequence = offer_effect(rows[:m], "extra_worked_example")["sequence"]
+            if sequence and (sequence["lower"] > 0 or sequence["upper"] < 0):
+                hits += 1
+                break
+    return hits / runs
+
+
+def test_d1_the_ranges_the_report_passes_understate_the_predictable_range():
+    """Each row's range is set by the arm drawn for that row; the range known before the row is
+    ``[−1/p_none, 1/p_v]``. At the default propensities the expected squared half-range is 11.25 times too small."""
+
+    predictable = ((1 / 0.1 + 1 / 0.8) / 2) ** 2
+    as_passed = 0.1 * (1 / 0.1 / 2) ** 2 + 0.8 * (1 / 0.8 / 2) ** 2 + 0.1 * 0.0
+    assert predictable / as_passed == pytest.approx(11.25)
+
+
+@pytest.mark.xfail(strict=True, reason=(
+    "D1: offer_effect conditions each row's Hoeffding range on the arm drawn for it, so the 'tested by randomized "
+    "offers' sequence excludes 0 in 40% of 300 seeded null runs read every 5 rows up to 200 (nominal at most 5%)"))
+def test_d1_the_randomized_offer_sequence_covers_a_zero_effect_under_continuous_monitoring():
+    assert _ever_excludes_zero(300, 200, 2026) <= MON.ALPHA

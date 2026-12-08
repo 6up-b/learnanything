@@ -97,3 +97,51 @@ def test_19_the_bayesian_surprise_is_the_mastery_updates_kl():
     q = posterior.logit_variance
     update_kl = 0.5 * (log(p_pred / q) + q / p_pred + (prior.logit_mean - posterior.logit_mean) ** 2 / p_pred - 1.0)
     assert surprise.bayesian_surprise == pytest.approx(update_kl, abs=1e-9)
+
+
+_MC_ITEM = "pi_svd_mc_001"
+
+
+def _with_choice_item(paths, repository):
+    """A multiple-choice item whose correct option is C: an option-letter answer takes the deterministic grade."""
+
+    from learnloop.substrate.state_sync import sync_vault_state
+    from learnloop.vault.yaml_io import write_yaml
+
+    from tests.diagnosis_split_helpers import _item
+
+    payload = _item(_MC_ITEM, "lo_svd_compute",
+                    "Which factor of A = U Sigma V^T is transposed?\nA. U\nB. Sigma\nC. V\nD. none",
+                    "C", ["recall"], [("correct_selection", 4)], "svd_mc")
+    payload["practice_mode"] = "multiple_choice"
+    write_yaml(paths.practice_item_path("linear-algebra", _MC_ITEM), payload)
+    vault = load_vault(paths.root)
+    sync_vault_state(vault, repository)
+    return vault
+
+
+@pytest.mark.xfail(strict=True, reason=(
+    "D5: _try_deterministic_grade and deterministic_recognition_grade say an option-letter grade carries no "
+    "calibration-channel uncertainty (a certainty-1.0 observation); certification reads it through the heuristic "
+    "channel (provider 'deterministic' resolves to the global prior), so a correct pick banks 0.696 of its mass"))
+def test_d5_a_deterministic_grade_banks_its_whole_attempt_mass(tmp_path):
+    from types import SimpleNamespace
+
+    from learnloop.attempts.attempts import SelfGradeInput, complete_attempt_with_ai_fallback
+    from learnloop.attempts.evidence import attempt_evidence_mass
+    from learnloop.substrate.canonical_projection import p0_effective_evidence_mass
+
+    from tests.stuck_prompt_helpers import _draft
+
+    paths, _vault, repository = split_vault(tmp_path)
+    vault = _with_choice_item(paths, repository)
+    result = complete_attempt_with_ai_fallback(
+        vault, repository, _draft("C", item_id=_MC_ITEM, stuck=False),
+        SelfGradeInput(criterion_points={"correct_selection": 0}, confidence=2),
+        runtime=SimpleNamespace(ready=False, status="codex_missing"), ai_client=None)
+    assert (result.grading_source, result.rubric_score) == ("deterministic", 4)
+    observation = repository.observation_by_attempt(result.attempt_id)
+    head = repository.active_interpretation_for_observation(observation["id"])
+    mass = attempt_evidence_mass("independent_attempt", vault.config.evidence)
+    banked = p0_effective_evidence_mass(repository, interpretation=head, attempt_type_mass=mass)
+    assert banked == pytest.approx(mass), (banked, mass)
