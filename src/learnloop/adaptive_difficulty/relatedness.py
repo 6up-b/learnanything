@@ -46,6 +46,7 @@ from __future__ import annotations
 
 from learnloop.adaptive_difficulty.operation import entry
 
+import bisect
 import hashlib
 import json
 import logging
@@ -680,6 +681,10 @@ class VaultStructure(M.Structure):
         self._loadings = {rev: sorted(props, key=lambda p: p.at) for rev, props in (loadings or {}).items()}
         self.versions = dict(versions or {})
         self.now = float("inf")
+        #: The matching for the latest proposal boundary asked for (one entry: replay asks in time order, and an
+        #: earlier time recomputes).
+        self._kept: tuple[float, dict[str, dict[str, float]]] | None = None
+        self._times = sorted({prop.at for props in self._couplings.values() for prop in props})
 
     @classmethod
     def fixed(cls, *, facet_los: Mapping[str, Sequence[str]], lo_facets: Mapping[str, Sequence[str]],
@@ -707,23 +712,41 @@ class VaultStructure(M.Structure):
         return self._in_force(self._couplings.get(lo, ()), self.now if at is None else at)
 
     def coupling(self, lo: str, at: float | None = None) -> dict[str, float]:
-        """Symmetrized strengths ``C_{LM}``: the mean of the two sides (0 for a side that names none)."""
+        """Symmetrized strengths ``C_{LM}``: the mean of the two sides (0 for a side that names none), over the
+        pairs the sparsity matching keeps (:meth:`kept_pairs`), so ``M`` is in ``coupling(L)`` exactly when ``L`` is
+        in ``coupling(M)``."""
 
-        at = self.now if at is None else at
-        own = self.named(lo, at)
-        partners = set(own)
-        for other in self._couplings:
-            if other != lo and lo in self.named(other, at):
-                partners.add(other)
-        out = {}
-        for other in sorted(partners):
-            value = 0.5 * (own.get(other, 0.0) + self.named(other, at).get(lo, 0.0))
-            if value > 0:
-                out[other] = value
-        # Sparsity (§5.10 safeguard 1): at most 3 coupled LOs per LO, the strongest, ties by id
-        # (symmetrizing can give an LO more partners than it named).
-        kept = sorted(out.items(), key=lambda kv: (-kv[1], kv[0]))[:P.MAX_COUPLED]
-        return dict(sorted(kept))
+        return dict(sorted(self.kept_pairs(self.now if at is None else at).get(lo, {}).items()))
+
+    def kept_pairs(self, at: float) -> dict[str, dict[str, float]]:
+        """Sparsity (§5.10 safeguard 1) as a greedy symmetric b-matching: every pair either side names, at its
+        symmetrized strength, taken strongest first (ties by the pair's ids) and kept while both of its LOs have
+        fewer than ``MAX_COUPLED`` partners. Truncating each LO's list on its own (before modelling paper
+        observation 9) kept a pair on one side only, so two facets' prior correlation depended on which was created
+        first."""
+
+        # The matching changes only when a proposal comes into force: key it by the latest such time.
+        position = bisect.bisect_right(self._times, at)
+        key = self._times[position - 1] if position else float("-inf")
+        if self._kept is not None and self._kept[0] == key:
+            return self._kept[1]
+        strengths: dict[tuple[str, str], float] = {}
+        for lo in self._couplings:
+            for other in self.named(lo, at):
+                if other == lo:
+                    continue
+                pair = (lo, other) if lo < other else (other, lo)
+                if pair not in strengths:
+                    value = 0.5 * (self.named(pair[0], at).get(pair[1], 0.0) + self.named(pair[1], at).get(pair[0], 0.0))
+                    if value > 0:
+                        strengths[pair] = value
+        kept: dict[str, dict[str, float]] = {}
+        for (left, right), value in sorted(strengths.items(), key=lambda kv: (-kv[1], kv[0])):
+            if len(kept.get(left, {})) < P.MAX_COUPLED and len(kept.get(right, {})) < P.MAX_COUPLED:
+                kept.setdefault(left, {})[right] = value
+                kept.setdefault(right, {})[left] = value
+        self._kept = (key, kept)
+        return kept
 
     def loadings(self, content_hash: str | None, at: float | None = None) -> dict[str, float]:
         if not content_hash:

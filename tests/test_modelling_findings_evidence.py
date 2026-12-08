@@ -119,11 +119,12 @@ def _with_choice_item(paths, repository):
     return vault
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "D5: _try_deterministic_grade and deterministic_recognition_grade say an option-letter grade carries no "
-    "calibration-channel uncertainty (a certainty-1.0 observation); certification reads it through the heuristic "
-    "channel (provider 'deterministic' resolves to the global prior), so a correct pick banks 0.696 of its mass"))
-def test_d5_a_deterministic_grade_banks_its_whole_attempt_mass(tmp_path):
+def test_d5_a_deterministic_grade_goes_through_the_calibration_channel(tmp_path):
+    """D5 (MP-27), decided by the owner on 2026-12-08 ("dont exempt"): a deterministic option-letter grade is not
+    exempt from the calibration-channel discount. Certification reads it through the heuristic channel (provider
+    ``deterministic`` resolves to the global prior), so a correct pick banks 0.696 of its attempt mass, like any grade.
+    Until the decision this test was a strict xfail asserting the whole mass (the exemption the old records claimed)."""
+
     from types import SimpleNamespace
 
     from learnloop.attempts.attempts import SelfGradeInput, complete_attempt_with_ai_fallback
@@ -143,7 +144,8 @@ def test_d5_a_deterministic_grade_banks_its_whole_attempt_mass(tmp_path):
     head = repository.active_interpretation_for_observation(observation["id"])
     mass = attempt_evidence_mass("independent_attempt", vault.config.evidence)
     banked = p0_effective_evidence_mass(repository, interpretation=head, attempt_type_mass=mass)
-    assert banked == pytest.approx(mass), (banked, mass)
+    assert banked == pytest.approx(0.6957788023483953 * mass), (banked, mass)
+    assert banked < mass
 
 
 def test_c6_an_adjudications_certainty_discount_is_its_posteriors_certainty(tmp_path):

@@ -854,7 +854,8 @@ meaning lands first; the rebuild tag holds only what replay re-derives.
 **Returns to the owner** (each with the safe default in force meanwhile):
 - **D5's exemption, with NEW-5's certification bar.** Exempting option-letter grades alone would let one correct
   (possibly guessed) multiple-choice pick certify a cell; default: deterministic grades go through the channel like
-  any grade (the records are corrected to say so) until the bar is decided.
+  any grade (the records are corrected to say so) until the bar is decided. *Decided 2026-12-08 ("dont exempt"): no
+  exemption; closed in "Landing: AD coupling".*
 - **22(d)'s separation threshold on composed rows.** The built-in `proof_skeleton` card composes to 0.2267 < 0.25, so
   the switch would refuse every newly generated proof-skeleton family; default: the separation stage stays on authored
   rows (as now) and its xfail stays.
@@ -952,6 +953,83 @@ covariance within a window, with the options test's helper mirroring the fallbac
 `certainty_discount` (no numerical decision consumer; the raw traces, CLI grading receipts, SQLite inspector and
 dataset exports show old-style and new-style rows differently).
 
+## Landing: AD coupling (built 2026-12-08, on branch `fix/ad-coupling`, not landed)
+
+The owner answered on 2026-12-08: `adaptive_difficulty.learned_coupling` is off in every vault ("no learned coupling
+is false on all vaults"), and deterministic grades are not exempt from the channel discount ("dont exempt"). So 7, 9
+and C5 land untagged with no rebuild, and D5 closes with no code change. No tag, migration, identity pin, golden or
+kill switch; no hand-set constant (the matching uses only `MAX_COUPLED`).
+
+- **7 (MP-7).** One `Bank._regression_terms` gives creation and `Bank.virtual` the same regressors and coefficients;
+  `virtual` sums a repeated regressor (`np.add.at`) as creation's contractions do. Creation's arithmetic is unchanged
+  (the same expressions, factored). `test_07_a_virtual_coordinate_predicts_what_the_created_one_holds`, a strict xfail
+  until now, passes (seen failing on the base: 0.2034 against 0.6098).
+- **9 (MP-9).** `VaultStructure.kept_pairs`: a greedy symmetric b-matching over the symmetrized pairs (strongest
+  first, ties by the pair's ids, kept while both LOs have fewer than `MAX_COUPLED`), computed once per set of proposals
+  in force; `coupling(lo)` reads it. Spec §5.10 records the rule and that lazy creation stays order dependent beyond
+  one-to-one pairs, measured on the fixed code at the most-coupled grid point: `L` coupled at full strength to `M1` and
+  `M2` gives `corr₀(θ_f, θ_g1)` 0.75 unless both `g1` and `g2` exist before `f` (then 0.5303); a one-to-one pair is
+  0.5303 either way; observation 9's case is now 0.0 in both orders (the matching drops `L`–`M4`, `L` being full).
+  Tests: `test_09_the_prior_correlation_of_two_coupled_facets_does_not_depend_on_creation_order` (strict xfail until
+  now; seen failing on the base), `test_09_the_matching_is_symmetric_and_capped_and_keeps_the_strongest_pairs` (new,
+  seen failing on the base), `test_09_a_proposal_in_force_later_changes_the_matching_only_from_its_time` (new; passes
+  on the base too, a guard on the per-time cache).
+- **C5 (MP-33).** `Bank.virtual_after`: `View.projection` virtualizes an item's missing facets and cells in the order
+  one answer creates them (sorted facets, each facet then its cell), each regressed on the existing coordinates and on
+  those before it, carrying the loadings on their own parts; the extra variance sums those loadings' squares. Without
+  an earlier regressor it is `virtual` exactly, and the accumulation runs in the old order, so every prediction that
+  does not involve two new coupled coordinates is the same float. Test (new, seen failing on the base):
+  `test_c5_two_new_coupled_facets_on_one_item_carry_their_mutual_covariance` (the prediction equals the one after
+  `View.ensure`, to 1e-9).
+- **D5 (MP-27), decided.** `test_d5_a_deterministic_grade_goes_through_the_calibration_channel` replaces the strict
+  xfail that encoded the exemption: a correct option-letter pick banks 0.6958 of its attempt mass. The records were
+  corrected in landing 2; nothing else changes.
+
+**Untagged is safe: coupling off changes nothing.**
+- `test_with_learned_coupling_off_the_coupling_landing_is_never_reached`: on a seeded vault with an adopted coupling
+  version and answers, with `learned_coupling` off the rebuild, the snapshot and predictions (a probe on two new
+  facets included) never reach the matching (no pair kept), the regression (no coefficients) or the chain; with it on,
+  the same vault reaches the matching and the regression (the control).
+- Across commits (a scratch run, not tracked): three seeded vaults (coupling off by default; an adopted adversarial
+  version then switched off; the same left on) were built once, then replayed on copies under the base's source
+  (`origin/main` `65837ad0f5`) and the branch's. `ad_attempt_trace` and `ad_state` (12 and 3 rows), the snapshot's
+  `state_hash`, and 51 predictions per vault (every view, every item, and two probes on not-yet-created facets)
+  are byte-identical in all three; the coupled vault does not reach the changed cases (one facet per LO, two LOs).
+- `tests/test_identity_pins.py` and the goldens (`test_due_queue_golden`, `test_golden_path_assessment`,
+  `test_diagnosis_journey_golden`, `test_effective_defaults_golden`) pass unchanged, with the 92 test files the change
+  reaches (`scripts/affected_tests.py`): no pin, golden or snapshot was rewritten.
+
+**Review fixes (2026-12-08).** The branch review ("land after fixes"; it found coupling-off output byte-identical in
+500 projections, 168 updates and a replay) asked for two:
+- The coupling-off test now tests equality: `test_with_learned_coupling_off_ad_computes_the_base_codes_bytes` replays
+  a fixed synthetic history with coupling off (its structure coupled in every way this landing changed: an LO named
+  by five, two partners sharing a facet, items on two coupled facets) and compares 68 digests (every view's state
+  hash, the serialized state rows and trace, and the float64 bytes of projections and predictions of five probes:
+  missing multi-facet coordinates, partially existing ones, new cells on existing facets, a fully existing item) with
+  `tests/goldens/ad_coupling_off.json`. The golden was written by the base code (`origin/main` `65837ad0f5`'s `src`
+  first on the path, `python -m tests.ad_coupling_off_golden_helpers --write`), so it pins the base's own arithmetic
+  rather than a reference re-implementation of it; the branch reproduces all 68 exactly. A one-ULP increase of the
+  projection's extra variance fails it (42 projection and prediction digests move). With coupling on, the same history moves 9 of
+  the 68 digests between the base and this branch, so the fixture reaches the changed cases. The counters stay.
+- The matching cache keeps only the latest proposal boundary's matching (an earlier time recomputes);
+  `test_09_the_matching_cache_keeps_one_matching_whatever_the_proposal_history` (400 proposals, 605 queries forward
+  and back) checks every result against an uncached structure and that one matching is held (seen failing on the
+  previous commit, whose cache held one per boundary).
+
+**With coupling on: which simulation gates move.** Instrumented at small n, only G-AD3-7 reaches a changed case, and
+only 9's (the matching differs from per-LO truncation in the `noisy` and `wrong` proposals and the shrink's `wrong`
+proposal); no AD simulation repeats a regressor (one facet per LO) or chains two new coupled coordinates, and every
+other gate's coupling structure is unchanged. Re-measured at the gates' own sizes, before and after:
+- G-AD3-7 practice, `wrong`: the unrelated LO's first-attempt excess +0.2296 → +0.2250 nats (still > 0.02, the
+  gate's strict xfail stays, its reason updated), band-hit difference −0.0053 → −0.0087 (≥ −0.03, holds); the mates'
+  log-loss difference −0.0135 → −0.0136.
+- G-AD3-7 practice, `noisy`: unchanged to the last digit (+0.0265 nats, band hits +0.0087; the changed pair touches
+  no measured LO).
+- G-AD3-7 shrink, `wrong`: the weight on `χ_C = 0` reaches 0.5 within 100 first attempts in 45% of seeds (47% before;
+  < 80%, the strict xfail stays, its reason updated); the flag fires in none, as before.
+- The other G-AD3-7 cases (practice and reading with the correct proposal, the shrink's correct proposal) do not reach
+  the change; the shrink's correct case was re-run and passes as before.
+
 ## Questions for the owner
 
 1. **Tags for this stage.** Two successors (evidence with a whole-vault rebuild; decisions with an idempotent
@@ -1006,6 +1084,8 @@ The owner took the recommended answers, after an outside review (owner, 2026-12-
    beyond one-to-one pairs (measured 0.75 against 0.53), and if any vault has coupling on, 7 and 9 go into the
    evidence successor's rebuild (AD's tables are DERIVED), not the decision successor. Whether coupling is on anywhere
    remains a fact for the owner to state; the plan covers both cases.
+   *Owner, 2026-12-08: "no learned coupling is false on all vaults": `learned_coupling` is off in every vault, so 7, 9
+   and C5 land untagged with no rebuild ("Landing: AD coupling").*
 3. **Runaway guard.** Recommended answer taken (orchestrator, 2026-12-08); built in landing 1.
 4. **Stop acceptance scope.** Recommended answer taken, owner 2026-12-08, with the review's additions: the shared
    per-decision reader takes an upper time bound, and the scope is stated (the acceptance Beta counts every stop that
@@ -1040,6 +1120,8 @@ The owner took the recommended answers, after an outside review (owner, 2026-12-
     option-letter pick would certify a cell). Safe default taken: the three records are corrected to say deterministic
     grades go through the channel like any grade; the exemption returns to the owner with NEW-5's certification bar.
     D5's xfail stays as the record of the documented-but-absent exemption until that decision.
+    *Owner, 2026-12-08: "dont exempt". Deterministic grades are not exempt from the channel discount; the code was
+    right as it is, and D5's strict xfail became a passing test asserting the discount ("Landing: AD coupling").*
 13. **Prefetch propensities.** Changed after the outside review: the logged propensity is computed exactly by
     quadrature (checked against 200,000 draws), the deciding draw and every decision unchanged; with no measured
     pause cost it is exactly 1. The triage's pooled count `(K + A)/65` would attenuate rare builds' IPS weights by up to
@@ -1047,7 +1129,7 @@ The owner took the recommended answers, after an outside review (owner, 2026-12-
 
 ## What could not be established here
 
-- Whether any vault has `learned_coupling` on (7, 9), how many registry misconceptions have discrimination rows
+- (Answered by the owner on 2026-12-08: `learned_coupling` is off in every vault.) How many registry misconceptions have discrimination rows
   (15), how often generated checks have one-long-word or repeated-token keys (16), how often a guard crossing meets an
   IH2 contest (10) or blueprints carry facilitating `any_of` components (14): each needs the owner's vaults, which
   this stage does not open. The frequencies above are therefore stated as conditions, not counts.
