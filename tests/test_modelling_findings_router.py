@@ -100,27 +100,23 @@ def _bin_totals(values: np.ndarray, bins: int) -> tuple[float, float]:
     return mean, sum(t * t for t in totals) / len(values) ** 2
 
 
-def _t_logpdf(x: np.ndarray, df: int) -> np.ndarray:
-    return (math.lgamma((df + 1) / 2) - math.lgamma(df / 2) - 0.5 * math.log(df * math.pi)
-            - (df + 1) / 2 * np.log1p(x * x / df))
-
-
-_GRID = np.linspace(-0.2, 0.2, 4001)
-
-
 def _option_p(values: np.ndarray, bins: int, option: str) -> float:
-    """``P(Δ > 0)`` under a candidate amendment: ``"g_factor"`` (CR1: the variance times G/(G−1), still Normal) or
-    ``"t_reference"`` (CR1 variance, Student-t likelihood with G−1 degrees of freedom, numerically on a grid)."""
+    """``P(Δ > 0)`` under a candidate amendment, each a Normal update with a different variance: ``"g_factor"`` (CR1:
+    the CR0 variance times G/(G−1)) or ``"floor_iid"`` (the larger of CR1 and the i.i.d. variance of the mean,
+    ``s²/n``, which the variance of the mean is at least when scores in a window covary nonnegatively). As in
+    ``weight.posterior``, a variance of 0 (every score equal) leaves the prior standing (``prior_zero_variance``),
+    after the floor. The ``t_{G−1}`` reference the first triage recommended is not simulated here: its spike at two
+    bins needs adaptive integration (the plan adjudication)."""
 
     mean, v = _bin_totals(values, bins)
     v *= bins / (bins - 1)
+    if option == "floor_iid":
+        v = max(v, float(np.var(values, ddof=1)) / len(values))
     m0, s0 = _SEEDS.m0, _SEEDS.s0
-    if option == "g_factor":
-        precision = 1 / s0 ** 2 + 1 / v
-        return NormalDist().cdf((m0 / s0 ** 2 + mean / v) / precision * math.sqrt(precision))
-    log_post = -0.5 * ((_GRID - m0) / s0) ** 2 + _t_logpdf((mean - _GRID) / math.sqrt(v), bins - 1)
-    w = np.exp(log_post - log_post.max())
-    return float(w[_GRID > 0].sum() / w.sum())
+    if v <= 0:
+        return NormalDist().cdf(m0 / s0)
+    precision = 1 / s0 ** 2 + 1 / v
+    return NormalDist().cdf((m0 / s0 ** 2 + mean / v) / precision * math.sqrt(precision))
 
 
 def _near_bound_shares(bins: int, *, runs: int = 2000, n: int = 100, ratio: float = 1000.0, seed: int = 7):
@@ -129,12 +125,12 @@ def _near_bound_shares(bins: int, *, runs: int = 2000, n: int = 100, ratio: floa
 
     rng = np.random.default_rng(seed)
     sigma = _SEEDS.s0 * math.sqrt(ratio * n)
-    hits = {"code": 0, "g_factor": 0, "t_reference": 0}
+    hits = {"code": 0, "g_factor": 0, "floor_iid": 0}
     for _ in range(runs):
         values = rng.normal(0.0, sigma, n)
         candidates = {"code": posterior(_scored(values, bins), _SEEDS).p,
                       "g_factor": _option_p(values, bins, "g_factor"),
-                      "t_reference": _option_p(values, bins, "t_reference")}
+                      "floor_iid": _option_p(values, bins, "floor_iid")}
         for name, p in candidates.items():
             w = weight(p, _SEEDS)
             hits[name] += w <= _NEAR_BOUND[0] or w >= _NEAR_BOUND[1]
@@ -151,15 +147,25 @@ def test_d2_the_simulation_reads_the_codes_estimator():
     assert result.mean == pytest.approx((_SEEDS.m0 / _SEEDS.s0 ** 2 + mean / v) / precision, rel=1e-9)
 
 
+def test_d2_constant_scores_leave_the_prior_standing_under_every_candidate():
+    """Every closed score equal: the code's ``prior_zero_variance`` fallback, and each candidate after its floor."""
+
+    values = np.full(40, 0.3)
+    result = posterior(_scored(values, 2), _SEEDS)
+    assert result.source == "prior_zero_variance"
+    for option in ("g_factor", "floor_iid"):
+        assert _option_p(values, 2, option) == result.p
+
+
 def test_d2_what_each_amendment_does_in_the_null_simulation():
     """Illustration for the owner question (seeded, 2,000 null runs, n = 100, the mean's variance 1,000 x the prior's):
     the share of runs that put ``w`` within 0.01 of a bound at two bins and at five."""
 
     two, five = _near_bound_shares(2), _near_bound_shares(5)
     assert {name: round(share, 4) for name, share in two.items()} == {"code": 0.1115, "g_factor": 0.074,
-                                                                        "t_reference": 0.0}
+                                                                        "floor_iid": 0.0}
     assert {name: round(share, 4) for name, share in five.items()} == {"code": 0.0025, "g_factor": 0.002,
-                                                                         "t_reference": 0.0}
+                                                                         "floor_iid": 0.0}
 
 
 @pytest.mark.xfail(strict=True, reason=(

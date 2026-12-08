@@ -29,6 +29,7 @@
     "manualReviewReason",
     "feedbackMd",
     "criterionEvidence",
-    "repairSuggestions"
+    "repairSuggestions",
+    "helpReveals"
   ]
 }

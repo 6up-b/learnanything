@@ -1738,6 +1738,58 @@ export interface FeedbackBundle {
    *  response. `recorded`: the learner's note is kept; `regraded`: the grader
    *  looked again; `reviewRequested`: the grade went to the owner's review. */
   contest?: { recorded: boolean; regraded: boolean; reviewRequested: boolean };
+  /** What each tutor reply shown before this answer (since the item's previous answer) was judged to show of the
+   *  answer, oldest first, per criterion with the reply's own words that showed it. Present only at the reveal
+   *  verdicts' algorithm tag; `[]` while the item is held for an assessment. */
+  helpReveals?: HelpRevealDto[];
+  /** What made this answer practice with help: a verdict in force at submit, the word count's ledger rows, or
+   *  nothing (null). Present only where `helpReveals` is. */
+  revealPrimedBy?: "verdict" | "count" | null;
+}
+
+/** A judged reply's status: `ok` (judged), `pending` (not judged yet), or why it has no answer (the count decided). */
+export type HelpRevealStatus =
+  | "ok"
+  | "pending"
+  | "unavailable"
+  | "refused"
+  | "failed"
+  | "invalid"
+  | "no_rubric"
+  | "too_many_criteria"
+  | "no_input"
+  | "budget_spent";
+
+/** One rubric criterion as the judgment of one reply saw it. `quote`, `start` and `end` (offsets into the reply's
+ *  shown text) are present for `true` and `partial`. */
+export interface HelpRevealCriterionDto {
+  criterionId: string;
+  revealed: "true" | "partial" | "false";
+  quote?: string | null;
+  start?: number | null;
+  end?: number | null;
+}
+
+/** One tutor reply shown in the answer's window, and what it was judged to show. */
+export interface HelpRevealDto {
+  displayId: string;
+  /** When the reply was shown. */
+  displayedAt: IsoTimestamp;
+  status: HelpRevealStatus;
+  /** Whether the reply gave the answer away; null unless `ok`. */
+  gaveAwayAnswer: boolean | null;
+  criteria: HelpRevealCriterionDto[];
+  /** The submission knew this verdict when it decided. */
+  inForceAtSubmit: boolean;
+  /** The verdict came after the submission: it changed nothing about how this answer was counted. */
+  arrivedAfterSubmit: boolean;
+  /** The reply was counted as containing the full answer (its own count decides, whatever the verdict says). */
+  keyStated?: boolean;
+  /** The length of the reply's shown text the quotes index: a quote from 0 to it is the whole reply. */
+  shownLength?: number | null;
+  /** The ids of the judged criteria that are the graded ones (same id and wording as the grade's contract); a quote
+   *  on another criterion was judged against an earlier version. Null when the grade's version is unrecorded. */
+  matchingCriteria?: string[] | null;
 }
 
 /** What the cold check this attempt spent turned out to say.

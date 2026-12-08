@@ -128,6 +128,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_hinted_component_not_demonstrated`
   - `test_planted_integration_gap_not_shown_demonstrated`
   - `test_retrieval_style_component_demonstrates_only_its_capability`
+- [tests/test_modelling_findings_exam_readiness.py](../../../../../../tests/test_modelling_findings_exam_readiness.py) — direct import
+  - `test_c4_a_facilitating_component_requires_no_capability`
 - [tests/test_reader_recap_review.py](../../../../../../tests/test_reader_recap_review.py) — direct import
   - `test_f1_a_gain_at_the_recipes_capability_counts_although_the_facet_had_credit`
   - `test_f1_an_unused_alternative_crossing_later_is_not_a_new_gain`

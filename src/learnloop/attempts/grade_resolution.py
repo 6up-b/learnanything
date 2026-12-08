@@ -1374,6 +1374,20 @@ def _bind_key_adjudication(repository: Repository, vault: "LoadedVault | None", 
     )
 
 
+def _stored_certainty(posterior: Mapping[str, float]) -> float:
+    """The certainty of ``posterior`` as an adjudicated row stores it (its canonical JSON read back), so a reader
+    recomputing it from the row gets the same float.
+
+    The row keeps two contracts every other interpretation keeps: ``certainty_discount`` is this value and
+    ``shared_certainty_lcb`` (the trust-blended certainty) never exceeds it. No computed mass moves: certification
+    reads ``min(c, c_LCB)`` (the epistemic factor clips at 1), which a blended value above ``c`` already gave
+    (modelling-paper-findings-triage.md, 17 and C6)."""
+
+    import json
+
+    return gc.certainty(json.loads(canonical_json(posterior)))
+
+
 def append_adjudication(
     repository: Repository,
     *,
@@ -1480,11 +1494,11 @@ def append_adjudication(
             "response_posterior_json": canonical_json(posterior),
             "criterion_posteriors_json": None,
             "reference_prior_ids_json": None,
-            "certainty_discount": certainty_value,
+            "certainty_discount": _stored_certainty(posterior),
             # An adjudicated anchor's certainty is deterministic authority, not a
             # calibration-ensemble draw: persist it as the shared LCB so
             # EffectiveObservation never re-draws the grader Dirichlet (H1).
-            "shared_certainty_lcb": certainty_value,
+            "shared_certainty_lcb": min(certainty_value, _stored_certainty(posterior)),
             "credible_interval_json": canonical_json(interval),
             "review_flag": 0,
             "influence_flag": 0,

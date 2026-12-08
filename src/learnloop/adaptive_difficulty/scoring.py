@@ -19,7 +19,7 @@ from __future__ import annotations
 from learnloop.adaptive_difficulty.operation import entry
 
 import math
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from typing import Any
 
 from learnloop.db.stores import ad_serving as store
@@ -279,6 +279,27 @@ def calibration_slopes(points: Mapping[str, list[tuple[float, float]]], *, scale
             "versions": {version: _map_fit(found, centred, scale) for version, found in sorted(points.items())}}
 
 
+def version_points(scored: Iterable[Mapping[str, Any]],
+                   receipts: Mapping[str, Mapping[str, Any]]) -> dict[str, list[tuple[float, float]]]:
+    """The calibration slopes' points per model and prompt version (the receipts' versions): ``(p, outcome)`` of each
+    scored first attempt forecast by :data:`HISTORY_SUBJECT`. Each drawn presentation writes two ``llm_history_v1``
+    receipts (the anchor and the drawn rung) under one version, so reading every rung counted its outcome twice and
+    pooled differently informed forecasters; and the report's other tables keep the first-attempt split, which the
+    slopes now read too (modelling-paper-findings-triage.md, 22(c) and C2)."""
+
+    versions: dict[str, list[tuple[float, float]]] = {}
+    for row in scored:
+        if row.get("forecaster") != HISTORY_SUBJECT or row.get("first_attempt_lo") is not True:
+            continue
+        receipt = receipts.get(str(row["receipt_id"]))
+        if receipt is None:
+            continue
+        found = receipt.get("versions") or {}
+        versions.setdefault(f"{found.get('model')}|{found.get('prompt')}", []).append(
+            (float(row["p"]), float(row["outcome"])))
+    return versions
+
+
 @entry(read_only=True)
 def history_report(connection: Any, vault: Any, repository: Any, *, now: str | None = None) -> dict[str, Any]:
     """RO2's comparisons (spec §6.4): ``llm_history_v1:H3`` against ``mastery_ekf``,
@@ -327,19 +348,9 @@ def history_report(connection: Any, vault: Any, repository: Any, *, now: str | N
             pp_points.setdefault(row["forecaster"], []).append((float(row["p"]), float(row["y"])))
     delayed = {rung: _paired(itt.get(HISTORY_SUBJECT, {}), itt.get(rung, {}))
                for rung in sorted(itt) if rung != HISTORY_SUBJECT}
-    # The slopes per model and prompt version (the receipts' versions), over every scored row: first attempts and
-    # repeats together, unlike the split tables above. Whether they should read the first-attempt split alone is
-    # an open owner question (modelling-paper-findings-triage.md, question 8).
-    versions: dict[str, list[tuple[float, float]]] = {}
     receipts = {str(r["id"]): r for r in view.forecast_receipts(connection, kind="item_unassisted_success")
                 if str(r.get("forecaster", "")).startswith("llm_history_v1:")}
-    for row in scored:
-        receipt = receipts.get(str(row["receipt_id"]))
-        if receipt is None:
-            continue
-        found = receipt.get("versions") or {}
-        versions.setdefault(f"{found.get('model')}|{found.get('prompt')}", []).append(
-            (float(row["p"]), float(row["outcome"])))
+    versions = version_points(scored, receipts)
     # The draw: each drawn presentation's pair, and why a rung is missing (never imputed).
     draws = view.rows(connection, receipt_store.HISTORY_DRAWS, order="served_at, id") \
         if receipt_store.has_table(connection, receipt_store.HISTORY_DRAWS) else []
@@ -387,4 +398,4 @@ def history_report(connection: Any, vault: Any, repository: Any, *, now: str | N
 
 
 __all__ = ["CLIP", "HISTORY_COMPARATORS", "HISTORY_REPORT_VERSION", "SCORE_VERSION", "SLOPE_PRIOR", "brier",
-           "calibration_slopes", "history_report", "log_loss", "rebuild", "score_rows"]
+           "calibration_slopes", "history_report", "log_loss", "rebuild", "score_rows", "version_points"]

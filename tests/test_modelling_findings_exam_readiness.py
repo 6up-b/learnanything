@@ -133,3 +133,18 @@ def test_14_a_facilitating_alternative_moves_the_projection_no_more_than_a_facil
     # The any_of side reads every modality.
     assert success(any_of=[_component(ALT_X, "hard"), _component(ALT_Y, "facilitating")]) == pytest.approx(
         success(any_of=[_component(ALT_X, "hard")]))
+
+
+@pytest.mark.xfail(strict=True, reason=(
+    "C4 (plan review): goal_certification.required_capabilities_for_facet reads every recipe component, so a "
+    "facilitating component makes its capability required for facet_demonstration although certification "
+    "(CONTRACT_MODALITIES) and the commissioning queue never ask for it"))
+def test_c4_a_facilitating_component_requires_no_capability(tmp_path):
+    from learnloop.goals.goal_certification import required_capabilities_for_facet
+
+    paths = build_vault(tmp_path / "vault", {"id": "recipe_main", "all_of": [
+        {"facet": COMP_A, "capability": CELLS[COMP_A][0], "modality": "hard"},
+        {"facet": ALT_Y, "capability": CELLS[ALT_Y][0], "modality": "facilitating"}]})
+    vault = load_vault(paths.root)
+    required, _from_legacy = required_capabilities_for_facet(vault, vault.learning_objects[LO_ID], ALT_Y)
+    assert CELLS[ALT_Y][0] not in required, required

@@ -133,6 +133,7 @@ None found by exact static reference scan.
 - `tests/test_ad3_reading.py`
 - `tests/test_ad3_subject_view.py`
 - `tests/test_anti_double_count.py`
+- `tests/test_append_new_coverage_auto_apply.py`
 - `tests/test_assumed_known.py`
 - `tests/test_canonical_projection_fold_skip.py`
 - `tests/test_coverage_rollup.py`
@@ -144,7 +145,6 @@ None found by exact static reference scan.
 - `tests/test_facet_outcome_view.py`
 - `tests/test_facet_state_write_on_change.py`
 - `tests/test_hint_feedback_texts.py`
-- `tests/test_km2_sim_gates.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

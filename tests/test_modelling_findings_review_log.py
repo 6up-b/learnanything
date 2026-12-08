@@ -100,3 +100,21 @@ def test_d4_a_variant_request_is_not_the_items_anchor(tmp_path):
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         anchors = load_anchors(connection)
     assert anchors[ITEM] == (_iso(0), "a1_review")
+
+
+@pytest.mark.xfail(strict=True, reason=(
+    "C3 (plan review): review_log_from_attempts restarts the item's elapsed clock at a variant request, which from "
+    "mvp-0.61 keeps last_attempt_at as it was; the next review is chained at 6 days instead of 12"))
+def test_c3_a_variant_request_does_not_restart_the_elapsed_clock(tmp_path):
+    vault, repository = _vault(tmp_path)
+    _attempt(repository, "a1_review", days=0)
+    _attempt(repository, "a2_variant_request", days=6, attempt_type="self_report", score=2)
+    repository.insert_rung_variant_request({
+        "source_practice_item_id": ITEM, "learning_object_id": LO, "direction": "easier",
+        "source_waypoint_slug": "w1", "target_waypoint_slug": "w0", "target_rung_json": "{}",
+        "attempt_id": "a2_variant_request",
+    })
+    _attempt(repository, "a3_review", days=12)
+    log = reconstruct_review_log(vault, repository)
+    elapsed = {observation.attempt_id: observation.elapsed_days for observation in log.sequences[ITEM]}
+    assert elapsed["a3_review"] == pytest.approx(12.0)

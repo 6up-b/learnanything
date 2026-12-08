@@ -306,9 +306,11 @@ def deterministic_recognition_grade(
     Returns a full-confidence proposal when BOTH the authored expected answer
     and the learner answer unambiguously name one of the prompt's option
     letters; returns None (defer to the model grader) otherwise. Grading a
-    constrained selection by string comparison costs nothing and — unlike an
-    LLM grade — carries no calibration-channel uncertainty, so a correct pick
-    is a certainty-1.0 observation instead of a cold-channel-discounted one.
+    constrained selection by string comparison costs nothing and has no grader
+    confusion, but certification still reads it through the calibration channel
+    like any grade (an exemption is an open owner question, decided with the
+    certification bar: a correct pick on a guessable item would otherwise certify
+    in one attempt).
     """
 
     mode = (getattr(item, "practice_mode", None) or "").lower()

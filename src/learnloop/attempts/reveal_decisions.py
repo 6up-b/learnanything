@@ -66,6 +66,16 @@ def payload_reveal_facts(draft: Any) -> dict[str, Any]:
             "reveal_given": bool(draft.reveal_given), "reveal_watermark": draft.reveal_watermark}
 
 
+def recorded_primed_by(payload: Mapping[str, Any]) -> str | None:
+    """What made an attempt practice with help, from its debug payload: ``verdict`` (a verdict in force at submit),
+    ``count`` (the ledger's rows alone: no verdict was in force, or none decided it), or None (not made so by help)."""
+
+    if payload.get("reveal_verdict_ids"):
+        primed = payload.get("reveal_primed_by")
+        return str(primed) if primed in ("verdict", "count") else None
+    return "count" if isinstance(payload.get("auto_primed_reveal_total"), (int, float)) else None
+
+
 def replayed_reveal_facts(payload: Mapping[str, Any]) -> dict[str, Any]:
     """The replay draft's reveal facts, read back from the recorded payload (never re-derived)."""
 
@@ -79,6 +89,7 @@ __all__ = [
     "payload_reveal_facts",
     "primed_by",
     "record_attempt_knowledge",
+    "recorded_primed_by",
     "replayed_reveal_facts",
     "stamp_watermark",
 ]

@@ -797,6 +797,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_model_route_health.py](../../../../../../tests/test_model_route_health.py) — direct import
   - `test_doctor_flags_a_route_whose_current_model_never_completed`
   - `test_doctor_reports_routes_in_json_and_text_and_flags_the_dead_one`
+- [tests/test_modelling_findings_history_report.py](../../../../../../tests/test_modelling_findings_history_report.py) — direct import
+  - `test_mp30_the_forecast_audit_sweep_reads_the_reports_points`
 - [tests/test_modelling_findings_review_log.py](../../../../../../tests/test_modelling_findings_review_log.py) — direct import
   - `test_d4_a_variant_request_is_not_the_items_anchor`
 - [tests/test_modelling_findings_router.py](../../../../../../tests/test_modelling_findings_router.py) — direct import
@@ -940,6 +942,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_retrieval_spaces_migration.py](../../../../../../tests/test_retrieval_spaces_migration.py) — direct import
   - `test_220_on_the_durability_lane`
 - [tests/test_reveal_adjudication_stored_script.py](../../../../../../tests/test_reveal_adjudication_stored_script.py) — direct import
+- [tests/test_reveal_feedback_review.py](../../../../../../tests/test_reveal_feedback_review.py) — direct import
+  - `test_the_pending_read_uses_indexes_and_full_identities`
 - [tests/test_reveal_ledger.py](../../../../../../tests/test_reveal_ledger.py) — direct import
   - `test_migration_154_adds_the_ledger_and_the_question_event_columns`
 - [tests/test_reveal_read_identity.py](../../../../../../tests/test_reveal_read_identity.py) — direct import

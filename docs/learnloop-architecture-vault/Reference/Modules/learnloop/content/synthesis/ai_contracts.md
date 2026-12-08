@@ -182,6 +182,15 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/source_inventory_helpers.py](../../../../../../../tests/source_inventory_helpers.py) — direct import
 - [tests/source_set_synthesis_helpers.py](../../../../../../../tests/source_set_synthesis_helpers.py) — direct import
 - [tests/structured_ai.py](../../../../../../../tests/structured_ai.py) — direct import
+- [tests/test_append_new_coverage_auto_apply.py](../../../../../../../tests/test_append_new_coverage_auto_apply.py) — direct import
+  - `test_a_facet_that_may_duplicate_one_on_the_map_or_in_the_proposal_waits`
+  - `test_a_learner_edit_made_while_the_append_waited_is_judged_as_compiled`
+  - `test_a_learner_tap_after_the_append_still_applies_what_waits`
+  - `test_a_new_facet_or_concept_never_takes_an_existing_alias`
+  - `test_an_edge_that_reaches_existing_topics_waits`
+  - `test_every_append_records_its_admission_policy`
+  - `test_restructures_merges_notation_conflicts_and_their_dependents_wait`
+  - `test_with_apply_off_new_coverage_waits_with_the_lanes_reason`
 - [tests/test_append_split_passes.py](../../../../../../../tests/test_append_split_passes.py) — direct import
   - `test_a_split_appends_answers_merge_once_per_concept_and_restructure`
   - `test_every_pass_shares_its_prompt_through_the_neighbourhood_so_providers_can_cache_it`
