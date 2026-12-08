@@ -51,6 +51,10 @@ from learnloop.vault.writer import upsert_practice_item
 
 from tests.helpers import NOW_ISO
 from tests.rebuild_equivalence_helpers import ZERO, _answer, _at, _mastery, _shadow_summary, _vault
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
+
+#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
+pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 AT, BEFORE = LIFECYCLE_INPUTS_ALGORITHM_VERSION, APPLICATION_ORDER_ALGORITHM_VERSION
 LO = "lo_svd_definition"

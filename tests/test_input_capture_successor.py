@@ -8,7 +8,12 @@ from learnloop.algorithm_versions import (
     SUCCESSOR_CHAIN,
 )
 from learnloop.ai.input_capture import enabled
-from learnloop.ops.upgrades import UPGRADES
+from tests.below_floor_upgrades import ALL_UPGRADES as UPGRADES
+import pytest
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
+
+#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
+pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 
 def test_capture_tag_is_the_immediate_successor_and_has_an_activation():

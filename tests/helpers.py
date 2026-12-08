@@ -499,9 +499,11 @@ def head_vault_at_latest(root: Path) -> None:
 
     from learnloop.algorithm_versions import DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION, SUCCESSOR_CHAIN
     from learnloop.ops.upgrades import upgrade
+    from tests.below_floor_upgrades import ALL_UPGRADES
 
     _set_algorithm_version_at(root, SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(DIAGNOSIS_INPUT_CAPTURE_ALGORITHM_VERSION) - 1])
-    result = upgrade(root, to=SUCCESSOR_CHAIN[-1], clock=FrozenClock(NOW))
+    # The capture tag is below the second floor: its row comes from the rows the floor removed.
+    result = upgrade(root, to=SUCCESSOR_CHAIN[-1], clock=FrozenClock(NOW), links=ALL_UPGRADES)
     if not result.upgraded:
         raise AssertionError(f"the head fixture did not upgrade: {result.problems}")
 

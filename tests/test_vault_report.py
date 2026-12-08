@@ -323,6 +323,9 @@ def test_the_floor_tables_match_the_schema_and_the_switch_table(vault_report):
     from learnloop.config.kill_switches import TAGGED_SWITCHES, UNTAGGED_SWITCHES
     from learnloop.config.schema import MasteryIRTConfig
 
+    from learnloop.algorithm_versions import OLDEST_SUPPORTED
+
+    assert vault_report.CANDIDATE_FLOOR == OLDEST_SUPPORTED  # the default --floor is this checkout's floor
     switches = {switch.path for switch in (*TAGGED_SWITCHES, *UNTAGGED_SWITCHES)}
     assert set(vault_report.FLOOR_SWITCHES) <= switches
     irt = MasteryIRTConfig()

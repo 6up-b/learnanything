@@ -47,6 +47,10 @@ from tests.rebuild_equivalence_helpers import (
     _shadow_summary,
     _vault,
 )
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
+
+#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
+pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 AT, BEFORE = MASTERY_SEED_ALGORITHM_VERSION, LIFECYCLE_INPUTS_ALGORITHM_VERSION
 LO = "lo_svd_definition"

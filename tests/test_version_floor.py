@@ -1,5 +1,6 @@
 """The oldest supported tag (ADR-019): a vault below it is refused at every door, ``learnloop upgrade`` included,
-with the route through the code tagged ``pre-floor``.
+with the route through the code of each floor's git tag: ``pre-floor-mvp-0.84`` from mvp-0.58, and ``pre-floor``
+first for a vault below mvp-0.58.
 
 A vault is put below the floor here by rewriting its tag directly, never through ``tests.helpers``'
 ``set_algorithm_version``, which registers an old vault with the suite's allowance.
@@ -23,7 +24,15 @@ from learnloop.substrate.shadow_rebuild import ConfigOverrideError, build_candid
 from learnloop.vault.loader import load_vault
 from learnloop.vault.paths import VaultPaths
 from learnloop.vault.repository import open_vault_repository
-from learnloop.version_floor import PRE_FLOOR_TAG, BelowOldestSupported, is_below_floor, upgrade_commands
+from learnloop.version_floor import (
+    FLOOR_ROUTE,
+    PRE_FLOOR_TAG,
+    SECOND_FLOOR_TAG,
+    BelowOldestSupported,
+    is_below_floor,
+    route_tags,
+    upgrade_commands,
+)
 from tests.helpers import create_basic_vault
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,8 +59,15 @@ def _below_floor_vault(tmp_path: Path, tag: str = BELOW) -> Path:
 def _assert_names_the_three_parts(message: str, root: Path, tag: str) -> None:
     assert tag in message
     assert OLDEST_SUPPORTED in message
-    assert f"git worktree add ../learnloop-pre-floor {PRE_FLOOR_TAG}" in message
-    assert f"uv run --directory ../learnloop-pre-floor learnloop upgrade --vault {root}" in message
+    # Every vault below the floor takes the second floor's hop; one below mvp-0.58 takes pre-floor's first.
+    assert f"git worktree add ../learnloop-{SECOND_FLOOR_TAG} {SECOND_FLOOR_TAG}" in message
+    assert f"uv run --directory ../learnloop-{SECOND_FLOOR_TAG} learnloop upgrade --vault {root}" in message
+    first = tag is None or int(tag.removeprefix("mvp-0.")) < 58
+    assert (f"git worktree add ../learnloop-pre-floor {PRE_FLOOR_TAG}" in message) is first
+    assert (f"uv run --directory ../learnloop-pre-floor learnloop upgrade --vault {root}" in message) is first
+    if first:
+        assert message.index(f"../learnloop-pre-floor {PRE_FLOOR_TAG}") < message.index(
+            f"git worktree add ../learnloop-{SECOND_FLOOR_TAG}")
 
 
 # -- the doors ---------------------------------------------------------------------------------------------------
@@ -371,23 +387,67 @@ def test_the_floor_is_a_tag_of_the_chain_and_the_chain_counts_up():
     assert not is_below_floor("mvp-0.9999") and not is_below_floor("not-a-tag")
 
 
+SECOND_HOP = [f"git worktree add ../learnloop-{SECOND_FLOOR_TAG} {SECOND_FLOOR_TAG}",
+              f"uv run --directory ../learnloop-{SECOND_FLOOR_TAG} learnloop upgrade --vault /v"]
+
+
 @pytest.mark.parametrize(
     ("tag", "steps"),
     [
+        (None, ["--to mvp-0.7", "--to mvp-0.8", "--to mvp-0.9"]),
         ("mvp-0.6", ["--to mvp-0.7", "--to mvp-0.8", "--to mvp-0.9"]),
         ("mvp-0.8", ["--to mvp-0.9"]),
         ("mvp-0.9", []),
-        (BELOW, []),
+        ("mvp-0.57", []),
     ],
 )
-def test_the_commands_run_the_pre_floor_code_through_its_steps(tag, steps):
+def test_below_the_first_floor_the_commands_run_pre_floor_through_its_steps_then_the_second_floor(tag, steps):
     commands = upgrade_commands(Path("/v"), tag)
     upgrade = "uv run --directory ../learnloop-pre-floor learnloop upgrade"
     assert list(commands) == [
         f"git worktree add ../learnloop-pre-floor {PRE_FLOOR_TAG}",
         *(f"{upgrade} {step} --vault /v" for step in steps),
         f"{upgrade} --vault /v",
+        *SECOND_HOP,
     ]
+    assert route_tags(tag) == (PRE_FLOOR_TAG, SECOND_FLOOR_TAG)
+
+
+@pytest.mark.parametrize("tag", ["mvp-0.58", "mvp-0.71", BELOW])
+def test_from_the_first_floor_the_commands_run_the_second_floors_code_alone(tag):
+    assert list(upgrade_commands(Path("/v"), tag)) == SECOND_HOP
+    assert route_tags(tag) == (SECOND_FLOOR_TAG,)
+
+
+def test_the_route_ends_at_the_floor_this_code_opens():
+    # The last hop's tag names the floor it serves, and opens every tag from the floor before it.
+    assert FLOOR_ROUTE[0] == (None, PRE_FLOOR_TAG)
+    assert FLOOR_ROUTE[-1][1] == f"pre-floor-{OLDEST_SUPPORTED}"
+    assert all(opens is not None and is_below_floor(opens) for opens, _tag in FLOOR_ROUTE[1:])
+
+
+def test_the_refusal_text_for_a_vault_between_the_floors(tmp_path):
+    root = _below_floor_vault(tmp_path, "mvp-0.80").resolve()
+    with pytest.raises(BelowOldestSupported) as refused:
+        load_vault(root)
+    assert str(refused.value) == (
+        f"{root} is at mvp-0.80, older than mvp-0.84, the oldest version this LearnLoop opens. This LearnLoop has no "
+        "upgrade below mvp-0.84; the code tagged pre-floor-mvp-0.84 has it. In your LearnLoop checkout, run "
+        "`git worktree add ../learnloop-pre-floor-mvp-0.84 pre-floor-mvp-0.84`, then "
+        f"`uv run --directory ../learnloop-pre-floor-mvp-0.84 learnloop upgrade --vault {root}`; then open the vault "
+        "here.")
+
+
+def test_the_refusal_text_for_a_vault_below_the_first_floor_names_both_tags(tmp_path):
+    root = _below_floor_vault(tmp_path, "mvp-0.54").resolve()
+    with pytest.raises(BelowOldestSupported) as refused:
+        load_vault(root)
+    assert ("This LearnLoop has no upgrade below mvp-0.84; the code tagged pre-floor, then the code tagged "
+            "pre-floor-mvp-0.84, have it. In your LearnLoop checkout, run `git worktree add ../learnloop-pre-floor "
+            f"pre-floor`, then `uv run --directory ../learnloop-pre-floor learnloop upgrade --vault {root}`, then "
+            "`git worktree add ../learnloop-pre-floor-mvp-0.84 pre-floor-mvp-0.84`, then "
+            f"`uv run --directory ../learnloop-pre-floor-mvp-0.84 learnloop upgrade --vault {root}`; then open the "
+            "vault here.") in str(refused.value)
 
 
 def test_production_code_never_enters_the_test_allowance():

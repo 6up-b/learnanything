@@ -30,15 +30,17 @@ from learnloop.db import writer_fence
 from learnloop.db.connection import connect, reused_connections
 from learnloop.db.repositories import Repository
 from learnloop.ops import upgrades
-from learnloop.ops.upgrades import UPGRADES, upgrade
+from learnloop.ops.upgrades import upgrade
+from tests.below_floor_upgrades import ALL_UPGRADES as UPGRADES
 from learnloop.substrate.state_sync import sync_vault_state
 from learnloop.vault.loader import load_vault
 from learnloop.vault.repository import open_vault_repository
 
 from tests.helpers import NOW, create_basic_vault, set_algorithm_version
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
 
 # Every connection here opens for real: a kept connection would carry the functions of an earlier open.
-pytestmark = pytest.mark.fresh_connections
+pytestmark = [pytest.mark.usefixtures("below_floor_upgrades"), pytest.mark.fresh_connections]
 
 #: The re-review's link: mvp-0.71 (the label retired) to mvp-0.72 (the grade curves).
 CURVES = next(link for link in UPGRADES if link.tag == LESSON_WEIGHT_CURVES_ALGORITHM_VERSION)
@@ -226,7 +228,8 @@ def test_a_stale_writer_of_this_code_is_refused_and_proceeds_after_a_reload(tmp_
     # The upgrade runs in another process, as `learnloop upgrade` does beside an open desktop.
     upgraded = subprocess.run(
         [sys.executable, "-c",
-         "import sys; from learnloop.ops.upgrades import upgrade; "
+         "import sys; from tests.below_floor_upgrades import install; install(sys.argv[1]); "
+         "from learnloop.ops.upgrades import upgrade; "
          "sys.exit(0 if upgrade(sys.argv[1], to=sys.argv[2]).upgraded else 3)",
          str(paths.root), TARGET],
         env=dict(os.environ), capture_output=True, text=True, timeout=300,

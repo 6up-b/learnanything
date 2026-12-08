@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 
+from learnloop.algorithm_versions import OLDEST_SUPPORTED
 from learnloop.db import writer_fence
 from learnloop.db.connection import connect
 from learnloop.db.repositories import Repository
@@ -22,6 +23,7 @@ from learnloop.vault.paths import VaultPaths
 from learnloop.vault.yaml_io import write_yaml
 from learnloop.vault import repository as vault_repository
 
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
 from tests.writer_fence_helpers import (
     PREDECESSOR,
     TARGET,
@@ -33,7 +35,8 @@ from tests.writer_fence_helpers import (
     upgrade_elsewhere,
 )
 
-pytestmark = [pytest.mark.fresh_connections, pytest.mark.usefixtures("cli_process")]
+pytestmark = [pytest.mark.usefixtures("below_floor_upgrades"), pytest.mark.fresh_connections,
+              pytest.mark.usefixtures("cli_process")]
 
 
 def _add_learning_object_without_mastery(paths: VaultPaths, lo_id: str = "lo_svd_rank") -> None:
@@ -258,8 +261,9 @@ def test_a_same_tag_reload_keeps_the_ingest_runner(tmp_path):
 
 # -- R4-F3: a vault with no database takes the upgrade path; the owner's tag walks to the head ------------------------
 
-#: The tag the owner's live vaults are at (2026-11-25): their upgrade must walk cleanly to the head.
-OWNER_TAG = "mvp-0.61"
+#: The oldest tag the owner's live vaults can be at: the floor moves only once their report shows every one at or past
+#: it (ADR-019's second floor; they were at mvp-0.61 on 2026-11-25). Their upgrade must walk cleanly to the head.
+OWNER_TAG = OLDEST_SUPPORTED
 
 
 def _remove_database(paths: VaultPaths) -> None:

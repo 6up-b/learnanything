@@ -22,13 +22,18 @@ from learnloop.algorithm_versions import PROBE_ROUTER_ALGORITHM_VERSION
 from learnloop.db.copies import copy_tree_with_databases
 from learnloop.db.repositories import Repository
 from learnloop.db.table_roles import TABLE_ROLES, TableRole
-from learnloop.ops.upgrades import UPGRADES, idempotent_projection, upgrade
+from learnloop.ops.upgrades import idempotent_projection, upgrade
+from tests.below_floor_upgrades import ALL_UPGRADES as UPGRADES
 from learnloop.substrate.rebuild_orchestrator import rebuild_all_derived_state
 from learnloop.vault.loader import load_vault
 from learnloop.vault.paths import VaultPaths
 
 from tests.helpers import _set_algorithm_version_at
 from tests.probe_router_helpers import BEFORE_PROBE_ROUTER
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
+
+#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
+pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 HEAD = PROBE_ROUTER_ALGORITHM_VERSION
 BEFORE = BEFORE_PROBE_ROUTER

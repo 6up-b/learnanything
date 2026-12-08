@@ -43,6 +43,10 @@ from learnloop.substrate.state_sync import sync_vault_state
 from learnloop.vault.loader import load_vault
 
 from tests.helpers import NOW, NOW_ISO, create_basic_vault, set_algorithm_version, set_config_switch
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
+
+#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
+pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 TAG = FACET_BELIEF_FIX_ALGORITHM_VERSION
 OLD = FIGURE_WAIT_ALGORITHM_VERSION

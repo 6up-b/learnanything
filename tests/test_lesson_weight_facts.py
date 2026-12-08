@@ -24,6 +24,10 @@ from tests.lesson_weight_fit_helpers import apply_with_id as _apply
 from tests.teacher_fakes import build_teacher_vault
 from tests.teacher_te1_review_fixes_helpers import _cold, _lesson_with_check
 from tests.ux_phase1_support import set_config
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
+
+#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
+pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 T = datetime(2026, 11, 1, 9, tzinfo=UTC)
 #: Ids minted in this order (A before B) and applied in the other (B, then A).

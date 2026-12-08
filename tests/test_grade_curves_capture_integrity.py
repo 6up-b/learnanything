@@ -19,6 +19,10 @@ from learnloop.vault.loader import load_vault
 
 from tests.teacher_fakes import build_teacher_vault
 from tests.teacher_te1_review_fixes_helpers import _cold, _rows
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
+
+#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
+pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 T = datetime(2026, 11, 1, 9, tzinfo=UTC)
 BEFORE = SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(TAG) - 1]

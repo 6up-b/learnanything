@@ -70,6 +70,10 @@ from tests.followup_serve_helpers import CLOCK as PROBE_CLOCK
 from tests.followup_serve_helpers import AuthorFake, miss_with_rivals, rival_causes_vault
 from tests.helpers import NOW, add_followup_item, create_basic_vault, set_algorithm_version
 from tests.structured_ai import JointGraderAlsoBlind, StructuredClientFake
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
+
+#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
+pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 TAG = EVIDENCE_READING_FIX_ALGORITHM_VERSION
 BELOW = GRADE_CHANNEL_FIX_ALGORITHM_VERSION

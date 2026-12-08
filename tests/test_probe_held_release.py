@@ -26,6 +26,10 @@ from tests.helpers import NOW, append_config_toml
 from tests.probe_block_end_helpers import _commit, _submit
 from tests.probe_episodes_helpers import ITEM_ID, _setup
 from tests.regrade_contract_replay_helpers import _regrade
+from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
+
+#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
+pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 LO = "lo_svd_definition"
 OTHER_ITEM = "pi_svd_define_002"
