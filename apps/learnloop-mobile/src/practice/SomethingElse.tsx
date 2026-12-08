@@ -17,6 +17,16 @@ import { newUlid } from "../util/ulid";
 
 export const SOMETHING_ELSE_LINK = "Something else would help";
 
+/** UX-97: said when the lesson the learner picked is no longer offered (the plan's lesson changed since the panel was
+ *  read). The options are read again and the note stays as typed; no other lesson is kept in its place. */
+export const STALE_LESSON_LINE = "That lesson is no longer offered. Here is what the plan can do now.";
+
+/** Whether a refused choice was a lesson the plan no longer offers (`no_longer_available`, UX-97). */
+export function staleLesson(error: unknown): boolean {
+  const details = (error as { details?: { reason?: unknown } } | null | undefined)?.details;
+  return details?.reason === "no_longer_available";
+}
+
 /** What the phone says when a choice was kept but only the desktop serves it. */
 export function waitsOnDesktop(kind: string, label: string): string {
   if (kind === "lesson") return `${label} is a lesson, and lessons wait on the desktop. Your choice is saved.`;
@@ -46,6 +56,7 @@ export function SomethingElse({
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [saved, setSaved] = useState<string | null>(null);
+  const [stale, setStale] = useState(false);
   // The act's own key, kept across a failed send so a retry of that option writes once. Another option is another act.
   const key = useRef<{ kind: string; id: string } | null>(null);
   if (!sessionId) return null;
@@ -53,6 +64,7 @@ export function SomethingElse({
   async function show() {
     setOpen(true);
     setSaved(null);
+    setStale(false);
     key.current = null;
     setOptions(null);
     try {
@@ -76,11 +88,26 @@ export function SomethingElse({
       key.current = null;
       setOpen(false);
       setNote("");
+      setStale(false);
       const outcome = reply.preference?.outcome;
       if (outcome === "waits_on_desktop") setSaved(waitsOnDesktop(option.kind, option.label));
       else if (outcome === "agreed") onAgreed();
       else onServed(reply);
     } catch (error) {
+      if (option.kind === "lesson" && staleLesson(error)) {
+        // UX-97: nothing was kept; the panel stays open on what the plan can do now, the note as typed.
+        key.current = null;
+        setStale(true);
+        setOptions(null);
+        try {
+          const reply = await phone.planSomethingElseOptions(sessionId);
+          setOptions(reply.options ?? []);
+        } catch (reread) {
+          setOpen(false);
+          onError(reread);
+        }
+        return;
+      }
       onError(error);
     } finally {
       setBusy(false);
@@ -99,6 +126,7 @@ export function SomethingElse({
       ) : (
         <section aria-label="What would help" data-testid="something-else-panel">
           <p>What would help right now?</p>
+          {stale ? <p className="dim" role="status" data-testid="something-else-stale">{STALE_LESSON_LINE}</p> : null}
           {options === null ? <Waiting testId="options-wait" line={WAITING_COPY.lookingAtOptions} /> : null}
           {options !== null && options.length === 0 ? (
             <p className="dim" data-testid="something-else-none">Nothing else is available right now.</p>

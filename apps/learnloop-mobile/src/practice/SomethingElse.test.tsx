@@ -2,6 +2,7 @@
 // host says so; the options are the plan's own, in plain words; a choice is served (an item opens) or, for a lesson, kept and
 // said plainly to wait on the desktop. Nothing here is a modal, and nothing is counted as knowing something.
 import { findJargon } from "@desktop/copy/denyList";
+import { STALE_LESSON_LINE } from "./SomethingElse";
 import {
   answers, App, called, describe, expect, fireEvent, installFakeHost, it, render, screen, waitFor
 } from "../test/fakeHost";
@@ -167,6 +168,52 @@ describe("the quiet link on the phone's feedback", () => {
     const [first, second] = called("plan_something_else");
     expect(second.params.kind).toBe("lesson");
     expect(second.params.preferenceId).not.toBe(first.params.preferenceId);
+  });
+});
+
+// UX-97: the host refuses a lesson the plan no longer offers (its lesson changed since the panel was read). Nothing was
+// kept, so the panel reads the options again, says why in words, keeps the note, and says nothing waits on the desktop.
+describe("a lesson the plan no longer offers, on the phone", () => {
+  const STALE = { status: 400, body: { ok: false, error: {
+    code: "invalid_request", message: "That lesson is no longer offered. Here is what the plan can do now.", retryable: false,
+    details: { reason: "no_longer_available" } } } };
+  const NOW = { ...OPTIONS, options: OPTIONS.options.map((option) => option.kind === "lesson"
+    ? { ...option, ref: "lesson_offer:lo2", label: "Learn Eigenvectors" } : option) };
+
+  it("reads the options again, says so, keeps the note, and keeps nothing as chosen", async () => {
+    await toFeedback(true);
+    fireEvent.click(await screen.findByTestId("something-else-link"));
+    await screen.findByTestId("something-else-option-lesson");
+    const note = screen.getByRole("textbox", { name: "Anything you'd like us to know? (optional)" }) as HTMLTextAreaElement;
+    fireEvent.change(note, { target: { value: "I keep mixing these up" } });
+    answers.plan_something_else = STALE;
+    answers.plan_something_else_options = NOW;
+    fireEvent.click(screen.getByTestId("something-else-option-lesson"));
+    const line = await screen.findByTestId("something-else-stale");
+    expect(line.textContent).toBe(STALE_LESSON_LINE);
+    expect(line.getAttribute("role")).toBe("status");
+    expect(findJargon(line.textContent ?? "")).toEqual([]);
+    await waitFor(() => expect(screen.getByTestId("something-else-option-lesson").textContent).toContain("Learn Eigenvectors"));
+    expect(called("plan_something_else_options")).toHaveLength(2);
+    expect(called("plan_something_else")[0].params).toMatchObject({ kind: "lesson", ref: "lesson_offer:lo" });
+    expect((screen.getByRole("textbox", { name: "Anything you'd like us to know? (optional)" }) as HTMLTextAreaElement).value)
+      .toBe("I keep mixing these up");
+    expect(screen.queryByTestId("something-else-saved")).toBeNull();
+    // the learner is still on their feedback, with its Next
+    expect(screen.getByRole("button", { name: "Next" })).toBeTruthy();
+    // choosing the lesson offered now is a new act, with the note as typed
+    answers.plan_something_else = {
+      ...reply(),
+      preference: { id: "k", outcome: "waits_on_desktop", kind: "lesson", ref: "lesson_offer:lo2", servedDecisionId: "d1", lesson: null, replayed: false }
+    };
+    await waitFor(() => expect((screen.getByTestId("something-else-option-lesson") as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByTestId("something-else-option-lesson"));
+    await waitFor(() => expect(called("plan_something_else")).toHaveLength(2));
+    const [first, second] = called("plan_something_else");
+    expect(second.params).toMatchObject({ ref: "lesson_offer:lo2", noteMd: "I keep mixing these up" });
+    expect(second.params.preferenceId).not.toBe(first.params.preferenceId);
+    expect((await screen.findByTestId("something-else-saved")).textContent)
+      .toBe("Learn Eigenvectors is a lesson, and lessons wait on the desktop. Your choice is saved.");
   });
 });
 
