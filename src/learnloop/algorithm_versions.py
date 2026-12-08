@@ -1413,16 +1413,6 @@ def pad_text_on(config: object) -> bool:
 PROBE_ROUTER_VERSIONS: frozenset[str] = successors_from(PROBE_ROUTER_ALGORITHM_VERSION)
 
 
-EXAM_STRATA_RETIRED_VERSIONS: frozenset[str] = successors_from(EXAM_STRATA_RETIRED_ALGORITHM_VERSION)
-
-
-def exam_strata_retired(algorithm_version: str | None) -> bool:
-    """A new exam reservation reads no difficulty label: no stratum in its ties or its rows (the exam strata
-    retirement's tag); below it the predecessor's stratified reservation exactly. Takes the vault's tag."""
-
-    return algorithm_version in EXAM_STRATA_RETIRED_VERSIONS
-
-
 OWN_DISCLOSURE_VERSIONS: frozenset[str] = successors_from(OWN_DISCLOSURE_ALGORITHM_VERSION)
 
 

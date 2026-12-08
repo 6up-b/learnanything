@@ -215,12 +215,6 @@ AUDITED_READERS = {
             "<module>: 'difficulty'": 1,
         },
     ),
-    'src/learnloop/goals/exam_pool.py': (
-        'scalar: stratify the held-out pool, below the exam strata retirement only',
-        {
-            '_difficulty_stratum: item.difficulty': 1,
-        },
-    ),
     'src/learnloop/router_objective/decision_state.py': (
         'FSRS: item memory projection in the decision receipt',
         {
