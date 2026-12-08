@@ -5,7 +5,10 @@ run in the background, so that (goal 1) the rest of the app is usable while the 
 learner can leave a long wait and come back to it, even after LearnLoop restarts. True Cancel comes later, on the
 same foundations.
 
-**Status:** draft, revision 3, 2026-12-07, for the owner's review. Not queued. Nothing here is built. Base:
+**Review status:** reviewed three times (2026-12-07); the last verdict was "build after these changes", and revision 4
+applies them. The stages are built in order (§14), with an adversarial review after each stage.
+
+**Status:** draft, revision 4, 2026-12-07, for the owner's review. Not queued. Nothing here is built. Base:
 `origin/main` `253a0f832a` (head tag `mvp-0.87`, migration head 282). The owner chose this direction ("Lesson steps:
 option A", 2026-12-07) after two designs were rejected in adversarial review. Revision 1 was itself reviewed "rework"
 the same day: its staging and most foundations stood, but its presentation-gated exposure (old LS6) changed how
@@ -14,14 +17,18 @@ at acceptance exactly as on main, and the timing problem is removed at the other
 evidence-bearing answer while a lesson step runs (§6). Presentation-gated exposure becomes an optional later stage
 (LP, §13.12), with that review's findings as its entry requirements. Revision 2 was reviewed "build after these
 changes": revision 3 replaces LS5's item registry with the same exclusion idea (no item write commits while a step
-runs, so a step's inventory read at admission is complete), and answers the remaining majors.
+runs, so a step's inventory read at admission is complete), and answers the remaining majors. Revision 3 was reviewed
+"build after these changes" with no blocker; revision 4 applies its four majors and one minor exactly: a verified complete
+snapshot before the admission drains (§9), nonblocking adoption on request threads (§9), a retryable outcome for
+publication at admission (§6.3), an admission handshake for boundary debts (§6.2), and TE8a's dating kept (§6.2).
 
-**Built from four reviews.** Design D ("accept, then resume in a job; cancel stops further requests") and design v2
+**Built from five reviews.** Design D ("accept, then resume in a job; cancel stops further requests") and design v2
 ("the whole turn in a job, one lock per vault") were reviewed "redesign" (their notes and stage record are on branch
 `ux/cancellable-lesson-steps`, `docs/reviews/ux-cancellable-lesson-steps-design.md` and
-`ux-lesson-steps-in-background-design.md`, not on main at this writing). Revisions 1 and 2 of this spec were reviewed
-"rework" and "build after these changes". All four reviews are kept outside the repository. §3 says what is kept and
-what is not proposed again; §18 traces every blocker and major of all four to the section or stage that answers it.
+`ux-lesson-steps-in-background-design.md`, not on main at this writing). Revisions 1, 2 and 3 of this spec were reviewed
+"rework", "build after these changes" and "build after these changes". All five reviews are kept outside the
+repository. §3 says what is kept and what is not proposed again; §18 traces every blocker and major of all five to the
+section or stage that answers it.
 
 **Depends on:** UX-115 (Close keeps a saved, ungraded answer as an unassessed answer), being fixed now on branch
 `ux/cancellable-lesson-steps`; LS3 and LS7 must not land before it.
@@ -273,13 +280,24 @@ partial receipt as `write_partial_receipt` does today, by whichever comes first:
   which drains when the blocking step releases, with no further request needed;
 - the next boundary, which drains outstanding debts first.
 
+**The admission handshake.** A failed shared attempt and the debt's insertion are two acts, and an exclusive admission
+could fall between them. So both sides take a second, short lock first: `lesson-admission.lock`, an exclusive `flock`
+beside the step lock, released on process death. A boundary holds it across "try the step lock shared; on failure, insert
+and commit its debt row". An exclusive admission holds it across "acquire the step lock exclusively (bounded by
+`admission_wait`); read the debt rows". It is never held across model work, a drain, or anything but those acts plus one
+short transaction. **Invariant:** every debt whose boundary failed its shared attempt is committed before any exclusive
+admission that acquires the step lock after that failure reads the debts, so that admission's step drains it before its
+first write. Order: the admission lock before the step lock, always. A boundary that cannot get the admission lock within
+`admission_wait` (only a stuck holder could cause it) still inserts its debt and starts its waiter, so the debt is never
+lost; only then can one step overtake it.
+
 The debt lives in the vault's database, so it survives the recording context, a vault switch (drained when the vault is
 next open, whose own open is a boundary) and process death; the desktop's next vault open is the fallback after a crash,
 not the live guarantee. A lesson closed meanwhile is skipped (its close committed its nodes; the writer refuses a closed
-lesson). The receipt's meaning is **main's, unchanged**: what had landed when it is written, dated from the lesson's last
-activity then (`teacher/open_lessons.py:80-107`). Because a debt is drained at the blocking step's release or before the
-next step's first write, its receipt is dated from the end of the step that blocked it. No cutoff is reproduced, nothing
-is backdated, and no boundary reads a live step's partial journal (only a crash can leave one, as on main).
+lesson). The receipt's meaning is **main's, unchanged**: what had landed when it is written, each lesson dated from its own
+last activity at drain time (`teacher/open_lessons.py:80-107`, TE8a's rule, so no scheduling meaning changes). No cutoff is
+reproduced, nothing is backdated, and no boundary reads a live step's partial journal (only a crash can leave one, as on
+main).
 
 ### 6.3 Delayed-check publication: a critical section at every exclusive admission
 
@@ -288,17 +306,26 @@ write, so it takes the shared lock and, during a step, waits (a background write
 TE8a's rule stays as built (a partial receipt's check is claimed only while its lesson's `MAX(seq)` equals its latest
 passing screen's turn).
 
-**Liveness without timing.** The screen at serve is model-free (`teacher/delayed_generated.py:297-337`, one write
-transaction). Every exclusive admission (any lesson, any process), before its step's first write, runs a **priority
-drain** over **all due generated checks on the vault**: each whose question is written (`ready`, or written and awaiting
-its screen at serve) is screened if it needs one and, if it passes, claimed and its file written (vault lock, then
-database). Checks whose generation is unfinished are left to their job: there is nothing to screen. Under the exclusive
-lock no lesson's journal can move (every lesson writer and every shared holder is excluded), so each screen's turn is
-still the latest at its claim. So every due, written check is published at the latest at the next exclusive admission
-anywhere on the vault, or, when no step comes, at the next serving build or screen job (which run when no step holds the
-lock), unless its screen fails, which is terminal (`exposed`). A crash between claim and file is repaired by the next
-drain or serving build before any later turn, under TE8a's claimed-check rule. Cost: one screen and one file write per due
-check at an admission, bounded by the number of due checks.
+**The drain.** The screen at serve is model-free (`teacher/delayed_generated.py:297-337`, one write transaction). Every
+exclusive admission (any lesson, any process), after its verified snapshot (§9) and before its step's first write, runs a
+**priority drain** over **all due generated checks on the vault** whose question is written (`ready`, or written and
+awaiting its screen at serve), using that snapshot, never a reload of its own. Checks whose generation is unfinished are
+left to their job: there is nothing to screen. Each eligible check is **attempted once per drain**, isolated from the
+others, with one of three outcomes:
+
+- **published**: screened if it needs one, passed, claimed, its file written (vault lock, then database), and added to the
+  snapshot;
+- **rejected by its screen**: recorded `exposed`, terminal (a screening verdict);
+- **operational failure** (its content or learning object unreadable for the moment, as `_record_content_gone` already
+  treats an unsettled file; a file write that raises): nothing is recorded as a verdict; the check stays in its durable
+  state (ready, due, unpublished, or claimed and unfiled), which is its retry obligation for every later drain and serving
+  build; the failure is logged by id and kind and counted. The admission continues.
+
+Under the exclusive lock no lesson's journal can move, so each screen's turn is still the latest at its claim. **The
+guarantee, exactly:** every due generated check whose question is written is attempted at every exclusive admission on the
+vault, and when no step comes, at every serving build and screen job; it is published at the first attempt that finds its
+content readable and its file writable, unless its screen rejects it. No check can block an admission. A crash between
+claim and file is repaired by a later drain or serving build before any later turn, under TE8a's claimed-check rule.
 
 ### 6.4 What it costs
 
@@ -449,18 +476,31 @@ charge explicit.
 **The rule.** While a step holds the exclusive lock, nothing that changes the vault's servable items may commit. Every item
 writer takes the lock **shared** for its commit (§7.2): authoring and edits (`vault/writer.py`'s `upsert_practice_item`,
 `content/authoring/item_authoring.py`), lesson check minting outside a step, follow-up and probe generation, synthesis,
-imports and ingestion, the delayed-check publisher, and the adoption of files changed outside LearnLoop (a reload or state
-sync that makes an externally edited item servable to a context). A background writer waits; a foreground authoring action
-is refused with *Saving this waits until the teacher finishes writing in your lesson*, its content kept. The step's own
-writes (minting its check items, the priority drain's publications, a topic it adds) pass by its token.
+imports and ingestion, the delayed-check publisher, and the adoption of files changed outside LearnLoop. A background
+writer waits; a foreground authoring action is refused with *Saving this waits until the teacher finishes writing in your
+lesson*, its content kept. The step's own writes (minting its check items, the drain's publications, a topic it adds) pass
+by its token.
 
-**The inventory.** A step loads the vault once, under its exclusive lock, after the priority drain (§6.3): in LS7 that is
-the job's own vault load (§10.3); on the synchronous path (before LS7) `lesson.turn` loads it under the lock, or keeps the
-context's snapshot when an exact staleness test shows no item write since it was loaded (step 0 picks the cheapest exact
-test; a fresh load is the fallback). Since no item write can commit until the step releases, that inventory is complete
-for the whole step, on every process: guards' key sets and every reveal row the step writes use it. A writing view (§7.4)
-holds the exclusive lock and reads its inventory the same way, so its probe serve and `finish_recorded` feedback are
-complete too.
+**Adoption on request threads is nonblocking.** The watcher's `refresh_vault_files` (`learnloop_sidecar/context.py:787`)
+and the phone host's refresh before each request (`learnloop_mobile/runtime.py:270`) try the shared lock without waiting.
+During a step they keep the previous snapshot, schedule a deferred adoption, and the request goes on. Only that background
+adopter waits on the shared lock. An operation that needs the new revision (editing or saving the changed item) is refused
+at once with *This question changed on disk; LearnLoop picks up the change when the teacher finishes writing.*
+
+**The admission order.** (1) Take exclusivity (§10.2). (2) Obtain a **verified complete snapshot**: in LS7 the job's own
+vault load (§10.3); on the synchronous path `lesson.turn` loads it, or keeps the context's snapshot when an exact staleness
+test shows no item write since it was loaded (step 0 picks the cheapest exact test; a fresh load is the fallback). A load
+that reports an unreadable or unsettled file (`load_vault` returns issues and omits such items, `vault/loader.py:312`;
+`lesson_delayed_serve.unsettled`) is **not** complete: the admission retries the load within `admission_wait` and, if the
+inventory is still unsettled, releases the lock and refuses with *A file in your vault is being saved; try again in a
+moment.* (3) Drain boundary debts (§6.2) and screen and publish due checks (§6.3) **using that snapshot** (the screen's own
+reload of missing items, `teacher/displays.py:158`, is not used). (4) Add each publication, and later each item the step
+mints and each topic it adds, **to the snapshot explicitly**. The step's internal wholesale reloads are replaced by those
+updates: the reload after topic completion in `take_turn` (`S:1192-1196`), the missing-item reloads in `_answer_check`,
+`_close`, `write_partial_receipt` and `probes.serve`; an item absent from the snapshot that the step did not add is an
+error, never a reason to reload. Since no item write can commit until the step releases, the snapshot is complete for the
+whole step on every process: guards' key sets and every reveal row the step writes use it. A writing view (§7.4) holds the
+exclusive lock and obtains its snapshot the same way.
 
 **What is not needed.** No registry, no bootstrap of existing items, no reconciliation and no reveal row written later
 than the display it accounts, so no new same-second ordering. LS5 changes no rule: the lesson's accounting already means
@@ -475,12 +515,12 @@ then a turn, in one second).
 
 **Could it fail?** LS5's step 0 checks two things and keeps the smallest registry only for a case it finds: every item
 writer can take the shared lock before its other locks (an in-transaction writer would be the concrete exception), and
-every way an item becomes servable to a context goes through a writer or an adoption that takes it (files edited outside
-LearnLoop are adopted only by a LearnLoop reload or sync, which takes it). None is known to fail at the base commit.
+every way an item becomes servable to a context goes through a writer or an adoption that takes it. None is known to fail
+at the base commit.
 
 Cost: an item write waits up to the remainder of one step (a background job's commit lands after it; the post-attempt
-worker's other jobs queue behind a waiting one); a foreground save is refused during a step; a vault load per step,
-measured.
+worker's other jobs queue behind a waiting one); a foreground save is refused during a step; an admission can be refused
+while a file is being saved; a vault load per step, measured.
 
 ## 10. Background execution (LS7)
 
@@ -498,8 +538,8 @@ adds the states and words.
 
 ### 10.2 Admission
 
-On the request thread: (1) the handler's no-write checks and owed after-hooks; (2) the exclusive lock, bounded; busy:
-`lesson_busy`, nothing written; (3) reserve registry capacity and the request id without inserting; (4) write the outbox
+On the request thread: (1) the handler's no-write checks and owed after-hooks; (2) under the admission lock (§6.2), the
+exclusive lock, bounded, and the debt rows read; busy: `lesson_busy`, nothing written; (3) reserve registry capacity and the request id without inserting; (4) write the outbox
 row (an opening's lesson id minted into it); (5) register and spawn as one step: if the thread cannot start, both
 registry entries are removed (LS1 (a)), the outbox row is `returned(admission_failed)` with its words kept, the lock is
 released; (6) the job owns the token from here and releases it in its `finally` after its last write. A death between (4)
@@ -507,10 +547,10 @@ and (6) leaves an orphaned `pending` row and an OS-released lock.
 
 ### 10.3 The job
 
-First, under the exclusive lock: the vault's boundary debts (§6.2), the priority drain of all due generated checks
-(§6.3), then the inventory load (§9). Then the handler's body with the intake handle, the token, the lesson annotation, the
+First, under the exclusive lock, in §9's order: the verified snapshot, the boundary debts read at admission (§6.2), the
+priority drain of due generated checks (§6.3), each publication added to the snapshot. Then the handler's body with the intake handle, the token, the lesson annotation, the
 receipts owner `lesson.step:<request_id>`, its writer-fence scope from `background_jobs.spawn`, and **its own vault**
-(that inventory), loaded off the loop. The job's result is **job state**,
+(that snapshot), loaded off the loop. The job's result is **job state**,
 not a delivery: `lesson.step_job` answers `running` (with `phase` and whether a request was sent), `done` (the lesson
 view), or `failed` (the typed error; the plan-first fallback offer relayed once under the action `lesson.turn`, so one
 "Use OpenRouter instead" grant covers the lesson). After a restart it answers from the outbox.
@@ -649,31 +689,38 @@ uncovered capture paths (a correction's re-ask, a schema repair).
 
 ### 13.7 LS5: a complete inventory
 
-Scope: §9: every item writer takes the shared lock for its commit (census, background waits, foreground words); the
-step's inventory loaded under the exclusive lock after the drain; writing views likewise. Persisted: nothing; **no
+Scope: §9: every item writer takes the shared lock for its commit (census, background waits, foreground words);
+nonblocking adoption on request threads with a deferred background adopter; the admission order with a verified complete
+snapshot, explicit snapshot updates replacing the step's internal reloads; writing views likewise. Persisted: nothing; **no
 migration, no tag**. Invariants: LS5-1 another process's item write (authoring, publication, generation, an import) during
 a step commits only after it (subprocess); LS5-2 an item written by another process before the step is in its guards and
 its reveal rows: a turn stating its key is withheld, a turn overlapping its answer writes its row (subprocess); LS5-3 a
 known item edited by another process before the step is accounted by its new revision (subprocess); LS5-4 a view's probe
 serve accounts another process's publication made before it (subprocess); LS5-5 a foreground save during a step is refused
-with its content kept (frontend + default); LS5-6 the census lists every item writer (static). Cost: §9. Review focus:
+with its content kept (frontend + default); LS5-6 the census lists every item writer (static); LS5-7 an item file truncated
+at admission makes the admission retry, then refuse with its words, never run on a snapshot missing it (default); LS5-8 an
+external save during a step leaves the watcher's and the phone's requests answering at once on the previous snapshot, and
+the background adopter adopts it after the step (default + subprocess); LS5-9 a step that completes a topic or mints a
+check item never reloads the vault (default). Cost: §9. Review focus:
 every item writer and every adoption path; the synchronous path's staleness test.
 
 ### 13.8 LS6: the hold ("LS6-lite")
 
 Scope: §6: the per-workflow gate with its census; `step_running` on held surfaces' reads and their wording; boundary debts
 with the waiter and the admission drain; the vault-wide priority drain of due checks (in the synchronous `lesson.turn`
-too); the screen job's skip; the read-it-first prompt and the report's two counters. Persisted: **migration**
+too) with its three outcomes; the admission handshake; the screen job's skip; the read-it-first prompt and the report's two counters. Persisted: **migration**
 (`lesson_boundary_debts`, `WORKFLOW`, the fixture). Tag: **none** (exposure, receipts and publication keep main's
 meanings). Invariants: LS6-1 with a step blocked mid-request, a practice submission, an inline check submission, an exam
 Next and Finish, a teach-back graded turn, a self-grade freeze and a phone submission are each refused before any grade,
 and nothing already saved is lost (subprocess for the phone host); LS6-2 a request already grading makes a step admission
 answer `lesson_busy`, and its attempt commits (durability); LS6-3 the step's own check answer passes (default); LS6-4 a
 boundary during a step writes a debt; the debt is drained once, by the waiter at the step's release with no further
-request, or by a later admission in another process before its first write; a debt survives a vault switch and a process
-death (subprocess); LS6-5 every due written generated check on the vault, of any lesson, is screened and published before
-the next step's first write; an unfinished one is left; a crash between claim and file is repaired before the next turn
-(default); LS6-6 the counters count an attempt after a step and before the lesson was opened, and a withdrawal on such a row
+request, or by a later admission in another process before its first write; with the boundary paused between its failed
+shared attempt and its insert, a competing admission waits on the admission lock and drains the debt before its first
+write; a debt survives a vault switch and a process death (subprocess); LS6-5 every due written generated check on the
+vault, of any lesson, is attempted once per admission before the step's first write: passed ones are published, rejected
+ones recorded `exposed`, an unreadable one or a failing file write leaves the check as it was and the admission continues;
+an unfinished one is left; a crash between claim and file is repaired before the next turn (default); LS6-6 the counters count an attempt after a step and before the lesson was opened, and a withdrawal on such a row
 (default); LS6-7 a refused request keeps its field (frontend). Cost: §6.4. Review focus: the census; the drain's ordering;
 the waiter.
 
@@ -780,8 +827,10 @@ keep the hold (§6.1) or replace it explicitly.
 | LS9 true Cancel | LS7, owner yes | no | no |
 | LP presentation-gated exposure | LS7, the counters' evidence, owner yes | yes | yes |
 
-LS0, LS1, LS1b at once; LS3, LS4, LS5 and LS6 beside each other after LS2. LS5 and LS6 are each useful alone on the
-synchronous path (they close main's cross-process "item written during a turn" and "answer during a turn" races).
+Built in this order, with an adversarial review after each stage. LS0, LS1, LS1b may run at once; LS3, LS4, LS5 and LS6
+beside each other after LS2. LS5 and LS6 are each useful alone on the synchronous path (they close main's cross-process
+"item written during a turn" and "answer during a turn" races). The two lock files (`lesson-step.lock`,
+`lesson-admission.lock`) are files beside the database, not migrations.
 
 ## 15. Persisted meaning, in one place
 
@@ -820,9 +869,9 @@ added. Only LP, if ever built, would take a tag.
     lesson mutations there? *Recommended: synchronous, stated;* the app targets POSIX hosts.
 12. **A keyboard shortcut for Stop waiting?** *Recommended: none.*
 
-## 18. Traceability: every blocker and major of all four reviews
+## 18. Traceability: every blocker and major of all five reviews
 
-R1 = design D's review, R2 = design v2's, R3 = this spec's revision 1, R4 = revision 2.
+R1 = design D's review, R2 = design v2's, R3 = this spec's revision 1, R4 = revision 2, R5 = revision 3.
 
 | Finding | Resolved by |
 |---|---|
@@ -861,7 +910,7 @@ R1 = design D's review, R2 = design v2's, R3 = this spec's revision 1, R4 = revi
 | R4 B1 (LS5): no route into the registry for existing items | moot: no registry (§9) |
 | R4 B2 (LS5/LS6): registration-time reveal rows in the same second as an attempt | moot: no reveal row is written after its display (§9); the pre-existing same-second case is ledgered (§9) |
 | R4 M3: publication guaranteed only for the stepping lesson | §6.3 all due written checks on the vault, at every exclusive admission; unfinished generation distinguished, LS6-5 |
-| R4 M4: owed boundaries not guaranteed; delay unbounded | §6.2 durable debts, a waiter independent of requests, the admission drain; dated from the blocking step's end; crash fallback named, LS6-4 |
+| R4 M4: owed boundaries not guaranteed; delay unbounded | §6.2 durable debts, a waiter independent of requests, the admission drain; crash fallback named, LS6-4 |
 | R4 M5: staged answer paths | §6.1 per-workflow gate table with finite holds and accepted work preserved, LS6-1 |
 | R4 M6: a returned input cannot be resent under the same id | §5.5 same id only for `pending`; a new id with `replaces` otherwise |
 | R4 M7: an old `started` receipt keeps a recovered lesson unknown | §8.3 unknown belongs to unresolved logical work, LS4-6 |
@@ -869,6 +918,11 @@ R1 = design D's review, R2 = design v2's, R3 = this spec's revision 1, R4 = revi
 | R4 m: the counter | §6.4 a proxy, plus withdrawals |
 | R4 m: `completion_lock` across normalization | §7.3 kept, stated |
 | R4 note: LS7 needs desktop wiring | §10.1, LS7-8 |
+| R5 M1: drains ran before a complete snapshot; unreadable items omitted; internal reloads mid-step | §9 admission order: exclusivity, a verified complete snapshot (refuse or retry when unsettled), drains on it, explicit snapshot updates replacing internal reloads, LS5-7, LS5-9 |
+| R5 M2: adoption on request threads would block | §9 nonblocking adoption, deferred background adopter, prompt refusal for operations needing the new revision, LS5-8 |
+| R5 M3: publication at admission had no retryable-failure outcome | §6.3 once per drain, screening rejection versus operational failure, durable retry state, admission continues, isolation, the exact guarantee, LS6-5 |
+| R5 M4: no handshake between a failed boundary attempt and an exclusive admission | §6.2 `lesson-admission.lock` and its invariant, never held across model work, LS6-4 |
+| R5 m: "dated from the blocking step's end" | deleted; each lesson keeps TE8a's last-activity dating at drain time (§6.2) |
 | Pre-existing: restored words; empty saved fields; `lesson.goal` on the loop; close reads before its transaction | LS0; LS0; LS1b; LS1 (c) |
 
 ## 19. Checked, and not checked
@@ -893,5 +947,7 @@ lesson handler; `LV:110`, `LV:342`.
 adoption path can take the shared lock before its other locks (LS5 step 0; a writer that cannot is the one case that would
 bring back a minimal registry); every answer workflow's correct place in §6.1's table (LS6's census); whether any identity
 pin hashes `budget_json` (LS4 step 0); an exact staleness test for the synchronous path (LS5 step 0); the costs of a vault
-load per step, the drains and the capture window on a large vault (each stage measures). No test was run and no model was
-called.
+load per step, the drains and the capture window on a large vault. Full loads and vault-wide scans also add to synchronous
+`lesson.turn` and to a writing `lesson.view`: each stage that adds one measures it there, and "bounded by the number of due
+checks" is not a latency bound. Lease behaviour of background jobs during exceptionally long waits. No test was run and no
+model was called.
