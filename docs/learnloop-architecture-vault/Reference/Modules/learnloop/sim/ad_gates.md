@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/sim/ad_gates.py](../../../../../../src/learnloop/sim/ad_gates.py) |
-| Source lines | 395 |
+| Source lines | 391 |
 | Owning package | [[Reference/Modules/learnloop/sim/_package|learnloop.sim]] |
 | Architecture layer | `simulation` |
 | Refactor status | `EVALUATION` |
@@ -65,15 +65,15 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `g_ad3_7_shrink(proposal_kind: str, *, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 167)
 - `g_ad3_8(*, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 195)
 - `g_ad3_11(scenario: str, *, floor: float=0.1, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 220)
-- `g_ad3_15(*, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 268)
-- `g_ad3_9(*, seeds: int=200, attempts: int=300) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 285) — Flags on synthetic logs: the worse model 0.15 nats worse per first attempt over 300 first attempts (and the other flags' stated conditions); none fires when nothing is worse.
-- `main(argv: list[str]) -> int` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 379)
+- `g_ad3_15(*, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 264)
+- `g_ad3_9(*, seeds: int=200, attempts: int=300) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 281) — Flags on synthetic logs: the worse model 0.15 nats worse per first attempt over 300 first attempts (and the other flags' stated conditions); none fires when nothing is worse.
+- `main(argv: list[str]) -> int` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 375)
 
 ### Module constants
 
 - `SUBJECT` ([src/learnloop/sim/ad_gates.py](../../../../../../src/learnloop/sim/ad_gates.py), line 25)
 - `UNIFORM` ([src/learnloop/sim/ad_gates.py](../../../../../../src/learnloop/sim/ad_gates.py), line 26)
-- `GATES` ([src/learnloop/sim/ad_gates.py](../../../../../../src/learnloop/sim/ad_gates.py), line 355)
+- `GATES` ([src/learnloop/sim/ad_gates.py](../../../../../../src/learnloop/sim/ad_gates.py), line 351)
 
 ### Explicit exports
 
@@ -98,7 +98,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_bootstrap_mean(values: np.ndarray, *, samples: int=2000, seed: str='ad-sim-bootstrap') -> list[float]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 29)
 - `_reading_flag_and_losses(result: A.ReaderResult) -> tuple[np.ndarray, np.ndarray]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 182)
 - `_curve_coverage(result: A.ReaderResult, kind: str) -> np.ndarray` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 210)
-- `_shift_for_excess_loss(target: float) -> float` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 335) — The logit shift whose expected excess log loss over the truth (p ~ U(0.3, 0.9)) is ``target``.
+- `_shift_for_excess_loss(target: float) -> float` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 331) — The logit shift whose expected excess log loss over the truth (p ~ U(0.3, 0.9)) is ``target``.
 
 ## Who imports or calls it
 
@@ -111,7 +111,7 @@ No live LearnLoop module directly imports this module in the static graph.
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/adaptive_difficulty/dose_report|learnloop.adaptive_difficulty.dose_report]] — imports `module`; calls `label`, `offer_effect`
+- [[Reference/Modules/learnloop/adaptive_difficulty/dose_report|learnloop.adaptive_difficulty.dose_report]] — imports `module`; calls `offer_effect`
 - [[Reference/Modules/learnloop/adaptive_difficulty/model|learnloop.adaptive_difficulty.model]] — imports `module`; calls `dose_basis`
 - [[Reference/Modules/learnloop/adaptive_difficulty/monitoring|learnloop.adaptive_difficulty.monitoring]] — imports `module`; calls `band_missed_flag`, `band_region_error`, `comparison_flag`, `dose_burden_flag`, `log_loss_difference`, `readiness_flag`
 - [[Reference/Modules/learnloop/adaptive_difficulty/priors|learnloop.adaptive_difficulty.priors]] — imports `module`; calls `hyper_grid`
@@ -133,7 +133,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/test_ad23_sim.py](../../../../../../tests/test_ad23_sim.py) — direct import
-  - `test_auto_flags_fire_on_synthetic_logs`
   - `test_confound_detected_under_monotone_schedule`
   - `test_correct_proposal_raises_no_coupling_flag`
   - `test_feature_effects_recovered_under_overlap`

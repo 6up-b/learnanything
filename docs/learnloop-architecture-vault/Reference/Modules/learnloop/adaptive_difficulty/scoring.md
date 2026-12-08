@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/scoring.py](../../../../../../src/learnloop/adaptive_difficulty/scoring.py) |
-| Source lines | 401 |
+| Source lines | 406 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -58,9 +58,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `brier(p: float, y: float) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 39)
 - `score_rows(connection: Any, vault: Any, repository: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 44) — The scores of every item forecast receipt (pure reads; zero model calls).
 - `rebuild(vault: Any, repository: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 120) — Clear and rebuild ``item_forecast_scores`` (zero model calls).
-- `calibration_slopes(points: Mapping[str, list[tuple[float, float]]], *, scale: float=1.0, prior: Mapping[str, tuple[float, float]]=SLOPE_PRIOR) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 259) — Each model and prompt version's calibration slope under the hierarchical prior: the population (every version pooled) is fitted under the seeded prior, and each version under a prior centred at the population's posterior with the seeded spread, so a new version starts from the p…
-- `version_points(scored: Iterable[Mapping[str, Any]], receipts: Mapping[str, Mapping[str, Any]]) -> dict[str, list[tuple[float, float]]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 282) — The calibration slopes' points per model and prompt version (the receipts' versions): ``(p, outcome)`` of each scored first attempt forecast by :data:`HISTORY_SUBJECT`.
-- `history_report(connection: Any, vault: Any, repository: Any, *, now: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 304) — RO2's comparisons (spec §6.4): ``llm_history_v1:H3`` against ``mastery_ekf``, ``lo_general+composite`` and ``llm_v3:llm`` on the same presentations (log loss and calibration on field's first-attempt split first, then repeats), delayed cold between the rungs (intention to treat)…
+- `calibration_slopes(points: Mapping[str, list[tuple[float, float]]], *, scale: float=1.0, prior: Mapping[str, tuple[float, float]]=SLOPE_PRIOR) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 264) — Each model and prompt version's calibration slope under the hierarchical prior: the population (every version pooled) is fitted under the seeded prior, and each version under a prior centred at the population's posterior with the seeded spread, so a new version starts from the p…
+- `version_points(scored: Iterable[Mapping[str, Any]], receipts: Mapping[str, Mapping[str, Any]]) -> dict[str, list[tuple[float, float]]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 287) — The calibration slopes' points per model and prompt version (the receipts' versions): ``(p, outcome)`` of each scored first attempt forecast by :data:`HISTORY_SUBJECT`.
+- `history_report(connection: Any, vault: Any, repository: Any, *, now: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 309) — RO2's comparisons (spec §6.4): ``llm_history_v1:H3`` against ``mastery_ekf``, ``lo_general+composite`` and ``llm_v3:llm`` on the same presentations (log loss and calibration on field's first-attempt split first, then repeats), delayed cold between the rungs (intention to treat)…
 
 ### Module constants
 
@@ -70,9 +70,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `HISTORY_SUBJECT` ([src/learnloop/adaptive_difficulty/scoring.py](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 142)
 - `HISTORY_COMPARATORS` ([src/learnloop/adaptive_difficulty/scoring.py](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 144)
 - `SLOPE_PRIOR` ([src/learnloop/adaptive_difficulty/scoring.py](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 150)
-- `FIT_TOLERANCE` ([src/learnloop/adaptive_difficulty/scoring.py](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 190)
-- `FIT_ITERATIONS` ([src/learnloop/adaptive_difficulty/scoring.py](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 191)
-- `FIT_ARMIJO` ([src/learnloop/adaptive_difficulty/scoring.py](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 193)
+- `FIT_TOLERANCE` ([src/learnloop/adaptive_difficulty/scoring.py](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 195)
+- `FIT_ITERATIONS` ([src/learnloop/adaptive_difficulty/scoring.py](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 196)
+- `FIT_ARMIJO` ([src/learnloop/adaptive_difficulty/scoring.py](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 198)
 
 ### Explicit exports
 
@@ -93,11 +93,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_paired(left: Mapping[str, tuple[float, float]], right: Mapping[str, tuple[float, float]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 151) — The mean paired log-loss difference ``left - right`` (below zero, ``left`` scores better) on the keys both hold (each ``(p, y)``, the same outcome), with AD's anytime-valid confidence sequence on it (``monitoring.confidence_sequence`` over each difference's predictable range, §8…
-- `_calibration(points: list[tuple[float, float]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 170)
-- `_logit(p: float) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 179)
-- `_log1pexp(z: float) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 184)
-- `_map_fit(points: list[tuple[float, float]], prior: Mapping[str, tuple[float, float]], scale: float=1.0, iterations: int=FIT_ITERATIONS) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 196) — The MAP intercept and slope of ``y ~ Bernoulli(sigmoid(a + b * logit(p)))`` under independent normal priors (each sd times ``scale``), with the Laplace sd of each at the optimum.
+- `_paired(left: Mapping[str, tuple[float, float]], right: Mapping[str, tuple[float, float]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 151) — The mean paired log-loss difference ``left - right`` (below zero, ``left`` scores better) on the keys both hold (each ``(p, y)``, the same outcome), with AD's anytime-valid confidence sequence for the running average of the conditional differences (``monitoring.confidence_sequen…
+- `_calibration(points: list[tuple[float, float]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 175)
+- `_logit(p: float) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 184)
+- `_log1pexp(z: float) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 189)
+- `_map_fit(points: list[tuple[float, float]], prior: Mapping[str, tuple[float, float]], scale: float=1.0, iterations: int=FIT_ITERATIONS) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/scoring.py), line 201) — The MAP intercept and slope of ``y ~ Bernoulli(sigmoid(a + b * logit(p)))`` under independent normal priors (each sd times ``scale``), with the Laplace sd of each at the optimum.
 
 ## Who imports or calls it
 

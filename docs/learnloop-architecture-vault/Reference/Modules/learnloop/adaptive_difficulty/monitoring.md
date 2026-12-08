@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/monitoring.py](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py) |
-| Source lines | 324 |
+| Source lines | 340 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -57,31 +57,29 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `log_loss(p: float, y: float) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 44)
 - `brier(p: float, y: float) -> float` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 49)
 - `bootstrap_interval(values: Sequence[float], *, samples: int=BOOTSTRAP_SAMPLES, seed: str=BOOTSTRAP_SEED, level: float=0.95) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 59) — The percentile bootstrap of a mean (field §7.4's rule as a monitor; D9's margin 0).
-- `confidence_sequence(differences: Sequence[float], *, ranges: Sequence[tuple[float, float]] | None=None, bound: float=LOG_LOSS_BOUND, alpha: float=ALPHA) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 73) — An anytime-valid confidence sequence for the mean of differences: the predictable plug-in betting sequence (hedged capital, Waudby-Smith & Ramdas 2024, "Estimating means of bounded random variables by betting", JRSS-B 86(1); their PrPl-EB bets) on each increment's predictable ra…
-- `verdict(sequence: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 132) — "helping" when the challenger's loss is below the comparator's throughout the sequence, "hurting" when above, else "can't tell yet" (the difference is challenger - comparator).
-- `honest_line(subject: str, verdict_value: str, n: int) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 145)
-- `reliability(predictions: Sequence[float], outcomes: Sequence[float], bins: int=10) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 149)
-- `band_region_error(predictions: Sequence[float], outcomes: Sequence[float]) -> float | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 162) — The count-weighted mean |mean prediction - realized| over [0.6,0.7), [0.7,0.8), [0.8,0.9].
-- `wilson(failures: int, n: int, z: float=1.96) -> list[float] | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 177)
-- `class Flag` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 188)
-  - `as_dict(self) -> dict[str, Any]` (line 194; public)
-- `comparison_flag(name: str, differences: Sequence[float], ranges: Sequence[tuple[float, float]] | None=None) -> Flag` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 211) — Fires when the live model is worse (its loss minus the comparator's), the sequence excluding 0.
-- `readiness_flag(errors: Sequence[float | None]) -> Flag` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 219) — Band-region reliability error of ``@subject`` above 0.05 in two consecutive reports.
-- `band_missed_flag(outcomes: Sequence[float]) -> Flag` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 228) — Realized success on AD-selected practice outside 0.60-0.88 over (at least) 200 selections.
-- `dose_burden_flag(delivered: Sequence[Mapping[str, Any]], density_lowerings: Sequence[str], *, now: str) -> Flag` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 238) — Of the last 30 delivered extra offers at least 80% dismissed; or the cue density lowered within a visit after an offer three times in 14 days.
-- `log_loss_difference(p_challenger: float, p_comparator: float, y: float) -> tuple[float, tuple[float, float]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 258) — The challenger's log loss minus the comparator's, and the two values it could take (its predictable range: both forecasts are fixed before the outcome).
-- `difference_terms(records: Iterable[Mapping[str, Any]], challenger: str, comparator: str, *, split: str | None=None) -> tuple[list[float], list[tuple[float, float]]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 269) — Per scored record, the log-loss difference and its predictable range (the split's records).
-- `differences(records: Iterable[Mapping[str, Any]], challenger: str, comparator: str, *, split: str | None=None) -> list[float]` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 287) — Per scored record, the challenger's log loss minus the comparator's (the split's records only).
+- `confidence_sequence(differences: Sequence[float], *, ranges: Sequence[tuple[float, float]] | None=None, bound: float=LOG_LOSS_BOUND, alpha: float=ALPHA) -> dict[str, Any]` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 105) — An anytime-valid confidence sequence for the running average of the differences' conditional means, ``(1/n) Σ E[X_i | F_{i−1}]`` (amendment A19 of ``docs/reviews/adaptive-difficulty-ad23.md``).
+- `verdict(sequence: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 150) — "helping" when the challenger's loss is below the comparator's throughout the sequence, "hurting" when above, else "can't tell yet" (the difference is challenger - comparator).
+- `honest_line(subject: str, verdict_value: str, n: int) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 163)
+- `reliability(predictions: Sequence[float], outcomes: Sequence[float], bins: int=10) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 167)
+- `band_region_error(predictions: Sequence[float], outcomes: Sequence[float]) -> float | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 180) — The count-weighted mean |mean prediction - realized| over [0.6,0.7), [0.7,0.8), [0.8,0.9].
+- `wilson(failures: int, n: int, z: float=1.96) -> list[float] | None` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 195)
+- `class Flag` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 206)
+  - `as_dict(self) -> dict[str, Any]` (line 212; public)
+- `comparison_flag(name: str, differences: Sequence[float], ranges: Sequence[tuple[float, float]] | None=None) -> Flag` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 229) — Fires when the live model is worse (its loss minus the comparator's), the sequence excluding 0.
+- `readiness_flag(errors: Sequence[float | None]) -> Flag` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 237) — Band-region reliability error of ``@subject`` above 0.05 in two consecutive reports.
+- `band_missed_flag(outcomes: Sequence[float]) -> Flag` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 246) — Realized success on AD-selected practice outside 0.60-0.88 over (at least) 200 selections.
+- `dose_burden_flag(delivered: Sequence[Mapping[str, Any]], density_lowerings: Sequence[str], *, now: str) -> Flag` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 256) — Of the last 30 delivered extra offers at least 80% dismissed; or the cue density lowered within a visit after an offer three times in 14 days.
+- `log_loss_difference(p_challenger: float, p_comparator: float, y: float) -> tuple[float, tuple[float, float]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 276) — The challenger's log loss minus the comparator's, and the two values it could take (its predictable range: both forecasts are fixed before the outcome).
+- `difference_terms(records: Iterable[Mapping[str, Any]], challenger: str, comparator: str, *, split: str | None=None) -> tuple[list[float], list[tuple[float, float]]]` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 287) — Per scored record, the log-loss difference and its predictable range (the split's records).
+- `differences(records: Iterable[Mapping[str, Any]], challenger: str, comparator: str, *, split: str | None=None) -> list[float]` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 305) — Per scored record, the challenger's log loss minus the comparator's (the split's records only).
 
 ### Module constants
 
 - `CLIP` ([src/learnloop/adaptive_difficulty/monitoring.py](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 19)
 - `LOG_LOSS_BOUND` ([src/learnloop/adaptive_difficulty/monitoring.py](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 20)
 - `ALPHA` ([src/learnloop/adaptive_difficulty/monitoring.py](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 21)
-- `SEQUENCE_VERSION` ([src/learnloop/adaptive_difficulty/monitoring.py](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 23)
-- `HEDGE_THETA` ([src/learnloop/adaptive_difficulty/monitoring.py](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 24)
-- `BET_CAP` ([src/learnloop/adaptive_difficulty/monitoring.py](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 25)
-- `MEAN_GRID_POINTS` ([src/learnloop/adaptive_difficulty/monitoring.py](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 27)
+- `SEQUENCE_VERSION` ([src/learnloop/adaptive_difficulty/monitoring.py](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 26)
+- `RHO_GRID` ([src/learnloop/adaptive_difficulty/monitoring.py](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 27)
 - `BOOTSTRAP_SAMPLES` ([src/learnloop/adaptive_difficulty/monitoring.py](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 28)
 - `BOOTSTRAP_SEED` ([src/learnloop/adaptive_difficulty/monitoring.py](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 29)
 - `BAND_REGION_BINS` ([src/learnloop/adaptive_difficulty/monitoring.py](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 30)
@@ -95,17 +93,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `HELPING` ([src/learnloop/adaptive_difficulty/monitoring.py](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 39)
 - `HURTING` ([src/learnloop/adaptive_difficulty/monitoring.py](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 40)
 - `CANT_TELL` ([src/learnloop/adaptive_difficulty/monitoring.py](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 41)
-- `FLAG_SWITCHES` ([src/learnloop/adaptive_difficulty/monitoring.py](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 198)
+- `FLAG_SWITCHES` ([src/learnloop/adaptive_difficulty/monitoring.py](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 216)
 
 ### Explicit exports
 
 `__all__` declares:
 
 - `ALPHA`
-- `BET_CAP`
-- `HEDGE_THETA`
-- `MEAN_GRID_POINTS`
-- `SEQUENCE_VERSION`
 - `BAND_MISSED`
 - `CANT_TELL`
 - `CLIP`
@@ -114,6 +108,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `HELPING`
 - `HURTING`
 - `LOG_LOSS_BOUND`
+- `RHO_GRID`
+- `SEQUENCE_VERSION`
 - `band_missed_flag`
 - `band_region_error`
 - `bootstrap_interval`
@@ -134,13 +130,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Internal implementation anchors
 
 - `_seed(text: str) -> int` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 53)
+- `_log_mixture(s: np.ndarray | float, variance: np.ndarray | float) -> np.ndarray` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 73) — ``log M`` of the two-sided normal mixture over :data:`RHO_GRID` at sum ``s`` and variance process ``variance``: ``log Σ_k (1/K) sqrt(ρ_k/(V + ρ_k)) exp(s²/(2(V + ρ_k)))`` (Howard et al.
+- `_checked(differences: Sequence[float], ranges: Sequence[tuple[float, float]] | None, bound: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]` ([source](../../../../../../src/learnloop/adaptive_difficulty/monitoring.py), line 86)
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/adaptive_difficulty/dose_report|learnloop.adaptive_difficulty.dose_report]] — imports `module`; statically calls `confidence_sequence`
 - [[Reference/Modules/learnloop/adaptive_difficulty/report|learnloop.adaptive_difficulty.report]] — imports `module`; statically calls `band_missed_flag`, `band_region_error`, `bootstrap_interval`, `comparison_flag`, `confidence_sequence`, `difference_terms`, `dose_burden_flag`, `honest_line`, `log_loss`, `readiness_flag`, `reliability`, `verdict`, `wilson`
 - [[Reference/Modules/learnloop/adaptive_difficulty/scoring|learnloop.adaptive_difficulty.scoring]] — imports `module`; statically calls `confidence_sequence`, `log_loss_difference`
 - [[Reference/Modules/learnloop/sim/ad_gates|learnloop.sim.ad_gates]] — imports `module`; statically calls `band_missed_flag`, `band_region_error`, `comparison_flag`, `dose_burden_flag`, `log_loss_difference`, `readiness_flag`
@@ -164,24 +161,25 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/dose_report|learnloop.adaptive_difficulty.dose_report]], [[Reference/Modules/learnloop/adaptive_difficulty/report|learnloop.adaptive_difficulty.report]], [[Reference/Modules/learnloop/adaptive_difficulty/scoring|learnloop.adaptive_difficulty.scoring]], [[Reference/Modules/learnloop/sim/ad_gates|learnloop.sim.ad_gates]], [[Reference/Modules/learnloop/sim/ad_synthetic|learnloop.sim.ad_synthetic]].
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/report|learnloop.adaptive_difficulty.report]], [[Reference/Modules/learnloop/adaptive_difficulty/scoring|learnloop.adaptive_difficulty.scoring]], [[Reference/Modules/learnloop/sim/ad_gates|learnloop.sim.ad_gates]], [[Reference/Modules/learnloop/sim/ad_synthetic|learnloop.sim.ad_synthetic]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
 - [tests/test_ad23_sim.py](../../../../../../tests/test_ad23_sim.py) — direct import
-  - `test_auto_flags_fire_on_synthetic_logs`
+  - `test_auto_flags_stay_quiet_when_nothing_is_worse`
 - [tests/test_ad3_monitoring.py](../../../../../../tests/test_ad3_monitoring.py) — direct import
   - `test_confidence_sequence_is_anytime_valid_under_the_null`
   - `test_honest_verdicts_follow_the_sequence`
   - `test_monitoring_applies_field_rule_as_monitor_never_gate`
 - [tests/test_modelling_findings_monitoring.py](../../../../../../tests/test_modelling_findings_monitoring.py) — direct import
-  - `test_08_the_sequence_covers_a_zero_mean_at_every_time_in_at_least_95_percent_of_null_runs`
-  - `test_08_the_sequence_narrows_and_names_its_method`
-  - `test_08_zero_is_decided_exactly`
-  - `test_d1_every_row_gets_the_predictable_range`
-  - `test_d1_the_randomized_offer_sequence_covers_a_zero_effect_under_continuous_monitoring`
+  - `test_08_continuous_monitoring_covers_each_flags_running_average_under_twin_forecasts`
+  - `test_08_invalid_rows_are_refused_not_clipped`
+  - `test_08_the_interval_is_the_mixtures_inversion_rounded_outward`
+  - `test_08_the_interval_reads_only_the_sums_so_row_order_does_not_change_it`
+  - `test_08_the_reviews_counterexamples_are_covered`
+  - `test_08_the_sequence_covers_the_running_average_at_every_step_in_at_least_95_percent_of_adverse_null_runs`
 
 ## Modification guidance
 
