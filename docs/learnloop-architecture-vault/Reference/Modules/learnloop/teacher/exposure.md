@@ -107,6 +107,7 @@ No test imports this module directly. These tests exercise a direct production c
 
 - [tests/teacher_te2_probes_helpers.py](../../../../../../tests/teacher_te2_probes_helpers.py) — imports consumer [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]]
 - [tests/test_lesson_answer_turns.py](../../../../../../tests/test_lesson_answer_turns.py) — imports consumer [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]]
+- [tests/test_lesson_close_keeps_saved_answer.py](../../../../../../tests/test_lesson_close_keeps_saved_answer.py) — imports consumer [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]]
 - [tests/test_reader_rd9a_fix.py](../../../../../../tests/test_reader_rd9a_fix.py) — imports consumer [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]]
 - [tests/test_te3a_lesson_opportunity.py](../../../../../../tests/test_te3a_lesson_opportunity.py) — imports consumer [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]]
 - [tests/test_teacher_te2_probes.py](../../../../../../tests/test_teacher_te2_probes.py) — imports consumer [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]]
@@ -116,7 +117,6 @@ No test imports this module directly. These tests exercise a direct production c
 - [tests/display_accounting_helpers.py](../../../../../../tests/display_accounting_helpers.py) — imports consumer [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]]
 - [tests/figures_prefetch_review_fixes_helpers.py](../../../../../../tests/figures_prefetch_review_fixes_helpers.py) — imports consumer [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]]
 - [tests/identity_pins_helpers.py](../../../../../../tests/identity_pins_helpers.py) — imports consumer [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]]
-- [tests/live_dialogue_contract_helpers.py](../../../../../../tests/live_dialogue_contract_helpers.py) — imports consumer [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]]
 
 ## Modification guidance
 
