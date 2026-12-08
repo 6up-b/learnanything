@@ -999,6 +999,23 @@ kill switch; no hand-set constant (the matching uses only `MAX_COUPLED`).
   `test_diagnosis_journey_golden`, `test_effective_defaults_golden`) pass unchanged, with the 92 test files the change
   reaches (`scripts/affected_tests.py`): no pin, golden or snapshot was rewritten.
 
+**Review fixes (2026-12-08).** The branch review ("land after fixes"; it found coupling-off output byte-identical in
+500 projections, 168 updates and a replay) asked for two:
+- The coupling-off test now tests equality: `test_with_learned_coupling_off_ad_computes_the_base_codes_bytes` replays
+  a fixed synthetic history with coupling off (its structure coupled in every way this landing changed: an LO named
+  by five, two partners sharing a facet, items on two coupled facets) and compares 68 digests (every view's state
+  hash, the serialized state rows and trace, and the float64 bytes of projections and predictions of five probes:
+  missing multi-facet coordinates, partially existing ones, new cells on existing facets, a fully existing item) with
+  `tests/goldens/ad_coupling_off.json`. The golden was written by the base code (`origin/main` `65837ad0f5`'s `src`
+  first on the path, `python -m tests.ad_coupling_off_golden_helpers --write`), so it pins the base's own arithmetic
+  rather than a reference re-implementation of it; the branch reproduces all 68 exactly. A one-ULP increase of the
+  projection's extra variance fails it (42 projection and prediction digests move). With coupling on, the same history moves 9 of
+  the 68 digests between the base and this branch, so the fixture reaches the changed cases. The counters stay.
+- The matching cache keeps only the latest proposal boundary's matching (an earlier time recomputes);
+  `test_09_the_matching_cache_keeps_one_matching_whatever_the_proposal_history` (400 proposals, 605 queries forward
+  and back) checks every result against an uncached structure and that one matching is held (seen failing on the
+  previous commit, whose cache held one per boundary).
+
 **With coupling on: which simulation gates move.** Instrumented at small n, only G-AD3-7 reaches a changed case, and
 only 9's (the matching differs from per-LO truncation in the `noisy` and `wrong` proposals and the shrink's `wrong`
 proposal); no AD simulation repeats a regressor (one facet per LO) or chains two new coupled coordinates, and every

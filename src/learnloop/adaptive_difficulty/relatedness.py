@@ -681,7 +681,9 @@ class VaultStructure(M.Structure):
         self._loadings = {rev: sorted(props, key=lambda p: p.at) for rev, props in (loadings or {}).items()}
         self.versions = dict(versions or {})
         self.now = float("inf")
-        self._kept: dict[float, dict[str, dict[str, float]]] = {}
+        #: The matching for the latest proposal boundary asked for (one entry: replay asks in time order, and an
+        #: earlier time recomputes).
+        self._kept: tuple[float, dict[str, dict[str, float]]] | None = None
         self._times = sorted({prop.at for props in self._couplings.values() for prop in props})
 
     @classmethod
@@ -726,9 +728,8 @@ class VaultStructure(M.Structure):
         # The matching changes only when a proposal comes into force: key it by the latest such time.
         position = bisect.bisect_right(self._times, at)
         key = self._times[position - 1] if position else float("-inf")
-        cached = self._kept.get(key)
-        if cached is not None:
-            return cached
+        if self._kept is not None and self._kept[0] == key:
+            return self._kept[1]
         strengths: dict[tuple[str, str], float] = {}
         for lo in self._couplings:
             for other in self.named(lo, at):
@@ -744,7 +745,7 @@ class VaultStructure(M.Structure):
             if len(kept.get(left, {})) < P.MAX_COUPLED and len(kept.get(right, {})) < P.MAX_COUPLED:
                 kept.setdefault(left, {})[right] = value
                 kept.setdefault(right, {})[left] = value
-        self._kept[key] = kept
+        self._kept = (key, kept)
         return kept
 
     def loadings(self, content_hash: str | None, at: float | None = None) -> dict[str, float]:

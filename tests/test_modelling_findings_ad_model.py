@@ -7,6 +7,8 @@ and "Landing: AD coupling".
 
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import pytest
 
@@ -113,6 +115,36 @@ def test_09_a_proposal_in_force_later_changes_the_matching_only_from_its_time():
     assert structure.coupling("B", at=6.0) == {}
 
 
+def test_09_the_matching_cache_keeps_one_matching_whatever_the_proposal_history():
+    """The review of the coupling landing: a cache keyed per proposal boundary kept one matching per boundary visited
+    (1,000 for 1,000 proposals). Only the latest is kept; an earlier time recomputes, with the same result as a
+    structure that never cached."""
+
+    from learnloop.adaptive_difficulty.relatedness import _UnitProposal
+
+    rng = np.random.default_rng(91)
+    los = [f"L{k:02d}" for k in range(8)]
+
+    def proposals() -> dict[str, list]:
+        out: dict[str, list] = {lo: [] for lo in los}
+        for k in range(400):
+            lo = los[k % len(los)]
+            others = [o for o in los if o != lo]
+            out[lo].append(_UnitProposal(float(k), {str(o): float(rng.choice([0.25, 0.5, 1.0]))
+                                                    for o in rng.choice(others, size=3, replace=False)}))
+        return out
+
+    history = proposals()
+    cached = VaultStructure(facet_los={}, lo_facets={}, couplings=history)
+    times = [*np.linspace(-1.0, 401.0, 600), 3.5, 250.0, -5.0, 399.0, 12.0]  # forward, then back and forth
+    for at in times:
+        fresh = VaultStructure(facet_los={}, lo_facets={}, couplings=history)
+        assert {lo: cached.coupling(lo, at=float(at)) for lo in los} == {lo: fresh.coupling(lo, at=float(at))
+                                                                         for lo in los}
+        assert cached._kept is None or isinstance(cached._kept, tuple)
+    assert isinstance(cached._kept, tuple) and len(cached._kept) == 2
+
+
 def test_c5_two_new_coupled_facets_on_one_item_carry_their_mutual_covariance():
     """The plan review's C5: ``View.projection`` virtualized each new coordinate against the existing ones only, so an
     item on two new coupled facets was predicted as if their topic parts were independent, while answering it
@@ -136,12 +168,58 @@ def test_c5_two_new_coupled_facets_on_one_item_carry_their_mutual_covariance():
     np.testing.assert_allclose(virtual[1], after[1], rtol=1e-9, atol=1e-12)
 
 
+def _count_reach(monkeypatch) -> dict[str, int]:
+    """Counters on the three changed paths: pairs the matching keeps, regressions with coefficients, chained
+    virtual coordinates."""
+
+    reached = {"pairs": 0, "regressed": 0, "chained": 0}
+    kept_pairs, terms, after = VaultStructure.kept_pairs, M.Bank._regression_terms, M.Bank.virtual_after
+
+    def counting_pairs(self, at):
+        out = kept_pairs(self, at)
+        reached["pairs"] += sum(len(v) for v in out.values())
+        return out
+
+    def counting_terms(self, regression, variance):
+        out = terms(self, regression, variance)
+        reached["regressed"] += out[1] is not None
+        return out
+
+    def counting_after(self, name, regression, earlier):
+        reached["chained"] += regression is not None and any(r in earlier for r in regression.regressors)
+        return after(self, name, regression, earlier)
+
+    monkeypatch.setattr(VaultStructure, "kept_pairs", counting_pairs)
+    monkeypatch.setattr(M.Bank, "_regression_terms", counting_terms)
+    monkeypatch.setattr(M.Bank, "virtual_after", counting_after)
+    return reached
+
+
+def test_with_learned_coupling_off_ad_computes_the_base_codes_bytes(monkeypatch):
+    """The untagged claim as an equality: a fixed synthetic history replayed with coupling off (its structure coupled
+    in every way the landing changed) gives every view's state hash, the serialized state rows and trace, and the
+    float64 bytes of the projections and predictions of probes on missing multi-facet and partially existing
+    coordinates, exactly as the code before the landing computed them (``tests/goldens/ad_coupling_off.json``, written
+    by ``origin/main`` ``65837ad0f5``; ``tests/ad_coupling_off_golden_helpers.py``). A one-ULP change to a predicted
+    variance fails it (checked when it was written). None of the changed paths is reached."""
+
+    from tests.ad_coupling_off_golden_helpers import GOLDEN, compute
+
+    reached = _count_reach(monkeypatch)
+    golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
+    computed = compute()
+    assert sorted(computed) == sorted(golden)
+    moved = sorted(key for key in golden if computed[key] != golden[key])
+    assert not moved, moved
+    assert reached == {"pairs": 0, "regressed": 0, "chained": 0}
+
+
 def test_with_learned_coupling_off_the_coupling_landing_is_never_reached(tmp_path, monkeypatch):
     """Why the coupling landing needs no tag (owner 2026-12-08: ``learned_coupling`` is off in every vault): with it
     off the structure holds no coupling, so the matching keeps no pair, no coordinate is regressed and no virtual
     coordinate is chained, and AD's replay, rebuild and predictions are those of the code before it. The same vault
-    with coupling on reaches the matching and the regression (the control). The bytes before and after were also
-    compared across commits on seeded vaults (triage, "Landing: AD coupling")."""
+    with coupling on reaches the matching and the regression (the control). The equality with the base code's bytes
+    is :func:`test_with_learned_coupling_off_ad_computes_the_base_codes_bytes`."""
 
     from learnloop.adaptive_difficulty import relatedness as R
     from learnloop.adaptive_difficulty import replay as RP
@@ -166,26 +244,7 @@ def test_with_learned_coupling_off_the_coupling_landing_is_never_reached(tmp_pat
     build_plan(env, kind="normal", budget=20.0, remembered=20, minutes_source="chip")
     assert _serve_and_answer(paths, env, clock, correct=True, steps=6)
 
-    reached = {"pairs": 0, "regressed": 0, "chained": 0}
-    kept_pairs, terms, after = VaultStructure.kept_pairs, M.Bank._regression_terms, M.Bank.virtual_after
-
-    def counting_pairs(self, at):
-        out = kept_pairs(self, at)
-        reached["pairs"] += sum(len(v) for v in out.values())
-        return out
-
-    def counting_terms(self, regression, variance):
-        out = terms(self, regression, variance)
-        reached["regressed"] += out[1] is not None
-        return out
-
-    def counting_after(self, name, regression, earlier):
-        reached["chained"] += regression is not None and any(r in earlier for r in regression.regressors)
-        return after(self, name, regression, earlier)
-
-    monkeypatch.setattr(VaultStructure, "kept_pairs", counting_pairs)
-    monkeypatch.setattr(M.Bank, "_regression_terms", counting_terms)
-    monkeypatch.setattr(M.Bank, "virtual_after", counting_after)
+    reached = _count_reach(monkeypatch)
 
     def replay(on: bool) -> dict[str, int]:
         reached.update(pairs=0, regressed=0, chained=0)
