@@ -578,8 +578,8 @@ def recovery(*, policy: str, n: int = 200, answers: int = 60, seed: str = "g-ad2
     idx = [bank.index[name] for name in BETA]
     mean = bank.mu[:, idx]
     sd = np.sqrt(np.maximum(np.einsum("bii->bi", bank.S[:, idx][:, :, idx]), 0.0))
-    names = list(BETA) + [name for name, _m, _v in P.ALPHA_PRIORS]
-    prior = {name: var for name, _m, var in list(P.BETA_PRIORS) + list(P.ALPHA_PRIORS)}
+    names = list(BETA) + [name for name, _m, _v in P.alpha_priors()]
+    prior = {name: var for name, _m, var in list(P.BETA_PRIORS) + list(P.alpha_priors())}
     full = [bank.index[name] for name in names]
     dependent = [aliased_coordinates(bank.S[b][np.ix_(full, full)], [prior[name] for name in names], names)
                  for b in range(bank.B)]

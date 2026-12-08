@@ -238,7 +238,7 @@ class Bank:
 
     def __init__(self, points: Sequence[P.HyperPoint], *, groups: int = 1, structure: Structure | None = None,
                  reading: bool = False, verdict: bool = False, rating: bool = False, timing: bool = False,
-                 outside: bool = False, capacity: int = 64, label_signal: bool = True) -> None:
+                 outside: bool = False, capacity: int = 64) -> None:
         self.points = tuple(points)
         self.groups = int(groups)
         self.P = len(self.points)
@@ -261,7 +261,7 @@ class Bank:
         self.flags = {"reading": reading, "verdict": verdict, "rating": rating, "timing": timing,
                       "outside": outside}
         self._reserve(capacity)
-        shared = list(P.BETA_PRIORS) + list(P.alpha_priors(label_signal=label_signal))
+        shared = list(P.BETA_PRIORS) + list(P.alpha_priors())
         if outside:
             shared.append(P.ALPHA_V1_PRIOR)
         shared += [P.GAMMA_PRIOR, P.ZETA_PRIOR]

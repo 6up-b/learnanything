@@ -1959,7 +1959,7 @@ def repeat_receipt_pin(*, inputs: bool = False) -> dict[str, Any]:
     if not inputs:
         receipts = [RR.build_receipt(name, item=item, presentation_kind="plan_presentation",
                                      presentation_id="pp_pin", served_at=served_at, forecast={"p": 0.5},
-                                     inputs={"a": 1}, p=0.5, status="ok", parts=None, label_signal=True)
+                                     inputs={"a": 1}, p=0.5, status="ok", parts=None)
                     for name in RR.REPEAT_FORECASTERS]
         return [{"receipt_key": r.receipt_key, "forecaster_version": r.forecaster_version,
                  "versions": dict(r.versions), "columns": dict(r.columns), "scope": r.scope,

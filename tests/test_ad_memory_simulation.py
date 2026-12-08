@@ -176,7 +176,7 @@ def test_residual_seam_default_is_bit_identical():
 def test_no_configuration_or_global_prior_mutation():
     config = MasteryConfig().model_dump()
     def globals_now():
-        return (P.versions(label_signal=True), P.versions(label_signal=False), P.ALPHA_PRIORS, P.hyper_grid(),
+        return (P.versions(), P.ALPHA_PRIORS, P.hyper_grid(),
                 P.GAMMA_PRIOR, P.ZETA_PRIOR, P.TAU0)
 
     priors = globals_now()

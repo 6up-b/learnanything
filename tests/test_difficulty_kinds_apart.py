@@ -126,24 +126,8 @@ REPOSITORY = Path(__file__).resolve().parents[1]
 # state.difficulty must fail even when the number of reads stays the same.
 # Each entry is audited, not a claim that a source scan can infer Python types.
 AUDITED_READERS = {
-    'src/learnloop/adaptive_difficulty/replay.py': (
-        'scalar: reconstruct z_llm for historical AD events, below the AD label retirement only',
-        {
-            "_historical_signals: 'difficulty'": 1,
-            "_historical_signals: getattr(item, 'difficulty', None)": 1,
-            '_historical_signals: item.difficulty': 1,
-        },
-    ),
-    'src/learnloop/adaptive_difficulty/serve_inputs.py': (
-        'scalar: z_llm input receipt below the AD label retirement only, no FSRS state',
-        {
-            "_z_llm: 'difficulty'": 1,
-            "_z_llm: getattr(item, 'difficulty', None)": 1,
-            '_z_llm: item.difficulty': 1,
-        },
-    ),
     'src/learnloop/attempts/attempts.py': (
-        'separate: scalar/IRT mastery (the EB prior starts at its b); FSRS review, summary and state conversion',
+        'separate: FSRS review, summary and state conversion (mastery reads no scalar)',
         {
             "_fsrs_review_summary: 'difficulty'": 3,
             "_fsrs_review_summary: getattr(next_memory, 'difficulty', None)": 1,

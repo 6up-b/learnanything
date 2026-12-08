@@ -156,7 +156,9 @@ def test_the_label_does_not_move_mastery(tmp_path):
     assert states[0] == states[1]
 
 
-def test_ads_trace_records_the_kl_of_its_posterior_from_the_tag_on(tmp_path):
+def test_ads_trace_records_the_kl_of_its_posterior(tmp_path):
+    # A vault's replay settings carry the KL measure at every supported tag (from the label's retirement; the
+    # predecessor's trace without it left with the second floor).
     def kls(version):
         paths = build_vault(tmp_path / version, version=version)
         repository = Repository(paths.sqlite_path)
@@ -168,7 +170,6 @@ def test_ads_trace_records_the_kl_of_its_posterior_from_the_tag_on(tmp_path):
     after = kls(LABEL_RETIRED_ALGORITHM_VERSION)
     assert after and all(k is not None and k["total"] >= 0 and k["weights"] >= 0 and k["states"] >= 0 for k in after)
     assert all(k["total"] == pytest.approx(k["weights"] + k["states"]) for k in after)
-    assert set(kls(PROBE_ROUTER_ALGORITHM_VERSION)) == {None}
 
 
 def test_the_grade_does_not_wait_on_a_second_clock(served):

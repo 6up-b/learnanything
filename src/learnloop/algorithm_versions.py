@@ -1413,29 +1413,6 @@ def pad_text_on(config: object) -> bool:
 PROBE_ROUTER_VERSIONS: frozenset[str] = successors_from(PROBE_ROUTER_ALGORITHM_VERSION)
 
 
-# Versions where the difficulty label is retired from mastery and surprise. Gates read it through
-# :func:`label_retired`.
-LABEL_RETIRED_VERSIONS: frozenset[str] = successors_from(LABEL_RETIRED_ALGORITHM_VERSION)
-
-
-def label_retired(algorithm_version: str | None) -> bool:
-    """Mastery's IRT seam reads no difficulty label and surprise reads adaptive difficulty's forecast (the retirement's tag);
-    below it, the predecessor's seam exactly. Takes the vault's tag (the seam's callers hold only the mastery
-    section of the config)."""
-
-    return algorithm_version in LABEL_RETIRED_VERSIONS
-
-
-AD_LABEL_SIGNAL_RETIRED_VERSIONS: frozenset[str] = successors_from(AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION)
-
-
-def ad_label_signal_retired(algorithm_version: str | None) -> bool:
-    """Adaptive difficulty reads no difficulty label: no ``z_llm`` at serve, in replay or in its priors (the AD
-    retirement's tag); below it the predecessor's signal exactly. Takes the vault's tag."""
-
-    return algorithm_version in AD_LABEL_SIGNAL_RETIRED_VERSIONS
-
-
 EXAM_STRATA_RETIRED_VERSIONS: frozenset[str] = successors_from(EXAM_STRATA_RETIRED_ALGORITHM_VERSION)
 
 
