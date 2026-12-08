@@ -44,7 +44,7 @@ Review the pinned revisions, selected units, roles and readiness flags. Fix the 
 | Mode | What it sends | What happens on success |
 |---|---|---|
 | Bootstrap | The brief's scoped inventories, divided into shards and combined into a graph. | A proposal. `--apply` accepts it after the gates pass. |
-| Append | Newly inventoried units and a bounded neighborhood of the current map. | One proposal across the passes. Routine links that pass the auto-apply conditions can be applied immediately. Other items wait for review. |
+| Append | Newly inventoried units and a bounded neighborhood of the current map. | One proposal across the passes. Routine links that pass the auto-apply conditions, and new concepts, facets, learning objects and their items that nothing existing depends on, can be applied immediately. Restructures, merges into registered facets, notation mappings, conflicts, possible duplicates, anything that would reorder existing topics, a revision refresh's new coverage, and their dependants wait for review. |
 
 CLI `--mode auto` chooses append when the loaded vault already has evidence facets, including facets in another subject. The desktop chooses per subject. Use an explicit mode when that difference matters.
 
@@ -60,7 +60,7 @@ An append that needs several requests groups whole inventories in reading order.
 
 ## Apply deliberately
 
-Review the proposal and its gate findings. For a bootstrap you intend to accept on success, run `synthesize` with `--mode bootstrap --apply`. On an append, read the result's applied and waiting items even if you omitted `--apply`. The append path applies routine links through its own gate.
+Review the proposal and its gate findings. For a bootstrap you intend to accept on success, run `synthesize` with `--mode bootstrap --apply`. On an append, read the result's applied and waiting items even if you omitted `--apply`. The append path applies routine links and new coverage through its own gate; the run's `ingest_auto_apply` decision record names why each waiting item waits (`learnloop why`).
 
 ```bash
 learnloop accept "$PATCH_ID" --all --vault "$VAULT"

@@ -225,6 +225,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_agent_runs.py](../../../../../../../tests/test_agent_runs.py) — direct import
   - `test_generate_authoring_proposal_with_fake_client_has_lineage`
   - `test_persist_authoring_proposal_records_agent_run`
+- [tests/test_append_new_coverage_auto_apply.py](../../../../../../../tests/test_append_new_coverage_auto_apply.py) — direct import
+  - `test_a_learner_edit_made_while_the_append_waited_is_judged_as_compiled`
 - [tests/test_apply_recovery.py](../../../../../../../tests/test_apply_recovery.py) — direct import
   - `test_an_undo_with_a_pending_intent_is_refused`
   - `test_deleting_a_pending_item_is_refused_while_an_apply_is_outstanding`

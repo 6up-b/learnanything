@@ -652,6 +652,21 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_presentation_after_a_grade_froze_its_contract_saves_the_revision_it_showed`
   - `test_an_answer_whose_contract_cites_an_unsaved_held_revision_is_withheld`
 - [tests/test_anti_double_count.py](../../../../../../tests/test_anti_double_count.py) — direct import
+- [tests/test_append_new_coverage_auto_apply.py](../../../../../../tests/test_append_new_coverage_auto_apply.py) — direct import
+  - `test_a_create_whose_id_another_writer_took_meanwhile_waits`
+  - `test_a_facet_registered_by_another_build_meanwhile_holds_the_new_facets`
+  - `test_a_facet_that_may_duplicate_one_on_the_map_or_in_the_proposal_waits`
+  - `test_a_later_chapter_reconciles_against_an_earlier_chapters_applied_concept`
+  - `test_a_learner_edit_made_while_the_append_waited_is_judged_as_compiled`
+  - `test_a_learner_tap_after_the_append_still_applies_what_waits`
+  - `test_a_neighbour_gaining_a_repair_during_synthesis_holds_the_new_facets`
+  - `test_a_new_facet_or_concept_never_takes_an_existing_alias`
+  - `test_an_appends_new_coverage_applies_with_its_routine_link`
+  - `test_an_undo_while_the_append_waited_for_the_lock_keeps_everything_out`
+  - `test_restructures_merges_notation_conflicts_and_their_dependents_wait`
+  - `test_the_card_counts_only_what_waits_after_new_coverage_applies`
+  - `test_two_new_facets_claiming_one_name_both_wait`
+  - `test_undo_treats_an_appends_auto_applied_coverage_as_it_treats_a_first_builds`
 - [tests/test_append_split_passes.py](../../../../../../tests/test_append_split_passes.py) — direct import
   - `test_each_pass_is_its_own_paid_request_under_the_appends_limits`
 - [tests/test_apply_recovery.py](../../../../../../tests/test_apply_recovery.py) — direct import
@@ -3083,6 +3098,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_old_config_setting_every_removed_key_loads_as_if_it_did_not`
 - [tests/test_reveal_adjudication_stored_script.py](../../../../../../tests/test_reveal_adjudication_stored_script.py) — direct import
   - `test_hint_uses_matching_snapshot_hash_not_full_serialization_hash`
+- [tests/test_reveal_feedback_review.py](../../../../../../tests/test_reveal_feedback_review.py) — direct import
+  - `test_a_criterion_judged_against_an_earlier_wording_does_not_match_the_graded_one`
 - [tests/test_reveal_ledger.py](../../../../../../tests/test_reveal_ledger.py) — direct import
   - `test_a_reveal_inside_a_live_repair_is_attributed_to_its_episode`
   - `test_a_revealed_cold_item_cannot_burn_its_cold_measurement`

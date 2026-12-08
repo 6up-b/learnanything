@@ -148,7 +148,8 @@ K2.12, which adds the decisions it describes. The reference notes were regenerat
   pending material in neither its new inventories nor its neighbourhood. Before K3.2 the re-sent inventories made
   each append re-propose earlier chapters' concepts, so pending duplicates were the cost; now a later chapter may
   mint a concept an earlier chapter's pending proposal also holds. The owner's call on auto-applying new coverage
-  (strategy §5) settles it.
+  (strategy §5) settles it. Decided Dec 7 (KX4: new coverage auto-applies); what still waits for review
+  stays invisible to a later append (ledger K2-6, narrowed).
 - **The CLI append** (`learnloop synthesize --mode auto` without `--new-revision`) still sends every revision's
   inventories; it was out of K3.2's scope (no planner chose its units).
 - **Not verified:** K3.2's P-spend splits builds by the projection rule, not the planner's `outline_chapters`

@@ -980,6 +980,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_presentation_after_a_grade_froze_its_contract_saves_the_revision_it_showed`
   - `test_an_answer_whose_contract_cites_an_unsaved_held_revision_is_withheld`
 - [tests/test_anti_double_count.py](../../../../../../tests/test_anti_double_count.py) — direct import
+- [tests/test_append_new_coverage_auto_apply.py](../../../../../../tests/test_append_new_coverage_auto_apply.py) — direct import
+  - `test_restructures_merges_notation_conflicts_and_their_dependents_wait`
 - [tests/test_apply_recovery.py](../../../../../../tests/test_apply_recovery.py) — direct import
   - `test_the_apply_recalibrates_before_it_marks_the_intent_applied`
 - [tests/test_apply_write_ahead.py](../../../../../../tests/test_apply_write_ahead.py) — direct import

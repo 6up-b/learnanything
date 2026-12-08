@@ -276,9 +276,13 @@ function AutoPrimedNote({ f }: { f: FeedbackBundle }) {
         color: C.text,
       }}
     >
-      Counted as assisted — tutor answers before this attempt covered part of the solution. An
-      unassisted check will confirm the repair.
-      {f.autoPrimedRevealTotal != null ? (
+      {/* A check of the tutor's help made it so (UX audit P6): its quotes say what was shown, and the word count's
+          share would mislead (it is 0 when the check alone decided). */}
+      {f.revealPrimedBy === "verdict"
+        ? "Counted as assisted — tutor answers before this attempt had already shown the answer. "
+        : "Counted as assisted — tutor answers before this attempt covered part of the solution. "}
+      An unassisted check will confirm the repair.
+      {f.autoPrimedRevealTotal != null && f.revealPrimedBy !== "verdict" ? (
         <span style={{ marginLeft: 6 }}>
           <Faint>({(f.autoPrimedRevealTotal * 100).toFixed(0)}% of the answer already shown)</Faint>
         </span>
@@ -2695,6 +2699,7 @@ export function FeedbackScreen({
             recordAnswerDisplay={api.recordAnswerDisplay}
             // FG1 §6.0: held means off screen, with no display row.
             answerCovered={answerCovered || followup?.held === true}
+            followupHeld={followup?.held === true}
             teach={teach}
           />
           {/* WB3 DA7 & DA8: Optional post-grading friction chips + collapsed motivation anchor. */}

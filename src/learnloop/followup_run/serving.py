@@ -28,10 +28,14 @@ READY_LINE = "Your next question is ready."
 PHONE_HANDOFF_LINE = "Your next question on this is waiting for the desktop."
 
 #: Exactly what §6.0 holds in the feedback bundle: the worked answer, the diagnosis
-#: summary and possible causes, repairs, the prerequisite explanation and escalation.
-#: The verdict and the criteria stay.
+#: summary and possible causes, repairs, the prerequisite explanation and escalation, and
+#: what tutor help was judged to show (its quotes are the answer's words) with what made the
+#: answer practice with help. The verdict and the criteria stay. A key the bundle lacks
+#: (below a tag) stays absent.
 HELD_KEYS: Mapping[str, Any] = {
     "answeredExpectedAnswer": None,
+    "helpReveals": [],
+    "revealPrimedBy": None,
     "feedbackMd": None,
     "repairSuggestions": [],
     "errorAttributions": [],

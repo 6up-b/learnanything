@@ -210,6 +210,13 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_relatedness_proposal_reads_no_learner_or_held_out_data`
 - [tests/test_adaptive_difficulty_ad1.py](../../../../../../tests/test_adaptive_difficulty_ad1.py) — direct import
   - `test_held_out_sentinel_never_reaches_ad_inputs`
+- [tests/test_append_new_coverage_auto_apply.py](../../../../../../tests/test_append_new_coverage_auto_apply.py) — direct import
+  - `test_a_create_whose_id_another_writer_took_meanwhile_waits`
+  - `test_a_facet_registered_by_another_build_meanwhile_holds_the_new_facets`
+  - `test_a_neighbour_gaining_a_repair_during_synthesis_holds_the_new_facets`
+  - `test_a_new_facet_or_concept_never_takes_an_existing_alias`
+  - `test_an_edge_that_reaches_existing_topics_waits`
+  - `test_undo_treats_an_appends_auto_applied_coverage_as_it_treats_a_first_builds`
 - [tests/test_append_split_passes.py](../../../../../../tests/test_append_split_passes.py) — direct import
 - [tests/test_assessment_enforcement.py](../../../../../../tests/test_assessment_enforcement.py) — direct import
 - [tests/test_attempt_content_state_race.py](../../../../../../tests/test_attempt_content_state_race.py) — direct import
@@ -379,6 +386,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_changed_role_override_is_paid_and_recorded`
   - `test_a_new_concept_edge_is_paid_by_the_structuring_pass_and_recorded`
   - `test_the_curriculum_snapshot_names_the_concept_edges`
+- [tests/test_reveal_feedback_review.py](../../../../../../tests/test_reveal_feedback_review.py) — direct import
+  - `test_a_criterion_judged_against_an_earlier_wording_does_not_match_the_graded_one`
 - [tests/test_reveal_read_identity.py](../../../../../../tests/test_reveal_read_identity.py) — direct import
 - [tests/test_reveal_verdicts.py](../../../../../../tests/test_reveal_verdicts.py) — direct import
 - [tests/test_router_offer_log.py](../../../../../../tests/test_router_offer_log.py) — direct import
