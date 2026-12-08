@@ -652,6 +652,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_answer_whose_contract_cites_an_unsaved_held_revision_is_withheld`
 - [tests/test_anti_double_count.py](../../../../../../tests/test_anti_double_count.py) — direct import
 - [tests/test_append_new_coverage_auto_apply.py](../../../../../../tests/test_append_new_coverage_auto_apply.py) — direct import
+  - `test_a_create_whose_id_another_writer_took_meanwhile_waits`
+  - `test_a_facet_that_may_duplicate_one_on_the_map_or_in_the_proposal_waits`
   - `test_a_later_chapter_reconciles_against_an_earlier_chapters_applied_concept`
   - `test_a_learner_tap_after_the_append_still_applies_what_waits`
   - `test_an_appends_new_coverage_applies_with_its_routine_link`

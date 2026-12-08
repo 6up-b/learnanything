@@ -210,6 +210,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_relatedness_proposal_reads_no_learner_or_held_out_data`
 - [tests/test_adaptive_difficulty_ad1.py](../../../../../../tests/test_adaptive_difficulty_ad1.py) — direct import
   - `test_held_out_sentinel_never_reaches_ad_inputs`
+- [tests/test_append_new_coverage_auto_apply.py](../../../../../../tests/test_append_new_coverage_auto_apply.py) — direct import
+  - `test_a_create_whose_id_another_writer_took_meanwhile_waits`
+  - `test_an_edge_that_reaches_existing_topics_waits`
 - [tests/test_append_split_passes.py](../../../../../../tests/test_append_split_passes.py) — direct import
 - [tests/test_assessment_enforcement.py](../../../../../../tests/test_assessment_enforcement.py) — direct import
 - [tests/test_attempt_content_state_race.py](../../../../../../tests/test_attempt_content_state_race.py) — direct import

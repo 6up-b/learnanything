@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py) |
-| Source lines | 1044 |
+| Source lines | 1046 |
 | Owning package | [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -77,10 +77,10 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `SEMANTIC_AUTHORITY_ROLES` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 33)
 - `_SEMANTIC_ITEM_TYPES` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 37)
 - `_TOKEN_RE` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 38)
-- `_ADDITIVE_ITEM_TYPES` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 786)
-- `_PROPOSAL_ONLY_KEYS` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 841)
-- `ATTACH_GROWABLE_FIELDS` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 847)
-- `_GATES` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 937)
+- `_ADDITIVE_ITEM_TYPES` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 788)
+- `_PROPOSAL_ONLY_KEYS` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 843)
+- `ATTACH_GROWABLE_FIELDS` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 849)
+- `_GATES` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 939)
 
 ## Internal implementation anchors
 
@@ -106,16 +106,16 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `_endpoint_known(endpoint: str, proposal: GateProposal) -> bool` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 727)
 - `_cosine_note(ctx: GateContext, left: Any, right: Any) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 734) — ``", cosine 0.91"`` beside the Jaccard, when T5 vectors exist (display only).
 - `_gate_near_duplicate_facets(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 746)
-- `_gate_append_vocabulary(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 791) — Append vocabulary gate (§10.2/§10.3).
-- `_is_alias_only_facet_append(item: GateItem, ctx: GateContext) -> bool` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 850) — Is this a D2 alias registration — provably additive, so append-legal?
-- `_default_identifiability(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 896) — Degenerate identifiability check (SEAM for KM5's §11.3 doctor).
-- `_criteria_of(item: GateItem) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 961)
-- `_blueprints_of(item: GateItem) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 971)
-- `_facet_tokens(payload: dict[str, Any]) -> set[str]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 978)
-- `_facet_signature(payload: dict[str, Any]) -> tuple[str, ...]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 983)
-- `_text_tokens(text: str) -> set[str]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 991)
-- `_jaccard(left: set[str], right: set[str]) -> float` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 995)
-- `_first_cycle(graph: dict[str, Iterable[str]]) -> list[str] | None` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 1016)
+- `_gate_append_vocabulary(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 793) — Append vocabulary gate (§10.2/§10.3).
+- `_is_alias_only_facet_append(item: GateItem, ctx: GateContext) -> bool` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 852) — Is this a D2 alias registration — provably additive, so append-legal?
+- `_default_identifiability(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 898) — Degenerate identifiability check (SEAM for KM5's §11.3 doctor).
+- `_criteria_of(item: GateItem) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 963)
+- `_blueprints_of(item: GateItem) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 973)
+- `_facet_tokens(payload: dict[str, Any]) -> set[str]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 980)
+- `_facet_signature(payload: dict[str, Any]) -> tuple[str, ...]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 985)
+- `_text_tokens(text: str) -> set[str]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 993)
+- `_jaccard(left: set[str], right: set[str]) -> float` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 997)
+- `_first_cycle(graph: dict[str, Iterable[str]]) -> list[str] | None` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 1018)
 
 ## Who imports or calls it
 
