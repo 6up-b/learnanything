@@ -185,35 +185,40 @@ def test_the_answer_is_kept_once(tmp_path, monkeypatch):
     assert len(_payloads(repository, lesson_id, "check_answer")) == 1
 
 
-def _closed_run(tmp_path, monkeypatch, *, save_answer: bool, keep: bool):
-    if not keep:
-        monkeypatch.setattr(S, "_keep_saved_answers_unassessed", lambda *args, **kwargs: [])
-    paths, repository, fake, lesson_id, _ref = _check_lesson(tmp_path, monkeypatch, save_answer=save_answer)
+def _closed_run(tmp_path, monkeypatch, *, saved: bool):
+    """A lesson whose answer was submitted and whose grade failed, closed by the learner: with its saved submission
+    (``saved``), or with that submission discarded first (the same lesson with no saved answer: the close's baseline),
+    through the repository's own discard."""
+
+    paths, repository, fake, lesson_id, check_ref = _check_lesson(tmp_path, monkeypatch)
+    if not saved:
+        repository.discard_model_checkpoint(f"{S.SUBMISSION_PURPOSE}:{lesson_id}:{check_ref}")
+        assert S.submission(repository, S.load_state(repository, lesson_id), check_ref) is None
+    before = table_counts(repository)
     _close(paths, repository, fake, lesson_id)
-    return table_counts(repository), _actions(repository, lesson_id)
+    return before, table_counts(repository), _actions(repository, lesson_id)
 
 
-def test_with_no_saved_answer_a_close_writes_what_it_wrote_before(tmp_path, monkeypatch):
-    with monkeypatch.context() as patched:
-        before = _closed_run(tmp_path / "before", patched, save_answer=False, keep=False)
-    now = _closed_run(tmp_path / "now", monkeypatch, save_answer=False, keep=True)
-    assert now == before
+def test_with_no_saved_answer_a_close_writes_no_answer_and_touches_no_checkpoint(tmp_path, monkeypatch):
+    before, after, actions = _closed_run(tmp_path, monkeypatch, saved=False)
+    assert ("learner", "check_answer", "ok") not in actions
+    assert after["model_work_checkpoints"] == before["model_work_checkpoints"]
+    # The close's own writes, in order: the learner's stop, then the close (nothing between them).
+    stop = actions.index(("learner", "learner_stop", "ok"))
+    assert actions[stop + 1:] == [("code", "close", "ok")]
 
 
 def test_with_a_saved_answer_the_only_difference_is_the_unassessed_turn(tmp_path, monkeypatch):
-    """Everything else a close writes (its checks, receipt, reveals, episodes, the lesson row) is as before."""
+    """Against the same close with no saved answer, everything else a close writes (its checks, receipt, reveals,
+    episodes, the lesson row) is the same: only the unassessed turn (its row and its payload's row) is added, and the
+    saved submission is gone either way."""
 
-    with monkeypatch.context() as patched:
-        (counts_before, actions_before) = _closed_run(tmp_path / "before", patched, save_answer=True, keep=False)
-    (counts_now, actions_now) = _closed_run(tmp_path / "now", monkeypatch, save_answer=True, keep=True)
-    changed = {name: (counts_before[name], counts_now[name]) for name in counts_now
-               if counts_now[name] != counts_before.get(name)}
-    # One more turn (its row and its payload's row) and the saved submission gone; nothing else.
-    assert changed == {"lesson_turns": (counts_before["lesson_turns"], counts_before["lesson_turns"] + 1),
-                       "lesson_turn_payloads": (counts_before["lesson_turn_payloads"],
-                                                counts_before["lesson_turn_payloads"] + 1),
-                       "model_work_checkpoints": (counts_before["model_work_checkpoints"],
-                                                  counts_before["model_work_checkpoints"] - 1)}
-    stop = actions_now.index(("learner", "learner_stop", "ok"))
-    assert actions_now[stop + 1] == ("learner", "check_answer", "ok")
-    assert actions_now[:stop + 1] + actions_now[stop + 2:] == actions_before
+    _before, without, actions_without = _closed_run(tmp_path / "without", monkeypatch, saved=False)
+    _before, kept, actions_kept = _closed_run(tmp_path / "kept", monkeypatch, saved=True)
+    changed = {name: (without[name], kept[name]) for name in kept if kept[name] != without.get(name)}
+    assert changed == {"lesson_turns": (without["lesson_turns"], without["lesson_turns"] + 1),
+                       "lesson_turn_payloads": (without["lesson_turn_payloads"],
+                                                without["lesson_turn_payloads"] + 1)}
+    stop = actions_kept.index(("learner", "learner_stop", "ok"))
+    assert actions_kept[stop + 1] == ("learner", "check_answer", "ok")
+    assert actions_kept[:stop + 1] + actions_kept[stop + 2:] == actions_without
