@@ -43,7 +43,7 @@ def test_observation_kl_is_zero_for_repeats_and_positive_for_updates(script, mea
     paths, _, _ = measured
     vault = load_vault(paths.root, load_environment=False)
     repo = Repository.attach(paths.sqlite_path, read_only=True)
-    events, settings = script.four._load_ad_events(vault, repo)
+    events, settings = script.shared.load_ad_events(vault, repo)
     scores = script.ad_scores(events, settings)
     updates = [v for v in scores.values() if v["updated"]]
     repeats = [scores[e.attempt_id] for e in events.attempts if e.reason == "repeat_surface" and e.spec is not None]
@@ -61,7 +61,7 @@ def test_kl_matches_production_observation_trace_and_prefix_forecasts(script, me
 
     paths, _, _ = measured
     vault = load_vault(paths.root, load_environment=False)
-    events, settings = script.four._load_ad_events(vault, Repository.attach(paths.sqlite_path, read_only=True))
+    events, settings = script.shared.load_ad_events(vault, Repository.attach(paths.sqlite_path, read_only=True))
     scores = script.ad_scores(events, settings)
     replay = rp.run(events, replace(settings, kl_measure=True), trace=True)
     compared = 0
@@ -70,7 +70,7 @@ def test_kl_matches_production_observation_trace_and_prefix_forecasts(script, me
             assert scores[row["attempt_id"]]["kl_post_prior"] == pytest.approx(row["detail"]["kl_observation"]["total"], abs=1e-10)
             compared += 1
     assert compared > 0
-    forecasts = script.four.ad_predictive(events, settings)
+    forecasts = script.shared.ad_predictive(events, settings)
     assert {aid: score["p_success"] for aid, score in scores.items()} == pytest.approx(
         {aid: value.p for aid, value in forecasts.items()})
 

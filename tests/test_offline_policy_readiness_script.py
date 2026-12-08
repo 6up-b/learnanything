@@ -336,7 +336,7 @@ def test_output_existing_and_scratch_inside_copy_refused(script, empty, tmp_path
     out = tmp_path / "exists.json"
     out.write_text("preserve")
     with pytest.raises(SystemExit, match="exists"):
-        script.four.check_private_output(out, inputs=[empty.root])
+        script.shared.check_private_output(out, inputs=[empty.root])
     assert out.read_text() == "preserve"
     with pytest.raises(SystemExit, match="scratch"):
         script.run([empty.root], scratch_root=empty.root / "scratch", **OPTIONS)

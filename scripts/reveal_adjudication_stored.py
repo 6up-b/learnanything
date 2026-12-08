@@ -20,10 +20,10 @@ import tempfile
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scripts.difficulty_four_way import (
-    _database_digests as replay_database_digests,
-    _refuse_live_vault,
+from scripts.owner_copy_io import (
     check_private_output,
+    database_digests as replay_database_digests,
+    refuse_live_vault as _refuse_live_vault,
     write_private_output,
 )
 from scripts.reveal_stored_collect import KINDS, VERSION, collect, digest

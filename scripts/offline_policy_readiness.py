@@ -51,7 +51,7 @@ try:
 except ModuleNotFoundError:
     from scripts import ad_surprise_kl as old
 
-four = old.four
+shared = old.shared
 VERSION = "offline_policy_readiness_v1"
 
 
@@ -657,7 +657,7 @@ def measure(root, at, salt, scratch, *, policy_only=False):
     from learnloop.vault.loader import load_vault
     from learnloop.vault.paths import VaultPaths
 
-    before = four._database_digests(root)
+    before = shared.database_digests(root)
     try:
         with tempfile.TemporaryDirectory(prefix="offline-readiness-", dir=scratch) as directory:
             copied = Path(directory) / "vault"
@@ -670,7 +670,7 @@ def measure(root, at, salt, scratch, *, policy_only=False):
                 connection.execute("BEGIN")
                 return policy_data(connection, vault.config, at) if policy_only else audit(connection, vault, repository, at, salt)
     finally:
-        if four._database_digests(root) != before:
+        if shared.database_digests(root) != before:
             raise RuntimeError("input databases changed during measurement")
 
 
@@ -710,7 +710,7 @@ def run(copies, *, as_of, source_revision, block_days, seed=20261204, scratch_ro
     scratch = Path(scratch_root or tempfile.gettempdir()).resolve()
     for root in roots:
         old.check_copy(root, scratch)
-    fingerprints = [hashlib.sha256(json.dumps(sorted(four._database_digests(r).values())).encode()).hexdigest() for r in roots]
+    fingerprints = [hashlib.sha256(json.dumps(sorted(shared.database_digests(r).values())).encode()).hexdigest() for r in roots]
     if len(set(fingerprints)) != len(fingerprints):
         raise SystemExit("duplicate database contents would double-count the pooled sample")
     salt = hashlib.sha256(json.dumps([seed, sorted(fingerprints)]).encode()).digest()
@@ -784,10 +784,10 @@ def main(argv=None):
     parser.add_argument("--seed", type=int, default=20261204)
     parser.add_argument("--scratch", type=Path)
     args = parser.parse_args(argv)
-    four.check_private_output(args.out, inputs=args.vault_copy)
+    shared.check_private_output(args.out, inputs=args.vault_copy)
     report = run(args.vault_copy, as_of=args.as_of, source_revision=args.source_revision,
                  block_days=args.block_days, seed=args.seed, scratch_root=args.scratch)
-    four.write_private_output(args.out, json.dumps(report, sort_keys=True, indent=2, allow_nan=False) + "\n", inputs=args.vault_copy)
+    shared.write_private_output(args.out, json.dumps(report, sort_keys=True, indent=2, allow_nan=False) + "\n", inputs=args.vault_copy)
     print("\n".join(summary_lines(report)))
     return 0
 
