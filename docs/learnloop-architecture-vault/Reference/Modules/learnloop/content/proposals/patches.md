@@ -123,7 +123,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - [[Reference/Modules/learnloop/content/proposals/proposals|learnloop.content.proposals.proposals]] — imports `PatchApplyResult`, `apply_accepted_items`, `refuse_while_an_apply_is_outstanding`, `refuse_while_an_apply_names_items`, `reject_applied_items`; statically calls `apply_accepted_items`, `refuse_while_an_apply_is_outstanding`, `refuse_while_an_apply_names_items`, `reject_applied_items`
 - [[Reference/Modules/learnloop/content/proposals/required_method_override|learnloop.content.proposals.required_method_override]] — imports `compute_target_hash`; statically calls `compute_target_hash`
 - [[Reference/Modules/learnloop/content/synthesis/normalize|learnloop.content.synthesis.normalize]] — imports `compute_target_hash`; statically calls `compute_target_hash`
-- [[Reference/Modules/learnloop/content/synthesis/source_append|learnloop.content.synthesis.source_append]] — imports `apply_accepted_items`, `compute_target_hash`; statically calls `apply_accepted_items`, `compute_target_hash`
+- [[Reference/Modules/learnloop/content/synthesis/source_append|learnloop.content.synthesis.source_append]] — imports `OutstandingApplyIntentError`, `PatchApplicationError`, `apply_accepted_items`, `compute_target_hash`; statically calls `apply_accepted_items`, `compute_target_hash`
 - [[Reference/Modules/learnloop/content/synthesis/source_set_synthesis|learnloop.content.synthesis.source_set_synthesis]] — imports `apply_accepted_items`; statically calls `apply_accepted_items`
 - [[Reference/Modules/learnloop/curriculum/graph_edit_proposals|learnloop.curriculum.graph_edit_proposals]] — imports `compute_target_hash`; statically calls `compute_target_hash`
 - [[Reference/Modules/learnloop_sidecar/handlers/feedback|learnloop_sidecar.handlers.feedback]] — imports `PatchApplicationError`
@@ -175,6 +175,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/facet_reword_confirm_helpers.py](../../../../../../../tests/facet_reword_confirm_helpers.py) — direct import
 - [tests/identity_pins_helpers.py](../../../../../../../tests/identity_pins_helpers.py) — direct import
+- [tests/test_append_new_coverage_auto_apply.py](../../../../../../../tests/test_append_new_coverage_auto_apply.py) — direct import
+  - `test_a_learner_tap_after_the_append_still_applies_what_waits`
+  - `test_new_coverage_the_acceptance_refuses_waits_and_the_routine_link_still_applies`
 - [tests/test_apply_recovery.py](../../../../../../../tests/test_apply_recovery.py) — direct import
   - `test_a_file_edited_while_staging_ran_is_not_overwritten_with_the_stale_copy`
   - `test_a_target_changed_while_staging_ran_is_refused_and_keeps_the_edit`

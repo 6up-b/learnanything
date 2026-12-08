@@ -165,6 +165,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/hint_telemetry_helpers.py](../../../../../tests/hint_telemetry_helpers.py) — direct import
 - [tests/packet_route_helpers.py](../../../../../tests/packet_route_helpers.py) — direct import
 - [tests/probe_records_helpers.py](../../../../../tests/probe_records_helpers.py) — direct import
+- [tests/test_append_new_coverage_auto_apply.py](../../../../../tests/test_append_new_coverage_auto_apply.py) — direct import
 - [tests/test_arcb_close_fixes.py](../../../../../tests/test_arcb_close_fixes.py) — direct import
   - `test_a_plan_block_names_the_attempt_its_chooser_saw_not_one_committed_while_it_waited`
   - `test_a_record_under_a_pin_with_nothing_open_commits_alone`

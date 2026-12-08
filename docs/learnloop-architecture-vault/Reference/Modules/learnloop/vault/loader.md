@@ -651,6 +651,13 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_presentation_after_a_grade_froze_its_contract_saves_the_revision_it_showed`
   - `test_an_answer_whose_contract_cites_an_unsaved_held_revision_is_withheld`
 - [tests/test_anti_double_count.py](../../../../../../tests/test_anti_double_count.py) — direct import
+- [tests/test_append_new_coverage_auto_apply.py](../../../../../../tests/test_append_new_coverage_auto_apply.py) — direct import
+  - `test_a_later_chapter_reconciles_against_an_earlier_chapters_applied_concept`
+  - `test_a_learner_tap_after_the_append_still_applies_what_waits`
+  - `test_an_appends_new_coverage_applies_with_its_routine_link`
+  - `test_restructures_merges_notation_conflicts_and_their_dependents_wait`
+  - `test_the_card_counts_only_what_waits_after_new_coverage_applies`
+  - `test_undo_takes_the_applied_new_coverage_back_out_and_nothing_else`
 - [tests/test_append_split_passes.py](../../../../../../tests/test_append_split_passes.py) — direct import
   - `test_each_pass_is_its_own_paid_request_under_the_appends_limits`
 - [tests/test_apply_recovery.py](../../../../../../tests/test_apply_recovery.py) — direct import

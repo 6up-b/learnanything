@@ -232,6 +232,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/identity_pins_helpers.py](../../../../../../../tests/identity_pins_helpers.py) — direct import
 - [tests/normalize_helpers.py](../../../../../../../tests/normalize_helpers.py) — direct import
 - [tests/source_append_helpers.py](../../../../../../../tests/source_append_helpers.py) — direct import
+- [tests/test_append_new_coverage_auto_apply.py](../../../../../../../tests/test_append_new_coverage_auto_apply.py) — direct import
 - [tests/test_append_split_passes.py](../../../../../../../tests/test_append_split_passes.py) — direct import
   - `test_a_single_unit_over_the_ceiling_is_still_refused_before_any_call`
   - `test_folded_facets_parent_resolves_through_the_surviving_concept`
