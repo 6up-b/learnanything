@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router/_package|learnloop.router]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.router.first_delayed_success` exists within [[Reference/Modules/learnloop/router/_package|learnloop.router]] to own the behavior summarized by its module contract: A3: the honest time metric: calendar time and recorded minutes to a first delayed success.
+`learnloop.router.first_delayed_success` exists within [[Reference/Modules/learnloop/router/_package|learnloop.router]] to own the behavior summarized by its module contract: The honest time metric: calendar time and recorded minutes to a first delayed success.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,31 +47,31 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router/first_delayed_success.py](../../../../../../src/learnloop/router/first_delayed_success.py) |
-| Source lines | 453 |
+| Source lines | 454 |
 | Owning package | [[Reference/Modules/learnloop/router/_package|learnloop.router]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class Trajectory` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 69)
-  - `reached(self) -> bool` (line 91; public)
-  - `complete_latency(self) -> bool` (line 95; public)
-  - `active_minutes(self) -> float` (line 99; public)
-  - `elapsed_minutes(self) -> float` (line 103; public)
-  - `as_dict(self) -> dict[str, Any]` (line 106; public)
-- `trajectories(connection: sqlite3.Connection, vault: Any, *, success_correctness: float, as_of: str, pfc_states: Mapping[str, str] | None=None, held_attempt_ids: frozenset[str] | set[str]=frozenset(), reader_exposures: Iterable[tuple[str, str]]) -> tuple[list[Trajectory], dict[str, Any]]` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 334) — Every enrolled LO's trajectory, reached or not, and the report-level timing facts.
-- `summary(rows: Sequence[Trajectory], facts: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 417) — The report's numbers: counts, means over those reached, and the coverage that bounds them.
+- `class Trajectory` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 70)
+  - `reached(self) -> bool` (line 92; public)
+  - `complete_latency(self) -> bool` (line 96; public)
+  - `active_minutes(self) -> float` (line 100; public)
+  - `elapsed_minutes(self) -> float` (line 104; public)
+  - `as_dict(self) -> dict[str, Any]` (line 107; public)
+- `trajectories(connection: sqlite3.Connection, vault: Any, *, success_correctness: float, as_of: str, pfc_states: Mapping[str, str] | None=None, held_attempt_ids: frozenset[str] | set[str]=frozenset(), reader_exposures: Iterable[tuple[str, str]]) -> tuple[list[Trajectory], dict[str, Any]]` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 335) — Every enrolled LO's trajectory, reached or not, and the report-level timing facts.
+- `summary(rows: Sequence[Trajectory], facts: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 418) — The report's numbers: counts, means over those reached, and the coverage that bounds them.
 
 ### Module constants
 
-- `METRIC_VERSION` ([src/learnloop/router/first_delayed_success.py](../../../../../../src/learnloop/router/first_delayed_success.py), line 41)
-- `LABEL` ([src/learnloop/router/first_delayed_success.py](../../../../../../src/learnloop/router/first_delayed_success.py), line 42)
-- `SOURCE_GOAL` ([src/learnloop/router/first_delayed_success.py](../../../../../../src/learnloop/router/first_delayed_success.py), line 44)
-- `SOURCE_COMMITMENT` ([src/learnloop/router/first_delayed_success.py](../../../../../../src/learnloop/router/first_delayed_success.py), line 45)
-- `SOURCE_FIRST_EXPOSURE` ([src/learnloop/router/first_delayed_success.py](../../../../../../src/learnloop/router/first_delayed_success.py), line 46)
-- `_SYSTEM_VIA` ([src/learnloop/router/first_delayed_success.py](../../../../../../src/learnloop/router/first_delayed_success.py), line 48)
-- `_NON_PROBLEM` ([src/learnloop/router/first_delayed_success.py](../../../../../../src/learnloop/router/first_delayed_success.py), line 50)
+- `METRIC_VERSION` ([src/learnloop/router/first_delayed_success.py](../../../../../../src/learnloop/router/first_delayed_success.py), line 42)
+- `LABEL` ([src/learnloop/router/first_delayed_success.py](../../../../../../src/learnloop/router/first_delayed_success.py), line 43)
+- `SOURCE_GOAL` ([src/learnloop/router/first_delayed_success.py](../../../../../../src/learnloop/router/first_delayed_success.py), line 45)
+- `SOURCE_COMMITMENT` ([src/learnloop/router/first_delayed_success.py](../../../../../../src/learnloop/router/first_delayed_success.py), line 46)
+- `SOURCE_FIRST_EXPOSURE` ([src/learnloop/router/first_delayed_success.py](../../../../../../src/learnloop/router/first_delayed_success.py), line 47)
+- `_SYSTEM_VIA` ([src/learnloop/router/first_delayed_success.py](../../../../../../src/learnloop/router/first_delayed_success.py), line 49)
+- `_NON_PROBLEM` ([src/learnloop/router/first_delayed_success.py](../../../../../../src/learnloop/router/first_delayed_success.py), line 51)
 
 ### Explicit exports
 
@@ -85,22 +85,22 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `class _Membership` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 54) — One goal's hold on an LO: all its contract versions, oldest first, and which of them cover the LO.
-- `_seconds(later: str, earlier: str) -> float | None` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 111)
-- `_days(later: str, earlier: str) -> float | None` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 118)
-- `_covers(learning_object: Any, concepts: set[str], facets: set[str]) -> bool` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 123)
-- `_recorded_scope(version: Mapping[str, Any]) -> tuple[set[str], set[str]] | None` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 127) — A contract version's own recorded scope; None when its body names none (the goal's stands in).
-- `_goal_scopes(vault: Any, contracts: Mapping[str, list[dict[str, Any]]]) -> dict[str, list[_Membership]]` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 139) — Each LO's goals (any status: an enrollment is a historical fact) and which of each goal's contract versions held it, by each version's own scope.
-- `_contract_rows(connection: sqlite3.Connection) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 160)
-- `_pinned(memberships: Sequence[_Membership], as_of: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 171) — The contract in force at ``as_of`` that applies: of the LO's first goal whose newest confirmed version then covers it.
-- `_commitment_times(connection: sqlite3.Connection, vault: Any) -> dict[str, str]` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 196) — Each LO's first commitment by the learner (a system-dated check is no enrollment).
-- `_enrollment(lo: str, memberships: Sequence[_Membership], commitments: Mapping[str, str], ledger: _Ledger) -> tuple[str, str] | None` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 219)
-- `_visits(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 234) — Reader visits as open, close, active seconds (a visit with no close has no recorded time).
-- `_reading_marks(connection: sqlite3.Connection, reader_exposures: Iterable[tuple[str, str]]) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 259) — ``(time, LO)`` of reading on an LO: the Reader exposures and source exposures.
-- `_attribute_visits(visits: Sequence[Mapping[str, Any]], marks: Sequence[tuple[str, str]]) -> tuple[dict[str, list[dict[str, Any]]], float]` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 270) — Each LO's visits, an even share of each, and the active seconds no LO could be named for.
-- `_plan_reading(connection: sqlite3.Connection, decisions: Sequence[Mapping[str, Any]]) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 287) — A reading block's start-to-end, on its frozen objective's LO (plan timing, mvp-0.44 on).
-- `_merged(spans: Sequence[tuple[str, str]]) -> list[tuple[float, float]]` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 306) — The union of ``(start, end)`` time spans as sorted, disjoint instants.
-- `_blocks_outside_visits(blocks: Sequence[Mapping[str, Any]], visits: Sequence[Mapping[str, Any]]) -> float` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 321) — Seconds of the blocks' union no visit of the same LO holds: a reading block runs inside a Reader visit and both record its interval (Codex review F5), so the visit counts it and the block only the rest.
+- `class _Membership` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 55) — One goal's hold on an LO: all its contract versions, oldest first, and which of them cover the LO.
+- `_seconds(later: str, earlier: str) -> float | None` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 112)
+- `_days(later: str, earlier: str) -> float | None` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 119)
+- `_covers(learning_object: Any, concepts: set[str], facets: set[str]) -> bool` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 124)
+- `_recorded_scope(version: Mapping[str, Any]) -> tuple[set[str], set[str]] | None` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 128) — A contract version's own recorded scope; None when its body names none (the goal's stands in).
+- `_goal_scopes(vault: Any, contracts: Mapping[str, list[dict[str, Any]]]) -> dict[str, list[_Membership]]` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 140) — Each LO's goals (any status: an enrollment is a historical fact) and which of each goal's contract versions held it, by each version's own scope.
+- `_contract_rows(connection: sqlite3.Connection) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 161)
+- `_pinned(memberships: Sequence[_Membership], as_of: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 172) — The contract in force at ``as_of`` that applies: of the LO's first goal whose newest confirmed version then covers it.
+- `_commitment_times(connection: sqlite3.Connection, vault: Any) -> dict[str, str]` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 197) — Each LO's first commitment by the learner (a system-dated check is no enrollment).
+- `_enrollment(lo: str, memberships: Sequence[_Membership], commitments: Mapping[str, str], ledger: _Ledger) -> tuple[str, str] | None` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 220)
+- `_visits(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 235) — Reader visits as open, close, active seconds (a visit with no close has no recorded time).
+- `_reading_marks(connection: sqlite3.Connection, reader_exposures: Iterable[tuple[str, str]]) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 260) — ``(time, LO)`` of reading on an LO: the Reader exposures and source exposures.
+- `_attribute_visits(visits: Sequence[Mapping[str, Any]], marks: Sequence[tuple[str, str]]) -> tuple[dict[str, list[dict[str, Any]]], float]` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 271) — Each LO's visits, an even share of each, and the active seconds no LO could be named for.
+- `_plan_reading(connection: sqlite3.Connection, decisions: Sequence[Mapping[str, Any]]) -> dict[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 288) — A reading block's start-to-end, on its frozen objective's LO (plan timing, recorded from mvp-0.44).
+- `_merged(spans: Sequence[tuple[str, str]]) -> list[tuple[float, float]]` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 307) — The union of ``(start, end)`` time spans as sorted, disjoint instants.
+- `_blocks_outside_visits(blocks: Sequence[Mapping[str, Any]], visits: Sequence[Mapping[str, Any]]) -> float` ([source](../../../../../../src/learnloop/router/first_delayed_success.py), line 322) — Seconds of the blocks' union no visit of the same LO holds: a reading block runs inside a Reader visit and both record its interval, so the visit counts it and the block only the rest.
 
 ## Who imports or calls it
 

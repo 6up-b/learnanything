@@ -1,4 +1,4 @@
-"""Cross-process vault mutation lock (source-ingestion §8.2).
+"""Cross-process vault mutation lock.
 
 A single OS-level advisory file lock at ``.learnloop/vault.lock`` serializes the
 accept-time critical section — the final lock/target recheck, YAML mutation,
@@ -16,8 +16,6 @@ The lock is re-entrant within one thread: a holder that publishes through a
 writer which itself takes the lock (a proposal accept writing a practice item
 through ``upsert_practice_item``) nests instead of deadlocking. Other threads
 and processes are still excluded until the outermost holder releases.
-
-Nothing of this kind existed before ING M5.
 """
 
 from __future__ import annotations
@@ -79,7 +77,7 @@ def _held_depths() -> dict[tuple[int, str], int]:
 
 def held_by_this_thread() -> bool:
     """This thread is inside a vault mutation lock's critical section (any vault): the lesson lock's order check
-    (``teacher.step_lock``, lesson steps §7.3) refuses to start here."""
+    (``teacher.step_lock``) refuses to start here."""
 
     pid = os.getpid()
     return any(depth > 0 and key[0] == pid for key, depth in _held_depths().items())

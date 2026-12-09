@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/companion/_package|learnloop.companion]] · Ro
 
 ## Why this module exists
 
-`learnloop.companion.search` exists within [[Reference/Modules/learnloop/companion/_package|learnloop.companion]] to own the behavior summarized by its module contract: Search in context (spec §9.3): the groups found by the learner's words, at once.
+`learnloop.companion.search` exists within [[Reference/Modules/learnloop/companion/_package|learnloop.companion]] to own the behavior summarized by its module contract: Search in context: the groups found by the learner's words, at once.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -64,7 +64,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `source_ref(source_id: str | None, extraction_id: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/companion/search.py), line 103)
 - `sources_group(repository: Any, connection: Any, words: str, desk_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/companion/search.py), line 132) — Library sources whose title holds the words, with the desks each is open on.
 - `pads_group(connection: Any, words: str, desk_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/companion/search.py), line 158) — Standing pad blocks whose text holds the words (removed blocks and archived pads excluded).
-- `threads_group(connection: Any, words: str, source_ids: SourceIds) -> dict[str, Any]` ([source](../../../../../../src/learnloop/companion/search.py), line 214) — Reader exchanges whose question or answer holds the words, each with its thread (§7.8).
+- `threads_group(connection: Any, words: str, source_ids: SourceIds) -> dict[str, Any]` ([source](../../../../../../src/learnloop/companion/search.py), line 214) — Reader exchanges whose question or answer holds the words, each with its thread.
 - `exchanges_group(repository: Any, words: str, source_ids: SourceIds) -> dict[str, Any]` ([source](../../../../../../src/learnloop/companion/search.py), line 239) — Every past exchange whose question or answer holds the words (the history's query), newest first.
 - `gap_rows(connection: Any, words: str, source_ids: SourceIds) -> tuple[list[dict[str, Any]], bool]` ([source](../../../../../../src/learnloop/companion/search.py), line 259) — The learner's own words LearnLoop read for a gap (stuck answers, workbench text, lesson turns and the like), whose words no other group shows.
 - `cue_starts(repository: Any, keys: Iterable[tuple[str, str]]) -> dict[tuple[str, str], float]` ([source](../../../../../../src/learnloop/companion/search.py), line 288) — The start time of each passage that is a transcript cue (its block is ``t=<start>-<end>``), so a video result opens at its moment; a book passage has none.

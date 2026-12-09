@@ -8,7 +8,7 @@ types (NumPy, the FSRS module) for one string. ``router_objective.types`` and ``
 
 from __future__ import annotations
 
-#: Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): a lesson offer, a plan block of its own (no items, no reading) whose
+#: A lesson offer, a plan block of its own (no items, no reading) whose
 #: card the learner answers; its candidate id is ``lesson_offer:<LO>``.
 LESSON_OFFER_SUBTYPE = "lesson_offer"
 LESSON_OFFER_PREFIX = f"{LESSON_OFFER_SUBTYPE}:"

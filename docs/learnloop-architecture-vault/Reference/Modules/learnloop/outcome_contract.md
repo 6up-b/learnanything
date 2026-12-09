@@ -55,9 +55,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `unverified_evidence_row(attribution: Any) -> bool` ([source](../../../../../src/learnloop/outcome_contract.py), line 55) — Whether a grading-evidence row is a PF-c unverified criterion, under either interpretation.
-- `unassessed_evidence_row(attribution: Any) -> bool` ([source](../../../../../src/learnloop/outcome_contract.py), line 64) — Whether a grading-evidence row is a PF-c criterion written under the unassessed rule (owner decision 2026-10-12).
+- `unassessed_evidence_row(attribution: Any) -> bool` ([source](../../../../../src/learnloop/outcome_contract.py), line 64) — Whether a grading-evidence row is a PF-c criterion written under the unassessed rule.
 - `grade_held_for_review(grading_support: Mapping[str, Any] | None) -> bool` ([source](../../../../../src/learnloop/outcome_contract.py), line 118) — Did the route rule (or mvp-0.17's route check) hold this grade?
-- `grade_is_held(*, record_held: bool, anything_assessed: bool) -> bool` ([source](../../../../../src/learnloop/outcome_contract.py), line 138) — THE held-grade predicate (held-grade-evidence): is this attempt's grade held for review, and so unusable as evidence anywhere?
+- `grade_is_held(*, record_held: bool, anything_assessed: bool) -> bool` ([source](../../../../../src/learnloop/outcome_contract.py), line 138) — THE held-grade predicate: is this attempt's grade held for review, and so unusable as evidence anywhere?
 - `retention_exclusions(row: Mapping[str, Any]) -> list[str]` ([source](../../../../../src/learnloop/outcome_contract.py), line 163)
 
 ### Module constants

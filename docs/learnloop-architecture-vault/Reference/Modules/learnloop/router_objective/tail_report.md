@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.tail_report` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: RO6 (spec_router_objective_v1 §10): the learned tail's section of ``learnloop router objective-report``.
+`learnloop.router_objective.tail_report` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: The learned tail's section of ``learnloop router objective-report``.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

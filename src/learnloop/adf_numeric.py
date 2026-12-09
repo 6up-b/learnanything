@@ -1,10 +1,8 @@
 """Assumed-density filtering primitives shared by adaptive difficulty and the lesson-check weight.
 
-Factored out of ``adaptive_difficulty.model`` (spec_teacher_v1 §12.1: "the ADF
-and grid code is factored out ... into a neutral numeric module that both
-import"), so the evidence-side lesson-check weight reuses AD's machinery without
-importing AD (A2: AD never writes evidence or mastery, and nothing on the
-evidence side reaches into AD).
+A neutral numeric module both import, so the evidence-side lesson-check weight
+reuses AD's machinery without importing AD (AD never writes evidence or
+mastery, and nothing on the evidence side reaches into AD).
 
 * :func:`gauss_hermite`: probabilists' Gauss-Hermite nodes with weights
   normalized to 1 (the quadrature AD's filter uses);
@@ -12,13 +10,12 @@ evidence side reaches into AD).
 * :func:`adf_update`: one non-Gaussian factor on a one-dimensional linear
   projection ``eta = h . x`` of a Gaussian state: exact moment matching of the
   tilted distribution by quadrature, then linear-Gaussian back-projection to
-  the state (AD §5.6's step), returning the factor's log normalizer
+  the state (AD's step), returning the factor's log normalizer
   (``log Z``, the grid weights' increment ``W_t(xi) ∝ W_{t-1}(xi) Z_t(xi)``);
 * :func:`normalized_log_weights` and :func:`gaussian_sigmoid_mean`.
 
 Pure numerics over numpy arrays: no vault, repository or model client. The
-node counts are numerical resolution (§18.4: "AD's quadrature nodes:
-numerical resolution, not modelling choices").
+node counts are numerical resolution, not modelling choices.
 """
 
 from __future__ import annotations

@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/companion/_package|learnloop.companion]] · Ro
 
 ## Why this module exists
 
-`learnloop.companion` exists within [[Reference/Modules/learnloop/companion/_package|learnloop.companion]] to own the behavior summarized by its module contract: Reader workbench v2 companion (spec §3.2, §8): the tutor's history by day and desk, and where each exchange was asked (the exchange context).
+`learnloop.companion` exists within [[Reference/Modules/learnloop/companion/_package|learnloop.companion]] to own the behavior summarized by its module contract: The Reader workbench's companion: the tutor's history by day and desk, and where each exchange was asked (the exchange context).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

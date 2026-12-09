@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.learned_tail` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: RO6 (spec_router_objective_v1 §10): a learned tail.
+`learnloop.router_objective.learned_tail` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: A learned tail.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,72 +47,72 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py) |
-| Source lines | 805 |
+| Source lines | 807 |
 | Owning package | [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `names_for(features_version: str | None) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 109) — The feature names a features version reads (:data:`NAMES_LESSON` at TE3b's, else :data:`NAMES`).
-- `class Belief` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 138) — The decision's state features (module docstring).
-  - `as_tuple(self) -> tuple[float, ...]` (line 150; public)
-- `class TopicNumbers` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 156) — One topic's belief numbers as the decision froze them (the trace's sensors, the value's ``Topic``).
-- `belief(*, session_minutes: float | None, remembered: float | None, nearest_goal_days: float | None, horizon_days: float, pending_reports: int | float | None, mastery: Sequence[tuple[float, float]], topics: Sequence[TopicNumbers], cutoff_days: float | None=None) -> Belief` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 166) — The state features.
-- `class ActionView` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 192) — One candidate's features' inputs.
-- `kind_group(kind: str | None) -> str` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 201)
-- `vector(state: Belief, action: ActionView, *, remembered: float | None, features_version: str=FEATURES_VERSION) -> tuple[float, ...]` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 216) — φ(x, a) in :func:`names_for` order (``features_version``: TE3b's adds the ``lesson`` indicator last).
-- `class Transition` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 240) — One logged step of a frozen logger version, ready for the backup.
-  - `target(self) -> float` (line 258; public) — The residual's part of the backup with no residual at ``x′``: ``R + V̄_tail′ − Q_tail``.
-- `class Fit` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 265) — A fitted residual ``ρ = θᵀ((φ − mean)/sd)`` for one generator version (or the prior, ``θ = 0``).
-  - `value(self, phi: Sequence[float]) -> float` (line 282; public)
-  - `as_dict(self) -> dict[str, Any]` (line 286; public)
-  - `from_dict(cls, data: Mapping[str, Any]) -> 'Fit'` (line 293; public)
-- `prior_fit(prior_sd: float, generator: str | None=None, *, features_version: str=FEATURES_VERSION) -> Fit` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 303) — No transition: the prior, a residual of zero.
-- `fit(transitions: Sequence[Transition], *, prior_sd: float, generator: str | None=None, features_version: str=FEATURES_VERSION) -> Fit` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 313) — FQE's fixed point for one frozen logger version under the labelled Gaussian prior (module docstring).
-- `class Contrast` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 362) — One randomized stop-coin decision's realized and frozen predicted contrasts (offer stop vs the next block).
-  - `bounds(self) -> tuple[float, float]` (line 385; public)
-- `class WeightFit` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 392)
-  - `as_dict(self) -> dict[str, Any]` (line 415; public)
-- `spearman(x: Sequence[float], y: Sequence[float]) -> float | None` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 442) — Spearman's rank correlation (average ranks for ties); None where either side has no spread.
-- `residual_weight(contrasts: Sequence[Contrast], *, prior_sd: float, at: str | None=None, noise_dof: bool=False) -> WeightFit` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 458) — ``ŵ`` from the randomized contrasts whose windows closed before ``at`` (no peeking; module docstring).
-- `coin_contrast(arm: str | None, rate: float) -> float` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 550) — The stop coin's mean-zero contrast in its logged probabilities: ``1[offer]/p − 1[present_next]/p``.
-- `class CoinDraw` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 563) — One randomized stop-coin decision of the cohort (chosen on what was fixed before the coin: a frozen residual, stop in the support, a closed window) with its window's return: ``value`` the observed terms (None: no return at all, and why), ``[value + lo, value + hi]`` with its ``m…
-- `coin_contrasts(draws: Sequence[CoinDraw]) -> tuple[list[Contrast], dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 589) — The randomized cohort's contrasts, every draw kept (Codex review of RO6, F1; RO6's landing ruling R1).
-- `contrasts_hash(contrasts: Sequence[Contrast], record: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 662) — RO6's landing ruling R9: the hash of what calibrated ``ŵ`` (every contrast's realized value, interval, predictions, forcing, missing and excluded counts, and the cohort's status), exact (each float's ``repr``), so a trace's summary is checked against a recomputation from the led…
-- `calibration_summary(contrasts: Sequence[Contrast], record: Mapping[str, Any], *, at: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 677) — RO6's landing ruling R9: what a trace keeps of ``ŵ``'s calibration, of a size that does not grow with the log: the contrasts' count and status, the cohort's counts by arm, the missing and excluded counts, the predictions' restriction counts and the hash of its inputs (:func:`con…
-- `predicted_contrast(values: Mapping[str, float], mu: Mapping[str, float], stop_ref: str) -> float | None` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 697) — A frozen value's contrast between the coin's arms: stop minus the blocks at the mix's shares among them (what ``present_next`` serves where the mix drew stop, and the mix's own block elsewhere).
-- `class WeightedRow` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 714) — One decision's importance ratio (the improvement step's probability of the served action over the logger's) and the window's observed return.
-- `class Ratio` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 727) — One decision of the whole logged sequence and its importance ratio (None: not computable, e.g.
-- `partial_history(rows: Sequence[WeightedRow], *, window_days: int, sequence: Sequence[Ratio] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 739) — Report only: importance-weighted estimates of the improvement step minus the logger on the window's return, one step (``(ρ_i − 1)·Ĝ_i``) and over each decision's window (the product of the ratios of **every** decision in it), each with its standard error and effective sample siz…
+- `names_for(features_version: str | None) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 110) — The feature names a features version reads (:data:`NAMES_LESSON` at the lesson version, else :data:`NAMES`).
+- `class Belief` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 139) — The decision's state features (module docstring).
+  - `as_tuple(self) -> tuple[float, ...]` (line 151; public)
+- `class TopicNumbers` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 157) — One topic's belief numbers as the decision froze them (the trace's sensors, the value's ``Topic``).
+- `belief(*, session_minutes: float | None, remembered: float | None, nearest_goal_days: float | None, horizon_days: float, pending_reports: int | float | None, mastery: Sequence[tuple[float, float]], topics: Sequence[TopicNumbers], cutoff_days: float | None=None) -> Belief` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 167) — The state features.
+- `class ActionView` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 193) — One candidate's features' inputs.
+- `kind_group(kind: str | None) -> str` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 202)
+- `vector(state: Belief, action: ActionView, *, remembered: float | None, features_version: str=FEATURES_VERSION) -> tuple[float, ...]` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 217) — φ(x, a) in :func:`names_for` order (``features_version``: the lesson version adds the ``lesson`` indicator last).
+- `class Transition` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 242) — One logged step of a frozen logger version, ready for the backup.
+  - `target(self) -> float` (line 260; public) — The residual's part of the backup with no residual at ``x′``: ``R + V̄_tail′ − Q_tail``.
+- `class Fit` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 267) — A fitted residual ``ρ = θᵀ((φ − mean)/sd)`` for one generator version (or the prior, ``θ = 0``).
+  - `value(self, phi: Sequence[float]) -> float` (line 284; public)
+  - `as_dict(self) -> dict[str, Any]` (line 288; public)
+  - `from_dict(cls, data: Mapping[str, Any]) -> 'Fit'` (line 295; public)
+- `prior_fit(prior_sd: float, generator: str | None=None, *, features_version: str=FEATURES_VERSION) -> Fit` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 305) — No transition: the prior, a residual of zero.
+- `fit(transitions: Sequence[Transition], *, prior_sd: float, generator: str | None=None, features_version: str=FEATURES_VERSION) -> Fit` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 315) — FQE's fixed point for one frozen logger version under the labelled Gaussian prior (module docstring).
+- `class Contrast` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 364) — One randomized stop-coin decision's realized and frozen predicted contrasts (offer stop vs the next block).
+  - `bounds(self) -> tuple[float, float]` (line 387; public)
+- `class WeightFit` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 394)
+  - `as_dict(self) -> dict[str, Any]` (line 417; public)
+- `spearman(x: Sequence[float], y: Sequence[float]) -> float | None` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 444) — Spearman's rank correlation (average ranks for ties); None where either side has no spread.
+- `residual_weight(contrasts: Sequence[Contrast], *, prior_sd: float, at: str | None=None, noise_dof: bool=False) -> WeightFit` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 460) — ``ŵ`` from the randomized contrasts whose windows closed before ``at`` (no peeking; module docstring).
+- `coin_contrast(arm: str | None, rate: float) -> float` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 552) — The stop coin's mean-zero contrast in its logged probabilities: ``1[offer]/p − 1[present_next]/p``.
+- `class CoinDraw` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 565) — One randomized stop-coin decision of the cohort (chosen on what was fixed before the coin: a frozen residual, stop in the support, a closed window) with its window's return: ``value`` the observed terms (None: no return at all, and why), ``[value + lo, value + hi]`` with its ``m…
+- `coin_contrasts(draws: Sequence[CoinDraw]) -> tuple[list[Contrast], dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 591) — The randomized cohort's contrasts, every draw kept.
+- `contrasts_hash(contrasts: Sequence[Contrast], record: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 664) — The hash of what calibrated ``ŵ`` (every contrast's realized value, interval, predictions, forcing, missing and excluded counts, and the cohort's status), exact (each float's ``repr``), so a trace's summary is checked against a recomputation from the ledger as of the trace's tim…
+- `calibration_summary(contrasts: Sequence[Contrast], record: Mapping[str, Any], *, at: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 679) — What a trace keeps of ``ŵ``'s calibration, of a size that does not grow with the log: the contrasts' count and status, the cohort's counts by arm, the missing and excluded counts, the predictions' restriction counts and the hash of its inputs (:func:`contrasts_hash`), as of ``at…
+- `predicted_contrast(values: Mapping[str, float], mu: Mapping[str, float], stop_ref: str) -> float | None` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 699) — A frozen value's contrast between the coin's arms: stop minus the blocks at the mix's shares among them (what ``present_next`` serves where the mix drew stop, and the mix's own block elsewhere).
+- `class WeightedRow` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 716) — One decision's importance ratio (the improvement step's probability of the served action over the logger's) and the window's observed return.
+- `class Ratio` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 729) — One decision of the whole logged sequence and its importance ratio (None: not computable, e.g.
+- `partial_history(rows: Sequence[WeightedRow], *, window_days: int, sequence: Sequence[Ratio] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 741) — Report only: importance-weighted estimates of the improvement step minus the logger on the window's return, one step (``(ρ_i − 1)·Ĝ_i``) and over each decision's window (the product of the ratios of **every** decision in it), each with its standard error and effective sample siz…
 
 ### Module constants
 
-- `FEATURES_VERSION` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 83)
-- `FIT_VERSION` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 84)
-- `WEIGHT_VERSION` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 85)
-- `LEAST_FAVOURABLE` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 87)
-- `NO_BOUND` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 88)
-- `BOUND_DEFINITION` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 90)
-- `CROSS_CHECK_VERSION` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 93)
-- `STATE_FEATURES` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 95)
-- `ACTION_FEATURES` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 97)
-- `NAMES` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 99)
-- `FEATURES_VERSION_LESSON` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 104)
-- `LESSON_KIND` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 105)
-- `NAMES_LESSON` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 106)
-- `_FIT_PASSES` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 115)
-- `_FIT_TOLERANCE` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 116)
-- `_TINY` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 118)
-- `_NORMAL` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 120)
-- `STOP_KIND` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 122)
-- `READING_KIND` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 123)
-- `PROBE_KIND` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 124)
-- `OFFER_STOP` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 584)
-- `PRESENT_NEXT` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 585)
-- `UNIDENTIFIED` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 586)
-- `CALIBRATION_SUMMARY_VERSION` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 659)
-- `INCOMPLETE_HISTORY` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 736)
+- `FEATURES_VERSION` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 84)
+- `FIT_VERSION` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 85)
+- `WEIGHT_VERSION` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 86)
+- `LEAST_FAVOURABLE` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 88)
+- `NO_BOUND` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 89)
+- `BOUND_DEFINITION` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 91)
+- `CROSS_CHECK_VERSION` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 94)
+- `STATE_FEATURES` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 96)
+- `ACTION_FEATURES` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 98)
+- `NAMES` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 100)
+- `FEATURES_VERSION_LESSON` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 105)
+- `LESSON_KIND` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 106)
+- `NAMES_LESSON` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 107)
+- `_FIT_PASSES` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 116)
+- `_FIT_TOLERANCE` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 117)
+- `_TINY` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 119)
+- `_NORMAL` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 121)
+- `STOP_KIND` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 123)
+- `READING_KIND` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 124)
+- `PROBE_KIND` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 125)
+- `OFFER_STOP` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 586)
+- `PRESENT_NEXT` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 587)
+- `UNIDENTIFIED` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 588)
+- `CALIBRATION_SUMMARY_VERSION` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 661)
+- `INCOMPLETE_HISTORY` ([src/learnloop/router_objective/learned_tail.py](../../../../../../src/learnloop/router_objective/learned_tail.py), line 738)
 
 ### Explicit exports
 
@@ -157,11 +157,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_sigmoid(x: float) -> float` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 127)
-- `_ranks(values: Sequence[float]) -> list[float]` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 427)
-- `_parse(stamp: str) -> datetime` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 454)
-- `_noise(x: np.ndarray, y: np.ndarray, precision: np.ndarray, sigma2: float, *, noise_dof: bool=False) -> tuple[float, np.ndarray]` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 514) — The regression's noise at ``y``, refined from ``sigma2`` until it settles, and the coefficients of its last pass.
-- `_slope_and_rank(rows: Sequence[Contrast], x: np.ndarray, y: np.ndarray, precision: np.ndarray, forced: Sequence[int], *, noise_dof: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 534) — The slope (posterior mean and sd of ``b``, the tail's ``a``) and the rank at the contrasts ``y``, the noise refined from ``y``'s mean square (module docstring).
+- `_sigmoid(x: float) -> float` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 128)
+- `_ranks(values: Sequence[float]) -> list[float]` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 429)
+- `_parse(stamp: str) -> datetime` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 456)
+- `_noise(x: np.ndarray, y: np.ndarray, precision: np.ndarray, sigma2: float, *, noise_dof: bool=False) -> tuple[float, np.ndarray]` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 516) — The regression's noise at ``y``, refined from ``sigma2`` until it settles, and the coefficients of its last pass.
+- `_slope_and_rank(rows: Sequence[Contrast], x: np.ndarray, y: np.ndarray, precision: np.ndarray, forced: Sequence[int], *, noise_dof: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/learned_tail.py), line 536) — The slope (posterior mean and sd of ``b``, the tail's ``a``) and the rank at the contrasts ``y``, the noise refined from ``y``'s mean square (module docstring).
 
 ## Who imports or calls it
 

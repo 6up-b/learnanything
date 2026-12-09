@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router/_package|learnloop.router]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.router.decisions` exists within [[Reference/Modules/learnloop/router/_package|learnloop.router]] to own the behavior summarized by its module contract: Router R1: decision rows for today's serving paths (spec_action_router_v1 §9).
+`learnloop.router.decisions` exists within [[Reference/Modules/learnloop/router/_package|learnloop.router]] to own the behavior summarized by its module contract: Decision rows for the legacy Today offer and the learner's picks from it.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

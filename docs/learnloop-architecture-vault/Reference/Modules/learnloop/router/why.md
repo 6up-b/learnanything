@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router/_package|learnloop.router]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.router.why` exists within [[Reference/Modules/learnloop/router/_package|learnloop.router]] to own the behavior summarized by its module contract: Router R2a: the learner-facing "why" of a plan block, in plain words.
+`learnloop.router.why` exists within [[Reference/Modules/learnloop/router/_package|learnloop.router]] to own the behavior summarized by its module contract: The learner-facing "why" of a plan block, in plain words.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,45 +47,45 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py) |
-| Source lines | 359 |
+| Source lines | 357 |
 | Owning package | [[Reference/Modules/learnloop/router/_package|learnloop.router]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `jargon_in(text: str) -> list[str]` ([source](../../../../../../src/learnloop/router/why.py), line 128) — The internal terms ``text`` shows, in deny-list order.
-- `topic_phrase(titles: Sequence[str]) -> str` ([source](../../../../../../src/learnloop/router/why.py), line 134) — "Eigenvalues", "Eigenvalues and Bases", "Eigenvalues and 2 more topics".
-- `sentence(code: str, *, topic: str | None=None, section: str | None=None) -> str` ([source](../../../../../../src/learnloop/router/why.py), line 147) — The plain sentence for a reason code ("" for an unknown code).
-- `stop_code(minutes_left: float, stop_offer_minutes: float) -> str` ([source](../../../../../../src/learnloop/router/why.py), line 162)
-- `model_why(component: str, rule_sentence: str, *, option_count: int, rationale: str | None=None, rationale_shown: bool=False) -> tuple[str, str]` ([source](../../../../../../src/learnloop/router/why.py), line 202) — ``(why, why_kind)`` of a block the mixture chose, by the component that drew it.
-- `objective_why(component: str, rule_sentence: str, *, option_count: int, rationale: str | None=None, rationale_shown: bool=False) -> tuple[str, str]` ([source](../../../../../../src/learnloop/router/why.py), line 236) — ``(why, why_kind)`` of a block the objective's mix chose (RO4), by the component that drew it: the LLM policy as the mixture's LLM; the numeric policy's estimate (``computed``); staged's rule and the floor as before.
-- `rationale_guard(rationale: str | None, evidence_ids: Sequence[str], card_evidence_ids: Sequence[str] | set[str] | frozenset[str], *, max_sentences: int=3) -> str | None` ([source](../../../../../../src/learnloop/router/why.py), line 258) — Why the LLM's rationale may not be shown, or None when it may (plan §7 guards).
-- `mixture_details(summary: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/router/why.py), line 293) — The ``details`` line of a block decided under the mixture, in plain words only.
-- `mixture_workings(summary: Mapping[str, Any], *, propensity: Any) -> str | None` ([source](../../../../../../src/learnloop/router/why.py), line 324) — The workings behind :func:`mixture_details`: the pick's chance, in words; None when there is none.
+- `jargon_in(text: str) -> list[str]` ([source](../../../../../../src/learnloop/router/why.py), line 126) — The internal terms ``text`` shows, in deny-list order.
+- `topic_phrase(titles: Sequence[str]) -> str` ([source](../../../../../../src/learnloop/router/why.py), line 132) — "Eigenvalues", "Eigenvalues and Bases", "Eigenvalues and 2 more topics".
+- `sentence(code: str, *, topic: str | None=None, section: str | None=None) -> str` ([source](../../../../../../src/learnloop/router/why.py), line 145) — The plain sentence for a reason code ("" for an unknown code).
+- `stop_code(minutes_left: float, stop_offer_minutes: float) -> str` ([source](../../../../../../src/learnloop/router/why.py), line 160)
+- `model_why(component: str, rule_sentence: str, *, option_count: int, rationale: str | None=None, rationale_shown: bool=False) -> tuple[str, str]` ([source](../../../../../../src/learnloop/router/why.py), line 200) — ``(why, why_kind)`` of a block the mixture chose, by the component that drew it.
+- `objective_why(component: str, rule_sentence: str, *, option_count: int, rationale: str | None=None, rationale_shown: bool=False) -> tuple[str, str]` ([source](../../../../../../src/learnloop/router/why.py), line 234) — ``(why, why_kind)`` of a block the objective's mix chose, by the component that drew it: the LLM policy as the mixture's LLM; the numeric policy's estimate (``computed``); staged's rule and the floor as in :func:`model_why`.
+- `rationale_guard(rationale: str | None, evidence_ids: Sequence[str], card_evidence_ids: Sequence[str] | set[str] | frozenset[str], *, max_sentences: int=3) -> str | None` ([source](../../../../../../src/learnloop/router/why.py), line 256) — Why the LLM's rationale may not be shown, or None when it may.
+- `mixture_details(summary: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/router/why.py), line 291) — The ``details`` line of a block decided under the mixture, in plain words only.
+- `mixture_workings(summary: Mapping[str, Any], *, propensity: Any) -> str | None` ([source](../../../../../../src/learnloop/router/why.py), line 322) — The workings behind :func:`mixture_details`: the pick's chance, in words; None when there is none.
 
 ### Module constants
 
-- `WHY_VERSION` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 26)
-- `SENTENCES` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 30)
-- `DETAILS_STAGED` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 59)
-- `DENY_PATTERNS` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 62)
-- `MIXTURE_WHY_VERSION` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 169)
-- `MODEL_MARK` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 171)
-- `PICKED_BY_MODEL` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 173)
-- `PICKED_TO_VARY` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 175)
-- `DRAWN_DETAILS` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 178)
-- `WEIGHED_DETAILS` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 184)
-- `NOT_READY_DETAILS` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 185)
-- `ONLY_RULE_DETAILS` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 186)
-- `SINGLE_OPTION_DETAILS` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 187)
-- `HIDDEN_RATIONALE_DETAILS` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 188)
-- `MODEL_NAMES` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 189)
-- `FALLBACK_REASONS` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 190)
-- `FOLLOWUP_WAITS` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 199)
-- `PICKED_BY_ESTIMATE` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 233)
-- `_SENTENCE_END` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 254)
-- `_PROBABILITY_TEXT` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 255)
+- `WHY_VERSION` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 25)
+- `SENTENCES` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 29)
+- `DETAILS_STAGED` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 57)
+- `DENY_PATTERNS` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 60)
+- `MIXTURE_WHY_VERSION` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 167)
+- `MODEL_MARK` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 169)
+- `PICKED_BY_MODEL` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 171)
+- `PICKED_TO_VARY` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 173)
+- `DRAWN_DETAILS` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 176)
+- `WEIGHED_DETAILS` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 182)
+- `NOT_READY_DETAILS` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 183)
+- `ONLY_RULE_DETAILS` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 184)
+- `SINGLE_OPTION_DETAILS` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 185)
+- `HIDDEN_RATIONALE_DETAILS` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 186)
+- `MODEL_NAMES` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 187)
+- `FALLBACK_REASONS` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 188)
+- `FOLLOWUP_WAITS` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 197)
+- `PICKED_BY_ESTIMATE` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 231)
+- `_SENTENCE_END` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 252)
+- `_PROBABILITY_TEXT` ([src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py), line 253)
 
 ### Explicit exports
 
@@ -115,7 +115,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_is_ref(label: str) -> bool` ([source](../../../../../../src/learnloop/router/why.py), line 287) — An evidence label that is a stored reference (``attempt:01M7V…``), not words: a reference has no space.
+- `_is_ref(label: str) -> bool` ([source](../../../../../../src/learnloop/router/why.py), line 285) — An evidence label that is a stored reference (``attempt:01M7V…``), not words: a reference has no space.
 
 ## Who imports or calls it
 

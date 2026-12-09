@@ -47,20 +47,20 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adf_numeric.py](../../../../../src/learnloop/adf_numeric.py) |
-| Source lines | 118 |
+| Source lines | 115 |
 | Owning package | [[Reference/Modules/learnloop/_package|learnloop]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `gauss_hermite(n: int) -> tuple[np.ndarray, np.ndarray]` ([source](../../../../../src/learnloop/adf_numeric.py), line 32) — ``n`` probabilists' Gauss-Hermite nodes and their weights, normalized to sum to 1.
-- `sigmoid(x: np.ndarray | float) -> np.ndarray` ([source](../../../../../src/learnloop/adf_numeric.py), line 43)
-- `logit(p: float) -> float` ([source](../../../../../src/learnloop/adf_numeric.py), line 48)
-- `class FactorUpdate` ([source](../../../../../src/learnloop/adf_numeric.py), line 54) — One factor's effect: the projection's moments before and after, and ``log Z``.
-- `adf_update(mean: np.ndarray, cov: np.ndarray, h: np.ndarray, log_likelihood: Callable[[np.ndarray], np.ndarray]) -> tuple[np.ndarray, np.ndarray, FactorUpdate]` ([source](../../../../../src/learnloop/adf_numeric.py), line 64) — One factor ``exp(log_likelihood(eta))`` on ``eta = h .
-- `normalized_log_weights(log_w: np.ndarray) -> np.ndarray` ([source](../../../../../src/learnloop/adf_numeric.py), line 94) — Grid weights ``exp(log_w)`` normalized to sum to 1.
-- `gaussian_sigmoid_mean(m: float, v: float) -> float` ([source](../../../../../src/learnloop/adf_numeric.py), line 102) — ``E[sigmoid(eta)]`` for ``eta ~ N(m, v)``, by the same quadrature.
+- `gauss_hermite(n: int) -> tuple[np.ndarray, np.ndarray]` ([source](../../../../../src/learnloop/adf_numeric.py), line 29) — ``n`` probabilists' Gauss-Hermite nodes and their weights, normalized to sum to 1.
+- `sigmoid(x: np.ndarray | float) -> np.ndarray` ([source](../../../../../src/learnloop/adf_numeric.py), line 40)
+- `logit(p: float) -> float` ([source](../../../../../src/learnloop/adf_numeric.py), line 45)
+- `class FactorUpdate` ([source](../../../../../src/learnloop/adf_numeric.py), line 51) — One factor's effect: the projection's moments before and after, and ``log Z``.
+- `adf_update(mean: np.ndarray, cov: np.ndarray, h: np.ndarray, log_likelihood: Callable[[np.ndarray], np.ndarray]) -> tuple[np.ndarray, np.ndarray, FactorUpdate]` ([source](../../../../../src/learnloop/adf_numeric.py), line 61) — One factor ``exp(log_likelihood(eta))`` on ``eta = h .
+- `normalized_log_weights(log_w: np.ndarray) -> np.ndarray` ([source](../../../../../src/learnloop/adf_numeric.py), line 91) — Grid weights ``exp(log_w)`` normalized to sum to 1.
+- `gaussian_sigmoid_mean(m: float, v: float) -> float` ([source](../../../../../src/learnloop/adf_numeric.py), line 99) — ``E[sigmoid(eta)]`` for ``eta ~ N(m, v)``, by the same quadrature.
 
 ### Explicit exports
 

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.trace` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: RO4 §8.8: one decision's trace, each sensor, the objective and the output, and its plain-words reading.
+`learnloop.router_objective.trace` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: One decision's trace, each sensor, the objective and the output, and its plain-words reading.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,13 +54,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `assemble(trace: Mapping[str, Any], *, decision_id: str, decision_kind: str, decision_state_id: str | None, algorithm_version: str, local_date: str, session_id: str | None, created_at: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/trace.py), line 50) — The ``router_objective_traces`` row for one decision's trace dict.
-- `explain(row: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/router_objective/trace.py), line 96) — The trace in plain words, for the learner who asks how a block was chosen (glass box on request).
+- `assemble(trace: Mapping[str, Any], *, decision_id: str, decision_kind: str, decision_state_id: str | None, algorithm_version: str, local_date: str, session_id: str | None, created_at: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/trace.py), line 49) — The ``router_objective_traces`` row for one decision's trace dict.
+- `explain(row: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/router_objective/trace.py), line 95) — The trace in plain words, for the learner who asks how a block was chosen (glass box on request).
 - `record(connection: Any, *, decision_id: str, decision_kind: str, router_record: Mapping[str, Any] | None, config: Any, local_date: str, session_id: str | None, at: str) -> bool` ([source](../../../../../../src/learnloop/router_objective/trace.py), line 182) — Write the decision's trace beside it, in its transaction (its own savepoint).
 
 ### Module constants
 
-- `TRACE_VERSION` ([src/learnloop/router_objective/trace.py](../../../../../../src/learnloop/router_objective/trace.py), line 33)
+- `TRACE_VERSION` ([src/learnloop/router_objective/trace.py](../../../../../../src/learnloop/router_objective/trace.py), line 32)
 
 ### Explicit exports
 
@@ -73,10 +73,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_canonical(value: Any) -> str` ([source](../../../../../../src/learnloop/router_objective/trace.py), line 36)
-- `_round(value: Any, digits: int=6) -> Any` ([source](../../../../../../src/learnloop/router_objective/trace.py), line 40)
-- `_pct(value: Any) -> str` ([source](../../../../../../src/learnloop/router_objective/trace.py), line 80)
-- `_split_sentence(mixing: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/router_objective/trace.py), line 84) — Whether the split between the two suggestions has moved, in plain words (from the weight's own source).
+- `_canonical(value: Any) -> str` ([source](../../../../../../src/learnloop/router_objective/trace.py), line 35)
+- `_round(value: Any, digits: int=6) -> Any` ([source](../../../../../../src/learnloop/router_objective/trace.py), line 39)
+- `_pct(value: Any) -> str` ([source](../../../../../../src/learnloop/router_objective/trace.py), line 79)
+- `_split_sentence(mixing: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/router_objective/trace.py), line 83) — Whether the split between the two suggestions has moved, in plain words (from the weight's own source).
 
 ## Who imports or calls it
 

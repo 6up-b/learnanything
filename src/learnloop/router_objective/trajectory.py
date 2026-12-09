@@ -1,10 +1,10 @@
-"""RO0 row 12 (spec_router_objective_v1 §4): decision-to-next-state links, with censoring.
+"""The router objective's trajectory links: decision-to-next-state links, with censoring.
 
-The audit (docs/reviews/router-ro0-logging.md): every link already has its id, so nothing is added.
+Every link already has its id (``docs/reviews/router-ro0-logging.md`` lists them), so nothing is added.
 
 * decision to action: ``attention_blocks.decision_ref``, ``plan_presentations.router_decision_id``,
-  ``router_decisions.scheduler_slate_id`` (an offer), ``router_decision_bindings`` (FG1's itemless decision: its item,
-  its probe presentation, its plan presentation, its outcome);
+  ``router_decisions.scheduler_slate_id`` (an offer), ``router_decision_bindings`` (a generated follow-up's itemless
+  decision: its item, its probe presentation, its plan presentation, its outcome);
 * uptake: ``practice_attempts.plan_presentation_id``, ``probe_presentation_id`` and, for a bound item, an attempt on it
   after the decision; for an offer, ``scheduler_slate_id``. One attempt reached by several links counts once;
 * rejection: the block's ``item_skipped`` and ``item_displaced`` events, a pick's ``parent_decision_id``, a binding's
@@ -15,7 +15,7 @@ The audit (docs/reviews/router-ro0-logging.md): every link already has its id, s
   has none of its own, and the session it then opens is its action's and no return. Nothing to say which session it was,
   and the return is censored ``session_unresolved``, never guessed from the clock.
 
-This is a read and not a ``CREATE VIEW``, where the spec said a plain view: SQLite re-resolves every view when a table is
+This is a read and not a ``CREATE VIEW``: SQLite re-resolves every view when a table is
 renamed, so a view over ``router_decisions`` makes the rebuild its migrations use (202, 236: create, copy, drop, rename)
 fail with "error in view". Nothing serving reads it.
 """

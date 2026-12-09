@@ -1,4 +1,4 @@
-"""Where else the library says something about a passage or a learner's words (spec §9.1, §10.6): the one
+"""Where else the library says something about a passage or a learner's words: the one
 machinery behind the menus' promoted rows and the scratchpads' proposals.
 
 Three finders, each with how far its finding is checked:

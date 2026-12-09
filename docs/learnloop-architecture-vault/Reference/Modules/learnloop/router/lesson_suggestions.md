@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router/_package|learnloop.router]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.router.lesson_suggestions` exists within [[Reference/Modules/learnloop/router/_package|learnloop.router]] to own the behavior summarized by its module contract: Teacher TE1b: the router suggests a lesson, the learner opts in (spec_teacher_v1 §15.1, §18.4).
+`learnloop.router.lesson_suggestions` exists within [[Reference/Modules/learnloop/router/_package|learnloop.router]] to own the behavior summarized by its module contract: Lesson suggestions: the router suggests a lesson, the learner opts in.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,51 +47,51 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py) |
-| Source lines | 753 |
+| Source lines | 752 |
 | Owning package | [[Reference/Modules/learnloop/router/_package|learnloop.router]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class Context` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 193) — The day's draw context (stored on the decision row, read back by replay).
-  - `as_dict(self) -> dict[str, Any]` (line 201; public)
-  - `from_dict(cls, value: Mapping[str, Any]) -> 'Context'` (line 208; public)
-- `class Candidate` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 218) — One ``instruct(lesson)`` candidate.
-  - `as_dict(self) -> dict[str, Any]` (line 236; public)
-  - `from_dict(cls, value: Mapping[str, Any]) -> 'Candidate'` (line 251; public)
-- `lesson_ref(learning_object_id: str) -> str` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 264)
-- `resume_ref(lesson_id: str) -> str` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 268) — TE8a: a resume candidate's ref (one per open lesson, never an LO's new-lesson ref).
-- `decline_shape(days: float | None, recovery_days: float) -> float` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 274) — ``g_R(d)``: 1 at the "Not now", 0 from ``R`` days on (``log(1 + d)`` against ``log(1 + R)``).
-- `spacing_feature(days: float | None) -> float` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 282) — The days-since-the-last-suggestion feature (codex review F7): ``1/(1 + c) − 1/(1 + d)``.
-- `design_vector(context: Context, candidate: Candidate, recovery_days: float) -> np.ndarray` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 297) — ``h`` for one candidate in one context at one recovery grid point.
-- `class AcceptanceState` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 317) — The acceptance model's posterior as of some instant.
-  - `weights(self) -> np.ndarray` (line 327; public)
-  - `design(self, bank: _Bank, context: Context, candidate: Candidate, *, unprompted: bool=False) -> np.ndarray` (line 330; public) — ``h`` in ``bank``'s terms.
-  - `p_accept(self, context: Context, candidate: Candidate) -> float` (line 337; public) — The posterior predictive ``P(accept)`` of an offer: the grid mixture of ``E[σ(h · θ)]``.
-  - `_open_unprompted(self) -> None` (line 346; internal) — The offset's prior, independent of the rest: earlier responses never set its slot, so adding it now is the same posterior as having held it from the start.
-  - `observe(self, context: Context, candidate: Candidate, accepted: bool, *, unprompted: bool=False) -> None` (line 357; public) — One response: AD's assumed-density step in every bank, the grid weights by ``log Z``.
-  - `summary(self) -> dict[str, Any]` (line 377; public) — Posterior means (grid-weighted) and the recovery grid's weights, for the decision row.
-  - `priors_version(self) -> str` (line 390; public)
-- `class Observation` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 400)
-- `observations(decisions: Mapping[str, Mapping[str, Any]], responses: Iterable[Mapping[str, Any]]) -> list[Observation]` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 409) — The acceptance observations of a response ledger, in response order.
-- `unprompted_observations(preferences: Iterable[Mapping[str, Any]], *, at: str | None=None, responses: Iterable[Mapping[str, Any]]=()) -> list[Observation]` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 452) — IH4 (spec_instruct_handoff_v1 §7 item 1): the learner's requests for a lesson as acceptance observations, oldest first, as of ``at``.
-- `with_unprompted(observed: Sequence[Observation], requests: Sequence[Observation]) -> list[Observation]` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 484) — The responses and the requests in one order (by time; a tie keeps a response first).
-- `replay(observed: Iterable[Observation]) -> AcceptanceState` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 491)
-- `declines_by_learning_object(decisions: Mapping[str, Mapping[str, Any]], responses: Iterable[Mapping[str, Any]]) -> dict[str, str]` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 499) — Per LO, the time of its latest "Not now" not followed by an acceptance of a lesson on it.
-- `class ScoredCandidate` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 531)
-  - `as_dict(self) -> dict[str, Any]` (line 538; public)
-- `class Target` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 544) — The drawn target: the router's design, its exact distribution over the scored candidates (0 off the support) and what it logs (``record``: enough to recompute ``pi``).
-- `mixture_target(scored: Sequence[ScoredCandidate], *, weights: Mapping[str, float], epsilon: float, seed: str) -> Target` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 554) — ``router.mode = "mixture"``: the router's ``model_mixture`` over ``scored`` (the top ``k``).
-- `tiebreak_target(scored: Sequence[ScoredCandidate], *, chosen_ref: str, tied: Sequence[str], margin: float) -> Target` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 584) — ``router.mode = "staged"``: the randomization layer's ``epsilon_tiebreak`` (the shell runs it).
-- `class Draw` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 605) — The day's draw.
-  - `arm_propensity(self) -> float` (line 627; public) — The arm's probability given the drawn target (1 when the ceiling binds).
-  - `chosen_ref(self) -> str` (line 635; public)
-- `score(state: AcceptanceState, context: Context, candidates: Sequence[Candidate], *, k: int) -> list[ScoredCandidate]` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 639) — Each candidate's ``P(accept)``, room and value; the top ``k`` by value (ties by ref).
-- `seed_for(day: str, snapshot_hash: str) -> str` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 652)
-- `draw(scored: Sequence[ScoredCandidate], *, target: Target, seed: str, ceiling_bound: bool=False) -> Draw` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 668) — The day's draw over ``scored`` (non-empty): the drawn ``target`` (its ``π``), then the show coin.
-- `canonical_hash(value: Any) -> str` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 702)
-- `days_between(later: Any, earlier: Any) -> float` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 707) — Days between two aware datetimes (never negative).
+- `class Context` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 191) — The day's draw context (stored on the decision row, read back by replay).
+  - `as_dict(self) -> dict[str, Any]` (line 199; public)
+  - `from_dict(cls, value: Mapping[str, Any]) -> 'Context'` (line 206; public)
+- `class Candidate` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 216) — One ``instruct(lesson)`` candidate.
+  - `as_dict(self) -> dict[str, Any]` (line 234; public)
+  - `from_dict(cls, value: Mapping[str, Any]) -> 'Candidate'` (line 249; public)
+- `lesson_ref(learning_object_id: str) -> str` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 262)
+- `resume_ref(lesson_id: str) -> str` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 266) — A resume candidate's ref (one per open lesson, never an LO's new-lesson ref).
+- `decline_shape(days: float | None, recovery_days: float) -> float` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 272) — ``g_R(d)``: 1 at the "Not now", 0 from ``R`` days on (``log(1 + d)`` against ``log(1 + R)``).
+- `spacing_feature(days: float | None) -> float` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 280) — The days-since-the-last-suggestion feature: ``1/(1 + c) − 1/(1 + d)``.
+- `design_vector(context: Context, candidate: Candidate, recovery_days: float) -> np.ndarray` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 295) — ``h`` for one candidate in one context at one recovery grid point.
+- `class AcceptanceState` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 315) — The acceptance model's posterior as of some instant.
+  - `weights(self) -> np.ndarray` (line 325; public)
+  - `design(self, bank: _Bank, context: Context, candidate: Candidate, *, unprompted: bool=False) -> np.ndarray` (line 328; public) — ``h`` in ``bank``'s terms.
+  - `p_accept(self, context: Context, candidate: Candidate) -> float` (line 336; public) — The posterior predictive ``P(accept)`` of an offer: the grid mixture of ``E[σ(h · θ)]``.
+  - `_open_unprompted(self) -> None` (line 345; internal) — The offset's prior, independent of the rest: earlier responses never set its slot, so adding it now is the same posterior as having held it from the start.
+  - `observe(self, context: Context, candidate: Candidate, accepted: bool, *, unprompted: bool=False) -> None` (line 356; public) — One response: AD's assumed-density step in every bank, the grid weights by ``log Z``.
+  - `summary(self) -> dict[str, Any]` (line 376; public) — Posterior means (grid-weighted) and the recovery grid's weights, for the decision row.
+  - `priors_version(self) -> str` (line 389; public)
+- `class Observation` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 399)
+- `observations(decisions: Mapping[str, Mapping[str, Any]], responses: Iterable[Mapping[str, Any]]) -> list[Observation]` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 408) — The acceptance observations of a response ledger, in response order.
+- `unprompted_observations(preferences: Iterable[Mapping[str, Any]], *, at: str | None=None, responses: Iterable[Mapping[str, Any]]=()) -> list[Observation]` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 451) — The learner's requests for a lesson as acceptance observations, oldest first, as of ``at``.
+- `with_unprompted(observed: Sequence[Observation], requests: Sequence[Observation]) -> list[Observation]` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 483) — The responses and the requests in one order (by time; a tie keeps a response first).
+- `replay(observed: Iterable[Observation]) -> AcceptanceState` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 490)
+- `declines_by_learning_object(decisions: Mapping[str, Mapping[str, Any]], responses: Iterable[Mapping[str, Any]]) -> dict[str, str]` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 498) — Per LO, the time of its latest "Not now" not followed by an acceptance of a lesson on it.
+- `class ScoredCandidate` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 530)
+  - `as_dict(self) -> dict[str, Any]` (line 537; public)
+- `class Target` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 543) — The drawn target: the router's design, its exact distribution over the scored candidates (0 off the support) and what it logs (``record``: enough to recompute ``pi``).
+- `mixture_target(scored: Sequence[ScoredCandidate], *, weights: Mapping[str, float], epsilon: float, seed: str) -> Target` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 553) — ``router.mode = "mixture"``: the router's ``model_mixture`` over ``scored`` (the top ``k``).
+- `tiebreak_target(scored: Sequence[ScoredCandidate], *, chosen_ref: str, tied: Sequence[str], margin: float) -> Target` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 583) — ``router.mode = "staged"``: the randomization layer's ``epsilon_tiebreak`` (the shell runs it).
+- `class Draw` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 604) — The day's draw.
+  - `arm_propensity(self) -> float` (line 626; public) — The arm's probability given the drawn target (1 when the ceiling binds).
+  - `chosen_ref(self) -> str` (line 634; public)
+- `score(state: AcceptanceState, context: Context, candidates: Sequence[Candidate], *, k: int) -> list[ScoredCandidate]` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 638) — Each candidate's ``P(accept)``, room and value; the top ``k`` by value (ties by ref).
+- `seed_for(day: str, snapshot_hash: str) -> str` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 651)
+- `draw(scored: Sequence[ScoredCandidate], *, target: Target, seed: str, ceiling_bound: bool=False) -> Draw` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 667) — The day's draw over ``scored`` (non-empty): the drawn ``target`` (its ``π``), then the show coin.
+- `canonical_hash(value: Any) -> str` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 701)
+- `days_between(later: Any, earlier: Any) -> float` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 706) — Days between two aware datetimes (never negative).
 
 ### Module constants
 
@@ -108,24 +108,24 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `CANDIDATE_KIND` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 91)
 - `NO_SUGGESTION` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 93)
 - `REASONS` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 94)
-- `RESUME` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 98)
-- `COLD_MISS_REASONS` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 106)
-- `RESPONSES` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 107)
-- `TERMS` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 114)
-- `LEGACY_DAILY_SHOW` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 122)
-- `LEGACY_DECLINED_SHOW` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 125)
-- `LEGACY_CADENCE_DAYS` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 128)
-- `PRIOR_SD` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 130)
-- `UNPROMPTED_TERM` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 137)
-- `UNPROMPTED_PRIORS_VERSION` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 138)
-- `RECOVERY_DAYS_GRID` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 142)
-- `CARD_MINUTES` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 145)
-- `MAX_ALTERNATIVES` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 147)
-- `_SECONDS_PER_DAY` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 149)
-- `LESSON_KIND` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 444)
-- `LESSON_INPUTS` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 445)
-- `PHONE_SURFACES` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 447)
-- `_ANSWERS` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 449)
+- `RESUME` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 97)
+- `COLD_MISS_REASONS` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 104)
+- `RESPONSES` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 105)
+- `TERMS` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 112)
+- `LEGACY_DAILY_SHOW` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 120)
+- `LEGACY_DECLINED_SHOW` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 123)
+- `LEGACY_CADENCE_DAYS` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 126)
+- `PRIOR_SD` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 128)
+- `UNPROMPTED_TERM` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 135)
+- `UNPROMPTED_PRIORS_VERSION` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 136)
+- `RECOVERY_DAYS_GRID` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 140)
+- `CARD_MINUTES` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 143)
+- `MAX_ALTERNATIVES` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 145)
+- `_SECONDS_PER_DAY` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 147)
+- `LESSON_KIND` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 443)
+- `LESSON_INPUTS` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 444)
+- `PHONE_SURFACES` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 446)
+- `_ANSWERS` ([src/learnloop/router/lesson_suggestions.py](../../../../../../src/learnloop/router/lesson_suggestions.py), line 448)
 
 ### Explicit exports
 
@@ -173,11 +173,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_centre_for(target: float, variance: float) -> float` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 152) — The logit centre ``m`` with ``E[σ(N(m, variance))] = target`` (bisection; numerical resolution).
-- `_prior_mean() -> np.ndarray` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 165) — The seeded centres: the prior predictive reproduces the legacy targets at the reference context.
-- `class _Bank` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 183) — One recovery grid point's Gaussian over the effects.
-- `_uniforms(seed: str) -> tuple[float, float, float]` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 656) — The draw's three uniforms from its seed: the mixture's two stages, then the show coin.
-- `_propensity(p: float) -> tuple[float, str]` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 662)
+- `_centre_for(target: float, variance: float) -> float` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 150) — The logit centre ``m`` with ``E[σ(N(m, variance))] = target`` (bisection; numerical resolution).
+- `_prior_mean() -> np.ndarray` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 163) — The seeded centres: the prior predictive reproduces the legacy targets at the reference context.
+- `class _Bank` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 181) — One recovery grid point's Gaussian over the effects.
+- `_uniforms(seed: str) -> tuple[float, float, float]` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 655) — The draw's three uniforms from its seed: the mixture's two stages, then the show coin.
+- `_propensity(p: float) -> tuple[float, str]` ([source](../../../../../../src/learnloop/router/lesson_suggestions.py), line 661)
 
 ## Who imports or calls it
 

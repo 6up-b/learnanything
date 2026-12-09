@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.rollouts` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: How a block is simulated: the rollouts that estimate each candidate's value ``Q̄`` under the router's objective (spec_router_objective_v1 §3.2, §8.1), a pure function of a frozen belief.
+`learnloop.router_objective.rollouts` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: How a block is simulated: the rollouts that estimate each candidate's value ``Q̄`` under the router's objective, a pure function of a frozen belief.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router_objective/rollouts.py](../../../../../../src/learnloop/router_objective/rollouts.py) |
-| Source lines | 1318 |
+| Source lines | 1317 |
 | Owning package | [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,8 +55,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `evaluate(inputs: Inputs, actions: Sequence[Action], *, draws: int, seed: str, max_draws: int | None=None, keep_going: Callable[[], bool] | None=None, deadline: float | None=None, clock: Callable[[], float]=time.monotonic, on_complete: Callable[[Evaluation], None] | None=None, cutoff: float | None=None, unmeasured: Collection[str] | None=None, merged_sessions: bool=False, consistent_review_draw: bool=False, held_ad_link: bool=False) -> Evaluation` ([source](../../../../../../src/learnloop/router_objective/rollouts.py), line 1202) — ``Q`` for every action (and the reference row) under ``draws`` θ draws, adding batches of ``draws`` more while ``keep_going()`` holds, up to ``max_draws``, and never past ``deadline`` (``clock``'s).
-- `baselines(inputs: Inputs, window_days: int, *, draws: int, seed: str, merged_sessions: bool=False, consistent_review_draw: bool=False, held_ad_link: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/rollouts.py), line 1271) — §8.7's ``m⁰``: the memory forecast of each use in the evaluation window from the pre-action belief under the tail (the path the pre-action ``V`` values): per topic, the mean ``P(perform)`` on days ``1..B``, and each dated use's at its date.
-- `gain(inputs: Inputs, session_lengths: Sequence[float], *, draws: int, seed: str, merged_sessions: bool=False, consistent_review_draw: bool=False, held_ad_link: bool=False) -> dict[float, float]` ([source](../../../../../../src/learnloop/router_objective/rollouts.py), line 1293) — ``G(x)`` (§8.6): the forecast valued uses (no attention cost) when today's session runs ``x`` minutes from the start under the tail, then the tail; for the price's daily seed and the frontier.
+- `baselines(inputs: Inputs, window_days: int, *, draws: int, seed: str, merged_sessions: bool=False, consistent_review_draw: bool=False, held_ad_link: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/rollouts.py), line 1270) — ``m⁰``: the memory forecast of each use in the evaluation window from the pre-action belief under the tail (the path the pre-action ``V`` values): per topic, the mean ``P(perform)`` on days ``1..B``, and each dated use's at its date.
+- `gain(inputs: Inputs, session_lengths: Sequence[float], *, draws: int, seed: str, merged_sessions: bool=False, consistent_review_draw: bool=False, held_ad_link: bool=False) -> dict[float, float]` ([source](../../../../../../src/learnloop/router_objective/rollouts.py), line 1292) — ``G(x)``: the forecast valued uses (no attention cost) when today's session runs ``x`` minutes from the start under the tail, then the tail; for the price's daily seed and the frontier.
 
 ### Module constants
 
@@ -90,7 +90,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class _Model` ([source](../../../../../../src/learnloop/router_objective/rollouts.py), line 243) — One decision's rollouts: the frozen inputs, the draws, and the streams.
 - `_carries_diagnostic(action: Action | None) -> bool` ([source](../../../../../../src/learnloop/router_objective/rollouts.py), line 1180)
 - `_carries(action: Action | None, test: Callable[[Action], bool]) -> bool` ([source](../../../../../../src/learnloop/router_objective/rollouts.py), line 1187) — Whether ``action``, its repair, its declined branch or any of its steps passes ``test``.
-- `_evaluate(model_for: Callable[[int], _Model], actions: Sequence[Action], *, draws: int, seed: str, max_draws: int | None, keep_going: Callable[[], bool] | None, deadline: float | None, clock: Callable[[], float], on_complete: Callable[[Evaluation], None] | None) -> Evaluation` ([source](../../../../../../src/learnloop/router_objective/rollouts.py), line 1232) — :func:`evaluate`'s loop over the model ``model_for(draws)`` builds (each refinement a fresh one).
+- `_evaluate(model_for: Callable[[int], _Model], actions: Sequence[Action], *, draws: int, seed: str, max_draws: int | None, keep_going: Callable[[], bool] | None, deadline: float | None, clock: Callable[[], float], on_complete: Callable[[Evaluation], None] | None) -> Evaluation` ([source](../../../../../../src/learnloop/router_objective/rollouts.py), line 1231) — :func:`evaluate`'s loop over the model ``model_for(draws)`` builds (each refinement a fresh one).
 
 ## Who imports or calls it
 

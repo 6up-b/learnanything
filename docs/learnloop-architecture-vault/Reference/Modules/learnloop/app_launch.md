@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `launch_tui(vault_root: Path) -> None` ([source](../../../../../src/learnloop/app_launch.py), line 8) — Launch the Textual frontend without coupling another adapter to it.
-- `serve_mcp(vault_root: Path, **options) -> None` ([source](../../../../../src/learnloop/app_launch.py), line 16) — Serve the vault to chat hosts over MCP (spec_mcp_frontend_c1).
+- `serve_mcp(vault_root: Path, **options) -> None` ([source](../../../../../src/learnloop/app_launch.py), line 16) — Serve the vault to chat hosts over MCP.
 
 ### Explicit exports
 

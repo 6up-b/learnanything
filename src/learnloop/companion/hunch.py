@@ -1,9 +1,9 @@
-"""Companion pre-reveal hunch (DA2) & post-answer autobiographical Motivation Anchors (DA8).
+"""Companion pre-reveal hunch & post-answer autobiographical Motivation Anchors.
 
 - ``validate_learner_hunch`` / ``format_question_with_hunch``: optional 1-line pre-reveal
   cognitive forcing function for Companion ``c`` — strictly isolated from the blind grader.
 - ``record_exchange_context``: writes ``companion_exchange_context`` atomically including
-  WB3's ``learner_hunch``, ``pinned_span_ids_json``, ``recent_symbol_lookups_json``, and
+  the ``learner_hunch``, ``pinned_span_ids_json``, ``recent_symbol_lookups_json``, and
   ``motivation_excerpt`` columns (respecting the table's append-only triggers).
 - ``get_motivation_anchor``: strictly returns ``None`` until the vault holds the learner's answer to
   this serving (``answered_this_serving``) OR when the practice item is neither user-authored nor
@@ -77,7 +77,7 @@ def record_exchange_context(
     motivation_excerpt: str | None = None,
     clock: Clock | None = None,
 ) -> bool:
-    """Record where a companion exchange was asked plus WB3 hunch/pin/symbol/motivation context.
+    """Record where a companion exchange was asked plus its hunch/pin/symbol/motivation context.
 
     Append-only: a second call for the same ``question_event_id`` is a no-op returning ``False``.
     """
@@ -244,7 +244,7 @@ def get_motivation_anchor(
 ) -> dict[str, Any] | None:
     """Return the optional post-answer autobiographical Motivation Anchor for an item.
 
-    **Strict invariants (DA8):**
+    **Strict invariants:**
     1. Pre-answer: ALWAYS returns ``None`` to preserve cold blindness. "Answered" is the vault's state
        (:func:`answered_this_serving` on ``attempt_id``), never a caller's flag.
     2. Scope: ONLY returned for **user-authored** or **goal/Quest-linked** items; returns

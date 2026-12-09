@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.weight` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: RO4 §8.7: learning the weight ``w`` between the two policies from one common return, frozen before the draw.
+`learnloop.router_objective.weight` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: Learning the weight ``w`` between the two policies from one common return, frozen before the draw.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -61,7 +61,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class Use` ([source](../../../../../../src/learnloop/router_objective/weight.py), line 76) — One frozen use of a decision's common return.
 - `class Scored` ([source](../../../../../../src/learnloop/router_objective/weight.py), line 90)
 - `score(*, d_taken: float, mu_taken: float, uses: Sequence[Use], cost: float, cost_baseline: float) -> float` ([source](../../../../../../src/learnloop/router_objective/weight.py), line 98) — ``D̂_i`` for one decision whose window has closed (module docstring).
-- `carries_score(*, uses: Sequence[Use], failed: Sequence[str], d_taken: float, d_all: Mapping[str, float]) -> str | None` ([source](../../../../../../src/learnloop/router_objective/weight.py), line 110) — None when the decision carries a score, else why not (§8.7 "What carries no score").
+- `carries_score(*, uses: Sequence[Use], failed: Sequence[str], d_taken: float, d_all: Mapping[str, float]) -> str | None` ([source](../../../../../../src/learnloop/router_objective/weight.py), line 110) — None when the decision carries a score, else why not (the module docstring's "What carries no score").
 - `class Posterior` ([source](../../../../../../src/learnloop/router_objective/weight.py), line 123)
   - `as_dict(self) -> dict[str, Any]` (line 132; public)
 - `posterior(scores: Iterable[Scored], seeds: Seeds, *, at: str | None=None) -> Posterior` ([source](../../../../../../src/learnloop/router_objective/weight.py), line 141) — The Gaussian posterior over ``Δ`` from the closed scores (those whose window closed before ``at``).

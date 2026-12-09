@@ -1,7 +1,7 @@
-"""RO5 §9 item 1: the stop coin, stop's return model and the hand-over of ``κ0`` from its seed to a posterior.
+"""The stop coin, stop's return model and the hand-over of ``κ0`` from its seed to a posterior.
 
 **The coin.** At a reversible block boundary of the objective's frame (stop in the support beside at least one
-block) once the session holds active minutes (landing ruling R4: the session's opening boundary is not a stop
+block) once the session holds active minutes (the session's opening boundary is not a stop
 decision, the learner has just chosen to start), before the mix's draw and independent of it (its own seeded
 uniform, stream ``stop_coin``), one arm:
 
@@ -13,14 +13,14 @@ uniform, stream ``stop_coin``), one arm:
 
 So the served distribution is ``P(a) = p·1[a = stop] + p·μ_ns(a) + (1 − 2p)·μ(a)`` with ``μ_ns(a) = μ(a)/(1 − μ(stop))``
 off stop, exactly, and logged (:func:`served_distribution`). The randomized action is the **offer**: acceptance
-and "keep going" stay in the outcome (RO0's ``stop_response`` and ``end`` rows). The availability the learner
+and "keep going" stay in the outcome (the receipts' ``stop_response`` and ``end`` rows). The availability the learner
 had (the session's minutes, the plan's remembered and offered minutes, the session's availability receipt) is
 frozen into the assignment before the coin's uniform is read. A decision whose arm is not ``policy`` carries no
-§8.7 score (``stop_coin_forced``): its action was not the mix's; a ``policy`` decision's ``μ`` is the mix's
+comparison score (``stop_coin_forced``): its action was not the mix's; a ``policy`` decision's ``μ`` is the mix's
 conditional distribution, exactly, since the coin is independent of it.
 
-**κ0's hand-over** (§8.6, "it ends the daily re-centring"). Until the first randomized offer has a response, ``κ0``
-is the daily seed (RO4). From then on it is a posterior the seed is folded into, and the daily re-centring stops:
+**κ0's hand-over** (it ends the daily re-centring). Until the first randomized offer has a response, ``κ0``
+is the daily seed. From then on it is a posterior the seed is folded into, and the daily re-centring stops:
 
 * the prior is ``log κ0 ~ N(log κ_s, σ²)``, ``κ_s`` the seed in force at the first randomized offer (frozen; it
   never moves again) and ``σ = kappa_prior_log_sd`` (a labelled seed, 0.7: about a factor of two);
@@ -36,15 +36,15 @@ is the daily seed (RO4). From then on it is a posterior the seed is folded into,
 The tail's own attention cost stays at the decision's ``κ0`` in ``G`` (a first-order likelihood, said in the
 trace). Availability is logged beside each observation; its coefficient is not fitted at this version.
 
-**The return model.** Stop's return distribution given session minutes: the learner's own gaps (RO4) shifted by
+**The return model.** Stop's return distribution given session minutes: the learner's own gaps shifted by
 ``exp(b·(x − m̄)/m̄)``, ``x`` the session's active minutes at its end, ``b ~ N(b̂, s²)``. ``b`` is identified by the
-coin alone (Codex review F3): the randomized offer against present-next, in its logged probabilities, is an
+coin alone: the randomized offer against present-next, in its logged probabilities, is an
 instrument for where the session ends, with the availability frozen before the session's first coin as covariates
 (:func:`fit_return_slope`: one estimating contribution per session, its coins' contrasts summed, and the
 Anderson-Rubin likelihood, bounded by the number of sessions so neither a weak first stage nor a few sessions can
-make it certain: Codex re-review F8, F9); realized minutes are never treated as randomized, so acceptance and
+make it certain); realized minutes are never treated as randomized, so acceptance and
 overrides stay inside the outcome and a busy day that shortens the session and lengthens the gap cancels in the
-contrast (the observational form is rejected, T9). Prior ``N(0, return_slope_prior_sd²)``. It enters ``V`` once the coin's
+contrast (the observational form is rejected). Prior ``N(0, return_slope_prior_sd²)``. It enters ``V`` once the coin's
 contrast has an observed return; before, it is its prior mean (no effect) and the trace says so. On the rollouts'
 daily grid a shift that never changes the day of return has no effect at all: the trace then says the model
 dropped out ("attendance near-deterministic").
@@ -68,14 +68,13 @@ from learnloop.plan_refs import STOP_FOR_TODAY as STOP
 VERSION = "ro5_stop_coin_v1"
 KAPPA_VERSION = "kappa_posterior_luce_v1"
 RETURN_VERSION = "return_slope_coin_instrument_v3"
-#: The return model's identifying assumption, labelled wherever it is read (the trace's return model, the report):
-#: landing ruling R6.
+#: The return model's identifying assumption, labelled wherever it is read (the trace's return model, the report).
 RETURN_ASSUMPTION = "the offer changes the return gap only through the session's minutes (an exclusion restriction)"
 OFFER_STOP = "offer_stop"
 PRESENT_NEXT = "present_next"
 POLICY = "policy"
 ARMS: tuple[str, ...] = (OFFER_STOP, PRESENT_NEXT, POLICY)
-#: Why a decision carries no §8.7 score: the coin, not the mix, chose what was served.
+#: Why a decision carries no comparison score: the coin, not the mix, chose what was served.
 FORCED = "stop_coin_forced"
 #: κ0's regimes.
 SEED_REGIME = "seed"
@@ -113,7 +112,7 @@ class Coin:
 
 def eligible(support: Sequence[str], *, session_minutes: float | None) -> bool:
     """A reversible boundary the coin applies at: stop beside at least one block, and the session already holds
-    active minutes (landing ruling R4: an offer before any active minute in the session isn't a stop decision, since
+    active minutes (an offer before any active minute in the session isn't a stop decision, since
     the learner has just chosen to start; unknown minutes are not above zero)."""
 
     return (STOP in support and any(ref != STOP for ref in support)
@@ -227,7 +226,7 @@ def kappa_posterior(seed: float, log_sd: float, offers: Sequence[Offer]) -> dict
 def _decision_stop_responses(connection: Any) -> dict[str, str]:
     """Each stop decision's response: ``overridden`` (a stop_response naming it) or ``accepted`` (an end naming
     it, the offered stop taken). A stop with neither is still open. A stop_response may itself be an acceptance (a
-    device's stop taken while the plan stays open for held work, mobile v2 landing ruling R2); the last
+    device's stop taken while the plan stays open for held work); the last
     stop_response naming a stop is its response."""
 
     try:
@@ -266,7 +265,7 @@ def _gain(trace: Mapping[str, Any]) -> tuple[float | None, float | None]:
 
 
 def offers(connection: Any) -> list[Offer]:
-    """Every offered stop with a response, from the traces (the decision's forecast) and RO0's receipts."""
+    """Every offered stop with a response, from the traces (the decision's forecast) and the decisions' receipts."""
 
     from learnloop.router_objective import assignments as A
 
@@ -335,7 +334,7 @@ class ReturnSlope:
 
 @dataclass(frozen=True)
 class ReturnRow:
-    """One randomized coin with its session's outcome, as the return model reads it (Codex review F3).
+    """One randomized coin with its session's outcome, as the return model reads it.
 
     ``weight`` is the coin's contrast in its logged probabilities, ``1[offer_stop]/p − 1[present_next]/p`` (0 for
     ``policy``), so its mean over draws is exactly zero whatever came before the draw; ``covariates`` are the
@@ -369,7 +368,7 @@ def _residuals(values: Sequence[float], design: Sequence[Sequence[float]]) -> li
     return [float(r) for r in v - x @ coefficients]
 
 
-#: The integration's resolution (numerical, not a judgement; landing ruling R2, Codex final verify F11): nodes over
+#: The integration's resolution (numerical, not a judgement): nodes over
 #: the prior to ``_REACH`` sds, around the likelihood's peak to ``_PEAK_SPREADS`` of its spread, and across the
 #: bounds (both peaks and the region between), refined until the moments agree; the bounds widen (at most
 #: ``_WIDENINGS`` times) until the tail mass beyond them is below ``_TAIL_TOLERANCE`` of the mass inside.
@@ -408,7 +407,7 @@ class _Moments:
 
 
 def _session_moments(rows: Sequence[ReturnRow]) -> tuple[_Moments, int]:
-    """One estimating contribution per session (Codex re-review F9). A session's coins share its outcome, so its
+    """One estimating contribution per session. A session's coins share its outcome, so its
     contribution is ``W_s·(ỹ_s − b·z̃_s)`` with ``W_s`` the sum of its coins' contrasts, and ``ỹ_s``, ``z̃_s`` its
     outcomes less their fit on the availability frozen before its first coin (so an offer and a present-next in one
     session cancel in the moment exactly as in its variance). Returns the sums and the sessions with a contrast."""
@@ -483,18 +482,18 @@ def _nodes(sd: float, peak: tuple[float, float] | None, low: float, high: float)
 
 
 def fit_return_slope(rows: Sequence[ReturnRow], prior_sd: float) -> ReturnSlope:
-    """``b``, the log return gap per remembered session of extra minutes, identified by the randomized coin alone
-    (Codex review F3): the coin is an instrument for where the session ends. Per session ``s``, with ``W_s`` the sum
+    """``b``, the log return gap per remembered session of extra minutes, identified by the randomized coin alone:
+    the coin is an instrument for where the session ends. Per session ``s``, with ``W_s`` the sum
     of its coins' mean-zero contrasts and ``ỹ_s``, ``z̃_s`` its outcomes less their fit on the availability frozen
     before its first coin, ``U_s(b) = W_s·(ỹ_s − b·z̃_s)`` has mean zero at the true ``b`` (the offer's effect on
     the return gap is ``b`` times its effect on the session's minutes).
 
     The likelihood is the Anderson-Rubin statistic's, ``exp(−AR(b)/2)`` with ``AR(b) = (Σ_s U_s(b))² / Σ_s U_s(b)²``
-    (Codex re-review F9: the variance is the sessions' own estimating contributions, never a pooled residual times
+    (the variance is the sessions' own estimating contributions, never a pooled residual times
     the weights): valid however weakly the offer moves the minutes, and bounded by the number of sessions, so a
-    vanishing first stage leaves a flat likelihood (Codex re-review F8: the prior stands, never a certain slope) and
+    vanishing first stage leaves a flat likelihood (the prior stands, never a certain slope) and
     a few sessions move the prior only by what they can carry. The posterior is that likelihood times the prior
-    ``N(0, prior_sd²)``, integrated on nodes adapted to it (landing ruling R2, Codex final verify F11): the prior's
+    ``N(0, prior_sd²)``, integrated on nodes adapted to it: the prior's
     range to ``_REACH`` sds, the likelihood's peak (the ratio estimate) to ``_PEAK_SPREADS`` of its spread wherever
     it falls, and the span between bounds that start past both and widen until the mass beyond them (bounded by the
     prior's kernel, since ``AR ≥ 0``) is below ``_TAIL_TOLERANCE`` of the mass inside; then refined until the mean
@@ -530,7 +529,7 @@ def fit_return_slope(rows: Sequence[ReturnRow], prior_sd: float) -> ReturnSlope:
         ar = np.where(denominator > 0.0, np.minimum(numerator / safe, float(moments.sessions)), 0.0)
         return -0.5 * (slope / sd) ** 2 - 0.5 * ar
 
-    # Landing ruling R2 (Codex final verify F11): the grid covers the prior's peak (0), the likelihood's (the ratio
+    # The grid covers the prior's peak (0), the likelihood's (the ratio
     # estimate, where AR is 0) and the region between; its bounds start past both and widen until the mass they leave
     # out is negligible against the mass inside, and convergence needs both that and the refinement's agreement.
     wald = moments.sa / moments.sb
@@ -589,7 +588,7 @@ def _contrast(arm: str, detail: Mapping[str, Any], propensity: float) -> float:
 
 def return_rows(connection: Any, *, gap_minutes: float, lessons: bool = False) -> list[ReturnRow]:
     """Every coin drawn in a session whose return is observed: its arm's contrast, the availability frozen before
-    its draw, and its session's final minutes and return gap (:class:`ReturnRow`). ``lessons`` (teacher TE3b): the
+    its draw, and its session's final minutes and return gap (:class:`ReturnRow`). ``lessons``: the
     session's minutes on the objective's clock with lessons' active minutes."""
 
     from learnloop.router_objective import assignments as A

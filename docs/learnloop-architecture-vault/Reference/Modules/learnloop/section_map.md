@@ -47,42 +47,42 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/section_map.py](../../../../../src/learnloop/section_map.py) |
-| Source lines | 421 |
+| Source lines | 420 |
 | Owning package | [[Reference/Modules/learnloop/_package|learnloop]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `normalize_text(value: str | None) -> str` ([source](../../../../../src/learnloop/section_map.py), line 31)
-- `canonical_note_ids(vault: LoadedVault, artifact: dict[str, Any]) -> set[str]` ([source](../../../../../src/learnloop/section_map.py), line 35) — Resolve legacy note-id provenance to the source-library artifact.
-- `span_for_ref(ref: SourceRef, *, source_id: str, extraction_id: str, note_ids: set[str], blocks: list[Any], translator: Any=None, accept_moved: bool=False) -> str | None` ([source](../../../../../src/learnloop/section_map.py), line 58) — The span of the viewed reading a provenance ref names, or None.
-- `anchor_for_ref(ref: SourceRef, *, source_id: str, extraction_id: str, note_ids: set[str], blocks: list[Any], translator: Any=None) -> tuple[str, str] | None` ([source](../../../../../src/learnloop/section_map.py), line 79) — ``(span id, "current" | "needs_reanchor")`` for a ref on the viewed reading.
-- `extraction_sections(ir: Any) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, str]]` ([source](../../../../../src/learnloop/section_map.py), line 140) — Derive the Reader's guide sections from one extraction's IR.
-- `class RangeError(ValueError)` ([source](../../../../../src/learnloop/section_map.py), line 184) — A visible range this reading cannot answer (``code``: ``span_not_found`` or ``validation_error``).
-  - `__init__(self, code: str, message: str) -> None` (line 187; internal)
-- `range_span_ids(ir: Any, *, from_span_id: str | None=None, to_span_id: str | None=None, t0: float | None=None, t1: float | None=None) -> list[str]` ([source](../../../../../src/learnloop/section_map.py), line 192) — The passages of one visible range, in reading order: two passages (inclusive, either order), or two times over a transcript's ``t=start-end`` cues (every cue overlapping them).
-- `section_id_in_ir(ir: Any, span_id: str) -> str | None` ([source](../../../../../src/learnloop/section_map.py), line 223) — The normalized section of ``ir`` holding one reader span.
-- `section_id_for_span(repository: Repository, *, extraction_id: str, span_id: str) -> str | None` ([source](../../../../../src/learnloop/section_map.py), line 231) — Resolve one reader span to its containing normalized section (loads the IR; outside AD).
-- `learning_objects_for_span_in_ir(vault: LoadedVault, repository: Repository, ir: Any, *, extraction_id: str, span_id: str) -> list[str]` ([source](../../../../../src/learnloop/section_map.py), line 242) — :func:`learning_objects_for_span` over a given IR.
-- `learning_objects_for_span(vault: LoadedVault, repository: Repository, *, extraction_id: str, span_id: str) -> list[str]` ([source](../../../../../src/learnloop/section_map.py), line 259) — Provenance-linked Learning Objects available as promotion targets (loads the IR; outside AD).
-- `learning_objects_for_section(vault: LoadedVault, repository: Repository, *, extraction_id: str, section_id: str, reading_order: bool=False) -> list[str]` ([source](../../../../../src/learnloop/section_map.py), line 274) — Active Learning Objects whose provenance cites spans inside the section (loads the IR; outside AD).
-- `learning_objects_for_section_in_ir(vault: LoadedVault, repository: Repository, ir: Any, *, extraction_id: str, section_id: str, reading_order: bool=False) -> list[str]` ([source](../../../../../src/learnloop/section_map.py), line 295) — Active Learning Objects whose provenance cites spans inside the section of ``ir``.
-- `learning_objects_by_section(vault: LoadedVault, repository: Repository, *, extraction_id: str) -> dict[str, list[str]]` ([source](../../../../../src/learnloop/section_map.py), line 359) — Every section of an extraction with its provenance-linked Learning Objects.
+- `normalize_text(value: str | None) -> str` ([source](../../../../../src/learnloop/section_map.py), line 30)
+- `canonical_note_ids(vault: LoadedVault, artifact: dict[str, Any]) -> set[str]` ([source](../../../../../src/learnloop/section_map.py), line 34) — Resolve legacy note-id provenance to the source-library artifact.
+- `span_for_ref(ref: SourceRef, *, source_id: str, extraction_id: str, note_ids: set[str], blocks: list[Any], translator: Any=None, accept_moved: bool=False) -> str | None` ([source](../../../../../src/learnloop/section_map.py), line 57) — The span of the viewed reading a provenance ref names, or None.
+- `anchor_for_ref(ref: SourceRef, *, source_id: str, extraction_id: str, note_ids: set[str], blocks: list[Any], translator: Any=None) -> tuple[str, str] | None` ([source](../../../../../src/learnloop/section_map.py), line 78) — ``(span id, "current" | "needs_reanchor")`` for a ref on the viewed reading.
+- `extraction_sections(ir: Any) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, str]]` ([source](../../../../../src/learnloop/section_map.py), line 139) — Derive the Reader's guide sections from one extraction's IR.
+- `class RangeError(ValueError)` ([source](../../../../../src/learnloop/section_map.py), line 183) — A visible range this reading cannot answer (``code``: ``span_not_found`` or ``validation_error``).
+  - `__init__(self, code: str, message: str) -> None` (line 186; internal)
+- `range_span_ids(ir: Any, *, from_span_id: str | None=None, to_span_id: str | None=None, t0: float | None=None, t1: float | None=None) -> list[str]` ([source](../../../../../src/learnloop/section_map.py), line 191) — The passages of one visible range, in reading order: two passages (inclusive, either order), or two times over a transcript's ``t=start-end`` cues (every cue overlapping them).
+- `section_id_in_ir(ir: Any, span_id: str) -> str | None` ([source](../../../../../src/learnloop/section_map.py), line 222) — The normalized section of ``ir`` holding one reader span.
+- `section_id_for_span(repository: Repository, *, extraction_id: str, span_id: str) -> str | None` ([source](../../../../../src/learnloop/section_map.py), line 230) — Resolve one reader span to its containing normalized section (loads the IR; outside AD).
+- `learning_objects_for_span_in_ir(vault: LoadedVault, repository: Repository, ir: Any, *, extraction_id: str, span_id: str) -> list[str]` ([source](../../../../../src/learnloop/section_map.py), line 241) — :func:`learning_objects_for_span` over a given IR.
+- `learning_objects_for_span(vault: LoadedVault, repository: Repository, *, extraction_id: str, span_id: str) -> list[str]` ([source](../../../../../src/learnloop/section_map.py), line 258) — Provenance-linked Learning Objects available as promotion targets (loads the IR; outside AD).
+- `learning_objects_for_section(vault: LoadedVault, repository: Repository, *, extraction_id: str, section_id: str, reading_order: bool=False) -> list[str]` ([source](../../../../../src/learnloop/section_map.py), line 273) — Active Learning Objects whose provenance cites spans inside the section (loads the IR; outside AD).
+- `learning_objects_for_section_in_ir(vault: LoadedVault, repository: Repository, ir: Any, *, extraction_id: str, section_id: str, reading_order: bool=False) -> list[str]` ([source](../../../../../src/learnloop/section_map.py), line 294) — Active Learning Objects whose provenance cites spans inside the section of ``ir``.
+- `learning_objects_by_section(vault: LoadedVault, repository: Repository, *, extraction_id: str) -> dict[str, list[str]]` ([source](../../../../../src/learnloop/section_map.py), line 358) — Every section of an extraction with its provenance-linked Learning Objects.
 
 ### Module constants
 
-- `SPAN_LOCATOR_RE` ([src/learnloop/section_map.py](../../../../../src/learnloop/section_map.py), line 21)
-- `_TIME_LOCATOR_RE` ([src/learnloop/section_map.py](../../../../../src/learnloop/section_map.py), line 22)
-- `_FURNITURE_TYPES` ([src/learnloop/section_map.py](../../../../../src/learnloop/section_map.py), line 23)
-- `ANCHOR_CURRENT` ([src/learnloop/section_map.py](../../../../../src/learnloop/section_map.py), line 75)
-- `ANCHOR_MOVED` ([src/learnloop/section_map.py](../../../../../src/learnloop/section_map.py), line 76)
-- `_CUE_TIME_RE` ([src/learnloop/section_map.py](../../../../../src/learnloop/section_map.py), line 181)
+- `SPAN_LOCATOR_RE` ([src/learnloop/section_map.py](../../../../../src/learnloop/section_map.py), line 20)
+- `_TIME_LOCATOR_RE` ([src/learnloop/section_map.py](../../../../../src/learnloop/section_map.py), line 21)
+- `_FURNITURE_TYPES` ([src/learnloop/section_map.py](../../../../../src/learnloop/section_map.py), line 22)
+- `ANCHOR_CURRENT` ([src/learnloop/section_map.py](../../../../../src/learnloop/section_map.py), line 74)
+- `ANCHOR_MOVED` ([src/learnloop/section_map.py](../../../../../src/learnloop/section_map.py), line 75)
+- `_CUE_TIME_RE` ([src/learnloop/section_map.py](../../../../../src/learnloop/section_map.py), line 180)
 
 ## Internal implementation anchors
 
-- `_extras(value: Any) -> dict[str, Any]` ([source](../../../../../src/learnloop/section_map.py), line 26)
-- `_ref_matches_source(ref: SourceRef, source_id: str, note_ids: set[str]) -> bool` ([source](../../../../../src/learnloop/section_map.py), line 49)
+- `_extras(value: Any) -> dict[str, Any]` ([source](../../../../../src/learnloop/section_map.py), line 25)
+- `_ref_matches_source(ref: SourceRef, source_id: str, note_ids: set[str]) -> bool` ([source](../../../../../src/learnloop/section_map.py), line 48)
 
 ## Who imports or calls it
 

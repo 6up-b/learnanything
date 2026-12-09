@@ -1,4 +1,4 @@
-"""One versioned delayed-completion definition (data capture A4).
+"""One versioned delayed-completion definition.
 
 Router outcomes and adaptive difficulty's dose outcomes both ask one question of
 a presentation: was this a genuine delayed attempt at the objective, and did the
@@ -12,8 +12,8 @@ performance can never carry a cold label on either side:
   contract's own :data:`~learnloop.outcome_contract.RETENTION_MIN_DELAY_SECONDS`;
   no number is added here. An unobserved delay never qualifies.
 * **Requested help on a genuinely delayed, unexposed presentation is a failure of
-  unassisted completion**, as adaptive difficulty already defines it (§8.3: "any
-  help, or a reveal during the presentation, makes it 0"). Its value is 0: the
+  unassisted completion**, as adaptive difficulty defines it (any help, or a
+  reveal during the presentation, makes it 0). Its value is 0: the
   learner could not finish on their own, whatever the assisted answer scored.
 * **A pre-exposed presentation stays separate** (the answer was seen before the
   item was served): it measures nothing, neither success nor failure.
@@ -48,7 +48,7 @@ EXCLUDED = "excluded"
 #: The two statuses that are an outcome of delayed completion.
 OUTCOME_STATUSES: frozenset[str] = frozenset({COMPLETED, FAILED_WITH_HELP})
 
-#: A tutor question that reads as help during an attempt (adaptive difficulty's rule, §5.3).
+#: A tutor question that reads as help during an attempt (adaptive difficulty's rule).
 HELP_TYPES: frozenset[str] = frozenset({"prerequisite", "mechanism", "clarification", "strategy"})
 #: What the outcome contract calls requested help or exposure, decided here rather than excluded.
 _HELP_REASONS = frozenset({"hinted", "primed"})
@@ -142,7 +142,7 @@ def other_exclusions(row: Mapping[str, Any]) -> tuple[str, ...]:
 
 
 def help_question(row: Mapping[str, Any]) -> bool:
-    """Whether a question event reads as requested help during its attempt (AD's §5.3 rule)."""
+    """Whether a question event reads as requested help during its attempt (AD's rule)."""
 
     if row.get("context") != "practice":
         return False

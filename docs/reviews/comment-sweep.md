@@ -7,7 +7,7 @@ stale as soon as the code moves. This sweep rewrites such comments to say why in
 the code or its docstring already says it. Provenance stays where it belongs: in commit messages and in the review
 records under `docs/reviews/`, this file included.
 
-The sweep runs in waves (A, B and C so far). Each wave is comment-only and is proved so, package by package, one commit per package and a
+The sweep runs in waves (A, B, C and D so far). Each wave is comment-only and is proved so, package by package, one commit per package and a
 separate commit for the regenerated vault notes (line numbers move).
 
 ## What counts as leakage, and what is kept
@@ -457,3 +457,139 @@ invariant or a named feature:
 - `intent/inline_administration.py`: "the owner's rulings (2026-11-23)" became "The rules:", and "the owner's ruling on
   uncertain protection" became "where protection is uncertain, veil".
 - `followup_run/router.py`: "the predecessor-safe arm" became "the safe arm" (no intervention).
+
+## Wave D
+
+Scope: as wave C's, starting at `router`, at base `cad5b393e5`. The only local branch newer than `origin/main` was
+`ux/round4-phone`; its one file in `src/learnloop/`, `db/repositories.py`, is in an excluded package, so nothing was
+skipped as in flight. The method, regexes and proofs are wave C's, with these changes:
+
+- the schema base was dumped again at `cad5b393e5` (2,186 schemas), and every commit's dump compared byte for byte;
+- **a comment the program reads**: `params.parameter_registry.tagged_decision_constants` reads every line holding
+  `# decision parameter` in the modules of its inventory (56 such lines, none in the packages swept so far). Treat
+  that breadcrumb like a directive and leave the whole line alone;
+- tests that read docstrings, found by searching `getdoc`/`__doc__`: `test_ro5_landing.py` requires the words "hold"
+  and "regrade" in `router_objective.checks.Closure`'s docstring (kept), `test_ih4_preferences_inform_router.py`
+  requires that the words `learner_preference` and `preferences` never appear in seven `router_objective` files and
+  two staged-policy files (no rewrite added them), and `test_kill_switches.py` reads the double-backticked config
+  paths in `algorithm_versions.py`, `router_objective_switches.py` and three other modules (a rewrite may drop a path,
+  never add an untabled one);
+- the id-free history search (wave C's phrases) was run on every file, and also for "the follow-up batch", "router
+  speed", "item N", "landing ruling" and "fix round", which the regex misses and which this part of the code uses
+  for its stages;
+- a rewrite that lengthened a docstring or comment paragraph past 120 columns was rewrapped as a paragraph
+  (`~/.cache/learnloop-csweep/d/autoreflow.py`: only paragraphs holding a changed line over 120, never a table or a
+  fenced block), proved like the rest.
+
+| Package | Files scanned | Flagged blocks | Rewritten or deleted | Kept | Stale claims |
+|---|---|---|---|---|---|
+| router | 12 (12 edited) | 156 | 146 | 10 | 3 |
+| router_objective | 45 (45 edited) | 366 | 331 | 35 | 1 |
+| top-level modules (`src/learnloop/*.py` but `algorithm_versions.py`) | 38 (29 edited; 33 flagged) | 227 | 158 | 69 | 0 |
+| passage_union | 5 (5 edited) | 11 | 9 | 2 | 0 |
+| companion | 5 (5 edited) | 9 | 9 | 0 | 0 |
+| **total** | 105 (96 edited) | 769 | 653 | 116 | 4 |
+
+No block was deleted outright; where a comment only cited its provenance ("(Codex review F3)", "(§8.4)") the citation
+went and the sentence stayed. Most kept blocks are `# noqa` reasons (about 50 in these packages); the rest are domain
+words (FSRS "review", "follow-up", "owner" as the vault owner or a unit's owner, "predecessor"/"successor" for an
+upgrade's two tags in `activation_journal.py`), version tags, ADR references and a book citation (`numeric.py`'s
+Numerical Recipes §6.4).
+
+### router and router_objective: the stage ids and what they name
+
+Each was checked against the code before it was renamed. In `router`: `R1` the decision log (`plan_block` rows,
+outcomes), `R2a` the staged chooser and the learner-state card, `R2b` the logged model mixture (the Decider, the LLM
+and the staged rule), `R2c` the logged-only sensors, similar decisions and the mid-block restraint decision
+(`plan_interrupt`), `DL1` the daily plan, `TE0` the confidence events, `TE1b` the lesson suggestions, `TE3b` the
+lesson offers, `IH2`-`IH7` a lesson offer competing with follow-ups, the learner's own picks ("Something else would
+help"), the preference sensor, the failure rule (`failure_share_to_other_policy`), the open workbench as an open
+item and the lesson sources that follow the diagnosis, `FG1` generated follow-ups. In `router_objective`: `RO0` the
+objective's receipts (question state, Ask availability, exposures, sessions, the decision-time snapshot, cold timing,
+goal lifecycle, trajectory links; "row N" of its spec named those), `RO2` adaptive difficulty's history resolver,
+`RO4` the objective, its rollouts and the two-policy mix, `RO5` the calibration arms (the stop coin, the randomized
+cold checks, the open misconception picks), `RO6` the learned tail, `SG1`/`SG2` the miss-cause sensor and its use in
+the value (slip or gap), `TE3a` AD's lesson curve, `G2` the probe-pricing design (`diagnostic_payload`,
+`diagnostic_value`, the probe coin). The mvp-0.50 batch's "items" and "landing rulings" are its switches:
+`consistent_review_draw` (R1), `monotone_combiner` (R6), `ad_predictive_link` (R9, with R10 the latent posterior and
+R11 the stable logit), the generator-payload and prefetch-key switch sets (R8, R12), `merged_sessions` (item 3),
+`carried_in_prefetch` (item 4), `scope_extension` (item 5), and "router speed" item 1 `held_ad_link`. Where a
+docstring said the code behaves "as mvp-0.49's" the version tag stays: that is the fact a reader needs.
+
+Not touched (the program reads them): the class docstrings of `router.requests.RouterLLMAnswerV2` ("(R2c)") and
+`RouterLLMRestraintV3` (provider wire models). No `router_objective` source text feeds a stored hash or a golden:
+the identity pins hash values, not source, and the only tests that read its text are the four named above.
+
+`diagnostic_payload.OwnerDecisions` names open design decisions in code, so "the owner's open decisions" stays where
+it names that class; "the G2 design" became "the probe-pricing design", and its pointer to
+`docs/reviews/refactor-g2-design.md` stays as the record of those decisions.
+
+### Top-level modules
+
+`router_objective_switches.py` (30 blocks) and `serve_eligibility.py` (28) held most of the leaks. The serve
+eligibility module docstring told its history ("Before this module every serve path asked its own question...");
+it now states the invariant that history taught (every serve path and submit read the reveal ledger the same way)
+and the failure that breaks without it. `learner_context.py` explained an off-by-default switch by "the final verify
+reopened two High findings"; it now says the release path is not yet trusted and points at the review record that
+lists the findings. `figure_admission.py`'s "five review rounds kept finding the next unnamed one" became the reason
+in present terms (checks at named sites miss the unnamed ones). Question ids (`Q10`, `Q13`, `Q16`, `Q33`), round
+numbers and the "orchestrator ruling R2" went everywhere; `trace.py` quoted the owner's requirement for the trace and
+now states it as the trace's purpose.
+
+### Stale claims fixed in wave D
+
+- `router/__init__.py`: "R1 (this package so far) logs decisions ... it chooses nothing", and it "imports only the
+  clock, ids, the outcome contract and the database layer". The package also builds the card, the models' requests,
+  the mixture draw and the "why", and imports `plan_refs`, `provenance`, the AI question types and more; the
+  docstring now lists what it holds and names the import contract (`router-log-is-a-leaf`) for what it may not import.
+- `router/first_delayed_success.py`: "Lessons' durations join with TE3." They are not joined; the report's own note
+  says so ("lessons' durations are not joined yet"), and the docstring now says the same.
+- `router_objective/__init__.py`: listed only the receipts modules as if they were the package; it now names the
+  objective, the mix, the calibration arms, the learned tail, the trace and the reports, then the receipts.
+- `router/lesson_suggestions.py` said a later stage "adds the continuation term" for resume
+  cards; no such term exists (`TERMS` has none), so the comment now says resume cards move only the shared effects.
+
+### Program-read text left alone in wave D
+
+- `router/requests.py`: `RouterLLMAnswerV2` and `RouterLLMRestraintV3` class docstrings (provider wire models).
+- `params/parameter_registry.py` reads `# decision parameter` lines (none in the swept files).
+- `config/schema.py` (excluded package) holds the field comments and class docstrings of the `router_objective`
+  switches, which still say "the predecessor" and name stages; they reach JSON schemas.
+
+### Code gaps and stale strings noticed (for a later fix)
+
+- `router/first_delayed_success.py`: the report's note string says "lessons' durations are not joined yet"; the
+  module joins none, so the "yet" is a promise nothing in the code keeps.
+- `router_objective/price.py`: `grid_posterior` has no caller but its export; the stop coin's own posterior serves
+  `κ0`. The docstring now says it serves no decision.
+- `learner_context.py`: a comment promised the claim cards' legacy counts would last "until EP4 renders the case
+  file"; nothing renders a case file yet, so the comment now states only what the counts are.
+
+### Where wave D stopped
+
+Done, one commit per package: `router`, `router_objective`, the top-level modules (one commit), `passage_union`,
+`companion`, then one vault regeneration. Not started: `experiments` (530 flagged lines), `cli` (449, mostly Typer
+command docstrings, which are CLI help: sweep only comments and non-command docstrings there), `curriculum` (385),
+`instructional` (333), `ai` (288; many wire models and prompts), `field` (171), `local_embeddings` (140; check its
+scripts run by path for hashed text first, as wave B said), `evsi_calibration` (137), `sim` (78), `practice_index`
+(78), `projects` (73), `tui`, `remote`, `capture`, `data_capture`, `content` (16), `algorithm_versions.py` (500 lines,
+read by `test_kill_switches.py`), and the previously excluded packages. Wave D's tooling is in
+`~/.cache/learnloop-csweep/d/` (edit files per module, `phrases.py` for the id-free history search, `autoreflow.py`,
+`schemacheck.sh`, `runtests.sh`, the schema base for `cad5b393e5`).
+
+### Where a rewrite may have lost nuance
+
+- `router/card.py`: every "the predecessor's card" became "the card without <section>" or "the v1 card"; the budget
+  invariant is that each added section is trimmed first, so the card fits whenever the card without it would. Read
+  `build_card`'s trimming comments.
+- `router_objective/rollouts.py` and `tail_data.py`: the switch names replaced the batch's item and ruling numbers;
+  check that each named switch is the one its code reads (`self.merged`, `self.held`, `self.consistent`, `self.link`).
+- `router_objective/miss_cause.py`: "the owner's default of Nov 9" for `γ_slip`'s prior centred at 0 became "no prior
+  claim that a lesson helps a slip", which is what a zero centre means, not a quoted reason.
+- `router_objective/checks.py`: "the reason's name is kept from RO5's first build" became "the name stays as stored
+  rows carry it"; and `chooser_items` "none from the engine since Codex re-review F2" became "the engine passes none:
+  checks are placed before the decision" (confirmed: `daily_plan/engine.py` passes `chooser_items=()`).
+- `serve_eligibility.py`: the module docstring's history became an invariant; and `COLD_CHECK_ASSISTED`'s comment now
+  names `COLD_CHECK_HELP_TAKEN` as the one help rule's reason.
+- `reader_learner_state.py`: the ruling that keeps stored model answers out is now stated as its reason (low-value
+  context against the risk of exam-derived text), without the ruling's id.

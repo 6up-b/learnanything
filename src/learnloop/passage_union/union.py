@@ -1,4 +1,4 @@
-"""``passage.union_range`` (spec §7.6, owner decision 7: "find everything tied to a passage").
+"""``passage.union_range``: find everything tied to a passage.
 
 One call per visible range, never per span on hover: for each span of the range, everything anchored to
 it, translated through the book's span aliases (``content.sources.span_aliases``) from every other
@@ -166,7 +166,7 @@ def union_range(vault: Any, repository: Any, *, extraction_id: str, from_span_id
                     "created_at": anchor["created_at"]})
 
         # Questions the learner carries, beside the passage they were carried from (still carried only: a quiet
-        # margin mark, never a nudge; spec §10.12).
+        # margin mark, never a nudge).
         for row in pad_reads.carried_on_readings(connection, readings, ("carried", "not_now")):
             anchor = row["anchor"] or {}
             placed = placer.place(anchor.get("extraction_id"), anchor.get("span_id"))
@@ -275,8 +275,8 @@ def union_range(vault: Any, repository: Any, *, extraction_id: str, from_span_id
 
     for key in exam_withheld(vault, repository, [(extraction_id, span) for span in out]):
         out[key[1]]["exposure"]["withheld"] = True
-    # No due check is placed at a passage: before "check now" nothing says where a check is (the owner's decision on
-    # RD7-56); the desks show one unlocated marker from ``checks.due_for``.
+    # No due check is placed at a passage: before "check now" nothing says where a check is; the desks show one
+    # unlocated marker from ``checks.due_for``.
     for span, notes in (notes_by_span or {}).items():
         if span in out:
             out[span]["notes"].extend(notes)

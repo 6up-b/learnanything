@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router/_package|learnloop.router]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.router.requests` exists within [[Reference/Modules/learnloop/router/_package|learnloop.router]] to own the behavior summarized by its module contract: Router R2b/R2c: the two models' requests and the strict parsing of their answers.
+`learnloop.router.requests` exists within [[Reference/Modules/learnloop/router/_package|learnloop.router]] to own the behavior summarized by its module contract: The two models' requests and the strict parsing of their answers.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,29 +54,29 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `class RouterResponseInvalid(ValueError)` ([source](../../../../../../src/learnloop/router/requests.py), line 76) — A model's answer broke the request's contract; that model's answer is not used.
-- `class BlockOption` ([source](../../../../../../src/learnloop/router/requests.py), line 84) — One option the models choose among: a reversible candidate, or stop for today.
-- `class SensorTopic` ([source](../../../../../../src/learnloop/router/requests.py), line 92)
-- `option_description(*, why: str, kind: str, item_count: int, est_minutes: float, topics: Sequence[str], section: str | None=None) -> str` ([source](../../../../../../src/learnloop/router/requests.py), line 97) — "Eigenvalues again, before it slips.
-- `lesson_offer_description(*, topic: str, why: str, est_minutes: float, p_accept: float | None) -> str` ([source](../../../../../../src/learnloop/router/requests.py), line 113) — Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): the LLM policy's row for a lesson offer, one more option of its existing request (no new request): the target, the reason, the minutes and ``P(accept)``.
-- `class EvidenceRef` ([source](../../../../../../src/learnloop/router/requests.py), line 133) — An attempt on the card the LLM may cite (``evidence_ids``).
-- `evidence_from_card(card_json: Mapping[str, Any] | None) -> tuple[EvidenceRef, ...]` ([source](../../../../../../src/learnloop/router/requests.py), line 140) — The card's citable evidence: each shown recent attempt, labelled plainly.
-- `state_text(card_text: str, options: Sequence[BlockOption], *, similar: Sequence[str]=(), evidence: Sequence[EvidenceRef]=(), extra: Sequence[str]=()) -> str` ([source](../../../../../../src/learnloop/router/requests.py), line 161) — The state both models read (the Decider's ``state``, the LLM prompt's body).
-- `sensor_question_name(kind: str, learning_object_id: str) -> str` ([source](../../../../../../src/learnloop/router/requests.py), line 208)
-- `class BoundaryRequest` ([source](../../../../../../src/learnloop/router/requests.py), line 213) — One block decision's request to both models (built once, at prefetch).
-  - `question_set_version(self) -> str` (line 222; public)
-  - `llm_schema_version(self) -> str` (line 226; public)
-  - `refs(self) -> tuple[str, ...]` (line 230; public)
-  - `decider_questions(self) -> dict[str, Question]` (line 233; public)
-  - `llm_prompt(self) -> str` (line 249; public)
-- `class RestraintRequest` ([source](../../../../../../src/learnloop/router/requests.py), line 276) — A follow-up's restraint decision (``plan_interrupt``): one ``intervene_now`` noul.
-  - `decider_questions(self) -> dict[str, Question]` (line 285; public)
-  - `llm_prompt(self) -> str` (line 288; public)
-- `class OptionProbability(_Wire)` ([source](../../../../../../src/learnloop/router/requests.py), line 316)
-- `class TopicProbability(_Wire)` ([source](../../../../../../src/learnloop/router/requests.py), line 321)
-- `class RouterLLMAnswerV1(_Wire)` ([source](../../../../../../src/learnloop/router/requests.py), line 326) — ``router_llm_v1``: the block distribution, a rationale and its evidence ids.
-- `class RouterLLMAnswerV2(RouterLLMAnswerV1)` ([source](../../../../../../src/learnloop/router/requests.py), line 334) — ``router_llm_v2`` (R2c): v1 plus the logged-only sensors.
-- `class RouterLLMRestraintAnswer(_Wire)` ([source](../../../../../../src/learnloop/router/requests.py), line 341) — ``router_llm_restraint_v1``: P(interrupt now does more good) and a rationale.
+- `class RouterResponseInvalid(ValueError)` ([source](../../../../../../src/learnloop/router/requests.py), line 75) — A model's answer broke the request's contract; that model's answer is not used.
+- `class BlockOption` ([source](../../../../../../src/learnloop/router/requests.py), line 83) — One option the models choose among: a reversible candidate, or stop for today.
+- `class SensorTopic` ([source](../../../../../../src/learnloop/router/requests.py), line 91)
+- `option_description(*, why: str, kind: str, item_count: int, est_minutes: float, topics: Sequence[str], section: str | None=None) -> str` ([source](../../../../../../src/learnloop/router/requests.py), line 96) — "Eigenvalues again, before it slips.
+- `lesson_offer_description(*, topic: str, why: str, est_minutes: float, p_accept: float | None) -> str` ([source](../../../../../../src/learnloop/router/requests.py), line 112) — The LLM policy's row for a lesson offer, one more option of its existing request (no new request): the target, the reason, the minutes and ``P(accept)``.
+- `class EvidenceRef` ([source](../../../../../../src/learnloop/router/requests.py), line 132) — An attempt on the card the LLM may cite (``evidence_ids``).
+- `evidence_from_card(card_json: Mapping[str, Any] | None) -> tuple[EvidenceRef, ...]` ([source](../../../../../../src/learnloop/router/requests.py), line 139) — The card's citable evidence: each shown recent attempt, labelled plainly.
+- `state_text(card_text: str, options: Sequence[BlockOption], *, similar: Sequence[str]=(), evidence: Sequence[EvidenceRef]=(), extra: Sequence[str]=()) -> str` ([source](../../../../../../src/learnloop/router/requests.py), line 160) — The state both models read (the Decider's ``state``, the LLM prompt's body).
+- `sensor_question_name(kind: str, learning_object_id: str) -> str` ([source](../../../../../../src/learnloop/router/requests.py), line 207)
+- `class BoundaryRequest` ([source](../../../../../../src/learnloop/router/requests.py), line 212) — One block decision's request to both models (built once, at prefetch).
+  - `question_set_version(self) -> str` (line 221; public)
+  - `llm_schema_version(self) -> str` (line 225; public)
+  - `refs(self) -> tuple[str, ...]` (line 229; public)
+  - `decider_questions(self) -> dict[str, Question]` (line 232; public)
+  - `llm_prompt(self) -> str` (line 248; public)
+- `class RestraintRequest` ([source](../../../../../../src/learnloop/router/requests.py), line 275) — A follow-up's restraint decision (``plan_interrupt``): one ``intervene_now`` noul.
+  - `decider_questions(self) -> dict[str, Question]` (line 284; public)
+  - `llm_prompt(self) -> str` (line 287; public)
+- `class OptionProbability(_Wire)` ([source](../../../../../../src/learnloop/router/requests.py), line 315)
+- `class TopicProbability(_Wire)` ([source](../../../../../../src/learnloop/router/requests.py), line 320)
+- `class RouterLLMAnswerV1(_Wire)` ([source](../../../../../../src/learnloop/router/requests.py), line 325) — ``router_llm_v1``: the block distribution, a rationale and its evidence ids.
+- `class RouterLLMAnswerV2(RouterLLMAnswerV1)` ([source](../../../../../../src/learnloop/router/requests.py), line 333) — ``router_llm_v2`` (R2c): v1 plus the logged-only sensors.
+- `class RouterLLMRestraintAnswer(_Wire)` ([source](../../../../../../src/learnloop/router/requests.py), line 340) — ``router_llm_restraint_v1``: P(interrupt now does more good) and a rationale.
 - `class OptionForecastV3(_Wire)` ([source](../../../../../../src/learnloop/router/requests.py), line 358)
 - `class ReferenceForecastV3(_Wire)` ([source](../../../../../../src/learnloop/router/requests.py), line 366)
 - `class RouterLLMChoiceV3(_Wire)` ([source](../../../../../../src/learnloop/router/requests.py), line 373) — ``router_llm_choice_v3``: a probability per option (every one positive), per-option forecasts, the reference row's forecasts, at most three sentences of rationale and the evidence ids they rely on.
@@ -97,28 +97,28 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### Module constants
 
-- `PURPOSE` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 57)
-- `QUESTION_SET_V1` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 58)
-- `QUESTION_SET_V2` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 59)
-- `RESTRAINT_QUESTION_SET` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 60)
-- `LLM_SCHEMA_V1` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 61)
-- `LLM_SCHEMA_V2` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 62)
-- `LLM_RESTRAINT_SCHEMA` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 63)
-- `MAX_SENSOR_LOS` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 65)
-- `MAX_RATIONALE_SENTENCES` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 66)
-- `CHOOSE_BLOCK` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 67)
-- `INTERVENE_NOW` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 68)
-- `TEACH_FIRST` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 69)
-- `WILL_PASS_NEXT` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 70)
-- `SENSORS` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 71)
-- `OPTION_LIMIT` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 73)
-- `STOP_DESCRIPTION` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 126)
-- `STOP_OFFER_DESCRIPTION` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 128)
-- `CHOOSE_INSTRUCTIONS` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 189)
-- `TEACH_FIRST_INSTRUCTIONS` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 194)
-- `WILL_PASS_INSTRUCTIONS` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 198)
-- `INTERVENE_INSTRUCTIONS` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 201)
-- `NO_INTERVENTION_DESCRIPTION` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 303)
+- `PURPOSE` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 56)
+- `QUESTION_SET_V1` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 57)
+- `QUESTION_SET_V2` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 58)
+- `RESTRAINT_QUESTION_SET` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 59)
+- `LLM_SCHEMA_V1` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 60)
+- `LLM_SCHEMA_V2` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 61)
+- `LLM_RESTRAINT_SCHEMA` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 62)
+- `MAX_SENSOR_LOS` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 64)
+- `MAX_RATIONALE_SENTENCES` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 65)
+- `CHOOSE_BLOCK` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 66)
+- `INTERVENE_NOW` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 67)
+- `TEACH_FIRST` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 68)
+- `WILL_PASS_NEXT` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 69)
+- `SENSORS` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 70)
+- `OPTION_LIMIT` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 72)
+- `STOP_DESCRIPTION` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 125)
+- `STOP_OFFER_DESCRIPTION` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 127)
+- `CHOOSE_INSTRUCTIONS` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 188)
+- `TEACH_FIRST_INSTRUCTIONS` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 193)
+- `WILL_PASS_INSTRUCTIONS` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 197)
+- `INTERVENE_INSTRUCTIONS` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 200)
+- `NO_INTERVENTION_DESCRIPTION` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 302)
 - `LLM_POLICY_SCHEMA` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 351)
 - `LLM_POLICY_RESTRAINT_SCHEMA` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 352)
 - `POLICY_LAGS` ([src/learnloop/router/requests.py](../../../../../../src/learnloop/router/requests.py), line 355)
@@ -178,7 +178,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `class _Wire(WireModel)` ([source](../../../../../../src/learnloop/router/requests.py), line 311) — The LLM's answers cross the provider boundary: the strict output schema every structured transport sends requires a ``WireModel``.
+- `class _Wire(WireModel)` ([source](../../../../../../src/learnloop/router/requests.py), line 310) — The LLM's answers cross the provider boundary: the strict output schema every structured transport sends requires a ``WireModel``.
 - `_open_probability(value: Any, what: str) -> float` ([source](../../../../../../src/learnloop/router/requests.py), line 463)
 - `_lags(entry: Mapping[str, Any], what: str) -> dict[str, float]` ([source](../../../../../../src/learnloop/router/requests.py), line 470)
 - `_probability(value: Any, what: str) -> float` ([source](../../../../../../src/learnloop/router/requests.py), line 535)

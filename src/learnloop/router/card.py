@@ -1,9 +1,9 @@
-"""Router R2a: ``LearnerStateCardV1``, the learner as one router decision sees it.
+"""``LearnerStateCardV1``, the learner as one router decision sees it.
 
-spec_action_router_v1 §4 and plan_router_r2_v1 §3.6. The card is rebuilt from
-the ledger at each block boundary, built and stored (R2a sends it nowhere;
-R2b's models will read it), and never edited by a model. This module is the
-pure builder: typed fields plus text sections, the token budget, and a hash.
+The card is rebuilt from the ledger at each block boundary, built, stored and
+read by the mixture's models (the Decider and the LLM), and never edited by a
+model. This module is the pure builder: typed fields plus text sections, the
+token budget, and a hash.
 The caller (``daily_plan.router_card``) gathers the inputs with bounded reads
 and applies the leakage rules before anything reaches here:
 
@@ -14,19 +14,18 @@ and applies the leakage rules before anything reaches here:
 * a grade held for review is "held for review", never a score;
 * an answer whose key is not verified says so.
 
-**Budget** (``router.card_token_budget``, D8): when the rendered card is over
+**Budget** (``router.card_token_budget``): when the rendered card is over
 budget, older successes leave the recent-work section first, then older answer
-excerpts and stems, then older attempts; typed fields never drop (TE0's
-7-day confidence events go before all of these, oldest first, then the
-section's stated limit and its omission notice, TE0 fix round 2). Before
-anything else, the Reader activity section's entries (RW6b part 2, Codex
-re-review F9: the narrative, then the longest list's oldest entry, each
-counted in the section's ``omitted``), then the section whole, so a card
-with it fits whenever the predecessor's card fits.
+excerpts and stems, then older attempts; typed fields never drop (the 7-day
+confidence events go before all of these, oldest first, then the section's
+stated limit and its omission notice). Before anything else, the Reader
+activity section's entries (the narrative, then the longest list's oldest
+entry, each counted in the section's ``omitted``), then the section whole, so
+a card with it fits whenever the same card without it fits.
 **Hash**: the SHA-256 of the canonical JSON of the typed card and its text, on
 the decision row (``card_hash``) and with the stored payload.
 
-**Confidence** (teacher TE0, spec_teacher_v1 §15.2; ``learner_state_card_v2``):
+**Confidence** (``learner_state_card_v2``):
 each recent attempt line carries its confidence event in words (the tap and
 the grader's hedge read with the outcome, "marked 5/5 sure; wrong"), the
 7-day window lists the candidate topics' events, and the card states the
@@ -40,7 +39,7 @@ off (``CardInputs.confidence_enabled``) the card is a v1 card, label too.
 The 7-day section is bounded by the caller (per topic) and is the first
 thing the token budget trims, oldest events first (each shown attempt's
 line keeps its own event); what was left out is stated
-(``confidence_omitted``, review F3).
+(``confidence_omitted``).
 
 A leaf module (the router package): no imports beyond the standard library.
 """
@@ -54,17 +53,17 @@ import math
 from typing import Any
 
 CARD_VERSION = "learner_state_card_v2"
-#: The predecessor (before TE0): the same card without confidence events.
+#: The same card without confidence events.
 PREDECESSOR_CARD_VERSION = "learner_state_card_v1"
-#: router.card_token_budget's default (D8).
+#: router.card_token_budget's default.
 DEFAULT_TOKEN_BUDGET = 16_000
 EXCERPT_LIMIT = 400
 STEM_LIMIT = 200
 STATEMENT_LIMIT = 300
 
 #: The typed sections, in order. ``evidence_sections`` is the registry hook
-#: (§15.1 teach-back summaries, §15.5 the surface-gap signal): a later stage
-#: adds a typed section there without changing this card's version scheme.
+#: (teach-back summaries, Reader activity, lesson suggestion answers, hypothesis
+#: marks): a new typed section joins there without changing this card's version scheme.
 TYPED_SECTIONS: tuple[str, ...] = (
     "decision", "session", "intent", "candidates", "learning_objects", "interaction_7d",
     "confidence_7d", "open_hypotheses", "unknowns", "self_reports", "evidence_sections",
@@ -76,7 +75,7 @@ def canonical_json(value: Any) -> str:
 
 
 def estimate_tokens(value: Any) -> int:
-    """UTF-8 bytes / 4, rounded up (the Slice 1 estimator the V3 renderer uses)."""
+    """UTF-8 bytes / 4, rounded up (the same estimate the grading and diagnosis prompts use)."""
 
     text = value if isinstance(value, str) else canonical_json(value)
     return math.ceil(len(text.encode("utf-8")) / 4)
@@ -107,19 +106,18 @@ class CardInputs:
     #: when the attempt has a tap or a hedge read, confidence (its event in words)
     recent_work: Sequence[Mapping[str, Any]] = ()
     evidence_sections: Mapping[str, Any] = field(default_factory=dict)
-    #: TE0: per candidate topic id, its confidence events in the 7-day window,
+    #: Per candidate topic id, its confidence events in the 7-day window,
     #: newest first: each {"attempt_id", "at", "event"}. Empty: no section.
     confidence_7d: Mapping[str, Sequence[Mapping[str, Any]]] = field(default_factory=dict)
-    #: TE0: the stated limit when the taps so far do not span the scale.
+    #: The stated limit when the taps so far do not span the scale.
     confidence_limit: str | None = None
-    #: TE0: events the caller left out of ``confidence_7d`` by its per-topic bound.
+    #: Events the caller left out of ``confidence_7d`` by its per-topic bound.
     confidence_omitted: int = 0
-    #: TE0's kill switch (``teacher.confidence_events_enabled``): off, the
-    #: card is the predecessor's (``PREDECESSOR_CARD_VERSION``).
+    #: The confidence events' kill switch (``teacher.confidence_events_enabled``):
+    #: off, the card is a v1 card, label included (``PREDECESSOR_CARD_VERSION``).
     confidence_enabled: bool = True
-    #: Router objective RO4 (spec_router_objective_v1 §8.4, card v3): the text renders each candidate's goal
-    #: dates and days to them, which the typed card already holds (``intent``'s deadlines). False: the
-    #: predecessor's card byte for byte.
+    #: Card v3: the text renders each candidate's goal dates and days to them, which the typed card already
+    #: holds (``intent``'s deadlines). False: the card without goal dates, byte for byte.
     goal_dates: bool = False
 
 
@@ -131,7 +129,7 @@ class LearnerStateCard:
     card_hash: str
     tokens: int
     truncation: Mapping[str, Any]
-    #: The builder's account of what it was offered and removed, per section (evidence packets EP2,
+    #: The builder's account of what it was offered and removed, per section (for the evidence packets,
     #: ``db.stores.packets.card_inventory``): counts only, never in the card's bytes or its hash.
     inventory: Mapping[str, Any] = field(default_factory=dict, compare=False)
 
@@ -192,7 +190,7 @@ def _lo_line(lo_id: str, row: Mapping[str, Any]) -> str:
         bits.append(f"last {str(row['last_attempt_at'])[:10]}")
     ad = row.get("adaptive_difficulty")
     if ad:
-        # Adaptive difficulty AD2+AD3 (spec §10.1): readiness numbers, predictions.
+        # Adaptive difficulty's readiness numbers and predictions.
         if ad.get("untested"):
             bits.append(f"AD prediction: {float(ad.get('p_band_next') or 0):.2f} chance the next level lands in the "
                         "practice band; untested")
@@ -233,8 +231,8 @@ def render_text(card: Mapping[str, Any]) -> str:
     confidence = card.get("confidence_7d") or {}
     omitted = int(card.get("confidence_omitted") or 0)
     if confidence or card.get("confidence_limit") or omitted:
-        # TE0 (spec_teacher_v1 §15.2): each tap or hedge read with its
-        # outcome, never a count; absent with no confidence data.
+        # Each tap or hedge read with its outcome, never a count; absent with
+        # no confidence data.
         lines.append("# Confidence, last 7 days (taps and the grader's hedge reads, newest first)")
         titles = {lo_id: (row or {}).get("title") for lo_id, row in (card.get("learning_objects") or {}).items()}
         for lo_id, events in sorted(confidence.items(), key=lambda pair: str(titles.get(pair[0]) or pair[0])):
@@ -271,7 +269,7 @@ def render_text(card: Mapping[str, Any]) -> str:
         lines.append(f"- {str(report.get('at') or '')[:10]} {report.get('topic') or ''}: {report.get('report')}".rstrip())
     teach_backs = (card.get("evidence_sections") or {}).get("teach_back_summaries") or ()
     if teach_backs:
-        # Router R2c (spec §15.1): typed evidence from graded teach-back dialogues.
+        # Typed evidence from graded teach-back dialogues.
         lines.append("# Teach-back summaries (newest first)")
         for entry in teach_backs:
             lines.append(f"- {str(entry.get('at') or '')[:10]} {entry.get('topic') or ''} (attempt {entry.get('attempt_id')})")
@@ -305,7 +303,7 @@ def render_text(card: Mapping[str, Any]) -> str:
 
 
 def _goal_dates(card: Mapping[str, Any], candidate: Mapping[str, Any]) -> str:
-    """RO4 card v3: a candidate's goal dates and the days to each (from the typed card's ``intent``)."""
+    """Card v3: a candidate's goal dates and the days to each (from the typed card's ``intent``)."""
 
     from learnloop.clock import parse_utc
 
@@ -324,21 +322,21 @@ def _goal_dates(card: Mapping[str, Any], candidate: Mapping[str, Any]) -> str:
     return " · " + "; ".join(dates) if dates else " · no dated goal"
 
 
-#: Router objective RO4 (spec_router_objective_v1 §8.4): the card's version when its text renders the goal
-#: dates (``CardInputs.goal_dates``); without them the card and its version are the predecessor's.
+#: The card's version when its text renders the goal dates (``CardInputs.goal_dates``); without them the card
+#: and its version are those of the card without goal dates.
 CARD_V3 = "learner_state_card_v3"
 
 
-#: Teacher TE1b (spec_teacher_v1 §15.1; codex review F5): the learner's answers to Today's lesson
-#: suggestion card, as preference lines (``evidence_sections`` key; the gatherer is
+#: The learner's answers to Today's lesson suggestion card, as preference lines
+#: (``evidence_sections`` key; the gatherer is
 #: ``daily_plan.router_card``). Present only with answers in the card's 7-day window.
 SUGGESTION_SECTION = "lesson_suggestions"
 _SUGGESTION_WORDS = {"accepted": "started the suggested lesson on {topics}",
                      "chose_alternative": "chose a lesson on {topics} over {instead}",
                      "declined": "not now on {topics}",
                      "ignored": "no answer on {topics}",
-                     # Follow-ups batch 6 (G1): "Not now" on a pending card, after a Start whose lesson
-                     # never opened; not a decline of the suggestion (the learner took it first).
+                     # "Not now" on a pending card, after a Start whose lesson never opened; not a
+                     # decline of the suggestion (the learner took it first).
                      "released": "let the started lesson on {topics} go before it opened (not now)"}
 
 
@@ -358,9 +356,8 @@ def _topics(ids: Any, card: Mapping[str, Any]) -> str:
 
 
 def _reader_lines(reader: Mapping[str, Any], card: Mapping[str, Any]) -> list[str]:
-    """Reader workbench RW6b part 2 (spec §9.2; router R2): the "Reader
-    activity" section, typed facts in plain words. Routing only, never
-    evidence: nothing here is a grade or a demonstration."""
+    """The "Reader activity" section, typed facts in plain words. Routing
+    only, never evidence: nothing here is a grade or a demonstration."""
 
     lines = ["# Reader activity (from the Reader; routing only, never evidence)"]
     for entry in reader.get("open_inquiries") or ():
@@ -414,21 +411,21 @@ def _reader_lines(reader: Mapping[str, Any], card: Mapping[str, Any]) -> list[st
     return lines
 
 
-#: The card's version when it carries adaptive difficulty's fields (spec §10.1:
-#: the card's version moves with them; without them the card is unchanged).
+#: The card's version when it carries adaptive difficulty's fields (the card's
+#: version moves with them; without them the card is unchanged).
 AD_CARD_VERSION = CARD_VERSION + "+ad23"
 
 
-#: The suffix the card's version takes while it carries the lesson suggestion answers (teacher TE1b:
-#: the version moves with the section, as with AD's fields; without it the card is unchanged).
+#: The suffix the card's version takes while it carries the lesson suggestion answers (the version moves
+#: with the section, as with AD's fields; without it the card is unchanged).
 SUGGESTION_CARD_SUFFIX = "+te1b"
-#: Follow-ups batch 6 (G1; its Codex review F4): the further suffix while that section carries a
-#: pending card's "Not now" (``released``) line, an input TE1b's card never had, so a stored card
-#: says which model input it was (without such a line the card and its version are TE1b's).
+#: The further suffix while that section carries a pending card's "Not now" (``released``) line, an
+#: input the plain suggestion section never holds, so a stored card says which model input it was
+#: (without such a line the card and its version are the suggestion card's).
 SUGGESTION_RELEASE_CARD_SUFFIX = "+released"
 
 
-#: FG1c (spec_followup_generate_serve_v1 §7): the learner's marks on possible causes, as their own
+#: The learner's marks on possible causes, as their own
 #: attributed opinion (``evidence_sections`` key; the gatherer is ``daily_plan.router_card``). Present
 #: only with a mark on a candidate's topic; with none, the card and its version are what they were.
 MARKS_SECTION = "hypothesis_marks"
@@ -464,14 +461,14 @@ def _card_version(inputs: CardInputs, evidence_sections: Mapping[str, Any] | Non
 
 
 #: The builder's record that the budget dropped the confidence section's
-#: metadata (TE0 fix round 2). They are in ``LearnerStateCard.truncation``
+#: metadata. They are in ``LearnerStateCard.truncation``
 #: (the stored payload) only: the typed card the models read never spends
 #: tokens saying a line is missing that it had no room for.
 _METADATA_TRUNCATION_KEYS = frozenset({"dropped_confidence_limit", "dropped_confidence_notice",
                                        "dropped_reader_entries", "dropped_reader_section",
                                        "dropped_suggestion_section"})
 
-#: The card's "Reader activity" section (RW6b part 2; ``evidence_sections``
+#: The card's "Reader activity" section (``evidence_sections``
 #: key, ``daily_plan.router_reader.CARD_SECTION``; restated: this module is a
 #: leaf). Its list sections in the reader's order, and those listed oldest
 #: first (``router_reader._NEWEST_LAST``), whose oldest entries the budget
@@ -487,7 +484,7 @@ _READER_OLDEST_FIRST = frozenset({"open_inquiries", "missed_predictions", "open_
 
 def _drop_reader_entry(reader: dict[str, Any]) -> bool:
     """Remove one entry of the reader section, deterministically, counting it
-    in the section's ``omitted`` (Codex re-review F9): the model-written
+    in the section's ``omitted``: the model-written
     narrative first, then one entry of the longest list (ties: the later
     list), its oldest end. False when no entry is left."""
 
@@ -535,10 +532,10 @@ def _assemble(inputs: CardInputs, work: list[dict[str, Any]], truncation: Mappin
                        and (notice or key != "dropped_confidence_events")},
     }
     if inputs.goal_dates:
-        # RO4 card v3: present only then, so the predecessor's typed card is unchanged.
+        # Card v3: present only then, so the typed card without goal dates is unchanged.
         card["goal_dates"] = True
-    # TE0: present only with confidence data, so a card without any is the
-    # predecessor's card in every typed field (only the version differs).
+    # Present only with confidence data, so a card without any is the v1 card
+    # in every typed field (only the version differs).
     events = inputs.confidence_7d if confidence is None else confidence
     events = {lo: rows for lo, rows in events.items() if rows}
     if events:
@@ -600,13 +597,12 @@ def build_card(inputs: CardInputs, *, token_budget: int = DEFAULT_TOKEN_BUDGET) 
                          evidence_sections=sections)
         return estimate_tokens(card) + estimate_tokens(render_text(card))
 
-    # RW6b part 2 (Codex re-review F9): the Reader activity section first,
-    # since it is routing salience the predecessor's card never had: its
-    # entries one at a time (the narrative, then the longest list's oldest),
-    # each counted in the section's own ``omitted``, then the section whole.
-    # With it gone the card is the predecessor's, so the card fits whenever
-    # the predecessor's would, and never trades the predecessor's content
-    # for reader entries.
+    # The Reader activity section first, since it is routing salience added
+    # on top of the rest of the card: its entries one at a time (the
+    # narrative, then the longest list's oldest), each counted in the
+    # section's own ``omitted``, then the section whole. With it gone the card
+    # is the card without it, so the card fits whenever that card would, and
+    # never trades the rest of the card's content for reader entries.
     if isinstance(reader, dict):
         reader_dropped = 0
         while size() > token_budget and _drop_reader_entry(reader):
@@ -615,30 +611,30 @@ def build_card(inputs: CardInputs, *, token_budget: int = DEFAULT_TOKEN_BUDGET) 
         if size() > token_budget:
             sections.pop(READER_SECTION)
             dropped["dropped_reader_section"] = 1
-    # Teacher TE1b: the lesson suggestion answers (salience the predecessor's card never had) go
-    # whole next, so the card fits whenever the predecessor's would; the version follows.
+    # The lesson suggestion answers (salience added on top, like the Reader section) go whole
+    # next, so the card fits whenever the card without them would; the version follows.
     if size() > token_budget and SUGGESTION_SECTION in sections:
         sections.pop(SUGGESTION_SECTION)
         dropped["dropped_suggestion_section"] = 1
 
-    # FG1c: the learner's marks go whole next, for the same reason: with them gone the card is
-    # the one that fit before, and the version follows.
+    # The learner's marks go whole next, for the same reason: with them gone the card is
+    # the card without them, and the version follows.
     if size() > token_budget and MARKS_SECTION in sections:
         sections.pop(MARKS_SECTION)
         dropped["dropped_marks_section"] = 1
 
-    # TE0 (review F3): the 7-day confidence events first, oldest first; each
-    # shown attempt's line keeps its own event, and the omission is stated.
+    # The 7-day confidence events first, oldest first; each shown attempt's
+    # line keeps its own event, and the omission is stated.
     while size() > token_budget and _drop_oldest_event(confidence):
         confidence_dropped += 1
         dropped["dropped_confidence_events"] = confidence_dropped
-    # TE0 fix round 2: then the section's metadata, which counts in the budget
-    # like everything else: the stated limit on the taps, then the omission
-    # notice (its typed count, its line and the typed card's record of the
-    # drop). With all of it gone the card's confidence content is only the
-    # events on the recent-work lines, which the recent-work trimming below
-    # removes with their lines, so the card fits whenever the predecessor's
-    # card would (the version labels are the same length).
+    # Then the section's metadata, which counts in the budget like everything
+    # else: the stated limit on the taps, then the omission notice (its typed
+    # count, its line and the typed card's record of the drop). With all of it
+    # gone the card's confidence content is only the events on the recent-work
+    # lines, which the recent-work trimming below removes with their lines, so
+    # the card fits whenever the v1 card would (the version labels are the
+    # same length).
     if size() > token_budget and inputs.confidence_limit:
         shown["limit"] = False
         dropped["dropped_confidence_limit"] = 1

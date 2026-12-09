@@ -1,14 +1,14 @@
-"""RO4 §8.9: the objective's report, its evaluations kept apart, with counts and versioned comparators.
+"""The objective's report, its evaluations kept apart, with counts and versioned comparators.
 
 No evaluation here gates anything. Four questions, none standing in for another:
 
 * **Forecast**: did the models predict observed outcomes? (the LLM policy's forecasts for the drawn option, bound to
-  RO2's versioned resolver by :mod:`learnloop.router_objective.forecast_resolve`, per binding and comparator;
+  AD's versioned history resolver by :mod:`learnloop.router_objective.forecast_resolve`, per binding and comparator;
   conditional on observation. The memory model's own curve is not on the trace at this version);
 * **Action value**: did predicted differences between actions match randomized outcome differences? (needs
-  RO5's randomized checks; none exist before it);
+  the randomized checks; none exist below mvp-0.48);
 * **Recommendation value**: did one policy's next recommendation produce more of the common return, under the live
-  continuation? (§8.7's comparison score ``D̂``; none forms before RO5's checks, so ``w`` stays at its prior);
+  continuation? (the comparison score ``D̂``; none forms without randomized checks, so ``w`` stays at its prior);
 * **Whole policy**: not estimated from logs (sequential DR stays out; simulation is not evidence about a learner).
 
 Counts are shown separately: decisions evaluated, unique completed assessments, decisions informed, pending,
@@ -103,7 +103,7 @@ def build(connection: Any, *, now: str, weight: Mapping[str, Any] | None = None,
             "decisions": total, "interrupt_decisions": len(rows) - total,
             "stop_share": round(stops / total, 4) if total else None,
             "policy_share": _share(drawn, total),
-            # IH5: with a policy failed, the draw's component is the other policy from mvp-0.55 (staged before), so
+            # With a policy failed, the draw's component is the other policy from mvp-0.55 (staged below it), so
             # the share among such decisions is shown apart from the whole.
             "policy_share_when_a_policy_failed": _share(Counter(
                 str(row["drawn_component"]) for row in blocks
@@ -140,12 +140,12 @@ def build(connection: Any, *, now: str, weight: Mapping[str, Any] | None = None,
     }
 
 
-#: The trace's ``versions.learning`` names AD's fitted posterior moments (RO5 §9 item 7) with this word.
+#: The trace's ``versions.learning`` names AD's fitted posterior moments with this word.
 _POSTERIOR_MARK = "fitted posterior"
 
 
 def _memory_model(blocks: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
-    """RO4's landing ruling R3, closed: what the rollouts' learning parameters and the memory combiner were, per
+    """What the rollouts' learning parameters and the memory combiner were, per
     decision, read from each trace's ``versions`` (``learning``: AD's fitted posterior moments of ``γ`` and the reading
     curve, or its priors; ``memory_model``: the combiner's version, source and fit size)."""
 
@@ -168,9 +168,9 @@ def _memory_model(blocks: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 
 
 def _kappa_seed(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
-    """Landing ruling R5: how each day's ``κ0`` seed was formed, counted over days (the first decision of a day that
-    did not carry the day's seed), so the owner sees how often it fell back: floored at the last positive value,
-    the tail's average marginal gain (accepted until RO5), or no frontier at all (the last value)."""
+    """How each day's ``κ0`` seed was formed, counted over days (the first decision of a day that did not carry the
+    day's seed), so a reader sees how often it fell back: floored at the last positive value, the tail's average
+    marginal gain (accepted until the stop coin's posterior takes over), or no frontier at all (the last value)."""
 
     from learnloop.router_objective import price as P
 
@@ -182,8 +182,7 @@ def _kappa_seed(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     from learnloop.router_objective import stop_coin as SC
 
     by_how = Counter(seeded.values())
-    # RO5 (its landing, merging RO4's count): a day priced by κ0's posterior from stop offers did not fall back;
-    # it is counted apart.
+    # A day priced by κ0's posterior from stop offers did not fall back; it is counted apart.
     return {"days": len(seeded), "by_how": dict(sorted(by_how.items())),
             "fell_back": sum(count for how, count in by_how.items() if how not in (P.DAY_SEED, SC.POSTERIOR)),
             "fell_back_to_tail_average": by_how.get(P.TAIL_AVERAGE, 0),

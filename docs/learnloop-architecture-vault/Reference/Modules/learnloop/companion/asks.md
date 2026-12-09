@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/companion/_package|learnloop.companion]] · Ro
 
 ## Why this module exists
 
-`learnloop.companion.asks` exists within [[Reference/Modules/learnloop/companion/_package|learnloop.companion]] to own the behavior summarized by its module contract: Where a companion question is asked (spec §8.6): the desk, the surface, the focused window, the selected pad blocks and the desk's goal, read before the question is sent and recorded with the exchange (``companion_exchange_context``).
+`learnloop.companion.asks` exists within [[Reference/Modules/learnloop/companion/_package|learnloop.companion]] to own the behavior summarized by its module contract: Where a companion question is asked: the desk, the surface, the focused window, the selected pad blocks and the desk's goal, read before the question is sent and recorded with the exchange (``companion_exchange_context``).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

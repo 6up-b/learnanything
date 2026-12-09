@@ -1,13 +1,13 @@
-"""Teacher TE1b: the router suggests a lesson, the learner opts in (spec_teacher_v1 §15.1, §18.4).
+"""Lesson suggestions: the router suggests a lesson, the learner opts in.
 
 The functional core: the acceptance model, the decline recovery and the day's
 draw. Pure numerics over plain values: no vault, repository, clock or model
 client (the shell is ``learnloop.daily_plan.lesson_suggestion``).
 
 **The candidate** is ``instruct(lesson)`` on one learning object, proposed for
-one of the spec's three reasons (``new_goal``: an LO on an active goal the
+one of three reasons (``new_goal``: an LO on an active goal the
 learner has not started; ``cold_failing``: its two latest cold checks were not
-right (from instruct hand-off's mvp-0.55, with the owner's decision 4, ``cold_missed``: any cold check
+right (from mvp-0.55, ``cold_missed``: any cold check
 since its last lesson was not fully right, with no threshold on its size, count or error type);
 ``below_band``: adaptive difficulty's posterior predicts the learner
 below its practice band, by AD's own out-of-band rule on ``P_band``). Declining costs nothing, so it is
@@ -35,25 +35,25 @@ after a decline is what teaches ``D`` and the grid.
 ``log P(accept) + log(1 − p)``, ``p`` its predicted success (room to learn;
 structural, no weight), so suggestions come as often as they are predicted to
 be taken. The staged rule's pick is the top value. The card's target is drawn
-the router's way (spec §15.1, codex re-review F5): in ``router.mode =
+the router's way: in ``router.mode =
 "mixture"`` by the router's own ``model_mixture`` over the top ``router.k``
 (:func:`mixture_target`: :mod:`learnloop.router.mixture`, the configured
 ``router.weights`` and the ``router.epsilon_min`` floor each; the Decider and
 the router LLM are not asked about lesson candidates, so their weight goes to
-the staged rule as for any model not set up, G7, and the record says so), and
+the staged rule as for any model not set up, and the record says so), and
 in ``staged`` mode by ``epsilon_tiebreak`` among the near-tied top values
 (:func:`tiebreak_target`; the shell runs the randomization layer's tie-break).
 The target is then shown with probability ``P(accept)`` of the drawn candidate:
 shown and not-shown days are both logged, each with the exact joint
 probability of its drawn target and its arm (``π(c) · P(c)`` shown,
 ``π(c) · (1 − P(c))`` not shown: the outcome is the drawn target's, so the
-propensity is too; codex review F3), so the policy is evaluated
+propensity is too), so the policy is evaluated
 intention-to-treat on ``R_cold`` (``router.outcomes``). No per-day quota and no fixed mute length: the seeded
-priors reproduce revision 3's defaults (about one a day, about a 7-day mute
+priors reproduce the legacy fixed rule's defaults (about one a day, about a 7-day mute
 after a "Not now") until the responses move them.
 
 Every number below is a seeded prior labelled with its basis, a structural
-form or numerical resolution (§18.4; registered in
+form or numerical resolution (registered in
 ``params.parameter_registry``). A changed prior is a new
 :data:`PRIORS_VERSION`.
 """
@@ -80,7 +80,7 @@ DECISION_KIND = "lesson_suggestion"
 #: The assignment mechanism (registered in ``db.stores.router.ROUTER_DESIGNS``): the target by the
 #: router's design (:data:`TARGET_DESIGNS`), then the show coin.
 DESIGN = "lesson_suggestion_draw"
-#: The target's design per ``router.mode`` (spec §15.1): the router's mixture, or the staged tie-break.
+#: The target's design per ``router.mode``: the router's mixture, or the staged tie-break.
 TARGET_MIXTURE = mx.DESIGN
 TARGET_TIEBREAK = "epsilon_tiebreak"
 TARGET_DESIGNS: tuple[str, ...] = (TARGET_MIXTURE, TARGET_TIEBREAK)
@@ -92,17 +92,15 @@ CANDIDATE_KIND = "instruct_lesson"
 #: The day's draw showed no card.
 NO_SUGGESTION = "no_suggestion"
 REASONS: tuple[str, ...] = ("new_goal", "cold_failing", "below_band", "cold_missed", "resume")
-#: Teacher v2 TE8a (spec_teacher_v2 §8.3 D): an open lesson offered to pick up where it was left, never as a new one.
-#: The acceptance model reads it at the reference context (no term of its own, as ``new_goal``): TE8b adds the
-#: continuation term, seeded at no effect, so a resume card's responses then inform it without moving older posteriors.
+#: An open lesson offered to pick up where it was left, never as a new one. The acceptance model reads it at the
+#: reference context (no term of its own, as ``new_goal``), so a resume card's responses move only the shared effects.
 RESUME = "resume"
-#: The reasons that say a cold check on the topic didn't come out right, read by one effect, ``reason_cold_failing``
-#: (the owner's decision 4, spec_instruct_handoff_v1 §8). ``cold_missed`` replaced ``cold_failing``'s candidacy rule (any
-#: missed check since the last lesson, not the two latest) and its wording (the miss's date: "On Nov 3, a check on it wasn't
-#: fully right."),
-#: but it tells the learner the same thing, so a response to either card teaches the same effect: every earlier answer
-#: to a ``cold_failing`` card keeps informing it, and no new effect starts from a prior of its own. No prior changed, so
-#: the set keeps its name; a vault that never draws a ``cold_missed`` card computes TE1b's numbers bit for bit.
+#: The reasons that say a cold check on the topic didn't come out right, read by one effect, ``reason_cold_failing``.
+#: ``cold_missed`` has its own candidacy rule (any missed check since the last lesson, not the two latest) and wording
+#: (the miss's date: "On Nov 3, a check on it wasn't fully right."), but it tells the learner the same thing as
+#: ``cold_failing``, so a response to either card teaches the same effect: every answer to a ``cold_failing`` card
+#: keeps informing it, and no separate effect starts from a prior of its own. No prior differs, so the set keeps its
+#: name; a vault that never draws a ``cold_missed`` card computes what ``cold_failing`` alone gives, bit for bit.
 COLD_MISS_REASONS: frozenset[str] = frozenset({"cold_failing", "cold_missed"})
 RESPONSES: tuple[str, ...] = ("accepted", "chose_alternative", "declined", "ignored")
 
@@ -116,19 +114,19 @@ TERMS: tuple[str, ...] = (
     "reason_cold_failing", "reason_below_band", "recent_suggestion", "decline",
 )
 
-# --- seeded priors (suggestion_priors_v1; spec §18.4: basis legacy, 1.0 logit per effect) ---------
-#: Revision 3's default of about one suggestion a day: with no data a card is shown on about nine
+# --- seeded priors (suggestion_priors_v1; basis legacy, 1.0 logit per effect) ---------
+#: The legacy fixed rule's default of about one suggestion a day: with no data a card is shown on about nine
 #: days in ten (basis legacy; the intercept's centre).
 LEGACY_DAILY_SHOW = 0.9
-#: Revision 3's "Not now" mute: a goal just declined starts at about one chance in a hundred (basis
+#: The legacy fixed rule's "Not now" mute: a goal just declined starts at about one chance in a hundred (basis
 #: legacy; with the intercept, the decline depth's centre).
 LEGACY_DECLINED_SHOW = 0.01
-#: Revision 3's cadence of about one suggestion a day (basis legacy): the days-since-last-suggestion
-#: feature is 0 at this gap, so the seeded centres are the one-a-day context's (codex review F7).
+#: The legacy fixed rule's cadence of about one suggestion a day (basis legacy): the days-since-last-suggestion
+#: feature is 0 at this gap, so the seeded centres are the one-a-day context's.
 LEGACY_CADENCE_DAYS = 1.0
-#: Every effect's prior width (the LP spec's rule for legacy priors: >= 1 logit).
+#: Every effect's prior width (a legacy-basis prior is at least 1 logit wide).
 PRIOR_SD = 1.0
-#: IH4 (spec_instruct_handoff_v1 §7 item 1): the offset of an unprompted request (the learner asked for a lesson with no
+#: The offset of an unprompted request (the learner asked for a lesson with no
 #: offer on screen) from a response to an offer, one more effect of the same width (:data:`PRIOR_SD`, centre 0: no prior
 #: claim that the two differ). It exists only once a request is on record (:meth:`AcceptanceState.observe`), and a
 #: prediction for an offer never sets it, so how far a request moves ``P(accept)`` is the posterior's split between this
@@ -137,13 +135,13 @@ PRIOR_SD = 1.0
 UNPROMPTED_TERM = "unprompted"
 UNPROMPTED_PRIORS_VERSION = "suggestion_priors_v1+unprompted_v1"
 #: The recovery grid (days until a declined goal is back at its undeclined value): centred on
-#: revision 3's 7-day mute (basis legacy), a factor of two either side at half-octave steps;
+#: the legacy fixed rule's 7-day mute (basis legacy), a factor of two either side at half-octave steps;
 #: its weights start uniform and are learned.
 RECOVERY_DAYS_GRID: tuple[float, ...] = tuple(7.0 * 2.0 ** (step / 2.0) for step in (-2, -1, 0, 1, 2))
 
-#: Presentation (spec §19 copy, ``keep``): the card's "about 15 min".
+#: Presentation (``keep``): the card's "about 15 min".
 CARD_MINUTES = 15
-#: Presentation (``keep``, spec §18.4): up to two alternatives on the card.
+#: Presentation (``keep``): up to two alternatives on the card.
 MAX_ALTERNATIVES = 2
 
 _SECONDS_PER_DAY = 86_400.0
@@ -230,7 +228,7 @@ class Candidate:
     #: ``cold_missed``: when the latest missed cold check since the topic's last lesson was made (its ``created_at``), so
     #: the reason's words can say what happened and when. Read only for the words, never by the model.
     missed_at: str | None = None
-    #: ``resume`` (TE8a): the open lesson a Start picks up (never a new lesson).
+    #: ``resume``: the open lesson a Start picks up (never a new lesson).
     lesson_id: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
@@ -266,7 +264,7 @@ def lesson_ref(learning_object_id: str) -> str:
 
 
 def resume_ref(lesson_id: str) -> str:
-    """TE8a: a resume candidate's ref (one per open lesson, never an LO's new-lesson ref)."""
+    """A resume candidate's ref (one per open lesson, never an LO's new-lesson ref)."""
 
     return f"resume:{lesson_id}"
 
@@ -280,7 +278,7 @@ def decline_shape(days: float | None, recovery_days: float) -> float:
 
 
 def spacing_feature(days: float | None) -> float:
-    """The days-since-the-last-suggestion feature (codex review F7): ``1/(1 + c) − 1/(1 + d)``.
+    """The days-since-the-last-suggestion feature: ``1/(1 + c) − 1/(1 + d)``.
 
     0 at the seeded cadence ``c`` (:data:`LEGACY_CADENCE_DAYS`, one day) and with no earlier
     suggestion, −1/2 for a suggestion moments ago, rising toward +1/2 as the gap grows: every
@@ -321,7 +319,7 @@ class AcceptanceState:
         _Bank(recovery_days=r, mean=_prior_mean(), cov=np.eye(len(TERMS)) * PRIOR_SD ** 2)
         for r in RECOVERY_DAYS_GRID])
     updates: int = 0
-    #: IH4: how many of ``updates`` were unprompted requests (0: the banks hold :data:`TERMS` alone, as before IH4).
+    #: How many of ``updates`` were unprompted requests (0: the banks hold :data:`TERMS` alone).
     unprompted_updates: int = 0
 
     def weights(self) -> np.ndarray:
@@ -329,7 +327,8 @@ class AcceptanceState:
 
     def design(self, bank: _Bank, context: Context, candidate: Candidate, *, unprompted: bool = False) -> np.ndarray:
         """``h`` in ``bank``'s terms. The unprompted offset's slot exists only once a request is on record; an offer's
-        ``h`` holds 0 there, so with none on record every array and number is the one TE1b computed, bit for bit."""
+        ``h`` holds 0 there, so with none on record every array and number is the one without the offset, bit for
+        bit."""
 
         h = design_vector(context, candidate, bank.recovery_days)
         return np.append(h, 1.0 if unprompted else 0.0) if bank.mean.shape[0] > h.shape[0] else h
@@ -355,7 +354,7 @@ class AcceptanceState:
             bank.mean, bank.cov = np.append(bank.mean, 0.0), cov
 
     def observe(self, context: Context, candidate: Candidate, accepted: bool, *, unprompted: bool = False) -> None:
-        """One response: AD's assumed-density step in every bank, the grid weights by ``log Z``. ``unprompted`` (IH4): a
+        """One response: AD's assumed-density step in every bank, the grid weights by ``log Z``. ``unprompted``: a
         request with no offer on screen, read through its own offset (:data:`UNPROMPTED_TERM`)."""
 
         y = 1.0 if accepted else 0.0
@@ -402,7 +401,7 @@ class Observation:
     candidate: Candidate
     accepted: bool
     at: str
-    #: IH4: a request with no offer on screen (:func:`unprompted_observations`), never a response to one
+    #: A request with no offer on screen (:func:`unprompted_observations`), never a response to one
     unprompted: bool = False
 
 
@@ -451,8 +450,8 @@ _ANSWERS = frozenset({"accepted", "chose_alternative", "declined"})
 
 def unprompted_observations(preferences: Iterable[Mapping[str, Any]], *, at: str | None = None,
                             responses: Iterable[Mapping[str, Any]] = ()) -> list[Observation]:
-    """IH4 (spec_instruct_handoff_v1 §7 item 1): the learner's requests for a lesson as acceptance observations, oldest
-    first, as of ``at``. Each is a preference of the lesson kind with the replay inputs its row froze, so a replay never
+    """The learner's requests for a lesson as acceptance observations, oldest first, as of ``at``. Each is a
+    preference of the lesson kind with the replay inputs its row froze, so a replay never
     depends on today's state, as for a response.
 
     Left out: a choice on the desktop of the lesson the plan had itself drawn (an agreement, ``served_decision_id`` the
@@ -503,9 +502,9 @@ def declines_by_learning_object(decisions: Mapping[str, Mapping[str, Any]],
     A ``released`` row (the learner's "Not now" on a pending card, letting a Start's unopened lesson go)
     is a "Not now" on its LOs too; an ``expired`` one (the lesson could no longer open) is not.
 
-    Only the rows of ``decisions`` count, as in :func:`observations` (TE3b, Codex re-review F3: with lesson offers off,
-    the daily draw passes TE1b's own decisions, so an offer's "Not now" never dates a switch-off candidate; every
-    response below TE3b is on a daily decision, so its ledger reads as before)."""
+    Only the rows of ``decisions`` count, as in :func:`observations` (with lesson offers off, the daily draw passes
+    its own daily decisions, so an offer's "Not now" never dates a switch-off candidate; below the lesson offers'
+    tag every response is on a daily decision, so the whole ledger counts)."""
 
     latest: dict[str, str] = {}
     for response in sorted(responses, key=lambda row: (str(row["responded_at"]), str(row["id"]))):
@@ -557,7 +556,7 @@ def mixture_target(scored: Sequence[ScoredCandidate], *, weights: Mapping[str, f
 
     The staged component puts its mass on the staged rule's pick (the top value); the Decider and the
     router LLM are not asked about lesson candidates, so each gives its configured weight to the staged
-    rule (``mixture.effective_weights``, G7), and ``epsilon`` floors every candidate. The two-stage draw
+    rule (``mixture.effective_weights``), and ``epsilon`` floors every candidate. The two-stage draw
     and ``pi`` are :mod:`learnloop.router.mixture`'s; ``mixture.recompute(record)`` gives the target's
     propensity back."""
 
@@ -605,11 +604,11 @@ def tiebreak_target(scored: Sequence[ScoredCandidate], *, chosen_ref: str, tied:
 class Draw:
     """The day's draw. The target is drawn first (``π``, :class:`Target`), then the arm (the show coin at
     the target's ``P(accept)``); ``propensity`` is the joint probability of that target and that arm, so a
-    shown and an unshown day are weighted on the same target-specific outcome (codex review F3).
+    shown and an unshown day are weighted on the same target-specific outcome.
 
     ``scope`` is the predeclared outcome scope, fixed before the arm: the target and the up-to-two
     candidates the card would offer beside it (the alternatives when shown), so an accepted
-    alternative's delayed checks join the decision in both arms (codex review F4)."""
+    alternative's delayed checks join the decision in both arms."""
 
     scored: tuple[ScoredCandidate, ...]
     drawn: ScoredCandidate

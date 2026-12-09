@@ -1,7 +1,6 @@
-"""Teacher TE0: the learner's confidence, rendered as events (spec_teacher_v1 §15.2).
+"""The learner's confidence, rendered as events for model contexts.
 
-Two readings of how sure the learner was exist, and no model role read
-either before TE0:
+Two readings of how sure the learner was exist:
 
 * **the tap**: ``practice_attempts.answer_confidence`` (1-5, migration 031),
   the learner's own mark before the answer was graded;
@@ -15,14 +14,14 @@ either before TE0:
 Both are rendered as **events in words with the attempt's outcome**, for
 example "marked 5/5 sure; wrong" or "no tap; the grader read the answer as
 hedged; right", never as raw scalars or threshold counts: the reading models
-decide what counts as confident (§15.2). One stated limit goes with them
+decide what counts as confident. One stated limit goes with them
 (:func:`taps_limit`): when the taps so far do not span the tap's scale, the
 context says so ("your taps so far are all 4-5"), since a reader cannot
 calibrate a confidence that never varies.
 
 Readers: the router card (``daily_plan.router_card``), the history-aware
 diagnoser (``diagnosis.split``), the hint writer and the tutor. **Never the
-blind grader** (blind-split S1): nothing in ``attempts.blind_grading`` or
+blind grader**: nothing in ``attempts.blind_grading`` or
 ``attempts.grading`` imports this module, and a test pins it.
 
 Protection (:func:`learner_events`, the hint writer's and the tutor's
@@ -34,20 +33,20 @@ A held grade is "held for review", never a score (THE predicate). The card
 keeps its own rule (protected past work keeps its result there, so its
 confidence event stays with it).
 
-Consistency (review F2): an attempt's outcome, its hedge read, whether its
+Consistency: an attempt's outcome, its hedge read, whether its
 grade is held and the taps so far are read in ONE read snapshot
 (:func:`learner_events`, ``diagnosis.split.live.current_confidence``, the
 router card's gatherer), so a regrade committed between two reads never
 yields an event that neither revision recorded.
 
-Kill switch (review F5): ``teacher.confidence_events_enabled`` (default on;
+Kill switch: ``teacher.confidence_events_enabled`` (default on;
 :func:`enabled`), read by every reader. Off, no reader carries an event or
-the limit, and each context is its predecessor's (the card is a
+the limit, and each context renders without them (the card is a
 ``learner_state_card_v1`` card).
 
-TE0 changes model contexts and the card only: no persisted meaning, no
-learned weight (the tap/hedge recalibration is LP-min, later). Read-only;
-nothing is written and no model is called.
+The events change model contexts and the card only: no persisted meaning, no
+learned weight (the tap/hedge recalibration is ``learner.lesson_weight``'s).
+Read-only; nothing is written and no model is called.
 """
 
 from __future__ import annotations
@@ -95,7 +94,7 @@ _HEDGE_WORDS = {
 
 
 def enabled(vault: Any) -> bool:
-    """TE0's kill switch, ``teacher.confidence_events_enabled`` (default on)."""
+    """The confidence events' kill switch, ``teacher.confidence_events_enabled`` (default on)."""
 
     teacher = getattr(getattr(vault, "config", None), "teacher", None)
     return bool(getattr(teacher, "confidence_events_enabled", True))
@@ -168,7 +167,7 @@ def event_text(reading: Reading | None, result: str) -> str | None:
 def current_block(reading: Reading | None, result: str, taps: Sequence[Any] = ()) -> dict[str, Any] | None:
     """The diagnosed attempt's block (version, note, event and the stated
     limit over ``taps``, which include its own); None with no reading. Live
-    and offline diagnosis both build it here (review F4)."""
+    and offline diagnosis both build it here."""
 
     event = event_text(reading, result)
     if event is None:
@@ -231,8 +230,8 @@ def read_hedges(connection: Any, attempt_ids: Iterable[Any] | None = None) -> di
 
 def taps_before(connection: Any, before_iso: str, config: Any) -> list[int]:
     """Every tap on an attempt created strictly before ``before_iso`` (for :func:`taps_limit`), and,
-    at RO1's tag with ``available_at_reads`` on, known before it (``attempt_time_sql``; ``config`` None
-    or the gate off: the predecessor's SQL)."""
+    with ``available_at_reads`` on at its tag, known before it (``attempt_time_sql``; ``config`` None
+    or the gate off: by creation time alone)."""
 
     from learnloop.db.attempt_availability import attempt_time_sql
 
@@ -263,10 +262,10 @@ def learner_events(vault: Any, repository: Any, *, learning_object_ids: Sequence
     ``learning_object_ids``, the learner's confidence events before
     ``before_iso``, newest first, each "YYYY-MM-DD: <event>", with the stated
     limit. An attempt the shared protection withholds contributes nothing.
-    None when there is no event (the context then renders exactly as before
-    TE0), when the protection cannot be read (fail closed), and with the
+    None when there is no event (the context then renders exactly as with no
+    block), when the protection cannot be read (fail closed), and with the
     kill switch off. The outcomes, hedge reads, held grades and taps are
-    read in one snapshot (review F2)."""
+    read in one snapshot."""
 
     from learnloop import learner_protection as protection
     from learnloop.db.stores.write_provenance import read_snapshot
@@ -279,7 +278,7 @@ def learner_events(vault: Any, repository: Any, *, learning_object_ids: Sequence
         return None
     marks = ",".join("?" for _ in los)
     with repository.connection() as connection, read_snapshot(connection):
-        # RO1 (landing ruling R1): what was known before the cutoff; shown by when it happened.
+        # What was known before the cutoff (THE availability predicate); shown by when it happened.
         known = attempt_time_sql(getattr(vault, "config", None))
         rows = [dict(row) for row in connection.execute(
             "SELECT id, learning_object_id, practice_item_id, attempt_type, correctness, answer_confidence, "

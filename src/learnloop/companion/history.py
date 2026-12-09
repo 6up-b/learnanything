@@ -1,12 +1,12 @@
-"""``companion.history`` (spec §8.5, owner decision 2): every tutor exchange, by day and then desk, newest
+"""``companion.history``: every tutor exchange, by day and then desk, newest
 first, each with where it happened and the passage it was about.
 
 The backing data is ``question_events`` (every context), joined with ``companion_exchange_context``
 (the desk, the surface and the pad blocks an exchange was asked from) and ``question_event_spans`` (its
 passage). An exchange with no context row was asked before desks existed: it is shown with origin
 ``backfill``, no desk and the surface its own context names ("in the Reader", "while practising"), and
-nothing is written for it. The query matches question and answer text by words; the search by meaning
-is the companion's job, not built yet. An answer withheld as worked help shows as the learner was shown it.
+nothing is written for it. The query matches question and answer text by words only (no search by
+meaning here). An answer withheld as worked help shows as the learner was shown it.
 """
 from __future__ import annotations
 

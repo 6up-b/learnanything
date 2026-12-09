@@ -47,50 +47,50 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py) |
-| Source lines | 311 |
+| Source lines | 308 |
 | Owning package | [[Reference/Modules/learnloop/_package|learnloop]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `objective_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 15) — RO4 (§8.3): the objective serves: ``[router_objective] enabled``.
-- `objective_scores_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 23) — RO4 (§8.3, §8.7): a comparison score can be formed: the objective serves AND RO0's receipts are on (with receipts off the objective serves and no score forms).
-- `sensors_in_value_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 31) — RO4 (§8.4): the LLM's effect-slope correction enters the value (by hand off).
-- `stop_coin_rate(config: Any) -> float` ([source](../../../../../src/learnloop/router_objective_switches.py), line 38) — RO5 §9 item 1: the stop coin's probability each way at a reversible boundary (0: no coin drawn).
-- `check_mode(config: Any) -> tuple[str, float]` ([source](../../../../../src/learnloop/router_objective_switches.py), line 51) — RO5 §9 item 2: ``(mode, value)``: ``("embedded", checks per day)``, ``("rate", per topic per day)`` or ``("off", 0)``.
-- `calibrated_weight_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 67) — RO5 §9 item 2 into §8.7: the randomized checks' comparison scores move ``w``.
-- `pick_open_share(config: Any) -> float` ([source](../../../../../src/learnloop/router_objective_switches.py), line 75) — RO5 §9 item 6: the seeded share of misconception picks left open.
-- `fitted_models_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 81) — RO5 §9 item 7: the rollouts read AD's fitted learning posterior and the combiner fed resolved checks.
-- `learned_tail_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 88) — RO6 (§10): the numeric policy values its candidates with the learned tail's residual (the objective serving and ``[router_objective] learned_tail``).
-- `followup_on(config: Any, key: str) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 96) — One part of the follow-up batch serves: the objective serving and its own ``[router_objective]`` switch ``key`` (default true).
-- `monotone_combiner_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 104) — The follow-up batch's landing ruling R6: the memory model's combiner is monotone in ability by construction (``memory.FORM_MONOTONE``), in its prior and its fit: the objective serving and ``[router_objective] monotone_combiner`` (a structural kill switch, default true); off, mvp…
-- `followup_generator_switches(config: Any) -> dict[str, bool]` ([source](../../../../../src/learnloop/router_objective_switches.py), line 124) — R8: each of :data:`FOLLOWUP_GENERATOR_SWITCHES` as it serves (:func:`followup_on`), and slip or gap SG2's.
-- `followup_switch_snapshot(config: Any) -> dict[str, bool]` ([source](../../../../../src/learnloop/router_objective_switches.py), line 162) — R12: each of :data:`FOLLOWUP_SWITCHES` as it serves.
-- `lesson_offers_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 168) — Teacher TE3b: lesson offers are candidates of the router objective, lesson minutes count on its clock and LOs with a pending lesson check join its population: the objective serving and TE1b's suggestions on (the router and its decision log, lessons able to open).
-- `failure_share_to_other_policy_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 181) — IH5: a failed policy's share of the objective's mix goes to the other policy, not staged: the objective serving and ``[router_objective] failure_share_to_other_policy`` (default true).
-- `lessons_compete_with_followups_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 191) — IH2 (spec_instruct_handoff_v1 §5): a lesson offer and a follow-up compete in one logged decision wherever a lesson is available: lesson offers on (:func:`lesson_offers_on`: the objective serving and TE1b's suggestions) and ``[router_objective] lessons_compete_with_followups`` (d…
-- `learner_preferences_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 202) — IH3 (spec_instruct_handoff_v1 §6): the learner may name what would help and have it served: ``[router_objective] learner_preferences`` (default true).
-- `workbench_is_open_item_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 212) — IH6 (spec_instruct_handoff_v1 §7b): an open workbench is an open item for the plan: the workbench itself on (off, nothing can resume the problem, so it holds nothing) and ``[router_objective] workbench_is_open_item`` (default true).
-- `lesson_sources_follow_diagnosis_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 224) — IH7 (spec_instruct_handoff_v1 §7c): a lesson opened from an offer or a suggestion reads the sections matching the diagnosed confusion beside the topic's linked ones: ``[router_objective] lesson_sources_follow_diagnosis`` (default true).
-- `lesson_candidate_after_cold_miss_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 234) — The owner's decision 4 of Nov 9 (spec_instruct_handoff_v1 §8): a topic with a missed cold check since its last lesson is a lesson candidate, with no threshold on the miss's size, count or error type (the router, the diagnosis and the teacher then decide through the algorithm), a…
-- `preferences_inform_router_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 246) — IH4 (spec_instruct_handoff_v1 §7): what the learner said would help informs the objective's non-LLM parts and its LLM card: the objective serving and ``[router_objective] preferences_inform_router`` (default true).
-- `miss_cause_sensor_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 257) — SG1 (spec_slip_vs_gap_v1 §3): each candidate topic's ``miss_cause`` sensor is frozen in the objective's trace, on a lesson offer's card record and on the LLM policy's card: the objective serving and ``[router_objective] miss_cause_sensor`` (default true).
-- `miss_cause_in_value_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 267) — SG2 (spec_slip_vs_gap_v1 §3): the numeric policy's lesson and repair effect slopes split by the miss's cause, with the surprise calibrating ``p_gap``: SG1 on (it reads SG1's sensor) and ``[router_objective] miss_cause_in_value`` (default true).
+- `objective_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 15) — The objective serves: ``[router_objective] enabled``.
+- `objective_scores_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 22) — A comparison score can be formed: the objective serves AND the objective's receipts are on (with receipts off the objective serves and no score forms).
+- `sensors_in_value_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 30) — The LLM's effect-slope correction enters the value (by hand off).
+- `stop_coin_rate(config: Any) -> float` ([source](../../../../../src/learnloop/router_objective_switches.py), line 37) — The stop coin's probability each way at a reversible boundary (0: no coin drawn).
+- `check_mode(config: Any) -> tuple[str, float]` ([source](../../../../../src/learnloop/router_objective_switches.py), line 50) — The randomized checks' ``(mode, value)``: ``("embedded", checks per day)``, ``("rate", per topic per day)`` or ``("off", 0)``.
+- `calibrated_weight_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 66) — The randomized checks' comparison scores move ``w``.
+- `pick_open_share(config: Any) -> float` ([source](../../../../../src/learnloop/router_objective_switches.py), line 73) — The seeded share of misconception picks left open.
+- `fitted_models_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 79) — The rollouts read AD's fitted learning posterior and the combiner fed resolved checks.
+- `learned_tail_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 86) — The numeric policy values its candidates with the learned tail's residual (the objective serving and ``[router_objective] learned_tail``).
+- `followup_on(config: Any, key: str) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 94) — One of the mvp-0.50 serving parts serves: the objective serving and its own ``[router_objective]`` switch ``key`` (default true).
+- `monotone_combiner_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 102) — The memory model's combiner is monotone in ability by construction (``memory.FORM_MONOTONE``), in its prior and its fit: the objective serving and ``[router_objective] monotone_combiner`` (a structural kill switch, default true); off, mvp-0.49's linear combiner.
+- `followup_generator_switches(config: Any) -> dict[str, bool]` ([source](../../../../../src/learnloop/router_objective_switches.py), line 121) — Each of :data:`FOLLOWUP_GENERATOR_SWITCHES` as it serves (:func:`followup_on`), and the miss cause in value's.
+- `followup_switch_snapshot(config: Any) -> dict[str, bool]` ([source](../../../../../src/learnloop/router_objective_switches.py), line 159) — Each of :data:`FOLLOWUP_SWITCHES` as it serves.
+- `lesson_offers_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 165) — Lesson offers are candidates of the router objective, lesson minutes count on its clock and LOs with a pending lesson check join its population: the objective serving and the lesson suggestions on (the router and its decision log, lessons able to open).
+- `failure_share_to_other_policy_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 178) — A failed policy's share of the objective's mix goes to the other policy, not staged: the objective serving and ``[router_objective] failure_share_to_other_policy`` (default true).
+- `lessons_compete_with_followups_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 188) — A lesson offer and a follow-up compete in one logged decision wherever a lesson is available: lesson offers on (:func:`lesson_offers_on`: the objective serving and the lesson suggestions) and ``[router_objective] lessons_compete_with_followups`` (default true).
+- `learner_preferences_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 199) — The learner may name what would help and have it served: ``[router_objective] learner_preferences`` (default true).
+- `workbench_is_open_item_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 209) — An open workbench is an open item for the plan: the workbench itself on (off, nothing can resume the problem, so it holds nothing) and ``[router_objective] workbench_is_open_item`` (default true).
+- `lesson_sources_follow_diagnosis_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 221) — A lesson opened from an offer or a suggestion reads the sections matching the diagnosed confusion beside the topic's linked ones: ``[router_objective] lesson_sources_follow_diagnosis`` (default true).
+- `lesson_candidate_after_cold_miss_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 231) — A topic with a missed cold check since its last lesson is a lesson candidate, with no threshold on the miss's size, count or error type (the router, the diagnosis and the teacher then decide through the algorithm), and its reason says when ("On Nov 3, a check on it wasn't fully…
+- `preferences_inform_router_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 244) — What the learner said would help informs the objective's non-LLM parts and its LLM card: the objective serving and ``[router_objective] preferences_inform_router`` (default true).
+- `miss_cause_sensor_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 254) — Each candidate topic's ``miss_cause`` sensor is frozen in the objective's trace, on a lesson offer's card record and on the LLM policy's card: the objective serving and ``[router_objective] miss_cause_sensor`` (default true).
+- `miss_cause_in_value_on(config: Any) -> bool` ([source](../../../../../src/learnloop/router_objective_switches.py), line 264) — The numeric policy's lesson and repair effect slopes split by the miss's cause, with the surprise calibrating ``p_gap``: the miss-cause sensor on (this reads it) and ``[router_objective] miss_cause_in_value`` (default true).
 
 ### Module constants
 
-- `CHECKS_EMBEDDED` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 46)
-- `CHECKS_RATE` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 47)
-- `CHECKS_OFF` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 48)
-- `FOLLOWUP_GENERATOR_SWITCHES` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 119)
-- `FOLLOWUP_SWITCHES` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 137)
-- `SEED_NEUTRAL_SWITCHES` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 143)
-- `SEED_NEUTRAL_OBJECTIVE_KEYS` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 148)
-- `SEED_NEUTRAL_IDENTITY_KEYS` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 149)
-- `COMMON_DRAW_OBJECTIVE_KEYS` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 157)
-- `COMMON_DRAW_IDENTITY_KEYS` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 158)
-- `MISS_CAUSE_OFFER_KEY` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 159)
+- `CHECKS_EMBEDDED` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 45)
+- `CHECKS_RATE` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 46)
+- `CHECKS_OFF` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 47)
+- `FOLLOWUP_GENERATOR_SWITCHES` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 116)
+- `FOLLOWUP_SWITCHES` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 134)
+- `SEED_NEUTRAL_SWITCHES` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 140)
+- `SEED_NEUTRAL_OBJECTIVE_KEYS` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 145)
+- `SEED_NEUTRAL_IDENTITY_KEYS` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 146)
+- `COMMON_DRAW_OBJECTIVE_KEYS` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 154)
+- `COMMON_DRAW_IDENTITY_KEYS` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 155)
+- `MISS_CAUSE_OFFER_KEY` ([src/learnloop/router_objective_switches.py](../../../../../src/learnloop/router_objective_switches.py), line 156)
 
 ### Explicit exports
 

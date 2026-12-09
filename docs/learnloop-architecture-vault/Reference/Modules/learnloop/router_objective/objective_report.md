@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.objective_report` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: RO4 §8.9: the objective's report, its evaluations kept apart, with counts and versioned comparators.
+`learnloop.router_objective.objective_report` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: The objective's report, its evaluations kept apart, with counts and versioned comparators.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router_objective/objective_report.py](../../../../../../src/learnloop/router_objective/objective_report.py) |
-| Source lines | 243 |
+| Source lines | 242 |
 | Owning package | [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `build(connection: Any, *, now: str, weight: Mapping[str, Any] | None=None, forecasts: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/objective_report.py), line 39) — The report over every trace (``connection`` read-only; the traces table at migration 246).
-- `lines(report: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/router_objective/objective_report.py), line 201)
+- `lines(report: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/router_objective/objective_report.py), line 200)
 
 ### Module constants
 
@@ -73,9 +73,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Internal implementation anchors
 
 - `_share(counter: Counter, total: int) -> dict[str, float]` ([source](../../../../../../src/learnloop/router_objective/objective_report.py), line 35)
-- `_memory_model(blocks: Sequence[Mapping[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/objective_report.py), line 147) — RO4's landing ruling R3, closed: what the rollouts' learning parameters and the memory combiner were, per decision, read from each trace's ``versions`` (``learning``: AD's fitted posterior moments of ``γ`` and the reading curve, or its priors; ``memory_model``: the combiner's ve…
-- `_kappa_seed(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/objective_report.py), line 170) — Landing ruling R5: how each day's ``κ0`` seed was formed, counted over days (the first decision of a day that did not carry the day's seed), so the owner sees how often it fell back: floored at the last positive value, the tail's average marginal gain (accepted until RO5), or no…
-- `_llm_favoured(row: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/router_objective/objective_report.py), line 196)
+- `_memory_model(blocks: Sequence[Mapping[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/objective_report.py), line 147) — What the rollouts' learning parameters and the memory combiner were, per decision, read from each trace's ``versions`` (``learning``: AD's fitted posterior moments of ``γ`` and the reading curve, or its priors; ``memory_model``: the combiner's version, source and fit size).
+- `_kappa_seed(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/objective_report.py), line 170) — How each day's ``κ0`` seed was formed, counted over days (the first decision of a day that did not carry the day's seed), so a reader sees how often it fell back: floored at the last positive value, the tail's average marginal gain (accepted until the stop coin's posterior takes…
+- `_llm_favoured(row: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/router_objective/objective_report.py), line 195)
 
 ## Who imports or calls it
 

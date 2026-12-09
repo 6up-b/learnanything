@@ -1,12 +1,12 @@
-"""Teacher TE1b's lesson suggestions by randomized arm (``learnloop router report``).
+"""The lesson suggestions by randomized arm (``learnloop router report``).
 
-Follow-ups batch 6 (G2; TE1b open item): every ``lesson_suggestion`` decision, shown or not, by its
+Every ``lesson_suggestion`` decision, shown or not, by its
 randomized arm (``card``: the card was shown; ``no_card``: it was drawn and not shown), with the
 funnel the card arm went through (offered, accepted, opened, completed: rates over every decision
 of the arm, intention to treat) and the predeclared outcome (the drawn LO's first eligible cold
 retrieval, ``router.outcomes``' ``S = R_cold``).
 
-Codex review F3: the R_cold figures are descriptive, among the outcomes observed so far. An
+The R_cold figures are descriptive, among the outcomes observed so far. An
 accepted lesson adds exposures that can delay the drawn LO's eligible cold retrieval, so which
 decisions have an outcome yet can depend on the arm; weighting by the arm propensity does not
 correct that selection. Their difference (``observed_difference_r_cold``) is therefore never
@@ -106,8 +106,8 @@ def itt_split(decisions: Iterable[Mapping[str, Any]], responses: Iterable[Mappin
             "outcome": {
                 "observed": sum(entry["observed"] for entry in entries),
                 "pending": sum(not entry["observed"] for entry in entries),
-                # Codex review F3: the share of the arm's decisions with an outcome yet (it can
-                # differ by arm), beside a mean taken among those only.
+                # The share of the arm's decisions with an outcome yet (it can differ by arm),
+                # beside a mean taken among those only.
                 "observed_share": round(sum(entry["observed"] for entry in entries) / len(entries), 6)
                 if entries else None,
                 "weighted_mean_r_cold": _hajek((entry["weight"], entry["s"]) for entry in weighted
@@ -119,7 +119,7 @@ def itt_split(decisions: Iterable[Mapping[str, Any]], responses: Iterable[Mappin
         "decisions": sum(arms[arm]["decisions"] for arm in ARMS),
         "weights": "1 / P(arm | drawn target), Hajek",
         "arms": arms,
-        # Codex review F3: among observed outcomes only (descriptive; not an ITT estimate).
+        # Among observed outcomes only (descriptive; not an ITT estimate).
         "observed_difference_r_cold": round(card - none, 6) if card is not None and none is not None else None,
     }
 

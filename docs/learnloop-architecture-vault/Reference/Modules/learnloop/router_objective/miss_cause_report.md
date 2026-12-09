@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.miss_cause_report` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: ``learnloop data-capture report``'s slip-or-gap section (``docs/specs/spec_slip_vs_gap_v1.md`` §3, SG1 item 4).
+`learnloop.router_objective.miss_cause_report` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: ``learnloop data-capture report``'s slip-or-gap section.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,20 +47,20 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router_objective/miss_cause_report.py](../../../../../../src/learnloop/router_objective/miss_cause_report.py) |
-| Source lines | 134 |
+| Source lines | 133 |
 | Owning package | [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `section(connection: Any, config: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/miss_cause_report.py), line 58) — ``config``: the vault's, whose tag picks the order a later cold result is found in (``outcome_order``).
-- `lines(report: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/router_objective/miss_cause_report.py), line 111)
+- `section(connection: Any, config: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/miss_cause_report.py), line 57) — ``config``: the vault's, whose tag picks the order a later cold result is found in (``outcome_order``).
+- `lines(report: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/router_objective/miss_cause_report.py), line 110)
 
 ### Module constants
 
-- `VERSION` ([src/learnloop/router_objective/miss_cause_report.py](../../../../../../src/learnloop/router_objective/miss_cause_report.py), line 27)
-- `WHAT_MOVES` ([src/learnloop/router_objective/miss_cause_report.py](../../../../../../src/learnloop/router_objective/miss_cause_report.py), line 28)
+- `VERSION` ([src/learnloop/router_objective/miss_cause_report.py](../../../../../../src/learnloop/router_objective/miss_cause_report.py), line 26)
+- `WHAT_MOVES` ([src/learnloop/router_objective/miss_cause_report.py](../../../../../../src/learnloop/router_objective/miss_cause_report.py), line 27)
 
 ### Explicit exports
 
@@ -72,8 +72,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_loads(raw: Any) -> Any` ([source](../../../../../../src/learnloop/router_objective/miss_cause_report.py), line 33)
-- `_weighted(rows: list[tuple[Mapping[str, Any], float | None]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/miss_cause_report.py), line 40)
+- `_loads(raw: Any) -> Any` ([source](../../../../../../src/learnloop/router_objective/miss_cause_report.py), line 32)
+- `_weighted(rows: list[tuple[Mapping[str, Any], float | None]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/miss_cause_report.py), line 39)
 
 ## Who imports or calls it
 

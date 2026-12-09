@@ -1,14 +1,15 @@
-"""RO0 rows 1, 2 and 3 at an ask: the state a question was asked in, computed before the model call.
+"""The router objective's receipts at an ask: the state a question was asked in, computed before the model call.
 
-Row 1 (``question_events.reveal_state_json``): the reveal sum on the item, whether an answer or a worked solution
-has ever been disclosed, the hint level reached, the attempt state. **Ever disclosed** is what the server knows;
-**visible now** is what only the screen knows, so it is client-sent or ``unknown`` and never inferred from the first.
+**Reveal state** (``question_events.reveal_state_json``): the reveal sum on the item, whether an answer or a worked
+solution has ever been disclosed, the hint level reached, the attempt state. **Ever disclosed** is what the server
+knows; **visible now** is what only the screen knows, so it is client-sent or ``unknown`` and never inferred from the
+first.
 
-Row 2: ``hints_used_before``, ``scaffold_level``, ``preceding_tutor_move`` and ``learner_mode``, computed from
+**Help so far**: ``hints_used_before``, ``scaffold_level``, ``preceding_tutor_move`` and ``learner_mode``, computed from
 ``help_assists`` where the server can, and sent by clients where only they know. A client's value stands. One offline
 reader: the probability arms' card reads ``hints_used_before`` (``field.probability_states.STATE_VERSION``).
 
-Row 3 (``question_events.question_opportunity``): what the question was asked from.
+**Opportunity** (``question_events.question_opportunity``): what the question was asked from.
 
 Ids, kinds and numbers only. Never fails the question: what cannot be read stays unwritten, with a warning.
 """
@@ -25,7 +26,7 @@ from learnloop.db.stores import router_objective as store
 logger = logging.getLogger(__name__)
 
 STATE_VERSION = "reveal_state_v1"
-#: The client's and the server's fields of row 2 and row 3: off, none is written (nothing sent them before RO0).
+#: The client's and the server's help-so-far and opportunity fields: with the receipts off, none is written.
 PROCESS_FIELDS: tuple[str, ...] = (
     "hints_used_before", "scaffold_level", "preceding_tutor_move", "learner_mode", "question_opportunity",
 )
@@ -128,7 +129,7 @@ def _opportunity(connection: Any, context: str, practice_item_id: str | None, se
 def fields_at_ask(repository: Any, *, context: str, practice_item_id: str | None, attempt_id: str | None,
                   session_id: str | None, question_context: Mapping[str, Any],
                   workbench_session_id: str | None = None) -> dict[str, Any]:
-    """The columns RO0 adds or fills on one question row, on a fresh read; ``{}`` when it cannot be read."""
+    """The receipt columns added or filled on one question row, on a fresh read; ``{}`` when it cannot be read."""
 
     try:
         with repository.connection() as connection:

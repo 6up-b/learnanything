@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/_package|learnloop]] · Root: [[Module Catalog
 
 ## Why this module exists
 
-`learnloop.hint_window` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: Which attempt a question counts toward: one definition of the hint window's session rule for every reader (RW1c fix rounds 4 and 5).
+`learnloop.hint_window` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: Which attempt a question counts toward: one definition of the hint window's session rule for every reader.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -53,7 +53,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `workbench_bound(source_context: Mapping[str, Any] | str | None) -> bool` ([source](../../../../../src/learnloop/hint_window.py), line 53) — Whether a question's ``source_context`` (parsed, or its stored JSON) names the unfinished workbench it was asked from (Reader CA2's ``attempt_key.workbench_session_id``, written only by the server).
+- `workbench_bound(source_context: Mapping[str, Any] | str | None) -> bool` ([source](../../../../../src/learnloop/hint_window.py), line 53) — Whether a question's ``source_context`` (parsed, or its stored JSON) names the unfinished workbench it was asked from (the Ask panel's ``attempt_key.workbench_session_id``, written only by the server).
 - `counts_in_session(*, context: str | None, question_session_id: str | None, attempt_session_id: str | None, bound: bool=False) -> bool` ([source](../../../../../src/learnloop/hint_window.py), line 69) — Whether a question in the item's window counts for an attempt (or a submit) in ``attempt_session_id``: the attempt is in no session, the question was asked in the same one, its context counts in the item's window whatever the session, or a workbench binds it (``bound``, :func:`w…
 - `session_clause(session_id: str | None, *, item_window_only: bool=False) -> tuple[str, list[Any]]` ([source](../../../../../src/learnloop/hint_window.py), line 81) — :func:`counts_in_session` as SQL over ``question_events``: ``(clause, parameters)``.
 - `following_attempt(asked: datetime, *, context: str | None, question_session_id: str | None, attempts: Sequence[tuple[datetime, str, str | None]], bound: bool=False) -> str | None` ([source](../../../../../src/learnloop/hint_window.py), line 97) — The attempt a question asked at ``asked`` counts toward, or None.

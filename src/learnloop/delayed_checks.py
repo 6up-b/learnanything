@@ -1,10 +1,10 @@
-"""The delayed check's item: the candidate rule, the picker and its receipt, the date (spec_teacher_v1 §13).
+"""The delayed check's item: the candidate rule, the picker and its receipt, the date.
 
 Shared by the teacher's lesson checks (:mod:`learnloop.teacher.delayed`) and data capture's measurement
-checks (:mod:`learnloop.daily_plan.measurement`): one mechanism, DL2's "Check once". Code picks the item
+checks (:mod:`learnloop.daily_plan.measurement`): one mechanism, the "Check once" one. Code picks the item
 and the date, never a model.
 
-**The pick** (data capture A6, mvp-0.44): the candidate whose own predicted success (:func:`predicted_item_success`,
+**The pick** (from mvp-0.44): the candidate whose own predicted success (:func:`predicted_item_success`,
 the one IRT seam) is nearest the middle of adaptive difficulty's band, the house pitch prior. An exact tie is a
 uniform draw whose seed, draw and probability 1/n are on the receipt.
 """
@@ -16,7 +16,7 @@ from collections.abc import Iterable, Sequence
 from typing import Any
 
 
-#: The receipt's shape and the picker's rule (data capture A6).
+#: The receipt's shape and the picker's rule.
 PICK_VERSION = "delayed_pick_v2"
 #: Numerical resolution, never a margin: equal predictions differ by no more than float noise.
 _EXACT_TIE = 1e-12
@@ -62,13 +62,13 @@ def lineage(item: Any) -> set[str]:
 def candidates(vault: Any, repository: Any, learning_object_id: str, *, exclude: Iterable[str],
                withheld: Any, attempted: set[str], revealed: set[str],
                excluded_lineage: set[str] | frozenset[str] = frozenset()) -> list[Any]:
-    """The candidate rule (§13 step 1) for one LO, in id order."""
+    """The candidate rule for one LO, in id order."""
 
     from learnloop.followup_serve.identity import generated_probe_ids
     from learnloop.vault.lifecycle import practice_item_serving_block
 
-    # FG1 §4.2 (teacher TE2): a generated single-use question is never a vault candidate here: a lesson's probe, a
-    # follow-up's, and (teacher TE6) a lesson's generated delayed check, which is its own check's only (its commitment
+    # A generated single-use question is never a vault candidate here: a lesson's probe, a
+    # follow-up's, and a lesson's generated delayed check, which is its own check's only (its commitment
     # names it; teacher.delayed_generated) and is never picked for another check after it is answered or withdrawn.
     excluded = set(exclude) | set(generated_probe_ids(repository))
     out = []
@@ -99,11 +99,11 @@ def check_available(vault: Any, repository: Any, learning_object_id: str, *, wit
 
 
 def reserved_items(vault: Any, repository: Any, *, at: str | None = None) -> frozenset[str]:
-    """Teacher v2 TE8a: every item an unanswered lesson check is committed on, whichever lesson committed it (a final
+    """Every item an unanswered lesson check is committed on, whichever lesson committed it (a final
     receipt's or a partial receipt's, ``db.stores.lessons.pending_delayed_checks``), as of ``at`` (default now). The
     allocation, the forecast's reference, availability and the dry minutes never pick one for another check, so two
     lessons never commit one pending item and one answer never settles two checks. Empty below the open-lessons tag
-    (the candidate rule as before)."""
+    (only the candidate rule applies)."""
 
     from learnloop.algorithm_versions import open_lessons_on
     from learnloop.clock import utc_now_iso

@@ -1,9 +1,9 @@
-"""RO4 §8.9's forecast evaluation: the LLM policy's per-option forecasts, bound to observed outcomes.
+"""The objective report's forecast evaluation: the LLM policy's per-option forecasts, bound to observed outcomes.
 
 The LLM policy (``router_llm_choice_v3``) states, for every option, ``p_cold_1``, ``p_cold_7`` and ``p_cold_30``: the
 probability of a correct, unassisted answer to an unseen question on the option's main topic 1, 7 and 30 days after
-the block, had the learner done that option now. That is RO2's ``lo_cold_success`` event, so the forecasts are
-resolved by RO2's versioned resolver (``adaptive_difficulty.history_resolve.resolve_curves``) under its two
+the block, had the learner done that option now. That is AD's ``lo_cold_success`` event, so the forecasts are
+resolved by AD's versioned history resolver (``adaptive_difficulty.history_resolve.resolve_curves``) under its two
 bindings, scored at the realized lag.
 
 **The binding** (:data:`BINDING_VERSION`), stated so it can change by version: only the **drawn and served** option's
@@ -11,10 +11,11 @@ forecast can meet an outcome (the others describe actions not taken); its block 
 plan presentation the decision served), its topic the option's main LO (its first, as the request names it), and the
 stop offer, a declined LLM answer or a decision that served nothing are censored at birth with their reason. The
 forecasts are read from the immutable trace (``router_objective_traces``), so nothing is written: the binding is
-derived at read time, as RO2's resolution is.
+derived at read time, as the resolver's resolution is.
 
-Natural checks are selected, so every row is conditional on observation (RO2's label), and none of this enters
-``w`` (§8.7: natural checks never do). Reported apart from the action-value and recommendation-value evaluations.
+Natural checks are selected, so every row is conditional on observation (the resolver's label), and none of this
+enters ``w`` (only randomized checks move it). Reported apart from the action-value and recommendation-value
+evaluations.
 """
 
 from __future__ import annotations
@@ -30,7 +31,7 @@ from learnloop.plan_refs import STOP_FOR_TODAY as STOP
 #: v1: the drawn option's forecasts, its block the decision's first served presentation, its topic the main LO.
 BINDING_VERSION = "ro4-policy-forecast-binding-v1"
 FORECASTER = "router_llm_choice_v3"
-#: Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): a drawn lesson offer's forecast is bound, when the learner accepted
+#: A drawn lesson offer's forecast is bound, when the learner accepted
 #: it, to the target's first qualifying cold outcome after the lesson closed; declined, ignored, an alternative
 #: chosen or a lesson that never opened is censored, as a decision that served nothing is. A new binding version.
 OFFER_BINDING_VERSION = "te3b-lesson-offer-forecast-binding-v1"
@@ -89,7 +90,7 @@ def groups(connection: Any) -> tuple[list[dict[str, Any]], dict[str, int]]:
             censored["no_forecast_or_topic"] = censored.get("no_forecast_or_topic", 0) + 1
             continue
         if chosen.startswith(OFFER_PREFIX):
-            # Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): a drawn lesson offer's forecast, under its own binding.
+            # A drawn lesson offer's forecast, under its own binding.
             bound, reason = _offer_anchor(connection, str(row["decision_id"]))
             if bound is None:
                 censored[reason] = censored.get(reason, 0) + 1
@@ -119,7 +120,7 @@ def groups(connection: Any) -> tuple[list[dict[str, Any]], dict[str, int]]:
 
 def resolve(connection: Any, vault: Any, repository: Any, *, now: str,
             resolve_curves: Callable[..., list[dict[str, Any]]]) -> dict[str, Any]:
-    """The bound forecasts resolved by RO2's resolver, and the censored-at-birth counts (pure reads).
+    """The bound forecasts resolved by AD's history resolver, and the censored-at-birth counts (pure reads).
     ``resolve_curves`` is ``adaptive_difficulty.history_resolve.resolve_curves``, handed in by the caller (the CLI):
     this package sits below adaptive difficulty's importers, so importing it here would close a cycle."""
 

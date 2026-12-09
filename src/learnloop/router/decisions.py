@@ -1,4 +1,4 @@
-"""Router R1: decision rows for today's serving paths (spec_action_router_v1 §9).
+"""Decision rows for the legacy Today offer and the learner's picks from it.
 
 Two decisions are logged here, each as one append-only ``router_decisions`` row:
 
@@ -115,7 +115,7 @@ class OfferHeadMismatch(RuntimeError):
         self.slate_id = slate_id
 
 
-#: The decision record of a Today offer published unlogged (the map's S12).
+#: The decision record of a Today offer published unlogged.
 TODAY_OFFER_RECORD = "today_offer"
 HEAD_MISMATCH = "head_mismatch"
 DECISION_NOT_BUILT = "decision_not_built"
@@ -387,7 +387,7 @@ def build_today_offer_decision(
     realized_ids = set(realized_rank)
     capped = [item_id for item_id in trace.greedy_item_ids if item_id not in realized_ids]
     if capped:
-        # mvp-0.21 names the value rule that dropped them; below it, the cap.
+        # From mvp-0.21 the value rule that dropped them is named; below it, the cap.
         exclusions[getattr(trace, "teach_back_exclusion_reason", None) or "teach_back_session_cap"] = capped
     if trace.limit is not None:
         beyond = [
@@ -424,16 +424,16 @@ def build_today_offer_decision(
         "head_served": head_served,
         "session_context": dict(getattr(trace, "session_context", None) or {}),
         "inputs": dict(inputs or {}),
-        # The staged policy does not run on Today's legacy queue (spec §2): no
-        # candidate here has a staged eligibility to log.
+        # The staged policy does not run on Today's legacy queue: no candidate
+        # here has a staged eligibility to log.
         "staged_eligibility": "not_evaluated_on_legacy_queue",
     }
     voi_decisions = list(getattr(trace, "voi_decisions", None) or ())
     if voi_decisions:
-        # mvp-0.21 (voi_stopping): every value-of-information stop/continue
+        # From mvp-0.21 (voi_stopping): every value-of-information stop/continue
         # decision the build made, each with its forecast; absent below it.
         detail["voi_decisions"] = voi_decisions
-    # The decision's inputs (P4 §3.3): candidates with their planner values,
+    # The decision's inputs: candidates with their planner values,
     # exclusions, the draw's design, the session context (budget, energy), the
     # configuration that shaped the build, and the caller's own inputs. Not the
     # build time: the same inputs at another instant hash alike.

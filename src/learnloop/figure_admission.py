@@ -1,4 +1,4 @@
-"""Reader RW5a: the figure switch, and the one gate every figure-derived model request passes.
+"""The figure switch, and the one gate every figure-derived model request passes.
 
 Shared by the figure service (``learnloop.figures``) and the learner-text gap
 worker (``learnloop.diagnosis.text_gaps``), so it lives outside the figure
@@ -22,10 +22,10 @@ package: evidence-side code may use it without importing ``learnloop.figures``
   request with :class:`FiguresChanged`, and every later request of that unit
   too: nothing more is asked. It composes with the gate already installed.
 
-Why a gate and not checks at named call sites (owner scope decision,
-2026-10-21): "no figure-derived call after switch-off" is a property of every
-physical request, and five review rounds kept finding the next unnamed one (a
-retry, the Decider, a cap held in an envelope, a price held in a client).
+Why a gate and not checks at named call sites: "no figure-derived call after
+switch-off" is a property of every physical request, and checks at named
+sites miss the unnamed ones (a retry, the Decider, a cap held in an envelope,
+a price held in a client).
 """
 
 from __future__ import annotations
@@ -45,18 +45,18 @@ def figures_enabled(vault: Any) -> bool:
     return bool(getattr(getattr(config, "figures", None), "enabled", False))
 
 
-#: Reader RW5d P1: at most this many passages ground a figure goal (retrieved,
-#: or a tutor answer's cited ones). keep: prompt size (more passages dilute
-#: the author's context; spec_reader_show_me_figures_v1 §8.3, §15).
+#: At most this many passages ground a figure goal (show me: retrieved, or a
+#: tutor answer's cited ones). keep: prompt size (more passages dilute the
+#: author's context).
 GROUNDING_PASSAGES = 3
 
 
 def figure_home_keys(connection: Any, figure_id: str) -> list[tuple[str, str]] | None:
-    """Reader RW5d (Codex review F3, F4): where a figure built with no passage
+    """Where a figure built with no passage
     lands, as ``(extraction_id, span_id)``: the reading position of every
     request that built or reused it or a version it supersedes, first asked
     first. Empty for a figure with a passage (its anchor is its home) or with
-    no recorded request (RW5a/b rows before migration 224); None when a stored
+    no recorded request (rows before migration 224); None when a stored
     position is unreadable (a caller fails closed).
 
     The one rule the figure service (listing, delivery, predictions) and the
@@ -152,7 +152,7 @@ def explorable_yes(value: Any) -> bool:
     return str(value or "").strip().lower() == "yes"
 
 
-#: RW5b (Codex review F3): the ``judgment_ledger`` task of the Reader tutor's
+#: The ``judgment_ledger`` task of the Reader tutor's
 #: ``explorable`` verdicts, one row per judged block of an answer (left: the
 #: answer's question event; right: the block). The library organizer's verdict
 #: is in its ``library_contribution`` row's rationale.
@@ -187,7 +187,7 @@ def tutor_explorable_yes(repository: Any, question_event_id: str, keys: Any) -> 
             and explorable_yes(row.get("verdict"))}
 
 
-#: Reader RW5d P1 (Codex review F6): the ``judgment_ledger`` task of the
+#: The ``judgment_ledger`` task of the
 #: Reader tutor's figure goal, one row per answer that wrote one (left: the
 #: answer's question event; right: the goal's digest). The press is checked
 #: against this row, not against the stored view's JSON alone.
@@ -233,7 +233,7 @@ def tutor_figure_goal_offered(repository: Any, question_event_id: str, text: Any
 
 
 def rich_tiers_enabled(vault: Any) -> bool:
-    """Reader RW5d P2b: ``figures.rich_tiers_enabled`` under ``figures.enabled``:
+    """``figures.rich_tiers_enabled`` under ``figures.enabled``:
     the rich tiers (a narrated Manim figure; JS behind its build flag). The
     switch only; whether this machine can offer a rich tier is the figure
     package's (:func:`learnloop.figures.rich.tiers_allowed`)."""
@@ -243,22 +243,22 @@ def rich_tiers_enabled(vault: Any) -> bool:
 
 
 def author_learner_state_enabled(vault: Any) -> bool:
-    """Learner data-relax 2: ``figures.author_learner_state`` under
-    ``figures.enabled``: the figure author is sent the learner's state on the
-    passage's topics (``learnloop.figures.learner_state``). Off: the author's
-    payload, prompt and reuse keys are the predecessor's byte for byte."""
+    """``figures.author_learner_state`` under ``figures.enabled``: the figure
+    author is sent the learner's state on the passage's topics
+    (``learnloop.figures.learner_state``). Off: the author's payload, prompt and
+    reuse keys are byte for byte those without the learner's state."""
 
     config = getattr(vault, "config", vault)
     return figures_enabled(config) and bool(getattr(config.figures, "author_learner_state", False))
 
 
 def help_kind_enabled(vault: Any) -> bool:
-    """Reader RW5d P3: ``figures.help_kind_enabled`` under ``figures.enabled``:
+    """``figures.help_kind_enabled`` under ``figures.enabled``:
     figures inside an open attempt (the Ask
     panel's *show me* on practice, feedback and the workbench, the cold take
     step, the chooser's ``explore_figure``, ``figure`` in the help outcomes).
-    Off: none of these, and every hint, fold and outcome is the
-    predecessor's byte for byte."""
+    Off: none of these, and every hint, fold and outcome is byte for byte
+    what it is without figures inside attempts."""
 
     config = getattr(vault, "config", vault)
     return figures_enabled(config) and bool(getattr(config.figures, "help_kind_enabled", False))
@@ -276,7 +276,7 @@ def teacher_visuals_enabled(vault: Any) -> bool:
 
 
 def manim_opt_in(vault: Any) -> str | None:
-    """Reader RW5d P2b: the learner's standing opt-in for Manim figures
+    """The learner's standing opt-in for Manim figures
     (``"standing"``), their "not now" (``"declined"``), or None (not asked)."""
 
     config = getattr(vault, "config", vault)
@@ -317,7 +317,7 @@ HOLD_CODES = ("learner_state", "item_protection", "prefetch_off", "power", "fore
 
 
 class HoldReason(str):
-    """A hold's reason: the prose the unit's error carries, as before, with the code the gate's record keeps (a
+    """A hold's reason: the prose the unit's error carries, with the code the gate's record keeps (a
     record holds codes, never prose). A plain string from a hold still holds, recorded as ``unclassified``."""
 
     code: str
@@ -341,19 +341,19 @@ class FiguresGate:
     vault configured now (``live_vault()``, the sidecar's loaded vault; else
     the vault reloaded from disk), before every request and at :meth:`check`.
 
-    ``hold(vault)`` (learner data-relax 2, Codex review F2), when given, is
+    ``hold(vault)``, when given, is
     asked at the same moments with the same vault: why the unit may send
     nothing more now (a saved input that has become protected), or None.
     A hold sets :attr:`held`.
 
-    ``wait()`` (RW5d P5, Codex re-review F16), when given, runs first at each
+    ``wait()``, when given, runs first at each
     of those moments, before the vault is read: a background unit waits there
     for the learner's foreground work to end, so the configuration it is then
     admitted on is the one read after the wait, never a snapshot taken before
     it (the switch may have turned off meanwhile). Its result is not a
     verdict: ``hold`` decides on the vault read after it.
 
-    ``repository`` (refactor B5), when given, receives one ``figure_admission``
+    ``repository``, when given, receives one ``figure_admission``
     decision record when the gate first refuses, naming :attr:`rule`: a
     refused request is never sent, so it leaves no call row of its own.
     """

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.objective` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: What the router's numeric policy optimizes (spec_router_objective_v1 §3): the terms of one path, their sum, and how a candidate's value is reported.
+`learnloop.router_objective.objective` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: What the router's numeric policy optimizes: the terms of one path, their sum, and how a candidate's value is reported.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,13 +54,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `class Valued` ([source](../../../../../../src/learnloop/router_objective/objective.py), line 110) — One candidate's value (§8.8's terms).
+- `class Valued` ([source](../../../../../../src/learnloop/router_objective/objective.py), line 110) — One candidate's value (the trace's terms).
   - `q(self) -> float` (line 121; public)
 - `class Evaluation` ([source](../../../../../../src/learnloop/router_objective/objective.py), line 126)
   - `by_ref(self) -> dict[str, Valued]` (line 135; public)
   - `v(self) -> float` (line 139; public) — ``V = Σ_a π_tail(a)·Q(a)``: the tail's next action is deterministic, so ``V`` is its row's ``Q``.
 - `paired_standard_error(a: Valued, b: Valued) -> float` ([source](../../../../../../src/learnloop/router_objective/objective.py), line 161) — The standard error of ``Q̄(a) − Q̄(b)`` over the shared draws (common random numbers).
-- `numeric_choice(evaluation: Evaluation, support: Sequence[str]) -> tuple[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/objective.py), line 170) — ``π_Q`` (§8.3): plain argmax of ``Q̄``; candidates within the paired precision of the maximum are broken by support order (staged's pick first).
+- `numeric_choice(evaluation: Evaluation, support: Sequence[str]) -> tuple[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/objective.py), line 170) — ``π_Q``: plain argmax of ``Q̄``; candidates within the paired precision of the maximum are broken by support order (staged's pick first).
 
 ### Module constants
 
@@ -81,7 +81,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `class _Ledger` ([source](../../../../../../src/learnloop/router_objective/objective.py), line 63) — Per draw: the terms of one path (§8.8's per-candidate terms).
+- `class _Ledger` ([source](../../../../../../src/learnloop/router_objective/objective.py), line 63) — Per draw: the terms of one path (the trace's per-candidate terms).
 - `_terms(ledger: _Ledger, model: Any=None) -> dict[str, float]` ([source](../../../../../../src/learnloop/router_objective/objective.py), line 145)
 
 ## Who imports or calls it

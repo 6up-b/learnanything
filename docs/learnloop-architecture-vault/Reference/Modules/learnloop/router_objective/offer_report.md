@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.offer_report` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: Teacher TE3b (spec_teacher_v1 rev 5 §15.1a, "Evaluation" and "What the trace records"): the lesson offers' rows of ``learnloop router objective-report`` and a drawn offer's binding for ``learnloop router trace``.
+`learnloop.router_objective.offer_report` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: The lesson offers' rows of ``learnloop router objective-report`` and a drawn offer's binding for ``learnloop router trace``.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

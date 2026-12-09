@@ -1,5 +1,4 @@
-"""One definition of how text is canonicalised before it is matched or sent
-(RW1c fix round 11).
+"""One definition of how text is canonicalised before it is matched or sent.
 
 Two readers must agree, so they share these functions rather than copies:
 
@@ -12,7 +11,7 @@ Two readers must agree, so they share these functions rather than copies:
   (``tutor.reader_modes.plan_bound_delivery``): Unicode NFKC, then the
   invisible format characters (zero-width spaces and joiners, the byte-order
   mark, soft hyphens: category ``Cf``) removed, then
-  :func:`collapse_whitespace`, repeated to a fixed point (fix round 12). It
+  :func:`collapse_whitespace`, repeated to a fixed point. It
   is idempotent, and every later whitespace collapse leaves it unchanged, so
   no downstream transform of the sent text can raise what the guard scored;
   the guard scores exactly the delivered text, never a transform of it.
@@ -32,7 +31,7 @@ def collapse_whitespace(text: str | None) -> str:
 
 
 #: More passes than any input needs: each pass after the first can only
-#: compose what removing a format character exposed (fix round 12).
+#: compose what removing a format character exposed.
 _MAX_PASSES = 16
 
 
@@ -46,7 +45,7 @@ def canonical(text: str | None) -> str:
     """NFKC, no invisible format characters, whitespace collapsed: a true
     fixed point, ``canonical(canonical(x)) == canonical(x)``.
 
-    One pass is not enough (RW1c fix round 12): removing a format character
+    One pass is not enough: removing a format character
     can expose a new composition ("A", a zero-width space, a combining ring:
     the pass leaves "A" + ring, the next composes "Å"). The pass is repeated
     until nothing changes."""

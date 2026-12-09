@@ -44,7 +44,7 @@ def migrate_vault(
     membership qualifies (:func:`record_member_exam_signals`). The upgrade
     runs under the coordinator's allowance (``db.migrate.upgrade_allowance``)
     for exactly that locked, qualifying step: outside it, ``apply_migrations``
-    refuses to upgrade an existing database however it is reached (F8).
+    refuses to upgrade an existing database however it is reached.
     """
 
     with vault_mutation_lock(
@@ -64,8 +64,8 @@ def migrate_vault(
 def record_member_exam_signals(vault_root: Path, sqlite_path: Path, *, clock: Clock | None = None) -> int:
     """Record as exam material the held-out signals whose role was not
     recorded (migration 204's backfill) on books ``source_sets.yaml`` makes
-    exam material now (``db.stores.held_out_signals``; Codex re-review of exam
-    protection by extraction identity, F3); the number of rows appended.
+    exam material now (``db.stores.held_out_signals``); the number of rows
+    appended.
 
     Such a signal protects only while its book is exam material. The vault
     writer records it before a write ends that membership, but a hand edit of

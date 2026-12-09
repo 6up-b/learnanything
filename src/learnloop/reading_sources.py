@@ -1,9 +1,9 @@
 """The list of Reader sources: every learning opportunity a source row records, and how to read it.
 
 One list, read by adaptive difficulty's sweep (:mod:`learnloop.adaptive_difficulty.reading`) and by data capture's one
-read of exposures (:mod:`learnloop.data_capture.reading_exposures`), through whatever map and view each passes. It lived in
-the former; the scoreboard and the rebuild must reach it and cannot import AD, so it sits here as a leaf (landing ruling
-R7). A row, its time and the LOs its map names: no write, no clock, no model call, no switch.
+read of exposures (:mod:`learnloop.data_capture.reading_exposures`), through whatever map and view each passes. The
+scoreboard and the rebuild must reach it and cannot import AD, so it sits here as a leaf. A row, its time and the LOs
+its map names: no write, no clock, no model call, no switch.
 """
 
 from __future__ import annotations
@@ -86,8 +86,7 @@ def _in_window(stamp: str | None, lower: str | None, upper: str) -> bool:
 def _recorded(connection: Any, kind: str, subkind: str, table: str, source_id: str, *, view: Any) -> bool:
     """An earlier sweep recorded this source row: it is not mapped again (a serve's sweep re-reads its
     overlap window, never re-resolves it). A receipt AD may not read counts as recorded; one of another
-    protection epoch does not: the source is mapped again under the current projection (round 2,
-    class 3b)."""
+    protection epoch does not: the source is mapped again under the current projection."""
 
     return view.lookup(connection, store.READING, "kind = ? AND subkind = ? AND source_table = ? AND source_id = ?",
                        (kind, subkind, table, source_id), stale_as_missing=True)[0] != "missing"
@@ -177,18 +176,18 @@ def _tutor_events(connection: Any, reading_map: ReadingMap, lower: str | None, u
     from learnloop.ingest.locators import parse_block_span
 
     events: list[ListedEvent] = []
-    # The exchange exists once its answer completed (Codex review F4): a
+    # The exchange exists once its answer completed: a
     # pending question answered later is stamped by ``answered_at`` (set once
     # on completion, migration 213), never by when it was asked; a row
     # written already answered has its completion time in ``created_at``.
     # Every answered row not yet recorded is read, whatever the window's
     # lower bound, so a slow completion is never missed. The registry's rule withholds a question
-    # whose complete recorded source context is held out (Codex verify F46), before any mapping.
+    # whose complete recorded source context is held out, before any mapping.
     for row in view.rows(connection, "question_events", "context IN ('reader', 'library') AND "
                          "answer_status = 'answered'"):
         row_id, note_id, item_id, facets_json = row["id"], row.get("note_id"), row.get("practice_item_id"), \
             row.get("facets_json")
-        # The subkind is the answer mode stored at the ask (§5.11; fix round 4, V5), never the context.
+        # The subkind is the answer mode stored at the ask, never the context.
         answer_mode = row.get("answer_mode")
         available_at = row.get("answered_at") or row.get("created_at")
         if view.lookup(connection, store.READING, "kind = 'reader_tutor_exchange' AND source_table = "
@@ -204,7 +203,7 @@ def _tutor_events(connection: Any, reading_map: ReadingMap, lower: str | None, u
                 continue
             los = reading_map.los_for_span(parsed[0], parsed[1])
         elif note_id:
-            # A question on a withheld note is rejected before any fallback to its item (F43).
+            # A question on a withheld note is rejected before any fallback to its item.
             if _note_withheld(connection, reading_map, view, str(note_id)):
                 continue
             los = reading_map.los_for_note(str(note_id))

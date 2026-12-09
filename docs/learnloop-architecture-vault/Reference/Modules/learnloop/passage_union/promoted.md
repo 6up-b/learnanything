@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/passage_union/_package|learnloop.passage_union
 
 ## Why this module exists
 
-`learnloop.passage_union.promoted` exists within [[Reference/Modules/learnloop/passage_union/_package|learnloop.passage_union]] to own the behavior summarized by its module contract: ``passage.promoted`` (spec §9.1, §0 item 7): up to four rows at the top of the split menu, from what LearnLoop knows about the object the menu was opened on, each with its glyph, its label, its reason and an action.
+`learnloop.passage_union.promoted` exists within [[Reference/Modules/learnloop/passage_union/_package|learnloop.passage_union]] to own the behavior summarized by its module contract: ``passage.promoted``: up to four rows at the top of the split menu, from what LearnLoop knows about the object the menu was opened on, each with its glyph, its label, its reason and an action.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -60,7 +60,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `row_id(key: str, kind: str, target: Any) -> str` ([source](../../../../../../src/learnloop/passage_union/promoted.py), line 72)
 - `cheap_rows(key: str, places: Sequence[tuple[str, str, Mapping[str, Any]]], elsewhere: Sequence[Any]=()) -> list[Row]` ([source](../../../../../../src/learnloop/passage_union/promoted.py), line 81) — The rows the union read of the object's passages gives (``places``: each passage's reading, span and union entry), and another passage the cue judge tied to the same problem (``elsewhere``: passage-link findings).
 - `finding_rows(key: str, findings: Iterable[Any]) -> list[Row]` ([source](../../../../../../src/learnloop/passage_union/promoted.py), line 143) — The judged rows: correspondents and search findings.
-- `rank(rows: Iterable[Row], *, dismissed: Iterable[str]=(), cap: int=CAP) -> list[Row]` ([source](../../../../../../src/learnloop/passage_union/promoted.py), line 159) — Option A (an orchestrator default the owner may override): the learner's history most recent first; then the rest by their own judge's rank, checked before unchecked; one of each kind before a second; ties by row id; dismissed or "not this" rows left out; at most ``cap``.
+- `rank(rows: Iterable[Row], *, dismissed: Iterable[str]=(), cap: int=CAP) -> list[Row]` ([source](../../../../../../src/learnloop/passage_union/promoted.py), line 159) — The default order (module docstring): the learner's history most recent first; then the rest by their own judge's rank, checked before unchecked; one of each kind before a second; ties by row id; dismissed or "not this" rows left out; at most ``cap``.
 - `dismissed_rows(labels: Iterable[Mapping[str, Any]]) -> set[str]` ([source](../../../../../../src/learnloop/passage_union/promoted.py), line 179)
 
 ### Module constants

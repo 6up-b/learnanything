@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router/_package|learnloop.router]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.router.card` exists within [[Reference/Modules/learnloop/router/_package|learnloop.router]] to own the behavior summarized by its module contract: Router R2a: ``LearnerStateCardV1``, the learner as one router decision sees it.
+`learnloop.router.card` exists within [[Reference/Modules/learnloop/router/_package|learnloop.router]] to own the behavior summarized by its module contract: ``LearnerStateCardV1``, the learner as one router decision sees it.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,44 +47,44 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py) |
-| Source lines | 700 |
+| Source lines | 696 |
 | Owning package | [[Reference/Modules/learnloop/router/_package|learnloop.router]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `canonical_json(value: Any) -> str` ([source](../../../../../../src/learnloop/router/card.py), line 74)
-- `estimate_tokens(value: Any) -> int` ([source](../../../../../../src/learnloop/router/card.py), line 78) — UTF-8 bytes / 4, rounded up (the Slice 1 estimator the V3 renderer uses).
-- `excerpt(text: Any, limit: int) -> str` ([source](../../../../../../src/learnloop/router/card.py), line 85)
-- `class CardInputs` ([source](../../../../../../src/learnloop/router/card.py), line 91) — Everything the card renders, gathered and filtered by the caller.
-- `class LearnerStateCard` ([source](../../../../../../src/learnloop/router/card.py), line 127)
-  - `payload(self) -> dict[str, Any]` (line 138; public) — What the decision stores (``router_decision_payloads``, kind card: its JSON and text; the inventory rides to the call's packet manifest and is not stored with the card).
-- `render_text(card: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/router/card.py), line 205) — The card's text sections (deterministic from the typed card).
-- `build_card(inputs: CardInputs, *, token_budget: int=DEFAULT_TOKEN_BUDGET) -> LearnerStateCard` ([source](../../../../../../src/learnloop/router/card.py), line 566) — The card for one decision, within ``token_budget`` (deterministic).
+- `canonical_json(value: Any) -> str` ([source](../../../../../../src/learnloop/router/card.py), line 73)
+- `estimate_tokens(value: Any) -> int` ([source](../../../../../../src/learnloop/router/card.py), line 77) — UTF-8 bytes / 4, rounded up (the same estimate the grading and diagnosis prompts use).
+- `excerpt(text: Any, limit: int) -> str` ([source](../../../../../../src/learnloop/router/card.py), line 84)
+- `class CardInputs` ([source](../../../../../../src/learnloop/router/card.py), line 90) — Everything the card renders, gathered and filtered by the caller.
+- `class LearnerStateCard` ([source](../../../../../../src/learnloop/router/card.py), line 125)
+  - `payload(self) -> dict[str, Any]` (line 136; public) — What the decision stores (``router_decision_payloads``, kind card: its JSON and text; the inventory rides to the call's packet manifest and is not stored with the card).
+- `render_text(card: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/router/card.py), line 203) — The card's text sections (deterministic from the typed card).
+- `build_card(inputs: CardInputs, *, token_budget: int=DEFAULT_TOKEN_BUDGET) -> LearnerStateCard` ([source](../../../../../../src/learnloop/router/card.py), line 563) — The card for one decision, within ``token_budget`` (deterministic).
 
 ### Module constants
 
-- `CARD_VERSION` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 56)
-- `PREDECESSOR_CARD_VERSION` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 58)
-- `DEFAULT_TOKEN_BUDGET` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 60)
-- `EXCERPT_LIMIT` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 61)
-- `STEM_LIMIT` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 62)
-- `STATEMENT_LIMIT` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 63)
-- `TYPED_SECTIONS` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 68)
-- `CARD_V3` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 329)
-- `SUGGESTION_SECTION` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 335)
-- `_SUGGESTION_WORDS` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 336)
-- `AD_CARD_VERSION` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 419)
-- `SUGGESTION_CARD_SUFFIX` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 424)
-- `SUGGESTION_RELEASE_CARD_SUFFIX` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 428)
-- `MARKS_SECTION` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 434)
-- `MARKS_CARD_SUFFIX` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 435)
-- `_MARKS_HEADING` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 436)
-- `_METADATA_TRUNCATION_KEYS` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 470)
-- `READER_SECTION` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 479)
-- `_READER_LISTS` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 480)
-- `_READER_OLDEST_FIRST` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 484)
+- `CARD_VERSION` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 55)
+- `PREDECESSOR_CARD_VERSION` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 57)
+- `DEFAULT_TOKEN_BUDGET` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 59)
+- `EXCERPT_LIMIT` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 60)
+- `STEM_LIMIT` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 61)
+- `STATEMENT_LIMIT` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 62)
+- `TYPED_SECTIONS` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 67)
+- `CARD_V3` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 327)
+- `SUGGESTION_SECTION` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 333)
+- `_SUGGESTION_WORDS` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 334)
+- `AD_CARD_VERSION` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 416)
+- `SUGGESTION_CARD_SUFFIX` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 421)
+- `SUGGESTION_RELEASE_CARD_SUFFIX` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 425)
+- `MARKS_SECTION` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 431)
+- `MARKS_CARD_SUFFIX` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 432)
+- `_MARKS_HEADING` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 433)
+- `_METADATA_TRUNCATION_KEYS` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 467)
+- `READER_SECTION` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 476)
+- `_READER_LISTS` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 477)
+- `_READER_OLDEST_FIRST` ([src/learnloop/router/card.py](../../../../../../src/learnloop/router/card.py), line 481)
 
 ### Explicit exports
 
@@ -111,18 +111,18 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_successful(entry: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/router/card.py), line 147)
-- `_work_line(entry: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/router/card.py), line 151)
-- `_lo_line(lo_id: str, row: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/router/card.py), line 175)
-- `_goal_dates(card: Mapping[str, Any], candidate: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/router/card.py), line 307) — RO4 card v3: a candidate's goal dates and the days to each (from the typed card's ``intent``).
-- `_suggestion_lines(entries: Sequence[Mapping[str, Any]]) -> list[str]` ([source](../../../../../../src/learnloop/router/card.py), line 345)
-- `_topics(ids: Any, card: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/router/card.py), line 355)
-- `_reader_lines(reader: Mapping[str, Any], card: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/router/card.py), line 360) — Reader workbench RW6b part 2 (spec §9.2; router R2): the "Reader activity" section, typed facts in plain words.
-- `_marks_lines(entries: Sequence[Mapping[str, Any]]) -> list[str]` ([source](../../../../../../src/learnloop/router/card.py), line 439)
-- `_card_version(inputs: CardInputs, evidence_sections: Mapping[str, Any] | None=None) -> str` ([source](../../../../../../src/learnloop/router/card.py), line 449)
-- `_drop_reader_entry(reader: dict[str, Any]) -> bool` ([source](../../../../../../src/learnloop/router/card.py), line 488) — Remove one entry of the reader section, deterministically, counting it in the section's ``omitted`` (Codex re-review F9): the model-written narrative first, then one entry of the longest list (ties: the later list), its oldest end.
-- `_assemble(inputs: CardInputs, work: list[dict[str, Any]], truncation: Mapping[str, Any], confidence: Mapping[str, Sequence[Mapping[str, Any]]] | None=None, confidence_dropped: int=0, *, limit: bool=True, notice: bool=True, evidence_sections: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router/card.py), line 515)
-- `_drop_oldest_event(confidence: dict[str, list[dict[str, Any]]]) -> bool` ([source](../../../../../../src/learnloop/router/card.py), line 554) — Remove the oldest 7-day confidence event of any topic (each list is newest first); False when none is left.
+- `_successful(entry: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/router/card.py), line 145)
+- `_work_line(entry: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/router/card.py), line 149)
+- `_lo_line(lo_id: str, row: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/router/card.py), line 173)
+- `_goal_dates(card: Mapping[str, Any], candidate: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/router/card.py), line 305) — Card v3: a candidate's goal dates and the days to each (from the typed card's ``intent``).
+- `_suggestion_lines(entries: Sequence[Mapping[str, Any]]) -> list[str]` ([source](../../../../../../src/learnloop/router/card.py), line 343)
+- `_topics(ids: Any, card: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/router/card.py), line 353)
+- `_reader_lines(reader: Mapping[str, Any], card: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/router/card.py), line 358) — The "Reader activity" section, typed facts in plain words.
+- `_marks_lines(entries: Sequence[Mapping[str, Any]]) -> list[str]` ([source](../../../../../../src/learnloop/router/card.py), line 436)
+- `_card_version(inputs: CardInputs, evidence_sections: Mapping[str, Any] | None=None) -> str` ([source](../../../../../../src/learnloop/router/card.py), line 446)
+- `_drop_reader_entry(reader: dict[str, Any]) -> bool` ([source](../../../../../../src/learnloop/router/card.py), line 485) — Remove one entry of the reader section, deterministically, counting it in the section's ``omitted``: the model-written narrative first, then one entry of the longest list (ties: the later list), its oldest end.
+- `_assemble(inputs: CardInputs, work: list[dict[str, Any]], truncation: Mapping[str, Any], confidence: Mapping[str, Sequence[Mapping[str, Any]]] | None=None, confidence_dropped: int=0, *, limit: bool=True, notice: bool=True, evidence_sections: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router/card.py), line 512)
+- `_drop_oldest_event(confidence: dict[str, list[dict[str, Any]]]) -> bool` ([source](../../../../../../src/learnloop/router/card.py), line 551) — Remove the oldest 7-day confidence event of any topic (each list is newest first); False when none is left.
 
 ## Who imports or calls it
 

@@ -1,11 +1,11 @@
-"""Teacher TE3b (spec_teacher_v1 rev 5 §15.1a, "Evaluation" and "What the trace records"): the lesson offers' rows of
-``learnloop router objective-report`` and a drawn offer's binding for ``learnloop router trace``. Read-only reads over
+"""The lesson offers' rows of ``learnloop router objective-report`` and a drawn offer's binding for
+``learnloop router trace``. Read-only reads over
 existing ids (the traces, the router's decisions, the learner's responses, the lessons and their receipts and the
 attempts); nothing here gates anything, and no count does.
 
 The report: offers in the support and drawn, their ``μ`` and ``P(accept)``, the responses, the lessons they opened, and
 the lesson curve's posterior as the latest trace read it. The binding: decision → response → lesson → receipt →
-delayed checks and their outcomes (RO0 row 12's kind of read).
+delayed checks and their outcomes (a read over existing ids, like the trajectory links).
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ def binding(connection: Any, decision_id: str) -> dict[str, Any] | None:
         "SELECT response, candidate_ref, lesson_id, responded_at FROM router_suggestion_responses WHERE decision_id = ? "
         "AND response IN ('accepted', 'chose_alternative', 'declined', 'ignored')", (decision_id,)).fetchone()
     if response is None:
-        # IH2: taken back by the plan: a newer decision replaced it, or a withdrawal. Never the learner's answer.
+        # Taken back by the plan: a newer decision replaced it, or a withdrawal. Never the learner's answer.
         taken_back = connection.execute(
             "SELECT detail_json, responded_at FROM router_suggestion_responses WHERE decision_id = ? AND response = 'expired'",
             (decision_id,)).fetchone()

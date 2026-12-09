@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/passage_union/_package|learnloop.passage_union
 
 ## Why this module exists
 
-`learnloop.passage_union.content` exists within [[Reference/Modules/learnloop/passage_union/_package|learnloop.passage_union]] to own the behavior summarized by its module contract: ``passage.content`` (spec §9.2 "a piece of another source", review finding 12): a range of one reading as the source has it, so a ``source_piece`` holds the source's words and never a search row's label.
+`learnloop.passage_union.content` exists within [[Reference/Modules/learnloop/passage_union/_package|learnloop.passage_union]] to own the behavior summarized by its module contract: ``passage.content``: a range of one reading as the source has it (a piece of another source), so a ``source_piece`` holds the source's words and never a search row's label.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

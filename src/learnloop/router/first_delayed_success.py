@@ -1,4 +1,4 @@
-"""A3: the honest time metric: calendar time and recorded minutes to a first delayed success.
+"""The honest time metric: calendar time and recorded minutes to a first delayed success.
 
 **A first-delayed-success proxy, not goal attainment.** From a learning object's enrollment to the first
 presentation the shared definition (:mod:`learnloop.delayed_completion`) calls a completed delayed attempt at
@@ -14,7 +14,8 @@ answer, a Reader visit's open to its close, and a reading block's start to its e
 already holds it, so one reading is counted once). Unrecorded time is not zero: a
 trajectory carries its coverage, and an unfinished trajectory stays on the report (right-censored at ``as_of``).
 A Reader visit is attributed to an LO only when a reading receipt or an exposure on that LO falls inside it
-(split evenly when several do); the rest is reported ``unattributed``. Lessons' durations join with TE3.
+(split evenly when several do); the rest is reported ``unattributed``. Lessons' durations are not joined (the
+report's note says so).
 
 Read-only; no model call. The router leaf: it imports no scheduler or substrate code.
 """
@@ -285,7 +286,7 @@ def _attribute_visits(visits: Sequence[Mapping[str, Any]], marks: Sequence[tuple
 
 
 def _plan_reading(connection: sqlite3.Connection, decisions: Sequence[Mapping[str, Any]]) -> dict[str, list[dict[str, Any]]]:
-    """A reading block's start-to-end, on its frozen objective's LO (plan timing, mvp-0.44 on)."""
+    """A reading block's start-to-end, on its frozen objective's LO (plan timing, recorded from mvp-0.44)."""
 
     if not decisions or not _table_present(connection, "attention_block_events"):
         return {}
@@ -320,7 +321,7 @@ def _merged(spans: Sequence[tuple[str, str]]) -> list[tuple[float, float]]:
 
 def _blocks_outside_visits(blocks: Sequence[Mapping[str, Any]], visits: Sequence[Mapping[str, Any]]) -> float:
     """Seconds of the blocks' union no visit of the same LO holds: a reading block runs inside a Reader
-    visit and both record its interval (Codex review F5), so the visit counts it and the block only the rest."""
+    visit and both record its interval, so the visit counts it and the block only the rest."""
 
     held = _merged([(visit["opened_at"], visit["at"]) for visit in visits])
     total = 0.0

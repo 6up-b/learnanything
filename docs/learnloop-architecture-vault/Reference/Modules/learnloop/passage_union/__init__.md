@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/passage_union/_package|learnloop.passage_union
 
 ## Why this module exists
 
-`learnloop.passage_union` exists within [[Reference/Modules/learnloop/passage_union/_package|learnloop.passage_union]] to own the behavior summarized by its module contract: Reader workbench v2 (spec §3.2, §7.6): the per-span union read.
+`learnloop.passage_union` exists within [[Reference/Modules/learnloop/passage_union/_package|learnloop.passage_union]] to own the behavior summarized by its module contract: The Reader workbench's per-span union read.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

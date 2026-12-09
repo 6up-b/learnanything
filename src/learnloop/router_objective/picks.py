@@ -1,6 +1,6 @@
-"""RO5 §9 item 6 (owner decision, Nov 4): testing misconception picks.
+"""Testing misconception picks: a small randomized share left open.
 
-A pick that today resolves its factor (a concrete candidate the trace does not contradict) keeps doing so by
+A pick that resolves its factor (a concrete candidate the trace does not contradict) keeps doing so by
 default. A small seeded share (``pick_open_share``, 0.1, a declared price for information) stays open instead: the
 report is recorded and passed on as the learner's attributed opinion, no provisional belief opens, and the factor
 stays open. The assignment is drawn from the factor's own seed (never the clock or the session), inserted in the
@@ -11,7 +11,8 @@ same arm.
 probes is **conditional on being probed** (open factors are probe targets only under further restrictions, and the
 VOI gate may decline), and agreement against delayed performance is reported for all picks, **labelled
 self-selected**. :func:`section` (``learnloop data-capture report``) records assignment, eligibility, gate reasons,
-administration, completion and intervening instruction separately. FG1c's marks stay separate (their own section).
+administration, completion and intervening instruction separately. The learner's marks on possible causes stay
+separate (their own section).
 
 A leaf over the vault's tables and the router's uniform.
 """

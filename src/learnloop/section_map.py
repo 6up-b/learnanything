@@ -1,10 +1,9 @@
 """Which learning objects a section or span holds: the Reader's mapping, as a dependency-light leaf.
 
 The guide plan, the Reader and data capture's one read of exposures all ask this
-(:mod:`learnloop.data_capture.reading_exposures`). It lived in ``reader.reader_guidance`` and
-``reader.reader_progression``, which still export these names; the scoreboard and the rebuild must reach it and
-cannot import the Reader, so it sits here (landing ruling R7). Vault models, the alias authority and the repository's
-reads only.
+(:mod:`learnloop.data_capture.reading_exposures`). ``reader.reader_guidance`` and ``reader.reader_progression``
+re-export these names; the scoreboard and the rebuild must reach it and cannot import the Reader, so it sits here.
+Vault models, the alias authority and the repository's reads only.
 """
 
 from __future__ import annotations
@@ -212,7 +211,7 @@ def range_span_ids(ir: Any, *, from_span_id: str | None = None, to_span_id: str 
             spans.append(block.span_id)
     return spans
 
-# The mapping comes in two forms (RO2 landing ruling R6). The ``*_in_ir`` functions take the
+# The mapping comes in two forms. The ``*_in_ir`` functions take the
 # extraction's document IR from their caller: adaptive difficulty passes the one its material view
 # hands out (``MaterialView.document_ir``, the reading chokepoint, after the withheld rule), because
 # a raw ``source_document_*`` read inside AD's operation is refused by AD's guard and rolls back
@@ -366,8 +365,8 @@ def learning_objects_by_section(
 
     The same answer as :func:`learning_objects_for_section` for each section
     (each section's refs resolve against that section's own blocks), with the
-    IR, the artifact and the alias translator loaded once. RW6a's "Since last
-    time" reads it for the LOs a source teaches. Sections with no linked LO
+    IR, the artifact and the alias translator loaded once. The session recap's
+    "Since last time" reads it for the LOs a source teaches. Sections with no linked LO
     are left out.
     """
 

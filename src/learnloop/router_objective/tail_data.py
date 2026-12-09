@@ -1,42 +1,42 @@
-"""RO6 (spec_router_objective_v1 §10): the learned tail's data, read as of a moment. Reads only.
+"""The learned tail's data, read as of a moment. Reads only.
 
 **What a decision was** (:func:`logged`). Every ``plan_block`` trace known at the moment (THE availability predicate,
-``learnloop.db.attempt_availability.known_at``, over the trace row and over RO0's receipt row: a row received later never
-enters a feature) becomes a :class:`Logged`: its generator version, its support, the logger's exact served
-distribution (the mix's ``μ`` under the stop coin, §9.1), the tail's ``Q̄`` per candidate, and each candidate's
-features (:mod:`learnloop.router_objective.learned_tail`). At RO6's tag the features are the ones the decision froze
-in its trace (the same function over the same numbers at serve time); for an earlier trace they are rebuilt from the
-trace's frozen belief numbers and RO0's decision-time snapshot (§4 row 9: its pending reports and the candidates'
+``learnloop.db.attempt_availability.known_at``, over the trace row and over the decision's receipt row: a row received
+later never enters a feature) becomes a :class:`Logged`: its generator version, its support, the logger's exact served
+distribution (the mix's ``μ`` under the stop coin), the tail's ``Q̄`` per candidate, and each candidate's features
+(:mod:`learnloop.router_objective.learned_tail`). From the learned tail's tag the features are the ones the decision
+froze in its trace (the same function over the same numbers at serve time); for an earlier trace they are rebuilt from
+the trace's frozen belief numbers and the decision-time snapshot in its receipt (its pending reports and the candidates'
 mastery), the same function again.
 
 **Generator versions** (:func:`generator`): the objective's, tail's and terminal's versions, the horizon, the LLM
 policy's schema, the mix's seeds and floor, the algorithm version, and the hash of the objective's definition (its
-goals' ids, dates, weights and use weights, and the horizon: :func:`objective_definition`, landing ruling R2). A
+goals' ids, dates, weights and use weights, and the horizon: :func:`objective_definition`). A
 change is a change point: a transition whose two ends are under different versions is censored ``change_point``
 (``objective_changed`` when the objective's definition changed), so a version's evaluation reads only its own
 transitions and refitting on a later version cannot move it.
 
-**Trajectories** (:func:`transitions`): §4 row 12's links (``router_objective.trajectory``: the ledger's next
+**Trajectories** (:func:`transitions`): the trajectory links (``router_objective.trajectory``: the ledger's next
 decision, with censoring) walked from each logged decision to the next logged one. The reward of ``(t_i, t_{i+1}]``
-is this objective's ``R`` (§3.2), never ``S``: minus the attention cost the objective charges over the interval
+is this objective's ``R``, never ``S``: minus the attention cost the objective charges over the interval
 (``scores.window_cost``, the objective's own clock), plus every completed randomized check administered in it at
 ``c_L·Y/r`` (``r`` the day's exact assignment probability times the running completion rate as it stood at the
 interval's end: unbiased for the undated uses' ``Σ c_L·P``), plus every dated use whose moment falls in it (its
-``due_at``, so an exam later the same day counts: Codex review F2) at ``ω·Y`` from the result imported for its date
+``due_at``, so an exam later the same day counts) at ``ω·Y`` from the result imported for its date
 by the moment (availability, ``attempt_time_sql``). Censored, by reason: ``no_later_decision``, ``change_point``,
 ``value_missing`` (a policy's ``Q̄`` was not computed), ``past_cutoff`` (the next decision lies past the decision's
 cutoff ``C``), ``reward_open`` (a check in the interval still open), ``no_result`` (a dated use with no result yet),
-``cutoff_unmatched``. The next state is valued at the decision's own cutoff (§3.2: one ``C`` per decision; Codex
-re-review F3): with the same cutoff, the next decision's ``Q̄``; otherwise the next decision valued its candidates a
+``cutoff_unmatched``. The next state is valued at the decision's own cutoff (one ``C`` per decision): with the same
+cutoff, the next decision's ``Q̄``; otherwise the next decision valued its candidates a
 second time with every rollout run at ``C`` (``residual.previous.q``, :func:`learnloop.router_objective.tail_serve.
 previous_cutoff`), so ``V(x′; C) = Σ_a′ π(a′|x′)·Q_tail(x′, a′; C)``, and the next state's features are taken at
 ``C``'s span (``residual.previous.features``). A next decision that did not value this one's cutoff is
 ``cutoff_unmatched``, never trimmed or moved back by an average terminal rate.
 
-**Feature versions** (Codex re-review F7): a trace's frozen features are read only at this build's features
-version and width; another build's are rebuilt with this build's function from the trace's frozen belief numbers
-and RO0's receipt, and the version a decision's residual served with is part of its generator version, so a fit
-never mixes two versions' vectors or two loggers.
+**Feature versions**: a trace's frozen features are read only at this build's features version and width; another
+build's are rebuilt with this build's function from the trace's frozen belief numbers and the decision's receipt, and
+the version a decision's residual served with is part of its generator version, so a fit never mixes two versions'
+vectors or two loggers.
 
 A leaf over the vault's tables and the router objective's modules.
 """
@@ -94,11 +94,10 @@ def generator_payload(*, algorithm_version: str, objective: Any, tail: Any, term
                       features: str | None = None, objective_definition: str | None = None,
                       switches: Mapping[str, bool] | None = None) -> dict[str, Any]:
     """``features``: the features version the logger served with (None: this build's, :data:`LT.FEATURES_VERSION`).
-    ``objective_definition``: the hash of the objective the decision valued (:func:`objective_hash`; RO6's landing
-    ruling R2), so a change of objective is a change point. ``switches`` (the follow-up batch's landing ruling R8;
-    ``router_objective_switches.followup_generator_switches``): the batch's serving switches that change the
-    logger's values, each as it served, so flipping one is a change point; None (below the batch's tag) leaves the
-    payload as RO6's."""
+    ``objective_definition``: the hash of the objective the decision valued (:func:`objective_hash`), so a change of
+    objective is a change point. ``switches`` (``router_objective_switches.followup_generator_switches``): the
+    mvp-0.50 serving switches that change the logger's values, each as it served, so flipping one is a change point;
+    None (below that tag) leaves the payload without them."""
 
     payload = {"algorithm": str(algorithm_version), "objective": objective, "tail": tail, "terminal": terminal,
                "horizon_days": float(horizon_days) if horizon_days is not None else None,
@@ -113,29 +112,28 @@ def generator_payload(*, algorithm_version: str, objective: Any, tail: Any, term
 OBJECTIVE_DEFINITION_VERSION = "ro6_objective_definition_v2"
 
 
-#: The follow-up batch, item 5 (RO6's landing open item 2, on its ruling R11): the retention scope by its density.
+#: The objective's definition with the retention scope read by its density (``scope_extension``).
 OBJECTIVE_DEFINITION_EXTENSION_VERSION = "ro6_objective_definition_v3_scope_extension"
 
 
 def objective_definition(goals: Mapping[str, Any] | None, horizon_days: Any,
                          population: Mapping[str, Any] | None = None, *,
                          scope_extension: bool = False) -> dict[str, Any]:
-    """RO6's landing rulings R2 and R11: what defines the objective a decision valued, as its trace froze it: the
-    horizon; per active goal (``inputs_sources.goals``), its id, its date (``due_at``), its weights (the dated weight
-    and the undated density) and its use weights (per LO), and its scope's LOs; and §8.7's population with each
-    topic's effective undated density (``population``: the goals' scopes and the retention commitments, so the frozen
-    retention scope and the densities outside goals; the trace's ``evaluation.uses.topics``, the serve's
-    ``sources["population"]``, densities above zero). What moves with time alone (days to the date) or names where a
-    weight came from (its source, its contract version) is not part of it. Rounded as the trace rounds, so the serve's
-    hash and the trace's are one.
+    """What defines the objective a decision valued, as its trace froze it: the horizon; per active goal
+    (``inputs_sources.goals``), its id, its date (``due_at``), its weights (the dated weight and the undated density)
+    and its use weights (per LO), and its scope's LOs; and the evaluation's population with each topic's effective
+    undated density (``population``: the goals' scopes and the retention commitments, so the frozen retention scope and
+    the densities outside goals; the trace's ``evaluation.uses.topics``, the serve's ``sources["population"]``,
+    densities above zero). What moves with time alone (days to the date) or names where a weight came from (its source,
+    its contract version) is not part of it. Rounded as the trace rounds, so the serve's hash and the trace's are one.
 
-    ``scope_extension`` (the follow-up batch's item 5, at its tag with ``[router_objective] scope_extension``): §3.3's
-    undated uses run "from enrollment on", so a topic entering the retention scope is a change of **state** (its
+    ``scope_extension`` (from mvp-0.50 with ``[router_objective] scope_extension``): the objective's undated uses
+    run "from enrollment on", so a topic entering the retention scope is a change of **state** (its
     enrollment, which the transition itself caused: the learner practised it), not of the objective, when it enters
     at the density every retention topic already has. The population is then read as the goals' topics with their
     densities (which the goals define) and the retention topics (those in no goal's scope) by their **densities
     alone**, the set of values: a new retention topic at the scope's density leaves the hash as it was, while a
-    density that changes (Codex's 0.1 -> 0.9, a config default moved), a goal, a weight, a date or the horizon
+    density that changes (0.1 -> 0.9, a config default moved), a goal, a weight, a date or the horizon
     changes it. The earlier decision's value never depended on the topic (it never valued it, or valued it at that
     density as a candidate), so its backup is unchanged (``tests/test_rofu_scope.py``)."""
 
@@ -169,8 +167,8 @@ def objective_hash(goals: Mapping[str, Any] | None, horizon_days: Any,
 
 
 def scope_extension_on(config: Any) -> bool:
-    """The follow-up batch's item 5: the objective's definition reads the retention scope by its density (its tag and
-    ``[router_objective] scope_extension``); off, or below the tag, RO6's definition exactly."""
+    """The objective's definition reads the retention scope by its density (from mvp-0.50, with
+    ``[router_objective] scope_extension``); off, or below the tag, the definition without it, exactly."""
 
     if config is None:
         return False
@@ -191,8 +189,8 @@ def trace_objective_hash(trace: Mapping[str, Any], *, scope_extension: bool = Fa
 
 
 def features_version(config: Any) -> str:
-    """The features version this build serves and fits with: teacher TE3b's (the ``lesson`` indicator) at its tag
-    with its switch on, else RO6's (``router_objective_switches.lesson_offers_on``)."""
+    """The features version this build serves and fits with: the one with the ``lesson`` indicator where lesson
+    offers are on at their tag, else the learned tail's first (``router_objective_switches.lesson_offers_on``)."""
 
     from learnloop.router_objective_switches import lesson_offers_on
 
@@ -200,10 +198,10 @@ def features_version(config: Any) -> str:
 
 
 def served_features_version(trace: Mapping[str, Any], active: str = LT.FEATURES_VERSION) -> str:
-    """The features version a decision's residual served with (Codex re-review F7): its record's, else its fit's
-    (an earlier RO6 build's trace), else ``unversioned``; a decision with no applied residual never read features,
-    so this build's version (``active``, :func:`features_version`) stands for it (its features are rebuilt with
-    this build's function)."""
+    """The features version a decision's residual served with: its record's, else its fit's (a trace from an earlier
+    build of the learned tail), else ``unversioned``; a decision with no applied residual never read features, so this
+    build's version (``active``, :func:`features_version`) stands for it (its features are rebuilt with this build's
+    function)."""
 
     residual = trace.get("residual")
     if not isinstance(residual, Mapping) or residual.get("status") != "applied":
@@ -220,7 +218,7 @@ def generator_key(payload: Mapping[str, Any]) -> str:
 def generator(trace: Mapping[str, Any], algorithm_version: str, *, scope_extension: bool = False,
               active: str = LT.FEATURES_VERSION) -> str:
     """A logged decision's generator version (module docstring). ``scope_extension``: the objective's definition
-    read with the follow-up batch's item 5 (:func:`objective_definition`). ``active``: this build's features
+    read with the retention scope by its density (:func:`objective_definition`). ``active``: this build's features
     version (:func:`features_version`), standing for a decision that served no residual."""
 
     versions = trace.get("versions") or {}
@@ -266,7 +264,7 @@ class Logged:
     effective: Mapping[str, float]
     epsilon: float
     row: Mapping[str, Any] = field(default_factory=dict)
-    #: §3.2 for the backup (Codex re-review F3): the earlier decision this one's candidates were also valued for at
+    #: For the backup: the earlier decision this one's candidates were also valued for at
     #: its cutoff (``residual.previous``: its id and ``C_prev − t`` in days), each candidate's ``Q_tail(x, a; C_prev)``
     #: from the evaluation run at that cutoff and its features at that cutoff's span (None unless every candidate of
     #: the support has both)
@@ -274,18 +272,18 @@ class Logged:
     previous_cutoff_days: float | None = None
     q_at_previous: Mapping[str, float] | None = None
     phi_at_previous: Mapping[str, tuple[float, ...]] | None = None
-    #: the hash of the objective the decision valued (:func:`trace_objective_hash`; landing ruling R2)
+    #: the hash of the objective the decision valued (:func:`trace_objective_hash`)
     objective: str = ""
-    #: landing ruling R7: each candidate's ``Q̄`` less the share of the topics no check could measure as of the draw
+    #: each candidate's ``Q̄`` less the share of the topics no check could measure as of the draw
     #: (``q − terms.unmeasured_reward``, on the same rollouts); None unless every candidate of the support has it
     q_measurable: Mapping[str, float] | None = None
-    #: the follow-up batch's item 4: carried valuations of earlier decisions this trace records (decision id, its
+    #: carried valuations of earlier decisions this trace records (``carried_in_prefetch``; decision id, its
     #: ``previous`` record with ``q`` and ``features``), and this decision's own ``previous.q_status``
     carried_for: tuple[tuple[str, Mapping[str, Any]], ...] = ()
     previous_q_status: str | None = None
     #: where ``q_at_previous`` came from: its own trace, or a later trace's record (``later_prefetch``)
     carried_source: str = "own_trace"
-    #: instruct hand-off IH4: the decision's frozen preference sensor (``router_objective.preferences``), or None
+    #: the decision's frozen preference sensor (``router_objective.preferences``), or None
     preference: Mapping[str, Any] | None = None
 
 
@@ -316,7 +314,8 @@ def _candidate_topics(candidates: Mapping[str, Any]) -> dict[str, LT.TopicNumber
 
 
 def nearest_goal_days(trace: Mapping[str, Any]) -> float | None:
-    """Days to the nearest active dated goal the decision valued (RO5's ``goal_dates``, else the window's uses)."""
+    """Days to the nearest active dated goal the decision valued (the trace's ``goal_dates``, else the window's
+    uses)."""
 
     uses = (trace.get("goal_dates") or {}).get("uses")
     if uses is None:
@@ -327,7 +326,7 @@ def nearest_goal_days(trace: Mapping[str, Any]) -> float | None:
 
 def rebuilt_features(trace: Mapping[str, Any], receipt: Mapping[str, Any] | None, *,
                      features_version: str = LT.FEATURES_VERSION) -> dict[str, tuple[float, ...]]:
-    """Each candidate's features from the trace's frozen belief numbers and RO0's decision-time snapshot, by
+    """Each candidate's features from the trace's frozen belief numbers and the receipt's decision-time snapshot, by
     ``features_version``'s function."""
 
     candidates = trace.get("candidates") or {}
@@ -348,7 +347,7 @@ def rebuilt_features(trace: Mapping[str, Any], receipt: Mapping[str, Any] | None
 
 
 def snapshot_mastery(snapshot: Mapping[str, Any], los: Sequence[str]) -> list[tuple[float, float]]:
-    """RO0 row 9's mastery numbers of ``los`` (logit mean, logit variance), those it holds."""
+    """The receipt snapshot's mastery numbers of ``los`` (logit mean, logit variance), those it holds."""
 
     return [(float(snapshot[lo]["logit_mean"]), float(snapshot[lo].get("logit_variance") or 0.0)) for lo in los
             if isinstance(snapshot.get(lo), Mapping) and snapshot[lo].get("logit_mean") is not None]
@@ -364,7 +363,7 @@ def _served(trace: Mapping[str, Any]) -> tuple[dict[str, float], str]:
 
 
 def _receipt(connection: Any, decision_id: str, config: Any, at: str) -> dict[str, Any] | None:
-    """RO0's decision-time snapshot of one decision, if it was known at ``at`` (the availability predicate)."""
+    """The decision-time snapshot (receipt) of one decision, if it was known at ``at`` (the availability predicate)."""
 
     from learnloop.db.attempt_availability import known_at
 
@@ -382,7 +381,7 @@ def _receipt(connection: Any, decision_id: str, config: Any, at: str) -> dict[st
 
 
 def use_moment(trace: Mapping[str, Any], created: datetime, use: Mapping[str, Any]) -> datetime:
-    """The moment a frozen dated use falls at (Codex review of RO6, F2): the goal's ``due_at`` as the rollouts parse
+    """The moment a frozen dated use falls at: the goal's ``due_at`` as the rollouts parse
     it (``clock.parse_utc``, the use's own or the goal's frozen in the trace), else the decision's moment plus the
     use's exact delay. The calendar date (``scores.dated_use_date``) stays the join key for an imported result."""
 
@@ -414,12 +413,12 @@ def _logged(connection: Any, row: Mapping[str, Any], trace: Mapping[str, Any], c
                     if q_tail is not None and all(ref in unmeasured for ref in support) else None)
     residual = trace.get("residual") if isinstance(trace.get("residual"), Mapping) else None
     frozen = (residual or {}).get("candidates") or {}
-    # Teacher TE3b: this build's features version follows the config (its ``lesson`` indicator at its tag).
+    # This build's features version follows the config (the ``lesson`` indicator with lesson offers at their tag).
     active = features_version(config)
     width = len(LT.names_for(active))
-    # Frozen features are read only at this build's features version and width (Codex re-review F7: an earlier
-    # build's thirteen are another function); any other trace's are rebuilt with this build's function from its
-    # frozen belief numbers and RO0's decision-time receipt, so every vector a fit reads is one version's.
+    # Frozen features are read only at this build's features version and width (an earlier build's thirteen are
+    # another function); any other trace's are rebuilt with this build's function from its frozen belief numbers
+    # and the decision-time receipt, so every vector a fit reads is one version's.
     current = served_features_version(trace, active) == active
     if (current and frozen and all(isinstance(frozen.get(ref), Mapping) and frozen[ref].get("features")
                                    and len(frozen[ref]["features"]) == width for ref in support)):
@@ -438,7 +437,7 @@ def _logged(connection: Any, row: Mapping[str, Any], trace: Mapping[str, Any], c
         on = S.dated_use_date(trace, row, use)
         weight = use.get("omega")
         if weight is None:
-            # ω as the decision froze it: the goal's per-topic weight, else its dated weight (§8.5).
+            # ω as the decision froze it: the goal's per-topic weight, else its dated weight.
             goal = goals.get(str(use.get("goal_id"))) or {}
             weight = (goal.get("per_lo") or {}).get(str(use.get("lo")), goal.get("dated"))
         if weight is None:
@@ -449,7 +448,7 @@ def _logged(connection: Any, row: Mapping[str, Any], trace: Mapping[str, Any], c
     horizon = float((trace.get("versions") or {}).get("horizon_days") or 90.0)
     mixing = trace.get("mixing") or {}
     previous = (residual or {}).get("previous") if isinstance((residual or {}).get("previous"), Mapping) else None
-    # The candidates' value and features at the earlier decision's carried cutoff (Codex re-review F3): the
+    # The candidates' value and features at the earlier decision's carried cutoff: the
     # evaluation run at it and the features taken at its span, both for every candidate of the support, at this
     # build's features version; anything less leaves the transition into this decision cutoff_unmatched.
     q_at_previous, phi_at_previous = _carried_values(previous, support, current, width)
@@ -487,7 +486,7 @@ def _logged(connection: Any, row: Mapping[str, Any], trace: Mapping[str, Any], c
 def _carried_values(previous: Mapping[str, Any] | None, support: Sequence[str], current: bool,
                     width: int = len(LT.NAMES)) -> tuple[
         dict[str, float] | None, dict[str, tuple[float, ...]] | None]:
-    """The candidates' value and features at the earlier decision's carried cutoff (Codex re-review F3): the
+    """The candidates' value and features at the earlier decision's carried cutoff: the
     evaluation run at it and the features taken at its span, both for every candidate of the support, at this
     build's features version (``width`` its length); anything less leaves the transition into this decision
     cutoff_unmatched."""
@@ -506,13 +505,13 @@ def _carried_values(previous: Mapping[str, Any] | None, support: Sequence[str], 
     return q_at_previous, phi_at_previous
 
 
-#: ``previous.q_status`` values whose carried value a later trace may hold (the follow-up batch's item 4): served
-#: before the carried value existed, or decided with no prefetch job (RO6's rulings R12 and R3).
+#: ``previous.q_status`` values whose carried value a later trace may hold (``carried_in_prefetch``): served
+#: before the carried value existed, or decided with no prefetch job.
 _LATE_STATUSES = frozenset({"not_valued_before_the_serve", "not_valued_on_the_serving_path"})
 
 
 def _with_late_carried(rows: list["Logged"]) -> list["Logged"]:
-    """The follow-up batch's item 4 (RO6's open items 1 and 3): a decision served before its carried valuation existed
+    """``carried_in_prefetch``: a decision served before its carried valuation existed
     (or decided on the no-model branch) has that valuation run in a later boundary's prefetch, off the serving path,
     and recorded in a later decision's trace (``carried_for``: an immutable, separate record keyed by the decision,
     read as of the carrying trace's own time, since ``rows`` are the traces known at the reading moment). The earliest
@@ -555,7 +554,7 @@ def logged(connection: Any, config: Any, *, at: str) -> list[Logged]:
         known = known_at(row, config)
         if known is None or known > at:
             continue
-        # The objective's reading (the follow-up batch's item 5) is part of what the parse computed.
+        # The objective's reading (``scope_extension``) is part of what the parse computed.
         key = (str(row["id"]), str(row["content_hash"]), scope_extension_on(config))
         found = _CACHE.get(key)
         if found is None:
@@ -569,14 +568,15 @@ def logged(connection: Any, config: Any, *, at: str) -> list[Logged]:
                     _CACHE.clear()
                 _CACHE[key] = found
         out.append(found)
-    # The follow-up batch's item 4 is read only with its switch (Codex review F1): switched off after carriers
-    # exist, the later traces' records are not read and every transition mvp-0.49 censors stays censored.
+    # Late carried valuations are read only with their switch: switched off after carriers exist, the later
+    # traces' records are not read and every transition censored without them stays censored.
     return _with_late_carried(out) if carried_in_prefetch_on(config) else out
 
 
 def carried_in_prefetch_on(config: Any) -> bool:
-    """The follow-up batch's item 4: deferred carried valuations are run, recorded and read (its tag and
-    ``[router_objective] carried_in_prefetch``); off, or below the tag, RO6's rulings R12 and R3 exactly."""
+    """Deferred carried valuations are run, recorded and read (from mvp-0.50, with
+    ``[router_objective] carried_in_prefetch``); off, or below the tag, a decision without a carried valuation stays
+    censored."""
 
     if config is None:
         return False
@@ -589,7 +589,7 @@ def carried_in_prefetch_on(config: Any) -> bool:
 
 
 def _next_links(connection: Any, logged_ids: set[str]) -> tuple[dict[str, str | None], dict[str, Any]]:
-    """§4 row 12's links: from each logged decision, the next logged decision along the ledger's next-decision
+    """The trajectory links: from each logged decision, the next logged decision along the ledger's next-decision
     chain (None: censored, no later one), and the return's censoring for the report."""
 
     rows = TJ.rows(connection)
@@ -608,8 +608,8 @@ def _next_links(connection: Any, logged_ids: set[str]) -> tuple[dict[str, str | 
 
 def _exam_result_known(connection: Any, config: Any, lo: str, on: str, at: str) -> float | None:
     """A dated use's ``Y``: the results imported for the goal's date, known by ``at`` (THE availability predicate;
-    the one reader the contrasts' returns share, ``scores.exam_result_known``), and admitted through RO5's closure
-    at ``at`` on its occurrence and received time (RO6's landing ruling R4)."""
+    the one reader the contrasts' returns share, ``scores.exam_result_known``), and admitted through the checks'
+    closure at ``at`` on its occurrence and received time."""
 
     return S.exam_result_known(connection, config, lo, on, at, C.Closure.at(at))
 
@@ -628,7 +628,7 @@ def transitions(connection: Any, config: Any, rows: Sequence[Logged], *, at: str
     ordered = sorted(rows, key=lambda row: (row.created_at, row.decision_id))
     by_id = {row.decision_id: row for row in ordered}
     nxt, returns = _next_links(connection, set(by_id)) if ordered else ({}, {})
-    # RO6's landing ruling R4: every read of RO5's checks and prices goes through RO5's landed closure (the as-of
+    # Every read of the randomized checks and prices goes through the checks' closure (the as-of
     # cutoff on occurrence and received time, :class:`checks.Closure`): the checks as they stood at ``at`` (an
     # answer received later is still open), and each interval's completion rate and daily prices as of its own end.
     ledger = C.Ledger(connection) if ordered else None
@@ -654,7 +654,7 @@ def transitions(connection: Any, config: Any, rows: Sequence[Logged], *, at: str
         return by_end[cut]
 
     gap = float(config.router_objective.session_gap_minutes)
-    lessons = S._lessons_on(config)  # teacher TE3b: lessons' active minutes on the objective's clock
+    lessons = S._lessons_on(config)  # lessons' active minutes on the objective's clock
     censored: Counter[str] = Counter()
     change_points: list[dict[str, Any]] = []
     steps: list[LT.Transition] = []
@@ -665,7 +665,7 @@ def transitions(connection: Any, config: Any, rows: Sequence[Logged], *, at: str
             censored[NO_LATER_DECISION] += 1
             continue
         if later.objective != row.objective or later.generator != row.generator:
-            # Landing ruling R2: a change of objective (goals, dates, weights, use weights, horizon) is a change
+            # A change of objective (goals, dates, weights, use weights, horizon) is a change
             # point of its own; the backup never values one objective's state under another's.
             reason = OBJECTIVE_CHANGED if later.objective != row.objective else CHANGE_POINT
             censored[reason] += 1
@@ -704,7 +704,7 @@ def transitions(connection: Any, config: Any, rows: Sequence[Logged], *, at: str
         missing = False
         opened, closed = _parse(start), _parse(end)
         for _goal_id, lo, on, omega, moment in row.dated:
-            # The use's own moment in (t_i, t_{i+1}] (F2: an exam later the same day falls in this interval, not in
+            # The use's own moment in (t_i, t_{i+1}] (an exam later the same day falls in this interval, not in
             # none); its calendar date joins the import.
             if opened < moment <= closed:
                 result = _exam_result_known(connection, config, lo, on, at)
@@ -715,7 +715,7 @@ def transitions(connection: Any, config: Any, rows: Sequence[Logged], *, at: str
         if missing:
             censored[NO_RESULT] += 1
             continue
-        # §3.2: the next state valued at this decision's own cutoff C (Codex re-review F3). With the same cutoff the
+        # The next state valued at this decision's own cutoff C. With the same cutoff the
         # next decision's own Q̄ and features are that value's; otherwise the next decision must have valued its
         # candidates with every rollout run at C (``residual.previous.q``) and taken their features at C's span
         # (``residual.previous.features``). Anything else is censored, never trimmed or moved back.
@@ -731,7 +731,7 @@ def transitions(connection: Any, config: Any, rows: Sequence[Logged], *, at: str
             censored[CUTOFF_UNMATCHED] += 1
             continue
         next_v = sum(float(later.served_dist.get(ref, 0.0)) * values[ref] for ref in later.support)
-        width = len(row.phi[row.served])  # this build's features version's (teacher TE3b's adds one)
+        width = len(row.phi[row.served])  # this build's features version's (the lesson indicator adds one)
         next_phi = tuple(sum(float(later.served_dist.get(ref, 0.0)) * vectors[ref][k] for ref in later.support
                              if ref in vectors) for k in range(width))
         steps.append(LT.Transition(
@@ -775,7 +775,7 @@ def fits(connection: Any, config: Any, *, at: str, rows: Sequence[Logged] | None
     for step in steps.transitions:
         groups.setdefault(step.generator, []).append(step)
     order = tuple(dict.fromkeys(row.generator for row in sorted(rows, key=lambda r: (r.created_at, r.decision_id))))
-    active = features_version(config)  # teacher TE3b: every row's features are this build's version's
+    active = features_version(config)  # every row's features are this build's version's
     by_generator = {key: LT.fit(groups[key], prior_sd=prior, generator=key, features_version=active)
                     for key in order if key in groups}
     return Fits(by_generator=by_generator, order=order, steps=steps, decisions=len(rows))
@@ -807,18 +807,18 @@ def contrasts(connection: Any, config: Any, rows: Sequence[Logged], *, at: str) 
     The cohort is chosen on what was fixed before the coin (a frozen residual, stop in the support, a predicted
     contrast, a closed window), never on whether the return was observed afterwards: every draw stays, each window's
     return read with its missing terms carried as missing and bounded (``scores.observed_return``'s ``complete``, a
-    ``scores.Bounded``; RO6's landing ruling R1), and :func:`learned_tail.residual_weight` reads them at the fill
+    ``scores.Bounded``), and :func:`learned_tail.residual_weight` reads them at the fill
     least favourable to the residual. The record says how many were left out before the coin and why, each arm's
     notes on its returns, and each forced window's missing terms with their bounds.
 
-    Landing ruling R7: the terms no check could measure as of the draw are outside the measurable target, left out of
+    The terms no check could measure as of the draw are outside the measurable target, left out of
     the realized return (``scores.Bounded.excluded``) and of the tail's predicted contrast where its value decomposes
     by term (``Logged.q_measurable``); where it cannot (the residual's prediction always, an earlier trace's tail),
     the unrestricted prediction stands and the record counts the attenuation (toward zero)."""
 
     eligible = [row for row in rows if row.coin and row.q_tail is not None and _frozen_residual(row) is not None
                 and row.window_closes_at and str(row.window_closes_at) < at and STOP in row.support]
-    # Every window's return with its missing terms bounded (R1): no term is ever filled as zero.
+    # Every window's return with its missing terms bounded: no term is ever filled as zero.
     returns = S.observed_returns(connection, config, at=at, rows=_with_traces(connection, eligible), complete=True)
     draws: list[LT.CoinDraw] = []
     before_coin: Counter[str] = Counter()
@@ -844,7 +844,7 @@ def contrasts(connection: Any, config: Any, rows: Sequence[Logged], *, at: str) 
                                  tail=tail, residual=residual, lo=float(found.lo), hi=float(found.hi),
                                  missing=int(found.missing), excluded=int(found.excluded)))
         if (row.coin or {}).get("arm") in (SC.OFFER_STOP, SC.PRESENT_NEXT) and found.value is not None:
-            by_reason.update(dict(found.by_reason))  # R10: the forced windows' missing terms by kind
+            by_reason.update(dict(found.by_reason))  # the forced windows' missing terms by kind
     out, record = LT.coin_contrasts(draws)
     record["missing"] = {**dict(record.get("missing") or {}), "by_reason": dict(sorted(by_reason.items()))}
     record["before_coin"] = dict(before_coin)
@@ -878,7 +878,7 @@ def cross_check(connection: Any, config: Any, rows: Sequence[Logged], *, at: str
     """The partial-history weights' estimate of the improvement step, beside the fit (report only).
 
     The windows evaluated are those closed before ``at`` with a ratio and an observed return; each window's product
-    runs over the complete logged sequence (Codex review of RO6, F6: every decision inside the window, its own
+    runs over the complete logged sequence (every decision inside the window, its own
     window open or not), and a window holding a decision with no computable ratio is censored, never shortened."""
 
     ratios = {row.decision_id: improvement_ratio(row) for row in rows}

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/companion/_package|learnloop.companion]] · Ro
 
 ## Why this module exists
 
-`learnloop.companion.hunch` exists within [[Reference/Modules/learnloop/companion/_package|learnloop.companion]] to own the behavior summarized by its module contract: Companion pre-reveal hunch (DA2) & post-answer autobiographical Motivation Anchors (DA8).
+`learnloop.companion.hunch` exists within [[Reference/Modules/learnloop/companion/_package|learnloop.companion]] to own the behavior summarized by its module contract: Companion pre-reveal hunch & post-answer autobiographical Motivation Anchors.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `validate_learner_hunch(raw: str | None) -> str | None` ([source](../../../../../../src/learnloop/companion/hunch.py), line 40) — Normalize and validate an optional 1-line pre-reveal learner hunch.
 - `format_question_with_hunch(question_md: str, learner_hunch: str | None) -> str` ([source](../../../../../../src/learnloop/companion/hunch.py), line 53) — Attach the learner's pre-reveal hunch to the Companion prompt context (never the blind grader).
-- `record_exchange_context(repository: Any, *, question_event_id: str, surface: str, desk_id: str | None=None, window_spec: Mapping[str, Any] | None=None, pad_block_ids: Sequence[str] | None=None, goal_id: str | None=None, learner_hunch: str | None=None, pinned_span_ids: Sequence[str] | None=None, recent_symbol_lookups: Sequence[str] | None=None, motivation_excerpt: str | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/companion/hunch.py), line 65) — Record where a companion exchange was asked plus WB3 hunch/pin/symbol/motivation context.
+- `record_exchange_context(repository: Any, *, question_event_id: str, surface: str, desk_id: str | None=None, window_spec: Mapping[str, Any] | None=None, pad_block_ids: Sequence[str] | None=None, goal_id: str | None=None, learner_hunch: str | None=None, pinned_span_ids: Sequence[str] | None=None, recent_symbol_lookups: Sequence[str] | None=None, motivation_excerpt: str | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/companion/hunch.py), line 65) — Record where a companion exchange was asked plus its hunch/pin/symbol/motivation context.
 - `answered_this_serving(connection: sqlite3.Connection, practice_item_id: str, attempt_id: str | None, *, order: AttemptOrder=LEGACY_ORDER) -> bool` ([source](../../../../../../src/learnloop/companion/hunch.py), line 158) — Whether the vault holds ``attempt_id`` as the learner's answer to the current serving of the item.
 - `get_motivation_anchor(connection: sqlite3.Connection, practice_item_id: str, *, attempt_id: str | None, vault: Any | None=None, is_user_authored: bool | None=None, is_goal_linked: bool | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/companion/hunch.py), line 236) — Return the optional post-answer autobiographical Motivation Anchor for an item.
 

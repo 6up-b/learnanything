@@ -1,4 +1,4 @@
-"""Where a companion question is asked (spec §8.6): the desk, the surface, the focused window, the
+"""Where a companion question is asked: the desk, the surface, the focused window, the
 selected pad blocks and the desk's goal, read before the question is sent and recorded with the
 exchange (``companion_exchange_context``).
 

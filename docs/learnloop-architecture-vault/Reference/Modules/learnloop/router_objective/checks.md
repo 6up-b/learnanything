@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.checks` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: RO5 §9 item 2: randomized cold checks, embedded by default.
+`learnloop.router_objective.checks` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: Randomized cold checks, embedded by default (the router objective's calibration).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -66,24 +66,24 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class Placement` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 272)
 - `place(vault: Any, repository: Any, *, local_date: str, session_id: str | None, pool: Sequence[Any], planned: Iterable[str], chooser_items: Sequence[Any], lane: str | None, eligible_items: Eligible) -> list[Placement]` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 280) — The slots this boundary administers (before its decision): the day's undelivered checks, in the day's first session only.
 - `class Resolved` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 363)
-  - `assessment_key(self) -> str` (line 375; public) — One completed check counts once however many decisions' windows hold it (§8.9).
-- `exclusion(connection: Any, attempt: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 430) — Why the check's answer carries no label as its grade stands NOW (Codex review F1), else None: the existing assessment rules, read as AD's slot reads them.
-- `class Closure` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 466) — THE cutoff (landing ruling R1, Codex final verify F10).
+  - `assessment_key(self) -> str` (line 375; public) — One completed check counts once however many decisions' windows hold it.
+- `exclusion(connection: Any, attempt: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 430) — Why the check's answer carries no label as its grade stands NOW, else None: the existing assessment rules, read as AD's slot reads them.
+- `class Closure` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 466) — THE cutoff.
   - `through(cls, local_date: str) -> 'Closure'` (line 492; public) — The end of ``local_date`` (local time): events before the next local midnight.
   - `at(cls, stamp: str) -> 'Closure'` (line 500; public) — ``stamp`` itself (a window's ``window_closes_at``): events at or before it.
   - `admits(self, occurred: Any, received: Any=None) -> bool` (line 507; public) — Whether an event that happened at ``occurred`` (and, for an answer, became known at ``received``, None where the two are one) is in the read: both at or before the closure.
 - `class Ledger` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 528) — Every event a check's resolution counts, read once with its times, so many closures (one per scored window) read one snapshot; each read filters it through :meth:`Closure.admits` alone.
   - `__init__(self, connection: Any) -> None` (line 533; internal)
-  - `_graded(self, attempt: Mapping[str, Any], assisted: bool) -> tuple[str | None, float | None]` (line 578; internal) — The answer's exclusion and label, as its grade stands NOW (Codex review F1; :class:`Closure`).
+  - `_graded(self, attempt: Mapping[str, Any], assisted: bool) -> tuple[str | None, float | None]` (line 578; internal) — The answer's exclusion and label, as its grade stands NOW (:class:`Closure`).
   - `sessions_by_day(self, closure: Closure) -> dict[str, list[str]]` (line 590; public)
   - `drawn_days(self, closure: Closure) -> list[dict[str, Any]]` (line 599; public)
   - `resolve(self, closure: Closure) -> list[Resolved]` (line 603; public) — Every slot assigned as of ``closure``, with its status (module docstring) as it stood then.
   - `completion(self, closure: Closure) -> dict[str, Any]` (line 652; public)
   - `r_for(self, local_date: str, closure: Closure) -> tuple[dict[str, float], str]` (line 682; public)
-- `resolve(connection: Any, *, through: str | None=None, closure: Closure | None=None, ledger: Ledger | None=None) -> list[Resolved]` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 692) — Every assigned slot as of its closure (``through`` a local date, its end; or ``closure``), with its status (module docstring), every event read through :meth:`Closure.admits` (landing ruling R1): an assignment, administration, skip, displacement or answer after the closure is no…
-- `completion(connection: Any, *, through: str | None=None, closure: Closure | None=None, ledger: Ledger | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 702) — The running completion rate, pooled and never conditioned on an action: completed checks over the assigned ones plus the expected checks of every day with no session since the first draw (§8.7's completion gap).
+- `resolve(connection: Any, *, through: str | None=None, closure: Closure | None=None, ledger: Ledger | None=None) -> list[Resolved]` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 692) — Every assigned slot as of its closure (``through`` a local date, its end; or ``closure``), with its status (module docstring), every event read through :meth:`Closure.admits`: an assignment, administration, skip, displacement or answer after the closure is not seen, so a histori…
+- `completion(connection: Any, *, through: str | None=None, closure: Closure | None=None, ledger: Ledger | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 702) — The running completion rate, pooled and never conditioned on an action: completed checks over the assigned ones plus the expected checks of every day with no session since the first draw (the completion gap).
 - `r_for(connection: Any, *, local_date: str, closure: Closure | None=None, ledger: Ledger | None=None) -> tuple[dict[str, float], str]` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 712) — ``r_L`` on ``local_date`` (the assignment probability alone): the day's record, or with no draw that day the last earlier one's (labelled: its eligible set stands for a day with no session), every draw as of ``closure`` (by default the end of ``local_date``).
-- `support_at(connection: Any, at: str, *, days: Sequence[Mapping[str, Any]] | None=None) -> tuple[dict[str, float], str]` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 721) — RO6's landing ruling R7: each topic's check support for the days after ``at``, as known at ``at`` (a stop coin's draw): ``r_L`` of the latest day drawn as of ``Closure.at(at)``, every draw admitted through :meth:`Closure.admits` (RO1's availability predicate on its assignment ro…
+- `support_at(connection: Any, at: str, *, days: Sequence[Mapping[str, Any]] | None=None) -> tuple[dict[str, float], str]` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 721) — Each topic's check support for the days after ``at``, as known at ``at`` (a stop coin's draw): ``r_L`` of the latest day drawn as of ``Closure.at(at)``, every draw admitted through :meth:`Closure.admits` (THE availability predicate on its assignment row), the last draw standing…
 
 ### Module constants
 
@@ -147,7 +147,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `_raise_need(vault: Any, repository: Any, lo: str, now_iso: str) -> str | None` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 168) — A topic with no eligible item: one pending generation need through the existing path (deduplicated on the LO, intent and facets by ``upsert_intervention_need``).
 - `_first_session_today(connection: Any, local_date: str) -> str | None` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 246)
-- `_label(row: Mapping[str, Any], assisted: bool) -> float | None` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 381) — §6.2's label: AD's unassisted success (help of any kind makes it a non-success, as RO2's resolver reads it); None where AD excludes the attempt (no correctness): never read as a zero (Codex review F1).
+- `_label(row: Mapping[str, Any], assisted: bool) -> float | None` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 381) — AD's label: unassisted success (help of any kind makes it a non-success, as AD's history resolver reads it); None where AD excludes the attempt (no correctness): never read as a zero.
 - `_current_epoch_unassessed(connection: Any, attempt_id: str) -> bool` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 394) — PF-c over the attempt's current grading epoch (``grading_epochs.current_epoch``), AD's own rule (``adaptive_difficulty.replay._current_grade_unassessed``): every criterion's latest live row in that epoch recorded unverified, so the grade measures nothing whatever it schedules as.
 - `_quarantined(connection: Any, attempt_id: str) -> bool` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 417) — The attempt's active grade interpretation (its newest observation's) is quarantined.
 - `_local_date(stamp: Any) -> str | None` ([source](../../../../../../src/learnloop/router_objective/checks.py), line 455)

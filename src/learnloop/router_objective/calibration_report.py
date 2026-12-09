@@ -1,6 +1,6 @@
-"""RO5 §9: the calibration section of ``learnloop router objective-report``: each arm per day with what it costs in
+"""The calibration section of ``learnloop router objective-report``: each arm per day with what it costs in
 minutes, the price's regime, the return model, the weight's scores, the goal-date read and the probe-versus-continue
-contrast from FG1's ``no_intervention`` floor. Read-only; no model call.
+contrast from the generated follow-ups' ``no_intervention`` floor. Read-only; no model call.
 
 * **The stop coin**: draws, offers (``offer_stop``) and next blocks presented over a drawn stop (``present_next``) per
   day, and their minutes: an accepted randomized offer forgoes at most the plan's suggested remainder at it (an
@@ -9,10 +9,10 @@ contrast from FG1's ``no_intervention`` floor. Read-only; no model call.
   a targeted question, the minutes it added net of the question it replaced, the generation needs it raised and the
   unseen items it used up (its cost in generation), the completion gap.
 * **The open picks**: their assignments (the full section is ``learnloop data-capture report``'s); no minutes.
-* **The floor** (§9 item 5): FG1's itemless decisions with ``no_intervention`` in their support: how many, the share
-  drawn to it and to the probe, and each arm's delayed cold outcome (``router_outcomes.r_cold_value``), observed
-  and inverse-propensity weighted, labelled exploratory. A typical day with none on the floor is the trigger the spec
-  names for a higher no-probe share (recorded as a follow-up, not built).
+* **The floor**: the generated follow-ups' itemless decisions with ``no_intervention`` in their support: how many,
+  the share drawn to it and to the probe, and each arm's delayed cold outcome (``router_outcomes.r_cold_value``),
+  observed and inverse-propensity weighted, labelled exploratory. A typical day with none on the floor argues for a
+  higher no-probe share; nothing here raises it.
 """
 
 from __future__ import annotations
@@ -107,7 +107,7 @@ def checks_section(connection: Any, *, through: str) -> dict[str, Any]:
 
 
 def floor_section(connection: Any) -> dict[str, Any]:
-    """§9 item 5: the probe-versus-continue contrast read from FG1's ``no_intervention`` floor."""
+    """The probe-versus-continue contrast read from the generated follow-ups' ``no_intervention`` floor."""
 
     rows = [dict(row) for row in connection.execute(
         "SELECT d.id, d.chosen_ref, d.propensity, d.created_at, d.candidates_json, o.r_cold_value, o.r_cold_status "

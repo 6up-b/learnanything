@@ -1,24 +1,26 @@
-"""RO4 §8.6: the attention price ``κ(x) = κ0·x/m̄`` on session minutes, its daily seed, guard and posterior.
+"""The attention price ``κ(x) = κ0·x/m̄`` on session minutes, its daily seed, guard and posterior.
 
-* **Session minutes** (owner's decision): active minutes in this session, where a session ends after a gap of at
+* **Session minutes**: active minutes in this session, where a session ends after a gap of at
   least ``[router_objective] session_gap_minutes`` (``keep``, 60), so short restarts cannot reset the price. A new
-  session starts at zero. Active minutes are attempts' latency and Reader visits' active seconds (RO0's clock, two
-  clocks never blended with elapsed time).
+  session starts at zero. Active minutes are attempts' latency and Reader visits' active seconds (the receipts'
+  clock, two clocks never blended with elapsed time).
 * **``m̄``** is the plan's remembered minutes; the trace records where it came from.
-* **The seed** (until RO5's randomized stop offers): at the day's first decision ``κ0 = (G(m̄ + d̄) − G(m̄)) / d̄``
+* **The seed** (until the stop coin's randomized offers have a response): at the day's first decision
+  ``κ0 = (G(m̄ + d̄) − G(m̄)) / d̄``
   from the tail rollout (the day's forecast marginal gain per minute at ``m̄``), so one unusual day does not set
   the price; later decisions that day carry it. With no frontier on a day it carries the last value; with none
   ever it starts from the seed tail's average marginal gain per minute, ``(G(m̄) − G(0))/m̄``. A vanishing forecast
-  gain cannot collapse it: the price is floored at the last positive value. **Until RO5, κ is the seed**, and the
+  gain cannot collapse it: the price is floored at the last positive value. **Until then κ is the seed**, and the
   trace says so; in practice ``m̄`` acts as a soft budget.
 * **The runaway guard**: past ``session_guard_minutes`` (``keep``, ``3·m̄`` by default) every crossing is recorded on
-  the decision's trace (``guard_crossed``) and reported. It changes no support: the soft-budget frame (§8.2) already
-  offers stop at every reversible boundary, and an IH2 contest (follow-ups against a lesson offer) never offers one,
+  the decision's trace (``guard_crossed``) and reported. It changes no support: the soft-budget frame already
+  offers stop at every reversible boundary, and a contest of follow-ups against a lesson offer never offers one,
   guard or not. A numerical safeguard, not a budget: the learner can continue.
 * **Learning** (built, fed only by what exists): a grid posterior over ``κ0`` with a stated likelihood, a logistic
   choice between continuing and stopping given the forecast gain and the price, from frontier choices (an offered
   stop the learner took or overrode). Voluntary stops enter as censored inequalities whose selection term is not
-  identified before RO5, so ``κ`` is labelled preference plus model error, and it serves no decision before RO5.
+  identified without randomized offers, so ``κ`` is labelled preference plus model error. This grid serves no
+  decision: once randomized offers have responses, :mod:`stop_coin`'s posterior takes ``κ0`` over.
 
 A leaf: the standard library only; the reads take a connection.
 """
@@ -39,7 +41,7 @@ CARRIED_DAY = "carried_today"  # a later decision today carried the day's seed
 CARRIED_LAST = "carried_last"  # no frontier today: the last value
 TAIL_AVERAGE = "tail_average"  # none ever: the seed tail's average marginal gain per minute
 FLOORED = "floored_at_last_positive"
-#: The runaway guard's default multiple of ``m̄`` (spec §8.6, ``keep``).
+#: The runaway guard's default multiple of ``m̄`` (``keep``).
 GUARD_MULTIPLE = 3.0
 #: The posterior grid: multiples of the seed, log-spaced (numerical resolution, not a judgement).
 GRID_MULTIPLES: tuple[float, ...] = tuple(round(2 ** (i / 4), 6) for i in range(-16, 17))
@@ -56,16 +58,16 @@ LOOKBACK_DAYS = 2
 
 def lesson_spans(connection: Any, *, since: str, until: str,
                  received_by: str | None = None) -> list[tuple[datetime, datetime, float]]:
-    """Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): one span per lesson from TE2-log's
-    ``lesson_activity_intervals`` whose intervals finished in ``[since, until]``: from its first interval's start to
-    its last interval's end, with the union of its foreground intervals as its active seconds (TE2-log's own "active
-    is the union of foreground intervals", §11.6; never elapsed time). So a lesson's active minutes count on the
+    """One span per lesson from the lessons' ``lesson_activity_intervals`` whose intervals finished in
+    ``[since, until]``: from its first interval's start to its last interval's end, with the union of its
+    foreground intervals as its active seconds (the lesson log's own definition of active time; never elapsed
+    time). So a lesson's active minutes count on the
     objective's clock and its idle gaps, inside its one span, never end a session by themselves. None before
     migration 247.
 
-    ``received_by`` (a decision's own time, Codex review F4): only the intervals the app had received by then, so the
-    serving clock never reads a receipt that arrived later. None (an outcome window read after the fact, RO5's
-    realized cost and RO6's rewards): every interval that happened in the window."""
+    ``received_by`` (a decision's own time): only the intervals the app had received by then, so the
+    serving clock never reads a receipt that arrived later. None (an outcome window read after the fact, the
+    scores' realized cost and the learned tail's rewards): every interval that happened in the window."""
 
     present = connection.execute(
         "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'lesson_activity_intervals'").fetchone()
@@ -98,10 +100,10 @@ def activity_spans(connection: Any, *, since: str, until: str, lessons: bool = F
                    received_by: str | None = None) -> list[tuple[datetime, datetime, float]]:
     """The objective's activity clock: ``(began, finished, active seconds)`` for each attempt (at its completion,
     with its latency) and each Reader visit (over its interval, its active seconds), finished in ``[since,
-    until]``. The serving clock (:func:`session_active_minutes`) and RO5's realized cost
-    (``router_objective.scores``) read this one list. ``lessons`` (teacher TE3b, at its tag with its switch on:
+    until]``. The serving clock (:func:`session_active_minutes`) and the scores' realized cost
+    (``router_objective.scores``) read this one list. ``lessons`` (lesson offers on at their tag:
     ``router_objective_switches.lesson_offers_on``): each lesson's span too (:func:`lesson_spans`, its intervals
-    received by ``received_by`` when that is given); off, the predecessor's list exactly."""
+    received by ``received_by`` when that is given); off, the list without lessons, exactly."""
 
     end = _parse(until)
     spans: list[tuple[datetime, datetime, float]] = []
@@ -132,8 +134,8 @@ def session_components(spans: Sequence[tuple[datetime, datetime, float]], *, gap
     """The objective's sessions over ``spans``: the connected components of activity, two spans in one session when
     less than ``gap_minutes`` lie between them (a Reader interval spanning two attempts joins them). Each session is
     the indices of its spans, sessions in time order. The serving clock (:func:`session_active_minutes`, the session
-    holding ``now``) and RO5's realized cost (``router_objective.scores``, every session of a window) read this one
-    construction (Codex re-review F4)."""
+    holding ``now``) and the scores' realized cost (``router_objective.scores``, every session of a window) read this
+    one construction."""
 
     gap = timedelta(minutes=float(gap_minutes))
     order = sorted(range(len(spans)), key=lambda i: (spans[i][0], spans[i][1], i))
@@ -154,14 +156,14 @@ def session_active_minutes(connection: Any, *, now: str, gap_minutes: float,
     """The active minutes of the current objective session: activity (attempts at their completion with their
     latency, Reader visits over their interval) in the session holding ``now`` (:func:`session_components`: less
     than ``gap_minutes`` from its last activity). Returns the minutes, the session's start and how it was read.
-    ``lessons`` (teacher TE3b): lessons' active minutes too (:func:`activity_spans`).
+    ``lessons``: lessons' active minutes too (:func:`activity_spans`).
 
-    The same minutes, start and summation order as walking back from ``now`` until a gap (RO4's form: the session
-    holding ``now`` is exactly the activity that walk reaches)."""
+    The same minutes, start and summation order as walking back from ``now`` until a gap (the session holding
+    ``now`` is exactly the activity that walk reaches)."""
 
     end = _parse(now)
     since = (end - timedelta(days=LOOKBACK_DAYS)).strftime(_STAMP)
-    # A decision's clock: a lesson's intervals as received by ``now`` (Codex review F4).
+    # A decision's clock: a lesson's intervals as received by ``now``.
     spans = activity_spans(connection, since=since, until=now, lessons=lessons, received_by=now if lessons else None)
     gap = timedelta(minutes=float(gap_minutes))
     sessions = session_components(spans, gap_minutes=gap_minutes)
@@ -198,7 +200,7 @@ class Seeded:
     gain: Mapping[str, float] = field(default_factory=dict)
     local_date: str | None = None
 
-    #: RO5: the posterior κ0 was handed to (None in the seed regime)
+    #: the posterior κ0 was handed to (None in the seed regime)
     posterior: Mapping[str, Any] | None = None
 
     def as_dict(self) -> dict[str, Any]:
@@ -206,7 +208,7 @@ class Seeded:
                "local_date": self.local_date, "version": PRICE_VERSION,
                "note": "until RO5's randomized stop offers, kappa is the seed (re-centred daily)"}
         if self.posterior is not None:
-            # RO5 §9 item 1: the daily re-centring has ended; the seed is folded into the prior.
+            # The daily re-centring has ended; the seed is folded into the prior.
             out["posterior"] = dict(self.posterior)
             out["note"] = ("kappa is the posterior from offered stops (randomized ones included); the seed in force at "
                            "the first randomized offer is its prior's centre, and the daily re-centring has ended")
@@ -245,7 +247,7 @@ def choice_log_likelihood(kappa0: float, observations: Iterable[Mapping[str, flo
 
 def grid_posterior(seed: float, observations: Sequence[Mapping[str, float]]) -> dict[str, Any]:
     """The grid posterior over ``κ0``: a log-uniform grid around the seed, prior uniform on it. With no
-    observations it is the prior and says so; it serves no decision before RO5."""
+    observations it is the prior and says so; it serves no decision (:mod:`stop_coin`'s posterior does)."""
 
     if seed <= 0:
         return {"status": "no_positive_seed", "n": len(observations)}

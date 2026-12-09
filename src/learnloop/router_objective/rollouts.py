@@ -1,5 +1,5 @@
-"""How a block is simulated: the rollouts that estimate each candidate's value ``Q̄`` under the router's objective
-(spec_router_objective_v1 §3.2, §8.1), a pure function of a frozen belief.
+"""How a block is simulated: the rollouts that estimate each candidate's value ``Q̄`` under the router's objective,
+a pure function of a frozen belief.
 
 What is optimized (the terms of a path, their sum and how a value is reported) is :mod:`objective`; this module
 computes it. It imports :mod:`objective` (every path is accumulated into its ``_Ledger``, and inside one candidate's
@@ -18,13 +18,13 @@ T_C      = the net value of continuing the same tail a further H past C (valued 
            evaluated once, never recursively)
 ```
 
-The **tail** (the seed continuation ``π_Q`` values actions under, §8.1): flat total load at the remembered minutes
+The **tail** (the seed continuation ``π_Q`` values actions under): flat total load at the remembered minutes
 ``m̄`` per day, one session a day, with topic allocation adaptive to the belief (each session ranks the valued
 topics by their remaining use weight times the believed chance of failing, and practises the top ones), so
 information can matter. A session ends when today's active minutes reach ``m̄``; the next one begins after a
 return gap drawn from this learner's own gaps (next day with none), a fresh draw from the same distribution after
-every session's end (one common-random-number column per session), so the return effect is zero until RO5 fits
-one, and the trace says so.
+every session's end (one common-random-number column per session), so the return effect is zero until the return
+model is fitted, and the trace says so.
 
 **One clock**: an action is a chronological sequence of segments (one, or a probe and its repair, or a mid-block
 alternative's ordered sub-actions). Each segment charges its minutes from the session minutes it starts at, earns
@@ -34,13 +34,13 @@ no session before it is counted again. Every draw keeps its own clock through th
 and a tail session's blocks land at their ends the same way: a dated use a block's end crosses is scored on the
 state before that block.
 
-**Sampling** (§8.1). ``K`` parameter draws θ (AD's posterior on each topic's ability, the combiner's and the
+**Sampling**. ``K`` parameter draws θ (AD's posterior on each topic's ability, the combiner's and the
 effect slope's posteriors, AD's learning increments, the stop offer's acceptance), each shared across every
 candidate, with **common random numbers** for outcomes, durations, uptake and return. ``Q̄`` is the mean over
 draws; :func:`objective.paired_standard_error` is the precision of the top two's difference. Everything is
 vectorized over the draws.
 
-**Action interfaces** (§8.1's table): review, new practice, repair and teach-back are practice opportunities
+**Action interfaces**: review, new practice, repair and teach-back are practice opportunities
 (AD's ``γ`` at their evidence mass, FSRS's update over the rating distribution from AD's predictive, a graded
 attempt that updates the belief); reading is AD's dose curve and no FSRS effect (the firewall), observing
 nothing; a probe is scored **as a bundle**: on each result, the repair or no repair, whichever ``Q̄`` on the
@@ -48,7 +48,7 @@ posterior right after the probe prefers, then the tail (the branch is in the tra
 averaged over the belief's own world before the two are compared (every draw there from the same post-probe belief:
 ability drawn from it, the believed parameters, noise independent of the true world's), so the choice is one per
 result, integrates over the repair's possible outcomes and never sees the simulated repair's result or the true
-path's noise; the chosen repair is simulated afterwards. A lesson is AD's ``γ`` at the lesson's learned mass (RO4's
+path's noise; the chosen repair is simulated afterwards. A lesson is AD's ``γ`` at the lesson's learned mass (a
 placeholder), plus what lessons have taught AD's lesson curve beyond its seeded prior at the topic's place on its
 lesson window (:class:`ad_link.LessonCurve`; zero at the prior, so the placeholder exactly until lesson data
 arrive); an offer-type action is valued accepted and declined **as branches**,
@@ -57,7 +57,7 @@ session after a drawn return gap) and overridden (the tail's next non-stop block
 its value is never defined in terms of itself), with ``p_accept`` drawn from its Beta posterior. Durations are
 sampled, never averaged: with the quadratic cost, ``E[C(m, D)] = C(m, E[D]) + κ0/(2m̄)·Var(D)``.
 
-**The effect correction** (§8.4): ``ΔG = α_v + β_v·f(a)`` on the logit scale, ``f(a)`` the LLM's forecast
+**The effect correction**: ``ΔG = α_v + β_v·f(a)`` on the logit scale, ``f(a)`` the LLM's forecast
 probability for ``a`` minus its forecast probability for the tail's next action (the reference row; a difference
 of probabilities, never of logits), added to the action's topics after its own effect: a correction to the memory
 rollout's learning effect, never a replacement. It applies only when every candidate and the reference have a
@@ -98,26 +98,26 @@ TAIL_VERSION = "flat_load_adaptive_v1"
 #: The reference row's ref: the tail's next action, sent to the LLM policy as a non-choosable row.
 REFERENCE_REF = "tail_next"
 MINUTES_PER_DAY = 1440.0
-#: The follow-up batch (item 3): with ``merged_sessions`` (:func:`evaluate`, :func:`baselines`, :func:`gain`; the
-#: caller passes ``[router_objective] merged_sessions`` at the batch's tag), a tail session with no repeated topic and
-#: no crossable dated use is one vectorized step over its blocks' cells (:meth:`_Model._session`); off (the default,
-#: below the tag), the per-block loop. The same cells, in the same order, each at its own block's end, so a fixed
-#: number of draws gives the same values; but an evaluation refined until a deadline completes more draws when each
-#: is faster, which can change ``Q̄`` and the tie rule (Codex review F2), so it changes serving and has its switch.
-#: The follow-up batch's landing ruling R1 (``consistent_review_draw``; the caller passes ``[router_objective]
-#: consistent_review_draw`` at the batch's tag): a practised topic's practice outcome is drawn from the memory model's
-#: own ``P(perform)`` at that moment (the combiner over the draw's ``η`` and FSRS's ``R`` at the elapsed lag, §8.4),
-#: and the belief observes it under the same likelihood, so a review FSRS calls a lapse is one the model expects. Off
-#: (the default, below the tag), mvp-0.49's draw from AD's predictive alone, draw for draw. An unpractised topic's
-#: first attempt and a probe's observation read AD's predictive either way (the combiner has no ``R`` for them).
+#: With ``merged_sessions`` (:func:`evaluate`, :func:`baselines`, :func:`gain`; the caller passes
+#: ``[router_objective] merged_sessions`` from mvp-0.50), a tail session with no repeated topic and no crossable dated
+#: use is one vectorized step over its blocks' cells (:meth:`_Model._session`); off (the default, and below the tag),
+#: the per-block loop. The same cells, in the same order, each at its own block's end, so a fixed number of draws
+#: gives the same values; but an evaluation refined until a deadline completes more draws when each is faster, which
+#: can change ``Q̄`` and the tie rule, so it changes serving and has its switch.
+#: With ``consistent_review_draw`` (the caller passes ``[router_objective] consistent_review_draw`` from mvp-0.50): a
+#: practised topic's practice outcome is drawn from the memory model's own ``P(perform)`` at that moment (the combiner
+#: over the draw's ``η`` and FSRS's ``R`` at the elapsed lag), and the belief observes it under the same likelihood,
+#: so a review FSRS calls a lapse is one the model expects. Off (the default, and below the tag), the draw from AD's
+#: predictive alone, draw for draw. An unpractised topic's first attempt and a probe's observation read AD's
+#: predictive either way (the combiner has no ``R`` for them).
 REVIEW_DRAW_VERSION = "review_draw_memory_model_v1"
-#: Router speed, item 1 (``held_ad_link``; the caller passes ``[router_objective] held_ad_link`` at the follow-up
-#: batch's tag): R9's link evaluated once per array, its values held per role and recomputed only where the state's
-#: bits changed (:meth:`_Model._linked_logit`, :meth:`_Model._link_cells`). Off (the default here, and the landing's
-#: code), every read computes its own quadratures. Like ``merged_sessions``: a fixed number of draws gives the same
-#: values bit for bit, but a deadline-bound evaluation completes more draws when each is faster, which can change
-#: ``Q̄`` and the choice (Codex review F1 on router speed), so it changes serving, has its switch, and the switch is
-#: in RO6's generator payload and the prefetch key (``router_objective_switches.FOLLOWUP_GENERATOR_SWITCHES``).
+#: With ``held_ad_link`` (the caller passes ``[router_objective] held_ad_link`` from mvp-0.50): AD's predictive link
+#: evaluated once per array, its values held per role and recomputed only where the state's bits changed
+#: (:meth:`_Model._linked_logit`, :meth:`_Model._link_cells`). Off (the default here), every read computes its own
+#: quadratures. Like ``merged_sessions``: a fixed number of draws gives the same values bit for bit, but a
+#: deadline-bound evaluation completes more draws when each is faster, which can change ``Q̄`` and the choice, so it
+#: changes serving, has its switch, and the switch is in the learned tail's generator payload and the prefetch key
+#: (``router_objective_switches.FOLLOWUP_GENERATOR_SWITCHES``).
 
 
 # -- common random numbers -----------------------------------------------------------------------------
@@ -144,12 +144,12 @@ class _Streams:
         self.accept_u = gen("theta:stop_accept").random(draws)
         self.offer_u = gen("theta:offer_accept").random(draws)
         self.duration_z = gen("noise:duration").standard_normal((draws, 4))
-        # One return gap per session end (column j: the gap after the j-th session's end; F4).
+        # One return gap per session end (column j: the gap after the j-th session's end).
         self.return_u = gen("noise:return").random((draws, days + 2))
         # Outcomes: one uniform per (day, slot) for the tail, and per slot for the action itself.
         self.outcome_u = gen("noise:outcome").random((draws, days + 1, slots))
         self.action_u = gen("noise:action_outcome").random((draws, 4, 64))
-        # Teacher TE3b: a lesson's committed delayed checks' outcomes (their own stream: no other draw moves).
+        # A lesson's committed delayed checks' outcomes (their own stream: no other draw moves).
         self.commit_u = gen("noise:commitments").random((draws, 8))
 
 
@@ -208,7 +208,7 @@ class _Theta:
     effect: np.ndarray       # (K, 2) alpha, beta
     stop_accept: np.ndarray  # (K,)
     return_days: np.ndarray  # (K, S) whole days to the next session after the j-th session's end
-    #: RO5: the gaps before rounding up to whole days, and the return model's slope per draw (None: no model)
+    #: The gaps before rounding up to whole days, and the return model's slope per draw (None: no model)
     return_raw: np.ndarray | None = None
     return_b: np.ndarray | None = None
 
@@ -223,7 +223,7 @@ class _State:
     practiced: np.ndarray  # (K, N) bool
     last: np.ndarray       # (K, N) time of the last review (days)
     reading: np.ndarray    # (K, N)
-    #: Teacher TE3a (Codex review F3): each topic's lesson window (lessons since its last graded attempt), AD's
+    #: Each topic's lesson window (lessons since its last graded attempt), AD's
     #: ``(lesson, facet)`` window: a lesson advances it, a graded attempt (practice, a probe) resets it.
     lesson: np.ndarray     # (K, N)
 
@@ -248,36 +248,36 @@ class _Model:
                  consistent_review_draw: bool = False, held_ad_link: bool = False) -> None:
         self.inputs = inputs
         self.seed = seed
-        #: the follow-up batch's item 3 (module constant's note above): the tail's sessions merged when they can be
+        #: ``merged_sessions`` (the module constants' note above): the tail's sessions merged when they can be
         self.merged = bool(merged_sessions)
-        #: router speed, item 1 (the module's ``held_ad_link`` note): R9's link values held per role; off, every read
-        #: computes its own quadratures (the follow-up batch's landing code)
+        #: the module's ``held_ad_link`` note: AD's predictive link values held per role; off, every read computes
+        #: its own quadratures
         self.held = bool(held_ad_link)
-        #: the follow-up batch's landing ruling R1 (:data:`REVIEW_DRAW_VERSION`'s note): a practised topic's outcome
-        #: drawn from the memory model's own ``P(perform)``
+        #: ``consistent_review_draw`` (:data:`REVIEW_DRAW_VERSION`'s note): a practised topic's outcome drawn from the
+        #: memory model's own ``P(perform)``
         self.consistent = bool(consistent_review_draw)
-        #: RO6's landing ruling R7: topics whose undated uses no randomized check could measure as of the decision;
+        #: Topics whose undated uses no randomized check could measure as of the decision;
         #: their share of the undated reward is kept apart on the same paths (``_Ledger.unmeasured``). None: not kept.
         self.unmeasured = frozenset(unmeasured) if unmeasured is not None else None
-        #: RO6 (Codex re-review F3): a cutoff carried from an earlier decision (days from this one), in place of the
+        #: For the learned tail: a cutoff carried from an earlier decision (days from this one), in place of the
         #: inputs' own: every rollout (the tail's ranking, a probe's branch choice in the belief's world, the
-        #: quadrature's boundaries, the end ``C + H``) then runs at it. None: the inputs' own cutoff (RO4's model).
+        #: quadrature's boundaries, the end ``C + H``) then runs at it. None: the inputs' own cutoff.
         self.carried = float(cutoff) if cutoff is not None else None
         self._belief: "_Model | None" = None
         self.k = int(draws)
         self.index = {topic.lo: i for i, topic in enumerate(inputs.topics)}
         self.n = len(inputs.topics)
         self.fsrs = Fsrs(tuple(inputs.fsrs_weights))
-        #: Landing ruling R9: AD's own predictive (None: ``σ`` on ``logit p̄``, mvp-0.49's), and each topic's ``η``
+        #: AD's own predictive link (None: ``σ`` on ``logit p̄``, as below mvp-0.50), and each topic's ``η``
         #: mean on the scale the rollouts move it on (AD's latent ``F⁻¹(p̄)`` with the link; ``logit p̄`` without).
         self.link = inputs.ad_link
-        #: router speed, item 1: the last ``(η, logit F(η))`` per role (the draws' ``η``, the belief's), compared bit
+        #: with ``held_ad_link``, the last ``(η, logit F(η))`` per role (the draws' ``η``, the belief's), compared bit
         #: for bit (:meth:`_linked_logit`); one model's, never shared across threads or decisions
         self._logit_held: dict[str, tuple[np.ndarray, np.ndarray]] = {}
         self.eta_means: list[float] = [t.eta_mean for t in inputs.topics]
         self.eta_vars: list[float] = [t.eta_var for t in inputs.topics]
         if self.link is not None and inputs.topics:
-            # R10: AD's latent posterior where it was read; else the mean whose variance-integrated predictive is
+            # AD's latent posterior where it was read; else the mean whose variance-integrated predictive is
             # p̄ (never a point inverse with the variance added again).
             rebuilt = self.link.inverse(sigmoid(np.array(self.eta_means)), np.array(self.eta_vars))
             self.eta_means = [float(t.eta_latent[0]) if t.eta_latent is not None else float(m)
@@ -299,14 +299,14 @@ class _Model:
         self.dated = sorted(inputs.dated, key=lambda use: use.at_days)
         self.dated_weight = np.zeros(self.n)
         self.effect_on = inputs.effect is not None
-        #: SG2: γ_slip's residual stream, drawn on first use (:meth:`_cause_gain`)
+        #: The cause split's γ_slip residual stream, drawn on first use (:meth:`_cause_gain`)
         self._slip_z: np.ndarray | None = None
-        #: SG2: each diagnosed topic's index -> its calibrated (p_gap, p_slip, p_unknown); empty with no split
+        #: Each diagnosed topic's index -> its calibrated (p_gap, p_slip, p_unknown); empty with no split
         causes = inputs.learning.causes
         self.cause_weights: dict[int, tuple[float, ...]] = (
             {self.index[lo]: tuple(float(p) for p in split) for lo, split in causes.weights.items()
              if lo in self.index} if causes is not None else {})
-        #: RO5: whether the return model moved any draw's day of return (False: it dropped out of V), and a
+        #: Whether the return model moved any draw's day of return (False: it dropped out of V), and a
         #: switch the stop branch's return-effect display turns it off with.
         self.return_days_moved = False
         self._return_model_off = False
@@ -321,7 +321,7 @@ class _Model:
         mean = np.array(self.eta_means, dtype=np.float64)
         sd = np.sqrt(np.maximum(np.array(self.eta_vars, dtype=np.float64), 0.0))
         eta = mean[None, :] + sd[None, :] * st.eta_z[:, : self.n]
-        # The combiner's draws on (a0, aA, aR), in its own form's parameters (landing ruling R6: monotone at the tag)
+        # The combiner's draws on (a0, aA, aR), in its own form's parameters (monotone with ``monotone_combiner``)
         coef = inputs.combiner.coefficients(st.coef_z)
         gm, gv = inputs.learning.gamma
         gamma = gm + math.sqrt(max(gv, 0.0)) * st.gamma_z
@@ -339,7 +339,7 @@ class _Model:
         return_days = np.ceil(gaps[picks])
         return_b = None
         if inputs.return_slope is not None:
-            # RO5: the return model's slope, a parameter draw (its own stream, so no other draw moves).
+            # The return model's slope, a parameter draw (its own stream, so no other draw moves).
             bm, bv = inputs.return_slope
             z = np.random.default_rng(_seed_int(self.seed, "theta:return_slope")).standard_normal(self.k)
             return_b = float(bm) + math.sqrt(max(float(bv), 0.0)) * z
@@ -377,8 +377,8 @@ class _Model:
         r = retrievability_array(state.s, when - state.last, self.fsrs.weights)
         eta = state.bel if belief else state.eta
         if self.link is not None:
-            # R9: the combiner's η input is AD's predictive on the logit scale, logit F(η) (``logit p̄`` at the start),
-            # R11: its own stable logit, not FSRS's clipped one
+            # With the link, the combiner's η input is AD's predictive on the logit scale, logit F(η) (``logit p̄`` at
+            # the start), in its own stable logit, not FSRS's clipped one
             eta = self._linked_logit(eta, "bel" if belief else "eta") if self.held else self.link.logit_p(eta)
         return perform(self.theta.coef, eta, r, state.practiced)
 
@@ -391,7 +391,7 @@ class _Model:
 
     def _linked_logit(self, eta: np.ndarray, role: str) -> np.ndarray:
         """``logit F(η)`` elementwise (:meth:`AdLink.logit_p`), recomputed only where ``η`` changed since this role's
-        last call (router speed, item 1). The tail reads ``P(perform)`` several times a day on a state its sessions
+        last call (``held_ad_link``). The tail reads ``P(perform)`` several times a day on a state its sessions
         change in a few cells, so the quadrature runs on the changed cells alone; the comparison is of the bits,
         so every element is exactly what the full call gives (the function is elementwise), whatever state, copy or
         candidate the call is on. The role's ``F`` (and the belief's ``F'``) are held too, for :meth:`_link_cells`."""
@@ -419,7 +419,7 @@ class _Model:
                     ) -> tuple[np.ndarray, np.ndarray | None, np.ndarray]:
         """``F``, ``F'`` (``slope``) and ``logit F`` at the cells ``(rows, cols)`` whose ``η`` is ``x``: the role's held
         values where the cell's bits are the ones held (:meth:`_linked_logit`'s), one quadrature over the rest. A
-        merged session practises cells its ranking just read, so it computes nothing here (router speed, item 1)."""
+        merged session practises cells its ranking just read, so it computes nothing here (``held_ad_link``)."""
 
         held = self._logit_held.get(role)
         if cells is None or held is None or (slope and held[2] is None):
@@ -447,13 +447,13 @@ class _Model:
         """A graded attempt, elementwise (``coef``: each element's combiner draw, shaped ``(M, 3)``): its result,
         then the belief's one-step Laplace update on it (mean, variance; before the learning increment).
 
-        mvp-0.49 (``consistent`` off): the result is drawn from AD's predictive ``σ(η)`` and the belief predicts it
-        with ``σ(bel)``. Landing ruling R1 (on): a practised topic's result is drawn from the memory model's own
+        ``consistent`` off: the result is drawn from AD's predictive ``σ(η)`` and the belief predicts it
+        with ``σ(bel)``. On: a practised topic's result is drawn from the memory model's own
         ``P(perform)`` at this moment, ``σ(a0 + aA·η + aR·(logit R − η))`` with ``R`` FSRS's at the elapsed lag
         (:func:`memory.perform`'s formula), and the belief observes it under the same likelihood (its prediction at
         ``bel``, its slope in ``η`` ``aA − aR``), so the belief does not read a memory effect as ability.
 
-        Landing ruling R9 (``self.link``): AD's predictive is ``F(η)``, so ``η`` enters as ``logit F(η)`` and every
+        With ``self.link``, AD's predictive is ``F(η)``, so ``η`` enters as ``logit F(η)`` and every
         slope carries its derivative (:meth:`_graded_linked`; ``cells``: where in the state the elements are, which
         only that path reads, to reuse what :meth:`performance` computed on the same bits)."""
 
@@ -476,17 +476,17 @@ class _Model:
     def _graded_linked(self, eta: np.ndarray, bel: np.ndarray, bel_var: np.ndarray, stability: np.ndarray,
                        practiced: np.ndarray, elapsed: np.ndarray, coef: np.ndarray, u: np.ndarray,
                        cells: tuple[Any, Any] | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """:meth:`_graded` with AD's own predictive (R9): ``ẽ = logit F(η)`` where ``σ(η)`` stood. Without R1's draw,
-        every result is drawn from ``F(η)``; with it, a practised topic's from the combiner over ``ẽ`` and ``R``.
-        The belief's Laplace step uses the same prediction at ``bel`` and its slope in ``η`` (``dẽ/dη``, times
-        ``aA − aR`` for a practised topic under R1's draw). Landing ruling R11: AD's own probability is drawn from
-        directly (``F(η)``, never ``σ`` of a clipped logit); only the combiner reads ``ẽ``, its stable logit; FSRS's
-        retrievability keeps FSRS's clip.
+        """:meth:`_graded` with AD's own predictive: ``ẽ = logit F(η)`` where ``σ(η)`` stands without the link.
+        Without the consistent review draw, every result is drawn from ``F(η)``; with it, a practised topic's from
+        the combiner over ``ẽ`` and ``R``. The belief's Laplace step uses the same prediction at ``bel`` and its slope
+        in ``η`` (``dẽ/dη``, times ``aA − aR`` for a practised topic under the consistent draw). AD's own probability
+        is drawn from directly (``F(η)``, never ``σ`` of a clipped logit); only the combiner reads ``ẽ``, its stable
+        logit; FSRS's retrievability keeps FSRS's clip.
 
-        Router speed, item 1: ``cells`` (the ``(rows, cols)`` of the state the elements are, or None) lets the
-        quadrature be read from the values :meth:`performance` already computed on the same bits (:meth:`_link_cells`);
-        it was four quadratures a call, each element's ``F``, ``F'`` and logit the bits those gave. With
-        ``held_ad_link`` off, those four quadratures (the landing's code)."""
+        ``cells`` (the ``(rows, cols)`` of the state the elements are, or None) lets the quadrature be read from the
+        values :meth:`performance` already computed on the same bits (:meth:`_link_cells`) instead of four
+        quadratures a call; each element's ``F``, ``F'`` and logit are the bits those would give. With
+        ``held_ad_link`` off, the four quadratures are computed."""
 
         assert self.link is not None
         if self.held:
@@ -513,10 +513,10 @@ class _Model:
         return good, bel + var * slope * (good.astype(np.float64) - p_bel), var
 
     def _cause_gain(self, lo: int, mass: float) -> tuple[np.ndarray, float] | None:
-        """SG2: a lesson's or a repair's learning on topic ``lo`` at evidence mass ``mass``, per draw and as believed,
-        when the topic's miss has a diagnosis: ``(p_gap·γ_gap + p_slip·γ_slip + p_unknown·γ)·mass``, the slopes drawn
-        from their joint posterior (:class:`CauseSplit`). None: the topic keeps ``γ`` (the predecessor's expression,
-        untouched)."""
+        """A lesson's or a repair's learning on topic ``lo`` at evidence mass ``mass``, per draw and as believed,
+        when the topic's miss has a diagnosis (slip or gap): ``(p_gap·γ_gap + p_slip·γ_slip + p_unknown·γ)·mass``,
+        the slopes drawn from their joint posterior (:class:`CauseSplit`). None: the topic keeps ``γ`` (the
+        expression without a cause split, untouched)."""
 
         split = self.cause_weights.get(lo)
         causes = self.inputs.learning.causes
@@ -539,8 +539,8 @@ class _Model:
 
     def _practice(self, state: _State, lo: int, at: np.ndarray, u: np.ndarray, mask: np.ndarray, mass: float,
                   gain: tuple[np.ndarray, float] | None = None) -> None:
-        """One practice opportunity on topic ``lo`` for the draws in ``mask``: a graded attempt. ``gain`` (SG2, a
-        repair on a diagnosed topic): its learning per draw and as believed, in place of ``γ·mass``."""
+        """One practice opportunity on topic ``lo`` for the draws in ``mask``: a graded attempt. ``gain`` (a repair on
+        a diagnosed topic): its learning per draw and as believed, in place of ``γ·mass``."""
 
         elapsed = at - state.last[:, lo]
         # The belief observes the graded attempt (a one-step Laplace update), then learns as the model predicts.
@@ -565,10 +565,10 @@ class _Model:
     def _observe(self, state: _State, lo: int, u: np.ndarray, mask: np.ndarray,
                  observed: np.ndarray | None = None) -> np.ndarray:
         """A probe's observation: the belief's update, nothing direct. Returns the result per draw (``observed``:
-        the result given, for valuing the branches on one result). With R9's link, AD's own ``F``."""
+        the result given, for valuing the branches on one result). With AD's predictive link, AD's own ``F``."""
 
         if self.link is not None and not self.held:
-            # ``held_ad_link`` off: the landing's code, a quadrature per read
+            # ``held_ad_link`` off: a quadrature per read
             _eb, deb = self.link.logit_and_slope(state.bel[:, lo])
             good = (u < self.link.p(state.eta[:, lo]) if observed is None
                     else np.asarray(observed, dtype=bool))
@@ -577,11 +577,11 @@ class _Model:
             bel = state.bel[:, lo] + var * deb * (good.astype(np.float64) - p_bel)
             state.bel[:, lo] = np.where(mask, bel, state.bel[:, lo])
             state.bel_var[:, lo] = np.where(mask, var, state.bel_var[:, lo])
-            state.lesson[:, lo] = np.where(mask, 0.0, state.lesson[:, lo])  # TE3a: a probe is a graded attempt too
+            state.lesson[:, lo] = np.where(mask, 0.0, state.lesson[:, lo])  # a probe is a graded attempt too
             return good
         if self.link is not None:
-            # Router speed, item 1: the quadratures read from what performance() computed on the same bits where it
-            # can (each element's bits as before).
+            # With ``held_ad_link``: the quadratures read from what performance() computed on the same bits where it
+            # can (each element's bits the same as computed afresh).
             cells = (np.arange(self.k), lo)
             f_true, _df, _e = self._link_cells(np.asarray(state.eta[:, lo], dtype=np.float64), "eta", cells, False)
             p_bel, df_bel, _l = self._link_cells(np.asarray(state.bel[:, lo], dtype=np.float64), "bel", cells, True)
@@ -592,7 +592,7 @@ class _Model:
             bel = state.bel[:, lo] + var * deb * (good.astype(np.float64) - p_bel)
             state.bel[:, lo] = np.where(mask, bel, state.bel[:, lo])
             state.bel_var[:, lo] = np.where(mask, var, state.bel_var[:, lo])
-            state.lesson[:, lo] = np.where(mask, 0.0, state.lesson[:, lo])  # TE3a: a probe is a graded attempt too
+            state.lesson[:, lo] = np.where(mask, 0.0, state.lesson[:, lo])  # a probe is a graded attempt too
             return good
         good = u < sigmoid(state.eta[:, lo]) if observed is None else np.asarray(observed, dtype=bool)
         p_bel = sigmoid(state.bel[:, lo])
@@ -623,11 +623,11 @@ class _Model:
         los = [self.index[lo] for lo in action.item_los if lo in self.index]
         if action.kind in PRACTICE_KINDS:
             for slot, lo in enumerate(los):
-                # SG2: a repair on a diagnosed topic learns by the miss's cause (None everywhere else).
+                # A repair on a diagnosed topic learns by the miss's cause (None everywhere else).
                 gain = self._cause_gain(lo, float(action.mass)) if action.kind == REPAIR else None
                 self._practice(state, lo, at, u[:, slot % u.shape[1]], mask, float(action.mass), gain)
         elif action.kind == LESSON:
-            # RO4's placeholder: AD's γ at the lesson's learned mass (as the decision read both).
+            # The placeholder: AD's γ at the lesson's learned mass (as the decision read both).
             gm, gv = float(self.inputs.learning.gamma[0]), float(self.inputs.learning.gamma[1])
             curve = self.inputs.learning.lesson
             for lo in dict.fromkeys(los):
@@ -636,15 +636,15 @@ class _Model:
                     true = self.theta.gamma * action.mass
                     believed = gm * action.mass
                 else:
-                    # SG2: the slope by the miss's cause, at the same mass (TE3a's learned shift then adds as before).
+                    # The slope by the miss's cause, at the same mass (the lesson curve's learned shift adds below).
                     true, believed = split
                 if curve is not None:
-                    # Teacher TE3a (Codex review F2, F3): plus what lessons taught AD's lesson curve beyond its
-                    # seeded prior, one landed dose from the topic's place on its lesson window (carried through
-                    # the rollout): the step's mean shift on both, and its variance change on the draw's spread
-                    # along γ's stream. At the prior both are exactly zero: the placeholder, draw for draw. With the
-                    # follow-up batch's AD link (R9, R10) ``η`` is AD's own latent ability, the scale the curve is
-                    # fitted on, so the shift adds where AD adds it; without it, on ``logit p̄``, TE3a's own read.
+                    # Plus what lessons taught AD's lesson curve beyond its seeded prior, one landed dose from the
+                    # topic's place on its lesson window (carried through the rollout): the step's mean shift on
+                    # both, and its variance change on the draw's spread along γ's stream. At the prior both are
+                    # exactly zero: the placeholder, draw for draw. With AD's predictive link ``η`` is AD's own
+                    # latent ability, the scale the curve is fitted on, so the shift adds where AD adds it; without
+                    # it, the shift adds on ``logit p̄``.
                     n = state.lesson[:, lo]
                     shift, dvar = curve.deviation(n, self.inputs.learning.dose_scales)
                     base = max(gv, 0.0) * float(action.mass) ** 2
@@ -664,7 +664,7 @@ class _Model:
     # the tail --------------------------------------------------------------------------------------
     def _priority(self, state: _State, at: float | np.ndarray) -> np.ndarray:
         """Each topic's remaining use weight times the believed chance of failing, at ``at`` (a scalar, or one
-        time per draw: every draw keeps its own clock, Codex re-review F12)."""
+        time per draw: every draw keeps its own clock)."""
 
         when = np.broadcast_to(np.asarray(at, dtype=np.float64), (self.k,))
         remaining = np.maximum(self.end - when, 0.0)
@@ -708,7 +708,7 @@ class _Model:
                  crosses: Callable[[np.ndarray, np.ndarray], bool] | None = None) -> None:
         """A tail session from ``start`` session minutes to ``m̄`` (or ``target``: today's, for ``G``), in blocks
         of ``d̄`` with ``ī`` practice opportunities each, for the draws in ``mask``, each draw on its own clock from
-        ``at`` (days, per draw; never a batch's maximum, Codex re-review F12). The session's topics are ranked once
+        ``at`` (days, per draw; never a batch's maximum). The session's topics are ranked once
         on the belief at its start (adaptive to the belief), the top ones practised in turn; its cost is the κ
         integral from ``start`` over its blocks' minutes. Each block's effect lands at its end, as a segment's
         does, and ``before_block(end, active)`` runs first, so a dated use the block's end crosses is scored on
@@ -736,7 +736,7 @@ class _Model:
         total = int(blocks.max())
         if (self.merged and total * items <= self.n
                 and (crosses is None or not crosses(when + blocks * d / MINUTES_PER_DAY, blocks > 0))):
-            # The follow-up batch (item 3): with no topic repeated in the session (the ranking taken once, its
+            # ``merged_sessions``: with no topic repeated in the session (the ranking taken once, its
             # slots fewer than the topics) and no dated use any block's end could cross, the blocks touch distinct
             # cells and ``before_block`` scores nothing, so the session is one vectorized step over every block's
             # cells, each at its own block's end: the per-block loop below, cell for cell.
@@ -780,18 +780,18 @@ class _Model:
                                      tuple[np.ndarray, np.ndarray]] | None = None) -> None:
         """The tail from the action's end ``after`` (per draw): today's session continues to ``m̄`` unless
         ``today_minutes`` is None (the session ended), then a session after each return gap until ``C + H``, a
-        fresh gap from the learner's own distribution after every session's end (F4). Nothing before ``after`` is
-        counted on any day, and no session starts before it (F3). ``dated_done``: per draw and dated use, whether
+        fresh gap from the learner's own distribution after every session's end. Nothing before ``after`` is
+        counted on any day, and no session starts before it. ``dated_done``: per draw and dated use, whether
         it was already scored (crossed during the action).
 
-        ``commitments`` (teacher TE3b): ``(topic index, due time per draw)`` of a lesson's delayed checks, each a
+        ``commitments``: ``(topic index, due time per draw)`` of a lesson's delayed checks, each a
         graded attempt on its topic at the first day boundary at or past its due time, before that day's session
-        (none: the tail as before, draw for draw).
+        (none: the tail with no checks, draw for draw).
 
         ``on_return(day, returning, before_block)`` (the check-credit path, :mod:`check_value`; None everywhere else):
         on each day some draws return, what happens at the start of their session before the tail's blocks; it returns
-        the session minutes and the time (per draw) the blocks then start at. None: they start at minute 0 of the day,
-        as before."""
+        the session minutes and the time (per draw) the blocks then start at. None: they start at minute 0 of the
+        day."""
 
         k = self.k
         after = np.broadcast_to(np.asarray(after, dtype=np.float64), (k,)).copy()
@@ -808,7 +808,7 @@ class _Model:
             done[:, index] |= mask
 
         def before_block(end: np.ndarray, active: np.ndarray) -> None:
-            # A dated use the block's end crosses is scored on the state before the block (F12).
+            # A dated use the block's end crosses is scored on the state before the block.
             for index, use in enumerate(self.dated):
                 crossed = active & ~done[:, index] & (use.at_days <= end + 1e-12)
                 if crossed.any():
@@ -830,7 +830,7 @@ class _Model:
         ended = np.zeros(k, dtype=int)
         first_gap = gaps[:, 0]
         if self.theta.return_b is not None and not self._return_model_off:
-            # RO5 §9 item 1: today's session's gap follows its length (the tail's later sessions run m̄ minutes,
+            # Today's session's return gap follows its length (the tail's later sessions run m̄ minutes,
             # where the shift is one).
             if today_minutes is None:
                 ended_at = np.full(k, float(self.inputs.session_minutes))
@@ -849,7 +849,7 @@ class _Model:
         for day in range(0, self.days + 1):
             day_start = float(day)
             for slot, (lo, due, taken) in enumerate(checks):
-                # TE3b: a committed delayed check, answered at the first day boundary at or past its date.
+                # A committed delayed check, answered at the first day boundary at or past its date.
                 hit = ~taken & (due <= day_start + 1e-9) if day >= 1 else np.zeros(k, dtype=bool)
                 if hit.any():
                     self._practice(state, lo, np.full(k, day_start), self.streams.commit_u[:, slot % 8], hit, 1.0)
@@ -903,7 +903,7 @@ class _Model:
         ref = self.inputs.reference_forecast
         if action.forecast is None or ref is None:
             return None
-        # §8.4: f(a) is the difference of the two forecast probabilities; ΔG = α + β·f is on the logit scale.
+        # f(a) is the difference of the two forecast probabilities; ΔG = α + β·f is on the logit scale.
         f = float(action.forecast) - float(ref)
         return self.theta.effect[:, 0] + self.theta.effect[:, 1] * f
 
@@ -984,7 +984,7 @@ class _Model:
 
         if action.checks:
             raise ValueError(_TYPED_CHECKS)
-        # TE3b: a lesson's delayed checks, each at its date after the action's end (none: the tail as before).
+        # A lesson's delayed checks, each at its date after the action's end (none: the tail with no checks).
         commitments = [(self.index[lo], at + float(days)) for lo, days in action.commitments if lo in self.index]
         self.run_tail(state, ledger, today_minutes=float(self.inputs.session_minutes) + spent, after=at,
                       dated_done=dated_done, commitments=commitments)
@@ -1028,7 +1028,7 @@ class _Model:
             extra["branches"] = {"accepted": float(accepted.q.mean()), "overridden": float(overridden.q.mean()),
                                  "p_accept": float(p.mean())}
             if self.theta.return_b is not None:
-                # RO5 §9 item 1: the return effect, the return model's difference to stopping now (display only:
+                # The return effect, the return model's difference to stopping now (display only:
                 # it is already inside the accepted branch's transition, never added).
                 self._return_model_off = True
                 try:
@@ -1052,7 +1052,7 @@ class _Model:
             extra["branches"] = {"accepted": float(accepted.q.mean()), "declined": float(declined.q.mean()),
                                  "p_accept": float(p.mean())}
             if action.kind == LESSON:
-                # TE3b (spec_teacher_v1 rev 5 §15.1a): each branch's own terms for the trace (the accepted branch's
+                # Each branch's own terms for the trace (the accepted branch's
                 # κ integral of the lesson's minutes, E[V(x′)] with its delayed checks, T_C); display, never added.
                 extra["branch_terms"] = {"accepted": _terms(accepted, self), "declined": _terms(declined, self),
                                          "p_accept_sd": float(p.std())}
@@ -1077,19 +1077,19 @@ class _Model:
     def _belief_model(self) -> "_Model":
         """The belief's own world for a probe's branch choice: the believed parameters (each posterior's mean, no
         parameter draw), and noise streams of its own, independent of the true world's, so a choice made in it
-        integrates over outcomes it cannot know (F2)."""
+        integrates over outcomes it cannot know."""
 
         if self._belief is None:
             inputs, learning = self.inputs, self.inputs.learning
             zero = ((0.0, 0.0), (0.0, 0.0))
-            # TE3a: the lesson curve's means only (no variance change on a draw-free spread).
+            # The lesson curve's means only (no variance change on a draw-free spread).
             lesson = (replace(learning.lesson, cov=zero, prior_cov=zero) if learning.lesson is not None else None)
             believed = replace(
                 inputs,
                 combiner=inputs.combiner.at_mean(),
                 learning=replace(learning, gamma=(learning.gamma[0], 0.0),
                                  gbar=((learning.gbar[0][0], 0.0), (learning.gbar[1][0], 0.0)), lesson=lesson,
-                                 # SG2: the cause slopes' means only, as γ's (None stays None).
+                                 # The cause slopes' means only, as γ's (None stays None).
                                  causes=learning.causes.at_mean() if learning.causes is not None else None),
                 effect=None, stop_accept=(1.0, 1.0))
             # The same model class as this one, so a path the belief's world runs prices committed checks as the
@@ -1100,9 +1100,9 @@ class _Model:
         return self._belief
 
     def _probe_choice(self, probe: Action, repair: Action, result: bool | None) -> dict[str, Any]:
-        """§8.1: on the probe's ``result`` (None: a probe that observes no valued topic), whether ``Q̄`` on the
+        """On the probe's ``result`` (None: a probe that observes no valued topic), whether ``Q̄`` on the
         updated posterior prefers the repair. Both branches are averaged over the belief's own world before they
-        are compared (Codex re-review F2): every draw there starts from the same post-probe belief, its ability
+        are compared: every draw there starts from the same post-probe belief, its ability
         drawn from that belief, the repair's outcomes, the probe's and the repair's durations and the tail's noise
         drawn there, independent of the true path's. So the choice is a function of the result alone, and nothing
         the true path draws after the probe enters it."""
@@ -1132,7 +1132,7 @@ class _Model:
                 "q_repair": means["repair"]}
 
     def _probe(self, action: Action) -> tuple[_Ledger, dict[str, Any]]:
-        """§8.1: the probe, then on its result the repair or no repair, whichever ``Q̄`` on the posterior right after
+        """The probe, then on its result the repair or no repair, whichever ``Q̄`` on the posterior right after
         the probe prefers (:meth:`_probe_choice`, one choice per result), then the tail. The probe's own segment is
         shared by both branches; the chosen repair is simulated afterwards on the true path, on the same clock."""
 
@@ -1209,18 +1209,17 @@ def evaluate(inputs: Inputs, actions: Sequence[Action], *, draws: int, seed: str
     """``Q`` for every action (and the reference row) under ``draws`` θ draws, adding batches of ``draws`` more
     while ``keep_going()`` holds, up to ``max_draws``, and never past ``deadline`` (``clock``'s). An evaluation
     that could not finish its first batch by the deadline is ``complete = False``; a refinement the deadline cuts
-    short returns the latest complete batch (F7). ``on_complete`` sees each complete batch as it finishes.
+    short returns the latest complete batch. ``on_complete`` sees each complete batch as it finishes.
 
-    ``cutoff`` (RO6; None: the inputs' own ``C``): the cutoff every rollout runs at, in days from the decision, for
-    the value of this state at an earlier decision's carried cutoff (§3.2; Codex re-review F3). ``unmeasured``
-    (RO6's landing ruling R7; None: not kept): topics whose share of each ``Q`` is kept apart on the same paths
-    (``terms.unmeasured_reward``), so the measurable part ``q − unmeasured_reward`` decomposes by term exactly;
-    ``q`` itself is unchanged. ``merged_sessions`` (the follow-up batch's item 3; False: mvp-0.49's per-block loop):
-    the tail's sessions merged where they can be, faster, so a deadline admits more refinement batches.
-    ``consistent_review_draw`` (the batch's landing ruling R1; False: mvp-0.49's draw): a practised topic's practice
-    outcome drawn from the memory model's own ``P(perform)`` (:data:`REVIEW_DRAW_VERSION`). ``held_ad_link`` (router
-    speed, item 1; False: the landing's quadratures): R9's link values held per role, the same values per draw, faster,
-    so a deadline admits more refinement batches."""
+    ``cutoff`` (for the learned tail; None: the inputs' own ``C``): the cutoff every rollout runs at, in days from
+    the decision, for the value of this state at an earlier decision's carried cutoff. ``unmeasured`` (None: not
+    kept): topics whose share of each ``Q`` is kept apart on the same paths (``terms.unmeasured_reward``), so the
+    measurable part ``q − unmeasured_reward`` decomposes by term exactly; ``q`` itself is unchanged.
+    ``merged_sessions`` (False: the per-block loop): the tail's sessions merged where they can be, faster, so a
+    deadline admits more refinement batches. ``consistent_review_draw`` (False: the draw from AD's predictive): a
+    practised topic's practice outcome drawn from the memory model's own ``P(perform)``
+    (:data:`REVIEW_DRAW_VERSION`). ``held_ad_link`` (False: a quadrature per read): AD's predictive link values held
+    per role, the same values per draw, faster, so a deadline admits more refinement batches."""
 
     options = {"merged_sessions": merged_sessions, "consistent_review_draw": consistent_review_draw,
                "held_ad_link": held_ad_link}
@@ -1271,7 +1270,7 @@ def _evaluate(model_for: Callable[[int], _Model], actions: Sequence[Action], *, 
 def baselines(inputs: Inputs, window_days: int, *, draws: int, seed: str,
               merged_sessions: bool = False, consistent_review_draw: bool = False,
               held_ad_link: bool = False) -> dict[str, Any]:
-    """§8.7's ``m⁰``: the memory forecast of each use in the evaluation window from the pre-action belief under the
+    """``m⁰``: the memory forecast of each use in the evaluation window from the pre-action belief under the
     tail (the path the pre-action ``V`` values): per topic, the mean ``P(perform)`` on days ``1..B``, and each dated
     use's at its date."""
 
@@ -1293,7 +1292,7 @@ def baselines(inputs: Inputs, window_days: int, *, draws: int, seed: str,
 def gain(inputs: Inputs, session_lengths: Sequence[float], *, draws: int, seed: str,
          merged_sessions: bool = False, consistent_review_draw: bool = False,
          held_ad_link: bool = False) -> dict[float, float]:
-    """``G(x)`` (§8.6): the forecast valued uses (no attention cost) when today's session runs ``x`` minutes from
+    """``G(x)``: the forecast valued uses (no attention cost) when today's session runs ``x`` minutes from
     the start under the tail, then the tail; for the price's daily seed and the frontier."""
 
     out: dict[float, float] = {}

@@ -1,11 +1,10 @@
-"""RO6 (spec_router_objective_v1 §10): the learned tail at a decision. ``Ṽ = V_tail + ŵ·V_residual`` inside the numeric
-policy's value.
+"""The learned tail at a decision. ``Ṽ = V_tail + ŵ·V_residual`` inside the numeric policy's value.
 
 At a ``plan_block`` decision at the tag with ``[router_objective] learned_tail`` on, before the rollouts:
 
 1. each candidate's features from the decision's frozen inputs and its :func:`snapshot` (the pending reports and
    the LOs' mastery, read by ``decision_state``'s own readers in the decision's own thread at its moment, before the
-   prefetch job runs: Codex review F4), so the trace's frozen features and a rebuild from RO0's receipt are the same
+   prefetch job runs), so the trace's frozen features and a rebuild from the decision's receipt are the same
    function of numbers read at the decision;
 2. the fitted Q evaluation as of now (:func:`learnloop.router_objective.tail_data.fits`): the current generator
    version's own fit, or with none of its transitions yet the latest earlier version's ("version k+1 uses the
@@ -16,17 +15,17 @@ At a ``plan_block`` decision at the tag with ``[router_objective] learned_tail``
 5. the latest earlier decision's cutoff (:func:`previous_cutoff`): after the rollouts at this decision's own
    cutoff, the candidates are valued again with every rollout run at ``C_prev`` (``residual.previous.q``) and their
    features taken at ``C_prev``'s span (``residual.previous.features``), so that decision's backup reads this state's
-   value at its own cutoff exactly (Codex re-review F3); this decision's ``Q̄`` and choice are unchanged by it. It
+   value at its own cutoff exactly; this decision's ``Q̄`` and choice are unchanged by it. It
    runs in the numeric policy's prefetch job after the answer is published, never on the learner's serving path:
    with no prefetch job (the no-model branch) it is not run, and the transition into this decision is censored
-   ``cutoff_unmatched`` (:func:`not_on_the_serving_path`, RO6's landing ruling R3).
+   ``cutoff_unmatched`` (:func:`not_on_the_serving_path`).
 
 Everything is frozen into the decision's trace (``residual``: ``ŵ`` with its slope and rank, the fit's
 coefficients, standardization, version and size, and per candidate the features, ``V_tail``, ``V_residual`` and
 ``Ṽ``), so the trace's terms recompute. Of ``ŵ``'s calibration the trace keeps a summary of a size that does not
-grow with the log (``contrasts``: counts, missing and excluded counts, the hash of its inputs, its moment; RO6's
-landing ruling R9); the per-window bounds recompute from the ledger as of that moment (:func:`calibration`). No model request; a failure leaves the residual out (the trace says why)
-and the numeric policy as mvp-0.48's.
+grow with the log (``contrasts``: counts, missing and excluded counts, the hash of its inputs, its moment); the
+per-window bounds recompute from the ledger as of that moment (:func:`calibration`). No model request; a failure
+leaves the residual out (the trace says why) and the numeric policy values ``V_tail`` alone, as below mvp-0.49.
 """
 
 from __future__ import annotations
@@ -48,8 +47,8 @@ SNAPSHOT_VERSION = "ro6_tail_snapshot_v2"
 
 
 def snapshot(repository: Any, *, now_iso: str) -> dict[str, Any]:
-    """The decision's own reads of the residual's mutable inputs, taken **at the decision's moment** (Codex review of
-    RO6, F4): the pending reports (``decision_state``'s reader) and every LO's mastery numbers (RO0 row 9's), so a
+    """The decision's own reads of the residual's mutable inputs, taken **at the decision's moment**: the pending
+    reports (``decision_state``'s reader) and every LO's mastery numbers (as the decision receipt records them), so a
     diagnosis queued or a projection moved after ``now_iso`` while the prefetch job waits for its turn never enters
     the decision's features. The caller takes it in the decision's own thread, before any asynchronous work, and
     hands it to :func:`residual`."""
@@ -58,7 +57,7 @@ def snapshot(repository: Any, *, now_iso: str) -> dict[str, Any]:
     from learnloop.router_objective import decision_state as DS
 
     with repository.connection() as connection:
-        # RO6's landing ruling R7: each topic's check support as of the decision (the coin's draw), so the terms no
+        # Each topic's check support as of the decision (the coin's draw), so the terms no
         # check could measure are left out of both the realized and the predicted contrast.
         support, support_basis = C.support_at(connection, now_iso)
         pending = DS._pending_reports(connection, now_iso)
@@ -73,7 +72,7 @@ def snapshot(repository: Any, *, now_iso: str) -> dict[str, Any]:
 
 
 def measurable(frozen: Mapping[str, Any] | None, inputs: Any, *, now_iso: str) -> dict[str, Any] | None:
-    """RO6's landing ruling R7: the decision's measurable terms, from its :func:`snapshot`: each topic's check
+    """The decision's measurable terms, from its :func:`snapshot`: each topic's check
     support as of the draw, and the valued topics with none (``unmeasured``: their undated uses are outside the
     measurable target, left out of the realized return and, through ``value.evaluate``'s ``unmeasured``, out of the
     tail's predicted contrast). None with no decision-time snapshot holding the support."""
@@ -130,7 +129,7 @@ def residual(repository: Any, config: Any, *, inputs: Any, actions: Sequence[Any
         return {"status": "no_snapshot", "version": VERSION,
                 "error": "no decision-time snapshot of the residual's inputs", "elapsed_ms": 0}
     try:
-        # Teacher TE3b: this build's features version (its ``lesson`` indicator at its tag with its switch on).
+        # This build's features version (the ``lesson`` indicator where lesson offers are on at their tag).
         active = TD.features_version(config)
         phi, basis = features(inputs, actions, frozen=frozen, features_version=active)
         basis["snapshot"] = {"version": frozen.get("version"), "at": frozen.get("at")}
@@ -149,14 +148,14 @@ def residual(repository: Any, config: Any, *, inputs: Any, actions: Sequence[Any
             fit_record[key] = [_exact(value) for value in fit_record[key]]
         previous = previous_cutoff(rows, inputs, now_iso=now_iso)
         if previous is not None and previous["status"] == CARRIED:
-            # The next state's features at the carried cutoff (Codex re-review F3), the same function.
+            # The next state's features at the carried cutoff, the same function.
             at_previous, _ = features(inputs, actions, frozen=frozen, cutoff_days=float(previous["cutoff_days"]),
                                       features_version=active)
             previous["features"] = {ref: [_exact(v) for v in vector] for ref, vector in at_previous.items()}
         return {
             "status": "applied", "version": VERSION, "features_version": active,
             "w_hat": weight.w_hat, "weight": weight.as_dict(), "previous": previous,
-            # Landing ruling R9: the calibration's summary and the hash of its inputs, never the per-window bounds
+            # The calibration's summary and the hash of its inputs, never the per-window bounds
             # (they recompute from the ledger as of ``contrasts.at``: :func:`calibration`).
             "contrasts": summary,
             "generator": generator_now, "fit_basis": basis_of_fit, "fit": fit_record,
@@ -175,7 +174,7 @@ def residual(repository: Any, config: Any, *, inputs: Any, actions: Sequence[Any
 
 def calibration(connection: Any, config: Any, rows: Sequence[Any], *, at: str) -> tuple[list[Any], Any, dict[str, Any]]:
     """``ŵ``'s calibration as of ``at`` over the logged ``rows``: the randomized contrasts, the weight and the
-    summary a trace keeps (RO6's landing ruling R9: ``learned_tail.calibration_summary``, of a size that does not grow
+    summary a trace keeps (``learned_tail.calibration_summary``, of a size that does not grow
     with the log). Called with a trace's ``contrasts.at`` and the rows logged then, it recomputes that trace's summary,
     the per-window bounds included (``tail_data.contrasts``'s record)."""
 
@@ -190,7 +189,7 @@ PAST_CUTOFF = "past_cutoff"
 
 
 def previous_cutoff(rows: Sequence[Any], inputs: Any, *, now_iso: str) -> dict[str, Any] | None:
-    """§3.2 for the backup (Codex re-review F3): the latest earlier logged decision (``tail_data.Logged``) and its
+    """For the backup: the latest earlier logged decision (``tail_data.Logged``) and its
     cutoff ``C_prev`` in days from now. Status ``carried``: this decision's candidates are valued a second time with
     every rollout run at ``C_prev`` (:func:`value.evaluate`'s ``cutoff``: the continuation's ranking, a probe's branch
     choice, the quadrature's boundaries and the end ``C_prev + H``), and their features with ``C_prev``'s span, so
@@ -242,13 +241,13 @@ def with_carried_values(record: Mapping[str, Any], evaluation: Any) -> dict[str,
     return {**dict(record), "previous": previous}
 
 
-#: ``previous.q_status`` of a decision whose second valuation would have run on the learner's serving path (RO6's
-#: landing ruling R3): not run; a transition into the decision is censored ``cutoff_unmatched``
+#: ``previous.q_status`` of a decision whose second valuation would have run on the learner's serving path: not
+#: run; a transition into the decision is censored ``cutoff_unmatched``
 NOT_ON_THE_SERVING_PATH = "not_valued_on_the_serving_path"
 
 
 def not_on_the_serving_path(record: Mapping[str, Any]) -> dict[str, Any]:
-    """The record of a decision served with no prefetch job (the no-model branch, RO6's landing ruling R3): its
+    """The record of a decision served with no prefetch job (the no-model branch): its
     answer is published and served at once and its trace written with it, so a second valuation at the carried
     cutoff has nowhere to run but the learner's serving path. It is not run; the transition into this decision is
     censored ``cutoff_unmatched``."""
@@ -258,14 +257,14 @@ def not_on_the_serving_path(record: Mapping[str, Any]) -> dict[str, Any]:
     return {**dict(record), "previous": previous}
 
 
-#: ``previous.q_status`` while the carried valuation waits for the answer's release (RO6's landing ruling R12), and
+#: ``previous.q_status`` while the carried valuation waits for the answer's release, and
 #: once a serve took the answer before the carried value existed (the backup into it is censored)
 PENDING_AFTER_THE_ANSWER = "pending_after_the_answer"
 NOT_BEFORE_THE_SERVE = "not_valued_before_the_serve"
 
 
 def pending_after_the_answer(record: Mapping[str, Any]) -> dict[str, Any]:
-    """R12: the record of an answer released before its carried valuation (``previous.q_status`` pending)."""
+    """The record of an answer released before its carried valuation (``previous.q_status`` pending)."""
 
     previous = dict(record.get("previous") or {})
     previous["q_status"] = PENDING_AFTER_THE_ANSWER
@@ -278,7 +277,7 @@ def is_pending(record: Mapping[str, Any] | None) -> bool:
 
 
 def not_before_the_serve(record: Mapping[str, Any]) -> dict[str, Any]:
-    """R12: a serve took the answer before the carried value existed: the transition into this decision is censored
+    """A serve took the answer before the carried value existed: the transition into this decision is censored
     ``cutoff_unmatched`` (no carried values)."""
 
     previous = dict(record.get("previous") or {})
@@ -311,7 +310,7 @@ def shifted(evaluation: Any, record: Mapping[str, Any]) -> Any:
 
 
 def candidate_terms(record: Mapping[str, Any], ref: str, v_tail: float | None) -> dict[str, Any]:
-    """§10's per-candidate trace terms: ``ŵ``, ``V_tail``, ``V_residual`` and ``Ṽ``."""
+    """The per-candidate trace terms: ``ŵ``, ``V_tail``, ``V_residual`` and ``Ṽ``."""
 
     w_hat = float(record.get("w_hat") or 0.0)
     v_residual = (record.get("candidates") or {}).get(ref, {}).get("v_residual")

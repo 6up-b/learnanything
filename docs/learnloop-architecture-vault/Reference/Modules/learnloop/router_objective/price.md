@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.price` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: RO4 §8.6: the attention price ``κ(x) = κ0·x/m̄`` on session minutes, its daily seed, guard and posterior.
+`learnloop.router_objective.price` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: The attention price ``κ(x) = κ0·x/m̄`` on session minutes, its daily seed, guard and posterior.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,37 +47,37 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py) |
-| Source lines | 266 |
+| Source lines | 268 |
 | Owning package | [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `lesson_spans(connection: Any, *, since: str, until: str, received_by: str | None=None) -> list[tuple[datetime, datetime, float]]` ([source](../../../../../../src/learnloop/router_objective/price.py), line 57) — Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): one span per lesson from TE2-log's ``lesson_activity_intervals`` whose intervals finished in ``[since, until]``: from its first interval's start to its last interval's end, with the union of its foreground intervals as its active seco…
-- `activity_spans(connection: Any, *, since: str, until: str, lessons: bool=False, received_by: str | None=None) -> list[tuple[datetime, datetime, float]]` ([source](../../../../../../src/learnloop/router_objective/price.py), line 97) — The objective's activity clock: ``(began, finished, active seconds)`` for each attempt (at its completion, with its latency) and each Reader visit (over its interval, its active seconds), finished in ``[since, until]``.
-- `session_components(spans: Sequence[tuple[datetime, datetime, float]], *, gap_minutes: float) -> list[list[int]]` ([source](../../../../../../src/learnloop/router_objective/price.py), line 131) — The objective's sessions over ``spans``: the connected components of activity, two spans in one session when less than ``gap_minutes`` lie between them (a Reader interval spanning two attempts joins them).
-- `session_active_minutes(connection: Any, *, now: str, gap_minutes: float, lessons: bool=False) -> tuple[float, str | None, dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/price.py), line 152) — The active minutes of the current objective session: activity (attempts at their completion with their latency, Reader visits over their interval) in the session holding ``now`` (:func:`session_components`: less than ``gap_minutes`` from its last activity).
-- `guard_minutes(config: Any, remembered: float) -> float` ([source](../../../../../../src/learnloop/router_objective/price.py), line 187)
-- `class Seeded` ([source](../../../../../../src/learnloop/router_objective/price.py), line 194)
-  - `as_dict(self) -> dict[str, Any]` (line 204; public)
-- `seed_from_gain(gain: Mapping[float, float], *, remembered: float, block_minutes: float, last_positive: float | None) -> tuple[float, str]` ([source](../../../../../../src/learnloop/router_objective/price.py), line 216) — ``κ0`` from the day's gain curve: the marginal gain per minute at ``m̄``, floored at the last positive value; with none ever and no positive marginal, the tail's average marginal gain per minute.
-- `choice_log_likelihood(kappa0: float, observations: Iterable[Mapping[str, float]]) -> float` ([source](../../../../../../src/learnloop/router_objective/price.py), line 232) — The stated likelihood: ``P(continue) = σ(gain − price)`` per frontier choice, the price at that choice's session minutes (``κ0·x/m̄`` over the block); a stop says only that the forecast gain was below the price.
-- `grid_posterior(seed: float, observations: Sequence[Mapping[str, float]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/price.py), line 246) — The grid posterior over ``κ0``: a log-uniform grid around the seed, prior uniform on it.
+- `lesson_spans(connection: Any, *, since: str, until: str, received_by: str | None=None) -> list[tuple[datetime, datetime, float]]` ([source](../../../../../../src/learnloop/router_objective/price.py), line 59) — One span per lesson from the lessons' ``lesson_activity_intervals`` whose intervals finished in ``[since, until]``: from its first interval's start to its last interval's end, with the union of its foreground intervals as its active seconds (the lesson log's own definition of ac…
+- `activity_spans(connection: Any, *, since: str, until: str, lessons: bool=False, received_by: str | None=None) -> list[tuple[datetime, datetime, float]]` ([source](../../../../../../src/learnloop/router_objective/price.py), line 99) — The objective's activity clock: ``(began, finished, active seconds)`` for each attempt (at its completion, with its latency) and each Reader visit (over its interval, its active seconds), finished in ``[since, until]``.
+- `session_components(spans: Sequence[tuple[datetime, datetime, float]], *, gap_minutes: float) -> list[list[int]]` ([source](../../../../../../src/learnloop/router_objective/price.py), line 133) — The objective's sessions over ``spans``: the connected components of activity, two spans in one session when less than ``gap_minutes`` lie between them (a Reader interval spanning two attempts joins them).
+- `session_active_minutes(connection: Any, *, now: str, gap_minutes: float, lessons: bool=False) -> tuple[float, str | None, dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/price.py), line 154) — The active minutes of the current objective session: activity (attempts at their completion with their latency, Reader visits over their interval) in the session holding ``now`` (:func:`session_components`: less than ``gap_minutes`` from its last activity).
+- `guard_minutes(config: Any, remembered: float) -> float` ([source](../../../../../../src/learnloop/router_objective/price.py), line 189)
+- `class Seeded` ([source](../../../../../../src/learnloop/router_objective/price.py), line 196)
+  - `as_dict(self) -> dict[str, Any]` (line 206; public)
+- `seed_from_gain(gain: Mapping[float, float], *, remembered: float, block_minutes: float, last_positive: float | None) -> tuple[float, str]` ([source](../../../../../../src/learnloop/router_objective/price.py), line 218) — ``κ0`` from the day's gain curve: the marginal gain per minute at ``m̄``, floored at the last positive value; with none ever and no positive marginal, the tail's average marginal gain per minute.
+- `choice_log_likelihood(kappa0: float, observations: Iterable[Mapping[str, float]]) -> float` ([source](../../../../../../src/learnloop/router_objective/price.py), line 234) — The stated likelihood: ``P(continue) = σ(gain − price)`` per frontier choice, the price at that choice's session minutes (``κ0·x/m̄`` over the block); a stop says only that the forecast gain was below the price.
+- `grid_posterior(seed: float, observations: Sequence[Mapping[str, float]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/price.py), line 248) — The grid posterior over ``κ0``: a log-uniform grid around the seed, prior uniform on it.
 
 ### Module constants
 
-- `PRICE_VERSION` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 34)
-- `SEED` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 35)
-- `DAY_SEED` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 37)
-- `CARRIED_DAY` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 38)
-- `CARRIED_LAST` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 39)
-- `TAIL_AVERAGE` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 40)
-- `FLOORED` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 41)
-- `GUARD_MULTIPLE` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 43)
-- `GRID_MULTIPLES` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 45)
-- `_STAMP` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 46)
-- `LOOKBACK_DAYS` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 54)
+- `PRICE_VERSION` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 36)
+- `SEED` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 37)
+- `DAY_SEED` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 39)
+- `CARRIED_DAY` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 40)
+- `CARRIED_LAST` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 41)
+- `TAIL_AVERAGE` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 42)
+- `FLOORED` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 43)
+- `GUARD_MULTIPLE` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 45)
+- `GRID_MULTIPLES` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 47)
+- `_STAMP` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 48)
+- `LOOKBACK_DAYS` ([src/learnloop/router_objective/price.py](../../../../../../src/learnloop/router_objective/price.py), line 56)
 
 ### Explicit exports
 
@@ -104,7 +104,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_parse(stamp: str) -> datetime` ([source](../../../../../../src/learnloop/router_objective/price.py), line 49)
+- `_parse(stamp: str) -> datetime` ([source](../../../../../../src/learnloop/router_objective/price.py), line 51)
 
 ## Who imports or calls it
 

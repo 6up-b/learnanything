@@ -1,11 +1,10 @@
-"""Router R2b: the logged model mixture (``model_mixture``) and its exact propensities.
+"""The logged model mixture (``model_mixture``) and its exact propensities.
 
-docs/specs/plan_router_r2_v1.md §3.3 and spec_action_router_v1 §7.3. Over the
-top-k reversible candidates (the support), three components each put a
-distribution:
+Over the top-k reversible candidates (the support), three components each put
+a distribution:
 
 * ``staged``: all its mass on the staged rule's own pick (``lane_quota_v1``
-  over the staged-feasible set, owner Q1);
+  over the staged-feasible set);
 * ``decider``: the Decider's ``choose_block`` probabilities;
 * ``llm``: the LLM's ``choose_block`` probabilities, renormalized by the
   client over the support.
@@ -14,12 +13,12 @@ The served choice is sampled from
 
     pi = (1 - k * eps) * (w_s * staged + w_d * decider + w_l * llm) + eps
 
-with ``k`` the support's size and ``eps`` = ``router.epsilon_min`` (D1: 0.02),
-so every candidate of the support keeps at least ``eps`` and the propensity is
-exact. A component that timed out, failed, was refused for spend or is not set
-up gives its weight to ``staged`` for that decision (G7); with both models
-down the floor stays (owner Q7, 2026-10-13: the epsilon floor is kept on a
-full fallback). The randomization layer's dormant 0.05 floor never clips this
+with ``k`` the support's size and ``eps`` = ``router.epsilon_min`` (default
+0.02), so every candidate of the support keeps at least ``eps`` and the
+propensity is exact. A component that timed out, failed, was refused for spend
+or is not set up gives its weight to ``staged`` for that decision; with both
+models down the epsilon floor stays, so even a full fallback keeps exploring
+with an exact propensity. The randomization layer's dormant 0.05 floor never clips this
 design: ``model_mixture`` documents its own (``eps``).
 
 **The two-stage draw** (so the "why" can say which draw chose the block): the
@@ -27,8 +26,8 @@ seed (``seed_for(boundary key, decision id)``) gives two uniforms. The first
 picks the uniform component with probability ``k * eps``, otherwise a
 component by weight; the second picks a candidate from that component's
 distribution, in support order. The marginal of the two stages is ``pi``, and
-the logged propensity is ``pi(chosen)``. G3 recomputes it from the logged
-weights and distributions (:func:`recompute`), and the seed reproduces the
+the logged propensity is ``pi(chosen)``, which can be recomputed from the
+logged weights and distributions (:func:`recompute`); the seed reproduces the
 draw (:func:`draw`).
 
 A leaf module: the standard library only, no clock, no randomness of its own.
@@ -44,7 +43,7 @@ from typing import Any
 
 DESIGN = "model_mixture"
 POLICY = "router_mixture_v1"
-#: The deterministic staged rule's policy name (R2a's ``staged_v1``).
+#: The deterministic staged rule's policy name (the staged chooser's ``staged_v1``).
 STAGED_POLICY = "staged_v1"
 COMPONENTS: tuple[str, ...] = ("staged", "decider", "llm")
 MODEL_COMPONENTS: tuple[str, ...] = ("decider", "llm")
@@ -175,7 +174,7 @@ class Draw:
     def logged_propensity(self, exact: bool) -> float:
         """The served option's logged probability. ``exact`` (mvp-0.77, ``probe_router_fixes_on``): 1 only when no
         other option has mass, else its exact ``pi``, however close to 1 (an exploration floor of 5e-13 leaves the
-        other options mass the 1e-12 tolerance would hide). Below it mvp-0.76's: 1 within
+        other options mass the 1e-12 tolerance would hide). Below that tag: 1 within
         :data:`DETERMINISTIC_TOLERANCE` of 1."""
 
         if exact:
@@ -221,7 +220,7 @@ def draw_with_uniforms(
     u2: float,
 ) -> Draw:
     """:func:`draw` with its two uniforms given (a caller that derives its own from its seed, such as
-    teacher TE1b's day draw, which needs a third for its show coin)."""
+    the lesson suggestions' day draw, which needs a third for its show coin)."""
 
     pi = mixture(support, components, weights, epsilon)
     k = len(support)
@@ -238,7 +237,7 @@ def draw_with_uniforms(
 
 
 def recompute(record: Mapping[str, Any]) -> float:
-    """G3: ``pi(chosen)`` from a logged decision's own components.
+    """``pi(chosen)`` from a logged decision's own components, to check a logged propensity.
 
     ``record`` holds ``support``, ``staged_ref``, ``chosen``, ``epsilon``,
     ``effective_weights`` and ``distributions`` (the models' renormalized

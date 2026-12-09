@@ -1,4 +1,4 @@
-"""``passage.promoted`` (spec §9.1, §0 item 7): up to four rows at the top of the split menu, from what LearnLoop knows
+"""``passage.promoted``: up to four rows at the top of the split menu, from what LearnLoop knows
 about the object the menu was opened on, each with its glyph, its label, its reason and an action.
 
 **Candidates.** The cheap rows come from the union read of the object's passages with no model: the learner's own
@@ -6,9 +6,9 @@ exchanges with the tutor there and the reasoning the tutor adjusted, the gaps re
 linked there, the questions they carry from there, their margin notes, a figure made for the passage, and another
 passage the cue judge tied to the same problem. The judged rows (another book's section on the same topic, a passage
 that says this in other words) come from correspondents and search through a job (:func:`judged_rows`), checked or
-labelled "found by search, not checked". A due check is never a row: nothing about it may show (§12.6.1).
+labelled "found by search, not checked". A due check is never a row: nothing about it may show.
 
-**Order** (:func:`rank`; an orchestrator default the owner may override, recorded in ``docs/reviews/reader-rd5a.md``):
+**Order** (:func:`rank`; a default, recorded with its alternatives in ``docs/reviews/reader-rd5a.md``):
 the rows that carry an act of the learner's on this object first, most recent act first; then the rest by their own
 judge's rank, checked before unchecked; one row of each kind before a second of any kind; ties by row id; a row the
 learner dismissed or marked "not this" on this object is left out. At most four: an attention limit (split-menu
@@ -26,7 +26,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field, replace
 from typing import Any
 
-#: The attention limit of the split menu's promoted rows (spec §9.1: "the limit of four is an attention limit").
+#: The attention limit of the split menu's promoted rows (four is an attention limit, not a score cut).
 CAP = 4
 OBJECT_KINDS = ("passage", "cue", "highlight", "note", "window", "pad_line")
 DISMISSING = ("dismiss", "not_this")
@@ -157,7 +157,7 @@ def finding_rows(key: str, findings: Iterable[Any]) -> list[Row]:
 
 
 def rank(rows: Iterable[Row], *, dismissed: Iterable[str] = (), cap: int = CAP) -> list[Row]:
-    """Option A (an orchestrator default the owner may override): the learner's history most recent first; then the
+    """The default order (module docstring): the learner's history most recent first; then the
     rest by their own judge's rank, checked before unchecked; one of each kind before a second; ties by row id;
     dismissed or "not this" rows left out; at most ``cap``."""
 

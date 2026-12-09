@@ -1,10 +1,10 @@
-"""RO0 row 4: who initiated a source exposure.
+"""The router objective's exposure receipt: who initiated a source exposure.
 
 ``learner``, ``plan``, ``tutor_citation``, ``dose_offer`` or ``lesson``, with the block, session and visit ids where
 they are known. A new field and not a new row: existing coldness readers count rows, and ``context`` keeps its meaning.
-It separates what the learner chose from what the plan sent. Off, the writer's statement is the predecessor's.
+It separates what the learner chose from what the plan sent. Off, the writer's statement has no such field.
 
-A link is never guessed (landing ruling R2). A visit's block and session are the ones the client captured at the
+A link is never guessed. A visit's block and session are the ones the client captured at the
 opening, else the ones in force at the visit's own time (``occurred_at``, not when its batch arrived); when none fits or
 more than one does, the visit says the link is unknown. An opening the server records as it happens names the one open
 session, and none when two are open.
@@ -91,7 +91,7 @@ def plan_block_at(repository: Any, extraction_id: str | None, at: str) -> str | 
 
 def fields(config: Any, repository: Any, *, context: str | None, initiator: str | None = None, block_id: str | None = None,
            session_id: str | None = None, visit_id: str | None = None) -> dict[str, Any]:
-    """The event's RO0 fields, ``{}`` when the receipts are off (the writer then writes what it always did)."""
+    """The event's receipt fields, ``{}`` when the receipts are off (the writer then writes the event without them)."""
 
     if not objective_receipts_on(config):
         return {}

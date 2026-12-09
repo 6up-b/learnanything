@@ -1,15 +1,16 @@
-"""The recurrence-key seam (Slice 1 §7.6), dependency-neutral.
+"""The recurrence-key seam, dependency-neutral.
 
 Every site that asks "is this the same hypothesis as that one?" groups by
 ``recurrence_key(hypothesis, groups)``. Without ``groups`` it is exactly the
-exact-statement key the sites used before (``statement_normalized``).
+exact-statement key (``statement_normalized``).
 
-Slice 2 T1 (M3) supplies ``groups``: the vault's recurrence-group map
+``groups`` is the vault's recurrence-group map
 (``Repository.recurrence_group_map()``), which maps every normalized
 statement whose class was MERGED with another class to its group key. A
 statement class that was never merged is absent from the map and keeps its
-old key, so a vault with no merges groups (and rebuilds) exactly as before.
-The map is empty unless the T1 successor is active and its kill switch is on.
+exact-statement key, so a vault with no merges groups (and rebuilds) exactly
+as the exact rule does. The map is empty unless the recurrence-group
+successor (mvp-0.12) is active and its kill switch is on.
 
 Groups are unions of statement classes: two hypotheses with the same
 normalized statement are always in one group (the exact key is the base), and
@@ -27,9 +28,9 @@ import hashlib
 import re
 from typing import Any, Mapping
 
-#: Identity of the exact-statement grouping rule (Slice 1).
+#: Identity of the exact-statement grouping rule.
 RECURRENCE_KEY_VERSION = "statement-normalized-v1"
-#: Identity of the T1 grouping rule (exact classes joined by validated
+#: Identity of the recurrence-group rule (exact classes joined by validated
 #: citations and ``same_cause`` verdicts, with the no-chaining refusal).
 GROUP_RECURRENCE_KEY_VERSION = "recurrence-groups-v1"
 #: Merged groups' keys carry this prefix; a normalized statement never does

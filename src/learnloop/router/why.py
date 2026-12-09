@@ -1,19 +1,18 @@
-"""Router R2a: the learner-facing "why" of a plan block, in plain words.
+"""The learner-facing "why" of a plan block, in plain words.
 
-Plan §7 (docs/specs/plan_router_r2_v1.md) and the UX rules
-(docs/specs/ux_learnloop_v1.md): the why is a short plain sentence behind the
+Following the UX rules (docs/specs/ux_learnloop_v1.md), the why is a short plain sentence behind the
 block's ``why`` toggle, with the receipts one more click away
 (``details``); no lane names, probabilities, ids, versions or internal terms
 on the surface (the frictionless principle: quiet, honest, no jargon).
 
 Each block candidate carries a **reason code** the staged frame computed from
-its lane and items; this module turns the code into a sentence. DL1's
+its lane and items; this module turns the code into a sentence. The daily plan's
 lane-prefixed reasons (``"maintain: 2 reviews past ..."``) stay as the logged
 ``reason`` on the candidate; they are never the router's surface copy.
 
 :data:`DENY_PATTERNS` is the server-side twin of the desktop's copy deny-list
-(``apps/learnloop-tauri/src/copy/denyList.ts``) plus the router plan's own
-terms; a test runs every sentence this module can produce through it.
+(``apps/learnloop-tauri/src/copy/denyList.ts``) plus the router's own
+internal terms; a test runs every sentence this module can produce through it.
 
 A leaf module: pure strings, no imports beyond the standard library.
 """
@@ -40,8 +39,7 @@ SENTENCES: Mapping[str, str] = {
     "scheduled_checks": "A few short checks on {topic}.",
     "new_material": "Next: {topic}.",
     "reading": "Next: reading {section}.",
-    # Reader workbench RW7b (UX §4.11): the block names the section the
-    # reading path chose and why.
+    # The block names the section the book's reading path chose and why.
     "reading_path_core": "Next on your reading path: {section}, central at the depth you chose.",
     "reading_path_prerequisite": "Next on your reading path: {section}, which the sections after it build on.",
     "goal_step": "A step toward your goal: {topic}.",
@@ -49,9 +47,9 @@ SENTENCES: Mapping[str, str] = {
     "followup_only": "Following up today's mistakes.",
     "stop_minutes_used": "That's today's time.",
     "stop_nothing_fits": "Nothing else worth doing fits today.",
-    # Router objective RO4 (§8.2): a drawn stop is an offer; the learner can keep going.
+    # Under the router objective a drawn stop is an offer; the learner can keep going.
     "stop_offer": "A good place to stop for today. You can keep going if you like.",
-    # Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): a lesson offer, a plan block of its own; the learner opts in.
+    # A lesson offer, a plan block of its own; the learner opts in.
     "lesson_offer": "A short lesson on {topic} might help now, if you'd like one.",
 }
 
@@ -62,7 +60,7 @@ DETAILS_STAGED = "Picked by the plan's usual rule; no model was asked."
 DENY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
     (term, re.compile(pattern, re.IGNORECASE))
     for term, pattern in (
-        # The desktop list (denyList.ts, UX §9).
+        # The desktop list (denyList.ts).
         ("vault", r"\bvault"),
         ("canonical", r"\bcanonical"),
         ("learning object", r"\blearning object"),
@@ -110,7 +108,7 @@ DENY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         ("adjudication", r"\badjudicat"),
         ("marker", r"\bmarker\b|\bpypdf\b"),
         ("OCR", r"\bOCR\b"),
-        # The router plan's own (plan §7 guards).
+        # The router's own internal terms.
         ("lane", r"\blanes?\b|^(repair|maintain|new|push):"),
         ("propensity", r"\bpropensit"),
         ("Decider", r"\bdecider"),
@@ -163,15 +161,15 @@ def stop_code(minutes_left: float, stop_offer_minutes: float) -> str:
     return "stop_minutes_used" if float(minutes_left) < float(stop_offer_minutes) else "stop_nothing_fits"
 
 
-# -- router R2b: the "why" of a block the mixture chose (plan §7) ---------------------------
+# -- the "why" of a block the mixture chose ---------------------------
 
 #: The version of the mixture's copy (the staged copy keeps ``router_why_v1``).
 MIXTURE_WHY_VERSION = "router_why_v2"
-#: The model-written mark (UX §1461): a model wrote this text.
+#: The model-written mark: a model wrote this text.
 MODEL_MARK = "◇"
-#: D7, verbatim: the Decider explains nothing, so the label says what happened.
+#: The Decider explains nothing, so the label says what happened.
 PICKED_BY_MODEL = "LearnLoop's model picked this among {count} close options."
-#: Owner Q12 (2026-10-13): an exploration-floor draw.
+#: An exploration-floor draw.
 PICKED_TO_VARY = "Picked to vary the order today."
 
 #: Who chose, in the ``details`` line (plain words; no model names or ids).
@@ -210,12 +208,12 @@ def model_why(
     """``(why, why_kind)`` of a block the mixture chose, by the component that drew it.
 
     * the usual rule: its own sentence (``computed``);
-    * the Decider (no rationale, D7): "LearnLoop's model picked this among N
+    * the Decider (no rationale): "LearnLoop's model picked this among N
       close options." and the rule's sentence (``model_no_rationale``);
     * the LLM: its rationale, marked as written by a model (``model_written``),
       when the guard passed; else the Decider-style label and the rule's sentence;
     * the exploration floor: "Picked to vary the order today." and the rule's
-      sentence (``computed``, owner Q12).
+      sentence (``computed``).
     """
 
     rule = (rule_sentence or "").strip()
@@ -229,7 +227,7 @@ def model_why(
     return rule, "computed"
 
 
-#: Router objective RO4 (§8.3): the numeric policy's draw, in plain words.
+#: The router objective's numeric policy's draw, in plain words.
 PICKED_BY_ESTIMATE = "LearnLoop's estimate of what helps most picked this."
 
 
@@ -241,9 +239,9 @@ def objective_why(
     rationale: str | None = None,
     rationale_shown: bool = False,
 ) -> tuple[str, str]:
-    """``(why, why_kind)`` of a block the objective's mix chose (RO4), by the component that drew it: the LLM
-    policy as the mixture's LLM; the numeric policy's estimate (``computed``); staged's rule and the floor as
-    before."""
+    """``(why, why_kind)`` of a block the objective's mix chose, by the component that drew it: the LLM
+    policy as the mixture's LLM; the numeric policy's estimate (``computed``); staged's rule and the floor as in
+    :func:`model_why`."""
 
     rule = (rule_sentence or "").strip()
     if component == "numeric":
@@ -262,7 +260,7 @@ def rationale_guard(
     *,
     max_sentences: int = 3,
 ) -> str | None:
-    """Why the LLM's rationale may not be shown, or None when it may (plan §7 guards).
+    """Why the LLM's rationale may not be shown, or None when it may.
 
     Not shown: empty text, more than ``max_sentences`` sentences, an internal
     term (:data:`DENY_PATTERNS`), a number that reads as a probability, or an
