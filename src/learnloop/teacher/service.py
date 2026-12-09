@@ -53,6 +53,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import ExitStack, contextmanager
@@ -4160,6 +4161,17 @@ SHOWN_UNCHECKED = "This part is hidden because LearnLoop couldn't check what's k
 _SHOWN_FIELDS = ("text", "question", "prompt", "recap", "grader_feedback", "statement")
 
 
+#: The teacher's passage markers ("[S3]", "[S3] [S4]") with the space before them: the citation guard checks them
+#: against the passages the teacher was given, but on the screen they name nothing the learner can open.
+_PASSAGE_MARKERS = re.compile(r"\s*\[S\d+\](?:\s*\[S\d+\])*")
+
+
+def _unmarked(text: Any) -> Any:
+    """Saved teacher words as the screen shows them, without the passage markers (the ledger keeps them)."""
+
+    return _PASSAGE_MARKERS.sub("", text) if isinstance(text, str) else text
+
+
 class _DisplayScreen:
     """Today's protection over a lesson's saved words as the screen shows them: a string that quotes a
     question kept for an exam or held out (``quotes_reserved``, the one predicate) or cites a delivered passage that
@@ -4198,7 +4210,7 @@ class _DisplayScreen:
         return self._seen[text]
 
     def text(self, text: Any) -> Any:
-        return self.notice if self.withheld(text) else text
+        return self.notice if self.withheld(text) else _unmarked(text)
 
     def entry(self, entry: Mapping[str, Any]) -> dict[str, Any]:
         """A feed entry with its saved words screened: a withheld question, prompt or message shows the notice and
@@ -4213,6 +4225,11 @@ class _DisplayScreen:
         hit = (any(self.withheld(out.get(key)) for key in _SHOWN_FIELDS) or any(map(self.withheld, choices))
                or not all(self._alias_ok(alias) for alias in anchors))
         if not hit:
+            for key in _SHOWN_FIELDS:
+                if key in out:
+                    out[key] = _unmarked(out[key])
+            if "choices" in out:
+                out["choices"] = [_unmarked(choice) for choice in out["choices"] or []]
             return out
         for key in _SHOWN_FIELDS:
             if key in ("text", "question", "prompt") and key in out:

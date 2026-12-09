@@ -185,3 +185,24 @@ def test_a_step_taught_by_a_reply_counts_as_reached_once_a_later_step_is_checked
     assert S.lesson_step(_planned_state(checked=("n2", "n4"))) == {"at": 4, "of": 4}
     # Nothing reached yet: the first step, as before.
     assert S.lesson_step(_planned_state()) == {"at": 1, "of": 4}
+
+
+def test_the_teachers_source_markers_are_not_shown_on_the_screen(tmp_path):
+    # UX journey audit part 4, UX-166 (exam-r4 #211, beginner-r4 #158, lesson-r4-base #5): "[S8]" and "[S66] [S67]"
+    # stood in the teacher's text. The ledger keeps them (the citation guard and replay read them); the screen does not.
+    from learnloop_sidecar.handlers import lesson as H
+
+    def cited(context):
+        turn = plan_turn(context)
+        alias = turn["requests"][0]["plan"][0]["anchors"][0]
+        turn["message"] = f"An eigenvalue scales its eigenvector [{alias}]. The book's example shows it [{alias}] [{alias}]."
+        return turn
+
+    paths, repository, ctx = _ctx(tmp_path)
+    view = S.open_lesson(load_vault(paths.root), repository, entry="learning_object", learning_object_ids=["lo_eigen"],
+                         clients=clients(TeacherFake([cited])))
+    shown = H.lesson_view(ctx, H.LessonViewInput(lesson_id=view["lesson_id"]))
+    message = next(entry for entry in shown["feed"] if entry["kind"] == "message")
+    assert message["text"] == "An eigenvalue scales its eigenvector. The book's example shows it."
+    stored = S.load_state(repository, view["lesson_id"]).turns
+    assert any("[S" in json.dumps(turn.get("payload")) for turn in stored)
