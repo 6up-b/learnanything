@@ -293,8 +293,8 @@ def _is_ref(label: str) -> bool:
 def mixture_details(summary: Mapping[str, Any]) -> str:
     """The ``details`` line of a block decided under the mixture, in plain words only.
 
-    The workings (the pick's chance, answers cited by reference, the CLI receipt) are :func:`mixture_workings`, one
-    step further: shown here they put raw ids and a terminal command in front of the learner (UX audit F32)."""
+    The pick's chance is :func:`mixture_workings`, one step further; answers cited by stored reference are left out,
+    since a raw id in front of the learner says nothing."""
 
     lines: list[str] = []
     status = summary.get("decided_by")
@@ -321,20 +321,17 @@ def mixture_details(summary: Mapping[str, Any]) -> str:
     return " ".join(lines)
 
 
-def mixture_workings(summary: Mapping[str, Any], *, propensity: Any, decision_ref: str | None) -> str | None:
-    """The workings behind :func:`mixture_details`: the pick's chance, the answers cited by reference and the CLI
-    receipt; None when there are none."""
+def mixture_workings(summary: Mapping[str, Any], *, propensity: Any) -> str | None:
+    """The workings behind :func:`mixture_details`: the pick's chance, in words; None when there is none.
 
-    lines: list[str] = []
+    The answers a model cited by stored reference and the decision's command-line receipt stay out: they are ids and
+    a terminal command, which a learner reading "more" can do nothing with (the receipt is read with ``learnloop
+    router log`` from the decision's own record)."""
+
     if (summary.get("decided_by") not in ("not_ready", "irreversible", "single_option")
             and isinstance(propensity, (int, float)) and not isinstance(propensity, bool) and 0 < propensity < 1):
-        lines.append(f"This pick had a {max(1, round(100 * float(propensity)))}% chance.")
-    refs = [str(label) for label in summary.get("evidence_labels") or () if label and _is_ref(str(label))]
-    if refs:
-        lines.append("Answers cited: " + "; ".join(refs) + ".")
-    if decision_ref:
-        lines.append(f"Receipt: learnloop router log --decision {decision_ref}")
-    return " ".join(lines) or None
+        return f"This pick had a {max(1, round(100 * float(propensity)))}% chance."
+    return None
 
 
 __all__ = [

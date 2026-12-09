@@ -270,7 +270,7 @@ function PlanWhy({ data }: { data: DailyPlanDto }) {
                   <details style={{ marginTop: 2 }}>
                     <summary style={{ cursor: "pointer" }}>details ▸</summary>
                     {row.whyDetails}
-                    {/* The chance, the cited references and the command line are one step further (F32). */}
+                    {/* The pick's chance is one step further: a number most learners need not read. */}
                     {row.whyWorkings ? (
                       <details data-testid="today-why-workings" style={{ marginTop: 2 }}>
                         <summary style={{ cursor: "pointer" }}>more ▸</summary>

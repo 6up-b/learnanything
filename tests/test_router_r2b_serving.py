@@ -563,12 +563,12 @@ def test_a_drawn_llm_pick_shows_its_rationale_and_its_cited_answers(tmp_path):
     assert block.chosen["why"].startswith(why.MODEL_MARK)
     from learnloop.daily_plan.view import plan_view
 
-    # The plan's row for the block: the cited answer is named in the details; the receipt is one step further, in
-    # the workings (UX audit F32).
+    # The plan's row for the block: the cited answer is named in the details; no receipt or command reaches either
+    # line (UX audit F32, part 4's UX-166).
     view = plan_view(env, record, context=None, next_step=None)["plan"]
     row = next(row for row in view["blocks"] if row["id"] == block.id)
     assert "second model" in row["why_details"] and "Receipt" not in row["why_details"]
-    assert "Receipt: learnloop router log --decision" in row["why_workings"]
+    assert "Receipt" not in (row["why_workings"] or "") and "learnloop " not in (row["why_workings"] or "")
 
 
 # -- G8 at the successor, on the owner's working vaults' backup copies ------------------------------

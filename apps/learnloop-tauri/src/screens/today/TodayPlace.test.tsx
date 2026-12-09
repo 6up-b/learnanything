@@ -60,7 +60,7 @@ function block(overrides: Partial<PlanBlockDto> = {}): PlanBlockDto {
     why: "maintain: 2 reviews past their 90% recall target (Eigenvalues)",
     whyKind: "computed",
     whyDetails: "Picked by the plan's usual rule; no model was asked.",
-    whyWorkings: "Receipt: learnloop router card --decision d1",
+    whyWorkings: null,
     fallback: false,
     estMinutes: 7.4,
     status: "current",
@@ -510,14 +510,14 @@ describe("the plan as one sentence and Enter (3.1)", () => {
   // F32 (returner-1 #4, twocourses-1 #20): why?'s details showed "Based on attempt:01M7V…; Receipt: learnloop router
   // log --decision …". The details now say the reasons in words; the chance, references and command are one step on.
   it("why?'s details carry no id or command; the workings are one step further, under more", async () => {
-    apis(dto(body({ blocks: [block({ whyWorkings: "This pick had a 47% chance. Answers cited: attempt:01M7V. Receipt: learnloop router log --decision 01M7W" })] })));
+    apis(dto(body({ blocks: [block({ whyWorkings: "This pick had a 47% chance." })] })));
     show();
     await screen.findByTestId("today-sentence");
     fireEvent.click(screen.getByRole("button", { name: /why\?/ }));
     const why = await screen.findByTestId("today-why");
     const workings = within(why).getByTestId("today-why-workings");
     expect(workings.querySelector("summary")?.textContent).toBe("more ▸");
-    expect(workings.textContent).toContain("Receipt: learnloop router log --decision 01M7W");
+    expect(workings.textContent).toContain("This pick had a 47% chance.");
     const details = why.querySelector("details")!;
     const outside = (details.textContent ?? "").replace(workings.textContent ?? "", "");
     expect(outside).toContain("Picked by the plan's usual rule; no model was asked.");
