@@ -1,5 +1,7 @@
 # H2: the four-way difficulty replay
 
+> **To reproduce:** measurement scripts this record runs (among `scripts/difficulty_four_way.py`, `difficulty_receipt_coverage.py`, `label_retirement_counts.py` and `exam_pool_strata_compare.py`) left the tip with the second version floor; check out the git tag `pre-floor-mvp-0.84` to run them.
+
 Refactor step H2 (`docs/specs/refactor_strategy_v3.md` §2.11; owner decision 11, run now by the owner's call of
 2026-11-20). Before anything retires the old difficulty scalar (`PracticeItem.difficulty`,
 `LearningObject.difficulty_prior`, `pf_candidates.difficulty`), one replay shows what it does today. H3-H6 are

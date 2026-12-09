@@ -8,8 +8,8 @@ the removals it allows, chiefly what is left of the retired difficulty label (ar
 **Status (2026-12-07).** The owner answered §6: floor mvp-0.84, delete the three H2/H3 measurement scripts, remove
 `mastery.irt.difficulty_from_prior`, retire the three switches after the vault report, H3-R11 by option (a) with the
 `+difficulty` arm retired under its own tag after this arc; "move the floor up". F0 and F1 landed (origin/main
-`46e156e8cc`, route tag `pre-floor-mvp-0.84`; §8 records F1). F2 and most of F3 are built (2026-12-08, §9); the rest of
-F3 and F4 wait on the decisions §9 names. The counts below were taken at mvp-0.86 and corrected where mvp-0.87 (open
+`46e156e8cc`, route tag `pre-floor-mvp-0.84`; §8 records F1). F2 and most of F3 are built (2026-12-08, §9); the capture
+activation stays for now by decision (a later step, §9), and F4 waits on the owner. The counts below were taken at mvp-0.86 and corrected where mvp-0.87 (open
 lessons, merged before F1) changes them.
 
 **As written, nothing here was built** (§8 and §9 record what was built since). No source change, no tag, no migration. Base: `034fb46dc7` (origin/main, mvp-0.86,
@@ -694,9 +694,24 @@ RO1 modules grade without AD's forecast, so surprise is mastery's, as it was at 
 `tests/helpers.head_vault_at_latest` brings it to the head only through that activation (it runs the predecessor's
 replay, which appends the hypothesis versions a later rebuild needs, then freezes the captures), and tests that build a
 vault below the capture tag rebuild through the branch. Built without them, the head fixture's later rebuilds refuse
-(`replay hypothesis has no recorded version`). Removing them needs a decision first: whether the tracked head fixture
-is upgraded to the floor (with the capture activation of main's code, under the fixture procedure), or the tests below
-the capture tag go first (F7).
+(`replay hypothesis has no recorded version`). **Decided (orchestrator, 2026-12-08, with the review's agreement):
+keep them for now.** Removing them is a later step, with two options: upgrade the tracked head fixture to the floor
+(with the capture activation of main's code, under the fixture procedure), or let the tests below the capture tag go
+first (F7), after which nothing walks the fixture through the activation.
+
+**The review's fixes (2026-12-08, after merging origin/main `8453bb5a2c`).** (1) A shadow rebuild re-validates its
+candidate config from a plain dump, which leaves retired fields out, so a config setting the nine retired mastery
+fields away from their defaults gave a candidate whose placement-predictor identity differed from the vault's
+(`01b3d750…` against `1cccd596…`). `config.retired.carry_retired_values` now gives the candidate the baseline's
+remembered values (a subtree an assignment replaced keeps its own); a round-trip test with non-default retired fields
+failed before the fix, and assigning a retired path is still refused. (2) The deleted upgrade tests also asserted how
+supported tags read what those upgrades wrote. Three supported-tag tests now seed the recorded rows directly and
+assert the readers: reconstructed mastery seeds stand and a later starting level seeds nothing
+(`test_mastery_seed_replay`), reconstructed lifecycle inputs stand and a reopened sibling reaches only new answers
+(`test_rebuild_closed_row_answer`), and the lesson fit reads frozen curves as recorded and falls back where none was
+recorded (`test_teacher_te5_grade_curves`, both cases). Each fails when its reader is mutated to ignore the recorded
+row. (3) The comment on mastery's pair says why it re-derives it while the lesson fit reads the frozen pair. (4) The
+records that run the deleted measurement scripts name `pre-floor-mvp-0.84` as the checkout to reproduce them.
 
 **Where this stops.** F4 (the mvp-0.59 to mvp-0.64 gates) retires the three switches
 `facet_diagnostic.canonical_belief_fixes`, `probe.episode.robust_gate_fixes` and `figures.prefetch.pressed_waits`,
