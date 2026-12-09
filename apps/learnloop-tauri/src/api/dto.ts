@@ -10686,7 +10686,7 @@ export interface LessonViewDto {
   /** Lessons LS4 (§8.3): what Continue (or a resend) would meet for the lesson's unresolved work, read from its
    *  receipts while no step holds the lock: `outcome_unknown` (a request whose end was never recorded) or
    *  `may_be_paid_again` (one that failed); null when every attempt finished. Not yet worded on the screen (LS8). */
-  continueNote?: { kind: "outcome_unknown" | "may_be_paid_again" | "answer_kept" | "answer_kept_outdated"; work: string;
+  continueNote?: { kind: "outcome_unknown" | "may_be_paid_again" | "answer_unshown"; work: string;
                    purpose: string | null } | null;
   /** Teacher TE2-log: set while the episode log is on; the screen then reports its activity intervals. */
   activityLog?: boolean;

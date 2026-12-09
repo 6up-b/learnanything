@@ -346,3 +346,80 @@ files and the census (44 cases) also with `--durable-sqlite` and with `--fresh-c
 check` clean; `lint-imports --no-cache` 56 kept, 0 broken. Desktop: `npm run typecheck` clean; vitest at 2 workers over
 the 31 files: 629 passed. Mutations: 6 for this round, each listed test seen failing. Not run: the landing gate, the full
 vitest suite, `cargo check`, a real window.
+
+## Third review: shrunk (2026-12-08: "rework"; the coordinator's decision)
+
+The third review found that the semantic identity of the second round could be bypassed: a capture rejected for a
+mismatch (an endpoint or reasoning-effort change with the same model name and prompt) was found again at once through
+the older turn checkpoint path, whose key holds only the lesson, the model's name and the prompt, and published before
+its deletion. Fixing that needs a distinct capture slot per unresolved turn with replacement semantics governing every
+reuse path: more mechanism after two rounds of it. Restore-by-turn was therefore withdrawn for this landing, and the
+stage shrunk to the first round's contract.
+
+**Removed:** `service._restored_turn` and `service._turn_identity`, `paid_work.kept_turn`, `context_rows` and
+`context_digest`, the receipts' `capture_identity` and `capture_context`, the `LS4.identity` pin (its registration in
+`tests/identity_pins_helpers.py` and its line in `tests/goldens/identities.toml`; both files are now byte for byte as at
+the merge `98503d19a9`, and no other pin moved), the `answer_kept` and `answer_kept_outdated` notes, and the tests of the
+identity rule (model change, restored producer, topic decision after a capture, prompt-changing activation). The
+publication again records the current client's model (which is the producing one: reuse is by a key that names it).
+
+**Kept from the fix rounds:** the fence refusal's durable-input details with failure-tolerant reads (UX-122 stays
+fixed); pending command inputs and openings in the outcome reporting (the view and `lesson.pending_inputs`); the per-wait
+cap of the capture window; the settlement of pending command inputs by the same decision, now bound to the pending
+input's saved revision (below); the real schema repair through the house fake; the fault sweep's resume after every
+death; the `SIGKILL` case; the later-reply test.
+
+**What LS4 now guarantees.** A teacher's turn and a lesson grade are stored restorably in the same fenced transaction
+that finishes their receipt; a capture that cannot commit within its window says so (`result_unsaved`) and is never
+resent; publication and refusal consume the turn's capture in their own transaction; a retained grade is validated
+again, never asked for again; a capture failure keeps its type through every handler; every root receipt of a lesson
+action names its lesson and work, and the lesson view and the pending-input read say what Continue or a resend would
+meet; a captured teacher answer is reused when Continue's request is exactly the one it answered (the turn checkpoint's
+key, as on main).
+
+**What it does not guarantee.** A captured teacher answer is not reused when the request Continue builds hashes to
+another key: after a correction's refusal entered the transcript (UX-123), or when the answer's own token counts moved
+the compaction boundary (UX-124). Then Continue asks once more, which may be paid a second time; the lesson view says
+`answer_unshown` (paid for and not shown; Continue shows it only if the next request is exactly the one it answered)
+rather than promising it. The key's own limitation (UX-125: an endpoint or reasoning-effort change under the same model
+name reuses an answer captured under the old settings) is pre-existing, not introduced here. `measure-later.md` item 8
+asks how often the first two happen, to decide whether the capture-slot design is worth building.
+
+**Settlement bound to the saved revision (the review's second finding).** `_settle_matching_commands` reads a pending
+command against the lesson at its saved revision (`based_on_seq`): the offer it names must already have existed then;
+an input without a binding is left pending. Test:
+`test_ls4_a_command_written_before_its_offer_existed_is_not_settled_by_the_same_words_later` (A's *Add tN* was bound to
+a revision before offer tN and died before validation; B's *Add tN* is journaled; A stays pending with its words). Seen
+failing with the revision filter removed; the positive settlement test still passes.
+
+**Characterization tests (today's behaviour, kept as the coordinator asked).**
+`test_ls4_characterization_a_corrections_captured_answer_is_bought_again_by_continue` (a crash after the correction's
+capture and before publication; the view's note `answer_unshown`; Continue sends exactly one more request and the
+lesson recovers) and `test_ls4_characterization_a_capture_that_tips_the_compaction_forecast_is_bought_again` (the
+precondition asserted: the restart prompt is projected from another prefix; Continue sends exactly one more request and
+the lesson recovers). The `answer_unshown` note was seen failing with it removed; the request counts pin today's
+behaviour (they were not run against the previous tip).
+
+**LS4's invariants, each still holding (its test, run in this round):**
+
+| Invariant | Holds | Test |
+|---|---|---|
+| LS4-1 the write lock at the capture: below the window, recorded; above, one request, no turn, receipt `started`, `result_unsaved` | yes | `test_ls4_1_a_busy_capture_is_retried_within_its_window_and_only_then_reported_unsaved[below_the_window, above_the_window]` (durability) |
+| LS4-2 the fence's refusal rolls back receipt and capture together | yes | `test_ls4_2_the_fences_refusal_rolls_back_the_receipt_and_the_capture_together` |
+| LS4-3 no teacher or grader receipt completed without its envelope, under faults at every write | yes | `tests/test_lesson_steps_ls4_faults.py::test_ls4_3_…` (its resume part holds under key reuse, since its step has no correction) |
+| LS4-4 a retained grade validated again, published without a second request | yes | `test_ls4_4_a_retained_grade_is_validated_again_and_published_without_a_second_request` |
+| LS4-5 a capture failure during Stop leaves the lesson open, the error typed | yes | `test_ls4_5_a_capture_failure_during_stop_leaves_the_lesson_open_and_the_error_typed`, `test_ls4_5_a_grade_whose_capture_fails_is_not_reported_as_grading_unavailable` |
+| LS4-6 a started receipt of any phase makes unresolved work unknown; resolved work stops reading unknown, the old receipt still started | yes | `test_ls4_6_…[teacher, grader, reads, resolver]`, `test_ls4_6_a_transport_failure_reads_may_be_paid_again_and_later_steps_resolve_unknown_work`, `test_ls4_6_the_note_is_read_only_and_absent_while_a_step_holds_the_lock` |
+| LS4-7 a result captured before an activation is reused after it when its identity matches; one returning after is refused at capture and leaves the work unknown | yes (identity = the turn checkpoint's key, §8.1 "as today") | `test_ls4_7_a_result_captured_before_an_activation_is_reused_after_it`, `test_ls4_7_a_result_returning_after_an_activation_is_refused_at_capture_and_leaves_the_work_unknown` |
+| LS4-8 an opening killed in its first request has its receipt linked to the minted lesson | yes | `test_ls4_8_…[typed_goal, learning_object]` |
+
+**Ledger.** UX-123 reopened (open; the reviewer's judgment: uncommon, one extra teacher request per occurrence, a fix
+needs a capture-slot design); UX-124 added (the compaction-key case, open); UX-125 added (the older key's settings
+limitation, pre-existing, open). UX-122 stays fixed.
+
+**Counts (third round).** Python in a 5 GB scope at `-n 2`, at most 30 files per run, one run at a time: the directly
+touched set (386 files in 13 runs, identity pins and structure ratchets among them): 16,836 passed, 20 skipped,
+8 xfailed, none failed. The LS4 files and the census (40 cases) with `--durable-sqlite` and with `--fresh-connections`:
+40 passed each. `ruff check` clean; `lint-imports --no-cache` 56 kept, 0 broken. Desktop: `npm run typecheck` clean;
+vitest at 2 workers over the 31 files: 629 passed. Mutations: the revision filter removed and the `answer_unshown`
+note removed, each failing its test. Not run: the landing gate, the full vitest suite, `cargo check`, a real window.

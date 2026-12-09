@@ -80,3 +80,18 @@ decision after it, by the owner.
   and, from receipts, how often a capture met a busy database and for how long (`result_unsaved` steps, the gap
   between a request's end and its capture).
 - **Would change it:** a storage-specific bound chosen from those durations replaces the provider timeout.
+
+## 8. Reusing an interrupted lesson turn's paid answer (lesson steps LS4, 2026-12-08: shrunk for the landing)
+
+- **Decided:** a lesson turn's captured answer is reused only under its request's own turn checkpoint key (the lesson,
+  the model's name, the exact first prompt). The attempt to restore it by its unresolved turn, whatever the next prompt
+  would hash to, was withdrawn after two review rounds (`docs/reviews/lessons-ls4.md`, "Third review: shrunk").
+- **Cost:** after a death between the capture and the turn's publication, Continue asks (and may pay) again when a
+  correction's refusal entered the transcript (UX-123) or the answer's own token counts moved the compaction boundary
+  (UX-124).
+- **Measure:** from receipts, how often a completed teacher receipt's capture (`budget_json.capture_key`) is never
+  published and its work is answered by a later request instead; split by whether a correction (`structured_recovery`)
+  or a compaction decision (`teacher_lesson_id` with a changed `transcript_prefix`) stood between them.
+- **Would change it:** a non-negligible rate makes the capture-slot design (a slot per unresolved turn, with
+  replacement semantics governing every reuse path) worth building.
+
