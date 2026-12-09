@@ -234,6 +234,25 @@ describe("a pad stack window", () => {
     expect(document.querySelector("[data-pad-editor] .hintline")?.textContent).toContain("esc puts it back");
   });
 
+  it("UX-149: an empty line reopened later is not a new line: esc still puts it back", async () => {
+    // Only a line opened in this editing session keeps its words on Escape; an existing empty one reverts.
+    const { store } = mount();
+    await screen.findByText("jot · it lands here by default");
+    fireEvent.click(screen.getByText("jot · it lands here by default"));
+    await waitFor(() => expect(textarea()).toBeTruthy());
+    const fresh = store.pads.fx_pad_running.blocks[store.pads.fx_pad_running.blocks.length - 1];
+    fireEvent.blur(textarea() as HTMLTextAreaElement);
+    await waitFor(() => expect(textarea()).toBeNull());
+    expect(store.pads.fx_pad_running.blocks.some((each) => each.blockId === fresh.blockId)).toBe(true);
+    fireEvent.click(block(fresh.blockId));
+    await waitFor(() => expect(textarea()).toBeTruthy());
+    expect(document.querySelector("[data-pad-editor] .hintline")?.textContent).toContain("esc puts it back");
+    fireEvent.change(textarea() as HTMLTextAreaElement, { target: { value: "words I did not mean" } });
+    fireEvent.keyDown(textarea() as HTMLTextAreaElement, { key: "Escape" });
+    await waitFor(() => expect(textarea()).toBeNull());
+    expect(store.pads.fx_pad_running.blocks.some((each) => each.bodyMd === "words I did not mean")).toBe(false);
+  });
+
   it("esc restores a block as it was, and blur keeps the edit", async () => {
     const { store } = mount();
     await waitFor(() => expect(block("fx_b_r1")).toBeTruthy());
