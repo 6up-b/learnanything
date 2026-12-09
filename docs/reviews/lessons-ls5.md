@@ -411,3 +411,70 @@ carry on after genuine read uncertainty, never treating a successful partial par
 admission, the same for every admission, bounded once, naming the file and keeping words and outbox state.
 
 Added: `docs/reviews/measure-later.md` item 10 (the refresh's cost on a real vault); ledger UX-126.
+
+## Built (revision 5 as amended), commit `a8083544d2`
+
+| Piece | Where |
+|---|---|
+| The step-owned inventory: entries of path, digest, item and status parsed from one read (`read_yaml_text`, the loader's item parser with a reader over the buffered text); per-entry settlement; admission bounded once by the lesson lock's admission wait; refresh with the loader's own retry allowance; the item map in the loader's order; retained revisions; `StepVault` (the host's vault for everything but items, with copies of the maps the step changes) | `src/learnloop/teacher/inventory.py` (new); `vault/yaml_io.py` `read_yaml_text`; `vault/loader.py` `load_learning_object_file`, `load_concepts_file` |
+| Admission: `take_turn` and `open_lesson` read the inventory under the lesson lock **before** the input is written; `vault_unsettled` (words *One of your files is being saved; try again in a moment.*, `details.files`, `retry: repeat`, retryable at the sidecar); a writing `lesson.view` that cannot settle shows the read-only view | `teacher/service.py` `_step_vault`, `take_turn`, `open_lesson`, `view_lesson`; `learnloop_sidecar/handlers/lesson.py` |
+| Boundaries: `_call_teacher` (after the answer returns, before `key_sets`; one view through guards and the accepted turn's reveal rows), `_visual`, `_display_account` (feedback; a caller's own view when it passes one), `probes.serve` (first serve) and `probes.record_answer` (feedback, also from `finish_recorded`), `_close`, `write_partial_receipt`, `displays.screen_exposure` / `screen_inputs` | `teacher/service.py`, `probes.py`, `displays.py` |
+| Retained revisions in the key guard and in reveal accounting, never in the item map | `teacher/guards.py` `key_sets`; `service._record_reveals` |
+| The 13 direct reloads replaced (items from the inventory; created topics read from their own files; `_close_te2` reads the added topic's file) | `service.py`, `topics.py`, `displays.py`, `probes.py` |
+| Indirect loads: minting passes the step's vault and returns the item it wrote (added to the inventory); `create_goal_lo`'s state sync reconciles learning objects only (`sync_vault_state(practice_items=False)`) | `teacher/checks.py`, `goals/goal_lo.py`, `substrate/state_sync.py` |
+| Atomic item writes | `vault/writer.py` `upsert_practice_item` → `write_yaml_atomic` |
+| A served probe's question recorded on `probe_served` (`question`); shown again, in the feed and in the generated-check screen from that row (older rows fall back to the item) | `probes.py` `serve`, `served_question`; `service._te2_feed_entry`; `displays.screen_inputs` |
+| Desktop: `vault_unsettled` joins LS2's *not sent* path with its own words | `screens/LessonView.tsx`, `screens/lessonRecovery.ts` |
+
+### Decisions while building (small clarifications)
+
+1. On the synchronous path the inventory is read before the outbox write, so a refused admission leaves no row and the same request id may be sent again (the spec's §9.3 contract); the desktop keeps the words in its not-sent store.
+2. Retained revisions feed the key guard and reveal accounting; question-match identities (`shown_vault_items`) and every candidate selection read the item map only.
+3. `with_learning_objects` also re-reads `concepts.yaml`, since a topic's creation writes its concept beside its learning object.
+4. Outside a step, `write_partial_receipt` and the screen keep main's rule of reading again only when an item they need is missing, now with an item-only read instead of a whole-vault load; inside a step they always refresh.
+5. The refusal's words avoid "vault" (the desktop's plain-words list); the spec's §9.3 and Q14 carry the new words.
+6. Probe grading still reads the item as the answer finds it (unchanged from main); only the displayed question is pinned.
+7. One existing test changed meaning: `tests/test_teacher_te8a_serve_screen.py::test_a_served_probe_whose_item_cannot_be_read_back_fails_the_screen_closed` now runs for a legacy row (no recorded question: still fails closed) and a recorded one (screened on the recorded question: not unrecoverable).
+
+### Invariants and their tests (`tests/test_lesson_steps_ls5.py`; helpers `tests/lesson_steps_ls5_helpers.py`)
+
+"Mutation" is the mechanism removed in the finished tree, one at a time, by a script that restores each file byte for byte (the tree's diff hash compared after the runs).
+
+| Invariant | Test | Kind | Seen failing under mutation |
+|---|---|---|---|
+| LS5-1 | `test_ls5_1_an_item_written_by_another_process_during_the_teachers_request_is_guarded_and_accounted` (a child process writes the item inside the teacher double's request; the turn stating its key is withheld, the next one's overlap writes its row) | subprocess | yes: `_call_teacher`'s boundary removed; also the step trusting the host map |
+| LS5-2 | `test_ls5_2_an_item_written_before_the_step_and_not_adopted_by_the_host_is_guarded`; `test_ls5_2_a_host_map_holding_another_revision_than_the_file_does_not_leak_into_the_step` (A→B→A) | subprocess; default | yes: the step trusting the host map (admission and refresh disabled) fails both; the host's map mutated in place fails the first |
+| LS5-3 | `test_ls5_3_an_item_edited_by_another_process_is_guarded_by_its_new_revision[before, during]`; `test_ls5_3_an_edited_items_old_key_stays_guarded_only_through_a_recorded_snapshot[recorded, not recorded]` | subprocess; default | yes for the first (host map trusted fails both; the answer boundary removed fails `during`); the old-key test pins what the key book already did (no LS5 mechanism; not mutated) |
+| LS5-4 | `test_ls5_4_a_writing_views_first_serve_accounts_another_processs_item_written_before_it`; `test_ls5_4_a_served_probe_is_shown_again_and_in_the_feed_with_the_question_its_first_serve_displayed` | subprocess; default | yes: serve without its refresh and view without admission fails the first; the pin removed from `serve`, and separately from the feed, fails the second. The recovered-feedback case (`finish_recorded`) has no test of its own (its boundary is `record_answer`'s, shared with an answer) |
+| LS5-5 | `test_ls5_5_an_item_write_does_not_depend_on_the_lesson_lock` (a real holder process; no `acquire` call; the write completes while the lock is held) | default (regression pin of an absent gate) | yes: a shared acquire added to the writer |
+| LS5-6 | `test_ls5_6_every_guard_and_reveal_reader_reads_a_boundarys_view` (static); `test_ls5_6_each_teacher_answers_guards_and_reveal_rows_read_one_view_refreshed_after_it_returned` (behavioural: refresh, guard and reveal generations recorded) | static; default | yes: `_visual`'s boundary removed fails the static test; `_call_teacher`'s boundary removed fails both |
+| LS5-7 | `test_ls5_7_an_item_file_that_keeps_changing_refuses_the_admission_with_nothing_written` (whole-database dump compared, no prompt, no outbox row); `test_ls5_7_a_stable_invalid_file_settles_and_the_step_goes_on`; `test_ls5_7_a_file_changing_during_the_step_keeps_its_previous_revision_guarded`; `test_ls5_7_a_file_changing_at_a_refresh_stays_current_in_its_previous_revision`; `test_ls5_7_learnloops_item_writes_replace_the_file_whole`; frontend: `LessonScreen.busy.test.tsx` "LS5: a reply refused because an item file was being saved…" | default + frontend | yes: no refusal; the inventory read moved after the outbox write; an unsettled entry dropped at refresh (fails the "stays current" test; the guarded test still passes through the retained set, by design); `write_yaml` instead of the atomic write; the desktop's `vault_unsettled` branch removed. The stable-invalid test pins settling (not mutated separately) |
+| LS5-8 | `test_ls5_8_a_same_size_rewrite_with_its_mtime_restored_is_seen`; `…_a_settling_reread_records_its_own_digest_with_its_own_item`; `…_a_duplicate_id_resolves_as_the_loader_resolves_it`; `…_deleted_replaced_and_invalidated_items_are_retained_never_candidates_and_recover`; `…_a_retained_revision_is_accounted_by_a_later_display`; `…_a_refresh_changes_neither_the_hosts_map_nor_item_state` | default | yes: an mtime comparison for known files; parsing that re-opens the file; first duplicate wins; no retained set; retained keys left out of the guard; retained items left out of accounting; the host's map mutated in place. The item-state half pins behaviour (a refresh never synced state) |
+| LS5-9 | `test_ls5_9_a_step_that_completes_a_topic_mints_a_check_and_closes_never_reloads_the_vault` (opening, reply, topic Add, check, answer and Close under `vault_loads_forbidden`, topic creation's own writer reads allowed); `test_ls5_9_a_topics_creation_reconciles_no_item_state` | default | yes: a load put back in `_close`; minting without the step's vault; topic creation's sync reconciling items |
+
+21 Python mutations and one frontend mutation, each failing at least one named test; each file restored and the diff hash checked.
+
+### Refresh cost, measured on synthetic vaults
+
+A scratch script outside the checkout (`env -i`, an isolated home and config directory, fakes only): the teacher test vault plus N synthetic items (about 800 bytes each), five runs, medians.
+
+| Item files | Bytes | Admission read (parse every item) | Refresh, nothing changed |
+|---|---|---|---|
+| 524 | 0.4 MB | 42 ms | 4 ms |
+| 2,024 | 1.6 MB | 290 ms | 14 ms |
+| 10,024 | 8.1 MB | 1,498 ms | 74 ms |
+
+**Cold cache: not measured.** Dropping the page cache needs privileges; a per-file `posix_fadvise(DONTNEED)` before each pass changed nothing measurable (40 / 309 / 1,497 ms admission, 3 / 14 / 73 ms refresh), so either the eviction did not take effect on this filesystem or the disk is fast enough to hide it; directory metadata stayed cached either way. The admission cost is dominated by parsing every item; it is paid by every synchronous `lesson.turn`, every opening and every writing `lesson.view`. A content-addressed parse cache (an item parsed once per digest and facet-alias map, reused by later admissions in the process) would bring admission near the refresh's cost without trusting any host map; it is not built (the review asked for no incremental mechanism before a real-vault measurement) and is named in `docs/reviews/measure-later.md` item 10.
+
+### Commands run, and counts
+
+All Python runs in a 5 GB scope at `-n 2`, one run at a time, at most 30 files each; vitest at 2 workers in a 5 GB scope.
+
+- `tests/test_lesson_steps_ls5.py` alone during building, then with the LS2 census: 34 passed in the default lane, 34 with `--durable-sqlite`, 34 with `--fresh-connections`.
+- Every `tests/test_teacher_*.py` and `tests/test_lesson_*.py` file (82 files, three runs): 388 + 303 + 200 passed, 1 failed (the serve-screen case above, updated), then that file again: 22 passed.
+- The structural and adjacent set (identity pins, structure ratchets, test layout, architecture, facet authority ×3, SQLite file copies, public-tip guards, state sync ×2, vault writer, YAML fast read, item authoring ×2, probe dialogue, probe remint, deliverable scope, path and RPCs, learner text gaps ×2, desktop RPC contract, mobile allowlist, label writers): 1,106 passed, 1 failed (architecture: a private loader import from the inventory; fixed with `load_concepts_file`), then architecture, LS5 and structure ratchets: 46 passed. Identity pins unchanged.
+- Item writers' own tests (exercise authoring, measurement corrections, probe instance generation, Reader quick check ×2, teach-back ×3, follow-up generate e2e, journey, two Codex reviews, reserved-only, next matrix, batch-5 lesson): 355 passed.
+- The mutation runs above.
+- `uv run ruff check` clean; `uv run lint-imports --no-cache`: 56 kept, 0 broken; `npm run typecheck` clean; vitest: the 19 lesson and copy files, 557 passed; the source-scanning files (shell chrome, keymap, classic-is-base, inspector plain words, held notice), 34 passed.
+
+Not run: the landing gate, the full vitest suite, `cargo check` (no Rust change), a real window, a cold-cache or real-vault measurement.

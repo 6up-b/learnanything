@@ -123,6 +123,8 @@ decision after it, by the owner.
   and every writing `lesson.view`, multiplied by the number of boundaries a step crosses.
 - **Measure:** on a real vault, warm and cold: the admission read, the refreshes of one full step (a reply with a check,
   a close), and a writing view; the number of item files and their total bytes; how often a refresh finds a changed file.
+- **Synthetic figures (warm cache):** admission 42 ms / 290 ms / 1.5 s and an unchanged refresh 4 / 14 / 74 ms at about
+  500 / 2,000 / 10,000 item files; the admission is dominated by parsing every item.
 - **Would change it:** a cost that matters on the synchronous path justifies an incremental scheme that keeps per-file
-  exactness (for example, change notification from the watcher with a full read as the fallback), never an mtime-only
-  test.
+  exactness: first a content-addressed parse cache (an item parsed once per digest and facet-alias map, reused by later
+  admissions), then change notification from the watcher with a full read as the fallback; never an mtime-only test.

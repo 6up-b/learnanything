@@ -9,7 +9,7 @@ same foundations.
 applies them. Revision 5 (2026-12-08, a draft for review) changes LS5 only, after LS5's step 0 (below). The stages are
 built in order (§14), with an adversarial review after each stage.
 
-**Status:** revision 5 (draft; revision 4 for everything but LS5). LS0 and LS1 landed at `d1725e2642` on 2026-12-08 (record:
+**Status:** revision 5 (revision 4 for everything but LS5). LS0 and LS1 landed at `d1725e2642` on 2026-12-08 (record:
 `docs/reviews/lessons-ls0-ls1.md`). LS1b and LS2 landed at `30e6dec45c` on 2026-12-08 (record:
 `docs/reviews/lessons-ls1b-ls2.md`). LS3 landed at `65837ad0f5` on 2026-12-08 (migration 283; record:
 `docs/reviews/lessons-ls3.md`). LS4 landed at `59f22d8715` on 2026-12-08 (no migration, no tag; record:
@@ -18,8 +18,8 @@ checkpoint's key "as today"; ledger UX-123, UX-124). LS5's step 0 (the inventory
 on branch `lessons/ls5` (record: `docs/reviews/lessons-ls5.md`) and stopped there: §9's two step-0 checks do not hold as
 written (writers inside a transaction or under the completion lock when FG1's switch is off; request-thread writers in
 flows §6.1 says are not held; a vault open that can neither wait nor keep a snapshot), and the record gives options for
-a decision. Revision 5 is the decision drafted from it (below). Nothing of LS5's behaviour is built; LS6 onwards are not
-built. The text below is the design as written; line references
+a decision. Revision 5 is the decision drafted from it (below), reviewed "build after these changes" and amended; LS5 as
+amended is built on branch `lessons/ls5`, not landed (no migration, no tag). LS6 onwards are not built. The text below is the design as written; line references
 are at its base, `origin/main` `253a0f832a` (head tag `mvp-0.87`, migration head 282). The owner chose this direction ("Lesson steps:
 option A", 2026-12-07) after two designs were rejected in adversarial review. Revision 1 was itself reviewed "rework"
 the same day: its staging and most foundations stood, but its presentation-gated exposure (old LS6) changed how
@@ -603,7 +603,7 @@ leaves the retained set (recovery). A renamed file whose id is unchanged is simp
 **Admission's complete inventory.** Admission reads every entry; while any entry is `unsettled` it reads those again after
 the loader's settle pause (`SETTLE_PAUSE_SECONDS`), within **one** bound for the whole admission, `admission_wait` (§16)
 counted from the start of the read. Complete means every entry settled. If the bound passes with an entry still unsettled,
-the admission is refused: code `vault_unsettled`, words *A file in your vault is being saved; try again in a moment.*, no
+the admission is refused: code `vault_unsettled`, words *One of your files is being saved; try again in a moment.*, no
 model request and no lesson effect. The same rule applies to the synchronous `lesson.turn`, an opening, a writing view
 (which falls back to the read-only view instead) and, later, LS7's job. Continuing churn on the same file (a sync client
 rewriting it) can refuse successive admissions; the words say what to wait for, and the file is named in the refusal's
@@ -1085,8 +1085,8 @@ added. Only LP, if ever built, would take a tag.
     file stays out until read whole), or end the step? *Recommended: carry on* after genuine read uncertainty (bytes that
     changed between reads). Not a claim about completion: a valid prefix written by an outside tool parses and is taken
     as the item (UX-126); LearnLoop's own item writes are atomic, so they never produce one.
-14. **An admission whose item read stays incomplete** (revision 5): refuse it (`vault_unsettled`, *A file in your vault is
-    being saved; try again in a moment*), the same for every admission? *Recommended: refuse*, bounded once by
+14. **An admission whose item read stays incomplete** (revision 5): refuse it (`vault_unsettled`, *One of your files is being
+    saved; try again in a moment*), the same for every admission? *Recommended: refuse*, bounded once by
     `admission_wait`, naming the file, keeping the words and the outbox state (no row on the synchronous path; LS7's row
     `returned`). Cost: one press normally; a file something keeps rewriting can refuse successive admissions until it stops.
 
