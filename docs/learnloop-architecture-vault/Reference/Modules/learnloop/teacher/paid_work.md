@@ -47,25 +47,22 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/paid_work.py](../../../../../../src/learnloop/teacher/paid_work.py) |
-| Source lines | 222 |
+| Source lines | 164 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `turn_work(row_id: Any) -> str | None` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 55)
-- `answer_work(attempt_id: Any) -> str` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 59)
-- `input_work(request_id: Any) -> str` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 63)
-- `opening_work(lesson_id: Any) -> str` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 67)
-- `lesson_action(lesson_id: str | None) -> Iterator[None]` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 72) — Every root receipt started inside names the lesson (an opening's: the id minted for it).
-- `working_on(key: str | None)` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 79) — Every root receipt started inside names the logical work ``key`` (the innermost one wins).
-- `turn_capture(repository: Any, key: str, purpose: str, *, window_s: float) -> MC.PaidCapture` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 85) — The capture of one teacher request's turn: the wire turn as returned, under the turn checkpoint's ``key``.
-- `latest_attempts(repository: Any, lesson_id: str, works: Sequence[str]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 92) — The newest root receipt naming each of ``works`` for this lesson (absent: none names it), with the capture it names (``capture_key``) and whether that capture is still kept unpublished (``kept``).
-- `context_rows(turns: Sequence[Mapping[str, Any]], boundary_id: Any) -> list[str]` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 138) — The ledger rows a turn's answer was produced in context of (the review fix round's identity, §8.1): every row of the lesson but spend and usage bookkeeping and the teacher turns refused after the row that opened the work (this work's own correction refusals).
-- `context_digest(turns: Sequence[Mapping[str, Any]], boundary_id: Any) -> str` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 157)
-- `kept_turn(repository: Any, lesson_id: str, work: str | None, *, purpose: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 161) — The newest teacher answer captured for exactly this unresolved logical ``work`` and not yet published or refused (§8.1, as clarified by the stage's reviews), with the identity it was captured under (``identity``, ``context``) and the model that produced it: what Continue conside…
-- `continue_note(repository: Any, lesson_id: str, works: Sequence[str], optional: Sequence[str]=(), contexts: Mapping[str, str] | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 184) — What *Continue* (or a resend) would meet for the lesson's unresolved ``works``, the first that says anything: ``{"kind", "work", "purpose"}`` with ``kind`` ``outcome_unknown`` (the newest attempt's end was never recorded; or, by the legacy rule, no receipt names the work), ``may…
+- `turn_work(row_id: Any) -> str | None` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 54)
+- `answer_work(attempt_id: Any) -> str` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 58)
+- `input_work(request_id: Any) -> str` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 62)
+- `opening_work(lesson_id: Any) -> str` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 66)
+- `lesson_action(lesson_id: str | None) -> Iterator[None]` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 71) — Every root receipt started inside names the lesson (an opening's: the id minted for it).
+- `working_on(key: str | None)` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 78) — Every root receipt started inside names the logical work ``key`` (the innermost one wins).
+- `turn_capture(repository: Any, key: str, purpose: str, *, window_s: float) -> MC.PaidCapture` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 84) — The capture of one teacher request's turn: the wire turn as returned, under the turn checkpoint's ``key``.
+- `latest_attempts(repository: Any, lesson_id: str, works: Sequence[str]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 91) — The newest root receipt naming each of ``works`` for this lesson (absent: none names it), with the capture it names (``capture_key``) and whether that capture is still kept unpublished (``kept``).
+- `continue_note(repository: Any, lesson_id: str, works: Sequence[str], optional: Sequence[str]=()) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 130) — What *Continue* (or a resend) would meet for the lesson's unresolved ``works``, the first that says anything: ``{"kind", "work", "purpose"}`` with ``kind`` ``outcome_unknown`` (the newest attempt's end was never recorded; or, by the legacy rule, no receipt names the work), ``may…
 
 ### Module constants
 
@@ -73,21 +70,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `WORK_KEY` ([src/learnloop/teacher/paid_work.py](../../../../../../src/learnloop/teacher/paid_work.py), line 38)
 - `OUTCOME_UNKNOWN` ([src/learnloop/teacher/paid_work.py](../../../../../../src/learnloop/teacher/paid_work.py), line 40)
 - `MAY_BE_PAID_AGAIN` ([src/learnloop/teacher/paid_work.py](../../../../../../src/learnloop/teacher/paid_work.py), line 41)
-- `ANSWER_KEPT` ([src/learnloop/teacher/paid_work.py](../../../../../../src/learnloop/teacher/paid_work.py), line 42)
-- `ANSWER_KEPT_OUTDATED` ([src/learnloop/teacher/paid_work.py](../../../../../../src/learnloop/teacher/paid_work.py), line 43)
-- `_FAILED` ([src/learnloop/teacher/paid_work.py](../../../../../../src/learnloop/teacher/paid_work.py), line 45)
-- `RESULT_UNSAVED` ([src/learnloop/teacher/paid_work.py](../../../../../../src/learnloop/teacher/paid_work.py), line 48)
-- `RESULT_UNSAVED_LINE` ([src/learnloop/teacher/paid_work.py](../../../../../../src/learnloop/teacher/paid_work.py), line 49)
-- `GRADE_UNSAVED_LINE` ([src/learnloop/teacher/paid_work.py](../../../../../../src/learnloop/teacher/paid_work.py), line 51)
-- `BOOKKEEPING` ([src/learnloop/teacher/paid_work.py](../../../../../../src/learnloop/teacher/paid_work.py), line 135)
+- `ANSWER_UNSHOWN` ([src/learnloop/teacher/paid_work.py](../../../../../../src/learnloop/teacher/paid_work.py), line 42)
+- `_FAILED` ([src/learnloop/teacher/paid_work.py](../../../../../../src/learnloop/teacher/paid_work.py), line 44)
+- `RESULT_UNSAVED` ([src/learnloop/teacher/paid_work.py](../../../../../../src/learnloop/teacher/paid_work.py), line 47)
+- `RESULT_UNSAVED_LINE` ([src/learnloop/teacher/paid_work.py](../../../../../../src/learnloop/teacher/paid_work.py), line 48)
+- `GRADE_UNSAVED_LINE` ([src/learnloop/teacher/paid_work.py](../../../../../../src/learnloop/teacher/paid_work.py), line 50)
 
 ### Explicit exports
 
 `__all__` declares:
 
-- `ANSWER_KEPT`
-- `ANSWER_KEPT_OUTDATED`
-- `BOOKKEEPING`
+- `ANSWER_UNSHOWN`
 - `GRADE_UNSAVED_LINE`
 - `LESSON_KEY`
 - `MAY_BE_PAID_AGAIN`
@@ -96,11 +89,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `RESULT_UNSAVED_LINE`
 - `WORK_KEY`
 - `answer_work`
-- `context_digest`
-- `context_rows`
 - `continue_note`
 - `input_work`
-- `kept_turn`
 - `latest_attempts`
 - `lesson_action`
 - `opening_work`
@@ -110,7 +100,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_kept(connection: Any, key: str) -> bool` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 118) — Whether the capture under ``key`` is still unpublished: a turn checkpoint exists only until its publication or refusal deletes it; a paid grade is kept while ``retained`` or ``validated``.
+- `_kept(connection: Any, key: str) -> bool` ([source](../../../../../../src/learnloop/teacher/paid_work.py), line 115) — Whether the capture under ``key`` is still unpublished: a turn checkpoint exists only until its publication or refusal deletes it; a paid grade is kept while ``retained`` or ``validated``.
 
 ## Who imports or calls it
 
@@ -118,13 +108,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/teacher/intake|learnloop.teacher.intake]] — imports `module`; statically calls `continue_note`, `input_work`, `opening_work`
-- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `answer_work`, `context_digest`, `context_rows`, `continue_note`, `input_work`, `kept_turn`, `lesson_action`, `opening_work`, `turn_capture`, `turn_work`, `working_on`
+- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `answer_work`, `continue_note`, `input_work`, `lesson_action`, `opening_work`, `turn_capture`, `turn_work`, `working_on`
 
 ## Dependencies
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]] — imports `annotate_calls`, `content_key`; calls `annotate_calls`, `content_key`
+- [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]] — imports `annotate_calls`; calls `annotate_calls`
 - [[Reference/Modules/learnloop/db/stores/model_calls|learnloop.db.stores.model_calls]] — imports `module`; calls `PaidCapture`
 
 ### Platform and third-party dependencies
@@ -155,9 +145,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls4_7_a_result_returning_after_an_activation_is_refused_at_capture_and_leaves_the_work_unknown`
   - `test_ls4_8_an_opening_killed_in_its_first_request_has_its_receipt_linked_to_the_minted_lesson`
   - `test_ls4_a_command_interrupted_in_its_resolution_is_settled_by_the_same_decision_under_another_id`
-  - `test_ls4_a_corrections_captured_answer_is_restored_by_continue_without_a_second_request`
   - `test_ls4_a_pending_commands_started_work_reads_unknown_until_the_input_is_discarded`
-  - `test_ls4_a_topic_decision_after_the_capture_means_continue_asks_afresh`
+  - `test_ls4_characterization_a_corrections_captured_answer_is_bought_again_by_continue`
   - `test_ls4_each_sqlite_wait_of_a_capture_is_capped_by_what_remains_of_its_window`
   - `test_ls4_receipts_name_the_lesson_and_work_of_every_phase_they_serve`
 

@@ -732,10 +732,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls4_6_the_note_is_read_only_and_absent_while_a_step_holds_the_lock`
   - `test_ls4_8_an_opening_killed_in_its_first_request_has_its_receipt_linked_to_the_minted_lesson`
   - `test_ls4_a_command_interrupted_in_its_resolution_is_settled_by_the_same_decision_under_another_id`
+  - `test_ls4_a_command_written_before_its_offer_existed_is_not_settled_by_the_same_words_later`
   - `test_ls4_a_fence_refusal_names_an_input_that_never_journaled`
   - `test_ls4_a_fence_refusal_of_a_journaled_step_names_its_lesson_and_input_through_the_sidecar`
   - `test_ls4_a_pending_commands_started_work_reads_unknown_until_the_input_is_discarded`
-  - `test_ls4_a_restored_answer_is_published_under_the_model_that_produced_it`
   - `test_ls4_a_schema_repairs_answer_is_captured_with_its_operation`
 - [tests/test_library_asks_migration.py](../../../../../../tests/test_library_asks_migration.py) — direct import
 - [tests/test_library_exercises.py](../../../../../../tests/test_library_exercises.py) — direct import

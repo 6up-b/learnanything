@@ -253,8 +253,8 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - [[Reference/Modules/learnloop/substrate/families|learnloop.substrate.families]] — imports `content_key`; statically calls `content_key`
 - [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `content_key`; statically calls `content_key`
 - [[Reference/Modules/learnloop/teacher/compaction|learnloop.teacher.compaction]] — imports `tee_model_calls`; statically calls `tee_model_calls`
-- [[Reference/Modules/learnloop/teacher/paid_work|learnloop.teacher.paid_work]] — imports `annotate_calls`, `content_key`; statically calls `annotate_calls`, `content_key`
-- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `ModelCheckpoint`, `active_request_gate`, `annotate_calls`, `content_key`, `gate_model_requests`, `generation_ceiling`, `model_settings`; statically calls `ModelCheckpoint`, `active_request_gate`, `annotate_calls`, `content_key`, `gate_model_requests`, `generation_ceiling`, `model_settings`
+- [[Reference/Modules/learnloop/teacher/paid_work|learnloop.teacher.paid_work]] — imports `annotate_calls`; statically calls `annotate_calls`
+- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `ModelCheckpoint`, `active_request_gate`, `content_key`, `gate_model_requests`, `generation_ceiling`; statically calls `ModelCheckpoint`, `active_request_gate`, `content_key`, `gate_model_requests`, `generation_ceiling`
 - [[Reference/Modules/learnloop/tui/state|learnloop.tui.state]] — imports `record_model_calls`; statically calls `record_model_calls`
 - [[Reference/Modules/learnloop/tutor/tutor_qa|learnloop.tutor.tutor_qa]] — imports `content_key`; statically calls `content_key`
 - [[Reference/Modules/learnloop/why/reconstructed|learnloop.why.reconstructed]] — imports `content_key`; statically calls `content_key`
