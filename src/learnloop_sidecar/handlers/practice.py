@@ -42,6 +42,10 @@ from learnloop.hints.telemetry import (
 )
 from learnloop.diagnosis.probe_episodes import enter_episode, episode_hypothesis_set
 from learnloop.diagnosis.probe_controls import (
+    BLOCK_CONTINUES,
+    BLOCK_NOT_OPEN,
+    BLOCK_UNCERTAIN,
+    end_block_after_answer,
     episode_contract,
     next_probe_item,
     stop_diagnosing_and_teach,
@@ -764,6 +768,43 @@ def get_next_probe_item(ctx: SidecarContext, params: NextProbeItemInput) -> dict
     if candidate is None:
         return versioned({"active": False})
     return versioned({"active": True, "practice_item_id": candidate.item.id})
+
+
+class ProbeBlockAnswerInput(ParamsModel):
+    #: The answer whose grade its check is still holding.
+    attempt_id: str
+
+
+#: The refusals of ``end_probe_block_for_answer``, in the learner's words: each leaves the answer saved and the block as
+#: it was, so asking again is always safe.
+PROBE_BLOCK_REFUSALS: dict[str, tuple[str, str]] = {
+    BLOCK_CONTINUES: ("probe_block_continues",
+                      "This check has another question. Its grades are shown together when it ends."),
+    BLOCK_UNCERTAIN: ("probe_block_uncertain",
+                      "LearnLoop couldn’t tell whether this check has another question. Try again."),
+    BLOCK_NOT_OPEN: ("probe_block_not_open", "This answer’s check isn’t open any more, so there is nothing to end."),
+}
+
+
+@method("end_probe_block_for_answer", ProbeBlockAnswerInput)
+def end_probe_block_for_answer(ctx: SidecarContext, params: ProbeBlockAnswerInput) -> dict[str, Any]:
+    """End the check an answer belongs to when the server finds no next question, and return its block end.
+
+    The desktop asks after an answer whose grade the check holds when no next question came: without this, nothing
+    would ever end that block and the grade would never be shown. The server decides from its own records (a standing
+    or undecided question, or any instrument left, refuses) and runs the block end an answer closing its block runs."""
+
+    vault, repository = ctx.require_vault()
+    if repository.fetch_practice_attempt(params.attempt_id) is None:
+        raise SidecarError("not_found", f"Unknown attempt {params.attempt_id}.")
+    ended = end_block_after_answer(vault, repository, params.attempt_id)
+    if ended.block_end is None:
+        code, message = PROBE_BLOCK_REFUSALS[ended.refusal or BLOCK_UNCERTAIN]
+        raise SidecarError(code, message, retryable=ended.refusal != BLOCK_NOT_OPEN)
+    payload = versioned(ended.block_end)
+    # Marked as every block end's released answers are, so a held grade's provisional score is never shown.
+    mark_released_held({"probeBlockEnd": payload}, repository)
+    return payload
 
 
 class OverconfidenceProbeInput(ParamsModel):

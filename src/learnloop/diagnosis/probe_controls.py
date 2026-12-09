@@ -26,6 +26,7 @@ from learnloop.diagnosis.probe_blocks import (
     first_error_from_block,
     block_observation_rows,
     build_typed_transition_decision,
+    end_diagnostic_block,
     settle_block_answers,
 )
 from learnloop.diagnosis.probe_completion import (
@@ -244,3 +245,61 @@ def next_probe_item(
             return discriminating
     return candidates[0]
 
+
+#: Why :func:`end_block_after_answer` ended nothing: the check has a next question (or a dialogue that owns its own
+#: end); whether one follows could not be established (the probe router has not decided yet); the answer is not in its
+#: check's open block (the block ended already, or the answer was never part of a check).
+BLOCK_CONTINUES = "next_question"
+BLOCK_UNCERTAIN = "uncertain"
+BLOCK_NOT_OPEN = "not_in_open_block"
+
+
+@dataclass(frozen=True)
+class AnswerBlockEnd:
+    """What :func:`end_block_after_answer` did: the block end's payload, or why it ended nothing."""
+
+    block_end: dict[str, Any] | None
+    refusal: str | None = None
+
+
+def end_block_after_answer(
+    vault: LoadedVault,
+    repository: Repository,
+    attempt_id: str,
+    *,
+    clock: Clock | None = None,
+) -> AnswerBlockEnd:
+    """End the open block of the check an answer belongs to, when the server finds no next question for it.
+
+    A check's answers keep their grades until the block ends, and an answer that does not close its block leaves the
+    grade waiting for the next question. When there is none (the router owns no standing or pending question and no
+    instrument is left to serve), nothing would ever end the block, so its grades would never be shown: this runs the
+    same block end an answer that closes its block runs, and the terminal client's reveal runs, with no model client
+    (as the mid-check stop settles answers). It records only what that block end records. Nothing is written when a
+    next question exists, when whether one exists is still undecided, or when the answer is not in the open block.
+    """
+
+    attempt = repository.fetch_practice_attempt(attempt_id) or {}
+    presentation_id = attempt.get("probe_presentation_id")
+    presentation = repository.probe_presentation(str(presentation_id)) if presentation_id else None
+    if presentation is None:
+        return AnswerBlockEnd(None, BLOCK_NOT_OPEN)
+    episode = repository.probe_episode(str(presentation.probe_episode_id))
+    if episode is None or episode.status != "in_progress":
+        return AnswerBlockEnd(None, BLOCK_NOT_OPEN)
+    learning_object_id = str(episode.learning_object_id)
+    current = repository.open_probe_episode(learning_object_id)
+    if current is None or str(current.id) != str(episode.id):
+        return AnswerBlockEnd(None, BLOCK_NOT_OPEN)
+    if str(attempt_id) not in {str(row.get("attempt_id")) for row in block_observation_rows(repository, episode)}:
+        return AnswerBlockEnd(None, BLOCK_NOT_OPEN)
+    if (presentation.selection_components or {}).get("dialogue_block_id"):
+        # A dialogue's block ends only at its own endpoint, which also settles its unsubmitted turns.
+        return AnswerBlockEnd(None, BLOCK_CONTINUES)
+    routed = router_next(vault, repository, learning_object_id, episode_id=str(episode.id), clock=clock)
+    if routed is not None:
+        # An in-progress episode the router owns always has its question standing or still being decided.
+        return AnswerBlockEnd(None, BLOCK_CONTINUES if routed.state == STANDING else BLOCK_UNCERTAIN)
+    if next_probe_item(vault, repository, learning_object_id) is not None:
+        return AnswerBlockEnd(None, BLOCK_CONTINUES)
+    return AnswerBlockEnd(end_diagnostic_block(vault, repository, episode, ai_client=None, clock=clock))
