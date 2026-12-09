@@ -1,7 +1,7 @@
-"""Adaptive hints H2a: the hint service, ``request_hint`` (spec §4.1, §4.5-§4.7, §5, §6.2, §7, §9).
+"""Adaptive hints: the hint service, ``request_hint``.
 
-One function every surface calls; none writes hint text of its own. H2a
-serves the practice screen (no UI yet: H2b adds the panel).
+One function every surface calls; none writes hint text of its own: the
+practice screen, and the Reader workbench through :mod:`learnloop.hints.workbench`.
 
 **The flow.** A request is validated (the hint a reply answers must be a
 shown hint of this submission); a "doesn't connect" reply first appends its
@@ -17,22 +17,22 @@ and leak control are checked in code (re-asked once naming the failure, then
 a level-3 ``next_step`` downgrade, never for a reply or pick fixed at level 1
 or 2; a leak re-asked once, then withheld; a route-directed hint on work
 placed on no route and not clearly valid becomes an approach question, or,
-for the book's way and worked help, starts from the givens, §4.4); the
+for the book's way and worked help, starts from the givens); the
 ``help_assists`` row is written **prepared** (``shown = 0``).
 
 **Shown when delivered.** :func:`deliver_hint` marks the prepared row shown
 (once, while its submission has committed no attempt): the moment the
 surface receives the hint; any other outcome sends no hint text. A
 cancelled request (the screen took the item's own hint instead) or a hint
-never delivered stays ``shown = 0`` and counts nothing (G-H3); a withheld one
+never delivered stays ``shown = 0`` and counts nothing; a withheld one
 is never deliverable.
 
-**Help, never evidence** (H1, ``hints-never-write-evidence``). This module
+**Help, never evidence** (``hints-never-write-evidence``). This module
 writes ``help_assists``, ``judgment_ledger`` (``hint_choice``, ``hint_fit``)
 and receipts. The fold of shown rows into ``hints_used`` / ``primed`` at
 submit, and the ``tutor_answer`` reveal of a delivered hint's key overlap,
-live in the sidecar's submit and delivery paths with their existing meaning
-(§5); nothing here reads or writes an attempt, a reveal, mastery, FSRS or
+live in the sidecar's submit and delivery paths with their existing meaning;
+nothing here reads or writes an attempt, a reveal, mastery, FSRS or
 certification.
 """
 
@@ -111,8 +111,8 @@ OWNER_KINDS = ("hint_chooser", "hint_writer")
 FIT_TASK = "hint_fit"
 FIT_VERSION = "hint-fit-v1"
 SURFACE = "practice"
-#: The surfaces the service serves: the practice screen (H2) and the Reader
-#: workbench (H3, through :mod:`learnloop.hints.workbench`).
+#: The surfaces the service serves: the practice screen and the Reader
+#: workbench (through :mod:`learnloop.hints.workbench`).
 SURFACES = (SURFACE, workbench_module.SURFACE)
 
 #: Result statuses. ``ready``: a hint is prepared for delivery. ``withheld``:
@@ -135,7 +135,7 @@ class HintRequestError(ValueError):
 
 @dataclass(frozen=True)
 class HintRequestV1:
-    """One hint request (§4.1). ``work_md`` None: the session checkpoint's draft."""
+    """One hint request. ``work_md`` None: the session checkpoint's draft."""
 
     practice_item_id: str
     session_id: str
@@ -154,7 +154,7 @@ class HintRequestV1:
     taken_level: int | None = None
     seconds_on_item: float | None = None
     version: str = REQUEST_VERSION
-    #: H3: the workbench's steps, check and placement
+    #: The workbench's steps, check and placement
     #: (:class:`~learnloop.hints.workbench.WorkbenchHintContext`); required
     #: with ``surface = 'workbench'``, absent on the practice screen.
     workbench: Any = None
@@ -162,7 +162,7 @@ class HintRequestV1:
 
 @dataclass
 class HintResultV1:
-    """What the surface shows (§4.1, §4.8)."""
+    """What the surface shows."""
 
     status: str
     assist_id: str | None = None
@@ -174,7 +174,7 @@ class HintResultV1:
     horizon_index: int | None = None
     placement: dict[str, Any] | None = None
     labels: dict[str, Any] = field(default_factory=dict)
-    #: What the hint carries (§5): ``counts_as_hint`` (levels 1-3) or ``primed`` (4-5).
+    #: What the hint carries: ``counts_as_hint`` (levels 1-3) or ``primed`` (4-5).
     evidence: dict[str, Any] = field(default_factory=dict)
     discriminating: dict[str, Any] | None = None
     authored_index: int | None = None
@@ -182,12 +182,12 @@ class HintResultV1:
     propensity: float | None = None
     reason: str | None = None
     message: str | None = None
-    #: The quiet lines under the hint and the worked-help picks (§4.8).
+    #: The quiet lines under the hint and the worked-help picks.
     replies: list[str] = field(default_factory=list)
     picks: list[dict[str, Any]] = field(default_factory=list)
     version: str = RESULT_VERSION
-    #: Reader RW5d P3 (§11.4): an ``explore_figure`` hint's figure (its id and
-    #: line); absent from the wire otherwise, so every other result is as before.
+    #: An ``explore_figure`` hint's figure (its id and line); absent from the
+    #: wire otherwise, so every other result keeps its shape.
     figure: dict[str, Any] | None = None
 
     def as_dict(self) -> dict[str, Any]:
@@ -205,7 +205,7 @@ def adaptive_enabled(config: Any) -> bool:
 
 
 def hints_envelope(vault: LoadedVault, repository: Repository, *, clock: Clock | None = None) -> SharedDailyEnvelope:
-    """``hints.max_daily_cost_usd`` as RW4a/H1's durable daily cap (every
+    """``hints.max_daily_cost_usd`` as a durable daily cap like the library ask's (every
     process), counting the chooser's and writer's metered receipts at
     ``hints.price_per_million``; subscription receipts are ``estimated_only``."""
 
@@ -227,16 +227,15 @@ def default_chooser_client(vault: LoadedVault) -> Any | None:
 
 
 def reveal_basis(kind: str, level: int) -> str:
-    """The ``reveal_events`` basis of a hint shown on the practice screen (§5)."""
+    """The ``reveal_events`` basis of a hint shown on the practice screen."""
 
     return f"hint:{kind}:L{level}"
 
 
-#: H2b, the authored-reveal ruling (orchestrator, from the H2a landing): the
-#: kinds whose delivery writes no reveal row. An item's own hint revealed by
-#: the client writes none (§3.2; §10.1 successor 3 keeps authored reveals out
-#: of the reveal ledger in v1), so the same hint served by the service writes
-#: none either: one hint, one evidence trail, whichever path showed it.
+#: The kinds whose delivery writes no reveal row. An item's own hint revealed
+#: by the client writes none (authored reveals stay out of the reveal ledger),
+#: so the same hint served by the service writes none either: one hint, one
+#: evidence trail, whichever path showed it.
 REVEAL_EXEMPT_KINDS = frozenset({"authored"})
 
 
@@ -294,7 +293,7 @@ def _validate(request: HintRequestV1) -> None:
                                field="feedbackShortcut")
     if request.taken_level is not None:
         if request.taken_level not in WORKED_LEVELS:
-            # A Hint press serves levels 1-3; only worked help is taken (D17).
+            # A Hint press serves levels 1-3; only worked help is taken.
             raise HintRequestError("validation_error", "Only worked help (level 4 or 5) is taken on this surface.",
                                    field="takenLevel")
         if request.request != "more":
@@ -305,8 +304,8 @@ def _validate(request: HintRequestV1) -> None:
 
 
 def _validate_workbench(request: HintRequestV1) -> None:
-    """H3: the ladder takes a rung (1-5) on every "More" request; a reply or
-    a pick answers a shown hint at its own level (§5.2, G63)."""
+    """The workbench ladder takes a rung (1-5) on every "More" request; a reply or
+    a pick answers a shown hint at its own level."""
 
     if request.request not in REQUESTS:
         raise HintRequestError("validation_error", f"Unknown request {request.request!r}.", field="request")
@@ -350,9 +349,9 @@ class _Served:
     model: str | None = None
     prompt: str | None = None
     latency_ms: int | None = None
-    #: H3 (fix round 1, F14): the served hint's claims, as checked.
+    #: The served hint's claims, as checked (workbench).
     claims: list[dict[str, Any]] | None = None
-    #: Reader RW5d P3: the figure an ``explore_figure`` hint opens (its offer view).
+    #: The figure an ``explore_figure`` hint opens (its offer view).
     figure: dict[str, Any] | None = None
 
 
@@ -393,14 +392,14 @@ def _check_round(output: HintWriterOutputV1, target: Target, state: HintState, i
         for code in rejected:
             check.fail(code)
         return check, output, "discriminating", record
-    # No positive EIG: §4.2's downgrade, saying why.
+    # No positive EIG: the downgrade, saying why.
     served_kind = "approach_question" if target.level == 1 else "next_step"
     why = NO_SEPARATING_QUESTION[1 if target.level == 1 else 3]
     text = f"{why}\n\n{output.fallback_hint_md}".strip()
     served = output.model_copy(update={"hint_md": text if output.fallback_hint_md.strip() else ""})
     # Only the kind changes: every placement constraint of the target (the
     # waypoint's node, the reference route, from the givens) holds for the
-    # fallback hint too (round 3, W4).
+    # fallback hint too.
     downgraded = replace(target, kind=served_kind)
     check = check_output(served.model_copy(update={"hint_md": output.fallback_hint_md}), target=downgraded,
                          state=state, item=item)
@@ -413,12 +412,12 @@ def _write(vault: LoadedVault, repository: Repository, item: PracticeItem, state
            cancelled: Callable[[], bool], claim_verifier: Any | None = None,
            now_iso: str | None = None) -> _Served:
     """Ask, check, re-ask once naming the failure; then the level-3
-    ``next_step`` downgrade (§4.6), except where it would raise a fixed level
+    ``next_step`` downgrade, except where it would raise a fixed level
     (:func:`downgrade_allowed`: then nothing is served); a leak re-asked
     once, then withheld. A checked route-directed answer on unplaceable work
     switches to an approach question, or for ``book_way`` and worked help to
-    the same option from the givens on the reference route (§4.4,
-    :func:`unplaced_work`), asked and re-asked once (at most four writer
+    the same option from the givens on the reference route
+    (:func:`unplaced_work`), asked and re-asked once (at most four writer
     calls)."""
 
     started = time.monotonic()
@@ -431,7 +430,7 @@ def _write(vault: LoadedVault, repository: Repository, item: PracticeItem, state
     may_downgrade = downgrade_allowed(target, request)
     last_round = 3 if may_downgrade else 2
     round_ = 0
-    # Teacher TE0 (spec_teacher_v1 §15.2): the learner's confidence events on
+    # The learner's confidence events on
     # this topic, read once, through the shared protection (fail closed).
     confidence = confidence_events.safe_learner_events(
         vault, repository, learning_object_ids=[item.learning_object_id], before_iso=now_iso or utc_now_iso(),
@@ -444,7 +443,7 @@ def _write(vault: LoadedVault, repository: Repository, item: PracticeItem, state
         if round_ == 3 and not unplaced and may_downgrade:
             # The re-ask failed a rule (not a leak): a level-3 next step from
             # the last valid checkpoint, without its unverified claims.
-            # Every other constraint of the target is kept (round 3, W4).
+            # Every other constraint of the target is kept.
             current = replace(target, kind="next_step", level=3, horizon_index=None,
                               target_node_id=target.target_node_id if target.level == 3 else None, downgrade=True)
             downgraded = True
@@ -456,16 +455,16 @@ def _write(vault: LoadedVault, repository: Repository, item: PracticeItem, state
         served.prompt = prompt
         ask_kwargs: dict[str, Any] = {}
         if request.workbench is not None:
-            # H3 (fix round 1, F14): the workbench's answer adds the hint's claims.
+            # The workbench's answer adds the hint's claims.
             ask_kwargs["result_model"] = workbench_module.WorkbenchHintWriterOutputV1
         with call_labels(judge="llm", question_set_version=WRITER_PROMPT_VERSION, state_hash=state.state_hash()):
             output = writer.ask(prompt, owner_id=assist_id, metadata={**metadata, "round": round_}, **ask_kwargs)
         check, as_served, served_kind, record = _check_round(output, current, state, item)
         claims: list[dict[str, Any]] = []
         if request.workbench is not None:
-            # H3: the rules a step list makes exact (the Reader's rules 1-3, 7).
+            # The rules a step list makes exact (the Reader's rules 1-3, 7).
             workbench_module.check_steps(check, as_served, target=current, context=request.workbench)
-            # Reader §5.3: the hint's own claims, verified before it is shown.
+            # The hint's own claims, verified before it is shown.
             claims = workbench_module.verify_claims(check, as_served, target=current, context=request.workbench,
                                                     verifier=claim_verifier, item=item, current=state.map)
         served.rounds.append({"round": round_, "kind": current.kind, "level": current.level,
@@ -477,10 +476,10 @@ def _write(vault: LoadedVault, repository: Repository, item: PracticeItem, state
         placement_rule = unplaced_work(as_served, served_kind, current, state, request) \
             if check.ok and not unplaced else None
         if placement_rule == APPROACH_INSTEAD:
-            # §4.4: work unlike any route and not clearly valid gets an
+            # Work unlike any route and not clearly valid gets an
             # approach question about what the learner is trying, never a
-            # confident hint toward a route they are not on (review F7; for
-            # every request, round 2 V3: levels 1-3 count alike, so a reply
+            # confident hint toward a route they are not on (for every
+            # request: levels 1-3 count alike, so a reply
             # or a pick is lowered, never raised). The row keeps the drawn
             # option and records the served kind.
             unplaced, downgraded = True, True
@@ -488,7 +487,7 @@ def _write(vault: LoadedVault, repository: Repository, item: PracticeItem, state
             served.reason = UNPLACED_WORK
             served.message = UNPLACED_MESSAGE
             # An approach question aims at no node and claims no horizon;
-            # the request, its reply and route constraints are kept (round 3, W4).
+            # the request, its reply and route constraints are kept.
             current = replace(target, kind="approach_question", level=1, horizon_index=None,
                               target_node_id=None, downgrade=False)
             feedback = None
@@ -496,7 +495,7 @@ def _write(vault: LoadedVault, repository: Repository, item: PracticeItem, state
             continue
         if placement_rule == AT_GIVENS:
             # Already at the givens: accepted only under the whole from-givens
-            # contract (round 3, W3), else re-asked from the givens.
+            # contract, else re-asked from the givens.
             strict = replace(current, from_givens=True, reference_route=True, downgrade=False)
             strict_round = _check_round(output, strict, state, item)
             if request.workbench is not None:
@@ -512,7 +511,7 @@ def _write(vault: LoadedVault, repository: Repository, item: PracticeItem, state
             else:
                 placement_rule = FROM_GIVENS
         if placement_rule == FROM_GIVENS:
-            # §4.4 (round 2, V3): the book's way, or worked help the learner
+            # The book's way, or worked help the learner
             # took, on unplaceable work starts from the givens on the
             # reference route: the option is kept, its placement is not.
             unplaced = True
@@ -534,7 +533,7 @@ def _write(vault: LoadedVault, repository: Repository, item: PracticeItem, state
                     and as_served.authored_index not in state.authored_revealed
                     and not leak_flags([item.hints[as_served.authored_index]], item=item, current=state.map,
                                        level=3)):
-                # The writer judged one of the item's own hints fits (§4.7):
+                # The writer judged one of the item's own hints fits:
                 # served verbatim, labelled "from the item".
                 served.kind, served.authored_index = "authored", as_served.authored_index
                 served.text = item.hints[as_served.authored_index]
@@ -556,15 +555,15 @@ def _write(vault: LoadedVault, repository: Repository, item: PracticeItem, state
     return served
 
 
-#: §4.4's unplaceable work (review F7): the reason and the line it carries.
+#: Unplaceable work: the reason and the line it carries.
 UNPLACED_WORK = "unplaced_work"
 UNPLACED_MESSAGE = "Your work doesn't follow a route I can place yet, so here is a question about your approach."
 FROM_GIVENS_MESSAGE = "Your work doesn't follow a route I can place yet, so this starts from the givens."
-#: §4.6's downgrade refused for a fixed level 1 or 2 (review round 2, V2).
+#: The downgrade refused for a fixed level 1 or 2.
 NO_FITTING_HINT_MESSAGE = "I couldn't write a hint that fits here; press Hint again or use the item's hint."
 #: The kinds that point along a route (a goal, a plan, a step, a correction
 #: there, the next part, the same move elsewhere): what unplaceable work must
-#: not get (§4.4; review F7 and round 2, V3).
+#: not get.
 ROUTE_DIRECTED_KINDS = frozenset({"waypoint", "subgoal_plan", "next_step", "error_specific", "continuation",
                                   "worked_parallel"})
 #: :func:`unplaced_work`'s answers.
@@ -572,19 +571,19 @@ APPROACH_INSTEAD, FROM_GIVENS, AT_GIVENS = "approach_question", "from_givens", "
 
 
 def downgrade_allowed(target: Target, request: HintRequestV1) -> bool:
-    """Whether §4.6's level-3 ``next_step`` downgrade may answer this request
-    (review round 2, V2). A reply or a pick (``feedback``, ``smaller_step``,
-    ``book_way``) is answered at the level of the hint it answers (§4.2,
-    G-H15), so at a fixed level 1 or 2 the downgrade would raise it: nothing
+    """Whether the level-3 ``next_step`` downgrade may answer this request.
+    A reply or a pick (``feedback``, ``smaller_step``,
+    ``book_way``) is answered at the level of the hint it answers, so at a
+    fixed level 1 or 2 the downgrade would raise it: nothing
     is served instead. A fixed level 3 keeps it, a fixed 4-5 is lowered by
-    it, and "More" keeps §4.6 as it is. The fixed level is the answered
-    hint's, never the chosen target's (round 3, W2: an option fallback may
+    it, and "More" keeps the downgrade. The fixed level is the answered
+    hint's, never the chosen target's (an option fallback may
     already have raised the target)."""
 
     if request.request == "more":
-        # H3: a rung 1 or 2 the learner took on the workbench's ladder is a
-        # fixed level too (the learner's choice of how much help; Reader §5.2
-        # "no rung raises the help untaken"): the downgrade would raise it.
+        # A rung 1 or 2 the learner took on the workbench's ladder is a
+        # fixed level too (the learner's choice of how much help; no rung
+        # raises the help untaken): the downgrade would raise it.
         return request.taken_level is None or request.taken_level >= 3
     answered = target.answered
     level = int(getattr(answered, "level", None) or 3) if answered is not None else target.level
@@ -594,8 +593,8 @@ def downgrade_allowed(target: Target, request: HintRequestV1) -> bool:
 def unplaced_work(output: HintWriterOutputV1, served_kind: str, target: Target, state: HintState,
                   request: HintRequestV1) -> str | None:
     """What a checked answer on work the writer placed on no route and found
-    not clearly valid (both flags false), with a map to place it on, becomes
-    (§4.4; review F7, round 2 V3), or None when it is served as written.
+    not clearly valid (both flags false), with a map to place it on, becomes,
+    or None when it is served as written.
 
     No route-directed help (:data:`ROUTE_DIRECTED_KINDS`) is aimed from such
     work for any request. ``book_way`` (the learner asked for the book's way)
@@ -636,7 +635,7 @@ def _append_fit(repository: Repository, answered: EarlierHint, request: HintRequ
                 clock: Clock | None) -> str:
     """A "doesn't connect" reply: one ``learner_card`` verdict ``different``
     on ``hint_fit``, its subject the answered hint's row (which carries the
-    surface). Its text stays on the next hint's row (learner text, §9)."""
+    surface). Its text stays on the next hint's row (learner text)."""
 
     rationale = {"shortcut": request.feedback_shortcut, "has_text": bool((request.feedback_text or "").strip()),
                  "surface": request.surface, "answered_kind": answered.hint_kind, "answered_level": answered.level}
@@ -663,16 +662,16 @@ def request_hint(
     claim_verifier: Any | None = None,
     figure_provider: Callable[[HintState], Mapping[str, Any] | None] | None = None,
 ) -> HintResultV1:
-    """One hint request (§4.1). The row is written prepared (``shown = 0``);
+    """One hint request. The row is written prepared (``shown = 0``);
     :func:`deliver` shows it. Raises :class:`HintRequestError` on a malformed
     request; a model failure never raises (the fallback serves).
     ``claim_verifier``: the workbench's check path for a hint's own claims
-    (H3, :func:`learnloop.hints.workbench.verify_claims`); unused elsewhere.
-    ``figure_provider`` (Reader RW5d P3, §11.4): the caller's read of a figure
+    (:func:`learnloop.hints.workbench.verify_claims`); unused elsewhere.
+    ``figure_provider``: the caller's read of a figure
     that qualifies for ``explore_figure`` (given only while
     ``figures.help_kind_enabled`` is on, on the practice screen, never on a
     check on your own: the hint package never reads figures itself); None:
-    the option is never considered and every request is as before."""
+    the option is never considered and every request is what it is without figures."""
 
     if not adaptive_enabled(vault.config):
         return HintResultV1(status=DISABLED, reason="adaptive_disabled",
@@ -733,7 +732,7 @@ def request_hint(
         choice, served = None, _Served(outcome="failed", reason="no_option")
         if answered is not None and int(answered.level or 3) < 3:
             # A reply or pick fixed at level 1 or 2 with nothing left at that
-            # level: V2's honest answer, never a higher level (round 3, W2).
+            # level: say no hint fits (NO_FITTING_HINT_MESSAGE), never serve a higher level.
             served.message = NO_FITTING_HINT_MESSAGE
     elif problem is not None:
         choice = None
@@ -747,7 +746,7 @@ def request_hint(
         elif choice.kind == "authored":
             served = _authored(item, state, index=choice.authored_index)
         elif choice.kind == FIGURE_KIND:
-            # RW5d P3 (§11.4): no figure is built for a hint and no writer
+            # No figure is built for a hint and no writer
             # runs: the served hint is one line that opens the figure.
             offer = dict(state.figure_offer or {})
             served = _Served(outcome="served", kind=FIGURE_KIND, level=choice.level,
@@ -784,7 +783,7 @@ def request_hint(
 
 def _writer_down(item: PracticeItem, state: HintState, option_set: OptionSet, request: HintRequestV1,
                  reason: str, message: str) -> _Served:
-    """No hint can be written (D9's Codex refusal, a capped day, an unpriced
+    """No hint can be written (a Codex route the writer refuses, a capped day, an unpriced
     or failing route): the item's authored hints serve while they last, saying
     why; worked help and a reply on a hint with none left get nothing."""
 
@@ -798,19 +797,19 @@ def _writer_down(item: PracticeItem, state: HintState, option_set: OptionSet, re
 
 def authored_fallback_allowed(option_set: OptionSet, request: HintRequestV1) -> bool:
     """Whether an authored hint (level 3) may answer this request while the
-    writer cannot run (review F5): "More" (levels 1-3 are offered), or a reply
+    writer cannot run: "More" (levels 1-3 are offered), or a reply
     to a level-3 hint whose shortcut an authored hint can honour. A reply is
-    answered at the level of the hint it answers (§4.2, D15), so a reply to a
+    answered at the level of the hint it answers, so a reply to a
     level-1 or level-2 hint gets nothing rather than more help; "the notation"
     (the learner's symbols) and "a different approach" (their work quoted)
     ask for what only a written hint does; "too big a jump" needs a finer
     kind than the answered one. Worked help and the learner's picks are never
-    an authored hint (deviation 9)."""
+    an authored hint."""
 
     if option_set.taken_level is not None:
-        # H3: the workbench's rung 3 keeps the item's own hints while the
-        # writer cannot run (Reader §5.2 "authored hints are seeds and the
-        # fallback"); every other taken rung gets nothing written.
+        # The workbench's rung 3 keeps the item's own hints while the
+        # writer cannot run (authored hints are seeds and the fallback);
+        # every other taken rung gets nothing written.
         return request.surface == workbench_module.SURFACE and option_set.taken_level == 3
     if request.request == "more":
         return True
@@ -857,18 +856,18 @@ def _choose_workbench(vault: LoadedVault, repository: Repository, state: HintSta
                       request: HintRequestV1, *, assist_id: str, seed: str | None,
                       client_factory: Callable[[], Any] | None, envelope: SharedDailyEnvelope,
                       clock: Clock | None) -> Choice | None:
-    """H3: the kind on a rung the learner took (Reader §5.5, G63). The
+    """The kind on a workbench rung the learner took. The
     suggestion's draw when Help suggested one (the suggested rung serves it;
     another rung draws from the same vector, conditional on its level); with
     no suggestion yet and the chooser on, one Decider request over the rung's
-    options (H2a's conditional draw); else the rung's fixed kind."""
+    options (the chooser's conditional draw); else the rung's fixed kind."""
 
     item = vault.practice_items[state.practice_item_id]
     context = request.workbench
     taken = int(request.taken_level or 0)
     suggestion = workbench_module.suggestion_record(repository, context.suggestion_id)
     if suggestion is not None and workbench_module.style_of(suggestion) not in (None, state.help_style):
-        # Owner capture 2026-10-25 (B2): the suggestion was judged under
+        # The suggestion was judged under
         # another help style (the learner changed it since): its draw is not
         # this request's, so the rung is chosen again under the style now.
         suggestion = None
@@ -919,7 +918,7 @@ def _row(vault: LoadedVault, item: PracticeItem, state: HintState, request: Hint
     map_id = map_record.get("id") if map_record else None
     served_claims, rounds = served.claims, served.rounds
     if request.workbench is not None:
-        # RW2b fix round 13: the symbolic switch read right before the row is
+        # The symbolic switch read right before the row is
         # serialized (a job may outlive a switch change): off, no claim is
         # stored as checked.
         from learnloop.symbolic_view import claims_view, live_switch, rounds_view
@@ -929,7 +928,7 @@ def _row(vault: LoadedVault, item: PracticeItem, state: HintState, request: Hint
             rounds = rounds_view(served.rounds, enabled=False)
     row: dict[str, Any] = {
         "id": assist_id, "surface": request.surface,
-        # RW5d P3: a served figure is a figure row (§11.2), its kind explore_figure.
+        # A served figure is a figure row, its kind explore_figure.
         "assist_kind": "figure" if served.kind == FIGURE_KIND else "hint", "practice_item_id": item.id,
         "practice_item_hash": practice_item_hash(item), "practice_session_id": request.session_id,
         "submission_id": request.submission_id.strip(),
@@ -946,7 +945,7 @@ def _row(vault: LoadedVault, item: PracticeItem, state: HintState, request: Hint
         "body_md": None if served.kind == "authored" else served.text,
         "authored_index": served.authored_index,
         "work_hash": state.work_hash, "work_chars": len(state.work_md),
-        # Learner data-relax 2: the draft the hint answered, bounded (migration 230).
+        # The draft the hint answered, bounded (migration 230).
         "work_md": store.kept_draft(state.work_md),
         "placement_json": _json(placement),
         "chooser": choice.chooser if choice is not None else "fallback",
@@ -967,16 +966,16 @@ def _row(vault: LoadedVault, item: PracticeItem, state: HintState, request: Hint
             "outcome": served.outcome, "reason": served.reason, "rounds": rounds,
             "chooser_reason": choice.reason if choice is not None else None,
             "state_unread": state.unread,
-            # H2b: the two state values the report's expertise-reversal split
-            # reads (§6.3), as the chooser saw them at request time.
+            # The two state values the report's expertise-reversal split
+            # reads, as the chooser saw them at request time.
             "state_at_request": {"placement_intent": state.placement_intent,
                                  "p_success": round(state.p_success, 4) if state.p_success is not None else None,
-                                 # Owner capture 2026-10-25 (B2): the style the
+                                 # The help style the
                                  # choice was made under (the fallback reads it).
                                  "help_style": state.help_style},
             "served_kind": served.kind,
             "drawn_kind": choice.kind if choice is not None else None,
-            # H3 (F14): the served hint's claims as checked (workbench only).
+            # The served hint's claims as checked (workbench only).
             **({"claims": served_claims} if served_claims else {}),
         }),
         "leak_flags_json": _json(served.leaks) if served.leaks else None,
@@ -997,7 +996,7 @@ def _row(vault: LoadedVault, item: PracticeItem, state: HintState, request: Hint
                                                "chosen_index": discriminating.get("chosen_index")})
         row["eig_nats"] = discriminating.get("eig_nats")
     if request.workbench is not None:
-        # H3: the workbench's columns (Reader §5.7).
+        # The workbench's columns.
         row.update(workbench_module.row_columns(request.workbench, level=served.level,
                                                 taken_level=request.taken_level, request=request.request))
     return row
@@ -1075,15 +1074,15 @@ def _unavailable_message(reason: str | None) -> str:
 # ---------------------------------------------------------------------------
 
 #: Delivery outcomes (:func:`deliver_hint`). ``submission_complete``: the
-#: attempt the hint was written for is already committed (H2a review F1),
+#: attempt the hint was written for is already committed,
 #: so its count can no longer be taken and the hint is never shown.
-#: ``reveal_not_recorded`` (the sidecar's delivery, review round 2, V4): the
+#: ``reveal_not_recorded`` (the sidecar's delivery): the
 #: hint's reveal could not be written, so the shown mark rolled back with it
 #: and a later read may deliver it.
 SHOWN, SUBMISSION_COMPLETE, NOT_DELIVERABLE = "shown", "submission_complete", "not_deliverable"
 REVEAL_NOT_RECORDED = "reveal_not_recorded"
 #: The item the hint was written for is gone from the loaded vault or has
-#: changed since (round 3, W5): never shown, and not retried.
+#: changed since: never shown, and not retried.
 ITEM_CHANGED = "item_changed"
 
 
@@ -1099,8 +1098,8 @@ def deliver_hint(repository: Repository, assist_id: str, *, clock: Clock | None 
     submission's, or a keyless one of its session and item committed after
     it was requested; whichever order the hint and the submit finished in),
     ``(ITEM_CHANGED, None)`` when ``item`` is given and is None or no longer
-    the item the row was written for (its ``practice_item_hash``; round 3,
-    W5), or ``(NOT_DELIVERABLE, None)`` (already shown, withheld, or
+    the item the row was written for (its ``practice_item_hash``), or
+    ``(NOT_DELIVERABLE, None)`` (already shown, withheld, or
     unknown). The caller must not show the text unless the outcome is
     ``SHOWN``."""
 

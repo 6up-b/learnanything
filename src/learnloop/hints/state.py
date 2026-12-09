@@ -1,11 +1,11 @@
-"""Adaptive hints H2a: the typed state a hint is chosen and written from (spec §4.5).
+"""Adaptive hints: the typed state a hint is chosen and written from.
 
-Local reads only (§7.1: ~0.1-0.5 s, no model call). Each read is independent
+Local reads only (~0.1-0.5 s, no model call). Each read is independent
 and best-effort: a read that fails leaves its field empty (``None`` or ``[]``)
 and is named in ``unread``, so a hint never fails because one input is
 missing, and the chooser sees that it is missing rather than a made-up value.
 
-What is read (§4.5's list): the item's LO placement intent and mastery; the
+What is read: the item's LO placement intent and mastery; the
 live predictor's P(success) and variance for the item; facet evidence on the
 item's facets (unaided certification credit against assisted-only mass);
 the learner's recent attempts on the item and its LO; the open rival
@@ -117,15 +117,16 @@ class HintState:
     route_preference: dict[str, int] = field(default_factory=dict)
     worked_example_at_hand: bool = False
     another_instance_at_hand: bool = False
-    #: The learner's own book's worked examples the map was seeded with (T6's
-    #: passages as H1 consumed them, read back locally; never retrieved again).
+    #: The learner's own book's worked examples the map was seeded with (the
+    #: retrieved passages as the map builder consumed them, read back locally;
+    #: never retrieved again).
     worked_example_texts: list[str] = field(default_factory=list)
     #: Another instance: a family sibling's question.
     sibling_prompt: str | None = None
     seconds_on_item: float | None = None
     seconds_since_last_hint: float | None = None
     unread: list[str] = field(default_factory=list)
-    #: Reader RW5d P3 (§11.4): the chooser may offer ``explore_figure`` here
+    #: The chooser may offer ``explore_figure`` here
     #: (``figures.help_kind_enabled`` on, the practice screen, not cold), and
     #: the figure that qualifies, if one does (set by the request's caller:
     #: the hint package never reads figures).
@@ -154,7 +155,7 @@ class HintState:
     def answered_discriminating_here(self) -> bool:
         """A discriminating question was answered at this placement: on the
         practice screen, on this same work (its hash), since the placement is
-        the draft's (§4.2 "one at a time")."""
+        the draft's (one at a time)."""
 
         return any(row.assist_kind == "discriminate_answer" and row.work_hash == self.work_hash
                    for row in self.earlier)
@@ -165,8 +166,8 @@ class HintState:
                 for row in self.earlier if row.assist_kind == "discriminate_answer"]
 
     def decider_state(self) -> dict[str, Any]:
-        """The typed, short state the Decider reads (§4.5): never the draft's
-        text, the reference solution or the map's states (§7.4)."""
+        """The typed, short state the Decider reads: never the draft's
+        text, the reference solution or the map's states."""
 
         hints = [{"kind": row.hint_kind, "level": row.level, "request": row.request,
                   "reply": row.feedback_shortcut, "work_changed_since": row.work_hash != self.work_hash}
@@ -191,9 +192,9 @@ class HintState:
             "route_preference": self.route_preference,
             "help_style": self.help_style,
             "unread": self.unread,
-            # RW5d P3: present only once a figure was opened in this attempt
-            # (no figure row exists before migration 232: every earlier state
-            # hashes as before).
+            # Present only once a figure was opened in this attempt (no figure
+            # row exists before migration 232), so every state without one
+            # keeps its hash.
             **({"figures_this_attempt": figures} if (figures := len(
                 [row for row in self.earlier if row.assist_kind == "figure" and row.shown])) else {}),
         }
@@ -206,7 +207,7 @@ class HintState:
         payload.pop("work_md", None)
         payload.pop("map_record", None)
         if not self.figure_kind_on:
-            # RW5d P3's fields are absent while the kind is off (a record as before).
+            # The figure fields are absent while the kind is off (the record keeps its shape).
             payload.pop("figure_kind_on", None)
             payload.pop("figure_offer", None)
         return payload
@@ -385,7 +386,7 @@ def _read_route_preference(state: HintState) -> None:
 
 def _read_examples(vault: LoadedVault, repository: Repository, item: PracticeItem, state: HintState) -> None:
     """A worked example at hand: the map was seeded with the learner's own
-    book's worked examples (T6's spans, consumed: their texts are read back
+    book's worked examples (retrieved spans, consumed: their texts are read back
     locally, never retrieved again); another instance: a family sibling."""
 
     seeds = (state.map_record or {}).get("seeds") or {}

@@ -1,4 +1,4 @@
-"""Adaptive hints H2a: the writer's contracts and leak control, checked in code (spec §4.2, §4.6, G-H5, G-H6).
+"""Adaptive hints: the writer's contracts and leak control, checked in code.
 
 **The seven shared rules** (the Reader's reconciliation contract, generalized;
 on the practice screen the work is the answer draft, so rules 1-3 check
@@ -23,11 +23,11 @@ quotes against it):
    target's distance matches the chosen horizon (or is the last node short of
    the goal when the route is shorter). After a waypoint a level-3 hint aims
    at it: its target is the waypoint or a node on the way there.
-7. It obeys its kind's contract (§4.2's table).
+7. It obeys its kind's contract (the kinds table).
 
-**Leak control** (binding here, whatever the map's marks say; H1 friction
-notes 4 and 7): every hint at level 3 or lower must pass
-``answer_leaks_expected`` (the tutor's check), H1's ``gives_away`` (which
+**Leak control** (binding here, whatever the map's marks say): every hint at
+level 3 or lower must pass
+``answer_leaks_expected`` (the tutor's check), the approach maps' ``gives_away`` (which
 also catches a short numeric answer) and the map's leak nodes: no expression
 of a ``leak`` node's state (the goal always is one) and no equivalent of the
 exact key. Worked help (levels 4-5) is the learner's to take and may show the
@@ -80,8 +80,8 @@ class Target:
     answered: Any = None
     #: Downgrade: a level-3 next step that claims nothing about what stands.
     downgrade: bool = False
-    #: Work placed on no route and not clearly valid (§4.4, review round 2,
-    #: V3): the hint starts from the givens on the reference route (``book_way``
+    #: Work placed on no route and not clearly valid: the hint starts from the
+    #: givens on the reference route (``book_way``
     #: and the learner's worked-help picks), quoting nothing of the work as
     #: standing.
     from_givens: bool = False
@@ -198,8 +198,8 @@ def later_expressions(current: Mapping[str, Any] | None, route_id: str | None, s
 
 def leak_node_expressions(current: Mapping[str, Any] | None, public_text: str = "") -> set[str]:
     """The expressions of every leak node's state (the goal's always), less
-    what the question itself states: a given is never a leak (H1's rule for
-    labels, deviation 5 there)."""
+    what the question itself states: a given is never a leak (the map's rule
+    for labels)."""
 
     nodes = nodes_by_id(current)
     goal = goal_node_id(current)
@@ -271,7 +271,7 @@ def check_output(output: Any, *, target: Target, state: Any, item: Any) -> Check
             check.fail("rule1_no_citation")
     if any(not in_work(quote, work) for quote in quotes):
         # A "quote" the draft does not contain is a claim about the work
-        # that is not the learner's (§4.6 rules 1-2).
+        # that is not the learner's (rules 1-2).
         check.fail("rule1_quote_not_in_work")
     # Rule 2: it continues from a real checkpoint.
     questionable = str(placement.first_questionable_quote or "").strip()
@@ -282,9 +282,9 @@ def check_output(output: Any, *, target: Target, state: Any, item: Any) -> Check
         check.fail("rule2_stands_not_in_work")
     if stands and questionable and (_squash(questionable) in _squash(stands)
                                     or not stands_before(stands, questionable, work)):
-        # What stands ends before the first questionable point (§4.6 rule 2),
+        # What stands ends before the first questionable point (rule 2),
         # by position in the draft, so a later line that depends on the
-        # questionable one never stands (review F3).
+        # questionable one never stands.
         check.fail("rule2_past_first_questionable")
     if current is not None and placement.reached_node_id and placement.route_id != "new_route":
         if route_distance(current, placement.route_id, placement.reached_node_id,
@@ -297,21 +297,21 @@ def check_output(output: Any, *, target: Target, state: Any, item: Any) -> Check
     if target.downgrade and stands and not in_work(stands, work):
         check.fail("rule3_unverified_claim")
     if target.from_givens:
-        # §4.4 (review round 2, V3): the learner's work follows no route, so
+        # The learner's work follows no route, so
         # the hint starts at the reference route's givens and says nothing of
         # the work stands.
         if stands:
             check.fail("from_givens_claims_work_stands")
         if not at_givens(current, placement.reached_node_id):
             check.fail("from_givens_not_at_givens")
-    # Rule 4: it keeps the learner's route, whichever route that is (review
-    # F4: an alternative is never swapped for another, nor the reference for
+    # Rule 4: it keeps the learner's route, whichever route that is (an
+    # alternative is never swapped for another, nor the reference for
     # an alternative). Only ``book_way`` changes a valid route (to the
     # reference); "I'm using a different approach" keeps the placed route.
     reference = reference_route_id(current)
     if current is not None and target.reference_route:
         # The book's way and a hint from the givens name the reference route
-        # explicitly, and a target on it, whatever the kind (round 4: an
+        # explicitly, and a target on it, whatever the kind (an
         # empty route or target is no exemption; a walkthrough's target is
         # the goal). Without a map nothing changes.
         if not reference or output.route_id != reference:
@@ -373,7 +373,7 @@ def check_output(output: Any, *, target: Target, state: Any, item: Any) -> Check
             output.target_node_id, target.target_node_id):
         # After a waypoint the hint aims at it: its target is the waypoint or
         # a node on the route before it, so a next step toward a waypoint two
-        # or more edges away targets the adjacent node (review F2).
+        # or more edges away targets the adjacent node.
         check.fail("rule6_not_the_waypoint_target")
     # Rule 7: the kind's contract.
     _kind_contract(check, output, target=target, state=state, item=item, quotes=quotes)
@@ -453,8 +453,8 @@ def _kind_contract(check: Check, output: Any, *, target: Target, state: Any, ite
         if node is None:
             check.fail("waypoint_no_target_node")
         elif output.target_node_id == goal_node_id(current):
-            # "The goal itself" is a horizon (§4.5): the goal node is always a
-            # leak node (H1 marks it), so its state never reaches the text
+            # "The goal itself" is a horizon: the goal node is always a
+            # leak node (the map builder marks it), so its state never reaches the text
             # (leak control below); only the horizon may name it.
             if target.horizon_index != 3:
                 check.fail("waypoint_targets_leak_node")
@@ -492,10 +492,10 @@ def _kind_contract(check: Check, output: Any, *, target: Target, state: Any, ite
         if output.source_origin not in ("book", "ai"):
             check.fail("worked_parallel_no_origin")
         if output.source_origin == "book":
-            # "From the book" needs a source quote that passed T6 verification
-            # (§4.2). The passages H2a holds are the map seeds' retrieval hits,
-            # fetched with verify=False (unverified: retrieval rank only), so
-            # none grounds a book label: the example is AI-written (review F8).
+            # "From the book" needs a source quote that passed source retrieval's
+            # verification. The passages the service holds are the map seeds'
+            # retrieval hits, fetched with verify=False (unverified: retrieval
+            # rank only), so none grounds a book label: the example is AI-written.
             check.fail("worked_parallel_book_unverified")
     elif kind == "continuation":
         if current is not None:

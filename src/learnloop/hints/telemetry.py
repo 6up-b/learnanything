@@ -1,15 +1,15 @@
-"""Adaptive hints H0: authored-hint reveals as ``help_assists`` rows.
+"""Adaptive hints: authored-hint reveals as ``help_assists`` rows.
 
 The practice screen reveals an item's authored hints itself and sends the
-count at submit (``hints_used``); before H0 nothing recorded when each hint
-was shown, or on what work (spec_adaptive_hints_v1 §3.2). H0 records each
+count at submit (``hints_used``), which says nothing of when each hint was
+shown, or on what work. This module records each
 reveal (``practice.record_hint_reveal``) under the client's stable submission
 key and attaches the rows to that submission's attempt at submit (repaired by
 a retried submit or a recovery, never swept into another submission), so the
 report can say how today's hints are used and what
-follows (§6, §10 H0): the baseline the adaptive kinds are compared with.
+follows: the baseline the adaptive kinds are compared with.
 
-Telemetry only (§9, H0's authored-reveal rows): nothing here changes
+Telemetry only: nothing here changes
 ``hints_used``, ``primed``, reveal events, evidence, FSRS, certification,
 scheduling or grading, and nothing that computes them reads these rows.
 ``hints.telemetry_enabled = false`` writes nothing at all.
@@ -27,7 +27,7 @@ from learnloop.db.stores import help_assists as store
 from learnloop.ids import new_ulid
 from learnloop.vault.hashes import practice_item_hash
 
-#: The level an authored hint is recorded at: §4.2's table puts the kind
+#: The level an authored hint is recorded at: the kinds table puts the kind
 #: ``authored`` at level 3 (the ladder's "a hint": help that is not worked).
 AUTHORED_LEVEL = 3
 #: How far ahead of the sidecar's clock a client's reveal time may be before
@@ -89,8 +89,7 @@ def record_authored_reveal(
 ) -> RevealRecord:
     """One ``help_assists`` row for an authored hint the practice screen showed.
 
-    ``surface``: ``practice`` (the desktop), or ``phone_practice`` for a reveal on the phone (mobile v2 V3,
-    migration 250)."""
+    ``surface``: ``practice`` (the desktop), or ``phone_practice`` for a reveal on the phone (migration 250)."""
 
     current = now or SystemClock().now()
     shown_at = reveal_instant(revealed_at, now=current)
@@ -109,7 +108,7 @@ def record_authored_reveal(
         "authored_index": int(authored_index),
         "work_hash": work_hash,
         "work_chars": work_chars,
-        # Learner data-relax 2: the draft itself, bounded (migration 230).
+        # The draft itself, bounded (migration 230).
         "work_md": store.kept_draft(work_md),
         "chooser": "none",
         "shown": 1,
@@ -155,8 +154,7 @@ def stamp_window_submission(
     submitted_at: str,
 ) -> int:
     """The same submit time on the answer box's rows a workbench submission
-    folds by the window (H2b re-review F9, fix round 3 ruling R1;
-    :func:`store.stamp_window_submitted`: first stamp kept, no latency, as
+    folds by the window (:func:`store.stamp_window_submitted`: first stamp kept, no latency, as
     the problem's latency is not on their basis)."""
 
     with repository.connection() as connection:

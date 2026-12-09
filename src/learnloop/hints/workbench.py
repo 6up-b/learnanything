@@ -1,5 +1,4 @@
-"""Adaptive hints H3: the hint service on the Reader workbench (spec_adaptive_hints_v1 §10 H3, §16;
-spec_reader_workbench_v1 §5.2-5.5, G7, G37, G60, G63, G64).
+"""Adaptive hints on the Reader workbench.
 
 The one hint service gains the workbench surface here, and nowhere else: the
 Reader passes its steps, the last check's verdicts and step graph, the
@@ -8,33 +7,33 @@ about-step and ``continue_from`` as the request's current work
 
 * offers the ladder's options (:func:`ladder_options`, :func:`taken_options`):
   every rung's kinds whose preconditions hold; with two or more rivals open on
-  the about-step, level 1's only option is the discriminating question (G37);
+  the about-step, level 1's only option is the discriminating question;
   after a goal to aim for on this step, levels 3 and up aim at its target;
 * suggests a rung (:func:`suggest`): one Decider request over the five rungs,
-  sampled, the propensity logged (H2a's chooser, unchanged); the Reader's
+  sampled, the propensity logged (the shared chooser, :mod:`chooser`); the Reader's
   progression when no judgment is available;
 * draws the kind of a rung the learner took (:func:`taken_choice`): the
   suggested rung serves the drawn option (the joint propensity); another rung
   draws from the same Decider vector renormalized over that level (the
   conditional propensity), 1 where the level has one option; under the
-  fallback each rung has its fixed kind (§5.5);
+  fallback each rung has its fixed kind;
 * checks the rules only a step list makes exact (:func:`check_steps`, rules
-  1-3 and 7 of the Reader's contract), beside H2a's shared ones;
+  1-3 and 7 of the Reader's contract), beside the service's shared ones;
 * delivers a workbench row (:func:`deliver_workbench`) only while its
   submission has not been admitted (its ``submitted_at`` stamp, written by the
-  workbench submit before it reads the fold), inside H2a's own delivery and
+  workbench submit before it reads the fold), inside the service's own delivery and
   fence; a row written after that stamp and shown during grading is counted
-  by the attempt's transactional refold (fix round 1, F1), and none is shown
-  once the attempt commits (G-H3);
+  by the attempt's transactional refold, and none is shown
+  once the attempt commits;
 * validates the map nodes a check names for its valid steps
   (:func:`place_steps`; the Reader never reads a map itself);
 * verifies a hint's own checkable claims about the learner's steps before it
-  is shown (:func:`verify_claims`, Reader §5.3 "hints are verified separately
-  from how they are written"; fix round 1, F14): the writer declares each
+  is shown (:func:`verify_claims`: hints are verified separately from how
+  they are written): the writer declares each
   claim at level 2 and up (:class:`WorkbenchHintWriterOutputV1`, the
   workbench's output only), the Reader's check path checks it (an injected
   verifier: the sandboxed symbolic harness), a failed claim is re-asked once
-  and then falls to H2a's level-3 downgrade, and an uncheckable one is
+  and then falls to the service's level-3 downgrade, and an uncheckable one is
   labelled the model's reading.
 
 Help, never evidence (``hints-never-write-evidence``): nothing here reads or
@@ -65,13 +64,13 @@ from learnloop.hints.writer import HintWriterOutputV1
 from learnloop.ai.schemas import WireModel
 
 SURFACE = "workbench"
-#: The ladder's rungs (spec §5.2).
+#: The ladder's rungs.
 RUNGS: tuple[int, ...] = (1, 2, 3, 4, 5)
-#: The reveal basis prefix of a workbench hint (Reader C15, hints §16.1 req. 6).
+#: The reveal basis prefix of a workbench hint.
 REVEAL_PREFIX = "workbench_hint"
 WORKBENCH_PROMPT_NOTE = "workbench-steps-v1"
 
-#: The rung labels (UX §5.5), and each rung's consequence (spec §5.2).
+#: The rung labels, and each rung's consequence.
 RUNG_LABELS: Mapping[int, str] = {
     1: "a question about your approach",
     2: "point to the first step that doesn't hold yet",
@@ -82,12 +81,12 @@ RUNG_LABELS: Mapping[int, str] = {
 DISCRIMINATING_RUNG_LABEL = "a question that tells apart two explanations of step {n}"
 RUNG_CONSEQUENCE: Mapping[int, str] = {1: "hint", 2: "hint", 3: "hint", 4: WORKED_HELP_MARK, 5: WORKED_HELP_MARK}
 FALLBACK_WHY = "no judgment available right now — the next rung up"
-#: The fixed kind of a rung taken under the fallback (spec §5.5); rung 1 is
+#: The fixed kind of a rung taken under the fallback; rung 1 is
 #: the discriminating question when rivals are open, rung 3 the item's next
 #: authored hint while one remains.
 FALLBACK_KIND: Mapping[int, str] = {1: "approach_question", 2: "localize", 3: "next_step", 4: "continuation",
                                     5: "walkthrough"}
-#: The error kinds a check may guess (spec §5.2), with their plain words.
+#: The error kinds a check may guess, with their plain words.
 ERROR_KINDS: Mapping[str, str] = {
     "transcription": "a copying slip",
     "missing_prerequisite": "a missing prerequisite",
@@ -99,7 +98,7 @@ ERROR_KINDS: Mapping[str, str] = {
 
 
 def reveal_basis(kind: str, level: int) -> str:
-    """The ``reveal_events`` basis of a hint shown in the workbench (§5.4)."""
+    """The ``reveal_events`` basis of a hint shown in the workbench."""
 
     return f"{REVEAL_PREFIX}:{kind}:L{level}"
 
@@ -126,7 +125,7 @@ class WorkbenchStep:
 
 @dataclass(frozen=True)
 class StepVerdict:
-    """A check's verdict on one step (spec §5.2), keyed by the step's chain id."""
+    """A check's verdict on one step, keyed by the step's chain id."""
 
     chain_id: str
     verdict: str  # valid | questionable | unchecked
@@ -142,11 +141,11 @@ class StepVerdict:
 
 @dataclass(frozen=True)
 class WorkbenchHintContext:
-    """The workbench's part of a hint request (spec §5.2 "the service")."""
+    """The workbench's part of a hint request."""
 
     workbench_session_id: str
     steps: tuple[WorkbenchStep, ...]
-    #: The check's verdicts AS STORED (fix round 15: private; only
+    #: The check's verdicts AS STORED (private; only
     #: :meth:`current` reads them, so every consumer gets them masked by the
     #: live switch through :attr:`verdicts`).
     _raw_verdicts: tuple[StepVerdict, ...] = ()
@@ -156,27 +155,28 @@ class WorkbenchHintContext:
     #: The check's rival readings of the first questionable step (statement, kind).
     error_kind_alternatives: tuple[tuple[str, str], ...] = ()
     #: The step the hint is about and shown under (chain id), and the
-    #: standing step it builds on (D45; rule 2).
+    #: standing step it builds on (rule 2).
     about: str | None = None
     continue_from: str | None = None
     #: Steps that stand: valid or unchecked, and depending on no questionable step.
     standing: tuple[str, ...] = ()
-    #: The rung the ladder suggested when Help opened (logged; §5.5).
+    #: The rung the ladder suggested when Help opened (logged).
     offered_level: int | None = None
     #: The ``hint_choice`` judgment the suggestion was drawn in (None: the fallback).
     suggestion_id: str | None = None
-    #: The header's per-problem help style (D31), else the stored preference.
+    #: The header's per-problem help style, else the stored preference.
     help_style: str | None = None
     #: "That's not where I'm stuck": the picked step (chain id).
     feedback_step: str | None = None
     discriminate_enabled: bool = True
     error_kind_enabled: bool = True
-    #: Reader RW2c (§5.10): the help-outcome lines for the item's facets,
+    #: The help-outcome lines for the item's facets,
     #: typed records (kinds, levels, counts, outcomes; never text) read from
     #: the ledgers by the Reader. Given to the writer and the chooser only
-    #: when non-empty, so without them both requests are as before.
+    #: when non-empty, so without them both requests are byte for byte the
+    #: ones without help history.
     help_outcomes: tuple[Mapping[str, Any], ...] = ()
-    #: Fix round 12: the CURRENT ``workbench.symbolic_checks_enabled``, read
+    #: The CURRENT ``workbench.symbolic_checks_enabled``, read
     #: again before every writer invocation and every row serialization (a
     #: hint job may outlive a switch change). None: the verdicts are written
     #: as decided (the check's own row, whose methods the sandbox just set).
@@ -200,7 +200,7 @@ class WorkbenchHintContext:
 
     @property
     def verdicts(self) -> tuple[StepVerdict, ...]:
-        """The verdicts as they may be read NOW (fix round 15): every reader
+        """The verdicts as they may be read NOW: every reader
         (the chooser's state, the writer's prompt, row serialization) goes
         through :meth:`current`."""
 
@@ -228,8 +228,8 @@ class WorkbenchHintContext:
                            for step in self.steps)
 
     def placement_hash(self) -> str:
-        """Where the help is placed: its about-step and that step's text (§5.2
-        "two hints on the same step", "one at a time" per step). Without an
+        """Where the help is placed: its about-step and that step's text (two
+        hints on the same step are one at a time). Without an
         about-step, the whole work."""
 
         step = self.step(self.about)
@@ -239,23 +239,22 @@ class WorkbenchHintContext:
 
     def snapshot(self) -> list[dict[str, Any]]:
         """``step_snapshot_json``: step ids and content hashes at request time,
-        each step's text (bounded) for the diagnoser's trace (§5.4), and a
+        each step's text (bounded) for the diagnoser's trace, and a
         fingerprint of its FULL text (:func:`text_fingerprint`) that the
-        workbench compares with the text on screen (fix round 5, item 3)."""
+        workbench compares with the text on screen."""
 
         return [{"chain_id": step.chain_id, "step_id": step.step_id, "number": step.number, "kind": step.kind,
                  "hash": step.content_hash, "body_md": step.body_md[:2000],
                  "fingerprint": text_fingerprint(step.body_md)} for step in self.steps]
 
     def verdicts_record(self) -> list[dict[str, Any]]:
-        """The verdicts as a new row stores them, read NOW (fix round 12)."""
+        """The verdicts as a new row stores them, read NOW."""
 
         return [verdict_record(row) for row in self.current().verdicts]
 
     def prompt_block(self) -> dict[str, Any]:
-        """What the writer is told about the steps (spec §5.8 "context per
-        call"), with the verdicts read NOW before every writer invocation
-        (fix round 12)."""
+        """What the writer is told about the steps (its context per call),
+        with the verdicts read NOW before every writer invocation."""
 
         current = self.current()
         if current is not self:
@@ -330,7 +329,7 @@ def verdict_from_record(record: Mapping[str, Any]) -> StepVerdict:
 
 
 # ---------------------------------------------------------------------------
-# The step graph (spec §5.2 restored rows 18 and 60): what stands
+# The step graph: what stands
 # ---------------------------------------------------------------------------
 
 def dependents(verdicts: Sequence[StepVerdict], chain_id: str) -> set[str]:
@@ -389,23 +388,23 @@ def checkpoint_for(steps: Sequence[WorkbenchStep], standing: Sequence[str], abou
 
 def _waypoint_target(state: HintState) -> str | None:
     """After a goal to aim for at this placement (the about-step), levels 3+
-    aim at its target (spec §5.2 "waypoints, with care")."""
+    aim at its target."""
 
     here = [hint for hint in state.shown_hints if hint.work_hash == state.work_hash]
     # The goal stays the target on this step (its text unchanged) through a
-    # smaller step toward it and any later Help there (§5.2).
+    # smaller step toward it and any later Help there.
     waypoint = next((hint for hint in reversed(here) if hint.hint_kind == "waypoint"), None)
     return waypoint.target_node_id if waypoint is not None else None
 
 
 def _adjust(option_set: OptionSet, state: HintState, context: WorkbenchHintContext) -> OptionSet:
     """The workbench's constraints on any option set: the discriminating
-    switch, rung 1 is the discriminating question with rivals open (G37)."""
+    switch, rung 1 is the discriminating question with rivals open."""
 
     options = list(option_set.options)
     excluded = dict(option_set.excluded)
-    # A question that tells explanations apart is about a questionable step
-    # (§5.2, UX §5.8 "when"): only on the check's first questionable step,
+    # A question that tells explanations apart is about a questionable step:
+    # only on the check's first questionable step,
     # and never while the switch is off.
     reason = None if context.discriminate_enabled else "switched_off"
     if reason is None and not (context.first_questionable and context.about == context.first_questionable):
@@ -424,7 +423,7 @@ def _adjust(option_set: OptionSet, state: HintState, context: WorkbenchHintConte
 
 
 def ladder_options(state: HintState, context: WorkbenchHintContext) -> OptionSet:
-    """Every rung's options (the suggestion's choice set, §5.5)."""
+    """Every rung's options (the suggestion's choice set)."""
 
     excluded: dict[str, str] = {}
     options: list[Option] = []
@@ -443,7 +442,7 @@ def ladder_options(state: HintState, context: WorkbenchHintContext) -> OptionSet
 
 def taken_options(state: HintState, context: WorkbenchHintContext, *, request: str, answered: Any,
                   shortcut: str | None, taken_level: int | None) -> OptionSet:
-    """A request's options: H2a's (a reply keeps its level, the learner's
+    """A request's options: the service's (a reply keeps its level, the learner's
     picks fix theirs, a taken rung offers its kinds), then the workbench's
     constraints. After a goal to aim for on this step, a taken rung 3 or
     higher aims at its target."""
@@ -456,7 +455,7 @@ def taken_options(state: HintState, context: WorkbenchHintContext, *, request: s
 
 
 # ---------------------------------------------------------------------------
-# The rivals the workbench adds (spec §5.2 "a question that tells explanations apart")
+# The rivals the workbench adds (for a question that tells explanations apart)
 # ---------------------------------------------------------------------------
 
 def check_rivals(context: WorkbenchHintContext) -> list[Rival]:
@@ -495,7 +494,7 @@ def apply_context(state: HintState, context: WorkbenchHintContext) -> HintState:
 
 
 # ---------------------------------------------------------------------------
-# The suggestion and the draw of a taken rung (spec §5.5, G63)
+# The suggestion and the draw of a taken rung
 # ---------------------------------------------------------------------------
 
 @dataclass
@@ -524,7 +523,7 @@ class Suggestion:
 
 
 def fixed_kind(level: int, option_set: OptionSet, state: HintState, item: Any) -> tuple[str, int | None]:
-    """A rung's fixed kind under the fallback (spec §5.5), and the authored
+    """A rung's fixed kind under the fallback, and the authored
     hint it serves at rung 3 while one remains."""
 
     if level == 1 and option_set.has("discriminating", 1):
@@ -541,7 +540,7 @@ def fixed_kind(level: int, option_set: OptionSet, state: HintState, item: Any) -
 
 
 def rung_labels(context: WorkbenchHintContext, option_set: OptionSet) -> list[dict[str, Any]]:
-    """The five rungs as the ladder shows them: every one takeable (W11)."""
+    """The five rungs as the ladder shows them: every one takeable."""
 
     about = context.number(context.about)
     rows = []
@@ -558,7 +557,7 @@ def rung_labels(context: WorkbenchHintContext, option_set: OptionSet) -> list[di
 
 
 def _why(state: HintState, context: WorkbenchHintContext, kind: str, level: int, horizon_index: int | None) -> str:
-    """The chooser's inputs in plain words (spec §5.5 "what the learner sees")."""
+    """The chooser's inputs in plain words (what the learner sees)."""
 
     label = KINDS[kind].label_at(level) if kind in KINDS else kind
     if kind == "waypoint" and horizon_index is not None:
@@ -607,8 +606,8 @@ def suggest(
     envelope: Any = None,
     clock: Any = None,
 ) -> Suggestion:
-    """The suggested rung (spec §5.5): drawn from the Decider's own
-    probabilities over the five rungs' options, the propensity logged by H2a's
+    """The suggested rung: drawn from the Decider's own
+    probabilities over the five rungs' options, the propensity logged by the shared
     chooser (its ``hint_choice`` ledger row); with the chooser off, timed out
     or unavailable, ``fallback_level`` (the Reader's progression) with its
     fixed kind and propensity 1."""
@@ -642,13 +641,13 @@ def suggest(
 
 
 def styled_level(progression: int, help_style: str | None) -> int:
-    """The suggested rung with no judgment (owner capture 2026-10-25, B2):
-    the Reader's progression (rung 1, then one above the last on the step,
-    D8) read through the help style, so the stated preference moves the
-    suggestion without a Decider too. Balanced is D8 exactly; "let me
-    struggle" never suggests worked help (rungs 4-5 stay takeable); "guide
-    me" starts at rung 3 (more specific help sooner) and goes up from there.
-    Every rung stays available whatever is suggested (W11)."""
+    """The suggested rung with no judgment: the Reader's progression (rung 1,
+    then one above the last on the step) read through the help style, so the
+    stated preference moves the suggestion without a Decider too. Balanced is
+    that progression exactly; "let me struggle" never suggests worked help
+    (rungs 4-5 stay takeable); "guide me" starts at rung 3 (more specific
+    help sooner) and goes up from there. Every rung stays available whatever
+    is suggested."""
 
     level = max(1, min(5, int(progression)))
     if help_style == "let_me_struggle":
@@ -669,11 +668,11 @@ def style_of(suggestion: Mapping[str, Any] | None) -> str | None:
 
 
 def decider_extra(context: WorkbenchHintContext) -> dict[str, Any]:
-    """The workbench's additions to the Decider's typed state (spec §5.5
-    "the state it gets"): the last check's summary and its map placement.
-    Never a step's text, the reference or the map's states (§7.4)."""
+    """The workbench's additions to the Decider's typed state: the last
+    check's summary and its map placement. Never a step's text, the reference
+    or the map's states."""
 
-    # Fix round 15: the live-masked context, for the suggestion and the
+    # The live-masked context, for the suggestion and the
     # taken-rung draw alike (the switch may have changed since it was built).
     context = context.current()
     verdicts = list(context.verdicts)
@@ -695,8 +694,8 @@ def decider_extra(context: WorkbenchHintContext) -> dict[str, Any]:
                           "route": (context.verdict(context.continue_from).route_id
                                     if context.verdict(context.continue_from) else None)},
         "help_style_source": "this problem" if context.help_style else "stored preference",
-        # Reader RW2c (§5.5, §5.10): the per-kind history on the facets, only
-        # when there is one (absent, the state is as before).
+        # The per-kind help history on the facets, only when there is one
+        # (absent, the state has no such key).
         **({"help_outcomes": [dict(line) for line in context.help_outcomes]} if context.help_outcomes else {}),
     }
 
@@ -728,9 +727,9 @@ def _rng(seed: str) -> random.Random:
 
 def taken_choice(state: HintState, option_set: OptionSet, context: WorkbenchHintContext, item: Any, *,
                  taken_level: int, suggestion: Mapping[str, Any] | None) -> Choice | None:
-    """The kind served on a rung the learner took (spec §5.5, G63).
+    """The kind served on a rung the learner took.
 
-    * One option at the rung: it, propensity 1 (``learner_pick``, as H2a).
+    * One option at the rung: it, propensity 1 (``learner_pick``, as on the practice screen).
     * The suggested rung: the drawn option, its joint propensity.
     * Another rung, with a Decider suggestion: drawn from the same vector
       renormalized over that rung's options, seeded, the conditional
@@ -752,7 +751,7 @@ def taken_choice(state: HintState, option_set: OptionSet, context: WorkbenchHint
                       policy=policy, judgment_id=suggestion.get("judgment_id"), model=suggestion.get("model"))
         if int(drawn.get("level") or 0) == taken_level and drawn.get("option") in ids:
             # The suggested rung serves the drawn option, with the joint
-            # propensity it was drawn with (G63).
+            # propensity it was drawn with.
             propensity = 1.0 if policy == "argmax" else suggestion.get("propensity")
             return Choice(str(drawn["kind"]), taken_level, drawn.get("horizon_index"), chooser="decider",
                           propensity=propensity, **common)
@@ -789,7 +788,7 @@ def taken_choice(state: HintState, option_set: OptionSet, context: WorkbenchHint
 
 
 # ---------------------------------------------------------------------------
-# The rules a step list makes exact (the Reader's rules 1-3 and 7, G7, G60)
+# The rules a step list makes exact (the Reader's rules 1-3 and 7)
 # ---------------------------------------------------------------------------
 
 def _squash(text: str) -> str:
@@ -809,7 +808,7 @@ def step_of(quote: str, context: WorkbenchHintContext) -> WorkbenchStep | None:
 
 
 def check_steps(check: Check, output: Any, *, target: Target, context: WorkbenchHintContext) -> Check:
-    """The workbench's exact rules, added to H2a's check of one answer."""
+    """The workbench's exact rules, added to the service's check of one answer."""
 
     placement = output.placement
     quotes = [quote for quote in placement.quotes if str(quote).strip()]
@@ -823,7 +822,7 @@ def check_steps(check: Check, output: Any, *, target: Target, context: Workbench
     cited = [step for step in (step_of(quote, context) for quote in quotes) if step is not None]
     if level >= 2 and not exempt and not cited:
         check.fail("wb_rule1_no_step_cited")
-    # Rule 3: shown under its about-step, which it quotes (G60).
+    # Rule 3: shown under its about-step, which it quotes.
     about = context.step(context.about)
     if about is not None and level >= 2 and not exempt:
         quoted_about = any(step.chain_id == about.chain_id for step in cited) or (
@@ -848,7 +847,7 @@ def check_steps(check: Check, output: Any, *, target: Target, context: Workbench
 
 
 def symbolic_enabled(vault: Any) -> bool:
-    """``workbench.symbolic_checks_enabled`` now (off by default, fix round 9),
+    """``workbench.symbolic_checks_enabled`` now (off by default),
     read through the one accessor (:mod:`learnloop.symbolic_view`)."""
 
     from learnloop.symbolic_view import switch
@@ -860,8 +859,8 @@ def text_fingerprint(text: str) -> str:
     """A fingerprint of a step's FULL text: FNV-1a (64-bit) over its UTF-8
     bytes, as ``fnv1a64:<16 hex>``. The workbench computes the same in
     ``helpModel.ts`` (``textFingerprint``), synchronously on every edit, so
-    any change to the text dims its verdict at once (fix round 5, item 3:
-    never a bounded prefix)."""
+    any change to the text dims its verdict at once (never a bounded prefix,
+    which would miss an edit past it)."""
 
     value = 0xCBF29CE484222325
     for byte in str(text or "").encode("utf-8"):
@@ -871,7 +870,7 @@ def text_fingerprint(text: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# A hint's own checkable claims (Reader §5.3; fix round 1, F14)
+# A hint's own checkable claims
 # ---------------------------------------------------------------------------
 
 class HintClaim(WireModel):
@@ -881,7 +880,7 @@ class HintClaim(WireModel):
     #: The step number the claim is about.
     step: int
     #: The claim's statement: checked only when it is one relation in LaTeX
-    #: that code parses (fix round 3); words stay the model's reading.
+    #: that code parses; words stay the model's reading.
     statement: str
     kind: str
     expression: str
@@ -906,9 +905,9 @@ class WorkbenchHintWriterOutputV1(HintWriterOutputV1):
 #: (the verifier decided it and it holds), ``failed`` (it decided it and it
 #: does not hold: re-asked once, then downgraded), ``model`` (the model's
 #: reading, not checked), ``withheld`` (it would give the answer away: its
-#: round is re-asked, then withheld; re-review F16).
+#: round is re-asked, then withheld).
 #: The longest claim statement stored and shown; a longer one is never
-#: checked (fix round 4, item 3).
+#: checked.
 CLAIM_STATEMENT_CHARS = 240
 CLAIM_LABELS: Mapping[str, str] = {"checked": "checked", "checked_numerically": "checked numerically",
                                    "model": "model's reading, not checked", "withheld": "withheld"}
@@ -923,12 +922,12 @@ def verify_claims(check: Check, output: Any, *, target: Target, context: Workben
     """Check one answer's claims (level 2 and up): a claim about a step that
     does not exist, or one the verifier decides does not hold, fails the
     round (``wb_claim_failed:<step>``: re-asked once with the failure named,
-    then H2a's downgrade "without its unverified claims"); every other claim
+    then the service's downgrade "without its unverified claims"); every other claim
     is labelled as it stands. Returns the claims as recorded and shown.
 
-    Re-review F16: every claim's statement is shown under the hint, so it goes
+    Every claim's statement is shown under the hint, so it goes
     through the same level-aware leak checks as the hint's text and plan
-    labels (H2a's :func:`~learnloop.hints.contracts.leak_flags` with the
+    labels (:func:`~learnloop.hints.contracts.leak_flags` with the
     item's map): a leaking statement flags the round (``claim_<flag>:<step>``:
     re-asked, then withheld, as any leak) and is recorded without its words."""
 
@@ -948,7 +947,7 @@ def verify_claims(check: Check, output: Any, *, target: Target, context: Workben
                     if code not in check.leaks:
                         check.leaks.append(code)
     numbers = {step.number for step in context.steps}
-    # Fix round 4, item 3: the statement is verified exactly as it will be
+    # The statement is verified exactly as it will be
     # stored and shown (spacing normalised first); one longer than the
     # display bound is never checked, so a checked statement is never clipped.
     statements = [" ".join(str(claim.statement or "").split()) for claim in claims]
@@ -980,7 +979,7 @@ def verify_claims(check: Check, output: Any, *, target: Target, context: Workben
             # Unverifiable as shown: the model's reading, visibly clipped.
             statement = statement[:CLAIM_STATEMENT_CHARS - 1] + "…"
         if index in leaking:
-            # F16: never stored or shown; the flags say why.
+            # Never stored or shown; the flags say why.
             status, statement = "withheld", ""
         recorded.append({"step": int(claim.step), "statement": statement,
                          "status": status, "label": CLAIM_LABELS.get(status, "doesn't hold"),
@@ -995,7 +994,7 @@ def verify_claims(check: Check, output: Any, *, target: Target, context: Workben
 
 def row_columns(context: WorkbenchHintContext, *, level: int | None, taken_level: int | None,
                 request: str) -> dict[str, Any]:
-    """The workbench's columns on a hint row (Reader §5.7)."""
+    """The workbench's columns on a hint row."""
 
     if request == "more" and taken_level is not None:
         level_source = "offered" if context.offered_level == taken_level else "learner_pick"
@@ -1020,7 +1019,7 @@ def row_columns(context: WorkbenchHintContext, *, level: int | None, taken_level
 
 
 def step_labels(context: WorkbenchHintContext) -> dict[str, Any]:
-    """*on your step 3 · continues from step 2* (D45, G60)."""
+    """*on your step 3 · continues from step 2*."""
 
     about = context.number(context.about)
     continue_from = context.number(context.continue_from)
@@ -1033,17 +1032,17 @@ def step_labels(context: WorkbenchHintContext) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Delivery (G-H3): a workbench row is shown only before its submission is admitted
+# Delivery: a workbench row is shown only before its submission is admitted
 # ---------------------------------------------------------------------------
 
 def deliver_workbench(repository: Repository, assist_id: str, *, clock: Any = None,
                       item: Any = None) -> tuple[str, dict[str, Any] | None]:
-    """Show a prepared workbench row (a check or a hint) through H2a's
+    """Show a prepared workbench row (a check or a hint) through the service's
     :func:`~learnloop.hints.service.deliver_hint` (its fence), in one
     transaction with the check that the row's submission was not admitted
     yet: the workbench submit stamps ``submitted_at`` on its rows BEFORE it
     reads the fold, so a row is either shown before that read (and counted)
-    or never shown. Returns H2a's outcomes."""
+    or never shown. Returns the service's outcomes."""
 
     from learnloop.hints import service as hint_service
 
@@ -1058,8 +1057,8 @@ def deliver_workbench(repository: Repository, assist_id: str, *, clock: Any = No
 
 
 def text_leaks(text: str, item: Any) -> bool:
-    """Whether a check's line would give the item's answer away (H2a's leak
-    control: the tutor's overlap check and H1's ``gives_away``, which also
+    """Whether a check's line would give the item's answer away (the hints' leak
+    control: the tutor's overlap check and the approach maps' ``gives_away``, which also
     catches a short numeric answer). The check never states the answer."""
 
     from learnloop.hints.contracts import leak_flags
@@ -1068,7 +1067,7 @@ def text_leaks(text: str, item: Any) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# Map placement of a check's valid steps (spec §5.2 "the check reads the approach map")
+# Map placement of a check's valid steps (the check reads the approach map)
 # ---------------------------------------------------------------------------
 
 def current_map_for(vault: Any, repository: Repository, practice_item_id: str) -> dict[str, Any] | None:
@@ -1085,7 +1084,7 @@ def current_map_for(vault: Any, repository: Repository, practice_item_id: str) -
 
 def map_for_prompt(record: Mapping[str, Any] | None) -> dict[str, Any] | None:
     """The map as the check writer reads it: nodes with their labels and
-    recognizers, the routes; never sent to a grader (W8)."""
+    recognizers, the routes; never sent to a grader."""
 
     current = (record or {}).get("map") if record else None
     if not current:
@@ -1103,7 +1102,7 @@ def place_steps(record: Mapping[str, Any] | None, claims: Sequence[tuple[str, st
     node, route)`` -> ``{chain: (node, route)}``. A node not on the map is
     dropped; a node on the map but on no claimed route keeps its node with the
     first route through it; a valid step the check placed on no route is
-    ``new_route`` (adaptive-hints §4.4). Only valid steps are placed."""
+    ``new_route``. Only valid steps are placed."""
 
     current = (record or {}).get("map") if record else None
     if not current:
@@ -1130,8 +1129,8 @@ def place_steps(record: Mapping[str, Any] | None, claims: Sequence[tuple[str, st
 
 def schedule_map(vault: Any, sqlite_path: Any, practice_item_id: str, *, client: Any = None,
                  builds: Any = None) -> None:
-    """A map built in the background when the workbench binds an item (§5.2),
-    with H1's own switches, locks and envelope (``build_on_serve``)."""
+    """A map built in the background when the workbench binds an item,
+    with the map builder's own switches, locks and envelope (``build_on_serve``)."""
 
     try:
         from learnloop.hints.map_builder import schedule_build_on_serve

@@ -1,7 +1,7 @@
-"""Adaptive hints H2a: the writer, one structured call per hint (spec §4.4, §4.6, §7.2, D9).
+"""Adaptive hints: the writer, one structured call per hint.
 
 Route ``ai.routing.hint_writer`` (unset: the active provider). **It never
-resolves to Codex** (D9): Codex took 29-37 s for blind grading on the
+resolves to Codex**: Codex took 29-37 s for blind grading on the
 stuck-prompt copy, too slow for a hint; when routing would give a Codex
 profile (``codex_sdk`` or the Codex HTTP adapter), :meth:`WriterRoute.problem`
 says so and the service serves the item's authored hints instead, saying why.
@@ -13,10 +13,10 @@ The writer receives the item (stem, reference solution, rubric, authored
 hints), the approach map, the learner's work, the earlier hints and replies,
 the chosen kind, level and horizon, the route preference and, for a
 ``discriminating`` question, the rivals as typed records; it returns the
-placement (§4.4) with the hint, its target node and route, a strategy slug and
+placement with the hint, its target node and route, a strategy slug and
 the fields its kind's contract needs (for ``discriminating``: candidate
-questions with each rival's predicted answer, ranked by the service). Teacher
-TE0 (spec_teacher_v1 §15.2): with any, the learner's confidence events on
+questions with each rival's predicted answer, ranked by the service). With
+any, the learner's confidence events on
 the item's topic (``learnloop.confidence_events``: each tap or hedge read
 with its outcome, protected attempts left out), absent otherwise. Every
 call goes through ``PaidCalls`` (receipts under owner kind ``hint_writer``,
@@ -50,7 +50,7 @@ PURPOSE = "hint_writer"
 OWNER_KIND = "hint_writer"
 PROMPT_VERSION = "hint_writer.v1"
 #: Codex's profile types (the subscription types other than the ChatGPT plan):
-#: the writer never runs on them (D9).
+#: the writer never runs on them.
 CODEX_PROFILE_TYPES = frozenset(SUBSCRIPTION_PROFILE_TYPES - {"chatgpt_plan"})
 #: ``LEARNLOOP_HINT_MODELS=off``: no hint route resolves a real client (the
 #: test suite sets it, as it sets ``LEARNLOOP_APPROACH_MAP_BUILDS``); an
@@ -260,20 +260,19 @@ def build_prompt(vault: Any, item: Any, state: Any, target: Target, *, request_t
                              for rival in state.rivals]
     if target.kind == "worked_parallel":
         context["worked_examples"] = [{"text": _clip(text, TEXT_CHARS)} for text in state.worked_example_texts]
-        # H1's seeds were retrieved with verify=False: no passage grounds a
-        # "from the book" label (§4.2 asks for T6 verification; review F8).
+        # The map's seeds were retrieved with verify=False: no passage grounds a
+        # "from the book" label (that needs source retrieval's verification).
         context["worked_examples_verified"] = False
         context["another_instance"] = state.sibling_prompt
     if feedback:
         context["previous_answer_problems"] = dict(feedback)
     if workbench is not None:
-        # Adaptive hints H3: the workbench's numbered steps, verdicts, about
-        # step and checkpoint (absent on the practice screen, whose prompt is
-        # unchanged).
+        # The workbench's numbered steps, verdicts, about step and checkpoint
+        # (absent on the practice screen, whose prompt has none).
         context["workbench"] = dict(workbench)
     if confidence:
-        # Teacher TE0: the learner's confidence events on this topic (absent
-        # with none, so the prompt is unchanged).
+        # The learner's confidence events on this topic (absent with none, so
+        # the prompt is then byte for byte the one without them).
         context["learner_confidence"] = dict(confidence)
     return render_structured_prompt("Hint", PROMPT_VERSION, {"instructions": _INSTRUCTIONS, "context": context})
 

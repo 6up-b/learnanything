@@ -1,4 +1,4 @@
-"""Adaptive hints H1: the approach map and its validation in code (spec §4.3).
+"""Adaptive hints: the approach map and its validation in code.
 
 An approach map is a small subgoal graph of one practice item: **nodes**
 (a subgoal label, the state established there, what in a learner's work shows
@@ -14,12 +14,12 @@ This module is pure: the wire models the builder's model answers with, the
 validator every map passes before it is stored (a map that fails is re-asked
 once, then not stored; :mod:`learnloop.hints.map_builder`), and the merge of a
 learner's new routes. Nothing here is evidence, and nothing here reaches the
-grader (standing constraints H1, H2).
+grader.
 
-Field names: the spec's ``edges: from; to`` are ``from_node`` / ``to_node``
-(``from`` is a Python keyword); a route's ``learner_attempt_ids`` carries the
-learner's attempts that took it, so a matching route "gains the attempt id"
-(§4.3) without rewriting its origin.
+Field names: an edge's ends are ``from_node`` / ``to_node`` (``from`` is a
+Python keyword); a route's ``learner_attempt_ids`` carries the learner's
+attempts that took it, so a matching route gains the attempt id without
+rewriting its origin.
 """
 
 from __future__ import annotations
@@ -55,7 +55,7 @@ REASONS: tuple[str, ...] = (
     "unknown_checkpoint",
     "unknown_origin",
     "goal_mismatch",
-    # A seeded learner solution on no route, or on two (Codex review F4).
+    # A seeded learner solution on no route, or on two.
     "unplaced_attempt",
     # A learner-route merge's own reasons.
     "merge_unknown_attempt",
@@ -82,12 +82,12 @@ class MapNode(WireModel):
     #: The state contains or gives away the expected answer.
     leak: bool
     #: A step's or given's structured value: the bare expression its state
-    #: establishes, or "" (fix round 3, R2: a value equal to the answer marks
-    #: the node a leak by code).
+    #: establishes, or "" (a value equal to the answer marks the node a leak
+    #: by code).
     value: str = ""
     #: The goal's structured conclusion: the final answer as a bare
     #: expression, no prose and no units, or "" for a proof; "" on every other
-    #: node (fix round 3, R1: the ONLY basis of goal verification).
+    #: node (the ONLY basis of goal verification).
     conclusion: str = ""
     #: The unit of ``conclusion`` or ``value`` ("m", "cm^2"), or "".
     unit: str = ""
@@ -120,7 +120,7 @@ class ApproachMapV1(WireModel):
     goal_node_id: str
     #: The builder's restatement of the final answer, or "" (a proof).
     #: Informational, and a label must not contain it; the goal is verified
-    #: only from the goal node's structured ``conclusion`` (fix round 3, R1).
+    #: only from the goal node's structured ``conclusion``.
     goal_answer: str
 
 
@@ -223,23 +223,23 @@ _LONE_DIGIT_KEY = re.compile(r"-?\d")
 
 
 def _states_short_key(text: str, key: str | None) -> bool:
-    """Whether ``text`` states a lone-digit key as a number of its own (Codex
-    review F1): "4" in "The count is 4" or "$x = 4$", never inside "14",
+    """Whether ``text`` states a lone-digit key as a number of its own:
+    "4" in "The count is 4" or "$x = 4$", never inside "14",
     "4.5", "3/4", "x_4" or "2^4"."""
 
     value = _signs(key).strip()
     if not _LONE_DIGIT_KEY.fullmatch(value):
         return False
-    # One tokenizer (fix rounds 3 and 4): a sign stays attached across
+    # One tokenizer: a sign stays attached across
     # whitespace ("-4", "- 4" and "−  4" never state 4) and a fraction is
     # one token ("3/4", "3 / 4", "\\frac{3}{4}", "(3)/(4)" state neither 3 nor 4).
     return value in number_tokens(text)
 
 
-# -- one normalisation for both sides (fix rounds 2 and 3) ---------------------------------
+# -- one normalisation for both sides ------------------------------------------------------
 #
 # Prose detection here is best-effort defence in depth: the binding leak gate
-# is H2's leak control on the written hint text (spec §4.6), run on every
+# is the hint service's leak control on the written hint text, run on every
 # hint. Structured fields (a node's ``value``, the goal's ``conclusion``) are
 # what code relies on; prose that needs algebraic rewriting ("x times x")
 # is a known gap.
@@ -248,13 +248,13 @@ _MATH_SPAN = re.compile(r"\$\$(.+?)\$\$|\$(.+?)\$|\\\((.+?)\\\)|\\\[(.+?)\\\]", 
 _DELIMITERS = re.compile(r"\$\$|\$|\\\(|\\\)|\\\[|\\\]")
 _LEFT_RIGHT = re.compile(r"\\(?:left|right)(?![A-Za-z])")
 _FRAC = re.compile(r"\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}")
-#: Unicode minus and dash signs written as ASCII (fix round 3, R2).
+#: Unicode minus and dash signs written as ASCII.
 _SIGNS = str.maketrans({"\u2212": "-", "\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-",
                         "\u2014": "-", "\ufe63": "-", "\uff0d": "-", "\ufe62": "+", "\uff0b": "+"})
 #: ``=`` as an assignment or equation, never inside ``<=``, ``>=``, ``!=`` or ``==``.
 _EQUALS = re.compile(r"(?<![<>!=])=(?!=)")
 #: A number with an optional sign (spaced or not) and an optional whole
-#: fraction part; its context is checked by :func:`_standalone` (fix round 5).
+#: fraction part; its context is checked by :func:`_standalone`.
 _NUMBER_CANDIDATE = re.compile(r"(?P<sign>[-+]\s*)?\d+(?:\.\d+)?(?:\s*/\s*[-+]?\s*\d+(?:\.\d+)?)?")
 #: Characters that make an adjacent number part of something else (an
 #: identifier, a decimal, a power, a subscript, a command or a brace group).
@@ -278,7 +278,7 @@ def _skip_right(text: str, index: int) -> int:
 
 
 def _standalone(text: str, match: re.Match[str]) -> bool:
-    """Whether a number candidate is a number of its own (fix round 5, U4):
+    """Whether a number candidate is a number of its own:
     a scan across ANY whitespace on both sides, never fixed-width lookbehinds.
     It is not a denominator ("x /   4", "x /  (4)"), not a numerator of a
     fraction it is not part of ("4 / x", "(4)/(5)"), not attached to an
@@ -345,7 +345,7 @@ def normalize_math(text: str) -> str:
 
 def _clean(expression: str) -> str:
     value = re.sub(r"\s+", " ", expression).strip().rstrip(".,;:").strip()
-    # A spaced sign is the number's ("- 4" is -4; the checker would read a list bullet; U4).
+    # A spaced sign is the number's ("- 4" is -4; the checker would read a list bullet).
     value = re.sub(r"^([-+])\s+(?=\d)", r"\1", value)
     return value[1:].strip() if value.startswith("+") else value
 
@@ -369,8 +369,8 @@ def _cut_prose(expression: str) -> str:
 
 def answer_candidates(text: str) -> list[str]:
     """The expressions a text states, in the shared form: the whole content
-    of every math span (taken before its delimiters are stripped; fix round
-    3, R2), its standalone signed numbers and whole fractions, the value after
+    of every math span (taken before its delimiters are stripped), its
+    standalone signed numbers and whole fractions, the value after
     each ``=``, and the whole text when it is a short expression."""
 
     signed = _signs(text)
@@ -410,7 +410,7 @@ def structured_expression(text: str | None) -> str | None:
 def states_answer(text: str, key: str | None) -> bool:
     """Whether ``text`` states an expression equivalent to the key, by the
     guarded answer checker on both sides in the shared form (best-effort
-    prose detection; fix rounds 2 and 3). A single-symbol key is a token
+    prose detection). A single-symbol key is a token
     match (word boundary), never a substring."""
 
     target = normalize_key(key)
@@ -424,7 +424,7 @@ def states_answer(text: str, key: str | None) -> bool:
     return any(_equal(candidate, target) is True for candidate in answer_candidates(text))
 
 
-# -- quantities: string identity only, never unit reasoning (fix round 5) ------------------
+# -- quantities: string identity only, never unit reasoning -------------------------------
 
 _TEXT_MARKUP = re.compile(r"\\(?:text|mathrm)\s*\{([^{}]*)\}")
 _SUPERSCRIPTS = str.maketrans("\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079\u207b\u207a",
@@ -433,12 +433,12 @@ _SUPERSCRIPT_RUN = re.compile("[\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077
 #: A number (integer, decimal or a/b), whitespace, then a token starting with
 #: a non-digit: "4 m", "4 m^2", "2 x", "3 cm", "4 °C".
 _QUANTITY_SHAPED = re.compile(
-    # Leading-dot decimals count (".5 m"; fix round 6, C3).
+    # Leading-dot decimals count (".5 m").
     r"[-+]?(?:\d+(?:\.\d+)?|\.\d+)(?:/(?:\d+(?:\.\d+)?|\.\d+))?\s+\D.*", re.S)
 
 
 def norm(text: str | None) -> str:
-    """The answer as a comparable string (fix round 5): math delimiters,
+    """The answer as a comparable string: math delimiters,
     ``\\text{}``, ``\\mathrm{}``, ``\\,`` and ``~`` stripped, Unicode
     superscripts written ``^n`` and Unicode signs ASCII, whitespace collapsed
     to single spaces and trimmed. No unit is ever interpreted."""
@@ -452,7 +452,7 @@ def norm(text: str | None) -> str:
 
 def quantity_shaped(reference: str | None) -> bool:
     """Whether ``norm(reference)`` is a number, whitespace, then a token
-    starting with a non-digit (fix round 5)."""
+    starting with a non-digit."""
 
     return _QUANTITY_SHAPED.fullmatch(norm(reference)) is not None
 
@@ -464,8 +464,8 @@ def _with_unit(expression: str | None, unit: str | None) -> str:
 
 def structured_verdict(expression: str | None, unit: str | None, key: str) -> tuple[str, str]:
     """``(verified | mismatch | unverified, basis)`` for a structured
-    ``conclusion`` (or ``value``) with its ``unit`` against the exact key
-    (fix round 5). Three rules, no unit reasoning:
+    ``conclusion`` (or ``value``) with its ``unit`` against the exact key.
+    Three rules, no unit reasoning:
 
     1. A quantity-shaped key: verified iff ``norm(expression + " " + unit)``
        (``norm(expression)`` when the unit is empty) equals ``norm(key)``;
@@ -494,8 +494,7 @@ def structured_verdict(expression: str | None, unit: str | None, key: str) -> tu
 
 def value_states_answer(value: str | None, unit: str | None, key: str | None) -> bool:
     """A structured ``value`` is a leak when the goal rules would verify it
-    as the goal, or when ``norm(value)`` equals ``norm(key)`` (fix round 5;
-    conservative)."""
+    as the goal, or when ``norm(value)`` equals ``norm(key)`` (conservative)."""
 
     if not (value or "").strip() or not key:
         return False
@@ -507,7 +506,7 @@ def gives_away(text: str, expected_answer: str | dict[str, Any], key: str | None
     tutor's span-leak check against the whole answer and, where the answer
     has an exact key (a worked solution's final value), against the key; a
     lone-digit key, which the span check ignores, by its own number token;
-    and any stated expression equivalent to the key (fix round 2, M1)."""
+    and any stated expression equivalent to the key."""
 
     if span_leaks_expected(text, expected_answer):
         return True
@@ -524,14 +523,14 @@ def label_leaks(label: str, expressions: Collection[str], expected_answer: str |
     if not label.strip():
         return False
     key = exact_key(expected_answer)
-    # What the question itself states is a given, never a leak (fix round 6,
-    # C2: the exemption now comes before the span and short-key checks too).
+    # What the question itself states is a given, never a leak (the exemption
+    # comes before the span and short-key checks too).
     if key and public_text.strip() and states_answer(public_text, key):
         return False
     if span_leaks_expected(label, expected_answer) or (key and (span_leaks_expected(label, str(key))
                                                                 or _states_short_key(label, key))):
         return True
-    # An equivalent of the answer in the label (fix round 2, M1).
+    # An equivalent of the answer in the label.
     return bool(key) and states_answer(label, key)
 
 
@@ -551,7 +550,7 @@ def exact_key(expected_answer: str | dict[str, Any]) -> str | None:
         return None
     try:
         if quantity_shaped(reference):
-            return reference.strip()  # "4 m", "4\\,\\text{m}": compared whole, by norm (fix round 5)
+            return reference.strip()  # "4 m", "4\\,\\text{m}": compared whole, by norm
         if parse_answer(reference) is not None:
             return reference.strip()
         normalized = normalize_key(reference)
@@ -578,8 +577,8 @@ def _case_only(left: str, right: str) -> bool:
 
 
 def _structured_equal(left: str, right: str) -> bool | None:
-    """Case-sensitive mathematical equality for the structured map fields
-    (fix round 6, C1): ``2X`` is never ``2x``. answer_check (and grading) is
+    """Case-sensitive mathematical equality for the structured map fields:
+    ``2X`` is never ``2x``. answer_check (and grading) is
     unchanged; when two texts differ only in case, its case-folded shortcut
     is bypassed and only the exact polynomial forms (which keep symbol case)
     decide, else nothing does."""
@@ -598,7 +597,7 @@ def _structured_equal(left: str, right: str) -> bool | None:
 
 
 def _structured_differ(left: str, right: str) -> bool | None:
-    """The case-sensitive counterpart of ``answers_differ`` (C1)."""
+    """The case-sensitive counterpart of ``answers_differ``."""
 
     if _case_only(left, right):
         equal = _structured_equal(left, right)
@@ -615,17 +614,17 @@ def _differ(left: str, right: str) -> bool | None:
 
 def goal_agreement(conclusion: str, expected_answer: str | dict[str, Any], unit: str = "") -> tuple[str, str]:
     """``(verified | unverified | mismatch, basis)``: the goal node's
-    structured ``conclusion`` against the expected answer's exact key (§4.3;
-    fix round 3, R1). Nothing else decides it: no prose state, no token
+    structured ``conclusion`` against the expected answer's exact key.
+    Nothing else decides it: no prose state, no token
     presence, no declaration.
 
-    The rules are :func:`structured_verdict`'s (fix round 5): a quantity-
+    The rules are :func:`structured_verdict`'s: a quantity-
     shaped key or a conclusion with a unit verifies only by ``norm`` string
     identity and is never a mismatch; otherwise the guarded checker decides.
     ``unverified`` bases: ``no_exact_key``, ``no_conclusion``,
     ``quantity_reference``, ``unit_on_conclusion``, ``conclusion_unparsed``,
-    ``undecidable``. An unverified goal never rejects a map (the spec's
-    "stored as unverified")."""
+    ``undecidable``. An unverified goal never rejects a map (it is stored
+    as unverified)."""
 
     key = exact_key(expected_answer)
     if key is None:
@@ -679,7 +678,7 @@ def _origin(origin: str, context: MapContext, reasons: list[str], details: list[
 
 
 def validate_map(candidate: ApproachMapV1, context: MapContext) -> Validation:
-    """Every rule of §4.3's "validation in code"; failures by reason."""
+    """Every rule of the map's validation in code; failures by reason."""
 
     reasons: list[str] = []
     details: list[dict[str, Any]] = []
@@ -731,7 +730,7 @@ def validate_map(candidate: ApproachMapV1, context: MapContext) -> Validation:
                                                           "learner_attempt_ids": list(dict.fromkeys(attempts))}))
     if candidate.routes and not any(route.origin.strip() == "reference" for route in candidate.routes):
         fail("no_reference_route")
-    # Every seeded learner solution is on exactly one route (Codex review F4):
+    # Every seeded learner solution is on exactly one route:
     # the map's route assignments are what later merges treat as mined, so a
     # solution left off every route would never be placed.
     placements: dict[str, int] = {}
@@ -798,7 +797,7 @@ def validate_map(candidate: ApproachMapV1, context: MapContext) -> Validation:
 
 def apply_merge(current: ApproachMapV1, merge: LearnerRouteMergeV1, *,
                 attempt_refs: Mapping[str, str]) -> tuple[ApproachMapV1, list[str], list[dict[str, Any]]]:
-    """The current map with the learner's new routes (§4.3 "approach mining").
+    """The current map with the learner's new routes (approach mining).
 
     A matching route gains the attempt id; an attempt on no existing route
     opens a route with origin ``learner:<attempt ids>``. Every new attempt
