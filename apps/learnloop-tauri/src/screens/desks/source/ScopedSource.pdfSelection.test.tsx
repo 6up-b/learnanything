@@ -32,6 +32,7 @@ import type { ReaderProtectionDto, ReaderRenderViewDto, SourceLibraryCard } from
 import { clear } from "../../../api/queryCache";
 import type { PdfHighlight } from "../../../components/pdfSelection/highlights";
 import { ScopedSource } from "./ScopedSource";
+import { readerIntentContractFixture } from "../../../fixtures/readerIntentContract";
 
 type PaneProps = {
   highlights?: PdfHighlight[];
@@ -129,6 +130,8 @@ const backend = {
   restoreListed: true,
   // A delete that answers only when the test lets it.
   deleteGate: null as Promise<void> | null,
+  // The selection box (the intent box) switched on in the Reader's contract.
+  intent: false,
 };
 
 function head(id: string, placement: unknown, kind = "highlight", text = "") {
@@ -148,6 +151,7 @@ function sidecar(command: string, args?: { input?: Record<string, unknown> }): u
         version: "1", context: "reader", readerEnabled: true, notSocraticByDefault: true,
         defaultAnswerMode: "answer_directly", answerModes: ["answer_directly"], mayReveal: [],
         manifestIncludes: [], manifestNeverIncludes: [], citations: "", exposureOnCommit: "",
+        ...(backend.intent ? { inquiryEnabled: true, intent: readerIntentContractFixture } : {}),
       };
     case "get_source_library":
       return { version: 1, sources: [CARD, CARD_B] };
@@ -235,6 +239,7 @@ beforeEach(() => {
   backend.annotations = [];
   backend.restoreListed = true;
   backend.deleteGate = null;
+  backend.intent = false;
   vi.stubGlobal("localStorage", memoryStorage());
   Element.prototype.scrollIntoView = vi.fn();
   invoke.mockReset().mockImplementation(async (command: string, args?: { input?: Record<string, unknown> }) => sidecar(command, args));
@@ -335,6 +340,23 @@ describe("a selection on the original PDF", () => {
     expect(screen.queryByRole("button", { name: "research this" })).toBeNull();
     expect(screen.queryByRole("button", { name: "add exercise to practice" })).toBeNull();
     expect(screen.getByRole("button", { name: "highlight" })).toBeTruthy();
+  });
+});
+
+describe("the selection box on the original PDF (UX-148)", () => {
+  it("a selection on the page offers the same box: highlight and note first, and a highlight anchored on the page's words", async () => {
+    backend.intent = true;
+    await openBook();
+    const node = select("s1", "lazy dog");
+    // The box shows a moment after the selection settles, as on the text.
+    await settle(300);
+    const box = document.querySelector<HTMLElement>("[data-intent-box]");
+    expect(box).not.toBeNull();
+    expect(screen.getByRole("textbox", { name: "What do you want to do with this?" })).toBeTruthy();
+    fireEvent.click(box!.querySelector<HTMLButtonElement>('[data-intent-first-choice="highlight"]')!);
+    await settle();
+    expect(calls("reader_capture")[0]).toMatchObject({ action: "highlight", learnerText: "", rawSelection: { extractionId: EXTRACTION_ID, nodes: [node] } });
+    expect(pane.props!.highlights!.some((highlight) => highlight.id === "ann_new")).toBe(true);
   });
 });
 

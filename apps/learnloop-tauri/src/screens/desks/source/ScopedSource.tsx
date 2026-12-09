@@ -1379,6 +1379,16 @@ export function ScopedSource({
   // The window's margin card of the learner's annotations on one passage (a desk with no Notes panel on screen).
   const [windowNotesSpan, setWindowNotesSpan] = useState<string | null>(null);
   const windowNotesOnRef = useRef(false);
+  // A note asked for from the selection box: its highlight was just kept, so its note opens empty, being written:
+  // in the window's margin card under the passage on a desk with no Notes panel, else in the Notes panel. Offline
+  // the highlight has no id yet, and the Notes panel's box is where its words go.
+  const openNewNote = useCallback((annotationId: string | null, spanId: string | null) => {
+    setRailTab("notes");
+    if (!annotationId) return;
+    if (windowNotesOnRef.current) setWindowNotesSpan(spanId);
+    setEditingAnnotationId(annotationId);
+    setEditingAnnotationText("");
+  }, []);
   // A note the window was opened for opens once it is listed (again when the window is opened for another).
   const windowOpenNote = windowed?.openNote ?? null;
   const windowOpenNoteRequest = windowed?.openNoteRequest ?? 0;
@@ -3281,12 +3291,20 @@ export function ScopedSource({
           return target ? invokePreset(effect.preset, noteText, meta, target).then((annotationId) => ({ annotationId })) : undefined;
         }
         return invokePreset(effect.preset, noteText, meta).then((annotationId) => ({ annotationId }));
-      case "highlight":
+      case "highlight": {
         if (pane.side) {
           const target = pane.side.target;
           return target ? captureHighlight(noteText, meta, target).then((annotationId) => ({ annotationId })) : undefined;
         }
-        return captureHighlight(noteText, meta).then((annotationId) => ({ annotationId }));
+        // "note" with nothing written yet means "I want to write about this": the passage is kept as a highlight,
+        // as before, and its note opens to be written, where a note is edited. With words, they are the note.
+        const writeNote = effect.note === true && !noteText.trim();
+        const noteSpan = selection ? selectionNodes(selection)[0]?.spanId ?? selection.spanId : null;
+        return captureHighlight(noteText, meta).then((annotationId) => {
+          if (writeNote) openNewNote(annotationId, noteSpan);
+          return { annotationId };
+        });
+      }
       case "import_exercise":
         if (pane.side) {
           const target = pane.side.target;
