@@ -123,6 +123,31 @@ it("the box stays inside the window when its list opens near the window's foot",
   expect(top + 300).toBeLessThanOrEqual(400);
 });
 
+it("with no room for the whole box on either side, the list shrinks to the larger side and never covers the selection", async () => {
+  // The reviewer's case: a 400 px window, the selection at 180-200 px, the box with its list 300 px tall (its list 260).
+  const input = await openAndSelect(() => {
+    const host = blockIn(FIRST).closest<HTMLElement>(".ll-scroll")!;
+    vi.spyOn(host, "clientHeight", "get").mockReturnValue(400);
+    vi.spyOn(host, "getBoundingClientRect").mockReturnValue({ top: 0, bottom: 400, left: 0, right: 600, width: 600, height: 400, x: 0, y: 0, toJSON: () => ({}) });
+    vi.spyOn(blockIn(FIRST), "getBoundingClientRect").mockReturnValue({ top: 180, bottom: 200, left: 40, right: 500, width: 460, height: 20, x: 40, y: 180, toJSON: () => ({}) });
+    const realHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight")!;
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
+      if (this.hasAttribute("data-intent-box")) return 300;
+      if (this.classList.contains("ll-intent-menu-rows")) return 260;
+      return realHeight.get!.call(this) as number;
+    });
+  });
+  fireEvent.keyDown(input, { key: "Tab" });
+  await within(winEl()).findByRole("group", { name: INTENT_COPY.paletteLabel });
+  await settleDesk(0, 4);
+  const top = parseFloat(boxEl().style.top);
+  const maxHeight = parseFloat(boxEl().style.maxHeight);
+  // Below the selection (186 px free there, 166 above), kept to that room: the selection stays in sight.
+  expect(top).toBeGreaterThanOrEqual(200);
+  expect(maxHeight).toBeGreaterThan(0);
+  expect(top + maxHeight).toBeLessThanOrEqual(400);
+});
+
 it("a wheel over the box never scrolls the book behind it", async () => {
   const input = await openAndSelect();
   fireEvent.keyDown(input, { key: "Tab" });

@@ -450,8 +450,12 @@ export function useIntentBox(args: UseIntentBoxArgs) {
   }, [enabled, open, armed, paletteOpen, correcting, text, show, close, submit, setText, hostRef, hub]);
 
   // The whole box stays inside the text the window shows, at its real height (its list makes it far taller than
-  // the first placement assumed): under the selection if it fits there, else above it, else as low as it can go;
-  // taller than the visible text, it keeps to it and its list scrolls. Measured after each change of what it shows.
+  // the first placement assumed), and off the selection while there is any room for it: under the selection if it
+  // fits there, else above it; if neither side holds it whole, its list shrinks (and scrolls) on the larger side;
+  // only when not even the box without its list fits on either side does it cover the selection, kept in view.
+  // Measured after each change of what it shows. The height it needs is read while it is not held to a limit (held,
+  // it measures only that limit), so a limit it set never makes it look short enough to drop the limit again.
+  const neededRef = useRef<{ box: number; fixed: number }>({ box: 0, fixed: 0 });
   useLayoutEffect(() => {
     if (!open || !position) return;
     const host = hostRef.current;
@@ -460,22 +464,45 @@ export function useIntentBox(args: UseIntentBoxArgs) {
     const viewTop = host.scrollTop + EDGE;
     const viewBottom = host.scrollTop + host.clientHeight - EDGE;
     const room = viewBottom - viewTop;
-    // Kept to the visible text, the box's own height is that limit: what it would need is its content's.
-    const natural = position.maxHeight ? Math.max(box.scrollHeight, box.offsetHeight) : box.offsetHeight;
-    const height = Math.min(natural, room);
-    if (!height || room <= 0) return;
+    if (room <= 0) return;
+    const held = position.maxHeight ?? null;
+    if (held === null || box.offsetHeight < held - 1) {
+      // Everything but the list cannot shrink: that is the least room the box needs.
+      const rows = box.querySelector<HTMLElement>(".ll-intent-menu-rows");
+      neededRef.current = { box: box.offsetHeight, fixed: box.offsetHeight - (rows?.offsetHeight ?? 0) };
+    }
+    const { box: needed, fixed } = neededRef.current;
+    if (!needed) return;
     const sel = position.selection;
-    const below = sel ? sel.bottom + GAP : position.top;
-    const overSel = sel ? sel.top - GAP - height : position.top;
+    const selInView = sel !== null && sel !== undefined && sel.bottom + GAP >= viewTop && sel.top - GAP <= viewBottom;
     let top: number;
     let above = false;
-    if (below + height <= viewBottom && below >= viewTop) top = below;
-    else if (sel && overSel >= viewTop) {
-      top = overSel;
-      above = true;
-    } else top = Math.min(Math.max(below, viewTop), viewBottom - height);
-    const maxHeight = natural >= room ? room : null;
-    if (top !== position.top || above !== position.above || maxHeight !== (position.maxHeight ?? null)) {
+    let maxHeight: number | null = null;
+    if (sel && selInView) {
+      const spaceBelow = viewBottom - (sel.bottom + GAP);
+      const spaceAbove = sel.top - GAP - viewTop;
+      if (needed <= spaceBelow) top = sel.bottom + GAP;
+      else if (needed <= spaceAbove) {
+        top = sel.top - GAP - needed;
+        above = true;
+      } else if (Math.max(spaceBelow, spaceAbove) >= fixed) {
+        if (spaceBelow >= spaceAbove) {
+          top = sel.bottom + GAP;
+          maxHeight = spaceBelow;
+        } else {
+          top = viewTop;
+          maxHeight = spaceAbove;
+          above = true;
+        }
+      } else {
+        maxHeight = needed > room ? room : null;
+        top = Math.min(Math.max(sel.bottom + GAP, viewTop), viewBottom - Math.min(needed, room));
+      }
+    } else {
+      maxHeight = needed > room ? room : null;
+      top = Math.min(Math.max(position.top, viewTop), viewBottom - Math.min(needed, room));
+    }
+    if (top !== position.top || above !== position.above || maxHeight !== held) {
       setPosition({ ...position, top, above, maxHeight });
     }
   });
