@@ -568,8 +568,9 @@ reads the committed text, never the live item (§9.7), and accounts nothing.
 
 ### 9.3 The inventory
 
-**Entries.** One entry per practice-item file under each subject folder the step's vault loaded
-(`subjects/<s>/practice-items/*.yaml`, in the loader's order: subject folders sorted, files sorted): its path, the SHA-256 of
+**Entries.** One entry per practice-item file under each subject folder the loader reads items from (every folder under
+`subjects/` with a valid `subject.md`, two folders declaring one subject id included; `subjects/<s>/practice-items/*.yaml`,
+in the loader's order: folders sorted, files sorted): its path, the SHA-256 of
 the bytes read, the item parsed **from those same bytes**, and a status. Parsing goes through the loader's own item parser
 (`load_practice_item_file`, whose YAML reader is a parameter) with a reader over the buffered text, the round-trip
 fallback included, so no second open of the file can disagree with the digest. A re-read for settlement returns its own
@@ -632,14 +633,14 @@ admission, per step and per writing view) is `docs/reviews/measure-later.md` ite
 |---|---|---|
 | An accepted teacher answer (requested or restored) | `service._call_teacher`: refresh after the answer returns, before `key_sets` | the displayed fields' guards, the logged identifiers' guard, the reserved checks, `_record_reveals` in the accepted turn's transaction. A restored (captured) answer passes the **current** guards: a key that appeared since may withhold it |
 | A built visual | `service._visual`: refresh after building, before `lesson_keys` | its guards and its accounting |
-| A check's grader feedback | `service._answer_check` (`_display_account`): refresh after grading, before feedback screening | the screening and accounting; the item graded is the check's own, held as the step minted it |
-| A probe's grader feedback | `probes.record_answer`, from an answer and from `finish_recorded`'s recovery | the item graded (the probe's), its feedback's accounting |
+| A check's grader feedback | `service._answer_check`: a view read after the grader returns | the feedback's screening, its accounting and the reference's candidates; the answer is graded and applied against a pinned copy of the items read before grading (`apply_attempt` resolves the item through the vault it is given) |
+| A probe's grader feedback | `probes.record_answer`, from an answer and from `finish_recorded`'s recovery: a view read after the grader returns | the feedback's screening and accounting; grading and the attempt's application read a pinned copy read before grading |
 | A probe's first serve | `probes.serve` for a `ready` probe | the question displayed (pinned on `probe_served`, §9.7) and its accounting, own attempt excluded |
 | A withdrawal | `_execute`'s overlap and `_withdraw` | the check's committed solution (no inventory read); the withdrawal belongs to the accepted display, not a second display |
-| Check allocation and forecasts | `_lesson_shown` from `_forecast` and `_answer_check` | candidates only (retained revisions never) |
+| Check allocation and forecasts | `_forecast` (its own refresh) and `_answer_check` (the post-grading view), each passing one view through `_lesson_shown`'s exclusions and the selection | candidates only (retained revisions never) |
 | The close | `_close`: `shown_vault_items`, `commit_checks`, the screen's inputs, the receipt | the current item map; frozen identities already on display records keep their revisions |
-| A partial receipt and the generated-check screen | `write_partial_receipt`, `displays.screen_exposure`, `screen_inputs` | inside a step the step's inventory; outside one (a boundary of another caller, a screen job) an item-only read of their own (§9.3's reader, no refusal: an unsettled file is absent, as a loader omits it) instead of a whole-vault load |
-| A writing view | `view_lesson` → `recover`, `view` → `finish_recorded`, `_view_te2` → `serve` | the same rules; an admission that is not complete gives the read-only view |
+| A partial receipt and the generated-check screen | `write_partial_receipt`, `displays.screen_exposure` (each its own boundary, always), `screen_inputs` (reads its caller's view, never again) | inside a step the step's inventory refreshed; outside one (a boundary of another caller, a screen job) an item-only read of their own every time (§9.3's reader, no refusal: an unsettled file is absent, as a loader omits it), never the host's snapshot; a served probe whose item that view cannot hold fails the screen closed, recorded question or not (its solution and lineage are only in the item) |
+| A writing view | `view_lesson` → `recover`, `view` → `finish_recorded`, `_view_te2` → `serve` | the same rules when it will account something (an interrupted turn's effects, a ready question's first serve, a recorded answer's owed result); a closed lesson's view or one with nothing owed reads no item files; an admission that is not complete gives the read-only view |
 
 ### 9.5 What reconciliation gives, and what it gives up against exclusion
 
@@ -671,7 +672,9 @@ deactivate an item its load caught unreadable).
 `probes.serve` returned the live item's prompt for an already-served probe, and the feed (`_te2_feed_entry`) rendered the
 live prompt, while accounting was written only at first serve; an edited prompt was thus shown without accounting. The
 smaller fix is chosen: `probe_served` records the question it displayed, and a served probe shown again, and the feed,
-show that recorded question (a row written before this change falls back to the item, as before). Treating a changed
+show that recorded question (a row written before this change falls back to the item, as before). The generated-check
+screen compares its candidate with the recorded question too, but it still needs the probe's item for its solution and
+lineage: a probe whose item is gone fails the screen closed. Treating a changed
 question as a new accounted display would add a display record and reveal rows at every view that found a change, the
 backfill-shaped mechanism §9 avoids. Grading still reads the item as the answer finds it, as on main.
 

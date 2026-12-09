@@ -478,3 +478,41 @@ All Python runs in a 5 GB scope at `-n 2`, one run at a time, at most 30 files e
 - `uv run ruff check` clean; `uv run lint-imports --no-cache`: 56 kept, 0 broken; `npm run typecheck` clean; vitest: the 19 lesson and copy files, 557 passed; the source-scanning files (shell chrome, keymap, classic-is-base, inspector plain words, held notice), 34 passed.
 
 Not run: the landing gate, the full vitest suite, `cargo check` (no Rust change), a real window, a cold-cache or real-vault measurement.
+
+## Review and fix round (2026-12-08: "land after fixes", two blockers)
+
+The review judged the step-owned inventory the right architecture and confirmed the design fixes, with the gaps below.
+Each fix has a test seen failing first: by a mutation that puts the old behaviour back, run one at a time and restored
+byte for byte, or (5, frontend) against the tip before the fix.
+
+| # | Finding | Fix | Test (seen failing) |
+|---|---|---|---|
+| 1 (blocker) | Probe feedback was screened and accounted on the view read before the grader request; the inline check's screening ran before its accounting's refresh | Both feedback paths read one view **after** the grader returns (`shown`), used for screening, accounting and (checks) the reference's candidates. Grading and the attempt's application read `IV.pinned(...)`, a copy of the items read before grading, since `apply_attempt` resolves the item through the vault it is given | `test_ls5_1_an_item_published_while_the_check_grader_waits_is_accounted_by_the_feedback_stating_its_answer`, `…_probe_grader_waits…` (a child writes an item inside the grader; the feedback states its answer; its reveal row is required): yes, the feedback read on the graded view fails each. `test_ls5_7_an_answer_is_graded_and_applied_against_the_item_as_it_was_when_grading_began`: yes, without the pin |
+| 2 (blocker) | A recorded probe question let the generated-check screen skip the probe's solution and lineage when its item was gone | `screen_inputs` marks a served probe whose item its caller's view cannot hold `unrecoverable` whether or not the question is recorded; the recorded question is still what its texts carry | `tests/test_teacher_te8a_serve_screen.py::test_a_served_probes_recorded_question_never_stands_in_for_its_solution_and_lineage[same_solution, shared_lineage]` (refused while the item is there; fail closed when it is gone) and `test_a_served_probe_whose_item_cannot_be_read_back_fails_the_screen_closed[True, False]` (the case the previous round had turned into a pass): yes, the bypass put back fails three of the four |
+| 3 | Standalone receipts and screens trusted the host snapshot whenever the ids existed; `_forecast` and the post-grading allocation had no boundary | `covering` removed. `write_partial_receipt`, `screen_exposure` and `_close` call `IV.at_boundary` unconditionally (outside a step a fresh item-only read every time); `_forecast` refreshes once and passes that view through `_lesson_shown` and `cold_reference`; `_answer_check` uses its post-grading view; `screen_inputs` reads its caller's view and never reloads; `_visual` refreshes before its branch | `test_ls5_8_a_candidate_deleted_before_a_desktop_partial_receipt_is_not_committed` (the host still holds the deleted items): yes, the receipt reading the host. The static and behavioural boundary tests below: yes, for the receipt, the screen (static), the forecast and the close |
+| 4 | The inventory's folders came from the subject map, which keeps one folder per subject id | `loader.subject_directories(root)`: every folder under `subjects/` with a valid `subject.md`, in the loader's order | `test_ls5_8_items_in_two_folders_declaring_one_subject_are_all_in_the_inventory` (equal to `load_vault`'s map, duplicate id across folders included): yes, folders from the subject map |
+| 5 | A retry of an input the outbox holds pending, refused `vault_unsettled`, was shown as "not sent" and discarded locally only | The screen treats `lesson_busy`, `lessons_unavailable` and `vault_unsettled` as not sent only when the refusal reports `input: null`; a pending input takes the general path and keeps its durable Discard | `LessonScreen.inputs.test.tsx` "LS5: a pending reply whose retry meets a file being saved stays pending, and Discard lets the outbox row go": yes, without the `input == null` condition. Backend: `test_ls5_8_a_pending_inputs_retry_refused_unsettled_stays_pending_and_its_discard_releases_it` pins that the refusal reports `pending` and leaves the row and its words (it held before; no backend change) |
+| (a) | Every view paid the admission read | `view_lesson` reads the lesson first and admits only when the view will account something (`_view_accounts`) | `test_ls5_9_views_that_account_nothing_skip_the_item_read`: yes, with every view admitting |
+| (b) | The admission bound was checked only after a whole retry sweep | Checked before each pause and before each re-read; no pause after a first scan that used it up | `test_ls5_7_the_admission_bound_covers_the_whole_effort`: yes, with the old loop (one pause) |
+| (c) | The atomic write could change an item file's mode | `write_yaml_atomic` gives the replacement the existing file's mode bits | `test_ls5_7_an_item_written_whole_keeps_its_files_mode`: yes, without the chmod |
+| (d) | The static boundary test checked lexical presence only; the behavioural test covered teacher answers only | Static: every reader (and `_lesson_shown`) must be dominated by an unconditional `at_boundary` in the same function, and each feedback's accounting must read a view assigned from a refresh after `grade_answer`. Behavioural (`test_ls5_6_every_boundary_reads_a_view_refreshed_on_its_own_path_after_the_last_answer`): every guard and reveal read of a teacher answer, a check's feedback and allocation, a close after the teacher, a probe's serve and feedback, and a desktop partial receipt must read a step or item-only view whose latest boundary came after the last model answer and was made by the innermost boundary owner on the read's own call path | the mutations of 1 and 3 and a close without its boundary each fail at least one of them; the screen's boundary is checked statically only |
+| (e) | Stage and revision ids in new comments and docstrings | Removed from the new tests' section labels and docstrings and from the serve-screen test; test function names keep the invariant ids | (wording) |
+
+**Which requests still pay the admission read:** every `lesson.turn` action (Close included) and every opening, once
+each, plus one refresh at each boundary they cross; a writing `lesson.view` only when it will account something (an
+interrupted turn's effects, a ready question's first serve, a served question whose recorded answer's result is owed).
+Not: a closed lesson's view, a view with nothing owed (a question still being prepared, a plain look), a view refused the
+lock (read-only), the lesson lists. Outside a step every desktop partial receipt and every generated-check screen pays an
+item-only read (no parse cache yet; measure-later item 10).
+
+Decision 4 of "Decisions while building" (outside a step, read again only when a needed item is missing) is withdrawn by
+fix 3. The spec's §9.3 (folders), §9.4 (the feedback, allocation, receipt/screen and writing-view rows) and §9.7 (the
+screen still needs the item) were corrected where the table was wrong.
+
+**Counts.** In a 5 GB scope at `-n 2`, one run at a time: the LS5 file with the serve-screen file, the census, structure
+ratchets, SQLite file copies, identity pins, architecture and test layout: 469 passed; the LS5 file alone with
+`--durable-sqlite` and with `--fresh-connections`: 35 and 35; all 82 teacher and lesson files in three runs: 398 + 303 +
+204 passed; the structural and adjacent set (20 files): 1,064 passed, 2 failed (a new private-attribute patch site and a
+`shutil` copy in the new tests, both removed; then those files again: 39 passed); 12 round mutations (backend) and 1 frontend
+mutation, and the earlier mutations re-run where the tests changed. `ruff` clean, `lint-imports` 56 kept, `npm run typecheck` clean, vitest over the 19
+lesson and copy files: 558 passed. Not run: the landing gate, the full vitest suite, `cargo check`, a real window.
