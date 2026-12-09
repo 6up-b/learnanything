@@ -264,6 +264,24 @@ it("a pending reply found after a restart is sent again under its own id", async
   expect(screen.queryByTestId("lesson-unsent")).toBeNull();
 });
 
+it("LS5: a pending reply whose retry meets a file being saved stays pending, and Discard lets the outbox row go", async () => {
+  outbox([row({ requestId: "req_orphan", state: "pending", disposition: null, payload: { text: "Never arrived." },
+                basedOnSeq: 7 })]);
+  const { onError } = await resumed();
+  expect(screen.getByTestId("lesson-unsent").getAttribute("data-state")).toBe("pending");
+  api.lessonTurn.mockRejectedValueOnce({
+    code: "vault_unsettled", message: "One of your files is being saved; try again in a moment.", retryable: true,
+    details: { lesson_id: "les1", retry: "repeat", request_id: "req_orphan", input: "pending" } });
+  await act(async () => { fireEvent.click(screen.getByTestId("lesson-send-again")); });
+  expect(lastTurn()).toMatchObject({ requestId: "req_orphan" });
+  expect(onError).toHaveBeenCalledWith("One of your files is being saved; try again in a moment.");
+  // Still the outbox's pending input, not words "never sent": its Discard asks the outbox to let them go.
+  expect(screen.getByTestId("lesson-unsent").getAttribute("data-state")).toBe("pending");
+  api.lessonInputRelease.mockResolvedValueOnce({ released: true });
+  await act(async () => { fireEvent.click(screen.getByTestId("lesson-discard")); });
+  expect(api.lessonInputRelease).toHaveBeenCalledWith({ requestId: "req_orphan" });
+});
+
 const CHECK = { checkRef: "c1", question: "For a 2 by 2 matrix A, what equation gives its eigenvalues?",
                 form: "free" as const, choices: [] };
 const CHECK_FEED = [...lesson().feed, { kind: "check" as const, checkRef: "c1", node: "n1", question: CHECK.question,

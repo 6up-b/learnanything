@@ -112,8 +112,8 @@ def screen_inputs(vault: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping
     """TE6: what a generated delayed check is screened against: everything the lesson displayed with its cited
     passages and recap, its own check items and the vault items it showed. From the open-lessons tag (a lesson opened
     at it) every probe it ever served counts among its own check items, and the question that probe displayed among
-    its texts (a probe's premise can state another question's answer); a probe item ``vault`` cannot hold (reloaded
-    once) is named ``unrecoverable``, and the screen refuses on it (fail closed)."""
+    its texts (a probe's premise can state another question's answer); a probe item ``vault`` (the caller's boundary
+    view) cannot hold is named ``unrecoverable``, and the screen refuses on it (fail closed)."""
 
     from learnloop.algorithm_versions import open_lessons_on
 
@@ -123,21 +123,18 @@ def screen_inputs(vault: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping
     if open_lessons_on(lesson.get("algorithm_version")):
         probes = served_probe_items(turns)
         # Each served probe's question as displayed (recorded on its row); a row from before that is read from its item.
-        pinned = {str((entry.get("payload") or {}).get("item_id")): str((entry.get("payload") or {}).get("question"))
-                  for entry in turns if entry["action"] == PR.SERVED and (entry.get("payload") or {}).get("question")}
-        unpinned = [item_id for item_id in probes if item_id not in pinned]
-        if unpinned:
-            from learnloop.teacher import inventory as IV
-
-            vault = IV.covering(vault, unpinned)
+        recorded = {str((entry.get("payload") or {}).get("item_id")): str((entry.get("payload") or {}).get("question"))
+                    for entry in turns if entry["action"] == PR.SERVED and (entry.get("payload") or {}).get("question")}
         for item_id in probes:
-            if item_id in pinned:
-                texts.append(pinned[item_id])
-                continue
             item = vault.practice_items.get(item_id)
             if item is None:
+                # The screen also compares a candidate with each probe's solution and lineage, which only the item
+                # holds: a probe whose item the caller's view cannot hold fails the screen closed, recorded question
+                # or not.
                 unrecoverable.append(item_id)
-            elif item.prompt:
+            if item_id in recorded:
+                texts.append(recorded[item_id])
+            elif item is not None and item.prompt:
                 texts.append(str(item.prompt))
         items = sorted({*items, *probes})
     return {"texts": [*texts, *([recap] if recap else [])], "minted": items, "shown": list(shown_items),
@@ -176,8 +173,9 @@ def screen_exposure(vault: Any, repository: Any, lesson_id: str) -> tuple[Any, i
         lesson = store.lesson(connection, lesson_id) or {}
         turns = store.turns(connection, lesson_id)
     items = minted(turns)
-    needed = [*items.values(), *served_probe_items(turns)]
-    loaded = IV.covering(vault, needed)
+    # A boundary of its own, wherever it is called from: the lesson's items read from the files now, never a host
+    # snapshot that may lack an item written since or still hold one deleted since.
+    loaded = IV.at_boundary(vault)
     shown = D.shown_vault_items(loaded, displayed_texts(lesson, turns))
     screen = screen_inputs(loaded, lesson, turns, book(turns).passages, list(items.values()), None, shown)
     turn = max((int(entry["seq"]) for entry in turns), default=0)

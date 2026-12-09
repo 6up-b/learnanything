@@ -697,6 +697,18 @@ def _canonicalized_learning_object_facets(loaded: LoadedVault, learning_object: 
     ]})
 
 
+def subject_directories(root: Path) -> list[Path]:
+    """The subject folders whose items :func:`load_vault` reads, in its order: every folder under ``subjects/`` with a
+    valid ``subject.md``. Two folders declaring one subject id both count (the ``subjects`` map keeps one of them, but
+    the items of both are loaded)."""
+
+    subjects_root = Path(root).resolve() / "subjects"
+    if not subjects_root.exists():
+        return []
+    return [folder for folder in sorted(path for path in subjects_root.iterdir() if path.is_dir())
+            if _load_markdown_model(folder / "subject.md", SubjectMetadata, [])[0] is not None]
+
+
 def load_concepts_file(path: Path) -> dict[str, Concept] | None:
     """The concepts file as the full loader reads it, or None when it cannot be read."""
 

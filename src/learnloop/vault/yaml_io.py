@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import re
+import stat
 from io import StringIO
 from pathlib import Path
 from typing import Any
@@ -127,10 +128,18 @@ def write_yaml_atomic(path: Path, data: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
     try:
+        existing_mode = stat.S_IMODE(path.stat().st_mode)
+    except FileNotFoundError:
+        existing_mode = None
+    try:
         with temporary.open("w", encoding="utf-8") as handle:
             handle.write(_dumped(data))
             handle.flush()
             os.fsync(handle.fileno())
+        if existing_mode is not None:
+            # The replacement is a new file: without this an item kept private (0600) or shared with a group would
+            # silently take the process's default mode.
+            os.chmod(temporary, existing_mode)
         os.replace(temporary, path)
         directory = os.open(path.parent, os.O_RDONLY)
         try:

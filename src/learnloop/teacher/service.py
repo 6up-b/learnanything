@@ -1556,19 +1556,38 @@ def view_lesson(vault: Any, repository: Any, lesson_id: str, *, clock: Clock | N
         return view(vault, repository, lesson_id, clock=clock, writes=False,
                     step={"running": False, "lesson_id": None, "kind": None, "unavailable": True})
     try:
-        try:
-            vault = IV.admit(vault)
-        except IV.InventoryUnsettled:
-            # An item file is mid-save: a writing view's accounting could miss it, so this view writes nothing.
-            return view(vault, repository, lesson_id, clock=clock, writes=False,
-                        step={"running": False, "lesson_id": None, "kind": None})
         state = load_state(repository, lesson_id)
         if not state.closed and PR.reconcile_lock_failures(vault, repository, lesson_id, state.turns, clock=clock):
             state = load_state(repository, lesson_id)
+        if _view_accounts(repository, state):
+            try:
+                vault = IV.admit(vault)
+            except IV.InventoryUnsettled:
+                # An item file is mid-save: this view's accounting could miss it, so it writes nothing.
+                return view(vault, repository, lesson_id, clock=clock, writes=False,
+                            step={"running": False, "lesson_id": None, "kind": None})
         outcome = recover(vault, repository, state, clock=clock, reads=False)
         return view(vault, repository, lesson_id, outcome=outcome, clock=clock)
     finally:
         held.release()
+
+
+def _view_accounts(repository: Any, state: LessonState) -> bool:
+    """Whether a writing view will write something that reads items for its guards or accounting: an interrupted turn's
+    effects, a ready quick question's first serve, or a served one whose recorded answer's result is owed. A closed
+    lesson, or one with nothing owed (a question still being prepared, a plain look), reads no items for accounting, so
+    its view skips reading every item file."""
+
+    if state.closed:
+        return False
+    if state.unexecuted is not None:
+        return True
+    for probe in PR.probes(state.turns):
+        if probe.status == "ready":
+            return True
+        if probe.status == "served" and probe.attempt_id and repository.fetch_practice_attempt(probe.attempt_id):
+            return True
+    return False
 
 
 def take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, payload: Mapping[str, Any],
@@ -2077,9 +2096,10 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
     tap = payload.get("tap")
     tap = int(tap) if tap is not None and int(tap) in (1, 2, 3, 4, 5) else None
     thinking = str(payload.get("thinking") or "").strip() or None
-    if open_check["item_id"] not in vault.practice_items:
-        vault = IV.covering(vault, [open_check["item_id"]])
-    item = vault.practice_items.get(open_check["item_id"])
+    # Graded and applied against the items as read now, pinned: the feedback's boundary after grading refreshes the
+    # step's view, and must not change the contract this answer is graded under.
+    graded = IV.pinned(IV.at_boundary(vault))
+    item = graded.practice_items.get(open_check["item_id"])
     if item is None:
         raise LessonError("not_found", "Couldn’t open the question. Reopen the lesson to try again.")
     # The learner's answer turn commits with its grade, below: a grade that fails leaves no
@@ -2100,7 +2120,7 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
     grading_client = clients.grading()
     try:
         with PW.working_on(PW.answer_work(attempt_id)):
-            grade, run_id = CK.grade_answer(vault, repository, grading_client, item=item, attempt_id=attempt_id,
+            grade, run_id = CK.grade_answer(graded, repository, grading_client, item=item, attempt_id=attempt_id,
                                             answer=answer, clock=clock)
     except ResultNotSaved as exc:
         # LS4 (§8.2): before the broad handler below; the submission stays saved, its grade's outcome unknown.
@@ -2111,7 +2131,7 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
                 vault, repository, state, exc, action="check_answer", key="check_ref", ref=open_check["check_ref"],
                 refs={"item": item.id}, answer={"answer": answer, "thinking": thinking, "tap": tap}, clock=clock)
         raise LessonError("grading_unavailable", "Couldn’t check your answer. Select Submit answer again.") from exc
-    max_points = max(int(getattr(vault.rubric_for_item(item), "max_points", 1) or 1), 1)
+    max_points = max(int(getattr(graded.rubric_for_item(item), "max_points", 1) or 1), 1)
     correctness = max(0.0, min(1.0, float(grade.rubric_score) / max_points))
     hedges = [row.get("learner_confidence") for row in grade.evidence_rows
               if row.get("learner_confidence") in ("hedged", "confident")]
@@ -2122,12 +2142,15 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
     # The pool's forecaster is the one that made the forecast being mixed in (its doctrine and model).
     family = str((retained or {}).get("family") or _family_of(state.lesson.get("model")))
     correct_forecast = _latest_forecast(state, "lesson_check_correct", open_check["check_ref"])
-    prepared = CK.prepare_check_attempt(vault, repository, item=item, attempt_id=attempt_id, answer=answer,
+    prepared = CK.prepare_check_attempt(graded, repository, item=item, attempt_id=attempt_id, answer=answer,
                                         grade=grade, grading_source=clients.grading_source, grading_run_id=run_id,
                                         tap=tap, clock=clock)
+    # After the grader returned: one view for the feedback's screening, its accounting and the reference's candidates,
+    # so an item written while the grader waited is accounted if the feedback states its answer.
+    shown = IV.at_boundary(vault)
     # The inline grader's feedback is shown (and read by the teacher) only when it quotes no question kept for an
     # exam or held out (teacher exam-question guard); the grade stands either way. Read before the write lock.
-    feedback = G.shown_feedback(grade.feedback_md, G.reserved_book(vault, repository))
+    feedback = G.shown_feedback(grade.feedback_md, G.reserved_book(shown, repository))
     # The weighing, its recorded prior and the check's own application read one state: another
     # process's grade on this learning object commits wholly before the weighing or after the check is recorded.
     # The check's instant is read under the writer lock and is its attempt's too: an answer another process applied
@@ -2152,18 +2175,18 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
             # The node closed before this answer: its reference reads the draw committed when it closed (none for a
             # node closed below TE6's tag), never a draw taken now under a tag its forecast was not made at.
             committed = DG.check_of(repository, state.lesson_id, node_id)
-            reference = CK.cold_reference(vault, repository, lo, lesson_id=state.lesson_id, node_id=node_id,
-                                          exclude=_lesson_shown(vault, state),
+            reference = CK.cold_reference(shown, repository, lo, lesson_id=state.lesson_id, node_id=node_id,
+                                          exclude=_lesson_shown(shown, state),
                                           lesson_item_ids=[c["minted_item_id"] for c in state.checks
                                                            if c.get("minted_item_id")],
                                           prior_nodes=_landed_before(state, node_id),
                                           draw=(committed.draw or None) if committed is not None else None,
                                           fixed=_fixed_allocation(state))
-        mass = CK.check_mass(vault, repository, learning_object_id=lo, tap=tap, hedge=hedge, correctness=correctness,
+        mass = CK.check_mass(graded, repository, learning_object_id=lo, tap=tap, hedge=hedge, correctness=correctness,
                              item=item, as_of=as_of, p_teacher_retained=(retained or {}).get("p"), family=family,
                              reference=reference)
         CK.record_answered_check(
-            vault, repository, lesson_id=state.lesson_id, node_id=node_id, check_ref=open_check["check_ref"],
+            graded, repository, lesson_id=state.lesson_id, node_id=node_id, check_ref=open_check["check_ref"],
             item=item, prepared=prepared, tap=tap, mass=mass, created_at=as_of,
             forecast_correct_key=(correct_forecast or {}).get("key"),
             forecast_retained_key=(retained or {}).get("key"), clock=FrozenClock(_parse_utc(as_of)))
@@ -2176,7 +2199,7 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
         account = _display_account(vault, repository, state, clock=clock)
         if account is not None:
             # TE8a: the feedback the feed shows beside the result is a display, accounted in this transaction.
-            result[EXPOSURE_KEY] = account(feedback or "")
+            result[EXPOSURE_KEY] = account(feedback or "", vault_now=shown)
         _append(repository, state, actor="code", action="check_result", refs={"attempt": attempt_id, "item": item.id},
                 payload=result, clock=clock)
         # The DERIVED weight tables are refreshed in the answer's own transaction, so no crash leaves an
@@ -3063,7 +3086,7 @@ def _withdraw(vault: Any, repository: Any, state: LessonState, *, overlap: float
               outcome: _Outcome, turn_entry: Mapping[str, Any] | None = None) -> None:
     assert state.open_check is not None
     check = state.open_check
-    loaded = vault if check["item_id"] in vault.practice_items else IV.covering(vault, [check["item_id"]])
+    loaded = vault if check["item_id"] in vault.practice_items else IV.at_boundary(vault)
     item = loaded.practice_items[check["item_id"]]
     with repository.atomic():
         CK.withdraw_check(repository, lesson_id=state.lesson_id, node_id=str(check["check"]["node"]),
@@ -3372,11 +3395,12 @@ def _visual(vault: Any, repository: Any, state: LessonState, turn_obj: TeacherTu
 
         record = V.build(vault, repository, state, resolved, builder, caller=caller_for(state))
     text = ""
+    # A boundary, after the figure is built: its guards and its reveal rows read one view of the items, read from the
+    # files now.
+    vault = IV.at_boundary(vault)
     if record["status"] == V.SHOWN:
         row = V.figure_row(repository, str(record["figure_id"]))
         text = V.figure_text(row)
-        # A boundary: the figure's guards and its reveal rows read one view of the items, read from the files now.
-        vault = IV.at_boundary(vault)
         keys, unreadable = G.lesson_keys(vault, repository, state.los, list(state.minted.values()))
         open_check = (state.open_check or {}).get("check")
         # The figure's words: an answer key, a question kept for an exam or held out (teacher exam-question
@@ -3480,8 +3504,11 @@ def _forecast(vault: Any, repository: Any, state: LessonState, request: ActionRe
             # the state rides with the receipt so the pool scores p_A for the item that resolves it.
             from learnloop.learner.lesson_weight import predicted_success
 
-            reference = CK.cold_reference(vault, repository, lo, lesson_id=state.lesson_id, node_id=node,
-                                          exclude=_lesson_shown(vault, state),
+            # The allocation's own boundary: its exclusions and its candidates read one view of the items, read from
+            # the files now (the accepted turn's view may be old by the time a recovery runs this effect).
+            candidates = IV.at_boundary(vault)
+            reference = CK.cold_reference(candidates, repository, lo, lesson_id=state.lesson_id, node_id=node,
+                                          exclude=_lesson_shown(candidates, state),
                                           lesson_item_ids=[c["minted_item_id"] for c in state.checks
                                                            if c.get("minted_item_id")],
                                           prior_nodes=_landed_before(state, node), fixed=_fixed_allocation(state))
@@ -3554,7 +3581,7 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
         if state.closed:
             return
         # A boundary: the close's shown items, check candidates and receipt read the items as the files hold them now.
-        loaded = IV.covering(vault, state.minted.values())
+        loaded = IV.at_boundary(vault)
         rows = state.checks
         landed = landed_nodes(state, rows)
         lesson_items_by_lo, forecast_items = _check_items(rows)
@@ -4402,7 +4429,9 @@ def write_partial_receipt(vault: Any, repository: Any, lesson_id: str, *, bounda
         new = [node for node in landed if str(node["id"]) not in recorded]
         if not new:
             return False
-        loaded = IV.covering(vault, state.minted.values())
+        # A boundary, inside a step or not: the receipt's shown items and candidates are read from the files now, never
+        # from a host snapshot that may still hold an item since deleted.
+        loaded = IV.at_boundary(vault)
         shown = D.shown_vault_items(loaded, displayed_texts(state))
         lesson_items_by_lo, forecast_items = _check_items(rows)
         entries, warnings = D.commit_checks(

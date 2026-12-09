@@ -42,6 +42,7 @@ from learnloop.vault.loader import (
     SETTLE_PAUSE_SECONDS,
     load_learning_object_file,
     load_practice_item_file,
+    subject_directories,
 )
 from learnloop.vault.models import LoadedVault, PracticeItem
 
@@ -85,8 +86,9 @@ class Inventory:
         values.update(practice_items={}, learning_objects=dict(base.learning_objects), concepts=dict(base.concepts),
                       issues=list(base.issues))
         self.vault = StepVault(**values, inventory=self)
-        self._folders = sorted({Path(subject.path).parent for subject in base.subjects.values()
-                                if getattr(subject, "path", None) is not None})
+        # The loader's own traversal, not the folders of the subject map: two folders declaring one subject id both
+        # load their items, and the map keeps only one of them.
+        self._folders = subject_directories(base.root)
         self._entries: dict[Path, Entry] = {}
         self._order: list[Path] = []
         self._added: dict[str, PracticeItem] = {}
@@ -142,9 +144,13 @@ class Inventory:
                 self._entries[path] = entry
             else:
                 pending[path] = entry
-        while pending:
-            time.sleep(SETTLE_PAUSE_SECONDS)
+        # The bound covers the whole effort: it is checked before each pause and before each re-read, so a first scan
+        # that used it up is not followed by one more pause and pass.
+        while pending and time.monotonic() < deadline:
+            time.sleep(min(SETTLE_PAUSE_SECONDS, max(0.0, deadline - time.monotonic())))
             for path, last in list(pending.items()):
+                if time.monotonic() >= deadline:
+                    break
                 entry = self._read(path)
                 if entry is None:
                     del pending[path]
@@ -154,10 +160,8 @@ class Inventory:
                     del pending[path]
                 else:
                     pending[path] = entry
-            if pending and time.monotonic() >= deadline:
-                if refuse:
-                    raise InventoryUnsettled(sorted(_relative(self.vault.root, path) for path in pending))
-                break
+        if pending and refuse:
+            raise InventoryUnsettled(sorted(_relative(self.vault.root, path) for path in pending))
         self._rebuild()
 
     # -- refreshing ---------------------------------------------------------------------------------------------------
@@ -268,16 +272,13 @@ def at_boundary(vault: LoadedVault) -> LoadedVault:
     return read_items(vault)
 
 
-def covering(vault: LoadedVault, item_ids: Iterable[str]) -> LoadedVault:
-    """A vault that holds what the caller needs: a step's vault refreshed (a boundary), any other vault as it is when it
-    already holds every one of ``item_ids``, else a fresh item-only read in place of a whole-vault load."""
+def pinned(vault: LoadedVault) -> LoadedVault:
+    """The items as ``vault`` holds them now, fixed: a later boundary refreshes a step's vault in place, and an answer
+    must be graded and applied against the revision it was graded on, not one that appeared during the grader's wait."""
 
-    if isinstance(vault, StepVault) and vault.inventory is not None:
-        vault.inventory.refresh()
-        return vault
-    if all(str(item_id) in vault.practice_items for item_id in item_ids):
-        return vault
-    return read_items(vault)
+    copy = _copy(vault)
+    copy.practice_items = dict(vault.practice_items)
+    return copy
 
 
 def retained_items(vault: LoadedVault) -> list[PracticeItem]:
@@ -331,5 +332,5 @@ def _copy(base: LoadedVault) -> LoadedVault:
 
 
 __all__ = ["CURRENT", "INVALID", "UNSETTLED_CODE", "UNSETTLED_MESSAGE", "Entry", "Inventory", "InventoryUnsettled",
-           "StepVault", "add_item", "admit", "at_boundary", "covering", "learning_object_file", "read_items", "retained_items",
+           "StepVault", "add_item", "admit", "at_boundary", "pinned", "learning_object_file", "read_items", "retained_items",
            "with_learning_objects"]

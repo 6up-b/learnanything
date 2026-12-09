@@ -520,10 +520,13 @@ export function LessonView({
         if (input.action !== "open" && input.lessonId) readWhenLive(input.lessonId);
         return null;
       }
-      if ((code === "lesson_busy" || code === "lessons_unavailable" || code === "vault_unsettled") && onRefused) {
+      if ((code === "lesson_busy" || code === "lessons_unavailable" || code === "vault_unsettled") && onRefused
+          && failed.input == null) {
         // LS2: refused before anything was written (another step holds the lesson lock, or it can't be opened): the
         // words are known not sent and kept in the shared store, never dropped and never put over a newer draft.
-        // An item file caught mid-save refuses the same way, before the input is written.
+        // An item file caught mid-save refuses the same way, before the input is written. Only an input the outbox
+        // has never held is "not sent": a retry of one it holds pending stays pending (its Discard lets the outbox
+        // row go), so it takes the general path below.
         lastFailure.current = "refused";
         onRefused(code);
         return null;

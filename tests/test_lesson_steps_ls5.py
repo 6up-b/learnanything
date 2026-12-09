@@ -64,7 +64,7 @@ def _item_path(paths, item_id):
     return paths.practice_item_path("linear-algebra", item_id)
 
 
-# -- LS5-1 --------------------------------------------------------------------------------------------------------
+# -- a write during the teacher's request ------------------------------------------------------------------------------
 
 
 @pytest.mark.slow
@@ -83,7 +83,7 @@ def test_ls5_1_an_item_written_by_another_process_during_the_teachers_request_is
     assert ("tutor_answer",) in [(kind,) for kind, _amount in reveals(repository, "pi_eig_new", lesson_id)]
 
 
-# -- LS5-2 --------------------------------------------------------------------------------------------------------
+# -- writes before the step; the host's map ----------------------------------------------------------------------------
 
 
 @pytest.mark.slow
@@ -117,7 +117,7 @@ def test_ls5_2_a_host_map_holding_another_revision_than_the_file_does_not_leak_i
     assert teacher_validations(repository, lesson_id)[-2:] == ["withheld", "ok"]
 
 
-# -- LS5-3 --------------------------------------------------------------------------------------------------------
+# -- edits -------------------------------------------------------------------------------------------------------------
 
 
 OLD_KEY = ITEMS["pi_eig_2"][2]
@@ -170,7 +170,7 @@ def test_ls5_3_an_edited_items_old_key_stays_guarded_only_through_a_recorded_sna
     assert first == ("withheld" if recorded else "ok")
 
 
-# -- LS5-4 --------------------------------------------------------------------------------------------------------
+# -- a writing view's serve; redisplay ---------------------------------------------------------------------------------
 
 
 def _probe_lesson(tmp_path, prompt):
@@ -211,11 +211,11 @@ def test_ls5_4_a_served_probe_is_shown_again_and_in_the_feed_with_the_question_i
     assert questions == [first["question"]]
 
 
-# -- LS5-5 --------------------------------------------------------------------------------------------------------
+# -- no lesson lock for item writes ------------------------------------------------------------------------------------
 
 
 def test_ls5_5_an_item_write_does_not_depend_on_the_lesson_lock(tmp_path, monkeypatch):
-    """A regression pin: revision 4's writer gate is absent. With another process holding the lesson lock exclusively,
+    """A regression pin: no gate on item writers exists. With another process holding the lesson lock exclusively,
     LearnLoop's item writer completes without asking for the lock."""
 
     from learnloop.vault.writer import upsert_practice_item
@@ -238,7 +238,7 @@ def test_ls5_5_an_item_write_does_not_depend_on_the_lesson_lock(tmp_path, monkey
     assert asked == []
 
 
-# -- LS5-6 --------------------------------------------------------------------------------------------------------
+# -- boundaries --------------------------------------------------------------------------------------------------------
 
 ROOT = Path(__file__).resolve().parents[1]
 #: What reads an item map for a guard or for accounting.
@@ -246,8 +246,9 @@ READERS = frozenset({"key_sets", "lesson_keys", "_record_reveals", "record_lesso
 #: Functions that read their items at their own boundary (a refresh of the step's inventory, or an item-only read).
 REFRESHING = {
     "service._call_teacher": "after the teacher's answer returns, before its guards and its accepted turn",
+    "service._answer_check": "after the grader returns: the feedback's screening, its accounting, the reference",
+    "service._forecast": "the allocation's exclusions and candidates",
     "service._visual": "after the figure is built, before its guards and its accounting",
-    "service._display_account": "a feedback or a served question's accounting, unless its caller passes its own view",
     "service._close": "the close's shown items, candidates and receipt",
     "service.write_partial_receipt": "a partial receipt's shown items and candidates",
     "displays.screen_exposure": "the generated-check screen's items",
@@ -257,6 +258,9 @@ VIEWED = {
     "service._record_reveals": {"service._call_teacher", "service._visual", "service._display_account"},
     "guards.lesson_keys": {"service._visual"},
     "service._lesson_shown": {"service._forecast", "service._answer_check"},
+    # The accounting of a feedback or a served question: each caller hands it the view of its own boundary.
+    "service._display_account": {"service._answer_check", "service._answer_probe", "service.view",
+                                 "service._view_te2"},
 }
 
 
@@ -275,6 +279,44 @@ def _calls(node):
             yield sub, func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", None), func
 
 
+def _parents(node):
+    parents = {}
+    for parent in ast.walk(node):
+        for child in ast.iter_child_nodes(parent):
+            parents[child] = parent
+    return parents
+
+
+def _dominates(function, parents, refresh, read):
+    """Whether ``refresh`` runs, unconditionally within its block, before ``read`` in every path reaching ``read``: its
+    statement precedes, in the same statement list, the statement of that list that contains ``read``, and no condition
+    inside its own statement guards it."""
+
+    statement = refresh
+    while not isinstance(parents.get(statement), (ast.FunctionDef, ast.If, ast.For, ast.While, ast.With, ast.Try)) \
+            or not isinstance(statement, ast.stmt):
+        node = parents.get(statement)
+        if isinstance(node, (ast.IfExp, ast.BoolOp)):
+            return False
+        if node is None:
+            return False
+        statement = node
+    block_owner = parents[statement]
+    for block in [getattr(block_owner, name, None) for name in ("body", "orelse", "finalbody", "handlers")]:
+        if not block or statement not in block:
+            continue
+        index = block.index(statement)
+        node = read
+        while node is not None and node not in block:
+            node = parents.get(node)
+        return node is not None and block.index(node) > index
+    return False
+
+
+def _calls_named(node, names):
+    return [call for call, called, _func in _calls(node) if called in names]
+
+
 def test_ls5_6_every_guard_and_reveal_reader_reads_a_boundarys_view():
     functions = dict(_teacher_functions())
     readers = {name for name, node in functions.items()
@@ -283,19 +325,34 @@ def test_ls5_6_every_guard_and_reveal_reader_reads_a_boundarys_view():
     assert not unclassified, f"guard or reveal readers with no boundary of their own or named: {sorted(unclassified)}"
     for name in REFRESHING:
         node = functions[name]
-        refresh_lines = [call.lineno for call, called, func in _calls(node)
-                         if called in ("at_boundary", "covering") and isinstance(func, ast.Attribute)]
-        reader_lines = [call.lineno for call, called, _func in _calls(node) if called in READERS]
-        assert refresh_lines and reader_lines and min(refresh_lines) < min(reader_lines), (
-            f"{name} reads items for a guard or accounting before refreshing them")
+        parents = _parents(node)
+        refreshes = _calls_named(node, {"at_boundary"})
+        for read in _calls_named(node, READERS | {"_lesson_shown"}):
+            assert any(_dominates(node, parents, refresh, read) for refresh in refreshes), (
+                f"{name} reads items at line {read.lineno} without an unconditional boundary read before it")
     for name, callers in VIEWED.items():
         actual = {caller for caller, node in functions.items()
                   if any(called == name.split(".")[1] for _call, called, _func in _calls(node))}
         assert actual <= callers | set(VIEWED), f"{name} is read from {sorted(actual - callers)} without a boundary"
+    # A displayed grader feedback is its own boundary: a refresh after the grader returns, and that view (not the one
+    # the answer was graded on) is what its accounting reads.
+    for name in ("service._answer_check", "probes.record_answer"):
+        node = functions[name]
+        graded = max(call.lineno for call in _calls_named(node, {"grade_answer"}))
+        after = [call for call in _calls_named(node, {"at_boundary"}) if call.lineno > graded]
+        assert after, f"{name} accounts its feedback on a view read before the grader returned"
+        accounted = [keyword for call in _calls_named(node, {"account"}) for keyword in call.keywords
+                     if keyword.arg == "vault_now"]
+        assert accounted and all(isinstance(keyword.value, ast.Name) for keyword in accounted)
+        views = {target.id for statement in ast.walk(node) if isinstance(statement, ast.Assign)
+                 and isinstance(statement.value, ast.Call) and statement.value in after
+                 for target in statement.targets if isinstance(target, ast.Name)}
+        assert {keyword.value.id for keyword in accounted} <= views, f"{name}'s feedback accounting reads another view"
 
 
 def test_ls5_6_each_teacher_answers_guards_and_reveal_rows_read_one_view_refreshed_after_it_returned(tmp_path,
                                                                                                    monkeypatch):
+    from learnloop.teacher import delayed as D
     from learnloop.teacher import guards as G
 
     paths, repository, fake, view = _lesson(tmp_path)
@@ -310,12 +367,13 @@ def test_ls5_6_each_teacher_answers_guards_and_reveal_rows_read_one_view_refresh
     def generation(vault):
         return getattr(getattr(vault, "inventory", None), "generation", 0)
 
-    real_keys, real_reveals = G.key_sets, S._record_reveals
+    # The accepted turn's reveal rows read the items through ``shown_vault_items`` on the same view they account.
+    real_keys, real_shown = G.key_sets, D.shown_vault_items
     monkeypatch.setattr(IV.Inventory, "refresh", refresh)
     monkeypatch.setattr(G, "key_sets", lambda vault, *a, **k: events.append(("guard", generation(vault)))
                         or real_keys(vault, *a, **k))
-    monkeypatch.setattr(S, "_record_reveals", lambda vault, *a, **k: events.append(("reveal", generation(vault)))
-                        or real_reveals(vault, *a, **k))
+    monkeypatch.setattr(D, "shown_vault_items", lambda vault, *a, **k: events.append(("reveal", generation(vault)))
+                        or real_shown(vault, *a, **k))
     real_complete = fake.complete
 
     def complete(request):
@@ -337,7 +395,7 @@ def test_ls5_6_each_teacher_answers_guards_and_reveal_rows_read_one_view_refresh
         assert refreshed and guard[1] == reveal[1] == refreshed[-1][1], events
 
 
-# -- LS5-7 --------------------------------------------------------------------------------------------------------
+# -- admission and settling --------------------------------------------------------------------------------------------
 
 
 def _churning(monkeypatch, name, *, after=None):
@@ -417,7 +475,7 @@ def test_ls5_7_learnloops_item_writes_replace_the_file_whole(tmp_path, monkeypat
     assert replaced.count("pi_eig_new.yaml") == 2
 
 
-# -- LS5-8 --------------------------------------------------------------------------------------------------------
+# -- exactness and the inventory model ---------------------------------------------------------------------------------
 
 
 def _inventory(paths):
@@ -508,7 +566,7 @@ def test_ls5_8_a_refresh_changes_neither_the_hosts_map_nor_item_state(tmp_path):
     assert rows(repository, "SELECT * FROM practice_item_state ORDER BY practice_item_id") == state_before
 
 
-# -- LS5-9 --------------------------------------------------------------------------------------------------------
+# -- no wholesale reload -----------------------------------------------------------------------------------------------
 
 
 def test_ls5_9_a_step_that_completes_a_topic_mints_a_check_and_closes_never_reloads_the_vault(tmp_path, monkeypatch):
@@ -580,3 +638,301 @@ def test_ls5_9_a_topics_creation_reconciles_no_item_state(tmp_path):
         goal_id="les_topic", phrase="when diagonalization fails", title="Defective matrices",
         statement="Recognize a missing eigenvector.", subject_id="linear-algebra", mechanism=GL.TEACHER_MECHANISM))
     assert rows(repository, "SELECT active FROM practice_item_state WHERE practice_item_id = 'pi_det_2'") == active
+
+
+# -- feedback, receipts, folders, retries, bounds, modes, views --------------------------------------------------------
+
+
+def _grader_writes(monkeypatch, write, feedback):
+    """The grader, faked: ``write()`` runs while its request is out, and its feedback is ``feedback``."""
+
+    real = TeacherFake.run_blind_grading_proposal
+
+    def grading(self, context):
+        write()
+        return real(self, context).model_copy(update={"feedback_md": feedback})
+
+    monkeypatch.setattr(TeacherFake, "run_blind_grading_proposal", grading)
+
+
+@pytest.mark.slow
+def test_ls5_1_an_item_published_while_the_check_grader_waits_is_accounted_by_the_feedback_stating_its_answer(
+        tmp_path, monkeypatch):
+    from tests.teacher_fakes import check_turn
+
+    paths, repository, fake, view = _lesson(tmp_path)
+    lesson_id = view["lesson_id"]
+    fake.turns = [check_turn()]
+    view = _reply(paths, repository, fake, lesson_id)
+    _grader_writes(monkeypatch, lambda: write_item_in_child(paths.root, NEW), f"Right. Compare: {NEW_KEY}")
+    fake.turns = [{"message": "Good."}]
+    S.take_turn(load_vault(paths.root), repository, lesson_id=lesson_id, action="answer_check",
+                payload={"check_ref": view["open_check"]["check_ref"], "answer": "det(A - tI) = 0"},
+                clients=clients(fake))
+    assert reveals(repository, "pi_eig_new", lesson_id)
+
+
+@pytest.mark.slow
+def test_ls5_1_an_item_published_while_the_probe_grader_waits_is_accounted_by_the_feedback_stating_its_answer(
+        tmp_path, monkeypatch):
+    from tests.teacher_te2_probes_helpers import _probe
+
+    lesson = _probe_lesson(tmp_path, "Name a vector the map only stretches.")
+    lesson.look()
+    probe = _probe(lesson)
+    _grader_writes(monkeypatch, lambda: write_item_in_child(lesson.paths.root, NEW), f"Close. Recall: {NEW_KEY}")
+    lesson.act("answer_probe", {"probe_ref": probe.ref, "answer": "(1, 0), by three"}, turns=[{"message": "Thanks."}])
+    assert reveals(lesson.repository, "pi_eig_new", lesson.lesson_id)
+
+
+def test_ls5_7_an_answer_is_graded_and_applied_against_the_item_as_it_was_when_grading_began(tmp_path, monkeypatch):
+    """The feedback's boundary refreshes the step's view after the grader returns; the attempt is still applied against
+    the check item as graded, not an edit made while the grader waited."""
+
+    from learnloop.attempts import attempts as A
+    from learnloop.vault.writer import upsert_practice_item
+    from tests.teacher_fakes import check_turn
+
+    paths, repository, fake, view = _lesson(tmp_path)
+    lesson_id = view["lesson_id"]
+    fake.turns = [check_turn()]
+    view = _reply(paths, repository, fake, lesson_id)
+    item_id = S.load_state(repository, lesson_id).open_check["item_id"]
+    original = load_vault(paths.root).practice_items[item_id]
+
+    def edit():
+        upsert_practice_item(paths.root, {**original.model_dump(mode="json"), "expected_answer": "edited meanwhile"})
+
+    _grader_writes(monkeypatch, edit, "Right.")
+    applied: list[str] = []
+    real_apply = A.apply_attempt
+
+    def apply(vault, repository_, prepared, **kwargs):
+        applied.append(str(vault.practice_items[prepared.draft.practice_item_id].expected_answer))
+        return real_apply(vault, repository_, prepared, **kwargs)
+
+    monkeypatch.setattr(A, "apply_attempt", apply)
+    fake.turns = [{"message": "Good."}]
+    S.take_turn(load_vault(paths.root), repository, lesson_id=lesson_id, action="answer_check",
+                payload={"check_ref": view["open_check"]["check_ref"], "answer": "det(A - tI) = 0"},
+                clients=clients(fake))
+    assert applied == [str(original.expected_answer)]
+
+
+def test_ls5_8_a_candidate_deleted_before_a_desktop_partial_receipt_is_not_committed(tmp_path, monkeypatch):
+    from learnloop.teacher import open_lessons as OL
+    from tests.teacher_fakes import landed_turn
+    from tests.teacher_te8a_helpers import open_lesson, partials
+
+    lesson = open_lesson(tmp_path, monkeypatch)
+    lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
+    host = lesson.vault()  # the desktop's snapshot, which has not adopted the deletions below
+    deleted = {"pi_eig_1", "pi_eig_2", "pi_eig_3"}
+    for item_id in deleted:
+        _item_path(lesson.paths, item_id).unlink()
+    S.partial_receipts_at(host, lesson.repository, boundary=OL.AT_OPEN, origin=OL.DESKTOP, clock=lesson.clock())
+    [entry] = partials(lesson)[0]["receipt"]["delayed_checks"]
+    assert entry.get("item_id") not in deleted
+
+
+def test_ls5_8_items_in_two_folders_declaring_one_subject_are_all_in_the_inventory(tmp_path):
+    from learnloop.vault.yaml_io import write_yaml
+
+    paths, _repository = build_teacher_vault(tmp_path / "vault")
+    original = paths.root / "subjects" / "linear-algebra"
+    copy = paths.root / "subjects" / "linear-algebra-copy"
+    copy.mkdir()
+    for name in ("subject.md", "concept-graph.yaml"):
+        if (original / name).exists():
+            (copy / name).write_text((original / name).read_text(encoding="utf-8"), encoding="utf-8")
+    (copy / "practice-items").mkdir()
+    write_yaml(copy / "practice-items" / "pi_copy_only.yaml", item("pi_copy_only", "copy answer"))
+    write_yaml(copy / "practice-items" / "pi_eig_1.yaml", item("pi_eig_1", "the copy's revision"))
+    loaded = load_vault(paths.root)
+    assert "pi_copy_only" in loaded.practice_items
+    vault, _inventory_ = _inventory(paths)
+    assert vault.practice_items == loaded.practice_items
+
+
+def test_ls5_8_a_pending_inputs_retry_refused_unsettled_stays_pending_and_its_discard_releases_it(tmp_path,
+                                                                                               monkeypatch):
+    from learnloop.teacher import intake as I
+    from tests.lesson_steps_ls3_helpers import Down, outbox
+    from tests.teacher_fakes import check_turn
+
+    paths, repository, fake, view = _lesson(tmp_path)
+    lesson_id = view["lesson_id"]
+    fake.turns = [check_turn()]
+    view = _reply(paths, repository, fake, lesson_id)
+    check = {"check_ref": view["open_check"]["check_ref"], "answer": "det(A - tI) = 0"}
+    with pytest.raises(S.LessonError):
+        S.take_turn(load_vault(paths.root), repository, lesson_id=lesson_id, action="answer_check", payload=check,
+                    clients=clients(Down(grading=True)), request_id="req_saved")
+    assert outbox(repository, "req_saved")["state"] == "pending"
+    monkeypatch.setattr(SL, "ADMISSION_WAIT_S", 0.2)
+    _churning(monkeypatch, "pi_eig_3.yaml")
+    with pytest.raises(S.LessonError) as refused:
+        S.take_turn(load_vault(paths.root), repository, lesson_id=lesson_id, action="answer_check", payload=check,
+                    clients=clients(fake), request_id="req_saved")
+    assert refused.value.code == IV.UNSETTLED_CODE and refused.value.details["input"] == "pending"
+    kept = outbox(repository, "req_saved")
+    assert kept["state"] == "pending" and kept["payload"] is not None
+    I.release(repository, "req_saved")
+    assert outbox(repository, "req_saved")["payload"] is None
+
+
+def test_ls5_7_the_admission_bound_covers_the_whole_effort(tmp_path, monkeypatch):
+    """A first scan that used the whole allowance is followed by no pause and no second pass."""
+
+    paths, _repository = build_teacher_vault(tmp_path / "vault")
+    _churning(monkeypatch, "pi_eig_3.yaml")
+    slept: list[float] = []
+    monkeypatch.setattr(IV.time, "sleep", lambda seconds: slept.append(seconds))
+    with pytest.raises(IV.InventoryUnsettled):
+        IV.admit(load_vault(paths.root), wait_s=0.0)
+    assert slept == []
+
+
+def test_ls5_7_an_item_written_whole_keeps_its_files_mode(tmp_path):
+    import stat
+
+    from learnloop.vault.writer import upsert_practice_item
+
+    paths, _repository = build_teacher_vault(tmp_path / "vault")
+    path = _item_path(paths, "pi_det_1")
+    os.chmod(path, 0o600)
+    upsert_practice_item(paths.root, {**item("pi_det_1", "capybara ocelot: minus two", lo_id="lo_det")})
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600
+
+
+def test_ls5_9_views_that_account_nothing_skip_the_item_read(tmp_path, monkeypatch):
+    """A closed lesson's view and a view while a quick question is still being prepared read no item files; a view
+    that will serve a ready question reads them."""
+
+    from tests.teacher_te2_probes_helpers import ProbeAuthor, _Lesson, probe_turn
+
+    admitted: list[str] = []
+    real = IV.admit
+    monkeypatch.setattr(IV, "admit", lambda base, **kwargs: admitted.append("read") or real(base, **kwargs))
+    lesson = _Lesson(tmp_path, [probe_turn, {"message": "Thanks."}])
+    lesson.author = ProbeAuthor(prompt="Name a vector the map only stretches.")
+    admitted.clear()
+    lesson.look()  # the question is still being prepared
+    assert admitted == []
+    lesson.generate()
+    lesson.look()  # the ready question's first serve
+    assert admitted == ["read"]
+    lesson.act("close")
+    admitted.clear()
+    lesson.look()
+    assert admitted == []
+
+
+# -- each boundary reads a view refreshed on its own call path, after the last model answer ---------------------------
+
+
+#: The functions that establish a boundary (or admit a step): a read's view must have been refreshed by one of them on
+#: the read's own call stack, after the last answer of a model.
+_OWNERS = frozenset({"_call_teacher", "_visual", "_answer_check", "record_answer", "serve", "_close",
+                     "write_partial_receipt", "screen_exposure", "_forecast", "account", "take_turn", "open_lesson",
+                     "view_lesson"})
+
+
+class _BoundaryLog:
+    def __init__(self, monkeypatch):
+        import inspect
+
+        from learnloop.teacher import delayed as D
+        from learnloop.teacher import guards as G
+
+        self.events: list[tuple] = []
+        self.violations: list[str] = []
+        self.reads = 0
+
+        def owners():
+            return [frame.function for frame in inspect.stack()[2:] if frame.function in _OWNERS]
+
+        real_admit, real_refresh = IV.Inventory.admit, IV.Inventory.refresh
+
+        # A boundary belongs to the innermost owner that asked for it: an earlier boundary further up the stack (the
+        # step's admission) does not stand in for one a later display must make itself.
+        def admit(inventory, **kwargs):
+            real_admit(inventory, **kwargs)
+            self.events.append(("boundary", id(inventory), set(owners()[:1])))
+
+        def refresh(inventory):
+            real_refresh(inventory)
+            self.events.append(("boundary", id(inventory), set(owners()[:1])))
+
+        def reader(name, real):
+            def read(vault, *args, **kwargs):
+                self.check(name, vault, set(owners()))
+                return real(vault, *args, **kwargs)
+            return read
+
+        monkeypatch.setattr(IV.Inventory, "admit", admit)
+        monkeypatch.setattr(IV.Inventory, "refresh", refresh)
+        monkeypatch.setattr(G, "key_sets", reader("key_sets", G.key_sets))
+        monkeypatch.setattr(D, "shown_vault_items", reader("shown_vault_items", D.shown_vault_items))
+        real_complete, real_grade = TeacherFake.complete, TeacherFake.run_blind_grading_proposal
+
+        def complete(fake, request):
+            answer = real_complete(fake, request)
+            if request.purpose == "teacher_turn":
+                self.events.append(("model",))
+            return answer
+
+        def grade(fake, context):
+            answer = real_grade(fake, context)
+            self.events.append(("model",))
+            return answer
+
+        monkeypatch.setattr(TeacherFake, "complete", complete)
+        monkeypatch.setattr(TeacherFake, "run_blind_grading_proposal", grade)
+
+    def check(self, name, vault, stack):
+        self.reads += 1
+        inventory = getattr(vault, "inventory", None)
+        if inventory is None:
+            self.violations.append(f"{name} read the host's map ({sorted(stack)})")
+            return
+        last_model = max((i for i, event in enumerate(self.events) if event[0] == "model"), default=-1)
+        boundary = max((i for i, event in enumerate(self.events)
+                        if event[0] == "boundary" and event[1] == id(inventory)), default=None)
+        if boundary is None or boundary < last_model or not (self.events[boundary][2] & stack):
+            self.violations.append(f"{name} read a view no boundary on its path refreshed after the last answer "
+                                   f"({sorted(stack)})")
+
+
+def test_ls5_6_every_boundary_reads_a_view_refreshed_on_its_own_path_after_the_last_answer(tmp_path, monkeypatch):
+    from learnloop.teacher import open_lessons as OL
+    from tests.teacher_fakes import check_turn, close_turn, landed_turn
+    from tests.teacher_te2_probes_helpers import _probe
+    from tests.teacher_te8a_helpers import open_lesson
+
+    # A teacher's answer, an inline check's feedback and allocation, a close after the teacher's answer.
+    paths, repository, fake, view = _lesson(tmp_path / "check")
+    lesson_id = view["lesson_id"]
+    # Feedback with words, so its accounting reads items.
+    _grader_writes(monkeypatch, lambda: None, "Right: the roots of the characteristic polynomial.")
+    log = _BoundaryLog(monkeypatch)
+    fake.turns = [check_turn()]
+    view = _reply(paths, repository, fake, lesson_id)
+    fake.turns = [landed_turn("n1")]
+    S.take_turn(load_vault(paths.root), repository, lesson_id=lesson_id, action="answer_check",
+                payload={"check_ref": view["open_check"]["check_ref"], "answer": "det(A - tI) = 0"},
+                clients=clients(fake))
+    fake.turns = [close_turn()]
+    _reply(paths, repository, fake, lesson_id)
+    # A quick question's first serve and its feedback.
+    lesson = _probe_lesson(tmp_path / "probe", "Name a vector the map only stretches.")
+    lesson.look()
+    lesson.act("answer_probe", {"probe_ref": _probe(lesson).ref, "answer": "(1, 0), by three"},
+               turns=[{"message": "Thanks."}])
+    # A desktop partial receipt, outside any step.
+    delayed = open_lesson(tmp_path / "receipt", monkeypatch)
+    delayed.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
+    S.partial_receipts_at(delayed.vault(), delayed.repository, boundary=OL.AT_OPEN, origin=OL.DESKTOP,
+                          clock=delayed.clock())
+    assert log.reads > 10
+    assert not log.violations, log.violations

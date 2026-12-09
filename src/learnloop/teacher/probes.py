@@ -385,7 +385,7 @@ def serve(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequenc
         if pinned is not None:
             return {"probe_ref": probe.ref, "node": probe.node, "question": pinned, "item_id": probe.item_id}
     # A first serve is a boundary: the question shown and its accounting read the items from the files now.
-    loaded = IV.covering(vault, [probe.item_id])
+    loaded = IV.at_boundary(vault)
     item = loaded.practice_items.get(probe.item_id)
     claim = identity.claim_serve(repository, probe.item_id, surface=LESSON_SURFACE, presentation_id=None,
                                  reason="lesson_first_serve", clock=clock)
@@ -503,8 +503,9 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
         current = _current(connection, lesson_id, probe.ref)
     if current is not None and current.status == "answered":
         return dict(current.result)
-    # A boundary: the item graded and its feedback's accounting read the items from the files now.
-    loaded = IV.covering(vault, [str(probe.item_id)])
+    # The answer is graded and applied against the items as read now, pinned: the feedback's own boundary below refreshes
+    # after the grader returns, and must not change the contract this answer is graded under.
+    loaded = IV.pinned(IV.at_boundary(vault))
     item = loaded.practice_items[str(probe.item_id)]
     prepared = None
     grade = run_id = None
@@ -522,7 +523,10 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
                 grader_identity=vault_grading_calibration_identity(),
             ), clock=clock)
     max_points = max(int(getattr(loaded.rubric_for_item(item), "max_points", 1) or 1), 1)
-    reserved = G.reserved_book(loaded, repository)  # read before the write lock
+    # The feedback is a display: screened and accounted against one view read after the grader returned, so an item
+    # written while it waited is accounted if the feedback states its answer.
+    shown = IV.at_boundary(vault)
+    reserved = G.reserved_book(shown, repository)  # read before the write lock
     with repository.atomic():
         connection = repository.connection()
         current = _current(connection, lesson_id, probe.ref)
@@ -600,7 +604,7 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
         if account is not None:
             from learnloop.teacher.exposure import EXPOSURE_KEY
 
-            result[EXPOSURE_KEY] = account(feedback or "", vault_now=loaded)
+            result[EXPOSURE_KEY] = account(feedback or "", vault_now=shown)
         store.append_turn(repository.connection(), lesson_id=lesson_id, actor="code", action=RESULT,
                           validation="ok", refs={"attempt": probe.attempt_id, "item": item.id}, payload=result,
                           created_at=now)

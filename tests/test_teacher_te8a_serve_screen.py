@@ -386,9 +386,9 @@ def test_a_probe_whose_premise_gives_the_answer_exposes_the_check_answered_or_re
 
 @pytest.mark.parametrize("recorded", [False, True])
 def test_a_served_probe_whose_item_cannot_be_read_back_fails_the_screen_closed(tmp_path, monkeypatch, recorded):
-    """A served probe's question is screened as it was displayed: from its ``probe_served`` row, which records it; a
-    row written before questions were recorded is read from the item, and fails closed when the
-    item is gone."""
+    """A served probe's item gone fails the screen closed, whether or not its ``probe_served`` row records the question
+    it displayed: the screen also compares the candidate with the probe's solution and lineage, which only the item
+    holds."""
 
     from learnloop.teacher import delayed_generated as DG
     from learnloop.teacher import probes as PR
@@ -407,8 +407,44 @@ def test_a_served_probe_whose_item_cannot_be_read_back_fails_the_screen_closed(t
     serve_on_its_date(lesson)
     jobs_on_its_date(lesson, hours=1)
     check = lesson.check("n1")
-    unrecoverable = LD.EXPOSED in check.events and check.events[LD.EXPOSED]["reason"] == DG.UNRECOVERABLE_GATE
-    assert unrecoverable is not recorded
+    assert LD.EXPOSED in check.events and check.events[LD.EXPOSED]["reason"] == DG.UNRECOVERABLE_GATE
+
+
+@pytest.mark.parametrize("kin", ["same_solution", "shared_lineage"])
+def test_a_served_probes_recorded_question_never_stands_in_for_its_solution_and_lineage(tmp_path, monkeypatch, kin):
+    """A candidate the probe's solution gives away, or that shares the probe's lineage, is refused while the probe's
+    item is there; with the item gone the screen fails closed rather than passing it on the recorded question alone."""
+
+    from dataclasses import replace
+
+    from learnloop.teacher import delayed_generated as DG
+    from learnloop.teacher import displays as DS
+
+    lesson = _written(tmp_path, monkeypatch)
+    _probe_served(lesson, "For the map [[3,0],[0,7]], name a vector it only stretches, and by how much.")
+    with lesson.repository.connection() as connection:
+        row = store.lesson(connection, lesson.lesson_id)
+        turns = store.turns(connection, lesson.lesson_id)
+    [probe_item] = DS.served_probe_items(turns)
+    vault = lesson.vault()
+    probe = vault.practice_items[probe_item].model_copy(update={"family_id": "fam_shared"})
+    vault.practice_items[probe_item] = probe
+    candidate = probe.model_copy(update={
+        "id": "pi_candidate", "prompt": "Name the bird the riddle hides, and the number it carries.",
+        **({"family_id": None} if kin == "same_solution"
+           else {"family_id": "fam_shared", "expected_answer": "an unrelated wren, eleven"})})
+
+    def gate(holding):
+        inputs = DS.screen_inputs(holding, row, turns, DS.book(turns).passages, list(DS.minted(turns).values()), None,
+                                  [])
+        exposure = DG.exposure_of(holding, inputs["texts"], inputs["minted"], inputs["shown"],
+                                  unrecoverable=inputs.get("unrecoverable") or ())
+        return DG.screen(candidate, exposure)[0]
+
+    assert gate(vault) == ("same_as_lesson_check" if kin == "same_solution" else "restates_lesson")
+    gone = replace(vault, practice_items={key: value for key, value in vault.practice_items.items()
+                                          if key != probe_item})
+    assert gate(gone) == DG.UNRECOVERABLE_GATE
 
 
 # -- a served probe's question is a display like any other ------------------------------------------------------------
