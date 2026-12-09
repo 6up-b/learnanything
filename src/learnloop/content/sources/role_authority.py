@@ -1,13 +1,12 @@
-"""Source-role authority (spec_source_ingestion_v2 §4.2, the single normative
-authority matrix).
+"""Source-role authority: the single authority matrix.
 
 `role_authority(role)` is the one place that decides, for a source role, whether
 it may support **semantic contracts** and whether it may contribute **assessment
-alignment**. Every consumer (inventory requests, the coverage report, and — in
-later milestones — the synthesis span protocol and append policy) reads this
+alignment**. Every consumer (inventory requests, unit selection, the coverage
+report, the synthesis gates, the facet-meaning chokepoint, doctor) reads this
 module rather than restating policy.
 
-Fail-closed rule (§4.2): an **unknown** role receives NO semantic-contract or
+Fail-closed rule: an **unknown** role receives NO semantic-contract or
 assessment-alignment privileges until a human confirms a known role or grants
 explicit manual authority. A manual grant carries audit metadata (scope,
 rationale, actor, timestamp). This is why an exam-unit claim can never enter a
@@ -20,7 +19,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Iterable, Mapping
 
-# Known roles (§4.2). Unknown roles are NOT rejected — they produce doctor
+# Known roles. Unknown roles are NOT rejected — they produce doctor
 # warnings and fail closed for authority until confirmed.
 KNOWN_ROLES: frozenset[str] = frozenset(
     {
@@ -36,7 +35,7 @@ KNOWN_ROLES: frozenset[str] = frozenset(
     }
 )
 
-# The §4.2 authority matrix, verbatim in effect:
+# The authority matrix:
 #   semantic_contract  -> may support canonical semantic claims (scoped, conflict-reviewed)
 #   assessment_alignment -> may contribute task-family/blueprint/capability/format/emphasis
 _MATRIX: dict[str, tuple[bool, bool]] = {
@@ -53,14 +52,14 @@ _MATRIX: dict[str, tuple[bool, bool]] = {
     # manual/unclear authority; review when used canonically. Fail closed by default
     # so `notes` gains nothing without explicit confirmation/manual grant.
     "notes": (False, True),
-    # Curriculum C3 (spec_deliverable_curriculum_v1 §9.1, Q2): a course syllabus scopes a
+    # A course syllabus scopes a
     # deliverable and nothing else. Assessment alignment only (it says what is examined),
     # never semantic authority, so it never teaches; it is not exam material, so it is
     # never protected (a syllabus given the ``exam`` role is withheld whole instead).
     "syllabus": (False, True),
 }
 
-# Inventory profile emphasis per role (§4.2: exam contributes assessment; problem_set
+# Inventory profile emphasis per role (exam contributes assessment; problem_set
 # emphasizes task/solution; explanatory roles emphasize semantic contracts). Used to
 # pick a default inventory profile from a confirmed role.
 _ROLE_PROFILE: dict[str, str] = {
@@ -80,7 +79,7 @@ _ROLE_PROFILE: dict[str, str] = {
 
 @dataclass(frozen=True)
 class ManualAuthorityGrant:
-    """An explicit human override that lifts a fail-closed role (§4.2).
+    """An explicit human override that lifts a fail-closed role.
 
     Audit metadata is mandatory: which entities/claims (`scope`), why
     (`rationale`), who (`actor`), and when (`granted_at`)."""
@@ -142,7 +141,7 @@ def role_authority(
     *,
     manual_grant: ManualAuthorityGrant | Mapping[str, object] | None = None,
 ) -> RoleAuthority:
-    """Resolve `{semantic_contract, assessment_alignment}` for a source role (§4.2).
+    """Resolve `{semantic_contract, assessment_alignment}` for a source role.
 
     Unknown or empty roles **fail closed** (both False) unless an explicit
     `manual_grant` with full audit metadata lifts them. A manual grant can only
@@ -186,7 +185,7 @@ def role_authority(
 
 
 def authority_matrix() -> list[dict[str, object]]:
-    """Every known role with what it may do, in the spec's order: the vocabulary a role picker offers.
+    """Every known role with what it may do, in the matrix's order: the vocabulary a role picker offers.
 
     ``assessment_only`` is the citation rule's set (an exam citation only ever aligns assessment);
     ``semantic_contract`` False is what "never defines concepts" means, and holds for more roles than that set."""
@@ -205,7 +204,7 @@ def authority_matrix() -> list[dict[str, object]]:
 
 
 def default_inventory_profile(role: str | None) -> str:
-    """The inventory profile a confirmed role implies (§4.2/§7).
+    """The inventory profile a confirmed role implies.
 
     A role that fails closed still gets a `semantic` default profile for
     *display/cost preview*, but requesting an inventory through a collection uses
@@ -215,7 +214,7 @@ def default_inventory_profile(role: str | None) -> str:
 
 
 def can_authorize_semantic(role: str | None, *, manual_grant=None) -> bool:
-    """True iff this role may enter a semantic-contract context (§4.2).
+    """True iff this role may enter a semantic-contract context.
 
     The load-bearing guard: an exam-unit claim cannot enter synthesis semantic
     authority because `exam` and every unknown role return False here."""
@@ -225,7 +224,7 @@ def can_authorize_semantic(role: str | None, *, manual_grant=None) -> bool:
 
 # --- what counts as support for a semantic claim (one definition) ------------------
 #
-# Codex verification of F6 (2026-10-13): the gates and the facet-meaning
+# The gates and the facet-meaning
 # chokepoint (``content.facet_identity.authority``) judge a claim's citations
 # with this one rule. Only an explanatory role cited as primary, support or
 # alternate supports a claim; an exam citation only ever aligns assessment, so
@@ -234,7 +233,7 @@ def can_authorize_semantic(role: str | None, *, manual_grant=None) -> bool:
 
 #: Roles whose citations count only as assessment alignment, never as semantic support.
 ASSESSMENT_ONLY_ROLES: frozenset[str] = frozenset({"exam"})
-#: Roles whose material only scopes a deliverable (curriculum C3, spec §9.1): never a
+#: Roles whose material only scopes a deliverable: never a
 #: teaching, generation or practice source, never on a deliverable path, never protected.
 #: Its passages may be a scope input of ``deliverable_scope_resolver``; nothing else reads it.
 SCOPE_ONLY_ROLES: frozenset[str] = frozenset({"syllabus"})
@@ -251,7 +250,7 @@ UNSUPPORTED = "unsupported"
 
 
 def is_scope_only_role(role: str | None) -> bool:
-    """True iff the role's material only scopes a deliverable (``syllabus``, curriculum C3)."""
+    """True iff the role's material only scopes a deliverable (``syllabus``)."""
 
     return str(role or "").strip() in SCOPE_ONLY_ROLES
 
@@ -263,7 +262,7 @@ def is_semantic_support(role: str | None, relation: str | None) -> bool:
 
 
 def support_verdict(citations: Iterable[tuple[str | None, str | None]]) -> str:
-    """Judge a claim's ``(role, relation)`` citations (§4.2).
+    """Judge a claim's ``(role, relation)`` citations.
 
     * ``explanatory``: at least one explanatory citation supports it (exam
       citations beside it are corroborated);

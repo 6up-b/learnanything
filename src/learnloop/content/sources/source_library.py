@@ -1,9 +1,9 @@
-"""Vault-level source library registration (spec_source_ingestion_v2 §4.1/§13).
+"""Vault-level source library registration.
 
 New canonical sources live at vault level (``sources/``). Legacy subject-scoped
 source notes stay readable in place forever; this module indexes them into
 ``SourceArtifact``/``SourceRevision`` rows **without moving or rewriting user
-files** (§13). Registration is idempotent on artifact identity + ``asset_hash``:
+files**. Registration is idempotent on artifact identity + ``asset_hash``:
 - same artifact identity + same bytes reuse the revision;
 - same artifact identity + new bytes create a linked new revision
   (``supersedes_revision_id``).
@@ -52,7 +52,7 @@ def register_source_revision(
     revision becomes the artifact's current one at once only while the
     artifact has no completed reading; otherwise the import adopts it once
     its reading completes (``content.pipeline.reread.adopt_revision``), so a
-    failed import never leaves a book without a reading (re-read safety E1).
+    failed import never leaves a book without a reading.
 
     When ``vault_root`` is given, the raw bytes are also retained in the
     vault's content-addressed originals store (``canonical-sources/raw/``) so
@@ -63,7 +63,7 @@ def register_source_revision(
     YouTube video's "<title> — <author>"). It is stored on first registration of
     an artifact and, being COALESCE-merged, never overwritten by a later re-import
     that omits it. Sources without knowable metadata pass ``None`` and fall back
-    to the URL as before.
+    to the URL.
     """
 
     # Publish the original and its references under the same writer reservation
@@ -124,7 +124,7 @@ def register_source_revision(
         )
         # A book that has a reading keeps its current revision until the new
         # one has a completed reading (the import adopts it then): a failed
-        # import never leaves the book unopenable (re-read safety E1).
+        # import never leaves the book unopenable.
         if not _has_completed_reading(repo, source_id):
             repo.set_source_current_revision(source_id, revision_id, clock=clock)
         return RegisteredRevision(

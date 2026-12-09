@@ -1,4 +1,4 @@
-"""Delete an imported source and everything derived from it (§4.1).
+"""Delete an imported source and everything derived from it.
 
 The source library is append-only everywhere else in the pipeline: an import
 registers an artifact/revision/extraction chain, and every later stage only adds

@@ -213,11 +213,11 @@ def _extract_with_pypdf(raw_bytes: bytes) -> PdfExtraction:
 
 
 def _marker_cache_fingerprint() -> str:
-    """Version fingerprint mixed into the extraction cache key (ING §2.2/§2.5).
+    """Version fingerprint mixed into the extraction cache key.
 
     Including the marker package version and the IR schema version means a marker
-    upgrade changes the cache key — fixing the stale-cache bug where an upgraded
-    marker silently served output cached under the old version. Best-effort: an
+    upgrade changes the cache key, so an upgraded marker never serves output cached
+    under the old version. Best-effort: an
     unresolvable version degrades to a stable placeholder, never an exception.
     """
 

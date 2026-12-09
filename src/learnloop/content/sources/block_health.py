@@ -1,13 +1,13 @@
-"""Per-block extraction health (spec_p3_reader_integration §3.4, design B step 2).
+"""Per-block extraction health: what the Reader may show of each block.
 
-The IR carries only per-page ``PageHealth`` today. This module derives per-block
+The IR carries only per-page ``PageHealth``. This module derives per-block
 health as an additive, versioned artifact (persisted to ``source_block_health``)
 by folding the block's page-health inputs with block geometry/text-density/OCR
 heuristics. It deliberately does NOT infer equation/figure safety from a page-wide
-flag alone (§2 ledger). Rows begin ``unknown`` until analyzed (§13.1.2) and unknown
-is never treated as healthy (§16).
+flag alone. Rows begin ``unknown`` until analyzed and unknown
+is never treated as healthy.
 
-``recommended_view`` drives the reader's four §3.4 behaviors: derived /
+``recommended_view`` drives the reader's four behaviors: derived /
 crop_adjacent / crop_default / warn_link.
 """
 
@@ -19,12 +19,12 @@ from learnloop.ingest.ir import DocumentBlock, PageHealth
 
 ANALYZER_VERSION = "block-health-v1"
 
-# Decision parameters (registered in parameter_registry §E).
+# Decision parameters (registered in parameter_registry).
 EQUATION_LOW_CONFIDENCE_THRESHOLD = 0.55
 TEXT_DENSITY_ANOMALY_THRESHOLD = 0.02
 OCR_ANOMALY_THRESHOLD = 0.10
 
-# Reason flags (§3.4).
+# Reason flags.
 REASON_FLAGS = (
     "equation_low_confidence",
     "figure_missing_or_misaligned",
@@ -102,7 +102,7 @@ def analyze_block_health(
     for pflag in page_flags:
         mapped = _PAGE_FLAG_MAP.get(pflag)
         # A page-wide flag is only applied to a block whose type it can plausibly
-        # affect -- never blanket-marking every block on a flagged page (§2 ledger).
+        # affect -- never blanket-marking every block on a flagged page.
         if mapped == "table_structure_lost" and block_kind not in {"table"}:
             continue
         if mapped == "figure_missing_or_misaligned" and block_kind not in {"figure", "image", "picture"}:
@@ -135,7 +135,7 @@ def analyze_block_health(
 
 
 def recommended_view(status: str, has_geometry: bool, flags: list[str]) -> str:
-    """§3.4 four behaviors."""
+    """The reader's view of a block: one of its four behaviors, by geometry, status and flags."""
 
     if not has_geometry or "geometry_missing" in flags:
         return "warn_link"
