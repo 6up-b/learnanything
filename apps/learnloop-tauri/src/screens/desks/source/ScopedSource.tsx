@@ -323,9 +323,11 @@ export function ScopedSource({
   // ready and waiting on Today. The card is kept current by the watch every window on screen shares (one poll while
   // some book's work is under way, one read after the learner's reading or answers change a card); a failed read is
   // said, never a waiting line the last read can no longer vouch for.
-  const bookCard = render ? library?.find((card) => card.sourceId === render.sourceId) ?? null : null;
+  // Said in a source window on a desk, where the app mounts every Reader; the scoped source alone (the switched-off
+  // Reader as its tests mount it) stays as it was.
+  const bookCard = render && windowed ? library?.find((card) => card.sourceId === render.sourceId) ?? null : null;
   const bookQuestions = useMemo(() => bookQuestionsLine(bookCard, null), [bookCard]);
-  const bookCardWatch = useBookCardWatch(Boolean(render) && !offline && !windowPaused, bookQuestions?.waiting === true);
+  const bookCardWatch = useBookCardWatch(Boolean(render && windowed) && !offline && !windowPaused, bookQuestions?.waiting === true);
   const [sourceTitle, setSourceTitle] = useState<string | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
   // The book being opened, named while its text loads (usability round 2: the
