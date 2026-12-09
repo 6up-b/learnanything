@@ -98,8 +98,8 @@ PDF_LIMIT = 50 * 1024 * 1024
 IMAGE_LIMIT = 10 * 1024 * 1024
 MAX_PAGES_PER_REQUEST = 30
 # Planning heuristic for previews and request admission, input plus output
-# combined; not a provider limit and not a money cap. From the live receipts
-# (2026-10-14, docs/reviews/glm-ocr-quality.md): a book page is about
+# combined; not a provider limit and not a money cap. From live receipts
+# (docs/reviews/glm-ocr-quality.md): a book page is about
 # 2,000-2,300 input and 750-800 output tokens (Axler 2,765 and Blitzstein
 # 3,052 a page, highest 30-page window 3,336), small PDFs 1,652 and 2,104, a
 # scanned page 1,376; only a dense two-column paper went above (5,411). Over
@@ -112,8 +112,7 @@ LOCAL_RENDER_SCALE = 2.0
 # wrappers unwrapped, heading depth from the outline or the numbering, split
 # labels ("1. 11") joined, currency dollars escaped, `algorithm` regions read
 # as code only when they hold code, footnotes and equation numbers from the
-# PDF's own text layer. Its Codex review's fixes (glm-ocr-quality-codex-review.md)
-# landed before map2 left the branch, so they share it.
+# PDF's own text layer.
 MAP_VERSION = 2
 LAYOUT_MODEL = "PP-DocLayout-V3"
 RECOGNITION_MODEL = "glm-ocr-0.9B"
@@ -472,7 +471,7 @@ class GlmOcrDocumentExtractor:
                 # what has not been sent.
                 interrupt()
             # One admission and one receipt per physical request. No money cap
-            # of its own (owner policy). A shared spend envelope or metered
+            # of its own, deliberately. A shared spend envelope or metered
             # request gate in force around the call would also apply; the
             # import jobs that run GLM-OCR today install neither.
             budget = SpendBudget(SpendCaps(max_estimated_usd=None, max_total_tokens=tokens))

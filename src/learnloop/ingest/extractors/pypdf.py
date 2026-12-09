@@ -1,4 +1,4 @@
-"""Lightweight native-text PDF fallback (spec_source_ingestion_v2 §2.9).
+"""Lightweight native-text PDF fallback.
 
 ``PyPdfDocumentExtractor`` produces the same IR contract as marker: one block per
 page (native text, no OCR/layout/geometry). It satisfies the identical downstream

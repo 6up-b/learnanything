@@ -1,4 +1,4 @@
-"""Marker adapter (spec_source_ingestion_v2 §2.3/§2.8/§2.9).
+"""Marker adapter.
 
 Marker is GPL-3.0 with separately licensed model weights; it is an **optional**
 provider from day one, held behind this adapter boundary. Downstream code must
@@ -60,7 +60,7 @@ def _marker_runtime_options(config: dict[str, Any]) -> dict[str, Any]:
 
 
 class MarkerUnavailableError(RuntimeError):
-    """Raised when marker is requested but not importable (§2.9 explicit fallback)."""
+    """Raised when marker is requested but not importable (callers fall back explicitly)."""
 
 
 def marker_available() -> bool:
@@ -170,7 +170,7 @@ def chunk_output_to_ir(
     document_title: str | None = None,
     embedded_outline: list[dict[str, Any]] | None = None,
 ) -> DocumentIR:
-    """Pure marker ``ChunkOutput`` → :class:`DocumentIR` mapping (§2.3).
+    """Pure marker ``ChunkOutput`` → :class:`DocumentIR` mapping.
 
     ``embedded_outline`` (ToC-shaped entries from the PDF's bookmark tree) takes
     precedence over marker's detected table of contents for unit derivation."""
@@ -305,7 +305,7 @@ def _health_from_page_stats(
             )
         )
 
-    # Flag pages whose extraction method differs from BOTH neighbors (§2.5).
+    # Flag pages whose extraction method differs from BOTH neighbors.
     ordered = sorted(methods)
     for position, page_id in enumerate(ordered):
         method = methods[page_id]
@@ -348,11 +348,11 @@ def _page_flags(counts: dict[str, int], blocks: list[DocumentBlock], page_id: An
 
 
 class MarkerDocumentExtractor:
-    """High-fidelity local OCR/layout/math/table/figure extractor (§2.9).
+    """High-fidelity local OCR/layout/math/table/figure extractor.
 
     Import-guarded: constructing it when marker is absent is fine; ``extract``
     raises :class:`MarkerUnavailableError` so callers degrade explicitly to the
-    approved fallback (§2.9 / §14 "missing Marker degrades explicitly").
+    approved fallback (a missing Marker never degrades silently).
     """
 
     name = EXTRACTOR_NAME

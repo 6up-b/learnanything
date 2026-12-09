@@ -2,7 +2,7 @@
 
 Every extractor (marker, pypdf, HTML, YouTube captions, text files, and future
 providers) returns this IR; extractor-native types MUST NOT leak past the source
-layer (spec_source_ingestion_v2 §2.3). Markdown remains the display/export
+layer. Markdown remains the display/export
 rendering of a note, but it is no longer the canonical intermediate.
 
 This module is pure: it imports no extractor and performs no I/O. Downstream code
@@ -16,7 +16,7 @@ from collections.abc import Sequence
 
 from pydantic import BaseModel, ConfigDict, Field
 
-# Bumping this participates in every extraction_request_hash (§2.2): a schema
+# Bumping this participates in every extraction_request_hash: a schema
 # change invalidates the extraction cache and forces re-extraction.
 # ir-2: marker block.page derives from the block id (/page/N/...) — real PDFs
 # can carry bogus FlatBlockOutput.page values that broke ToC unit assignment.
@@ -24,7 +24,7 @@ IR_SCHEMA_VERSION = "ir-2"
 
 
 def block_content_hash(text: str) -> str:
-    """Per-block content hash over the block's normalized text (§2.3)."""
+    """Per-block content hash over the block's normalized text."""
 
     return "sha256:" + hashlib.sha256(text.strip().encode("utf-8")).hexdigest()
 
@@ -165,7 +165,7 @@ class DocumentIR(BaseModel):
 
 
 def compose_extraction_runs(parent: DocumentIR, repair: DocumentIR) -> DocumentIR:
-    """Deterministically compose a parent run with a targeted repair run (§2.3).
+    """Deterministically compose a parent run with a targeted repair run.
 
     A repair ExtractionRun contains only re-extracted pages. The active document
     view replaces every parent block on a repaired page with the repair's blocks
@@ -229,15 +229,15 @@ def _unit_touches_pages(unit: DocumentUnit, pages: set[int]) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# Display / export rendering (§2.3)
+# Display / export rendering
 # ---------------------------------------------------------------------------
 #
 # Markdown is the *display/export* rendering of the IR — no longer the canonical
 # intermediate. ``render_ir_markdown`` is the one deterministic function that
 # turns persisted blocks back into a human/LLM-readable markdown body, honoring
 # section-path headings, keeping equations/tables verbatim, and emitting figure
-# placeholders with their captions. It powers the M3.5 v2-lite path where legacy
-# synthesis builds its chunk context from the IR instead of a separate extraction.
+# placeholders with their captions. Legacy synthesis builds its chunk context
+# with it, from the IR instead of a separate extraction.
 
 # Block types (extractor-native, normalized) that carry verbatim structured
 # content we must not reflow; and the types we render as figure placeholders.
@@ -266,8 +266,8 @@ def is_figure_block(block: DocumentBlock) -> bool:
 
 
 def page_region(value: object) -> tuple[int, tuple[float, float, float, float]] | None:
-    """A box on one page, ``{page, bbox}`` (a learner-drawn region, Reader
-    CA1 §12.4), normalised to ``(page, (left, top, right, bottom))``; None
+    """A box on one page, ``{page, bbox}`` (a learner-drawn region),
+    normalised to ``(page, (left, top, right, bottom))``; None
     when malformed or empty."""
 
     if not isinstance(value, dict):
@@ -345,7 +345,7 @@ def _render_block(block: DocumentBlock, assets: dict[str, DocumentAsset]) -> str
     text = block.text.strip()
     if is_figure_block(block):
         return _figure_placeholder(block, assets)
-    # Equations, tables, and code keep their exact content verbatim (§2.3); plain
+    # Equations, tables, and code keep their exact content verbatim; plain
     # prose/captions render as-is. Either way the persisted block text is authoritative.
     return text
 
@@ -355,7 +355,7 @@ def render_ir_markdown(
     *,
     selected_unit_ids: Sequence[str] | None = None,
 ) -> str:
-    """Deterministic markdown rendering of a Document IR (§2.3).
+    """Deterministic markdown rendering of a Document IR.
 
     Blocks render in ``ordinal`` order under headings derived from their
     ``section_path``; equations/tables/code stay verbatim; figures become

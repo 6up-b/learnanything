@@ -1,4 +1,4 @@
-"""The source-layer hash model (spec_source_ingestion_v2 §2.2).
+"""The source-layer hash model.
 
 Four distinct hashes, each with a different job:
 
@@ -25,7 +25,7 @@ from typing import Any, Iterable, Mapping
 from learnloop.ingest.ir import DocumentBlock, DocumentIR
 
 # Block types whose text content is kept verbatim in the semantic view — math and
-# tabular content must survive normalization untouched (§2.2).
+# tabular content must survive normalization untouched.
 _VERBATIM_BLOCK_TYPES = {
     "equation",
     "equationnumber",
@@ -49,7 +49,7 @@ def _sha256(payload: str | bytes) -> str:
 
 
 def asset_hash(raw_bytes: bytes) -> str:
-    """Hash of the raw fetched bytes; the SourceRevision identity (§2.2)."""
+    """Hash of the raw fetched bytes; the SourceRevision identity."""
 
     return _sha256(raw_bytes)
 
@@ -69,11 +69,11 @@ def extraction_request_hash(
     page_selection: Iterable[int] | None = None,
     ir_schema_version: str,
 ) -> str:
-    """Idempotency/retry key for a *requested* ExtractionRun (§2.2, §2.5).
+    """Idempotency/retry key for a *requested* ExtractionRun.
 
     Computable before execution. Includes the extractor package version and model
-    artifact versions (best-effort), so a marker upgrade changes the key — fixing
-    the stale-cache bug where a marker upgrade silently served stale output.
+    artifact versions (best-effort), so a marker upgrade changes the key and
+    never silently serves output cached under the old version.
     """
 
     payload = {
@@ -95,7 +95,7 @@ def _sanitized_config(config: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def extraction_result_hash(request_hash: str, ir: DocumentIR) -> str:
-    """Completed-run content identity: request hash + produced IR (§2.2)."""
+    """Completed-run content identity: request hash + produced IR."""
 
     payload = {
         "request_hash": request_hash,
@@ -105,7 +105,7 @@ def extraction_result_hash(request_hash: str, ir: DocumentIR) -> str:
 
 
 def normalize_semantic_text(blocks: Iterable[DocumentBlock]) -> str:
-    """Deterministic normalized text view over a unit's blocks (§2.2).
+    """Deterministic normalized text view over a unit's blocks.
 
     Strip markup/styling, collapse whitespace, drop repeated page headers/footers
     and bare page numbers, keep equation/table cell content verbatim, exclude
@@ -170,6 +170,6 @@ def _strip_markup(text: str) -> str:
 
 
 def semantic_hash(blocks: Iterable[DocumentBlock]) -> str:
-    """Per-unit semantic hash over the normalized text view (§2.2)."""
+    """Per-unit semantic hash over the normalized text view."""
 
     return _sha256(normalize_semantic_text(blocks))

@@ -94,6 +94,7 @@ Scope: Python under `src/learnloop/` in packages with no work in flight. Exclude
 | Package | Files scanned | Flagged blocks | Rewritten | Deleted | Kept | Factual errors |
 |---|---|---|---|---|---|---|
 | figures | 36 (34 edited; `source_check_harness.py` and `display_format.py` left whole) | 550 | 471 | 1 | 78 | 0 |
+| ingest | 23 (13 edited) | 69 | 46 | 0 | 23 | 0 |
 
 ### figures
 
@@ -118,3 +119,15 @@ it needs"); they now name `source_check` as where it happens.
 
 Stale text outside the sweep's reach (a string, not a comment): `view.RECONSTRUCTION_REASON` is shown to the learner as
 "the book check comes in a later version", though the book check (the source check) now exists.
+
+### ingest
+
+Keeps: `# noqa` and `# pragma` directives (one, `# pragma: no cover - best effort per §2.2`, still cites a section, but
+directives are not touched); pointers to `docs/reviews/glm-ocr-quality.md` where it is the source of measured numbers
+(tokens per page, which regions the service never returns); the GPL note on Marker.
+
+Left alone because the program reads them: the class docstrings of the IR's pydantic models in `ir.py`
+(`DocumentBlock`, `DocumentUnit`, `DocumentAsset`, `PageHealth`, `ExtractionHealth`, `DocumentIR`), which still carry
+`§2.x` references.
+
+A comment that only cited a policy ("No money cap of its own (owner policy)") now says the absence is deliberate.

@@ -1,4 +1,4 @@
-"""The versioned extractor-provider boundary (spec_source_ingestion_v2 §2.9).
+"""The versioned extractor-provider boundary.
 
 ``DocumentExtractor`` is the single interface every provider implements; it returns
 the LearnLoop IR. Downstream services never import marker/pypdf classes — they hold
@@ -41,7 +41,7 @@ class DocumentExtractor(Protocol):
     name: str
 
     def version(self) -> str:
-        """Provider/package version — participates in the request hash (§2.2)."""
+        """Provider/package version — participates in the request hash."""
 
     def model_versions(self) -> dict[str, str]:
         """Best-effort model-artifact versions (may be empty)."""
@@ -58,7 +58,7 @@ def units_from_toc_entries(
     locator_scheme: str = "toc",
     drop_empty: bool = False,
 ) -> list[DocumentUnit]:
-    """Hierarchical units from ordered ToC-shaped entries (§2.3).
+    """Hierarchical units from ordered ToC-shaped entries.
 
     Each entry is ``{"title", "heading_level", "page_id"}`` — the common shape of
     marker's detected table of contents AND a PDF's embedded outline (bookmarks).
@@ -153,7 +153,7 @@ def single_unit_from_blocks(
     locator: dict | None = None,
 ) -> DocumentUnit:
     """Build one whole-document unit — the honest trivial case for non-paged
-    or ToC-less sources (§2.3)."""
+    or ToC-less sources."""
 
     pages = [block.page for block in blocks if block.page is not None]
     return DocumentUnit(
