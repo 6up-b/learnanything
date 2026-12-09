@@ -639,7 +639,7 @@ admission, per step and per writing view) is `docs/reviews/measure-later.md` ite
 | A withdrawal | `_execute`'s overlap and `_withdraw` | the check's committed solution (no inventory read); the withdrawal belongs to the accepted display, not a second display |
 | Check allocation and forecasts | `_forecast` (its own refresh) and `_answer_check` (the post-grading view), each passing one view through `_lesson_shown`'s exclusions and the selection | candidates only (retained revisions never) |
 | The close | `_close`: `shown_vault_items`, `commit_checks`, the screen's inputs, the receipt | the current item map; frozen identities already on display records keep their revisions |
-| A partial receipt and the generated-check screen | `write_partial_receipt`, `displays.screen_exposure` (each its own boundary, always), `screen_inputs` (reads its caller's view, never again) | inside a step the step's inventory refreshed; outside one (a boundary of another caller, a screen job) an item-only read of their own every time (§9.3's reader, no refusal: an unsettled file is absent, as a loader omits it), never the host's snapshot; a served probe whose item that view cannot hold fails the screen closed, recorded question or not (its solution and lineage are only in the item) |
+| A partial receipt and the generated-check screen | `write_partial_receipt` and the screen's job (`followup_run.lesson_delayed`) each read the items before their write transaction, then read the lesson's state and eligibility again inside it; `displays.screen_exposure` and `screen_inputs` read the view they are handed, never the files | inside a step the step's inventory refreshed; outside one an item-only read of their own every time (§9.3's reader, no refusal: an unsettled file is absent, as a loader omits it), never the host's snapshot, and never while holding SQLite's writer; a served probe whose item that view cannot hold fails the screen closed, recorded question or not (its solution and lineage are only in the item), and that outcome decides nothing (§9.7) |
 | A writing view | `view_lesson` → `recover`, `view` → `finish_recorded`, `_view_te2` → `serve` | the same rules when it will account something (an interrupted turn's effects, a ready question's first serve, a recorded answer's owed result); a closed lesson's view or one with nothing owed reads no item files; an admission that is not complete gives the read-only view |
 
 ### 9.5 What reconciliation gives, and what it gives up against exclusion
@@ -674,7 +674,12 @@ live prompt, while accounting was written only at first serve; an edited prompt 
 smaller fix is chosen: `probe_served` records the question it displayed, and a served probe shown again, and the feed,
 show that recorded question (a row written before this change falls back to the item, as before). The generated-check
 screen compares its candidate with the recorded question too, but it still needs the probe's item for its solution and
-lineage: a probe whose item is gone fails the screen closed. Treating a changed
+lineage: a probe whose item is gone fails the screen closed. Failing closed decides nothing: the screen records no
+verdict, no exposure and no missing check, the generated check stays unserved, and it is screened again (at serve, by every
+serving build on or after its date; a closed lesson's written question, by its job whenever the serving build queues it,
+with the close's recorded screen inputs read against the items as they are then). Restoring the item lets the next screen
+pass or refuse on the real comparison. A probe item deleted for good leaves its lesson's generated checks unserved for good
+(ledger UX-127; measure-later item 11). Treating a changed
 question as a new accounted display would add a display record and reveal rows at every view that found a change, the
 backfill-shaped mechanism §9 avoids. Grading still reads the item as the answer finds it, as on main.
 

@@ -516,3 +516,48 @@ ratchets, SQLite file copies, identity pins, architecture and test layout: 469 p
 `shutil` copy in the new tests, both removed; then those files again: 39 passed); 12 round mutations (backend) and 1 frontend
 mutation, and the earlier mutations re-run where the tests changed. `ruff` clean, `lint-imports` 56 kept, `npm run typecheck` clean, vitest over the 19
 lesson and copy files: 558 passed. Not run: the landing gate, the full vitest suite, `cargo check`, a real window.
+
+## Second review and fix round (2026-12-08: "land after two fixes"), commit `872a16057a`
+
+The verification review confirmed the five implementation findings fixed and found no grading-pin or selection defect.
+Two consequences of the first fix round, and four small notes, were fixed. Each test was seen failing by a mutation
+that puts the old behaviour back (one at a time, files restored and the diff hash checked).
+
+| # | Finding | Fix | Test (seen failing) |
+|---|---|---|---|
+| 1 | Failing closed on a served probe's missing item recorded terminal `exposed` at serve or `missing` at close, for every generated candidate of that lesson, and restoring the item did not revive them | An unrecoverable screen decides nothing: no screen row (the rows are one per turn and append-only, so an unrecoverable row would block a later passing one at the same turn), no exposure, no missing check. At serve the check stays unserved and every serving build on or after its date queues its screen again. At the close, or when its job screens a closed lesson's written question, the question stays written and undecided; the serving build re-queues its job (`lesson_delayed_serve._undecided_closed_due`, lessons opened at the open-lessons tag) and the job screens a written question even after its date, reading the close's recorded screen inputs against the items as they are then (an id the close could not read counts as unrecoverable only while it still cannot be read) | `tests/test_teacher_te8a_serve_screen.py::test_a_served_probe_whose_item_cannot_be_read_back_leaves_the_check_unserved_and_screened_again[False, True]` (deletion: nothing recorded; restoration: passes), `test_a_check_the_probes_solution_gives_away_is_still_refused_once_the_probes_item_is_back`, `test_a_closed_lessons_check_its_close_could_not_compare_is_screened_again_at_serve[on its date, three days after]`: yes, the terminal outcome put back fails all; the close's frozen unrecoverable list kept, the serving build not re-queuing, and the past-date refusal kept each fail the close test |
+| 2 | Standalone boundary reads held SQLite's writer while parsing every item file (a desktop partial receipt in Today's first plan request; the generated-check screen in its worker) | `write_partial_receipt` checks whether a receipt is owed without a write transaction, reads the items, then re-reads everything that decides the receipt inside its transaction; the screen job reads the items before its transaction and hands them to `screen_exposure`, which no longer reads files; the closed lesson's job also reads before its screen's transaction | `tests/test_lesson_steps_ls5.py::test_ls5_7_standalone_boundary_reads_happen_outside_the_write_transaction` (every item read records whether the repository is inside `atomic()`): yes, with either read moved back inside |
+| note | The admission bound's description; no test of expiry between retry entries | The docstring states the bound exactly (checked before each pause and each re-read; the first scan always completes and a read is never interrupted, so the effort can exceed the bound by one scan and one file read) | `test_ls5_7_the_admission_bound_is_checked_between_retry_entries`: yes, without the per-entry check |
+| note | The mode test could pass under a restrictive umask | It sets umask `022` itself | `test_ls5_7_an_item_written_whole_keeps_its_files_mode`: yes, without the chmod |
+| note | The behavioural boundary test did not observe the views given to `reserved_book` and `cold_reference` | It does now (the returned view's redisplay screen, which shows committed text and accounts nothing, is excepted); and a reserved question published while the grader waits must suppress the feedback quoting it | `test_ls5_1_a_reserved_question_published_while_the_grader_waits_suppresses_the_feedback_quoting_it`: yes, with the feedback screened on the graded view |
+
+**What this can still cost in cold checks, and when.** Only generated delayed checks of a lesson that served a quick
+question, and only while that question's item file cannot be read:
+
+- Temporarily (an outside editor's save, a sync client mid-copy): the check waits for the next serving build on or after
+  its date, or its next queued job; nothing is lost.
+- Deleted for good: every generated cold check of that lesson stays unserved for good, and each serving build re-queues
+  their screen jobs (an item-only read each). Vault-item checks of the same lesson are unaffected (they are never screened
+  this way), as are lessons that served no quick question. Ledgered as UX-127; how often it happens is measure-later item
+  11. Below the open-lessons tag nothing changed (a written question whose job runs after its date is still missing).
+
+**What used the memory.** Measured one file at a time in a single process, largest resident set: the LS5 file 169 MB,
+the serve-screen file 156 MB, `test_lesson_steps_ls4_faults.py` 896 MB, `test_identity_pins.py` 813 MB,
+`test_lesson_steps_ls2_census.py` 1,238 MB and `test_architecture.py` 1,570 MB. The last two build whole-source
+import or call graphs (both existed before this stage). When `-n 2` placed them in one run, each worker could reach
+about 2.5 GB. In this round the census and the architecture test each ran alone, and the LS5 tests stay small (their
+static check parses only the teacher modules).
+
+**Counts.** In a 5 GB scope, `-n 2`, one run at a time:
+- the LS5 file and the 22 delayed-check files (te6, te8a, sealed census, rebuild, partial-receipt migration): 191 passed;
+- the other teacher and lesson files in three runs: 391, 306 and 29 passed, the census included in the last;
+- `test_architecture.py` alone: 18 passed;
+- the structural and adjacent set (identity pins, structure ratchets, test layout, SQLite copies, public-tip guards,
+  state sync, vault writer, YAML, deliverable scope, desktop RPC contract, mobile allowlist, follow-up journey and e2e,
+  probe dialogue, item authoring, teach-back): 993 passed;
+- the LS5 and serve-screen files with `--durable-sqlite` and with `--fresh-connections`: 65 and 65.
+
+A first run failed once: `test_teacher_carried_questions.py::test_the_router_reaches_no_carried_question_through_any_import`
+caught a scheduling module importing the teacher package. The check now lives in `scheduling.lesson_delayed_serve`,
+and that file passes. Nine mutations were run this round. `ruff` is clean and `lint-imports` keeps 56 contracts. No
+frontend change this round. Not run: the landing gate, the full vitest suite, `cargo check`.
