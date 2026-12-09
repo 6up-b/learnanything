@@ -1,4 +1,4 @@
-"""Coverage: facets with few admissible items become Phase 5a generation targets.
+"""Coverage: facets with few admissible items become problem-family generation targets.
 
 A facet is covered by the items that declare it (canonical ids) and pass the
 scheduler's admission rules right now. Facets below

@@ -1,6 +1,6 @@
 """Facet dossiers: one grounded, LLM-written retrieval text per facet.
 
-A dossier has four fields (Slice 2 §5.9): **scope** (covers and excludes),
+A dossier has four fields: **scope** (covers and excludes),
 **moves** (reasoning steps), **errors** (typical mistakes) and **contrast**
 (how the facet differs from its nearest neighbours; contrastive descriptions
 beat generic ones, FuDD 2311.07593).
@@ -66,7 +66,7 @@ from learnloop.vault.paths import VaultPaths
 
 DOSSIER_PROMPT_VERSION = "facet_dossier.v1"
 # The dossier writer's output budget is its route's under the shared policy
-# (PaidRoute.output_tokens; the 1,800-token cap is retired, owner 2026-10-12).
+# (PaidRoute.output_tokens), not a fixed cap.
 MAX_SPANS = 6
 SPAN_CHARS = 1200
 MAX_ITEMS = 8
@@ -256,7 +256,7 @@ def build_plans(vault: LoadedVault, repository: Repository, *,
             "source_spans": _spans(repository, reader, facet),
             "items": [
                 {"ref": f"i{index}", "practice_mode": item.practice_mode,
-                 # The question as presented, the instruction whole (method-explicit-3 F4/F5).
+                 # The question as presented, the instruction whole.
                  "prompt": fit_presented_prompt(item.prompt, item.required_method, ITEM_CHARS, _clip)}
                 for index, item in enumerate(items, start=1)
             ],

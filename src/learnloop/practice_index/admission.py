@@ -76,14 +76,14 @@ class PracticeAdmission:
     staged_owned: frozenset[str]
     cold_reserved: frozenset[str]
     revealed_recently: frozenset[str]
-    #: Items made from held-out material (exam protection, Codex review F1).
+    #: Items made from held-out material (exam protection).
     held_out: frozenset[str] = frozenset()
 
     @classmethod
     def load(cls, vault: LoadedVault, repository: Repository, *,
              clock: Clock | None = None) -> PracticeAdmission:
         # The one place serving reads these sets (``scheduling.serving_exclusions``),
-        # shared with Today's queue and learner-field F2's quick check.
+        # shared with Today's queue and the diagnosis quick check (``diagnosis.quick_check``).
         exclusions = out_of_timing_serving_exclusions(
             vault, repository, cold_followup_kinds=COLD_FOLLOWUP_TASK_KINDS,
             reveal_window=COLD_RETRIEVAL_DELAY, clock=clock or SystemClock(),

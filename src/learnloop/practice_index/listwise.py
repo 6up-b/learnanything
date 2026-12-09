@@ -1,4 +1,4 @@
-"""One listwise LLM judge for every live rerank (Phase 5b; shared with Slice 2 T6).
+"""One listwise LLM judge for every live rerank.
 
 A live rerank sends one prompt listing a pool of candidates (``c1``.., ``p1``..),
 and the model judges every candidate and picks the best few. The pieces are the
@@ -58,7 +58,7 @@ class ListwiseTask:
     right_kind: str
     id_prefix: str
     prompt_version: str
-    #: None (the default since 2026-10-12): the route's output budget under the
+    #: None (the default): the route's output budget under the
     #: shared policy (``PaidRoute.output_tokens``); an int pins a budget.
     output_tokens: int | None
     result_model: type[BaseModel]
@@ -69,9 +69,9 @@ class ListwiseTask:
     price_setting: str
     #: Inserted before "route" in the skip message ("rerank " gives "metered rerank route").
     route_label: str = ""
-    #: A pick whose own verdict is one of these is not kept (T6: ``unrelated``).
+    #: A pick whose own verdict is one of these is not kept (the tutor's spans: ``unrelated``).
     drop_pick_verdicts: frozenset[str] = frozenset()
-    #: Further judgment fields recorded in each ledger row's rationale (RW5b:
+    #: Further judgment fields recorded in each ledger row's rationale (for example
     #: the organizer's ``explorable``), so every verdict the call returns is
     #: in ``judgment_ledger``. Empty: the rationale is ``text`` and ``pick_rank``.
     ledger_fields: tuple[str, ...] = ()

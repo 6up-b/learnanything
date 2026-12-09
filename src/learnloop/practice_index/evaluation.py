@@ -1,6 +1,6 @@
 """The retrieval evaluation: two-level dossier search vs direct item search.
 
-Slice 2 §5.9's bar: two-level search through dossiers must beat direct item
+The bar: two-level search through dossiers must beat direct item
 search (BM25 plus item-outline or item-text embeddings) on held-out queries to
 stay in ``find_practice``'s path; otherwise the direct path is used.
 
@@ -92,8 +92,7 @@ QUERY_PROMPT_VERSION = "practice_eval_query.v1"
 LOGGED_PROMPT_VERSION = "practice_eval_logged.v1"
 LABEL_PROMPT_VERSIONS = ("practice_relevance_label.v1.pass1", "practice_relevance_label.v1.pass2")
 # The query writer's and the judge's output budgets are their routes' under
-# the shared policy (PaidRoute.output_tokens; the 1,200- and 3,000-token caps
-# are retired, owner 2026-10-12).
+# the shared policy (PaidRoute.output_tokens), not fixed caps.
 QUERY_BATCH = 8
 TOP_K = 10
 MIN_SCORED_QUERIES = 10
@@ -273,7 +272,7 @@ def _candidate(vault: LoadedVault, item_id: str) -> dict[str, Any]:
     learning_object = vault.learning_objects.get(item.learning_object_id)
     return {"practice_mode": item.practice_mode,
             "learning_object": learning_object.title if learning_object else item.learning_object_id,
-            # The question as presented, the instruction whole (method-explicit-3 F4/F5).
+            # The question as presented, the instruction whole.
             "prompt": fit_presented_prompt(item.prompt, item.required_method, LABEL_PROMPT_CHARS, _clip)}
 
 
