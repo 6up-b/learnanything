@@ -51,7 +51,7 @@ The Reader workbench's desks: the shell, the window lifecycle contract, the shel
 
 | Module | Status | Purpose | Imports | Imported by |
 |---|---|---|---:|---:|
-| [[Reference/Desktop/TypeScript/screens/desks/DeskShell|DeskShell.tsx]] | `ACTIVE` | Implements the `DeskShell` routed desktop screen and coordinates its learner-facing workflow state. | 84 | 4 |
+| [[Reference/Desktop/TypeScript/screens/desks/DeskShell|DeskShell.tsx]] | `ACTIVE` | Implements the `DeskShell` routed desktop screen and coordinates its learner-facing workflow state. | 85 | 4 |
 | [[Reference/Desktop/TypeScript/screens/desks/Shelf|Shelf.tsx]] | `ACTIVE` | Implements the `Shelf` routed desktop screen and coordinates its learner-facing workflow state. | 1 | 1 |
 | [[Reference/Desktop/TypeScript/screens/desks/StackedSpines|StackedSpines.tsx]] | `ACTIVE` | Implements the `StackedSpines` routed desktop screen and coordinates its learner-facing workflow state. | 0 | 2 |
 | [[Reference/Desktop/TypeScript/screens/desks/deskEventBus|deskEventBus.ts]] | `ACTIVE` | Provides `ElasticHighlightPayload`, `ElasticClearPayload`, `FlowSymbolLookupPayload`, `FlowPinChangePayload` and related exports within the desktop's TypeScript/screens/desks ownership area. | 0 | 4 |

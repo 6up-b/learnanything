@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/queueEvents.ts](../../../../../apps/learnloop-tauri/src/queueEvents.ts) |
-| Source lines | 19 |
+| Source lines | 35 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/_area|TypeScript]] |
 | Refactor status | `ACTIVE` |
@@ -56,21 +56,26 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - `export function notifyQueueChanged(): void` — function, line 11
 - `export function subscribeQueueChanged(listener: ()` — function, line 16
+- `export function notifyBookCardsStale(): void` — function, line 28
+- `export function subscribeBookCardsStale(listener: ()` — function, line 32
 
 ## Internal implementation anchors
 
 - `const QUEUE_CHANGED_EVENT = "learnloop:queue-changed"` — const, line 4
+- `const BOOK_CARDS_STALE_EVENT = "learnloop:book-cards-stale"` — const, line 21
 
 ## Who imports or calls it
 
 > [!note] Static-evidence boundary
 > “Calls” here means an import/module edge plus a source reference to the imported name. React render callbacks, props, Tauri string dispatch, macro expansion, browser/Cargo entry points, and data-driven routing can add runtime consumers that static text cannot prove.
 
+- [[Reference/Desktop/TypeScript/api/client|src/api/client.ts]] — import-or-re-export: `notifyBookCardsStale`; references `notifyBookCardsStale`
 - [[Reference/Desktop/TypeScript/app/App|src/app/App.tsx]] — import-or-re-export: `notifyQueueChanged`, `subscribeQueueChanged`; references `notifyQueueChanged`, `subscribeQueueChanged`
 - [[Reference/Desktop/TypeScript/app/useQueueRevisionPoll|src/app/useQueueRevisionPoll.ts]] — import-or-re-export: `notifyQueueChanged`; references `notifyQueueChanged`
 - [[Reference/Desktop/TypeScript/components/AskOverlay|src/components/AskOverlay.tsx]] — import-or-re-export: `notifyQueueChanged`; references `notifyQueueChanged`
 - [[Reference/Desktop/TypeScript/components/QuestionQueue|src/components/QuestionQueue.tsx]] — import-or-re-export: `notifyQueueChanged`, `subscribeQueueChanged`; references `notifyQueueChanged`, `subscribeQueueChanged`
 - [[Reference/Desktop/TypeScript/screens/ProposalsScreen|src/screens/ProposalsScreen.tsx]] — import-or-re-export: `notifyQueueChanged`; references `notifyQueueChanged`
+- [[Reference/Desktop/TypeScript/screens/reader/bookCardWatch|src/screens/reader/bookCardWatch.ts]] — import-or-re-export: `subscribeBookCardsStale`; references `subscribeBookCardsStale`
 - [[Reference/Desktop/TypeScript/screens/today/TodayPlace|src/screens/today/TodayPlace.tsx]] — import-or-re-export: `subscribeQueueChanged`; references `subscribeQueueChanged`
 
 ## Dependencies

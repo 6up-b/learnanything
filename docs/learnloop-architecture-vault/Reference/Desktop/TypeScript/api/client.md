@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/api/client.ts](../../../../../../apps/learnloop-tauri/src/api/client.ts) |
-| Source lines | 2104 |
+| Source lines | 2122 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/api/_area|TypeScript/api]] |
 | Refactor status | `ACTIVE` |
@@ -54,30 +54,32 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const api =` — const, line 588
+- `export const api =` — const, line 606
 
 ## Internal implementation anchors
 
-- `function readRpcDebugFlag(): boolean` — function, line 421
-- `const RPC_DEBUG = import.meta.env.DEV && readRpcDebugFlag()` — const, line 428
-- `const rpcCounts = new Map<string, number>()` — const, line 429
-- `async function call<T>(command: string, args: Record<string, unknown> =` — function, line 434
-- `async function send<T>(command: string, args: Record<string, unknown>): Promise<T>` — function, line 444
-- `const count = (rpcCounts.get(command) ?? 0) + 1` — const, line 446
-- `let result: T` — let, line 450
-- `const normalized = normalizeError(error)` — const, line 454
-- `function normalizeError(error: unknown): CommandError` — function, line 466
-- `const commandError = error as CommandError` — const, line 468
-- `const validationErrors = (commandError.details as` — const, line 469
-- `const ATTEMPT_TAGS: readonly QueryTag[] = [TAG.queue, TAG.graph, TAG.goals, TAG.review, TAG.maintenance, TAG.errors]` — const, line 508
-- `const INGEST_TAGS: readonly QueryTag[] = [TAG.sources, TAG.library, TAG.maintenance]` — const, line 510
-- `const REVISION_TAGS: readonly QueryTag[] = [TAG.sources, TAG.graph, TAG.proposals, TAG.registry, TAG.maintenance]` — const, line 512
-- `function settled<T>(promise: Promise<T>, onSettled: ()` — function, line 521
-- `function mutating<T>(tags: readonly QueryTag[], promise: Promise<T>): Promise<T>` — function, line 534
-- `function mutatingAll<T>(promise: Promise<T>): Promise<T>` — function, line 539
-- `function mutatingReader<T>(promise: Promise<T>, extraTags: readonly QueryTag[] = []): Promise<T>` — function, line 544
-- `function afterProposalMutation( promise: Promise<ProposalsSnapshot>, extraTags: readonly QueryTag[] = [] ): Promise<ProposalsSnapshot>` — function, line 552
-- `function afterSettingsMutation(promise: Promise<SettingsDto>): Promise<SettingsDto>` — function, line 574
+- `function readRpcDebugFlag(): boolean` — function, line 422
+- `const RPC_DEBUG = import.meta.env.DEV && readRpcDebugFlag()` — const, line 429
+- `const rpcCounts = new Map<string, number>()` — const, line 430
+- `async function call<T>(command: string, args: Record<string, unknown> =` — function, line 435
+- `async function send<T>(command: string, args: Record<string, unknown>): Promise<T>` — function, line 445
+- `const count = (rpcCounts.get(command) ?? 0) + 1` — const, line 447
+- `let result: T` — let, line 451
+- `const normalized = normalizeError(error)` — const, line 455
+- `function normalizeError(error: unknown): CommandError` — function, line 467
+- `const commandError = error as CommandError` — const, line 469
+- `const validationErrors = (commandError.details as` — const, line 470
+- `const ATTEMPT_TAGS: readonly QueryTag[] = [TAG.queue, TAG.graph, TAG.goals, TAG.review, TAG.maintenance, TAG.errors]` — const, line 509
+- `const INGEST_TAGS: readonly QueryTag[] = [TAG.sources, TAG.library, TAG.maintenance]` — const, line 511
+- `const REVISION_TAGS: readonly QueryTag[] = [TAG.sources, TAG.graph, TAG.proposals, TAG.registry, TAG.maintenance]` — const, line 513
+- `function afterReadingReport<T extends` — function, line 524
+- `function afterAnswer<T>(promise: Promise<T>): Promise<T>` — function, line 532
+- `function settled<T>(promise: Promise<T>, onSettled: ()` — function, line 539
+- `function mutating<T>(tags: readonly QueryTag[], promise: Promise<T>): Promise<T>` — function, line 552
+- `function mutatingAll<T>(promise: Promise<T>): Promise<T>` — function, line 557
+- `function mutatingReader<T>(promise: Promise<T>, extraTags: readonly QueryTag[] = []): Promise<T>` — function, line 562
+- `function afterProposalMutation( promise: Promise<ProposalsSnapshot>, extraTags: readonly QueryTag[] = [] ): Promise<ProposalsSnapshot>` — function, line 570
+- `function afterSettingsMutation(promise: Promise<SettingsDto>): Promise<SettingsDto>` — function, line 592
 
 ## Who imports or calls it
 
@@ -199,6 +201,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/reader/TutorOffers|src/screens/reader/TutorOffers.tsx]] — import-or-re-export: `api`; references `api`
 - [[Reference/Desktop/TypeScript/screens/reader/WrapUpOffer|src/screens/reader/WrapUpOffer.tsx]] — import-or-re-export: `api`; references `api`
 - [[Reference/Desktop/TypeScript/screens/reader/activity|src/screens/reader/activity.ts]] — import-or-re-export: `api`; references `api`
+- [[Reference/Desktop/TypeScript/screens/reader/bookCardWatch|src/screens/reader/bookCardWatch.ts]] — import-or-re-export: `api`; references `api`
 - [[Reference/Desktop/TypeScript/screens/reader/correspondentsRead|src/screens/reader/correspondentsRead.ts]] — import-or-re-export: `api`; references `api`
 - [[Reference/Desktop/TypeScript/screens/reader/figures/useFigures|src/screens/reader/figures/useFigures.ts]] — import-or-re-export: `api`; references `api`
 - [[Reference/Desktop/TypeScript/screens/reader/guidePlan|src/screens/reader/guidePlan.ts]] — import-or-re-export: `api`; references `api`
@@ -242,6 +245,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/app/aiOk|src/app/aiOk.ts]] — import-or-re-export; imports `isWaitingForOk`, `waitForAiOk`
 - [[Reference/Desktop/TypeScript/app/planFallback|src/app/planFallback.ts]] — import-or-re-export; imports `noteFallbackOffer`
 - [[Reference/Desktop/TypeScript/app/sessionMoved|src/app/sessionMoved.ts]] — import-or-re-export; imports `noteSessionMovedError`
+- [[Reference/Desktop/TypeScript/queueEvents|src/queueEvents.ts]] — import-or-re-export; imports `notifyBookCardsStale`
 
 ### Assets, platform, and third-party dependencies
 
@@ -257,6 +261,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 ## Tests that define behavior
 
 - [apps/learnloop-tauri/src/screens/reader/guidePlan.test.tsx](../../../../../../apps/learnloop-tauri/src/screens/reader/guidePlan.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [apps/learnloop-tauri/src/screens/desks/windows/SourceWindow.bookQuestions.test.tsx](../../../../../../apps/learnloop-tauri/src/screens/desks/windows/SourceWindow.bookQuestions.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/desks/source/ScopedSource.guide.test.tsx](../../../../../../apps/learnloop-tauri/src/screens/desks/source/ScopedSource.guide.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/desks/DeskShell.menu.test.tsx](../../../../../../apps/learnloop-tauri/src/screens/desks/DeskShell.menu.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/components/CausalAttribution.test.tsx](../../../../../../apps/learnloop-tauri/src/components/CausalAttribution.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).

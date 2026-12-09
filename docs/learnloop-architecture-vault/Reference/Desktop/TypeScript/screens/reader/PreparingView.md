@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/PreparingView.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/PreparingView.tsx) |
-| Source lines | 178 |
+| Source lines | 176 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,29 +54,28 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const READINESS_POLL_MS = 3000` — const, line 20
-- `export function PreparingView(` — function, line 28
+- `export function PreparingView(` — function, line 26
 
 ## Internal implementation anchors
 
-- `const NO_SPANS = new Set<string>()` — const, line 21
-- `const BOOK_ACTIONS: ReadonlySet<SourceActionKind> = new Set<SourceActionKind>([ "retry", "text_recognition", "allow_upload", "build_now", "restore_reading", "mark_exam_material" ])` — const, line 24
-- `const readyRef = useRef(onReady)` — const, line 45
-- `const scrollRef = useRef<HTMLDivElement | null>(null)` — const, line 47
-- `let alive = true` — let, line 50
-- `const paused = useWindowPaused()` — const, line 68
-- `let alive = true` — let, line 71
-- `const check = ()` — const, line 72
-- `const next = library.sources.find((entry)` — const, line 77
-- `const timer = window.setInterval(check, READINESS_POLL_MS)` — const, line 84
-- `const noun = current.kindNoun ?? card.kindNoun ?? "book"` — const, line 91
-- `const line = current.statusLine?.text ?? `Getting this $` — const, line 92
-- `const working = !current.statusLine || current.statusLine.tone === "working"` — const, line 95
-- `const statusLine = current.statusLine` — const, line 96
-- `const runAction = (kind: SourceActionKind)` — const, line 97
-- `const ask = (result: SourceActionResultDto): Promise<unknown> | undefined` — const, line 103
-- `const confirmation = result.needsConfirmation ? result.confirmation : undefined` — const, line 104
-- `const binding = confirmation.proposalHash ?` — const, line 106
+- `const NO_SPANS = new Set<string>()` — const, line 19
+- `const BOOK_ACTIONS: ReadonlySet<SourceActionKind> = new Set<SourceActionKind>([ "retry", "text_recognition", "allow_upload", "build_now", "restore_reading", "mark_exam_material" ])` — const, line 22
+- `const readyRef = useRef(onReady)` — const, line 43
+- `const scrollRef = useRef<HTMLDivElement | null>(null)` — const, line 45
+- `let alive = true` — let, line 48
+- `const paused = useWindowPaused()` — const, line 66
+- `let alive = true` — let, line 69
+- `const check = ()` — const, line 70
+- `const next = library.sources.find((entry)` — const, line 75
+- `const timer = window.setInterval(check, READINESS_POLL_MS)` — const, line 82
+- `const noun = current.kindNoun ?? card.kindNoun ?? "book"` — const, line 89
+- `const line = current.statusLine?.text ?? `Getting this $` — const, line 90
+- `const working = !current.statusLine || current.statusLine.tone === "working"` — const, line 93
+- `const statusLine = current.statusLine` — const, line 94
+- `const runAction = (kind: SourceActionKind)` — const, line 95
+- `const ask = (result: SourceActionResultDto): Promise<unknown> | undefined` — const, line 101
+- `const confirmation = result.needsConfirmation ? result.confirmation : undefined` — const, line 102
+- `const binding = confirmation.proposalHash ?` — const, line 104
 
 ## Who imports or calls it
 
@@ -84,7 +83,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 > “Calls” here means an import/module edge plus a source reference to the imported name. React render callbacks, props, Tauri string dispatch, macro expansion, browser/Cargo entry points, and data-driven routing can add runtime consumers that static text cannot prove.
 
 - [[Reference/Desktop/TypeScript/screens/desks/DeskShell|src/screens/desks/DeskShell.tsx]] — dynamic import: dynamic import; no named call claim
-- [[Reference/Desktop/TypeScript/screens/desks/source/ScopedSource|src/screens/desks/source/ScopedSource.tsx]] — import-or-re-export: `PreparingView`, `READINESS_POLL_MS`; references `PreparingView`, `READINESS_POLL_MS`
+- [[Reference/Desktop/TypeScript/screens/desks/source/ScopedSource|src/screens/desks/source/ScopedSource.tsx]] — import-or-re-export: `PreparingView`; references `PreparingView`
 
 ## Dependencies
 
@@ -97,6 +96,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`
 - [[Reference/Desktop/TypeScript/errors|src/errors.ts]] — import-or-re-export; imports `errorMessage`
 - [[Reference/Desktop/TypeScript/screens/desks/lifecycle|src/screens/desks/lifecycle.tsx]] — import-or-re-export; imports `useWindowPaused`
+- [[Reference/Desktop/TypeScript/screens/reader/bookCardWatch|src/screens/reader/bookCardWatch.ts]] — import-or-re-export; imports `READINESS_POLL_MS`
 - [[Reference/Desktop/TypeScript/screens/reader/readingPosition|src/screens/reader/readingPosition.ts]] — import-or-re-export; imports `ReadingPosition`, `readingPositionIn`
 
 ### Assets, platform, and third-party dependencies
@@ -114,7 +114,6 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 ## Tests that define behavior
 
 - [apps/learnloop-tauri/src/screens/reader/PreparingView.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/PreparingView.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
-- [apps/learnloop-tauri/src/screens/desks/windows/SourceWindow.bookQuestions.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/desks/windows/SourceWindow.bookQuestions.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/copy/denyList.test.tsx](../../../../../../../apps/learnloop-tauri/src/copy/denyList.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [tests/test_sidecar_reader.py](../../../../../../../tests/test_sidecar_reader.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.
 - [tests/test_sidecar_reader_pdf_view.py](../../../../../../../tests/test_sidecar_reader_pdf_view.py) — related cross-boundary behavior contract; it does **not** directly execute this source module.

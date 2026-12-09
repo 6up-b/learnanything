@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/companion/DiffProposal.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/companion/DiffProposal.tsx) |
-| Source lines | 61 |
+| Source lines | 66 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/companion/_area|TypeScript/screens/desks/companion]] |
 | Refactor status | `ACTIVE` |
@@ -55,8 +55,8 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ## Public API
 
 - `export interface ProposedDiff` — interface, line 10
-- `export const DIFF_COPY =` — const, line 22
-- `export function DiffProposal(` — function, line 32
+- `export const DIFF_COPY =` — const, line 24
+- `export function DiffProposal(` — function, line 36
 
 ## Internal implementation anchors
 
@@ -89,6 +89,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 ## Tests that define behavior
 
+- [apps/learnloop-tauri/src/screens/desks/companion/answerPreview.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/companion/answerPreview.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/desks/companion/Companion.test.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/companion/Companion.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 
 ## Modification guidance

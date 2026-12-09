@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/useIntentBox.ts](../../../../../../../apps/learnloop-tauri/src/screens/reader/useIntentBox.ts) |
-| Source lines | 526 |
+| Source lines | 553 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -62,7 +62,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export const FALLBACK_ASK: ReaderIntentActionDto =` — const, line 65
 - `export interface UseIntentBoxArgs` — interface, line 76
 - `export function useIntentBox(args: UseIntentBoxArgs)` — function, line 97
-- `export type IntentBoxController = ReturnType<typeof useIntentBox>` — type, line 526
+- `export type IntentBoxController = ReturnType<typeof useIntentBox>` — type, line 553
 
 ## Internal implementation anchors
 
@@ -147,26 +147,28 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const mine = firsts.findIndex((button)` — const, line 380
 - `const target = event.target` — const, line 391
 - `const onReading = !(target instanceof Element) || target === document.body || (hostRef.current?.contains(target) ?? false)` — const, line 392
-- `const host = hostRef.current` — const, line 457
-- `const box = boxRef.current` — const, line 458
-- `const viewTop = host.scrollTop + EDGE` — const, line 460
-- `const viewBottom = host.scrollTop + host.clientHeight - EDGE` — const, line 461
-- `const room = viewBottom - viewTop` — const, line 462
-- `const natural = position.maxHeight ? Math.max(box.scrollHeight, box.offsetHeight) : box.offsetHeight` — const, line 464
-- `const height = Math.min(natural, room)` — const, line 465
-- `const sel = position.selection` — const, line 467
-- `const below = sel ? sel.bottom + GAP : position.top` — const, line 468
-- `const overSel = sel ? sel.top - GAP - height : position.top` — const, line 469
-- `let top: number` — let, line 470
-- `let above = false` — let, line 471
-- `const maxHeight = natural >= room ? room : null` — const, line 477
-- `const boxShown = open && position !== null` — const, line 485
-- `const box = boxRef.current` — const, line 487
-- `const onWheel = (event: WheelEvent)` — const, line 489
-- `const rows = event.target instanceof Element ? event.target.closest<HTMLElement>(".ll-intent-menu-rows") : null` — const, line 490
-- `const down = event.deltaY > 0` — const, line 492
-- `const canMove = down ? rows.scrollTop + rows.clientHeight < rows.scrollHeight - 1 : rows.scrollTop > 0` — const, line 493
-- `const onDown = (event: MouseEvent)` — const, line 505
+- `const neededRef = useRef<` — const, line 458
+- `const host = hostRef.current` — const, line 461
+- `const box = boxRef.current` — const, line 462
+- `const viewTop = host.scrollTop + EDGE` — const, line 464
+- `const viewBottom = host.scrollTop + host.clientHeight - EDGE` — const, line 465
+- `const room = viewBottom - viewTop` — const, line 466
+- `const held = position.maxHeight ?? null` — const, line 468
+- `const rows = box.querySelector<HTMLElement>(".ll-intent-menu-rows")` — const, line 471
+- `const sel = position.selection` — const, line 476
+- `const selInView = sel !== null && sel !== undefined && sel.bottom + GAP >= viewTop && sel.top - GAP <= viewBottom` — const, line 477
+- `let top: number` — let, line 478
+- `let above = false` — let, line 479
+- `let maxHeight: number | null = null` — let, line 480
+- `const spaceBelow = viewBottom - (sel.bottom + GAP)` — const, line 482
+- `const spaceAbove = sel.top - GAP - viewTop` — const, line 483
+- `const boxShown = open && position !== null` — const, line 512
+- `const box = boxRef.current` — const, line 514
+- `const onWheel = (event: WheelEvent)` — const, line 516
+- `const rows = event.target instanceof Element ? event.target.closest<HTMLElement>(".ll-intent-menu-rows") : null` — const, line 517
+- `const down = event.deltaY > 0` — const, line 519
+- `const canMove = down ? rows.scrollTop + rows.clientHeight < rows.scrollHeight - 1 : rows.scrollTop > 0` — const, line 520
+- `const onDown = (event: MouseEvent)` — const, line 532
 
 ## Who imports or calls it
 
