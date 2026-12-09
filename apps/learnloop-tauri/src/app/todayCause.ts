@@ -497,6 +497,26 @@ export function todayCause(input: {
 }
 
 /**
+ * What the Reader says about the open book's questions, from the same card and the same words as Today: while the book
+ * is being got ready for questions or its questions are being written, Today's waiting line and what to do meanwhile;
+ * once some of them can be asked, that they are ready and where they are; otherwise nothing. Today's list is not read
+ * here, so the line never says which are up today, only that they wait on Today.
+ */
+export function bookQuestionsLine(card: SourceLibraryCard | null | undefined, ai: AiConnectionDto | null): { line: string; after: string; waiting: boolean } | null {
+  if (!card || card.readerEnabled === false) return null;
+  const cause = todayCause({ cards: [card], ai, listItems: 0 });
+  const wait = cause ? causeWait(cause) : null;
+  if (wait) return { line: wait.line, after: wait.after, waiting: true };
+  const questions = questionsOf(card);
+  const count = questions ? askableWritten(questions) : 0;
+  if (count === 0) return null;
+  const title = readableTitle(card.title);
+  return count === 1
+    ? { line: `1 question on “${title}” is ready.`, after: "It's on Today.", waiting: false }
+    : { line: `${count} questions on “${title}” are ready.`, after: "They're on Today.", waiting: false };
+}
+
+/**
  * The question Today's Begin would open now: the first of a book's questions from reading that can be asked now, in
  * today's list order, as its row on the list; null when Today offers none. Feedback's Next goes on to it when the day's
  * plan has nothing next, so Next and Begin never disagree. `answered`: the question just answered, never offered again

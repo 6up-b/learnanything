@@ -36,7 +36,7 @@ import type { AuthoredQuestionStatus } from "../../reader/authoredQuestion";
 import { readGuidePlan } from "../../reader/guidePlan";
 import { cachedSourceRead } from "../../reader/readerCache";
 import { useCheckBookReads } from "../checks/holdContext";
-import { PreparingView } from "../../reader/PreparingView";
+import { PreparingView, READINESS_POLL_MS } from "../../reader/PreparingView";
 import type { ReadingPosition } from "../../reader/readingPosition";
 import { useBareAltClear } from "../../reader/bareAlt";
 import { WindowScope, isPaused, useListenerHub, useScopeClaim, useWindowLifecycle, useWindowPaused } from "../lifecycle";
@@ -84,6 +84,7 @@ import { ScopeFromPassage } from "../../reader/ScopeFromPassage";
 import { NotesContext } from "../../reader/notesContext";
 import type { ExplorableOutcome, LibraryExercisesProps } from "../../reader/LibraryAnswer";
 import { algoConfig } from "../../../app/algoConfig";
+import { bookQuestionsLine } from "../../../app/todayCause";
 import { STYLE_ANSWER_MODE, StoredHelpStyle, useStoredHelpStyle } from "../../../components/askPanel";
 import { type ReaderWorkbenchProps, useReaderWorkbench } from "../../reader/useReaderWorkbench";
 import { type ExerciseCandidate, exerciseOpenRequest } from "../../reader/exerciseCandidates";
@@ -314,6 +315,18 @@ export function ScopedSource({
   const libraryQuery = useCachedQuery(["get_source_library"], () => api.getSourceLibrary(), { tags: [TAG.sources] });
   const sidecarDown = libraryQuery.data === undefined && libraryQuery.error !== null;
   const library: SourceLibraryCard[] | null = libraryQuery.data?.sources ?? (sidecarDown ? [] : null);
+  // The open book's questions, said as Today says them, from the card Today reads: being got ready, being written, or
+  // ready and waiting on Today. While they are on their way the card is read again at the pace the Reader reads a
+  // book's readiness, so the line follows the work to its end; once nothing is on its way nothing is read.
+  const bookCard = render ? library?.find((card) => card.sourceId === render.sourceId) ?? null : null;
+  const bookQuestions = useMemo(() => bookQuestionsLine(bookCard, null), [bookCard]);
+  const bookQuestionsWaiting = bookQuestions?.waiting === true;
+  const refetchLibrary = libraryQuery.refetch;
+  useEffect(() => {
+    if (!bookQuestionsWaiting || windowPaused) return undefined;
+    const timer = window.setInterval(() => void refetchLibrary().catch(() => undefined), READINESS_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [bookQuestionsWaiting, windowPaused, refetchLibrary]);
   const [sourceTitle, setSourceTitle] = useState<string | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
   // The book being opened, named while its text loads (usability round 2: the
@@ -4018,6 +4031,13 @@ export function ScopedSource({
               <TermSelect value={mode} options={READER_MODE_OPTIONS} onChange={changeMode} width={150} ariaLabel="how I read this book" />
             </span>
           </span>
+        </div>
+      ) : null}
+      {render && !offline && bookQuestions ? (
+        <div data-book-questions="" role="status" style={{ flexShrink: 0, padding: "3px 22px", borderBottom: `1px solid ${COLOR.border}`, display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap", fontFamily: FONT_MONO, fontSize: 11, color: COLOR.textDim }}>
+          <span aria-hidden="true" style={{ color: bookQuestions.waiting ? COLOR.amber : COLOR.green }}>{bookQuestions.waiting ? "◐" : "✓"}</span>{" "}
+          <span style={{ color: COLOR.text }}>{bookQuestions.line}</span>{" "}
+          <span>{bookQuestions.after}</span>
         </div>
       ) : null}
 
