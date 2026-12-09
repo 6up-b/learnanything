@@ -391,6 +391,73 @@ def test_the_phone_scrolls_by_a_swipe_and_the_desktop_by_the_wheel(driver_module
     assert source["type"] == "wheel" and source["actions"][0]["deltaY"] == int(844 * 0.8)
 
 
+class _RegionWebDriver(_ScrollingWebDriver):
+    """The desktop as round 4's walks met it: the middle of the window falls on a book window's frame,
+    beside its text column, where nothing scrolls; the page answers with the regions that can."""
+
+    def __init__(self, driver_module, found):
+        super().__init__()
+        self.module = driver_module
+        self.found = found
+        self.asked = []
+
+    def execute(self, script, *args):
+        if script == getattr(self.module, "SCROLL_REGIONS_JS", None):
+            self.asked.append(args)
+            return self.found
+        return [1380, 880]
+
+
+def _wheel_at(driver):
+    (source,) = driver.webdriver.sent[-1]
+    (step,) = source["actions"]
+    assert source["type"] == "wheel" and step["origin"] == "viewport"
+    return step["x"], step["y"]
+
+
+def test_the_desktop_wheel_turns_over_the_region_that_scrolls_not_the_frame_beside_it(driver_module, tmp_path):
+    # UX audit part 4, section 1 (a): exam-r4 #49-68, notes-r4 #53-61, beginner-r4 #78-94.
+    text = {"name": "Chapter 5, 5.1 Eigenvalues", "steps": 3, "area": 640 * 760, "x": 340, "y": 470}
+    pads = {"name": "pads", "steps": 4, "area": 300 * 500, "x": 1200, "y": 400}
+    desktop = _offline_driver(driver_module, tmp_path, "desktop")
+    desktop.webdriver = _RegionWebDriver(driver_module, {"regions": [pads, text]})
+    said, detail = desktop.run(client.parse(["scroll", "down"]))
+    assert _wheel_at(desktop) == (340, 470)
+    assert desktop.webdriver.sent[-1][0]["actions"][0]["deltaY"] == int(880 * 0.8)
+    assert said == 'scroll down in "Chapter 5, 5.1 Eigenvalues"' and detail == {"region": text["name"]}
+    # Nothing named: the element under the middle of the screen is where the pointer rests.
+    assert desktop.webdriver.asked[-1] == (None, 0, int(880 * 0.8), None)
+
+    # --in a control in the window's header: the wheel goes to that window's text, never the control.
+    desktop.last_elements = {7: ("ref-7", "button", "window menu")}
+    assert desktop.run(client.parse(["scroll", "up", "--in", "7"]))[0] == 'scroll up in "Chapter 5, 5.1 Eigenvalues"'
+    named, dx, dy, label = desktop.webdriver.asked[-1]
+    assert named == {driver_module.ELEMENT_KEY: "ref-7"} and (dx, dy, label) == (0, -int(880 * 0.8), None)
+    assert _wheel_at(desktop) == (340, 470)
+
+    # --in the name the observation gives a region with no number ("More below in “…”").
+    desktop.dump = lambda: (perceive.perceive({"nodes": [], "elements": []}), [])
+    said, _ = desktop.run(client.parse(["scroll", "down", "--in", "5.1 Eigenvalues"]))
+    assert desktop.webdriver.asked[-1][3] == "5.1 Eigenvalues"
+    assert said == 'scroll down in "Chapter 5, 5.1 Eigenvalues"'
+
+    # No region can move that way: the page's own scroll, at the middle, as before.
+    desktop.webdriver = _RegionWebDriver(driver_module, {"regions": []})
+    assert desktop.run(client.parse(["scroll", "down"])) == ("scroll down", {"region": None})
+    assert _wheel_at(desktop) == (690, 440)
+
+
+def test_the_wheel_prefers_the_innermost_region_holding_the_place_then_the_nearest_relative(driver_module):
+    size = {"width": 1380, "height": 880}
+    holding = {"name": "inner", "steps": 1, "area": 10, "x": 1, "y": 2}
+    outer = {"name": "outer", "steps": 5, "area": 10_000, "x": 3, "y": 4}
+    assert driver_module.scroll_target({"regions": [outer, holding]}, size) == (1, 2, holding)
+    big = {"name": "big", "steps": 2, "area": 900, "x": 5, "y": 6}
+    small = {"name": "small", "steps": 2, "area": 100, "x": 7, "y": 8}
+    assert driver_module.scroll_target({"regions": [small, big]}, size)[2] is big
+    assert driver_module.scroll_target(None, size) == (690, 440, None)
+
+
 def test_a_date_field_takes_the_date_a_person_would_pick(driver_module):
     value = driver_module.native_value
     us, uk = ["month", "day", "year"], ["day", "month", "year"]

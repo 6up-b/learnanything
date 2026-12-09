@@ -76,9 +76,13 @@ walk say "I expected a Save button here"    a note for the record; the app never
 
 Numbers refer to the latest observation only.
 
-`scroll` turns the mouse wheel on the desktop; on the phone it is a one-finger swipe that starts
-inside the region (`--in`) or the screen, since a phone has no wheel and chromedriver refuses wheel
-input under touch emulation.
+`scroll` turns the mouse wheel on the desktop, over the part of the screen that can move that way:
+the scrolling region holding the element `--in` names (a number, a label, or the name a "More below
+in “…”" line gives a region), else the nearest one beside it, the larger first; without `--in`, the
+same from the middle of the screen. So a wheel aimed at a window's frame or its header still scrolls
+the window's text, as a person's wheel over the text would, and the step says which region moved. On
+the phone it is a one-finger swipe that starts inside the region (`--in`) or the screen, since a
+phone has no wheel and chromedriver refuses wheel input under touch emulation.
 
 `select` selects text the way a person drags over it: a real pointer drag (press before the first
 character, move, release after the last), so the Reader's intent box, its actions, highlights, notes

@@ -68,6 +68,84 @@ while (walker.nextNode()) {
 return best;
 """
 NO_CONSOLE_JS = "return (window.__walkConsole && window.__walkConsole.drain()) || [];"
+#: The regions a wheel turned in one direction could scroll, as facts for `scroll_target` to choose
+#: from: a wheel scrolls the scroll container under the pointer (or its nearest scrollable ancestor),
+#: so the point must lie on a region that can move, not on a window frame beside it. Arguments: the
+#: element the walker named (or null: the element under the middle of the screen, where the pointer
+#: rests), deltaX, deltaY, and a region's name (its aria-label) for a region the observation names
+#: but numbers no element in. Each region: its name, how many steps up from that element the nearest
+#: ancestor containing it is (0 when it is the element itself), the area of its visible part, and a
+#: point inside that part which the region itself receives (nothing drawn on top of it there).
+SCROLL_REGIONS_JS = r"""
+const [named, dx, dy, label] = arguments;
+const W = window.innerWidth, H = window.innerHeight;
+function canScroll(el) {
+  const s = getComputedStyle(el);
+  if (dy) {
+    if (!/(auto|scroll)/.test(s.overflowY)) return false;
+    return dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 1;
+  }
+  if (!/(auto|scroll)/.test(s.overflowX)) return false;
+  return dx > 0 ? el.scrollLeft + el.clientWidth < el.scrollWidth - 1 : el.scrollLeft > 1;
+}
+function visibleBox(el) {
+  const r = el.getBoundingClientRect();
+  let box = { left: Math.max(r.left, 0), top: Math.max(r.top, 0), right: Math.min(r.right, W), bottom: Math.min(r.bottom, H) };
+  for (let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+    const s = getComputedStyle(a);
+    if (s.overflowX === "visible" && s.overflowY === "visible") continue;
+    const q = a.getBoundingClientRect();
+    box = { left: Math.max(box.left, q.left), top: Math.max(box.top, q.top),
+            right: Math.min(box.right, q.right), bottom: Math.min(box.bottom, q.bottom) };
+  }
+  return box.right - box.left >= 4 && box.bottom - box.top >= 4 ? box : null;
+}
+function hitPoint(el, box) {
+  for (const fy of [0.5, 0.3, 0.7, 0.15, 0.85]) for (const fx of [0.5, 0.3, 0.7]) {
+    const x = box.left + (box.right - box.left) * fx, y = box.top + (box.bottom - box.top) * fy;
+    const hit = document.elementFromPoint(x, y);
+    if (hit && el.contains(hit)) return [Math.round(x), Math.round(y)];
+  }
+  return null;
+}
+let origin = named;
+if (!origin && label) {
+  const wanted = String(label).trim().toLowerCase();
+  const labelled = Array.from(document.querySelectorAll("[aria-label]"));
+  origin = labelled.find((el) => el.getAttribute("aria-label").trim().toLowerCase() === wanted)
+    || labelled.find((el) => el.getAttribute("aria-label").toLowerCase().includes(wanted)) || null;
+  if (!origin) return { regions: [], unknownLabel: true };
+}
+if (!origin) origin = document.elementFromPoint(W / 2, H / 2);
+function steps(el) {
+  let n = 0;
+  for (let a = origin; a; a = a.parentElement, n++) if (a.contains(el)) return n;
+  return 1000000;
+}
+const regions = [];
+for (const el of document.querySelectorAll("*")) {
+  if (el === document.documentElement || el === document.body || !canScroll(el)) continue;
+  const box = visibleBox(el);
+  const point = box && hitPoint(el, box);
+  if (!point) continue;
+  regions.push({ name: (el.getAttribute("aria-label") || "").trim(), steps: origin ? steps(el) : 1000000,
+                 area: Math.round((box.right - box.left) * (box.bottom - box.top)), x: point[0], y: point[1] });
+}
+return { regions };
+"""
+
+
+def scroll_target(found: Any, size: dict) -> tuple[int, int, dict | None]:
+    """Where to turn the wheel: inside the region closest to the element the walker meant (the
+    innermost region holding it, else the nearest relative, the larger one first), so the wheel
+    moves what a person's wheel over that place would. With no region that can move that way,
+    the middle of the screen, which scrolls the page (or nothing, as for a person)."""
+
+    regions = (found or {}).get("regions") or []
+    if not regions:
+        return int(size["width"] / 2), int(size["height"] / 2), None
+    best = min(regions, key=lambda region: (region["steps"], -region["area"]))
+    return int(best["x"]), int(best["y"]), best
 #: Plans a selection the way a person aims a drag: finds the words in the page's visible text (typeset
 #: math reads as $TeX$, as in the observation), prefers a match on the screen, scrolls to the first match
 #: otherwise, and returns where to press and where to release. Arguments: {text, to} and an element
@@ -913,22 +991,36 @@ class Driver:
             dy = step if direction == "down" else -step
         else:
             dx = step if direction == "right" else -step
-        origin: Any = "viewport"
-        x, y = int(size["width"] / 2), int(size["height"] / 2)
         where = ""
         ref = None
-        if action.get("within"):
-            ref, description = self.resolve(action["within"])
-            origin, x, y = {ELEMENT_KEY: ref}, 0, 0
-            where = f" in {description}"
+        label = None
+        within = action.get("within")
+        if within:
+            try:
+                ref, description = self.resolve(within)
+                where = f" in {description}"
+            except StepFailed:
+                # A scroll region the observation names ("More below in …") has no number: its name finds it.
+                if self.viewport == "phone" or "number" in within or not (within.get("name") or within.get("text")):
+                    raise
+                label = str(within.get("name") or within.get("text"))
         if self.viewport == "phone":
             # chromedriver refuses wheel input under mobile emulation with touch ("invalid argument"),
             # and a phone has no wheel anyway: a finger drags the content the other way.
             self.webdriver.actions([self.swipe(size, dx, dy, ref)])
-        else:
-            self.webdriver.actions([{"type": "wheel", "id": "wheel", "actions": [
-                {"type": "scroll", "x": x, "y": y, "deltaX": dx, "deltaY": dy, "origin": origin}]}])
-        return f"scroll {direction}{where}", {}
+            return f"scroll {direction}{where}", {}
+        found = self.webdriver.execute(SCROLL_REGIONS_JS, {ELEMENT_KEY: ref} if ref else None, dx, dy, label)
+        if label is not None and (found or {}).get("unknownLabel"):
+            raise StepFailed(f'Nothing on the screen is labelled "{label}".')
+        x, y, region = scroll_target(found, size)
+        if region is not None:
+            # Name what moved: the walker may have pointed at a control beside it.
+            where = f' in "{region["name"]}"' if region["name"] else (where or " in the scrolling part under that place")
+        elif within:
+            where += " (nothing there scrolls that way, so the page was scrolled)"
+        self.webdriver.actions([{"type": "wheel", "id": "wheel", "actions": [
+            {"type": "scroll", "x": x, "y": y, "deltaX": dx, "deltaY": dy, "origin": "viewport"}]}])
+        return f"scroll {direction}{where}", {"region": region["name"] if region else None}
 
     def swipe(self, size: dict, dx: int, dy: int, ref: str | None) -> dict:
         """A one-finger drag that scrolls by about (dx, dy). It starts inside the region to scroll
