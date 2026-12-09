@@ -671,6 +671,8 @@ export function QuestionScreen({
       ) : null}
       {/* The owner's case 2 in the desktop's words; that the learner can leave is the phone's own true line (A4). */}
       {submitting ? <Waiting testId="grading-wait" line={WAITING_COPY.checkingAnswer} later={`${WAITING_COPY.checkingAnswerLater} ${CAN_LEAVE}`} /> : null}
+      {/* A skip rebuilds what comes next on the host, which can take seconds; the buttons are off meanwhile. */}
+      {skipping ? <Waiting testId="skip-wait" line={WAITING_COPY.choosingNext} /> : null}
       <div className="actions">
         <div className="symbols" aria-label="Math symbols">
           {SYMBOLS.map((symbol) => (

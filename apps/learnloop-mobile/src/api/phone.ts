@@ -388,13 +388,19 @@ export interface SpokenTranscribeResultDto {
   readonly payload: Record<string, unknown>;
 }
 
+/** The session's finish as the phone gets it: the host adds how many of the session's answers this phone gave (a
+ *  session continued from the desktop carries the desktop's answers too). Absent from an older host. */
+export interface PhoneSessionEndDto extends SessionEndSummary {
+  readonly attemptsOnThisDevice?: number;
+}
+
 export const phone = {
   startSession: (availableMinutes: number, replace?: string) =>
     call<SessionSnapshot>("start_session", { availableMinutes, ...(replace ? { replace } : {}) }),
   adoptSession: (sessionId: string, expectedGeneration: number) =>
     call<Record<string, unknown>>("adopt_session", { sessionId, expectedGeneration }),
   getSession: (sessionId: string) => call<SessionSnapshot>("get_session", { sessionId }),
-  endSession: (sessionId: string) => call<SessionEndSummary>("end_session", { sessionId }),
+  endSession: (sessionId: string) => call<PhoneSessionEndDto>("end_session", { sessionId }),
   // `limit`: the phone shows every row it is given, so the offer's receipt is what it showed (§6.4).
   getTodayQueue: (sessionId: string, limit: number, availableMinutes?: number | null) =>
     call<QueueSnapshot>("get_today_queue", { sessionId, limit, availableMinutes: availableMinutes ?? null }),

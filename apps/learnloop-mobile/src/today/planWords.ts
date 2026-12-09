@@ -4,7 +4,7 @@
 // the desktop's, it formats and decides nothing: every number is one the plan DTO carries (G3), the
 // lanes are never named, and the only count is what waits for the desktop (ux §4.1).
 import type { DailyPlanBodyDto, PlanBlockDto, PlanLane } from "@desktop/api/dto";
-import type { PhonePlanDto, PhoneStepDto } from "../api/phone";
+import type { PhonePlanDto, PhoneSessionEndDto, PhoneStepDto } from "../api/phone";
 
 function titles(list: readonly string[]): string {
   const unique = [...new Set(list.filter(Boolean))];
@@ -87,6 +87,21 @@ export function doneLine(data: PhonePlanDto): string {
   if (minutes <= 0) return "Done for today.";
   const reading = (data.day?.readingBlocks ?? 0) > 0 ? " and reading" : "";
   return `Done for today · ${minutesWord(minutes)} spent answering${reading}.`;
+}
+
+function answers(count: number): string {
+  return count === 1 ? "1 answer" : `${count} answers`;
+}
+
+/**
+ * "Session finished: 2 answers." Answers the session holds from before this phone took it over (it was continued from
+ * the desktop) are named apart, so a finish with none of the phone's own never reads as the phone's work.
+ */
+export function finishedLine(finished: Pick<PhoneSessionEndDto, "attemptsRecorded" | "attemptsOnThisDevice">): string {
+  const total = finished.attemptsRecorded;
+  const here = finished.attemptsOnThisDevice;
+  if (here === undefined || here >= total) return `Session finished: ${answers(total)}.`;
+  return `Session finished: ${here === 0 ? "no answers" : answers(here)} on this phone, ${total - here} from before it moved here.`;
 }
 
 /** The one count the phone shows (ux §4.1): what explains an absence. Null when nothing waits. */

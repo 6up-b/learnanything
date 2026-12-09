@@ -5,7 +5,7 @@ import { findJargon } from "@desktop/copy/denyList";
 import { MORE_AS_YOU_READ, NO_QUESTIONS_YET, QUESTIONS_FROM_READING } from "@desktop/app/todayCause";
 import {
   answers, App, cacheSessionId, called, cleanup, describe, expect, fakeFetch, feedback, fireEvent, getAnswers, installFakeHost, it, item, render,
-  screen, session, vi, waitFor
+  screen, session, vi, waitFor, within
 } from "../test/fakeHost";
 
 installFakeHost();
@@ -270,6 +270,62 @@ describe("Today is the plan (J1)", () => {
     expect(called("set_plan_minutes")[0].params).toEqual({ minutes: 40, sessionId: null });
   });
 
+  // UX audit part 4, the phone re-walk (phone-r4b #10-13): "10 min" tapped twice did nothing visible. The chip changes
+  // the shared plan, so the host refuses it while the desktop has the day's session open, and the refusal went to a
+  // banner at the top of a screen scrolled to the chips.
+  describe("a minutes chip while the desktop has the session open", () => {
+    const moved = { status: 409, body: { ok: false, error: { code: "session_moved", message: "m", retryable: false,
+      details: { session_id: "s_desk", owner_label: "desktop", owner_generation: 0 } } } };
+    function chipRefusedOnce() {
+      answers.get_daily_plan = reply();
+      let first = true;
+      answers.set_plan_minutes = () => {
+        if (first) {
+          first = false;
+          return moved;
+        }
+        return reply({ minutesBudget: 40, rememberedMinutes: 40 });
+      };
+    }
+
+    it("asks where the session goes, and Continue it here applies the minutes once the phone has it", async () => {
+      chipRefusedOnce();
+      answers.adopt_session = { session_id: "s_desk" };
+      answers.get_session = session({ sessionId: "s_desk", ownerGeneration: 1 });
+      render(<App />);
+      fireEvent.click(await screen.findByRole("button", { name: "40 min" }));
+      expect(await screen.findByText(/You have a session open on desktop/)).toBeTruthy();
+      const line = screen.getByText("Your 40 minutes apply once the session is on this phone.");
+      expect(findJargon(line.textContent ?? "")).toEqual([]);
+      fireEvent.click(screen.getByRole("button", { name: "Continue it here" }));
+      await waitFor(() => expect(called("set_plan_minutes")).toHaveLength(2));
+      expect(called("adopt_session")[0].params).toEqual({ sessionId: "s_desk", expectedGeneration: 0 });
+      expect(called("set_plan_minutes")[1].params).toEqual({ minutes: 40, sessionId: "s_desk" });
+    });
+
+    it("Start fresh starts with the minutes chosen and applies them to the new session", async () => {
+      chipRefusedOnce();
+      answers.start_session = session({ sessionId: "s_new" });
+      render(<App />);
+      fireEvent.click(await screen.findByRole("button", { name: "40 min" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Start fresh" }));
+      await waitFor(() => expect(called("set_plan_minutes")).toHaveLength(2));
+      expect(called("start_session")[0].params).toEqual({ availableMinutes: 40, replace: "s_desk" });
+      expect(called("set_plan_minutes")[1].params).toEqual({ minutes: 40, sessionId: "s_new" });
+    });
+
+    it("Cancel changes nothing", async () => {
+      chipRefusedOnce();
+      render(<App />);
+      fireEvent.click(await screen.findByRole("button", { name: "40 min" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+      await waitFor(() => expect(screen.queryByText(/You have a session open/)).toBeNull());
+      expect(called("set_plan_minutes")).toHaveLength(1);
+      expect(called("adopt_session")).toEqual([]);
+      expect(called("start_session")).toEqual([]);
+    });
+  });
+
   // UX fix stage 4 (audit F9 on the phone; phone-2 #22-54): "About 8 minutes left" read as a countdown and never moved.
   it("F9: a begun plan names its room, not a countdown, and the done line the time spent answering and reading", async () => {
     cacheSessionId("s1");
@@ -478,6 +534,68 @@ describe("the Today tab always opens the plan (F19)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Today" }));
     expect(await screen.findByRole("button", { name: "Next" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Resume your answer" })).toBeNull();
+  });
+
+  // UX audit part 4, the phone re-walk (phone-r4b #29): Skip sat for about nine seconds with no sign of work, first on
+  // the question (the skip) and then on a Today whose Next stayed live while the plan recorded the skip.
+  it("Skip says LearnLoop is choosing what's next until the plan has the skip, and Next waits for it", async () => {
+    await halfAnswer("");
+    answers.skip_practice_item = { version: 1, generatedAt: "t", sessionId: "s1", sections: [], totalItems: 0, deviceDeferredCount: 0 };
+    const releases: Record<string, () => void> = {};
+    const held = (name: string) => new Promise<void>((resolve) => {
+      releases[name] = resolve;
+    });
+    const gates: Record<string, Promise<void>> = { skip_practice_item: held("skip_practice_item"), next_plan_item: held("next_plan_item") };
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input) === "/rpc") {
+        const body = JSON.parse(init?.body as string);
+        if (body.method === "skip_practice_item") await gates.skip_practice_item;
+        if (body.method === "next_plan_item" && body.params.skipPracticeItemId) await gates.next_plan_item;
+      }
+      return fakeFetch(input, init);
+    }));
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+    expect(await screen.findByText("Choosing what's next…")).toBeTruthy();
+    releases.skip_practice_item();
+    expect(await screen.findByTestId("today-sentence")).toBeTruthy();
+    expect(await screen.findByText("Choosing what's next…")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Next" }) as HTMLButtonElement).disabled).toBe(true);
+    releases.next_plan_item();
+    await waitFor(() => expect((screen.getByRole("button", { name: "Next" }) as HTMLButtonElement).disabled).toBe(false));
+    expect(screen.queryByText("Choosing what's next…")).toBeNull();
+  });
+
+  // UX audit part 4, the phone re-walk (phone-r4b #96): End session threw away a typed, unsent answer without a word.
+  it("End session with an unsent answer asks first, and Back to your answer keeps it", async () => {
+    await halfAnswer("Half an answer");
+    fireEvent.click(screen.getByRole("button", { name: "Back to Today" }));
+    fireEvent.click(await screen.findByRole("button", { name: "End session" }));
+    const warning = await screen.findByText("Your unsent answer isn't kept once the session ends.");
+    expect(findJargon(warning.textContent ?? "")).toEqual([]);
+    expect(called("end_session")).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Back to your answer" }));
+    const editor = await screen.findByRole("textbox", { name: "Your answer" });
+    await waitFor(() => expect(editor.textContent).toBe("Half an answer"));
+    expect(called("end_session")).toEqual([]);
+  });
+
+  it("End session with an unsent answer ends once the learner says so", async () => {
+    await halfAnswer("Half an answer");
+    fireEvent.click(screen.getByRole("button", { name: "Back to Today" }));
+    fireEvent.click(await screen.findByRole("button", { name: "End session" }));
+    await screen.findByText("Your unsent answer isn't kept once the session ends.");
+    const sheet = screen.getByRole("dialog");
+    fireEvent.click(within(sheet).getByRole("button", { name: "End session" }));
+    await waitFor(() => expect(called("end_session")).toHaveLength(1));
+    expect(await screen.findByText(/Session finished/)).toBeTruthy();
+  });
+
+  it("End session with nothing typed ends at once", async () => {
+    await halfAnswer("");
+    fireEvent.click(screen.getByRole("button", { name: "Back to Today" }));
+    fireEvent.click(await screen.findByRole("button", { name: "End session" }));
+    await waitFor(() => expect(called("end_session")).toHaveLength(1));
+    expect(screen.queryByText("Your unsent answer isn't kept once the session ends.")).toBeNull();
   });
 
   it("F19: an answer on its way is not left: the Today tab shows it until its reply lands", async () => {

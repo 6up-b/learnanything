@@ -227,6 +227,18 @@ class SessionEndInput(SessionIdInput):
     end_reason: str | None = None
 
 
+def _attempts_on_this_device(ctx: SidecarContext, repository, session_id: str) -> int | None:
+    """The answers a phone gave in the session it is ending: those after it last took the session over, or all of
+    them when it started it. None for the desktop (no request origin)."""
+
+    if getattr(ctx, "request_origin", None) is None:
+        return None
+    device_id = ctx.origin_device_id
+    taken = [handoff["at"] for handoff in repository.session_handoffs(session_id) if handoff["to_device_id"] == device_id]
+    counts = repository.session_attempt_counts(session_id, after=max(taken) if taken else None)
+    return int(counts["attempts_recorded"]) if counts else 0
+
+
 @method("end_session", SessionEndInput)
 @host_mutation
 def end_session(ctx: SidecarContext, params: SessionEndInput) -> dict[str, Any]:
@@ -241,6 +253,7 @@ def end_session(ctx: SidecarContext, params: SessionEndInput) -> dict[str, Any]:
         )
     session_receipts.record_end(vault, repository, params.session_id, reason=params.end_reason, ended_at=row["ended_at"])
     counts = repository.session_attempt_counts(params.session_id) or {"attempts_recorded": 0, "items_reviewed": 0}
+    here = _attempts_on_this_device(ctx, repository, params.session_id)
     from learnloop.learner.session_learning_diff import session_learning_diff
 
     learning_diff = dict(session_learning_diff(vault, repository, params.session_id))
@@ -253,6 +266,9 @@ def end_session(ctx: SidecarContext, params: SessionEndInput) -> dict[str, Any]:
             "started_at": row["started_at"],
             "ended_at": row["ended_at"],
             "attempts_recorded": counts["attempts_recorded"],
+            # A phone's finish says which of the session's answers were its own: a session it continued from the
+            # desktop carries the desktop's answers too. The desktop's finish is unchanged.
+            **({} if here is None else {"attempts_on_this_device": here}),
             "items_reviewed": counts["items_reviewed"],
             "followups_queued": _session_followups_queued(repository, params.session_id),
             # Cold checks are the session's only unassisted repair evidence, and

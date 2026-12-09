@@ -7,7 +7,7 @@ import { clear as clearQueries } from "@desktop/api/queryCache";
 import { App } from "../App";
 import { saveCredential } from "../store/credential";
 
-export { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+export { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 export { beforeEach, describe, expect, it, vi } from "vitest";
 export { App } from "../App";
 export { saveCredential } from "../store/credential";

@@ -1,10 +1,11 @@
 import { useEffect } from "react";
-import type { QueueSnapshot, ScheduledItemDto, SessionEndSummary, SessionSnapshot } from "@desktop/api/dto";
+import type { QueueSnapshot, ScheduledItemDto, SessionSnapshot } from "@desktop/api/dto";
 import { WAITING_COPY } from "@desktop/copy/waiting";
 import { Waiting } from "../components/Waiting";
 import { useCachedQuery } from "@desktop/api/useCachedQuery";
 import { TAG } from "@desktop/api/queryTags";
-import { phone } from "../api/phone";
+import { phone, type PhoneSessionEndDto } from "../api/phone";
+import { finishedLine } from "./planWords";
 import { nextPracticeLines } from "@desktop/app/nextPractice";
 
 /** M2a's Today, the allowlisted queue: since mobile v2 V2 the phone's Today is the shared plan
@@ -42,7 +43,7 @@ export function TodayScreen({
 }: {
   session: SessionSnapshot | null;
   held: ReadonlySet<string>;
-  finished: SessionEndSummary | null;
+  finished: PhoneSessionEndDto | null;
   busy: boolean;
   onBegin: (minutes: number) => void;
   onOpen: (row: ScheduledItemDto) => void;
@@ -70,7 +71,7 @@ export function TodayScreen({
         <h1>Today</h1>
         {finished ? (
           <p className="banner" role="status">
-            Session finished: {finished.attemptsRecorded} {finished.attemptsRecorded === 1 ? "answer" : "answers"}.
+            {finishedLine(finished)}
           </p>
         ) : null}
         {/* What comes next, dated, as read at the session's end. */}
