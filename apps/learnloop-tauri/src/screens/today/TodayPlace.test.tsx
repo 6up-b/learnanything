@@ -3085,6 +3085,16 @@ describe("WB3 daily adherence on the simple Today", () => {
     trends28d: null, freshStart: { needed: false, unpausedGapDays: 0, message: null }, evergreenRevisit: null
   };
 
+  it("UX-164: with the rings' streak on screen, the footer gives no second count", async () => {
+    // UX journey audit part 4 (retainer-r4 #24, lesson-r4-base #44): "3-day streak" in the rings and "2 days in a
+    // row" at the bottom, counted two ways, on one screen.
+    apis(dto(body()), { adherenceLaunchSurface: vi.fn(async () => SURFACE) });
+    show();
+    expect(await screen.findByTestId("today-adherence-band")).toBeTruthy();
+    expect(screen.getByTestId("humane-streak-label").textContent).toBe("2-day streak");
+    expect(screen.getByTestId("today-streak").textContent).toBe("");
+  });
+
   it("shows the rings and the launch card before a session; the step serves the plan's first question", async () => {
     const f = apis(dto(body()), { adherenceLaunchSurface: vi.fn(async () => SURFACE) });
     const props = show();
