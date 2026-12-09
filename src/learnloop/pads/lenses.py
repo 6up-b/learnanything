@@ -1,4 +1,4 @@
-"""Thinking Move ``/lens`` journeys & *ThinkFlow* pattern extractor (WB3 WC6, spec §4.6).
+"""Thinking Move ``/lens`` journeys & *ThinkFlow* pattern extractor.
 
 - Built-in study lenses: ``/dissect-proof`` and ``/paper-to-code``.
 - Personal / extracted lenses persisted in ``pad_lenses`` (migration 277).

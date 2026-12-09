@@ -1,4 +1,4 @@
-"""A pad's marimo cells (spec §10.4 ``cell``, §11.5): the standing ``cell`` blocks of one pad, in pad order.
+"""A pad's marimo cells: the standing ``cell`` blocks of one pad, in pad order.
 
 The pad is the source of truth. The notebook the runtime runs is generated from these cells on every open (the
 sidecar's notebook handler), never edited in its own right, so a cell is written, edited, moved and removed with the

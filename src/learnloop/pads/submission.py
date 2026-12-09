@@ -1,4 +1,4 @@
-"""Submitting a pad block (spec §10.9): the only way a pad's words become evidence, and an explicit act.
+"""Submitting a pad block: the only way a pad's words become evidence, and an explicit act.
 
 This module decides whether a block version may be handed over and freezes its text; the sidecar hands that text to
 the existing attempt entry point (``submit_attempt_on``) or teach-back entry point (``submit_teach_back_turn``), so

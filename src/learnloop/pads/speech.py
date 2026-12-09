@@ -1,4 +1,4 @@
-"""1-tap ``spoken`` Explain-Back blocks & transcription service (WB3 WC3, spec §4.3).
+"""1-tap ``spoken`` Explain-Back blocks & transcription service.
 
 Local-first transcription pipeline with a pluggable transcriber protocol and a deterministic test double:
 - Passive default: persists the transcript as a ``kind='spoken'``, ``provenance='spoken_transcription'`` block

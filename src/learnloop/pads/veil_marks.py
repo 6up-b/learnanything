@@ -1,4 +1,4 @@
-"""What a check's veil leaves in a comparison table's view (WB3 WC1): the placeholder a veiled cell shows, and the
+"""What a check's veil leaves in a comparison table's view: the placeholder a veiled cell shows, and the
 test for a payload carrying it. The pad ops refuse such a payload (a view, never a table to store) and the table's
 own module writes the veil; both read it here, so neither imports the other."""
 

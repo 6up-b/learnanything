@@ -1,7 +1,7 @@
-"""Reading the learner's ink (spec §10.10 "Transcription"): one image of an owner's standing strokes, read by
+"""Reading the learner's ink: one image of an owner's standing strokes, read by
 GLM-OCR, the text recognition ingest uses for page images, and kept as GLM-OCR returns it.
 
-**The reader** (owner decision, 2026-11-23: "this should get passed to glm-ocr then passed as text directly").
+**The reader**: GLM-OCR, and its text passed on directly as the reading.
 GLM-OCR runs where ingest would run it for a page image (``ingest.extractors.glm_ocr.selected_backend`` on
 ``[ingest.pdf.glm_ocr]``): z.ai's hosted pipeline when a key is set, or the self-hosted server with
 ``backend = "local"`` when it answers. The image goes through the extractor's one entry for an image
@@ -17,8 +17,8 @@ Neither: nothing is sent, and the line says how to turn text recognition on (Set
 
 **Sent:** the image, nothing else. **Kept:** the reading, once per owner and standing strokes
 (``ink_transcriptions``, keyed by the strokes' hash): the same strokes are never read twice and a retry spends
-nothing. ``confidence_label`` is ``may_be_wrong`` for every reading (the spec's "transcription may be wrong · fix
-it": GLM-OCR gives no calibrated confidence) and ``nothing_read`` when it recognised no text. A block owner's reading
+nothing. ``confidence_label`` is ``may_be_wrong`` for every reading (the learner is invited to fix it: GLM-OCR
+gives no calibrated confidence) and ``nothing_read`` when it recognised no text. A block owner's reading
 also becomes the block's next version, provenance ``ink_transcription``, while its strokes still stand and unless the
 block stands removed or its words are the learner's correction (``pads.ink.reading_decision``); the learner's later
 edit is a version of provenance ``learner_correction`` (``pads.blocks``). A margin note's reading is returned and

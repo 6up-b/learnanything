@@ -1,4 +1,4 @@
-"""Whether a pad block of the learner's carries someone else's words (spec §10.9, §10.11).
+"""Whether a pad block of the learner's carries someone else's words.
 
 A learner's text block that pastes a source or tutor text is detected by overlap with the pad's own quote blocks
 and with the passages the block is linked to. One predicate serves both exits: emission marks such a block "quoted

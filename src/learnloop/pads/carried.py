@@ -1,4 +1,4 @@
-"""Carried questions (spec §10.12): a question the learner carries, beside a passage or not, until it bears fruit or
+"""Carried questions: a question the learner carries, beside a passage or not, until it bears fruit or
 they let it go.
 
 * **Carry** (the verb, a "? carry" chip on a block ending in "?", or the desk drain's carry): one row, idempotent by
@@ -11,7 +11,7 @@ they let it go.
   passes it by, never a nudge and never a state change.
 
 Workflow data and labels: nothing here is evidence, and no router or Teacher reads a carried question yet (its
-use as a learner pick is an open design question, recorded in the stage's review).
+use as a learner pick is an open design question).
 """
 from __future__ import annotations
 
@@ -29,8 +29,8 @@ CLOSED_STATES = ("fruitful", "let_go")
 #: Events that change nothing but are logged (a carried question shown beside a passage; passed by).
 NOTICES = ("surfaced", "ignored")
 PAGE_SIZE = 50
-#: Display, not a cap (spec §10.12): the shelf shows at most this many carried questions, labelled; the rest are in
-#: the library. An attention limit from the spec, returned so every client applies the same one.
+#: Display, not a cap: the shelf shows at most this many carried questions, labelled; the rest are in
+#: the library. An attention limit, returned so every client applies the same one.
 SHELF_LIMIT = 3
 
 

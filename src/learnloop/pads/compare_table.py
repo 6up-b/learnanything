@@ -1,4 +1,4 @@
-"""Living ``compare_table`` scratchpad blocks (WB3 WC1, spec §4.1).
+"""Living ``compare_table`` scratchpad blocks.
 
 A ``compare_table`` block lives in the pad's append-only ``pad_block_versions`` chain:
 - ``create_from_compare`` initializes a table from CompareWindow / Clip Accumulator / slash command,

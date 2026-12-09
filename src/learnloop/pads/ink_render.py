@@ -1,7 +1,7 @@
-"""Strokes to an image, on the server, deterministically (spec §10.10: ``ink.transcribe`` renders the strokes and
+"""Strokes to an image, on the server, deterministically (``ink.transcribe`` renders the strokes and
 sends the image).
 
-The image is the ink as the learner saw it: the spec's pen (§4.2: stroke ``#2b4fa8``, 2.2 px) on the paper it was
+The image is the ink as the learner saw it: the client's pen (stroke ``#2b4fa8``, 2.2 px) on the paper it was
 drawn on (a pad's ``#fdfdfc``, a source's ``#f7f5f0``), at the device pixel ratio the strokes were drawn at, cropped
 to the strokes with a margin of one pen width so a round end is never cut. Nothing is scaled, smoothed or thinned
 beyond that: a size, a smoothing or a stroke model of our own would be a constant nobody chose. Each stroke is one
