@@ -34,6 +34,10 @@ uv run python scripts/ux_walk/stop.py student-1
 - `--from established`: a small linear algebra course with four weeks of synthetic practice
   (misses, primed retries, follow-ups), three goals (a dated exam, an open goal, a paused goal), due and
   overdue items, and a web page whose first section is marked read (`make_vault.py`; build it on the walk's day).
+- `--from copy --vault-copy fixtures-local/<copy>`: a vault copy prepared beforehand under the gitignored
+  `fixtures-local/` (with `learnloop.db.copies.copy_tree_with_databases`), copied again into the walk the same
+  way, so the walk (which migrates its vault and points it at the walk's models) never writes to the prepared
+  copy and a re-walk starts from the same state. Any other path is refused.
 - `--phone`: the phone app (`learnloop_mobile`) at a phone viewport, paired as if its QR code was
   scanned (needs `npm ci && npm run build` in `apps/learnloop-mobile` once; without the build
   `start.py` refuses before making the vault and names those two commands).
@@ -71,6 +75,10 @@ walk say "I expected a Save button here"    a note for the record; the app never
 ```
 
 Numbers refer to the latest observation only.
+
+`scroll` turns the mouse wheel on the desktop; on the phone it is a one-finger swipe that starts
+inside the region (`--in`) or the screen, since a phone has no wheel and chromedriver refuses wheel
+input under touch emulation.
 
 `select` selects text the way a person drags over it: a real pointer drag (press before the first
 character, move, release after the last), so the Reader's intent box, its actions, highlights, notes
@@ -124,8 +132,8 @@ indeterminate progress bars and `aria-busy` regions on screen.
 
 ## Fidelity, briefly
 
-The frontend is the production code; only `@tauri-apps/*` is swapped. Of the 422 Tauri commands,
-420 are exact forwards (the table is parsed from `commands.rs` at bridge start, and the bridge
+The frontend is the production code; only `@tauri-apps/*` is swapped. Of the 521 Tauri commands
+(December 2026; the number grows), 519 are exact forwards (the table is parsed from `commands.rs` at bridge start, and the bridge
 refuses to start if a command's body is not a plain forward it knows); `select_vault` and
 `run_cli_command` are emulated. Rendering is Chromium, not WebKitGTK. Text selection is emulated by
 pointer actions (`select`), date fields by setting the picked value. Not available: dropping

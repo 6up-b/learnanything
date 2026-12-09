@@ -916,13 +916,49 @@ class Driver:
         origin: Any = "viewport"
         x, y = int(size["width"] / 2), int(size["height"] / 2)
         where = ""
+        ref = None
         if action.get("within"):
             ref, description = self.resolve(action["within"])
             origin, x, y = {ELEMENT_KEY: ref}, 0, 0
             where = f" in {description}"
-        self.webdriver.actions([{"type": "wheel", "id": "wheel", "actions": [
-            {"type": "scroll", "x": x, "y": y, "deltaX": dx, "deltaY": dy, "origin": origin}]}])
+        if self.viewport == "phone":
+            # chromedriver refuses wheel input under mobile emulation with touch ("invalid argument"),
+            # and a phone has no wheel anyway: a finger drags the content the other way.
+            self.webdriver.actions([self.swipe(size, dx, dy, ref)])
+        else:
+            self.webdriver.actions([{"type": "wheel", "id": "wheel", "actions": [
+                {"type": "scroll", "x": x, "y": y, "deltaX": dx, "deltaY": dy, "origin": origin}]}])
         return f"scroll {direction}{where}", {}
+
+    def swipe(self, size: dict, dx: int, dy: int, ref: str | None) -> dict:
+        """A one-finger drag that scrolls by about (dx, dy). It starts inside the region to scroll
+        (the element's visible part, or the whole screen), because a touch that starts elsewhere
+        scrolls something else, and every point stays on the screen, which chromedriver requires."""
+
+        assert self.webdriver is not None
+        width, height = size["width"], size["height"]
+        left, top, right, bottom = 0.0, 0.0, float(width), float(height)
+        if ref is not None:
+            box = self.webdriver.execute(
+                "const r = arguments[0].getBoundingClientRect();"
+                "return [Math.max(r.left, 0), Math.max(r.top, 0),"
+                " Math.min(r.right, innerWidth), Math.min(r.bottom, innerHeight)];", {ELEMENT_KEY: ref})
+            if box and box[2] > box[0] and box[3] > box[1]:
+                left, top, right, bottom = box
+
+        def clamp(value: float, low: float, high: float) -> int:
+            return int(min(max(value, low + 2), high - 2))
+
+        # Start on the side the content moves away from, so the whole distance fits when it can.
+        start_x = clamp((left + right) / 2 + dx / 2, left, right)
+        start_y = clamp((top + bottom) / 2 + dy / 2, top, bottom)
+        end_x = clamp(start_x - dx, 0, width)
+        end_y = clamp(start_y - dy, 0, height)
+        return {"type": "pointer", "id": "finger", "parameters": {"pointerType": "touch"}, "actions": [
+            {"type": "pointerMove", "x": start_x, "y": start_y, "origin": "viewport", "duration": 0},
+            {"type": "pointerDown", "button": 0},
+            {"type": "pointerMove", "x": end_x, "y": end_y, "origin": "viewport", "duration": 250},
+            {"type": "pointerUp", "button": 0}]}
 
     def upload(self, action: dict, dialog: dict | None) -> tuple[str, dict]:
         if not dialog:

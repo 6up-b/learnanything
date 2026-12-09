@@ -1,6 +1,7 @@
 """Bring up one UX walk: vault, bridge (sidecar inside), browser bundle, Chromium and the walk driver.
 
-    python scripts/ux_walk/start.py <walk-name> --from established|fresh|empty [--brief brief.md]
+    python scripts/ux_walk/start.py <walk-name> --from established|fresh|empty|copy [--brief brief.md]
+        [--vault-copy fixtures-local/<a prepared vault copy>]
         [--files a.pdf b.html] [--phone] [--walks-dir fixtures-local/ux-walks] [--anchor YYYY-MM-DD]
         [--models live --allow-live-route --config-dir <dir> [--decider perplexity]]
 
@@ -9,7 +10,8 @@ Creates ``<walks-dir>/<walk-name>/`` with:
 - ``persona/``: the only directory the persona agent gets: ``brief.md``, ``walk``
   (the command), ``files/`` (this person's files for `walk upload`),
   ``observations/`` and ``channel/`` (the file protocol);
-- ``vault/``: the walk's own synthetic vault (make_vault.py);
+- ``vault/``: the walk's own vault: synthetic (make_vault.py), or with ``--from copy``
+  a backup-API copy of ``--vault-copy``, so a walk never writes to the copy it came from;
 - ``analyst/``: steps, console errors, every bridge call and fake-model request, the
   memory each part used: never shown to the persona;
 - ``run/``: the processes' own homes, config, caches and ready files.
@@ -64,6 +66,32 @@ def phone_app_refusal(index: Path | None = None) -> str | None:
         return None
     return (f"the phone app is not built ({index.relative_to(ROOT) if index.is_relative_to(ROOT) else index} is "
             "missing): run `npm ci` and then `npm run build` in apps/learnloop-mobile, then start the walk again")
+
+
+def copy_refusal(source: Path) -> str | None:
+    """Why ``--vault-copy`` cannot start a walk, or None.
+
+    The walk writes to its vault (the bridge points it at the walk's models, the sidecar migrates it), so it
+    starts only from a copy already made under the checkout's gitignored ``fixtures-local/``, never from a vault
+    a person uses; and only from a directory that is a vault (its config and its database)."""
+
+    source = source.resolve()
+    if not source.is_relative_to((ROOT / "fixtures-local").resolve()):
+        return (f"--vault-copy must be a copy under fixtures-local/ (made with learnloop.db.copies."
+                f"copy_tree_with_databases), not {source}")
+    missing = [name for name in ("learnloop.toml", "state.sqlite") if not (source / name).is_file()]
+    if missing:
+        return f"--vault-copy {source} is not a vault: no {' or '.join(missing)}"
+    return None
+
+
+def copy_vault(source: Path, destination: Path) -> None:
+    """The walk's own vault from a prepared copy: files as they are, each database through SQLite's backup API
+    (a consistent snapshot without its -wal/-shm companions), so the source copy stays as it was for a re-walk."""
+
+    from learnloop.db.copies import copy_tree_with_databases
+
+    copy_tree_with_databases(source, destination)
 
 
 def free_port() -> int:
@@ -144,7 +172,10 @@ def prepare_persona(walk_root: Path, brief: Path | None, files: list[Path]) -> P
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("name")
-    parser.add_argument("--from", dest="start_point", choices=("empty", "fresh", "established"), required=True)
+    parser.add_argument("--from", dest="start_point", choices=("empty", "fresh", "established", "copy"),
+                        required=True)
+    parser.add_argument("--vault-copy", type=Path,
+                        help="with --from copy: a vault copy under fixtures-local/ to copy into the walk")
     parser.add_argument("--walks-dir", default=str(DEFAULT_WALKS))
     parser.add_argument("--brief", type=Path)
     parser.add_argument("--files", type=Path, nargs="*",
@@ -164,6 +195,10 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--models live is desktop only and needs --allow-live-route and --config-dir")
     if args.decider and args.models != "live":
         parser.error("--decider goes with --models live (a faked walk has no Decider)")
+    if (args.start_point == "copy") != (args.vault_copy is not None):
+        parser.error("--from copy and --vault-copy go together")
+    if args.vault_copy is not None and (refusal := copy_refusal(args.vault_copy)):
+        raise SystemExit(refusal)
     if args.phone and (refusal := phone_app_refusal()):
         raise SystemExit(refusal)
 
@@ -180,7 +215,11 @@ def main(argv: list[str] | None = None) -> int:
     persona = prepare_persona(walk_root, args.brief, files)
 
     vault = walk_root / "vault"
-    if args.start_point != "empty":
+    if args.start_point == "copy":
+        started = time.monotonic()
+        copy_vault(args.vault_copy, vault)
+        timings["copy_vault_s"] = round(time.monotonic() - started, 1)
+    elif args.start_point != "empty":
         started = time.monotonic()
         command = [python, str(HERE / "make_vault.py"), args.start_point, str(vault)]
         if args.anchor:

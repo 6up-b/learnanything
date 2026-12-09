@@ -346,6 +346,51 @@ def test_back_is_refused_on_the_desktop_and_is_the_phones_back(driver_module, tm
     assert phone.webdriver.requests == [("POST", "/back")]
 
 
+class _ScrollingWebDriver(_RecordingWebDriver):
+    """Answers the page size and an element's box, and keeps each actions body."""
+
+    def __init__(self, box=None):
+        super().__init__()
+        self.box = box
+        self.sent = []
+
+    def execute(self, script, *args):
+        return self.box if args else [390, 844]
+
+    def actions(self, sources):
+        self.sent.append(sources)
+
+
+def _finger_points(source):
+    return [(step["x"], step["y"]) for step in source["actions"] if step["type"] == "pointerMove"]
+
+
+def test_the_phone_scrolls_by_a_swipe_and_the_desktop_by_the_wheel(driver_module, tmp_path):
+    # chromedriver answers "invalid argument" to wheel input under mobile emulation with touch.
+    phone = _offline_driver(driver_module, tmp_path, "phone")
+    phone.webdriver = _ScrollingWebDriver()
+    assert phone.run(client.parse(["scroll", "down"])) == ("scroll down", {})
+    (source,) = phone.webdriver.sent[-1]
+    assert source["type"] == "pointer" and source["parameters"] == {"pointerType": "touch"}
+    (sx, sy), (ex, ey) = _finger_points(source)
+    assert sx == ex and sy - ey == int(844 * 0.8)  # the finger moves up the screen by the page step
+    assert all(0 < y < 844 for y in (sy, ey))
+    phone.run(client.parse(["scroll", "up", "--lines", "3"]))
+    (sx, sy), (ex, ey) = _finger_points(phone.webdriver.sent[-1][0])
+    assert ey - sy == 120
+    # Within a region the drag starts inside the region's visible part and stays on the screen.
+    phone.webdriver = _ScrollingWebDriver(box=[0, 600, 390, 760])
+    phone.last_elements = {3: ("ref-3", "region", "answer")}
+    assert phone.run(client.parse(["scroll", "down", "--in", "3"])) == ('scroll down in region "answer"', {})
+    (sx, sy), (ex, ey) = _finger_points(phone.webdriver.sent[-1][0])
+    assert 600 < sy < 760 and 0 < ey < sy
+    desktop = _offline_driver(driver_module, tmp_path, "desktop")
+    desktop.webdriver = _ScrollingWebDriver()
+    desktop.run(client.parse(["scroll", "down"]))
+    (source,) = desktop.webdriver.sent[-1]
+    assert source["type"] == "wheel" and source["actions"][0]["deltaY"] == int(844 * 0.8)
+
+
 def test_a_date_field_takes_the_date_a_person_would_pick(driver_module):
     value = driver_module.native_value
     us, uk = ["month", "day", "year"], ["day", "month", "year"]
@@ -390,6 +435,49 @@ def test_a_walk_without_files_gets_every_sample_document(start_module):
     on_disk = sorted(path.name for path in (ROOT / "samples").rglob("*") if path.is_file())
     assert "NOTICE" not in names and sorted(names + ["NOTICE"]) == on_disk
     assert "mit-18.06-spring-2010-quiz1-solutions.pdf" in names
+
+
+def test_a_walk_from_a_copy_takes_only_a_prepared_vault_and_copies_it_again(start_module, tmp_path, monkeypatch,
+                                                                         capsys):
+    import sqlite3
+
+    monkeypatch.setattr(start_module, "ROOT", tmp_path)
+    prepared = tmp_path / "fixtures-local" / "copies" / "v1"
+    prepared.mkdir(parents=True)
+    (prepared / "learnloop.toml").write_text("[ai]\n", encoding="utf-8")
+    (prepared / "notes").mkdir()
+    (prepared / "notes" / "a.md").write_text("kept", encoding="utf-8")
+    database = sqlite3.connect(prepared / "state.sqlite")
+    database.execute("PRAGMA journal_mode=WAL")
+    database.execute("CREATE TABLE t (x)")
+    database.execute("INSERT INTO t VALUES (1)")
+    database.commit()
+
+    # A vault anywhere else (a person's own library) is refused before anything is made.
+    outside = tmp_path / "elsewhere"
+    outside.mkdir()
+    assert "under fixtures-local/" in start_module.copy_refusal(outside)
+    empty = tmp_path / "fixtures-local" / "copies" / "empty"
+    empty.mkdir()
+    assert "not a vault" in start_module.copy_refusal(empty)
+    assert start_module.copy_refusal(prepared) is None
+    with pytest.raises(SystemExit) as refused:
+        start_module.main(["c1", "--from", "copy", "--vault-copy", str(outside), "--walks-dir", str(tmp_path / "w")])
+    assert "under fixtures-local/" in str(refused.value) and not (tmp_path / "w").exists()
+    with pytest.raises(SystemExit) as refused:
+        start_module.main(["c1", "--from", "copy", "--walks-dir", str(tmp_path / "w")])
+    assert refused.value.code == 2 and "--vault-copy" in capsys.readouterr().err
+
+    # While the prepared copy is open in WAL mode, the walk's vault gets a whole database and no companions.
+    destination = tmp_path / "walk" / "vault"
+    start_module.copy_vault(prepared, destination)
+    database.close()
+    assert (destination / "notes" / "a.md").read_text(encoding="utf-8") == "kept"
+    assert not any(destination.glob("state.sqlite-*"))
+    copied = sqlite3.connect(destination / "state.sqlite")
+    assert copied.execute("SELECT x FROM t").fetchall() == [(1,)]
+    copied.close()
+    assert (prepared / "state.sqlite").is_file()
 
 
 def test_the_decider_choice_needs_a_live_walk(start_module, tmp_path, capsys):
