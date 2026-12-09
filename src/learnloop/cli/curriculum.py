@@ -1,7 +1,6 @@
-"""`learnloop curriculum cover`: section coverage for a whole book now
-(deliverable curriculum C0a; spec_deliverable_curriculum_v1 §6.2).
+"""`learnloop curriculum cover`: the standing section coverage for a whole book now.
 
-Owner-run, never on a hot path: no RPC reaches it.
+A CLI batch, never on a hot path: no RPC reaches it.
 """
 from __future__ import annotations
 
@@ -91,7 +90,7 @@ def curriculum_report(
         repository = open_vault_repository(loaded.root, VaultPaths(loaded.root, loaded.config).sqlite_path)
         result = report(loaded, repository)
         if loaded.config.notes.enabled:
-            # Curriculum C2's notes row: links hidden vs proposed, use as my take (counts only).
+            # The note links' row: links hidden vs proposed, use as my take (counts only).
             from learnloop.source_retrieval.note_links import report_row
 
             result["notes"] = report_row(repository)

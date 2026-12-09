@@ -1,4 +1,4 @@
-"""`learnloop plan show` and `learnloop plan report` (daily-loop DL1).
+"""`learnloop plan show` and `learnloop plan report`: the daily plan.
 
 Both are read-only: they open the database read-only, never migrate it, never
 build a queue or a plan, and never call a model. ``report`` is the owner's
@@ -79,7 +79,7 @@ def plan_report_command(
         with closing(connect(VaultPaths(loaded.root, loaded.config).sqlite_path, read_only=True)) as connection:
             connection.execute("BEGIN")
             records = load_records_from_connection(connection)
-            # DL2: what is committed, and the recall-target fallbacks (§5.3).
+            # What Check once has committed, and the recall-target fallbacks.
             intent = intent_report(loaded, connection)
         _emit(
             {

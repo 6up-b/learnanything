@@ -30,7 +30,7 @@ def _load_for_step(vault: Path, *, paid: bool):
     """Replay and dry runs read only the vault TOML; a paid step loads like
     `learnloop embeddings backfill`, so the app reads its keys and per-machine
     Codex checkout itself. Neither changes the route settings a cache keys on.
-    (T8's success-head paid steps and `field classify-questions` share this.)
+    (The success head's paid steps and `field classify-questions` share this.)
     """
     if not paid:
         return _load_offline(vault)
@@ -57,9 +57,8 @@ _PROBABILITY_ARM_HELP = (
     "v<n>/<judge>; repeatable. Needs --llm-cache and field.enabled + "
     "field.llm_probability_enabled. Caps apply per judge."
 )
-#: Owner decision 2026-10-12: Phase 2's numeric llm_probability arm (route
-#: ai.routing.field_llm_probability) is retired; --llm-cache and --prepare-llm
-#: now serve only the V1-V3 arms.
+#: The numeric llm_probability arm (route ai.routing.field_llm_probability) is
+#: retired; --llm-cache and --prepare-llm serve only the V1-V3 arms.
 _NUMERIC_ARM_RETIRED = (
     "Phase 2's numeric llm_probability arm is retired: pass --probability-arm "
     "(all, v1|v2|v3, decider|llm or v<n>/<judge>) with --llm-cache"
@@ -137,7 +136,7 @@ def _replay(loaded, inputs, *, arms, bootstrap_samples, seed, fast_track_q, extr
         (*inputs["attempts"], *inputs["facets"], *inputs["signals"]),
         arms=arms, bootstrap_samples=bootstrap_samples, seed=seed, fast_track_q=fast_track_q,
         general_means=inputs["general_means"], lo_priors=inputs["lo_priors"],
-        # With the fields arc C retired: each arm's version hash stays the one recorded before.
+        # Retired config fields are put back, so each arm's version hash stays the one already recorded.
         config=identity_dump(loaded.config),
         fsrs_weights=inputs["fsrs_weights"], fsrs_fit_id=inputs["fsrs_fit_id"],
         pairwise=pairwise,
@@ -151,7 +150,7 @@ def _replay(loaded, inputs, *, arms, bootstrap_samples, seed, fast_track_q, extr
 def _answer_signal_pairs(arms) -> tuple[tuple[str, str], ...]:
     """The duel's (base, base+signal) pairs whose two arms are both selected.
 
-    Offline answer-signal arms (owner 2026-10-13): each stack is compared with
+    Offline answer-signal arms: each stack is compared with
     its own base on the attempts that carry the signal.
     """
     from learnloop.field.answer_signals import default_pairs

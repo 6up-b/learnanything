@@ -54,7 +54,7 @@ def grading_adjudicate(
     repository = _repository(root)
     loaded = load_vault(root)
     # Below the grade channel fixes a replay re-mints the answer's observation
-    # without the ruling (refactor bug ledger D-52), so replaying here would
+    # without the ruling, so replaying here would
     # undo the ruling the command reports.
     replays = grade_channel_fixes_on(loaded.config)
     try:
@@ -164,7 +164,7 @@ def grading_receipt(
     raws = repository.raw_grade_events_for_observation(observation_id)
     active = repository.active_interpretation_for_observation(observation_id)
 
-    # §5 decision lineage: the administration's pinned decision_params_hash, the
+    # The decision lineage: the administration's pinned decision_params_hash, the
     # calibration model id+hash the active interpretation was resolved under, and the
     # resolved decision-parameter registry rows (when the projection is populated).
     administration_id = observation.get("administration_id")

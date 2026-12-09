@@ -2,24 +2,24 @@
 
 The group callback keeps `learnloop eval --vault ...` as the legacy decision
 calibration report; `--section field` adds learner-field reports 1-2. The
-`families` subcommand is the PF-a arm set over the same harness,
-`success-head` is Slice 2 T8's pre-registered replay, and `placement` is
+`families` subcommand is the family memory arm set over the same harness,
+`success-head` is the success head's pre-registered replay, and `placement` is
 learner-field report 3 (assumed known, checked in review). None of these
 initialize or migrate a vault, and replay never calls a model.
 
-`practice-index` is Phase 5b's retrieval evaluation (dossier two-level search
+`practice-index` is the practice index's retrieval evaluation (dossier two-level search
 vs direct item search). Unlike the replays above it is paid batch work that
 persists its query set and result in the vault: `--dry-run` estimates with no
 client, migration or data change, and a run needs explicit caps and
 `practice_index.evaluation_enabled`. `learnloop practice-index eval` remains
 as an alias.
 
-`pf-pilot` and `pf-scaling` are Phase 5a's (PF-b) reports over one
+`pf-pilot` and `pf-scaling` are the problem-family generation's reports over one
 `learnloop pf generate --round`: they read the round's candidates and ledgered
 verdicts, and only `--judge` (a blind pairwise LLM comparison, capped, with a
 `--dry-run` estimate) makes paid calls.
 
-`judges` is router R0's readiness report for the judgment routes (the Decider
+`judges` is the readiness report for the router's judgment routes (the Decider
 and the LLM judge): resolution, key presence and privacy disclosures, with an
 optional free `--probe` and one capped `--live-decider` call.
 """

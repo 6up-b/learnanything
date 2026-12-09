@@ -1,8 +1,8 @@
-"""`learnloop sources`: Slice 2 T6 source retrieval from the command line.
+"""`learnloop sources`: source retrieval from the command line.
 
 ``report`` reads the tutor questions' receipts back: each retrieval step's p50
-and p90 wall time and how often it went over the soft deadline (the owner
-logs the tutor's retrieval time rather than cancelling it, 2026-10-12), plus
+and p90 wall time and how often it went over the soft deadline (the tutor's
+retrieval time is logged rather than cancelled), plus
 the LLM answers cut off by their output budget. ``search`` is the library search the reader runs (keyword while typing; with
 ``--deep`` also meaning and, for a conceptual question, the LLM rewrite: paid
 calls under one budget, ``--max-calls`` / ``--max-tokens`` / ``--max-cost-usd``,
@@ -11,8 +11,8 @@ objects or, when it has none, the labelled nearest-LO suggestions. Neither
 writes anything except receipts, cached query vectors and checkpoints of the
 calls a deep search makes.
 
-Canonical sources (spec_source_practice_and_probes_v1) adds owner-run batch
-work over textbook exercises (``exercises harvest``, ``exercises verify``), the
+Canonical sources add CLI batch work over textbook exercises
+(``exercises harvest``, ``exercises verify``), the
 typed tools for external agents (``tools``, ``tool``) and the intervention
 report (``outcomes``). Every paid command has ``--dry-run`` (no client is
 built, nothing is sent or written) and a money cap.

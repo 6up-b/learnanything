@@ -1,9 +1,9 @@
-"""`learnloop eval success-head`: the T8 replay report (offline research only).
+"""`learnloop eval success-head`: the success head's pre-registered replay report (offline research only).
 
 Read-only over one snapshot of a vault copy. The embedding arms read vectors
 already stored by `learnloop embeddings backfill`. The zero-data LLM arm is
-router R0's ``llm_probability/v2/llm`` arm (owner decision 2026-10-12): one
-implementation, reported here under T8's pre-registered names. It reads R0's
+the judgment routes' ``llm_probability/v2/llm`` arm: one implementation,
+reported here under the replay's pre-registered names. It reads that arm's
 cache outside the vault, filled only by the explicit, spend-capped
 `--prepare-llm` step (or by `learnloop eval --section field --probability-arm
 v2/llm --prepare-llm`; either reuses the other's paid verdicts). Reports are
@@ -28,9 +28,9 @@ from learnloop.field.success_head import LLM_ARMS
 from learnloop.vault.paths import VaultPaths
 
 
-#: T8's descriptive LLM arms, each the R0 arm it reports (owner decision
-#: 2026-10-12: they are comparable and paid for once). T8's arm lacked V2's
-#: difficulty prior; the pre-registration (its names, window and
+#: The replay's descriptive LLM arms, each the ``llm_probability`` arm it
+#: reports (comparable, and paid for once). The pre-registered arm had no
+#: difficulty prior, which V2 has; the pre-registration (its names, window and
 #: recalibration) is unchanged, and the report records the alias.
 LLM_ARM_ALIASES: dict[str, str] = dict(zip(
     LLM_ARMS, (arm_name("v2", "llm"), arm_name("v2", "llm", recalibrated=True)), strict=True,
@@ -58,9 +58,9 @@ def prepare_or_load_zero_data(
 ):
     """Return ``(aliased arms or None, aggregate report)``; cache-only reads build no client.
 
-    Preparation, cache and ledger are router R0's for ``v2/llm``: a verdict
+    Preparation, cache and ledger are the ``v2/llm`` probability arm's: a verdict
     already paid for (here or by the field section) is reused, never bought
-    again. Both field switches are required (D8).
+    again. Both field switches are required.
     """
     from learnloop.cli.probability_arms import prepare_or_load_probability_arms
 
@@ -184,7 +184,7 @@ def success_head_eval(
             if llm_report is not None and llm_report["status"] not in {"dry_run", "complete", "disabled"}:
                 raise typer.Exit(code=1)
             return
-        # With the fields arc C retired: each arm's version hash stays the one recorded before.
+        # Retired config fields are put back, so each arm's version hash stays the one already recorded.
         config = identity_dump(loaded.config)
         mastery = MasteryConfig.model_validate(config["mastery"])
         t8_arms = success_head_arms(

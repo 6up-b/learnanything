@@ -1,4 +1,4 @@
-"""Slice 2 T4 shadow contamination flags: embed, then report. Nothing is executed."""
+"""Contamination flags (proposals only): embed, then report. Nothing is executed."""
 from __future__ import annotations
 
 import json

@@ -1,4 +1,4 @@
-"""`learnloop mcp`: the chat frontend over MCP (spec_mcp_frontend_c1).
+"""`learnloop mcp`: the chat frontend over MCP.
 
 * ``serve``: attach the vault as a second process beside the desktop and serve
   it to ChatGPT or Claude (streamable HTTP on 127.0.0.1, or stdio for
@@ -7,7 +7,7 @@
   in ``<vault>/.learnloop/mcp``; printed only here, never logged).
 * ``activity``: what the chat side did, from the same ledgers (read-only).
 
-Agents never run Tailscale; the owner points Funnel at the printed local port.
+Nothing here runs Tailscale; the owner points Funnel at the printed local port.
 """
 from __future__ import annotations
 

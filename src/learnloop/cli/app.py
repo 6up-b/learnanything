@@ -48,11 +48,11 @@ def _record_command_model_calls(ctx: typer.Context) -> None:
     ctx.with_resource(provenance.trace_scope())
     # Every model call a command makes leaves a receipt owned by this run.
     ctx.with_resource(command_receipts(ctx.invoked_subcommand or "learnloop"))
-    # Plan-first transport T1: offers to use OpenRouter while the ChatGPT plan
+    # Offers to use OpenRouter while the ChatGPT plan
     # is unavailable are collected for the command's JSON (cli.render._dump).
     ctx.with_resource(plan_fallback_offers())
     # LEARNLOOP_AI_FALLBACK=openrouter is the learner's choice for this one
-    # command, read here and nowhere else (review F4); a long-lived host
+    # command, read here and nowhere else; a long-lived host
     # (`learnloop mcp serve`) is not one command and never takes it.
     ctx.with_resource(plan_fallback_command_grant(host=ctx.invoked_subcommand in {"mcp"}))
 
@@ -156,7 +156,7 @@ def _mark_ad_denial_log(root: Path) -> Any:
     """Mark the AD guard's denial log at the upgrade command's start (its identity and length;
     ``learnloop.adaptive_difficulty.denial_log.cutover_mark``). None when it cannot be marked (the
     vault does not load here, or the log's lock cannot be taken): the archival then archives nothing
-    and says so (Codex verify 2 F1), since a successor's denial could not be told from the rest."""
+    and says so, since a successor's denial could not be told from the rest."""
 
     from learnloop.adaptive_difficulty.denial_log import cutover_mark
 
@@ -167,8 +167,8 @@ def _mark_ad_denial_log(root: Path) -> Any:
 
 
 def _archive_ad_denial_log(root: Path, from_version: str, to_version: str, mark: Any) -> None:
-    """Archive the AD guard's denial log once a successful upgrade has completed (owner decision
-    2026-10-27; ``learnloop.adaptive_difficulty.denial_log``).
+    """Archive the AD guard's denial log once a successful upgrade has completed
+    (``learnloop.adaptive_difficulty.denial_log``).
 
     Once per command, after the final step: every upgrade (each link of a chain included) has
     returned. A failed or refused upgrade never gets here. Only the lines the log held at ``mark``
@@ -1835,9 +1835,9 @@ def integration_backfill_command(
         capabilities=capability or [COORDINATION],
     )
     repository = _repository(loaded.root)
-    # Dropping cells shrinks 3.3's coverage denominator, so displayed mastery
+    # Dropping cells shrinks the coverage denominator, so displayed mastery
     # moves with no new evidence. `--apply` therefore rebuilds the affected LOs
-    # and writes ONE recalibration boundary (§5.2 / A6); a dry run writes nothing.
+    # and writes ONE recalibration boundary; a dry run writes nothing.
     applied = apply_integration_backfill_and_recalibrate(
         loaded, repository, report.verdicts, dry_run=not apply_changes
     )
@@ -1914,7 +1914,7 @@ def facet_mint_gate_command(
         for _fid, facet in sorted(loaded.evidence_facets.items())
     ]
     report = judge_facet_mints(payloads)
-    # Slice 2 T5 (stored vectors only): embedding neighbours, the cosine column
+    # From stored vectors only: embedding neighbours, the cosine column
     # and the repair-equivalence shadow beside the verdicts; never a verdict.
     nominator = review_nominator(loaded)
     nomination = None
@@ -2371,7 +2371,7 @@ def misconceptions(
     loaded = load_vault(_root(vault))
     repository = _repository(loaded.root)
     events = repository.active_error_events()
-    # The diagnosis overlay (owner decision 2026-10-12/13): the same events,
+    # The diagnosis overlay: the same events,
     # with a live diagnosis's verdict laid over blind-graded ones. Joint-graded
     # events read as stored, so a joint vault lists exactly what it listed.
     overlaid = {event.id: event for event in repository.active_error_events_overlaid()}
@@ -2400,7 +2400,7 @@ def misconceptions(
             # Stored meaning, unchanged: the grader's verdict on a joint grade,
             # the taxonomy prior on a blind grade.
             "is_misconception": event.is_misconception,
-            # Added (2026-10-13): the verdict the listing uses, and whose it is
+            # The verdict the listing uses, and whose it is
             # (diagnosis | diagnosis_pending | stored).
             "misconception_verdict": verdict(event),
             "verdict_source": verdict_source(event),
@@ -2900,7 +2900,7 @@ def populate_goal(
 
 def _source_first_needs(loaded: Any, repository: Any, learning_object_id: str | None,
                         max_needs: int) -> list[dict[str, Any]]:
-    """Canonical sources S2b (mvp-0.19): textbook exercises before generation."""
+    """Canonical sources (mvp-0.19): textbook exercises before generation."""
 
     from learnloop.daily_plan.estimates import Estimator, load_duration_evidence
     from learnloop.instructional.needs import fulfil_need_from_sources, pending_causal_decision
@@ -3100,8 +3100,7 @@ def rebuild_command(
     loaded = load_vault(_root(vault))
     observe = None
     if json_output:
-        # Router objective RO1 (spec §5.5; codex review F2, F3): serving's own read of each side
-        # at one instant, for the upgrade's report below.
+        # Serving's own read of each side at one instant, for the upgrade's report below.
         from functools import partial
 
         from learnloop.clock import SystemClock
@@ -3127,7 +3126,7 @@ def rebuild_command(
         raise typer.Exit(code=1)
 
     if json_output:
-        # Router objective RO1 (spec §5.5): the schedule change's serving effects, the upgrade's report.
+        # The schedule change's serving effects, for the upgrade's report.
         from learnloop.daily_plan.schedule_effects import schedule_effects
 
         payload = result.as_dict()
@@ -3533,7 +3532,7 @@ def attempt(
         raise typer.Exit(code=1)
     stuck_note = None
     if attempt_type == "dont_know":
-        # mvp-0.13: "I don't know" is an empty stuck answer now, with no
+        # Since mvp-0.13 "I don't know" is an empty stuck answer, with no
         # separate weight.
         stuck, attempt_type, answer = True, None, ""
         stuck_note = "\"I don't know\" is \"I'm stuck\" in this vault: recorded as an empty stuck answer."
@@ -3543,7 +3542,7 @@ def attempt(
         if stuck
         else default_attempt_type(item.attempt_types_allowed)
     )
-    # The attempt is a serve and a submit (§12.9): validate the draft BEFORE
+    # The attempt is a serve and a submit: validate the draft BEFORE
     # asking for an answer, so a draft submit would refuse is refused here,
     # with the reason, without prompting (at every version: the refusal is
     # submit's own, only earlier). The serve asks the one eligibility
@@ -3639,7 +3638,7 @@ def attempt(
         if admitted:
             from learnloop.cli.receipts import current_command_recorder
 
-            # Admission first (review F5): an over-budget grade sends and records nothing.
+            # Admission first: an over-budget grade sends and records nothing.
             spend.register("grading", client)
             # The collector observes the calls it meters; the command keeps its receipts.
             spend.collector.sink = current_command_recorder()
@@ -3694,7 +3693,7 @@ def attempt(
                 )
     except SpendLimitExceeded as exc:
         # Raised before the request it refuses, so that request was never
-        # sent. It can come mid-grade (re-review F7): a metered retry, or a
+        # sent. It can come mid-grade: a metered retry, or a
         # later sample after the first used more than its estimate. The grade
         # door then records nothing (no self-grade either) and closes its run;
         # the calls already sent are in ``spend``.
@@ -3722,7 +3721,7 @@ def attempt(
         ai_client=client if runtime.ready else None,
         available_minutes=available_minutes,
     )
-    # Slice 1 §11: there is no daemon in the CLI. The grade is printed (it is
+    # There is no daemon in the CLI. The grade is printed (it is
     # final now); the diagnosis then runs inline unless --no-diagnose.
     from learnloop.diagnosis.split.jobs import DIAGNOSE_KIND, NOT_NEEDED, diagnosis_status, drain
 
@@ -3966,7 +3965,7 @@ def probe_instances_command(
         ai_client = resolved.client
     summaries = []
     # Under placement an unanswered opening episode is ignored for instrument
-    # generation (owner decision 2026-10-12); the kill switch restores it.
+    # generation; the kill switch restores it.
     # Naming the LO with --lo still reaches its episode, as naming it in a
     # calibration does.
     from learnloop.placement.state import servable_open_episodes
@@ -4259,8 +4258,8 @@ def scoreboard_command(
     if json_output and output is None:
         return
     for metric in report["metrics"]:
-        # The companion is indented under its primary so the pair B5 requires
-        # reads as a pair rather than as two independent rows.
+        # The companion is indented under its primary so the pair reads as a
+        # pair rather than as two independent rows.
         lead = "  " if metric["companion_of"] else ""
         if metric["available"]:
             value = f"{metric['value']:.4g}"
@@ -4366,9 +4365,9 @@ def graph_identifiability_command(
         f"{totals['scheduled_probes']} discriminating probe(s) scheduled."
     )
     for subject_report in report["subjects"]:
-        # Meas §D1 measurement_rank (plan 3.4) is reported for every subject,
+        # measurement_rank is reported for every subject,
         # including one with no findings — an uninstrumented facet costs a
-        # dimension without tripping any of the seven checks (§5.8.2). Analysis
+        # dimension without tripping any of the seven checks. Analysis
         # only: nothing here merges a facet; collapse candidates go to review.
         rank = subject_report.get("measurement_rank") or {}
         head = f"  {subject_report['subject_id']}: {subject_report['counts']['findings']} finding(s)"
@@ -4537,7 +4536,7 @@ def causal_attribution_audit_command(
             f"abstained={group['resolution_counts']['abstained']}, "
             f"firewall={group['firewall_trigger_count']}"
         )
-        # Meas §3.A5's own two tails, on the same grouping key. Printed even at
+        # The discrimination profile's two tails, on the same grouping key. Printed even at
         # zero: a tail that disappears from the report when it is empty cannot be
         # watched, and "collapsed toward zero" is the thing being watched.
         profiles = group.get("discrimination_profile_counts") or {}
@@ -4767,7 +4766,7 @@ def cold_probe_schedule_command(
     )
     if unmeasurable:
         # Louder than a count in a table: a certificate with no held-out surface
-        # is UNMEASURABLE, which is worse news than unmeasured (§5.7 has no other
+        # is UNMEASURABLE, which is worse news than unmeasured (there is no other
         # external validity check to fall back on).
         typer.echo(
             f"  WARNING: {unmeasurable} certificate(s) have no held-out surface "
@@ -5057,7 +5056,7 @@ def build_causal_taxonomy_command(
             f"support={cluster['support']} · scope={cluster['cause_scope']} · "
             f"probe={','.join(cluster.get('discrimination_profile') or []) or 'none'}"
         )
-    # Aug A2 / standing constraint 2: an abstention rate nobody reads is not a
+    # An abstention rate nobody reads is not a
     # signal. Each reason names a different remedy, so report them separately
     # instead of one "did not cluster" total.
     by_reason: dict[str, int] = {}

@@ -1,7 +1,7 @@
-"""`learnloop diagnose`: the Slice 1 M1 offline review of blind grading and diagnosis.
+"""`learnloop diagnose`: the offline review of blind grading and diagnosis.
 
 Every command reads the vault and writes only to a run directory's scratch
-copy, except two that the spec asks for: the optional spot-check's verdicts on
+copy, except two: the optional spot-check's verdicts on
 the stored joint diagnosis go to the vault's ``diagnosis_adjudications``, and
 ``import-links`` appends pattern-link verdicts to its ``judgment_ledger``.
 """
@@ -428,11 +428,11 @@ def diagnose_import_links(
 __all__ = ["diagnose_app"]
 
 
-# -- Slice 1 M2: the live split's queue, status and reports -------------------------
+# -- the live split's queue, status and reports ------------------------------------
 
 
 def _live_repository(vault: Path):
-    """The vault and its migration-applied repository (M2 commands write)."""
+    """The vault and its migration-applied repository (the live split's commands write)."""
 
     loaded = _load(vault)
     repository = open_vault_repository(loaded.root, VaultPaths(loaded.root, loaded.config).sqlite_path)

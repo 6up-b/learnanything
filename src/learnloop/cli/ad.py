@@ -1,4 +1,4 @@
-"""`learnloop ad`: adaptive difficulty AD1's owner-run commands (spec §14 AD1).
+"""`learnloop ad`: adaptive difficulty's CLI batch commands.
 
 `ad data-check` is read-only: the database is opened read-only, never
 migrated, and no model is called; it prints aggregates only. Run it on a
@@ -10,7 +10,7 @@ estimate; a real run audits (`--audit`), forecasts never-attempted items
 (`--llm-v1`) and sweeps the reading history (`--reading`) under
 `adaptive_difficulty.daily_spend_cap_usd`.
 
-`ad forecast-audit` (router objective RO2) audits `llm_history_v1` on the
+`ad forecast-audit` audits `llm_history_v1` on the
 serves' frozen inputs: `--mode permuted` resends each H3 card with another
 presentation's history (paid), `--mode prior-sweep` refits the calibration
 slopes under scaled priors (free). Without `--run` it is a dry run that
