@@ -505,6 +505,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f10_deferred_read_results_are_kept_until_a_turn_consumes_them`
   - `test_f11_an_opening_failure_carries_the_saved_lesson_and_resume_runs_it`
   - `test_f12_three_provider_invalid_outputs_close_the_lesson_as_a_contract_failure`
+- [tests/test_teacher_te2_probes.py](../../../../../../tests/test_teacher_te2_probes.py) — direct import
+  - `test_the_continuation_after_a_refused_question_is_claimed_once_across_views_even_when_it_fails`
 - [tests/test_teacher_te2log_episodes.py](../../../../../../tests/test_teacher_te2log_episodes.py) — direct import
   - `test_a_schema_refusal_names_fields_by_location_never_by_their_input`
 - [tests/test_teacher_te5_review_recovery.py](../../../../../../tests/test_teacher_te5_review_recovery.py) — direct import

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/LessonView.tsx](../../../../../../apps/learnloop-tauri/src/screens/LessonView.tsx) |
-| Source lines | 1764 |
+| Source lines | 1772 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -72,8 +72,8 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export type LessonFrame = "screen" | "window"` — type, line 327
 - `export interface LessonViewProps` — interface, line 329
 - `export function LessonView(` — function, line 362
-- `export const LESSON_FIGURE_COPY: Readonly<Record<Exclude<LessonFigureStatus, "shown">, string>> = Object.freeze(` — const, line 1559
-- `export const LESSON_FIGURE_CONTRACT: FiguresContract = Object.freeze(` — const, line 1566
+- `export const LESSON_FIGURE_COPY: Readonly<Record<Exclude<LessonFigureStatus, "shown">, string>> = Object.freeze(` — const, line 1567
+- `export const LESSON_FIGURE_CONTRACT: FiguresContract = Object.freeze(` — const, line 1574
 
 ## Internal implementation anchors
 
@@ -237,40 +237,43 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const waitLine = busy ? ( busyFor === "goal" ? <Waiting testId="lesson-wait" line=` — const, line 1124
 - `const retryStands = Boolean(unavailable && retry)` — const, line 1136
 - `const continuing = Boolean(view && !view.closed && !readOnly && view.awaitingTeacher && !retryStands && !busy && !unresolved && !sendingElsewhere)` — const, line 1137
-- `const refusedRef = view?.goesOnAfterRefusedQuestion ?? null` — const, line 1142
-- `const goesOnByItself = Boolean(continuing && refusedRef && preparingSeen.current.has(refusedRef) && !wentOnAfter.current.has(refusedRef))` — const, line 1143
-- `const continueBlock = (primary: boolean)` — const, line 1150
-- `const buttonClass = (primary: boolean)` — const, line 1163
-- `const unsentCopy = unresolved && unresolvedNow ? unsentWords(unresolved) : null` — const, line 1167
-- `const unresolvedBlock = (primary: boolean)` — const, line 1168
-- `const heldBlock = sendingElsewhere && !unresolved && !readOnly ? ( <div role="status" data-testid="lesson-held" style=` — const, line 1196
-- `const openingUnsureBlock = openingUnsure && !busy ? ( <section role="status" data-testid="lesson-opening-unsure" style=` — const, line 1200
-- `const readFailedBlock = readFailed && !busy ? ( <div role="status" data-testid="lesson-read-failed" style=` — const, line 1213
-- `const plan = view?.plan ?? []` — const, line 1225
-- `const step = stepOfPlan(plan)` — const, line 1226
-- `const current = step ? plan[step.at - 1] : null` — const, line 1227
-- `const closed = Boolean(view?.closed)` — const, line 1228
-- `const answering = Boolean(view && !closed && ((openCheck && checkOpen) || probeOpen))` — const, line 1229
-- `const predicting = Boolean(view && !closed && view.openPrediction)` — const, line 1230
-- `const retrying = Boolean(unavailable && retry)` — const, line 1231
-- `const answerIsPrimary = !retrying && answering && !held` — const, line 1234
-- `const sayIsPrimary = !retrying && !answering && predicting && !held` — const, line 1235
-- `const continueIsPrimary = !retrying && !answering && !predicting && continuing` — const, line 1236
-- `const unresolvedIsPrimary = !retrying && !readOnly && Boolean(unresolved && resendable(unresolved))` — const, line 1237
-- `const sendIsPrimary = !answering && !predicting && !retrying && !continuing && !unresolved` — const, line 1238
-- `const look = WINDOW_LOOK` — const, line 1396
-- `function LessonRoot(` — function, line 1527
-- `const PLAN_HEADING: CSSProperties =` — const, line 1538
-- `type Look = Record<"bar" | "body" | "article" | "plan",` — type, line 1543
-- `const WINDOW_LOOK: Look =` — const, line 1545
-- `function Prose(` — function, line 1553
-- `function useLessonFigureCtl(figure: FigureViewDto): FiguresCtl` — function, line 1569
-- `function LessonFigure(` — function, line 1594
-- `const shown = useMemo(()` — const, line 1596
-- `const ctl = useLessonFigureCtl(shown)` — const, line 1597
-- `function OutlineList(` — function, line 1602
-- `function FeedEntry(` — function, line 1616
-- `const open = item.checkRef === openCheckRef` — const, line 1685
+- `const refused = view?.goesOnAfterRefusedQuestion ?? null` — const, line 1145
+- `const refusedRef = refused?.probeRef ?? null` — const, line 1146
+- `const refusalTurn = refused?.turn ?? null` — const, line 1147
+- `const goesOnByItself = Boolean(continuing && refused && !refused.claimed && refusedRef && preparingSeen.current.has(refusedRef) && refusalTurn && !wentOnAfter.current.has(refusalTurn))` — const, line 1148
+- `const vault = lessonRecovery.vault()` — const, line 1153
+- `const continueBlock = (primary: boolean)` — const, line 1158
+- `const buttonClass = (primary: boolean)` — const, line 1171
+- `const unsentCopy = unresolved && unresolvedNow ? unsentWords(unresolved) : null` — const, line 1175
+- `const unresolvedBlock = (primary: boolean)` — const, line 1176
+- `const heldBlock = sendingElsewhere && !unresolved && !readOnly ? ( <div role="status" data-testid="lesson-held" style=` — const, line 1204
+- `const openingUnsureBlock = openingUnsure && !busy ? ( <section role="status" data-testid="lesson-opening-unsure" style=` — const, line 1208
+- `const readFailedBlock = readFailed && !busy ? ( <div role="status" data-testid="lesson-read-failed" style=` — const, line 1221
+- `const plan = view?.plan ?? []` — const, line 1233
+- `const step = stepOfPlan(plan)` — const, line 1234
+- `const current = step ? plan[step.at - 1] : null` — const, line 1235
+- `const closed = Boolean(view?.closed)` — const, line 1236
+- `const answering = Boolean(view && !closed && ((openCheck && checkOpen) || probeOpen))` — const, line 1237
+- `const predicting = Boolean(view && !closed && view.openPrediction)` — const, line 1238
+- `const retrying = Boolean(unavailable && retry)` — const, line 1239
+- `const answerIsPrimary = !retrying && answering && !held` — const, line 1242
+- `const sayIsPrimary = !retrying && !answering && predicting && !held` — const, line 1243
+- `const continueIsPrimary = !retrying && !answering && !predicting && continuing` — const, line 1244
+- `const unresolvedIsPrimary = !retrying && !readOnly && Boolean(unresolved && resendable(unresolved))` — const, line 1245
+- `const sendIsPrimary = !answering && !predicting && !retrying && !continuing && !unresolved` — const, line 1246
+- `const look = WINDOW_LOOK` — const, line 1404
+- `function LessonRoot(` — function, line 1535
+- `const PLAN_HEADING: CSSProperties =` — const, line 1546
+- `type Look = Record<"bar" | "body" | "article" | "plan",` — type, line 1551
+- `const WINDOW_LOOK: Look =` — const, line 1553
+- `function Prose(` — function, line 1561
+- `function useLessonFigureCtl(figure: FigureViewDto): FiguresCtl` — function, line 1577
+- `function LessonFigure(` — function, line 1602
+- `const shown = useMemo(()` — const, line 1604
+- `const ctl = useLessonFigureCtl(shown)` — const, line 1605
+- `function OutlineList(` — function, line 1610
+- `function FeedEntry(` — function, line 1624
+- `const open = item.checkRef === openCheckRef` — const, line 1693
 
 ## Who imports or calls it
 

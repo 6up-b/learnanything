@@ -1408,6 +1408,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_below_the_grade_channel_fixes_adjudicate_does_not_replay`
 - [tests/test_grading_echo.py](../../../../../tests/test_grading_echo.py) — direct import
   - `test_the_fallback_door_asks_once_more_before_it_falls_back_to_the_self_grade`
+  - `test_the_fallback_door_records_nothing_after_two_miscopied_ids_even_with_a_self_grade`
+  - `test_with_several_samples_per_answer_a_miscopied_id_is_refused_without_asking_again`
 - [tests/test_graph_correction.py](../../../../../tests/test_graph_correction.py) — direct import
   - `test_calibration_ordering_reverts_to_plain_rate`
 - [tests/test_graph_edit_proposals.py](../../../../../tests/test_graph_edit_proposals.py) — direct import
