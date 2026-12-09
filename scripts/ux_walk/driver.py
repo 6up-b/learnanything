@@ -618,6 +618,9 @@ class Driver:
         self.bridge_offset = 0
         self.seen_urls = 0
         self.seen_close = False
+        # The notices (a status line, an alert) the screen showed while a step's work was under way: the walker sees
+        # only the settled screen, so a waiting line that came and went would otherwise look like no sign of work.
+        self.shown_while_waiting: list[str] = []
 
     # -- lifecycle --
     def start(self) -> None:
@@ -729,11 +732,15 @@ class Driver:
         deadline = time.monotonic() + self.settle_limit
         previous = None
         steady = 0
+        self.shown_while_waiting = []
         while time.monotonic() < deadline:
             state = self.bridge_state()
             try:
                 perception, _refs = self.dump()
                 digest = hashlib.sha1(perception.text.encode("utf-8")).hexdigest()
+                for notice in perception.notices:
+                    if notice not in self.shown_while_waiting:
+                        self.shown_while_waiting.append(notice)
             except WebDriverError:
                 digest = None
             if not state.get("inflight") and digest == previous and not state.get("dialog_pending_new"):
@@ -776,6 +783,9 @@ class Driver:
         if state.get("window_closed") and not self.seen_close:
             lines.append("The LearnLoop window closed. (On this walk the page stays; in the app it would be gone.)")
             self.seen_close = True
+        lines.extend(f"Shown while waiting: {notice}" for notice in self.shown_while_waiting
+                     if notice not in perception.notices)
+        self.shown_while_waiting = []
         busy = list(perception.busy)
         if state.get("inflight"):
             busy.insert(0, "the app is still working")

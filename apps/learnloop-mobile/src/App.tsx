@@ -3,11 +3,11 @@
 // parameters, the same handoff, the same outbox (spec §6.1, stage V1). What moved is where things
 // sit on the screen; `App.test.tsx` and `src/api/contract.test.ts` pin that nothing else did.
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { AttemptResultDto, CommandError, ScheduledItemDto, SessionEndSummary, SessionSnapshot } from "@desktop/api/dto";
+import type { AttemptResultDto, CommandError, ScheduledItemDto, SessionSnapshot } from "@desktop/api/dto";
 import { invalidate, peek, setQueryData, clear as clearQueries } from "@desktop/api/queryCache";
 import { TAG } from "@desktop/api/queryTags";
 import { committedAttempt, pollJob, refusedOutright } from "./api/http";
-import { phone, type AttemptReaction, type OwnerSnapshot } from "./api/phone";
+import { phone, type AttemptReaction, type OwnerSnapshot, type PhoneSessionEndDto } from "./api/phone";
 import { useVisibleInterval } from "./util/useVisibleInterval";
 import { CaptureScreen, settleLastCapture, type LastCapture } from "./capture/CaptureScreen";
 import { FeedbackScreen } from "./practice/FeedbackScreen";
@@ -42,7 +42,8 @@ import {
   clearQuestionDrafts,
   pendingSubmit,
   readQuestionDraft,
-  rememberPendingSubmit
+  rememberPendingSubmit,
+  unsentDrafts
 } from "./store/sessionCache";
 
 /** A `keep` bound: the desktop's own token poll (`REVISION_POLL_MS`), while Today is on screen. */
@@ -108,6 +109,9 @@ interface Elsewhere {
   readonly details: OwnerSnapshot;
   readonly minutes: number;
   readonly message?: string;
+  /** Asked from Today's minutes chips: the plan's minutes change only from the device holding the session, so the
+   *  minutes chosen are set once the session is this phone's, whichever way it gets here. */
+  readonly applyMinutes?: boolean;
 }
 
 function movedFrom(snapshot: SessionSnapshot, deviceId: string | null): Moved | null {
@@ -127,6 +131,21 @@ function restoredFrom(snapshot: SessionSnapshot, practiceItemId: string): NonNul
     stuck: checkpoint.declaredStuck === true,
     assist: assistOf(checkpoint)
   };
+}
+
+/**
+ * An unsent answer the session holds, from what is kept rather than what is on screen: this phone's own copy first
+ * (saved on every keystroke, also out of the host's reach), then the host's checkpoint. Null when there is none.
+ */
+function unsentAnswerOf(snapshot: SessionSnapshot): QuestionTarget | null {
+  const own = unsentDrafts(snapshot.sessionId)[0];
+  if (own) {
+    return { practiceItemId: own.practiceItemId, schedulerCandidateId: own.schedulerCandidateId,
+      planPresentationId: own.assist.planPresentationId ?? null, restored: restoredFrom(snapshot, own.practiceItemId) };
+  }
+  const itemId = snapshot.checkpoint?.currentPracticeItemId ?? null;
+  const restored = itemId ? restoredFrom(snapshot, itemId) : null;
+  return itemId && restored?.answer.trim() ? { practiceItemId: itemId, schedulerCandidateId: null, restored } : null;
 }
 
 /** UX fix stage 4 (F19): words typed for a question left for Today. Its own copy wins, as the question opens on it. */
@@ -165,11 +184,15 @@ function Phone({ credential }: { credential: Credential }) {
   const [elsewhere, setElsewhere] = useState<Elsewhere | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [finished, setFinished] = useState<SessionEndSummary | null>(null);
+  const [finished, setFinished] = useState<PhoneSessionEndDto | null>(null);
   const [outboxWaiting, setOutboxWaiting] = useState(0);
   // UX fix stage 4 (F13): the last capture and what became of it, kept here so Capture says it again when reopened.
   const [lastCapture, setLastCapture] = useState<LastCapture | null>(null);
   const [display, setDisplay] = useState(false);
+  // End session asked while an unsent answer waits behind "Resume your answer": the end clears the session's
+  // checkpoint, so the words go with it; the learner says first whether to go back to them.
+  // `target` is the answer "Back to your answer" opens; null when Resume already shows it.
+  const [confirmEnd, setConfirmEnd] = useState<{ readonly target: QuestionTarget | null } | null>(null);
   // A submit or a skip on its way: the question's own Back is disabled meanwhile, and so are the
   // frame's chevron and edge swipe, or its reply would land on whatever opened after (F1).
   const [questionBusy, setQuestionBusy] = useState(false);
@@ -303,7 +326,11 @@ function Phone({ credential }: { credential: Credential }) {
         return;
       }
       const next = await viewOfCheckpoint(snapshot);
-      if (!cancelled) setView(next);
+      if (cancelled) return;
+      setView(next);
+      // An answer saved only on this phone (typed out of the host's reach, so the checkpoint is empty) waits behind
+      // "Resume your answer" like one left by Back, instead of only in storage where nothing shows it.
+      if (next.name === "today") setParked(unsentAnswerOf(snapshot));
     })().catch(reportError);
     return () => {
       cancelled = true;
@@ -458,23 +485,27 @@ function Phone({ credential }: { credential: Credential }) {
     writeFragment(tab, pathKey ? pathKey.split("/") : []);
   }, [tab, pathKey]);
 
-  async function begin(minutes: number, replace?: string) {
+  /** True once the session started is this phone's. */
+  async function begin(minutes: number, replace?: string): Promise<boolean> {
     setBusy(true);
     setNotice(null);
     setFinished(null);
     try {
       installSession(await phone.startSession(minutes, replace));
       setView({ name: "today" });
+      return true;
     } catch (error) {
       const command = error as CommandError;
       if (command.code === "session_open_elsewhere") setElsewhere({ details: command.details as unknown as OwnerSnapshot, minutes });
       else reportError(error);
+      return false;
     } finally {
       setBusy(false);
     }
   }
 
-  async function adopt(sessionId: string, generation: number): Promise<void> {
+  /** True once the adopted session is this phone's. */
+  async function adopt(sessionId: string, generation: number): Promise<boolean> {
     setBusy(true);
     setNotice(null);
     try {
@@ -485,6 +516,7 @@ function Phone({ credential }: { credential: Credential }) {
       const nextView = await viewOfCheckpoint(next);
       installSession(next);
       setView(nextView);
+      return true;
     } catch (error) {
       const command = error as CommandError;
       if (command.code === "current_item_desktop_only") {
@@ -493,8 +525,20 @@ function Phone({ credential }: { credential: Credential }) {
       } else {
         reportError(error);
       }
+      return false;
     } finally {
       setBusy(false);
+    }
+  }
+
+  /** The minutes a chip chose while another device held the session, set now that this phone holds it. */
+  async function applyChosenMinutes(minutes: number | null): Promise<void> {
+    const open = sessionRef.current;
+    if (minutes === null || !open) return;
+    try {
+      setQueryData(planKey(open.sessionId), await phone.setPlanMinutes(minutes, open.sessionId), [TAG.queue]);
+    } catch (error) {
+      reportError(error);
     }
   }
 
@@ -740,10 +784,13 @@ function Phone({ credential }: { credential: Credential }) {
       setQueryData(queueKey(open.sessionId), queue, [TAG.queue]);
       setView({ name: "today" });
       if (planModeRef.current === "plan") {
-        // The plan's own record of it (the desktop's skip link), so its Next moves on. Its reply is Today's.
+        // The plan's own record of it (the desktop's skip link), so its Next moves on. Its reply is Today's, and until
+        // it lands Today says what is being chosen and holds its Next, which would otherwise act on the step skipped.
+        setChoosing(true);
         void phone
           .skipPlanItem(open.sessionId, practiceItemId, newUlid())
-          .then((reply) => setQueryData(planKey(open.sessionId), reply, [TAG.queue]), reportError);
+          .then((reply) => setQueryData(planKey(open.sessionId), reply, [TAG.queue]), reportError)
+          .finally(() => setChoosing(false));
       }
       return "recorded";
     } catch (error) {
@@ -775,9 +822,24 @@ function Phone({ credential }: { credential: Credential }) {
     return "landed";
   }
 
-  async function endSession() {
+  async function endSession(confirmed = false) {
     const open = sessionRef.current;
     if (!open) return;
+    if (!confirmed) {
+      if (resume) {
+        setConfirmEnd({ target: null });
+        return;
+      }
+      // Asked of what the session keeps, not of what Today shows: a fresh read of the checkpoint (the one held here
+      // may predate an answer sent since), and this phone's copies, which a read cannot see.
+      const fresh = await phone.getSession(open.sessionId).catch(() => null);
+      const target = unsentAnswerOf(fresh ?? { ...open, checkpoint: null });
+      if (target) {
+        setConfirmEnd({ target });
+        return;
+      }
+    }
+    setConfirmEnd(null);
     setBusy(true);
     try {
       const summary = await phone.endSession(open.sessionId);
@@ -851,6 +913,7 @@ function Phone({ credential }: { credential: Credential }) {
       onStartIgnition={() => void startIgnition()}
       onStartWaitingItem={(practiceItemId) => void startWaitingItem(practiceItemId)}
       onResume={resume}
+      onMinutesElsewhere={(minutes, details) => setElsewhere({ details, minutes, applyMinutes: true })}
       onError={reportError}
     />
   ) : (
@@ -916,7 +979,10 @@ function Phone({ credential }: { credential: Credential }) {
         {notice ? <div className="banner bad" role="alert" onClick={() => setNotice(null)}>{notice}</div> : null}
         {tab === "capture" ? <CaptureScreen onSaved={flushNow} outboxWaiting={outboxWaiting} last={lastCapture} onLast={setLastCapture} /> : null}
         {tab === "read" && readTarget ? (
-          <ReaderScreen key={`${readTarget.extractionId}:${readTarget.plan ? "plan" : "book"}`} target={readTarget}
+          // Leaving the Read tab unmounts the Reader: it comes back in the section it last showed (a plan's reading
+          // keeps the section the plan named).
+          <ReaderScreen key={`${readTarget.extractionId}:${readTarget.plan ? "plan" : "book"}`}
+            target={readSection && !readTarget.plan ? { ...readTarget, sectionId: readSection } : readTarget}
             onSection={setReadSection} onPlanBack={planReadingBack} onError={reportError} />
         ) : null}
         {tab === "read" && !readTarget ? <ReadScreen onOpen={openReader} onError={reportError} /> : null}
@@ -1000,10 +1066,33 @@ function Phone({ credential }: { credential: Credential }) {
           {elsewhere.details.has_draft ? (
             <p className="dim">It has an unsent answer{elsewhere.details.draft_first_line ? `: “${elsewhere.details.draft_first_line}”` : "."}</p>
           ) : null}
+          {elsewhere.applyMinutes ? <p className="dim">Your {elsewhere.minutes} minutes apply once the session is on this phone.</p> : null}
           <div className="actions">
-            <button className="primary block" type="button" disabled={busy} onClick={() => void adopt(elsewhere.details.session_id, elsewhere.details.owner_generation ?? 0)}>Continue it here</button>
+            <button className="primary block" type="button" disabled={busy} onClick={() => {
+              const chosen = elsewhere.applyMinutes ? elsewhere.minutes : null;
+              void adopt(elsewhere.details.session_id, elsewhere.details.owner_generation ?? 0).then((ok) => (ok ? applyChosenMinutes(chosen) : undefined));
+            }}>Continue it here</button>
             <div className="row">
-              <button className="plain" type="button" disabled={busy} onClick={() => void begin(elsewhere.minutes, elsewhere.details.session_id)}>Start fresh</button>
+              <button className="plain" type="button" disabled={busy} onClick={() => {
+                const chosen = elsewhere.applyMinutes ? elsewhere.minutes : null;
+                void begin(elsewhere.minutes, elsewhere.details.session_id).then((ok) => (ok ? applyChosenMinutes(chosen) : undefined));
+              }}>Start fresh</button>
+            </div>
+          </div>
+        </Sheet>
+      ) : null}
+      {confirmEnd && session ? (
+        <Sheet title="End the session?" onClose={() => setConfirmEnd(null)} closeLabel="Cancel">
+          <p>Your unsent answer isn't kept once the session ends.</p>
+          <div className="actions">
+            <button className="primary block" type="button" disabled={busy} onClick={() => {
+              const target = confirmEnd.target;
+              setConfirmEnd(null);
+              if (target) setView({ name: "question", target });
+              else resume?.();
+            }}>Back to your answer</button>
+            <div className="row">
+              <button className="plain" type="button" disabled={busy} onClick={() => void endSession(true)}>End session</button>
             </div>
           </div>
         </Sheet>

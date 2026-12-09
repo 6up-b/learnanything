@@ -243,6 +243,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus
 .list button {
   display: block; width: 100%; text-align: left; background: none; border: 0; border-left: 2px solid transparent;
   color: inherit; padding: 0.75rem 0.5rem; min-height: var(--target); font-weight: 700;
+  /* A title with no spaces (a web address) wraps in the row: the phone has no room to scroll sideways. */
+  overflow-wrap: anywhere;
 }
 .list button:active { background: var(--elev); border-left-color: var(--amber); }
 .list button[aria-current="true"], .list button[aria-current="page"] { border-left-color: var(--amber); background: var(--elev); }

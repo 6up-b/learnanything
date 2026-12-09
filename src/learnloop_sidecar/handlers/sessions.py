@@ -227,6 +227,24 @@ class SessionEndInput(SessionIdInput):
     end_reason: str | None = None
 
 
+def _attempts_since_continued(ctx: SidecarContext, repository, session_id: str) -> int | None:
+    """The answers recorded since a phone last took the session over, for its finish: a session continued from the
+    desktop also holds the answers recorded before. None for the desktop (no request origin) and for a session the
+    phone never took over (it started it), where the session's own count says it all.
+
+    This is the latest stretch of ownership, not which device gave an answer: an answer a job of the previous holder
+    records after the takeover falls in it, and the phone's words say "since you continued here", nothing more."""
+
+    if getattr(ctx, "request_origin", None) is None:
+        return None
+    device_id = ctx.origin_device_id
+    taken = [handoff["at"] for handoff in repository.session_handoffs(session_id) if handoff["to_device_id"] == device_id]
+    if not taken:
+        return None
+    counts = repository.session_attempt_counts(session_id, since=max(taken))
+    return int(counts["attempts_recorded"]) if counts else None
+
+
 @method("end_session", SessionEndInput)
 @host_mutation
 def end_session(ctx: SidecarContext, params: SessionEndInput) -> dict[str, Any]:
@@ -241,6 +259,7 @@ def end_session(ctx: SidecarContext, params: SessionEndInput) -> dict[str, Any]:
         )
     session_receipts.record_end(vault, repository, params.session_id, reason=params.end_reason, ended_at=row["ended_at"])
     counts = repository.session_attempt_counts(params.session_id) or {"attempts_recorded": 0, "items_reviewed": 0}
+    since_continued = _attempts_since_continued(ctx, repository, params.session_id)
     from learnloop.learner.session_learning_diff import session_learning_diff
 
     learning_diff = dict(session_learning_diff(vault, repository, params.session_id))
@@ -253,6 +272,8 @@ def end_session(ctx: SidecarContext, params: SessionEndInput) -> dict[str, Any]:
             "started_at": row["started_at"],
             "ended_at": row["ended_at"],
             "attempts_recorded": counts["attempts_recorded"],
+            # A phone's finish of a session it continued says how many answers came since; the desktop's is unchanged.
+            **({} if since_continued is None else {"attempts_since_continued": since_continued}),
             "items_reviewed": counts["items_reviewed"],
             "followups_queued": _session_followups_queued(repository, params.session_id),
             # Cold checks are the session's only unassisted repair evidence, and

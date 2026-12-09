@@ -71,3 +71,34 @@ describe("the first evening, step 7: the finish says what comes next, dated, wit
     expect(screen.getByText("Session finished: 2 answers.")).toBeTruthy();
   });
 });
+
+// UX audit part 4, the phone re-walk (phone-r4b #96): the session the phone continued from the desktop carried an
+// earlier answer, and "Session finished: 1 answer." read as the phone's when none of its own had been accepted. The
+// host says how many came since the phone continued the session (never which device gave them).
+describe("the finish of a session continued here", () => {
+  async function finishWith(summary: Record<string, unknown>) {
+    answers.end_session = summary;
+    await beginSession();
+    fireEvent.click(screen.getByRole("button", { name: "End session" }));
+  }
+
+  it("says none came since continuing here, and how many before", async () => {
+    await finishWith({ attemptsRecorded: 1, attemptsSinceContinued: 0 });
+    expect(await screen.findByText("Session finished: none since you continued here, 1 before.")).toBeTruthy();
+  });
+
+  it("counts both sides in words", async () => {
+    await finishWith({ attemptsRecorded: 3, attemptsSinceContinued: 1 });
+    expect(await screen.findByText("Session finished: 1 answer since you continued here, 2 before.")).toBeTruthy();
+  });
+
+  it("says it as before when every answer came since", async () => {
+    await finishWith({ attemptsRecorded: 2, attemptsSinceContinued: 2 });
+    expect(await screen.findByText("Session finished: 2 answers.")).toBeTruthy();
+  });
+
+  it("says it as before when the host does not say (a session started here, or an older host)", async () => {
+    await finishWith({ attemptsRecorded: 2 });
+    expect(await screen.findByText("Session finished: 2 answers.")).toBeTruthy();
+  });
+});

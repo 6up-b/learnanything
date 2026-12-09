@@ -20,7 +20,7 @@ import { phone, type PhoneReaderBlock, type PhoneSectionDto } from "../api/phone
 import { addReaderIntent, flushOutbox } from "../store/outbox";
 import { newUlid } from "../util/ulid";
 import { PageImage, PhoneMarkdown } from "./PageImage";
-import { cachedGuide, cachedSection, loadGuide, loadProgress, loadSection, prefetchSection, rememberPlace } from "./readerCache";
+import { cachedGuide, cachedSection, loadGuide, loadProgress, loadSection, prefetchSection, readPlaces, rememberPlace } from "./readerCache";
 import { nextSectionId, resumeSection, selectionProtected } from "./readerModel";
 import { SectionList } from "./SectionList";
 import { SelectionSheet, type PhoneSelection } from "./SelectionSheet";
@@ -92,6 +92,10 @@ export function ReaderScreen({
   const doseDrawn = useRef<Set<string>>(new Set());
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const body = useRef<HTMLDivElement>(null);
+  // This phone's place in the book (each device keeps its own): the first passage on screen once the learner has moved
+  // the page themselves, kept as they read, and the passage the section opens at again when it was left there.
+  const placed = useRef<string | null>(null);
+  const restoreTo = useRef<string | null>(null);
 
   // §3.4: activity carries its own `occurredAt`, so the outbox keeps its time (RO0 row 5).
   const activity = useCallback((kind: string, payload: Record<string, unknown>) => {
@@ -126,6 +130,17 @@ export function ReaderScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activity]);
 
+  // This phone's own place in this book, as kept on the phone (matched by source, which a book read again keeps).
+  const keptPlace = useCallback(() => readPlaces().find((one) => (one.sourceId && target.sourceId ? one.sourceId === target.sourceId
+    : one.extractionId === extractionId)) ?? null, [extractionId, target.sourceId]);
+  // Where an ordinary open lands: the section this phone was last in, while the book still has it, before the shared
+  // history's furthest section, which can be ahead of where the learner went back to. A section the opener names (the
+  // plan's reading, a link, the section list) comes before both.
+  const opening = useCallback((sections: ReaderGuidePlanDto["sections"], history: ReaderProgressListDto | null) => {
+    const own = keptPlace()?.sectionId;
+    return own && sections.some((one) => one.id === own) ? own : resumeSection(sections, history);
+  }, [keptPlace]);
+
   // The section list and the shared reading history: where *Continue reading* lands.
   useEffect(() => {
     let cancelled = false;
@@ -134,7 +149,7 @@ export function ReaderScreen({
       const kept = cached.guide;
       setGuide((current) => current ?? kept);
       setProgress((current) => current ?? cached.progress);
-      setSectionId((current) => current ?? resumeSection(kept.sections, cached.progress));
+      setSectionId((current) => current ?? opening(kept.sections, cached.progress));
     });
     (async () => {
       try {
@@ -142,7 +157,7 @@ export function ReaderScreen({
         if (cancelled) return;
         setGuide(loaded.guide);
         setProgress(history);
-        setSectionId((current) => current ?? resumeSection(loaded.guide.sections, history));
+        setSectionId((current) => current ?? opening(loaded.guide.sections, history));
       } catch (error) {
         if (cancelled) return;
         const command = error as CommandError;
@@ -195,10 +210,15 @@ export function ReaderScreen({
     loadSection(extractionId, sectionId).then(
       (loaded) => {
         if (cancelled) return;
+        const place = keptPlace();
+        const kept = place?.sectionId === sectionId ? place.spanId : null;
+        const here = kept && loaded.section.blocks.some((one) => one.spanId === kept) ? kept : null;
+        placed.current = here;
+        restoreTo.current = here;
         setSection(loaded.section);
         setStale(loaded.stale);
-        rememberPlace({ extractionId, sectionId, spanId: null, title: target.title, sourceId: target.sourceId });
-        body.current?.scrollTo?.({ top: 0 });
+        rememberPlace({ extractionId, sectionId, spanId: here, title: target.title, sourceId: target.sourceId });
+        if (!here) body.current?.scrollTo?.({ top: 0 });
       },
       (error) => {
         if (cancelled) return;
@@ -219,7 +239,18 @@ export function ReaderScreen({
     return () => {
       cancelled = true;
     };
-  }, [extractionId, sectionId, target.title, target.sourceId]);
+  }, [extractionId, sectionId, target.title, target.sourceId, keptPlace]);
+
+  // Back at the place this phone left the section: its passage at the top of the screen, once it is laid out. Nothing
+  // here is the learner's own movement, so it reads nothing.
+  useEffect(() => {
+    const span = restoreTo.current;
+    if (!span || !section) return;
+    const node = [...(body.current?.querySelectorAll<HTMLElement>("[data-span]") ?? [])].find((one) => one.dataset.span === span);
+    if (!node) return;
+    restoreTo.current = null;
+    node.scrollIntoView?.({ block: "start" });
+  }, [section]);
 
   // One section ahead, into the display cache, once the open one is here (never the whole book, §5.4).
   const loadedId = section ? sectionId : null;
@@ -311,6 +342,19 @@ export function ReaderScreen({
     };
   }, [section, readable, report, touch]);
 
+  // The place moves with the learner's own reading only: what a section's opening or a restore puts on screen is not
+  // where they were.
+  const currentRef = useRef(current);
+  currentRef.current = current;
+  const placeHere = useCallback(() => {
+    const open = currentRef.current;
+    if (!moved.current || !open) return;
+    const first = open.spanIds.find((span) => onScreen.current.has(span));
+    if (!first || first === placed.current) return;
+    placed.current = first;
+    rememberPlace({ extractionId, sectionId: open.id, spanId: first, title: target.title, sourceId: target.sourceId });
+  }, [extractionId, target.title, target.sourceId]);
+
   // What is on screen once the learner has moved the page themselves is read; nothing before.
   const noteObserved = useCallback((): boolean => {
     if (!moved.current) return false;
@@ -350,10 +394,11 @@ export function ReaderScreen({
         }
       }
       if (noteObserved() || addedHere) schedule();
+      placeHere();
     });
     for (const node of root.querySelectorAll<HTMLElement>("[data-span]")) viewport.observe(node);
     return () => viewport.disconnect();
-  }, [section, readable, noteObserved, schedule]);
+  }, [section, readable, noteObserved, schedule, placeHere]);
 
   // The learner's own hand on the page: a scroll soon after their touch, wheel or scroll key (the page scrolls in
   // the app's frame, so it is heard on the document as it passes).
@@ -366,6 +411,7 @@ export function ReaderScreen({
       if (Date.now() - inputAt.current >= USER_SCROLL_MS) return;
       moved.current = true;
       if (noteObserved()) schedule();
+      placeHere();
     };
     const options = { capture: true, passive: true } as const;
     const kinds = ["touchmove", "wheel", "keydown"] as const;
@@ -375,7 +421,7 @@ export function ReaderScreen({
       for (const kind of kinds) window.removeEventListener(kind, hand, options);
       document.removeEventListener("scroll", scrolled, options);
     };
-  }, [noteObserved, schedule]);
+  }, [noteObserved, schedule, placeHere]);
 
   /** "I've read this section": the learner's word finishes it (through the outbox, durably), then the dose arm draws
    *  once (the server's, before anything shows). It moves nowhere: navigation has its own button. */

@@ -3,11 +3,11 @@
 // and one primary action in the thumb zone: Begin, Next, or (the plan done) Keep going. Everything
 // shown is the plan DTO's; nothing here decides what comes next.
 import { useEffect, useMemo, useState } from "react";
-import type { CommandError, SessionEndSummary, SessionSnapshot } from "@desktop/api/dto";
+import type { CommandError, SessionSnapshot } from "@desktop/api/dto";
 import { setQueryData } from "@desktop/api/queryCache";
 import { TAG } from "@desktop/api/queryTags";
 import { useCachedQuery } from "@desktop/api/useCachedQuery";
-import { phone, type LaunchSurfaceDto, type PhonePlanDto, type PhoneSomethingElseDto } from "../api/phone";
+import { phone, type LaunchSurfaceDto, type OwnerSnapshot, type PhonePlanDto, type PhoneSessionEndDto, type PhoneSomethingElseDto } from "../api/phone";
 import { SomethingElse } from "../practice/SomethingElse";
 import { WAITING_COPY } from "@desktop/copy/waiting";
 import { Waiting } from "../components/Waiting";
@@ -15,7 +15,7 @@ import { RouterLine, WhyLink } from "../practice/RouterLine";
 import { CalmRingsStrip } from "./CalmRingsStrip";
 import { OpenLessonsOnDesktop } from "./OpenLessons";
 import { WaitingRoom, type WaitingRoomCandidate, type WaitingRoomItemKind } from "./WaitingRoom";
-import { currentWhy, doneLine, planSentence, stepOf, waitingForDesktop } from "./planWords";
+import { currentWhy, doneLine, finishedLine as finishedWords, planSentence, stepOf, waitingForDesktop } from "./planWords";
 import { NO_QUESTIONS_YET, causeSentence, causeUnderway, heldLine, readingItemIds, todayCause } from "@desktop/app/todayCause";
 import { nextPracticeLines, useLatestNextPractice, useNextDayRefresh } from "@desktop/app/nextPractice";
 import { WAIT_DETAILS_LABEL, useWaitWords, waitDetailOf } from "@desktop/app/waitDetail";
@@ -68,10 +68,11 @@ export function PlanToday({
   onStartIgnition,
   onStartWaitingItem,
   onResume,
+  onMinutesElsewhere,
   onError
 }: {
   session: SessionSnapshot | null;
-  finished: SessionEndSummary | null;
+  finished: PhoneSessionEndDto | null;
   busy: boolean;
   /** Next is with the host: a decision at a boundary can take a while (§2.2). */
   choosing: boolean;
@@ -90,6 +91,9 @@ export function PlanToday({
   onStartWaitingItem?: (practiceItemId: string) => void;
   /** UX fix stage 4 (F19): a question left for Today has a draft; this reopens it as it was. */
   onResume?: (() => void) | null;
+  /** A minutes chip the host refused because another device holds the open session: the chips show only while this
+   *  phone has none, so the refusal is that device's session, and where it goes is the learner's to say. */
+  onMinutesElsewhere?: (minutes: number, owner: OwnerSnapshot) => void;
   onError: (error: unknown) => void;
 }) {
   const sessionId = session?.sessionId ?? null;
@@ -316,7 +320,7 @@ export function PlanToday({
   const finishedLine = finished && !session ? (
     <>
       <p className="banner" role="status">
-        Session finished: {finished.attemptsRecorded} {finished.attemptsRecorded === 1 ? "answer" : "answers"}.
+        {finishedWords(finished)}
       </p>
       {snapshotLines.length ? (
         <div className="dim" data-testid="session-next">
@@ -337,7 +341,13 @@ export function PlanToday({
     try {
       setQueryData(planKey(sessionId), await phone.setPlanMinutes(minutes, sessionId), [TAG.queue]);
     } catch (error) {
-      onError(error);
+      const command = error as CommandError | undefined;
+      const owner = command?.details as OwnerSnapshot | undefined;
+      if (command?.code === "session_moved" && onMinutesElsewhere && typeof owner?.session_id === "string") {
+        onMinutesElsewhere(minutes, owner);
+      } else {
+        onError(error);
+      }
     } finally {
       setMinutesBusy(false);
     }

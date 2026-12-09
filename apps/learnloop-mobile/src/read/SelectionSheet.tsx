@@ -104,6 +104,8 @@ export function SelectionSheet({
         rawSelection: { nodes: selection.spanIds.map((spanId, index) => ({ spanId, quote: index === 0 ? anchorQuote : "" })) }
       });
       setSaved(true);
+      // The phone keeps no list of saved passages; the desktop's reader shows each beside its passage.
+      setLine("Saved. It shows beside this passage when you open this book on your desktop.");
     } catch (error) {
       setLine(refusalLine(error));
       onError(error);

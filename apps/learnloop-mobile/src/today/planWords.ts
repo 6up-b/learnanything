@@ -4,7 +4,7 @@
 // the desktop's, it formats and decides nothing: every number is one the plan DTO carries (G3), the
 // lanes are never named, and the only count is what waits for the desktop (ux §4.1).
 import type { DailyPlanBodyDto, PlanBlockDto, PlanLane } from "@desktop/api/dto";
-import type { PhonePlanDto, PhoneStepDto } from "../api/phone";
+import type { PhonePlanDto, PhoneSessionEndDto, PhoneStepDto } from "../api/phone";
 
 function titles(list: readonly string[]): string {
   const unique = [...new Set(list.filter(Boolean))];
@@ -87,6 +87,22 @@ export function doneLine(data: PhonePlanDto): string {
   if (minutes <= 0) return "Done for today.";
   const reading = (data.day?.readingBlocks ?? 0) > 0 ? " and reading" : "";
   return `Done for today · ${minutesWord(minutes)} spent answering${reading}.`;
+}
+
+function answers(count: number): string {
+  return count === 1 ? "1 answer" : `${count} answers`;
+}
+
+/**
+ * "Session finished: 2 answers." In a session continued here from another device, the answers recorded before the
+ * phone took it over are named apart, so a finish with none since never reads as work done here. The split is by when
+ * the phone continued the session, not by which device gave an answer, and the words claim no more.
+ */
+export function finishedLine(finished: Pick<PhoneSessionEndDto, "attemptsRecorded" | "attemptsSinceContinued">): string {
+  const total = finished.attemptsRecorded;
+  const since = finished.attemptsSinceContinued;
+  if (since === undefined || since >= total) return `Session finished: ${answers(total)}.`;
+  return `Session finished: ${since === 0 ? "none" : answers(since)} since you continued here, ${total - since} before.`;
 }
 
 /** The one count the phone shows (ux §4.1): what explains an absence. Null when nothing waits. */

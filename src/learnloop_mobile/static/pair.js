@@ -49,13 +49,32 @@ openLink.addEventListener("click", (event) => {
   location.replace(openLink.href);
 });
 
-if (!secret) {
-  readPaired().then((paired) => {
-    if (!paired || !document.getElementById("token-label").hidden) return;
+// Checked whatever the address carries. The ways a phone comes back here (a new-tab tile, the browser's history, a
+// tab restored) keep the QR code's own address, whose one-time secret was spent by the first pairing; a fresh secret
+// still pairs, with the saved pairing offered beside it.
+let savedPairing = false;
+readPaired().then((paired) => {
+  savedPairing = paired;
+  if (!paired || !document.getElementById("token-label").hidden) return;
+  if (!document.getElementById("message").textContent) {
     document.getElementById("message").textContent = "This phone has a saved pairing.";
-    openLink.href = "/app/";
-    document.getElementById("open-app").hidden = false;
-  });
+  }
+  offerSavedPairing();
+});
+
+function offerSavedPairing() {
+  openLink.href = "/app/";
+  document.getElementById("open-app").hidden = false;
+}
+
+// What a refused pairing says. A spent or expired link is the usual case on a phone that comes back to this page, and
+// the host says so (`invalid_pairing`); trying the same link again cannot work, so the words never suggest it.
+function refusalWords(code, usedSecret) {
+  if (code === "invalid_pairing" && usedSecret) {
+    return savedPairing ? "This link was already used. This phone has a saved pairing."
+      : "This pairing link was already used or has run out. Run pair again on the desktop.";
+  }
+  return "Pairing failed. Run pair again on the desktop.";
 }
 
 document.getElementById("pair").addEventListener("submit", async (event) => {
@@ -68,6 +87,8 @@ document.getElementById("pair").addEventListener("submit", async (event) => {
     return;
   }
   button.disabled = true;
+  const usedSecret = Boolean(secret);
+  let refusal = null;
   try {
     const payload = {device_label: document.getElementById("label").value};
     if (secret) payload.secret = secret;
@@ -77,7 +98,10 @@ document.getElementById("pair").addEventListener("submit", async (event) => {
       credentials: "omit", cache: "no-store", body: JSON.stringify(payload)
     });
     const result = await response.json();
-    if (!response.ok) throw new Error("Pairing failed. Run pair again on the desktop.");
+    if (!response.ok) {
+      refusal = (result && result.error && result.error.code) || "refused";
+      throw new Error(refusal);
+    }
     secret = null;
     document.getElementById("code").value = "";
     document.getElementById("token").value = result.token;
@@ -92,7 +116,11 @@ document.getElementById("pair").addEventListener("submit", async (event) => {
       document.getElementById("open-app").hidden = true;
     }
   } catch (_) {
-    message.textContent = "Pairing failed. Run pair again on the desktop.";
+    // A link the host called spent never pairs: forget it, so the code the desktop shows next is what Pair sends,
+    // and no further try with the dead link counts toward the host's lock.
+    if (refusal === "invalid_pairing" && usedSecret) secret = null;
+    message.textContent = refusalWords(refusal, usedSecret);
+    if (savedPairing) offerSavedPairing();
     button.disabled = false;
   }
 });

@@ -1730,25 +1730,28 @@ class Repository(
             connection.commit()
             return cursor.rowcount
 
-    def session_attempt_counts(self, session_id: str) -> dict[str, int] | None:
+    def session_attempt_counts(self, session_id: str, *, since: str | None = None) -> dict[str, int] | None:
+        # ``since``: only attempts created at or after it (a takeover's time; timestamps are whole seconds, so an answer
+        # in the takeover's own second is counted with what followed rather than lost from both sides).
         session = self.fetch_session(session_id)
         if session is None:
             return None
         started_at = session["started_at"]
         ended_at = session["ended_at"] or utc_now_iso()
+        later = "" if since is None else "AND created_at >= ?"
         with self.connection() as connection:
             row = connection.execute(
-                """
+                f"""
                 SELECT COUNT(*) AS attempts_recorded,
                        COUNT(DISTINCT practice_item_id) AS items_reviewed
                 FROM practice_attempts
-                WHERE session_id = ?
+                WHERE (session_id = ?
                    OR (
                      session_id IS NULL
                      AND created_at >= ? AND created_at <= ?
-                   )
+                   )) {later}
                 """,
-                (session_id, started_at, ended_at),
+                (session_id, started_at, ended_at, *(() if since is None else (since,))),
             ).fetchone()
         return {
             "attempts_recorded": int(row["attempts_recorded"] if row is not None else 0),
