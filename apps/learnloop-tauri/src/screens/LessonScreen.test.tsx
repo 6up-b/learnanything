@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import type { FigureViewDto, LessonViewDto } from "../api/dto";
 import { LESSON_FIGURE_COPY, LessonScreen } from "./LessonScreen";
+import { choiceLabels } from "./LessonView";
 import corpus from "./reader/figures/figureGoldenCorpus.json";
 import { FIGURE_COPY } from "./reader/figures/FigureInline";
 
@@ -410,4 +411,23 @@ it("UX-139: Enter sends a lesson reply and Shift+Enter starts a new line, as the
   await act(async () => { fireEvent.keyDown(box, { key: "Enter" }); });
   expect(api.lessonTurn).toHaveBeenCalledTimes(2);
   expect(api.lessonTurn).toHaveBeenLastCalledWith(expect.objectContaining({ action: "reply", lessonId: "les1" }));
+});
+
+it("a choice's label drops the teacher's passage markers but its value keeps them, and look-alikes stay apart", async () => {
+  // The submitted answer is the choice's own text (what the grader reads); only what is shown changes.
+  const choices = ["The argument in [S8]", "The argument in [S9]", "Another argument [S2]"];
+  expect(choiceLabels(choices)).toEqual(["The argument in [S8]", "The argument in [S9]", "Another argument"]);
+  const withCheck = lesson({
+    feed: [{ kind: "check", checkRef: "c1", node: "n1", question: "Which argument holds?", form: "choices",
+             choices, unanchored: true }],
+    openCheck: { checkRef: "c1", question: "Which argument holds?", form: "choices", choices },
+  });
+  await open(withCheck);
+  fireEvent.click(screen.getByTestId("lesson-check-collapsed"));
+  expect(screen.getByText(/C\. Another argument$/)).toBeTruthy();
+  fireEvent.click(screen.getByLabelText(/C\. Another argument/));
+  api.lessonTurn.mockResolvedValueOnce(lesson());
+  await act(async () => { fireEvent.click(screen.getByText("Submit answer")); });
+  expect(api.lessonTurn).toHaveBeenLastCalledWith(expect.objectContaining({ action: "answer_check",
+                                                                            answer: "Another argument [S2]" }));
 });

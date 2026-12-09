@@ -206,3 +206,34 @@ def test_the_teachers_source_markers_are_not_shown_on_the_screen(tmp_path):
     assert message["text"] == "An eigenvalue scales its eigenvector. The book's example shows it."
     stored = S.load_state(repository, view["lesson_id"]).turns
     assert any("[S" in json.dumps(turn.get("payload")) for turn in stored)
+
+
+def test_a_choice_keeps_its_markers_as_its_value_so_the_answer_and_the_graders_input_are_unchanged(tmp_path):
+    # The first version of the marker change stripped them from the choices too, and a choice's text is the answer
+    # the screen submits: "True [S8]" was saved, bound and graded as "True", and two choices differing only in their
+    # markers became one. The markers leave only the rendered label (the desktop's), never the value.
+    from learnloop_sidecar.handlers import lesson as H
+
+    def check_with_cited_choices(context):
+        alias = next(p["alias"] for s in context["brief"]["sources"].get("sections", []) for p in s.get("passages", []))
+        turn = check_turn()
+        turn["check"] = {**turn["check"], "form": "choices",
+                         "choices": [f"The argument in [{alias}]", "Another argument"],
+                         "committed_solution": f"The argument in [{alias}]"}
+        return turn
+
+    paths, repository, ctx = _ctx(tmp_path)
+    fake = TeacherFake([plan_turn, check_with_cited_choices])
+    view = S.open_lesson(load_vault(paths.root), repository, entry="learning_object", learning_object_ids=["lo_eigen"],
+                         clients=clients(fake))
+    S.take_turn(load_vault(paths.root), repository, lesson_id=view["lesson_id"], action="reply",
+                payload={"text": "go"}, clients=clients(fake))
+    shown = H.lesson_view(ctx, H.LessonViewInput(lesson_id=view["lesson_id"]))
+    choices = shown["openCheck"]["choices"]
+    assert choices[0].startswith("The argument in [S") and choices[0].endswith("]")
+    S.take_turn(load_vault(paths.root), repository, lesson_id=view["lesson_id"], action="answer_check",
+                payload={"answer": choices[0]}, clients=clients(fake))
+    stored = S.load_state(repository, view["lesson_id"]).turns
+    assert any(turn.get("payload", {}).get("answer") == choices[0] for turn in stored)
+    assert fake.grading_contexts and choices[0] in json.dumps(
+        [getattr(context, "__dict__", str(context)) for context in fake.grading_contexts], default=str)

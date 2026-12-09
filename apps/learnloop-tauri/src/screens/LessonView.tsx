@@ -194,6 +194,17 @@ export function delayedCheckLines(checks: ReadonlyArray<Pick<LessonDelayedCheckD
   });
 }
 
+/** The teacher's passage markers ("[S3]", with the space before them): they let the citation guard check its quotes,
+ *  but name nothing the learner can open. */
+const PASSAGE_MARKERS = /\s*\[S\d+\](?:\s*\[S\d+\])*/g;
+
+/** Choices as shown: without the passage markers, except where dropping them would make two choices read alike. The
+ *  choice's own text, markers included, stays its value: it is what is submitted, saved and graded. */
+export function choiceLabels(choices: readonly string[]): string[] {
+  const bare = choices.map((choice) => choice.replace(PASSAGE_MARKERS, "").trim());
+  return bare.map((label, index) => (bare.filter((other) => other === label).length > 1 ? choices[index] : label));
+}
+
 /** Beside a lesson's reply box: how to send from the keyboard. */
 export const REPLY_KEYS = "↵ sends · shift+↵ new line";
 
@@ -1351,7 +1362,7 @@ export function LessonView({
                       {openCheck.choices.map((choice, index) => (
                         <label key={index}>
                           <input type="radio" name="lesson-check" checked={answer === choice} onChange={() => setAnswer(choice)} />{" "}
-                          {String.fromCharCode(65 + index)}. {choice}
+                          {String.fromCharCode(65 + index)}. {choiceLabels(openCheck.choices)[index]}
                         </label>
                       ))}
                     </div>
@@ -1492,7 +1503,7 @@ export function LessonView({
                   {openCheck.choices.map((choice, index) => (
                     <label key={index}>
                       <input type="radio" name="lesson-check" checked={answer === choice} onChange={() => setAnswer(choice)} />{" "}
-                      {String.fromCharCode(65 + index)}. {choice}
+                      {String.fromCharCode(65 + index)}. {choiceLabels(openCheck.choices)[index]}
                     </label>
                   ))}
                 </div>
@@ -1671,7 +1682,7 @@ function FeedEntry({ item, openCheckRef, checkOpen, onOpenCheck, windowed, teach
           <div>
             {teacherSpeaks ? <div className="ls-who" data-testid="lesson-teacher-voice">◇ the teacher</div> : null}
             <div className="ls-prose"><Prose windowed={false} value={item.text} /></div>
-            {item.choices.length ? <Faint>{item.choices.join(" · ")}</Faint> : null}
+            {item.choices.length ? <Faint>{choiceLabels(item.choices).join(" · ")}</Faint> : null}
           </div>
         );
       case "prediction":
@@ -1716,7 +1727,7 @@ function FeedEntry({ item, openCheckRef, checkOpen, onOpenCheck, windowed, teach
       return (
         <div style={{ marginBottom: 14 }}>
           <Prose windowed={windowed} value={item.text} />
-          {item.choices.length ? <Faint>{item.choices.join(" · ")}</Faint> : null}
+          {item.choices.length ? <Faint>{choiceLabels(item.choices).join(" · ")}</Faint> : null}
         </div>
       );
     case "prediction":

@@ -4225,11 +4225,12 @@ class _DisplayScreen:
         hit = (any(self.withheld(out.get(key)) for key in _SHOWN_FIELDS) or any(map(self.withheld, choices))
                or not all(self._alias_ok(alias) for alias in anchors))
         if not hit:
+            # Choices keep their markers: a choice's text is also the answer the screen submits, saves, binds and has
+            # graded, so only its rendered label drops them (on the desktop, which can tell apart two choices that
+            # differ only in their markers).
             for key in _SHOWN_FIELDS:
                 if key in out:
                     out[key] = _unmarked(out[key])
-            if "choices" in out:
-                out["choices"] = [_unmarked(choice) for choice in out["choices"] or []]
             return out
         for key in _SHOWN_FIELDS:
             if key in ("text", "question", "prompt") and key in out:
