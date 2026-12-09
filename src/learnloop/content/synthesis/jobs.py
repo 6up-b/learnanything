@@ -59,7 +59,7 @@ def default_inventory_client(
     *,
     codex_timeout_seconds: int | None = None,
 ) -> Any:
-    """Resolve the unit-inventory/quick-check client through ai routing (§7).
+    """Resolve the unit-inventory/quick-check client through ai routing.
 
     Routed via the ``canonical_ingest`` task (empty routing follows
     ai.active_provider), except codex-family routes are pinned to the
@@ -253,13 +253,13 @@ class _RunnerMailbox:
 
 
 def handle_inventory(ctx: JobContext) -> dict[str, Any]:
-    """inventory: role-aware per-unit inventories for the selected units (§7).
+    """inventory: role-aware per-unit inventories for the selected units.
 
     Depends on extraction (the runner enforces this via job dependencies).
     Payload: ``extraction_id`` and ``units`` = [{unit_id, role, profile?}]. Each
     unit is inventoried through the cache: a cache hit records ZERO tokens
     (``run_unit_inventory`` returns ``cache_hit``), and only semantic-hash-changed
-    units are ever re-inventoried across collections/revisions (§3.2)."""
+    units are ever re-inventoried across collections/revisions."""
 
     from learnloop.content.synthesis.source_unit_inventory import (
         InventoryResult,
@@ -616,7 +616,7 @@ def _build_trace_id(ctx: JobContext) -> str:
 
 
 def handle_bootstrap_synthesis(ctx: JobContext) -> dict[str, Any]:
-    """bootstrap_synthesis: N-way study-map synthesis over a source set (ING M6).
+    """bootstrap_synthesis: N-way study-map synthesis over a source set.
 
     Depends on all selected unit-inventory jobs (the runner enforces this via
     job dependencies). Payload: ``source_set_id`` plus optional ``brief``,

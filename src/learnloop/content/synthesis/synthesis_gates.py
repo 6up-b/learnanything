@@ -1,18 +1,18 @@
-"""Deterministic synthesis quality gates (source-ingestion §8.7).
+"""Deterministic synthesis quality gates.
 
-Before a synthesis proposal is persisted or presented, it runs the §8.7 table of
+Before a synthesis proposal is persisted or presented, it runs this table of
 deterministic checks. Every gate returns a TYPED diagnostic — ``{gate, severity,
 entity_refs, message, suggested_action}`` — never a generic "synthesis failed".
 Severity is ``hard_fail`` (the proposal cannot be persisted) or ``review`` (it is
 downgraded from any auto-apply lane to human review).
 
 These are pure functions over a :class:`GateProposal` and a :class:`GateContext`;
-M6 calls :func:`run_synthesis_gates` from the synthesis pipeline. The authority
-rules follow the single normative §4.2 authority matrix.
+bootstrap synthesis and append call :func:`run_synthesis_gates`. The authority
+rules follow the single role-authority matrix (``content.sources.role_authority``).
 
-The identifiability gate is a SEAM: KM5's full identifiability doctor
-(knowledge-model §11.3) fills :attr:`GateContext.identifiability_hook`. Until then
-it runs the degenerate duplicate-target-signature check.
+The identifiability gate is a SEAM: bootstrap synthesis fills
+:attr:`GateContext.identifiability_hook` with its identifiability analysis; without
+a hook it runs the degenerate duplicate-target-signature check.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from learnloop.content.sources.role_authority import (
     support_verdict,
 )
 
-# §4.2 authority matrix: roles that may independently support a semantic claim
+# Role-authority matrix: roles that may independently support a semantic claim
 # (``role_authority`` decides; kept for the readers that list them).
 SEMANTIC_AUTHORITY_ROLES: frozenset[str] = frozenset(
     {"primary_textbook", "lecture", "paper", "reference", "alternate_explanation"}
@@ -72,7 +72,7 @@ class ProvenanceRef:
     held_out: bool = False
     # Why the citation did not resolve in the selected scope (span outside its
     # unit, unit not selected, ...). Such a ref supports nothing: its role is
-    # ``unresolved`` and it is never recorded (Codex verification of F6).
+    # ``unresolved`` and it is never recorded.
     problem: str | None = None
 
 
@@ -95,7 +95,7 @@ class GateItem:
     manual_authority: bool = False
     # Test/enforcement seam for the lock guard when no vault/repository is wired.
     lock_reason: str | None = None
-    # Append vocabulary (§10.2): the §10.2 intent this item maps to. On an append
+    # Append vocabulary: the append intent this item maps to. On an append
     # proposal the gate uses this to enforce that any update/deactivate is a
     # `restructure_unlocked` item and that additive item types stay create-only.
     reconciliation_intent: str | None = None
@@ -118,7 +118,7 @@ class GateItem:
 class GateProposal:
     items: list[GateItem] = field(default_factory=list)
     # Conflict candidates the model flagged; each needs a source_conflict item or
-    # an explicit non-conflict disposition (§8.7 conflict-disposition gate).
+    # an explicit non-conflict disposition (the conflict-disposition gate).
     conflict_candidates: list[str] = field(default_factory=list)
     non_conflict_dispositions: set[str] = field(default_factory=set)
 
@@ -139,12 +139,12 @@ class GateContext:
     truncated: bool = False
     # Lexical near-duplicate threshold (Jaccard over claim/title tokens).
     near_duplicate_threshold: float = 0.85
-    # Append mode (§10.2): when True, the append-vocabulary gate runs — any
+    # Append mode: when True, the append-vocabulary gate runs — any
     # update/deactivate outside a `restructure_unlocked` item hard-fails, and the
     # specialized additive item types must be create-only.
     append_mode: bool = False
     registered_facet_texts: dict[str, str] = field(default_factory=dict)
-    # Slice 2 T5 cosine column: (proposed payload | registered id) x 2 -> the
+    # The embedding cosine column: (proposed payload | registered id) x 2 -> the
     # definition-embedding cosine, or None. Display only: it never adds,
     # removes or re-grades a near-duplicate diagnostic.
     facet_cosine: Callable[[Any, Any], float | None] | None = None
@@ -153,7 +153,7 @@ class GateContext:
     # `lock_reason` field (pure unit tests).
     vault: Any = None
     repository: Any = None
-    # Identifiability SEAM (KM5 doctor fills this; default = degenerate check).
+    # Identifiability SEAM (bootstrap synthesis fills this; default = degenerate check).
     identifiability_hook: Callable[["GateProposal", "GateContext"], list[GateDiagnostic]] | None = None
 
 
@@ -184,7 +184,7 @@ class GateReport:
 
 
 def run_synthesis_gates(proposal: GateProposal, ctx: GateContext) -> GateReport:
-    """Run every §8.7 gate and collect typed diagnostics."""
+    """Run every synthesis gate and collect typed diagnostics."""
 
     diagnostics: list[GateDiagnostic] = []
     for gate in _GATES:
@@ -265,7 +265,7 @@ def _gate_unit_id_validity(proposal: GateProposal, ctx: GateContext) -> list[Gat
 
 
 def _gate_citation_scope(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]:
-    """A citation outside the selected scope supports nothing (Codex verification of F6).
+    """A citation outside the selected scope supports nothing.
 
     The producer resolves each citation against the source set: the span must
     lie in the unit it is cited with, and that unit must be selected. One that
@@ -351,7 +351,7 @@ def _lock_reason_for(item: GateItem, ctx: GateContext) -> str | None:
     """Delegate to can_apply when a vault/repository is wired, else use the
     item's injected lock_reason. Never a second enumerated lock list.
 
-    Facet identity locks were removed (owner, 2026-10-12), so a facet update
+    Facets carry no identity lock, so a facet update
     never fails here: applying one that rewords an existing facet writes a
     facet version with an undo. Only the learning-object arm (an LO, or a
     practice item of an LO, with recorded attempts) can still refuse."""
@@ -405,7 +405,7 @@ def _known_facet_references(proposal: GateProposal, ctx: GateContext) -> set[str
 
     An alias resolves to its facet at load (``vault.facet_aliases``); facet
     identity keeps a merged candidate's id as the survivor's alias. Aliases
-    count only while facet identity is on: off, the gate is today's.
+    count only while facet identity is on: off, only registered and proposed ids count.
     """
 
     known = set(ctx.registered_facet_ids) | {
@@ -598,8 +598,7 @@ def _gate_exam_authority(proposal: GateProposal, ctx: GateContext) -> list[GateD
             continue
         # One rule (``role_authority.support_verdict``): exam material with no
         # explanatory citation beside it fails, whatever else is cited. A
-        # notes, problem-set or unresolved citation never corroborates it
-        # (Codex verification of F6).
+        # notes, problem-set or unresolved citation never corroborates it.
         if support_verdict((ref.role, ref.relation) for ref in item.provenance) == EXAM_UNCORROBORATED:
             out.append(
                 GateDiagnostic(
@@ -732,7 +731,7 @@ def _endpoint_known(endpoint: str, proposal: GateProposal) -> bool:
 
 
 def _cosine_note(ctx: GateContext, left: Any, right: Any) -> str:
-    """``", cosine 0.91"`` beside the Jaccard, when T5 vectors exist (display only)."""
+    """``", cosine 0.91"`` beside the Jaccard, when definition vectors exist (display only)."""
 
     if ctx.facet_cosine is None:
         return ""
@@ -791,7 +790,7 @@ _ADDITIVE_ITEM_TYPES: frozenset[str] = frozenset(
 
 
 def _gate_append_vocabulary(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]:
-    """Append vocabulary gate (§10.2/§10.3).
+    """Append vocabulary gate.
 
     On an append proposal, pure additivity is VERIFIED from item type + payload,
     never trusted from an intent label. Any update/deactivate that is not an
@@ -845,14 +844,14 @@ _PROPOSAL_ONLY_KEYS = ("expected_target_hash", "meaning_support")
 #: Facet fields a facet-identity absorb may grow on a registered facet (an
 #: append-legal, provably additive update: entries are only appended). Only
 #: worked examples: a precondition narrows the facet's contract, so it is never
-#: added through this alias-only path (review F2).
+#: added through this alias-only path.
 ATTACH_GROWABLE_FIELDS = ("positive_examples",)
 
 
 def _is_alias_only_facet_append(item: GateItem, ctx: GateContext) -> bool:
-    """Is this a D2 alias registration — provably additive, so append-legal?
+    """Is this a mint-gate alias registration — provably additive, so append-legal?
 
-    The D2 mint gate (Meas D2, ``learnloop.content.synthesis.facet_mint_gate``)
+    The facet mint gate (``learnloop.content.synthesis.facet_mint_gate``)
     refuses to mint a
     candidate facet that collapses into an existing one and instead appends the
     candidate id to that facet's ``aliases``. On the append path that arrives as a
@@ -862,7 +861,7 @@ def _is_alias_only_facet_append(item: GateItem, ctx: GateContext) -> bool:
     payload must touch ``aliases`` and nothing else, and the new alias list must be
     a strict superset of the target's current one. An update that renames, retires,
     or edits any part of the semantic contract fails all three checks and still
-    hard-fails, so §10.2's additivity invariant is unchanged — a facet's claim,
+    hard-fails, so the append additivity invariant holds — a facet's claim,
     repairs and status remain untouchable on an append.
     """
 
@@ -883,7 +882,7 @@ def _is_alias_only_facet_append(item: GateItem, ctx: GateContext) -> bool:
         if existing_facet is not None
         else set()
     )
-    # Facet identity's absorb (handoff §4) may also grow the worked examples;
+    # Facet identity's absorb may also grow the worked examples;
     # every current entry must stay, in order (growth only).
     for field_name in ATTACH_GROWABLE_FIELDS:
         if field_name not in item.payload:
@@ -896,7 +895,7 @@ def _is_alias_only_facet_append(item: GateItem, ctx: GateContext) -> bool:
 
 
 def _default_identifiability(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]:
-    """Degenerate identifiability check (SEAM for KM5's §11.3 doctor).
+    """Degenerate identifiability check (the default when no identifiability hook is given).
 
     Two proposed facets with an identical discriminating signature and identical
     instructional repairs cannot be told apart by any assessment: emit a
@@ -1003,14 +1002,14 @@ def _jaccard(left: set[str], right: set[str]) -> float:
     return len(left & right) / len(union)
 
 
-#: Public aliases. The D2 mint gate
+#: Public aliases. The facet mint gate
 #: (``learnloop.content.synthesis.facet_mint_gate``) discovers its
-#: "nearest existing neighbours" with the SAME lexical hint the §8.7
+#: "nearest existing neighbours" with the SAME lexical hint the
 #: near-duplicate review surface above uses, so the review queue and the mint gate
 #: can never disagree about which facets are neighbours. The hint only *proposes* a
-#: pair; the admission decision is §3.0's harness — Meas D1: "the existing lexical
-#: MinHash review ... stays as a hint for the review surface and is never promoted
-#: to a merge criterion."
+#: pair; the admission decision is the persona harness's: the lexical
+#: MinHash review stays a hint for the review surface and is never promoted
+#: to a merge criterion.
 facet_tokens = _facet_tokens
 jaccard = _jaccard
 

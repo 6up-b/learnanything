@@ -1,35 +1,30 @@
-"""D2: gate facet minting at ingest (plan item 5.4).
+"""The facet mint gate: a new facet at ingest is admitted only when it is separable and has a distinct repair.
 
-(``spec_measurement_efficiency_v1.md`` D2 ~line 1042; sibling rule to D3, whose
-ingest gate lives inline in ``source_set_synthesis`` and whose retroactive pass is
-``learnloop.curriculum.integration_backfill``. This module follows D3's shape
-deliberately:
+Without it, synthesis mints one facet per extracted claim at ``status: "reviewed"``, with existing ids offered as
+context and nothing structural preventing a near-duplicate. This module has the shape of the blueprint-integration
+gate (inline in ``source_set_synthesis``; its retroactive pass is ``learnloop.curriculum.integration_backfill``):
 a closed disposition vocabulary, a closed typed-reason vocabulary, a verdict that
 carries the evidence it was read off, and a pure function that decides while the
-caller writes.)
+caller writes.
 
-WHAT D2 SAYS, VERBATIM
-----------------------
-"Today ``source_set_synthesis`` mints one facet per extracted claim at
-``status: 'reviewed'``, with existing ids offered as context and nothing
-structural preventing a near-duplicate." The mint criterion: a new facet is
-admitted only when (1) it is **separable** from its nearest existing neighbours —
-"there exists an authorable item on which a holder of one and a holder of the
-other visibly diverge" — **and** (2) it implies a **distinct repair**. "Otherwise
-it is registered as an **alias** of the neighbour, not as a facet." And: "Failure
-is typed, not silent. A facet that cannot be shown separable is recorded with the
+THE CRITERION
+-------------
+A new facet is admitted only when (1) it is **separable** from its nearest existing neighbours —
+there exists an authorable item on which a holder of one and a holder of the
+other visibly diverge — **and** (2) it implies a **distinct repair**. Otherwise
+it is registered as an **alias** of the neighbour, not as a facet. Failure
+is typed, not silent: a facet that cannot be shown separable is recorded with the
 reason (no authorable discriminating item / same repair class / insufficient
-payload to test), because that record is the missing-vocabulary signal."
+payload to test), because that record is the missing-vocabulary signal.
 
 THE RAW MATERIAL IS ALREADY IN THE PAYLOAD
 ------------------------------------------
-D2: ingest emits ``preconditions``, ``applicability``, ``positive_examples``,
+Ingest emits ``preconditions``, ``applicability``, ``positive_examples``,
 ``negative_examples``, ``error_signatures`` and ``instructional_repairs`` per
-facet, and "those are precisely what a planted persona needs — so the separability
-test is §3.0's harness, run at ingest. **One mechanism, three uses.**" This module
-holds the third use: it normalizes with
+facet, and those are precisely what a planted persona needs, so the separability
+test is the persona harness, run at ingest: one mechanism, used again. It normalizes with
 ``diagnostic_gate.normalize_answer`` — the same "categorically distinct" test the
-§3.0 authoring gate (``learnloop.content.authoring.persona_gate``) grades with —
+authoring persona gate (``learnloop.content.authoring.persona_gate``) grades with —
 so the mint gate and
 the authoring gate cannot disagree about whether two beliefs are the same belief.
 
@@ -41,7 +36,7 @@ passed by a B-holder: that is exactly "an authorable item on which holders
 visibly diverge". So the pair is separable iff each side owns at least one
 signature the other does not. The symmetry is load-bearing: if A's signatures are
 a *subset* of B's, every item that catches A also catches B, so A is subsumed —
-which is the near-duplicate case D2 exists to stop, not an independent facet.
+which is the near-duplicate case this gate exists to stop, not an independent facet.
 
 *Distinct repair.* The candidate must prescribe at least one
 ``instructional_repairs`` entry the neighbour does not. Identical repair sets mean
@@ -53,24 +48,24 @@ debt accrues.
 *Which facets are even compared.* Only "nearest existing neighbours" — a candidate
 with no neighbour has nothing to collapse into and mints unconditionally.
 Neighbourhood is proposed three ways (:class:`NeighbourKind`), and the lexical one
-is explicitly only a *hint* per D1 ("never promoted to a merge criterion"): it can
+is only a *hint* (a lexical similarity is never promoted to a merge criterion): it can
 put a pair in front of the harness but it can never be the reason a candidate is
 aliased. Every alias in this module is caused by a separability or repair verdict.
 
-THE ONE PLACE THIS DEPARTS FROM A LITERAL READING, AND WHY
-----------------------------------------------------------
-D2's "otherwise it is registered as an alias" is written for a candidate that
+WHY AN UNTESTED CANDIDATE IS NOT ALIASED
+----------------------------------------
+"Otherwise it is registered as an alias" is meant for a candidate that
 *was tested and collapsed*. A candidate with no ``error_signatures`` /
 ``instructional_repairs`` was not tested at all, and aliasing on ignorance would
-delete the very record D2 asks for ("that record is the missing-vocabulary signal
-... arriving from the other end of the pipe") — a missing-vocabulary signal about
+delete the very record the gate keeps (the missing-vocabulary signal, arriving
+from the other end of the pipe) — a missing-vocabulary signal about
 a facet id that no longer exists is useless. So the third arm
 (:attr:`MintDisposition.ABSTAIN`) mints the facet at ``status: "proposed"``
-instead of the ``"reviewed"`` D2 names as today's defect, and records
+instead of ``"reviewed"``, and records
 ``insufficient_payload_to_test``. The candidate stays in the vocabulary as a
 standing, reviewable obligation rather than becoming an invisible synonym. Note
 this is *not* a softening of the gate: nothing minted through this arm is born
-reviewed, which is the structural change D2 asks for.
+reviewed.
 
 Everything here is a pure function of payload dicts: no vault, no repository, no
 writes. :func:`judge_facet_mints` decides and explains; the ingest caller
@@ -87,7 +82,7 @@ from learnloop.diagnosis.diagnostic_gate import normalize_answer
 from learnloop.content.synthesis.synthesis_gates import facet_tokens, jaccard
 
 #: Lexical-hint threshold. Mirrors ``GateContext.near_duplicate_threshold`` so the
-#: mint gate and the §8.7 near-duplicate review surface see the same pairs.
+#: mint gate and the synthesis gates' near-duplicate review surface see the same pairs.
 DEFAULT_NEAR_DUPLICATE_THRESHOLD = 0.85
 
 
@@ -99,8 +94,8 @@ class MintDisposition(StrEnum):
         repair, or having no neighbour at all. Minted at ``status: "reviewed"``.
     ``ALIAS``
         Demonstrated to collapse into a neighbour. Registered as an alias of that
-        neighbour, never as a facet. Reversible — D2: "an alias can be split back
-        out. Prefer alias-and-revisit over mint-and-regret."
+        neighbour, never as a facet. Reversible — an alias can be split back
+        out, so alias-and-revisit is preferred over mint-and-regret.
     ``ABSTAIN``
         A neighbour exists but the payload cannot support the test. Minted at
         ``status: "proposed"`` and recorded as a missing-vocabulary signal (see
@@ -121,7 +116,7 @@ class MintReason(StrEnum):
     #: MINT: separable from every neighbour AND prescribing a distinct repair.
     SEPARABLE_AND_DISTINCT_REPAIR = "separable_and_distinct_repair"
     #: ALIAS: no authorable item makes a holder of the candidate and a holder of
-    #: the neighbour visibly diverge (D2's own wording). The candidate's distinct
+    #: the neighbour visibly diverge. The candidate's distinct
     #: repair, if any, is preserved on the verdict so review can split it back out
     #: when an instrument that separates them exists.
     NO_AUTHORABLE_DISCRIMINATING_ITEM = "no_authorable_discriminating_item"
@@ -138,13 +133,13 @@ class NeighbourKind(StrEnum):
 
     ``SHARED_ERROR_SIGNATURE``
         A planted persona on one facet produces an answer the other facet also
-        claims. This is the §3.0-native notion of proximity and the strongest:
+        claims. This is the persona harness's notion of proximity and the strongest:
         the two facets are already observationally entangled.
     ``SHARED_CLAIM``
         Identical normalized ``claim``. Two entries asserting the same thing.
     ``LEXICAL_HINT``
         Jaccard over title/claim/description at or above the review threshold.
-        A HINT only (D1) — it can nominate a pair, never decide one.
+        A HINT only — it can nominate a pair, never decide one.
     """
 
     SHARED_ERROR_SIGNATURE = "shared_error_signature"
@@ -179,7 +174,7 @@ class Neighbour:
 
 @dataclass(frozen=True)
 class MintVerdict:
-    """One candidate facet, judged under D2, with the evidence it was judged on."""
+    """One candidate facet, judged by the mint gate, with the evidence it was judged on."""
 
     candidate_id: str
     disposition: MintDisposition
@@ -274,7 +269,7 @@ class MintGateReport:
 
 
 def _signatures(payload: Mapping[str, Any]) -> frozenset[str]:
-    """The candidate's planted-persona answers, normalized (§3.0's harness)."""
+    """The candidate's planted-persona answers, normalized (the persona harness's way)."""
 
     return frozenset(
         normalized
@@ -296,7 +291,7 @@ def _claim(payload: Mapping[str, Any]) -> str:
 
 
 def separable(candidate: Mapping[str, Any], neighbour: Mapping[str, Any]) -> bool:
-    """D2 criterion 1: does some authorable item make the holders diverge?
+    """Criterion 1: does some authorable item make the holders diverge?
 
     Symmetric by construction — see the module docstring on why a subset is a
     collapse rather than an independent facet.
@@ -307,13 +302,13 @@ def separable(candidate: Mapping[str, Any], neighbour: Mapping[str, Any]) -> boo
 
 
 def distinct_repair(candidate: Mapping[str, Any], neighbour: Mapping[str, Any]) -> bool:
-    """D2 criterion 2: does the candidate prescribe something the neighbour does not?"""
+    """Criterion 2: does the candidate prescribe something the neighbour does not?"""
 
     return bool(_repairs(candidate) - _repairs(neighbour))
 
 
 def is_testable(candidate: Mapping[str, Any], neighbour: Mapping[str, Any]) -> bool:
-    """Both criteria need both fields on both sides. Ingest emits all four (D2).
+    """Both criteria need both fields on both sides. Ingest emits all four.
 
     Named ``is_testable`` rather than ``testable`` so pytest does not collect it.
     """
@@ -389,7 +384,7 @@ def judge_facet_mints(
     registered: Sequence[Mapping[str, Any]] = (),
     near_duplicate_threshold: float = DEFAULT_NEAR_DUPLICATE_THRESHOLD,
 ) -> MintGateReport:
-    """Judge every candidate facet under D2. Writes nothing.
+    """Judge every candidate facet by the mint criterion. Writes nothing.
 
     Candidates are judged **in order**, and a candidate may only alias into a
     registered facet or into an earlier candidate that was itself minted. That
@@ -446,7 +441,7 @@ def _judge_one(
                 disposition=MintDisposition.ABSTAIN,
                 reason=MintReason.INSUFFICIENT_PAYLOAD_TO_TEST,
                 alias_of=None,
-                # Not born reviewed: D2 names `status: "reviewed"` as the defect.
+                # Not born reviewed: an untested facet minted `reviewed` is the near-duplicate this gate stops.
                 minted_status="proposed",
                 neighbours=neighbours,
                 deciding_neighbour=neighbour.facet_id,
@@ -498,17 +493,17 @@ def _judge_one(
 
 # --- typed diagnostics for the ingest caller --------------------------------
 
-#: Gate name in the §8.7 diagnostic stream, alongside D3's ``blueprint_integration``.
+#: Gate name in the synthesis diagnostic stream, alongside ``blueprint_integration``.
 MINT_GATE = "facet_mint"
 
 
 def mint_diagnostic(verdict: MintVerdict) -> dict[str, Any] | None:
-    """The §8.7-shaped review diagnostic for one non-clean verdict, or ``None``.
+    """The synthesis-gate-shaped review diagnostic for one non-clean verdict, or ``None``.
 
-    Same dict shape ``source_set_synthesis`` already emits for D3
+    Same dict shape ``source_set_synthesis`` already emits for the blueprint-integration gate
     (``{gate, severity, entity_refs, message, suggested_action}``). Severity is
-    always ``review``: D2 changes what is minted, it never fails the build — "Review,
-    never auto-merge ... The analysis proposes; a human decides."
+    always ``review``: the mint gate changes what is minted, it never fails the build —
+    review, never auto-merge: the analysis proposes; a human decides.
     """
 
     if verdict.disposition is MintDisposition.ALIAS:

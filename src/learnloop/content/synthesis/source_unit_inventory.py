@@ -1,17 +1,17 @@
-"""Role-specific unit inventories (spec_source_ingestion_v2 §7, ING M4).
+"""Role-specific unit inventories.
 
 This is the token-economics linchpin of the source layer. The cacheable unit is
 the DocumentUnit; an inventory is produced once and reused — at ZERO new tokens —
 across every collection/revision that presents the same normalized unit view
 under the same profile/schema/provider/model and the same rendered prompt
-(``inventory_row_key``; rows from before it match the prompt label). A
+(``inventory_row_key``; older rows without that key match by the prompt label). A
 `combined` inventory may satisfy a narrower request only when its schema version
 guarantees the required fields (`profile_satisfies`, the one deterministic
 decider).
 
 Pipeline for one uncached unit:
 
-1. `build_inventory_windows` — the deterministic M3-style inventory view over the
+1. `build_inventory_windows` — the deterministic inventory view over the
    unit (section heading once; prose blocks with short span ids; equations; table
    captions/headers; figure captions + nearby text; boilerplate omitted), split
    on block/section boundaries when the unit exceeds `[ingest.budgets].
@@ -52,13 +52,13 @@ from learnloop.ingest.ir import DocumentIR
 from learnloop.ingest.reanchor import EXACT_HASH, reanchor_spans
 from learnloop.content.sources.role_authority import default_inventory_profile
 
-# Bump when the inventory JSON shape changes (part of cache identity, §7).
+# Bump when the inventory JSON shape changes (part of cache identity).
 INVENTORY_SCHEMA_VERSION = 1
 
 INVENTORY_PROFILES: frozenset[str] = frozenset({"semantic", "practice", "assessment", "combined"})
 
 # Block types/role hints that are boilerplate and omitted from the inventory view
-# (§3: repeated headers/footers/boilerplate omitted; bibliography/index low-priority).
+# (repeated headers/footers/boilerplate omitted; bibliography/index low-priority).
 _OMIT_BLOCK_TYPES: frozenset[str] = frozenset({"page_header", "page_footer", "page_number"})
 _OMIT_ROLE_HINTS: frozenset[str] = frozenset({"header", "footer", "boilerplate", "page_number"})
 
@@ -69,7 +69,7 @@ INVENTORY_ROW_PURPOSE = "inventory_row"
 INVENTORY_ROW_KEY_FIELD = "request_key"
 
 # Which profiles a `combined` inventory at a given schema version guarantees it
-# can satisfy (§7). The ONE deterministic decider — keyed by schema version so a
+# can satisfy. The ONE deterministic decider — keyed by schema version so a
 # future combined shape that drops a section cannot silently satisfy it.
 _COMBINED_SATISFIES: dict[int, frozenset[str]] = {
     1: frozenset({"semantic", "practice", "assessment", "combined"}),
@@ -111,7 +111,7 @@ def profile_satisfies(
     stored_schema_version: int,
     requested_profile: str,
 ) -> bool:
-    """Does a cached inventory satisfy a request? (§7 combined-narrower rule).
+    """Does a cached inventory satisfy a request? (the combined-narrower rule).
 
     Exact-profile match always satisfies. Otherwise a `combined` inventory
     satisfies a narrower request ONLY when its schema version guarantees the
@@ -138,7 +138,7 @@ def best_inventory(
 
     A unit keeps a row per text, prompt label, provider and model, so a
     re-read, a prompt bump or a model change adds a row beside the old one
-    instead of replacing it. Taking the oldest, as before, read the row that
+    instead of replacing it. Taking the oldest would read the row that
     predates the paid re-inventory. The profile rule filters first; then the
     unit's current text wins, then the current prompt label, then the current
     provider and model, then the newest. ``None`` for the hash or the route
@@ -231,7 +231,7 @@ def choose_unit_inventory(
     ir: DocumentIR | None,
     route: tuple[str, str] | None,
 ) -> dict[str, Any] | None:
-    """``best_inventory`` for one effective unit of ``ir``, under today's prompt
+    """``best_inventory`` for one effective unit of ``ir``, under the current prompt
     label and ``route`` (``current_inventory_identity``), for synthesis's
     combined request."""
 
@@ -297,7 +297,7 @@ def _approx_tokens(text: str) -> int:
 
 
 def _view_block(block) -> dict[str, Any] | None:
-    """One inventory-view block, or None when it is omitted boilerplate (§3)."""
+    """One inventory-view block, or None when it is omitted boilerplate."""
 
     if block.block_type in _OMIT_BLOCK_TYPES:
         return None
@@ -450,7 +450,7 @@ def _stringify(value: Any) -> str:
 
 
 def _assign_id(unit_id: str, window_ordinal: int, item_ordinal: int, content_hash: str) -> str:
-    """Service-owned deterministic id (§7): stable for an unchanged semantic view."""
+    """Service-owned deterministic id: stable for an unchanged semantic view."""
 
     return f"{unit_id}|w{window_ordinal}|i{item_ordinal}|{content_hash}"
 
@@ -462,7 +462,7 @@ def assign_deterministic_ids(
     window_ordinal: int,
 ) -> SourceUnitInventory:
     """Reassign every id from (unit_id, window_ordinal, item_ordinal, content-hash)
-    and rewrite intra-inventory `*_ids`/`concept_mention_id` references (§7)."""
+    and rewrite intra-inventory `*_ids`/`concept_mention_id` references."""
 
     data = inventory.model_dump()
     data["unit_id"] = unit_id
@@ -500,7 +500,7 @@ def assign_deterministic_ids(
     return SourceUnitInventory.model_validate(data)
 
 
-# Every id-bearing list and the span-citation fields the validator enforces (§7).
+# Every id-bearing list and the span-citation fields the validator enforces.
 _SPAN_CITING_FIELDS: tuple[tuple[str, str], ...] = (
     ("concept_mentions", "span_ids"),
     ("claims", "span_ids"),
@@ -513,7 +513,7 @@ _SPAN_CITING_FIELDS: tuple[tuple[str, str], ...] = (
 
 
 def validate_inventory(inventory: SourceUnitInventory, valid_span_ids: set[str]) -> None:
-    """Reject uncited assertions and unknown span ids (§7, §3).
+    """Reject uncited assertions and unknown span ids.
 
     Every assertion must cite at least one span id, and every cited span id must
     be one the model was given — the model never invents a locator."""
@@ -534,7 +534,7 @@ def validate_inventory(inventory: SourceUnitInventory, valid_span_ids: set[str])
 
 
 def merge_windows(inventories: list[SourceUnitInventory]) -> SourceUnitInventory:
-    """Deterministic concat + dedup by assigned id (§7). No fuzzy merging."""
+    """Deterministic concat + dedup by assigned id. No fuzzy merging."""
 
     if not inventories:
         return SourceUnitInventory()
@@ -749,7 +749,7 @@ def prepare_unit_inventory(
         if span_id in by_span and _view_block(by_span[span_id]) is not None
     )
 
-    # Cache lookup (§3.2 reuse): any row with the same non-profile identity whose
+    # Cache lookup (reuse): any row with the same non-profile identity whose
     # stored profile satisfies the request. Cross-revision candidates are rebound
     # only after all cited spans re-anchor exactly, then materialized as a binding
     # row for this revision/extraction.
@@ -814,8 +814,7 @@ def prepare_unit_inventory(
             # insert keeps an existing row's id, so the id it was offered may not
             # be stored). A reuse never marks exam protection on the reading it is
             # bound to: the held-out signal ledger keeps each signal on the
-            # reading its model run read (exam protection by extraction identity,
-            # final verify F2).
+            # reading its model run read.
             if str(candidate.get("source_revision_id") or "") == revision_id:
                 inventory_id = str(candidate["id"])
             else:
@@ -882,7 +881,7 @@ def prepare_unit_inventory(
 
 def window_checkpoint(repo: Any, key: str, valid_span_ids: Collection[str]) -> ModelCheckpoint[SourceUnitInventory]:
     """One inventory window's checkpoint. A saved window must still cite only
-    spans the unit has: one that fails today's model or span checks is
+    spans the unit has: one that fails the current model or span checks is
     discarded and asked again."""
 
     def read(stored: Any) -> SourceUnitInventory:
@@ -946,7 +945,7 @@ def execute_prepared_inventory(
 ) -> InventoryExecution:
     """Run provider windows without touching SQLite.
 
-    The output budget is one window's (UX-1). Each window's request is sent
+    The output budget is one window's. Each window's request is sent
     under it, so a unit is allowed that amount per window and its window count
     is known before the first call: a long unit split into windows is never
     held to one window's amount. A window is charged for what the model wrote:
@@ -1080,7 +1079,7 @@ def run_unit_inventory(
     schema_version: int = INVENTORY_SCHEMA_VERSION,
     progress: Callable[[int, int], None] | None = None,
 ) -> InventoryResult:
-    """Produce or reuse one effective unit inventory under a role/profile (§7).
+    """Produce or reuse one effective unit inventory under a role/profile.
 
     Cache hit → zero new tokens. Cache miss → windows, one codex call each,
     deterministic ids, merge, validate, persist under the full UNIQUE key.
@@ -1115,7 +1114,7 @@ def run_unit_inventory(
 
 
 def inventory_marker(repo: Repository, extraction_id: str, unit_id: str) -> dict[str, Any]:
-    """Whether a unit already has a cached inventory (wires the M3 outline seam).
+    """Whether a unit already has a cached inventory (for the outline).
 
     Returns the richest cached profile for the unit's current semantic hash, so
     the outline/build-plan can render the "cached" affordance from real rows."""

@@ -1,21 +1,21 @@
 """Bootstrap synthesis: brief -> sharded synthesis -> dependency-closed proposal
--> applied study map (source-ingestion v2 §8, ING M6).
+-> applied study map.
 
 This service orchestrates the "Create study map" journey:
 
-1. (no lock check: facet identity locks were removed, owner 2026-10-12. A
+1. (no lock check: facets carry no identity lock. A
    rebuild that rewords an existing facet writes a facet version with an
    undo when its proposal applies; ``auto`` routes a subject that already has
    a study map to append);
-2. immutable manifest persisted BEFORE the agent run (§8.4): the record of what
+2. immutable manifest persisted BEFORE the agent run: the record of what
    the run read. Nothing reuses a run by it: a rebuild runs again, each paid call
    answering from its checkpoint, and an equal earlier proposal is the result
    (``proposal_match``);
 3. sharded N-way synthesis over role-specific unit inventories (NOT raw
    documents) + brief + exam assessment-alignment lane (aggregates + cited task
    metadata only; held-out wording NEVER); one bounded span-request round;
-4. deterministic §8.7 quality gates including the real synthesis-time
-   identifiability analysis (§11.3); hard fails abort before persisting;
+4. deterministic synthesis quality gates including the real synthesis-time
+   identifiability analysis; hard fails abort before persisting;
 5. a dependency-annotated proposal persisted through the existing pipeline
    (purpose ``sourceset_bootstrap``); acceptance is atomic under the vault lock;
 6. optional Goal creation for exam-preparation briefs, wired after acceptance.
@@ -146,8 +146,9 @@ def request_concept_graph_structuring(
 ) -> ConceptGraphStructuring:
     """Structure a merged candidate graph through the shared transport.
 
-    With T5 registry nominations the result model also carries
-    ``registry_merges``; without them the request is the pre-T5 one."""
+    With registry nominations the result model also carries
+    ``registry_merges``; without them the request carries no nomination
+    fields."""
 
     return execute_structured_operation(
         client,
@@ -202,7 +203,7 @@ class StudyMapResult:
     span_request_count: int = 0
     resolved_span_hashes: list[str] = field(default_factory=list)
     candidate_repairs: list[dict[str, Any]] = field(default_factory=list)
-    # Facet identity (handoff §4): the run's judge summary and each merge or
+    # Facet identity: the run's judge summary and each merge or
     # absorb it applied, with its undo state. None when the switch is off.
     facet_identity: dict[str, Any] | None = None
 
@@ -244,7 +245,7 @@ class _SynthesisInputs:
     unit_inventory_versions: dict[str, str]
     span_origin: dict[str, dict[str, str]]  # extraction_id -> {source_id, revision_id, role}
     # Resolves a citation in this source set's selected units with its
-    # effective role (Codex verification of F6): the one resolver the
+    # effective role: the one resolver the
     # facet-meaning chokepoint uses (``facet_identity.authority``).
     resolver: facet_meaning.CitationResolver | None = None
     # "revision:unit" -> the chosen inventory row's id, extraction and content
@@ -378,7 +379,7 @@ def _collect_inputs(repo: Repository, vault: LoadedVault, source_set: SourceSet)
                     held_out_span_ids |= {f"{extraction_id}:{span}" for span in (withheld or group_spans)}
                     continue
             if is_scope_only_role(effective_role):
-                # Curriculum C3 (spec §9.1): a syllabus only scopes a deliverable. It is never
+                # A syllabus only scopes a deliverable. It is never
                 # a generation source, so no inventory of it reaches a study map (bootstrap or
                 # append), whatever inventory a manual run made.
                 continue
@@ -706,7 +707,7 @@ def _resolve_span_requests(
     max_count: int,
     char_cap: int,
 ) -> tuple[list[dict[str, Any]], list[str]]:
-    """One bounded span-request round (§8.5). Resolves ONLY spans in selected
+    """One bounded span-request round. Resolves ONLY spans in selected
     revisions/units, enforcing the request-count / per-span char caps."""
 
     resolved: list[dict[str, Any]] = []
@@ -751,7 +752,7 @@ def _resolve_span_requests(
 
 def resolve_subject_id(source_set: Any, vault: LoadedVault) -> str:
     """The subject a synthesized study map belongs to: the source set's own
-    subject_id (§4.3 — sets are subject-scoped), never "first subject in the
+    subject_id (sets are subject-scoped), never "first subject in the
     vault", which misfires on multi-subject vaults and crashes on fresh ones."""
 
     sid = getattr(source_set, "subject_id", None) or (
@@ -788,12 +789,12 @@ def create_study_map(
     facet_identity_client: Any = None,
 ) -> StudyMapResult:
     """``embedding_client_factory`` replaces the ``ai.routing.embedding`` client
-    for Slice 2 T5 nominations (tests); used only when nominations are on.
+    for embedding nominations (tests); used only when nominations are on.
     ``facet_identity_client`` replaces the ``ai.routing.facet_identity_judge``
     client (tests); used only when facet identity is on.
 
-    ``apply_gate`` is consulted immediately before an ``apply`` (UX Phase 1:
-    an automatic build re-reads its kill switches and Undo state there); a
+    ``apply_gate`` is consulted immediately before an ``apply`` (an
+    automatic build re-reads its kill switches and Undo state there); a
     ``False`` keeps the proposal unapplied."""
 
     vault = load_vault(root)
@@ -859,7 +860,7 @@ def _gate_open(apply_gate: Callable[[], bool] | None) -> bool:
 
 
 def plan_study_map_embedding(root: Path, source_set_id: str) -> dict[str, Any]:
-    """Dry run of one bootstrap synthesis's Slice 2 T5 embedding spend.
+    """Dry run of one bootstrap synthesis's embedding-nomination spend.
 
     Loads the vault and reads stored vectors only: no client, manifest, agent
     run or other data change. The candidates a synthesis embeds are written by
@@ -888,13 +889,13 @@ def bootstrap_scope(
     if nominator is not None:
         # What the nominator can show the structuring model: the switch, its
         # configuration, the registry prompt and the registry's definitions and
-        # index state. Off, the scope is the pre-T5 one.
+        # index state. Off, the scope carries no nomination entry.
         scope = {
             "brief_scope": scope,
             "graph_nomination": nominator.identity(prompt_version=CONCEPT_GRAPH_REGISTRY_PROMPT_VERSION),
         }
-    # Facet identity (handoff §4): the judge's switch, route and policy. Off,
-    # the scope is the pre-change one.
+    # Facet identity: the judge's switch, route and policy. Off,
+    # the scope carries no facet-identity entry.
     if vault.config.facet_identity.enabled:
         from learnloop.content.facet_identity.judge import manifest_identity
 
@@ -907,8 +908,8 @@ def resolve_brief(vault: LoadedVault, brief: Mapping[str, Any] | None) -> dict[s
 
     Normalized tolerantly (a stale persisted brief must never fail a paid build), with the vault's declared learner
     level when the brief carries none, and the item-authoring mode stamped in, so the manifest records the decision
-    and a revalidation replays it. Both orchestrators call this: an append that resolved it after hashing recorded a
-    brief it did not read, and never inherited the learner's level."""
+    and a revalidation replays it. Both orchestrators call this, so neither records a brief it did not read, and an
+    append inherits the learner's level as a bootstrap does."""
 
     resolved = validate_brief(dict(brief or {}), strict=False)
     if not resolved.get("starting_level"):
@@ -1020,8 +1021,8 @@ class SynthesisMode:
     are two rows, ``BOOTSTRAP`` below and ``APPEND`` in :mod:`source_append`, and each field is one difference
     between them.
 
-    The fields marked "kept" are differences between the two former copies that no spec settles: each keeps its
-    mode's behaviour exactly until one rule is chosen (``docs/reviews/refactor-bug-ledger.md`` names the field)."""
+    The fields marked "kept" are differences no rule settles yet: each keeps its mode's behaviour exactly until one
+    rule is chosen (``docs/reviews/refactor-bug-ledger.md`` names the field)."""
 
     #: The mode's name: what the synthesis run records as its mode, what the epigraph service is told, and the one
     #: mode besides ``"auto"`` a caller may ask for.
@@ -1106,7 +1107,7 @@ def _gate_and_persist(
     fresh_answers: bool = False,
     answer_diagnostics: Sequence[dict[str, Any]] = (),
 ) -> tuple[str, list[dict[str, Any]], list[dict[str, Any]], Normalized, ProposalMatch | None]:
-    """Normalize -> §8.7 gates -> instrument gates -> persist proposal, over one answer.
+    """Normalize -> synthesis gates -> instrument gates -> persist proposal, over one answer.
 
     The proposal is persisted under :mod:`proposal_match`'s rule: rows equal to an earlier proposal of the set are
     that proposal (returned with the match; nothing is written), unless the learner wholly rejected it, which raises
@@ -1158,7 +1159,7 @@ def _gate_and_persist(
     # The candidate is complete, parsed and normalized here: its topics can be counted (never from a partial answer).
     _notify(progress, "validation", "Running quality gates", step="validate",
             drafted_topics=sum(1 for row in normalized.rows if row.get("item_type") == "learning_object"))
-    # identifiability analysis (real §11.3 check) — findings drive both the
+    # identifiability analysis — findings drive both the
     # gate hook and the persisted generate-discriminator needs.
     findings = []
     if mode.analyzes_identifiability:
@@ -1190,8 +1191,8 @@ def _gate_and_persist(
             candidate_preserved=mode.keeps_candidate_for_repair,
         )
 
-    # Stage-5.3/6 instrument gates over the practice-item rows, via the one
-    # shared composition every authoring lane runs (`authoring_gates`). The §8.7
+    # The instrument gates over the practice-item rows, via the one
+    # shared composition every authoring lane runs (`authoring_gates`). The synthesis
     # gates above check provenance/scope/structure; these check whether an item
     # measures anything, so an item authored at ingest reaches review with its
     # persona/selected-response/pair judgement. Row-level verdicts, never batch
@@ -1230,7 +1231,7 @@ def _gate_and_persist(
         finish_agent_run(repository, agent_run_id, client, usage=token_usage, clock=clock)
         return match.proposal_id, diagnostics, [], normalized, match
 
-    # persist generate-discriminator / coarsen needs (FIRST, per §11.3).
+    # persist generate-discriminator / coarsen needs (FIRST).
     generation_needs = _persist_generation_needs(repository, subject_id, source_set.id,
                                                   synthesis_run_id, findings, clock=clock)
 
@@ -1379,7 +1380,7 @@ def open_synthesis_run(
     # Per-run overrides layer over the vault's budgets and ride into the manifest's token_budget, so an override is
     # on the run's record rather than an invisible tweak.
     budgets = vault.config.ingest.budgets.model_copy(update=dict(budget_overrides or {}))
-    # Slice 2 T5: embedding nominations for the structuring pass, the mint shadow and an append's neighbourhood
+    # Embedding nominations for the structuring pass, the mint shadow and an append's neighbourhood
     # (None when switched off).
     nominator = GraphNominator.for_ingest(vault, repository, client_factory=embedding_client_factory)
     decided = decide_scope(resolved_brief, inputs, budgets, nominator)
@@ -1515,7 +1516,7 @@ def finish_synthesis_run(
     (``asks_again_without_a_topic``); either way the first answers are dropped first. Any failure up to the persisted proposal fails both
     run rows. Apply and epigraphs run after, outside those arms, so a failed apply leaves the run completed and its
     proposal waiting, which answers the retry. ``apply`` is the mode's own behaviour: what it applies once the
-    proposal stands and what follows (bootstrap: the whole map and the exam goal; append: §10.3's routine items, the
+    proposal stands and what follows (bootstrap: the whole map and the exam goal; append: the routine links, the
     study-map diff and the facet doctor). It returns the fields it adds to the mode's result."""
 
     repository, client = run.repository, run.client
@@ -2035,8 +2036,8 @@ def _run_synthesis(run: SynthesisRun, mode: SynthesisMode, answers: _SavedAnswer
 
     # Durable per-shard checkpoints: resolve every shard's cache slot up front so
     # the total-input preflight only charges for shards that will actually run.
-    # A completed shard is filed under its first pass's request key: a key of
-    # its own (labels and inputs, as before) kept answering after a prompt or
+    # A completed shard is filed under its first pass's request key, not a key
+    # of its own (labels and inputs), which would keep answering after a prompt or
     # schema edit that every pass request reflects. Budgets stay out of it, so
     # a retry under revised ceilings still reuses the shard. The key names the
     # first request only, so a shard that also had a span round is never
@@ -2444,7 +2445,7 @@ def _model_graph_structuring(
     settings: dict[str, Any] | None = None,
     answers: _SavedAnswers | None = None,
 ) -> tuple[Any, dict[str, Any]]:
-    """One bounded model pass over the WHOLE merged candidate (§8.5): folds
+    """One bounded model pass over the WHOLE merged candidate: folds
     semantic duplicate concepts AND authors the big-picture concept relations
     (part_of hierarchy, prerequisites, confusables) across every shard and
     source, using the compact source skeletons as whole-span context.
@@ -2458,7 +2459,7 @@ def _model_graph_structuring(
     retry reads it instead of paying again, and joins ``answers``: the gates
     judge the candidate it shaped, and a rejection drops it with the passes.
 
-    Slice 2 T5: with a ``nominator``, the registry concepts nearest each
+    With a ``nominator``, the registry concepts nearest each
     candidate by definition embedding are shown with their titles and
     definitions (not ids alone), and the model may decide ``registry_merges``.
     The embedding only nominates; the model decides, guards apply."""
@@ -2473,7 +2474,7 @@ def _model_graph_structuring(
         nominations, candidate_queries = _registry_concept_nominations(nominator, concepts)
     # Single-shard synthesis already saw its whole span and authors relations
     # inline; the global pass earns its call when shards were blind to each
-    # other, when a single shard produced no structure at all, or (T5) when
+    # other, when a single shard produced no structure at all, or when
     # existing registry concepts were nominated for a candidate.
     needed = (
         shard_count >= 2
@@ -2609,7 +2610,7 @@ def _model_graph_structuring(
     return merged, usage
 
 
-# --- Slice 2 T5: registry nominations for the structuring pass -------------
+# --- registry nominations for the structuring pass -----------------------------
 
 
 def _registry_concept_nominations(nominator: Any, concepts: list[Any]) -> tuple[dict[str, list[Any]], dict[str, Any]]:
@@ -2964,7 +2965,7 @@ def _gate_context(vault, repository, inputs, findings, nominator=None, *, append
         vault=vault,
         repository=repository,
         identifiability_hook=hook,
-        # T5: the near-duplicate review diagnostic shows cosine beside Jaccard.
+        # The near-duplicate review diagnostic shows cosine beside Jaccard.
         facet_cosine=nominator.facet_cosine if nominator is not None else None,
         append_mode=append_mode,
         # An append's new facets are compared with the registered ones (an append's new coverage applies by itself
@@ -3090,7 +3091,7 @@ def _create_goal_from_brief(root: Path, brief: dict[str, Any], facet_ids: list[s
 
 
 def _create_goal_from_brief_locked(root: Path, brief: dict[str, Any], facet_ids: list[str], *, clock: Clock | None, provenance_key: str | None) -> str | None:
-    """Create a Goal wired to the freshly minted facets (§5.1), after acceptance."""
+    """Create a Goal wired to the freshly minted facets, after acceptance."""
 
     from learnloop.vault.models import Goal
     from learnloop.vault.paths import VaultPaths as _VP
