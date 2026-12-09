@@ -704,3 +704,48 @@ def test_the_difficulty_labels_retired_config_still_loads_and_only_an_identity_d
     assert default["practice_generation"] == {"practice_success_band": [0.7, 0.85],
                                               "probe_success_band": [0.45, 0.55], "difficulty_floor": 0.15,
                                               "min_band_width": 0.1}
+
+
+#: A vault config setting retired fields away from their defaults: the mastery section's label fields (whose dump keys
+#: the placement predictor's version hash) and a removed kill switch elsewhere.
+NON_DEFAULT_RETIRED_TOML = """\
+[mastery.irt]
+difficulty_default = 3.0
+difficulty_from_prior = false
+eb_difficulty_enabled = true
+
+[stuck_prompt]
+enabled = false
+"""
+
+
+def test_a_shadow_candidate_built_without_assignments_keeps_every_retired_value(tmp_path):
+    # A shadow rebuild validates its candidate config again from a dump. A plain dump leaves retired fields out, so a
+    # candidate rebuilt from it alone would forget what the vault's config set them to, and every identity that puts
+    # them back (the placement predictor's version hash among them) would name another version than the vault's.
+    from learnloop.config.retired import identity_dump
+    from learnloop.substrate.shadow_rebuild import build_candidate_config
+
+    path = tmp_path / "retired.toml"
+    path.write_text(NON_DEFAULT_RETIRED_TOML, encoding="utf-8")
+    loaded = load_config(path, load_environment=False)
+    repository = SimpleNamespace(mastery_states=lambda: {})
+    assert identity_dump(loaded.mastery)["irt"]["difficulty_default"] == 3.0  # the premise: the value is remembered
+
+    candidate, _applied = build_candidate_config(loaded)
+    assert identity_dump(candidate) == identity_dump(loaded)
+    assert (LiveMasteryPredictor(SimpleNamespace(config=candidate), repository).version_hash
+            == LiveMasteryPredictor(SimpleNamespace(config=loaded), repository).version_hash)
+
+    # An assignment elsewhere changes only what it names.
+    changed, _applied = build_candidate_config(loaded, ["mastery.irt.discrimination_default=1.5"])
+    assert identity_dump(changed)["mastery"]["irt"] == {**identity_dump(loaded)["mastery"]["irt"],
+                                                        "discrimination_default": 1.5}
+
+
+def test_a_shadow_candidate_cannot_assign_a_retired_field(tmp_path):
+    # Nothing reads a retired field, so a candidate "changing" one would compare a replay against itself.
+    from learnloop.substrate.shadow_rebuild import ConfigOverrideError, build_candidate_config
+
+    with pytest.raises(ConfigOverrideError, match="unknown config path"):
+        build_candidate_config(LearnLoopConfig(), ["mastery.irt.difficulty_default=1.0"])

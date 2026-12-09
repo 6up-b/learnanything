@@ -215,6 +215,36 @@ def remembering(model: _Model, **values: Any) -> _Model:
     return model
 
 
+def carry_retired_values(source: BaseModel, target: BaseModel, *,
+                         replaced: tuple[tuple[str, ...], ...] = ()) -> None:
+    """Give every model under ``target`` the retired values its counterpart under ``source`` remembers.
+
+    ``target`` is ``source`` validated again from a plain dump (a candidate config with some paths changed). A plain
+    dump leaves retired fields out, so without this ``target`` would remember only their defaults, and an identity
+    dump of it would name another version than ``source``'s for a config that set one. ``replaced`` are the paths
+    the caller assigned: a subtree it replaced keeps what its own validation remembered, since ``source``'s
+    counterpart no longer describes it."""
+
+    _carry(source, target, (), replaced)
+
+
+def _carry(source: Any, target: Any, path: tuple[str, ...], replaced: tuple[tuple[str, ...], ...]) -> None:
+    if any(path[:len(changed)] == changed for changed in replaced):
+        return
+    if isinstance(source, BaseModel) and type(source) is type(target):
+        if isinstance(source, KeepsRetiredFields):
+            target._retired_values = dict(source._retired_values)
+        for name in type(target).model_fields:
+            _carry(getattr(source, name), getattr(target, name), (*path, name), replaced)
+    elif isinstance(source, Mapping) and isinstance(target, Mapping):
+        for key in target:
+            if key in source:
+                _carry(source[key], target[key], (*path, str(key)), replaced)
+    elif isinstance(source, list | tuple) and isinstance(target, list | tuple) and len(source) == len(target):
+        for index, (child, target_child) in enumerate(zip(source, target, strict=True)):
+            _carry(child, target_child, (*path, str(index)), replaced)
+
+
 def retired_value(model: BaseModel, name: str) -> Any:
     """A retired field's value as the model's input gave it (else its recorded default), for a predecessor tag's rule
     that still reads it below the tag that retired it: ``probe.block.family_redundancy_penalty`` below mvp-0.77 (the
@@ -287,5 +317,5 @@ def _descend(value: Any, node: Any) -> None:
             _descend(child, child_node)
 
 
-__all__ = ["RETIRED_FIELDS", "KeepsRetiredFields", "RetiredField", "identity_dump", "identity_view", "remembering",
-           "retired_value"]
+__all__ = ["RETIRED_FIELDS", "KeepsRetiredFields", "RetiredField", "carry_retired_values", "identity_dump",
+           "identity_view", "remembering", "retired_value"]
