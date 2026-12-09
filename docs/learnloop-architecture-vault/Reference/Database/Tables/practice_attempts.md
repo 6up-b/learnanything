@@ -199,7 +199,6 @@ Database triggers:
 - `src/learnloop/adaptive_difficulty/data_check.py`
 - `src/learnloop/adaptive_difficulty/material_view.py`
 - `src/learnloop/adaptive_difficulty/surprise_forecast.py`
-- `src/learnloop/attempts/cold_outcomes.py`
 - `src/learnloop/attempts/reactions.py`
 - `src/learnloop/attempts/reveal_verdict_job.py`
 - `src/learnloop/attempts/stuck.py`
@@ -324,6 +323,7 @@ Database triggers:
 - `src/learnloop/substrate/rebuild_orchestrator.py`
 - `src/learnloop/teacher/actions.py`
 - `src/learnloop/teacher/brief.py`
+- `src/learnloop/teacher/cold_report.py`
 - `src/learnloop/teacher/diagnosed_sources.py`
 - `src/learnloop/teacher/report.py`
 - `src/learnloop/teacher/service.py`

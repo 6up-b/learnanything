@@ -1620,6 +1620,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_lesson_probe_retried_after_its_recording_failed_records_the_paid_grade_at_the_retry`
 - [tests/test_lesson_steps_ls6a_census.py](../../../../../tests/test_lesson_steps_ls6a_census.py) — direct import
   - `test_answers_complete_beside_a_step_held_in_another_process_without_the_lesson_lock`
+- [tests/test_lesson_steps_ls6a_edges.py](../../../../../tests/test_lesson_steps_ls6a_edges.py) — direct import
+  - `test_a_regrade_writes_nothing`
+  - `test_a_terminal_exposure_keeps_its_event_and_the_rows_that_caused_it`
+  - `test_another_lessons_check_on_the_learning_object_is_the_re_teaching_it_names`
 - [tests/test_lesson_steps_ls6a_exam_finish.py](../../../../../tests/test_lesson_steps_ls6a_exam_finish.py) — direct import
   - `test_finish_applies_such_an_answer_primed_claims_no_task_and_completes_the_sitting`
   - `test_today_finish_raises_on_such_an_answer_every_time`

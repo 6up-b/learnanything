@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/errors.py](../../../../../../src/learnloop/attempts/errors.py) |
-| Source lines | 25 |
+| Source lines | 34 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -57,6 +57,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class AttemptValidationError(ValueError)` ([source](../../../../../../src/learnloop/attempts/errors.py), line 9)
 - `class EligibilityRefused(AttemptValidationError)` ([source](../../../../../../src/learnloop/attempts/errors.py), line 13) — Submit's eligibility decision refused the draft: at the door before grading (``stage`` ``door``), or after the door admitted it (``application``: the graded door's own check before it applies, or the application's in its transaction).
   - `__init__(self, message: str, *, decision: Any, stage: str) -> None` (line 19; internal)
+  - `__reduce__(self) -> tuple[Any, ...]` (line 24; internal)
 
 ### Explicit exports
 
@@ -67,7 +68,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-No private top-level function or class definition is declared in this file.
+- `_rebuild(message: str, decision: Any, stage: str) -> EligibilityRefused` ([source](../../../../../../src/learnloop/attempts/errors.py), line 30)
 
 ## Who imports or calls it
 

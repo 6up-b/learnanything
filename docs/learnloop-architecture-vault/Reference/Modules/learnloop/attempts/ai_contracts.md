@@ -215,6 +215,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_km4_taxonomy.py](../../../../../../tests/test_km4_taxonomy.py) — direct import
   - `test_grader_prompt_version_bumped`
 - [tests/test_learner_review_system_entries.py](../../../../../../tests/test_learner_review_system_entries.py) — direct import
+- [tests/test_lesson_steps_ls6a_edges.py](../../../../../../tests/test_lesson_steps_ls6a_edges.py) — direct import
+  - `test_a_delayed_checks_overlap_is_read_learning_object_wide_and_counted_decisive`
 - [tests/test_lesson_steps_ls6a_measurement.py](../../../../../../tests/test_lesson_steps_ls6a_measurement.py) — direct import
   - `test_the_agent_doors_fallback_meets_the_same_refusal_and_writes_no_second_disposition`
 - [tests/test_openai_chat_client.py](../../../../../../tests/test_openai_chat_client.py) — direct import

@@ -672,6 +672,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls4_2_the_fences_refusal_rolls_back_the_receipt_and_the_capture_together`
   - `test_ls4_a_fence_refusal_names_an_input_that_never_journaled`
   - `test_ls4_a_fence_refusal_of_a_journaled_step_names_its_lesson_and_input_through_the_sidecar`
+- [tests/test_lesson_steps_ls6a_edges.py](../../../../../tests/test_lesson_steps_ls6a_edges.py) — direct import
+  - `test_a_terminal_exposure_keeps_its_event_and_the_rows_that_caused_it`
 - [tests/test_lesson_weight_facts.py](../../../../../tests/test_lesson_weight_facts.py) — direct import
   - `test_a_reanchoring_claim_breaks_the_chain_on_both_sides_of_the_tag`
   - `test_every_reader_of_a_lesson_outcome_takes_the_fits_order`

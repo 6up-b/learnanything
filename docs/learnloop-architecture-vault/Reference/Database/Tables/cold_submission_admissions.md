@@ -58,7 +58,12 @@ For the distinction between SQLite state and human-authored vault files, see [[S
 | `door` | `TEXT` | yes | — | — | Stored value |
 | `decision` | `TEXT` | yes | — | — | Stored value |
 | `refusal_reason` | `TEXT` | no | — | — | Stored value |
+| `refusal_reveal_ids_json` | `TEXT` | yes | — | — | JSON-encoded structured payload |
 | `seen_reveal_ids_json` | `TEXT` | yes | — | — | JSON-encoded structured payload |
+| `seen_check_ids_json` | `TEXT` | yes | — | — | JSON-encoded structured payload |
+| `door_primed` | `INTEGER` | yes | — | — | Stored value |
+| `door_auto_primed` | `INTEGER` | yes | — | — | Stored value |
+| `door_exposed` | `INTEGER` | yes | — | — | Stored value |
 | `reveal_watermark` | `INTEGER` | no | — | — | Stored value |
 | `admitted_at` | `TEXT` | yes | — | — | Timestamp (ISO-8601 UTC text) |
 
@@ -128,7 +133,12 @@ CREATE TABLE cold_submission_admissions (
   door TEXT NOT NULL,
   decision TEXT NOT NULL CHECK (decision IN ('admitted', 'refused_before_grading')),
   refusal_reason TEXT,
+  refusal_reveal_ids_json TEXT NOT NULL,
   seen_reveal_ids_json TEXT NOT NULL,
+  seen_check_ids_json TEXT NOT NULL,
+  door_primed INTEGER NOT NULL CHECK (door_primed IN (0, 1)),
+  door_auto_primed INTEGER NOT NULL CHECK (door_auto_primed IN (0, 1)),
+  door_exposed INTEGER NOT NULL CHECK (door_exposed IN (0, 1)),
   reveal_watermark INTEGER,
   admitted_at TEXT NOT NULL,
   UNIQUE (submission_id, payload_hash, measurement_key),

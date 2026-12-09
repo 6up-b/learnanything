@@ -56,6 +56,7 @@ For the distinction between SQLite state and human-authored vault files, see [[S
 | `attempt_id` | `TEXT` | no | — | — | Application-validated soft reference |
 | `refusal_reason` | `TEXT` | no | — | — | Stored value |
 | `late_reveal_ids_json` | `TEXT` | yes | — | — | JSON-encoded structured payload |
+| `late_check_ids_json` | `TEXT` | yes | — | — | JSON-encoded structured payload |
 | `late_decisive` | `INTEGER` | yes | — | — | Stored value |
 | `decided_at` | `TEXT` | yes | — | — | Timestamp (ISO-8601 UTC text) |
 
@@ -121,14 +122,15 @@ Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when c
 CREATE TABLE cold_submission_dispositions (
   id TEXT PRIMARY KEY,
   admission_id TEXT NOT NULL UNIQUE REFERENCES cold_submission_admissions(id),
-  disposition TEXT NOT NULL CHECK (disposition IN ('attempt_recorded', 'refused_at_application')),
+  disposition TEXT NOT NULL CHECK (disposition IN ('attempt_recorded', 'refused_at_application', 'refused_on_resend')),
   attempt_id TEXT,
   refusal_reason TEXT,
   late_reveal_ids_json TEXT NOT NULL,
+  late_check_ids_json TEXT NOT NULL,
   late_decisive INTEGER NOT NULL CHECK (late_decisive IN (0, 1)),
   decided_at TEXT NOT NULL,
   CHECK ((disposition = 'attempt_recorded') = (attempt_id IS NOT NULL)),
-  CHECK ((disposition = 'refused_at_application') = (refusal_reason IS NOT NULL))
+  CHECK ((disposition = 'attempt_recorded') = (refusal_reason IS NULL))
 );
 ```
 

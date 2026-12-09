@@ -235,7 +235,7 @@ For system intent, use [[Architecture Overview]].
 - [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 56 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 49 static module edges
 - [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] — 39 static module edges
-- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 37 static module edges
+- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 38 static module edges
 - [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] — 34 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 33 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 32 static module edges
@@ -315,7 +315,7 @@ flowchart LR
     center -->|56| n_learnloop_source_retrieval
     center -->|49| n_learnloop_ai
     center -->|39| n_learnloop_instructional
-    center -->|37| n_learnloop_attempts
+    center -->|38| n_learnloop_attempts
     center -->|34| n_learnloop_content_sources
     center -->|33| n_learnloop_diagnosis
     center -->|32| n_learnloop_db_stores

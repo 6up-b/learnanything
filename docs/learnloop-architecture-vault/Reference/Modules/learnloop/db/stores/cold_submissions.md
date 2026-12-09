@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] · Ro
 
 ## Why this module exists
 
-`learnloop.db.stores.cold_submissions` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Persistence of the record of cold submissions (migration 284): the admissions a grading door writes before grading and the one disposition of each.
+`learnloop.db.stores.cold_submissions` exists within [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] to own the behavior summarized by its module contract: Persistence of the record of cold submissions (migration 284): the admissions a live grading door writes before grading and the one disposition of each.
 
 The authoritative system-level explanation remains in [[State and Persistence]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -48,20 +48,22 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/cold_submissions.py](../../../../../../../src/learnloop/db/stores/cold_submissions.py) |
-| Source lines | 46 |
+| Source lines | 65 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `insert_admission(connection: sqlite3.Connection, *, submission_id: str, payload_hash: str, practice_item_id: str, measurement_key: str, door: str, decision: str, refusal_reason: str | None, seen_reveal_ids: Iterable[str], reveal_watermark: int | None, admitted_at: str) -> str` ([source](../../../../../../../src/learnloop/db/stores/cold_submissions.py), line 16) — The admission of one submission's words for one measurement, or the existing one's id: a resend of the same words inserts nothing (the UNIQUE key), so its later decision attaches to the first row.
-- `insert_disposition(connection: sqlite3.Connection, *, admission_id: str, disposition: str, attempt_id: str | None, refusal_reason: str | None, late_reveal_ids: Iterable[str], late_decisive: bool, decided_at: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/cold_submissions.py), line 33) — The admission's disposition; False when it has one already (the first stands).
+- `insert_admission(connection: sqlite3.Connection, *, submission_id: str, payload_hash: str, practice_item_id: str, measurement_key: str, door: str, decision: str, refusal_reason: str | None, refusal_reveal_ids: Iterable[str], seen_reveal_ids: Iterable[str], seen_check_ids: Iterable[str], door_primed: bool, door_auto_primed: bool, door_exposed: bool, reveal_watermark: int | None, admitted_at: str) -> tuple[dict[str, Any], bool]` ([source](../../../../../../../src/learnloop/db/stores/cold_submissions.py), line 18) — The admission of one submission's words for one measurement, and whether this call wrote it.
+- `has_disposition(connection: sqlite3.Connection, admission_id: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/cold_submissions.py), line 47)
+- `insert_disposition(connection: sqlite3.Connection, *, admission_id: str, disposition: str, attempt_id: str | None, refusal_reason: str | None, late_reveal_ids: Iterable[str], late_check_ids: Iterable[str], late_decisive: bool, decided_at: str) -> bool` ([source](../../../../../../../src/learnloop/db/stores/cold_submissions.py), line 52) — The admission's disposition; False when it has one already (the first stands).
 
 ### Module constants
 
-- `ADMISSIONS` ([src/learnloop/db/stores/cold_submissions.py](../../../../../../../src/learnloop/db/stores/cold_submissions.py), line 12)
-- `DISPOSITIONS` ([src/learnloop/db/stores/cold_submissions.py](../../../../../../../src/learnloop/db/stores/cold_submissions.py), line 13)
+- `ADMISSIONS` ([src/learnloop/db/stores/cold_submissions.py](../../../../../../../src/learnloop/db/stores/cold_submissions.py), line 13)
+- `DISPOSITIONS` ([src/learnloop/db/stores/cold_submissions.py](../../../../../../../src/learnloop/db/stores/cold_submissions.py), line 14)
+- `_JSON` ([src/learnloop/db/stores/cold_submissions.py](../../../../../../../src/learnloop/db/stores/cold_submissions.py), line 15)
 
 ### Explicit exports
 
@@ -69,6 +71,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 - `ADMISSIONS`
 - `DISPOSITIONS`
+- `has_disposition`
 - `insert_admission`
 - `insert_disposition`
 
@@ -81,7 +84,7 @@ No private top-level function or class definition is declared in this file.
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/attempts/cold_outcomes|learnloop.attempts.cold_outcomes]] — imports `module`; statically calls `insert_admission`, `insert_disposition`
+- [[Reference/Modules/learnloop/attempts/cold_outcomes|learnloop.attempts.cold_outcomes]] — imports `module`; statically calls `has_disposition`, `insert_admission`, `insert_disposition`
 
 ## Dependencies
 
@@ -91,7 +94,7 @@ No private top-level function or class definition is declared in this file.
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `json`, `sqlite3`
+- Standard library: `__future__`, `collections`, `json`, `sqlite3`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -107,9 +110,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
-No test imports this module directly. These tests exercise a direct production consumer:
-
-- [tests/test_lesson_steps_ls6a_measurement.py](../../../../../../../tests/test_lesson_steps_ls6a_measurement.py) — imports consumer [[Reference/Modules/learnloop/attempts/cold_outcomes|learnloop.attempts.cold_outcomes]]
+- [tests/test_lesson_steps_ls6a_edges.py](../../../../../../../tests/test_lesson_steps_ls6a_edges.py) — direct import
+  - `test_a_disposition_that_cannot_be_written_never_replaces_the_refusal`
 
 ## Modification guidance
 

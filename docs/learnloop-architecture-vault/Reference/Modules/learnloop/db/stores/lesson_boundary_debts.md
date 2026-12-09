@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/lesson_boundary_debts.py](../../../../../../../src/learnloop/db/stores/lesson_boundary_debts.py) |
-| Source lines | 64 |
+| Source lines | 71 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -59,7 +59,8 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `insert(connection: sqlite3.Connection, *, boundary: str, origin: str | None, recorded_at: str) -> str` ([source](../../../../../../../src/learnloop/db/stores/lesson_boundary_debts.py), line 25)
 - `outstanding(connection: sqlite3.Connection) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/lesson_boundary_debts.py), line 32) — The debts no drain has repaid, oldest first; [] before migration 284.
 - `claim(connection: sqlite3.Connection, debt_ids: Iterable[str], *, by: str, at: str) -> list[str]` ([source](../../../../../../../src/learnloop/db/stores/lesson_boundary_debts.py), line 42) — Mark the debts repaid by ``by`` at ``at``; returns those this call marked (a debt another drain marked first is left as it is and not returned).
-- `get(connection: sqlite3.Connection, debt_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/lesson_boundary_debts.py), line 55)
+- `unclaim(connection: sqlite3.Connection, debt_ids: Iterable[str]) -> None` ([source](../../../../../../../src/learnloop/db/stores/lesson_boundary_debts.py), line 55) — Take back this transaction's own marks: a lesson's receipt failed, so the debts stay owed.
+- `get(connection: sqlite3.Connection, debt_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/db/stores/lesson_boundary_debts.py), line 62)
 
 ### Module constants
 
@@ -75,6 +76,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `insert`
 - `outstanding`
 - `tables_present`
+- `unclaim`
 
 ## Internal implementation anchors
 
@@ -85,7 +87,7 @@ No private top-level function or class definition is declared in this file.
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/teacher/boundary_debts|learnloop.teacher.boundary_debts]] — imports `module`; statically calls `claim`, `insert`, `outstanding`
+- [[Reference/Modules/learnloop/teacher/boundary_debts|learnloop.teacher.boundary_debts]] — imports `module`; statically calls `claim`, `insert`, `outstanding`, `unclaim`
 
 ## Dependencies
 

@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/followup_run/lesson_delayed.py](../../../../../../src/learnloop/followup_run/lesson_delayed.py) |
-| Source lines | 333 |
+| Source lines | 332 |
 | Owning package | [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -81,8 +81,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_context(vault: Any, repository: Any, *, learning_object_id: str, card: Any, template: Any) -> tuple[Any, dict[str, str]]` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 61) — The follow-up context with one reading, "no longer holds what was taught": the LO and its taught facets as the target.
 - `_author(repository: Any, job: Mapping[str, Any], client: Any, context: Any, refs: Mapping[str, str], *, max_attempts: int) -> Any` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 99) — One logical authoring call under the shared contract step: an answer that parses but breaks a retryable rule (an empty question, a missing prediction...) is corrected once, when the job still has a physical run to spend (the correction spends it); otherwise the rejection is the…
 - `_screen_at_serve(vault: Any, repository: Any, check: Any, entry: Mapping[str, Any], *, clock: Clock | None, wait_seconds: float) -> None` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 258) — On or after its date (the serving build queued this run), the check a partial receipt committed is screened against its lesson's whole journal as it stands, in one write transaction: no turn is appended between the read and the verdict, which is recorded with that turn (``delaye…
-- `_server_named(checked: Any, job_id: str) -> Any` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 291) — The authored question with server-assigned names: its criteria ``c1``, ``c2``...
-- `_seal(vault: Any, repository: Any, gated: Any, *, lesson_id: str, node_id: str, learning_object_id: str, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 316) — The question into the sealed store (the store's one writer): its payload and family link, and the hashes an author's reserved-question check compares against.
+- `_server_named(checked: Any, job_id: str) -> Any` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 290) — The authored question with server-assigned names: its criteria ``c1``, ``c2``...
+- `_seal(vault: Any, repository: Any, gated: Any, *, lesson_id: str, node_id: str, learning_object_id: str, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 315) — The question into the sealed store (the store's one writer): its payload and family link, and the hashes an author's reserved-question check compares against.
 
 ## Who imports or calls it
 

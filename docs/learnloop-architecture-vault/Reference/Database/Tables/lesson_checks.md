@@ -19,10 +19,10 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/algorithm_versions.py"
+  - "src/learnloop/attempts/cold_outcomes.py"
   - "src/learnloop/attempts/delayed_check_exposure.py"
   - "src/learnloop/db/stores/lessons.py"
   - "src/learnloop/db/writer_fence.py"
-  - "src/learnloop/evsi_calibration/forecast_report.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/receipt"
@@ -102,6 +102,7 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/attempts/cold_outcomes.py`
 - `src/learnloop/attempts/delayed_check_exposure.py`
 - `src/learnloop/db/stores/lessons.py`
 - `src/learnloop/evsi_calibration/forecast_report.py`

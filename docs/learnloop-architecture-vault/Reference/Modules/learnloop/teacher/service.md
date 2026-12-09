@@ -553,6 +553,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_admission_waits_for_a_boundary_caught_between_its_failed_attempt_and_its_debt`
 - [tests/test_lesson_steps_ls6a_drain.py](../../../../../../tests/test_lesson_steps_ls6a_drain.py) — direct import
   - `test_another_lessons_admission_drains_the_check`
+- [tests/test_lesson_steps_ls6a_edges.py](../../../../../../tests/test_lesson_steps_ls6a_edges.py) — direct import
+  - `test_a_lesson_whose_receipt_keeps_failing_keeps_its_debt_while_the_others_receipts_commit`
+  - `test_a_receipt_that_fails_after_the_claim_leaves_the_debt_outstanding`
+  - `test_a_view_falls_back_to_the_read_only_view_at_once_while_the_admission_is_held`
+  - `test_another_lessons_check_on_the_learning_object_is_the_re_teaching_it_names`
 - [tests/test_lesson_weight_facts.py](../../../../../../tests/test_lesson_weight_facts.py) — direct import
   - `test_a_check_is_stamped_under_the_writer_lock`
 - [tests/test_lessons_teach_me_and_reason.py](../../../../../../tests/test_lessons_teach_me_and_reason.py) — direct import

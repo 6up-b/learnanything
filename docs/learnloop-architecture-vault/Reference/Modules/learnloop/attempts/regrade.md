@@ -184,6 +184,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_review_f1_a_regrade_into_a_hold_supersedes_the_assessed_grade_it_replaces`
   - `test_review_f1_the_ledger_reads_the_evidence_as_the_attempt_step_does`
 - [tests/test_learner_review_system_entries.py](../../../../../../tests/test_learner_review_system_entries.py) — direct import
+- [tests/test_lesson_steps_ls6a_edges.py](../../../../../../tests/test_lesson_steps_ls6a_edges.py) — direct import
+  - `test_a_regrade_writes_nothing`
 - [tests/test_paid_result_recovery.py](../../../../../../tests/test_paid_result_recovery.py) — direct import
   - `test_a_regrade_interrupted_twice_across_a_rubric_edit_recovers_the_new_grade_without_a_third_payment`
   - `test_restoring_a_paid_grade_keeps_the_tokens_its_run_recorded`

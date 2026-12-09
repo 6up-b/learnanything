@@ -182,7 +182,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_written_check_is_screened_and_published_at_the_next_admission_before_its_first_write`
   - `test_an_unfinished_check_is_left_to_its_job`
   - `test_another_lessons_admission_drains_the_check`
+  - `test_one_check_that_cannot_be_drained_never_stops_the_others`
   - `test_the_screen_job_waits_beside_a_running_step`
+- [tests/test_lesson_steps_ls6a_edges.py](../../../../../../tests/test_lesson_steps_ls6a_edges.py) — direct import
+  - `test_a_terminal_exposure_keeps_its_event_and_the_rows_that_caused_it`
+  - `test_the_screen_job_waits_when_the_lock_cannot_be_opened`
 - [tests/test_teacher_te6_author_failures.py](../../../../../../tests/test_teacher_te6_author_failures.py) — direct import
   - `test_a_malformed_author_answer_leaves_no_word_of_it_in_logs_rows_or_ledger`
 - [tests/test_teacher_te6_coldness.py](../../../../../../tests/test_teacher_te6_coldness.py) — direct import

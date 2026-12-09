@@ -121,6 +121,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/helpers.py](../../../../../../tests/helpers.py) — direct import
 - [tests/http_provider_double.py](../../../../../../tests/http_provider_double.py) — direct import
+- [tests/lesson_steps_ls6a_helpers.py](../../../../../../tests/lesson_steps_ls6a_helpers.py) — direct import
 - [tests/test_agent_run_tokens.py](../../../../../../tests/test_agent_run_tokens.py) — direct import
 - [tests/test_ai_runtime.py](../../../../../../tests/test_ai_runtime.py) — direct import
   - `test_ai_runtime_reports_missing_provider`
@@ -147,6 +148,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_e2e_codex_mock.py](../../../../../../tests/test_e2e_codex_mock.py) — direct import
 - [tests/test_evidence_reading_successor.py](../../../../../../tests/test_evidence_reading_successor.py) — direct import
 - [tests/test_learner_review_system_entries.py](../../../../../../tests/test_learner_review_system_entries.py) — direct import
+- [tests/test_lesson_steps_ls6a_edges.py](../../../../../../tests/test_lesson_steps_ls6a_edges.py) — direct import
+  - `test_a_delayed_checks_overlap_is_read_learning_object_wide_and_counted_decisive`
 - [tests/test_lesson_steps_ls6a_measurement.py](../../../../../../tests/test_lesson_steps_ls6a_measurement.py) — direct import
   - `test_the_agent_doors_fallback_meets_the_same_refusal_and_writes_no_second_disposition`
 - [tests/test_mcp_tools.py](../../../../../../tests/test_mcp_tools.py) — direct import

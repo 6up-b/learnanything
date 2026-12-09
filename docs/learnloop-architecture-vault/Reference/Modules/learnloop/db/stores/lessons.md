@@ -221,6 +221,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_steps_ls4_faults.py](../../../../../../../tests/test_lesson_steps_ls4_faults.py) — direct import
 - [tests/test_lesson_steps_ls6a_debts.py](../../../../../../../tests/test_lesson_steps_ls6a_debts.py) — direct import
   - `test_every_partial_receipt_is_written_while_the_lesson_lock_is_held`
+- [tests/test_lesson_steps_ls6a_edges.py](../../../../../../../tests/test_lesson_steps_ls6a_edges.py) — direct import
+  - `test_another_lessons_check_on_the_learning_object_is_the_re_teaching_it_names`
 - [tests/test_reveal_verdict_knowledge.py](../../../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
 - [tests/test_te3a_lesson_opportunity.py](../../../../../../../tests/test_te3a_lesson_opportunity.py) — direct import
   - `test_landing_r1_a_probe_lesson_freezes_every_display_and_its_receipt_is_judged_not_failed_closed`

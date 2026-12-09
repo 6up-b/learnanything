@@ -118,6 +118,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_lesson_steps_ls6a_drain.py](../../../../../../tests/test_lesson_steps_ls6a_drain.py) — direct import
+  - `test_one_check_that_cannot_be_drained_never_stops_the_others`
 - [tests/test_teacher_te8a_serve_screen.py](../../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
   - `test_a_claimed_check_whose_file_was_not_written_is_never_published_after_its_lesson_went_on`
 

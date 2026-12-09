@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/tui/screens/practice.py](../../../../../../../src/learnloop/tui/screens/practice.py) |
-| Source lines | 582 |
+| Source lines | 584 |
 | Owning package | [[Reference/Modules/learnloop/tui/screens/_package|learnloop.tui.screens]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -67,32 +67,32 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `async open_feedback(self, committed=None)` (line 254; public)
   - `press_stuck(self) -> None` (line 261; public) — "I'm stuck": one key turns the answer box into "write what you can".
   - `async submit_stuck_empty(self)` (line 272; public) — Record an empty stuck answer: an ordinary attempt scored 0, no model.
-  - `_draft(self) -> AttemptDraft` (line 302; internal)
-  - `async action_submit(self) -> None` (line 320; public)
-  - `action_hint(self) -> None` (line 327; public)
-  - `action_stop_diagnosing(self) -> None` (line 330; public) — `Stop diagnosing and teach me`: end measurement.
-  - `action_stuck(self) -> None` (line 345; public)
-  - `action_skip(self) -> None` (line 348; public)
-  - `action_back(self) -> None` (line 351; public)
-  - `on_text_area_changed(self, event: TextArea.Changed) -> None` (line 355; public)
-  - `on_button_pressed(self, event: Button.Pressed) -> None` (line 358; public)
-  - `_refresh_answer_meta(self, text: str) -> None` (line 363; internal)
-  - `_breadcrumb_content(self) -> Content` (line 370; internal)
-  - `_breadcrumb_meta_content(self) -> Content` (line 379; internal)
-  - `_card_title_content(self) -> Content` (line 386; internal)
-  - `_card_pills_content(self) -> Content` (line 394; internal)
-  - `_probe_content(self) -> Content` (line 402; internal)
-  - `_stuck_content(self) -> Content` (line 431; internal)
-  - `_hints_content(self) -> Content` (line 444; internal)
-  - `_mastery_content(self) -> Content` (line 458; internal)
-  - `_attempt_row_content(self) -> Content` (line 474; internal)
-  - `_why_text_content(self) -> Content` (line 491; internal)
-  - `_why_metrics_content(self) -> Content` (line 501; internal)
-  - `_is_probe(self) -> bool` (line 523; internal)
-  - `_primary_subject(self) -> str` (line 528; internal)
-  - `_mastery_mean_sd(self) -> tuple[float, float]` (line 532; internal)
-  - `_queue_position(self) -> tuple[int, int]` (line 540; internal)
-  - `_attempt_number(self) -> int` (line 548; internal)
+  - `_draft(self) -> AttemptDraft` (line 304; internal)
+  - `async action_submit(self) -> None` (line 322; public)
+  - `action_hint(self) -> None` (line 329; public)
+  - `action_stop_diagnosing(self) -> None` (line 332; public) — `Stop diagnosing and teach me`: end measurement.
+  - `action_stuck(self) -> None` (line 347; public)
+  - `action_skip(self) -> None` (line 350; public)
+  - `action_back(self) -> None` (line 353; public)
+  - `on_text_area_changed(self, event: TextArea.Changed) -> None` (line 357; public)
+  - `on_button_pressed(self, event: Button.Pressed) -> None` (line 360; public)
+  - `_refresh_answer_meta(self, text: str) -> None` (line 365; internal)
+  - `_breadcrumb_content(self) -> Content` (line 372; internal)
+  - `_breadcrumb_meta_content(self) -> Content` (line 381; internal)
+  - `_card_title_content(self) -> Content` (line 388; internal)
+  - `_card_pills_content(self) -> Content` (line 396; internal)
+  - `_probe_content(self) -> Content` (line 404; internal)
+  - `_stuck_content(self) -> Content` (line 433; internal)
+  - `_hints_content(self) -> Content` (line 446; internal)
+  - `_mastery_content(self) -> Content` (line 460; internal)
+  - `_attempt_row_content(self) -> Content` (line 476; internal)
+  - `_why_text_content(self) -> Content` (line 493; internal)
+  - `_why_metrics_content(self) -> Content` (line 503; internal)
+  - `_is_probe(self) -> bool` (line 525; internal)
+  - `_primary_subject(self) -> str` (line 530; internal)
+  - `_mastery_mean_sd(self) -> tuple[float, float]` (line 534; internal)
+  - `_queue_position(self) -> tuple[int, int]` (line 542; internal)
+  - `_attempt_number(self) -> int` (line 550; internal)
 
 ### Module constants
 
@@ -101,8 +101,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_join(parts: list[Content], sep: str=' ') -> Content` ([source](../../../../../../../src/learnloop/tui/screens/practice.py), line 555)
-- `_relative(iso: str, now: datetime) -> str` ([source](../../../../../../../src/learnloop/tui/screens/practice.py), line 564)
+- `_join(parts: list[Content], sep: str=' ') -> Content` ([source](../../../../../../../src/learnloop/tui/screens/practice.py), line 557)
+- `_relative(iso: str, now: datetime) -> str` ([source](../../../../../../../src/learnloop/tui/screens/practice.py), line 566)
 
 ## Who imports or calls it
 
@@ -118,6 +118,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/ai/routing|learnloop.ai.routing]] — imports `ready_client_for_task`; calls `ready_client_for_task`
 - [[Reference/Modules/learnloop/attempt_types|learnloop.attempt_types]] — imports `default_attempt_type`; calls `default_attempt_type`
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `AttemptDraft`, `complete_empty_stuck_attempt`; calls `AttemptDraft`, `complete_empty_stuck_attempt`
+- [[Reference/Modules/learnloop/attempts/cold_outcomes|learnloop.attempts.cold_outcomes]] — imports `module`; calls `track`
 - [[Reference/Modules/learnloop/attempts/post_attempt|learnloop.attempts.post_attempt]] — imports `committed_submission_result`, `run_post_attempt_pipeline`; calls `committed_submission_result`, `run_post_attempt_pipeline`
 - [[Reference/Modules/learnloop/attempts/stuck|learnloop.attempts.stuck]] — imports `STUCK_CONTROL_LABEL`, `STUCK_PROMPT_TEXT`
 - [[Reference/Modules/learnloop/diagnosis/probe_controls|learnloop.diagnosis.probe_controls]] — imports `STANDING`, `episode_contract`, `router_next`, `stop_diagnosing_and_teach`; calls `episode_contract`, `router_next`, `stop_diagnosing_and_teach`

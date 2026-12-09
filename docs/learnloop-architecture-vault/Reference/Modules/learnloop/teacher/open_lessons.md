@@ -140,6 +140,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_admission_waits_for_a_boundary_caught_between_its_failed_attempt_and_its_debt`
   - `test_every_partial_receipt_is_written_while_the_lesson_lock_is_held`
   - `test_two_waiters_released_together_write_the_receipts_once`
+- [tests/test_lesson_steps_ls6a_edges.py](../../../../../../tests/test_lesson_steps_ls6a_edges.py) — direct import
+  - `test_a_boundary_whose_lock_cannot_be_opened_keeps_a_debt_and_writes_no_receipt`
+  - `test_a_lesson_whose_receipt_keeps_failing_keeps_its_debt_while_the_others_receipts_commit`
+  - `test_a_process_killed_inside_the_drains_transaction_leaves_the_debt_and_writes_no_receipt`
+  - `test_a_receipt_that_fails_after_the_claim_leaves_the_debt_outstanding`
 - [tests/test_teacher_te8a_boundaries.py](../../../../../../tests/test_teacher_te8a_boundaries.py) — direct import
   - `test_a_receipt_while_the_learner_is_still_in_the_lesson_is_harmless`
   - `test_only_the_desktop_writes_a_partial_receipt`

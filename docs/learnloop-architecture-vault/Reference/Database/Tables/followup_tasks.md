@@ -20,10 +20,10 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/algorithm_versions.py"
   - "src/learnloop/attempts/attempts.py"
-  - "src/learnloop/attempts/cold_outcomes.py"
   - "src/learnloop/content/pipeline/add_source.py"
   - "src/learnloop/curriculum/knowledge_map_transparency.py"
   - "src/learnloop/daily_plan/next_practice.py"
+  - "src/learnloop/db/evidence_cutoff.py"
   - "src/learnloop/content/authoring/item_authoring.py"
   - "src/learnloop/daily_plan/engine.py"
   - "src/learnloop/daily_plan/staged_frame.py"
@@ -121,7 +121,6 @@ Indexes and uniqueness:
 
 ### Direct SQL readers
 
-- `src/learnloop/attempts/cold_outcomes.py`
 - `src/learnloop/content/pipeline/add_source.py`
 - `src/learnloop/curriculum/knowledge_map_transparency.py`
 - `src/learnloop/daily_plan/next_practice.py`
@@ -131,6 +130,7 @@ Indexes and uniqueness:
 - `src/learnloop/evsi_calibration/live_report.py`
 - `src/learnloop/recognition/ledger.py`
 - `src/learnloop/scheduling/intent/followup_gate.py`
+- `src/learnloop/teacher/cold_report.py`
 - `src/learnloop_sidecar/handlers/sessions.py`
 
 ### Direct SQL writers
@@ -178,11 +178,11 @@ Indexes and uniqueness:
 - `tests/test_forecast_receipts.py`
 - `tests/test_instruct_handoff_ih0.py`
 - `tests/test_intent_fix_round4.py`
+- `tests/test_lesson_steps_ls6a_edges.py`
 - `tests/test_lesson_steps_ls6a_measurement.py`
 - `tests/test_mcp_c1a_landing.py`
 - `tests/test_mcp_c1a_review.py`
 - `tests/test_reader_ca1_codex_review.py`
-- `tests/test_reader_followups.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

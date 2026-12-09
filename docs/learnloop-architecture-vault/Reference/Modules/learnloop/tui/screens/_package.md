@@ -57,7 +57,7 @@ For system intent, use [[Architecture Overview]].
 ### This package imports
 
 - [[Reference/Modules/learnloop/tui/_package|learnloop.tui]] — 9 static module edges
-- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 7 static module edges
+- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 8 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 5 static module edges
 - [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 5 static module edges
 - [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 3 static module edges
@@ -93,7 +93,7 @@ flowchart LR
     n_learnloop_content_sources["learnloop.content.sources"]
     n_learnloop_tui -->|1| center
     center -->|9| n_learnloop_tui
-    center -->|7| n_learnloop_attempts
+    center -->|8| n_learnloop_attempts
     center -->|5| n_learnloop_diagnosis
     center -->|5| n_learnloop_scheduling
     center -->|3| n_learnloop_learner
