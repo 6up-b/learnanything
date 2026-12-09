@@ -252,7 +252,7 @@ def route_capture(repo: Repository, capture_id: str, *, route: str, result_refs)
 
 
 def photo_for_practice_item(repo: Repository, practice_item_id: str) -> dict | None:
-    """The phone photo a card was written from (Reader CA1, *your photo*): the
+    """The phone photo a card was written from (the Reader's *your photo*): the
     reverse of a routed capture's link, read from its ``result_refs_json``.
 
     Only a photo capture routed to this item whose media is still held (not
