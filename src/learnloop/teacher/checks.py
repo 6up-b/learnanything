@@ -62,8 +62,9 @@ def render_prompt(check: CheckV1) -> str:
 
 
 def mint_check_item(root: Path, *, lesson_id: str, check_ref: str, check: CheckV1, learning_object_id: str,
-                    book: SourceBook, clock: Clock | None = None) -> str:
-    """Write the check's held item (vault YAML) and return its id."""
+                    book: SourceBook, clock: Clock | None = None, loaded_vault: Any = None) -> Any:
+    """Write the check's held item (vault YAML) and return it as written. ``loaded_vault``: the caller's vault, which
+    already knows the item's learning object, so the writer resolves it there instead of loading the whole vault."""
 
     from learnloop.ingest.locators import BLOCK_SPAN_V1, format_block_span
     from learnloop.vault.writer import upsert_practice_item
@@ -98,8 +99,15 @@ def mint_check_item(root: Path, *, lesson_id: str, check_ref: str, check: CheckV
         "created_at": now,
         "updated_at": now,
     }
-    upsert_practice_item(root, payload, clock=clock)
-    return item_id
+    from learnloop.vault.loader import load_practice_item_file
+
+    path = upsert_practice_item(root, payload, clock=clock, loaded_vault=loaded_vault)
+    written = load_practice_item_file(path, loaded_vault, issues=[]) if loaded_vault is not None else None
+    if written is None:
+        from learnloop.vault.models import PracticeItem
+
+        written = PracticeItem.model_validate(payload)
+    return written
 
 
 def lesson_item(item: Any) -> bool:

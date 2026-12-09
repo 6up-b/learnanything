@@ -365,8 +365,8 @@ def serve(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequenc
     identities join the probe's own on the entry. Below the tag (None) only the probe's own identity."""
 
     from learnloop.followup_serve import identity
+    from learnloop.teacher import inventory as IV
     from learnloop.teacher.te2 import LESSON_SURFACE
-    from learnloop.vault.loader import load_vault
 
     if lesson.get("closed_at") is not None:
         return None
@@ -377,7 +377,15 @@ def serve(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequenc
         # Its answer is recorded (an interrupted earlier write): never retired unused; :func:`finish_recorded`
         # delivers its result.
         return None
-    loaded = vault if probe.item_id in vault.practice_items else load_vault(vault.root)
+    if probe.status == "served":
+        # Shown again: the question as its first serve displayed and accounted it, never the item as it reads now (an
+        # edited prompt would be shown without accounting). A row written before questions were recorded falls back
+        # to the item.
+        pinned = served_question(turns, probe.ref)
+        if pinned is not None:
+            return {"probe_ref": probe.ref, "node": probe.node, "question": pinned, "item_id": probe.item_id}
+    # A first serve is a boundary: the question shown and its accounting read the items from the files now.
+    loaded = IV.covering(vault, [probe.item_id])
     item = loaded.practice_items.get(probe.item_id)
     claim = identity.claim_serve(repository, probe.item_id, surface=LESSON_SURFACE, presentation_id=None,
                                  reason="lesson_first_serve", clock=clock)
@@ -398,9 +406,20 @@ def serve(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequenc
             store.append_turn(repository.connection(), lesson_id=str(lesson["id"]), actor="code", action=SERVED,
                               validation="ok", refs={"item": probe.item_id},
                               payload={"probe_ref": probe.ref, "item_id": probe.item_id, "first": bool(claim.first),
-                                       EXPOSURE_KEY: identities},
+                                       "question": item.prompt, EXPOSURE_KEY: identities},
                               created_at=utc_now_iso(clock))
     return {"probe_ref": probe.ref, "node": probe.node, "question": item.prompt, "item_id": probe.item_id}
+
+
+def served_question(turns: Sequence[Mapping[str, Any]], probe_ref: str) -> str | None:
+    """The question a probe's first serve displayed (recorded on its ``probe_served`` row), or None for a row written
+    before the question was recorded."""
+
+    for entry in turns:
+        data = entry.get("payload") or {}
+        if entry["action"] == SERVED and str(data.get("probe_ref")) == str(probe_ref) and data.get("question"):
+            return str(data["question"])
+    return None
 
 
 def retire(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]],
@@ -451,7 +470,7 @@ def _stored_feedback(repository: Any, attempt_id: str) -> str | None:
 def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe: Probe, *, answer: str | None,
                   tap: int | None, grading_client: Any, grading_source: str,
                   clock: Clock | None = None, taught: Sequence[str] = (),
-                  account: Callable[[str], list[dict[str, Any]]] | None = None,
+                  account: Callable[..., list[dict[str, Any]]] | None = None,
                   on_answer: Callable[[Any, str], None] | None = None) -> dict[str, Any]:
     """The learner's answer to the open probe: blind-graded (the answer only), one ``diagnostic_probe`` attempt at
     full evidence through the attempts path, its independence from the reveal ledger's topic-wide check (carried
@@ -477,14 +496,15 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
     from learnloop.serve_eligibility import repository_knowledge
     from learnloop.teacher import checks as CK
     from learnloop.teacher import guards as G
-    from learnloop.vault.loader import load_vault
+    from learnloop.teacher import inventory as IV
 
     lesson_id = str(lesson["id"])
     with repository.connection() as connection:
         current = _current(connection, lesson_id, probe.ref)
     if current is not None and current.status == "answered":
         return dict(current.result)
-    loaded = vault if probe.item_id in vault.practice_items else load_vault(vault.root)
+    # A boundary: the item graded and its feedback's accounting read the items from the files now.
+    loaded = IV.covering(vault, [str(probe.item_id)])
     item = loaded.practice_items[str(probe.item_id)]
     prepared = None
     grade = run_id = None
@@ -580,7 +600,7 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
         if account is not None:
             from learnloop.teacher.exposure import EXPOSURE_KEY
 
-            result[EXPOSURE_KEY] = account(feedback or "")
+            result[EXPOSURE_KEY] = account(feedback or "", vault_now=loaded)
         store.append_turn(repository.connection(), lesson_id=lesson_id, actor="code", action=RESULT,
                           validation="ok", refs={"attempt": probe.attempt_id, "item": item.id}, payload=result,
                           created_at=now)
@@ -590,7 +610,7 @@ def record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe:
 
 
 def finish_recorded(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], *,
-                    clock: Clock | None = None, account: Callable[[str], list[dict[str, Any]]] | None = None) -> bool:
+                    clock: Clock | None = None, account: Callable[..., list[dict[str, Any]]] | None = None) -> bool:
     """The view's recovery (no model call): a served probe whose attempt is already recorded but whose result is
     not (an interrupted write before Codex review F3's one transaction) is finished from the stored attempt, so
     its result reaches the feed and the teacher (``probe_result`` is a teacher-call boundary). Returns whether one

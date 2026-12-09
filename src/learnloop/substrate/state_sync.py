@@ -148,6 +148,7 @@ def sync_vault_state(
     repository: Repository,
     *,
     clock: Clock | None = None,
+    practice_items: bool = True,
 ) -> StateSyncResult:
     """Reconcile YAML-owned entities with derived SQLite rows.
 
@@ -157,6 +158,9 @@ def sync_vault_state(
     not writing it at all (mobile PR-2): every write below touches only
     ``active`` and ``content_hash``, so an attempt that commits in another
     process while this sync runs keeps its scheduling fields.
+
+    ``practice_items`` False reconciles only learning-object state: for a caller that wrote no item (a topic's
+    creation), so its load, which may have caught an item file mid-save, never deactivates or rewrites an item.
     """
 
     created_items = 0
@@ -164,7 +168,7 @@ def sync_vault_state(
     deactivated_items = 0
     created_mastery = 0
 
-    item_states = repository.practice_item_states()
+    item_states = repository.practice_item_states() if practice_items else {}
     now = utc_now_iso(clock)
     live_item_ids = set(vault.practice_items)
     # Generated probe instances parked behind instance review (§10) and
@@ -175,7 +179,7 @@ def sync_vault_state(
     review_parked = pending_review_instance_ids(repository)
     measurement_superseded = repository.superseded_measurement_item_ids()
 
-    for item_id, item in vault.practice_items.items():
+    for item_id, item in (vault.practice_items.items() if practice_items else ()):
         outcome, _active = reconcile_practice_item_state(
             repository,
             item_id,

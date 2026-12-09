@@ -16,8 +16,8 @@ and fails if any call on the way sits lexically inside ``atomic()``, the vault m
 caller holds what the lesson lock must come before. The runtime assertion (``step_lock.check_order``) covers what a
 static walk cannot see.
 
-The census of answer writers (§6.1) is LS6's and the census of item writers (§9) is LS5's; they extend this file's
-classes when those stages land. ``EXEMPT`` lists the writers of lesson-related rows that are not lesson writers here,
+The census of answer writers (§6.1) is LS6's; they extend this file's classes when that stage lands. Item writers are
+not in it: a lesson step reads the items from their files at each display instead of excluding their writers. ``EXEMPT`` lists the writers of lesson-related rows that are not lesson writers here,
 each with its reason.
 
 **Limits (review fix 8).** A static walk cannot follow dynamic dispatch: a function stored in a registry or a dict and
@@ -73,14 +73,15 @@ EXEMPT = {
     "learnloop.teacher.episodes.record_intervals": (
         "lesson.activity's screen intervals (lesson_activity_intervals): logging only, never evidence or a decision"),
     "learnloop.teacher.delayed_generated.screen_at_serve": (
-        "a generated delayed check's screen at serve (lesson_checks / its lifecycle): an item publication, LS5/LS6's "
-        "drain and item-writer census (§6.3, §9)"),
+        "a generated delayed check's screen at serve (lesson_checks / its lifecycle): an item publication, read by a "
+        "running step at its next display; its place under the lock comes with the admission drain of due checks"),
     "learnloop.teacher.delayed_generated.at_close": (
         "the close's generated checks, written inside the close's own step (under its lock), lifecycle rows only"),
     "learnloop.scheduling.lesson_delayed.record_exposures": (
         "the worker's exposure records for ready delayed checks: lifecycle rows, LS6's census"),
     "learnloop.scheduling.lesson_delayed_serve.publish_due": (
-        "a serving build's publication of due generated checks: an item write, LS5/LS6 (§6.3)"),
+        "a serving build's publication of due generated checks: an item write, read by a running step at its next "
+        "display; its place under the lock comes with the admission drain of due checks"),
     "learnloop.teacher.delayed.commit_checks": (
         "a lesson's committed delayed checks, written by the close (in its step) and by the partial receipt (LATER)"),
 }

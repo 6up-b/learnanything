@@ -188,3 +188,19 @@ it("two desk windows of one lesson: words refused in one are shown, and kept, in
     expect(view.getByTestId("lesson-unsent-text").textContent).toBe("Why does it scale?");
   }
 });
+
+it("LS5: a reply refused because an item file was being saved is kept as not sent, with its own words", async () => {
+  await resumed();
+  api.lessonTurn.mockRejectedValueOnce({
+    code: "vault_unsettled", message: "One of your files is being saved; try again in a moment.", retryable: true,
+    details: { lesson_id: "les1", retry: "repeat", input: null,
+               files: ["subjects/linear-algebra/practice-items/pi_eig_3.yaml"] } });
+  fireEvent.change(replyBox(), { target: { value: "Why does it scale?" } });
+  await act(async () => { fireEvent.click(screen.getByText("Send")); });
+  const panel = screen.getByTestId("lesson-unsent");
+  expect(panel.getAttribute("data-state")).toBe("not_sent");
+  expect(panel.textContent).toContain(UNSENT_COPY.not_sent_unsettled.line);
+  expect(screen.getByTestId("lesson-unsent-text").textContent).toBe("Why does it scale?");
+  expect(screen.queryByTestId("lesson-continue")).toBeNull();
+  expect(findJargon(`${UNSENT_COPY.not_sent_unsettled.line} ${UNSENT_COPY.not_sent_unsettled.note}`)).toEqual([]);
+});

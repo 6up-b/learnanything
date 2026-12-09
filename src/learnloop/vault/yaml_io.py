@@ -63,6 +63,20 @@ def read_yaml_data(path: Path) -> dict[str, Any]:
     return loaded
 
 
+def read_yaml_text(text: str) -> dict[str, Any]:
+    """``read_yaml_data`` over text already read: the same fast path and the same round-trip fallback, so a caller that
+    hashed the bytes it read parses exactly those bytes (a second open of the file could find another revision)."""
+
+    fast = _fast_load(text)
+    if fast is _NEEDS_ROUND_TRIP:
+        loaded = _yaml().load(text) or {}
+    else:
+        loaded = fast or {}
+    if not isinstance(loaded, dict):
+        raise ValueError("Expected a mapping")
+    return loaded
+
+
 #: The emitter's line width when the default one would not read back.
 WIDE_EMITTER_WIDTH = 4096
 

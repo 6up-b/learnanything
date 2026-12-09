@@ -217,6 +217,10 @@ export const UNSENT_COPY = Object.freeze({
     note: "The teacher was writing in another lesson or another LearnLoop window, so nothing reached this lesson. "
       + "Send it again when that’s done, or discard it.",
   },
+  not_sent_unsettled: {
+    line: "This wasn’t sent: one of your files was being saved.",
+    note: "Nothing reached this lesson. Send it again in a moment, or discard it.",
+  },
   not_sent_unavailable: {
     line: "This wasn’t sent.",
     note: "Lessons can’t be changed right now, so nothing reached this lesson. Send it again later, or "
@@ -266,8 +270,10 @@ export function outcomeUnknown(error: { code?: string; details?: unknown } | nul
 
 /** The panel's words for unsent words, by where they stand (lessonRecovery.ts). */
 function unsentWords(step: UnresolvedStep): { line: string; note: string } {
-  if (step.state === "not_sent") return step.reason === "lessons_unavailable" ? UNSENT_COPY.not_sent_unavailable
-    : UNSENT_COPY.not_sent;
+  if (step.state === "not_sent") {
+    if (step.reason === "lessons_unavailable") return UNSENT_COPY.not_sent_unavailable;
+    return step.reason === "vault_unsettled" ? UNSENT_COPY.not_sent_unsettled : UNSENT_COPY.not_sent;
+  }
   if (step.state === "returned") return returnedCopy(step.disposition);
   return UNSENT_COPY[step.state];
 }
@@ -514,9 +520,10 @@ export function LessonView({
         if (input.action !== "open" && input.lessonId) readWhenLive(input.lessonId);
         return null;
       }
-      if ((code === "lesson_busy" || code === "lessons_unavailable") && onRefused) {
+      if ((code === "lesson_busy" || code === "lessons_unavailable" || code === "vault_unsettled") && onRefused) {
         // LS2: refused before anything was written (another step holds the lesson lock, or it can't be opened): the
         // words are known not sent and kept in the shared store, never dropped and never put over a newer draft.
+        // An item file caught mid-save refuses the same way, before the input is written.
         lastFailure.current = "refused";
         onRefused(code);
         return null;

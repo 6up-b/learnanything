@@ -384,7 +384,12 @@ def test_a_probe_whose_premise_gives_the_answer_exposes_the_check_answered_or_re
         assert LD.EXPOSED in check.events and LD.SERVED not in check.events, answered
 
 
-def test_a_served_probe_whose_item_cannot_be_read_back_fails_the_screen_closed(tmp_path, monkeypatch):
+@pytest.mark.parametrize("recorded", [False, True])
+def test_a_served_probe_whose_item_cannot_be_read_back_fails_the_screen_closed(tmp_path, monkeypatch, recorded):
+    """A served probe's question is screened as it was displayed: from its ``probe_served`` row, which records it; a
+    row written before questions were recorded is read from the item, and fails closed when the
+    item is gone."""
+
     from learnloop.teacher import delayed_generated as DG
     from learnloop.teacher import probes as PR
 
@@ -392,12 +397,18 @@ def test_a_served_probe_whose_item_cannot_be_read_back_fails_the_screen_closed(t
     _probe_served(lesson, "For the map [[3,0],[0,7]], name a vector it only stretches, and by how much.")
     with lesson.repository.connection() as connection:
         [probe] = PR.probes(store.turns(connection, lesson.lesson_id))
+        if not recorded:
+            connection.execute("UPDATE lesson_turn_payloads SET payload_json = json_remove(payload_json, '$.question') "
+                               "WHERE turn_id IN (SELECT id FROM lesson_turns WHERE lesson_id = ? AND action = ?)",
+                               (lesson.lesson_id, PR.SERVED))
+            connection.commit()
     [path] = list(lesson.paths.root.rglob(f"practice-items/{probe.item_id}.yaml"))
     path.unlink()
     serve_on_its_date(lesson)
     jobs_on_its_date(lesson, hours=1)
     check = lesson.check("n1")
-    assert LD.EXPOSED in check.events and check.events[LD.EXPOSED]["reason"] == DG.UNRECOVERABLE_GATE
+    unrecoverable = LD.EXPOSED in check.events and check.events[LD.EXPOSED]["reason"] == DG.UNRECOVERABLE_GATE
+    assert unrecoverable is not recorded
 
 
 # -- a served probe's question is a display like any other ------------------------------------------------------------

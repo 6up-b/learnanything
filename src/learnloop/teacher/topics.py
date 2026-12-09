@@ -150,7 +150,7 @@ def plan_open(vault: Any, repository: Any, *, text: str, lesson_id: str, add_top
     leftover through ``create_goal_lo`` (``teacher_goal_v1``) and return the lesson's LOs."""
 
     from learnloop.source_retrieval import deliverables as DL
-    from learnloop.vault.loader import load_vault
+    from learnloop.teacher import inventory as IV
 
     resolved = resolve(vault, repository, text, client=client, clock=clock)
     if resolved["status"] in ("unavailable", "no_inputs"):
@@ -182,7 +182,8 @@ def plan_open(vault: Any, repository: Any, *, text: str, lesson_id: str, add_top
             how[lo] = f"a new topic {FROM_MODEL} for your words: {phrase}"
         unmatched.append(record)
     if created:
-        vault = load_vault(vault.root)
+        # The created topics' own files: a lesson step's items stay its inventory's, and no host map is changed.
+        vault = IV.with_learning_objects(vault, [entry["learning_object_id"] for entry in created])
     los = [lo for lo in how if lo in vault.learning_objects]
     if not los:
         raise TopicsRefused("unknown_topic", "None of your topics matches that yet. Add it as a topic, or put it "

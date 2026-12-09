@@ -233,7 +233,9 @@ class LessonSuggestionRespondInput(ParamsModel):
 
 def _error(exc: S.LessonError) -> SidecarError:
     # LS2: ``lesson_busy`` (another step holds the lesson lock) is retried when that step ends.
-    retryable = exc.code in ("plan_unavailable", "teacher_unavailable", "grading_unavailable", "lesson_busy")
+    # An item file mid-save (``vault_unsettled``) is likewise retried once the save is done; nothing was recorded.
+    retryable = exc.code in ("plan_unavailable", "teacher_unavailable", "grading_unavailable", "lesson_busy",
+                             "vault_unsettled")
     # ``lesson_id`` once the lesson is saved (review F11): the screen resumes it, never opens another.
     return SidecarError(exc.code, str(exc), retryable=retryable, details=dict(exc.details))
 

@@ -122,11 +122,18 @@ def screen_inputs(vault: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping
     unrecoverable: list[str] = []
     if open_lessons_on(lesson.get("algorithm_version")):
         probes = served_probe_items(turns)
-        if any(item_id not in vault.practice_items for item_id in probes):
-            from learnloop.vault.loader import load_vault
+        # Each served probe's question as displayed (recorded on its row); a row from before that is read from its item.
+        pinned = {str((entry.get("payload") or {}).get("item_id")): str((entry.get("payload") or {}).get("question"))
+                  for entry in turns if entry["action"] == PR.SERVED and (entry.get("payload") or {}).get("question")}
+        unpinned = [item_id for item_id in probes if item_id not in pinned]
+        if unpinned:
+            from learnloop.teacher import inventory as IV
 
-            vault = load_vault(vault.root)
+            vault = IV.covering(vault, unpinned)
         for item_id in probes:
+            if item_id in pinned:
+                texts.append(pinned[item_id])
+                continue
             item = vault.practice_items.get(item_id)
             if item is None:
                 unrecoverable.append(item_id)
@@ -163,14 +170,14 @@ def screen_exposure(vault: Any, repository: Any, lesson_id: str) -> tuple[Any, i
     from learnloop.db.stores import lessons as store
     from learnloop.teacher import delayed as D
     from learnloop.teacher import delayed_generated as DG
-    from learnloop.vault.loader import load_vault
+    from learnloop.teacher import inventory as IV
 
     with repository.connection() as connection:
         lesson = store.lesson(connection, lesson_id) or {}
         turns = store.turns(connection, lesson_id)
     items = minted(turns)
     needed = [*items.values(), *served_probe_items(turns)]
-    loaded = load_vault(vault.root) if any(i not in vault.practice_items for i in needed) else vault
+    loaded = IV.covering(vault, needed)
     shown = D.shown_vault_items(loaded, displayed_texts(lesson, turns))
     screen = screen_inputs(loaded, lesson, turns, book(turns).passages, list(items.values()), None, shown)
     turn = max((int(entry["seq"]) for entry in turns), default=0)
