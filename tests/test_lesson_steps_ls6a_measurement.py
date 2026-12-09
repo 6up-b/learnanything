@@ -239,3 +239,14 @@ def test_the_agent_doors_fallback_meets_the_same_refusal_and_writes_no_second_di
     [disposition] = dispositions(env.repository)
     assert disposition["admission_id"] == admission["id"] and disposition["disposition"] == CO.REFUSED_AT_APPLICATION
     assert disposition["late_decisive"] == 1
+
+
+def test_the_teacher_report_carries_the_counters(tmp_path):
+    from learnloop.teacher.report import lesson_report
+
+    env = cold_item(tmp_path)
+    A.complete_self_graded_attempt(env.vault, env.repository, _draft(env), GRADE)
+    out = lesson_report(env.vault, env.repository)
+    [month] = out["cold_submissions"].values()
+    assert month["admitted"] == 1 and month["attempt_recorded"] == 1
+    assert any(line.startswith("cold submissions ") for line in out["lines"])
