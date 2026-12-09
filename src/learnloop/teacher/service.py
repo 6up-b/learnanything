@@ -4215,15 +4215,21 @@ class _DisplayScreen:
 
 
 def _plan_positions(state: LessonState) -> list[tuple[Mapping[str, Any], str]]:
-    """The latest plan's nodes, each ``current`` (its check is open), ``visited`` (checked or landed) or ``upcoming``:
-    where the lesson is, never what the learner has finished."""
+    """The latest plan's nodes, each ``current`` (its check is open), ``visited`` (checked or landed, or before a node
+    that is) or ``upcoming``: where the lesson is, never what the learner has finished.
+
+    A step the teacher taught by replies alone records no check and no landing, so it would read as not reached for
+    the rest of the lesson; the plan is taught in order, so a later step's check or landing means it was passed."""
 
     plan = state.plans[-1]["outline"] if state.plans else []
     visited = {str(c.get("node_id")) for c in state.checks if c.get("node_id")}
     current = (state.open_check or {}).get("check", {}).get("node") if state.open_check else None
+    reached = [index for index, node in enumerate(plan)
+               if node["id"] == current or node["id"] in visited or node["id"] in state.landed]
+    furthest = max(reached, default=-1)
     return [(node, "current" if node["id"] == current else (
-                "visited" if node["id"] in visited or node["id"] in state.landed else "upcoming"))
-            for node in plan]
+                "visited" if index < furthest or node["id"] in visited or node["id"] in state.landed else "upcoming"))
+            for index, node in enumerate(plan)]
 
 
 def lesson_step(state: LessonState) -> dict[str, int] | None:

@@ -159,3 +159,22 @@ def test_the_phone_gets_only_the_title_of_a_lesson_nothing_holds(tmp_path):
     ctx.request_origin = RequestOrigin(device_id="dev_phone")
     title = load_vault(paths.root).learning_objects["lo_eigen"].title
     assert H.lesson_open_lessons(ctx, H.LessonOpenLessonsInput())["lessons"] == [{"title": title, "held": False}]
+
+
+def _planned_state(*, checked: tuple[str, ...] = (), current: str | None = None, closed_turns=()) -> S.LessonState:
+    outline = [{"id": node, "statement": f"Step {node}"} for node in ("n1", "n2", "n3", "n4")]
+    return S.LessonState(
+        lesson={"id": "lesson_x"}, brief={}, book=None, turns=list(closed_turns),
+        checks=[{"node_id": node} for node in checked], plans=[{"outline": outline}],
+        open_check={"check": {"node": current}} if current else None)
+
+
+def test_a_step_taught_by_a_reply_counts_as_reached_once_a_later_step_is_checked():
+    # UX journey audit part 4, UX-134 (lesson-r4-base #15, #92-114): the first step was taught by a reply and never
+    # checked, so "step 1 of 4" stayed through the close.
+    assert S.lesson_step(_planned_state(checked=("n2",))) == {"at": 3, "of": 4}
+    assert [position for _node, position in S._plan_positions(_planned_state(current="n3"))] == [
+        "visited", "visited", "current", "upcoming"]
+    assert S.lesson_step(_planned_state(checked=("n2", "n4"))) == {"at": 4, "of": 4}
+    # Nothing reached yet: the first step, as before.
+    assert S.lesson_step(_planned_state()) == {"at": 1, "of": 4}
