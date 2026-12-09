@@ -18,6 +18,7 @@ from tests.teacher_fakes import (
     EXAM_QUESTION,
     RESERVED_SENTINEL,
     SENTINELS,
+    clients,
     close_turn,
     plan_turn,
 )
@@ -243,10 +244,12 @@ def test_after_a_refused_question_the_teacher_goes_on_without_a_learner_reply(tm
     assert probe.status == "refused"
     view = lesson.look()
     assert view["awaiting_teacher"] is True
-    assert view["goes_on_after_refused_question"] == probe.ref
+    refused = view["goes_on_after_refused_question"]
+    assert refused["probe_ref"] == probe.ref and refused["claimed"] is False
     teacher_calls = len(lesson.fake.prompts)
-    # The screen that watched the question being prepared asks for the teacher's turn itself: ``resume``.
-    after = lesson.act("resume", turns=[close_turn()])
+    # The screen that watched the question being prepared asks for the teacher's turn itself: ``resume``, naming the
+    # refusal, which the lesson claims once.
+    after = _go_on(lesson, refused["turn"], turns=[close_turn()])
     assert len(lesson.fake.prompts) == teacher_calls + 1
     assert "couldn't prepare that question" in lesson.fake.prompts[-1][1]
     assert lesson.rows("SELECT COUNT(*) FROM lesson_turns WHERE lesson_id = ? AND action = 'learner_reply'",
@@ -261,6 +264,51 @@ def test_a_question_s_result_or_a_reply_is_not_mistaken_for_a_refused_question(t
     assert view["probe"]["status"] == "open" and view["goes_on_after_refused_question"] is None
     lesson.act("answer_probe", {"answer": "(1, 0) by three"}, turns=[close_turn()])
     assert lesson.look()["goes_on_after_refused_question"] is None
+
+
+def _go_on(lesson, refusal_turn, *, turns, request_id=None):
+    """The screen's automatic continuation after a refused question (``after_refusal``), as the sidecar passes it."""
+
+    lesson.fake.turns = list(turns)
+    lesson.view = S.take_turn(lesson.vault(), lesson.repository, lesson_id=lesson.lesson_id, action="resume",
+                              payload={}, clients=clients(lesson.fake), clock=lesson.clock(),
+                              request_id=request_id or f"client_{refusal_turn}", after_refusal=refusal_turn)
+    return lesson.view
+
+
+def test_the_continuation_after_a_refused_question_is_claimed_once_across_views_even_when_it_fails(tmp_path):
+    # Two views watched the question being prepared; the first one's teacher request fails. The second sends the same
+    # continuation: the lesson has claimed it, so nothing is asked of the teacher, and only Continue goes on.
+    from learnloop.ai.errors import AIProviderUnavailable
+
+    lesson = _Lesson(tmp_path, [probe_turn])
+    lesson.author.error = RuntimeError("transport")
+    lesson.generate()
+    refused = lesson.look()["goes_on_after_refused_question"]
+
+    def down(_context):
+        raise AIProviderUnavailable("the plan is down")
+
+    with pytest.raises(S.LessonError):
+        _go_on(lesson, refused["turn"], turns=[down], request_id="view_a")
+    calls = len(lesson.fake.prompts)
+    view = _go_on(lesson, refused["turn"], turns=[close_turn()], request_id="view_b")
+    assert len(lesson.fake.prompts) == calls
+    assert view["awaiting_teacher"] is True and view["goes_on_after_refused_question"]["claimed"] is True
+    # The learner's Continue (an ordinary resume) still goes on.
+    lesson.act("resume", turns=[close_turn()])
+    assert len(lesson.fake.prompts) == calls + 1 and lesson.view["awaiting_teacher"] is False
+
+
+def test_a_continuation_naming_a_refusal_the_lesson_moved_past_does_nothing(tmp_path):
+    lesson = _Lesson(tmp_path, [probe_turn])
+    lesson.author.error = RuntimeError("transport")
+    lesson.generate()
+    refused = lesson.look()["goes_on_after_refused_question"]
+    lesson.act("reply", {"text": "go on"}, turns=[plan_turn])
+    calls = len(lesson.fake.prompts)
+    _go_on(lesson, refused["turn"], turns=[close_turn()])
+    assert len(lesson.fake.prompts) == calls
 
 
 class _MalformedAuthor(ProbeAuthor):
@@ -282,7 +330,7 @@ def test_a_refusal_records_which_admission_check_refused_the_question(tmp_path):
                              "WHERE t.action = 'probe_refused'")
     assert '"check": "output_check:criteria_contract_invalid"' in payload[0]
     # The teacher reads only that the question could not be prepared, never the check.
-    lesson.act("resume", turns=[close_turn()])
+    _go_on(lesson, lesson.look()["goes_on_after_refused_question"]["turn"], turns=[close_turn()])
     assert "criteria_contract_invalid" not in lesson.fake.all_prompts()
 
 

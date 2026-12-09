@@ -141,6 +141,9 @@ class LessonTurnInput(ParamsModel):
     prediction_ref: str | None = Field(default=None, max_length=80)
     based_on_seq: int | None = Field(default=None, ge=0)
     replaces: str | None = Field(default=None, min_length=1, max_length=128)
+    #: ``resume`` only: the screen going on by itself after a question that could not be prepared, naming the
+    #: refusal's row (claimed once across every view; the service derives the request id from it).
+    after_refusal: str | None = Field(default=None, min_length=1, max_length=80)
 
 
 class LessonPendingInputsInput(ParamsModel):
@@ -335,7 +338,8 @@ def lesson_turn(ctx: SidecarContext, params: LessonTurnInput) -> dict[str, Any]:
             with PR.held_serving(params.frame == "window"):
                 result = S.take_turn(vault, repository, lesson_id=params.lesson_id, action=params.action,
                                      payload=payload, clients=clients, request_id=params.request_id,
-                                     based_on_seq=params.based_on_seq, replaces=params.replaces)
+                                     based_on_seq=params.based_on_seq, replaces=params.replaces,
+                                     after_refusal=params.after_refusal)
     except S.LessonError as exc:
         raise _error(exc) from exc
     except _RouteUnavailable as exc:

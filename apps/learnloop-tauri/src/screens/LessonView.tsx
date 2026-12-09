@@ -1138,15 +1138,23 @@ export function LessonView({
     && !sendingElsewhere);
   // One exception to "only by Continue": a quick question this screen watched being prepared that could not be
   // prepared. The learner was told the lesson goes on without it and has nothing of their own waiting, so the
-  // teacher's next turn is asked for once, here. A lesson opened later with such a refusal waits for Continue.
-  const refusedRef = view?.goesOnAfterRefusedQuestion ?? null;
-  const goesOnByItself = Boolean(continuing && refusedRef && preparingSeen.current.has(refusedRef)
-    && !wentOnAfter.current.has(refusedRef));
+  // teacher's next turn is asked for once. "Once" is the lesson's: the request names the refusal and the lesson
+  // claims it under its lock before calling the teacher, so another view, or this one after a failed try, sends
+  // nothing that does work; a claimed continuation (`claimed`) is not even asked for. A lesson opened later with such
+  // a refusal waits for Continue.
+  const refused = view?.goesOnAfterRefusedQuestion ?? null;
+  const refusedRef = refused?.probeRef ?? null;
+  const refusalTurn = refused?.turn ?? null;
+  const goesOnByItself = Boolean(continuing && refused && !refused.claimed && refusedRef
+    && preparingSeen.current.has(refusedRef) && refusalTurn && !wentOnAfter.current.has(refusalTurn));
   useEffect(() => {
-    if (!goesOnByItself || !refusedRef) return;
-    wentOnAfter.current.add(refusedRef);
-    void continueLesson();
-  }, [goesOnByItself, refusedRef, continueLesson]);
+    if (!goesOnByItself || !refusalTurn || !lessonId) return;
+    wentOnAfter.current.add(refusalTurn);
+    const vault = lessonRecovery.vault();
+    if (!lessonRecovery.reserve(lessonId, owner.current, false, vault)) return;
+    void run({ action: "resume", lessonId, afterRefusal: refusalTurn, requestId: `auto_continue_${refusalTurn}` })
+      .finally(() => lessonRecovery.release(lessonId, owner.current, vault));
+  }, [goesOnByItself, refusalTurn, lessonId, run]);
   const continueBlock = (primary: boolean) => continuing && !goesOnByItself ? (
     <section role="status" data-testid="lesson-continue-waiting" style={{ margin: "10px 0" }}>
       <div>{refusedRef ? CONTINUE_COPY.afterRefusedQuestion : CONTINUE_COPY.line}</div>
