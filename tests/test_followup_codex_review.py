@@ -42,7 +42,7 @@ from tests.followup_serve_helpers import (
     run_jobs,
 )
 from tests.helpers import append_config_toml
-from tests.router_model_fakes import fake_runtime
+from tests.router_model_fakes import fake_runtime, never_stop_or_offer_draws
 from tests.split_live_helpers import drain_jobs, fake_client, split_vault, submit
 from tests.causal_p2_acceptance_helpers import LO_ID, SOURCE_ITEM
 from tests.followup_router_helpers import ITEM, _env, _gate, _ready, _workflow
@@ -817,10 +817,15 @@ def test_f7_rereview_a_crash_in_cleanup_leaves_the_workflow_open_for_recovery(jo
 
 
 def test_f7_rereview_a_startup_crash_doesnt_leave_a_standing_plan_holding_the_item(tmp_path, monkeypatch):
+    # The subject needs a standing plan that holds the ready item, so the mix is kept from drawing a stop or a lesson
+    # offer instead: which one this test's seeded draw lands on depends on how the candidates are valued, not on
+    # what is tested here.
+    never_stop_or_offer_draws(monkeypatch)
     env, _record = _env(tmp_path, fake_runtime())
     _ready(env)
     env.clock.advance(1)
-    advance(env, serve=False)
+    _record, step = advance(env, serve=False)
+    assert step["kind"] == "item" and step["practice_item_id"] == ITEM  # the plan holds the item
     append_config_toml(env.vault.root, OFF)
     off = load_vault(env.vault.root)
     env.vault = off
