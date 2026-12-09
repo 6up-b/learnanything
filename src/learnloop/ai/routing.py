@@ -46,32 +46,31 @@ AITask = Literal[
     "practice_rerank",
     "practice_query_writer",
     "practice_relevance_judge",
-    # Slice 2 T6 source retrieval: the live rewrite of conceptual questions and
+    # Source retrieval: the live rewrite of conceptual questions and
     # the tutor-span verification rerank, and the retrieval evaluation's / B4's
     # question writer and two-pass relevance judge.
     "source_query_rewrite",
     "source_rerank",
     "source_query_writer",
     "source_relevance_judge",
-    # Canonical sources (spec_source_practice_and_probes_v1 §13): the book's
-    # solution match (S1), the syntopic comparison (S3), the exercise
-    # discrimination screen and the worked-example equivalence judge (S2a).
+    # Canonical sources: the book's solution match, the syntopic comparison,
+    # the exercise discrimination screen and the worked-example equivalence judge.
     "source_solution_match",
     "source_compare",
     "exercise_discrimination",
     "worked_example_equivalence",
-    # Slice 2 T4: the owner-run contamination report's leak/reveal judge.
+    # The contamination report's leak/reveal judge (a CLI batch).
     "contamination_judge",
-    # Facet identity (handoff §4): the cheap same-skill partition judge.
+    # Facet identity: the cheap same-skill partition judge.
     "facet_identity_judge",
     "grading",
-    # Slice 1: the history-aware diagnoser (unset -> the resolved grading
+    # Blind grading and diagnosis: the history-aware diagnoser (unset -> the resolved grading
     # route, so a vault that never configures it diagnoses with its grader),
     # the offline review's judge, and its planted-case/probe generator.
     "diagnosis",
     "diagnosis_judge",
     "diagnosis_generator",
-    # Slice 2 T1: the same-cause judge (unset -> the resolved diagnosis route).
+    # Recurrence groups: the same-cause judge (unset -> the resolved diagnosis route).
     "same_cause_judge",
     # Learner-text gaps: the same/different and needed-for-item judge and the
     # stuck-text reader (unset -> the resolved diagnosis route), and the
@@ -89,72 +88,72 @@ AITask = Literal[
     "transcription",
     "video_generation",
     "project",
-    # Action router and the learner field's llm_probability arms (router spec
-    # §6.2): the decider routes reach a decision model, the LLM routes a chat
+    # Action router and the learner field's llm_probability arms:
+    # the decider routes reach a decision model, the LLM routes a chat
     # transport with structured output.
     "tier1_decider",
     "router_decider",
     "router_llm",
     "llm_probability_decider",
     "llm_probability_llm",
-    # Method-explicit items (owner rule 2026-10-13): the judge that reads
+    # Method-explicit items: the judge that reads
     # whether a rubric criterion is phrased by method (a decider or chat
     # profile; `learnloop grading method-phrasing`), and makes the one-time
-    # required-method statement judgments at import and PF selection.
+    # required-method statement judgments at import and problem-family selection.
     "rubric_phrasing_judge",
-    # Reader workbench RW1b: the intent box's router (a decider task).
+    # The Reader intent box's router (a decider task).
     "reader_intent",
-    # Reader CA3: the ask box's reading of named books (a decider task).
+    # The Reader compare: the ask box's reading of named books (a decider task).
     "compare_scope",
-    # Reader workbench RW4a: the library answer's organizer (a listwise task).
+    # The library ask: the library answer's organizer (a listwise task).
     "library_organizer",
-    # Adaptive hints H1: the approach-map builder and learner-route merge.
+    # Adaptive hints: the approach-map builder and learner-route merge.
     "approach_map",
-    # Adaptive hints H2a: the hint chooser (a decider task) and the hint
-    # writer (a chat route that never resolves to Codex, spec D9).
+    # Adaptive hints: the hint chooser (a decider task) and the hint
+    # writer (a chat route that never resolves to Codex).
     "hint_chooser",
     "hint_writer",
-    # Adaptive hints H2b: outcome placement (background, after submit).
+    # Adaptive hints: outcome placement (background, after submit).
     "hint_outcome",
-    # Adaptive difficulty AD1: the outside forecasters (an LLM route and a
+    # Adaptive difficulty: the outside forecasters (an LLM route and a
     # decider task) and the feature audit's LLM judge (background work).
     "ad_forecast_llm",
     "ad_forecast_decider",
     "ad_feature_audit",
-    # Adaptive difficulty AD2+AD3: the relatedness proposal (background work).
+    # Adaptive difficulty: the relatedness proposal (background work).
     "ad_relatedness",
-    # Reader workbench RW2b: "Check my work" (a chat route that never
+    # The Reader workbench: "Check my work" (a chat route that never
     # resolves to Codex, as hint_writer).
     "workbench_check",
-    # Reader workbench RW3b: the cue judge (a listwise task, background work).
+    # The Guide's discovered cues: the cue judge (a listwise task, background work).
     "passage_cue_judge",
-    # Reader workbench RW4e: the owner-run batch role labeller (a listwise task).
+    # Role proposals: the CLI batch role labeller (a listwise task).
     "role_labeller",
-    # Local retrieval P2: the query student's synthetic-question generator
-    # (owner-run, background-quiet; default the plan's chatgpt_luna, Q8).
+    # Local retrieval: the query student's synthetic-question generator
+    # (a CLI batch, background-quiet; default the plan's chatgpt_luna).
     "retrieval_query_generator",
-    # Reader workbench RW7a: the reading-path judge (a chat task, one call per source and depth).
+    # The per-book reading paths: the reading-path judge (a chat task, one call per source and depth).
     "reading_path_judge",
-    # Deliverable curriculum C0a: the section coverage judge (a listwise task, one call per LO).
+    # The standing section coverage: the section coverage judge (a listwise task, one call per LO).
     "section_coverage_judge",
-    # Deliverable curriculum C0b: the scope resolver (pressed) and the deliverable path judge.
+    # The deliverable path: the scope resolver (pressed) and the deliverable path judge.
     "deliverable_scope_resolver",
     "deliverable_path_judge",
-    # Reader workbench RW5a: the figure author (the declarative spec).
+    # Figures: the figure author (the declarative spec).
     "figure_author",
-    # Reader RW5d P2b: the rich figure author (a Manim scene from the author's brief).
+    # Figures: the rich figure author (a Manim scene from the author's brief).
     "figure_rich_author",
-    # Reader workbench RW6b part 2: the session narrative (background, once per session).
+    # The Reader's session narrative (background, once per session).
     "reader_digest",
-    # Deliverable curriculum C2: the note link judge (a listwise task, background, plan only).
+    # The note links: the note link judge (a listwise task, background, plan only).
     "note_link_judge",
-    # Reader RW5d P5: the prefetch judge (a listwise task, background only, the plan only, never metered).
+    # Figures: the prefetch judge (a listwise task, background only, the plan only, never metered).
     "figure_prefetch_judge",
-    # FG1 (spec_followup_generate_serve_v1 §4.1): the frontier author of a generated
+    # Generated follow-ups: the frontier author of a generated
     # single-use probe, one call per workflow or deduplicated need, in the background.
     "followup_probe_author",
-    # Teacher TE1: the lesson's teacher (a chat task, one call per lesson turn, pressed: plan first,
-    # a granted OpenRouter offer covers the lesson; spec_teacher_v1 §17).
+    # The teacher: the lesson's teacher (a chat task, one call per lesson turn, pressed: plan first,
+    # a granted OpenRouter offer covers the lesson).
     "teacher",
 ]
 
@@ -167,7 +166,7 @@ DECIDER_TASKS: frozenset[str] = frozenset(
 )
 #: Routes a chat profile OR a ``decider`` profile may serve: the caller asks a
 #: structured question of a chat model, or typed questions of a decision model
-#: (facet identity: one choice question per facet pair, owner 2026-10-12).
+#: (facet identity: one choice question per facet pair).
 #: Unlike DECIDER_TASKS they keep the ordinary chat-route resolution (an unset
 #: route is the active provider's, and a decider is chosen by naming one).
 DECIDER_ACCEPTING_TASKS: frozenset[str] = frozenset({"facet_identity_judge", "rubric_phrasing_judge"})
@@ -189,17 +188,17 @@ ROUTE_FOR_OPERATION: dict[str, AITask] = {
     "diagnosis_valid_alternative": "diagnosis_generator",
     "diagnosis_synthetic_error": "diagnosis_generator",
     "diagnosis_paraphrase": "diagnosis_generator",
-    # Slice 2 T1: one pairwise same-cause verdict; B1's hypothesis writer is
+    # Recurrence groups: one pairwise same-cause verdict; B1's hypothesis writer is
     # the diagnoser's own route (production hypotheses are diagnoser text).
     "same_cause_judgment": "same_cause_judge",
     "recurrence_b1_hypothesis": "diagnosis",
-    # Slice 2 T1 §3.7: a repair with a different operator and representation
+    # Recurrence groups: a repair with a different operator and representation
     # for a recurrence group's K-th answer (the diagnoser's own route).
     "recurrence_escalation_repair": "diagnosis",
-    # Learner-text gaps (implementation_handoffs §4): one pairwise verdict
+    # Learner-text gaps: one pairwise verdict
     # (same prerequisite / same belief), the "needed for this item?" yes/no,
     # the stuck-text reading, and the missing prerequisite's draft (the
-    # authoring route, as the owner decided).
+    # authoring route).
     "learner_gap_same_prerequisite": "learner_gap_judge",
     "learner_gap_same_belief": "learner_gap_judge",
     "learner_gap_prerequisite_needed": "learner_gap_judge",
@@ -230,7 +229,7 @@ ROUTE_FOR_OPERATION: dict[str, AITask] = {
     "vault_epigraphs": "canonical_ingest",
     "media_transcription": "transcription",
     "media_markdown": "canonical_ingest",
-    # Project understanding M1 (spec_project_understanding_v1 §7). Probe
+    # Project understanding. Probe
     # grading deliberately uses the grading route, not the project route.
     "project_probe_authoring": "project",
     "project_closed_book_check": "project",
@@ -247,74 +246,74 @@ ROUTE_FOR_OPERATION: dict[str, AITask] = {
     "source_compare": "source_compare",
     "exercise_discrimination": "exercise_discrimination",
     "worked_example_equivalence": "worked_example_equivalence",
-    # Reader workbench RW4a: one listwise call noting what each passage of a
+    # The library ask: one listwise call noting what each passage of a
     # library answer contributes.
     "library_organizer": "library_organizer",
-    # Adaptive hints H1: one approach map built from an item's seeds, and the
+    # Adaptive hints: one approach map built from an item's seeds, and the
     # learner's new correct routes merged into it (background work).
     "approach_map": "approach_map",
     "approach_map_merge": "approach_map",
-    # Adaptive hints H2a: one hint written for the learner's current work
+    # Adaptive hints: one hint written for the learner's current work
     # (the downgrade and the re-ask are the same operation).
     "hint_writer": "hint_writer",
-    # Adaptive hints H2b: one hinted answer placed on its item's approach map
+    # Adaptive hints: one hinted answer placed on its item's approach map
     # (measurement only, background).
     "hint_outcome": "hint_outcome",
-    # Adaptive difficulty AD1: one item forecast (llm_v1:item, llm_v3:llm)
+    # Adaptive difficulty: one item forecast (llm_v1:item, llm_v3:llm)
     # and one feature-audit dimension judged by the LLM (background work).
     "ad_item_forecast": "ad_forecast_llm",
     "ad_feature_audit": "ad_feature_audit",
-    # Reader workbench RW2b: one check of the learner's steps.
+    # The Reader workbench: one check of the learner's steps.
     "workbench_check": "workbench_check",
-    # Reader workbench RW3b: one listwise judgment of a cue target's
+    # The Guide's discovered cues: one listwise judgment of a cue target's
     # shortlisted passages (background, when a source opens).
     "passage_cue_judge": "passage_cue_judge",
-    # Reader workbench RW4e: one listwise call labelling a batch of a source's
-    # passages with their instructional roles (owner-run, never on a request path).
+    # Role proposals: one listwise call labelling a batch of a source's
+    # passages with their instructional roles (a CLI batch, never on a request path).
     "role_labeller": "role_labeller",
-    # Local retrieval P2: one call writing questions for a batch of permitted passages (owner-run).
+    # Local retrieval: one call writing questions for a batch of permitted passages (a CLI batch).
     "retrieval_query_generator": "retrieval_query_generator",
-    # Reader workbench RW7a: one structured call labelling a source's sections
+    # The per-book reading paths: one structured call labelling a source's sections
     # for the learner's depth (the Guide's path; display only).
     "reading_path_judge": "reading_path_judge",
-    # Deliverable curriculum C0a: one listwise call judging how each candidate
+    # The standing section coverage: one listwise call judging how each candidate
     # section of the library treats one learning object (coverage; display
     # and retrieval context only).
     "section_coverage_judge": "section_coverage_judge",
-    # Deliverable curriculum C0b: one call resolving the learner's scope words to
+    # The deliverable path: one call resolving the learner's scope words to
     # the LOs a deliverable needs (pressed), and one call choosing the path
     # across books per deliverable and depth (display only).
     "deliverable_scope_resolver": "deliverable_scope_resolver",
     "deliverable_path_judge": "deliverable_path_judge",
-    # Reader workbench RW5a: one figure spec written (an author attempt or a
+    # Figures: one figure spec written (an author attempt or a
     # "not right?" version).
     "figure_author": "figure_author",
-    # Reader RW5d P2b: one rich figure program written (a rich job's attempt or its repair).
+    # Figures: one rich figure program written (a rich job's attempt or its repair).
     "figure_rich_author": "figure_rich_author",
-    # Reader workbench RW6b part 2: one session narrative from the typed
+    # The Reader's session narrative: one session narrative from the typed
     # summary (background, once per reader session; salience only).
     "reader_digest": "reader_digest",
-    # Deliverable curriculum C2: one listwise call judging which of the
+    # The note links: one listwise call judging which of the
     # learner's candidate notes discuss one LO or its primary passage
     # (background, the ChatGPT plan only; display and learner-voice records).
     "note_link_judge": "note_link_judge",
-    # Reader RW5d P5: one listwise call choosing a section's blocks worth a
+    # Figures: one listwise call choosing a section's blocks worth a
     # figure (or writing an open gap's figure goal), in the background only,
     # on the ChatGPT plan only (never metered, never offered OpenRouter).
     "figure_prefetch_judge": "figure_prefetch_judge",
-    # FG1 §4.1: one generated probe from the router's decision and the rival causes.
+    # Generated follow-ups: one generated probe from the router's decision and the rival causes.
     "followup_probe_authoring": "followup_probe_author",
-    # Teacher TE1: one lesson turn (TeacherTurnV1) from the doctrine, the
-    # brief, the sources and the transcript (spec_teacher_v1 §8.2, §17).
+    # The teacher: one lesson turn (TeacherTurnV1) from the doctrine, the
+    # brief, the sources and the transcript.
     "teacher_turn": "teacher",
-    # Adaptive difficulty AD2+AD3: the relatedness proposal (one call per
+    # Adaptive difficulty: the relatedness proposal (one call per
     # subject; vault content only, never learner text), on AD's own route (the
-    # compose onto T1: the plan's medium tier by default, spec §5.10).
+    # plan's medium tier by default).
     "ad_relatedness": "ad_relatedness",
-    # Slice 2 T4 shadow contamination flags (owner-run report only).
+    # Contamination flags (a CLI report only).
     "contamination_leak_judgment": "contamination_judge",
     "contamination_reveal_judgment": "contamination_judge",
-    # Router R0: the learner field's llm_probability LLM judge (field §7.2).
+    # The learner field's llm_probability LLM judge.
     "llm_probability_prediction": "llm_probability_llm",
     # Facet identity at ingest and in `learnloop facets dedupe`.
     "facet_identity_judgment": "facet_identity_judge",
@@ -397,16 +396,16 @@ def provider_for_task(
     if task == "canonical_ingest_retry" and not routed:
         return AIProviderSelection(provider_name="")
     if task == "project" and not routed:
-        # spec_project_understanding_v1 §7: the project route defaults to the
+        # The project route defaults to the
         # grading provider before the active provider.
         routed = config.ai.routing.grading
     if task == "diagnosis" and not routed:
-        # Slice 1 §9.1: an unset diagnosis route follows the RESOLVED grading
+        # An unset diagnosis route follows the RESOLVED grading
         # route, not the active provider, so the diagnoser can be moved to a
         # stronger model by config alone and otherwise matches the grader.
         return provider_for_task(config, "grading", allow_env=allow_env)
     if task == "same_cause_judge" and not routed:
-        # Slice 2 §3.1: the same-cause judge is "routed like diagnosis".
+        # The same-cause judge is routed like diagnosis.
         return provider_for_task(config, "diagnosis", allow_env=allow_env)
     if task in ("learner_gap_judge", "learner_gap_reader") and not routed:
         # Learner-text gaps: judged and read like a diagnosis.
@@ -414,8 +413,8 @@ def provider_for_task(
     return AIProviderSelection(provider_name=routed or config.ai.active_provider)
 
 
-# Routes that may name several profiles (Slice 2 §5.8): the ensemble proposers
-# and a solver panel at different tiers (P10).
+# Routes that may name several profiles: the ensemble proposers
+# and a solver panel at different tiers.
 LIST_ROUTE_TASKS: frozenset[str] = frozenset({"pf_proposers", "pf_solver_panel"})
 
 
@@ -478,8 +477,7 @@ def provider_for_operation(
 def fallback_provider_for(config: LearnLoopConfig, selection: AIProviderSelection) -> str | None:
     """The configured readiness fallback for ``selection``, or ``None``.
 
-    Never an agent-harness (Codex) profile (plan-first transport, owner
-    2026-10-21): a configured Codex fallback is ignored
+    Never an agent-harness (Codex) profile: a configured Codex fallback is ignored
     (`learnloop doctor` reports it). The plan's OpenRouter offer is not a
     fallback: it is asked (``learnloop.ai.plan_fallback``).
     """
@@ -493,12 +491,11 @@ def configured_fallback(config: LearnLoopConfig, primary: str | None) -> str | N
     """``ai.fallback_provider`` as a fallback for ``primary``, or ``None`` when it may not be one.
 
     The one rule for every reader of the setting (routing, the question
-    build's route, the method-phrasing writer; review F6):
+    build's route, the method-phrasing writer):
 
-    * never ``primary`` itself, and never an agent-harness (Codex) profile
-      (owner 2026-10-21);
-    * never a silent metered fallback for the ChatGPT plan (review F1, owner
-      2026-10-21: "ASK ... never fall back silently"): when ``primary`` is a
+    * never ``primary`` itself, and never an agent-harness (Codex) profile;
+    * never a silent metered fallback for the ChatGPT plan (ask, never fall
+      back silently): when ``primary`` is a
       plan profile, only ``manual`` or another plan profile is used as
       configured; anything else (OpenRouter, an API key) is reached only
       through the plan's offer and the learner's grant
@@ -543,7 +540,7 @@ def route_profile_mismatch(
     embedding_profile = profile_type == EMBEDDING_PROFILE_TYPE
     decider_profile = profile_type == DECIDER_PROFILE_TYPE
     if profile_type == VOYAGE_CONTEXTUAL_PROFILE_TYPE:
-        # Local contextual retrieval P1b: the fallback space's profile serves
+        # Local contextual retrieval: the fallback space's profile serves
         # that space alone (source_retrieval.fallback_space), never an AI task,
         # the Qwen embedding route included.
         return (
@@ -745,7 +742,7 @@ def _plan_unavailable(
 ) -> ResolvedClient:
     """The plan cannot serve ``task``: ask about OpenRouter, or use it when the learner chose so.
 
-    Owner decision 2026-10-21: report "unavailable" through the existing
+    Report "unavailable" through the existing
     degrade path and ASK; never fall back silently. Without the learner's
     grant the primary (unavailable) resolution is returned with the offer
     recorded on it; with the grant, the configured OpenRouter profile serves
@@ -765,8 +762,8 @@ def _plan_unavailable(
         return primary
     blocker = plan_fallback.offer_blocker(config, task)
     if blocker is not None:
-        # OpenRouter could not do this feature's work as configured (review
-        # F2): say why, and make no offer a grant could not honour.
+        # OpenRouter could not do this feature's work as configured:
+        # say why, and make no offer a grant could not honour.
         message = " ".join(part for part in (primary.runtime.message, blocker) if part)
         return replace(primary, runtime=replace(primary.runtime, message=message))
     if plan_fallback.is_granted(task, vault_root):
@@ -782,7 +779,7 @@ def _plan_unavailable(
         if candidate.runtime.ready:
             return candidate
     if plan_fallback.offers_suppressed():
-        # A status read or readiness probe makes no offer (fix round L2), so
+        # A status read or readiness probe makes no offer, so
         # its message points at no "Use OpenRouter instead" banner either.
         return primary
     plan_fallback.note_unavailable(task, offered,

@@ -1,7 +1,7 @@
 """Shared per-route spend admission and usage accounting.
 
-Every paid unit of work passes :meth:`ReviewSpend.request` BEFORE it is sent
-(Slice A §5.6). One :class:`~learnloop.ai.spend.SpendBudget` holds the
+Every paid unit of work passes :meth:`ReviewSpend.request` BEFORE it is sent.
+One :class:`~learnloop.ai.spend.SpendBudget` holds the
 command's caps:
 
 * **metered routes** (OpenRouter, OpenAI keys, embeddings) admit EVERY
@@ -12,15 +12,14 @@ command's caps:
   owner supplies one. The admitted output limit is handed to the transport
   (``generation_limit``), so the estimate bounds what a request may produce;
 * **subscription routes** (Codex on the owner's ChatGPT subscription) have no
-  marginal dollar cost (Slice A §5 rule 6): one logical request counts once
+  marginal dollar cost: one logical request counts once
   against the call, candidate and retry caps, its physical requests are not
   bounded, and cancellation is still checked before each of them. Their
   tokens and an API-equivalent cost are estimated from reported usage and
   recorded as ``estimated_only``.
 
-This mirrors the subscription rule the Slice A integration adds to
-``ai/spend.py`` without touching that module (it is not on this branch's base);
-M2 should switch to the shared ``SpendBudget(subscription=...)`` once both land.
+The subscription rule here is this module's own: ``ai/spend.py`` implements the
+same rule as ``SpendBudget(subscription=...)``, which this module does not use.
 """
 
 from __future__ import annotations
@@ -37,13 +36,13 @@ from learnloop.config.schema import DEFAULT_OUTPUT_TOKENS
 SUBSCRIPTION_CLIENT_TYPES = frozenset({"codex_sdk", "http_adapter", "chatgpt_plan"})
 ESTIMATED_ONLY = "estimated_only"
 REPORTED = "reported"
-#: Published per-million input price of the one Slice 1 embedding model.
+#: Published per-million input price of the one production embedding model.
 KNOWN_PRICES_PER_MILLION = {"qwen/qwen3-embedding-8b": 0.01}
 #: Routes that generate no output (an embedding returns vectors only).
 NO_OUTPUT_ROUTES = frozenset({"embedding"})
 #: Output allowances used in estimates (tokens): the shared policy's default
-#: for every generating route (``learnloop.ai.output_budget``, owner
-#: 2026-10-12; the per-route hand-set allowances are retired). On a metered
+#: for every generating route (``learnloop.ai.output_budget``; there are no
+#: hand-set per-route allowances). On a metered
 #: route the admitted limit is also enforced on the transport, so it leaves
 #: room for reasoning tokens; a truncated answer is logged and retried once at
 #: double the budget by the transport, never accepted.
@@ -165,8 +164,8 @@ class UsageCollector:
             try:
                 self.sink(action, event)
             except Exception as exc:  # noqa: BLE001 - receipts are telemetry, never fatal
-                # ...except an admission refusal raised at the receipt (AD1
-                # fix round 7): the sink's last confirmation before dispatch
+                # ...except an admission refusal raised at the receipt:
+                # the sink's last confirmation before dispatch
                 # refused the request, so it must not be sent. Only an
                 # exception that declares itself one propagates.
                 if getattr(exc, "admission_refused", False):
@@ -352,7 +351,7 @@ class ReviewSpend:
                 def admit(event: dict[str, Any]) -> None:
                     # Reserved at the output allowance this physical request is
                     # sent with: the transport's truncation retry asks for twice
-                    # the budget (review F1); never less than the admitted limit.
+                    # the budget; never less than the admitted limit.
                     allowance = event.get("output_budget_tokens")
                     sent = allowance if isinstance(allowance, int) and not isinstance(allowance, bool) else 0
                     own = self.estimate(route, calls=1, input_tokens=input_tokens, output_tokens=max(output, sent))

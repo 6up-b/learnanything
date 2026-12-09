@@ -1,6 +1,6 @@
 """Ask before using OpenRouter while the ChatGPT plan is unavailable.
 
-Plan-first transport T1 (owner decision 2026-10-21): when the plan cannot
+When the plan cannot
 serve a route (signed out, paused, usage limit, a refused or unrefreshable
 token), the feature reports "unavailable" through its existing degrade path
 AND LearnLoop asks whether to use OpenRouter instead. It never falls back
@@ -14,12 +14,12 @@ silently:
   (``fallback_available: "openrouter"``, ``fallback_tasks``,
   ``fallback_profile``) to the RPC's error or result, the CLI to its JSON.
 * An offer is made only when OpenRouter could actually do the work
-  (:func:`offer_blocker`, review F2): a feature that refuses a metered route
+  (:func:`offer_blocker`): a feature that refuses a metered route
   until its price is set (``hints.price_per_million`` and the like), or that
   needs a capability OpenRouter lacks (a snapshot diagnosis's workspace),
   says why instead of offering.
-* Only a **grant** routes to OpenRouter, and the offer is the grant (landing
-  redesign D, owner Q1-Q3): the desktop's "Use OpenRouter instead" (RPC
+* Only a **grant** routes to OpenRouter, and the offer is the grant: the
+  desktop's "Use OpenRouter instead" (RPC
   ``ai_use_fallback {offerId}``) answers one offer, which grants the ACTION
   that asked (its RPC method) for this sidecar session and this vault only
   (a vault switch clears it), and the units of work the offer lists; see
@@ -46,7 +46,7 @@ from typing import Any
 
 from learnloop.config import LearnLoopConfig
 
-#: The one fallback kind the owner approved.
+#: The one fallback kind.
 FALLBACK_KIND = "openrouter"
 #: CLI: the learner's choice for one command ("openrouter").
 FALLBACK_ENV = "LEARNLOOP_AI_FALLBACK"
@@ -96,15 +96,15 @@ METERED_PRICE_SETTINGS: dict[str, str] = {
     "source_compare": "source_service.llm_price_per_million",
     "exercise_discrimination": "source_service.llm_price_per_million",
     "worked_example_equivalence": "source_service.llm_price_per_million",
-    # Teacher TE1 (spec_teacher_v1 §17): no lesson is offered OpenRouter until its price exists.
+    # No lesson is offered OpenRouter until its price exists.
     "teacher": "teacher.metered_price_per_million",
 }
 
 
 #: Tasks that read text the owner allowed to the ChatGPT plan only: OpenRouter is never
-#: offered for them and no grant routes them there; with the plan down they wait. Empty
-#: since curriculum C2b (owner, 2026-11-01): the note link judge reads the learner's notes,
-#: which are learner text, under ordinary quiet-route rules.
+#: offered for them and no grant routes them there; with the plan down they wait. Empty:
+#: the note link judge, which reads the learner's notes, follows the ordinary quiet-route
+#: rules for learner text.
 PLAN_ONLY_TASKS: frozenset[str] = frozenset()
 
 
@@ -114,7 +114,7 @@ _FEATURE_PRICES: ContextVar[tuple[str, ...]] = ContextVar("learnloop_plan_fallba
 
 @contextmanager
 def priced_by(*settings: str) -> Iterator[None]:
-    """Resolve routes in this block for a feature held to its own price (re-review F2).
+    """Resolve routes in this block for a feature held to its own price.
 
     Some features share another feature's task but refuse an unpriced
     metered route by a setting of their own: the Reader's paid passage
@@ -140,7 +140,7 @@ def _setting(config: LearnLoopConfig, dotted: str) -> Any:
 
 
 def offer_blocker(config: LearnLoopConfig, task: str) -> str | None:
-    """Why OpenRouter could not do ``task`` if the learner chose it, or ``None`` (review F2).
+    """Why OpenRouter could not do ``task`` if the learner chose it, or ``None``.
 
     The offer is then not made (no "Use OpenRouter instead" that the feature
     would refuse anyway); the unavailable message says what to set instead.
@@ -149,7 +149,7 @@ def offer_blocker(config: LearnLoopConfig, task: str) -> str | None:
     if task in PLAN_ONLY_TASKS:
         return "This is read only by the ChatGPT plan, so OpenRouter isn't offered for it; it waits for the plan."
     # The task's own price, then the price of the feature resolving it
-    # (:func:`priced_by`, re-review F2): a passage check rides
+    # (:func:`priced_by`): a passage check rides
     # ``canonical_ingest`` but is held to ``reader_inquiry.metered_price_per_million``.
     settings = [METERED_PRICE_SETTINGS.get(task), *_FEATURE_PRICES.get()]
     for setting in dict.fromkeys(entry for entry in settings if entry):
@@ -188,8 +188,8 @@ class OfferCollector:
     relayed_origin: str | None = None
     #: Units created here, or named by a relayed offer: answering tokens the batches.
     units: list[tuple[str, str]] = field(default_factory=list)
-    #: A unit's collector: the vault and epoch the unit was created in (round 5,
-    #: Medium 1): its offer is minted for them, or not at all.
+    #: A unit's collector: the vault and epoch the unit was created in:
+    #: its offer is minted for them, or not at all.
     vault_key: str | None = None
     epoch: tuple[int, int] | None = None
     #: An offer relayed into this request from a job or batch, and how to put it
@@ -257,7 +257,7 @@ def offers_suppressed() -> bool:
     """True inside :func:`quiet` (either kind): routes resolved here make no offer.
 
     The unavailable message then says nothing about "Use OpenRouter
-    instead" either (fix round L2): no banner shows beside a status read.
+    instead" either: no banner shows beside a status read.
     """
 
     return _QUIET.get() or _NO_OFFERS.get()
@@ -317,7 +317,7 @@ def relay_hint(hint: dict[str, Any] | None, restore: Any = None) -> bool:
     own thread with its own collector (:func:`collecting`) and keeps its
     hint; the RPC that reads the finished job relays it here, so the typed
     hint reaches the desktop on that read. It stays the unit's own offer: its
-    action, units, vault and epoch (round 5); the dispatch mints it only for
+    action, units, vault and epoch; the dispatch mints it only for
     the vault and epoch it was made in. One relay per request; ``restore``
     puts it back when this request shows its own offer instead. False when
     nothing was relayed.
@@ -330,7 +330,7 @@ def relay_hint(hint: dict[str, Any] | None, restore: Any = None) -> bool:
 
 
 def relay_job_offer(job: Any) -> None:
-    """Relay a finished job's offer on the first read that finds it, then forget it (review F8).
+    """Relay a finished job's offer on the first read that finds it, then forget it.
 
     A later read of the same failed job (a poll, the learner reopening the
     view after "Not now") brings no banner back; a new attempt makes its own
@@ -347,8 +347,8 @@ def take_offer(collector: OfferCollector, current_vault: Any) -> tuple[dict[str,
 
     The request's own offer first (its vault is the session's), and a relayed
     one waits (restored for the next read). Otherwise the relayed offer, only
-    when its unit's vault is the session's vault and its epoch is current
-    (round 5, Medium 1): a relay from another vault or from before a stop
+    when its unit's vault is the session's vault and its epoch is current:
+    a relay from another vault or from before a stop
     shows nothing, and is dropped.
     """
 
@@ -413,7 +413,7 @@ def note_plan_failure(*, signed_out: bool = False) -> None:
 
 
 # ---------------------------------------------------------------------------
-# The learner's choice (landing redesign D, owner Q1-Q3 2026-10-23: the offer is the grant)
+# The learner's choice (the offer is the grant)
 # ---------------------------------------------------------------------------
 #
 # A grant names the ACTION THAT ASKED: the RPC method whose request raised the
@@ -427,10 +427,10 @@ def note_plan_failure(*, signed_out: bool = False) -> None:
 #
 # and only while the vault's EPOCH is the one the grant was given in: "Stop
 # using OpenRouter" (``revoke``) bumps it, so no token captured earlier (a
-# waiting worker, a queued batch) ever revives, even after a new yes. Q1: a
+# waiting worker, a queued batch) ever revives, even after a new yes. A
 # granted action keeps using OpenRouter for the session, including when
 # LearnLoop runs it by itself; never another action, never background work.
-# Q2: each action asks once ("Not now" mutes it, in the desktop).
+# Each action asks once ("Not now" mutes it, in the desktop).
 
 #: Per vault: the granted origins, and the tasks their offers named (display only).
 _GRANTS: dict[str, dict[str, set[str]]] = {}
@@ -602,7 +602,7 @@ def job_grant(token: GrantToken | None, origin: str | None = None, *,
 
 
 def unit_stamp(vault_root: Any) -> tuple[str, tuple[int, int]] | None:
-    """The vault and epoch a unit is created in (taken at its creation; round 5, Medium 1)."""
+    """The vault and epoch a unit is created in (taken at its creation)."""
 
     if vault_root is None:
         return None
@@ -717,7 +717,7 @@ def relay_batch_offers(batch_ids: Iterable[str | None]) -> None:
 def command_grant(*, host: bool = False) -> Iterator[bool]:
     """The CLI's ``LEARNLOOP_AI_FALLBACK=openrouter``: the command's own grant, for this command only.
 
-    Read here, by the CLI's entry point, and nowhere else (review F4): the
+    Read here, by the CLI's entry point, and nowhere else: the
     sidecar and the phone and MCP hosts never call this, so the variable in
     the shell that started them grants nothing, and a background thread
     started in a fresh context does not inherit it. ``host``: the command

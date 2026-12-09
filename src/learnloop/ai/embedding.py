@@ -8,7 +8,7 @@ from typing import Protocol, TypeAlias, runtime_checkable
 EmbedInput: TypeAlias = str | tuple[str, bytes]
 Vector: TypeAlias = list[float]
 TASK_PREFIXES = frozenset({"retrieval-document", "retrieval-query", "similarity"})
-# Spec Slice 1 §9.1's published estimate (USD per million input tokens), not a
+# A published estimate (USD per million input tokens), not a
 # promise of the provider's invoice. Unknown models fail closed in every caller.
 EMBEDDING_PRICES_PER_MILLION = {"qwen/qwen3-embedding-8b": 0.01}
 
@@ -19,7 +19,7 @@ _request_timeout: ContextVar[float | None] = ContextVar("embedding_request_timeo
 def embedding_request_timeout(seconds: float | None) -> Iterator[None]:
     """Bound the embedding requests made inside this scope to ``seconds``.
 
-    A caller with a time box (Slice 2 T6's retrieval) sets the time it has
+    A caller with a time box (source retrieval) sets the time it has
     left; a client that sends requests over the network passes it as that
     request's timeout. ``None`` keeps the client's own default. Context-local,
     restored on exit, and nestable, so no protocol change reaches the fakes.

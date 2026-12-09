@@ -1,8 +1,8 @@
 """``learnloop decider agreement``: the Decider against the LLM on real pairs; never a model call.
 
-The evidence for a later Tier-2 migration (owner, 2026-10-13). It reads
-``judgment_ledger`` rows only, and makes no shadow call (the owner rules out
-shadow stages): it reports what the ordinary course already produced.
+The evidence for a later Tier-2 migration. It reads
+``judgment_ledger`` rows only, and makes no shadow call: it reports what the
+ordinary course already produced.
 
 * A **pair** is one input (one task, the same two entities in either order and
   the same input hash) that both the Decider and an LLM-family judge (``llm``
@@ -10,7 +10,7 @@ shadow stages): it reports what the ordinary course already produced.
   Decider was a logged second opinion; the context model's gap kind beside
   the Decider's; an LLM fallback beside the Decider's failure row; an LLM
   batch that answered every link of a review target after the Decider failed
-  one (a review run's ``same_cause`` links). T1's own same-cause judge
+  one (a review run's ``same_cause`` links). The recurrence groups' own same-cause judge
   (recurrence live, backlog, guard, ``embeddings adjudicate``) asks only the
   LLM, so it adds no pair. The latest answer of each judge counts, never the
   product of retries.
@@ -24,13 +24,13 @@ shadow stages): it reports what the ordinary course already produced.
   name what was judged (:data:`UNNAMED_CONTENT_TASKS`: one facet's checks of
   different wordings, one learning object's different statements, one item's
   required method judged on different statements or variant stems), where a
-  label binds only explicitly or by the same input (review F3).
+  label binds only explicitly or by the same input.
   Calibration (the multiclass Brier score and top-probability bins) is
   computed only where the Decider's full distribution and an option-valued
   label exist; with no such label it is ``null``, never zero.
 
 Rows are counted once by id: a review run's scratch ledger is a backup copy
-of the vault database, so it repeats every vault row (review F4).
+of the vault database, so it repeats every vault row.
 """
 
 from __future__ import annotations
@@ -70,7 +70,7 @@ def probabilities(row: Mapping[str, Any]) -> dict[str, float]:
 
     found = _metadata(row).get("probabilities")
     if not found:
-        # T1 / text-gap executors render it: "... probabilities: same 0.800, different 0.150, ..."
+        # The recurrence and text-gap executors render it: "... probabilities: same 0.800, different 0.150, ..."
         tail = str(row.get("rationale") or "").split("probabilities: ", 1)
         if len(tail) == 2:
             found = {key.strip(): float(value) for key, value in _TEXT_PROBABILITIES.findall(tail[1])}

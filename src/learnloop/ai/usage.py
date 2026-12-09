@@ -1,7 +1,7 @@
-"""Provider-reported token accounting (spec_diagnostic_augmentation_v1.md §2 A7).
+"""Provider-reported token accounting.
 
 Migration 131 gives `agent_runs` `actual_input_tokens` / `actual_output_tokens`
-so §3 C3's `tokens_per_resolved_diagnostic_episode` has a numerator. Those
+so `tokens_per_resolved_diagnostic_episode` has a numerator. Those
 numbers only exist inside the provider response, which is discarded well before
 the service layer decides the run is finished — so the seam is: every provider
 client accumulates what it was told, and the write path *drains* the accumulator

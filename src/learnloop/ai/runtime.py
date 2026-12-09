@@ -48,7 +48,7 @@ class AIRuntimeReport:
     model: str | None = None
     provider_revision: str | None = None
     message: str | None = None
-    #: Plan-first transport T1: ``"openrouter"`` when this is an unavailable
+    #: ``"openrouter"`` when this is an unavailable
     #: ChatGPT-plan route and a configured OpenRouter profile could serve it
     #: if the learner chooses so (``learnloop.ai.plan_fallback``). An offer
     #: only: nothing is sent to OpenRouter without that choice.
@@ -104,7 +104,7 @@ def check_ai_runtime(
             message=refusal,
         )
     if provider_type == "voyage_contextual_embedding":
-        # Local contextual retrieval P1b: the fallback space's key, by name only.
+        # Local contextual retrieval: the fallback space's key, by name only.
         api_key_env = getattr(profile, "api_key_env", None) or "VOYAGE_API_KEY"
         if not os.environ.get(api_key_env):
             return AIRuntimeReport(

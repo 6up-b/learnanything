@@ -28,7 +28,7 @@ MEDIA_TRANSCRIPTION = "media_transcription"
 MEDIA_MARKDOWN = "media_markdown"
 INTERRUPT = "interrupt"
 EMBEDDING = "embedding"
-# Read-only file access to a prepared directory for the turn (Slice 1 §5.6).
+# Read-only file access to a prepared directory for the turn.
 # The directory REPLACES the transport's default working directory; a
 # transport advertising this capability guarantees - by an enforced sandbox,
 # not by the working directory alone - that the model can read only that
@@ -36,15 +36,15 @@ EMBEDDING = "embedding"
 # has no network, connectors or other tools. A workspace request is always
 # also an isolated one.
 READ_ONLY_WORKSPACE = "read_only_workspace"
-# An isolated turn (Slice 1 §4, §5): the model sees the prompt and nothing
+# An isolated turn: the model sees the prompt and nothing
 # else - no files, shell, network, connectors, MCP servers or memories, and
 # never the vault. A chat-completion transport that offers the model no tools
 # is isolated by construction; an agentic transport must enforce it.
 ISOLATED_TURN = "isolated_turn"
 # Text-to-video generation (an async job API, not a chat completion).
 VIDEO_GENERATION = "video_generation"
-# Images in the request (reader workbench RW5a: a figure's crop for the
-# figure author). Only a transport that declares it receives ``images``; a
+# Images in the request (a figure's crop for the figure author). Only a
+# transport that declares it receives ``images``; a
 # request with images is refused before it is sent anywhere else.
 IMAGE_INPUT = "image_input"
 #: The image media types a request may carry, and the largest image.
@@ -56,8 +56,8 @@ MAX_IMAGE_BYTES = 8_000_000
 class StructuredRequest(Generic[WireResult]):
     """One validated completion request independent of provider mechanics.
 
-    ``purpose`` is the stable provenance/debug label currently used by the
-    Codex SDK. ``timeout_seconds`` is carried explicitly for transports that
+    ``purpose`` is the stable provenance/debug label (receipts, input capture
+    and the chat transport's log label read it). ``timeout_seconds`` is carried explicitly for transports that
     can enforce a per-request deadline; provider clients with a configured
     request timeout may leave it unset.
     """
@@ -221,7 +221,7 @@ def execute_structured_operation(
     finishes the receipt as failed, with the answer kept on it. Without one,
     nothing changes.
 
-    ``capture`` (lesson steps spec §8.1): the answer that passed ``check`` is
+    ``capture``: the answer that passed ``check`` is
     stored restorably in the same transaction that finishes this operation's
     receipt, fenced; with no receipt store it is committed alone before the
     answer is returned. A capture that cannot commit raises ``ResultNotSaved``.
