@@ -67,3 +67,52 @@ it("UX-161: a revoked saved pairing leads to pairing again, not to a dead end", 
   expect(openApp().hidden).toBe(true);
   expect(message()).toBe("");
 });
+
+// The re-walk (UX audit part 4, phone-r4b #38-47): the way back in was the browser's new-tab tile, which held the QR
+// code's own address, its one-time secret long spent. The page skipped the saved-pairing check whenever the address
+// carried a secret, and Pair sent the spent secret: "Pairing failed." with nothing leading back to the app.
+const spentLink = () => vi.fn(async () => new Response(
+  JSON.stringify({ ok: false, error: { code: "invalid_pairing", message: "Pairing is invalid, expired or already used" } }),
+  { status: 401 }));
+
+it("UX-161 re-walk: a pairing link whose secret was already used still offers the app to a phone with a saved pairing", async () => {
+  await saveCredential({ token: "tok", deviceId: "dev", scope: "app" });
+  vi.stubGlobal("fetch", spentLink());
+  loadPage("#s=spent-secret");
+  await vi.waitFor(() => expect(message()).toBe("This phone has a saved pairing."));
+  expect(openApp().hidden).toBe(false);
+  expect(new URL(link().href).pathname).toBe("/app/");
+  // Pair with the spent link fails, and the way in stays, said plainly.
+  (document.getElementById("pair") as HTMLFormElement).requestSubmit();
+  await vi.waitFor(() => expect(message()).toBe("This link was already used. This phone has a saved pairing."));
+  expect(openApp().hidden).toBe(false);
+  expect(new URL(link().href).pathname).toBe("/app/");
+  vi.unstubAllGlobals();
+});
+
+it("UX-161 re-walk: with no saved pairing, a spent link says so and sends the phone to pair again", async () => {
+  vi.stubGlobal("fetch", spentLink());
+  loadPage("#s=spent-secret");
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  expect(openApp().hidden).toBe(true);
+  (document.getElementById("pair") as HTMLFormElement).requestSubmit();
+  await vi.waitFor(() => expect(message()).toBe("This pairing link was already used or has run out. Run pair again on the desktop."));
+  expect(openApp().hidden).toBe(true);
+  vi.unstubAllGlobals();
+});
+
+it("UX-161 re-walk: a revoked pairing opened from a spent link is sent to pair again, not offered the app", async () => {
+  await saveCredential({ token: "revoked", deviceId: "dev", scope: "app" });
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(
+    JSON.stringify({ ok: false, error: { code: "unauthorized", message: "m", retryable: false } }), { status: 401 })));
+  await expect(call("get_session", {})).rejects.toMatchObject({ code: "unauthorized" });
+  vi.unstubAllGlobals();
+  vi.stubGlobal("fetch", spentLink());
+  loadPage("#s=spent-secret");
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  expect(openApp().hidden).toBe(true);
+  (document.getElementById("pair") as HTMLFormElement).requestSubmit();
+  await vi.waitFor(() => expect(message()).toBe("This pairing link was already used or has run out. Run pair again on the desktop."));
+  expect(openApp().hidden).toBe(true);
+  vi.unstubAllGlobals();
+});
