@@ -134,8 +134,13 @@ def _exposure(vault: Any, receipt: Any) -> Any:
     """The closed lesson's screen inputs, as its close kept them on the receipt (never re-read from its journal)."""
 
     inputs = (receipt or {}).get("delayed_screen") or {}
-    return DG.exposure_of(vault, inputs.get("texts") or (), inputs.get("minted") or (), inputs.get("shown") or (),
-                          unrecoverable=inputs.get("unrecoverable") or ())
+    # An item the close could not read is unrecoverable only while it still cannot be read: back in the vault, its
+    # solution and lineage join the comparison, and its question joins the texts (an older row recorded none).
+    frozen = [str(item_id) for item_id in inputs.get("unrecoverable") or ()]
+    back = [vault.practice_items[item_id] for item_id in frozen if item_id in vault.practice_items]
+    texts = [*(inputs.get("texts") or ()), *(str(item.prompt) for item in back if item.prompt)]
+    return DG.exposure_of(vault, texts, inputs.get("minted") or (), inputs.get("shown") or (),
+                          unrecoverable=[item_id for item_id in frozen if item_id not in vault.practice_items])
 
 
 def _closed_entry(repository: Any, lesson_id: str, node_id: str) -> tuple[Any, dict[str, Any] | None]:
@@ -171,13 +176,20 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
     entry_receipt, entry = _closed_entry(repository, lesson_id, node_id) if partial is None else (None, partial)
     due = str(entry["due"]) if entry and entry.get("due") else None
     now = utc_now_iso(clock)
-    if due is not None and DG.past(due, now):
+    # A written question of a closed lesson that no screen could decide (a served probe's item unreadable then) is
+    # screened again whenever its job runs, its date passed or not: it was written, so nothing is late about it.
+    undecided = entry is not None and DG.deferred_commitment(repository, lesson_id, node_id) is not None
+    if due is not None and DG.past(due, now) and not undecided:
         DG.refuse(vault, repository, job, str(job.get("last_error") or "not_written_by_its_date"), clock=clock)
         return
     if check.item_id:
-        # Admitted before the close; the close screens it, or (closed since) it is screened here.
+        # Admitted before the close; the close screens it, or (closed since) it is screened here. The items are read
+        # before the screen's write transaction.
         if entry is not None:
-            DG.screen_and_commit(vault, repository, check, exposure=_exposure(vault, entry_receipt),
+            from learnloop.teacher import inventory as IV
+
+            items = IV.at_boundary(vault)
+            DG.screen_and_commit(items, repository, check, exposure=_exposure(items, entry_receipt),
                                  due=due or "", dated_by=entry.get("dated_by"), clock=clock)
         return
 
@@ -266,13 +278,17 @@ def _screen_at_serve(vault: Any, repository: Any, check: Any, entry: Mapping[str
     publishes: the serving build does. Before its date nothing happens. It needs no receipt or boundary: the journal
     alone decides, so a run always finishes."""
 
+    from learnloop.teacher import inventory as IV
     from learnloop.teacher.displays import screen_exposure
 
     due = str(entry.get("due") or "")
     if not due or due[:10] > utc_now_iso(clock)[:10]:
         return
+    # The items are read before the write transaction: parsing every item file must not hold SQLite's writer. The
+    # journal, which decides the verdict with them, is read inside it.
+    items = IV.at_boundary(vault)
     with repository.atomic():
-        exposure, turn = screen_exposure(vault, repository, check.lesson_id)
+        exposure, turn = screen_exposure(items, repository, check.lesson_id)
         DG.screen_at_serve(vault, repository, check, exposure=exposure, turn=turn, due=due,
                            dated_by=entry.get("dated_by"), clock=clock)
 

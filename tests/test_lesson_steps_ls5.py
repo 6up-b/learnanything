@@ -251,13 +251,14 @@ REFRESHING = {
     "service._visual": "after the figure is built, before its guards and its accounting",
     "service._close": "the close's shown items, candidates and receipt",
     "service.write_partial_receipt": "a partial receipt's shown items and candidates",
-    "displays.screen_exposure": "the generated-check screen's items",
 }
 #: Functions that read the view their callers read at a boundary, with those callers.
 VIEWED = {
     "service._record_reveals": {"service._call_teacher", "service._visual", "service._display_account"},
     "guards.lesson_keys": {"service._visual"},
     "service._lesson_shown": {"service._forecast", "service._answer_check"},
+    # The generated-check screen at serve: its job reads the items before its write transaction and hands them in.
+    "displays.screen_exposure": {"followup_run.lesson_delayed._screen_at_serve"},
     # The accounting of a feedback or a served question: each caller hands it the view of its own boundary.
     "service._display_account": {"service._answer_check", "service._answer_probe", "service.view",
                                  "service._view_te2"},
@@ -801,7 +802,12 @@ def test_ls5_7_an_item_written_whole_keeps_its_files_mode(tmp_path):
     paths, _repository = build_teacher_vault(tmp_path / "vault")
     path = _item_path(paths, "pi_det_1")
     os.chmod(path, 0o600)
-    upsert_practice_item(paths.root, {**item("pi_det_1", "capybara ocelot: minus two", lo_id="lo_det")})
+    # A permissive umask, so a replacement created with the default mode would visibly differ from the file's.
+    previous = os.umask(0o022)
+    try:
+        upsert_practice_item(paths.root, {**item("pi_det_1", "capybara ocelot: minus two", lo_id="lo_det")})
+    finally:
+        os.umask(previous)
     assert stat.S_IMODE(path.stat().st_mode) == 0o600
 
 
@@ -850,7 +856,7 @@ class _BoundaryLog:
         self.reads = 0
 
         def owners():
-            return [frame.function for frame in inspect.stack()[2:] if frame.function in _OWNERS]
+            return [frame.function for frame in inspect.stack(0)[2:] if frame.function in _OWNERS]
 
         real_admit, real_refresh = IV.Inventory.admit, IV.Inventory.refresh
 
@@ -866,7 +872,11 @@ class _BoundaryLog:
 
         def reader(name, real):
             def read(vault, *args, **kwargs):
-                self.check(name, vault, set(owners()))
+                # The returned view's redisplay screen (the feed checked for reserved questions) shows committed text
+                # and accounts nothing: it is no boundary of its own and reads the step's latest view.
+                redisplay = name == "reserved_book" and any(frame.function == "view" for frame in inspect.stack(0)[1:])
+                if not redisplay:
+                    self.check(name, vault, set(owners()))
                 return real(vault, *args, **kwargs)
             return read
 
@@ -874,6 +884,10 @@ class _BoundaryLog:
         monkeypatch.setattr(IV.Inventory, "refresh", refresh)
         monkeypatch.setattr(G, "key_sets", reader("key_sets", G.key_sets))
         monkeypatch.setattr(D, "shown_vault_items", reader("shown_vault_items", D.shown_vault_items))
+        from learnloop.teacher import checks as CK
+
+        monkeypatch.setattr(G, "reserved_book", reader("reserved_book", G.reserved_book))
+        monkeypatch.setattr(CK, "cold_reference", reader("cold_reference", CK.cold_reference))
         real_complete, real_grade = TeacherFake.complete, TeacherFake.run_blind_grading_proposal
 
         def complete(fake, request):
@@ -900,8 +914,11 @@ class _BoundaryLog:
         boundary = max((i for i, event in enumerate(self.events)
                         if event[0] == "boundary" and event[1] == id(inventory)), default=None)
         if boundary is None or boundary < last_model or not (self.events[boundary][2] & stack):
+            import inspect
+
+            path = [f"{frame.filename.rsplit('/', 1)[-1]}:{frame.function}" for frame in inspect.stack(0)[2:9]]
             self.violations.append(f"{name} read a view no boundary on its path refreshed after the last answer "
-                                   f"({sorted(stack)})")
+                                   f"({sorted(stack)}; {path})")
 
 
 def test_ls5_6_every_boundary_reads_a_view_refreshed_on_its_own_path_after_the_last_answer(tmp_path, monkeypatch):
@@ -935,4 +952,86 @@ def test_ls5_6_every_boundary_reads_a_view_refreshed_on_its_own_path_after_the_l
     S.partial_receipts_at(delayed.vault(), delayed.repository, boundary=OL.AT_OPEN, origin=OL.DESKTOP,
                           clock=delayed.clock())
     assert log.reads > 10
-    assert not log.violations, log.violations
+    assert not log.violations, "\n".join(sorted(set(log.violations)))
+
+
+def test_ls5_7_standalone_boundary_reads_happen_outside_the_write_transaction(tmp_path, monkeypatch):
+    """A desktop partial receipt and the generated-check screen at serve read every item file before taking SQLite's
+    writer, never while holding it."""
+
+    from tests.teacher_fakes import landed_turn
+    from tests.teacher_te8a_helpers import boundary, jobs_on_its_date, open_lesson, serve_on_its_date
+
+    lesson = open_lesson(tmp_path, monkeypatch, arm="generated")
+    lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
+    inside: list[tuple[str, bool]] = []
+    real_admit = IV.Inventory.admit
+    where = ["receipt"]
+
+    def admit(inventory, **kwargs):
+        inside.append((where[0], lesson.repository.in_atomic()))
+        return real_admit(inventory, **kwargs)
+
+    monkeypatch.setattr(IV.Inventory, "admit", admit)
+    boundary(lesson)
+    lesson.run_jobs()
+    where[0] = "screen"
+    serve_on_its_date(lesson)
+    jobs_on_its_date(lesson, hours=1)
+    assert {name for name, _held in inside} == {"receipt", "screen"}, inside
+    assert not any(held for _name, held in inside), inside
+
+
+def test_ls5_7_the_admission_bound_is_checked_between_retry_entries(tmp_path, monkeypatch):
+    """The bound is checked before each pause and before each re-read: once it passes during a retry sweep, the files
+    after that one are not read again. (The first scan always completes and a single read is never interrupted, so the
+    whole effort can exceed the bound by one scan and one file read.)"""
+
+    paths, _repository = build_teacher_vault(tmp_path / "vault")
+    now = [0.0]
+    reads: dict[str, int] = {}
+    real = IV.Inventory._bytes
+
+    def read(path):
+        if path.name in ("pi_eig_2.yaml", "pi_eig_3.yaml"):
+            reads[path.name] = reads.get(path.name, 0) + 1
+            if path.name == "pi_eig_2.yaml" and reads[path.name] == 2:
+                now[0] = 10.0  # the bound passes during this re-read
+            data = f"id: [{reads[path.name]}".encode()
+            return data, hashlib.sha256(data).digest()
+        return real(path)
+
+    monkeypatch.setattr(IV.Inventory, "_bytes", staticmethod(read))
+    monkeypatch.setattr(IV.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(IV.time, "sleep", lambda _seconds: None)
+    with pytest.raises(IV.InventoryUnsettled):
+        IV.admit(load_vault(paths.root), wait_s=1.0)
+    assert reads == {"pi_eig_2.yaml": 2, "pi_eig_3.yaml": 1}
+
+
+def test_ls5_1_a_reserved_question_published_while_the_grader_waits_suppresses_the_feedback_quoting_it(
+        tmp_path, monkeypatch):
+    from learnloop.vault.writer import upsert_practice_item
+    from tests.teacher_fakes import check_turn
+
+    paths, repository, fake, view = _lesson(tmp_path)
+    lesson_id = view["lesson_id"]
+    fake.turns = [check_turn()]
+    view = _reply(paths, repository, fake, lesson_id)
+    stem = "Describe the walrus parable of the seven spinning lighthouses and its hidden matrix rule"
+    goal_id = rows(repository, "SELECT goal_id FROM exam_pool_items LIMIT 1")[0][0]
+
+    def reserve():
+        upsert_practice_item(paths.root, item("pi_newly_reserved", "walrus lighthouse answer", prompt=stem))
+        repository.insert_exam_pool_items([{"id": "epi_new", "goal_id": goal_id, "practice_item_id": "pi_newly_reserved",
+                                            "reserved_at": "2026-10-30T00:00:00Z"}])
+
+    _grader_writes(monkeypatch, reserve, f"Right. As in: {stem}.")
+    fake.turns = [{"message": "Good."}]
+    S.take_turn(load_vault(paths.root), repository, lesson_id=lesson_id, action="answer_check",
+                payload={"check_ref": view["open_check"]["check_ref"], "answer": "det(A - tI) = 0"},
+                clients=clients(fake))
+    results = [str(row[0]) for row in rows(repository, "SELECT p.payload_json FROM lesson_turns t JOIN lesson_turn_payloads p "
+                                                      "ON p.turn_id = t.id WHERE t.lesson_id = ? AND t.action = "
+                                                      "'check_result'", (lesson_id,))]
+    assert results and "walrus" not in results[-1]

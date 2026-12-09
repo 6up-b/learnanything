@@ -162,20 +162,18 @@ def minted(turns: Sequence[Mapping[str, Any]]) -> dict[str, str]:
 def screen_exposure(vault: Any, repository: Any, lesson_id: str) -> tuple[Any, int]:
     """TE8a: everything the lesson has displayed by now as TE6's screen reads it (``delayed_generated.Exposure``), and
     the lesson's latest turn: what a check committed by a partial receipt is screened against when it is served (in the
-    caller's write transaction, so no turn is appended between the read and the verdict)."""
+    caller's write transaction, so no turn is appended between the read and the verdict). ``vault`` is the caller's
+    item view, read at its own boundary before that transaction began: nothing is read from the item files here."""
 
     from learnloop.db.stores import lessons as store
     from learnloop.teacher import delayed as D
     from learnloop.teacher import delayed_generated as DG
-    from learnloop.teacher import inventory as IV
 
     with repository.connection() as connection:
         lesson = store.lesson(connection, lesson_id) or {}
         turns = store.turns(connection, lesson_id)
     items = minted(turns)
-    # A boundary of its own, wherever it is called from: the lesson's items read from the files now, never a host
-    # snapshot that may lack an item written since or still hold one deleted since.
-    loaded = IV.at_boundary(vault)
+    loaded = vault
     shown = D.shown_vault_items(loaded, displayed_texts(lesson, turns))
     screen = screen_inputs(loaded, lesson, turns, book(turns).passages, list(items.values()), None, shown)
     turn = max((int(entry["seq"]) for entry in turns), default=0)

@@ -131,7 +131,10 @@ class Inventory:
     def admit(self, *, wait_s: float, refuse: bool) -> None:
         """Read every item file; settle those that did not parse within one bound for the whole read (``wait_s`` from
         now). ``refuse``: raise :class:`InventoryUnsettled` when some file is still changing at the bound; otherwise
-        leave it out, as a loader omits a file it cannot read."""
+        leave it out, as a loader omits a file it cannot read.
+
+        The bound is checked before each pause and before each re-read. The first scan always completes and a single
+        read is never interrupted, so the whole effort can exceed the bound by at most one scan and one file read."""
 
         deadline = time.monotonic() + max(0.0, float(wait_s))
         self._order = self._listing()

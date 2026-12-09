@@ -4399,6 +4399,21 @@ def _view_te2(vault: Any, repository: Any, state: LessonState, out: dict[str, An
                         "submitted": _shown_submission(repository, state, str(served["probe_ref"]))}
 
 
+def _partial_owed(repository: Any, lesson_id: str) -> bool:
+    """Whether a partial receipt would record something now (a node landed that none recorded), read without a write
+    transaction; the receipt reads it again under its own."""
+
+    from learnloop.teacher import open_lessons as OL
+
+    with repository.connection() as connection:
+        if not OL.lesson_on(store.lesson(connection, lesson_id)) or OL.last_activity(connection, lesson_id) is None:
+            return False
+        rows = store.checks(connection, lesson_id)
+    state = load_state(repository, lesson_id)
+    recorded = set(state.partial_nodes())
+    return any(str(node["id"]) not in recorded for node in landed_nodes(state, rows))
+
+
 def write_partial_receipt(vault: Any, repository: Any, lesson_id: str, *, boundary: str, origin: str | None,
                           clock: Clock | None = None) -> bool:
     """TE8a (``teacher.open_lessons``): the lesson's partial receipt at a desktop ``boundary``, when a node landed that
@@ -4414,6 +4429,11 @@ def write_partial_receipt(vault: Any, repository: Any, lesson_id: str, *, bounda
     if not OL.may_write(vault, repository, origin):
         return False
     now = utc_now_iso(clock)
+    # The items are read before the write transaction, and only when there is something to write: parsing every item
+    # file must not hold SQLite's writer. What decides the receipt is read again inside the transaction.
+    if not _partial_owed(repository, lesson_id):
+        return False
+    loaded = IV.at_boundary(vault)
     with repository.atomic():
         connection = repository.connection()
         if not OL.lesson_on(store.lesson(connection, lesson_id)):
@@ -4429,9 +4449,6 @@ def write_partial_receipt(vault: Any, repository: Any, lesson_id: str, *, bounda
         new = [node for node in landed if str(node["id"]) not in recorded]
         if not new:
             return False
-        # A boundary, inside a step or not: the receipt's shown items and candidates are read from the files now, never
-        # from a host snapshot that may still hold an item since deleted.
-        loaded = IV.at_boundary(vault)
         shown = D.shown_vault_items(loaded, displayed_texts(state))
         lesson_items_by_lo, forecast_items = _check_items(rows)
         entries, warnings = D.commit_checks(
