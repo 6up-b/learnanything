@@ -1,7 +1,7 @@
 """Pure prequential arms. No vault, repository, connection, or model clients.
 
 The incumbent calls the existing mastery math. Its difficulty is ability-scale
-``b``: the intercept in the field spec's notation is ``a*b``. All arms retain
+``b``: written as an intercept it is ``a*b``. All arms retain
 this convention so the one-LO limit and priming agree with production.
 
 Predictions operate on temporary augmented states: looking at a new item cannot
@@ -48,7 +48,7 @@ _OFFLINE_INERT_MASTERY_KEYS = frozenset({"claim_fixes_enabled"})
 
 def _mastery_hash_view(config: MasteryConfig) -> dict:
     """The mastery config as an offline arm's version hash reads it: with the
-    fields arc C retired (``mastery.irt.discrimination_min/max``), so an arm
+    retired fields (``mastery.irt.discrimination_min/max``), so an arm
     keeps the hash recorded before they went (config/retired.py)."""
 
     return {k: v for k, v in identity_dump(config).items() if k not in _OFFLINE_INERT_MASTERY_KEYS}
@@ -122,7 +122,7 @@ class LoGeneral:
             components.append((f"relation:{f.subject_id}:{f.variant_relation}",
                                means[f.variant_relation], c.offset_variance))
         if "family" in self.extensions and f.family_id:
-            # idea_hier: an independent N(0, sigma_F^2) prior effect per PF-a
+            # idea_hier: an independent N(0, sigma_F^2) prior effect per
             # family. Posterior covariances with the LO and subject are kept.
             components.append((f"family:{f.family_id}", 0.0, c.family_variance))
         return components
@@ -471,7 +471,7 @@ def register_predictor(
     name: str, factory: Callable[..., Predictor], *, sweep: bool = False,
     inputs: Iterable[str] = _EKF_INPUTS, groups: Iterable[str] = (),
 ) -> None:
-    """Phase 3's family arms register here without changing the harness.
+    """Register an arm (the family arms among them) without changing the harness.
 
     ``inputs`` names the frozen replay inputs the factory accepts; ``groups``
     lets a report select a named arm set (for example ``memory``).
@@ -533,7 +533,7 @@ for _extension in _EXTENSIONS:
     )
 register_predictor("lo_general+composite", lambda **kw: LoGeneral(
     name="lo_general+composite", extensions=_EXTENSIONS, **kw))
-# Field §4.3 idea_hier: lo_general plus PF-a family effects, on the same EKF.
+# idea_hier: lo_general plus family effects, on the same EKF.
 register_predictor("idea_hier", lambda **kw: LoGeneral(
     name="idea_hier", extensions=("family",), **kw), groups=("families",))
 for _beta in (0.0, 0.5, 1.0):

@@ -1,6 +1,6 @@
-"""T8 learner success head: pure prequential arms and the pre-registered analysis.
+"""Learner success head: pure prequential arms and the pre-registered analysis.
 
-Offline research only (Slice 2 §11); no live consumer, never active (G11).
+Offline research only; no live consumer, never active (``calibrated_uncertainty`` is False).
 No vault, repository, connection or model client. An arm sees outcome-free
 ``ItemFeatures`` at prediction time, the observation rows the harness hands it
 after every prediction, and a frozen item-side :class:`ContentIndex`: the stem
@@ -11,7 +11,7 @@ Item difficulty enters only from the solver panel (``difficulty_source =
 "solver_panel"``), never from an LLM label (2609.27063: rho = 0.06). The
 internal ability filter is the incumbent's EKF run with ``a = 1, b = 0``.
 
-The constants below are a priori and versioned (field F5); they are recorded,
+The constants below are a priori and versioned; they are recorded,
 with the kill rule, in ``docs/reviews/slice-2-t8.md`` before any run.
 """
 from __future__ import annotations
@@ -41,7 +41,7 @@ LLM_ARMS = ("llm_zero_data", "llm_zero_data:recalibrated")
 
 @dataclass(frozen=True)
 class HeadPriors:
-    """Gaussian prior per feature block, fixed before any replay (F5)."""
+    """Gaussian prior per feature block, fixed before any replay."""
 
     bias_variance: float = 1.0
     ability_mean: float = 1.0
@@ -62,18 +62,16 @@ class HeadPriors:
 PREREGISTRATION: Mapping[str, object] = MappingProxyType({
     "version": "t8-preregistration-v4",
     # v2 (2026-10-12, before any run on owner data): embedding block variance
-    # 1.0 -> 0.25 per dimension, after a synthetic-only check; see the review.
-    # v3 (owner, 2026-10-12, before any run on owner data): no fixed minimum
-    # sample; a three-way interval rule with the smallest worthwhile gain, and
-    # an item-cluster bootstrap. Amended in review before merge (still before
-    # any owner-data run): no item minimum.
-    # v4 (owner, 2026-10-12, before any run on owner data): a cluster-robust t
+    # 1.0 -> 0.25 per dimension, after a synthetic-only check.
+    # v3 (2026-10-12, before any run on owner data): no fixed minimum sample
+    # and no item minimum; a three-way interval rule with the smallest
+    # worthwhile gain, and an item-cluster bootstrap.
+    # v4 (2026-10-12, before any run on owner data): a cluster-robust t
     # interval over items (CR1, df = items - 1) decides, and a real gain below
     # delta is kill. The percentile item bootstrap stays for descriptive
-    # intervals only. See docs/reviews/slice-2-t8.md. Amended in review before
-    # merge (still before any owner-data run): emb_ridge_vs_tag_logistic, the
-    # primary comparison itself whenever e* is tag_logistic, takes the t
-    # interval too, and a real_gain_below_delta kill is provisional.
+    # intervals only, except emb_ridge_vs_tag_logistic: the primary comparison
+    # itself whenever e* is tag_logistic, it takes the t interval too. A
+    # real_gain_below_delta kill is provisional. See docs/reviews/slice-2-t8.md.
     "registered": "2026-10-12",
     "question": "Does a frozen-embedding success predictor add held-out value over explicit arms?",
     "primary_arm": PRIMARY_ARM,
@@ -82,8 +80,8 @@ PREREGISTRATION: Mapping[str, object] = MappingProxyType({
     "gated_arms": list(GATED_ARMS),
     "descriptive_arms": [*LLM_ARMS, "emb_ridge_vs_tag_logistic"],
     "statistic": "per-attempt loss(e*) - loss(arm) on the common attempts",
-    # m (D9) and delta: the smallest gain worth building the success head for,
-    # T8's own weak-signal scale (the v2 synthetic check). Every report records
+    # m and delta: the smallest gain worth building the success head for, on
+    # the head's own weak-signal scale (the v2 synthetic check). Every report records
     # the delta in force, so the owner can monitor whether it needs changing.
     "margin_nats_per_attempt": 0.0,
     "smallest_worthwhile_gain_nats_per_attempt": 0.005,
@@ -217,7 +215,7 @@ class LogisticHead:
     """
 
     granularity = "attempt"
-    calibrated_uncertainty = False  # Research only; G11 keeps it inactive.
+    calibrated_uncertainty = False  # Research only: never an active predictor.
 
     def __init__(self, *, name: str, views: Iterable[str] = (), moderated: bool = False,
                  difficulty: bool = False, content: ContentIndex | None = None,
@@ -487,7 +485,7 @@ def _symmetric_inverse(matrix: np.ndarray) -> np.ndarray:
 
 def success_head_arms(content: ContentIndex, *, config=None, lo_priors=None,
                       include_difficulty: bool = False) -> tuple[LogisticHead, ...]:
-    """Fresh T8 arms. Embedding views are whatever the index carries."""
+    """Fresh success-head arms. Embedding views are whatever the index carries."""
     views = content.views
     arms = [
         LogisticHead(name="tag_logistic", config=config, lo_priors=lo_priors),

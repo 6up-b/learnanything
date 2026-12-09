@@ -1,4 +1,4 @@
-"""PF-a memory arms, registered in the learner-field arm registry.
+"""Family memory arms, registered in the learner-field arm registry.
 
 Twelve point predictors: memory keyed per item, family or LO, with the current
 fitted FSRS weights or the pinned FSRS-6 defaults, each with and without the

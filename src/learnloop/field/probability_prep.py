@@ -9,7 +9,7 @@ owner asks for it (``learnloop eval --section field --probability-arm ...
    the incumbent's numbers from that same past;
 2. renders every variant's ``state`` from one read-only snapshot
    (``probability_states``) and closes it before any request;
-3. admits the whole remaining plan under the Phase 1 spend caps (a dry run
+3. admits the whole remaining plan under the spend caps (a dry run
    stops here), then sends one request per uncached state, reserving each
    physical attempt, recording a receipt labelled with the judge, the
    question-set version and the state hash, and appending every returned
@@ -20,7 +20,7 @@ owner asks for it (``learnloop eval --section field --probability-arm ...
 Each judge has its own budget because billing differs: the Decider is
 metered at its listed input price (output is free); the LLM route is metered
 (an owner-supplied price, one physical request per call) or Codex on the
-owner's subscription (estimated cost only, Slice A plan §5 rule 6).
+owner's subscription (estimated cost only).
 """
 from __future__ import annotations
 
@@ -62,7 +62,7 @@ from learnloop.field.types import AttemptRow, SignalRow
 TASK = "llm_probability"
 QUESTION_NAME = "will_pass"
 QUESTION_TEXT = "Will the learner answer this item correctly on this attempt?"
-#: The Decider's versioned question set (router spec §6.3 style).
+#: The Decider's versioned question set.
 QUESTION_SET_VERSION = "llm_probability_qs_v1"
 #: The LLM judge's structured-output prompt.
 LLM_PROMPT_VERSION = "llm_probability_llm_v1"
@@ -139,7 +139,7 @@ def prediction_points(
     The incumbent's numbers (``mastery_ekf``) are fitted only on the
     observations made strictly before the attempt's start, ``start_of(id)``
     (the renderer's cutoff), never on the harness past: an attempt that
-    completed after this one began must not move them (review F2). An
+    completed after this one began must not move them. An
     unknown start folds nothing, so the numbers are the frozen priors alone.
     """
 
@@ -318,7 +318,7 @@ def committed_judgments(connection: Any) -> dict[tuple[str, ...], dict[str, Any]
     stopped before the cache file was renamed into place. The ledger row
     carries the whole identity (judge, question-set version, route settings
     hash, request digest, state hash, state version), so resuming recovers
-    the checkpoint from it instead of paying again (review F4). The earliest
+    the checkpoint from it instead of paying again. The earliest
     valid verdict wins; invalid ones (no score) are never recovered.
     """
 

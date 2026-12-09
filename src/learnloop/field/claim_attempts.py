@@ -1,4 +1,4 @@
-"""Later work on a claim's skill, as the learner field derives it at read (evidence packets §4.2, step EP1).
+"""Later work on a claim's skill, as the learner field derives it at read.
 
 A claim card's ``since`` lists every later attempt that shares a target facet with the hypothesis (or its learning
 object where it names none). Which facets an attempt measured, and its surface group, are the field's derivation
@@ -6,8 +6,8 @@ object where it names none). Which facets an attempt measured, and its surface g
 cache (``facet_outcome_observations``), so an attempt made after the last rebuild is there. The diagnosis package
 may not import the field, so a card's reader passes :func:`skill_attempt_source` in.
 
-The derivation reads the whole attempt table under the field's own rules; its cost on the Next path is measured in
-``docs/reviews/ep1-claims.md`` before any rendering asks for it.
+The derivation reads the whole attempt table under the field's own rules; its measured cost on the Next path is
+recorded in ``docs/reviews/ep1-claims.md``.
 """
 
 from __future__ import annotations

@@ -1,10 +1,10 @@
 """Store-free, attempt-paired prequential evaluation. Never activates an arm.
 
 This is the single offline harness behind ``learnloop eval``: the learner-field
-reports 1-2 and the PF-a families report are arm selections over the same
+reports 1-2 and the families report are arm selections over the same
 replay loop. The only prediction input is immutable ItemFeatures. All
 predictions for an attempt (including its facets) finish before any arm
-receives its observation. Ability arms score positive-mass attempts; PF-a
+receives its observation. Ability arms score positive-mass attempts; family
 memory arms score graded cold retrievals (``AttemptRow.memory_scored``), so
 their sample counts can differ and each arm abstains on the other's rows.
 Reports contain aggregates, not rows, prompts, answers, or readable topic names.
@@ -32,8 +32,8 @@ from learnloop.numeric import brier_decomposition, student_t_quantile
 
 HARNESS_VERSION = "field-prequential-v2"
 
-#: Serving-origin split labels. ``daily_plan``: served by daily-loop DL1's
-#: finite plan, read from its item_served receipts (owner decision 2026-10-12).
+#: Serving-origin split labels. ``daily_plan``: served by the daily plan's
+#: finite blocks, read from its item_served receipts.
 SERVING_ORIGIN_LABELS = frozenset(
     {"learner_pick", "system_probe", "forced_followup", "requested", "daily_plan", "unknown"}
 )
@@ -80,7 +80,7 @@ class ReplayArrays:
 
 
 def family_arms() -> tuple[str, ...]:
-    """The PF-a report's arm set: incumbent, lo_general, idea_hier and memory arms."""
+    """The families report's arm set: incumbent, lo_general, idea_hier and memory arms."""
     return registered_predictors(group="families")
 
 
@@ -91,7 +91,8 @@ def _hash(value: object) -> str:
 
 def _snapshot_row(row) -> dict:
     """A row as the data snapshot hashes it. A row without answer signals
-    hashes exactly as before they existed (the field is left out when None)."""
+    hashes as if the field did not exist (it is left out when None), so snapshot
+    hashes recorded without it still match."""
     values = asdict(row)
     if values.get("answer_signals", 0) is None:
         values.pop("answer_signals")
@@ -519,7 +520,7 @@ def evaluate(
                     raise ValueError("Arms must predict finite probabilities in (0, 1)")
                 p = sum(f.facet_share * p for f, p in zip(facets, ps, strict=True))
             elif getattr(arm, "uses_answer_signals", False):
-                # Offline answer-signal arms (owner 2026-10-13) read the
+                # Offline answer-signal arms read the
                 # attempt's own pre-outcome signals and abstain without them.
                 if not arm.covers_answer(row.answer_signals):
                     values[arm.name] = float("nan")
@@ -613,7 +614,7 @@ def evaluate(
             },
         }
         if getattr(arm, "uses_answer_signals", False):
-            # Offline only (owner 2026-10-13): never serving, mastery,
+            # Offline only: never serving, mastery,
             # certification or FSRS; the report names the signal's source.
             report1[name]["answer_signal"] = {
                 "signal": arm.signal, "source": arm.signal_source,

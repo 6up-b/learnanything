@@ -1,11 +1,10 @@
 """Offline answer-signal arms for the learner field's predictor duel.
 
-Owner decision 2026-10-13 ("I agree with an offline predictor arm for
-confidence"): the learner's own pre-answer signals are scored as arms in the
-prequential replay (``learnloop eval --section field``) and nowhere else. They
-never feed serving, mastery, certification or FSRS, so there is no successor:
-``calibrated_uncertainty`` is False (G11 keeps them out of
-``field.active_predictor``) and no serving module imports this one.
+The learner's own pre-answer signals are scored as arms in the prequential
+replay (``learnloop eval --section field``) and nowhere else. They never feed
+serving, mastery, certification or FSRS, so no algorithm version gates them:
+``calibrated_uncertainty`` is False (``validate_active_predictor`` keeps them
+out of ``field.active_predictor``) and no serving module imports this one.
 
 Arms (each predicts from :class:`~learnloop.field.types.AnswerSignals`, which
 only arms with ``uses_answer_signals`` receive, and abstains where its signal
@@ -24,10 +23,10 @@ is absent, so paired comparisons use the common attempts):
 * ``<base>+answer_confidence`` and ``<base>+answer_hedging`` - (b) an existing
   arm plus the signal: one parameter, ``logit p = logit(p_base) + b * x`` with
   b ~ N(0, 1), so it starts exactly at the base arm and any gain over the base
-  is the signal's (the ITS sweep's P4: the ``+recal`` arms' one-parameter
-  method, here on the signal rather than the intercept). The base arm observes every row
+  is the signal's (the ``+recal`` arms' one-parameter method, here on the
+  signal rather than the intercept). The base arm observes every row
   the harness hands it, as it would alone. Registered for the incumbent
-  (``mastery_ekf``) and the best exploratory arm on the owner's vault so far
+  (``mastery_ekf``) and the best exploratory arm measured on the owner's vault
   (``lo_general+composite``, docs/reviews/slice-a-integration-2-3.md); any
   attempt-level registered arm can be stacked with :func:`stacked_arm`.
   Each stack has a ``:control`` twin on the same attempts whose covariate is a
@@ -62,7 +61,7 @@ ARM_NAMES = {CONFIDENCE: "answer_confidence", HEDGING: "answer_hedging"}
 #: Bases the default registry stacks each signal on: the incumbent and the best
 #: exploratory arm so far. ``stacked_arm`` stacks any attempt-level arm.
 DEFAULT_STACK_BASES = ("mastery_ekf", "lo_general+composite")
-#: v2 (review F5): Newton directions damped by backtracking on the log
+#: v2: Newton directions damped by backtracking on the log
 #: posterior, with an explicit convergence check.
 FIT = "logistic-map-damped-newton-v2"
 CLIP = (1e-4, 1 - 1e-4)
@@ -137,7 +136,7 @@ def fit_logistic(
 
     The log posterior is strictly concave (the priors add curvature), but a
     full Newton step can still overshoot: from a saturated offset it jumps
-    into a flat region and back again (review F5). So each Newton direction
+    into a flat region and back again. So each Newton direction
     is damped by backtracking on the log posterior itself (Armijo), which
     converges from the prior mean, and convergence is checked explicitly: a
     fit that has not converged raises instead of returning a wrong optimum.

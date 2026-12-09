@@ -1,7 +1,7 @@
 """Read-only interaction derivation. No model, evidence, or repository writes.
 
 ``interaction-signals-v1`` chooses a conservative 0.3 mass per subject/LO/UTC
-day (D12 does not specify a number). ``interaction-signals-v2`` adds the
+day (a chosen cap, not a measured one). ``interaction-signals-v2`` adds the
 learner-text gap targets (available from when the gap was read, one per
 attempt; read behind the sooner check's switch, :func:`learner_gap_targets`). Missing
 timing is NOT evidence of help
@@ -15,12 +15,12 @@ the item's LO. It is already graded as an attempt, so it carries no outcome
 and no mass (no double counting); it only blocks fast-track, like a confused
 question.
 
-RW2d (successor ``WORKBENCH_FIELD_SIGNALS_ALGORITHM_VERSION``, behind
-``workbench.field_signals_enabled``): a mid-work workbench stuck step with
+From ``WORKBENCH_FIELD_SIGNALS_ALGORITHM_VERSION``, behind
+``workbench.field_signals_enabled``, a mid-work workbench stuck step with
 text and help asked for before the first step are two more zero-mass rows
 (:mod:`learnloop.field.workbench_signals`), appended after this derivation so
-every row it produces is unchanged. Below the tag or switched off they are
-not read.
+every row it produces is the same with or without them. Below the tag or
+switched off they are not read.
 """
 from __future__ import annotations
 
@@ -40,9 +40,8 @@ from learnloop.field.types import AttemptRow, SignalRow
 from learnloop.field.workbench_signals import is_workbench_signal, load_workbench_signals
 from learnloop.hint_window import ITEM_WINDOW_QUESTION_CONTEXTS, following_attempt, workbench_bound
 
-#: v2: learner-text gap targets (implementation_handoffs §4) join the
-#: derivation, each available from the gap's own read time (Codex review F6)
-#: and at most one per attempt (F14).
+#: v2: learner-text gap targets join the derivation, each available from the
+#: gap's own read time and at most one per attempt.
 SIGNAL_VERSION = "interaction-signals-v2"
 DAILY_SIGNAL_MASS_CAP = 0.3
 #: A named prerequisite gap's weak observation: the same mass a typed
@@ -59,7 +58,7 @@ ATTEMPT_PROGRESS_NO_WORK = "no_draft"
 #: A stuck answer the grader read as describing confusion (mvp-0.13).
 STUCK_CONFUSION_SIGNAL = "stuck_confusion"
 #: A workbench-bound Reader question's attribution to the attempt its item
-#: window gives it (RW1c fix round 5, R3): report strata only, never mass.
+#: window gives it: report strata only, never mass.
 BOUND_QUESTION_SIGNAL = "bound_question"
 logger = logging.getLogger(__name__)
 
@@ -92,8 +91,8 @@ def normalize_question(event: Mapping[str, Any], *, reader: bool = False) -> dic
     if not (row.get("lo_ids") or row.get("lo_ids_json") or row.get("lo_id")):
         row["lo_ids"] = _list(source.get("candidate_learning_object_ids"))
     # Question-time facet -> LO mapping, persisted with the tutor's answer
-    # (review F4) and grounded in the question's own item, note or declared
-    # prerequisites (review F11). Immutable once logged; never today's facet
+    # and grounded in the question's own item, note or declared
+    # prerequisites. Immutable once logged; never the current facet
     # membership. Each mapped target carries its subject as of the question.
     mapping = source.get("facet_learning_object_ids")
     row["_question_time_facet_los"] = (
@@ -164,8 +163,8 @@ def derive_interaction_signals(
 ) -> tuple[SignalRow, ...]:
     """Derive immutable rows using logged data and already-paid classifications.
 
-    ``learner_gaps`` are learner-text gap rows with a prerequisite target
-    (implementation_handoffs §4): the target the tutor named and a judge
+    ``learner_gaps`` are learner-text gap rows with a prerequisite target:
+    the target the tutor named and a judge
     matched, persisted with its subject when the gap was read. A tutor
     question's gap target replaces its grounded facet mapping (a weak
     ``prerequisite`` observation on that LO), observed no earlier than the
@@ -209,7 +208,7 @@ def derive_interaction_signals(
             question_gaps[str(gap["source_id"])] = gap
             continue
         if gap.get("attempt_id"):
-            # One answer, one observation (field §3.1: no double counting).
+            # One answer, one observation: no double counting.
             if str(gap["attempt_id"]) in answer_gaps:
                 continue
             answer_gaps.add(str(gap["attempt_id"]))
@@ -228,14 +227,14 @@ def derive_interaction_signals(
         qtype = event.get("question_type")
         no_work_yet = _logged_no_work_yet(event)
         # The question-time assistance row reads logged facts only: the logged
-        # type, never a gap read later (re-review F2) nor a paid classification.
+        # type, never a gap read later nor a paid classification.
         logged_before = no_work_yet and (
             bool(event.get("hint_equivalent")) or qtype in {"prerequisite", "mechanism", "clarification", "strategy"}
         )
         gap = question_gaps.get(str(event_id)) if kind == "question_event" else None
         if gap is not None:
             # The tutor named the gap and a judge matched it: the question's
-            # target, with its subject as of the question (F4 contract).
+            # target, with its subject as of the question.
             event = {**event, "lo_ids": [str(gap["target_id"])],
                      "_question_time_lo_subjects": {
                          **event["_question_time_lo_subjects"],
@@ -243,7 +242,7 @@ def derive_interaction_signals(
                      }}
             qtype = "prerequisite"
             # Read (and possibly judged) after the question: available from
-            # then, never back-dated (F6).
+            # then, never back-dated.
             observed = max((observed, str(gap["created_at"])), key=instant)
         facets = _list(event.get("facets_json", event.get("facets")))
         los = _list(event.get("lo_ids_json", event.get("lo_ids")))
@@ -316,12 +315,12 @@ def derive_interaction_signals(
             ))
         window = by_attempt.get(event.get("_window_attempt_id"))
         if window is not None:
-            # RW1c fix round 5 (R3): a bound Reader question precedes the
+            # A bound Reader question precedes the
             # attempt its item window gives it (``_link_practice_questions``),
             # whatever the cold practice row's flag. Attribution only: no
             # outcome, no mass, no attempt link (so coldness and assistance
-            # are unchanged) and a type that blocks nothing. Always emitted
-            # (fix round 6, R2): the question's own row on the same LO may
+            # are unchanged) and a type that blocks nothing. Always emitted:
+            # the question's own row on the same LO may
             # carry another subject (none was recorded with the question), so
             # it does not attribute; this row carries the attempt's.
             signals.append(SignalRow(
@@ -381,7 +380,7 @@ def derive_interaction_signals(
 
 
 def _logged_no_work_yet(event: Mapping[str, Any]) -> bool:
-    """A practice question logged as asked before any work (spec §3.1).
+    """A practice question logged as asked before any work.
 
     Only explicit logging counts: an exact zero ``seconds_into_attempt`` or the
     practice screen's ``no_draft`` marker. Missing or late timing does not."""
@@ -392,7 +391,7 @@ def _logged_no_work_yet(event: Mapping[str, Any]) -> bool:
 
 
 def _target_subject(event: Mapping[str, Any], lo: str, attempt: AttemptRow | None) -> str:
-    """A mapped target keeps its own subject, not the asking item's (review F11).
+    """A mapped target keeps its own subject, not the asking item's.
 
     The linked attempt's own LO keeps the attempt's subject, so its rows meet the
     attempt rows. Another target uses the subject recorded with the question's
@@ -413,18 +412,18 @@ def load_interaction_signals(
     connection: Any, vault: Any, attempts: Iterable[AttemptRow],
     *, diagnostics: dict[str, Any] | None = None, include_workbench: bool = True,
 ) -> tuple[SignalRow, ...]:
-    """Read logged mappings and paid outputs, never today's authored model.
+    """Read logged mappings and paid outputs, never the current authored model.
 
     Current facets, aliases, subjects and source provenance are mutable, even
     when an object's updated_at predates an event. Without an immutable mapping
     snapshot they cannot resolve historical questions. Unmapped questions are
     counted in the derivation log, not guessed from present-day content.
 
-    At the RW2d successor with its switch on, the workbench's rows
+    At the workbench signals' tag with their switch on, the workbench's rows
     (:func:`learnloop.field.workbench_signals.load_workbench_signals`) are
     merged in after the derivation, which never sees them, so every row it
-    produces is the predecessor's; the predecessor's output is exactly the
-    result without :func:`is_workbench_signal` rows. ``include_workbench``
+    produces is the same with them on or off, and the output with them off is
+    exactly the result without :func:`is_workbench_signal` rows. ``include_workbench``
     false leaves them out (a rebuild never reads the workbench tables; the
     rows it reads, ``enrich_attempts``'s, do not depend on them).
     """
@@ -466,18 +465,18 @@ def load_interaction_signals(
 
 
 def learner_gap_targets(connection: Any, vault: Any) -> list[dict[str, Any]]:
-    """Prerequisite gap targets the pipeline persisted (the learner-text gap successor, mvp-0.16).
+    """Prerequisite gap targets the pipeline persisted (``LEARNER_TEXT_GAP_ALGORITHM_VERSION``, mvp-0.16).
 
     A target is a weak ``prerequisite`` observation on its LO, and placement's
     fast-track rule reads these signals (``placement.signals``), so it changes
-    what is served: it belongs to the learner-text gap successor. It is read
+    what is served: it belongs to that algorithm version. It is read
     only with the pipeline (``learner_text_gaps.enabled``) and the
-    successor's kill switch (``learner_text_gaps.sooner_check_enabled``) on.
-    Switched off, or for a vault with no config to read, the F11 grounded rule
-    applies exactly as at mvp-0.15. Undone creations are left out, and so are gaps
-    read from a source whose gaps stay content only
-    (``NON_SERVING_SOURCE_KINDS``: a missed active-reading answer, RW1b review
-    F1), which has no successor to change serving.
+    version's kill switch (``learner_text_gaps.sooner_check_enabled``) on.
+    Switched off, or for a vault with no config to read, the grounded rule
+    (the question-time facet mapping) applies, as at mvp-0.15. Undone creations
+    are left out, and so are gaps read from a source whose gaps stay content only
+    (``NON_SERVING_SOURCE_KINDS``: a missed active-reading answer), which no
+    algorithm version lets change serving.
     """
 
     from learnloop.diagnosis.text_gaps.contract import NON_SERVING_SOURCE_KINDS
@@ -507,7 +506,7 @@ def learner_gap_targets(connection: Any, vault: Any) -> list[dict[str, Any]]:
 
 
 def _link_practice_questions(connection: Any, questions: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Link a practice-screen question to the attempt it preceded (review F5).
+    """Link a practice-screen question to the attempt it preceded.
 
     The practice screen asks before the attempt exists, so its row carries the
     item and session but no ``attempt_id``. Submission counts such a question
@@ -518,10 +517,10 @@ def _link_practice_questions(connection: Any, questions: list[dict[str, Any]]) -
     (``hint_window.following_attempt``, the count's own session rule).
     Explicit links and other contexts are left as logged.
 
-    A Reader question a workbench session bound to the item (RW1c; a context
+    A Reader question a workbench session bound to the item (a context
     in ``hint_window.ITEM_WINDOW_QUESTION_CONTEXTS``) is found the same way,
     in the item's window whatever its session, but recorded apart, as
-    ``_window_attempt_id`` (fix round 5, R3): it attributes the question to
+    ``_window_attempt_id``: it attributes the question to
     that attempt for the report's question strata only. Its ``attempt_id``
     stays as logged, so it changes neither the attempt's coldness nor its
     assistance (the hint is counted by the submit, ``hints_used``).
@@ -550,7 +549,7 @@ def _link_practice_questions(connection: Any, questions: list[dict[str, Any]]) -
                 instant(question["created_at"]), context=question.get("context"),
                 question_session_id=question.get("session_id"),
                 attempts=by_item.get(question["practice_item_id"], ()),
-                # Codex re-review F13: a workbench-bound practice question
+                # A workbench-bound practice question
                 # is the item window's, as the submit counts it.
                 bound=workbench_bound(question.get("source_context_json", question.get("source_context"))),
             )
@@ -591,8 +590,8 @@ def enrich_attempts(attempts: Iterable[AttemptRow], signals: Iterable[SignalRow]
             retrieval_cold=attempt.retrieval_cold and not leaked,
             help_before_work=attempt.help_before_work or any(s.help_before_work for s in linked),
             # A stuck answer is an attempt, not a question: it never marks a
-            # later attempt as preceded by one (report strata stay as before).
-            # Nor does RW2d's workbench row (a step or a help request, linked
+            # later attempt as preceded by one (the report's question strata
+            # count questions only). Nor does a workbench signal row (a step or a help request, linked
             # to no attempt): it routes, it never changes an attempt's row.
             preceded_by_question=attempt.preceded_by_question or any(
                 not s.signal_id.startswith(("hint:", "stuck:")) and not is_workbench_signal(s) for s in prior
@@ -602,7 +601,7 @@ def enrich_attempts(attempts: Iterable[AttemptRow], signals: Iterable[SignalRow]
 
 
 # Help or confusion on an LO: it is taught first and never fast-tracked on early
-# answers alone (spec §3.1). Curiosity (`other`, `verification`) never blocks.
+# answers alone. Curiosity (`other`, `verification`) never blocks.
 # A stuck answer that says what is confusing (mvp-0.13) is confusion too.
 FAST_TRACK_BLOCKING_TYPES = frozenset({
     "prerequisite", "mechanism", "clarification", "strategy", "reader_confusion", "hint",
@@ -622,7 +621,7 @@ def confusion_blocks_fast_track(
     signals: Iterable[SignalRow], *, lo_id: str, as_of: str,
     subject_id: str = "default", self_report_known: bool = False,
 ) -> bool:
-    """Pure report-2 eligibility only; does not implement or mutate F2 routing."""
+    """Pure report-2 eligibility only; live fast-track routing is placement's (``placement.rules``)."""
     if self_report_known:
         return False
     return any(

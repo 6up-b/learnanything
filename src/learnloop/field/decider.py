@@ -1,4 +1,4 @@
-"""The Decider's answer to ``learnloop field classify-questions`` (Tier 1, mvp-0.22).
+"""The Decider's answer to ``learnloop field classify-questions`` (from mvp-0.22).
 
 The LLM classifier fills a learner question's missing metadata in one
 structured call: its question type and the catalog LOs and facets it maps to.
