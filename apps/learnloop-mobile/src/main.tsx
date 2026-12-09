@@ -4,6 +4,10 @@ import { App } from "./App";
 import { applyTheme, readThemeChoice } from "./shell/theme";
 import { pickUpFragmentToken } from "./store/credential";
 import { dbBlocked, subscribeDbBlocked } from "./store/db";
+// The desktop's faces, bundled: a phone has neither, and nothing is fetched from a font host.
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/literata";
+import "@fontsource-variable/literata/wght-italic.css";
 import "./styles.css";
 
 async function start(): Promise<void> {

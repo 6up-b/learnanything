@@ -64,3 +64,22 @@ decision after it, by the owner.
 
 - **Look into:** entry 2's measurement split by item difficulty and cueing. Easy or cued items certifying cells that
   later fail is the case AD4 exists for.
+
+## 7. The AD comparison flags' power under the fixed ρ-grid mixture (owner, 2026-12-08: "I prefer two sided A")
+
+- **Decided:** the five comparison flags (sharing, coupling, reading, verdicts, lessons) read a two-sided fixed ρ-grid
+  normal-mixture confidence sequence at α = 0.05 (amendment A19 of `adaptive-difficulty-ad23.md`), valid for the
+  running average of the conditional log-loss differences. G-AD3-9's power condition is recorded as a failing
+  pre-registration: 0.75 of seeds fire at 300 first attempts against the required 0.80 (0.805 at 325 on the gate's own
+  seeds; 0.80 is reached at about 318 attempts read once, at about 283 if read at every step, on 4,000 independent
+  runs).
+- **Risk:** a component that predicts first attempts worse is flagged later than the registration intended, so its
+  switch-off is recommended later.
+- **Measure:** in each vault's AD report, how many first attempts each comparison has before its flag first leaves
+  "can't tell yet", and how often a flag that fires later turns back. Records: the reports' flag details (`n`,
+  `lower`, `upper`) over time, or a replay of the prequential records at past cut-offs.
+- **Also open:** whether a one-sided version is wanted (the flags act only on "worse"; one-sided at α = 0.05 would
+  narrow the harmful side). It would change the honest lines' "helping" reading and the multiplicity across the five
+  flags, so it is the owner's call, not a tuning step.
+- **Would change it:** flags in real vaults rarely reaching a verdict within the attempts a learner makes on a
+  subject, or the owner wanting earlier warnings at the cost of the "helping" side.

@@ -1,19 +1,39 @@
-// Mobile v2 §4.6 and §4.7: two themes on the existing CSS variables, both WCAG AA for text, and a
-// choice that follows the system unless the learner picks one. Read from styles.css itself
-// (vitest turns CSS imports into empty modules), so the test checks the colours that ship.
+// Two themes on the desktop's CSS variables, both WCAG AA for text, and a choice that follows the system unless
+// the learner picks one. Read from styles.css itself (vitest turns CSS imports into empty modules), so the test
+// checks the colours that ship. The base colours are read from the desktop's own stylesheets as well, so the phone
+// keeps the desktop's look when the desktop's palette moves.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { applyTheme, readThemeChoice, saveThemeChoice } from "./theme";
 
-const CSS = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "styles.css"), "utf8");
+const HERE = dirname(fileURLToPath(import.meta.url));
+const CSS = readFileSync(join(HERE, "..", "styles.css"), "utf8");
+const DESKTOP_STYLES = join(HERE, "..", "..", "..", "learnloop-tauri", "src", "styles");
+
+function tokensIn(text: string): Record<string, string> {
+  return Object.fromEntries([...text.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6})\s*;/gi)].map((one) => [one[1], one[2].toLowerCase()]));
+}
 
 function block(name: string): Record<string, string> {
   const match = CSS.match(new RegExp(`/\\* theme:${name} \\*/([\\s\\S]*?)/\\* end \\*/`));
   if (!match) throw new Error(`styles.css has no theme:${name} block`);
-  return Object.fromEntries([...match[1].matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6})\s*;/gi)].map((one) => [one[1], one[2].toLowerCase()]));
+  return tokensIn(match[1]);
 }
+
+/** The first rule block in a desktop stylesheet that starts with `selector`. */
+function desktopRule(file: string, selector: string): Record<string, string> {
+  const text = readFileSync(join(DESKTOP_STYLES, file), "utf8");
+  const start = text.indexOf(selector);
+  if (start < 0) throw new Error(`${file} has no ${selector}`);
+  const open = text.indexOf("{", start);
+  return tokensIn(text.slice(open, text.indexOf("}", open)));
+}
+
+/** The colours both apps paint with; the phone adds only its own chrome tints. */
+const SHARED = ["bg", "elev", "input", "border", "border-strong", "text", "dim", "faint", "amber", "wash-amber", "red", "wash-red", "green", "cyan", "purple-text"];
+const pick = (tokens: Record<string, string>) => Object.fromEntries(SHARED.map((name) => [name, tokens[name]]));
 
 function luminance(hex: string): number {
   const channel = (offset: number) => {
@@ -30,8 +50,9 @@ function contrast(a: string, b: string): number {
 
 /** Every pair of text colour on the surface it is drawn on. */
 const TEXT_PAIRS: ReadonlyArray<[string, string]> = [
-  ["text", "bg"], ["text", "panel"], ["dim", "bg"], ["dim", "panel"], ["accent", "bg"], ["accent", "panel"],
-  ["on-accent", "accent"], ["bad", "bg"], ["bad", "panel"]
+  ["text", "bg"], ["text", "elev"], ["text", "input"], ["text", "titlebar-bg"], ["dim", "bg"], ["dim", "elev"], ["dim", "titlebar-bg"],
+  ["amber", "bg"], ["amber", "elev"], ["amber", "wash-amber"], ["amber", "titlebar-bg"], ["red", "bg"], ["red", "elev"], ["red", "wash-red"],
+  ["purple-text", "bg"], ["purple-text", "elev"]
 ];
 
 describe.each(["dark", "light"])("the %s theme", (name) => {
@@ -44,8 +65,18 @@ describe.each(["dark", "light"])("the %s theme", (name) => {
   });
 });
 
-it("dark is today's palette (§4.6)", () => {
-  expect(block("dark")).toMatchObject({ bg: "#14161a", panel: "#1c1f25", text: "#e8e6e1", accent: "#e0a458" });
+it("dark is the desktop's default palette", () => {
+  expect(pick(block("dark"))).toEqual(pick(desktopRule("app.css", ":root {")));
+});
+
+it("light is the paper the desktop's Reader windows use", () => {
+  expect(pick(block("light"))).toEqual(pick(desktopRule("desk.css", '.desk-pane[data-window-kind="source"] > .desk-pane-body')));
+});
+
+it("the book's paper is the desktop Reader's, in both themes", () => {
+  const root = tokensIn(CSS.slice(CSS.indexOf("--paper:"), CSS.indexOf("--motion:")));
+  const desk = desktopRule("desk.css", ".desk-shell {");
+  expect({ paper: root.paper, ink: root["paper-ink"] }).toEqual({ paper: desk["desk-paper"], ink: desk["desk-ink"] });
 });
 
 it("the light theme the system picks is the one the learner picks", () => {

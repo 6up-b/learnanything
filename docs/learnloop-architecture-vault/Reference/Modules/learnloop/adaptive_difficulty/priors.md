@@ -255,6 +255,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_trivial_success_barely_moves_ability`
 - [tests/test_ad3_dose_arm.py](../../../../../../tests/test_ad3_dose_arm.py) — direct import
   - `test_cant_tell_exactly_when_the_interval_is_wide_or_minutes_unknown`
+  - `test_no_line_is_labelled_tested_by_randomized_offers`
   - `test_recommendations_never_act`
 - [tests/test_ad3_reading.py](../../../../../../tests/test_ad3_reading.py) — direct import
   - `test_each_kind_raises_the_next_draw_by_its_next_increment`

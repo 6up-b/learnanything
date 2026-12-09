@@ -2356,6 +2356,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_c4_a_facilitating_component_requires_no_capability`
 - [tests/test_modelling_findings_history_report.py](../../../../../../tests/test_modelling_findings_history_report.py) — direct import
   - `test_mp30_the_forecast_audit_sweep_reads_the_reports_points`
+- [tests/test_modelling_findings_monitoring.py](../../../../../../tests/test_modelling_findings_monitoring.py) — direct import
+  - `test_08_a_held_grade_in_a_seeded_vault_cuts_the_prefix`
 - [tests/test_modelling_findings_review_log.py](../../../../../../tests/test_modelling_findings_review_log.py) — direct import
 - [tests/test_mvp017_route_check_replay.py](../../../../../../tests/test_mvp017_route_check_replay.py) — direct import
   - `test_an_mvp017_history_at_the_floor_replays_its_grades_and_then_changes_nothing`

@@ -28,7 +28,7 @@ are not measurements of any vault.
 | 5 | `evaluate_selection` does not check series lengths | DOC | none | no | fixed on branch (landing 1) |
 | 6 | Generated delayed check's reveal gate is a lexical stand-in | BY DESIGN (recorded) | none (see 16) | no | recorded; see 16 |
 | 7 | `Bank.virtual` overwrites duplicate regressors `_regressed` sums | DEFECT | `test_modelling_findings_ad_model.py::test_07_...` | owner question 2 | open (owner question 2) |
-| 8 | `confidence_sequence` tunes ρ from the data | DEFECT | `test_modelling_findings_monitoring.py::test_08_...` | no (pre-registration amendment) | open (owner question 6) |
+| 8 | `confidence_sequence` tunes ρ from the data | DEFECT | `test_modelling_findings_monitoring.py::test_08_...` | no (pre-registration amendment) | fixed on branch (monitoring landing: the fixed ρ-grid mixture, amendment A19) |
 | 9 | Coupling asymmetric after per-LO top-3 truncation | DEFECT | `test_modelling_findings_ad_model.py::test_09_...` | owner question 2 | open (owner question 2) |
 | 10 | Runaway guard documented as forcing a stop, only logs | DEFECT (copy) + DOC | `test_modelling_findings_router.py::test_10_...` | no | fixed on branch (landing 1) |
 | 11 | Stop acceptance counted two ways | DEFECT | `test_modelling_findings_router.py::test_11_...` | yes | open (decision successor) |
@@ -632,7 +632,7 @@ placeholder, a design question rather than a defect, and is left to the owner as
 
 | # | Where | Class | Fail-first test | Tag needed | Status |
 |---|---|---|---|---|---|
-| D1 (MP-23) | `adaptive_difficulty/dose_report.offer_effect` | DEFECT | `test_modelling_findings_monitoring.py::test_d1_the_randomized_offer_sequence_covers_a_zero_effect_under_continuous_monitoring` | no (pre-registration amendment, with 8) | open (monitoring landing: predictable range in a betting sequence) |
+| D1 (MP-23) | `adaptive_difficulty/dose_report.offer_effect` | DEFECT | `test_ad3_dose_arm.py::test_no_line_is_labelled_tested_by_randomized_offers` | no (pre-registration amendment, with 8) | closed on branch (monitoring landing: the "tested" label retired, amendment A19) |
 | D2 (MP-24) | `router_objective/weight.posterior` (spec §8.7) | DEFECT in the spec (the code follows it) | `test_modelling_findings_router.py::test_d2_with_no_effect_two_bins_rarely_push_w_to_a_bound` | yes (+ spec amendment) | open (decision successor: CR1 floored by the i.i.d. variance, spec amendment) |
 | D3 (MP-25) | `scheduling/review_log.review_log_from_attempts` | DEFECT | `test_modelling_findings_review_log.py::test_d3_the_review_log_applies_no_review_where_the_live_schedule_applied_none` | yes | open |
 | D4 (MP-26) | `scheduling/intent/recall_targets.anchors_from_attempts` | DEFECT | `test_modelling_findings_review_log.py::test_d4_a_variant_request_is_not_the_items_anchor` | yes | open |
@@ -663,6 +663,8 @@ on `none`), and with Hoeffding ranges the sequence cannot exclude 0 at n = 200 e
 1.207). The fix is the predictable range in a pre-registered two-sided betting sequence, measured valid (0.7–2.7% null
 rejections) and with power (60% at a 0.3 effect and n = 1,000, against 0% for Hoeffding), increments ordered by when
 their outcome became known. The live "helps when" lines read the same sequence, so D1 reaches them too.)*
+*(Superseded 2026-12-08: the betting sequence was built (A18), reviewed and withdrawn, and the owner chose to retire the
+"tested by randomized offers" label instead; amendment A19 and "Landing 3 (monitoring)".)*
 
 ### D2: the router weight's posterior with two 28-day bins
 
@@ -801,7 +803,7 @@ open.
 | C4 (MP-32) | `goals/goal_certification.required_capabilities_for_facet` ignores modality | DEFECT (display) | `test_modelling_findings_exam_readiness.py::test_c4_a_facilitating_component_requires_no_capability` | rides with 14 | decision successor |
 | C5 (MP-33) | `adaptive_difficulty/state.View.projection` gives two new coupled facets on one item no mutual covariance | DEFECT (coupling on only) | none (needs a coupled multi-facet item) | as 7 and 9 | AD coupling |
 | C6 (MP-34) | `attempts/grade_resolution.append_adjudication` stores the blended certainty as `certainty_discount` | DEFECT (column only) | `test_modelling_findings_evidence.py::test_c6_an_adjudications_certainty_discount_is_its_posteriors_certainty` | no | untagged follow-up (fixed on branch, landing 2) |
-| C7 (MP-35) | `adaptive_difficulty/dose_report.label` reads a flat curve as positive | DEFECT (simulation gate only) | `test_modelling_findings_monitoring.py::test_c7_a_flat_curve_never_agrees_in_sign` | no | monitoring |
+| C7 (MP-35) | `adaptive_difficulty/dose_report.label` reads a flat curve as positive | DEFECT (production `analyse` and a simulation gate) | none now (`label` removed) | no | removed on branch with the retired label (monitoring landing, A19) |
 | C8 (MP-36) | stop and return readers (`stop_coin`, `objective_inputs`) take no upper time bound | latent (no historical caller today) | none | with 11 | decision successor |
 
 The review's C9 (the admission gate's Stage 3 on authored rows) is part of MP-22d; `first_review` set before
@@ -834,6 +836,9 @@ meaning lands first; the rebuild tag holds only what replay re-derives.
    exclude 0 at realistic n), increments ordered by when their outcome became known; C7 with D1. Then re-run the AD
    gates; G-AD3-9's power under the wider mixture boundary is a precondition (else the betting or empirical-Bernstein
    form for the log-loss callers too). Changes the AD report's flags and the "helps when" lines; nothing stored.
+   *(Superseded 2026-12-08: the betting fallback was built and withdrawn; as built, amendment A19 uses the fixed
+   ρ-grid mixture on the completed prefix for the flags, retires the dose label, and makes the forecast audit's
+   intervals descriptive; see "Landing 3 (monitoring)".)*
 4. **Evidence successor (tag A, `whole_vault_rebuild`).** 1, 15, 19 (only the KL's and the IRT-off predictive
    variance; `posterior_delta["P_before"]` stays undrifted), D3 with C3 (the live gate's rule per observation and the
    variant request's kept clock), and 21 (retiring `hybrid_keep` rides on the golden line every tag moves); 7 and 9 here
@@ -952,6 +957,81 @@ covariance within a window, with the options test's helper mirroring the fallbac
 (`test_d2_constant_scores_leave_the_prior_standing_under_every_candidate`); and the records say accurately what reads
 `certainty_discount` (no numerical decision consumer; the raw traces, CLI grading receipts, SQLite inspector and
 dataset exports show old-style and new-style rows differently).
+
+## Landing 3 (monitoring): rebuilt 2026-12-08 after the owner's choices, on the branch, not landed
+
+Amendment A19 of `docs/reviews/adaptive-difficulty-ad23.md` (made after the results; it replaces A18, which was built
+here first, reviewed adversarially and withdrawn: its betting sequence holds only for one common conditional mean, it
+rounded its inversion inward and fabricated an interval when every candidate was rejected, and the dose report's rows
+entered in an outcome-dependent order; `modelling-findings-monitoring-design.md`). The owner chose on 2026-12-08: the
+two-sided fixed ρ-grid mixture for the comparison flags ("I prefer two sided A"), with G-AD3-9's power condition
+recorded as a failing pre-registration, and retiring the dose report's "tested by randomized offers" label ("I prefer
+your rec"). The A18 commits stay in this branch's history; their code is replaced.
+
+- **Finding 8 (MP-8), fixed.** `monitoring.confidence_sequence` is the two-sided normal mixture over the fixed grid
+  `RHO_GRID` (`10⁻³ · 4^k`, `k = 0..11`, equal weights; `method: normal_mixture_rho_grid_v1`), valid for the running
+  average of the conditional means, read at the current `n` (no running intersection), inverted by bisection with the
+  rejecting end kept and the endpoints rounded outward; non-finite or out-of-range rows raise `ValueError`. Tests in
+  `tests/test_modelling_findings_monitoring.py`: the adverse null at every step (1.4% of 2,000 runs; A7's code 5.5%),
+  the outward inversion, the review's counterexamples 1 to 3 (covered; A18 failed 1 and 3), the refusal of invalid
+  rows (A18 and A7 both failed it), order invariance, and a non-gating continuous-monitoring null on G-AD3-9's
+  twin-forecast design (0.05% to 0.3% per flag, any of five 0.75%, 2,000 runs each). The forecast audit's paired
+  intervals are rounded outward (they were rounded to six places, which could move an endpoint inward).
+- **D1 (MP-23), closed by retiring the label.** `dose_report.label` and `TESTED` are removed; every recommendation
+  and "helps when" line reads "what preceded better recall for you"; `offer_effect` keeps the Horvitz-Thompson effect
+  and its fixed-n 95% interval (descriptive) and has no sequence; `OfferOutcome.matured_at` and the report's
+  maturation plumbing are removed. Test: `tests/test_ad3_dose_arm.py::test_no_line_is_labelled_tested_by_randomized_offers`
+  (a large offer effect and an agreeing curve still give no "tested" line). G-AD3-11's "never labelled tested" holds
+  by construction; its coverage condition is still measured (0.945 / 0.93 at floor 0.10, 0.93 / 0.935 at 0.30).
+- **C7 (MP-35), removed with the label.** The flat-curve sign comparison lived only in `label`; it is gone rather than
+  fixed (production's `points_gain(0)` of about 6e-14 no longer reaches anything).
+- **G-AD3-9.** `test_auto_flags_fire_on_synthetic_logs` is a strict xfail (0.75 against 0.80; threshold, 300 attempts
+  and 200 seeds unchanged); `test_auto_flags_stay_quiet_when_nothing_is_worse` asserts the null quiet (0.99) and the
+  switches. Measured for the record: 0.805 at 325 and 0.845 at 350 on the gate's seeds; on 4,000 independent runs 0.80
+  is reached at 318 first attempts read once, at 283 read at every step (Gemini estimated about 325). `g_ad3_9` reads
+  the flags once at n = 300 on draws the five flags share (confirmed by reading).
+- **Other gates, re-measured:** G-AD3-8 flat reading flag 0.0; G-AD3-7 shrink "correct" 0.0 false flags (passes),
+  "wrong" 0.0 flags and 0.45 shrinks (fails as before).
+- **Records:** A19 states the estimand per caller, the published results against the local choices (the grid, the
+  outward rounding, the refusals), the limits (rows that never complete, regrades), and that the five flags are not
+  adjusted for multiplicity. `measure-later.md` entry 7: the flags' power under A19 and whether a one-sided version
+  is wanted.
+
+**Review fixes (2026-12-08; review "land after fixes", which reproduced the figures above).**
+- **The completed prefix (blocker).** Order invariance holds for a fixed set of rows, not across looks whose rows are
+  outcome-selected (held failures with resolved successes gave [0.72, 1.48] against a true 0). The replay now keeps
+  ungraded eligible-type attempts as `Events.pending`; `arms.prequential` returns them with the held and unassessed
+  attempts as `unresolved`; `monitoring.completed_prefix` cuts the stream before the first unresolved position, before
+  any split filter; the comparison flags and field-rule sequences read only that prefix and report
+  `prefix: {cut_before, withheld}`. A later grading or regrade of an earlier row restarts the sequence's
+  interpretation from it (A19 says so). Cost on a seeded vault: 0 of 5 records withheld with nothing pending; 3 of 4
+  with the second grade held. Tests (seen failing on the previous commit):
+  `test_08_held_failures_cannot_make_resolved_successes_look_like_harm`,
+  `test_08_a_held_grade_in_a_seeded_vault_cuts_the_prefix`, `test_08_completed_prefix_cuts_before_any_split_filters`.
+- **The forecast audit's paired intervals are descriptive** (`interval_kind`), complete-case, no anytime-valid claim;
+  `test_08_the_forecast_audits_paired_interval_is_descriptive` (seen failing).
+- **Numerics fail closed.** Exact sums (`math.fsum`), the mixture in logs and in units of the largest half-range, a
+  rejection margin of 10⁻⁹ (NaN never rejects), outward widening by an error bound, the hull intersection, and the
+  hull with `certified: False` when no rejecting end can be certified. `test_08_cancellation_and_overflow_fail_closed`
+  (`[1e16, 1, −1e16]` now covers 1/3; seen failing) and
+  `test_08_the_returned_intervals_match_the_mixture_and_the_exact_inversion_along_whole_paths` (every step of 30
+  paths against a 60-digit decimal inversion; seen failing on the previous code, and failing when the sample mean is
+  returned at one `n`, the review's mutation).
+- **Dose estimates say they are descriptive** (`estimate_kind` on every estimate and subgroup); the spec's
+  unconditional "unbiased" is removed. `test_offer_estimates_say_they_are_descriptive_and_complete_case` (seen
+  failing).
+- **G-AD3-9's xfail covers only the five comparison flags**; `test_auto_flags_stay_quiet_and_the_rule_flags_fire`
+  asserts readiness, band-missed and dose-burden power (0.925, 1.0, 0.99) and fails if readiness never fires.
+- **Tests read the returned intervals** along whole paths (the counterexamples at every step, the adverse and
+  twin-forecast simulations on sampled runs), so the review's n = 13 mutation fails three of them.
+- **Wording:** the grid is a locally chosen grid motivated by expected variance scales; "fixed" means before its
+  evaluation and use; the betting-fallback prose above is marked superseded; the dose label's retirement rests on the
+  constructions evaluated, not an impossibility result. No gate figure moved (re-run).
+
+**Outputs that change (reports only; nothing stored, no decision reads them, no tag):** the AD report's comparison
+flags (with `prefix`) and honest lines, the field-rule sequences (`prefix`, `certified`), the forecast audit's paired
+intervals (descriptive), `versions.sequence`, the dose report's offer effects (no `sequence`; `estimate_kind`), labels
+and "helps when" lines, and the G-AD3-9 and G-AD3-11 records.
 
 ## Landing: AD coupling (built 2026-12-08, on branch `fix/ad-coupling`, not landed)
 
@@ -1094,7 +1174,11 @@ The owner took the recommended answers, after an outside review (owner, 2026-12-
    mass is `m·min(c, c_LCB)`, so a disagreeing clarification already banks `m·c(post)`, 0.294 against an agreeing
    one's 0.760); the triage's stated consequence was wrong. 17 becomes a write-time invariant with C6, untagged, no
    rebuild. No new trust-discount rule is introduced; none is asked for.
-6. **Confidence sequence.** Recommended answer taken, owner 2026-12-08, made precise: the grid is derived from each
+6. **Confidence sequence.** (Owner, 2026-12-08, after A18 was withdrawn: "I prefer two sided A": the fixed ρ-grid
+   mixture, G-AD3-9's power condition recorded as failing at 0.75; amendment A19, "Landing 3 (monitoring)". Before
+   that the A18 betting fallback was built and withdrawn; the text below, with its betting fallback, is superseded,
+   and the grid is a locally chosen one motivated by expected variance scales, not derived from the range bounds.)
+   Recommended answer taken, owner 2026-12-08, made precise: the grid is derived from each
    caller's range bounds and pre-registered with that reason, inverted by bisection; the mixture's boundary is 14–19%
    wider than the oracle ρ, so G-AD3-9's power is checked before the amendment is locked, with a betting or
    empirical-Bernstein sequence as the fallback.
@@ -1106,10 +1190,12 @@ The owner took the recommended answers, after an outside review (owner, 2026-12-
 9. **Probe admission gate.** Changed after the outside review: not switched now. Stage 3 moves to composed rows
    (argmax-invariant today); the separation stage stays on authored rows because the built-in `proof_skeleton` card
    composes below the 0.25 threshold; the threshold on composed rows returns to the owner.
-10. **The dose report's sequence.** Changed after the outside review: the predictable range is not constant (two or
+10. **The dose report's sequence.** (Owner, 2026-12-08: "I prefer your rec": the "tested by randomized offers" label
+    is retired, amendment A19; the A18 build of this answer was withdrawn.) Changed after the outside review: the predictable range is not constant (two or
     three feasible variants), and with Hoeffding ranges the sequence cannot exclude 0 at n = 200 even for the largest
     effect; D1 uses the predictable range in a pre-registered two-sided betting sequence (measured valid, with power),
-    under the same amendment as 8. D1 also reaches the live "helps when" lines, not only `label`.
+    under the same amendment as 8. D1 also reaches the live "helps when" lines, not only `label`. *(This betting
+    route is superseded by the owner's answer above.)*
 11. **The router weight's variance.** Changed after the outside review: the t reference is rejected (with exact
     integration it still collapses at two bins near the prior, which this triage's grid hid, and moved `w` in 8% of
     runs against 84% for the floor under a real effect at two bins); D2's amendment is the CR1 variance floored by the

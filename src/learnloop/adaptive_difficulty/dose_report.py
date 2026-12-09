@@ -23,9 +23,9 @@ dose arm's base policy (D21).
   the kind's minutes are unknown.
 * **Two estimates, kept apart**: the model's curves (every observation, confounded
   by struggle, labelled "what preceded better recall for you") and the
-  randomized offers' effects (unbiased, slow; "tested by randomized offers" only
-  when the arm's anytime-valid 95% sequence excludes 0 and agrees in sign with
-  the curve).
+  randomized offers' effects with a fixed-n 95% interval (descriptive: amendment
+  A19 retired the "tested by randomized offers" label: none of the anytime-valid
+  constructions evaluated reached it at one learner's volume of offers).
 * **Burden** and the **plain recommendation lines** from fixed templates.
 """
 
@@ -39,7 +39,6 @@ from typing import Any
 import numpy as np
 
 from learnloop.adaptive_difficulty import model as M
-from learnloop.adaptive_difficulty import monitoring as MON
 from learnloop.adaptive_difficulty import priors as P
 
 DOSE_REPORT_VERSION = "ad_dose_report_v1"
@@ -53,8 +52,10 @@ KIND_NAMES = {
     "worked_example": "Worked examples",
     "in_passage_question": "Questions while reading",
 }
-TESTED = "tested by randomized offers"
 OBSERVATIONAL = "what preceded better recall for you"
+#: What the randomized offers' estimates are (amendment A19): every ``offer_effect`` row, subgroups included, says so.
+OFFER_ESTIMATE_KIND = ("descriptive: complete-case (only the draws whose cold outcome has matured, which need not be a "
+                       "random subset of the draws), with a fixed-n normal-approximation 95% interval; not anytime-valid")
 CANT_TELL = "can't tell yet"
 
 
@@ -171,51 +172,36 @@ class OfferOutcome:
 
 
 def offer_effect(outcomes: Sequence[OfferOutcome], variant: str) -> dict[str, Any]:
-    """The offer's effect against ``none`` (Horvitz-Thompson with the logged propensities), its
-    95% interval and anytime-valid sequence, moderated by the dose already taken and the level band."""
+    """The offer's effect against ``none`` (Horvitz-Thompson with the logged propensities) and its fixed-n 95%
+    interval, moderated by the dose already taken and the level band: descriptive only, and every returned estimate
+    says so (:data:`OFFER_ESTIMATE_KIND`). It is complete-case: only matured draws enter, and which draws have matured
+    can depend on the arm and the outcome, so the estimate can be biased. Amendment A19 retired "tested by randomized
+    offers": none of the anytime-valid constructions evaluated reached it at one learner's volume of offers."""
 
     def contrast(rows: Sequence[OfferOutcome]) -> dict[str, Any]:
         terms = []
-        ranges = []
         for row in rows:
             if row.outcome is None or variant not in row.propensities or "none" not in row.propensities:
                 continue
             term = 0.0
-            # The term's predictable range: fixed by the draw, before the outcome.
             if row.variant == variant:
                 term += row.outcome / row.propensities[variant]
-                ranges.append((0.0, 1.0 / row.propensities[variant]))
             elif row.variant == "none":
                 term -= row.outcome / row.propensities["none"]
-                ranges.append((-1.0 / row.propensities["none"], 0.0))
-            else:
-                ranges.append((0.0, 0.0))
             terms.append(term)
         if len(terms) < 2:
-            return {"n": len(terms), "effect": None, "ci95": None, "sequence": None}
+            return {"n": len(terms), "effect": None, "ci95": None, "estimate_kind": OFFER_ESTIMATE_KIND}
         values = np.array(terms)
         mean = float(values.mean())
         se = float(values.std(ddof=1) / math.sqrt(len(values)))
         return {"n": len(terms), "effect": mean, "ci95": [mean - 1.96 * se, mean + 1.96 * se],
-                "sequence": MON.confidence_sequence(values, ranges=ranges)}
+                "estimate_kind": OFFER_ESTIMATE_KIND}
 
     result = contrast(outcomes)
     result["by_dose_taken"] = {str(d): contrast([o for o in outcomes if min(o.dose_taken, 2) == d]) for d in (0, 1, 2)}
     result["by_level_band"] = {band: contrast([o for o in outcomes if o.level_band == band])
                                for band in ("below_50", "50_80", "above_80")}
     return result
-
-
-def label(curve_sign: float | None, randomized: Mapping[str, Any] | None) -> str:
-    """"tested by randomized offers" only when the arm's sequence excludes 0 and agrees in sign."""
-
-    sequence = (randomized or {}).get("sequence") if randomized else None
-    if sequence and sequence.get("n") and curve_sign is not None:
-        lower, upper = sequence.get("lower"), sequence.get("upper")
-        if lower is not None and upper is not None and (lower > 0 or upper < 0):
-            if math.copysign(1.0, curve_sign) == math.copysign(1.0, (lower + upper) / 2.0):
-                return TESTED
-    return OBSERVATIONAL
 
 
 LEVEL_BANDS = ("below_50", "50_80", "above_80")
@@ -276,11 +262,10 @@ def _excludes_zero(interval: Sequence[float] | None) -> bool:
     return bool(interval) and (interval[0] > 0 or interval[1] < 0)
 
 
-def helps_when_lines(contrasts: Mapping[str, Mapping[str, Any]],
-                     randomized: Mapping[str, Mapping[str, Any] | None]) -> list[str]:
-    """A "helps when" line appears only when its moderated contrast's interval excludes 0 (and the
-    contrast is a help); "tested by randomized offers" when the offers' moderated estimate agrees
-    in sign with an interval excluding 0, else "what preceded better recall for you"."""
+def helps_when_lines(contrasts: Mapping[str, Mapping[str, Any]]) -> list[str]:
+    """A "helps when" line appears only when its moderated contrast's interval excludes 0 (and the contrast is a
+    help), always labelled "what preceded better recall for you": the contrasts are observational, and the randomized
+    offers no longer label a line "tested" (amendment A19)."""
 
     lines = []
     for kind in P.READING_KINDS:
@@ -288,13 +273,9 @@ def helps_when_lines(contrasts: Mapping[str, Mapping[str, Any]],
         entry = contrasts.get(kind) or {}
         for band in LEVEL_BANDS:
             contrast = (entry.get("by_level_band") or {}).get(band) or {}
-            if not (_excludes_zero(contrast.get("ci95")) and (contrast.get("difference") or 0) > 0):
-                continue
-            offer = ((randomized.get(kind) or {}).get("by_level_band") or {}).get(band) or {}
-            sequence = offer.get("sequence") or {}
-            tested = bool(sequence.get("n")) and sequence.get("lower") is not None and sequence["lower"] > 0
-            lines.append(f"{name} helped when your predicted chance on the topic was {BAND_TEXT[band]} "
-                         f"({TESTED if tested else OBSERVATIONAL}).")
+            if _excludes_zero(contrast.get("ci95")) and (contrast.get("difference") or 0) > 0:
+                lines.append(f"{name} helped when your predicted chance on the topic was {BAND_TEXT[band]} "
+                             f"({OBSERVATIONAL}).")
         for subkind in SUBKIND_MODERATORS.get(kind, ()):
             contrast = (entry.get("by_subkind") or {}).get(subkind) or {}
             if _excludes_zero(contrast.get("ci95")) and (contrast.get("difference") or 0) > 0:
@@ -409,7 +390,7 @@ def analyse(view: Any, *, visits: Sequence[Mapping[str, Any]], answer_minutes: f
                   {"n_star": None, "interval": None, "cant_tell": True, "why": "answer_minutes_unknown"})
         variant = {"worked_example": "extra_worked_example", "in_passage_question": "extra_question"}.get(kind)
         randomized = offer_effect(offers.get(variant, ()), variant) if variant else None
-        tag = label(float(np.median(first)), randomized)
+        tag = OBSERVATIONAL  # the randomized offers label nothing "tested" (amendment A19)
         out["kinds"][kind] = {
             "gain_first_event": {"median": float(np.median(first)),
                                  "ci90": [float(np.quantile(first, 0.05)), float(np.quantile(first, 0.95))]},
@@ -422,8 +403,7 @@ def analyse(view: Any, *, visits: Sequence[Mapping[str, Any]], answer_minutes: f
         out["lines"].append(recommendation(kind, n_star, tag))
     contrasts = moderated_contrasts(records)
     out["moderated"] = contrasts
-    out["helps_when"] = helps_when_lines(contrasts, {kind: entry.get("randomized")
-                                                     for kind, entry in out["kinds"].items()})
+    out["helps_when"] = helps_when_lines(contrasts)
     out["lines"].extend(out["helps_when"])
     out["burden"] = {kind: {"minutes_per_event": out["kinds"][kind]["minutes_per_event"]} for kind in P.READING_KINDS}
     if lessons is not None:
@@ -437,13 +417,12 @@ __all__ = [
     "DOSE_REPORT_VERSION",
     "KIND_NAMES",
     "OBSERVATIONAL",
+    "OFFER_ESTIMATE_KIND",
     "OfferOutcome",
-    "TESTED",
     "analyse",
     "coefficient_draws",
     "curve",
     "helps_when_lines",
-    "label",
     "lesson_draws",
     "lesson_row",
     "level_band",

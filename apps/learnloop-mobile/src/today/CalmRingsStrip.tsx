@@ -16,7 +16,8 @@ export interface CalmRingsStripProps {
   busy?: boolean;
 }
 
-function MiniArc({ radius, progress, color }: { radius: number; progress: number; color: string }) {
+// Each arc's colour is a class, so it takes the theme's cyan, green and amber.
+function MiniArc({ radius, progress, ring }: { radius: number; progress: number; ring: string }) {
   const clamped = Math.max(0, Math.min(1, progress));
   const c = 2 * Math.PI * radius;
   const offset = c * (1 - clamped);
@@ -28,7 +29,7 @@ function MiniArc({ radius, progress, color }: { radius: number; progress: number
         cy={24}
         r={radius}
         fill="none"
-        stroke={color}
+        className={ring}
         strokeWidth={3.5}
         strokeLinecap="round"
         strokeDasharray={`${c.toFixed(2)} ${c.toFixed(2)}`}
@@ -49,18 +50,10 @@ export function CalmRingsStrip({
 }: CalmRingsStripProps) {
   return (
     <div
+      className="calm-strip"
       data-testid="mobile-calm-rings-strip"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: 12,
-        padding: "10px 12px",
-        borderRadius: 8,
-        border: "1px solid var(--border, #333)"
-      }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <div className="calm-strip-left">
         <svg
           width={48}
           height={48}
@@ -69,21 +62,20 @@ export function CalmRingsStrip({
           aria-label="Calm Daily Rings"
           data-testid="mobile-rings-svg"
         >
-          <MiniArc radius={19} progress={rings.readingSynthesis} color="#38bdf8" />
-          <MiniArc radius={13.5} progress={rings.activeRecall} color="#34d399" />
-          <MiniArc radius={8} progress={rings.showUp} color="#f59e0b" />
+          <MiniArc radius={19} progress={rings.readingSynthesis} ring="ring-reading" />
+          <MiniArc radius={13.5} progress={rings.activeRecall} ring="ring-recall" />
+          <MiniArc radius={8} progress={rings.showUp} ring="ring-show-up" />
         </svg>
-        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          <span data-testid="mobile-streak-label" style={{ fontSize: 13, fontWeight: 600 }}>
+        <div className="calm-strip-words">
+          <span className="calm-strip-label" data-testid="mobile-streak-label">
             {streakLabel}
           </span>
           {onOpenWaitingRoom ? (
             <button
               type="button"
-              className="plain"
+              className="link"
               data-testid="mobile-waiting-room-btn"
               onClick={onOpenWaitingRoom}
-              style={{ padding: 0, textAlign: "left", fontSize: 12 }}
             >
               2-Min Waiting Room ▸
             </button>

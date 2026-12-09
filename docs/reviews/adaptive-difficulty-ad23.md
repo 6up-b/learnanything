@@ -383,6 +383,193 @@ conditions are unchanged, so the re-run's figures (§3.4) are reported beside th
 gate that failed still fails. The code's default, the config default and the defaults snapshots
 carry 0.25.
 
+**A18 (WITHDRAWN 2026-12-08, never landed; replaced by A19 below. Kept as written for the record. Why: its
+betting sequence tests one common conditional mean, while every caller's differences have changing conditional means;
+its grid inversion rounded inward and its empty-set fallback returned the sample mean, so it failed deterministic
+counterexamples; and the dose report's maturation order is outcome-dependent. Review and design:
+`modelling-findings-monitoring-design.md`.) (a separate, later amendment, made AFTER the results of §3.1 and §3.4 were
+reported; the confidence sequence; 2026-12-08).** The modelling paper's verification found that A7's sequence tunes `ρ` from the realized
+half-ranges (`ρ = n0 · mean(h²)/(L + log(1 + L))` over the increments seen so far), so its time-uniform guarantee
+fails when the predictable ranges drift: 5.875% of 20,000 adverse null runs missed a zero mean against α = 5%, and
+3.165% with the same rule at a fixed `ρ` (`docs/reviews/modelling-paper-findings-triage.md`, finding 8). The outside
+assessment found the dose report's ranges were set by the arm drawn for each row, so not predictable (finding D1:
+40% of seeded null runs excluded 0 under monitoring). The fix plan adjudicated on 2026-12-08 took a fixed discrete
+mixture over a `ρ` grid as the first choice for finding 8, with the predictable plug-in betting sequence recorded as
+the fallback should G-AD3-9's power fall below its registered 80% (A11).
+
+**The order of events.** The `ρ`-grid mixture (12 geometric points `10⁻³ · 4^k`, `k = 0..11`, equal weights,
+inverted by bisection) was measured first and gave G-AD3-9 power **0.75** against the required **0.80**. Neither the
+gate nor the grid was changed. The betting sequence, the plan's pre-recorded fallback, was measured next and kept
+every passing gate passing. The orchestrator chose it on 2026-12-08 for both callers (finding 8 and D1), the owner
+to be told before it lands. Measured on the gates' own seeds (`learnloop.sim.ad_gates`; a measurement script with the
+sequence substituted, before the code changed):
+
+| Gate | Requirement | Before (A7) | `ρ`-grid mixture | Betting (measurement) |
+|---|---|---|---|---|
+| G-AD3-9, power of each comparison flag (0.15 nats worse, 300 first attempts) | ≥ 0.80 | 0.865 | **0.75 (fails)** | 0.83 |
+| G-AD3-9, seeds where no flag fires under the null | ≥ 0.95 | 0.99 | 0.99 | 0.975 |
+| G-AD3-8, flat-scenario reading flag (the gate already fails, on its own condition) | ≤ 0.05 | 0.0 | 0.0 | 0.005 |
+| G-AD3-7 shrink "correct", false coupling flag | ≤ 0.05 | 0.0 | 0.0 | 0.0 |
+| G-AD3-7 shrink "wrong" (already failing) | flags ≥ 0.80 | 0.0 (shrinks 0.47) | 0.0 (0.47) | 0.0 (0.47) |
+| G-AD3-11 confounding, floor 0.10, labelled "tested" (predictable range) | ≤ 0.05 | 0.01 / 0.02 | not applicable | 0.025 / 0.02 |
+
+Adverse null (ranges 0.01 for 500 increments, then 1; Rademacher increments; watched at every step): the betting
+sequence missed a zero mean in 4.15% of 2,000 runs in the measurement script and **4.2%** with the committed code,
+against 5.875% for A7's sequence. **The costs:** G-AD3-9's power falls from 0.865 to 0.83 (measurement) and **0.815**
+(committed code, below; the code follows the published plug-in exactly where the measurement script used a simpler
+running mean), null quiet from 0.99 to 0.975 (0.97 committed), and the flat-scenario reading flag from 0.0 to 0.005.
+
+**The sequence now registered.** `monitoring.confidence_sequence` is the predictable plug-in betting sequence of
+Waudby-Smith & Ramdas, "Estimating means of bounded random variables by betting", JRSS-B 86(1), 2024 (their
+hedged-capital PrPl-EB construction), on each increment's predictable range `[a_i, b_i]`, inverted over candidate
+means: `θ = ½`; the bet `λ_i = sqrt(2 log(2/α)/(σ̂²_{i−1} · i · log(1 + i)))` with the paper's running mean and variance
+(priors 1/2 and 1/4 on [0, 1], read on the first row's range: its midpoint and squared half-range); each bet truncated
+at half its positivity limit (`1/(m − a_i)` or `1/(b_i − m)`); a mean leaves the sequence once
+`max(θK⁺, (1 − θ)K⁻) ≥ 1/α` at any time (the running intersection); candidate means on 512 evenly spaced points
+across the ranges' hull plus 0 exactly (numerical resolution of the reported endpoints). These are the published
+method's parameters, taken as published and pre-registered here with that reason; none was tuned on a result. The
+dose report passes every row the predictable range `(−1/p_none, 1/p_v)` (set by the propensities before the draw)
+and takes rows in the order their outcomes became known. α = 0.05 two-sided, as registered.
+
+**This is a change made in the light of results, not a pre-registered value: every figure reported earlier (§3.1,
+§3.4) stands as reported**, and no gate's pass condition, scenario, seed or other constant changed. With the
+committed code (`python -m learnloop.sim.ad_gates <gate>`): G-AD3-9 flags fire in **0.815** of seeds when worse and no
+flag fires in **0.97** of null seeds (passes); G-AD3-8's flat reading flag **0.005** (that condition passes; the gate
+still fails on its own `flat_shrinks`); G-AD3-7 shrink "correct" **0.0** false flags (passes), "wrong" flags **0.0**
+and shrinks **0.47** (still fails); G-AD3-11 confounding labelled "tested" **0.02 / 0.005** at floor 0.10 and
+**0.025 / 0.015** at 0.30, intervals covering 0 in 0.945 / 0.93 and 0.93 / 0.935 (passes). The betting sequence also
+gives D1 power the predictable range alone could not (under A7's mixture its half-width at 200 rows exceeded the
+largest possible effect): a 0.3 effect is shown by 200 rows in 10% of seeded runs and by 1,000 in 40%
+(`tests/test_modelling_findings_monitoring.py`).
+
+**Reproducing the table.** The "Before" column is `python -m learnloop.sim.ad_gates G-AD3-9 G-AD3-8
+G-AD3-7:shrink:correct G-AD3-7:shrink:wrong G-AD3-11:confounding:0.10` at commit `bc5aae0565`. The mixture column
+substitutes for `monitoring.confidence_sequence` the boundary that solves `Σ_k w_k sqrt(ρ_k/(V + ρ_k))
+exp(B²/(2(V + ρ_k))) = 1/α` (the grid above, `V = Σ h_i²`, half-width `B/n`) and runs the same gates. The betting
+measurement column substitutes a two-sided betting test of a zero mean with the parameters above but the running mean
+started at 0 without the prior term. The committed figures come from the committed code and its tests
+(`tests/test_ad23_sim.py`, `tests/test_modelling_findings_monitoring.py`).
+
+**A19 (a separate, later amendment, made AFTER the results of §3.1 and §3.4 and the figures of the withdrawn A18
+were seen; the confidence sequence and the dose report's label; 2026-12-08).** It replaces A18.
+
+**The order of events.** (1) The modelling paper found A7's sequence tunes `ρ` from the realized half-ranges (5.875%
+of 20,000 adverse null runs missed against α = 5%; finding 8), and the outside assessment found the dose report's
+ranges set by the arm drawn (40% of null runs excluded 0; D1). (2) The fix plan's first choice, a fixed `ρ`-grid
+mixture, was measured on G-AD3-9 and gave power **0.75** against the registered **0.80**; nothing was changed to make
+it pass. (3) The plan's fallback, the predictable plug-in betting sequence, was built (A18), reviewed adversarially and
+withdrawn: it is valid only for one common conditional mean (the review's counterexamples: ten +1 then ten −1 gave
+[0.061, 0.847] at row 20 where the running average is 0; constant 0.1 gave a singleton excluding 0.1; an
+out-of-range row gave a confident singleton), and the dose report's rows entered in an outcome-dependent order (all
+outcomes fixed at 1, variants maturing first: 98 to 99 of 100 histories excluded 0). (4) A design note
+(`modelling-findings-monitoring-design.md`) set each caller's estimand and measured the valid options. (5) The owner
+chose on 2026-12-08: for the comparison flags "I prefer two sided A" (the two-sided fixed `ρ`-grid mixture, G-AD3-9's
+power condition recorded as a failing pre-registration), and for the dose report "I prefer your rec" (retire the
+"tested by randomized offers" label).
+
+**The estimand, per caller.** Every caller's target is the running average of the conditional means of its
+differences, `(1/n) Σ E[X_i | F_{i−1}]`: forecasters adapt and offer effects vary with the learner's state, so no
+caller has one common mean.
+- *AD comparison flags and their honest lines* (`report._flags_and_lines`): the first-attempt log-loss difference of
+  the live model against its comparator, on the completed prefix of the attempt stream (below).
+- *The report's field-rule sequences* (`report._field_rule`, beside each bootstrap): the same, on the "all" and
+  first-attempt splits, on the same completed prefix (the bootstrap beside it still reads every scored record).
+- *The forecast audit's paired intervals* (`scoring._paired`): **descriptive, no anytime-valid claim** (revised after
+  the review of this amendment). They read the presentations resolved so far (complete-case); which presentations
+  resolve can depend on their outcomes, and a strict completed prefix would freeze at the first presentation never
+  answered. Each carries `interval_kind` saying so.
+- *The dose report's offer effect*: no sequence. Its Horvitz-Thompson estimate and fixed-n 95% interval stay, as
+  descriptive figures; the "tested by randomized offers" label and the "helps when" lines' "tested" wording are
+  retired: none of the anytime-valid constructions evaluated in the design note reached the claim at one learner's
+  volume (a 0.3 effect shown by 200 rows in 0.0 to 1.0% of runs, by 1,000 in 0.1 to 31%); this is a statement about
+  those constructions and scenarios, not an impossibility result. Every returned estimate, subgroups included, carries
+  `estimate_kind`: descriptive, complete-case (only matured draws, which need not be a random subset), with a fixed-n
+  approximate interval. `label` is removed, which also removes C7's flat-curve sign code path (its exact-zero guard is
+  not fixed, it is gone).
+
+**The sequence now registered.** `monitoring.confidence_sequence`: each difference lies in a range known before it
+(A7's predictable range), so `X_i − μ_i` is sub-Gaussian with variance proxy `h_i² = ((b_i − a_i)/2)²` (Hoeffding)
+whatever the `μ_i`; the two-sided normal mixture of Robbins (1970) and Howard, Ramdas, McAuliffe & Sekhon (2021,
+Ann. Statist. 49(2), the normal-mixture boundary), mixed with equal weights over a fixed grid of `ρ`, is a nonnegative
+supermartingale in `S_n = Σ(X_i − μ_i)` and `V_n = Σ h_i²`, and Ville's inequality gives `|S_n| < B(V_n)` at every
+`n` at once with probability ≥ 1 − α. The interval is `mean ± B(V_n)/n` at the current `n` only (no running
+intersection: the target moves with `n`), intersected with the hull `[mean a_i, mean b_i]` that the running average
+always lies in. A row with a non-finite value or range, or a value outside its declared range, is refused
+(`ValueError`), never clipped. α = 0.05 two-sided, as registered. **Numerically it fails closed** (revised after the
+review of this amendment): the sums are exact (`math.fsum`); the mixture is evaluated in logs, in units of the largest
+half-range, so no square overflows; a bracket end counts as rejecting only when its log capital exceeds `log(1/α)` by
+`REJECTION_MARGIN` = 10⁻⁹ (a wide bound on the float error of that evaluation), and NaN never counts; `B` is the
+rejecting end of the bisection; the endpoints are widened by a bound on the remaining rounding (a few ulps of the
+mean and of the half-width), not by one `nextafter`; if no rejecting end can be certified the hull is returned,
+marked `certified: False`.
+- *Published:* the normal mixture and its closed-form capital `sqrt(ρ/(V + ρ)) exp(S²/(2(V + ρ)))`, Hoeffding's
+  sub-Gaussian bound for a bounded increment, Ville's inequality, and that a fixed mixture of such supermartingales is
+  one.
+- *Local choices:* the grid `ρ_k = 10⁻³ · 4^k`, `k = 0..11` (`monitoring.RHO_GRID`), equal weights: a locally chosen
+  grid, motivated by the variance scales expected (its top, about 4.2·10³, is the variance process of about 150 rows
+  at the log-loss half-range bound, 5.30² · 150; its bottom a few rows of nearly agreeing forecasts), not a
+  consequence of the range bounds: they determine neither the 150 rows, the 10⁻³ floor, the factor 4 nor the equal
+  weights. Any fixed positive grid is valid; these choices affect power only. It was fixed before its evaluation and
+  use here, which is all "fixed" means: this amendment as a whole was adopted after the results were seen. Also
+  local: the hull intersection, the rejection margin and outward widening, the refusal of invalid rows, reading the
+  interval at the current `n`, and the completed-prefix rule.
+
+**What the callers supply: the completed prefix** (revised after the review of this amendment, which showed that
+order invariance holds for a fixed set of rows, not across looks whose rows are outcome-selected: with forecasts 0.25
+against 0.75 on fair coins, 100 resolved successes while the failures are held give [0.72, 1.48], a false "worse").
+Every eligible-type attempt keeps its place in the ledger's order `(created_at, attempt_id)`, including one still
+waiting for its grade (`replay.Events.pending`) and one admitted whose grade is held for review or unassessed
+(`arms.UNRESOLVED_REASONS`): the eligibility rule (attempt type, ledger position) is known before the outcome. The
+comparison flags and the field-rule sequences read only the scored records strictly before the first such unresolved
+position (`monitoring.completed_prefix`), cut before any split filters the records; each flag and field-rule sequence
+reports `prefix: {cut_before, withheld}`. A look at a completed prefix may itself come at an outcome-dependent time;
+the time-uniform guarantee already allows that. **Revisions:** a later grading of an earlier attempt, or a regrade,
+changes rows already read and can change the replayed forecasts after them; the sequence's interpretation then
+restarts from the changed row. Sequential validity is not claimed across revisions. The cost of the cut, measured on a
+seeded vault (`tests/test_modelling_findings_monitoring.py`): with no grade pending, none of its 5 scored records is
+withheld; with the second attempt's grade held (it leaves the scored records), 3 of the remaining 4 are withheld until
+it resolves. The migration-head fixture is
+below AD's tag and has no records. **The five
+comparison flags are not adjusted for multiplicity**: each runs at α = 0.05; this is stated, not changed.
+
+**Measured (this amendment's code; `learnloop.sim.ad_gates`, the tests named):**
+
+| Measure | Requirement | Before (A7) | Now (A19) |
+|---|---|---|---|
+| G-AD3-9, each comparison flag fires (0.15 nats worse, 300 first attempts, 200 seeds) | ≥ 0.80 | 0.865 | **0.75 (fails; strict xfail on the five comparison flags only)** |
+| G-AD3-9, readiness / band-missed / dose-burden flags fire (asserted, passing) | ≥ 0.80 | 0.925 / 1.0 / 0.99 | 0.925 / 1.0 / 0.99 |
+| G-AD3-9, seeds where no flag fires under the null | ≥ 0.95 | 0.99 | 0.99 |
+| G-AD3-9 at 325 / 350 first attempts (the gate's seeds, a measurement, not a re-registration) | | | 0.805 / 0.845 |
+| G-AD3-8, flat-scenario reading flag (gate fails on `flat_shrinks`) | ≤ 0.05 | 0.0 | 0.0 |
+| G-AD3-7 shrink "correct", false coupling flag | ≤ 0.05 | 0.0 | 0.0 |
+| G-AD3-7 shrink "wrong" (fails) | flags ≥ 0.80 | 0.0 (shrinks 0.47) | 0.0 (shrinks 0.45, since the coupling landing) |
+| G-AD3-11 confounding, intervals covering 0 (floor 0.10; 0.30) | 0.90 to 1.00 | 0.945 / 0.93; 0.93 / 0.935 | unchanged; "never labelled tested" holds by construction |
+| Adverse null (ranges 0.01 for 500 rows, then 1; Rademacher; every step; 2,000 runs) | ≤ α | 5.5% (5.875% at 20,000) | **1.4%** |
+| Twin-forecast null, every step, the running average as target, 2,000 runs per flag on independent draws | ≤ α | | 0.05% to 0.3% per flag; any of the five 0.75% |
+
+- **Gemini's estimate, measured.** The outside view (`modelling-findings-monitoring-flags-gemini-2026-12-08.md`, not
+  fact-checked) estimated 0.80 power at about 325 first attempts. On 4,000 independent runs of G-AD3-9's design the
+  flags read once at `n` fire in 0.764 of runs at 300, 0.818 at 325, 0.863 at 350; 0.80 is first reached, and held, at
+  **318** first attempts. Read at every step, they have fired by 300 in 0.837 of runs, and by 283 in 0.80. On the
+  gate's own 200 seeds: 0.75 at 300, 0.805 at 325.
+- **Its observation that `g_ad3_9` evaluates the flags once at n = 300: confirmed** by reading
+  `sim/ad_gates.py`: each seed calls `comparison_flag` once on all 300 differences, and the five comparison flags share
+  one set of draws, so their rates are identical (0.75 each).
+- **The review's counterexamples** (constant 0.1; +1 ×100 then −1 ×100; +1 ×10 then −1 ×10; an out-of-range row) are
+  deterministic tests in `tests/test_modelling_findings_monitoring.py`, read at every step; the first three are
+  covered, the fourth refused. On A18's code the first, third and fourth failed; on A7's the fourth (no refusal). The
+  review of this amendment added cancellation (`[1e16, 1, −1e16]`, degenerate ranges: the float mean lost the middle
+  row) and overflow (a ±1e154 range); both now hold the truth, and the returned intervals are checked at every step of
+  whole monitored paths against a 60-digit decimal inversion (a version returning the sample mean at one `n` fails).
+  The prefix cut and the gates' figures: no gate reads the cut (they call the flags directly), and every figure above
+  is unchanged after the numerical revision (re-run).
+
+**Outputs that change (reports only; nothing stored, no decision reads them, no tag):** the AD report's comparison
+flags (with `prefix`) and honest lines, the field-rule sequences (with `prefix`, `certified`), the forecast audit's
+paired intervals (descriptive, `interval_kind`, rounded outward), the report's `versions.sequence`
+(`normal_mixture_rho_grid_v1`), the dose report's offer effects (no `sequence` key; `estimate_kind` on each), its labels
+(always "what preceded better recall for you") and its "helps when" lines, and G-AD3-9's and G-AD3-11's records.
+
 **What ran when.** The exploratory runs before the gate module existed (G-AD2-18's one-cell and
 wrong-prior scenarios, a 50-learner G-AD3-7 practice run, G-AD3-11's base and downturn scenarios)
 changed nothing registered: A4-A16 were fixed before the runs whose figures §3 reports, all on

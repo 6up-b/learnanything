@@ -325,7 +325,7 @@ Six Codex research workers with live, unrestricted web search covered six angles
 - **Change.**
   - Four kinds of reading event, each with its own learned, saturating dose curve, exchangeable a priori so the data order them (§5.5, §5.11).
   - Their value is judged by cold outcomes and per minute of learner time, never by immediate success (§10.4).
-  - A randomized dose arm offers one more worked example or in-passage question at a section, with exact logged propensities (§5.12). The report keeps the model's curves, which use every observation but are confounded, apart from the randomized offers' estimates, which are unbiased but slow, and labels each recommendation by which supports it (§10.4).
+  - A randomized dose arm offers one more worked example or in-passage question at a section, with exact logged propensities (§5.12). The report keeps the model's curves, which use every observation but are confounded, apart from the randomized offers' estimates, which are slow and, read on the draws whose outcomes have matured, descriptive (complete-case; amendment A19 of `adaptive-difficulty-ad23.md`), and labels each recommendation "what preceded better recall for you" (§10.4).
 
 ### 4.2 The agreed direction, item by item
 
@@ -1292,7 +1292,7 @@ Its kill switches and the monitoring below guard it from then on.
 - for `ad_threshold@subject` against `mastery_ekf`, against `@lo` (topic-only) and against `@subject_uniform` (uniform sharing): report 1's attempt-level log loss overall *and* on field's first-attempt split (the first attempt on a never-seen LO, the primary split, §8.3); the bootstrap interval at the margin fixed before the run (field D9); report 2's fast-track miss rate, recomputed with AD as the predictor;
 - this spec's additions: a first-surface-in-a-never-seen-*cell* split (a new cell can belong to a seen LO), and the band-region reliability error.
 
-Each first-attempt comparison also runs as an anytime-valid confidence sequence on the log-loss difference `[choe2023]`, so watching it continuously is honest.
+Each first-attempt comparison also runs as an anytime-valid confidence sequence on the log-loss difference `[choe2023]`, so watching it continuously is honest. Its construction is pre-registered in `docs/reviews/adaptive-difficulty-ad23.md`: since amendment A19 (2026-12-08, made after the reported results; it replaces the withdrawn A18) the two-sided normal mixture with its `ρ` on a fixed grid, over each difference's predictable range: valid for the running average of the conditional differences, read at the current `n`, on the completed prefix of attempts (the stream stops before the first attempt whose grade is pending or held). Continuous watching is honest within one version of the history; a later grading or a regrade of an earlier attempt restarts the sequence's interpretation from that attempt. The forecast audit's paired intervals are descriptive, with no anytime-valid claim. The dose report's randomized offers no longer run a sequence (A19 retired their "tested" label).
 
 **The honest line.** The AD report and the glass box say in plain words whether sharing is beating topic-only for this learner and vault: "helping", "hurting" or "can't tell yet", with the number of first attempts behind it. They say the same for the learned coupling against uniform sharing, and for reading against no reading.
 
@@ -1306,13 +1306,13 @@ Each first-attempt comparison also runs as an anytime-valid confidence sequence 
 - **The dose-response curve.** Each kind's `g_κ(n)` for `n = 0…10` events in a window, with its band. Then the **useful dose** `n*_κ`: the largest dose whose own event still adds at least the practice reference's gain per minute, by the posterior median, with an 80% interval. That threshold is stated, versioned and learned from the same state, not a constant: past `n*_κ`, another practice question would buy more cold retrieval per minute.
 - **Two estimates, kept apart.**
   - The model's curves use every observation and are confounded by struggle (§5.8).
-  - The randomized offers give the offer's effect and the dose-moderated effect of one more, unbiased but slow (§5.12).
+  - The randomized offers give the offer's effect and the dose-moderated effect of one more, slowly (§5.12). Randomization makes them unbiased only over all draws; the report reads the draws whose cold outcome has matured, which can depend on the arm and the outcome, so its estimates and their fixed-n intervals are descriptive and labelled so (amendment A19).
   - Where both exist, the report shows them side by side and says whether they agree in sign.
-- **"Helps when".** Moderators fixed in advance: the predicted level band at the event (below 50%, 50–80%, above 80%; expertise reversal `[kalyuga2003]`), a tutor exchange's answer mode, an in-passage question's style. A line appears only when a moderated contrast's interval excludes 0. It is labelled "tested by randomized offers" when the offers support it and "what preceded better recall for you" otherwise, never "what works".
+- **"Helps when".** Moderators fixed in advance: the predicted level band at the event (below 50%, 50–80%, above 80%; expertise reversal `[kalyuga2003]`), a tutor exchange's answer mode, an in-passage question's style. A line appears only when a moderated contrast's interval excludes 0. It is labelled "what preceded better recall for you", never "what works". *Amended 2026-12-08 (amendment A19 of `adaptive-difficulty-ad23.md`):* the "tested by randomized offers" label is retired: none of the anytime-valid constructions evaluated (the design note `modelling-findings-monitoring-design.md`) reached it at one learner's volume of offers, and the rows that mature first are not a random subset of the draws. The offers' effect and its fixed-n interval stay in the report, as descriptive figures.
 - **Burden.** Per kind: minutes per event; for the offers, taken, dismissed and not delivered, per offer; and any cue-density change the learner made within a visit after an offer.
 - **The plain recommendation.** One line per kind, from fixed templates over the fitted curves, with no model call. For example:
-  - "Worked examples: about 2 per section before practice helped your later recall most per minute (tested by randomized offers)."
-  - "Questions while reading: about 1 per section (what preceded better recall for you; not yet tested)."
+  - "Worked examples: about 2 per section before practice helped your later recall most per minute (what preceded better recall for you)." (Before amendment A19 a line could read "tested by randomized offers".)
+  - "Questions while reading: about 1 per section (what preceded better recall for you)."
   - "Tutor exchanges while reading helped when your predicted chance on the topic was below 50% (what preceded better recall for you)."
 
   "Per section" reads the window of §5.11: the dose on a topic before the learner next answers on it. A line reads "can't tell yet" when `n*_κ`'s interval spans more than 2 events or its minutes are unknown. The Reader shows these lines in the glass box ("What helps you", §12). The owner may adopt a useful dose as the dose arm's base policy (D21); nothing adopts it by itself.
@@ -1488,7 +1488,7 @@ daily_spend_cap_usd = 0.50        # outside forecasters and the relatedness prop
   - the feature point an item was written for, and the audit's reading of it;
   - which topics LearnLoop judges related to this one and which topics an item draws on, with the proposal's one-line reasons and how much this vault's answers have learned to trust them (§5.10);
   - what reading added to a prediction, by kind (§5.11);
-  - **"What helps you"**: the dose-and-burden lines, for example "Worked examples: about 2 per section before practice helped your later recall most per minute", each labelled "tested by randomized offers" or "what preceded better recall for you", or "can't tell yet" (§10.4);
+  - **"What helps you"**: the dose-and-burden lines, for example "Worked examples: about 2 per section before practice helped your later recall most per minute", each labelled "what preceded better recall for you" (the "tested by randomized offers" label is retired, amendment A19), or "can't tell yet" (§10.4);
   - why an extra offer appeared: "Offered at random, to learn how much of this helps you" (§5.12);
   - whether sharing, the learned coupling and reading are helping, hurting, or can't tell yet, for this learner and vault, with any open auto-flag (§10.4);
   - the identifiability statement (§5.8).
