@@ -1,14 +1,14 @@
-"""Adaptive hints H2a: the (kind, level) options a request allows (spec §4.2, §4.5).
+"""Adaptive hints: the (kind, level) options a request allows.
 
 Options whose preconditions fail are absent, never offered and then refused:
 ``discriminating`` without two open rivals or once one was answered at this
 placement; ``waypoint`` and ``subgoal_plan`` without a map; ``worked_parallel``
-without a worked example from the learner's own source (T6's passages, as
+without a worked example from the learner's own source (retrieved passages, as
 the map consumed them) or another instance (a family sibling); ``localize``
 and ``error_specific`` with no work to quote. On the practice screen a Hint
 press offers levels 1-3 only; levels 4-5 are offered only for a level the
-learner took (the panel's worked-help picks, D17), and then only that level's
-kinds. The learner's replies and picks constrain the options (§4.2); none is a
+learner took (the panel's worked-help picks), and then only that level's
+kinds. The learner's replies and picks constrain the options; none is a
 rule about what helps:
 
 * **More** (the default): levels 1-3. After a waypoint, every level-3 option
@@ -35,8 +35,8 @@ from learnloop.hints.kinds import GRAIN, KINDS, PRESS_LEVELS, WORKED_LEVELS, opt
 from learnloop.hints.state import EarlierHint, HintState
 
 #: The kinds the chooser may offer: ``authored`` is served by the fallback,
-#: or by the writer verbatim when one fits (§4.7), never drawn.
-#: ``explore_figure`` (Reader RW5d P3) is added on its own, to a "More"
+#: or by the writer verbatim when one fits, never drawn.
+#: ``explore_figure`` is added on its own, to a "More"
 #: press on the practice screen, when a figure qualifies (:func:`build_options`).
 FIGURE_KIND = "explore_figure"
 OFFERABLE = tuple(name for name in KINDS if name not in ("authored", FIGURE_KIND))
@@ -102,7 +102,7 @@ def precondition(kind: str, state: HintState) -> str | None:
     if kind == "worked_parallel" and not (state.worked_example_at_hand or state.another_instance_at_hand):
         return "no_example"
     if kind == FIGURE_KIND and not state.figure_offer:
-        # RW5d P3 (§11.4): only a shown figure that already exists for this
+        # Only a shown figure that already exists for this
         # topic, never one built from the item's own blocks, never cold.
         return "no_figure"
     return None
@@ -144,7 +144,7 @@ def build_options(state: HintState, *, request: str, answered: EarlierHint | Non
             if precondition(kind, state) is not None:
                 if level < 3:
                     # A pick answering a level-1 or level-2 hint keeps that
-                    # level (§4.2, G-H15; round 3, W2): with no option left
+                    # level: with no option left
                     # there, nothing is offered, never a level-3 one.
                     excluded[option_id(kind, level)] = str(precondition(kind, state))
                     return OptionSet([], level_source="offered", learner_pick="book_way", reference_route=True,
@@ -159,8 +159,8 @@ def build_options(state: HintState, *, request: str, answered: EarlierHint | Non
             # Rung 2 points at a step that doesn't hold, so with nothing
             # written it has nothing to point at: a written question about the
             # approach answers it. Lowered, because no rung raises the help
-            # untaken (Reader §5.2); "No hint fits" is no answer to a request
-            # for help (H4, owner capture 2026-11-07).
+            # untaken; "No hint fits" is no answer to a request
+            # for help.
             options = _offer((1,), state, excluded, kinds=("approach_question",))
         return OptionSet(options, level_source="learner_pick", taken_level=taken_level, excluded=excluded)
     if request == "feedback":
@@ -188,10 +188,10 @@ def build_options(state: HintState, *, request: str, answered: EarlierHint | Non
         return OptionSet(options, level_source="learner_pick" if level in WORKED_LEVELS else "offered",
                          taken_level=level if level in WORKED_LEVELS else None, answered=answered,
                          target_node_id=target, max_horizon=max_horizon, excluded=excluded)
-    # "More": a Hint press never serves worked help here (D17).
+    # "More": a Hint press never serves worked help here.
     options = _offer(PRESS_LEVELS, state, excluded)
     if state.figure_kind_on:
-        # RW5d P3: a figure to explore (level 2), with its precondition.
+        # A figure to explore (level 2), with its precondition.
         reason = precondition(FIGURE_KIND, state)
         if reason is None:
             options.append(Option(FIGURE_KIND, 2))

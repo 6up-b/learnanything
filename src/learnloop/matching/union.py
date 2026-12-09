@@ -1,6 +1,6 @@
-"""Deterministic union with the no-chaining refusal (Slice 2 §3.4).
+"""Deterministic union with the no-chaining refusal.
 
-Nodes are opaque ids (T1: normalized-statement classes). Edges are verdicts
+Nodes are opaque ids (for hypothesis recurrence: normalized-statement classes). Edges are verdicts
 between two nodes from a judge with an authority tier. The effective verdict
 on a pair comes from its highest-authority tier; ``unsure`` never counts.
 Within that tier a ``different`` beats any ``same``, whatever their order: a

@@ -1,7 +1,7 @@
-"""The canonical-sources service's shared money bounds (spec_source_practice_and_probes_v1 SC10, §7.5).
+"""The canonical-sources service's shared money bounds.
 
 Every paid step of the service runs under ``SpendBudget`` caps per operation;
-these envelopes bound the SUM (Codex review F2, re-review F2):
+these envelopes bound the SUM:
 
 * **the daily cap** (``source_service.max_daily_cost_usd``, metered): shared
   by every thread AND every process that opens the vault. Each metered request
@@ -13,7 +13,7 @@ these envelopes bound the SUM (Codex review F2, re-review F2):
   (embeddings, rewrites, reranks, verification), valuation and imports;
 * **one operation's cap** (an import: ``import_max_cost_usd``; a comparison:
   ``compare_max_cost_usd``), only when the owner sets one: both default to
-  None, no cap (owner, 2026-10-13: spend is observed in real use through
+  None, no cap (spend is observed in real use through
   ``learnloop sources report`` and caps set later from it; the provider key's
   own limit is the hard backstop);
 * **a batch's cap** (``--max-cost-usd`` of an owner-run harvest or verify).
@@ -21,7 +21,7 @@ these envelopes bound the SUM (Codex review F2, re-review F2):
 The day's total is ONE accounting function
 (``db.stores.source_service.service_spend_accounting``), read by admission,
 recovery and every report, which counts each linked request exactly once
-(sources-spend-accounting: Codex F2 reopened, F14) and a legacy one at least
+and a legacy one at least
 once, never less than was spent (a legacy row suppresses no receipt; the
 overlap is reported as ``legacy.uncertain_usd``). A request's root receipt
 names its reservation; while the reservation's owner lives it counts the
@@ -35,7 +35,7 @@ receipt, or released when it has none (it was never sent).
 
 Subscription requests (Codex, the ChatGPT plan) are never refused by money:
 their tokens and owner-priced dollars are reported as ``estimated_only``, with
-no request-count bound (Slice A §5 rule 6).
+no request-count bound.
 """
 from __future__ import annotations
 
@@ -166,10 +166,10 @@ class SharedDailyEnvelope(SpendEnvelope):
     (``estimated_only``).
 
     A refusal leaves a ``spend_admission`` record in the reservation's own
-    transaction (refactor B8): every caller turns it into its own status
+    transaction: every caller turns it into its own status
     (``over_budget``, ``capped``, an empty result) and nothing was sent, so no
     other row names the cap. ``record_refusals=False`` for an envelope reserved
-    inside an AD operation (AD's own), whose guard denies the record's table:
+    inside an adaptive difficulty operation (its own), whose guard denies the record's table:
     a denied write there would poison the operation and change what is served.
     """
 
@@ -188,7 +188,7 @@ class SharedDailyEnvelope(SpendEnvelope):
         #: The clock the envelope was opened with: every reservation, charge,
         #: settlement and total is stamped by it (the day it guards is its day).
         self._clock = clock
-        #: Another daily cap kept in the same ledger (reader workbench RW4a:
+        #: Another daily cap kept in the same ledger (the library ask's
         #: ``library_ask.max_daily_cost_usd``) names its own envelope, the
         #: receipt kinds it counts and its owner's rate; the defaults are the
         #: service's own cap, unchanged.
@@ -319,7 +319,7 @@ def service_spend_today(vault: LoadedVault, repository: Repository, clock: Clock
 def spend_report(vault: LoadedVault, repository: Repository, *, days: int = 7, top: int = 5,
                  clock: Clock | None = None) -> dict[str, Any]:
     """The service's actual spend over the last ``days`` UTC days (today
-    included), for setting caps from real use (owner, 2026-10-13): per day the
+    included), for setting caps from real use: per day the
     metered receipt cost and the reservations, reserved vs settled; the
     largest operations; and today's daily guard (what admission counts, the
     cap and what remains). Reads only."""

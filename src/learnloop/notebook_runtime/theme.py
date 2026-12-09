@@ -1,8 +1,8 @@
-"""The paper theme every notebook frame is served with (spec_reader_workbench_v2 §11.2).
+"""The paper theme every notebook frame is served with.
 
 Delivered by the frame proxy (a stylesheet link it adds to the page), never by editing a notebook, so a notebook
-written outside LearnLoop looks like the workbench too. It sets marimo's own CSS variables (owner decision 13:
-variables only, so a marimo update that renames a component class breaks nothing), plus one rule where the mockup
+written outside LearnLoop looks like the workbench too. It sets marimo's own CSS variables (variables only, so a
+marimo update that renames a component class breaks nothing), plus one rule where the mockup
 wins on looks and marimo has no variable: prose at the mockup's measured size and line. The variables give the
 workbench's page paper and surface, its ink and rules, Literata for prose and headings, JetBrains Mono for code;
 marimo's own text face for its controls. marimo's app view already keeps equal side margins (17 and 19 px in a 514 px frame against the mockup's 18 and

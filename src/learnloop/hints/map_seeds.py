@@ -1,12 +1,12 @@
-"""Adaptive hints H1: what an approach map is built from (spec §4.3 items 1-3).
+"""Adaptive hints: what an approach map is built from.
 
 1. **The item:** its reference solution (``expected_answer``), rubric, authored
    hints, the trace contract's checkpoint recipes (alternative recipes are
    alternative routes) and PF's solution skeletons (``item_skeletons``, keyed
    by the item text's ``skeleton_content_hash``).
 2. **The learner's own textbook's worked examples** for the item's LO, through
-   T6's ``find_sources_for_caller`` under the item-bound practice caller (so
-   the derived policy is ``assisted_practice``: T6's item-bound exclusions of
+   source retrieval's ``find_sources_for_caller`` under the item-bound practice caller (so
+   the derived policy is ``assisted_practice``: the item-bound exclusions of
    exercise and solution roles and of the item's own source, exam
    withholding, and the answer-overlap filter), ``roles=("worked_example",)``
    from ingest's block roles, ranked only (no verification call) and with no
@@ -20,8 +20,8 @@ A seed an item does not have is simply absent. Two revision keys
 (:mod:`learnloop.hints.map_builder`): ``structure_hash`` covers the item-side
 seeds ``practice_item_hash`` does not (trace contract, skeletons, authored
 hints, and the RESOLVED rubric: an item without its own ``grading_rubric``
-inherits its practice mode's default, which the item hash never sees; Codex
-review F5) and is cheap enough for a serve to check; ``seeds_hash`` covers
+inherits its practice mode's default, which the item hash never sees) and is
+cheap enough for a serve to check; ``seeds_hash`` covers
 every seed. Reads only.
 """
 
@@ -213,7 +213,7 @@ def qualifying_attempts(vault: LoadedVault, connection: Any, item: PracticeItem,
                         limit: int = MAX_ATTEMPTS) -> list[SeedAttempt]:
     """The learner's own correct solutions to the item and its family siblings,
     newest first: graded fully correct, or a PF-c valid alternative; never a
-    grade held for review, never a non-answer (G-H9)."""
+    grade held for review, never a non-answer."""
 
     item_ids = [other.id for other in family_items(vault, item)]
     rows = connection.execute(
@@ -246,7 +246,7 @@ def qualifying_attempts(vault: LoadedVault, connection: Any, item: PracticeItem,
 
 def source_worked_examples(vault: LoadedVault, repository: Any, item: PracticeItem, *,
                            find: Callable[..., Any] | None = None) -> tuple[list[SeedSpan], dict[str, Any]]:
-    """The learner's own books' worked examples for the item's LO (T6, consumed)."""
+    """The learner's own books' worked examples for the item's LO (retrieval consumed as it is)."""
 
     from learnloop.source_retrieval.find_sources import find_sources_for_caller
     from learnloop.source_retrieval.policy import CallerContext

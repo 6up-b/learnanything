@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py) |
-| Source lines | 39 |
+| Source lines | 40 |
 | Owning package | [[Reference/Modules/learnloop/notebook_runtime/_package|learnloop.notebook_runtime]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -57,20 +57,20 @@ No public top-level function or class definition is declared in this file.
 
 ### Module constants
 
-- `LEARNER_CELLS_SANDBOXED` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 11)
-- `CPU_ONLY` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 14)
-- `FRAME_HOST` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 17)
-- `WORKBENCH_ORIGINS` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 20)
-- `CPU_QUOTA` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 24)
-- `TASKS_MAX` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 25)
-- `READY_TIMEOUT_SECONDS` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 28)
-- `STOP_TIMEOUT_SECONDS` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 29)
-- `RESTART_LIMIT` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 30)
-- `RESTART_BACKOFF_SECONDS` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 31)
-- `SWEEP_SECONDS` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 33)
-- `NOTEBOOK_MAX_BYTES` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 35)
-- `REQUEST_MAX_BYTES` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 38)
-- `UI_VALUES_MAX_BYTES` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 39)
+- `LEARNER_CELLS_SANDBOXED` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 12)
+- `CPU_ONLY` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 15)
+- `FRAME_HOST` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 18)
+- `WORKBENCH_ORIGINS` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 21)
+- `CPU_QUOTA` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 25)
+- `TASKS_MAX` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 26)
+- `READY_TIMEOUT_SECONDS` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 29)
+- `STOP_TIMEOUT_SECONDS` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 30)
+- `RESTART_LIMIT` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 31)
+- `RESTART_BACKOFF_SECONDS` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 32)
+- `SWEEP_SECONDS` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 34)
+- `NOTEBOOK_MAX_BYTES` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 36)
+- `REQUEST_MAX_BYTES` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 39)
+- `UI_VALUES_MAX_BYTES` ([src/learnloop/notebook_runtime/settings.py](../../../../../../src/learnloop/notebook_runtime/settings.py), line 40)
 
 ## Internal implementation anchors
 

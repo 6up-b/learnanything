@@ -1,5 +1,4 @@
-"""Reader workbench RW2b: the workbench rows of ``learnloop hints report`` (spec_reader_workbench_v1 §13 RW2b
-checkpoint, §15; UX §9.1).
+"""The Reader workbench's rows of ``learnloop hints report``.
 
 Read-only, from ``help_assists`` (``surface = 'workbench'``), ``judgment_ledger``
 (``hint_fit``) and the attempts, never a step's or a hint's text:
@@ -77,7 +76,7 @@ def _week(value: Any) -> str:
 def build_workbench_report(sqlite_path: Path | str, *, item_facets: Mapping[str, Iterable[str]] | None = None,
                            since: str | None = None, symbolic_enabled: bool = False) -> dict[str, Any] | None:
     """The workbench block, or None when the vault has no workbench rows.
-    Fix round 10: historical symbolic counts are reported only while
+    Historical symbolic counts are reported only while
     ``workbench.symbolic_checks_enabled`` is on; otherwise they fold into
     ``model`` (the rows stay as they were)."""
 
@@ -118,7 +117,7 @@ def build_workbench_report(sqlite_path: Path | str, *, item_facets: Mapping[str,
     guesses: Counter[str] = Counter()
     sandbox_missing = 0
     for row in shown_checks:
-        # Fix round 11: through the one accessor, with the switch given.
+        # Through the one accessor, with the switch given.
         for verdict in verdict_records(row, enabled=symbolic_enabled):
             methods[str(verdict["method"])] += 1
         placement = _loads(row["placement_json"], {})
@@ -243,11 +242,11 @@ def build_workbench_report(sqlite_path: Path | str, *, item_facets: Mapping[str,
 
 
 # ---------------------------------------------------------------------------
-# Per-help outcomes on the workbench (spec_adaptive_hints_v1 §6.1; Reader §5.10, C13)
+# Per-help outcomes on the workbench
 # ---------------------------------------------------------------------------
 
 #: The help rows that count as further help between a help and the next check
-#: (Reader RW5d P3, Codex review F6: a figure opened in between is further
+#: (a figure opened in between is further
 #: help too; with ``figures.help_kind_enabled`` off no figure row is written,
 #: and the Reader's help outcomes leave every figure row out of the read).
 WORKBENCH_HELP_KINDS = ("hint", "bridge", "example", "compare_methods", "figure")
@@ -274,9 +273,9 @@ def _parent(row: Mapping[str, Any]) -> str | None:
 
 def workbench_unaided_progress(row: Mapping[str, Any], session_rows: Iterable[Mapping[str, Any]], *,
                                maps: Mapping[str, Mapping[str, list[str]]] | None = None) -> str:
-    """Unaided next progress for one shown workbench help row (§6.1: "in the
-    workbench, progress ... measured to the next valid step"): the ONE
-    definition the Reader's ``help_outcomes`` reads (Reader §5.10, C13).
+    """Unaided next progress for one shown workbench help row (in the
+    workbench, progress is measured to the next valid step): the ONE
+    definition the Reader's ``help_outcomes`` reads.
 
     * The **work at delivery** is the row's own step snapshot (a hint records
       the steps, with their content hashes, it was written against; a worked
@@ -294,7 +293,7 @@ def workbench_unaided_progress(row: Mapping[str, Any], session_rows: Iterable[Ma
       (:func:`learnloop.hints.report_adaptive.progress_by_next_placement`):
       ``continued`` / ``not_continued``.
     * Otherwise ``continued`` when that check found **progress where the help
-      was placed** (fix round 2, 6), else ``not_continued``. Progress is a
+      was placed**, else ``not_continued``. Progress is a
       valid step new or changed since delivery (a ``(chain_id, hash)`` pair
       the snapshot does not hold: a step already on the page at delivery that
       a later check first validates is not progress) that is on the help's
@@ -306,8 +305,8 @@ def workbench_unaided_progress(row: Mapping[str, Any], session_rows: Iterable[Ma
       verdicts) and was only edited is never progress unless it lands on the
       target: an unrelated edit to an earlier valid step is not recovery.
       The delivered verdicts are the row's own, a passage's hint's, or the
-      last shown check before it (:func:`_valid_at_delivery`, fix round 3,
-      M1); with none on record the answer is ``unknown``.
+      last shown check before it (:func:`_valid_at_delivery`); with none on
+      record the answer is ``unknown``.
 
     ``session_rows``: the problem's workbench rows (any order); each needs
     ``id``, ``assist_kind``, ``shown``, ``shown_at`` / ``requested_at``,
@@ -355,7 +354,7 @@ def workbench_unaided_progress(row: Mapping[str, Any], session_rows: Iterable[Ma
     # Where the help was placed: its own (a hint, a "show me" example) or,
     # for a passage under a hint, that hint's.
     placed = row if row.get("assist_kind") == "hint" or not head else (by_id.get(head) or row)
-    # Fix round 3 (M1): which steps were already valid at delivery. Without
+    # Which steps were already valid at delivery. Without
     # that record nothing can tell an unrelated edit from progress: unknown.
     valid_then = _valid_at_delivery(row, by_id.get(head or "") if head != str(row["id"]) else None, rows, at)
     if valid_then is None:
@@ -378,7 +377,7 @@ def _last_check_verdicts(rows: Iterable[Mapping[str, Any]], before: datetime | N
 
 def _valid_at_delivery(row: Mapping[str, Any], head_row: Mapping[str, Any] | None,
                        rows: Iterable[Mapping[str, Any]], at: Any) -> set[str] | None:
-    """The chains valid when the help was delivered (fix round 3, M1), or
+    """The chains valid when the help was delivered, or
     None when nothing records it:
 
     * the row's own ``step_verdicts_json`` (a hint's request context; a
@@ -425,7 +424,7 @@ def _progress_at_placement(placed: Mapping[str, Any], snapshot_row: Mapping[str,
                            delivered: set[tuple[str, str]], following: Mapping[str, Any],
                            maps: Mapping[str, Mapping[str, list[str]]], *, valid_then: set[str]) -> bool:
     """Whether the next check found progress where the help was placed
-    (:func:`workbench_unaided_progress`, fix round 2, 6)."""
+    (:func:`workbench_unaided_progress`)."""
 
     from learnloop.hints import report_adaptive
 

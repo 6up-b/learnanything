@@ -1,4 +1,4 @@
-"""Adaptive hints H2a: the chooser, a judgment over typed state (spec §4.5, D3, D4, G-H7, G-H8).
+"""Adaptive hints: the chooser, a judgment over typed state.
 
 **Who chooses.** The Decider (route ``ai.routing.hint_chooser``, a decider-only
 task: never a chat fallback, never ``LEARNLOOP_AI_PROVIDER``), in one request
@@ -6,7 +6,7 @@ with two named questions over one typed state: ``kind_level``, a choice over
 the (kind, level) options the request allows, and ``horizon``, a score over
 the ordinal rubric (next step · two steps · end of the current subgoal · the
 goal), asked only when a waypoint is among the options. The instructions
-state the research, not thresholds; no constant here decides the kind (H3).
+state the research, not thresholds; no constant here decides the kind.
 
 **How the served option is picked.** Sampled from the Decider's own
 probabilities with a seeded ``random.Random`` (the seed is logged, so a draw
@@ -19,7 +19,7 @@ probabilities renormalized over the allowed horizons, and that renormalized
 probability is the one logged (the distribution actually sampled from).
 ``hints.choice_policy = "argmax"`` serves the top option and logs 1.
 
-**Fallback** (§4.5, the practice screen): the time box
+**Fallback** (the practice screen): the time box
 (``hints.chooser_timeout_seconds``), an unavailable, refused or failing
 Decider, or ``hints.chooser_enabled = false``: the item's authored hints in
 order while they last, then ``next_step``; after a reply, the first kind of a
@@ -63,11 +63,10 @@ TASK = "hint_chooser"
 LEDGER_TASK = "hint_choice"
 QUESTION_SET_VERSION = "hint-chooser-qs-v1"
 POLICY_VERSION = "hint-choice-policy-v1"
-#: Owner capture 2026-10-25, fix round 2 (item 3): the fallback's rules
-#: changed (B2: a "More" press reads the help style, and so does the
-#: workbench's suggested rung), so a fallback row names v2. The Decider's
-#: draws are unchanged and keep v1. Receipts only: no successor
-#: (adaptive-hints §10.1).
+#: The fallback's own version: its rules read the help style (a "More"
+#: press, and the workbench's suggested rung), so a fallback row names v2,
+#: while the Decider's draws keep v1. Receipts only: not an algorithm
+#: successor.
 FALLBACK_POLICY_VERSION = "hint-choice-policy-v2"
 KIND_QUESTION = "kind_level"
 HORIZON_QUESTION = "horizon"
@@ -91,8 +90,8 @@ _DESCRIBE: Mapping[str, str] = {
     "worked_chunk": "A chunk of this problem worked backward from the goal, leaving a gap for the learner "
                     "(worked help).",
     "walkthrough": "The full solution, keeping the learner's route where it is valid (worked help).",
-    # Reader RW5d P3 (spec_reader_show_me_figures_v1 §11.4): offered only when
-    # one qualifies, so every other request's question is unchanged.
+    # Offered only when a figure qualifies, so every other request's question
+    # is byte for byte the one without figures.
     "explore_figure": "An interactive figure on this topic the learner's books already have (built earlier, never "
                       "from this question's own passages): they vary its parameters and watch what changes. "
                       "States nothing about this question's solution.",
@@ -206,7 +205,7 @@ def horizon_question() -> ScoreQuestion:
 
 
 #: Where a request comes from, as the Decider reads it (the practice screen
-#: unless a surface says otherwise: H3's workbench names itself).
+#: unless a surface says otherwise: the workbench names itself).
 PRACTICE_WHERE = "the practice screen (the learner's answer box)"
 
 
@@ -216,18 +215,17 @@ def decider_state(state: HintState, option_set: OptionSet, *, request: str, shor
                "level_taken_by_learner": option_set.taken_level, "options_offered": option_set.ids,
                "where": where or PRACTICE_WHERE}
     if extra_state:
-        # Adaptive hints H3: the workbench's typed additions (its check's
-        # summary and map placement); absent on the practice screen, whose
-        # state is unchanged.
+        # The workbench's typed additions (its check's summary and map
+        # placement); absent on the practice screen, whose state has none.
         payload["workbench"] = dict(extra_state)
     return payload
 
 
 def fallback_choice(option_set: OptionSet, state: HintState, item: Any, *, request: str,
                     shortcut: str | None, reason: str) -> Choice | None:
-    """§4.5's fallback for the practice screen, or None when nothing can be
+    """The fallback for the practice screen, or None when nothing can be
     served (no authored hint left and no option). A "More" press follows the
-    help style (owner capture 2026-10-25, B2): balanced keeps §4.5's order
+    help style: balanced keeps the fixed order
     (the item's authored hints, then the next step); let me struggle starts
     lower; guide me serves the next step first. Replies and taken levels
     are fixed by the learner and keep their rules."""
@@ -254,9 +252,9 @@ def fallback_choice(option_set: OptionSet, state: HintState, item: Any, *, reque
         return None
     style = str(state.help_style or "balanced")
     if style == "let_me_struggle":
-        # Owner capture 2026-10-25 (B2): the stated preference is read here
+        # The stated preference is read here
         # too, not only by the Decider. "Let me struggle" asks for the least
-        # specific help that could work (§4.5): each press one level above
+        # specific help that could work: each press one level above
         # the highest shown in this attempt, from level 1, so "More" still
         # goes up; level 3 is the balanced order below.
         shown = max((int(hint.level or 0) for hint in state.shown_hints), default=0)
@@ -265,7 +263,7 @@ def fallback_choice(option_set: OptionSet, state: HintState, item: Any, *, reque
                 if option_set.has(kind, level):
                     return Choice(kind, level, None, **base)
     elif style == "guide_me" and option_set.has("next_step", 3):
-        # B2: "Guide me" asks for more specific help sooner (§4.5): the next
+        # "Guide me" asks for more specific help sooner: the next
         # step written for this work before the item's general hints.
         return Choice("next_step", 3, None, **base)
     remaining = state.authored_remaining(item)
@@ -284,7 +282,7 @@ def learner_pick_choice(option_set: OptionSet) -> Choice:
 
 def single_option_choice(option_set: OptionSet) -> Choice:
     """One option left (a taken level with one kind, a reply that leaves one):
-    the learner's taken level or reply fixed it; propensity 1 (G-H7)."""
+    the learner's taken level or reply fixed it; propensity 1."""
 
     option = option_set.options[0]
     return Choice(option.kind, option.level, None, chooser="learner_pick", propensity=1.0,
@@ -318,8 +316,8 @@ def ask(
 ) -> Choice:
     """Ask the Decider and draw; a failure falls back (the caller serves the
     fallback when this answers ``chooser = 'fallback'`` with no kind).
-    ``where`` and ``extra_state`` (adaptive hints H3) name the surface and its
-    typed additions; left out, the practice screen's state is unchanged."""
+    ``where`` and ``extra_state`` name the surface and its typed additions
+    (the workbench's); left out, the state is the practice screen's."""
 
     from learnloop.decider_judgments import ask_decider
 
@@ -401,7 +399,7 @@ def ask(
                      "propensity": result_choice.propensity if result_choice else None,
                      "level_source": option_set.level_source, "latency_ms": latency,
                      "state_hash": state.state_hash(), "policy_version": POLICY_VERSION,
-                     # Owner capture 2026-10-25 (B2): the style the judgment
+                     # The help style the judgment
                      # was made under; a suggestion is never reused under another.
                      "help_style": state.help_style}
         with repository.atomic():
@@ -427,11 +425,11 @@ def ask(
 def _fallback_record(config: Any, state: HintState, *, status: str, asked: bool, error: BaseException | None,
                      model: str, assist_id: str, input_hash: str, judgment_id: str | None, timeout: float,
                      latency: int) -> Any:
-    """The fallback's decision record (refactor B5): which rule kept the Decider from choosing, and its limit.
+    """The fallback's decision record: which rule kept the Decider from choosing, and its limit.
 
     With no Decider routed nothing is asked, so no ledger row exists, and the help row's ``unavailable`` does not
-    say whether no Decider was routed, the route was not ready or models were off (the owner's 2026-10-25 capture:
-    the style changed nothing because no Decider was routed). Built inside ``refusal_records.write`` after the
+    say whether no Decider was routed, the route was not ready or models were off (a help style that seems to
+    change nothing may be a Decider never routed). Built inside ``refusal_records.write`` after the
     choice is made, so its failure is logged and dropped."""
 
     from learnloop import refusal_records as records
@@ -472,7 +470,7 @@ def _fallback_record(config: Any, state: HintState, *, status: str, asked: bool,
 def policy_version(policy: str | None) -> str:
     """A served row's ``policy_version`` for a choice made under ``policy``
     (``sample``, ``argmax`` or ``fallback``): the fallback's own version for
-    a fallback choice (fix round 2, item 3), else the Decider policy's."""
+    a fallback choice, else the Decider policy's."""
 
     if policy == "fallback":
         return f"{FALLBACK_POLICY_VERSION}:fallback"

@@ -1,5 +1,4 @@
-"""Curriculum C2b: the learner's notes are the vault's own (spec_deliverable_curriculum_v1
-§10.1 as built).
+"""The learner's notes, for the deliverable curriculum's note links: the vault's own.
 
 "Your notes" are, in this vault:
 
@@ -13,7 +12,7 @@
 Nothing outside the vault is read, and LearnLoop never writes to a note.
 
 **Exam material stays protected.** An annotation anchored on protected material (an exam
-unit, a held-out unit, a reading held back until protection is marked: C0a's predicate,
+unit, a held-out unit, a reading held back until protection is marked: the coverage's predicate,
 :func:`section_coverage.read_protection`) is no note here: it is never searched, embedded,
 linked or sent. With the predicate unreadable no annotation is a note (fail closed);
 captures carry no book text and stay.
@@ -32,7 +31,7 @@ only and does not cover notes), over ``learner_note/text`` vectors
 kept incrementally beside the source blocks' (``ops.embedding_backfill``: content-
 addressed, so only a new or changed note is ever embedded; capped per run like a source's
 backfill, ``source_vectors.backfill_caps``, at ``source_retrieval.
-query_embedding_price_per_million``). Ranked by the Phase 1 mean-centred cosine
+query_embedding_price_per_million``). Ranked by the mean-centred cosine
 (``embedding_vectors.retrieve``) over the notes that have a current vector; a note still
 without one is left to exact words (``partial``). With embeddings off the meaning search
 is not offered (:func:`meaning_available`, the prompt contract's ``meaning`` flag).
@@ -62,7 +61,7 @@ KIND_ANNOTATION = "annotation"
 KIND_CAPTURE = "capture"
 REF_KINDS: tuple[str, ...] = (KIND_ANNOTATION, KIND_CAPTURE)
 #: ``keep`` (a prompt and display bound, never a model parameter): one note's text at most,
-#: as stored and as the judge reads it (C2's bound, unchanged).
+#: as stored and as the judge reads it.
 NOTE_CHARS = 3000
 #: ``keep`` (a display bound): a search hit's snippet.
 SNIPPET_CHARS = 200
@@ -110,7 +109,7 @@ class VaultNote:
     span_id: str | None = None
     #: The note's newest change (for ranking among equals).
     changed_at: str = ""
-    #: The whole text (Codex re-review C2b F3): searched, and hashed for change detection;
+    #: The whole text: searched, and hashed for change detection;
     #: ``text`` is the bounded one stored and sent.
     full_text: str = ""
 
@@ -125,7 +124,7 @@ class VaultNote:
 
     @property
     def display_title(self) -> str:
-        """The note's name for the learner: never a URI (follow-ups batch 7 (B))."""
+        """The note's name for the learner: never a URI."""
 
         return title_from_local_uri(self.title) or self.title
 
@@ -180,7 +179,7 @@ def _table(connection: Any, name: str) -> bool:
 
 
 def _protection(vault: Any, repository: Repository) -> Any | None:
-    """C0a's predicate as the vault says now, or None when it cannot be read (fail closed)."""
+    """The coverage's protection predicate as the vault says now, or None when it cannot be read (fail closed)."""
 
     from learnloop.source_retrieval import section_coverage as SC
 
@@ -262,7 +261,7 @@ def _out(protection: Any, extraction_id: str, segments: Sequence[tuple[str, list
     """Whether an annotation's anchor touches protected material. An anchor with no
     segments (a selection still to be re-anchored) is judged by its reading: out when any
     part of that reading is protected (fail closed). The header block of each anchored
-    span's section counts too (Codex review C2b F1: its text would be the note's heading)."""
+    span's section counts too (its text would be the note's heading)."""
 
     if protection.reading_out(extraction_id):
         return True
@@ -412,7 +411,7 @@ def beside_protected(vault: Any, repository: Repository, key: str, *, every_anch
 
 
 def protected_keys(vault: Any, repository: Repository, keys: Iterable[str]) -> set[str]:
-    """The annotation notes among ``keys`` anchored on protected material now (C0a's
+    """The annotation notes among ``keys`` anchored on protected material now (the coverage's
     predicate read once; unreadable: every annotation is, fail closed). Captures never are.
     Judges the note as it reads now (its newest anchor and heading); a stored snapshot is
     judged by :func:`snapshot_protected_keys`."""
@@ -422,7 +421,7 @@ def protected_keys(vault: Any, repository: Repository, keys: Iterable[str]) -> s
 
 def snapshot_protected_keys(vault: Any, repository: Repository, keys: Iterable[str]) -> set[str]:
     """The annotation notes among ``keys`` any of whose anchor versions (or their sections'
-    headers) touch protected material now (Codex re-review C2b F1). A stored snapshot may
+    headers) touch protected material now. A stored snapshot may
     carry text and a heading from an anchor older than the newest (it records no anchor of
     its own), so a snapshot is judged by every anchor its annotation ever had, the same
     history :func:`anchor_sources` freezes for a gap reading. Fail closed as
@@ -455,8 +454,8 @@ def _protected(vault: Any, repository: Repository, keys: Iterable[str], *, every
 
 
 def anchor_sources(repository: Repository, key: str) -> list[tuple[str, tuple[str, ...]]]:
-    """Every book span a Reader note's snapshot may carry text from (Codex review C2b round 5
-    F2): for each anchor version the annotation ever had (a snapshot was taken from one of
+    """Every book span a Reader note's snapshot may carry text from: for each anchor
+    version the annotation ever had (a snapshot was taken from one of
     them), its reading and its anchored spans plus the header blocks of their sections (the
     note's heading is that header's text). An anchor version with no segments names its
     whole reading (no spans: conservative). A capture carries no book text: none."""
@@ -604,7 +603,7 @@ def _current(vault: Any) -> Any:
 
 def _authorized_now(vault: Any) -> tuple[Any | None, str | None]:
     """``(the vault as it is now, None)``, or ``(None, why not)``: the notes and the vault's
-    embeddings must still be on before any embedding request (Codex re-review C2b R3 F2)."""
+    embeddings must still be on before any embedding request."""
 
     current = _current(vault)
     if current is None:
@@ -623,10 +622,10 @@ def ensure_vectors(vault: Any, corpus: Sequence[VaultNote], *,
     receipts and price, capped per run like a source's backfill. Aggregate report only.
 
     With ``repository``, the notes go in batches under ONE money cap for the whole run (the
-    remaining cap passed to each batch: Codex re-review C2b R3 F3), and before every batch,
+    remaining cap passed to each batch), and before every batch,
     the first included, the vault is read again from its files: a switch turned off stops the
-    run, and any annotation that now sits beside protected material is dropped (Codex
-    re-reviews C2b F2, R3 F1/F2), judged by every anchor it ever had (final verify F1)."""
+    run, and any annotation that now sits beside protected material is dropped, judged by
+    every anchor it ever had."""
 
     from dataclasses import replace as replace_caps
 
@@ -648,7 +647,7 @@ def ensure_vectors(vault: Any, corpus: Sequence[VaultNote], *,
             current, why = _authorized_now(vault)
             if current is None:
                 return {**totals, "status": "disabled", "reason": why}
-            # Every anchor the note ever had (final verify F1, landing ruling R2): the corpus may
+            # Every anchor the note ever had: the corpus may
             # have been read while the note sat beside an older anchor, whose heading it carries.
             protected = snapshot_protected_keys(current, repository, [note.note_key for note in batch])
             totals["dropped"] += len(protected)
@@ -688,8 +687,8 @@ def _covered(repository: Repository, model_id: str, corpus: Sequence[VaultNote])
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         if not _table(connection, "embedding_vectors"):
             return {}
-        # Every stored (record, hash) pair: a note keeps a vector per text it ever had (Codex
-        # review C2b F3: a text restored after an edit is still covered).
+        # Every stored (record, hash) pair: a note keeps a vector per text it ever had (a
+        # text restored after an edit is still covered).
         found = {(str(record_id), str(content_hash)) for record_id, content_hash in connection.execute(
             "SELECT record_id, content_hash FROM embedding_vectors WHERE record_kind = ? AND field = ? "
             "AND model_id = ? AND task_prefix = ?", (RECORD_KIND, RECORD_FIELD, model_id, TASK_PREFIX))}
@@ -741,7 +740,7 @@ def meaning_search(vault: Any, repository: Repository, corpus: Sequence[VaultNot
     vectors: dict[str, Any] = {}
     reasons: list[str] = []
     for key, text in texts.items():
-        # The switches as they are now, before each query is embedded (Codex re-reviews C2b R3 F2, R4 F3).
+        # The switches as they are now, before each query is embedded.
         _now, why = _authorized_now(vault)
         if _now is None:
             raise MeaningUnavailable(why or "switched off")

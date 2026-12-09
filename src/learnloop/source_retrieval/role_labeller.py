@@ -1,4 +1,4 @@
-"""The owner-run batch role labeller (reader workbench RW4e; spec_reader_workbench_v1 §7.9).
+"""The CLI batch role labeller.
 
 ``learnloop reader label-roles --source <id> [--dry-run]`` labels a whole
 source with instructional roles when the full index is wanted now, instead of
@@ -7,14 +7,14 @@ reading hot path (no RPC reaches it).
 
 * **Passages** (:func:`eligible_passages`): the source's blocks in reading
   order, without page furniture and section headers, and without anything a
-  model may not read, by the shared helpers RW3b's shortlist uses (never a
-  second leak check): ``passage_cues.protection`` (T6's teaching exclusions
+  model may not read, by the shared helpers the discovered cues' shortlist uses (never a
+  second leak check): ``passage_cues.protection`` (the teaching exclusions
   and the held-out partition) and ``corpus.model_reader_withheld``
   (solutions, assessment lanes). A source held back whole is not labelled.
   Passages this labeller already judged (its ledger rows for the reading and
   prompt version) are never sent again, so a run resumes where the last one
   stopped.
-* **Resume** (Codex review F2): a judged passage is *applied* once a
+* **Resume**: a judged passage is *applied* once a
   proposal carries its ledger id. A run stopped after a batch's ledger rows
   committed but before its proposals did leaves them judged and unapplied
   (``passages.pending_apply``); the next run applies them first, from the
@@ -164,14 +164,14 @@ def _labelled(repository: Repository, extraction_id: str) -> set[Key]:
 
 def _unapplied(repository: Repository, extraction_id: str) -> dict[Key, dict[str, str]]:
     """Passages this labeller judged ``roles`` on this reading whose
-    proposals were never written (Codex review F2): ``key -> {input hash:
+    proposals were never written: ``key -> {input hash:
     ledger id}``. A passage is applied once any proposal version (a review
     successor included) carries one of its ledger ids.
 
-    Fix round 5: a ``none`` row counts too when its saved answer gave the
-    passage roles. The live path now records ``roles`` whenever the cleaned
-    roles are non-empty (:func:`agreed_verdicts`), but a ledger written before
-    that may say ``none`` beside an accepted role the live writer applied."""
+    A ``none`` row counts too when its saved answer gave the passage roles.
+    The live path records ``roles`` whenever the cleaned roles are non-empty
+    (:func:`agreed_verdicts`), but older ledger rows may say ``none`` beside an
+    accepted role the live writer applied."""
 
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         rows = connection.execute(
@@ -217,8 +217,9 @@ def _receipt_batches(connection, extraction_id: str) -> Iterator[tuple[str, dict
             answer = RoleLabellerResult.model_validate_json(receipt["output_text"])
         except ValueError:
             continue
-        # The first judgment of a ref, as the live path (and the ledger) took
-        # it when it accepted an answer naming a ref twice (fix round 4).
+        # The first judgment of a ref: an older receipt may name a ref twice,
+        # and the live path (and the ledger) took the first while it still
+        # accepted such answers.
         judgments = first_judgments(answer.judgments)
         if not set(judgments) >= set(refs):
             continue
@@ -238,8 +239,8 @@ def _answers_with_roles(connection, extraction_id: str) -> set[tuple[str, str]]:
 
 
 def agreed_verdicts(value: Any) -> Any:
-    """``value`` with each judgment's verdict agreeing with its cleaned roles
-    (fix round 5): ``roles`` when they are non-empty, else ``none``. What the
+    """``value`` with each judgment's verdict agreeing with its cleaned roles:
+    ``roles`` when they are non-empty, else ``none``. What the
     ledger records is then what the live writer and recovery both apply."""
 
     judgments = []
@@ -299,12 +300,12 @@ def first_judgments(judgments: Sequence[Any]) -> dict[str, Any]:
 
 def _usage(outcomes: Sequence[Mapping[str, Any]], budget: SpendBudget, route: Any, *, subscription: bool,
            price: float | None) -> dict[str, Any]:
-    """The run's usage (Codex review F4): tokens and dollars estimated from
+    """The run's usage: tokens and dollars estimated from
     each call's reported usage (``estimated_only`` on a subscription; dollars
     unknown with no price), and apart, what the budget was charged.
 
     The tokens are each request's reported tokens, or its estimate when it
-    reported none, summed per request (Codex re-review F6), on either billing.
+    reported none, summed per request, on either billing.
     """
 
     used = budget.used
@@ -504,12 +505,12 @@ def label_roles(vault: LoadedVault, repository: Repository, extraction_id: str, 
         def capture(value: Any, refs: Mapping[str, Key] = refs, captured: dict[str, Any] = captured) -> Any:
             if not {judgment.ref for judgment in value.judgments} >= set(refs):
                 raise AIInvalidOutput("The role labeller did not judge every passage")
-            # Fix round 4: an answer naming a passage twice is this batch's
+            # An answer naming a passage twice is this batch's
             # failed attempt (retried within the caps), before any judgment
             # is committed, so no reader has to choose between the two.
             if len({judgment.ref for judgment in value.judgments}) != len(value.judgments):
                 raise AIInvalidOutput("The role labeller judged a passage twice")
-            # Fix round 5: the verdict the ledger records agrees with the roles.
+            # The verdict the ledger records agrees with the roles.
             value = agreed_verdicts(value)
             for judgment in value.judgments:
                 captured.setdefault(judgment.ref, judgment)

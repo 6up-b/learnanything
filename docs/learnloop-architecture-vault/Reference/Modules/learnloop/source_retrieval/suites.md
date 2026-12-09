@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_ret
 
 ## Why this module exists
 
-`learnloop.source_retrieval.suites` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: T6's suites on the shared compare harness (Slice 2 §4): the consumer's seam.
+`learnloop.source_retrieval.suites` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Source retrieval's suites on the shared compare harness: the consumer's seam.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

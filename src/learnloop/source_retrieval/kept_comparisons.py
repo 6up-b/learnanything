@@ -1,10 +1,10 @@
-"""Keep this comparison (reader workbench RW4d; spec_reader_workbench_v1 §7.8).
+"""Keep this comparison.
 
-The sources spec's ``compare_sources`` (its §9.4) stores each comparison in
+The sources service's ``compare_sources`` stores each comparison in
 ``source_comparisons`` and writes nothing else; keeping one as relation
-proposals is the Reader's action (its §19). Pressing *keep comparison*, and
+proposals is the Reader's action. Pressing *keep comparison*, and
 only that, turns the **stored** comparison (never what the client sends) into
-proposals in P3 §7's source-object layer, through ``reader.source_objects``:
+proposals in the source-object layer, through ``reader.source_objects``:
 
 * each compared source with a line that passed the comparison's quote check
   becomes one ``source_objects`` row with one version (``object_type =
@@ -15,13 +15,13 @@ proposals in P3 §7's source-object layer, through ``reader.source_objects``:
   a line whose quote is no longer there (the book re-extracted) is not kept;
 * each verified relation between two kept claims becomes a
   ``source_object_relations`` row (``authorship = 'ai'``, ``review_status =
-  'proposed'``) typed by :data:`RELATION_MAP` (§3.4 item 15); the fine label,
+  'proposed'``) typed by :data:`RELATION_MAP`; the fine label,
   the relation's statement and its two quotes are kept on
   ``library_asks.kept_json`` (relations have no content column);
 * *your take*: the learner's own line on a pair or a claim, a
   ``learner_connects`` relation with ``learner_text`` and ``authorship =
-  'learner'`` (P3 invariant 8's connect-it semantics). It is the learner's
-  note, in their voice: never read for gaps (UX §4.10) and never evidence;
+  'learner'`` (the source-object layer's connect-it semantics). It is the learner's
+  note, in their voice: never read for gaps and never evidence;
 * *remove* supersedes every proposal (a ``superseded`` status version for each
   claim, a superseded successor row for each relation); nothing is deleted.
   Each successor's predecessor is recorded on the ask row's removal history
@@ -44,7 +44,7 @@ Every mutation names the comparison it was shown under (``comparison_id``);
 one the question no longer shows, and nothing keeps, is refused.
 
 Held-out material (exam protection) is never kept and never shown again: the
-one predicate (``exam_material.exam_withheld``, the call RW4b's statement
+one predicate (``exam_material.exam_withheld``, the call the Reader's statement
 reader makes) is asked about **every passage that contributed to the
 comparison** (its sources, counterparts, unverified sources and dropped pins,
 the ask's anchor, the tutor question's passages:
@@ -56,7 +56,7 @@ on", the table's keep state, the card, ``reader.source_objects`` and the
 proposal inbox) leaves such a comparison out whole: no object, line,
 relation, statement or take derived from it is returned. Ledger rows stay.
 
-Reader CA4 (ux_reader_compare_ask_v1 §5.2, §12.2): a comparison by point
+A comparison by point
 (``source_compare.v2``), kept while ``reader_compare.by_point`` is on, maps
 each row to today's proposals **one claim per cell**: every quoted cell of a
 row that isn't hidden is one ``source_objects`` row (its quote rechecked
@@ -69,12 +69,12 @@ leaves it out; hiding it after Keep supersedes that row's proposals (claims,
 relations and takes; never deleted, each successor recorded on the keep's
 ``hidden_rows`` history, which :func:`relation_lineage` reads too); showing
 it again proposes it again. A v1 comparison, or any keep while the switch is
-off, is kept by source as before.
+off, is kept by source.
 
 Nothing here writes a concept edge, facet merge, prerequisite, learning-object
 change, attempt, evidence, mastery or plan; replay never reads these rows.
-Reviewing a proposal is P3's existing path; nothing here promotes one. Kill
-switch ``reader_compare.keep_enabled`` (and RW4a's ``reader_compare.enabled``
+Reviewing a proposal is the source-object layer's own path; nothing here promotes one. Kill
+switch ``reader_compare.keep_enabled`` (and the library ask's ``reader_compare.enabled``
 and the sources service's ``compare``).
 """
 from __future__ import annotations
@@ -105,8 +105,8 @@ from learnloop.source_retrieval.library_ask import (
 from learnloop.substrate.activities import log_interaction_event
 from learnloop.vault.models import LoadedVault
 
-#: The sources spec's comparison relations (and "complementary", which §3.4
-#: item 15 maps too) onto the source-object layer's coarser types. The fine
+#: The sources service's comparison relations (and "complementary")
+#: onto the source-object layer's coarser types. The fine
 #: label is kept in ``kept_json``; ``equivalent`` between two definitions is
 #: an ``alternate_definition`` (see :func:`coarse_relation`).
 RELATION_MAP: dict[str, str] = {
@@ -117,19 +117,19 @@ RELATION_MAP: dict[str, str] = {
     "disagreement": "contradicts",
     "unclear": "unresolved",
 }
-#: The learner's own take on a pair or a claim (P3's connect-it relation).
+#: The learner's own take on a pair or a claim (the source-object layer's connect-it relation).
 TAKE_RELATION = SO.CONNECT_IT_RELATION
 #: Bounds on what the learner types (display sizes, not learning thresholds).
 MAX_TAKE_CHARS = 1000
 MAX_TAKES = 12
 #: Requested perspectives: the most a comparison asks for and keeps is the
 #: ``reader_compare.max_perspectives`` config key (a ``keep`` guardrail, a
-#: stored-size bound; Reader CA4, §12.2), and each view's length a display size.
+#: stored-size bound), and each view's length a display size.
 MAX_PERSPECTIVE_CHARS = 80
-#: Reader CA4: a keep of a comparison by point (one claim per cell).
+#: A keep of a comparison by point (one claim per cell).
 BY_POINT_LAYOUT = "by_point"
 KEPT_VERSION = 1
-#: Salience-only reader events RW4d's sidecar writes (never evidence).
+#: Salience-only reader events the sidecar writes for keeps (never evidence).
 EVENTS: tuple[str, ...] = ("comparison_kept", "comparison_removed", "comparison_reopened")
 #: The availability check of the row a keep writes on, chosen by the caller
 #: (the sidecar) from that row's persisted caller; it raises to refuse.
@@ -137,13 +137,13 @@ RowGuard = Callable[[Mapping[str, Any]], None]
 
 
 def keep_enabled(vault: LoadedVault) -> bool:
-    """Keep is on: its own switch and everything RW4a's compare needs."""
+    """Keep is on: its own switch and everything the library ask's compare needs."""
 
     return compare_enabled(vault) and bool(vault.config.reader_compare.keep_enabled)
 
 
 def tutor_keep_enabled(vault: LoadedVault) -> bool:
-    """Keep on the tutor's comparison (RW1c's offer): the keep switch, the
+    """Keep on the tutor's comparison (its *how do your books treat this?* offer): the keep switch, the
     Reader's compare switch and the service's comparison, without requiring
     the library answer (the tutor's offer does not go through it)."""
 
@@ -154,7 +154,7 @@ def tutor_keep_enabled(vault: LoadedVault) -> bool:
 
 
 def coarse_relation(fine: str, left_type: str, right_type: str) -> str | None:
-    """§3.4 item 15's mapping; None for a label it does not know (not kept)."""
+    """:data:`RELATION_MAP`'s mapping; None for a label it does not know (not kept)."""
 
     if fine == "equivalent" and left_type == right_type == "definition":
         return "alternate_definition"
@@ -168,7 +168,7 @@ def max_perspectives(vault: LoadedVault) -> int:
 
 
 def by_point_enabled(vault: LoadedVault) -> bool:
-    """Reader CA4 is on: its switch and the comparison it builds on."""
+    """Keeping by point is on: its switch and the comparison it builds on."""
 
     return compare_enabled(vault) and bool(vault.config.reader_compare.by_point)
 
@@ -201,8 +201,8 @@ def _key(entry: Mapping[str, Any]) -> tuple[str, str]:
 
 
 def _entry_keys(entry: Mapping[str, Any]) -> list[tuple[str, str]]:
-    """Every block of a compared passage: one, or (Reader CA3, Codex review
-    F4) an anchor's blocks in the learner's order, its first naming it."""
+    """Every block of a compared passage: one, or an anchor's blocks in the
+    learner's order, its first naming it."""
 
     key = _key(entry)
     spans = [str(span) for span in entry.get("span_ids") or () if span]
@@ -231,7 +231,7 @@ def _event(repository: Repository, event: str, payload: Mapping[str, Any], *, su
 
 def held_out_now(vault: LoadedVault, repository: Repository, keys: Sequence[tuple[str, str]]) -> bool:
     """Whether any of ``keys`` is exam or held-out material now. The one
-    predicate (``exam_material.exam_withheld``), asked as RW4b's statement
+    predicate (``exam_material.exam_withheld``), asked as the Reader's statement
     reader asks it; it fails closed (an unreadable predicate counts as held)."""
 
     wanted = [key for key in keys if key[0] and key[1]]
@@ -320,7 +320,7 @@ def _plan(vault: LoadedVault, repository: Repository, stored: Mapping[str, Any],
             not_kept.append({"key": _key_str(key), "reason": "the passage is no longer in this reading"})
             continue
         # Each quote is rechecked against the block of the passage that holds
-        # it (an anchor's passage is several blocks: Codex review F4).
+        # it (an anchor's passage is several blocks).
         claim = {"ref": ref, "key": key, "entry": dict(entry), "block": block,
                  "blocks": {part: blocks[part] for part in own}, "lines": [],
                  "revision_id": str(run["revision_id"]), "hashes": {part: hashes.get(part) for part in own},
@@ -378,7 +378,7 @@ def cell_key(passage_key: str, point_id: str) -> str:
 def _plan_by_point(vault: LoadedVault, repository: Repository, stored: Mapping[str, Any],
                    sources: Sequence[Mapping[str, Any]], *, hidden: set[str],
                    only: set[str] | None = None) -> dict[str, Any]:
-    """Reader CA4: what a keep by point would write (no writes), one claim per
+    """What a keep by point would write (no writes), one claim per
     quoted cell of every row not hidden (``only``: just those rows), each
     quote rechecked against the block of its passage as it is now, and each
     row's verified relations between that row's two kept claims."""
@@ -446,7 +446,7 @@ def _plan_by_point(vault: LoadedVault, repository: Repository, stored: Mapping[s
 def _write_cells(repository: Repository, *, ask: Mapping[str, Any], stored: Mapping[str, Any],
                  plan: Mapping[str, Any], provenance: Mapping[str, Any],
                  clock: Clock | None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Reader CA4: the proposals of a keep by point (one claim per cell, the
+    """The proposals of a keep by point (one claim per cell, the
     row's label in ``content_json``; each row's relations between its claims)."""
 
     objects: list[dict[str, Any]] = []
@@ -512,7 +512,7 @@ def _take_parts(take: Mapping[str, Any]) -> tuple[list[str], str]:
 
 
 def _take_target(take: Mapping[str, Any]) -> str | None:
-    """Reader CA4: what a take by point is about: ``point:<id>`` (a row) or
+    """What a take by point is about: ``point:<id>`` (a row) or
     ``comparison`` (the whole table); None for a take on passages (v1)."""
 
     if take.get("about") == "comparison":
@@ -684,7 +684,7 @@ def _learning_objects_of(vault: LoadedVault, repository: Repository, objects: Se
 def _write_by_point(vault: LoadedVault, repository: Repository, *, ask: Mapping[str, Any],
                     stored: Mapping[str, Any], plan: Mapping[str, Any], caller: str, clock: Clock | None,
                     hidden: Sequence[str], learning_object_ids: Sequence[str] = ()) -> dict[str, Any]:
-    """Reader CA4: write a keep by point and return its kept_json."""
+    """Write a keep by point and return its kept_json."""
 
     provenance = {"comparison_id": stored["id"], "model": stored.get("model"),
                   "prompt_version": stored.get("prompt_version") or COMPARE_PROMPT_VERSION_V2,
@@ -703,7 +703,7 @@ def _write_by_point(vault: LoadedVault, repository: Repository, *, ask: Mapping[
 
 def _set_hidden(vault: LoadedVault, repository: Repository, ask: Mapping[str, Any], kept: dict[str, Any],
                 hidden: Sequence[str], *, clock: Clock | None) -> dict[str, int]:
-    """Reader CA4 (§5.2): hide or show rows of a keep by point. A row hidden
+    """Hide or show rows of a keep by point. A row hidden
     now has its proposals superseded (its claims, relations and takes: never
     deleted; each relation's successor recorded on ``hidden_rows``); a row
     shown again is proposed again from the stored comparison, its quotes
@@ -784,7 +784,7 @@ def _write(vault: LoadedVault, repository: Repository, *, ask: Mapping[str, Any]
     for ref, claim in plan["passages"].items():
         entry = claim["entry"]
         quote = _quote_of(claim, relations)
-        # Cited to the block that holds the quote (an anchor's later block, F4).
+        # Cited to the block that holds the quote (possibly an anchor's later block).
         cited = _holder(claim, quote) or claim["key"]
         written = SO.author_source_object(
             repository, source_id=str(entry.get("source_id")), revision_id=claim["revision_id"],
@@ -857,7 +857,7 @@ def kept_state(kept: Mapping[str, Any] | None, *, kept_at: str | None) -> dict[s
         "not_kept": len(kept.get("not_kept") or ()),
         "status": "proposed",
         "label": "kept as proposals · nothing changes your map until you review them",
-        # Reader CA4: a keep by point names its layout, each claim's row and the rows hidden.
+        # A keep by point names its layout, each claim's row and the rows hidden.
         **({"layout": BY_POINT_LAYOUT, "hidden_points": list(kept.get("hidden_points") or ())}
            if kept.get("layout") == BY_POINT_LAYOUT else {}),
     }
@@ -870,8 +870,7 @@ def _contributors(repository: Repository, kept: Mapping[str, Any], *, ask_id: st
     now, and the question each contributing ask holds **now** (the owner's,
     the acting ask's, every recorded ask's). Recorded, they are provenance a
     later reuse, a replaced question or a deleted one cannot drop: a recorded
-    question that no longer resolves withholds the comparison (fix rounds 5
-    and 6, F1 and F3)."""
+    question that no longer resolves withholds the comparison."""
 
     recorded = [dict(entry) for entry in kept.get("contributors") or () if isinstance(entry, Mapping)]
     wanted: list[dict[str, Any]] = []
@@ -912,7 +911,7 @@ def _keep(vault: LoadedVault, repository: Repository, ask: Mapping[str, Any], *,
         kept = dict(ask["kept"])
         rows = {"hidden": 0, "shown": 0}
         if hidden_points is not None:
-            # Reader CA4: hiding a row after keeping supersedes its proposals;
+            # Hiding a row after keeping supersedes its proposals;
             # showing it again proposes it again (before any take on it).
             if kept.get("layout") != BY_POINT_LAYOUT:
                 if list(hidden_points):
@@ -933,7 +932,7 @@ def _keep(vault: LoadedVault, repository: Repository, ask: Mapping[str, Any], *,
     stored = _stored(repository, ask.get("comparison_id"))
     sources = _sources(stored, shown)
     if by_point_enabled(vault) and is_by_point(stored):
-        # Reader CA4: one claim per cell of every row not hidden.
+        # One claim per cell of every row not hidden.
         hidden = {str(point_id) for point_id in hidden_points or ()}
         if hidden - {str(point["id"]) for point in _points(stored)}:
             raise LibraryAskError("validation_error", "That row isn't in this comparison.")
@@ -960,7 +959,7 @@ def _keep(vault: LoadedVault, repository: Repository, ask: Mapping[str, Any], *,
         # Kept again after a remove: the earlier keep's history stays on the row.
         kept["removed"] = list(ask["kept"]["removed"])
     if (ask.get("kept") or {}).get("hidden_rows"):
-        # CA4: so do the earlier keep's hidden rows (their relation successors).
+        # So do the earlier keep's hidden rows (their relation successors).
         kept["hidden_rows"] = list(ask["kept"]["hidden_rows"])
     kept["contributors"] = _contributors(repository, ask.get("kept") or {}, ask_id=str(ask["id"]),
                                          acting_ask_id=acting_ask_id, question_event_id=question_event_id)
@@ -1033,7 +1032,7 @@ def live_keep_of(repository: Repository, comparison_id: str | None, *,
     comparison (any caller). The compare service reuses a stored comparison for
     the same question and passages, so a second ask (or the tutor) can be shown
     a comparison another row keeps; a comparison already kept is never kept
-    twice (Codex verify of fix round 1, F1). Through the repository's
+    twice. Through the repository's
     connection: inside ``atomic()`` the read serializes with the keep's writes."""
 
     if not comparison_id:
@@ -1064,7 +1063,7 @@ def keep(vault: LoadedVault, repository: Repository, ask_id: str, *, comparison_
     transaction and before anything is written: an existing keep is checked
     by its own persisted caller (a tutor keep by the tutor's rules).
 
-    ``hidden_points`` (Reader CA4, a keep by point): the rows the learner
+    ``hidden_points`` (a keep by point): the rows the learner
     hid. Before Keep they are left out; after it, a row newly hidden has its
     proposals superseded and a row shown again is proposed again."""
 
@@ -1095,7 +1094,7 @@ def keep(vault: LoadedVault, repository: Repository, ask_id: str, *, comparison_
         elif target and (existing := live_keep_of(repository, str(target))) is not None:
             # The comparison shown is kept on another row (the learner's table
             # under this ask, after this ask compared again): the owner's keep
-            # is modified, this ask recorded as its contributor (fix round 6, F1).
+            # is modified, this ask recorded as its contributor.
             row = existing
         else:
             raise _stale()
@@ -1137,7 +1136,7 @@ def tutor_comparison(repository: Repository, tool_call_id: str) -> dict[str, Any
 def keep_tutor(vault: LoadedVault, repository: Repository, tool_call_id: str, *, extraction_id: str | None = None,
                takes: Sequence[Mapping[str, Any]] = (), clock: Clock | None = None,
                guard: RowGuard | None = None) -> dict[str, Any]:
-    """Keep the tutor's comparison (RW1c's *how do your books treat this?*,
+    """Keep the tutor's comparison (its *how do your books treat this?*,
     pressed and shown). Only the sources its run showed are kept; the keep is
     recorded on a ``library_asks`` row with ``caller = 'tutor'``. A comparison
     another row keeps already is modified there (never kept twice), checked
@@ -1186,7 +1185,7 @@ def keep_tutor(vault: LoadedVault, repository: Repository, tool_call_id: str, *,
 #: What a removal's history keeps of the keep it removed (for the card's ``as_of``).
 _SNAPSHOT_FIELDS = ("comparison_id", "caller", "kept_at", "objects", "relations", "takes", "keys",
                     "learning_object_ids", "contributors")
-#: Reader CA4: what it keeps of a keep by point too (absent from a v1 keep's snapshot).
+#: What it keeps of a keep by point too (absent from a v1 keep's snapshot).
 _POINT_SNAPSHOT_FIELDS = ("layout", "points", "hidden_points")
 
 
@@ -1236,13 +1235,13 @@ def _with_keeps(repository: Repository) -> list[dict[str, Any]]:
 
 def relation_lineage(repository: Repository) -> dict[str, str]:
     """Each superseded successor relation id -> the relation id it supersedes
-    (RW4d's removals and CA4's hidden rows are the only writers of relation
+    (a keep's removals and a keep by point's hidden rows are the only writers of relation
     successors)."""
 
     lineage: dict[str, str] = {}
     for row in _with_keeps(repository):
         kept = row.get("kept") or {}
-        # Reader CA4: a row hidden after keeping supersedes its relations too.
+        # A row hidden after keeping supersedes its relations too.
         entries = [*(kept.get("removed") or ()), *(kept.get("hidden_rows") or ())]
         for entry in entries:
             for successor in entry.get("relation_successors") or ():
@@ -1351,7 +1350,7 @@ def reopen(vault: LoadedVault, repository: Repository, ask_id: str, *, open_sour
 
 def _reopen_by_point(stored: Mapping[str, Any], kept: Mapping[str, Any], *,
                      open_source_id: str | None) -> dict[str, Any]:
-    """Reader CA4: a keep by point reopened by point. A kept row shows only its
+    """A keep by point reopened by point. A kept row shows only its
     kept cells (one per claim) and kept relations; a hidden row stays hidden,
     with its stored (verified) cells, so *show* can propose it again."""
 
@@ -1398,14 +1397,14 @@ def _reopen_by_point(stored: Mapping[str, Any], kept: Mapping[str, Any], *,
 
 def _reopen_by_book(stored: Mapping[str, Any], kept: Mapping[str, Any], *,
                     open_source_id: str | None) -> dict[str, Any]:
-    """A keep reopened by book (RW4d's table): its claims with their kept
+    """A keep reopened by book (the by-book table): its claims with their kept
     lines and its kept relations."""
 
     shown = set(kept.get("keys") or ())
     # Only what was kept: its claims with their kept lines, its kept relations
     # (a keep by point holds several claims per passage: their quotes together).
     quotes: dict[str, set[str]] = {}
-    # A keep by point (Reader CA4, Codex review F1): a line is shown only when
+    # A keep by point: a line is shown only when
     # its own cell (passage and row) was kept. Two rows can quote the same
     # sentence with different lines; matching by quote would show a hidden
     # row's line again.
@@ -1493,9 +1492,9 @@ def _episode_keys(kept: Mapping[str, Any]) -> set[tuple[str, str]]:
 
 def kept_comparisons_for_card(vault: LoadedVault, repository: Repository, *, learning_object_ids: Sequence[str],
                               as_of: str | None = None) -> list[dict[str, Any]]:
-    """Kept comparisons on these LOs (for RW6b's ``reader_activity_for_card``,
-    spec §9.4): a pure, deterministic read of ``library_asks.kept_json``,
-    typed, with no prose and no quotes. Nothing in it is evidence (W1).
+    """Kept comparisons on these LOs (for the router card's ``reader_activity_for_card``):
+    a pure, deterministic read of ``library_asks.kept_json``,
+    typed, with no prose and no quotes. Nothing in it is evidence.
 
     ``as_of`` reads the card as it was then: the keeps live at that time
     (kept by then, not removed by then, from the removal history's snapshots)
@@ -1505,7 +1504,7 @@ def kept_comparisons_for_card(vault: LoadedVault, repository: Repository, *, lea
     any passage the one predicate (``exam_material.exam_withheld``) withholds
     today is left out, and so is one whose passages cannot be named. The
     predicate is asked once; if it cannot be read, no entry is returned (fail
-    closed; Codex verify of fix round 1, F3)."""
+    closed)."""
 
     wanted = set(learning_object_ids)
     cutoff = parse_utc(as_of) if as_of else None
@@ -1544,7 +1543,7 @@ def kept_comparisons_for_card(vault: LoadedVault, repository: Repository, *, lea
             "learning_object_ids": los,
             "sources": [{"source_id": obj.get("source_id"), "key": obj["key"], "object_type": obj["object_type"],
                          "source_object_id": obj["id"]} for obj in kept.get("objects") or ()],
-            # Each relation's two ends (C0a Codex review F6: a comparison of
+            # Each relation's two ends (a comparison of
             # three sections relates pairs, never all of them at once).
             "relations": [{"relation_type": rel["relation_type"], "fine": rel["fine"], "relation_id": rel["id"],
                            "left_source_object_id": rel.get("left_object_id"),

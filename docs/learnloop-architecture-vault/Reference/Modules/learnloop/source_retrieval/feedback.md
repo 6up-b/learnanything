@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_ret
 
 ## Why this module exists
 
-`learnloop.source_retrieval.feedback` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Retrieval feedback: deliveries, signals and the fusion posterior's refit (spec §9.2).
+`learnloop.source_retrieval.feedback` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Retrieval feedback: deliveries, signals and the fusion posterior's refit.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `new_receipt_id() -> str` ([source](../../../../../../src/learnloop/source_retrieval/feedback.py), line 52)
 - `log_search(repository: Repository, *, receipt_id: str, consumer: str, query_kind: str, owner_id: str, resolution: Mapping[str, Any], hits: Sequence[Any], space_ranks: Mapping[str, Mapping[str, int]], lists_available: Sequence[str]=(), queried: Sequence[str]=(), query_propensity: Mapping[str, float] | None=None, query_set_propensity: float | None=None) -> int` ([source](../../../../../../src/learnloop/source_retrieval/feedback.py), line 56) — The one ``query`` row of a search, its candidates' ranks included; returns rows written (0 on failure).
-- `deliver(vault: Any, repository: Repository, search: Any, keys: Sequence[tuple[str, str]]) -> list[int]` ([source](../../../../../../src/learnloop/source_retrieval/feedback.py), line 81) — Record what a consumer finally delivers from ``search`` (Codex review F9).
+- `deliver(vault: Any, repository: Repository, search: Any, keys: Sequence[tuple[str, str]]) -> list[int]` ([source](../../../../../../src/learnloop/source_retrieval/feedback.py), line 81) — Record what a consumer finally delivers from ``search``.
 - `record_citations(repository: Repository, *, consumer: str, owner_id: str, citations: Sequence[Mapping[str, Any]]) -> int` ([source](../../../../../../src/learnloop/source_retrieval/feedback.py), line 131) — ``cited`` rows for validated citations of spans this owner's search delivered.
 - `record_receipt_citations(repository: Repository, *, receipt_ids: Sequence[str], citations: Sequence[Mapping[str, Any]]) -> int` ([source](../../../../../../src/learnloop/source_retrieval/feedback.py), line 145) — ``cited`` rows for validated citations of spans one of ``receipt_ids`` delivered (a library ask's tutor answer cites the ask's own retrieval); returns rows written, 0 when none was delivered or on failure.
 - `refresh_due(repository: Repository, *, last_refit: Any | None, now: Any) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/feedback.py), line 180) — Whether the background refit should run: receipts newer than the stored posterior, and this host has not refitted within ``REFIT_EVERY_HOURS``.

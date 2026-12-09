@@ -1,4 +1,4 @@
-"""Retrieval feedback: deliveries, signals and the fusion posterior's refit (spec §9.2).
+"""Retrieval feedback: deliveries, signals and the fusion posterior's refit.
 
 While a new space is switched on and ``embedding.source_space.log_feedback``
 is true:
@@ -7,7 +7,7 @@ is true:
   would-be learned weights, the lists available and queried and each list's
   probability of being queried, and the candidates' ranks in every list);
 * each consumer writes the ``delivered`` rows at ITS delivery boundary
-  (:func:`deliver`; Codex review F9): what the learner or the model was
+  (:func:`deliver`): what the learner or the model was
   actually given, in its final order, after answer-overlap filtering,
   verification and truncation. A candidate the consumer dropped is never a
   delivery, so it never becomes a negative observation. Exploration (its own
@@ -21,7 +21,7 @@ Signals name the delivery they answer:
   ask's pinned tutor answer cites the ask's own retrieval;
 * **opened**: :func:`record_open` names the result's receipt (the Reader's
   library search result click sends it);
-* **anchored**: the teacher's grounded anchors, when the teacher lands.
+* **anchored**: declared for the teacher's grounded anchors; nothing writes it yet.
 
 A logging failure never fails the search or the answer it rides on.
 ``local_embeddings.fusion.refit_posteriors`` (re-exported here) is the
@@ -79,7 +79,7 @@ def log_search(repository: Repository, *, receipt_id: str, consumer: str, query_
 
 
 def deliver(vault: Any, repository: Repository, search: Any, keys: Sequence[tuple[str, str]]) -> list[int]:
-    """Record what a consumer finally delivers from ``search`` (Codex review F9).
+    """Record what a consumer finally delivers from ``search``.
 
     ``keys`` are the delivered spans in the order the consumer would give
     them. With ``embedding.source_space.exploration`` on, spans the posterior
@@ -171,7 +171,7 @@ def record_receipt_citations(repository: Repository, *, receipt_ids: Sequence[st
         return 0
 
 
-#: keep (operational, spec §9.2 "a nightly job, or one at sidecar start"): the
+#: keep (operational: a nightly job, or one at sidecar start): the
 #: ingest host refits the fusion posterior at its start and then at most once
 #: in this many hours, and only when receipts arrived since the last fit.
 REFIT_EVERY_HOURS = 24.0

@@ -1,4 +1,4 @@
-"""The local document index job (spec_local_contextual_retrieval_v1 §4.1, §4.3, §7.2).
+"""The local document index job.
 
 It lives in source_retrieval (windows, the policy predicates, the corpus) and
 drives learnloop.local_embeddings (the worker, the meter, the cache), which
@@ -232,7 +232,7 @@ def preflight_problems(*, meminfo: Callable[[], Mapping[str, int]] = worker_modu
 
 
 def exclusive_gpu_yield(yielder: Callable[[], Any] | None, preflight: Callable[[], list[str]] | None) -> Any:
-    """Codex review F11: before an exclusive GPU job's start checks, a GPU-resident query
+    """Before an exclusive GPU job's start checks, a GPU-resident query
     student is asked to exit (it is a python GPU process the workload rule refuses, and its
     queries would otherwise keep it resident). The real yield runs with the real start checks;
     a caller that injects its own checks (a test) injects its own yield or none."""
@@ -292,7 +292,7 @@ def run_local_index(vault: LoadedVault, repository: Repository, *, root: Path | 
         return {**report, "status": "dry_run"}
     stamps = [stamp for item in items if (stamp := _completed_at(repository, item["extraction_id"])) is not None]
     minutes = float(vault.config.embedding.local.index_batch_minutes)
-    # Codex review F4: every deferral names when to try again, and the ingest
+    # Every deferral names when to try again, and the ingest
     # host's sweep (``DurableIngestJobs.resume_contextual_index``) queues the
     # next batch then; a GPU that is busy is checked again at the batch pace.
     recheck = (moment + timedelta(minutes=minutes)).isoformat()
@@ -325,7 +325,7 @@ def run_local_index(vault: LoadedVault, repository: Repository, *, root: Path | 
         return {**report, "status": "worker_" + str(output.get("status")), "reason": output.get("reason")}
     measured = measured_epoch(output.get("load"))
     if measured != epoch_of(manifest):
-        # Codex review F13: the epoch is part of the space id, so vectors made
+        # The epoch is part of the space id, so vectors made
         # under another (torch, transformers, CUDA) belong to ANOTHER space,
         # whatever the canaries say. Nothing is stored; the owner reruns
         # setup, which records the new epoch (a new space, indexed afresh).
@@ -351,7 +351,7 @@ def run_local_index(vault: LoadedVault, repository: Repository, *, root: Path | 
     counts = store_output(vault, output, targets, job_id=job_id)
     if replay:
         report["replay"] = store_replay(vault, repository, local["grouped"][0], output, replay)
-    # Codex review F15: a window the worker rejected (over its limit, or an
+    # A window the worker rejected (over its limit, or an
     # invalid vector) is not stored, so it stays owed; the run is partial.
     rejected = counts["windows_missing"] + counts["windows_invalid"] + counts["windows_over_limit"]
     status = "complete" if output.get("status") == "complete" and not rejected else "partial"
@@ -360,10 +360,10 @@ def run_local_index(vault: LoadedVault, repository: Repository, *, root: Path | 
 
 def replay_sample(vault: LoadedVault, root: Path | None, *, items_owed: bool,
                   now: datetime | None = None) -> list[dict[str, Any]]:
-    """Spec §9.3's nightly teacher replay: the logged queries the adopted student answered, re-encoded
+    """The nightly teacher replay: the logged queries the adopted student answered, re-encoded
     by the teacher in the batch that loads the 9B anyway (a replay-only batch at most once per
     REPLAY_EVERY_HOURS, keep). Every waiting query up to REPLAY_MAX_QUERIES (keep: GPU budget) is
-    taken: at E1's 18 ms a query on a loaded model, the marginal cost is below any value of
+    taken: at the 18 ms a query experiment E1 measured on a loaded model, the marginal cost is below any value of
     information the VOI rule could weigh against it."""
 
     settings = vault.config.embedding.local
@@ -415,7 +415,7 @@ PROFILE_POOL_FACTOR = 2
 
 def profile_pools(vault: LoadedVault, repository: Repository, extraction_id: str,
                   sizes: Sequence[int] = pins.PROFILE_TOKENS) -> dict[str, dict[str, Any]]:
-    """P0: per size, a pool of consecutive TEACHING blocks the worker fits to the
+    """Per size, a pool of consecutive TEACHING blocks the worker fits to the
     true token count (``worker.fit_window``). Teaching text only: no exam,
     held-out, solution or assessment-lane block is ever sent."""
 
@@ -439,7 +439,7 @@ def run_profile(vault: LoadedVault, repository: Repository, extraction_id: str, 
                 launcher: Callable[..., dict[str, Any]] | None = None, meter: GpuMeter | None = None,
                 preflight: Callable[[], list[str]] | None = None, locks: Callable[[], Any] = gpu_locks,
                 sizes: Sequence[int] = pins.PROFILE_TOKENS) -> dict[str, Any]:
-    """P0's true 8,192-token profile: one metered worker (load, smoke, canaries,
+    """The true 8,192-token profile: one metered worker (load, smoke, canaries,
     profile at each size by the model's own count, unload); nothing is indexed."""
 
     manifest, reason = load_manifest(root)

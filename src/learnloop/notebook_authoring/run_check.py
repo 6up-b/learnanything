@@ -80,7 +80,7 @@ def check_run(path: Path, out: Path, *, run: Runner, limits: dict[str, Any],
 
 
 def example_source(row: dict[str, Any]) -> str:
-    """An example slice (H3's candidate: the focal cell and its ancestors) as a notebook of its own. Cell names are
+    """An example slice (an :mod:`examples` candidate: the focal cell and its ancestors) as a notebook of its own. Cell names are
     by position, since a demo's cells are mostly anonymous."""
 
     return generate([(f"slice_{cell['id']}", cell['code']) for cell in row['ancestors']])

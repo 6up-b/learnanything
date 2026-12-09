@@ -1,28 +1,27 @@
 """The listwise LLM verification of retrieved spans (consequential paths only).
 
-Grounding stays two-stage (spec §9): retrieval proposes candidate spans, then an
+Grounding stays two-stage: retrieval proposes candidate spans, then an
 LLM (route ``source_rerank``) judges every candidate against the question
 (``answers`` / ``related`` / ``unrelated``) and picks the few that best ground an
 answer, best first, only from ``answers`` or ``related``. Only picked spans are
 used as grounding; embeddings and BM25 never decide that a span supports
-anything (R1). When the learner is working on a practice question, a passage
+anything. When the learner is working on a practice question, a passage
 that states or works out its answer is never picked (prompt v2); retrieval has
 already dropped exercise and solution blocks and spans that reproduce the
 expected answer, so this is the last of three guards.
 
-It runs on Phase 5b's listwise judge (``practice_index.listwise``): the same
+It runs on the shared listwise judge (``practice_index.listwise``): the same
 skip check, request-derived ledger ids, ledger-served cache, one capped call
 and one retry, and pick filtering as ``find_practice``'s rerank. Every verdict
 appends to ``judgment_ledger`` (task ``source_relevance``). Never raises.
 
-A candidate is judged on its complete block (tutor delivery fixes,
-2026-10-13; it was cut at 900 characters): whitespace collapsed as before, and
+A candidate is judged on its complete block: whitespace collapsed, and
 trimmed only past ``source_retrieval.passage_token_budget`` (``judge_passage``,
 marked with "…" and counted on the verification's ``trimmed_passages``). A
-block of at most 900 characters reads exactly as it did, so its ledgered
-verdicts still answer it. The call's token cap follows the prompt it sends.
-``source_retrieval.complete_passages = false`` is the kill switch (Codex
-review F5): every judge reads the predecessor's 900 characters again
+block of at most 900 characters reads exactly as under the older 900-character
+cut, so verdicts ledgered under that cut still answer it. The call's token cap
+follows the prompt it sends. ``source_retrieval.complete_passages = false`` is
+the kill switch: every judge reads the 900-character cut again
 (``judged_passage``).
 """
 from __future__ import annotations
@@ -59,7 +58,7 @@ PRACTICE_QUESTION_CHARS = 700
 VERIFY_INPUT_TOKENS_BOUND = 60_000
 #: Characters per token of the passage budget (the repository's chars / 4).
 CHARS_PER_TOKEN = 4
-#: The predecessor's judge passage, restored by ``source_retrieval.complete_passages = false``.
+#: The judge passage's cut used while ``source_retrieval.complete_passages`` is false.
 PREDECESSOR_PASSAGE_CHARS = 900
 TASK = "source_relevance"
 PRICE_SETTING = "source_retrieval.llm_price_per_million"
@@ -77,8 +76,8 @@ _INSTRUCTIONS = (
 )
 VERIFY_TASK = ListwiseTask(
     route_task="source_rerank", ledger_task=TASK, left_kind="source_query", right_kind="source_span",
-    # The route's policy budget (learnloop.ai.output_budget; the 2,500-token
-    # cap is retired, owner 2026-10-12), at the route's reasoning effort (low).
+    # The route's policy budget (learnloop.ai.output_budget, not a fixed
+    # token cap), at the route's reasoning effort (low).
     id_prefix="ssv_", prompt_version=VERIFY_PROMPT_VERSION, output_tokens=None,
     result_model=SpanVerification, verdict_field="verdict", scores=VERDICT_SCORE,
     price_setting=PRICE_SETTING, drop_pick_verdicts=frozenset({"unrelated"}),
@@ -160,12 +159,11 @@ def practice_question(item: Any, *, ellipsis: bool = False) -> str:
     """An item-bound verification's practice question: the question as
     presented, within :data:`PRACTICE_QUESTION_CHARS`.
 
-    Method-explicit-3 review F5: only the statement is shortened, so a long
-    stem never cuts the required method's instruction off (the whole
-    question was cut at 700 characters, instruction included). Without a
-    required method it is the statement shortened exactly as each caller
-    shortened it before: cut (the intent contexts), or with an ellipsis
-    (``ellipsis``: the tutor's pool, which :func:`verify_prompt` clipped).
+    Only the statement is shortened, so a long stem never cuts the required
+    method's instruction off. Without a required method it is the statement
+    shortened as each caller needs it, so their prompts keep their ledger
+    keys: cut (the intent contexts), or with an ellipsis (``ellipsis``: the
+    tutor's pool, which :func:`verify_prompt` clips).
     """
 
     return fit_presented_prompt(item.prompt, getattr(item, "required_method", None), PRACTICE_QUESTION_CHARS,
@@ -180,7 +178,7 @@ def passage_chars(vault: LoadedVault) -> int:
 
 def passage_limit(vault: LoadedVault) -> int:
     """The most characters of one judged passage under the vault's switch:
-    the passage budget, or the predecessor's 900 with complete passages off."""
+    the passage budget, or 900 with complete passages off."""
 
     return passage_chars(vault) if vault.config.source_retrieval.complete_passages else PREDECESSOR_PASSAGE_CHARS
 
@@ -188,7 +186,7 @@ def passage_limit(vault: LoadedVault) -> int:
 def judged_passage(vault: LoadedVault, text: str | None) -> tuple[str, bool]:
     """A candidate's passage as the vault's judges read it, and whether it was
     cut: :func:`judge_passage` at the budget, or with
-    ``source_retrieval.complete_passages`` off the predecessor's clip (900
+    ``source_retrieval.complete_passages`` off the old clip (900
     characters of the collapsed text, "…" at the cut)."""
 
     if vault.config.source_retrieval.complete_passages:

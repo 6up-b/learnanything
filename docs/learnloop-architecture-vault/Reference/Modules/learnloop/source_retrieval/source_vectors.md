@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_ret
 
 ## Why this module exists
 
-`learnloop.source_retrieval.source_vectors` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Source-block vectors follow extraction (tutor delivery fixes, 2026-10-13).
+`learnloop.source_retrieval.source_vectors` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Source-block vectors follow extraction.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

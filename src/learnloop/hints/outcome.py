@@ -1,4 +1,4 @@
-"""Adaptive hints H2b: outcome placement (spec_adaptive_hints_v1 §6.1, §7.2-7.3, D11).
+"""Adaptive hints: outcome placement.
 
 On the practice screen a wrong answer after a hint does not say whether the
 learner got past the hint's target. For a hinted attempt submitted **not
@@ -20,23 +20,23 @@ hints report`` reads. No new table, and ``help_assists`` is not updated.
 
 **Background, never on a request path.** :func:`schedule_outcome_placement`
 is called after the submit's response is built, returns at once and never
-raises; the work runs in H1's :class:`~learnloop.hints.map_builder.BackgroundBuilds`
+raises; the work runs in the map builder's :class:`~learnloop.hints.map_builder.BackgroundBuilds`
 registry (the sidecar's, bound to the loaded vault: a vault switch,
 ``shutdown`` or EOF stops admitting it and fences its late writes), under a
 durable claim (``hint_outcome:<attempt id>`` on ``judgment_work_claims``,
-H1's lease and heartbeat) and through H1's fenced repository, so a placement
+the map builder's lease and heartbeat) and through its fenced repository, so a placement
 is paid for once across processes and never lands in another vault. Codex is
 allowed (background work). A metered call joins the maps' envelope
 ``hints.maps.max_daily_cost_usd`` at ``hints.price_per_million`` (unset: refused
 before sending).
 
-**Not the workbench** (H2b §9's hand-off to RW2b): a workbench hint row
+**Not the workbench**: a workbench hint row
 (``surface = 'workbench'``) is never placed, never makes an attempt due and
 never enters the reconciliation pass; the step verdicts already place that
-work (Reader §5.2). An answer-box hint carried into steps still is.
+work. An answer-box hint carried into steps still is.
 
 **Switches.** ``hints.outcome_placement_enabled`` (the kill switch, default
-on per D11), ``hints.adaptive_enabled`` with the telemetry its rows need,
+on), ``hints.adaptive_enabled`` with the telemetry its rows need,
 ``hints.maps.enabled`` (no map, nothing to place on). Without an injected
 client, ``LEARNLOOP_APPROACH_MAP_BUILDS=off`` or ``LEARNLOOP_HINT_MODELS=off``
 (both set by the test suite, and on a vault copy run) starts nothing.
@@ -146,7 +146,7 @@ class _Due:
     attempt: dict[str, Any]
     hints: list[dict[str, Any]]
     #: The map the answer is placed on: one recorded on the attempt's own
-    #: hint rows (fix round 4, F14), or None when none can be used.
+    #: hint rows, or None when none can be used.
     map_record: dict[str, Any] | None
     #: Shown hints judged against no map: their recorded map is not the
     #: placement's, cannot be loaded, or is not the attempt's item revision.
@@ -156,18 +156,18 @@ class _Due:
 
 
 #: The reason of a hint's terminal ``unknown`` when the map it was written on
-#: cannot judge it now (fix round 4, F14).
+#: cannot judge it now.
 MAP_CHANGED = "map_changed"
 
 
 def _recorded_map(connection: Any, item: Any, hints: Sequence[Mapping[str, Any]]
                   ) -> tuple[dict[str, Any] | None, frozenset[str]]:
-    """The map the hints were written on (fix round 4, F14): the newest
+    """The map the hints were written on: the newest
     hint's recorded ``map_id`` that loads, is the item's, and was built for
     the item revision both the hint and today's item are at (so the prompt's
     question is the one the attempt answered). Hints recorded on any other
     map, or on one that fails those checks, are returned as unplaceable.
-    Hints with no recorded map name no node, so they are judged as before
+    Hints with no recorded map name no node, so they are judged without one
     (``no_target``). Never today's map in place of a recorded one."""
 
     from learnloop.db.stores import approach_maps as map_store
@@ -230,7 +230,7 @@ def _due(vault: LoadedVault, repository: Repository, attempt_id: str) -> tuple[_
             return None, "not_due"
         if not maps.maps_enabled(vault.config):
             return None, "no_map"
-        # F14: the map the hints were written on, never today's in its place.
+        # The map the hints were written on, never today's in its place.
         recorded, unplaceable = _recorded_map(connection, item, hints)
     if recorded is None and not unplaceable:
         return None, "no_map"  # no hint names a map: nothing to judge against
@@ -268,8 +268,8 @@ def validate_placement(answer: OutcomePlacementV1, map_payload: Mapping[str, Any
 
 def hint_verdict(hint: Mapping[str, Any], answer: OutcomePlacementV1, map_payload: Mapping[str, Any]
                  ) -> tuple[str, str | None, str | None]:
-    """``(verdict, reason, target)`` for one shown hint (§6.1's "reaches the
-    hint's target node, or, for kinds without one, the next node")."""
+    """``(verdict, reason, target)`` for one shown hint: does the answer reach
+    the hint's target node, or, for kinds without one, the next node."""
 
     routes = _routes(map_payload)
     target = str(hint.get("target_node_id") or "")
@@ -311,7 +311,7 @@ def build_prompt(item: Any, map_payload: Mapping[str, Any], answer_md: str,
 
 def place_outcome(vault: LoadedVault, repository: Repository, attempt_id: str, *, client: Any | None = None,
                   clock: Clock | None = None, fence: "maps.BuildFence | None" = None) -> OutcomeResult:
-    """Place one hinted attempt's final answer (§6.1) and write the verdicts.
+    """Place one hinted attempt's final answer and write the verdicts.
     Measurement only; returns what it did and never raises for a model or
     spend failure."""
 
@@ -334,7 +334,7 @@ def place_outcome(vault: LoadedVault, repository: Repository, attempt_id: str, *
             result.status = why
             return result
         if due.map_record is None:
-            # F14: no hint's map can judge it now: terminal unknowns, no call.
+            # No hint's map can judge it now: terminal unknowns, no call.
             _write(repository, due, None, "", model="", clock=clock, claim=claim, invalid=None, result=result)
             result.status, result.reason = "map_changed", MAP_CHANGED
             return result
@@ -413,7 +413,7 @@ def _write(repository: Repository, due: _Due, answer: OutcomePlacementV1 | None,
 
     placement = answer.model_dump(mode="json") if answer is not None else None
     map_record = due.map_record or {}
-    # No call was made (F14: no usable map): the verdicts are code's alone.
+    # No call was made (no usable map): the verdicts are code's alone.
     called = due.map_record is not None
     with maps._fenced_txn(repository, claim) as connection:
         for hint in due.hints:
@@ -448,7 +448,7 @@ _INFLIGHT_GUARD = threading.Lock()
 
 def _hinted(sqlite_path: Any, attempt_id: str) -> bool:
     """The attempt has a shown hint and no placement yet (a cheap read before
-    any thread: a retry answered from its receipt asks again, review F5)."""
+    any thread: a retry answered from its receipt asks again)."""
 
     with closing(connect(Path(sqlite_path), read_only=True)) as connection:
         if connection.execute(
@@ -520,7 +520,7 @@ def schedule_outcome_placement(vault: LoadedVault, sqlite_path: Any, attempt_id:
 
 
 # ---------------------------------------------------------------------------
-# Reconciliation (H2b review F5)
+# Reconciliation
 # ---------------------------------------------------------------------------
 
 #: The hinted attempts a vault's open looks back over, and how many it
@@ -528,14 +528,14 @@ def schedule_outcome_placement(vault: LoadedVault, sqlite_path: Any, attempt_id:
 #: still joins the maps' envelope, and a checkpointed answer is not paid again).
 RECONCILE_LOOKBACK_DAYS = 14
 RECONCILE_LIMIT = 20
-#: How many candidates one read of the backlog returns (re-review F8): the
+#: How many candidates one read of the backlog returns: the
 #: pass reads page after page, past candidates it cannot place, so the bound
 #: above counts placements, never candidates looked at.
 RECONCILE_PAGE = 50
 #: Outcomes that placed nothing and spent nothing: the pass moves on to the
 #: next candidate without counting them against :data:`RECONCILE_LIMIT`.
 _NOTHING_PLACED = frozenset({"not_due", "no_map", "already_placed", "busy", "disabled", "map_changed"})
-#: An interrupted placement (fix round 4, F13): the pass stops at once.
+#: An interrupted placement: the pass stops at once.
 _INTERRUPTED = "interrupted"
 #: Outcomes after which the rest waits for the next open (or the envelope's next day).
 _STOP = frozenset({"capped", "unpriced", "unavailable", "stale", _INTERRUPTED})
@@ -587,8 +587,8 @@ def reconcile_outcome_placements(vault: LoadedVault, sqlite_path: Any, *, client
     :func:`place_outcome`: the same switches, claim, lease, fence and
     envelope, and a paid answer checkpointed before the interruption is
     recovered without paying again. The candidates are read page by page,
-    oldest first, past those that place nothing (an inactive item, no map:
-    re-review F8), so they never hold a later one out of the pass; ``limit``
+    oldest first, past those that place nothing (an inactive item, no map),
+    so they never hold a later one out of the pass; ``limit``
     bounds the placements. One pass per vault at a time. Returns at once and
     never raises; None when nothing was started."""
 
@@ -624,11 +624,11 @@ def reconcile_outcome_placements(vault: LoadedVault, sqlite_path: Any, *, client
             try:
                 return place_outcome(vault, repository, attempt_id, client=client, clock=clock, fence=fence)
             except AIInterrupted as exc:
-                # Fix round 4, F13: an interrupted turn stops the pass at once
+                # An interrupted turn stops the pass at once
                 # (a shutdown or a cancel, never a reason to try the next).
                 return OutcomeResult(status=_INTERRUPTED, attempt_id=attempt_id, reason=str(exc)[:300])
             except Exception as exc:  # noqa: BLE001 - one attempt never stops the pass
-                # F13: the skips decided before any call are statuses, never
+                # The skips decided before any call are statuses, never
                 # exceptions, so a failure here may follow a model call: it
                 # counts against the pass's bound (conservatively, also one
                 # raised before a call could start).

@@ -1,4 +1,4 @@
-"""Reader workbench v2 RD10 (spec §7.5): follow-along, book ↔ video. No hand maps: the playing cue's section (the
+"""Follow-along, book ↔ video. No hand maps: the playing cue's section (the
 video's section map of ``t=`` cues), its LOs and their correspondent passages in the book come from judged coverage
 (:func:`learnloop.source_retrieval.section_coverage.correspondents`, judged only, never the search fallback). The
 desk prefers the goal path's primary section among them (it has the path); where the book has none, it says "no

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/desks/_package|learnloop.desks]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.desks.posture` exists within [[Reference/Modules/learnloop/desks/_package|learnloop.desks]] to own the behavior summarized by its module contract: Desk & Goal posture management and One-Key 'Assemble for This Intention' (spec §2.5 RP5).
+`learnloop.desks.posture` exists within [[Reference/Modules/learnloop/desks/_package|learnloop.desks]] to own the behavior summarized by its module contract: Desk & Goal posture management and One-Key 'Assemble for This Intention'.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `set_desk_posture(connection: sqlite3.Connection, desk_id: str, posture: str, *, now: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/desks/posture.py), line 55) — Set a Desk's workbench posture ('syllabus' | 'quest') and bump its version.
 - `set_goal_posture(vault_dir: Path | str, goal_id: str, posture: str, *, now: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/desks/posture.py), line 95) — Persist a Goal's posture ('syllabus' | 'quest') in ``profile/goals.yaml`` atomically.
-- `assemble_for_intent(connection: sqlite3.Connection, intent_kind: str, ref_id: str, posture: str | None=None, *, goal_id: str | None=None, extraction_id: str | None=None, source_id: str | None=None, span_id: str | None=None, title: str | None=None, include_reading_path: bool=False, now: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/desks/posture.py), line 353) — Auto-materialize or focus a ready Desk strip for an intention (spec §2.5 RP5).
+- `assemble_for_intent(connection: sqlite3.Connection, intent_kind: str, ref_id: str, posture: str | None=None, *, goal_id: str | None=None, extraction_id: str | None=None, source_id: str | None=None, span_id: str | None=None, title: str | None=None, include_reading_path: bool=False, now: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/desks/posture.py), line 353) — Auto-materialize or focus a ready Desk strip for an intention.
 
 ### Module constants
 

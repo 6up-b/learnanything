@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.hints.state` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: Adaptive hints H2a: the typed state a hint is chosen and written from (spec §4.5).
+`learnloop.hints.state` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: Adaptive hints: the typed state a hint is chosen and written from.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/hints/state.py](../../../../../../src/learnloop/hints/state.py) |
-| Source lines | 426 |
+| Source lines | 427 |
 | Owning package | [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -57,19 +57,19 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class EarlierHint` ([source](../../../../../../src/learnloop/hints/state.py), line 48) — One help row of this attempt, as the chooser and writer read it.
   - `from_row(cls, row: Mapping[str, Any]) -> 'EarlierHint'` (line 75; public)
 - `class HintState` ([source](../../../../../../src/learnloop/hints/state.py), line 96) — Everything a hint is chosen and written from; ``unread`` names the reads that failed (their fields are empty, never guessed).
-  - `has_work(self) -> bool` (line 136; public)
-  - `shown_hints(self) -> list[EarlierHint]` (line 140; public)
-  - `map(self) -> dict[str, Any] | None` (line 144; public)
-  - `authored_remaining(self, item: PracticeItem) -> list[int]` (line 147; public) — The item's authored hints not yet shown in this attempt (by the client's reveals or the service's own authored rows), in order.
-  - `answered_discriminating_here(self) -> bool` (line 154; public) — A discriminating question was answered at this placement: on the practice screen, on this same work (its hash), since the placement is the draft's (§4.2 "one at a time").
-  - `discriminate_answers(self) -> list[dict[str, Any]]` (line 162; public)
-  - `decider_state(self) -> dict[str, Any]` (line 167; public) — The typed, short state the Decider reads (§4.5): never the draft's text, the reference solution or the map's states (§7.4).
-  - `state_hash(self) -> str` (line 201; public)
-  - `record(self) -> dict[str, Any]` (line 204; public)
-- `work_digest(work_md: str) -> str` ([source](../../../../../../src/learnloop/hints/state.py), line 219)
-- `checkpoint_draft(repository: Repository, session_id: str, practice_item_id: str) -> str | None` ([source](../../../../../../src/learnloop/hints/state.py), line 223) — The session checkpoint's draft of this item (saved within 350 ms of typing; the client flushes it before asking), or None.
-- `assemble_state(vault: LoadedVault, repository: Repository, item: PracticeItem, *, session_id: str, submission_id: str, work_md: str | None, seconds_on_item: float | None=None, now_iso: str | None=None, map_record: dict[str, Any] | None=None, map_loaded: bool=False) -> HintState` ([source](../../../../../../src/learnloop/hints/state.py), line 242) — The hint state for one request (local reads only).
-- `rivals_payload(rivals: Sequence[Rival]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/hints/state.py), line 413)
+  - `has_work(self) -> bool` (line 137; public)
+  - `shown_hints(self) -> list[EarlierHint]` (line 141; public)
+  - `map(self) -> dict[str, Any] | None` (line 145; public)
+  - `authored_remaining(self, item: PracticeItem) -> list[int]` (line 148; public) — The item's authored hints not yet shown in this attempt (by the client's reveals or the service's own authored rows), in order.
+  - `answered_discriminating_here(self) -> bool` (line 155; public) — A discriminating question was answered at this placement: on the practice screen, on this same work (its hash), since the placement is the draft's (one at a time).
+  - `discriminate_answers(self) -> list[dict[str, Any]]` (line 163; public)
+  - `decider_state(self) -> dict[str, Any]` (line 168; public) — The typed, short state the Decider reads: never the draft's text, the reference solution or the map's states.
+  - `state_hash(self) -> str` (line 202; public)
+  - `record(self) -> dict[str, Any]` (line 205; public)
+- `work_digest(work_md: str) -> str` ([source](../../../../../../src/learnloop/hints/state.py), line 220)
+- `checkpoint_draft(repository: Repository, session_id: str, practice_item_id: str) -> str | None` ([source](../../../../../../src/learnloop/hints/state.py), line 224) — The session checkpoint's draft of this item (saved within 350 ms of typing; the client flushes it before asking), or None.
+- `assemble_state(vault: LoadedVault, repository: Repository, item: PracticeItem, *, session_id: str, submission_id: str, work_md: str | None, seconds_on_item: float | None=None, now_iso: str | None=None, map_record: dict[str, Any] | None=None, map_loaded: bool=False) -> HintState` ([source](../../../../../../src/learnloop/hints/state.py), line 243) — The hint state for one request (local reads only).
+- `rivals_payload(rivals: Sequence[Rival]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/hints/state.py), line 414)
 
 ### Module constants
 
@@ -92,17 +92,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_round(value: Any) -> float | None` ([source](../../../../../../src/learnloop/hints/state.py), line 215)
-- `_seconds_between(earlier: str | None, later: str) -> float | None` ([source](../../../../../../src/learnloop/hints/state.py), line 233)
-- `_read_earlier(repository: Repository, state: HintState, submission_id: str) -> None` ([source](../../../../../../src/learnloop/hints/state.py), line 296)
-- `_read_placement(vault: LoadedVault, repository: Repository, state: HintState, now: str) -> None` ([source](../../../../../../src/learnloop/hints/state.py), line 310)
-- `_read_prediction(vault: LoadedVault, repository: Repository, item: PracticeItem, state: HintState, now: str) -> None` ([source](../../../../../../src/learnloop/hints/state.py), line 318)
-- `_read_facets(repository: Repository, state: HintState) -> None` ([source](../../../../../../src/learnloop/hints/state.py), line 331)
-- `_assisted(row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/hints/state.py), line 350)
-- `_read_attempts(repository: Repository, item: PracticeItem, state: HintState) -> None` ([source](../../../../../../src/learnloop/hints/state.py), line 355)
-- `_read_map(vault: LoadedVault, repository: Repository, item: PracticeItem, state: HintState) -> None` ([source](../../../../../../src/learnloop/hints/state.py), line 370)
-- `_read_route_preference(state: HintState) -> None` ([source](../../../../../../src/learnloop/hints/state.py), line 376)
-- `_read_examples(vault: LoadedVault, repository: Repository, item: PracticeItem, state: HintState) -> None` ([source](../../../../../../src/learnloop/hints/state.py), line 386) — A worked example at hand: the map was seeded with the learner's own book's worked examples (T6's spans, consumed: their texts are read back locally, never retrieved again); another instance: a family sibling.
+- `_round(value: Any) -> float | None` ([source](../../../../../../src/learnloop/hints/state.py), line 216)
+- `_seconds_between(earlier: str | None, later: str) -> float | None` ([source](../../../../../../src/learnloop/hints/state.py), line 234)
+- `_read_earlier(repository: Repository, state: HintState, submission_id: str) -> None` ([source](../../../../../../src/learnloop/hints/state.py), line 297)
+- `_read_placement(vault: LoadedVault, repository: Repository, state: HintState, now: str) -> None` ([source](../../../../../../src/learnloop/hints/state.py), line 311)
+- `_read_prediction(vault: LoadedVault, repository: Repository, item: PracticeItem, state: HintState, now: str) -> None` ([source](../../../../../../src/learnloop/hints/state.py), line 319)
+- `_read_facets(repository: Repository, state: HintState) -> None` ([source](../../../../../../src/learnloop/hints/state.py), line 332)
+- `_assisted(row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/hints/state.py), line 351)
+- `_read_attempts(repository: Repository, item: PracticeItem, state: HintState) -> None` ([source](../../../../../../src/learnloop/hints/state.py), line 356)
+- `_read_map(vault: LoadedVault, repository: Repository, item: PracticeItem, state: HintState) -> None` ([source](../../../../../../src/learnloop/hints/state.py), line 371)
+- `_read_route_preference(state: HintState) -> None` ([source](../../../../../../src/learnloop/hints/state.py), line 377)
+- `_read_examples(vault: LoadedVault, repository: Repository, item: PracticeItem, state: HintState) -> None` ([source](../../../../../../src/learnloop/hints/state.py), line 387) — A worked example at hand: the map was seeded with the learner's own book's worked examples (retrieved spans, consumed: their texts are read back locally, never retrieved again); another instance: a family sibling.
 
 ## Who imports or calls it
 

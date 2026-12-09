@@ -1,7 +1,7 @@
-"""Benchmark B4 (owned by T6): PDF page images vs Marker text chunks (suite ``b4``).
+"""Benchmark B4: PDF page images vs Marker text chunks (suite ``b4``).
 
-Spec §9 and §15 P4: page-image retrieval becomes a default for PDFs only if B4
-shows a gain over text chunks. Runs on the shared ``learnloop embeddings
+Page-image retrieval becomes a default for PDFs only if B4 shows a gain over
+text chunks. Runs on the shared ``learnloop embeddings
 compare`` harness on the owner's math-heavy PDFs (a fixtures-local copy of
 ``probability``, ``linear_algebra`` or ``arxiv_v2``).
 
@@ -25,8 +25,8 @@ compare`` harness on the owner's math-heavy PDFs (a fixtures-local copy of
   The decision is **provisional**: questions are written from, and both label
   passes read, Marker's page text, so a page whose math Marker garbled can be
   neither a seed nor labelled relevant, which favours text by construction.
-  P4 closes only after a pass that seeds questions from and labels the
-  rendered page image on math-heavy pages.
+  The question stays open until a pass that seeds questions from and labels
+  the rendered page image on math-heavy pages.
 
 Vectors live in the output directory's cache, never in the vault. Pages are
 rendered with pypdfium2 (fails closed when it is not installed) at a longest

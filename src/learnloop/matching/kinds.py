@@ -1,14 +1,14 @@
-"""What a "same or different?" question is about (Slice 2 R4, §4).
+"""What a "same or different?" question is about.
 
 A :class:`MatchKind` parameterizes the one shortlist + judge + ledger step.
-Slice 2 T1 registers the first kind (hypothesis recurrence, task
-``same_cause``); later stages add kinds (missing prerequisites, tutor-question
+Hypothesis recurrence (task ``same_cause``) was the first kind; others add
+kinds (missing prerequisites, tutor-question
 misconception sightings) without a new mechanism. Nothing here knows what a
 misconception is: a kind supplies the task name, the embedding identity of its
 subjects, the AI route and prompt version, the question and how a subject is
 shown to the judge.
 
-A kind is SYMMETRIC (both sides are stored vectors of one identity: T1's
+A kind is SYMMETRIC (both sides are stored vectors of one identity:
 hypothesis against hypothesis) or ASYMMETRIC: the query side has its own
 embedding identity (e.g. a learner's stated prerequisite embedded with the
 ``retrieval-query`` prompt, possibly once and never stored) and is matched

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/notebook_runtime/_package|learnloop.notebook_r
 
 ## Why this module exists
 
-`learnloop.notebook_runtime.lessons` exists within [[Reference/Modules/learnloop/notebook_runtime/_package|learnloop.notebook_runtime]] to own the behavior summarized by its module contract: A Teacher lesson whose medium is a marimo notebook (spec §11.2): where its notebook is, and its commit points.
+`learnloop.notebook_runtime.lessons` exists within [[Reference/Modules/learnloop/notebook_runtime/_package|learnloop.notebook_runtime]] to own the behavior summarized by its module contract: A Teacher lesson whose medium is a marimo notebook: where its notebook is, and its commit points.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

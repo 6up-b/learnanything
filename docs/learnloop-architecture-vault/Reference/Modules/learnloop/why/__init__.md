@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/why/_package|learnloop.why]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.why` exists within [[Reference/Modules/learnloop/why/_package|learnloop.why]] to own the behavior summarized by its module contract: Why x and not y: the one reader over decision records and the rows older than them (ADR-017, refactor B9).
+`learnloop.why` exists within [[Reference/Modules/learnloop/why/_package|learnloop.why]] to own the behavior summarized by its module contract: Why x and not y: the one reader over decision records and the rows older than them (ADR-017).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

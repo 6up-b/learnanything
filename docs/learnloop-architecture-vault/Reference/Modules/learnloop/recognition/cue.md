@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/recognition/_package|learnloop.recognition]] ย
 
 ## Why this module exists
 
-`learnloop.recognition.cue` exists within [[Reference/Modules/learnloop/recognition/_package|learnloop.recognition]] to own the behavior summarized by its module contract: RE0 ยง4.2: the cue label, ``attempt_cue_v1(attempt, ledger)``.
+`learnloop.recognition.cue` exists within [[Reference/Modules/learnloop/recognition/_package|learnloop.recognition]] to own the behavior summarized by its module contract: The cue label, ``attempt_cue_v1(attempt, ledger)``.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

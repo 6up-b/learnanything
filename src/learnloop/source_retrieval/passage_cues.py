@@ -1,6 +1,6 @@
-"""Reader workbench RW3b: discovered cues (spec_reader_workbench_v1 §6.2 items 1-6, §6.3, §6.4).
+"""Discovered cues in the Reader's margin.
 
-RW3a's margin marks are the Guide's own citations. RW3b finds the passages
+The Guide's margin marks are its own citations. Discovery finds the passages
 those citations miss, per **target**, and orders every cue by the one value
 LearnLoop already measures, the probability that its target is still open:
 
@@ -11,13 +11,13 @@ LearnLoop already measures, the probability that its target is still open:
   did not undo, and demonstrated facets (for "a new application"). Each has a
   ``state_key`` (statement and status): a new or resolved target recomputes
   only its own links.
-* **Shortlist** (:func:`shortlist`): T6's ``search_spans`` over the open
+* **Shortlist** (:func:`shortlist`): the library search's ``search_spans`` over the open
   source's extraction, the statement as the query (BM25, dense, RRF; top-k,
   no score cutoff), plus two ``extra_lists``: passages with a ``contrast`` or
-  ``counterexample`` role (RW4e proposals, ``find_sources.source_object_lists``
+  ``counterexample`` role (role proposals, ``find_sources.source_object_lists``
   for ``remediate``, and roles this judge proposed) on the target's learning
   objects or their confusables, and the misconception's correction spans
-  (``find_sources.correction_lists``). **Every passage passes T6's exclusions
+  (``find_sources.correction_lists``). **Every passage passes the teaching exclusions
   and held-out filtering before the judge sees it**: the scope excludes the
   teaching exclusions and the held-out partition, and the pool is filtered
   again by ``corpus.model_reader_withheld`` (solutions, assessment lanes) and
@@ -29,9 +29,9 @@ LearnLoop already measures, the probability that its target is still open:
   ``new_application`` | ``prerequisite_for`` | ``try_first`` | ``none``, at
   most two picks, each with a quote verified in code against its block
   (``text_canon.canonical``; a pick whose quote does not verify is dropped,
-  never repaired), and per passage the instructional roles RW4e reads (used
-  only positively: a role never admits a block into an item-bound scope nor
-  removes one from an exclusion, G44). ``try_first`` is kept only on a worked
+  never repaired), and per passage the instructional roles the role proposals
+  read (used only positively: a role never admits a block into an item-bound
+  scope nor removes one from an exclusion). ``try_first`` is kept only on a worked
   example or derivation for an open target. Picks become ``passage_links``
   rows (paid outputs, never re-run on rebuild). Background work: Codex by
   default (``estimated_only``); metered calls are held to
@@ -44,7 +44,7 @@ LearnLoop already measures, the probability that its target is still open:
   eligible discovered cue is withheld by a seeded draw at
   ``cues.holdout_rate`` (seed and propensity logged); Guide cues never are.
 
-Display only (G13): nothing here writes evidence, mastery, grading,
+Display only: nothing here writes evidence, mastery, grading,
 scheduling or serving state; replay never reads ``passage_links`` or the
 impressions.
 """
@@ -114,7 +114,7 @@ TARGET_KINDS = ("recurrence_group", "hypothesis", "misconception", "learner_text
                 "unchecked_claim")
 #: Targets that are an open question about the learner (try first fits them):
 #: a hypothesis, a recurrence group, a misconception, a named gap, and a
-#: claim needing an independent check (RW6a, §9.1; Codex review F9).
+#: claim needing an independent check (from the session recap).
 OPEN_TARGET_KINDS = frozenset({"recurrence_group", "hypothesis", "misconception", "learner_text_gap",
                                "unchecked_claim"})
 #: A claim needing an independent check offers only "try this step first".
@@ -141,7 +141,7 @@ HOLDOUT_SALT = "rw3b-holdout-v1"
 P_OPEN_SOURCES = ("misconception_lifecycle", "episode_posterior", "candidate_lifecycle", "gap_status", "predictor",
                   "error_lifecycle", "unavailable")
 
-# -- the fixed templates of discovered cues (G16) ----------------------------------------
+# -- the fixed templates of discovered cues ----------------------------------------------
 NOTE_PREREQUISITE = "Comes before something you worked on: {topic}."
 NOTE_APPLICATION = "A new use of something you've shown: {topic}."
 NOTE_TRY_FIRST = "Try the next step before reading it?"
@@ -177,7 +177,7 @@ def _cues(vault: LoadedVault) -> Any:
 
 
 def discovery_enabled(vault: LoadedVault) -> bool:
-    """RW3b's switch, under RW3a's kill switch."""
+    """Discovery's switch, under the margin cues' kill switch."""
 
     return RCU.cues_enabled(vault) and bool(getattr(_cues(vault), "discovery_enabled", True))
 
@@ -193,14 +193,14 @@ def value_order_enabled(vault: LoadedVault) -> bool:
 
 def holdout_rate(vault: LoadedVault) -> float:
     """``cues.holdout_rate`` normalized once (clamped to [0, 0.99]): the one
-    value both the draw and the stored propensity use (Codex verify F18)."""
+    value both the draw and the stored propensity use."""
 
     rate = float(getattr(_cues(vault), "holdout_rate", 0.1) or 0.0)
     return min(max(rate, 0.0), 0.99)
 
 
 # ---------------------------------------------------------------------------
-# Targets (§6.2 item 1)
+# Targets
 # ---------------------------------------------------------------------------
 
 @dataclass(frozen=True)
@@ -218,10 +218,10 @@ class CueTarget:
     p_open_source: str
     misconception_id: str | None = None
     #: The facets the target is about (the holdout's outcome reads the next
-    #: attempt on them; Codex review F11). Empty: the LOs stand in.
+    #: attempt on them). Empty: the LOs stand in.
     facet_ids: tuple[str, ...] = ()
-    #: Where the target came from, for "Open · what you worked on" (Codex
-    #: review F12): ``attempt_id`` (the cited answer), ``learner_text`` and
+    #: Where the target came from, for "Open · what you worked on":
+    #: ``attempt_id`` (the cited answer), ``learner_text`` and
     #: ``learner_text_kind`` (the learner's own words a gap was named from).
     #: Not part of the target's identity or state.
     provenance: Mapping[str, Any] = field(default_factory=dict, compare=False)
@@ -232,7 +232,7 @@ class CueTarget:
 
     @property
     def state_key(self) -> str:
-        """The cache key: the target's statement and status (§6.2 item 5)."""
+        """The cache key: the target's statement and status."""
 
         return content_key([self.kind, self.id, " ".join(self.statement.split()), self.status])[:24]
 
@@ -250,8 +250,8 @@ class CueTarget:
 
 
 def source_learning_objects(vault: LoadedVault, repository: Repository, extraction_id: str) -> list[str]:
-    """The LOs the open source teaches: provenance-linked to a section (RW6a's
-    reading), or linked to one of its passages by a teaching link."""
+    """The LOs the open source teaches: provenance-linked to a section (as the
+    session recap reads it), or linked to one of its passages by a teaching link."""
 
     from learnloop.reader.recap import source_learning_objects as section_los
 
@@ -377,9 +377,9 @@ class _Provenance:
 def _episode_targets(vault: LoadedVault, repository: Repository, lo_id: str, topic: str,
                      reads: _Provenance) -> list[CueTarget]:
     """An open probe episode's concrete hypotheses, each with its posterior
-    mass (§6.2 item 4: "the open episode's posterior"): a registry hypothesis
+    mass (the open episode's posterior): a registry hypothesis
     by its misconception's statement, a legacy one by the statement of the
-    error event it was entered from (Codex review F9)."""
+    error event it was entered from."""
 
     episode = repository.open_probe_episode(lo_id)
     if episode is None:
@@ -420,8 +420,8 @@ def _candidate_targets(vault: LoadedVault, repository: Repository, lo_id: str, t
                        covered: set[str], statements: set[str]) -> list[CueTarget]:
     """The holding pen's candidates on this LO (``misconception_candidates``
     and the open causal hypotheses projected into it, grouped by their
-    recurrence key, Slice 2 T1): a class seen more than once is a recurrence
-    group, a single one a hypothesis; open by its lifecycle (Codex review F9)."""
+    recurrence key): a class seen more than once is a recurrence
+    group, a single one a hypothesis; open by its lifecycle."""
 
     try:
         rows = repository.misconception_candidates_for_learning_object(lo_id)
@@ -453,7 +453,7 @@ def _candidate_targets(vault: LoadedVault, repository: Repository, lo_id: str, t
 def _gap_targets(vault: LoadedVault, repository: Repository, lo_ids: Sequence[str],
                  covered: set[str]) -> list[CueTarget]:
     """Named learner-text gaps on these LOs, not undone (the learner's "not what
-    I meant" hides a gap from cue targets, D37); a gap naming a misconception
+    I meant" hides a gap from cue targets); a gap naming a misconception
     or a holding-pen candidate already a target is that target, not a second one."""
 
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
@@ -537,7 +537,7 @@ def _facet_targets(vault: LoadedVault, repository: Repository, lo_ids: Sequence[
 
 def unchecked_claims(vault: LoadedVault, repository: Repository, extraction_id: str, *,
                      now: Any | None = None) -> list[dict[str, Any]]:
-    """RW6a's "claims needing an independent check" (§9.1) on this source:
+    """The session recap's "claims needing an independent check" on this source:
     facets whose work in the current or the previous reader session was
     assisted only, with no unassisted success since (``recap.session_summary``,
     a pure read). Empty when it cannot be read."""
@@ -567,7 +567,7 @@ def unchecked_claims(vault: LoadedVault, repository: Repository, extraction_id: 
 def _claim_targets(vault: LoadedVault, repository: Repository, extraction_id: str, lo_ids: Sequence[str],
                    failure: Callable[[str | None], float | None]) -> list[CueTarget]:
     """A claim needing an independent check on a facet of these LOs: a target
-    for "try this step first" only (§6.1, G42; Codex review F9)."""
+    for "try this step first" only."""
 
     if not try_first_enabled(vault):
         return []
@@ -657,7 +657,7 @@ def targets_key(targets: Sequence[CueTarget]) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Protection (held-out and T6 exclusions) and the shortlist (§6.2 item 2)
+# Protection (held-out and teaching exclusions) and the shortlist
 # ---------------------------------------------------------------------------
 
 @dataclass
@@ -673,7 +673,7 @@ class Protection:
 
 
 def protection(vault: LoadedVault, repository: Repository, extraction_id: str) -> Protection:
-    """T6's exclusions (``teaching_exclusions``: exam and held-out material,
+    """The teaching exclusions (``teaching_exclusions``: exam and held-out material,
     source-set roles without teaching authority, exercise and assessment
     links) and the held-out partition (``held_out_material``)."""
 
@@ -728,15 +728,15 @@ def _lo_neighbourhood(vault: LoadedVault, lo_ids: Sequence[str]) -> set[str]:
 def contrast_list(vault: LoadedVault, repository: Repository, target: CueTarget,
                   extraction_id: str, *, guard: Protection | None = None) -> list[tuple[str, str]]:
     """Passages with a ``contrast`` or ``counterexample`` role on the target's
-    LOs or their confusables: RW4e's proposals (the sources spec's
+    LOs or their confusables: role proposals (the sources service's
     ``remediate`` list) and the roles this judge proposed before. Used only to
-    add candidates (G44). ``guard``: the open source's protection (None:
+    add candidates. ``guard``: the open source's protection (None:
     read here), as :func:`shortlist` applies it."""
 
     los = _lo_neighbourhood(vault, target.learning_object_ids)
     span_los = SpanLearningObjects(vault, repository, extraction_id)
     if not RS.positive_filter_enabled(vault):
-        # Switch off (fix round 4): a12ba5ba9's list, the legacy rows unfiltered.
+        # Switch off: the plain ``remediate`` list and this judge's own contrasts, unfiltered.
         return _on_target([*(source_object_lists(vault, repository, "remediate", [extraction_id]).get(
             "source_objects") or []), *_own_contrasts(repository, extraction_id)], extraction_id, span_los, los)
     guard = guard or protection(vault, repository, extraction_id)
@@ -745,7 +745,7 @@ def contrast_list(vault: LoadedVault, repository: Repository, target: CueTarget,
         return key[0] == extraction_id and guard.allows(key) and bool(set(span_los(key[1])) & los)
 
     # A low-confidence proposal counts only when no confident one this
-    # judge could be shown is on this target (Codex review F3; fix round 3):
+    # judge could be shown is on this target:
     # the one effective eligibility, with every filter the shortlist's pool
     # applies (the open source's scope, protection: exam, held-out and
     # teaching exclusions, and the model-reader filter) and the target's LOs.
@@ -849,7 +849,7 @@ def shortlist(vault: LoadedVault, repository: Repository, target: CueTarget, ext
 
 
 # ---------------------------------------------------------------------------
-# The judge (§6.2 item 3)
+# The judge
 # ---------------------------------------------------------------------------
 
 class CueJudgment(WireModel):
@@ -859,13 +859,13 @@ class CueJudgment(WireModel):
     rationale: str
     #: Verbatim words of this passage the relation rests on ("" for none).
     quote: str
-    #: Instructional roles this passage plays (RW4e; positive use only).
+    #: Instructional roles this passage plays (role proposals; positive use only).
     roles: list[RoleProposal]
 
-    # RW4e: a missing or malformed ``roles`` field never fails the judge's
-    # main output (it reads as no roles); a valid one is RW3b's exactly,
-    # duplicates and order kept (fix round 4). A before-validator changes no
-    # JSON schema, so the request identity (and every ledger id) is RW3b's.
+    # A missing or malformed ``roles`` field never fails the judge's
+    # main output (it reads as no roles); a valid one is kept exactly,
+    # duplicates and order included. A before-validator changes no
+    # JSON schema, so the request identity (and every ledger id) does not move.
     @model_validator(mode="before")
     @classmethod
     def _tolerate_roles(cls, data: Any) -> Any:
@@ -877,7 +877,7 @@ class CueJudgeResult(WireModel):
     picks: list[str]
 
 
-assert set(RoleProposal.model_fields["role"].annotation.__args__) == set(ROLES)  # one vocabulary (RW4e)
+assert set(RoleProposal.model_fields["role"].annotation.__args__) == set(ROLES)  # one role vocabulary
 
 CUE_JUDGE_TASK = ListwiseTask(
     route_task="passage_cue_judge", ledger_task=RCU.CUE_TASK, left_kind=TARGET_LEFT_KIND,
@@ -920,7 +920,7 @@ def judge_prompt(target: CueTarget, candidates: Sequence[Mapping[str, Any]]) -> 
 
 
 def quote_verifies(quote: str, text: str) -> bool:
-    """The quote is this passage's own words (canonical text, RW1c's helper)."""
+    """The quote is this passage's own words (canonical text, ``text_canon``)."""
 
     wanted = canonical(quote)
     return len(wanted) >= MIN_QUOTE_CHARS and wanted in canonical(text)
@@ -940,8 +940,8 @@ def _calls_cap(vault: LoadedVault) -> int:
 #: Why a target was not judged: the source's judge calls of the last 24 hours are used.
 DAILY_CAP_REASON = "cues.max_calls_per_source_per_day"
 #: The daily cap's window: a rolling 24 hours in UTC, so no timezone or DST
-#: rule can move its start (Codex verify F16, round 6: a local midnight
-#: computed with the current offset moved forward an hour at the fall-back).
+#: rule can move its start (a local midnight computed with the current
+#: offset would move an hour at the fall-back).
 DAILY_CAP_WINDOW = timedelta(hours=24)
 
 
@@ -958,8 +958,7 @@ def _window_start(clock: Clock | None = None) -> str:
 
 def discovery_calls_last_24h(repository: Repository, extraction_id: str, *, clock: Clock | None = None) -> int:
     """The cue judge's requests for this source in the last 24 hours (a
-    rolling window in UTC), counted from the durable receipts (Codex verify
-    F16): one root receipt per
+    rolling window in UTC), counted from the durable receipts: one root receipt per
     request, written before it is sent, a failed, unfinished or retried one
     included. Every judge request of a source is owned by
     ``<extraction_id>|<target>|<state>``, so the count holds across source
@@ -994,7 +993,7 @@ def _daily_admission(vault: LoadedVault, repository: Repository, extraction_id: 
 
 def discovery_budget(vault: LoadedVault, *, cancelled: Callable[[], bool] | None = None) -> SpendBudget:
     """The judge's caps for one whole discovery (one source open), shared by
-    every target (Codex review F3): each admitted judge request counts once,
+    every target: each admitted judge request counts once,
     a failure and a retry included, against ``cues.max_calls_per_source_open``;
     metered dollars against ``cues.max_daily_cost_usd``. A subscription
     request (Codex) is priced $0 here and is never refused for money; its
@@ -1121,8 +1120,8 @@ def judge_target(vault: LoadedVault, repository: Repository, listed: Shortlist, 
             links.append(link)
     proposals = None
     if RS.on_demand_enabled(vault) and captured:
-        # RW4e: every judged passage's roles become source-object proposals
-        # (no extra call; positive use only, G44). The pool was protected
+        # Every judged passage's roles become source-object proposals
+        # (no extra call; positive use only). The pool was protected
         # before the judge saw it; the writer asks the exam predicate again.
         written = RS.propose_roles(
             vault, repository, RS.claims_from_judgments(
@@ -1137,7 +1136,7 @@ def judge_target(vault: LoadedVault, repository: Repository, listed: Shortlist, 
 
 
 # ---------------------------------------------------------------------------
-# Discovery for one source open (background work; §6.2 item 5)
+# Discovery for one source open (background work)
 # ---------------------------------------------------------------------------
 
 def _settled(repository: Repository, targets: Sequence[CueTarget], extraction_id: str) -> set[str]:
@@ -1169,8 +1168,8 @@ def _settled(repository: Repository, targets: Sequence[CueTarget], extraction_id
 
 
 def _judge_readiness(vault: LoadedVault, client: Any | None) -> tuple[Any, Any | None, str | None, str | None]:
-    """The judge's route and client, resolved before anything is paid for
-    (Codex review F2): ``(route, client, status, reason)``; a status means no
+    """The judge's route and client, resolved before anything is paid for:
+    ``(route, client, status, reason)``; a status means no
     target is retrieved deeply or judged."""
 
     route = plan_route(vault, CUE_JUDGE_TASK.route_task, client)
@@ -1201,7 +1200,7 @@ def _metered_room(vault: LoadedVault, repository: Repository, route: Any, *, clo
 
 def _spend_plan(vault: LoadedVault, repository: Repository, route: Any, pending: Sequence[tuple[CueTarget, Shortlist]],
                 *, clock: Clock | None, extraction_id: str) -> dict[str, Any]:
-    """The dry run's read-only spend plan (Codex review F13): the resolved
+    """The dry run's read-only spend plan: the resolved
     route and its cost basis, the judge calls a run would send (each target's
     prompt as the dry run's keyword shortlist builds it, so the real one may
     differ in its passages), the query embeddings retrieval may buy, and the
@@ -1252,7 +1251,7 @@ def discover(vault: LoadedVault, repository: Repository, extraction_id: str, *, 
     retry count), highest ``p_open`` first.
 
     ``budget``: the source open's one call budget, shared by every run of that
-    open (the sidecar keeps one per ``source_open_id``; Codex verify F16), so
+    open (the sidecar keeps one per ``source_open_id``), so
     a second run for new targets draws on what the first left. Without it the
     run has a budget of its own (the CLI's one run). ``calls`` and ``usage``
     count this run's requests; ``open_calls`` the open's so far. Over every
@@ -1263,10 +1262,10 @@ def discover(vault: LoadedVault, repository: Repository, extraction_id: str, *, 
 
     The judge's route is checked before any retrieval is paid for, and every
     metered request of the run, the query embeddings included, reserves under
-    the cue envelope ``cues.max_daily_cost_usd`` (Codex review F2): refused,
+    the cue envelope ``cues.max_daily_cost_usd``: refused,
     the shortlist keeps its keyword lists. ``cancelled`` is asked before each
     target and before every request (the sidecar: a reload, a vault switch, a
-    switch turned off, shutdown; Codex review F1). Protection is read again
+    switch turned off, shutdown). Protection is read again
     for each target. ``dry_run``: settled targets are named as skipped, the
     rest get keyword shortlists and a spend plan; nothing is called or
     written."""
@@ -1324,8 +1323,8 @@ def discover(vault: LoadedVault, repository: Repository, extraction_id: str, *, 
                 out["targets"].append({**target.describe(), "status": "capped",
                                        "reason": "cues.max_calls_per_source_open"})
                 continue
-            # The source's calls in the last 24 hours, from the durable receipts (F16 of the
-            # verify): checked before any retrieval is paid for, and again
+            # The source's calls in the last 24 hours, from the durable receipts:
+            # checked before any retrieval is paid for, and again
             # before every judge attempt (``admit``).
             if discovery_calls_last_24h(repository, extraction_id, clock=clock) >= daily_cap:
                 out["targets"].append({**target.describe(), "status": "capped", "reason": DAILY_CAP_REASON})
@@ -1360,7 +1359,7 @@ def discover(vault: LoadedVault, repository: Repository, extraction_id: str, *, 
             if judged["status"] == "cancelled":
                 out["status"] = "cancelled"
                 break
-    # Every admitted judge request, a failed one and a retry included (Codex review F3).
+    # Every admitted judge request, a failed one and a retry included.
     calls = int(budget.used.calls) - calls_before
     out["calls"] = calls
     out["open_calls"] = int(budget.used.calls)
@@ -1372,15 +1371,15 @@ def discover(vault: LoadedVault, repository: Repository, extraction_id: str, *, 
 
 
 # ---------------------------------------------------------------------------
-# Value order, the holdout and the budget (§6.2 items 4 and 6)
+# Value order, the holdout and the budget
 # ---------------------------------------------------------------------------
 
 def holdout_draw(link_id: str, rate: float) -> dict[str, Any]:
-    """The seeded draw for one link: reproducible from its seed (G14). The
+    """The seeded draw for one link: reproducible from its seed. The
     propensity is the probability of the arm drawn, exactly as the draw used
     it: ``rate`` is ``holdout_rate``'s normalized value, used unchanged for
-    the draw and the propensity, never rounded (Codex verify F18: a rate of
-    0.123456789 drew with 0.876543211 but logged 0.876543)."""
+    the draw and the propensity, never rounded (a rounded log would record
+    0.876543 for a draw made with 0.876543211)."""
 
     seed = hashlib.sha256(f"{HOLDOUT_SALT}:{link_id}".encode("utf-8")).hexdigest()[:16]
     if rate <= 0:
@@ -1412,8 +1411,8 @@ MAX_LEARNER_TEXT_CHARS = RCU.MAX_ANSWER_CHARS
 
 def _earlier(vault: LoadedVault, repository: Repository, target: CueTarget,
              cache: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    """"Open · what you worked on" for a discovered cue (spec §6.1, UX §4.4;
-    Codex review F12): the cited answer the target was read from (the question
+    """"Open · what you worked on" for a discovered cue: the cited answer the
+    target was read from (the question
     as it was answered, the answer in the learner's words), the learner's own
     words a gap was named from, and the target's statement in LearnLoop's
     model's voice."""
@@ -1448,7 +1447,7 @@ def discovered_candidates(vault: LoadedVault, repository: Repository, *, extract
     if not links:
         return []
     guard = protection(vault, repository, extraction_id)
-    # K6-14: discovery never shows the judge a solution (``model_reader_withheld``); a link made
+    # Discovery never shows the judge a solution (``model_reader_withheld``); a link made
     # before its passage's effective role became ``solution`` (a re-read lead, a region that now
     # reaches it) is resolved under the same role check, so the margin never quotes a solution.
     solutions = {key for key, reason in model_reader_withheld(
@@ -1524,9 +1523,9 @@ def _guide_p_open(_cue: Mapping[str, Any]) -> tuple[float, str]:
 def seen_targets(vault: LoadedVault, repository: Repository, *, extraction_id: str,
                  candidates: Sequence[Mapping[str, Any]], now: str | None = None) -> set[str]:
     """The targets whose cue the learner actually had in view during this
-    visit (Codex review F10): the shown impressions of the current reader
+    visit: the shown impressions of the current reader
     session on this source (impressions less than ``SESSION_GAP`` apart, the
-    newest less than that before ``now``; RW6a's session), read back to their
+    newest less than that before ``now``; the session recap's session), read back to their
     target (a discovered cue by its link, a Guide cue by the cue it still is).
     Read when the plan is built (a layout boundary), never while scrolling."""
 
@@ -1567,7 +1566,7 @@ def seen_targets(vault: LoadedVault, repository: Repository, *, extraction_id: s
 
 
 def targets_pending(vault: LoadedVault, repository: Repository) -> bool:
-    """Background work that can name a new target (Codex review F8): a
+    """Background work that can name a new target: a
     learner-text gap job queued or running. While it is, the Reader re-reads
     the plan, so a gap that lands asks for discovery in the same session."""
 
@@ -1581,7 +1580,7 @@ def targets_pending(vault: LoadedVault, repository: Repository) -> bool:
 
 def merged_cues(vault: LoadedVault, repository: Repository, *, extraction_id: str,
                 plan: Mapping[str, Any], now: str | None = None) -> dict[str, Any]:
-    """RW3a's cue payload with RW3b's discovered cues merged in (reads only).
+    """The Guide's cue payload with the discovered cues merged in (reads only).
 
     Per section in reading order: the Guide's and the discovered candidates,
     minus the learner's "not relevant" and books switched off, are ordered
@@ -1589,8 +1588,8 @@ def merged_cues(vault: LoadedVault, repository: Repository, *, extraction_id: st
     ties; a target the learner already had in view this visit, or already
     given a slot in this section, after every target not yet shown; off: the
     Guide's order, discovered after) and cut by the density budget. Only then
-    is an eligible discovered cue held out by its seeded draw (Codex review
-    F4): a held-out cue keeps its place and its rank, so the shown and the
+    is an eligible discovered cue held out by its seeded draw: a held-out
+    cue keeps its place and its rank, so the shown and the
     held-out arms are the same population, and its slot is not given to a
     cue the budget cut. A density cut is never a holdout. The Reader applies
     its spacing and restored-line rules to held-out cues as to drawn ones."""

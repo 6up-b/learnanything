@@ -1,5 +1,5 @@
-"""Reader workbench v2 RD10 (spec §7.9): a video's suggested chapters, judged against the vault's LOs over its
-transcript sections, and the learner's decision on each (``video_chapters``, migration 268).
+"""A video's suggested chapters, judged against the vault's LOs over its transcript sections, and the
+learner's decision on each (``video_chapters``, migration 268).
 
 **The judge** is the coverage judge's machinery (:func:`learnloop.practice_index.listwise.judge_listwise`): one
 listwise call over the video's transcript sections (``s1``..), each judged as the start of a chapter or the rest of
@@ -291,7 +291,7 @@ def decide(vault: Any, repository: Repository, chapter_id_: str, decision: str, 
     """Accept a suggested chapter or dismiss it ("not this"), once. Deciding it again the same way answers the stored
     decision; the other way is refused.
 
-    Accepting feeds section coverage (owner decision 2026-11-23), in the same transaction: the chapter's range becomes
+    Accepting feeds section coverage, in the same transaction: the chapter's range becomes
     coverage of the LOs it is tagged with (``section_coverage.chapter_accepted``: once per chapter, the learner's own
     corrections standing). "Not this" feeds nothing. Coverage is the curriculum's, so with ``curriculum.enabled`` off
     nothing is written."""

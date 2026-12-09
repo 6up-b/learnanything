@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.hints.report_adaptive` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: `learnloop hints report`: H2b's rows (spec_adaptive_hints_v1 §6.1, §6.3).
+`learnloop.hints.report_adaptive` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: `learnloop hints report`: the adaptive hints' rows.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -60,11 +60,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `table_exists(connection: Any, name: str) -> bool` ([source](../../../../../../src/learnloop/hints/report_adaptive.py), line 65)
 - `ledger(connection: Any, task: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/hints/report_adaptive.py), line 70)
 - `map_paths(connection: Any, map_ids: Iterable[str]) -> dict[str, dict[str, list[str]]]` ([source](../../../../../../src/learnloop/hints/report_adaptive.py), line 78) — Each referenced map's routes (id -> node path); structure only.
-- `hint_target(row: Mapping[str, Any], routes: Mapping[str, list[str]]) -> str | None` ([source](../../../../../../src/learnloop/hints/report_adaptive.py), line 95) — The hint's target node, or for a kind without one the next node from where it was placed (§6.1).
+- `hint_target(row: Mapping[str, Any], routes: Mapping[str, list[str]]) -> str | None` ([source](../../../../../../src/learnloop/hints/report_adaptive.py), line 95) — The hint's target node, or for a kind without one the next node from where it was placed.
 - `progress_by_next_placement(row: Mapping[str, Any], following: Mapping[str, Any], maps: Mapping[str, Mapping[str, list[str]]]) -> str | None` ([source](../../../../../../src/learnloop/hints/report_adaptive.py), line 109) — ``reached`` / ``not_reached`` when the next hint's placement (the node the work had reached when more help was asked, on the same map and route) settles whether this hint's target was reached first; else None.
-- `expertise_reversal(members: list[dict[str, Any]], *, summarize: Callable[[list[dict[str, Any]]], dict[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/report_adaptive.py), line 132) — The same columns split by placement intent and by P(success) at request time (§6.3), per kind and level, where the row logged them.
-- `help_seeking(connection: Any, all_rows: list[dict[str, Any]], *, since: str | None, percentiles: Callable[[Iterable[float | None]], dict[str, Any]], share: Callable[[int, int], dict[str, Any]], when: Callable[[Any], Any], surface: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/report_adaptive.py), line 164) — Help abuse and avoidance, as counts with their distributions (§6.3; H4: nothing is gated on them).
-- `routes(connection: Any, all_rows: list[dict[str, Any]], *, since: str | None, percentiles: Callable[[Iterable[float | None]], dict[str, Any]], when: Callable[[Any], Any], writer_prompt_version: str, surface: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/report_adaptive.py), line 240) — Latency and cost per route (§6.3): the chooser, the writer, outcome placement and the maps.
+- `expertise_reversal(members: list[dict[str, Any]], *, summarize: Callable[[list[dict[str, Any]]], dict[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/report_adaptive.py), line 132) — The same columns split by placement intent and by P(success) at request time, per kind and level, where the row logged them.
+- `help_seeking(connection: Any, all_rows: list[dict[str, Any]], *, since: str | None, percentiles: Callable[[Iterable[float | None]], dict[str, Any]], share: Callable[[int, int], dict[str, Any]], when: Callable[[Any], Any], surface: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/report_adaptive.py), line 164) — Help abuse and avoidance, as counts with their distributions (nothing is gated on them).
+- `routes(connection: Any, all_rows: list[dict[str, Any]], *, since: str | None, percentiles: Callable[[Iterable[float | None]], dict[str, Any]], when: Callable[[Any], Any], writer_prompt_version: str, surface: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/report_adaptive.py), line 240) — Latency and cost per route: the chooser, the writer, outcome placement and the maps.
 
 ### Module constants
 

@@ -1,19 +1,20 @@
 """The notebook runtime's named settings that are not vault config.
 
-The owner was asked six questions after the gate (``docs/reviews/notebook-na0.2.md``, "Owner decisions"); until the
-answers come, each default is one name: here, in ``NotebooksConfig`` (memory, idle minutes, sessions, scratch size)
+Several values are defaults for questions still open (listed in ``docs/reviews/notebook-na0.2.md``, "Owner
+decisions"), so each default is one name: here, in ``NotebooksConfig`` (memory, idle minutes, sessions, scratch size)
 or, for the frame origins, in the app's CSP (``frame-src http://127.0.0.1:*`` in ``tauri.conf.json``).
 """
 from __future__ import annotations
 
-#: Owner decision 3 (default while asked): cells the learner writes run in the same sandbox as model-written ones.
+#: An open question's default (decision 3 in that list): cells the learner writes run in the same sandbox as
+#: model-written ones.
 #: There is no unsandboxed runtime; a False here is refused, not honoured.
 LEARNER_CELLS_SANDBOXED = True
-#: Owner decision 6 (default while asked): CPU only. No GPU device node enters the sandbox; the profile's ``/dev``
+#: An open question's default (decision 6): CPU only. No GPU device node enters the sandbox; the profile's ``/dev``
 #: has none, and passing ``/dev/nvidia*`` or ``/dev/dri`` to model-written code is not built.
 CPU_ONLY = True
 
-#: The proxy binds here and nowhere else; the app's CSP allows framing any port on it (owner decision 1's default).
+#: The proxy binds here and nowhere else; the app's CSP allows framing any port on it (decision 1's default).
 FRAME_HOST = "127.0.0.1"
 #: The documents allowed to frame a notebook (its CSP's ``frame-ancestors``) and to receive its bridge messages:
 #: the app's own document on Linux and macOS, on Windows, and the development server.

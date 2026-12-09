@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/recognition/_package|learnloop.recognition]] Â
 
 ## Why this module exists
 
-`learnloop.recognition` exists within [[Reference/Modules/learnloop/recognition/_package|learnloop.recognition]] to own the behavior summarized by its module contract: Recognition and effort (docs/specs/spec_recognition_and_effort_v1.md), RE0: capture only.
+`learnloop.recognition` exists within [[Reference/Modules/learnloop/recognition/_package|learnloop.recognition]] to own the behavior summarized by its module contract: Recognition and effort: capture only.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

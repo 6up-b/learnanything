@@ -1,4 +1,4 @@
-"""Slice 2 T6: source retrieval (spec_embedding_consumers_v1 §9).
+"""Source retrieval.
 
 Keyword search (FTS5 BM25 over ``source_block_fts``) and dense search over the
 stored ``source_block/text`` vectors, fused by reciprocal rank, with an LLM

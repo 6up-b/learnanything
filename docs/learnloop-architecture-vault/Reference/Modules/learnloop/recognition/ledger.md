@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/recognition/_package|learnloop.recognition]] �
 
 ## Why this module exists
 
-`learnloop.recognition.ledger` exists within [[Reference/Modules/learnloop/recognition/_package|learnloop.recognition]] to own the behavior summarized by its module contract: RE0 §4.2: the records the cue label reads, gathered once into a :class:`~learnloop.recognition.cue.CueLedger`.
+`learnloop.recognition.ledger` exists within [[Reference/Modules/learnloop/recognition/_package|learnloop.recognition]] to own the behavior summarized by its module contract: The records the cue label reads, gathered once into a :class:`~learnloop.recognition.cue.CueLedger`.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -68,7 +68,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_lessons(connection: sqlite3.Connection) -> list[Exposure]` ([source](../../../../../../src/learnloop/recognition/ledger.py), line 53)
 - `_methods(connection: sqlite3.Connection, attempts: list[dict[str, Any]]) -> dict[str, bool | None]` ([source](../../../../../../src/learnloop/recognition/ledger.py), line 68) — Whether each attempt's pinned contract froze a required method; None where it has no pinned contract.
 - `_followups(connection: sqlite3.Connection, attempts: list[dict[str, Any]]) -> frozenset[str]` ([source](../../../../../../src/learnloop/recognition/ledger.py), line 93) — The attempts bound to a follow-up of an earlier miss.
-- `_checks(connection: sqlite3.Connection) -> frozenset[str]` ([source](../../../../../../src/learnloop/recognition/ledger.py), line 118) — The attempts RO5's randomized daily checks resolved to (whatever the grade later did with them).
+- `_checks(connection: sqlite3.Connection) -> frozenset[str]` ([source](../../../../../../src/learnloop/recognition/ledger.py), line 118) — The attempts the randomized daily checks resolved to (whatever the grade later did with them).
 
 ## Who imports or calls it
 

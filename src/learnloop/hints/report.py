@@ -1,10 +1,9 @@
-"""`learnloop hints report`: which hints are used and what follows (spec_adaptive_hints_v1 §6).
+"""`learnloop hints report`: which hints are used and what follows.
 
-H0's rows are the **descriptive** ones (§6.3), with authored hints as the
-baseline kind (§10 H0, "Data it starts"): per surface, kind and level, how many
-were shown, on how many items, sessions and attempts, which hint in the item's
-list, when (reveal to submit, and how far into the attempt), and what followed
-(§6.1, as far as H0's rows can say it): more help in the same attempt, the
+The **descriptive** rows, with authored hints as the baseline kind: per
+surface, kind and level, how many were shown, on how many items, sessions and
+attempts, which hint in the item's list, when (reveal to submit, and how far
+into the attempt), and what followed (as far as those rows can say it): more help in the same attempt, the
 attempt's recorded outcome, unaided next progress where the grade settles it,
 and later independent success on the item and on its learning object.
 
@@ -34,7 +33,7 @@ the two would not be on one basis. A row without either is counted in
 when it has no grade (it stays that attempt's outcome: a later attempt is not
 searched for instead), ``pending`` while none has happened.
 
-**Unaided next progress** (§6.1). For an authored hint (no map, so its target
+**Unaided next progress**. For an authored hint (no map, so its target
 is the next node) the grade settles one case: a fully correct submission with
 no further help after the hint reached the goal. "No further help" is
 established only from records no cap applies to: the submission's own rows
@@ -44,7 +43,7 @@ answered), reveal events (except the attempt's own post-attempt displays and
 this submission's own self-grade disclosure). A workbench problem's help
 cannot be reconstructed from its current state (the book can be hidden, or
 first shown, after the submit, and an imported problem can be rebound to
-another item; RW2b/H3 write its help to ``help_assists``), so a workbench
+another item; the workbench writes its help to ``help_assists``), so a workbench
 problem that could have been open during the window makes the case
 ``workbench_state_unknown`` unless it can never have been bound to the item
 (a problem opened on another item). An event attributed to an attempt was
@@ -55,7 +54,7 @@ whole-second times decide, and an event in the same second as a boundary
 cannot be ordered (``help_order_ambiguous``). ``hints_used`` is the client's
 count plus the tutor's, capped at the item's ``max_useful_hints``, so it can
 only confirm what those records say. Every other case is reported as unknown
-with its reason, never as a failure: more help followed (H2's next hint
+with its reason, never as a failure: more help followed (the next hint's
 placement says whether the learner progressed first), primed (worked help or
 a disclosed answer), help the rows cannot order (``help_not_ordered``: other
 assistance recorded in the attempt, or a count above its recorded reveals),
@@ -64,7 +63,7 @@ a workbench problem that may have helped (``workbench_state_unknown``),
 a count that reached the item's cap (``help_count_capped``: the client's
 count may have been larger), a cap that cannot be known (``help_cap_unknown``:
 the report was given no items, or the item changed since the hint), no grade,
-or an answer not fully correct (H2's outcome placement, ``hint_outcome``).
+or an answer not fully correct (outcome placement, ``hint_outcome``, may settle it).
 
 **Uncertainty.** Every number carries its sample size. A share carries a 95%
 Wilson score interval (``None`` when its denominator is 0; at n = 1 it spans
@@ -73,12 +72,12 @@ distribution-free 95% interval from the order statistics (the binomial
 coverage of [X(j), X(k)] for the quantile, its terms computed in log space so
 any n works); when no pair of observations reaches 95% coverage (the median
 needs n >= 6, p95 needs n >= 59) the interval is ``None`` with ``reason:
-"too_few"``. Every number is a report, never a threshold (§6).
+"too_few"``. Every number is a report, never a threshold.
 
 Pure read: the database is opened read-only and never migrated, no model is
 called, and no learner text is read (the rows carry a hash and a length of the
-draft, never the draft). "Doesn't connect", the off-policy estimates and the
-expertise-reversal split need H2-H5's rows and are not computed here.
+draft, never the draft). The off-policy estimates are not computed here
+(``not_yet_measured``): they need a month of the adaptive hints' rows.
 """
 
 from __future__ import annotations
@@ -98,7 +97,7 @@ from learnloop.hints import report_adaptive as A
 from learnloop.hints.writer import PROMPT_VERSION as _WRITER_PROMPT_VERSION
 from learnloop.vault.hashes import practice_item_hash
 
-#: v2 (H2b): the adaptive hints' rows (§6.3) join H0's descriptive ones.
+#: v2: the adaptive hints' rows join the descriptive ones.
 REPORT_VERSION = "hints-report-v2"
 #: How many items the per-item list shows (a display cap).
 TOP_ITEMS = 20
@@ -111,7 +110,7 @@ UNAIDED_UNKNOWN_REASONS = (
     "help_count_capped",
     "help_cap_unknown", "ungraded", "not_fully_correct",
 )
-#: H2b: the cases where a placement, not the grade, settles unaided progress.
+#: The cases where a placement, not the grade, settles unaided progress.
 _REACHED = ("reached", "reached_next_placement", "reached_outcome_placement")
 _NOT_REACHED = ("not_reached_next_placement", "not_reached_outcome_placement")
 #: The row columns the report reads: never the learner's text (``feedback_text``)
@@ -121,7 +120,7 @@ _ROW_COLUMNS = (
     "attempt_id, submission_id, authored_index, work_chars, work_hash, counted_by, requested_at, shown_at, "
     "submitted_at, submit_latency_seconds, request, feedback_shortcut, options_json, contract_failures_json, "
     "chooser, latency_ms, prompt_version, target_node_id, from_node_id, route_id, map_id, horizon, "
-    # Learner data-relax 2 (migration 230): whether the draft was kept, as a
+    # Migration 230: whether the draft was kept, as a
     # count only (the draft itself is never read here).
     "(work_md IS NOT NULL) AS draft_kept"
 )
@@ -129,7 +128,7 @@ _ROW_COLUMNS = (
 INTO_ATTEMPT_UNKNOWN_REASONS = ("no_submit_time", "no_submit_latency")
 #: The basis prefix of a plain self-grade's disclosure row
 #: (``attempts.reveal_ledger.SELF_GRADE_DISCLOSURE_BASIS``; that package is
-#: closed to this one, G-H13): its JSON identity names the submission.
+#: closed to this one): its JSON identity names the submission.
 _SELF_GRADE_DISCLOSURE = "self_grade_disclosure:"
 
 
@@ -160,9 +159,9 @@ def _own_disclosure(reveal: Mapping[str, Any], submission_id: str | None) -> boo
 
 
 def _hint_reveal(reveal: Mapping[str, Any]) -> bool:
-    """A shown hint's own key overlap (H2a's delivery: ``tutor_answer`` with
+    """A shown hint's own key overlap (the hint service's delivery: ``tutor_answer`` with
     basis ``hint:<kind>:L<level>``): the hint is one of the help rows already,
-    so its reveal is not other assistance (H2b)."""
+    so its reveal is not other assistance."""
 
     basis = reveal["basis"]
     return reveal["source_kind"] == "tutor_answer" and isinstance(basis, str) and basis.startswith("hint:")
@@ -183,10 +182,10 @@ def _wilson(count: int, of: int) -> dict[str, Any] | None:
 
 def _binomial_pmf(n: int, q: float) -> list[float]:
     """P(B = i) for i = 0..n, B ~ Binomial(n, q), 0 < q < 1, in log space: the
-    exact coefficient times ``q**i`` overflows a float from n = 1030 (review
-    round 2, V1). The two log-factorials are added before they are subtracted
-    and the two powers are added together, so P(i) and P(n - i) are the same
-    float at q = 0.5 and the interval breaks a tie exactly as before."""
+    exact coefficient times ``q**i`` overflows a float from n = 1030. The two
+    log-factorials are added before they are subtracted and the two powers are
+    added together, so P(i) and P(n - i) are the same float at q = 0.5 and the
+    interval breaks a tie symmetrically."""
 
     log_n, log_q, log_r = math.lgamma(n + 1), math.log(q), math.log(1.0 - q)
     return [
@@ -301,7 +300,7 @@ def build_hints_report(
                 parameters,
             ).fetchall()
         ]
-        # H2b: every hint row of the selection, shown or not (the routes'
+        # Every hint row of the selection, shown or not (the routes'
         # latency, re-asks, withholds and fallbacks; help abuse).
         all_rows = [
             dict(row) for row in connection.execute(
@@ -362,12 +361,12 @@ def build_hints_report(
                 if row["learning_object_id"] in los:
                     independent_by_lo[row["learning_object_id"]].append(dict(row))
         # The assistance each hinted attempt recorded outside its own rows,
-        # uncapped (review round 2, V2).
+        # uncapped.
         other_help = {
             attempt_id: _other_assistance(connection, attempts[attempt_id])
             for attempt_id in sorted({row["resolved_attempt"] for row in rows if row["resolved_attempt"]})
         }
-        # H2b (§6.1, §6.3): the replies, the outcome placements and the maps
+        # The replies, the outcome placements and the maps
         # the hints were placed on.
         replies: dict[str, list[str]] = defaultdict(list)
         for entry in A.ledger(connection, "hint_fit"):
@@ -420,9 +419,9 @@ def build_hints_report(
                       key=lambda other: (other["requested_at"], other["id"]))
 
     def unaided(row: dict[str, Any]) -> str:
-        """``reached`` when the grade settles it (§6.1), ``reached_next_placement``
-        / ``not_reached_next_placement`` when the next hint's placement does
-        (H2b), ``reached_outcome_placement`` / ``not_reached_outcome_placement``
+        """``reached`` when the grade settles it, ``reached_next_placement``
+        / ``not_reached_next_placement`` when the next hint's placement does,
+        ``reached_outcome_placement`` / ``not_reached_outcome_placement``
         when the final answer's outcome placement does, else why it is unknown."""
 
         attempt = attempts[row["resolved_attempt"]]
@@ -436,7 +435,7 @@ def build_hints_report(
         if attempt["primed"]:
             return "primed"
         # Every count the attempt's hints_used holds from these rows: the
-        # client's own reveals and (H2a) the server's levels 1-3.
+        # client's own reveals and the server's levels 1-3.
         recorded = sum(1 for other in by_attempt[row["resolved_attempt"]]
                        if other["counted_by"] == "client"
                        or (other["counted_by"] == "server" and int(other["level"] or 3) <= 3))
@@ -484,7 +483,7 @@ def build_hints_report(
                 gap = max(0.0, (submitted - shown).total_seconds())
                 to_submit.append(round(gap, 3))
                 # The latency the same submission sent, never the attempt's
-                # (a fallback's retry records a later one; review round 2, V3).
+                # (a fallback's retry records a later one).
                 if row["submit_latency_seconds"] is not None:
                     into_attempt.append(round(max(0.0, float(row["submit_latency_seconds"]) - gap), 3))
                 else:
@@ -542,7 +541,7 @@ def build_hints_report(
                 "not_reached_by": {key.removeprefix("not_reached_"): progress.get(key, 0) for key in _NOT_REACHED},
                 "unknown": {reason: progress.get(reason, 0) for reason in UNAIDED_UNKNOWN_REASONS},
             },
-            # H2b (§6.1): the level of the help that followed, the replies,
+            # The level of the help that followed, the replies,
             # the outcome placements, who chose the hint.
             "more_help_level": dict(sorted(more_help_levels.items())),
             "doesnt_connect": {
@@ -558,9 +557,9 @@ def build_hints_report(
             },
             "chooser": dict(sorted(Counter(str(row["chooser"]) for row in members).items())),
             **({"waypoint": {
-                # §6.1: the goal reached *before* further help. The next
+                # The goal reached *before* further help. The next
                 # hint's placement says where the work stood when more help
-                # was asked, so a goal it shows reached counts (H2b review F6);
+                # was asked, so a goal it shows reached counts;
                 # unaided() answers "more_help_followed" when it cannot say.
                 "goals_reached_without_more_help": _share(
                     sum(1 for row in attached if unaided(row) in _REACHED), len(attached)),
@@ -580,12 +579,12 @@ def build_hints_report(
         attempt = attempts[attempt_id]
         return later(attempt, independent_by_item.get(attempt["practice_item_id"], []))
 
-    # Reader RW5d P3 (spec_reader_show_me_figures_v1 §11.4): the figure kind
+    # The figure kind
     # on its own (it is also a row of ``kinds``): how each figure came (the
     # learner's ask, the chooser's draw, a cold take step), its sample size
     # and the attempts' outcomes with their intervals. Absent with no figure
-    # row (every earlier report is unchanged). Off-policy estimates for it
-    # wait with the hint kinds' (H5).
+    # row (a report without figures keeps its shape). Off-policy estimates
+    # for it wait with the hint kinds'.
     figure_rows = [row for row in rows if row["assist_kind"] == "figure"]
     figures_block: dict[str, Any] | None = None
     if figure_rows:
@@ -644,7 +643,7 @@ def build_hints_report(
         },
         "kinds": kinds,
         "top_items": top_items,
-        # H2b (§6.3): the expertise-reversal split, help abuse and avoidance,
+        # The expertise-reversal split, help abuse and avoidance,
         # and latency and cost per route.
         "expertise_reversal": A.expertise_reversal(
             [row for row in rows if row["assist_kind"] == "hint" and row["counted_by"] == "server"],
@@ -653,7 +652,7 @@ def build_hints_report(
         "routes": route_rows,
         **({"figures": figures_block} if figures_block is not None else {}),
         "not_yet_measured": [
-            # H5's estimates, after a month of H2 rows.
+            # The off-policy estimates, which need a month of adaptive-hint rows.
             "off_policy_estimates",
         ],
     }
@@ -661,7 +660,7 @@ def build_hints_report(
 
 def _split_columns(members: list[dict[str, Any]], attempts: Mapping[str, Any], unaided: Any,
                    replies: Mapping[str, list[str]], later_independent: Any) -> dict[str, Any]:
-    """The expertise-reversal split's columns for one group of hints (§6.3):
+    """The expertise-reversal split's columns for one group of hints:
     unaided next progress, "too big a jump" and any "doesn't connect" reply,
     and later independent success on the item."""
 
@@ -697,12 +696,11 @@ def _window_position(
     """Where an event falls against the attempt's window (after the item's
     previous attempt, up to this one): ``inside``, ``outside`` or
     ``ambiguous``. Attribution settles a side where it can: an event
-    attributed to this attempt came after it (its own post-attempt feedback,
-    round 3 W1); one attributed to the previous attempt came after that one,
-    which relaxes only the lower bound, never the upper (W2). Both hold
+    attributed to this attempt came after it (its own post-attempt feedback);
+    one attributed to the previous attempt came after that one,
+    which relaxes only the lower bound, never the upper. Both hold
     because a row can name only an attempt that already exists. Otherwise the
-    whole-second time decides, and a tie with a boundary cannot be ordered
-    (W3)."""
+    whole-second time decides, and a tie with a boundary cannot be ordered."""
 
     if event["attempt_id"] is not None and event["attempt_id"] == attempt_id:
         return "outside"
@@ -756,7 +754,7 @@ def _other_assistance(connection: Any, attempt: Mapping[str, Any]) -> str | None
     # Every tutor question on the item, whatever its status: a pending or
     # failed turn can still be completed (``Repository.update_question_event_answer``
     # has no status guard, and it rewrites ``hint_equivalent`` too), so the
-    # status at report time is not the status at submit (round 5).
+    # status at report time is not the status at submit.
     for question in connection.execute(
         "SELECT attempt_id, created_at FROM question_events WHERE practice_item_id = ?", (item_id,),
     ).fetchall():
@@ -785,8 +783,8 @@ def _other_assistance(connection: Any, attempt: Mapping[str, Any]) -> str | None
 
 
 def _never_this_item(problem: Mapping[str, Any], item_id: str) -> bool:
-    """Whether a workbench problem could never have been bound to the item
-    (round 5). Only one kind qualifies: a problem opened on an item
+    """Whether a workbench problem could never have been bound to the item.
+    Only one kind qualifies: a problem opened on an item
     (``import_status = 'none'``), bound to another one. Its binding is fixed by
     construction: ``reader.workbench.open_session`` writes ``practice_item_id``
     with it, ``bind`` refuses a problem whose status is ``none``, ``mark_import``
@@ -807,7 +805,7 @@ def _never_this_item(problem: Mapping[str, Any], item_id: str) -> bool:
 
 def _could_overlap(problem: Mapping[str, Any], *, since: datetime | None, until: datetime | None) -> bool:
     """Whether a workbench problem could have been open during the window,
-    from its timestamps alone (round 4): opened at or before the evaluated
+    from its timestamps alone: opened at or before the evaluated
     attempt and not closed before the window opened. Its book and hint state
     are never read: they are current, not as of the attempt. A tie, or a
     missing or unreadable time, could have been open."""

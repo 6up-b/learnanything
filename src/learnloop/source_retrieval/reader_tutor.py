@@ -1,4 +1,4 @@
-"""Reader workbench RW1c: the Reader context's span provider (spec_reader_workbench_v1 §4.6).
+"""The Reader context's span provider for the tutor.
 
 Practice, feedback and library already ground the tutor in retrieved spans
 (``tutor.TutorSpanProvider``); in the Reader it saw only the selection and its
@@ -6,33 +6,34 @@ neighbours. This module gives the Reader context its own provider:
 
 * **Its own query.** The learner's question, the inquiry's ancestors and,
   when personalized, the open gaps on the passage's learning objects
-  (:func:`reader_query`); T6's rewrite step (``search_spans``' query rewrite
+  (:func:`reader_query`); the search's rewrite step (``search_spans``' query rewrite
   under ``source_retrieval.query_rewrite``) rewrites it inside
   ``find_sources``.
-* **The sources spec's function, under the caller's policy.** The adapter
+* **The sources service's function, under the caller's policy.** The adapter
   injects ``find`` bound to the server-derived Reader caller (the sources
   service's ``propose_sources``, or the base ``find_sources_for_caller`` when
-  the service is off, G53): the Reader context reads under ``reading``, a
+  the service is off): the Reader context reads under ``reading``, a
   bound workbench session under ``assisted_practice`` for its item, and a
-  cold administration retrieves nothing (W7). The policy is never an
+  cold administration retrieves nothing. The policy is never an
   argument. ``verify=True``: only passages the verification keeps reach the
   tutor.
-* **T6's rule 0.** When the verification route cannot run, nothing is
-  retrieved or paid for and the tutor keeps today's delivery.
-* **T6's exclusions.** Item-bound, every exercise and solution block and every
+* **No verification, no retrieval.** When the verification route cannot run,
+  nothing is retrieved or paid for and the tutor keeps the selection and its
+  neighbours only.
+* **The item-bound exclusions.** Item-bound, every exercise and solution block and every
   passage linked to the item stay out (``find_sources``' ``assisted_practice``
   scope), a block whose own lead names an exercise or a solution never
   reaches the tutor, and nor does one that reproduces the item's answer;
   held-out material never does, whatever the policy.
 
-The intents (§4.6): ``explain`` (an ordinary question), ``alternative``
+The intents: ``explain`` (an ordinary question), ``alternative``
 ("another way": every passage already shown in the inquiry excluded, so the
 second explanation comes from another source or another role) and
 ``remediate`` ("that didn't help": the inquiry's named gaps as
 ``target_hypotheses``). Without the service, both fall back to ``explain``
 with the shown passages excluded.
 
-Retrieval is context (T6's ruling): nothing here writes evidence, mastery,
+Retrieval is context: nothing here writes evidence, mastery,
 grading inputs or scheduling state; the manifest is the receipt.
 """
 from __future__ import annotations
@@ -67,13 +68,13 @@ QUERY_GAPS = reader_modes.QUERY_GAPS
 QUERY_CHARS = 2000
 #: A bound query's limit (the delivery plan fits it): the smallest of its own and every later cut of it
 #: (the search's and the rewrite's ``MAX_QUERY_CHARS``, the verification's
-#: ``QUESTION_CHARS``), so no later cut reaches a model-written statement
-#: (fix round 8). The query is whitespace-normalized, which those cuts apply.
+#: ``QUESTION_CHARS``), so no later cut reaches a model-written statement.
+#: The query is whitespace-normalized, which those cuts apply.
 BOUND_QUERY_CHARS = min(QUERY_CHARS, MAX_QUERY_CHARS, QUESTION_CHARS)
 #: Roles a cited block has when "Try the next step first" fits it (a
-#: derivation or a worked example, RW1b's next-step question at that line).
+#: derivation or a worked example, the active reading's next-step question at that line).
 NEXT_STEP_ROLES = frozenset({"proof", "worked_example"})
-#: The labels "another way" carries (UX §4.2).
+#: The labels "another way" carries.
 FROM_ANOTHER_BOOK = "from a different book"
 WORKED_EXAMPLE_INSTEAD = "a worked example instead"
 SAME_BOOK_OTHER_PASSAGE = "another passage from your books"
@@ -104,8 +105,8 @@ def reader_query(question_md: str, *, ancestors: Sequence[Mapping[str, Any]] = (
     Unbound only. Bound, the delivery plan builds the query from
     :func:`learner_query` and whole gap statements within
     :data:`BOUND_QUERY_CHARS` and checks it with everything else the
-    verification receives (``reader_modes.plan_bound_delivery``, fix rounds
-    8 and 9); the lookup sends that query (``ReaderLookup.__call__``)."""
+    verification receives (``reader_modes.plan_bound_delivery``); the lookup
+    sends that query (``ReaderLookup.__call__``)."""
 
     parts = [learner_query(question_md, ancestors=ancestors)]
     for gap in list(gaps)[:QUERY_GAPS]:
@@ -157,7 +158,7 @@ class ReaderLookup:
     #: open-gap statements (personalized) and, bound under "that didn't
     #: help", the misconceptions with their corrections (None: the service
     #: resolves them). Bound, the call passes the ones the plan kept
-    #: (``reader_modes.plan_bound_delivery``, fix round 7).
+    #: (``reader_modes.plan_bound_delivery``).
     gaps: Sequence[Mapping[str, Any]] = ()
     misconceptions: Sequence[Any] | None = None
     intent: str = "explain"
@@ -168,7 +169,7 @@ class ReaderLookup:
     personalized: bool = True
     item: PracticeItem | None = None
     rerank_client: Any | None = None
-    #: The sources service is on (its intents); off, the base explain (G53).
+    #: The sources service is on (its intents); off, the base explain.
     service: bool = True
     notes: list[str] = field(default_factory=list)
 
@@ -188,7 +189,7 @@ class ReaderLookup:
         gaps = self.gaps if inputs is None else inputs.get("gaps") or []
         misconceptions = self.misconceptions if inputs is None else inputs.get("misconceptions")
         # Bound: the query and the practice question exactly as the plan
-        # fitted and checked them (fix rounds 9 and 10).
+        # fitted and checked them.
         planned = None if inputs is None else inputs.get("query")
         planned_question = None if inputs is None else inputs.get("practice_question")
         intent = self.intent if self.service else "explain"
@@ -206,7 +207,7 @@ class ReaderLookup:
                           "reason": "source_retrieval.enabled is false"}
         ready = verification_route(vault, self.rerank_client)
         if not ready.ready:
-            # T6's rule 0: nothing is retrieved (or paid for) when verification cannot run.
+            # Nothing is retrieved (or paid for) when verification cannot run.
             return None, {**manifest, "status": f"skipped: verification {ready.skip}", "books_cover": None,
                           "reason": ready.reason}
         hits = self.find(
@@ -271,8 +272,8 @@ SELECTION_RELATIONS = frozenset({"selected_text", "in_view"})
 
 @dataclass
 class ItemBoundGuard:
-    """T6's item-bound exclusions over every span the tutor would be given
-    (Codex review F3): the passages linked to the item (``item_exclusions``:
+    """The item-bound exclusions over every span the tutor would be given:
+    the passages linked to the item (``item_exclusions``:
     its own worked answer, whatever the relation), every exercise and
     solution block (by lead and by effective role) and every passage that
     reproduces the item's answer (``span_leaks_expected``, which catches a
@@ -310,22 +311,22 @@ class ItemBoundGuard:
 
     def text_leaks(self, text: str) -> bool:
         """The guard's check for one model-written or source text that is not
-        a block (fix round 5, R2: an earlier answer in the thread, a line of
+        a block (an earlier answer in the thread, a line of
         the learner-work context): it leads as a solution or reproduces the
         item's answer. The block-only rules (linked to the item, an exercise
         lead) have no block to read here.
 
         It scores EXACTLY the text it is given, which must already be the
-        delivered, canonical form (fix round 12, R2: ``text_canon.canonical``
+        delivered, canonical form (``text_canon.canonical``
         is a fixed point and the delivery plan is the only place it is
-        applied). Transforming it here (round 11) could score other text than
+        applied). Transforming it here could score other text than
         is sent; a text that is not canonical is refused, never silently
         changed."""
 
         return lead_role(_delivered(text)) == "solution" or span_leaks_expected(text, self.item.expected_answer)
 
     def text_overlap(self, text: str) -> float:
-        """The same matcher's score for one text (fix round 6, R1): how much of
+        """The same matcher's score for one text: how much of
         the item's answer it exposes, a solution lead counting as all of it.
         It ranks which earlier answer to withhold first when only their
         combination gives the answer away (``reader_modes.withhold``). On the
@@ -399,7 +400,7 @@ def shown_span_keys(exchanges: Sequence[Mapping[str, Any]]) -> list[str]:
 
 
 def offer_shown_span_keys(repository: Repository, exchanges: Sequence[Mapping[str, Any]]) -> list[str]:
-    """The passages the inquiry's offers showed (Codex review F7): the
+    """The passages the inquiry's offers showed: the
     exposure rows a pressed passage or comparison offer wrote
     (``record_source_offer_shown``: entity ``source_tool_call``, a request the
     tutor made from one of these questions) and the excerpts' own rows
@@ -464,7 +465,7 @@ def named_gap_hypotheses(repository: Repository, exchanges: Sequence[Mapping[str
 def passage_learning_objects(vault: LoadedVault, repository: Repository, *, extraction_id: str,
                              span_ids: Sequence[str]) -> list[str]:
     """The passage's learning objects: its section's provenance-linked LOs
-    (RW4a's anchor), else the LOs whose current source links name one of its
+    (the library ask's anchor), else the LOs whose current source links name one of its
     blocks (``entity_source_links``, ``primary`` or ``support``)."""
 
     from learnloop.ingest.locators import format_block_span
@@ -489,11 +490,11 @@ def learner_work(vault: LoadedVault, repository: Repository, learning_object_ids
                  gaps: Sequence[Mapping[str, Any]] | None = None) -> list[dict[str, Any]]:
     """The learner's open questions (statements, labelled LearnLoop's reading)
     and most recent workbench steps (their own words) on these LOs: the same
-    class of data the hint writer already sends (spec §5.8).
+    class of data the hint writer already sends.
 
     ``gaps`` are the open questions the caller already read, so the query
     and the bridge are built from one copy (bound, ``reader_modes.
-    plan_bound_delivery`` then withholds from both at once: fix round 7);
+    plan_bound_delivery`` then withholds from both at once);
     None reads them here."""
 
     from learnloop.source_retrieval.library_ask import open_questions
@@ -539,7 +540,7 @@ def _latest_session(repository: Repository, item_ids: Sequence[str]) -> dict[str
 def next_step_buttons(repository: Repository, *, extraction_id: str,
                       cited: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
     """"Try the next step first" on each cited block of the open source that is
-    a derivation or a worked example (RW1b's next-step question at that line)."""
+    a derivation or a worked example (the active reading's next-step question at that line)."""
 
     keys = [(str(c.get("extraction_id")), str(c.get("span_id"))) for c in cited
             if str(c.get("extraction_id")) == extraction_id and c.get("span_id")]
@@ -557,7 +558,7 @@ def next_step_buttons(repository: Repository, *, extraction_id: str,
 
 def explorable_buttons(repository: Repository, *, extraction_id: str,
                        explorable: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """RW5b: "make this explorable" on each block of the open source the tutor
+    """"Make this explorable" on each block of the open source the tutor
     judged explorable (the answer view's ``explorable``) that is an equation or
     a figure. The button makes no call; pressing it builds the figure."""
 

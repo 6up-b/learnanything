@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_ret
 
 ## Why this module exists
 
-`learnloop.source_retrieval.video_chapters` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Reader workbench v2 RD10 (spec §7.9): a video's suggested chapters, judged against the vault's LOs over its transcript sections, and the learner's decision on each (``video_chapters``, migration 268).
+`learnloop.source_retrieval.video_chapters` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: A video's suggested chapters, judged against the vault's LOs over its transcript sections, and the learner's decision on each (``video_chapters``, migration 268).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

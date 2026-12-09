@@ -1,4 +1,4 @@
-"""RE0 §4.2: the records the cue label reads, gathered once into a :class:`~learnloop.recognition.cue.CueLedger`.
+"""The records the cue label reads, gathered once into a :class:`~learnloop.recognition.cue.CueLedger`.
 
 Read-only: a connection (read-only is fine), no model call, no write, no clock. Every read tolerates an older vault: a
 table or column that is not there contributes nothing (the label then says so, in ``unreadable``, where it matters).
@@ -12,7 +12,7 @@ The sources, each the existing record and never a new one:
   pinned_contract_ids`), None where an attempt has none;
 * the follow-up binding: ``followup_tasks.consumed_attempt_id``; ``followup_workflows`` (the attempt that answered its
   presentation, else the first attempt on its item after it was made);
-* RO5's randomized checks: the attempts :func:`learnloop.router_objective.checks.resolve` ties to a drawn slot, which
+* the randomized daily checks: the attempts :func:`learnloop.router_objective.checks.resolve` ties to a drawn slot, which
   reads ``policy_experiment_assignments``.
 """
 
@@ -116,7 +116,7 @@ def _followups(connection: sqlite3.Connection, attempts: list[dict[str, Any]]) -
 
 
 def _checks(connection: sqlite3.Connection) -> frozenset[str]:
-    """The attempts RO5's randomized daily checks resolved to (whatever the grade later did with them)."""
+    """The attempts the randomized daily checks resolved to (whatever the grade later did with them)."""
 
     if not _present(connection, "policy_experiment_assignments") or not _present(connection, "attention_block_events"):
         return frozenset()

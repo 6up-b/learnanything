@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/matching/_package|learnloop.matching]] · Root
 
 ## Why this module exists
 
-`learnloop.matching.union` exists within [[Reference/Modules/learnloop/matching/_package|learnloop.matching]] to own the behavior summarized by its module contract: Deterministic union with the no-chaining refusal (Slice 2 §3.4).
+`learnloop.matching.union` exists within [[Reference/Modules/learnloop/matching/_package|learnloop.matching]] to own the behavior summarized by its module contract: Deterministic union with the no-chaining refusal.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

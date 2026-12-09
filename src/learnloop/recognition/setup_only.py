@@ -1,6 +1,6 @@
-"""RE3 ``setup_only`` / First-Move Only micro-drill builder (WB3 DA6).
+"""``setup_only`` / First-Move Only micro-drill builder.
 
-Extends RE3 recognition practice alongside ``spot_it`` with a pen-free 45–90s micro-drill
+Extends recognition practice alongside ``spot_it`` with a pen-free 45–90s micro-drill
 asking only for the problem setup, boundary conditions, or first symbolic move using
 friendly numbers — reusable in Desktop System-1 Ignition and Mobile 2-Minute Waiting Room.
 """
@@ -55,7 +55,7 @@ def build_setup_only_prompt(
     friendly_numbers: dict[str, int | float | str] | None = None,
     estimated_seconds: int = DEFAULT_ESTIMATED_SECONDS,
 ) -> dict[str, Any]:
-    """Build a pen-free 45–90s ``RE3`` ``setup_only`` micro-drill prompt."""
+    """Build a pen-free 45–90s ``setup_only`` micro-drill prompt."""
 
     if focus not in SETUP_ONLY_FOCUSES:
         raise ValueError(f"Unsupported setup_only focus {focus!r}; expected one of {SETUP_ONLY_FOCUSES}")
@@ -98,7 +98,7 @@ def format_setup_only_grader_input(
     """Format a strictly blind-grader payload for a ``setup_only`` micro-drill.
 
     Carries ONLY the setup-only prompt, setup rubric scope, and learner answer — never
-    learner history, reactions, hunches, or motivation anchors (L10 blindness).
+    learner history, reactions, hunches, or motivation anchors (the grader is blind).
     """
 
     answer = str(learner_answer_md or "").strip()

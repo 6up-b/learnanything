@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_ret
 
 ## Why this module exists
 
-`learnloop.source_retrieval.role_labeller` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: The owner-run batch role labeller (reader workbench RW4e; spec_reader_workbench_v1 §7.9).
+`learnloop.source_retrieval.role_labeller` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: The CLI batch role labeller.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/source_retrieval/role_labeller.py](../../../../../../src/learnloop/source_retrieval/role_labeller.py) |
-| Source lines | 560 |
+| Source lines | 561 |
 | Owning package | [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -59,11 +59,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `_tolerate_roles(cls, data: Any) -> Any` (line 110; internal)
 - `class RoleLabellerResult(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 114)
 - `labeller_prompt(source_title: str | None, candidates: Sequence[Mapping[str, Any]]) -> str` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 144)
-- `agreed_verdicts(value: Any) -> Any` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 240) — ``value`` with each judgment's verdict agreeing with its cleaned roles (fix round 5): ``roles`` when they are non-empty, else ``none``.
-- `first_judgments(judgments: Sequence[Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 291) — Each ref's first judgment (the rule the ledger's insertion keeps).
-- `eligible_passages(vault: LoadedVault, repository: Repository, extraction_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 323) — The source's passages a model may read, in reading order, with what was left out and why (counts) and which were already labelled.
-- `run_budget(vault: LoadedVault, batches: int, passages: int, *, subscription: bool) -> SpendBudget` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 378) — One run's caps: every batch once and one retry each; the dollar cap (metered) ``roles.batch_max_cost_usd``.
-- `label_roles(vault: LoadedVault, repository: Repository, extraction_id: str, *, dry_run: bool=False, client: Any | None=None, clock: Clock | None=None, cancelled: Callable[[], bool]=lambda: False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 388) — Label the reading's passages with instructional roles (see the module docstring).
+- `agreed_verdicts(value: Any) -> Any` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 241) — ``value`` with each judgment's verdict agreeing with its cleaned roles: ``roles`` when they are non-empty, else ``none``.
+- `first_judgments(judgments: Sequence[Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 292) — Each ref's first judgment (the rule the ledger's insertion keeps).
+- `eligible_passages(vault: LoadedVault, repository: Repository, extraction_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 324) — The source's passages a model may read, in reading order, with what was left out and why (counts) and which were already labelled.
+- `run_budget(vault: LoadedVault, batches: int, passages: int, *, subscription: bool) -> SpendBudget` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 379) — One run's caps: every batch once and one retry each; the dollar cap (metered) ``roles.batch_max_cost_usd``.
+- `label_roles(vault: LoadedVault, repository: Repository, extraction_id: str, *, dry_run: bool=False, client: Any | None=None, clock: Clock | None=None, cancelled: Callable[[], bool]=lambda: False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 389) — Label the reading's passages with instructional roles (see the module docstring).
 
 ### Module constants
 
@@ -98,14 +98,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Internal implementation anchors
 
 - `_labelled(repository: Repository, extraction_id: str) -> set[Key]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 150) — Passages this labeller already judged on this reading (any verdict).
-- `_unapplied(repository: Repository, extraction_id: str) -> dict[Key, dict[str, str]]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 165) — Passages this labeller judged ``roles`` on this reading whose proposals were never written (Codex review F2): ``key -> {input hash: ledger id}``.
+- `_unapplied(repository: Repository, extraction_id: str) -> dict[Key, dict[str, str]]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 165) — Passages this labeller judged ``roles`` on this reading whose proposals were never written: ``key -> {input hash: ledger id}``.
 - `_receipt_batches(connection, extraction_id: str) -> Iterator[tuple[str, dict[str, Key], dict[str, Any], Any]]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 202) — This reading's accepted batch answers from their receipts (newest first): ``(input hash, ref -> passage, ref -> first judgment, receipt)``, each answer parsing and judging every passage of its batch.
-- `_answers_with_roles(connection, extraction_id: str) -> set[tuple[str, str]]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 228) — ``(extraction/span, input hash)`` of every passage a saved answer gave a non-empty (cleaned) roles list, whatever verdict it stated.
-- `_apply_pending(vault: LoadedVault, repository: Repository, extraction_id: str, pending: Mapping[Key, Mapping[str, str]], *, clock: Clock | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 256) — Apply judged, unapplied passages from their paid answers' receipts (newest first), with no model call: a receipt counts when it declared this reading's batch map and prompt version, and its answer parses and judges every passage of that batch (what the run accepted).
-- `_usage(outcomes: Sequence[Mapping[str, Any]], budget: SpendBudget, route: Any, *, subscription: bool, price: float | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 300) — The run's usage (Codex review F4): tokens and dollars estimated from each call's reported usage (``estimated_only`` on a subscription; dollars unknown with no price), and apart, what the budget was charged.
-- `_batches(passages: Sequence[Mapping[str, Any]]) -> list[list[Mapping[str, Any]]]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 359)
-- `_batch_prompt(title: str | None, batch: Sequence[Mapping[str, Any]]) -> tuple[dict[str, Key], str]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 363)
-- `_title(repository: Repository, extraction_id: str) -> tuple[str | None, str | None]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 370)
+- `_answers_with_roles(connection, extraction_id: str) -> set[tuple[str, str]]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 229) — ``(extraction/span, input hash)`` of every passage a saved answer gave a non-empty (cleaned) roles list, whatever verdict it stated.
+- `_apply_pending(vault: LoadedVault, repository: Repository, extraction_id: str, pending: Mapping[Key, Mapping[str, str]], *, clock: Clock | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 257) — Apply judged, unapplied passages from their paid answers' receipts (newest first), with no model call: a receipt counts when it declared this reading's batch map and prompt version, and its answer parses and judges every passage of that batch (what the run accepted).
+- `_usage(outcomes: Sequence[Mapping[str, Any]], budget: SpendBudget, route: Any, *, subscription: bool, price: float | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 301) — The run's usage: tokens and dollars estimated from each call's reported usage (``estimated_only`` on a subscription; dollars unknown with no price), and apart, what the budget was charged.
+- `_batches(passages: Sequence[Mapping[str, Any]]) -> list[list[Mapping[str, Any]]]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 360)
+- `_batch_prompt(title: str | None, batch: Sequence[Mapping[str, Any]]) -> tuple[dict[str, Key], str]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 364)
+- `_title(repository: Repository, extraction_id: str) -> tuple[str | None, str | None]` ([source](../../../../../../src/learnloop/source_retrieval/role_labeller.py), line 371)
 
 ## Who imports or calls it
 

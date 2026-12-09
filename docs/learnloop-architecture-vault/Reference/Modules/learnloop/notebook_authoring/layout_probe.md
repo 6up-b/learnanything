@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/notebook_authoring/_package|learnloop.notebook
 
 ## Why this module exists
 
-`learnloop.notebook_authoring.layout_probe` exists within [[Reference/Modules/learnloop/notebook_authoring/_package|learnloop.notebook_authoring]] to own the behavior summarized by its module contract: What the layout check measures in a rendered notebook page (spec §11.5 layer 1), as the script the page runs.
+`learnloop.notebook_authoring.layout_probe` exists within [[Reference/Modules/learnloop/notebook_authoring/_package|learnloop.notebook_authoring]] to own the behavior summarized by its module contract: What the layout check measures in a rendered notebook page, as the script the page runs.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

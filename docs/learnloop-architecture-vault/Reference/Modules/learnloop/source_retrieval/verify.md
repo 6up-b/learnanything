@@ -47,39 +47,39 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/source_retrieval/verify.py](../../../../../../src/learnloop/source_retrieval/verify.py) |
-| Source lines | 329 |
+| Source lines | 327 |
 | Owning package | [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class Verification` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 89)
-  - `ran(self) -> bool` (line 100; public)
-  - `describe(self) -> dict[str, Any]` (line 103; public)
-- `class VerificationRoute` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 116) — The verification's route and client, resolved before anything is paid for.
-  - `ready(self) -> bool` (line 125; public)
-- `verification_route(vault: LoadedVault, client: Any | None=None) -> VerificationRoute` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 129) — Whether verification can run (route, price, provider readiness), with no call.
-- `practice_question(item: Any, *, ellipsis: bool=False) -> str` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 159) — An item-bound verification's practice question: the question as presented, within :data:`PRACTICE_QUESTION_CHARS`.
-- `passage_chars(vault: LoadedVault) -> int` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 175) — The most characters of one judged passage (``passage_token_budget``).
-- `passage_limit(vault: LoadedVault) -> int` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 181) — The most characters of one judged passage under the vault's switch: the passage budget, or the predecessor's 900 with complete passages off.
-- `judged_passage(vault: LoadedVault, text: str | None) -> tuple[str, bool]` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 188) — A candidate's passage as the vault's judges read it, and whether it was cut: :func:`judge_passage` at the budget, or with ``source_retrieval.complete_passages`` off the predecessor's clip (900 characters of the collapsed text, "…" at the cut).
-- `judge_passage(text: str | None, max_chars: int) -> tuple[str, bool]` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 200) — A candidate's passage for a relevance judge: the complete block with its whitespace collapsed, trimmed only past ``max_chars`` (a word boundary when one is near, then "…").
-- `verify_caps(vault: LoadedVault, pool_size: int, output_tokens: int | None=None, input_tokens: int | None=None) -> SpendCaps` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 215) — One call and one retry (a truncation retry asks for twice the budget).
-- `verify_prompt(question: str, context: str | None, pick_at_most: int, candidates: Sequence[Mapping[str, Any]]) -> str` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 229)
-- `verify_spans(vault: LoadedVault, repository: Repository, *, question: str, pool: Sequence[SpanHit], pick_at_most: int, context: str | None=None, client: Any | None=None, owner_id: str='', clock: Clock | None=None, ready: VerificationRoute | None=None, deadline: float | None=None, budget: SpendBudget | None=None, price_per_million: float | None=None, admit: Callable[[SpendEstimate], None] | None=None) -> Verification` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 259) — Judge ``pool`` for ``question`` and pick at most ``pick_at_most`` spans.
+- `class Verification` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 88)
+  - `ran(self) -> bool` (line 99; public)
+  - `describe(self) -> dict[str, Any]` (line 102; public)
+- `class VerificationRoute` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 115) — The verification's route and client, resolved before anything is paid for.
+  - `ready(self) -> bool` (line 124; public)
+- `verification_route(vault: LoadedVault, client: Any | None=None) -> VerificationRoute` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 128) — Whether verification can run (route, price, provider readiness), with no call.
+- `practice_question(item: Any, *, ellipsis: bool=False) -> str` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 158) — An item-bound verification's practice question: the question as presented, within :data:`PRACTICE_QUESTION_CHARS`.
+- `passage_chars(vault: LoadedVault) -> int` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 173) — The most characters of one judged passage (``passage_token_budget``).
+- `passage_limit(vault: LoadedVault) -> int` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 179) — The most characters of one judged passage under the vault's switch: the passage budget, or 900 with complete passages off.
+- `judged_passage(vault: LoadedVault, text: str | None) -> tuple[str, bool]` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 186) — A candidate's passage as the vault's judges read it, and whether it was cut: :func:`judge_passage` at the budget, or with ``source_retrieval.complete_passages`` off the old clip (900 characters of the collapsed text, "…" at the cut).
+- `judge_passage(text: str | None, max_chars: int) -> tuple[str, bool]` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 198) — A candidate's passage for a relevance judge: the complete block with its whitespace collapsed, trimmed only past ``max_chars`` (a word boundary when one is near, then "…").
+- `verify_caps(vault: LoadedVault, pool_size: int, output_tokens: int | None=None, input_tokens: int | None=None) -> SpendCaps` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 213) — One call and one retry (a truncation retry asks for twice the budget).
+- `verify_prompt(question: str, context: str | None, pick_at_most: int, candidates: Sequence[Mapping[str, Any]]) -> str` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 227)
+- `verify_spans(vault: LoadedVault, repository: Repository, *, question: str, pool: Sequence[SpanHit], pick_at_most: int, context: str | None=None, client: Any | None=None, owner_id: str='', clock: Clock | None=None, ready: VerificationRoute | None=None, deadline: float | None=None, budget: SpendBudget | None=None, price_per_million: float | None=None, admit: Callable[[SpendEstimate], None] | None=None) -> Verification` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 257) — Judge ``pool`` for ``question`` and pick at most ``pick_at_most`` spans.
 
 ### Module constants
 
-- `VERIFY_PROMPT_VERSION` ([src/learnloop/source_retrieval/verify.py](../../../../../../src/learnloop/source_retrieval/verify.py), line 54)
-- `PRACTICE_QUESTION_CHARS` ([src/learnloop/source_retrieval/verify.py](../../../../../../src/learnloop/source_retrieval/verify.py), line 56)
-- `VERIFY_INPUT_TOKENS_BOUND` ([src/learnloop/source_retrieval/verify.py](../../../../../../src/learnloop/source_retrieval/verify.py), line 59)
-- `CHARS_PER_TOKEN` ([src/learnloop/source_retrieval/verify.py](../../../../../../src/learnloop/source_retrieval/verify.py), line 61)
-- `PREDECESSOR_PASSAGE_CHARS` ([src/learnloop/source_retrieval/verify.py](../../../../../../src/learnloop/source_retrieval/verify.py), line 63)
-- `TASK` ([src/learnloop/source_retrieval/verify.py](../../../../../../src/learnloop/source_retrieval/verify.py), line 64)
-- `PRICE_SETTING` ([src/learnloop/source_retrieval/verify.py](../../../../../../src/learnloop/source_retrieval/verify.py), line 65)
-- `_INSTRUCTIONS` ([src/learnloop/source_retrieval/verify.py](../../../../../../src/learnloop/source_retrieval/verify.py), line 66)
-- `VERIFY_TASK` ([src/learnloop/source_retrieval/verify.py](../../../../../../src/learnloop/source_retrieval/verify.py), line 78)
+- `VERIFY_PROMPT_VERSION` ([src/learnloop/source_retrieval/verify.py](../../../../../../src/learnloop/source_retrieval/verify.py), line 53)
+- `PRACTICE_QUESTION_CHARS` ([src/learnloop/source_retrieval/verify.py](../../../../../../src/learnloop/source_retrieval/verify.py), line 55)
+- `VERIFY_INPUT_TOKENS_BOUND` ([src/learnloop/source_retrieval/verify.py](../../../../../../src/learnloop/source_retrieval/verify.py), line 58)
+- `CHARS_PER_TOKEN` ([src/learnloop/source_retrieval/verify.py](../../../../../../src/learnloop/source_retrieval/verify.py), line 60)
+- `PREDECESSOR_PASSAGE_CHARS` ([src/learnloop/source_retrieval/verify.py](../../../../../../src/learnloop/source_retrieval/verify.py), line 62)
+- `TASK` ([src/learnloop/source_retrieval/verify.py](../../../../../../src/learnloop/source_retrieval/verify.py), line 63)
+- `PRICE_SETTING` ([src/learnloop/source_retrieval/verify.py](../../../../../../src/learnloop/source_retrieval/verify.py), line 64)
+- `_INSTRUCTIONS` ([src/learnloop/source_retrieval/verify.py](../../../../../../src/learnloop/source_retrieval/verify.py), line 65)
+- `VERIFY_TASK` ([src/learnloop/source_retrieval/verify.py](../../../../../../src/learnloop/source_retrieval/verify.py), line 77)
 
 ### Explicit exports
 
@@ -106,10 +106,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_clip(text: str, limit: int) -> str` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 150)
-- `_cut(text: str, limit: int) -> str` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 155)
-- `_candidates(pool: Sequence[SpanHit], vault: LoadedVault) -> tuple[list[dict[str, Any]], dict[str, SpanHit], int]` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 239)
-- `_validate(result: SpanVerification, refs: Mapping[str, Any]) -> SpanVerification` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 253)
+- `_clip(text: str, limit: int) -> str` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 149)
+- `_cut(text: str, limit: int) -> str` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 154)
+- `_candidates(pool: Sequence[SpanHit], vault: LoadedVault) -> tuple[list[dict[str, Any]], dict[str, SpanHit], int]` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 237)
+- `_validate(result: SpanVerification, refs: Mapping[str, Any]) -> SpanVerification` ([source](../../../../../../src/learnloop/source_retrieval/verify.py), line 251)
 
 ## Who imports or calls it
 

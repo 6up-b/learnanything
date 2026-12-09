@@ -1,4 +1,4 @@
-"""Adaptive hints H1: the approach-map rows of ``learnloop hints report`` (spec §10, H1's "data it starts").
+"""Adaptive hints: the approach-map rows of ``learnloop hints report``.
 
 Maps for served items, validation failures by reason, route counts by origin,
 what built each version, and the model calls and today's spend against

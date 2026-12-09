@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/notebook_runtime/_package|learnloop.notebook_r
 
 ## Why this module exists
 
-`learnloop.notebook_runtime.theme` exists within [[Reference/Modules/learnloop/notebook_runtime/_package|learnloop.notebook_runtime]] to own the behavior summarized by its module contract: The paper theme every notebook frame is served with (spec_reader_workbench_v2 §11.2).
+`learnloop.notebook_runtime.theme` exists within [[Reference/Modules/learnloop/notebook_runtime/_package|learnloop.notebook_runtime]] to own the behavior summarized by its module contract: The paper theme every notebook frame is served with.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

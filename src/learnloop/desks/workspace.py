@@ -1,4 +1,4 @@
-"""Desks and their windows (spec §5.1, §5.2, §3.4): the state read and the ``desk.apply`` ops.
+"""Desks and their windows: the state read and the ``desk.apply`` ops.
 
 A desk is a strip of slots. Slots are authoritative: a slot holds one window, or two (a pair, panes 0
 and 1, one of them active). Every op names the version of the desk it changes (``expected_version``);
@@ -21,7 +21,7 @@ from learnloop.desks.content_ref import ContentRef, StackEntry, WireModel
 from learnloop.desks.protocol import OpConflict, OpRefused, apply_batch, client_seq_heads, run_op
 from learnloop.db.stores.workspace_batches import DESK
 
-#: A pair is at most two windows in one slot (spec §5.2).
+#: A pair is at most two windows in one slot.
 PAIR_SIZE = 2
 DOCKS = ("br", "bl", "right", "cb")
 

@@ -1,10 +1,10 @@
-"""Shared pieces of T6's two compare-harness suites (``source_retrieval``, ``b4``).
+"""Shared pieces of source retrieval's two compare-harness suites (``source_retrieval``, ``b4``).
 
 * **Questions.** An LLM (role ``source_question_writer``, route
   ``source_query_writer``) writes one learner question per seed passage or
   page, about the idea rather than its wording. Nothing is fitted on them, so
   every question is held out.
-* **Query types** (T6 follow-up): besides the conceptual single-concept
+* **Query types**: besides the conceptual single-concept
   question, the writer can be asked for an exact-term keyword search, a
   compositional question needing two passages, or a procedural question
   (``TYPE_INSTRUCTIONS``); each type has its own prompt version.
@@ -22,9 +22,9 @@
 
 Calls go through the harness's ``PFCaller`` (spend admission, receipts,
 checkpoints): a resumed run never pays twice for a finished call. Every role's
-output budget is its route's under the shared policy (``ai.output_budget``,
-owner 2026-10-12): the 1,500-token writer and 3,000-token labeller caps are
-retired (Haiku 5.5 was truncated on 28 of 36 writer calls at 1,500).
+output budget is its route's under the shared policy (``ai.output_budget``),
+never a fixed cap: a 1,500-token writer cap truncated Haiku 5.5 on 28 of 36
+writer calls.
 """
 from __future__ import annotations
 
@@ -50,9 +50,9 @@ TOP_K = 10
 QUESTION_ROLE = "source_question_writer"
 LABEL_ROLE = "source_relevance"
 REWRITE_ROLE = "source_rewrite"
-#: The production tutor-span verification, run inside the report (T6 follow-up).
+#: The production tutor-span verification, run inside the report.
 VERIFY_ROLE = "source_verify"
-#: The roles T6 adds to the harness, and the AI routes that serve them.
+#: The roles source retrieval adds to the harness, and the AI routes that serve them.
 T6_ROLE_TASKS = {
     QUESTION_ROLE: "source_query_writer",
     LABEL_ROLE: "source_relevance_judge",
@@ -137,7 +137,7 @@ def clip(text: str, limit: int) -> str:
 
 
 def role_budget(vault: LoadedVault, role: str) -> int:
-    """A T6 role's output budget under the shared policy (for dry-run plans)."""
+    """A source-retrieval role's output budget under the shared policy (for dry-run plans)."""
 
     return output_budget(vault.config, T6_ROLE_TASKS[role])
 
@@ -175,8 +175,8 @@ def plan_question_calls(seed_texts: Sequence[str | tuple[str, str]], version: st
     longest = sorted(seed_texts, key=lambda text: len("".join(text)), reverse=True)[:batch]
     sample = question_prompt(version, {f"s{index}": text for index, text in enumerate(longest, start=1)},
                              instructions)
-    # write_questions charges one candidate per seed (review F3: the dry run
-    # plans every candidate the run charges).
+    # write_questions charges one candidate per seed (the dry run plans every
+    # candidate the run charges).
     return {"calls": calls, "tokens": calls * estimate_tokens(sample, WrittenQuestions, output_tokens),
             "candidates": len(seed_texts)}
 

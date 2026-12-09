@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_ret
 
 ## Why this module exists
 
-`learnloop.source_retrieval.student_encoder` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: The adopted query student behind the resolver's hook (spec_local_contextual_retrieval_v1 §5.1, §7.1 "Serving", §9.3; P2).
+`learnloop.source_retrieval.student_encoder` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: The adopted query student behind the resolver's hook.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -79,13 +79,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `wait_decision(self, remaining_s: float, weight_share: float) -> tuple[bool, float]` (line 331; public)
   - `_await_ready(self, deadline: float | None) -> None` (line 334; internal)
   - `encode(self, texts: Sequence[str], *, deadline: float | None=None, receipt_id: str | None=None) -> list[list[float]]` (line 348; public)
-- `yield_gpu_students(*, wait_s: float=SP.YIELD_WAIT_S, sleep: Callable[[float], None]=time.sleep, clock: Callable[[], float]=time.monotonic) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/student_encoder.py), line 383) — Before an exclusive GPU job's start checks (Codex review F11): every query process serving on the GPU is asked to shut down and waited for (at most ``wait_s``, keep), so the 9B worker, the teacher targets and the trainer never find it resident.
+- `yield_gpu_students(*, wait_s: float=SP.YIELD_WAIT_S, sleep: Callable[[float], None]=time.sleep, clock: Callable[[], float]=time.monotonic) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/student_encoder.py), line 383) — Before an exclusive GPU job's start checks: every query process serving on the GPU is asked to shut down and waited for (at most ``wait_s``, keep), so the 9B worker, the teacher targets and the trainer never find it resident.
 - `replay_path(vault_root: Path) -> Path` ([source](../../../../../../src/learnloop/source_retrieval/student_encoder.py), line 420)
 - `queue_replay(vault: LoadedVault, *, receipt_id: str, texts: Sequence[str], vectors: Sequence[Sequence[float]], encoder_id: str, checkpoint_sha: str) -> int` ([source](../../../../../../src/learnloop/source_retrieval/student_encoder.py), line 439) — Queue a served query for the next teacher replay (never fails the search).
 - `pending_replay(vault_root: Path, *, limit: int=SP.REPLAY_MAX_QUERIES) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/student_encoder.py), line 460) — Unreplayed queries, newest first, at most ``limit`` (the GPU budget, keep).
 - `replay_due(vault_root: Path, *, now: datetime | None=None) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/student_encoder.py), line 473) — A replay-only batch is due when queries wait and the last replay is older than REPLAY_EVERY_HOURS.
 - `record_replay(vault_root: Path, results: Sequence[Mapping[str, Any]]) -> int` ([source](../../../../../../src/learnloop/source_retrieval/student_encoder.py), line 489)
-- `replay_report(vault: LoadedVault, repository: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/student_encoder.py), line 500) — §9.3 on real traffic: the student's teacher top-10 agreement, and the signalled spans each list held in its top 10 (biased toward the delivered student list: a lower bound on the teacher's advantage).
+- `replay_report(vault: LoadedVault, repository: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/student_encoder.py), line 500) — The teacher replay on real traffic: the student's teacher top-10 agreement, and the signalled spans each list held in its top 10 (biased toward the delivered student list: a lower bound on the teacher's advantage).
 
 ### Module constants
 

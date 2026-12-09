@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_ret
 
 ## Why this module exists
 
-`learnloop.source_retrieval.library_ask` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Ask your library (reader workbench RW4a; spec_reader_workbench_v1 §7.2, §7.3).
+`learnloop.source_retrieval.library_ask` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Ask your library.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,89 +47,89 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py) |
-| Source lines | 1539 |
+| Source lines | 1538 |
 | Owning package | [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class LibraryAskError(ValueError)` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 157)
-  - `__init__(self, code: str, message: str) -> None` (line 158; internal)
-- `library_ask_enabled(vault: LoadedVault) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 167) — The library answer exists: its own switch, the sources service it composes, and RW1a's inquiry (its states, voices and return stack).
-- `compare_enabled(vault: LoadedVault) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 176)
-- `class OrganizerNote(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 185)
-- `class OrganizerResult(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 198)
-- `class OrganizerRoleNote(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 214)
-  - `_tolerate_roles(cls, data: Any) -> Any` (line 231; internal)
-- `class OrganizerRolesResult(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 235)
-- `class OrganizerExplorableNote(OrganizerNote)` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 271)
-  - `_tolerate(cls, data: Any) -> Any` (line 278; internal)
-- `class OrganizerExplorableResult(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 282)
-- `class OrganizerRoleExplorableNote(OrganizerRoleNote)` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 287)
-  - `_tolerate(cls, data: Any) -> Any` (line 292; internal)
-- `class OrganizerRolesExplorableResult(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 296)
-- `ledger_explorable(ledger: Mapping[str, Any] | None) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 308) — Whether a ``library_contribution`` ledger row records the organizer's ``explorable: yes`` (rows of any other request record none: no).
-- `explorable_task(task: ListwiseTask) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 328)
-- `base_task(task: ListwiseTask) -> ListwiseTask` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 332)
-- `organizer_task(vault: LoadedVault) -> ListwiseTask` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 344) — RW4a's organizer request, or RW4e's while ``roles.on_demand_enabled`` is on; either with RW5b's ``explorable`` while ``figures.enabled`` is on.
-- `offerable_kind(passage: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 354) — ``equation`` | ``figure`` for a block an offer may name (code decides), else None.
-- `shown_organizer(vault: LoadedVault, organizer: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 360) — The organizer's output as it may be shown now: with offers off, no note carries ``explorable`` (a stored one from while they were on included), so the output is RW4a's/RW4e's, key for key.
-- `anchor_learning_objects(vault: LoadedVault, repository: Repository, *, extraction_id: str | None, span_ids: Sequence[str], learning_object_ids: Sequence[str]=()) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 412) — The question's LOs: given ones, else the anchor passage's provenance-linked LOs.
-- `open_questions(vault: LoadedVault, repository: Repository, lo_ids: Sequence[str]) -> list[dict[str, str]]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 444) — The learner's open questions on these LOs, as the personalized organizer sees them: active misconceptions (the diagnoser's statements) and named learner-text gaps not undone.
-- `group_hits(hits: Sequence[Mapping[str, Any]], *, order: Sequence[str]=GROUP_ORDER) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 497) — Main passages by source (in the order a source first appears) and then by role; expansion passages under their own subheads (UX W9).
-- `label_proposed_roles(vault: LoadedVault, repository: Repository, hits: Sequence[dict[str, Any]]) -> None` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 524) — RW4e (``roles.positive_filter_enabled``): a main passage whose ingest role is ordinary prose and that has a visible role proposal is grouped by the proposed role and carries it as ``proposed_role`` (the model's label, UX §4.5).
-- `ask_library(vault: LoadedVault, repository: Repository, query: str, *, find: Callable[..., Any], caller: Mapping[str, Any], record_shown: Callable[[Sequence[str], str], Sequence[str]] | None=None, entry: str='reader', extraction_id: str | None=None, anchor_span_ids: Sequence[str]=(), learning_object_ids: Sequence[str]=(), personalized: bool | None=None, expand: Sequence[str] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 564) — Passages for ``query`` from the learner's library, sources first.
-- `ask_row(repository: Repository, ask_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 714)
-- `organizer_envelope(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> SharedDailyEnvelope` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 744) — ``library_ask.max_daily_cost_usd`` as a durable, atomic daily cap (Codex review F5).
-- `organizer_spent_today(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> float` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 762) — The organizer's metered spend since UTC midnight, as its cap counts it.
-- `withheld_now(vault: LoadedVault, repository: Repository, keys: Sequence[str]) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 819) — The passage keys (``extraction:span``) exam material covers NOW (K6-5).
-- `refuse_withheld(vault: LoadedVault, repository: Repository, keys: Sequence[str]) -> None` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 840) — Raise :class:`LibraryAskError` when any of ``keys`` is withheld now (K6-5).
-- `organizer_prompt(query: str, candidates: Sequence[Mapping[str, Any]], questions: Sequence[Mapping[str, str]], *, personalized: bool, task: ListwiseTask=ORGANIZER_TASK) -> str` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 854)
-- `organize(vault: LoadedVault, repository: Repository, ask_id: str, *, client: Any | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 894) — The organizer's notes for a library answer: one listwise call, cached.
-- `open_comparison(vault: LoadedVault, repository: Repository, *, question: str, caller: Mapping[str, Any], door: str, extraction_id: str | None=None, anchor_span_ids: Sequence[str]=(), entry: str='reader', tool_call_id: str | None=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 1098) — Reader CA3: the ask row a comparison from a door without a library answer (a selection, the ask box's comparison, the tutor's offer) is bound by.
-- `compare_table(comparison: Mapping[str, Any], *, first_source_id: str | None=None, by_point: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 1155) — The Reader's table over a ``compare_sources`` result (UX W10).
-- `point_rows(comparison: Mapping[str, Any], refs: Mapping[Any, Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 1223) — Reader CA4 (§5.1, K13): a v2 comparison's points as the grid shows them.
-- `compare(vault: LoadedVault, repository: Repository, ask_id: str, *, pinned_keys: Sequence[str], compare_sources: Callable[..., Any], record_shown: Callable[[Sequence[str], str], Sequence[str]] | None=None, open_source_id: str | None=None, requested_perspectives: Sequence[str]=(), scope: Mapping[str, Any] | None=None, bind: Callable[[Callable[[], None], Sequence[str], str | None], Mapping[str, Any]] | None=None, by_point: bool=False, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 1261) — Compare the pinned passages through the service's ``compare_sources``.
-- `class OnlyPinned` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 1374) — The pinned-span provider, without the numbered blocks a pinned passage cites ("by Theorem 3.2"): "answers only from these N passages" holds for the citation allowlist too (G17).
+- `class LibraryAskError(ValueError)` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 158)
+  - `__init__(self, code: str, message: str) -> None` (line 159; internal)
+- `library_ask_enabled(vault: LoadedVault) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 168) — The library answer exists: its own switch, the sources service it composes, and the Reader's inquiry (its states, voices and return stack).
+- `compare_enabled(vault: LoadedVault) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 177)
+- `class OrganizerNote(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 186)
+- `class OrganizerResult(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 199)
+- `class OrganizerRoleNote(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 215)
+  - `_tolerate_roles(cls, data: Any) -> Any` (line 232; internal)
+- `class OrganizerRolesResult(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 236)
+- `class OrganizerExplorableNote(OrganizerNote)` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 272)
+  - `_tolerate(cls, data: Any) -> Any` (line 279; internal)
+- `class OrganizerExplorableResult(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 283)
+- `class OrganizerRoleExplorableNote(OrganizerRoleNote)` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 288)
+  - `_tolerate(cls, data: Any) -> Any` (line 293; internal)
+- `class OrganizerRolesExplorableResult(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 297)
+- `ledger_explorable(ledger: Mapping[str, Any] | None) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 309) — Whether a ``library_contribution`` ledger row records the organizer's ``explorable: yes`` (rows of any other request record none: no).
+- `explorable_task(task: ListwiseTask) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 329)
+- `base_task(task: ListwiseTask) -> ListwiseTask` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 333)
+- `organizer_task(vault: LoadedVault) -> ListwiseTask` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 345) — The base organizer request, or the one with role proposals while ``roles.on_demand_enabled`` is on; either with ``explorable`` while ``figures.enabled`` is on.
+- `offerable_kind(passage: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 356) — ``equation`` | ``figure`` for a block an offer may name (code decides), else None.
+- `shown_organizer(vault: LoadedVault, organizer: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 362) — The organizer's output as it may be shown now: with offers off, no note carries ``explorable`` (a stored one from while they were on included), so the output is what it is without offers, key for key.
+- `anchor_learning_objects(vault: LoadedVault, repository: Repository, *, extraction_id: str | None, span_ids: Sequence[str], learning_object_ids: Sequence[str]=()) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 414) — The question's LOs: given ones, else the anchor passage's provenance-linked LOs.
+- `open_questions(vault: LoadedVault, repository: Repository, lo_ids: Sequence[str]) -> list[dict[str, str]]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 446) — The learner's open questions on these LOs, as the personalized organizer sees them: active misconceptions (the diagnoser's statements) and named learner-text gaps not undone.
+- `group_hits(hits: Sequence[Mapping[str, Any]], *, order: Sequence[str]=GROUP_ORDER) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 499) — Main passages by source (in the order a source first appears) and then by role; expansion passages under their own subheads.
+- `label_proposed_roles(vault: LoadedVault, repository: Repository, hits: Sequence[dict[str, Any]]) -> None` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 526) — With ``roles.positive_filter_enabled``: a main passage whose ingest role is ordinary prose and that has a visible role proposal is grouped by the proposed role and carries it as ``proposed_role`` (the model's label).
+- `ask_library(vault: LoadedVault, repository: Repository, query: str, *, find: Callable[..., Any], caller: Mapping[str, Any], record_shown: Callable[[Sequence[str], str], Sequence[str]] | None=None, entry: str='reader', extraction_id: str | None=None, anchor_span_ids: Sequence[str]=(), learning_object_ids: Sequence[str]=(), personalized: bool | None=None, expand: Sequence[str] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 566) — Passages for ``query`` from the learner's library, sources first.
+- `ask_row(repository: Repository, ask_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 716)
+- `organizer_envelope(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> SharedDailyEnvelope` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 746) — ``library_ask.max_daily_cost_usd`` as a durable, atomic daily cap.
+- `organizer_spent_today(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> float` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 764) — The organizer's metered spend since UTC midnight, as its cap counts it.
+- `withheld_now(vault: LoadedVault, repository: Repository, keys: Sequence[str]) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 821) — The passage keys (``extraction:span``) exam material covers NOW.
+- `refuse_withheld(vault: LoadedVault, repository: Repository, keys: Sequence[str]) -> None` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 842) — Raise :class:`LibraryAskError` when any of ``keys`` is withheld now.
+- `organizer_prompt(query: str, candidates: Sequence[Mapping[str, Any]], questions: Sequence[Mapping[str, str]], *, personalized: bool, task: ListwiseTask=ORGANIZER_TASK) -> str` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 856)
+- `organize(vault: LoadedVault, repository: Repository, ask_id: str, *, client: Any | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 896) — The organizer's notes for a library answer: one listwise call, cached.
+- `open_comparison(vault: LoadedVault, repository: Repository, *, question: str, caller: Mapping[str, Any], door: str, extraction_id: str | None=None, anchor_span_ids: Sequence[str]=(), entry: str='reader', tool_call_id: str | None=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 1100) — The ask row a comparison from a door without a library answer (a selection, the ask box's comparison, the tutor's offer) is bound by.
+- `compare_table(comparison: Mapping[str, Any], *, first_source_id: str | None=None, by_point: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 1156) — The Reader's table over a ``compare_sources`` result.
+- `point_rows(comparison: Mapping[str, Any], refs: Mapping[Any, Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 1224) — A v2 comparison's points as the grid shows them.
+- `compare(vault: LoadedVault, repository: Repository, ask_id: str, *, pinned_keys: Sequence[str], compare_sources: Callable[..., Any], record_shown: Callable[[Sequence[str], str], Sequence[str]] | None=None, open_source_id: str | None=None, requested_perspectives: Sequence[str]=(), scope: Mapping[str, Any] | None=None, bind: Callable[[Callable[[], None], Sequence[str], str | None], Mapping[str, Any]] | None=None, by_point: bool=False, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 1262) — Compare the pinned passages through the service's ``compare_sources``.
+- `class OnlyPinned` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 1375) — The pinned-span provider, without the numbered blocks a pinned passage cites ("by Theorem 3.2"): "answers only from these N passages" holds for the citation allowlist too.
   - `__call__(self, vault: LoadedVault, repository: Repository, **kwargs: Any)` (line 1389; internal)
 - `compared_passage_keys(payload: Mapping[str, Any], table: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 1403) — Every passage a comparison read, as ``extraction:span`` keys, the anchor first: the service's own record (``counterpart_keys``, what a stored comparison keeps too), else the table's rows (each row's passage, every block of an anchor of several).
-- `comparison_passage_keys(repository: Repository, ask_id: str, comparison_id: str) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 1419) — Reader CA3 (Codex re-review F10): every passage the ask's comparison read, from the stored comparison itself (each compared book's passage and every block of an anchor of several), as ``extraction:span`` keys, the anchor first.
-- `ask_tutor(vault: LoadedVault, repository: Repository, ask_id: str, *, pinned_keys: Sequence[str], question_md: str | None, ask: Callable[..., Mapping[str, Any]], clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 1445) — "Ask the tutor about these": a ``reader``-context question (a ``question_events`` row, so it joins the question queue, the field's question signals and learner-text gaps), grounded in the pinned passages and citing only them.
+- `comparison_passage_keys(repository: Repository, ask_id: str, comparison_id: str) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 1418) — Every passage the ask's comparison read, from the stored comparison itself (each compared book's passage and every block of an anchor of several), as ``extraction:span`` keys, the anchor first.
+- `ask_tutor(vault: LoadedVault, repository: Repository, ask_id: str, *, pinned_keys: Sequence[str], question_md: str | None, ask: Callable[..., Mapping[str, Any]], clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 1444) — "Ask the tutor about these": a ``reader``-context question (a ``question_events`` row, so it joins the question queue, the field's question signals and learner-text gaps), grounded in the pinned passages and citing only them.
 
 ### Module constants
 
-- `PROMPT_VERSION` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 109)
-- `ORGANIZER_TASK_NAME` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 110)
-- `ENTRIES` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 112)
-- `ENTRY_EXPANSIONS` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 117)
-- `EXPANSION_LABELS` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 124)
-- `MAIN_LIMIT` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 128)
-- `EXPANSION_LIMIT` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 129)
-- `EXPANSION_POOL` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 131)
-- `ORGANIZER_PASSAGE_CHARS` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 132)
-- `QUESTION_CHARS` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 133)
-- `ROLES` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 136)
-- `ROLES_PROMPT_VERSION` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 139)
-- `VERDICTS` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 140)
-- `ROLE_GROUPS` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 142)
-- `GROUP_ORDER` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 148)
-- `ROLE_GROUP_ORDER` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 150)
-- `EVENTS` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 154)
-- `ORGANIZER_TASK` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 203)
-- `ORGANIZER_ROLES_TASK` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 242)
-- `EXPLORABLE_SUFFIX` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 258)
-- `ORGANIZER_EXPLORABLE_TASK` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 321)
-- `ORGANIZER_ROLES_EXPLORABLE_TASK` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 322)
-- `_BASE_OF` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 324)
-- `_EXPLORABLE_SENTENCE` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 336)
-- `_INSTRUCTIONS` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 373)
-- `_ROLES_V1` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 384)
-- `_ROLES_V2` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 385)
-- `_PERSONAL` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 388)
-- `ORGANIZER_ENVELOPE` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 741)
-- `RESULT_WITHHELD` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 815)
-- `DOORS` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 1095)
+- `PROMPT_VERSION` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 110)
+- `ORGANIZER_TASK_NAME` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 111)
+- `ENTRIES` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 113)
+- `ENTRY_EXPANSIONS` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 118)
+- `EXPANSION_LABELS` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 125)
+- `MAIN_LIMIT` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 129)
+- `EXPANSION_LIMIT` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 130)
+- `EXPANSION_POOL` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 132)
+- `ORGANIZER_PASSAGE_CHARS` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 133)
+- `QUESTION_CHARS` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 134)
+- `ROLES` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 137)
+- `ROLES_PROMPT_VERSION` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 140)
+- `VERDICTS` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 141)
+- `ROLE_GROUPS` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 143)
+- `GROUP_ORDER` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 149)
+- `ROLE_GROUP_ORDER` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 151)
+- `EVENTS` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 155)
+- `ORGANIZER_TASK` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 204)
+- `ORGANIZER_ROLES_TASK` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 243)
+- `EXPLORABLE_SUFFIX` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 259)
+- `ORGANIZER_EXPLORABLE_TASK` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 322)
+- `ORGANIZER_ROLES_EXPLORABLE_TASK` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 323)
+- `_BASE_OF` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 325)
+- `_EXPLORABLE_SENTENCE` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 337)
+- `_INSTRUCTIONS` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 375)
+- `_ROLES_V1` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 386)
+- `_ROLES_V2` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 387)
+- `_PERSONAL` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 390)
+- `ORGANIZER_ENVELOPE` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 743)
+- `RESULT_WITHHELD` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 817)
+- `DOORS` ([src/learnloop/source_retrieval/library_ask.py](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 1097)
 
 ### Explicit exports
 
@@ -168,24 +168,24 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_tolerate_explorable(data: Any) -> Any` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 261) — A missing or unknown ``explorable`` reads as no (old outputs included).
-- `_explorable_twin(task: ListwiseTask, result_model: type[WireModel]) -> ListwiseTask` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 301)
-- `_key(hit: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 399)
-- `_keys(values: Sequence[str]) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 403)
-- `_linked_keys(vault: LoadedVault, repository: Repository, lo_id: str) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 427) — The passages an LO is linked to by provenance (its teaching links).
-- `_demonstrated(vault: LoadedVault, repository: Repository, lo_id: str) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 434)
-- `_group_of(hit: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 482)
-- `_shown_hit(hit: Mapping[str, Any], *, expansion: str | None, learning_object_ids: Sequence[str]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 486)
-- `_basis(manifest: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 543) — How the passages were found, in the learner's words.
-- `_status(result: Any) -> str` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 552)
-- `_event(repository: Repository, event: str, payload: Mapping[str, Any], *, subject_id: str | None, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 556)
-- `_record_ask_citations(vault: LoadedVault, repository: Repository, row: Mapping[str, Any], citations: Sequence[Mapping[str, Any]]) -> int` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 695) — Local contextual retrieval P1 (spec §9.2, Codex review F11): the pinned tutor answer's validated citations are relevance signals on the passages the ask's own searches delivered (joined by their receipts).
-- `_update(repository: Repository, ask_id: str, **columns: Any) -> None` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 722)
-- `_shown_keys(row: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 728)
-- `class _OrganizerAdmission` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 774) — Each metered organizer attempt's admission under the daily cap, through ``judge_listwise``'s ``admit`` hook (after the ledger and the checkpoints were found not to answer it, before anything is sent).
-- `_passages(vault: LoadedVault, repository: Repository, keys: Sequence[str], *, with_kinds: bool=False) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 795) — The passages' text and page; ``with_kinds`` (RW5b's offers): their block type too, so code can tell an equation or a figure.
-- `_earlier_notes(repository: Repository, ledger_ids: Sequence[str]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 847) — The validated notes an earlier ask stored for these ledger rows.
-- `_recovered_answer(repository: Repository, route: Any, prompt: str, validate: Callable[[Any], Any], task: ListwiseTask=ORGANIZER_TASK) -> Any | None` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 871) — The organizer's validated answer for ``prompt`` from what the paid call left behind: its checkpoint, else its completed receipt (Codex review F8: the ledger committed and the process died before the notes were stored, so the ledger answers "cached" and no earlier notes exist).
+- `_tolerate_explorable(data: Any) -> Any` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 262) — A missing or unknown ``explorable`` reads as no (old outputs included).
+- `_explorable_twin(task: ListwiseTask, result_model: type[WireModel]) -> ListwiseTask` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 302)
+- `_key(hit: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 401)
+- `_keys(values: Sequence[str]) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 405)
+- `_linked_keys(vault: LoadedVault, repository: Repository, lo_id: str) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 429) — The passages an LO is linked to by provenance (its teaching links).
+- `_demonstrated(vault: LoadedVault, repository: Repository, lo_id: str) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 436)
+- `_group_of(hit: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 484)
+- `_shown_hit(hit: Mapping[str, Any], *, expansion: str | None, learning_object_ids: Sequence[str]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 488)
+- `_basis(manifest: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 545) — How the passages were found, in the learner's words.
+- `_status(result: Any) -> str` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 554)
+- `_event(repository: Repository, event: str, payload: Mapping[str, Any], *, subject_id: str | None, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 558)
+- `_record_ask_citations(vault: LoadedVault, repository: Repository, row: Mapping[str, Any], citations: Sequence[Mapping[str, Any]]) -> int` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 697) — Retrieval feedback (:mod:`feedback`): the pinned tutor answer's validated citations are relevance signals on the passages the ask's own searches delivered (joined by their receipts).
+- `_update(repository: Repository, ask_id: str, **columns: Any) -> None` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 724)
+- `_shown_keys(row: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 730)
+- `class _OrganizerAdmission` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 776) — Each metered organizer attempt's admission under the daily cap, through ``judge_listwise``'s ``admit`` hook (after the ledger and the checkpoints were found not to answer it, before anything is sent).
+- `_passages(vault: LoadedVault, repository: Repository, keys: Sequence[str], *, with_kinds: bool=False) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 797) — The passages' text and page; ``with_kinds`` (the explorable offers): their block type too, so code can tell an equation or a figure.
+- `_earlier_notes(repository: Repository, ledger_ids: Sequence[str]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 849) — The validated notes an earlier ask stored for these ledger rows.
+- `_recovered_answer(repository: Repository, route: Any, prompt: str, validate: Callable[[Any], Any], task: ListwiseTask=ORGANIZER_TASK) -> Any | None` ([source](../../../../../../src/learnloop/source_retrieval/library_ask.py), line 873) — The organizer's validated answer for ``prompt`` from what the paid call left behind: its checkpoint, else its completed receipt (for when the ledger committed and the process died before the notes were stored, so the ledger answers "cached" and no earlier notes exist).
 
 ## Who imports or calls it
 

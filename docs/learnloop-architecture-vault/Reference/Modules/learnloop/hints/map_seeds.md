@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.hints.map_seeds` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: Adaptive hints H1: what an approach map is built from (spec §4.3 items 1-3).
+`learnloop.hints.map_seeds` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: Adaptive hints: what an approach map is built from.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -70,8 +70,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `structure_hash(item: PracticeItem, skeletons: Sequence[Mapping[str, Any]], rubric: Sequence[Mapping[str, Any]]) -> str` ([source](../../../../../../src/learnloop/hints/map_seeds.py), line 184) — The item-side seeds ``practice_item_hash`` does not cover: the trace contract, the PF skeletons and the resolved rubric (an inherited default rubric changes without the item changing), and the authored hints, which it does.
 - `item_revision(vault: LoadedVault, connection: Any, item: PracticeItem) -> tuple[str, str]` ([source](../../../../../../src/learnloop/hints/map_seeds.py), line 200) — ``(practice_item_hash, structure_hash)``: the cheap revision key a serve checks.
 - `family_items(vault: LoadedVault, item: PracticeItem) -> list[PracticeItem]` ([source](../../../../../../src/learnloop/hints/map_seeds.py), line 206)
-- `qualifying_attempts(vault: LoadedVault, connection: Any, item: PracticeItem, *, limit: int=MAX_ATTEMPTS) -> list[SeedAttempt]` ([source](../../../../../../src/learnloop/hints/map_seeds.py), line 212) — The learner's own correct solutions to the item and its family siblings, newest first: graded fully correct, or a PF-c valid alternative; never a grade held for review, never a non-answer (G-H9).
-- `source_worked_examples(vault: LoadedVault, repository: Any, item: PracticeItem, *, find: Callable[..., Any] | None=None) -> tuple[list[SeedSpan], dict[str, Any]]` ([source](../../../../../../src/learnloop/hints/map_seeds.py), line 247) — The learner's own books' worked examples for the item's LO (T6, consumed).
+- `qualifying_attempts(vault: LoadedVault, connection: Any, item: PracticeItem, *, limit: int=MAX_ATTEMPTS) -> list[SeedAttempt]` ([source](../../../../../../src/learnloop/hints/map_seeds.py), line 212) — The learner's own correct solutions to the item and its family siblings, newest first: graded fully correct, or a PF-c valid alternative; never a grade held for review, never a non-answer.
+- `source_worked_examples(vault: LoadedVault, repository: Any, item: PracticeItem, *, find: Callable[..., Any] | None=None) -> tuple[list[SeedSpan], dict[str, Any]]` ([source](../../../../../../src/learnloop/hints/map_seeds.py), line 247) — The learner's own books' worked examples for the item's LO (retrieval consumed as it is).
 - `item_side(vault: LoadedVault, connection: Any, item: PracticeItem) -> MapSeeds` ([source](../../../../../../src/learnloop/hints/map_seeds.py), line 274) — Seeds from the item alone (no retrieval, no attempts).
 - `assemble_seeds(vault: LoadedVault, repository: Any, item: PracticeItem, *, retrieve: bool=True, find: Callable[..., Any] | None=None) -> MapSeeds` ([source](../../../../../../src/learnloop/hints/map_seeds.py), line 290) — Every seed of the item.
 

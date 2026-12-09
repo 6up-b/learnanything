@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_ret
 
 ## Why this module exists
 
-`learnloop.source_retrieval.section_coverage` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Deliverable curriculum C0a: section coverage, the correspondence backbone (spec_deliverable_curriculum_v1 §6, §9, §12; ux_reader_compare_ask_v1 §6, §12.3).
+`learnloop.source_retrieval.section_coverage` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Section coverage, the deliverable curriculum's correspondence backbone.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,141 +47,141 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py) |
-| Source lines | 2409 |
+| Source lines | 2406 |
 | Owning package | [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class CoverageError(ValueError)` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 178) — A request coverage cannot answer (``code`` names it for the sidecar).
-  - `__init__(self, code: str, message: str) -> None` (line 181; internal)
-- `enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 186)
-- `models_off() -> bool` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 191)
-- `lo_hash(learning_object: Any) -> str` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 195) — What the judge read of the LO: its title and statement.
-- `class Section` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 211)
-  - `key(self) -> tuple[str, str]` (line 226; public)
-- `class Reading` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 231)
-- `class Protection` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 245) — What no model may read, as the vault says now: the one exam predicate (held-out units included), the teaching exclusions and the readings held back until protection is marked on them (rule 4).
-  - `key(self) -> str` (line 259; public) — A digest of everything withheld: equal keys withhold exactly the same.
-  - `reading_out(self, extraction_id: str) -> bool` (line 271; public)
-  - `span_out(self, extraction_id: str, span_id: str) -> bool` (line 275; public)
-- `read_protection(vault: Any, repository: Repository, *, readable_roles: frozenset[str]=frozenset()) -> Protection` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 279) — The predicate read afresh; unreadable, ``CoverageError("withheld")`` (fail closed).
-- `class Library` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 313) — Every current, reader-enabled reading with teaching authority, read lazily, with exam and held-out material taken out before anything is returned.
-  - `__init__(self, vault: Any, repository: Repository, *, protection: Protection | None=None, scope: Scope | None=None) -> None` (line 320; internal)
-  - `refreshed(self, vault: Any | None=None, *, protection: Protection | None=None) -> Library` (line 339; public) — This library if protection (and the vault object) are unchanged, else a new one read under today's protection (nothing cached is reused).
-  - `sendable_under(self, protection: Protection, keys: Iterable[tuple[str, str]]) -> bool` (line 352; public) — Whether every one of these sections may still be read under ``protection``: its reading is not withheld whole and none of its spans is withheld.
-  - `reading(self, extraction_id: str) -> Reading | None` (line 369; public)
-  - `_load(self, extraction_id: str) -> Reading | None` (line 376; internal)
-  - `section(self, extraction_id: str, section_id: str) -> Section | None` (line 419; public)
-  - `section_of(self, extraction_id: str, span_id: str) -> str | None` (line 423; public) — The sendable section a passage belongs to (None: withheld, dropped or unknown).
-  - `by_source(self) -> dict[str, list[str]]` (line 429; public)
-  - `search_scope(self, extraction_ids: Sequence[str]) -> Scope` (line 435; public) — One source's search scope: its readings, every withheld or excluded span out.
-  - `_provenance_index(self) -> dict[str, list[tuple[str, str]]]` (line 446; internal)
-  - `provenance(self, learning_object_id: str) -> list[tuple[str, str]]` (line 464; public) — The sections the LO's (and its facets') provenance cites, in library order.
-  - `section_learning_objects(self, extraction_id: str, section_id: str) -> tuple[str, ...]` (line 469; public) — The active LOs whose provenance cites this section (one reading's map, loaded once).
-- `scope_signature(scope: Scope) -> str` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 484) — A digest of the readings a library is read from (ids, books, titles, reader switch): an import, a re-extraction or a book switched off changes it.
-- `class LibraryCache` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 492) — Reader CA5's per-vault library for the Guide's reads (CA5a open item 7).
-  - `__init__(self) -> None` (line 507; internal)
-  - `get(self, vault: Any, repository: Repository) -> Library` (line 512; public)
-  - `clear(self) -> None` (line 526; public)
-- `class Candidate` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 541)
-  - `key(self) -> tuple[str, str]` (line 550; public)
-- `lo_query(learning_object: Any) -> str` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 554)
-- `search_sections(vault: Any, repository: Repository, library: Library, query: str, *, sources: Iterable[str] | None=None, deep: bool=True, embedder: Any | None=None, owner_id: str='', consumer: str=SEARCH_CONSUMER, read_only: bool=False) -> dict[str, list[tuple[str, str, list[str]]]]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 572) — One ``search_spans`` per source (a shared query vector), hits grouped to sendable sections, at most :data:`SECTIONS_PER_SOURCE` each: ``source_id -> [(extraction_id, section_id, hit spans)]`` in rank order.
-- `candidates_for(vault: Any, repository: Repository, library: Library, learning_object_id: str, *, deep: bool=True, embedder: Any | None=None, owner_id: str='') -> list[Candidate]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 630) — The LO's candidate sections across the library (§6.2 step 1), each once, provenance first, then the learner's, then retrieval's, each in rank order.
-- `state_key(learning_object: Any, library: Library, candidates: Sequence[Candidate]) -> str` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 669) — The judgment's cache key: the prompt version, the LO's statement and every candidate with its block hashes (§6.1).
-- `class PassageRoles(RS.TolerantRoles)` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 684)
-- `class CoverageJudgment(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 689)
-  - `_tolerate(cls, data: Any) -> Any` (line 705; internal)
-- `class SectionCoverageOutputV1(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 720)
-- `class Prompt` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 755)
-- `related_topics(vault: Any, library: Library, learning_object: Any, candidates: Sequence[Candidate]) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 765) — The LOs a section may be said to assume: the LO's prerequisites and the candidates' provenance-linked LOs (active, the LO itself left out).
-- `build_prompt(vault: Any, library: Library, learning_object: Any, candidates: Sequence[Candidate]) -> Prompt` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 775) — The LO and per candidate its title, roles and lead passages (then its hits), verbatim, each section held to an equal share of ``curriculum.max_prompt_tokens``.
-- `class JudgeResult` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 835)
-  - `as_dict(self) -> dict[str, Any]` (line 847; public)
-  - `usage_tokens(self) -> int` (line 852; public) — The tokens its requests reported (or were estimated at), summed.
-- `daily_envelope(vault: Any, repository: Repository, *, clock: Clock | None=None) -> SharedDailyEnvelope` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 864)
-- `capped_message(vault: Any) -> str` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 879)
-- `admission_problem(vault: Any, repository: Repository, *, client: Any | None=None, clock: Clock | None=None) -> tuple[str, str] | None` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 884) — Why a judgment would be refused now, before any call: ``(reason, message)`` or None.
-- `class ProtectionChanged(BaseException)` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 905) — A coverage request or record refused: a section it reads is protected now, the predicate cannot be read, or another vault is open.
-- `class GateClosed(ProtectionChanged)` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 917) — The caller's gate (``CoverageGuard(gate=...)``) is closed on the snapshot being admitted: nothing more is sent or recorded (curriculum C1's automatic refresh, its switches turned off; Reader follow-ups Nov 1).
-- `vault_on_disk(root: Path | str) -> Any` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 934) — The vault as its files say now, for a caller with no loaded-vault provider (the CLI: the desktop may change a source's role meanwhile; re-review F1).
-- `published_snapshot(live_vault: Callable[[], Any] | None, root: Path | str) -> tuple[Any | None, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 953) — ``(the vault now, its reload generation or None)``, read as one snapshot: the provider's ``snapshot()`` when it has one (the sidecar's), else the provider and its ``generation()``; with no provider, the files loaded again (:func:`vault_on_disk`).
-- `still_published(live_vault: Callable[[], Any] | None, generation: Any) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 968) — Whether the snapshot of ``generation`` is still the published one (compared under the provider's publication lock when it has ``admit``).
-- `protection_on_disk(vault: Any, repository: Repository) -> Protection` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 980) — :func:`read_protection` of the vault's files now (:func:`vault_on_disk`).
-- `class CoverageGuard` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 986) — One judgment's protection check, before every physical request it makes (the context's request gate, so a retry or a provider's own follow-up is checked again) and before each record it writes.
-  - `__init__(self, library: Library, keys: Iterable[tuple[str, str]], *, live_vault: Callable[[], Any] | None=None, gate: Callable[[Any], bool] | None=None, also: Callable[[Any], str | None] | None=None, also_refusal: type[BaseException]=ProtectionChanged) -> None` (line 1022; internal)
-  - `_snapshot(self) -> tuple[Any | None, Any]` (line 1042; internal) — ``(the vault now, its reload generation or None)``, read as one snapshot.
-  - `_still_published(self, generation: Any) -> bool` (line 1047; internal)
-  - `_refusal(self) -> tuple[str, type[BaseException]] | None` (line 1050; internal) — Why the judgment may send or record nothing more now, and what that raises (None: it may).
-  - `check(self, purpose: str='request') -> None` (line 1094; public) — Raise :class:`ProtectionChanged` (:class:`GateClosed` when the gate is closed, or ``also_refusal``) when the judgment may send or record nothing more.
-  - `admit(self, client: Any, *, purpose: str, prompt: Any, budget: int | None) -> Any` (line 1106; public)
-  - `settle(self, admission: Any, usage: dict[str, Any]) -> None` (line 1119; public)
-- `judge(vault: Any, repository: Repository, learning_object_id: str, *, library: Library | None=None, client: Any | None=None, embedder: Any | None=None, clock: Clock | None=None, budget: SpendBudget | None=None, candidates: Sequence[Candidate] | None=None, before_call: Callable[[int], str | None] | None=None, live_vault: Callable[[], Any] | None=None) -> JudgeResult` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1203) — Judge one LO's coverage across the library: no call when its current state is stored; otherwise one listwise call, then its RW4e proposals and its rows in one transaction (they mark the state done; a run that stopped before the commit is answered from the ledger next time, under…
-- `cover(vault: Any, repository: Repository, learning_object_ids: Sequence[str], *, client: Any | None=None, embedder: Any | None=None, clock: Clock | None=None, cancelled: Callable[[], bool]=lambda: False) -> list[JudgeResult]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1329) — Judge each LO in turn; protection is read again before each (a library that is unchanged is reused).
-- `on_extract_reason(config: Any) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1360) — Why a completed extraction queues no coverage job (None: it does).
-- `covered_learning_objects(repository: Repository) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1371) — Every LO some judgment has covered (the on-extract job's work list).
-- `rejudge_on_extract(vault: Any, repository: Repository, extraction_id: str, *, client: Any | None=None, embedder: Any | None=None, clock: Clock | None=None, cancelled: Callable[[], bool]=lambda: False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1382) — The on-extract job: judge every covered LO again, so the new (or re-read) reading's candidate sections join its next judgment (§6.3).
-- `source_learning_objects(vault: Any, repository: Repository, library: Library, extraction_id: str) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1442) — The LOs a book's sections are judged against: the ones its sections' provenance cites, the ones coverage already names on it, then every active LO of the subjects it belongs to (a source set naming the book, or the subjects of the LOs it is cited for); with no subject known, eve…
-- `query_embedding_plan(vault: Any, repository: Repository, query: str, *, embedder: Any | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1470) — What a real run's Qwen query embedding for this LO would cost (a dry run's estimate; no call, no write).
-- `cover_source(vault: Any, repository: Repository, extraction_id: str, *, dry_run: bool=False, client: Any | None=None, embedder: Any | None=None, clock: Clock | None=None, cancelled: Callable[[], bool]=lambda: False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1521) — Judge a book's sections against the LOs their candidates suggest (§6.2, owner-run; never on a hot path).
-- `class Standing` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1673)
-  - `about(self) -> bool` (line 1691; public)
-- `standing(vault: Any, repository: Repository, library: Library, learning_object_ids: Iterable[str]) -> dict[str, dict[tuple[str, str], Standing]]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1695) — Per LO, its standing row per section: the rows of its current judgment that still describe the section and the LO as they are now (a changed section or statement drops them), with the newest learner correction per section standing over them.
-- `section_learning_objects(vault: Any, repository: Repository, library: Library, extraction_id: str, section_id: str) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1775) — The LOs a pressed check judges for a section: its provenance-linked LOs and every LO a coverage row (judge or learner) names for it.
-- `correct(vault: Any, repository: Repository, extraction_id: str, section_id: str, learning_object_id: str, choice: str, *, text: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1791) — *Not about this* / *also about…* (or ``none``, clearing one): one ``learner_card`` ledger verdict and one ``learner`` row, nothing else.
-- `chapter_state_key(chapter_id: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1846)
-- `chapter_of(row: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1850) — The accepted chapter a learner row came from, else None.
-- `chapter_accepted(connection: sqlite3.Connection, vault: Any, library: Library, chapter: Mapping[str, Any], sections: Sequence[tuple[str, float, float]], now: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1858) — In the caller's transaction (the chapter's acceptance): the chapter's time range becomes coverage of the LOs it is tagged with.
-- `dismiss(vault: Any, repository: Repository, origin: tuple[str, str], target: tuple[str, str], *, operation_id: str, undo_of: str | None=None, learning_object_ids: Sequence[str] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1969) — *Not about this* on an unchecked hit (``undo_of``: undo that operation), in one transaction.
-- `peek(vault: Any, repository: Repository, extraction_id: str, section_id: str, *, cache: LibraryCache | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2076) — A section's first blocks, from its jump locator, for CA5a's peek.
-- `section_text(vault: Any, repository: Repository, extraction_id: str, section_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2114) — A whole section's blocks, from its jump locator, for side by side's second pane.
-- `correspondents(vault: Any, repository: Repository, extraction_id: str, section_id: str, *, search_fallback: bool=True, embedder: Any | None=None, cache: LibraryCache | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2239) — From one section, the other books' sections that treat the same LOs (judged coverage), or, with none and ``search_fallback``, the live search hits per book labelled *found by search, not checked*.
+- `class CoverageError(ValueError)` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 177) — A request coverage cannot answer (``code`` names it for the sidecar).
+  - `__init__(self, code: str, message: str) -> None` (line 180; internal)
+- `enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 185)
+- `models_off() -> bool` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 190)
+- `lo_hash(learning_object: Any) -> str` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 194) — What the judge read of the LO: its title and statement.
+- `class Section` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 210)
+  - `key(self) -> tuple[str, str]` (line 225; public)
+- `class Reading` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 230)
+- `class Protection` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 244) — What no model may read, as the vault says now: the one exam predicate (held-out units included), the teaching exclusions and the readings held back until protection is marked on them (rule 4).
+  - `key(self) -> str` (line 258; public) — A digest of everything withheld: equal keys withhold exactly the same.
+  - `reading_out(self, extraction_id: str) -> bool` (line 270; public)
+  - `span_out(self, extraction_id: str, span_id: str) -> bool` (line 274; public)
+- `read_protection(vault: Any, repository: Repository, *, readable_roles: frozenset[str]=frozenset()) -> Protection` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 278) — The predicate read afresh; unreadable, ``CoverageError("withheld")`` (fail closed).
+- `class Library` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 312) — Every current, reader-enabled reading with teaching authority, read lazily, with exam and held-out material taken out before anything is returned.
+  - `__init__(self, vault: Any, repository: Repository, *, protection: Protection | None=None, scope: Scope | None=None) -> None` (line 319; internal)
+  - `refreshed(self, vault: Any | None=None, *, protection: Protection | None=None) -> Library` (line 338; public) — This library if protection (and the vault object) are unchanged, else a new one read under today's protection (nothing cached is reused).
+  - `sendable_under(self, protection: Protection, keys: Iterable[tuple[str, str]]) -> bool` (line 351; public) — Whether every one of these sections may still be read under ``protection``: its reading is not withheld whole and none of its spans is withheld.
+  - `reading(self, extraction_id: str) -> Reading | None` (line 368; public)
+  - `_load(self, extraction_id: str) -> Reading | None` (line 375; internal)
+  - `section(self, extraction_id: str, section_id: str) -> Section | None` (line 418; public)
+  - `section_of(self, extraction_id: str, span_id: str) -> str | None` (line 422; public) — The sendable section a passage belongs to (None: withheld, dropped or unknown).
+  - `by_source(self) -> dict[str, list[str]]` (line 428; public)
+  - `search_scope(self, extraction_ids: Sequence[str]) -> Scope` (line 434; public) — One source's search scope: its readings, every withheld or excluded span out.
+  - `_provenance_index(self) -> dict[str, list[tuple[str, str]]]` (line 445; internal)
+  - `provenance(self, learning_object_id: str) -> list[tuple[str, str]]` (line 463; public) — The sections the LO's (and its facets') provenance cites, in library order.
+  - `section_learning_objects(self, extraction_id: str, section_id: str) -> tuple[str, ...]` (line 468; public) — The active LOs whose provenance cites this section (one reading's map, loaded once).
+- `scope_signature(scope: Scope) -> str` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 483) — A digest of the readings a library is read from (ids, books, titles, reader switch): an import, a re-extraction or a book switched off changes it.
+- `class LibraryCache` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 491) — The per-vault library for the Guide's correspondent reads.
+  - `__init__(self) -> None` (line 506; internal)
+  - `get(self, vault: Any, repository: Repository) -> Library` (line 511; public)
+  - `clear(self) -> None` (line 525; public)
+- `class Candidate` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 540)
+  - `key(self) -> tuple[str, str]` (line 549; public)
+- `lo_query(learning_object: Any) -> str` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 553)
+- `search_sections(vault: Any, repository: Repository, library: Library, query: str, *, sources: Iterable[str] | None=None, deep: bool=True, embedder: Any | None=None, owner_id: str='', consumer: str=SEARCH_CONSUMER, read_only: bool=False) -> dict[str, list[tuple[str, str, list[str]]]]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 571) — One ``search_spans`` per source (a shared query vector), hits grouped to sendable sections, at most :data:`SECTIONS_PER_SOURCE` each: ``source_id -> [(extraction_id, section_id, hit spans)]`` in rank order.
+- `candidates_for(vault: Any, repository: Repository, library: Library, learning_object_id: str, *, deep: bool=True, embedder: Any | None=None, owner_id: str='') -> list[Candidate]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 629) — The LO's candidate sections across the library (step 1 above), each once, provenance first, then the learner's, then retrieval's, each in rank order.
+- `state_key(learning_object: Any, library: Library, candidates: Sequence[Candidate]) -> str` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 668) — The judgment's cache key: the prompt version, the LO's statement and every candidate with its block hashes.
+- `class PassageRoles(RS.TolerantRoles)` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 683)
+- `class CoverageJudgment(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 688)
+  - `_tolerate(cls, data: Any) -> Any` (line 704; internal)
+- `class SectionCoverageOutputV1(WireModel)` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 719)
+- `class Prompt` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 754)
+- `related_topics(vault: Any, library: Library, learning_object: Any, candidates: Sequence[Candidate]) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 764) — The LOs a section may be said to assume: the LO's prerequisites and the candidates' provenance-linked LOs (active, the LO itself left out).
+- `build_prompt(vault: Any, library: Library, learning_object: Any, candidates: Sequence[Candidate]) -> Prompt` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 774) — The LO and per candidate its title, roles and lead passages (then its hits), verbatim, each section held to an equal share of ``curriculum.max_prompt_tokens``.
+- `class JudgeResult` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 834)
+  - `as_dict(self) -> dict[str, Any]` (line 846; public)
+  - `usage_tokens(self) -> int` (line 851; public) — The tokens its requests reported (or were estimated at), summed.
+- `daily_envelope(vault: Any, repository: Repository, *, clock: Clock | None=None) -> SharedDailyEnvelope` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 863)
+- `capped_message(vault: Any) -> str` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 878)
+- `admission_problem(vault: Any, repository: Repository, *, client: Any | None=None, clock: Clock | None=None) -> tuple[str, str] | None` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 883) — Why a judgment would be refused now, before any call: ``(reason, message)`` or None.
+- `class ProtectionChanged(BaseException)` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 904) — A coverage request or record refused: a section it reads is protected now, the predicate cannot be read, or another vault is open.
+- `class GateClosed(ProtectionChanged)` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 916) — The caller's gate (``CoverageGuard(gate=...)``) is closed on the snapshot being admitted: nothing more is sent or recorded (the plan's automatic deliverable-path refresh, its switches turned off).
+- `vault_on_disk(root: Path | str) -> Any` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 933) — The vault as its files say now, for a caller with no loaded-vault provider (the CLI: the desktop may change a source's role meanwhile).
+- `published_snapshot(live_vault: Callable[[], Any] | None, root: Path | str) -> tuple[Any | None, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 952) — ``(the vault now, its reload generation or None)``, read as one snapshot: the provider's ``snapshot()`` when it has one (the sidecar's), else the provider and its ``generation()``; with no provider, the files loaded again (:func:`vault_on_disk`).
+- `still_published(live_vault: Callable[[], Any] | None, generation: Any) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 967) — Whether the snapshot of ``generation`` is still the published one (compared under the provider's publication lock when it has ``admit``).
+- `protection_on_disk(vault: Any, repository: Repository) -> Protection` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 979) — :func:`read_protection` of the vault's files now (:func:`vault_on_disk`).
+- `class CoverageGuard` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 985) — One judgment's protection check, before every physical request it makes (the context's request gate, so a retry or a provider's own follow-up is checked again) and before each record it writes.
+  - `__init__(self, library: Library, keys: Iterable[tuple[str, str]], *, live_vault: Callable[[], Any] | None=None, gate: Callable[[Any], bool] | None=None, also: Callable[[Any], str | None] | None=None, also_refusal: type[BaseException]=ProtectionChanged) -> None` (line 1020; internal)
+  - `_snapshot(self) -> tuple[Any | None, Any]` (line 1040; internal) — ``(the vault now, its reload generation or None)``, read as one snapshot.
+  - `_still_published(self, generation: Any) -> bool` (line 1045; internal)
+  - `_refusal(self) -> tuple[str, type[BaseException]] | None` (line 1048; internal) — Why the judgment may send or record nothing more now, and what that raises (None: it may).
+  - `check(self, purpose: str='request') -> None` (line 1092; public) — Raise :class:`ProtectionChanged` (:class:`GateClosed` when the gate is closed, or ``also_refusal``) when the judgment may send or record nothing more.
+  - `admit(self, client: Any, *, purpose: str, prompt: Any, budget: int | None) -> Any` (line 1104; public)
+  - `settle(self, admission: Any, usage: dict[str, Any]) -> None` (line 1117; public)
+- `judge(vault: Any, repository: Repository, learning_object_id: str, *, library: Library | None=None, client: Any | None=None, embedder: Any | None=None, clock: Clock | None=None, budget: SpendBudget | None=None, candidates: Sequence[Candidate] | None=None, before_call: Callable[[int], str | None] | None=None, live_vault: Callable[[], Any] | None=None) -> JudgeResult` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1201) — Judge one LO's coverage across the library: no call when its current state is stored; otherwise one listwise call, then its role proposals and its rows in one transaction (they mark the state done; a run that stopped before the commit is answered from the ledger next time, under…
+- `cover(vault: Any, repository: Repository, learning_object_ids: Sequence[str], *, client: Any | None=None, embedder: Any | None=None, clock: Clock | None=None, cancelled: Callable[[], bool]=lambda: False) -> list[JudgeResult]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1327) — Judge each LO in turn; protection is read again before each (a library that is unchanged is reused).
+- `on_extract_reason(config: Any) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1358) — Why a completed extraction queues no coverage job (None: it does).
+- `covered_learning_objects(repository: Repository) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1369) — Every LO some judgment has covered (the on-extract job's work list).
+- `rejudge_on_extract(vault: Any, repository: Repository, extraction_id: str, *, client: Any | None=None, embedder: Any | None=None, clock: Clock | None=None, cancelled: Callable[[], bool]=lambda: False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1380) — The on-extract job: judge every covered LO again, so the new (or re-read) reading's candidate sections join its next judgment.
+- `source_learning_objects(vault: Any, repository: Repository, library: Library, extraction_id: str) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1440) — The LOs a book's sections are judged against: the ones its sections' provenance cites, the ones coverage already names on it, then every active LO of the subjects it belongs to (a source set naming the book, or the subjects of the LOs it is cited for); with no subject known, eve…
+- `query_embedding_plan(vault: Any, repository: Repository, query: str, *, embedder: Any | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1468) — What a real run's Qwen query embedding for this LO would cost (a dry run's estimate; no call, no write).
+- `cover_source(vault: Any, repository: Repository, extraction_id: str, *, dry_run: bool=False, client: Any | None=None, embedder: Any | None=None, clock: Clock | None=None, cancelled: Callable[[], bool]=lambda: False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1519) — Judge a book's sections against the LOs their candidates suggest (run from the CLI; never on a hot path).
+- `class Standing` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1671)
+  - `about(self) -> bool` (line 1689; public)
+- `standing(vault: Any, repository: Repository, library: Library, learning_object_ids: Iterable[str]) -> dict[str, dict[tuple[str, str], Standing]]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1693) — Per LO, its standing row per section: the rows of its current judgment that still describe the section and the LO as they are now (a changed section or statement drops them), with the newest learner correction per section standing over them.
+- `section_learning_objects(vault: Any, repository: Repository, library: Library, extraction_id: str, section_id: str) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1773) — The LOs a pressed check judges for a section: its provenance-linked LOs and every LO a coverage row (judge or learner) names for it.
+- `correct(vault: Any, repository: Repository, extraction_id: str, section_id: str, learning_object_id: str, choice: str, *, text: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1789) — *Not about this* / *also about…* (or ``none``, clearing one): one ``learner_card`` ledger verdict and one ``learner`` row, nothing else.
+- `chapter_state_key(chapter_id: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1844)
+- `chapter_of(row: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1848) — The accepted chapter a learner row came from, else None.
+- `chapter_accepted(connection: sqlite3.Connection, vault: Any, library: Library, chapter: Mapping[str, Any], sections: Sequence[tuple[str, float, float]], now: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1856) — In the caller's transaction (the chapter's acceptance): the chapter's time range becomes coverage of the LOs it is tagged with.
+- `dismiss(vault: Any, repository: Repository, origin: tuple[str, str], target: tuple[str, str], *, operation_id: str, undo_of: str | None=None, learning_object_ids: Sequence[str] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1967) — *Not about this* on an unchecked hit (``undo_of``: undo that operation), in one transaction.
+- `peek(vault: Any, repository: Repository, extraction_id: str, section_id: str, *, cache: LibraryCache | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2074) — A section's first blocks, from its jump locator, for the compare's peek.
+- `section_text(vault: Any, repository: Repository, extraction_id: str, section_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2112) — A whole section's blocks, from its jump locator, for side by side's second pane.
+- `correspondents(vault: Any, repository: Repository, extraction_id: str, section_id: str, *, search_fallback: bool=True, embedder: Any | None=None, cache: LibraryCache | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2237) — From one section, the other books' sections that treat the same LOs (judged coverage), or, with none and ``search_fallback``, the live search hits per book labelled *found by search, not checked*.
 
 ### Module constants
 
-- `TREATMENTS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 119)
-- `ABOUT` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 120)
-- `TREATMENT_WORDS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 122)
-- `ORIGINS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 126)
-- `OVERRIDES` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 128)
-- `ROUTE_TASK` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 130)
-- `LEDGER_TASK` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 131)
-- `LEDGER_LEFT` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 132)
-- `LEDGER_RIGHT` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 133)
-- `PROMPT_VERSION` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 134)
-- `CORRECTION_VERSION` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 135)
-- `CHAPTER_VERSION` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 138)
-- `ENVELOPE` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 139)
-- `CURRICULUM_OWNER_KINDS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 143)
-- `COVER_CAP_SETTING` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 145)
-- `SEARCH_CONSUMER` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 147)
-- `FALLBACK_CONSUMER` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 148)
-- `MODELS_ENV` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 151)
-- `UNCHECKED_LABEL` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 152)
-- `NOTATION_LABEL` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 153)
-- `SECTIONS_PER_SOURCE` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 159)
-- `HITS_PER_SOURCE` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 162)
-- `PASSAGE_CHARS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 164)
-- `COVERAGE_MAX_TOTAL_TOKENS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 167)
-- `STATEMENT_CHARS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 168)
-- `NOTE_CHARS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 169)
-- `MAX_TEXT_CHARS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 171)
-- `_CHARS_PER_TOKEN` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 173)
-- `_OVERHEAD_CHARS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 175)
-- `COVERAGE_TASK` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 726)
-- `_INSTRUCTIONS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 739)
-- `STOPPING` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 859)
-- `STALE_MESSAGE` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 860)
-- `GATE_CLOSED` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 924)
-- `RELOAD_RETRIES` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 931)
-- `ON_EXTRACT_JOB` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1357)
-- `PAIR_TASK` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1935)
-- `PAIR_KIND` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1936)
-- `PAIR_VERSION` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1937)
-- `_OPERATION_ID` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1938)
-- `PEEK_BLOCKS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2073)
+- `TREATMENTS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 118)
+- `ABOUT` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 119)
+- `TREATMENT_WORDS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 121)
+- `ORIGINS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 125)
+- `OVERRIDES` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 127)
+- `ROUTE_TASK` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 129)
+- `LEDGER_TASK` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 130)
+- `LEDGER_LEFT` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 131)
+- `LEDGER_RIGHT` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 132)
+- `PROMPT_VERSION` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 133)
+- `CORRECTION_VERSION` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 134)
+- `CHAPTER_VERSION` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 137)
+- `ENVELOPE` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 138)
+- `CURRICULUM_OWNER_KINDS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 142)
+- `COVER_CAP_SETTING` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 144)
+- `SEARCH_CONSUMER` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 146)
+- `FALLBACK_CONSUMER` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 147)
+- `MODELS_ENV` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 150)
+- `UNCHECKED_LABEL` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 151)
+- `NOTATION_LABEL` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 152)
+- `SECTIONS_PER_SOURCE` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 158)
+- `HITS_PER_SOURCE` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 161)
+- `PASSAGE_CHARS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 163)
+- `COVERAGE_MAX_TOTAL_TOKENS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 166)
+- `STATEMENT_CHARS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 167)
+- `NOTE_CHARS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 168)
+- `MAX_TEXT_CHARS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 170)
+- `_CHARS_PER_TOKEN` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 172)
+- `_OVERHEAD_CHARS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 174)
+- `COVERAGE_TASK` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 725)
+- `_INSTRUCTIONS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 738)
+- `STOPPING` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 858)
+- `STALE_MESSAGE` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 859)
+- `GATE_CLOSED` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 923)
+- `RELOAD_RETRIES` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 930)
+- `ON_EXTRACT_JOB` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1355)
+- `PAIR_TASK` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1933)
+- `PAIR_KIND` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1934)
+- `PAIR_VERSION` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1935)
+- `_OPERATION_ID` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1936)
+- `PEEK_BLOCKS` ([src/learnloop/source_retrieval/section_coverage.py](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2071)
 
 ### Explicit exports
 
@@ -246,29 +246,29 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_one_line(text: Any, limit: int=NOTE_CHARS) -> str` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 201)
-- `_active(vault: Any, lo_id: str) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 531)
-- `_query_vectors(vault: Any, repository: Repository, query: str, *, deep: bool, embedder: Any | None, owner_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 558) — The LO's Qwen query vector, embedded once for every source's search.
-- `_kept_keys(vault: Any, repository: Repository, learning_object_ids: Sequence[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 617) — RW4d's kept comparisons on these LOs (held-out ones left out, fail closed), while keep is on.
-- `_clean_roles(values: Any) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 826)
-- `_daily_if_inactive(vault: Any, repository: Repository, clock: Clock | None) -> SharedDailyEnvelope | None` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 871) — The daily envelope, unless a caller (the owner-run batch) has it active already.
-- `_write_rows(repository: Repository, library: Library, learning_object: Any, candidates: Sequence[Candidate], prompt: Prompt, key: str, rows: Mapping[tuple[str, str], Mapping[str, Any]], model: str, clock: Clock | None, guard: CoverageGuard | None=None, *, vault: Any | None=None, claims: Sequence[Mapping[str, Any]]=()) -> None` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1128) — The judgment's RW4e role proposals (``claims``) and its rows, in one transaction (re-review F10): a proposal changes the sections' roles, so the rebuilt prompt, and with it the ledger lookup a stopped run is resumed by.
-- `_proposal_claims(prompt: Prompt, rows: Mapping[tuple[str, str], Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1177) — The RW4e role claims the ledger records for this prompt's passages (each section's ``passages``), so a judgment answered from the ledger (a run that stopped before applying them) yields the same claims as the paid answer did (Codex review F5).
-- `_judge(vault: Any, repository: Repository, learning_object: Any, *, library: Library, client: Any | None, embedder: Any | None, clock: Clock | None, budget: SpendBudget | None, candidates: Sequence[Candidate] | None, before_call: Callable[[int], str | None] | None, live_vault: Callable[[], Any] | None) -> JudgeResult` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1238)
-- `_run_usage(results: Sequence[JudgeResult], budget: SpendBudget, command: SpendEnvelope, route: Any, *, subscription: bool, price: float | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1500) — The run's usage (Codex review F9, as ``role_labeller._usage``): the judge's tokens and dollars estimated from each call's reported usage (``estimated_only`` on a subscription; unknown with no price), and apart, the metered dollars the run's envelope was charged (a metered judge'…
-- `_order(entry: Standing) -> tuple[int, int, str, str]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1770)
-- `_write_correction(connection: sqlite3.Connection, vault: Any, section: Section, learning_object_id: str, choice: str, words: str | None, now: str, *, operation_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1815) — One learner correction in the caller's transaction: its ``learner_card`` verdict and its ``learner`` row (CA5a's dismissal names its operation).
-- `_pair_id(operation_id: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1941)
-- `_section_ref(extraction_id: str, section_id: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1945)
-- `_readable_section(library: Library, extraction_id: str, section_id: str) -> Section` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1949)
-- `_operation_view(row: Mapping[str, Any], *, replayed: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1959)
-- `_pair_dismissed(repository: Repository, origin: Section) -> set[str]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2056) — The hits the learner said are not about this section (the newest pair verdict per hit).
-- `_done(progress: Mapping[str, Mapping[str, Any]], section_id: str) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2165)
-- `class _Progress` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2175)
-- `_section_view(section: Section, *, read: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2190)
-- `_kept_between(vault: Any, repository: Repository, library: Library, origin: Section, learning_object_ids: Sequence[str]) -> dict[tuple[str, str], list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2197) — Per other section, what the learner kept comparing it with the origin (RW4d; held-out keeps left out): when, and the fine labels of the kept relations whose two ends are the origin and that section (Codex review F6: a comparison of three sections never lends one pair's relation…
-- `_withheld_view(extraction_id: str, section_id: str, message: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2234)
-- `_fallback(vault: Any, repository: Repository, library: Library, origin: Section, learning_object_ids: Sequence[str], rows: Mapping[str, Mapping[tuple[str, str], Standing]], progress: _Progress, *, embedder: Any | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2313) — The live search hits per other book for a section with no judged correspondent: its title, its LOs' titles and its lead passage as the query, by keyword only: no model call, no query embedding, no write (Codex review F7).
+- `_one_line(text: Any, limit: int=NOTE_CHARS) -> str` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 200)
+- `_active(vault: Any, lo_id: str) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 530)
+- `_query_vectors(vault: Any, repository: Repository, query: str, *, deep: bool, embedder: Any | None, owner_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 557) — The LO's Qwen query vector, embedded once for every source's search.
+- `_kept_keys(vault: Any, repository: Repository, learning_object_ids: Sequence[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 616) — The learner's kept comparisons on these LOs (held-out ones left out, fail closed), while keep is on.
+- `_clean_roles(values: Any) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 825)
+- `_daily_if_inactive(vault: Any, repository: Repository, clock: Clock | None) -> SharedDailyEnvelope | None` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 870) — The daily envelope, unless a caller (the CLI batch) has it active already.
+- `_write_rows(repository: Repository, library: Library, learning_object: Any, candidates: Sequence[Candidate], prompt: Prompt, key: str, rows: Mapping[tuple[str, str], Mapping[str, Any]], model: str, clock: Clock | None, guard: CoverageGuard | None=None, *, vault: Any | None=None, claims: Sequence[Mapping[str, Any]]=()) -> None` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1126) — The judgment's role proposals (``claims``) and its rows, in one transaction: a proposal changes the sections' roles, so the rebuilt prompt, and with it the ledger lookup a stopped run is resumed by.
+- `_proposal_claims(prompt: Prompt, rows: Mapping[tuple[str, str], Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1175) — The role claims the ledger records for this prompt's passages (each section's ``passages``), so a judgment answered from the ledger (a run that stopped before applying them) yields the same claims as the paid answer did.
+- `_judge(vault: Any, repository: Repository, learning_object: Any, *, library: Library, client: Any | None, embedder: Any | None, clock: Clock | None, budget: SpendBudget | None, candidates: Sequence[Candidate] | None, before_call: Callable[[int], str | None] | None, live_vault: Callable[[], Any] | None) -> JudgeResult` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1236)
+- `_run_usage(results: Sequence[JudgeResult], budget: SpendBudget, command: SpendEnvelope, route: Any, *, subscription: bool, price: float | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1498) — The run's usage (as ``role_labeller._usage``): the judge's tokens and dollars estimated from each call's reported usage (``estimated_only`` on a subscription; unknown with no price), and apart, the metered dollars the run's envelope was charged (a metered judge's calls and every…
+- `_order(entry: Standing) -> tuple[int, int, str, str]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1768)
+- `_write_correction(connection: sqlite3.Connection, vault: Any, section: Section, learning_object_id: str, choice: str, words: str | None, now: str, *, operation_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1813) — One learner correction in the caller's transaction: its ``learner_card`` verdict and its ``learner`` row (a :func:`dismiss` names its operation).
+- `_pair_id(operation_id: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1939)
+- `_section_ref(extraction_id: str, section_id: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1943)
+- `_readable_section(library: Library, extraction_id: str, section_id: str) -> Section` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1947)
+- `_operation_view(row: Mapping[str, Any], *, replayed: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 1957)
+- `_pair_dismissed(repository: Repository, origin: Section) -> set[str]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2054) — The hits the learner said are not about this section (the newest pair verdict per hit).
+- `_done(progress: Mapping[str, Mapping[str, Any]], section_id: str) -> bool` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2163)
+- `class _Progress` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2173)
+- `_section_view(section: Section, *, read: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2188)
+- `_kept_between(vault: Any, repository: Repository, library: Library, origin: Section, learning_object_ids: Sequence[str]) -> dict[tuple[str, str], list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2195) — Per other section, what the learner kept comparing it with the origin (held-out keeps left out): when, and the fine labels of the kept relations whose two ends are the origin and that section (a comparison of three sections never lends one pair's relation to another; a section k…
+- `_withheld_view(extraction_id: str, section_id: str, message: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2232)
+- `_fallback(vault: Any, repository: Repository, library: Library, origin: Section, learning_object_ids: Sequence[str], rows: Mapping[str, Mapping[tuple[str, str], Standing]], progress: _Progress, *, embedder: Any | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/section_coverage.py), line 2311) — The live search hits per other book for a section with no judged correspondent: its title, its LOs' titles and its lead passage as the query, by keyword only: no model call, no query embedding, no write.
 
 ## Who imports or calls it
 

@@ -1,4 +1,4 @@
-"""A layout run's record and the checks that read it (spec §11.5 layer 1: the layout lint).
+"""A layout run's record and the checks that read it (the layout lint).
 
 A layout run is a run (``run_record``) whose frame was a browser page: after each state settled, every cell was
 scrolled into view and measured by ``layout_probe.PROBE``. This module joins those measurements with the run record,
@@ -35,7 +35,7 @@ MEASURED_PASSES = (0,)
 # pixel; one pixel of difference is rounding. Anything past it is content past its box.
 RENDER_TOLERANCE_PX = 1.0
 
-#: keep (owner-set presentation values, spec §11.5; not yet given). Each is a distance in CSS px against the cell's
+#: keep (owner-set presentation values, not yet given). Each is a distance in CSS px against the cell's
 #: output area at the measured viewport. None means unset: the placement check measures and reports every cell's
 #: numbers and fails nothing. No default is invented here.
 PRESENTATION_SETTINGS: dict[str, dict[str, Any]] = {

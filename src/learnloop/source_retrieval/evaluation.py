@@ -1,12 +1,11 @@
 """The T6 report: source retrieval vs today's substring search (suite ``source_retrieval``).
 
-Runs on the shared ``learnloop embeddings compare`` harness (Slice 2 §4,
-§13: "retrieval recall on LLM-labelled question → span pairs, two passes, with
-agreement reported").
+Runs on the shared ``learnloop embeddings compare`` harness: retrieval recall on
+LLM-labelled question → span pairs, two passes, with agreement reported.
 
 * **Corpus.** The library scope: every reader-enabled source's current blocks.
-* **Questions** (T6 follow-up, owner 2026-10-12: the first two runs asked only
-  single-concept generated questions). LLM-written questions of four types,
+* **Questions** (not only single-concept generated ones). LLM-written
+  questions of four types,
   each from its own sampled seeds: ``conceptual`` (one passage, a why/how
   question about its idea; the first run's prompt and seed order, so its seeds
   are the first run's), ``keyword`` (an exact-term search a learner would type),
@@ -23,10 +22,10 @@ agreement reported").
   without a rewrite it equals ``meaning``). Three systems run the PRODUCTION
   tutor-span verification (route ``source_rerank``, ``verify_spans``, at most
   ``tutor_spans`` picks) on the tutor's own pools, built by the tutor's own
-  ``tutor_pool`` for the question's context (review F5: the teaching scope,
+  ``tutor_pool`` for the question's context (the teaching scope,
   the LOs' linked spans, answer overlap withheld, and in a practice or feedback
   context the item's exclusions and its practice question shown to the
-  verifier): ``hybrid_verify`` (``hybrid_rrf``, as T6 merged), ``pool_verify``
+  verifier): ``hybrid_verify`` (``hybrid_rrf``), ``pool_verify``
   (``dense_plus_bm25``: the dense top ``tutor_candidate_pool`` plus the BM25 and
   linked-span tops dense missed) and ``dense_verify`` (the dense top
   ``tutor_candidate_pool`` alone). A verification system's ranking is its picks
@@ -34,10 +33,10 @@ agreement reported").
   would get: relevant share, nDCG@picks, latency. A verification that did not
   run is no ranking (the tutor would fall back to the LO-linked spans): the
   question leaves that system's scores, its coverage is reported, and its
-  verdicts are blocked (review F4). Dense systems need a complete
+  verdicts are blocked. Dense systems need a complete
   ``source_block/text`` backfill for ``embedding.model`` over the scope they
   search: ``meaning`` (and the library's dense lists) the library's, each
-  verification system the question's teaching scope (review F8: an LO may cite
+  verification system the question's teaching scope (an LO may cite
   an older extraction outside the library, and a library source may be in no
   teaching scope). Query vectors are paid for wherever one of those indexes
   can rank. Without a complete library index ``meaning`` is unavailable; the
@@ -50,14 +49,13 @@ agreement reported").
   Recall@10, MRR, paired bootstrap intervals, all also per query type. The
   labeller reads each candidate's complete block, as the verifier does
   (``verify.judge_passage`` at ``source_retrieval.passage_token_budget``;
-  tutor delivery fixes, t6-eval-v3: it read 900 characters before), and the
+  report version t6-eval-v3), and the
   report counts the passages trimmed at the budget (``trimmed_passages``).
   The block is its canonical text after the recipe's "Section:" line
   (``recipes.source_block_passage``), never the embedded text, whose body
-  the recipe caps at 6,000 characters without counting it (Codex review F2).
-  ``source_retrieval.complete_passages = false`` (the kill switch, Codex
-  review F5) restores the predecessor's labelling: the embedded text clipped
-  at 900 characters, reported as t6-eval-v2.
+  the recipe caps at 6,000 characters without counting it.
+  ``source_retrieval.complete_passages = false`` (the kill switch) labels
+  the embedded text clipped at 900 characters instead, reported as t6-eval-v2.
 
 Reports are aggregate only; every verdict is in ``judgment_ledger``.
 """
@@ -158,7 +156,7 @@ VERIFY_METRICS = ("pick_precision", "ndcg@picks")
 VERIFY_POOLS = {"hybrid_verify": (POOL_HYBRID_RRF, None), "pool_verify": (POOL_DENSE_PLUS_BM25, None),
                 "dense_verify": (POOL_DENSE_PLUS_BM25, 0)}
 #: The context a benchmark question is asked in when the learner gave none:
-#: a library question about the passages it came from (review F5).
+#: a library question about the passages it came from.
 GENERATED_CONTEXT = "library"
 
 
@@ -195,7 +193,7 @@ class LoggedQuestion:
 
 @dataclass(frozen=True)
 class TutorQuestion:
-    """How the tutor would be asked one benchmark question (review F5).
+    """How the tutor would be asked one benchmark question.
 
     A logged practice or feedback question keeps its item (its LO, the item's
     exclusions, answer withholding and the practice question shown to the
@@ -478,7 +476,7 @@ class SourceRetrievalSuite:
                                 "output_tokens": {role: bench.role_budget(vault, role)
                                                   for role in bench.T6_ROLE_TASKS}}
         # Every role plans the candidates and pairs it charges, so a dry run
-        # that passes cannot stop part-way on them (review F3).
+        # that passes cannot stop part-way on them.
         writer: dict[str, int] = {"calls": 0, "tokens": 0, "candidates": 0}
         for qtype in QUERY_TYPES:
             part = bench.plan_question_calls(
@@ -584,7 +582,7 @@ class SourceRetrievalSuite:
         # teaching scope, whose index is not the library's (an older extraction
         # an LO cites; a library source outside every teaching scope): each
         # question's own coverage decides whether its tutor pool can be dense
-        # and so whether its query vectors are needed (review F8).
+        # and so whether its query vectors are needed.
         tutor_dense: dict[int, Any] = {}
         if any(system in VERIFY_SYSTEMS for system in data.systems):
             tutor_dense = {position: dense_coverage(vault, repository, self._tutor_scope(vault, repository, question))
@@ -607,7 +605,7 @@ class SourceRetrievalSuite:
                                dims=vault.config.embedding.dimensions, task_prefix="retrieval-query")
             # As production serves a query vector: stored at half precision
             # (practice_index.query_vectors), so the tutor's and the library's
-            # dense lists are the ones production would rank (review F5).
+            # dense lists are the ones production would rank.
             vectors = {text: np.asarray(vector, dtype="<f2").astype(np.float64)
                        for text, vector in paid.items() if vector is not None}
         # Without a complete library index ``meaning`` is unavailable and the
@@ -640,7 +638,7 @@ class SourceRetrievalSuite:
         tutor_contexts: dict[str, int] = {}
         verify_truncations: list[dict[str, Any]] = []
         # Judged passages are complete blocks, trimmed only past the budget
-        # (or the predecessor's 900 characters with complete_passages off).
+        # (or cut at 900 characters with complete_passages off).
         complete = vault.config.source_retrieval.complete_passages
         trimmed_passages = 0
         verify_trimmed = 0
@@ -659,8 +657,8 @@ class SourceRetrievalSuite:
             # A dense-only baseline whose pool fell back (hybrid_rrf: no
             # complete index for this question's teaching scope, or no query
             # vector) is not the system it names: never labelled, verified or
-            # scored, counted in its coverage, and its verdicts are blocked
-            # (review F8). pool_verify's fallback is the tutor's own, so it stays.
+            # scored, counted in its coverage, and its verdicts are blocked.
+            # pool_verify's fallback is the tutor's own, so it stays.
             for system in [system for system in pools if system in DENSE_ONLY_SYSTEMS]:
                 built = pools[system]
                 if (built.search.pool or {}).get("mode") == POOL_DENSE_PLUS_BM25:
@@ -708,7 +706,7 @@ class SourceRetrievalSuite:
                     coverage[system]["verified"] += 1
                     picks = [hit.record_id for hit in outcome.picks]
                     rankings[system] = picks + [key for key in pool_ids if key not in picks]
-                # A verification that did not run is no ranking (review F4):
+                # A verification that did not run is no ranking:
                 # the tutor would fall back to the LO-linked spans, which this
                 # report does not score, so the question leaves this system's
                 # means and comparisons, and its verdicts are blocked below.
@@ -851,7 +849,7 @@ class SourceRetrievalSuite:
 
     def _logged_question(self, vault: LoadedVault, repository: Repository,
                          entry: LoggedQuestion) -> TutorQuestion:
-        """A logged question in the context the learner asked it (review F5)."""
+        """A logged question in the context the learner asked it."""
 
         if entry.context in ITEM_BOUND_CONTEXTS and entry.item_id in vault.practice_items:
             item = vault.practice_items[entry.item_id]
@@ -861,7 +859,7 @@ class SourceRetrievalSuite:
         return self._passage_question(vault, repository, [entry.seed] if entry.seed else [])
 
     def _tutor_scope(self, vault: LoadedVault, repository: Repository, question: Mapping[str, Any]) -> Scope:
-        """The teaching scope this question's tutor pools search (review F8)."""
+        """The teaching scope this question's tutor pools search."""
 
         tutor: TutorQuestion = question["tutor"]
         item = vault.practice_items.get(tutor.item_id) if tutor.item_id else None
@@ -907,7 +905,7 @@ class SourceRetrievalSuite:
         started = time.monotonic()
         # Every attempt (the call, its retries, their candidates and pairs) is
         # admitted under the harness's shared caps across billing classes, and
-        # only once the ledger and checkpoints did not answer it (review F2).
+        # only once the ledger and checkpoints did not answer it.
         outcome = verify_spans(vault, ctx.caller.repository, question=text, pool=list(hits),
                                pick_at_most=vault.config.source_retrieval.tutor_spans, context=context,
                                client=entry.client, owner_id=ctx.caller.run_id, budget=budget,
@@ -929,9 +927,9 @@ class SourceRetrievalSuite:
             rows = blocks_by_key(connection, [split_record_id(key) for key in keys])
             titles = {extraction_id: section_header_titles(connection, extraction_id)
                       for extraction_id in sorted({key[0] for key in rows})}
-        # The complete block (Codex review F2): the embedding recipe's text
-        # caps the body at 6,000 characters, uncounted. The predecessor read
-        # that embedded text (complete_passages off: clipped at 900 anyway).
+        # The complete block: the embedding recipe's text caps the body at
+        # 6,000 characters, uncounted. With complete_passages off the labeller
+        # reads that embedded text, clipped at 900.
         text_of = source_block_passage if complete else source_block_text
         return {block_record_id(*key): text_of(block, titles[key[0]]) for key, block in rows.items()}
 
@@ -1047,8 +1045,8 @@ def _by_type(per_question: list[dict[str, Any]], systems: list[str], verifying: 
 def verdict_blocks(comparisons: Sequence[tuple[str, str]],
                    coverage: Mapping[str, Mapping[str, Any]]) -> dict[str, str]:
     """Comparisons whose verdict is blocked: a verification system with a
-    verification that did not run (review F4), or a dense-only system whose
-    pool fell back on some question (review F8). Its scored questions are only
+    verification that did not run, or a dense-only system whose
+    pool fell back on some question. Its scored questions are only
     those it verified, so a win there says nothing about the tutor (or about a
     dense baseline over every question)."""
 

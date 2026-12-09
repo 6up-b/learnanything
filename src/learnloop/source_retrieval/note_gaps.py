@@ -1,11 +1,10 @@
-"""Deliverable curriculum C5: notes as learner text (spec_deliverable_curriculum_v1 §10.2,
-§10.4, §12 C5).
+"""The deliverable curriculum's notes as learner text.
 
-With the learner's opt-in (``notes.gaps_enabled``, default off: owner Q9), a note the
+With the learner's opt-in (``notes.gaps_enabled``, default off), a note the
 learner LINKED is also a learner-text-gaps input (``source_kind = 'learner_note'``),
 tier 2 only: it steers hypotheses and suggestions, never mastery, evidence or grading.
 
-**Which notes.** Exactly the links C2 shows (:func:`note_links.effective_rows`, the one
+**Which notes.** Exactly the links the note links show (:func:`note_links.effective_rows`, the one
 rule): a model's proposal of a topic's current candidate state the learner did not hide,
 and a link the learner made by hand. A hidden link, an unlinked note, a proposal of a
 superseded state and a note's older snapshot never feed gaps. The gap's source is the
@@ -14,13 +13,13 @@ with now, and a changed note (a new snapshot) is a new reading.
 
 **Keyed to what it is linked to.** Its topics: the LOs its proposals were judged for and
 the LOs the passages it was linked to by hand are provenance-linked to. Its context: the
-topics' titles and statements and the linked sections' first blocks, read through C0a's
-protection (:func:`section_coverage.peek`). A note linked to a passage that is protected
-material, or a Reader note written beside protected material (C2b), is not read at all
+topics' titles and statements and the linked sections' first blocks, read through the
+coverage's protection (:func:`section_coverage.peek`). A note linked to a passage that is protected
+material, or a Reader note written beside protected material, is not read at all
 (:class:`NoteWithheld`): no exam-material text, and no note
 written beside it, reaches the gap model.
 
-**Learner text like any other** (C2b, owner 2026-11-01): a note's reading takes the
+**Learner text like any other**: a note's reading takes the
 learner-text-gaps pipeline's ordinary transport (its reader and judge routes, the Decider,
 the embedding shortlist); never written to, never a source, never a generation input. This
 module is the gap pipeline's one way to the notes (the declared exception in the
@@ -146,7 +145,7 @@ def _section_lead(vault: Any, repository: Repository, library: SC.Library, passa
 
 
 def _section_spans(library: SC.Library, passage: tuple[str, str | None, str | None]) -> tuple[str, tuple[str, ...]]:
-    """Every span a linked passage's lead may carry text from (Codex review C2b round 5 F2):
+    """Every span a linked passage's lead may carry text from:
     the passage's own span and every span of its section (its title's header and every block
     :func:`SC.peek` may supply; a ref keeps no section id). A section that cannot be placed
     names the whole reading (no spans: conservative)."""
@@ -183,13 +182,13 @@ def note_text(vault: Any, repository: Repository, note_id: str) -> dict[str, Any
         return None
     if linked.note.get("origin") == VN.ORIGIN and VN.beside_protected(vault, repository, linked.note_key,
                                                                        every_anchor=True):
-        # C2b: a Reader note written beside material protected since it was linked is not read
-        # (re-review F1: by any anchor it ever had; the snapshot may come from an older one).
+        # A Reader note written beside material protected since it was linked is not read
+        # (by any anchor it ever had; the snapshot may come from an older one).
         raise NoteWithheld("written beside protected material")
     los = [lo for lo in linked.learning_object_ids if lo in vault.learning_objects]
     library = SC.Library(vault, repository)
     passages: list[dict[str, Any]] = []
-    # Everything the text and context carry book text from (Codex review C2b round 5 F2): the
+    # Everything the text and context carry book text from: the
     # note's own anchor and heading, and every span of each linked section read.
     sources: dict[str, set[str]] = {}
     whole: set[str] = set()
@@ -237,10 +236,10 @@ def note_text(vault: Any, repository: Repository, note_id: str) -> dict[str, Any
         "subject_id": next(iter(subjects)) if len(subjects) == 1 else None,
         "context": context,
         # What the text and context were built from (never sent): the request gate
-        # revalidates exactly these (Codex re-review F3).
+        # revalidates exactly these.
         "passage_refs": tuple(linked.passages),
         # Every book span they carry text from, frozen with the prepared text (the write-time
-        # provenance and the request gate read these: Codex review C2b round 5 F2). A
+        # provenance and the request gate read these). A
         # reading named with no spans stands for the whole reading.
         "source_refs": tuple(sorted((extraction_id, tuple(sorted(spans))) for extraction_id, spans in sources.items()
                                     if extraction_id not in whole))
@@ -252,7 +251,7 @@ def payload(*, text: str, learning_object_ids: Sequence[str], subject_id: str | 
             context: Mapping[str, Any]) -> str:
     """What a note's reading sends (its text, topics, subject and context), in one
     canonical form: the request gate compares the prepared request's with what the
-    note's links build now (Codex re-review F3)."""
+    note's links build now."""
 
     return json.dumps({"text": str(text), "learning_object_ids": [str(lo) for lo in learning_object_ids],
                        "subject_id": subject_id, "context": context}, sort_keys=True, default=str)
@@ -286,17 +285,17 @@ def refusal(vault: Any, repository: Repository, note_id: str, *, prepared: str |
             passages: Sequence[tuple[str, str | None, str | None]] = (),
             sources: Sequence[tuple[str, Sequence[str]]] = ()) -> str | None:
     """Why the snapshot ``note_id`` may not be read for gaps now, or None when it may
-    (Codex review F3: the note reading's request gate asks before every request and
+    (the note reading's request gate asks before every request and
     before the gap row is written). Read from ``vault`` as configured now: switched
     off, no longer linked (hidden, unlinked, superseded), or linked to protected material.
 
-    Bound to the prepared request (Codex re-review F3): ``passages`` are the passages
+    Bound to the prepared request: ``passages`` are the passages
     it was built from (``LearnerText.bound_passages``), each revalidated against the
     protection read now even when its link is gone; ``prepared`` is its
     :func:`payload`, which must still be what the note's links build now (a link
     removed, a topic added, an opening changed: the prepared request is stale and is
     not sent). ``sources`` (``LearnerText.bound_sources``): every book span the prepared
-    text carries text from; any protected now refuses it (Codex review C2b round 5 F2)."""
+    text carries text from; any protected now refuses it."""
 
     if not enabled(vault):
         return OFF

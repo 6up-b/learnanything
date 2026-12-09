@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_ret
 
 ## Why this module exists
 
-`learnloop.source_retrieval.compare_scope` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Reader CA3: reading the learner's words for a comparison (ux_reader_compare_ask_v1 §4.3, §4.4, §12.2).
+`learnloop.source_retrieval.compare_scope` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Reading the learner's words for a comparison.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -65,7 +65,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `calls_today(repository: Any, *, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/source_retrieval/compare_scope.py), line 302) — The route's requests admitted since today's UTC midnight (reserved before sending, so failed and unfinished calls count).
 - `books_key(books: Sequence[Book]) -> str` ([source](../../../../../../src/learnloop/source_retrieval/compare_scope.py), line 350)
 - `input_hash(text: str, mode: str, books: Sequence[Book], current: Sequence[Book]) -> str` ([source](../../../../../../src/learnloop/source_retrieval/compare_scope.py), line 354)
-- `read(root: Any, config: Any, repository: Any, *, text: str, books: Sequence[Book], mode: str='ask', current_source_ids: Sequence[str]=(), client_factory: Callable[[], Any] | None=None, clock: Clock | None=None, reading_id: str | None=None) -> Reading` ([source](../../../../../../src/learnloop/source_retrieval/compare_scope.py), line 375) — Read one pressed text of the ask box or the refine box (§4.3, §4.4).
+- `read(root: Any, config: Any, repository: Any, *, text: str, books: Sequence[Book], mode: str='ask', current_source_ids: Sequence[str]=(), client_factory: Callable[[], Any] | None=None, clock: Clock | None=None, reading_id: str | None=None) -> Reading` ([source](../../../../../../src/learnloop/source_retrieval/compare_scope.py), line 375) — Read one pressed text of the ask box or the refine box.
 - `record_correction(repository: Any, judgment_id: str, *, source_ids: Sequence[str] | None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/source_retrieval/compare_scope.py), line 501) — The learner changed the reading: the books they compare instead (a chip removed with ``×``, one added with *+ add a book*), or ``None`` when they pressed *change* to reword it.
 
 ### Module constants
@@ -119,7 +119,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_day(clock: Clock | None) -> str` ([source](../../../../../../src/learnloop/source_retrieval/compare_scope.py), line 285)
 - `_prefix(day: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/compare_scope.py), line 289)
 - `_used(connection: Any, day: str) -> int` ([source](../../../../../../src/learnloop/source_retrieval/compare_scope.py), line 293)
-- `_reserve(repository: Any, *, reading_id: str, limit: int, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/compare_scope.py), line 310) — Claim one request of the day's allowance, or None at ``limit``: the count and the claim are one write transaction, so two readings can never both take the last one (the intent box's rule, Codex review of RW1b F2).
+- `_reserve(repository: Any, *, reading_id: str, limit: int, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/source_retrieval/compare_scope.py), line 310) — Claim one request of the day's allowance, or None at ``limit``: the count and the claim are one write transaction, so two readings can never both take the last one (the intent box's rule).
 - `_settle(repository: Any, key: str, *, reading_id: str, judgment_id: str | None, sent: bool, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/source_retrieval/compare_scope.py), line 329)
 - `_client(root: Any, config: Any) -> Any` ([source](../../../../../../src/learnloop/source_retrieval/compare_scope.py), line 340)
 - `_append(repository: Any, reading: Reading, *, verdict: str, model: str, rationale: Mapping[str, Any], right_id: str, left_id: str | None=None, judge: str='decider', supersedes_id: str | None=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/source_retrieval/compare_scope.py), line 359)

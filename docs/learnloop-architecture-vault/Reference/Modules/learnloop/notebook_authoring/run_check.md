@@ -58,7 +58,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `run_and_record(source: bytes, *, run: Runner, limits: dict[str, Any], state_seconds: float) -> tuple[dict[str, Any], Sequence[dict[str, Any]]]` ([source](../../../../../../src/learnloop/notebook_authoring/run_check.py), line 35) — :func:`record_run`'s result and the states ``run`` returned (a layout run reads their page measurements).
 - `summarize(result: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/notebook_authoring/run_check.py), line 50)
 - `check_run(path: Path, out: Path, *, run: Runner, limits: dict[str, Any], state_seconds: float) -> tuple[dict[str, Any], str]` ([source](../../../../../../src/learnloop/notebook_authoring/run_check.py), line 63)
-- `example_source(row: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/notebook_authoring/run_check.py), line 82) — An example slice (H3's candidate: the focal cell and its ancestors) as a notebook of its own.
+- `example_source(row: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/notebook_authoring/run_check.py), line 82) — An example slice (an :mod:`examples` candidate: the focal cell and its ancestors) as a notebook of its own.
 - `execute_example(row: dict[str, Any], *, run: Runner, limits: dict[str, Any], state_seconds: float) -> dict[str, Any]` ([source](../../../../../../src/learnloop/notebook_authoring/run_check.py), line 89) — Run one example slice in the sandbox: its candidate row with ``execution`` set from the run (``passed`` only when the run has no finding) and the record's digest; ``render`` stays pending until a layout run.
 
 ### Module constants

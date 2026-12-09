@@ -1,6 +1,6 @@
-"""`learnloop hints report`: H2b's rows (spec_adaptive_hints_v1 §6.1, §6.3).
+"""`learnloop hints report`: the adaptive hints' rows.
 
-The descriptive rows per kind and level gain what H2's rows can say: the
+The descriptive rows per kind and level gain what the adaptive hints' rows can say: the
 "doesn't connect" replies by shortcut (``hint_fit`` verdicts), the level of
 the help that followed, the outcome placements (``hint_outcome`` verdicts),
 the chooser that served each hint, and for waypoints the goals reached
@@ -11,7 +11,7 @@ placement of the final answer (:func:`progress_by_placement`).
 
 Top-level sections: the **expertise-reversal split** (the same columns by the
 LO's placement intent and by the predictor's P(success) at request time,
-where the row logged them: H2b's rows do, earlier rows say ``not_logged``;
+where the row logged them: rows from the adaptive service do, earlier rows say ``not_logged``;
 P(success) is split at the median of the logged values, a data-relative cut
 reported with its value, never a hand-set threshold), **help abuse and
 avoidance** as counts (requests in a row on unchanged work, with the gap
@@ -20,7 +20,7 @@ latency), and **latency and cost per route** (the chooser, the writer,
 outcome placement and the maps: p50/p95, re-asks, withholds, fallbacks by
 reason, receipts' tokens and metered cost).
 
-Every number carries its sample size; nothing here is a threshold (§6).
+Every number carries its sample size; nothing here is a threshold.
 Pure read: no model call, and no learner text is read (never
 ``feedback_text``, ``body_md`` or a receipt's input or output).
 """
@@ -36,7 +36,7 @@ from typing import Any
 SHORTCUTS = ("not_where_stuck", "too_big", "learner_route", "notation", "none")
 #: The routes whose receipts the report sums (owner kinds).
 ROUTE_OWNER_KINDS = ("hint_chooser", "hint_writer", "hint_outcome", "approach_map")
-#: Why no hint could be written (the writer-down reasons, H2a's service).
+#: Why no hint could be written (the hint service's writer-down reasons).
 WRITER_DOWN_REASONS = ("codex_refused", "capped", "unpriced", "writer_failed", "unavailable", "models_off",
                        "unrouted")
 #: Placement intents (``placement/state.py``), and a row that logged none.
@@ -94,7 +94,7 @@ def map_paths(connection: Any, map_ids: Iterable[str]) -> dict[str, dict[str, li
 
 def hint_target(row: Mapping[str, Any], routes: Mapping[str, list[str]]) -> str | None:
     """The hint's target node, or for a kind without one the next node from
-    where it was placed (§6.1)."""
+    where it was placed."""
 
     target = row.get("target_node_id")
     if target:
@@ -132,7 +132,7 @@ def _band_p(value: float | None, median: float | None) -> str:
 def expertise_reversal(members: list[dict[str, Any]], *, summarize: Callable[[list[dict[str, Any]]], dict[str, Any]]
                        ) -> dict[str, Any]:
     """The same columns split by placement intent and by P(success) at
-    request time (§6.3), per kind and level, where the row logged them."""
+    request time, per kind and level, where the row logged them."""
 
     logged = sorted(float(state["p_success"]) for state in (state_at_request(row) for row in members)
                     if state and state.get("p_success") is not None)
@@ -165,9 +165,9 @@ def help_seeking(connection: Any, all_rows: list[dict[str, Any]], *, since: str 
                  percentiles: Callable[[Iterable[float | None]], dict[str, Any]],
                  share: Callable[[int, int], dict[str, Any]], when: Callable[[Any], Any],
                  surface: str | None = None) -> dict[str, Any]:
-    """Help abuse and avoidance, as counts with their distributions (§6.3; H4:
-    nothing is gated on them). ``all_rows`` is the selection's hint rows;
-    avoidance reads the attempts of the selected ``surface`` (review F7)."""
+    """Help abuse and avoidance, as counts with their distributions (nothing
+    is gated on them). ``all_rows`` is the selection's hint rows;
+    avoidance reads the attempts of the selected ``surface``."""
 
     by_submission: dict[tuple[Any, Any], list[dict[str, Any]]] = defaultdict(list)
     for row in all_rows:
@@ -197,8 +197,8 @@ def help_seeking(connection: Any, all_rows: list[dict[str, Any]], *, since: str 
 
 
 #: The attempts each assist surface submits (``practice_attempts.entry_surface``),
-#: so ``--surface`` selects avoidance's attempts too (H2b review F7). The
-#: guided redo and the tutor submit no attempt of their own surface yet (H4).
+#: so ``--surface`` selects avoidance's attempts too. The
+#: guided redo and the tutor submit no attempt of their own surface yet.
 ATTEMPT_SURFACES: dict[str, tuple[str, ...]] = {
     "practice": ("desktop_practice",),
     "workbench": ("desktop_practice_workbench", "desktop_reader_workbench"),
@@ -240,9 +240,9 @@ def _avoidance(connection: Any, all_rows: list[dict[str, Any]], *, since: str | 
 def routes(connection: Any, all_rows: list[dict[str, Any]], *, since: str | None,
            percentiles: Callable[[Iterable[float | None]], dict[str, Any]], when: Callable[[Any], Any],
            writer_prompt_version: str, surface: str | None = None) -> dict[str, Any]:
-    """Latency and cost per route (§6.3): the chooser, the writer, outcome
+    """Latency and cost per route: the chooser, the writer, outcome
     placement and the maps. The chooser's judgments are those of the
-    selection's rows (``left_id`` is the assist, review F7); the receipts are
+    selection's rows (``left_id`` is the assist); the receipts are
     every surface's, and say so (``receipts_scope``)."""
 
     hint_rows = [row for row in all_rows if row["assist_kind"] == "hint" and row["chooser"] != "none"]

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_ret
 
 ## Why this module exists
 
-`learnloop.source_retrieval.windows` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Contextual windows over production blocks (spec_local_contextual_retrieval_v1 §4.1, §4.3).
+`learnloop.source_retrieval.windows` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Contextual windows over production blocks.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -61,10 +61,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `chunks(self) -> list[str]` (line 96; public)
   - `span_ids(self) -> list[str]` (line 100; public)
   - `digest(self) -> str` (line 104; public)
-- `window_key(space_id: str, window: Window, span_id: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/windows.py), line 115) — The vector key of ``span_id``'s vector in ``window`` (§4.2): the space, the extraction, the whole window (members, texts, offsets, policy class) and the target block.
+- `window_key(space_id: str, window: Window, span_id: str) -> str` ([source](../../../../../../src/learnloop/source_retrieval/windows.py), line 115) — The vector key of ``span_id``'s vector in ``window``: the space, the extraction, the whole window (members, texts, offsets, policy class) and the target block.
 - `policy_classes(vault: LoadedVault, repository: Repository, keys: Iterable[tuple[str, str]]) -> dict[tuple[str, str], str]` ([source](../../../../../../src/learnloop/source_retrieval/windows.py), line 123) — Each block's policy class (``teaching`` unless withheld), by the production predicates: ``exam_exclusions`` for exam and held-out material, ``model_reader_withheld`` for solutions and the assessment lane.
 - `build_windows(extraction_id: str, blocks: Sequence[tuple[str, str, tuple[str, ...], str]], variant: str) -> list[Window]` ([source](../../../../../../src/learnloop/source_retrieval/windows.py), line 178) — Windows of one extraction from ``(span_id, recipe text, section path, policy class)`` in document order.
-- `permitted_titles(extraction_id: str, titles: Mapping[str, str], headers: Mapping[str, str], classes: Mapping[tuple[str, str], str]) -> dict[str, str]` ([source](../../../../../../src/learnloop/source_retrieval/windows.py), line 226) — ``titles`` with every header whose block is not ``teaching`` (or that no current block anchors) replaced by ``WITHHELD_HEADING`` (Codex review F1).
+- `permitted_titles(extraction_id: str, titles: Mapping[str, str], headers: Mapping[str, str], classes: Mapping[tuple[str, str], str]) -> dict[str, str]` ([source](../../../../../../src/learnloop/source_retrieval/windows.py), line 226) — ``titles`` with every header whose block is not ``teaching`` (or that no current block anchors) replaced by ``WITHHELD_HEADING``.
 - `extraction_windows(vault: LoadedVault, repository: Repository, extraction_id: str, variant: str, *, classes: Mapping[tuple[str, str], str] | None=None) -> list[Window]` ([source](../../../../../../src/learnloop/source_retrieval/windows.py), line 239) — The windows of one extraction's embeddable blocks under the current policy (withheld headings redacted from every section path).
 - `windows_by_extraction(vault: LoadedVault, repository: Repository, extraction_ids: Sequence[str], variants: Sequence[str]=VARIANTS) -> dict[tuple[str, str], list[Window]]` ([source](../../../../../../src/learnloop/source_retrieval/windows.py), line 259) — ``{(extraction_id, variant): windows}`` under the current policy (one policy read).
 - `expected_keys(space_id: str, windows: Sequence[Window]) -> dict[str, list[tuple[str, int]]]` ([source](../../../../../../src/learnloop/source_retrieval/windows.py), line 272) — ``{span_id: [(vector key, tokens)]}``: one key per (window, block); a split block has one key per part (all must exist), weighted by its tokens.

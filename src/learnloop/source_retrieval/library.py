@@ -1,4 +1,4 @@
-"""Library search ("where did I read that?") beyond ``instr()`` (Slice 2 T6).
+"""Library search ("where did I read that?") beyond ``instr()``.
 
 * **While typing** (the default): FTS5 BM25 over every reader-enabled source,
   the last word matched as a prefix, fused (RRF) with today's substring match,
@@ -136,7 +136,7 @@ def search_library(
         owner_id="library", deadline=(time.monotonic() + config.retrieval_timeout_seconds) if deep else None,
         budget=budget, consumer="library",
     )
-    # Local contextual retrieval P1 (Codex review F9): the results shown are
+    # The delivery log: the results shown are
     # this consumer's delivery (nothing is logged while no new space is on).
     from learnloop.source_retrieval.feedback import deliver
 
@@ -160,7 +160,7 @@ def search_library(
     receipt = (search.space_selection or {}).get("receipt_id")
     if receipt and (search.space_selection or {}).get("logged"):
         # The result's receipt, sent back when the learner opens a hit
-        # (``reader.retrieval_open``; Codex review F11). Absent unless a new
+        # (``reader.retrieval_open``). Absent unless a new
         # embedding space is on and the search was logged.
         response["retrieval_receipt_id"] = receipt
     return response
@@ -175,8 +175,8 @@ def deep_search_caps(*, max_calls: int, max_tokens: int, max_cost_usd: float) ->
     each paid query encoder's embedding of the question and its rewrite.
 
     The candidate allowance is structural, sized for every paid query encoder
-    the resolver may ask (Qwen's and the hosted fallback's; Codex re-review
-    F17): the caller's explicit limits (calls, tokens, dollars) are what bound
+    the resolver may ask (Qwen's and the hosted fallback's): the caller's
+    explicit limits (calls, tokens, dollars) are what bound
     the search."""
 
     from learnloop.source_retrieval.spaces import PAID_QUERY_SPACES
@@ -237,7 +237,7 @@ def plan_library_search(vault: LoadedVault, repository: Repository, *, query: st
     plan["rewrite"] = rewrite
     meaning = plan["meaning_search"]
     # The rewrite's text is unknown until it runs: each query embedding plans
-    # it at its largest encoding and never as a cached text (Codex re-review F2).
+    # it at its largest encoding and never as a cached text.
     unknown = 1 if rewrite.get("status") == "would_call" else 0
     if meaning["status"] in {"ready", "partial"}:
         texts = {query_id(needle): needle}
@@ -260,7 +260,7 @@ def plan_library_search(vault: LoadedVault, repository: Repository, *, query: st
     else:
         embedding = {"status": "unused", "calls": 0, "reason": meaning.get("reason")}
     plan["query_embedding"] = embedding
-    # Codex review F2: the hosted fallback space's query is a paid request of
+    # The hosted fallback space's query is a paid request of
     # the same search, planned at its worst case (queried whenever it serves a
     # source in scope) under the same caller budget.
     from learnloop.source_retrieval.spaces import resolver_active

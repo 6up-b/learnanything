@@ -1,6 +1,6 @@
 """Why x and not y for rows older than their decision records: what the old rows themselves can still say.
 
-Decisions made before migration 253 (and boundaries B2-B8 had not reached yet) have no ``decision_records`` row,
+Decisions made before migration 253 (or at a boundary that did not write records yet) have no ``decision_records`` row,
 and none is backfilled (ADR-017: a record written now would claim to know inputs nobody stored). This reader
 answers from the rows they did leave, in the same shape as a record's answer, and labels every answer
 ``reconstructed``. A field that comes from an exact key (a decision's ``detail_json``, a receipt's ``owner_id``, a

@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_ret
 
 ## Why this module exists
 
-`learnloop.source_retrieval.tutor` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Question-dependent tutor spans (Slice 2 T6), injected into ``tutor_qa``.
+`learnloop.source_retrieval.tutor` exists within [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] to own the behavior summarized by its module contract: Question-dependent tutor spans, injected into ``tutor_qa``.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `step_timings(search_timings: dict[str, int], *, verification_ms: int, total_ms: int) -> dict[str, int]` ([source](../../../../../../src/learnloop/source_retrieval/tutor.py), line 84) — Per-step wall times: retrieval is the search minus its paid steps.
 - `over_soft_deadline(timings: dict[str, int], seconds: float) -> list[str]` ([source](../../../../../../src/learnloop/source_retrieval/tutor.py), line 97) — The steps (``total`` included) whose wall time exceeded the soft deadline.
-- `span_context(hit: SpanHit, *, complete: bool=True) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/tutor.py), line 108) — A verified span in the tutor's ``source_spans`` shape: the complete canonical block (``tutor_qa.context_token_budget`` is the only bound), or with ``complete`` false (``tutor_qa.expanded_delivery``, the kill switch) the predecessor's ``SPAN_TEXT_CAP`` characters of its collapsed…
+- `span_context(hit: SpanHit, *, complete: bool=True) -> dict[str, Any]` ([source](../../../../../../src/learnloop/source_retrieval/tutor.py), line 108) — A verified span in the tutor's ``source_spans`` shape: the complete canonical block (``tutor_qa.context_token_budget`` is the only bound), or with ``complete`` false (``tutor_qa.expanded_delivery``, the kill switch) the first ``SPAN_TEXT_CAP`` characters of its collapsed text.
 - `reference_filter(vault: LoadedVault, repository: Repository, scope: Scope, *, item: PracticeItem | None) -> BlockFilter` ([source](../../../../../../src/learnloop/source_retrieval/tutor.py), line 126) — The rules a cited numbered block passes to join a retrieved, pinned or linked span: inside the span's scope (an item-bound scope already leaves out the item's passages and the exercise and solution blocks its role hints name), never exam material, and with an ``item`` (practice,…
 - `linked_reference_filter(vault: LoadedVault, repository: Repository, *, context: str, learning_object_ids: Sequence[str], item: PracticeItem | None) -> BlockFilter` ([source](../../../../../../src/learnloop/source_retrieval/tutor.py), line 158) — The rules a numbered block cited by a learning object's linked span passes (the tutor's fallback when retrieval keeps the linked spans; injected by the adapter as ``ask_question(linked_reference_filter=...)``).
 - `with_references(vault: LoadedVault, repository: Repository, spans: list[dict[str, Any]], scope: Scope, *, item: PracticeItem | None) -> tuple[list[dict[str, Any]], dict[str, Any] | None]` ([source](../../../../../../src/learnloop/source_retrieval/tutor.py), line 189) — ``spans`` and the numbered blocks they cite (``referenced``), with what was followed for the manifest (None when nothing was cited or the ``tutor_qa.resolve_references`` kill switch is off).
@@ -66,7 +66,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `__init__(self, *, embedder: Any | None=None, rewrite_client: Any | None=None, rerank_client: Any | None=None, clock: Clock | None=None, intent_for: Any | None=None) -> None` (line 322; internal)
   - `__call__(self, vault: LoadedVault, repository: Repository, *, context: str, question_md: str, learning_object_ids: Sequence[str], item: PracticeItem | None) -> tuple[list[dict[str, Any]] | None, dict[str, Any] | None]` (line 334; internal)
   - `_remediate(self, vault: LoadedVault, repository: Repository, *, question_md: str, pool: list[SpanHit], intent: dict[str, Any], item: PracticeItem | None, search: SpanSearch, withheld: list[str], owner_id: str, ready: Any, deadline: float | None, started: float, scope: Scope) -> tuple[Any, dict[str, Any]]` (line 413; internal) — The remediate intent: same retrieval, the intent's verification prompt (no extra call).
-- `class PinnedSpanProvider` ([source](../../../../../../src/learnloop/source_retrieval/tutor.py), line 476) — "Explain this with my work" (canonical sources S4, §10.3): the tutor is grounded in the passages the learner chose, through the same filters any retrieved span passes (an item-bound question never receives an exercise, a solution, a span linked to its item or one that reproduces…
+- `class PinnedSpanProvider` ([source](../../../../../../src/learnloop/source_retrieval/tutor.py), line 476) — "Explain this with my work": the tutor is grounded in the passages the learner chose, through the same filters any retrieved span passes (an item-bound question never receives an exercise, a solution, a span linked to its item or one that reproduces its answer).
   - `__init__(self, span_keys: Sequence[Any], *, cold: bool=False) -> None` (line 484; internal)
   - `__call__(self, vault: LoadedVault, repository: Repository, *, context: str, question_md: str, learning_object_ids: Sequence[str], item: PracticeItem | None) -> tuple[list[dict[str, Any]] | None, dict[str, Any] | None]` (line 488; internal)
 
@@ -103,7 +103,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_delivered(vault: LoadedVault, repository: Repository, search: SpanSearch, picks: list[SpanHit]) -> list[SpanHit]` ([source](../../../../../../src/learnloop/source_retrieval/tutor.py), line 466) — The verified spans the tutor is given, recorded as this consumer's delivery in their final order (local contextual retrieval P1, Codex review F9; nothing is logged while no new embedding space is on).
+- `_delivered(vault: LoadedVault, repository: Repository, search: SpanSearch, picks: list[SpanHit]) -> list[SpanHit]` ([source](../../../../../../src/learnloop/source_retrieval/tutor.py), line 466) — The verified spans the tutor is given, recorded as this consumer's delivery in their final order (the delivery log; nothing is logged while no new embedding space is on).
 
 ## Who imports or calls it
 

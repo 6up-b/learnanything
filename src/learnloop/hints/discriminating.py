@@ -1,9 +1,9 @@
-"""Adaptive hints H2a: discriminating questions, chosen by expected information gain (spec §4.2, G-H16).
+"""Adaptive hints: discriminating questions, chosen by expected information gain.
 
 **Rivals.** The open explanations of the learner's trouble on the item, on
 every surface: the open hypotheses and the durable misconceptions on the
 item's LO as the diagnoser's overlay shows them (never the raw error events,
-which miss the diagnoser's statements on split vaults, Reader §3.4 item 1);
+which miss the diagnoser's statements on split vaults);
 the rival causes of the item's latest diagnosed attempt
 (``unresolved_cause_factors.candidate_causes_json``); and the beliefs named
 from this attempt's learner text (``learner_text_gaps`` of kind
@@ -13,11 +13,11 @@ statement; a prompt-size bound keeps the first :data:`MAX_RIVALS`.
 **Selection.** The writer proposes a few candidate questions, each with the
 answer it predicts under each rival; a candidate that does not predict every
 rival exactly once is not ranked (every candidate is scored against the same
-rivals and prior, review F6). Each candidate is compiled as an
+rivals and prior). Each candidate is compiled as an
 instrument (one conditional row per rival: all its mass on the answer that
 rival predicts, over the distinct predicted answers) and ranked with the
 existing ``instrument_expected_information_gain`` under the rivals' weights.
-H2a has no posterior over these rivals (an open probe episode's hypotheses
+The service has no posterior over these rivals (an open probe episode's hypotheses
 are a different set, and a facet's ``hypothesis_marginal`` is not tied to
 them), so the weights are **uniform, and labelled so**. The learner's answer
 is compared with the predictions by code, so no grader channel applies
@@ -45,7 +45,7 @@ from learnloop.db.connection import connect
 
 #: A prompt-size bound on the rivals one hint reads (not a judgment).
 MAX_RIVALS = 6
-#: The weights' basis, recorded on every discriminating row (§4.2).
+#: The weights' basis, recorded on every discriminating row.
 WEIGHTS_BASIS = "uniform"
 #: The compiled candidate's grader policy and provenance (for the record).
 GRADER_POLICY = "hint_discriminating_v1"
@@ -59,7 +59,7 @@ _LEARNER_SCOPES = frozenset({"learner_state", "transient_execution", "unknown"})
 @dataclass(frozen=True)
 class Rival:
     """One open explanation, as typed records for the writer (statement and
-    status, no prose; §4.6)."""
+    status, no prose)."""
 
     id: str
     statement: str
@@ -181,7 +181,7 @@ def complete_predictions(candidate: Mapping[str, Any], rivals: Sequence[Rival]) 
     """The candidate's predicted answer for every rival, or None when it does
     not predict each of the request's rivals exactly once (a missing,
     duplicate or unknown rival id): every candidate is ranked against the
-    same rivals and prior, so EIG compares like with like (review F6)."""
+    same rivals and prior, so EIG compares like with like."""
 
     known = [rival.id for rival in rivals]
     entries = [(str(entry.get("rival_id")), str(entry.get("answer") or ""))
@@ -215,7 +215,7 @@ def rank_candidates(candidates: Sequence[Mapping[str, Any]], rivals: Sequence[Ri
 
 
 def best_candidate(ranked: Sequence[RankedCandidate]) -> RankedCandidate | None:
-    """The best candidate with positive EIG, or None (§4.2: no positive EIG,
+    """The best candidate with positive EIG, or None (no positive EIG,
     no discriminating question is shown)."""
 
     for entry in ranked:
@@ -226,8 +226,8 @@ def best_candidate(ranked: Sequence[RankedCandidate]) -> RankedCandidate | None:
 
 def states_a_rival(question_md: str, rivals: Sequence[Rival]) -> str | None:
     """A rival the question states outright (its statement, or most of its
-    content words), which the kind's contract forbids (§4.2: "never states
-    either rival"); the rival's id, or None."""
+    content words), which the kind's contract forbids (it never states
+    either rival); the rival's id, or None."""
 
     question = _normalize(question_md)
     for rival in rivals:

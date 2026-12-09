@@ -1,4 +1,4 @@
-"""Adaptive hints H1: building, merging and reading approach maps (spec §4.3, §4.3.1, §7.2-7.3).
+"""Adaptive hints: building, merging and reading approach maps.
 
 **One structured call per map** on route ``approach_map`` (unset: the active
 provider; any chat profile, Codex included), through ``PaidCalls``: receipts
@@ -6,7 +6,7 @@ under owner kind ``approach_map``, the validated answer checkpointed before it
 is written (a rerun never pays twice), Codex and the ChatGPT plan
 ``estimated_only``. A metered call is admitted only inside the shared daily
 envelope ``hints.maps.max_daily_cost_usd`` (reserved atomically in the vault's
-spend ledger, every process; RW4a's ``SharedDailyEnvelope``) at
+spend ledger, every process; ``SharedDailyEnvelope``) at
 ``hints.price_per_million`` (unset: refused before sending). Because admission
 follows the RESOLVED route's billing, ``LEARNLOOP_AI_PROVIDER`` can move the
 route but never past the cap.
@@ -17,7 +17,7 @@ appended to ``judgment_ledger`` (task ``approach_map_valid``, judge
 ``verifier``): ``valid``, ``invalid_reasked`` or ``invalid_not_stored``, with
 the reasons, so the report counts failures by reason.
 
-**Triggers** (§4.3.1):
+**Triggers**:
 
 * :func:`schedule_build_on_serve` (``hints.maps.build_on_serve``): a daemon
   thread in a fresh context, started after the serve's response is built; one
@@ -25,7 +25,7 @@ the reasons, so the report counts failures by reason.
   raises into, waits on or changes the serve. A revision whose build was not
   stored is not retried on serve (the owner's CLI retries it, from its
   checkpoints).
-* :func:`build_map_inline`: H2's synchronous entry when a hint finds no map
+* :func:`build_map_inline`: the hint service's synchronous entry when a hint finds no map
   (waits for a build in flight, then builds; built and tested, wired to no RPC).
 * :func:`merge_learner_routes`: lazy; the learner's correct answers newer than
   the map either gain a matching route's attempt id or open a route with
@@ -40,7 +40,7 @@ seed, the learner's attempts and source passages included) keys the row, so a
 revised item or changed seeds is a new row with ``supersedes_id``, never an
 update.
 
-**One builder per item across processes** (Codex review F3). The in-process
+**One builder per item across processes**. The in-process
 lock serializes a process's threads; a durable claim on the shared
 ``judgment_work_claims`` machinery (key ``approach_map_build:<item id>``, a
 lease renewed by a heartbeat while the build or merge runs, released when it
@@ -51,7 +51,7 @@ the revision was stored meanwhile, and a merge only onto the base map it
 read (a stale merge is not stored: its attempts stay unmined and the next
 merge takes them).
 
-**Liveness** (fix round 2, M3). The lease is checked for expiry as well as
+**Liveness**. The lease is checked for expiry as well as
 owner and epoch, a lapsed lease is never renewed, and the heartbeat signals a
 lost lease to the builder. Before every paid request (the re-ask and a
 provider retry included) and every ``judgment_ledger`` write the builder
@@ -59,7 +59,7 @@ checks it still holds a live lease; once it does not, it stops and answers
 ``stale`` without paying for anything more. The final transaction re-checks
 owner, epoch and expiry inside BEGIN IMMEDIATE.
 
-**Lifecycle** (fix round 2, M4). Builds on serve belong to a
+**Lifecycle**. Builds on serve belong to a
 :class:`BackgroundBuilds` registry the sidecar owns, bound to the loaded vault
 with a generation token. A vault switch, ``shutdown`` and EOF stop admitting
 builds, cancel the ones running and join them for a bounded few seconds.
@@ -138,8 +138,8 @@ MERGE_PURPOSE = "approach_map_merge"
 #: The receipts' owner kind, and the kind the daily cap counts.
 OWNER_KIND = "approach_map"
 ENVELOPE = "hints.maps.max_daily_cost_usd"
-#: The receipts the maps' envelope counts: the maps' own and (H2b, spec
-#: §7.3) outcome placement's, which joins the same daily cap.
+#: The receipts the maps' envelope counts: the maps' own and outcome
+#: placement's, which joins the same daily cap.
 OUTCOME_OWNER_KIND = "hint_outcome"
 ENVELOPE_OWNER_KINDS = (OWNER_KIND, OUTCOME_OWNER_KIND)
 LEDGER_TASK = "approach_map_valid"
@@ -194,7 +194,7 @@ def maps_envelope(vault: LoadedVault, repository: Repository, *, clock: Clock | 
     each metered map request reserves its estimate in one BEGIN IMMEDIATE
     transaction checking today's total plus the estimate against the cap.
     Today's total is the map receipts (owner kind ``approach_map``) and outcome
-    placement's (``hint_outcome``, H2b: it joins this envelope, spec §7.3) priced at
+    placement's (``hint_outcome``, which joins this envelope) priced at
     ``hints.price_per_million`` plus the reservations in flight; subscription
     receipts are ``estimated_only`` and count nothing."""
 
@@ -231,7 +231,7 @@ def _active_item(vault: LoadedVault, item_id: str) -> PracticeItem | None:
 
 def current_map(vault: LoadedVault, repository: Repository, practice_item_id: str) -> dict[str, Any] | None:
     """The item's map for its current revision, or None. The one reader the
-    hint writer (H2) and the workbench (RW2b) call: None with
+    hint writer and the workbench call: None with
     ``hints.maps.enabled`` off (nothing reads maps)."""
 
     if not maps_enabled(vault.config):
@@ -386,7 +386,7 @@ class _Caller:
     clock: Clock | None
     deadline: float | None
     #: The build's claim: its liveness fences every paid request and every
-    #: receipt and checkpoint write (fix round 2, M3/M4).
+    #: receipt and checkpoint write.
     claim: "_Claim | None" = None
     route: PaidRoute = field(init=False)
     calls: PaidCalls | None = field(init=False, default=None)
@@ -449,7 +449,7 @@ def _ledger(repository: Repository, *, item_id: str, right_kind: str, right_id: 
     rationale = {"round": round_, "trigger": trigger, "reasons": reasons,
                  "details": (validation.details if validation else [])[:20],
                  "verified_goal": validation.verified_goal if validation else None}
-    # Fenced like the map row (fix rounds 2 and 3): no verdict lands once the
+    # Fenced like the map row: no verdict lands once the
     # lease or the vault is lost; the check runs inside the transaction.
     with _fenced_txn(repository, claim) as connection:
         append_judgment(connection, task=LEDGER_TASK, left_kind="practice_item", left_id=item_id,
@@ -474,14 +474,14 @@ def _store(repository: Repository, *, item: PracticeItem, item_hash: str, struct
            seeds_record: Mapping[str, Any], validated: ApproachMapV1, validation: Validation, trigger: str,
            model: str | None, prompt_version: str, prompt: str, clock: Clock | None,
            claim: "_Claim | None", base_map_id: str | None = None, vault: LoadedVault | None = None) -> _Stored:
-    """Insert the new version, fenced in the same BEGIN IMMEDIATE transaction
-    (Codex review F3): only while ``claim`` is this worker's lease, unexpired
-    (owner, epoch and expiry; fix round 2, M3) and its vault still loaded
-    (M4); a build (``base_map_id`` None) only when no map of its revision
+    """Insert the new version, fenced in the same BEGIN IMMEDIATE transaction:
+    only while ``claim`` is this worker's lease, unexpired
+    (owner, epoch and expiry) and its vault still loaded;
+    a build (``base_map_id`` None) only when no map of its revision
     exists yet (another process's seeds may differ, so the UNIQUE seeds key
     alone would let both land); a merge only when ``base_map_id`` is still
     the newest row of ITS revision and that revision is still the item's
-    active one (M5: a revert to an earlier revision can merge again), so a
+    active one (a revert to an earlier revision can merge again), so a
     slower merge never supersedes a newer map with stale content. A merge
     supersedes its base."""
 
@@ -535,7 +535,7 @@ def _item_lock(sqlite_path: Any, item_id: str) -> threading.Lock:
         return _LOCKS.setdefault(key, threading.Lock())
 
 
-# -- the durable claim (Codex review F3) ------------------------------------------------
+# -- the durable claim -------------------------------------------------------------------
 
 #: This process's token, in the owner of every map claim it takes.
 PROCESS_TOKEN = "proc_" + new_ulid()
@@ -552,13 +552,13 @@ class _Claim:
     key: str
     owner: str
     epoch: int
-    #: Set by the heartbeat when the lease is lost (fix round 2, M3).
+    #: Set by the heartbeat when the lease is lost.
     lost: threading.Event = field(default_factory=threading.Event, compare=False, repr=False)
-    #: The background build's ticket (M4); None for inline, CLI and merge work.
+    #: The background build's ticket; None for inline, CLI and merge work.
     fence: "BuildFence | None" = field(default=None, compare=False, repr=False)
     #: The lease this claim is taken and renewed with. A caller whose work
     #: holds a provider request open passes one that outlives that request
-    #: (reader RW6b part 2, final verify F3); the default is the map's.
+    #: (the reader's session narrative); the default is the map's.
     lease_seconds: int = field(default=CLAIM_LEASE_SECONDS, compare=False)
 
 
@@ -567,7 +567,7 @@ class _LeaseLost(Exception):
 
 
 def _holds(connection: sqlite3.Connection, claim: _Claim) -> bool:
-    """Owner, epoch and expiry (fix round 2, M3), and the heartbeat's own signal."""
+    """Owner, epoch and expiry, and the heartbeat's own signal."""
 
     if claim.lost.is_set() or (claim.fence is not None and not claim.fence.live()):
         return False
@@ -588,7 +588,7 @@ def _require_live(repository: Repository, claim: _Claim) -> None:
 
 def _renew_live(repository: Repository, claim: _Claim) -> None:
     """Renew the claim's full lease now, while it is still this worker's and
-    unexpired, or raise ``_LeaseLost`` (reader RW6b part 2, final verify F3).
+    unexpired, or raise ``_LeaseLost``.
     Called just before a provider request: the lease then runs at least
     ``claim.lease_seconds`` past the send, so a caller whose lease outlives
     its request can never be taken over while that request is outstanding,
@@ -607,7 +607,7 @@ def _renew_live(repository: Repository, claim: _Claim) -> None:
 @contextmanager
 def _fenced_txn(repository: Repository, claim: _Claim | None, *, fence: "BuildFence | None" = None,
                 lease: bool = True) -> Iterator[sqlite3.Connection]:
-    """One fenced write transaction (fix rounds 3 and 4). BEGIN IMMEDIATE is
+    """One fenced write transaction. BEGIN IMMEDIATE is
     acquired first. Inside it the lease (owner, epoch, expiry) is re-checked,
     then the registry's small generation lock is taken just long enough to
     check the generation and register this writer as committing; the commit
@@ -617,8 +617,8 @@ def _fenced_txn(repository: Repository, claim: _Claim | None, *, fence: "BuildFe
     before a close's generation bump is a pre-close write to its own vault
     (it may finish committing after close returns); a writer that checks
     after the bump rolls back (``_LeaseLost``), however long busy_timeout
-    kept it waiting. Nothing here ever makes close wait past its bound
-    (U2). ``lease=False``: the generation only (taking a new claim, renewing)."""
+    kept it waiting. Nothing here ever makes close wait past its bound.
+    ``lease=False``: the generation only (taking a new claim, renewing)."""
 
     fence = fence if fence is not None else (claim.fence if claim is not None else None)
     registered = False
@@ -642,7 +642,7 @@ def _fenced_txn(repository: Repository, claim: _Claim | None, *, fence: "BuildFe
 class _FencedRepository:
     """The repository a build's paid calls write through: receipts and
     checkpoints are written in a :func:`_fenced_txn`, so they commit only
-    while the build's lease and vault hold (fix rounds 2 and 3). A start
+    while the build's lease and vault hold. A start
     that is fenced out raises (the request is never sent); a fenced finish
     or checkpoint is dropped and logged with the call's id and usage. The
     spend ledger still settles the money (the envelope writes it, not here)."""
@@ -740,7 +740,7 @@ def _claim(repository: Repository, item_id: str, until: float | None,
 
 def _release(repository: Repository, claim: _Claim) -> None:
     try:
-        # Lease-checked like every late write (fix round 4, U3): a lost or
+        # Lease-checked like every late write: a lost or
         # expired lease is never mutated to released, and a closed vault's
         # claim lapses on its own.
         with _fenced_txn(repository, claim) as connection:
@@ -758,12 +758,12 @@ def _claimed(repository: Repository, item_id: str, until: float | None, *,
     """Hold the item's durable claim for the block, renewing its lease while
     the block runs; yields None (and holds nothing) when another process has
     it. The heartbeat sets ``claim.lost`` once the lease cannot be renewed
-    (taken over, expired or its vault switched away; fix round 2, M3)."""
+    (taken over, expired or its vault switched away)."""
 
-    # ``key``/``task``/``producer`` (H2b): another background job of the
+    # ``key``/``task``/``producer``: another background job of the
     # hints package (outcome placement) takes its own durable claim through
     # the same lease, heartbeat and fence; the defaults are the map's.
-    # ``lease_seconds`` (reader RW6b part 2, final verify F3): the lease taken
+    # ``lease_seconds``: the lease taken
     # and renewed by every beat; the heartbeat interval stays the map's.
     claim = _claim(repository, item_id, until, fence, key=key, task=task, producer=producer,
                    lease_seconds=lease_seconds)
@@ -801,7 +801,7 @@ def _two_rounds(caller: _Caller, *, purpose: str, first_prompt: str, reprompt: C
                 result_model: type[BaseModel], check: Callable[[Any], tuple[Validation, list[str]]],
                 ledger: Callable[..., None], metadata: Mapping[str, Any]) -> tuple[Validation | None, str, int, list[str]]:
     """Ask, validate, re-ask once with the reasons, validate; never a third
-    time. No ask once the build's lease or vault is lost (fix round 2, M3)."""
+    time. No ask once the build's lease or vault is lost."""
 
     prompt = first_prompt
     reasons: list[str] = []
@@ -995,7 +995,7 @@ def _route_kinds(value: ApproachMapV1) -> dict[str, int]:
 def build_map_inline(vault: LoadedVault, repository: Repository, practice_item_id: str, *,
                      client: Any | None = None, clock: Clock | None = None,
                      deadline: float | None = None, find: Callable[..., Any] | None = None) -> MapOutcome:
-    """H2's entry when a hint finds no map (§4.3.1, row 2): build it now, in
+    """The hint service's entry when a hint finds no map: build it now, in
     the same request, and store it. A build of the item already in flight (a
     serve's) is waited for until ``deadline`` (``time.monotonic()``), then
     read; nothing is built twice."""
@@ -1021,7 +1021,7 @@ DRAIN_SECONDS = 3.0
 class BuildFence:
     """One background build's ticket: the registry's vault generation when it
     was admitted. It is live while that generation is the registry's own and
-    the registry is open (fix round 2, M4)."""
+    the registry is open."""
 
     def __init__(self, registry: "BackgroundBuilds", generation: str) -> None:
         self._registry = registry
@@ -1032,7 +1032,7 @@ class BuildFence:
 
     def enter_commit(self) -> bool:
         """Under the registry's generation lock: still this generation? Then
-        count this writer as committing (fix round 4, U2)."""
+        count this writer as committing."""
 
         return self._registry._enter_commit(self.generation)
 
@@ -1041,15 +1041,15 @@ class BuildFence:
 
 
 class BackgroundBuilds:
-    """The lifecycle of build-on-serve workers, owned by the sidecar (fix
-    round 2, M4): a registry keyed to the loaded vault with a generation
+    """The lifecycle of build-on-serve workers, owned by the sidecar:
+    a registry keyed to the loaded vault with a generation
     token. :meth:`bind` keys it to a vault (a different vault closes the
     previous one first); :meth:`close` stops admitting builds, cancels the
     running ones and joins them for at most ``drain_seconds``. A cancelled
     build's late writes are fenced by its generation (and its lease): a write
     that registered as committing before the switch's generation bump is a
     pre-close write to its own vault, and no write that checks after the bump
-    lands. Close waits for registered commits only until its deadline (U2).
+    lands. Close waits for registered commits only until its deadline.
     An unbound
     registry (the module default: tests and callers without a sidecar)
     admits builds of any vault."""
@@ -1057,7 +1057,7 @@ class BackgroundBuilds:
     def __init__(self, *, drain_seconds: float = DRAIN_SECONDS) -> None:
         self.drain_seconds = drain_seconds
         self._lock = threading.Lock()
-        #: The small lock the generation lives under (fix round 4, U2):
+        #: The small lock the generation lives under:
         #: held only to check or bump it, never across a commit.
         self._generation_lock = threading.Lock()
         self._commits_done = threading.Condition(self._generation_lock)
@@ -1129,8 +1129,8 @@ class BackgroundBuilds:
 
     def launch(self, sqlite_path: Any, work: Callable[[BuildFence], Callable[[], None]], *,
                name: str) -> threading.Thread | None:
-        """Admit, register and start one build atomically with :meth:`close`
-        (fix round 3, R4): under the registry lock the build is refused once
+        """Admit, register and start one build atomically with :meth:`close`:
+        under the registry lock the build is refused once
         closed, and registered before it starts, so a close either refuses it
         or joins it. None when refused."""
 
@@ -1155,7 +1155,7 @@ class BackgroundBuilds:
         """Stop admitting, cancel, and join for at most ``timeout`` seconds
         (default ``drain_seconds``; never hangs). True when every build ended.
 
-        A generation is drained once (fix round 3, R4): closing an already
+        A generation is drained once: closing an already
         closed registry joins nothing more, so a vault switch (close, then
         bind) and shutdown (the handler, then the server's ``finally``) each
         spend one deadline."""
@@ -1172,7 +1172,7 @@ class BackgroundBuilds:
             with self._lock:
                 self._threads[:] = [thread for thread in self._threads if thread.is_alive()]
                 return not self._threads
-        # The bump is the linearisation point (fix round 4, U2): no writer can
+        # The bump is the linearisation point: no writer can
         # pass its check after it. Writers registered before it may still be
         # committing (a reader can hold a rollback-journal commit for up to
         # busy_timeout): they are waited for only until the deadline, never past it.
@@ -1210,7 +1210,7 @@ def schedule_build_on_serve(vault: LoadedVault, sqlite_path: Any, practice_item_
     raises. The thread runs in a fresh context (no envelope or observer of the
     serving request leaks into it), on its own connection; one build per item
     is in flight per process, so concurrent serves start one build. ``builds``
-    is the sidecar's registry (fix round 2, M4): a build is admitted only for
+    is the sidecar's registry: a build is admitted only for
     its loaded vault and only while it is open."""
 
     key: tuple[str, str] | None = None
@@ -1260,7 +1260,7 @@ def schedule_build_on_serve(vault: LoadedVault, sqlite_path: Any, practice_item_
         LOG.warning("approach map scheduling failed", exc_info=True)
         return None
     finally:
-        # Any failure before the thread started leaves no in-flight mark (fix round 2, L1).
+        # Any failure before the thread started leaves no in-flight mark.
         if key is not None:
             with _INFLIGHT_GUARD:
                 _INFLIGHT.discard(key)
@@ -1269,14 +1269,14 @@ def schedule_build_on_serve(vault: LoadedVault, sqlite_path: Any, practice_item_
 def schedule_merge_after_hint(vault: LoadedVault, sqlite_path: Any, practice_item_id: str, *,
                               client: Any | None = None, clock: Clock | None = None,
                               builds: BackgroundBuilds | None = None) -> threading.Thread | None:
-    """Start the lazy learner-route merge after a hint is shown (§4.3.1 row 3;
-    H2a review F9): background, never on the request path, so it may use the
+    """Start the lazy learner-route merge after a hint is shown:
+    background, never on the request path, so it may use the
     map route's Codex. Called after delivery; returns at once and never raises.
 
     Its switches are the background map work's: ``hints.maps.enabled`` (the
     kill switch) and ``hints.maps.build_on_serve`` (map work in the background
     of the practice screen), and ``LEARNLOOP_APPROACH_MAP_BUILDS=off`` without
-    an injected client. It runs :func:`merge_learner_routes` with H1's item
+    an injected client. It runs :func:`merge_learner_routes` with the map builder's item
     lock, durable claim, lease, spend envelope and fence, admitted only by the
     sidecar's registry for its loaded vault; one map job per item is in flight
     per process (a build or a merge). Nothing new to merge, or no map, asks
@@ -1352,8 +1352,8 @@ def wait_for_background_builds(timeout: float = 30.0) -> bool:
 # ---------------------------------------------------------------------------
 
 def _known_attempts(current: Mapping[str, Any]) -> set[str]:
-    """The attempts the map has mined: those a route records (Codex review
-    F4). A seeded attempt no route took is not mined, so a later merge places it."""
+    """The attempts the map has mined: those a route records. A seeded attempt
+    no route took is not mined, so a later merge places it."""
 
     known: set[str] = set()
     for route in (current.get("map") or {}).get("routes") or ():
@@ -1363,8 +1363,8 @@ def _known_attempts(current: Mapping[str, Any]) -> set[str]:
 
 def new_learner_attempts(vault: LoadedVault, repository: Repository, practice_item_id: str) -> list[SeedAttempt]:
     """The learner's correct answers in the item's family the current map has
-    not seen (§4.3.1 row 3: "the map predates the learner's latest correct
-    answers"), newest first, at most ``MAX_ATTEMPTS``."""
+    not seen (the map predates the learner's latest correct answers), newest
+    first, at most ``MAX_ATTEMPTS``."""
 
     current = current_map(vault, repository, practice_item_id)
     item = _active_item(vault, practice_item_id)
@@ -1382,7 +1382,7 @@ def new_learner_attempts(vault: LoadedVault, repository: Repository, practice_it
 def merge_learner_routes(vault: LoadedVault, repository: Repository, practice_item_id: str, *,
                          client: Any | None = None, clock: Clock | None = None,
                          deadline: float | None = None, fence: "BuildFence | None" = None) -> MapOutcome:
-    """Merge the learner's new correct routes into the item's map (lazy: H2
+    """Merge the learner's new correct routes into the item's map (lazy: the hint service
     calls it after a hint is shown on an item whose map predates them,
     :func:`schedule_merge_after_hint`). ``fence``: a background merge's
     ticket (its registry's vault generation), as a background build's."""
@@ -1515,7 +1515,7 @@ def _merge_claimed(vault: LoadedVault, repository: Repository, item: PracticeIte
 
 
 # ---------------------------------------------------------------------------
-# The owner's backfill
+# The CLI backfill
 # ---------------------------------------------------------------------------
 
 def select_items(vault: LoadedVault, *, item_id: str | None = None, family_id: str | None = None,

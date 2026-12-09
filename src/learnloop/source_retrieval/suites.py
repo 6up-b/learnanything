@@ -1,9 +1,9 @@
-"""T6's suites on the shared compare harness (Slice 2 §4): the consumer's seam.
+"""Source retrieval's suites on the shared compare harness: the consumer's seam.
 
 ``learnloop embeddings compare`` is the composition root: it calls
 ``register_suites(SUITES, role_tasks=ROLE_TASKS)`` before ``run_compare``, which
 adds the ``source_retrieval`` report and benchmark ``b4``, and maps their LLM
-roles to T6's routes. Idempotent; Phase 5a's suites and roles are untouched.
+roles to source retrieval's routes. Idempotent; the harness's other suites and roles are untouched.
 """
 from __future__ import annotations
 

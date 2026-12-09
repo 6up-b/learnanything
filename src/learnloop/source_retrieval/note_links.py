@@ -1,7 +1,6 @@
-"""Deliverable curriculum C2: notes in the learner's voice, linked
-(spec_deliverable_curriculum_v1 §10, §12 C2; C2b: the vault's own notes).
+"""The deliverable curriculum's note links: notes in the learner's voice, linked to the topics.
 
-"Your notes" are the vault's own (C2b, :mod:`learnloop.source_retrieval.vault_notes`): the
+"Your notes" are the vault's own (:mod:`learnloop.source_retrieval.vault_notes`): the
 learner's Reader notes and highlights with their own words, and their capture-inbox items.
 Nothing outside the vault is read; a note beside protected material is no note here.
 
@@ -13,26 +12,26 @@ the tutor's hosted query path), then by exact words, each note once, at most
 ``notes.max_candidates`` (a prompt bound).
 
 **One listwise judgment per topic** (route ``note_link_judge``, background): the topic's
-title and statement, its primary passage's lead (read through C0a's protection,
+title and statement, its primary passage's lead (read through the coverage's protection,
 :func:`SC.peek`), and the candidate notes' text. Per note: ``discusses`` (the passage or the
 topic, and one line on how: restates, questions, disagrees, applies, worked it) or
-``unrelated``. Ordinary quiet-route rules (T1): the route as configured (the active
+``unrelated``. Ordinary quiet-route rules: the route as configured (the active
 provider, the ChatGPT plan by default), run quietly (no OpenRouter offer, no grant), a
 metered route only when priced and inside the curriculum's daily cap
 (``DL.daily_envelope``); unavailable, the run waits. Cached by its state (the topic, the
 passage's lead, each candidate's content hash and text): the same state is never judged
 twice, and a note whose text changed is a new state, so its snapshot is refreshed and the
 link judged again. Each deliverable's topic shows the proposals of its *current* candidate
-state (Codex review F7): a shown-state marker (``judgment_ledger`` task
+state: a shown-state marker (``judgment_ledger`` task
 ``note_link_shown``, judge ``exact_key``) is appended whenever that state changes,
 including a state judged before (reused, never paid again) and no candidates at all
 (nothing shows).
 
 The answer must give exactly one verdict per candidate, and ``how`` and ``about`` for each
-``discusses`` (Codex review F12); anything else is retried and never recorded. Note text is
-learner text (owner, 2026-11-01): the receipts keep the prompt like any other learner
+``discusses``; anything else is retried and never recorded. Note text is
+learner text: the receipts keep the prompt like any other learner
 text's. ``notes.enabled`` is read again from the vault as it is now before each request and
-before each record (Codex review F2).
+before each record.
 
 **Stored as proposals** (``learner_note_links``: ``authorship = 'ai'``, ``status =
 'proposed'``) with a snapshot of the linked note only (``learner_notes``, bounded, origin
@@ -40,17 +39,17 @@ before each record (Codex review F2).
 "linked by LearnLoop's model". Keeping it needs no tap; one tap hides it (``rejected``, a
 ``learner_card`` verdict), and the learner's newest row per (note, topic or passage) stands
 across re-judgments, so a hidden link stays hidden. On a model's proposal the learner's word
-is a decision only (Codex review F6): a hide hides the note for that topic, and *undo*
+is a decision only: a hide hides the note for that topic, and *undo*
 (``keep``) shows the topic's current proposal again, never the proposal the hide was made
 on. The learner can link a note by hand from the Reader (``authorship = 'learner'``,
 ``accepted``); such a link shows its note's current snapshot (its text when last read: a
-current-snapshot marker, Codex re-review F13, so a note changed back shows its earlier text
+current-snapshot marker, so a note changed back shows its earlier text
 again), and the background run refreshes it from the vault without writing a link row, and
-only while the learner's link still stands (Codex review F9).
+only while the learner's link still stands.
 
 **A note is never a source, a generation input or evidence**: nothing here writes a source
 artifact, an item, an attempt, a claim, a self-report or a reading opportunity, and no
-generation, grading, diagnosis, scheduling, projection, serving or AD path reads these
+generation, grading, diagnosis, scheduling, projection, serving or adaptive difficulty path reads these
 tables (``tests/test_notes_never_read.py``). Notes are never written to.
 
 Kill switch ``notes.enabled`` (off: no search, no model call, nothing written).
@@ -86,24 +85,24 @@ from learnloop.source_retrieval import section_coverage as SC
 from learnloop.source_retrieval import vault_notes as VN
 
 ROUTE = "note_link_judge"
-#: C2b: v2 reads the vault's own notes (Reader notes and captures).
+#: v2 reads the vault's own notes (Reader notes and captures).
 PROMPT_VERSION = "note_link_judge.v2"
 HIDE_VERSION = "note_link_hide.v1"
 LEDGER_TASK = "note_link"
 LEDGER_LEFT = "learning_object"
 LEDGER_RIGHT = "learner_note"
-#: The shown-state marker (Codex review F7): which candidate state a deliverable's topic shows.
+#: The shown-state marker: which candidate state a deliverable's topic shows.
 SHOWN_TASK = "note_link_shown"
 SHOWN_VERSION = "note_link_shown.v1"
 SHOWN_LEFT = "deliverable_topic"
-#: The current-snapshot marker (Codex re-review F13): which snapshot of a note it shows now
+#: The current-snapshot marker: which snapshot of a note it shows now
 #: (its text when last read), so a note changed back to an earlier text shows that text.
 CURRENT_TASK = "note_snapshot_current"
 CURRENT_VERSION = "note_snapshot_current.v1"
 CURRENT_LEFT = "learner_note"
 CURRENT_RIGHT = "learner_note_snapshot"
 #: ``keep`` (a guardrail, not a model parameter: a bound on how often a run that waits for
-#: its model searches the notes again; Codex re-review F14): a run that waited is started
+#: its model searches the notes again): a run that waited is started
 #: again by a read of the path only once this long has passed since it stopped (the
 #: learner asking again, ``retry``, starts it at once). The Reader's waiting poll
 #: (``NOTES_POLL_MS.waiting``) is the same minute.
@@ -119,15 +118,15 @@ HOW_WORDS: dict[str, str] = {
     "restates": "puts it in your words", "questions": "asks about it", "disagrees": "pushes back on it",
     "applies": "uses it", "worked_it": "works it through",
 }
-#: C2's Pocket Notes snapshots (tend era, kept readable as history) still say so.
+#: Snapshots of Pocket Notes pages (from before notes were the vault's own, kept readable) still say so.
 POCKET_NOTES_LABEL = "handwritten · transcribed by Pocket Notes"
-#: Settings' hidden notes name a vault note's kind (C2b's notes carry no Pocket Notes label, so the
-#: row's origin part was blank: followups batch 5, B).
+#: Settings' hidden notes name a vault note's kind (a vault note carries no Pocket Notes label, so
+#: without these the row's origin part would be blank).
 VAULT_ORIGIN_LABELS: dict[str, str] = {VN.KIND_ANNOTATION: "your note in the Reader",
                                        VN.KIND_CAPTURE: "your capture"}
 BY_MODEL_LABEL = "linked by LearnLoop's model"
 BY_YOU_LABEL = "linked by you"
-#: The prefix of a Compare take written from a note (*use as my take*: RW4d's own
+#: The prefix of a Compare take written from a note (*use as my take*: the kept comparison's own
 #: ``learner_connects`` write, quoting the note); the report counts takes by it.
 TAKE_PREFIX = "From your note"
 
@@ -173,7 +172,7 @@ class NotesSettings:
 
 
 def notes_settings(vault: Any) -> NotesSettings | None:
-    """The notes' settings, or None while the notes are off (C2b: notes are in every vault)."""
+    """The notes' settings, or None while the notes are off (notes are in every vault)."""
 
     if not enabled(vault):
         return None
@@ -185,13 +184,13 @@ def available(vault: Any) -> bool:
 
 
 class NotesGuard:
-    """Codex review F2: the notes' authorization, read afresh from the vault as it is now
+    """The notes' authorization, read afresh from the vault as it is now
     (the sidecar's loaded vault, else the files), at every model request's admission
-    (a request gate, composed with C0a's :class:`SC.CoverageGuard` when given) and before
+    (a request gate, composed with the coverage's :class:`SC.CoverageGuard` when given) and before
     every record. It admits only while ``notes.enabled`` is on in the vault the run started
     in. The first refusal refuses every later request and record of the run.
 
-    Generation-bound (Codex re-review F2), as the coverage guard: the provider's published
+    Generation-bound, as the coverage guard: the provider's published
     snapshot is read once and admitted only if it is still the published one when the
     verdict is reached (a reload meanwhile is read again, up to ``SC.RELOAD_RETRIES``
     times, then refused). Composed with a judgment's protection check
@@ -213,15 +212,15 @@ class NotesGuard:
     def with_coverage(self, library: SC.Library, keys: Iterable[tuple[str, str]], *,
                       notes: Sequence[str] = ()) -> "NotesGuard":
         """The same authorization composed with one judgment's protection check over
-        ``keys``: both judged on one published snapshot (Codex re-review F2). ``notes``: the
+        ``keys``: both judged on one published snapshot. ``notes``: the
         candidate notes the request carries; one written beside material protected on that
-        snapshot refuses the request (Codex review C2b F2)."""
+        snapshot refuses the request."""
 
         guard = NotesGuard.__new__(NotesGuard)
         guard.__dict__.update(self.__dict__)
         guard._notes = tuple(notes)
         guard._repository = library.repository
-        # The composed guard's own refusal (Codex re-review C2b F1: it carries the candidates).
+        # The composed guard's own refusal (it carries the candidates).
         guard._coverage = SC.CoverageGuard(library, keys, live_vault=self._live, also=guard._refusal_in,
                                            also_refusal=NotesSwitchedOff)
         guard._outer = None  # the coverage guard composes with the outer gate itself
@@ -243,7 +242,7 @@ class NotesGuard:
         notes = self._notes
         if notes and self._repository is not None:
             try:
-                # Every anchor the note ever had (final verify F1, landing ruling R2): a candidate
+                # Every anchor the note ever had: a candidate
                 # prepared beside an older anchor carries that anchor's heading.
                 protected = VN.snapshot_protected_keys(vault, self._repository, notes)
             except Exception:  # noqa: BLE001 - undecidable protection authorizes nothing
@@ -408,7 +407,7 @@ def candidates(vault: Any, repository: Repository, target: Target, *, limit: int
                settings: NotesSettings | None = None) -> list[VN.VaultNote]:
     """The vault notes search for the topic's and its sections' titles: by meaning first
     while the vault's embeddings are on (each query in order, the topic's first), then by
-    exact words, each note once, at most ``limit`` (C2b)."""
+    exact words, each note once, at most ``limit``."""
 
     corpus = list(corpus) if corpus is not None else VN.notes(vault, repository)
     if not corpus or limit <= 0:
@@ -517,7 +516,7 @@ class JudgeResult:
 
 
 def verdict_problem(output: NoteLinkOutputV1, expected: Sequence[str]) -> str | None:
-    """Why an answer is unusable (Codex review F12), or None: exactly one verdict per
+    """Why an answer is unusable, or None: exactly one verdict per
     candidate (none missing, none twice, no unknown id), and ``about`` and ``how`` for
     each ``discusses``. A missing verdict is never read as ``unrelated``."""
 
@@ -544,7 +543,7 @@ def _validator(expected: Sequence[str]) -> Callable[[NoteLinkOutputV1], NoteLink
 
 
 def _mark_shown(connection: Any, target: Target, state: str, now: str) -> None:
-    """Inside the caller's transaction: the topic shows ``state`` now (Codex review F7).
+    """Inside the caller's transaction: the topic shows ``state`` now.
     Appended only when it changes, so a day's unchanged rerun writes nothing."""
 
     lo = target.learning_object_id
@@ -587,8 +586,8 @@ def _judge_target(vault: Any, repository: Repository, target: Target, *, setting
                   corpus: Sequence[VN.VaultNote] | None, embedder: Any | None) -> JudgeResult:
     lo = target.learning_object_id
     if corpus is None:
-        # The notes found with the vault as its files say now (Codex re-review C2b R3 F1: an
-        # earlier topic's judgment may have outlasted a protection or switch change).
+        # The notes found with the vault as its files say now (an earlier topic's
+        # judgment may have outlasted a protection or switch change).
         from learnloop.vault.loader import load_vault
 
         try:
@@ -598,8 +597,8 @@ def _judge_target(vault: Any, repository: Repository, target: Target, *, setting
         if found_in is None or not enabled(found_in):
             _record_shown(repository, target, NO_CANDIDATES_STATE, notes_guard, clock)
             return JudgeResult("no_candidates", lo)
-        # The topic's queries from its path as it is now (Codex re-review C2b R4 F1: a section
-        # protected meanwhile drops out of the path, so its title is never searched with).
+        # The topic's queries from its path as it is now (a section protected
+        # meanwhile drops out of the path, so its title is never searched with).
         current = next((entry for entry in path_targets(found_in, repository, target.goal_id)
                         if entry.learning_object_id == lo), None)
         if current is None:
@@ -611,7 +610,7 @@ def _judge_target(vault: Any, repository: Repository, target: Target, *, setting
     notes = candidates(found_in, repository, searched, limit=int(vault.config.notes.max_candidates), corpus=corpus,
                        embedder=embedder, settings=None if corpus is None else settings)
     if not notes:
-        # Nothing found: the topic's older proposals give way (Codex review F7).
+        # Nothing found: the topic's older proposals give way.
         _record_shown(repository, target, NO_CANDIDATES_STATE, notes_guard, clock)
         return JudgeResult("no_candidates", lo)
     library = SC.Library(vault, repository)
@@ -629,7 +628,7 @@ def _judge_target(vault: Any, repository: Repository, target: Target, *, setting
     if client is None and models_off():
         return JudgeResult("unavailable", lo, state_key=key, reason="models_off",
                            message=f"{MODELS_ENV}=off: no note link model is reached.")
-    # Ordinary quiet-route rules (C2b): the route as configured, metered only when priced and
+    # Ordinary quiet-route rules: the route as configured, metered only when priced and
     # inside the curriculum's daily cap.
     route = DL.ChatRoute(vault, repository, ROUTE, client=client,
                          envelope=DL.daily_envelope(vault, repository, clock=clock), label="linking your notes")
@@ -694,8 +693,8 @@ def _judge_target(vault: Any, repository: Repository, target: Target, *, setting
 
 def _store_snapshot(connection: Any, note: VN.VaultNote, now: str) -> str:
     """The note's snapshot (stored once per content hash; only ever for a linked note):
-    origin ``vault`` and its vault reference (C2b, migration 233). Storing it never changes
-    which snapshot the note shows (Codex round 3, F13): a model's proposal keeps the
+    origin ``vault`` and its vault reference (migration 233). Storing it never changes
+    which snapshot the note shows: a model's proposal keeps the
     snapshot it judged through its link row's ``note_id``."""
 
     return store.insert_note(connection, {
@@ -707,9 +706,9 @@ def _store_snapshot(connection: Any, note: VN.VaultNote, now: str) -> str:
 
 
 def _read_token(repository: Repository) -> str:
-    """A read's monotonic token (C2 ruling R6), taken when the read starts, before the note
+    """A read's monotonic token, taken when the read starts, before the note
     is read from the vault: a ULID that sorts after every ULID this process minted before it and after the
-    newest token any read has published (read from the database now: Codex review F2, a
+    newest token any read has published (read from the database now: a
     token persisted while the clock ran ahead, before a restart, would otherwise fence off
     every later read until wall time caught up). The read publishes by token order
     (:func:`_show_read`), so of two reads of the same note the one that started later
@@ -722,9 +721,9 @@ def _read_token(repository: Repository) -> str:
 
 def _show_read(connection: Any, note: VN.VaultNote, token: str, now: str) -> str | None:
     """Inside the caller's write transaction: a read of the note made to show it (a link by
-    hand, a refresh) makes its text the snapshot the note shows (Codex re-review F13), a
+    hand, a refresh) makes its text the snapshot the note shows, a
     text the note had before included (that snapshot again) — but only if it started
-    after every read published so far (C2 ruling R6: its ``token``, taken at read start,
+    after every read published so far (its ``token``, taken at read start,
     is newer than the note's fence). An unchanged read publishes too: it appends a marker
     naming the snapshot already shown, which advances the fence, so an older read still in
     flight can never publish its older text over it. Returns the snapshot shown now by
@@ -759,7 +758,7 @@ def link_goal(vault: Any, repository: Repository, goal_id: str, *, client: Any |
     """Link the deliverable's topics to the learner's notes (the background job's body),
     then refresh the snapshots of the notes the learner linked by hand. Stops at the
     first topic its model cannot judge (it waits; nothing asks), and as soon as the notes'
-    authorization changes (Codex review F2)."""
+    authorization changes."""
 
     settings = notes_settings(vault)
     if settings is None:
@@ -771,8 +770,8 @@ def link_goal(vault: Any, repository: Repository, goal_id: str, *, client: Any |
             if still_wanted is not None and not still_wanted():
                 return LinkRun("switched_off", tuple(results))
             guard.check_notes("linking your notes")
-            # The notes as they are now, per topic (Codex review C2b F2: never a corpus read
-            # before an earlier topic's judgment, when protection may since have changed).
+            # The notes as they are now, per topic (never a corpus read before an earlier
+            # topic's judgment, when protection may since have changed).
             result = judge_target(vault, repository, target, settings=settings, client=client, clock=clock,
                                   live_vault=live_vault, guard=guard, embedder=embedder)
             results.append(result)
@@ -799,10 +798,10 @@ def refresh_learner_links(vault: Any, repository: Repository, *, clock: Clock | 
                           guard: NotesGuard | None = None) -> int:
     """Read again, from the vault, each note the learner linked by hand (and still keeps):
     a changed text is a new snapshot, or the earlier snapshot of the same text made current
-    again (Codex re-review F13), which the link shows (its note's current snapshot). A note
+    again, which the link shows (its note's current snapshot). A note
     gone from the vault (deleted, dismissed) keeps its last snapshot. No link row is written
     (refreshing is never a new acceptance), and a note the learner hid meanwhile is not
-    refreshed: the learner's word is read again inside the write (Codex review F9). Returns
+    refreshed: the learner's word is read again inside the write. Returns
     how many were refreshed."""
 
     guard = guard or NotesGuard(vault)
@@ -811,7 +810,7 @@ def refresh_learner_links(vault: Any, repository: Repository, *, clock: Clock | 
     kept = [row for row in word.values() if row["status"] == "accepted" and not row.get("learning_object_id")]
     if not kept:
         return 0
-    # Taken when this read starts, before the notes are read from the vault (C2 ruling R6):
+    # Taken when this read starts, before the notes are read from the vault:
     # the read publishes only if no read that started after it has published meanwhile.
     token = _read_token(repository)
     with repository.connection() as connection:
@@ -829,8 +828,8 @@ def refresh_learner_links(vault: Any, repository: Repository, *, clock: Clock | 
                 continue  # hidden (or changed) meanwhile: the learner's newest word stands
             guard.check_notes("refreshing a note you linked")
             # A new text is a new snapshot; a text the note had before is that snapshot,
-            # current again (Codex re-review F13). Neither is a new acceptance. An
-            # unchanged text advances the fence only (R6). A read that started before
+            # current again. Neither is a new acceptance. An
+            # unchanged text advances the fence only. A read that started before
             # one already published writes nothing.
             shown = store.current_notes(connection, CURRENT_TASK, [note_key]).get(note_key)
             published = _show_read(connection, read, token, now)
@@ -845,7 +844,7 @@ def refresh_learner_links(vault: Any, repository: Repository, *, clock: Clock | 
 
 def _shown_ai_rows(connection: Any, rows: Sequence[Mapping[str, Any]], *,
                    goal_id: str | None = None) -> list[Mapping[str, Any]]:
-    """The model's rows of the candidate state each topic shows now (Codex review F7): for
+    """The model's rows of the candidate state each topic shows now: for
     one deliverable (``goal_id``), its own topic's state; otherwise (a reading's marks,
     Compare's band) the state any deliverable's topic shows."""
 
@@ -863,11 +862,11 @@ def effective(repository: Repository, rows: Sequence[Mapping[str, Any]], *, vaul
     """The links shown among ``rows``: the current state's proposals per topic and the
     learner's own links, minus everything the learner hid. The learner's newest row per
     note and topic (or passage, for a link made by hand) stands across re-judgments, so a
-    hidden link stays hidden. On a proposal that word is a decision only (Codex review
-    F6): a kept one shows the topic's *current* proposal (its snapshot, how and anchor),
+    hidden link stays hidden. On a proposal that word is a decision only: a kept one
+    shows the topic's *current* proposal (its snapshot, how and anchor),
     never the proposal the learner's row was copied from. A link made by hand shows its
-    note's current snapshot (Codex re-review F13). A snapshot of a Reader note any of whose
-    anchors sits beside protected material now is withheld (C2b review 5 F1, re-review F1)."""
+    note's current snapshot. A snapshot of a Reader note any of whose
+    anchors sits beside protected material now is withheld."""
 
     pairs = effective_rows(repository, rows, vault=vault, goal_id=goal_id)
     return [link_view(row, note) for row, note in named_for_display(repository, pairs)]
@@ -875,10 +874,10 @@ def effective(repository: Repository, rows: Sequence[Mapping[str, Any]], *, vaul
 
 def named_for_display(repository: Repository, pairs: Sequence[tuple[Mapping[str, Any], Mapping[str, Any]]],
                       ) -> list[tuple[Mapping[str, Any], Mapping[str, Any]]]:
-    """``pairs`` with each note named for the learner (follow-ups batch 7 (B)). A snapshot stored
-    before batch 7 of a source with no display title has its ``file://`` URI as its title: it shows
+    """``pairs`` with each note named for the learner. An older snapshot of a source with no
+    display title may have its ``file://`` URI as its title: it shows
     the display title its source has now, else its file name in words. The stored row is never
-    rewritten, and only what is shown changes (C5's gap reading takes :func:`effective_rows` as it is)."""
+    rewritten, and only what is shown changes (the gap reading takes :func:`effective_rows` as it is)."""
 
     uris = {str(note["note_key"]) for _row, note in pairs if title_from_local_uri(note.get("title"))}
     if not uris:
@@ -892,10 +891,10 @@ def withhold_protected(vault: Any, repository: Repository,
                        pairs: Sequence[tuple[Mapping[str, Any], Mapping[str, Any]]],
                        ) -> list[tuple[Mapping[str, Any], Mapping[str, Any]]]:
     """``pairs`` minus every snapshot of a Reader note any of whose anchors (or their
-    sections' headers) sits beside protected material now (C0a's predicate read now;
-    unreadable: every Reader note is withheld, fail closed). Codex review C2b round 5 F1: a
+    sections' headers) sits beside protected material now (the coverage's predicate read now;
+    unreadable: every Reader note is withheld, fail closed). A
     note linked before its anchor became protected keeps its ledger rows, but its text and
-    its source-derived heading are never delivered again. Codex re-review F1: a snapshot
+    its source-derived heading are never delivered again. A snapshot
     may come from an anchor older than the note's newest (re-anchored since), so every
     anchor the note ever had is checked (:func:`VN.snapshot_protected_keys`). Captures and
     tend-era snapshots carry no anchor and stay."""
@@ -909,10 +908,10 @@ def effective_rows(repository: Repository, rows: Sequence[Mapping[str, Any]], *,
                    goal_id: str | None = None,
                    withhold: bool = True) -> list[tuple[Mapping[str, Any], Mapping[str, Any]]]:
     """:func:`effective`'s links as (link row, the snapshot it shows), oldest first: the
-    one rule for which links stand (curriculum C5's gap reading reads the same pairs).
+    one rule for which links stand (the note gap reading, :mod:`note_gaps`, reads the same pairs).
     ``withhold`` (the default): a snapshot beside protected material now is left out
     (:func:`withhold_protected`); only a caller that refuses such a note itself, by name,
-    passes False (C5's gap reading: ``note_gaps.NoteWithheld``)."""
+    passes False (the gap reading: ``note_gaps.NoteWithheld``)."""
 
     if not rows:
         return []
@@ -956,7 +955,7 @@ def date_label(captured_on: str | None) -> str | None:
 def link_view(row: Mapping[str, Any], note: Mapping[str, Any]) -> dict[str, Any]:
     when = date_label(note.get("captured_on"))
     # Only a model's proposal is the model's link (the learner's word on one is a decision,
-    # never shown in its place: Codex review F6).
+    # never shown in its place).
     by_model = row["authorship"] == "ai"
     return {
         "link_id": row["id"], "note_key": row["note_key"], "target_kind": row["target_kind"],
@@ -1047,7 +1046,7 @@ def for_passages(vault: Any, repository: Repository, passages: Sequence[Mapping[
 
 
 def take_text(view: Mapping[str, Any], *, limit: int) -> str:
-    """*use as my take*: the take RW4d keeps, quoting the note in the learner's words."""
+    """*use as my take*: the take a kept comparison keeps, quoting the note in the learner's words."""
 
     note = view["note"]
     where = " › ".join(part for part in (note.get("title"), note.get("heading")) if part)
@@ -1120,7 +1119,7 @@ def _where(vault: Any, library: SC.Library | None, row: Mapping[str, Any]) -> st
 
 
 def hidden_origin_label(key: str, note: Mapping[str, Any]) -> str | None:
-    """Where a hidden note came from, in words: a Pocket Notes page (C2's history), or a vault note's
+    """Where a hidden note came from, in words: a Pocket Notes page (older snapshots), or a vault note's
     kind (a Reader note, a capture); None for a tend-era note (its title and heading name it)."""
 
     if note.get("origin") == "pocket_notes":
@@ -1132,15 +1131,15 @@ def hidden_origin_label(key: str, note: Mapping[str, Any]) -> str | None:
 
 
 def hidden(vault: Any, repository: Repository) -> list[dict[str, Any]]:
-    """The links the learner hid and still keeps hidden, newest first (C2 ruling R5,
-    followups-nov1c C: Settings lists them, to bring one back after the reading changed):
+    """The links the learner hid and still keeps hidden, newest first (Settings lists them,
+    to bring one back after the reading changed):
     the learner's newest row per (note, topic) or (note, passage) is a hide. Each names its
     note (title, heading, date, origin; never its text or where it lives), where it was
     linked and who linked it. *show again* is :func:`decide`'s ``keep`` on its ``link_id``
     (the learner's own word again, a ``learner_card`` verdict): a link made by hand shows
     again at once; a model's link shows again where the topic's current proposals still
-    name the note (F6: a keep is a decision only). No model call; a note beside protected
-    material now is not listed (C2b)."""
+    name the note (a keep is a decision only). No model call; a note beside protected
+    material now is not listed."""
 
     with repository.connection() as connection:
         if not store.tables_present(connection):
@@ -1161,7 +1160,7 @@ def hidden(vault: Any, repository: Repository) -> list[dict[str, Any]]:
         if note is not None:
             pairs.append((row, note))
     out: list[dict[str, Any]] = []
-    # A note beside protected material now is never listed (C2b: every delivery boundary
+    # A note beside protected material now is never listed (every delivery boundary
     # withholds it, its title and its source-derived heading; the hide row stays).
     for row, note in named_for_display(repository, withhold_protected(vault, repository, pairs)):
         by_model = bool(row.get("learning_object_id"))
@@ -1177,7 +1176,7 @@ def hidden(vault: Any, repository: Repository) -> list[dict[str, Any]]:
 
 def search(vault: Any, repository: Repository, *, query: str | None = None, extraction_id: str | None = None,
            span_id: str | None = None, mode: str = "words", embedder: Any | None = None) -> dict[str, Any]:
-    """The Reader's *link one of your notes* (C2b: the vault's own notes): with no words, the
+    """The Reader's *link one of your notes* (the vault's own notes): with no words, the
     notes for the passage's section title; with the learner's words, those words. ``mode``
     ``words`` (exact words, always) or ``meaning`` (only while the vault's embeddings are on;
     otherwise refused, and the contract hides the toggle)."""
@@ -1231,7 +1230,7 @@ def link_by_hand(vault: Any, repository: Repository, *, hit: Mapping[str, Any], 
     key = str(hit.get("note_key") or "")
     if VN.split_key(key) is None:
         raise NotesError("validation_error", "That note reference is incomplete.")
-    token = _read_token(repository)  # when the read starts, before the vault is read (C2 ruling R6)
+    token = _read_token(repository)  # when the read starts, before the vault is read
     read = VN.read(vault, repository, key)
     if read is None:
         raise NotesError("unreadable", "That note isn't in your notes any more (it was deleted or changed): "
@@ -1245,7 +1244,7 @@ def link_by_hand(vault: Any, repository: Repository, *, hit: Mapping[str, Any], 
     with repository.atomic():
         connection = repository.connection()
         # The snapshot the learner linked; it shows unless a read of the note that started
-        # later was published meanwhile, which then shows instead (C2 ruling R6).
+        # later was published meanwhile, which then shows instead.
         note_id = _show_read(connection, read, token, now) or _store_snapshot(connection, read, now)
         ledger_id = append_judgment(
             connection, task=LEDGER_TASK, left_kind="reader_passage",

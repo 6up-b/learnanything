@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.hints.writer` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: Adaptive hints H2a: the writer, one structured call per hint (spec §4.4, §4.6, §7.2, D9).
+`learnloop.hints.writer` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: Adaptive hints: the writer, one structured call per hint.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/hints/writer.py](../../../../../../src/learnloop/hints/writer.py) |
-| Source lines | 407 |
+| Source lines | 406 |
 | Owning package | [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -61,17 +61,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class WorkedPiece(WireModel)` ([source](../../../../../../src/learnloop/hints/writer.py), line 108)
 - `class HintWriterOutputV1(WireModel)` ([source](../../../../../../src/learnloop/hints/writer.py), line 114)
 - `build_prompt(vault: Any, item: Any, state: Any, target: Target, *, request_text: str | None=None, selection: str | None=None, feedback: Mapping[str, Any] | None=None, request_id: str | None=None, workbench: Mapping[str, Any] | None=None, confidence: Mapping[str, Any] | None=None) -> str` ([source](../../../../../../src/learnloop/hints/writer.py), line 203)
-- `class WriterUnavailable(Exception)` ([source](../../../../../../src/learnloop/hints/writer.py), line 285) — The writer cannot run (``reason``: ``codex_refused`` | ``unrouted`` | ``unpriced`` | ``capped`` | ``unavailable`` | ``models_off``).
-  - `__init__(self, reason: str, message: str) -> None` (line 289; internal)
-- `class WriterRoute` ([source](../../../../../../src/learnloop/hints/writer.py), line 295) — The hint writer's pinned route for one request: its client, budget and the shared daily envelope.
-  - `__init__(self, vault: Any, repository: Any, *, client: Any | None=None, envelope: Any=None, deadline: float | None=None) -> None` (line 299; internal)
-  - `subscription(self) -> bool` (line 311; public)
-  - `problem(self) -> WriterUnavailable | None` (line 314; public) — Why no hint can be written now (checked before the chooser is asked, so a refused writer spends nothing), or None.
-  - `open(self) -> None` (line 335; public)
-  - `ask(self, prompt: str, *, owner_id: str, metadata: Mapping[str, Any], result_model: type[HintWriterOutputV1]=HintWriterOutputV1) -> HintWriterOutputV1` (line 351; public)
-  - `model(self) -> str | None` (line 364; public)
-  - `usage(self) -> dict[str, Any]` (line 369; public)
-- `empty_output(**overrides: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/writer.py), line 373) — A writer answer with every field empty (tests and fakes start here).
+- `class WriterUnavailable(Exception)` ([source](../../../../../../src/learnloop/hints/writer.py), line 284) — The writer cannot run (``reason``: ``codex_refused`` | ``unrouted`` | ``unpriced`` | ``capped`` | ``unavailable`` | ``models_off``).
+  - `__init__(self, reason: str, message: str) -> None` (line 288; internal)
+- `class WriterRoute` ([source](../../../../../../src/learnloop/hints/writer.py), line 294) — The hint writer's pinned route for one request: its client, budget and the shared daily envelope.
+  - `__init__(self, vault: Any, repository: Any, *, client: Any | None=None, envelope: Any=None, deadline: float | None=None) -> None` (line 298; internal)
+  - `subscription(self) -> bool` (line 310; public)
+  - `problem(self) -> WriterUnavailable | None` (line 313; public) — Why no hint can be written now (checked before the chooser is asked, so a refused writer spends nothing), or None.
+  - `open(self) -> None` (line 334; public)
+  - `ask(self, prompt: str, *, owner_id: str, metadata: Mapping[str, Any], result_model: type[HintWriterOutputV1]=HintWriterOutputV1) -> HintWriterOutputV1` (line 350; public)
+  - `model(self) -> str | None` (line 363; public)
+  - `usage(self) -> dict[str, Any]` (line 368; public)
+- `empty_output(**overrides: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/writer.py), line 372) — A writer answer with every field empty (tests and fakes start here).
 
 ### Module constants
 

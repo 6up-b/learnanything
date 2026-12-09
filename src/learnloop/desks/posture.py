@@ -1,4 +1,4 @@
-"""Desk & Goal posture management and One-Key 'Assemble for This Intention' (spec §2.5 RP5).
+"""Desk & Goal posture management and One-Key 'Assemble for This Intention'.
 
 Strictly workflow state (never evidence): stays inside ``learnloop.desks`` import fences
 (never imports scheduling, substrate, learner, attempts, goals, diagnosis, placement,
@@ -364,7 +364,7 @@ def assemble_for_intent(
     include_reading_path: bool = False,
     now: str | None = None,
 ) -> dict[str, Any]:
-    """Auto-materialize or focus a ready Desk strip for an intention (spec §2.5 RP5).
+    """Auto-materialize or focus a ready Desk strip for an intention.
 
     - ``syllabus`` posture: ``[Primary Source | Running Pad]`` (+ optional ``reading_path`` slot).
     - ``quest`` posture: ``[Work Artifact (pad_stack) | Blocking Source]`` (+ optional ``reading_path`` slot).

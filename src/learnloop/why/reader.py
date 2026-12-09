@@ -389,7 +389,7 @@ def item_exclusions(loaded: Any, repository: Any, practice_item_id: str,
 
 
 def attempt_evidence(connection: Any, attempt_id: str) -> list[dict[str, Any]]:
-    """The facets the grader saw an attempt exercise (A6), as ids and codes; the grader's words stay in the table."""
+    """The facets the grader saw an attempt exercise, as ids and codes; the grader's words stay in the table."""
 
     if not attempt_id:
         return []
@@ -399,7 +399,7 @@ def attempt_evidence(connection: Any, attempt_id: str) -> list[dict[str, Any]]:
 
 
 def evidence_report(repository: Any) -> dict[str, Any]:
-    """``learnloop trace-evidence``: A6's concentration and A1 guard 1's unexercised supporting mass."""
+    """``learnloop trace-evidence``: the exercised facets' concentration and the unexercised supporting mass."""
 
     from learnloop.attempts.trace_evidence import trace_evidence_report
 
@@ -417,7 +417,7 @@ def objective_trace(connection: Any, decision: str) -> tuple[dict[str, Any] | No
     if not store.table_present(connection, store.TRACES):
         raise ValueError("this database predates the router objective's trace (migration 246)")
     row = store.trace(connection, decision)
-    # Teacher TE3b: a drawn lesson offer's binding (decision -> response -> lesson -> receipt -> delayed checks), a
+    # A drawn lesson offer's binding (decision -> response -> lesson -> receipt -> delayed checks), a
     # read over existing ids; None for every other decision.
     return row, (binding(connection, str(row["decision_id"])) if row is not None else None)
 
