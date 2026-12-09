@@ -7,7 +7,7 @@ stale as soon as the code moves. This sweep rewrites such comments to say why in
 the code or its docstring already says it. Provenance stays where it belongs: in commit messages and in the review
 records under `docs/reviews/`, this file included.
 
-The sweep runs in waves (A to E so far). Each wave is comment-only and is proved so, package by package, one commit per package and a
+The sweep runs in waves (A to F so far). Each wave is comment-only and is proved so, package by package, one commit per package and a
 separate commit for the regenerated vault notes (line numbers move).
 
 ## What counts as leakage, and what is kept
@@ -770,3 +770,197 @@ tooling is in `~/.cache/learnloop-csweep/e/` (`review2.py`, `cli_callbacks.py` a
 - `ai/output_budget.py`: "on the T6 rerun Claude Haiku 5.5 was truncated on 28 of 36 ..." became "in one measured
   retrieval run"; the numbers stay as the evidence for the policy.
 - `ai/plan_fallback.py`: the owner's Q1-Q2 answers are now stated as the rules they are.
+
+## Wave F
+
+Scope: as wave E's, starting at `field`, at base `c182d3fde1`. The local branches not merged into `origin/main` were
+checked before each package (`git diff --name-only origin/main...<branch>` for the ten most recent): only
+`refactor/h3-followup-c` touches `src/learnloop/` (four files in the excluded `adaptive_difficulty` and `db`
+packages), so nothing in the swept packages was skipped as in flight. The method, regexes and proofs are wave E's,
+with these changes:
+
+- the schema base was dumped again at `c182d3fde1` (2,186 schemas), and every commit's dump compared byte for byte;
+  the CLI callback list was taken again from the running app (295 callbacks, the same as wave E's);
+- **the regex misses ids with a letter suffix** (`PF-a`, `PF-b`, `PF-c`): `field` used them as feature names in about
+  twenty places the scan did not flag. `~/.cache/learnloop-csweep/f/phrases2.py` adds them to wave D's id-free
+  phrase search, with `spec` used as a document, `landed`, `Tier N` and `successor`; its hits are judged like the
+  flagged blocks but, as in waves C to E, are not in the flagged counts;
+- two packages may share one test run when they are independent comment edits, each proved and committed on its own
+  (`evsi_calibration` with `sim`, as in wave E);
+- in `sim` and `evsi_calibration`, ids that name pre-registered things are code-level names and stay: the gate ids
+  (`G-AD2-18`, `G-AD3-7`: the seeds are spelled `"g-ad2-18"`), the claim ids of the multi-family study (`C1b`,
+  `C2a`, `S4`, `A4`: arguments of `paired_claim`), the policy names (`voi_successor`, "the successor" for that arm),
+  and pointers into the pre-registration records (`docs/reviews/adaptive-difficulty-ad23.md` §1.5-1.9 and its
+  amendments `A4`-`A19`, `docs/reviews/slice-2-t8.md`): those records are what the gates and claims are judged
+  against. Spec section citations went.
+
+| Package | Files scanned | Flagged blocks | Rewritten | Deleted | Kept | Stale claims |
+|---|---|---|---|---|---|---|
+| field | 19 (18 edited) | 101 | 80 | 0 | 21 | 0 |
+| local_embeddings | 13 (13 edited) | 83 | 59 | 0 | 24 | 1 |
+| evsi_calibration | 17 (12 edited) | 82 | 55 | 0 | 27 | 1 |
+| sim | 14 (8 edited) | 65 | 34 | 0 | 31 | 0 |
+| practice_index | 15 (10 edited) | 67 | 60 | 0 | 7 | 0 |
+| projects | 11 (9 edited) | 45 | 31 | 0 | 14 | 2 |
+| tui | 11 (7 edited) | 32 | 25 | 0 | 7 | 0 |
+| remote | 7 (7 edited) | 23 | 14 | 0 | 9 | 0 |
+| capture | 8 (6 edited) | 17 | 17 | 0 | 0 | 0 |
+| data_capture | 4 (3 edited; `gates.py` skipped) | 14 | 5 | 0 | 9 (3 in the skipped file) | 0 |
+| **total** | 119 (93 edited) | 529 | 380 | 0 | 149 | 4 |
+
+Wave E's "flagged lines" per package (171 for `field`, ...) count lines; the table counts blocks, so the numbers are
+smaller. No block was deleted outright: where a comment only cited its provenance the citation went and the sentence
+stayed. Most kept blocks are version tags (`mvp-0.13`, `v2`..`v6` histories), `# noqa` reasons, the "owner" as the
+vault's owner, Codex as a billing transport, FSRS "reviews", experiment and arm names (`E0`/`E1`, `R0`, `V1`-`V3`)
+and the pre-registered ids above.
+
+### field
+
+Stage ids used as feature names, each checked against the code: `PF-a` is the family memory arms (and the families
+report), `PF-b` problem-family generation (its skeletons and solver-panel difficulty), `PF-c` the unverified
+criteria the valid-alternative gate records, `T8` the learner success head and its pre-registered report
+(`make_t8_analysis` and `docs/reviews/slice-2-t8.md` keep the name), `RW2d` the workbench signals
+(`WORKBENCH_FIELD_SIGNALS_ALGORITHM_VERSION`), `DL1` the daily plan, `R1` the router decision log, `G11` the rule
+that only a calibrated predictor may be active (`validate_active_predictor`), "the learner-text gap successor" the
+algorithm version `LEARNER_TEXT_GAP_ALGORITHM_VERSION` with its sooner-check switch. The success head's
+pre-registration history keeps its dates (they establish that each version came before any run on owner data) and
+loses who decided and "amended in review". `confusion_blocks_fast_track` said it "does not mutate F2 routing"; it now
+names where live fast-track routing is (`placement.rules`).
+
+### local_embeddings
+
+Checked first, as waves A and B asked: nothing hashes this package's source text. `worker.py`, `student_trainer.py`
+and `student_server.py` are run by path with `-I` in the separate environment (`launcher.scope_command`,
+`student_server`, `source_retrieval.query_student`), and only executed; `identity.space_id` hashes pinned values (the
+model files' digests), not these files; `params.parameter_registry` reads `pins.py`, `fusion.py`, `student_pins.py`
+and `student_decision.py` by path, for numeric constants (by AST) and `# decision parameter` lines (there are none);
+nothing reads a `__doc__`. `tests/test_local_index.py` parses `worker.py`'s AST for its imports.
+
+`P0`/`P1a` (the local document space: true-token profiling, setup) and `P2` (the query student) now name what they
+are; `keep` labels stay (they mark guardrails, by the module docstrings' own convention), their spec sections go.
+E1 stays where it names the experiment whose measurements and frozen record these values come from. "A crashed
+orchestrator" in the GPU meter is the caller (the module's own word), "the orchestrator's preflight" the app's.
+
+Stale claim fixed: `pins.py` said `tests/test_local_embeddings_pins.py` pins every moved value equal to E1's; no such
+file exists. The check is `tests/test_local_index.py::test_the_moved_pins_equal_e1s`, now named.
+
+### evsi_calibration and sim
+
+Research harnesses, so most of their ids are names of pre-registered things and stay (see the method changes above).
+What went: review findings in every version history (the versions stay), "owner-approved" and "owner decision"
+dates, the stages `evsi-single-family-unbounded` and `evsi-multisim` as provenance, spec sections, `FG1`, `KM2`,
+`TE1`/`TE2`/`TE3a`, `U-014`, `Q33` and a UX round. "Today's" hand-set vocabulary, incumbent and serving became "the
+live" one: the code reads the live constants (`probe_families.CONTRAST_CONFUSABLE_DEFAULT_ROWS`), so the claim is
+about the code, not the day. Router stage ids in the live report now name the router decision log (`R1`) and the
+plan presentation receipt (`R2a`); "the value-of-information successor" outside the study's arm names is the
+value-of-information stopping (mvp-0.21).
+
+Stale claim fixed: `evsi_calibration/__init__.py` opened "Value of information is about to become the only limit on
+probes and follow-ups"; the value-of-information stopping is built (its four sites are joined in `live_report`), so
+it now says value of information decides when probes and follow-ups stop.
+
+### practice_index and projects
+
+`Slice 2 §5.9` was the practice index itself, `Phase 5a` problem-family generation, `Phase 5b` the rerank and its
+receipts, `T6` the tutor's span retrieval and rerank, canonical sources `S0`/`S1`/`S4` the caller context, the
+source-exercise arm and the typed tools, `RW5b` the explorable judgment, `RW6b` the Reader's follow-ups and session
+narrative, `method-explicit-3` the presented prompt with its required method. Four comments recorded that a fixed
+output cap "is retired, owner 2026-10-12"; they now say the route's policy budget applies, not a fixed cap.
+`PaidCalls.call`'s "as before the contract" / "as before contracts" (wave C's open item) now says what happens: a
+saved answer is reused through `validate` alone; an incomplete answer goes back to the caller's own handling. The
+receipt docstring (`PracticeConstraints.as_dict`) kept its invariant in present terms: the later fields are left out
+at their defaults, so a plain relevance request writes only the base fields.
+
+In `projects`, `M1`/`M2` (milestones), gates `G1`-`G6`, principles `P1`-`P6`, decision `D6`, `M1b`, review findings
+and spec sections went; the rules stay (questions never render before they are due, the grader is blind, an
+unsupported reason is never a key, probe answers are practice only). Stale claims fixed:
+
+- `projects/__init__.py` and `experiment_store.py` said "M2 imports the store into the vault" and "M2's
+  `import-experiment` reads it"; nothing implements an import (the word appears only in that docstring). Both now
+  say nothing imports the store yet.
+- `capture._excluded_reason` called `project.min_diff_lines` "the spec's M1b randomization threshold (§5.1), not an M1
+  probing filter"; nothing reads it but the report's configuration listing, and the docstring now says so.
+
+### tui, remote, capture, data_capture
+
+`DL0`/`DL1`/"daily-loop P2" are the minutes-only Start, the daily plan and Next opening the queue's head; probe
+redesign sections, `UX Phase 4 round N`, `round 3` (the required method) and the dated owner decisions went from the
+TUI. In `remote`, `spec_mcp_frontend_c1` sections, `C1`/`C2`, `MCP-7`, `Q12`/`Q13`, `WF-R12`, `LP-min (a)` and
+"learner data-relax 2, owner principle 2026-11-01" went; the rules stay (the URL is the credential; viewing changes
+nothing; the learner's questions are not private, so the bounded arguments are kept). "Mobile M2 can attach the same
+way later" now says another remote frontend could. In `capture`, mobile spec sections, `M1`/`M2`/`M2a`, `V3`/`V4`,
+`R2`/`R7` and "orchestrator ruling" went; `devices.py`'s note that the owner's request kept scopes and exchange
+"even though the later on-disk spec removes them" now says only that pairing keeps them on purpose. In
+`data_capture`, `A1`-`A4`, `A12`, `G-AD1-11`, "landing ruling R1"/"ruling R6" and "Codex re-review F1" went.
+
+### Program-read text left alone in wave F
+
+- Every pydantic model, TypedDict and Enum class docstring in the ten packages (the reviewer skips them; the schema
+  dump, 2,186 schemas, was byte-identical after every commit). `practice_index/contracts.py` has two.
+- No CLI command docstring is in these packages; the guard found none changed.
+- `local_embeddings`: the files the parameter registry reads keep every numeric constant line as it was (code lines
+  are proved equal anyway).
+- `test_answer_signal_arms.py` (files naming `answer_signals`), `test_ux_phase4_feedback.py` (files naming
+  `config.ui`) and `test_e0_isolation.py`'s SQL words: no rewrite added any of them.
+
+### Code gaps and stale strings noticed (for a later fix)
+
+- `field/item_content.py`: the coverage report's string says "unavailable: no item/skeleton recipe (PF-b not
+  landed)", and `field/evaluation.py`'s "unavailable: PF-b skeleton measurements not present"; problem-family
+  generation exists, so the first string's reason is stale. `success_head_analysis.py`'s report string cites
+  "(Slice 2 §11)".
+- `projects`: nothing imports the project store into the vault, though the store mirrors vault tables for it;
+  `project.min_diff_lines` is configured and reported but read by nothing.
+- `evsi_calibration` and `sim` keep the word "successor" for the `voi_successor` arm; a reader meeting it outside
+  the study should read it as the value-of-information stopping (mvp-0.21).
+- `pins.py`'s pointer to a test file that did not exist was a doc defect only; the test itself exists.
+
+### Files skipped as in flight
+
+- `data_capture/gates.py`: touched by the local branch `refactor/d6-part2-wip-orig` (last commit 2026-11-14, not
+  merged), so it was left whole although the branch is old. Its three flagged blocks ("RO0's receipts", "(A4)", "its
+  kill switch went once every vault was past the tag") remain.
+
+### Where wave F stopped
+
+Done, one commit per package: `field`, `local_embeddings`, `evsi_calibration`, `sim`, `practice_index`, `projects`,
+`tui`, `remote`, `capture`, `data_capture` (all of the never-excluded packages but `content`), then one vault
+regeneration for the group (`7ed6f4f642`; the four validators pass) and `test_architecture.py` run alone once (18 passed). `content` was not started: with its six
+subpackages it holds about 1,800 flagged lines (`authoring` 470, `synthesis` 382, `pipeline` 357, `facet_identity`
+247, `proposals` 216, `sources` 140), and the session's remaining capacity went to the record instead of a partial
+subpackage. Start with `content/sources` (16 files, 83 flagged blocks; `exam_material.py` 31 and
+`role_authority.py` 14 hold most of them; nothing in it reads a `__doc__` or hashes its own text), then one
+subpackage per commit. `data_capture/gates.py` waits for `refactor/d6-part2-wip-orig` to land or be dropped. Then
+the previously excluded packages, smallest first, as wave E listed them.
+
+Wave F's tooling is in `~/.cache/learnloop-csweep/f/`: the per-package edit files and maps (`edits/`), `phrases2.py`
+(the id-free and letter-suffix search), `mkmaps.sh` (maps plus a dry run of every edit file on a scratch copy),
+`schemacheck.sh` and the schema base for `c182d3fde1`, `cli_callbacks.txt`, the per-group test logs and `.extra`
+lists, and `notes.txt`.
+
+### Where a rewrite may have lost nuance
+
+- `field/outcomes.py`, the debug-payload comparison: "PF-c attempts stay outside this comparison, as they were in M2,
+  so the validation counts keep their meaning" became "so the counts mean the same for every stored payload: older
+  debug payloads scored such a criterion, while the derivation (like the live debug outcome) leaves it unassessed".
+  The "older payloads scored it" part is an inference from "since the decision the live debug outcome leaves it
+  unassessed too, so the two now agree"; read the loop over `unverified_attempts` in `data_check`.
+- `field/signals.py`: `interaction-signals-v1`'s 0.3 mass, "D12 does not specify a number", became "a chosen cap, not
+  a measured one".
+- `field/workbench_signals.py`: "the owner's ruling for an empty stuck answer" became "no more than an empty stuck
+  answer does"; the stuck answer's own row, "the predecessor's", is now the stuck-answer derivation's.
+- `local_embeddings/pins.py`, the module docstring: "Moved from E1 ... pins every moved value equal" is now stated as
+  copies kept equal by a named test, because the production package may not import the experiment.
+- `evsi_calibration/__init__.py`: "about to become the only limit" became "decides when probes and follow-ups stop";
+  check against `scheduling.voi_stopping` if "only" mattered.
+- `evsi_calibration/live_report.py`, `_staged_attempt`: "the error review F6 fixed for follow-ups" became "which
+  mis-binds a follow-up whose offer another decision produced", taken from `_followup_attempt`'s docstring.
+- `evsi_calibration/compare.py`: the stage's purpose ("the multi-family review found such a bound binding") became
+  the reason the bound matters (it censors exactly the episodes a value rule is judged on), as `policies.py` states.
+- `practice_index/retrieval.py`, `PracticeConstraints.as_dict`: "writes the receipt Phase 5b wrote" became "writes
+  only the base fields, as receipts written before those fields existed did"; the invariant (receipts stay
+  comparable) is kept, the stage name is not.
+- `capture/devices.py`: the reason pairing keeps scopes and exchange (the owner asked for it over a later spec
+  revision) went with its provenance; only "on purpose (revision 2 pairing)" remains.
+- `projects/probes.py`, two comments: "fails with the stage's own error, as before contracts" became "..., not a
+  contract error".
