@@ -1249,7 +1249,9 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
             className={padViewMode === "working" ? "active" : undefined}
             onClick={() => changeViewMode("working")}
           >
-            all notes
+            {/* These pads in full, against their summary: the learner's highlights and passage notes are the book's,
+                kept beside their passages, so "all notes" promised what this view never lists. */}
+            whole pads
           </button>
           <button
             type="button"
@@ -1265,6 +1267,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
       {info ? (
         <div className="pinfo-pop" role="dialog" aria-label="where your words go">
           <b>where your words go.</b> LearnLoop can use text you type or text converted from your handwriting in pads to suggest help. Quotes can help LearnLoop identify your own words. Your writing counts as an attempt or a teach-back when you submit it, as shown by <span className="submitted">submitted</span>.
+          {" "}Your highlights and notes on a passage stay beside that passage in the book, not in these pads.
           {learnerWords ? null : <div className="none">These pads have no writing that counts as your own words yet.</div>}
         </div>
       ) : null}

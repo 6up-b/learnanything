@@ -524,6 +524,20 @@ describe("a suggestion's card after the beginner's re-walk (UX-153)", () => {
   });
 });
 
+describe("what the pads' view toggle names (UX-150, the beginner's re-walk)", () => {
+  it("says it shows these pads whole or in summary, and the pads say where highlights and passage notes are kept", async () => {
+    mount();
+    const toggle = await screen.findByRole("group", { name: "what the pads show" });
+    // Highlights and notes on a passage are the book's annotations, kept beside the passage: "all notes" promised them here.
+    expect(within(toggle).queryByRole("button", { name: "all notes" })).toBeNull();
+    expect(within(toggle).getByRole("button", { name: "whole pads" }).getAttribute("aria-pressed")).toBe("true");
+    expect(within(toggle).getByRole("button", { name: "summary" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "where your words go" }));
+    expect(screen.getByRole("dialog", { name: "where your words go" }).textContent)
+      .toContain("Your highlights and notes on a passage stay beside that passage in the book, not in these pads.");
+  });
+});
+
 describe("the fix round (RD4 review)", () => {
   it("a click inside the editor (moving the caret) keeps the draft; blur writes it", async () => {
     const { store, server, flush } = mount();
