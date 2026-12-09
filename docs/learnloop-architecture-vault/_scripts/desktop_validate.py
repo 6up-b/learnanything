@@ -251,8 +251,10 @@ def main() -> int:
     # screens/today/offerWords.tsx and screens/feedback/teachMe.ts (entry-reachable).
     # Lesson steps LS0: screens/lessonRecovery.ts, the unresolved lesson words (entry-reachable).
     # Reveal adjudication stage 1b: app/helpReveals.ts and screens/feedback/HelpReveals.tsx (entry-reachable).
-    if len(ts_sources) != 478:
-        errors.append(f"source inventory drift: expected 478 TypeScript/TSX files, found {len(ts_sources)}")
+    # The Reader's shared watch over the book cards and the companion's whole-block preview:
+    # screens/reader/bookCardWatch.ts and screens/desks/companion/answerPreview.ts (entry-reachable).
+    if len(ts_sources) != 480:
+        errors.append(f"source inventory drift: expected 480 TypeScript/TSX files, found {len(ts_sources)}")
     if len(rust_sources) != 6:
         errors.append(f"source inventory drift: expected 6 authored Rust modules, found {len(rust_sources)}")
     for path in sorted(expected - actual):
