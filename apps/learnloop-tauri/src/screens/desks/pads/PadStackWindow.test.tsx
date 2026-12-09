@@ -11,7 +11,7 @@ import { Poller } from "../../../api/poller";
 import { DeskStore, type DeskStoreTransport } from "../store";
 import { objectAt } from "../menu/model";
 import { PadsHostContext, PendingFigures, type PadsApi, type PadsHost, type PadStackHandle } from "./host";
-import { PadStackWindow } from "./PadStackWindow";
+import { PadStackWindow, tabMeta } from "./PadStackWindow";
 
 class ManualTimers implements Timers {
   queue: Array<{ fn: () => void; id: number }> = [];
@@ -215,6 +215,23 @@ describe("a pad stack window", () => {
     await flush();
     const ops = sentOps(server).map((op) => op.op);
     expect(ops).toEqual(["insert_block", "edit_block", "insert_block", "remove_block"]);
+  });
+
+  it("UX-149: esc on a new line keeps the words typed on it, and its hint says so", async () => {
+    // UX journey audit part 4 (beginner-r4 #70-71): the person pressed Escape to finish and the note vanished.
+    const { store } = mount();
+    await screen.findByText("jot · it lands here by default");
+    fireEvent.click(screen.getByText("jot · it lands here by default"));
+    await waitFor(() => expect(textarea()).toBeTruthy());
+    expect(document.querySelector("[data-pad-editor] .hintline")?.textContent).toContain("esc keeps it");
+    fireEvent.change(textarea() as HTMLTextAreaElement, { target: { value: "a note I meant to keep" } });
+    fireEvent.keyDown(textarea() as HTMLTextAreaElement, { key: "Escape" });
+    await waitFor(() => expect(textarea()).toBeNull());
+    expect(store.pads.fx_pad_running.blocks.some((each) => each.bodyMd === "a note I meant to keep")).toBe(true);
+    // An existing line still puts it back, and says so.
+    fireEvent.click(block("fx_b_r1"));
+    await waitFor(() => expect(textarea()).toBeTruthy());
+    expect(document.querySelector("[data-pad-editor] .hintline")?.textContent).toContain("esc puts it back");
   });
 
   it("esc restores a block as it was, and blur keeps the edit", async () => {
@@ -966,5 +983,24 @@ describe("one table cell written in two windows", () => {
     });
     expect(youBox.value).toBe("B's words");
     expect(screen.getByText(SENTENCE)).toBeTruthy();
+  });
+});
+
+
+describe("a pad tab's date", () => {
+  it("UX-151: reads the learner's own day, not the UTC one, in the evening west of UTC", () => {
+    // UX journey audit part 4 (retainer-r4 #98): "running · 9 Dec" under "TUE 8 DEC · TODAY".
+    const zone = process.env.TZ;
+    process.env.TZ = "America/New_York";
+    try {
+      const evening = "2026-12-09T03:30:00Z"; // 22:30 on 8 December in New York
+      const state = (kind: string) => ({ pad: { padId: "p", kind, title: "t", updatedAt: evening } }) as unknown as Parameters<typeof tabMeta>[0];
+      expect(tabMeta(state("running"), "2026-12-08")).toBe("running · today");
+      expect(tabMeta(state("named"), "2026-12-08")).toBe("today");
+      expect(tabMeta(state("running"), "2026-12-10")).toBe("running · 8 Dec");
+    } finally {
+      if (zone === undefined) delete process.env.TZ;
+      else process.env.TZ = zone;
+    }
   });
 });
