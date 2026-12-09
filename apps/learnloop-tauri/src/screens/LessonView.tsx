@@ -184,6 +184,7 @@ export const NO_LATER_CHECK = "No later cold check could be set this time.";
  *  it (that step's first request may have been sent, and paid for, before LearnLoop closed or lost contact). */
 export const CONTINUE_COPY = Object.freeze({
   line: "The teacher hasn’t answered your last step yet.",
+  afterRefusedQuestion: "The question couldn’t be prepared. Continue, and the teacher goes on without it.",
   note: "Continue asks the teacher now. If LearnLoop closed or lost contact while the teacher was writing, that answer "
     + "may already have been paid for, so continuing can be paid for a second time.",
 });
@@ -770,6 +771,10 @@ export function LessonView({
     if (typeof savedCheck.tap === "number") setTap((typed) => typed ?? savedCheck.tap ?? null);
   }, [openCheck?.checkRef, savedCheck?.answer, savedCheck?.thinking, savedCheck?.tap]);
   const probe = view?.probe ?? null;
+  // The quick questions this screen has seen being prepared, and those whose refusal it has already gone on after.
+  const preparingSeen = useRef(new Set<string>());
+  const wentOnAfter = useRef(new Set<string>());
+  if (probe?.status === "preparing" && probe.probeRef) preparingSeen.current.add(probe.probeRef);
   // In a window a quick question only waits: it is answered on the lesson screen.
   const probeOpen = Boolean(probe && probe.status === "open" && !windowed);
   const probeWaiting = Boolean(probe && (probe.status === "waiting" || (probe.status === "open" && windowed)));
@@ -1131,9 +1136,20 @@ export function LessonView({
   const retryStands = Boolean(unavailable && retry);
   const continuing = Boolean(view && !view.closed && !readOnly && view.awaitingTeacher && !retryStands && !busy && !unresolved
     && !sendingElsewhere);
-  const continueBlock = (primary: boolean) => continuing ? (
+  // One exception to "only by Continue": a quick question this screen watched being prepared that could not be
+  // prepared. The learner was told the lesson goes on without it and has nothing of their own waiting, so the
+  // teacher's next turn is asked for once, here. A lesson opened later with such a refusal waits for Continue.
+  const refusedRef = view?.goesOnAfterRefusedQuestion ?? null;
+  const goesOnByItself = Boolean(continuing && refusedRef && preparingSeen.current.has(refusedRef)
+    && !wentOnAfter.current.has(refusedRef));
+  useEffect(() => {
+    if (!goesOnByItself || !refusedRef) return;
+    wentOnAfter.current.add(refusedRef);
+    void continueLesson();
+  }, [goesOnByItself, refusedRef, continueLesson]);
+  const continueBlock = (primary: boolean) => continuing && !goesOnByItself ? (
     <section role="status" data-testid="lesson-continue-waiting" style={{ margin: "10px 0" }}>
-      <div>{CONTINUE_COPY.line}</div>
+      <div>{refusedRef ? CONTINUE_COPY.afterRefusedQuestion : CONTINUE_COPY.line}</div>
       <Faint style={{ display: "block", marginTop: 4 }}>{CONTINUE_COPY.note}</Faint>
       <div style={{ marginTop: 8 }}>
         <button type="button" data-testid="lesson-continue" disabled={busy}

@@ -10680,6 +10680,9 @@ export interface LessonViewDto {
   vaultChanged?: boolean;
   /** A recorded step (a reply saved before a restart) still waits for the teacher; Continue resumes it. */
   awaitingTeacher?: boolean;
+  /** The quick question whose refusal ("I couldn't prepare that question…") is what waits for the teacher: the screen
+   *  that watched it being prepared asks for the teacher's turn itself. Null otherwise. */
+  goesOnAfterRefusedQuestion?: string | null;
   /** Lessons LS2 (§7.4): whether a lesson step holds the vault's lesson lock, and on which lesson. While one does, the
    *  view is read-only (nothing recovered, no quick question served); `unavailable`: the lock file cannot be opened. */
   step?: { running: boolean; lessonId: string | null; kind: string | null; unavailable?: boolean };

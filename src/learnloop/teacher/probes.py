@@ -284,20 +284,26 @@ def record_ready(vault: Any, repository: Any, *, lesson_id: str, node_id: str, i
 
 
 def record_refused(vault: Any, repository: Any, *, lesson_id: str, node_id: str, reason: str,
-                   clock: Clock | None = None, terminal: Callable[[Any], Any] | None = None) -> bool:
+                   clock: Clock | None = None, terminal: Callable[[Any], Any] | None = None,
+                   check: str | None = None) -> bool:
     """No question passed: the ``probe_refused`` entry and its episode closed ``refused`` with the reason. The
     teacher is told "couldn't prepare that question". ``terminal``: as :func:`record_ready`'s (written whether or not
-    the probe was still preparing)."""
+    the probe was still preparing). ``check``: which check refused it, as a code (one reason covers several checks,
+    and without it a refusal cannot be traced afterwards); kept on the entry only, never shown to the teacher."""
 
     reason = reason if reason in REFUSAL_REASONS else "not_admitted"
     now = utc_now_iso(clock)
+    payload: dict[str, Any] = {"probe_ref": None, "reason": reason}
+    if check:
+        payload["check"] = str(check)
     with repository.atomic():
         connection = repository.connection()
         lesson, probe = _probe_of(connection, lesson_id, node_id)
         written = not (lesson is None or probe is None or probe.status != "preparing")
         if written:
+            payload["probe_ref"] = probe.ref
             store.append_turn(connection, lesson_id=lesson_id, actor="code", action=REFUSED, validation="ok",
-                              refs={}, payload={"probe_ref": probe.ref, "reason": reason}, created_at=now)
+                              refs={}, payload=payload, created_at=now)
             _close_episode(repository, lesson_id, probe, closed_at=now, reason="refused",
                            outcome={"refusal_reason": reason})
         if terminal is not None:

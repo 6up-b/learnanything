@@ -1399,8 +1399,10 @@ def _turn_model(state: LessonState, entry: Mapping[str, Any]) -> str | None:
 _CALLS_TEACHER = ("open", "learner_reply", "prediction_answer", "check_result", "check_withdrawn", LIBRARY_LOOKUP)
 #: Teacher TE2 (Codex review F4): a probe's result and the learner's "Teach it anyway" wait for the teacher too. A
 #: probe retired otherwise (the lesson's close, an unservable item) owes no call: the lesson goes on at the
-#: learner's next step.
-_TE2_CALLS_TEACHER = (PR.RESULT,)
+#: learner's next step. A question that could not be prepared waits for the teacher as well: the learner was told
+#: "the lesson goes on without it" and nothing of theirs is pending, so without a teacher call the lesson would sit
+#: silent until they typed.
+_TE2_CALLS_TEACHER = (PR.RESULT, PR.REFUSED)
 _TE2_RETIREMENTS_CALLING_TEACHER = ("teach_anyway",)
 
 
@@ -1757,6 +1759,16 @@ def _named_offer(turns: Sequence[Mapping[str, Any]], text: str) -> tuple[str, Ma
         return None
     return next(((words[0], entry) for entry in turns
                  if entry["action"] == "topic_offer" and words[1] == f"t{entry['seq']}"), None)
+
+
+def _refused_question_waiting(state: LessonState) -> str | None:
+    """The question's ref when the step the teacher owes a call for is a question that could not be prepared."""
+
+    pending = _pending_work(state)
+    row = next((entry for entry in state.turns if str(entry["id"]) == pending), None) if pending else None
+    if row is None or row["action"] != PR.REFUSED:
+        return None
+    return str((row.get("payload") or {}).get("probe_ref") or "") or None
 
 
 def awaiting_teacher(state: LessonState) -> bool:
@@ -4302,6 +4314,9 @@ def view(vault: Any, repository: Any, lesson_id: str, *, outcome: _Outcome | Non
     # A reopened lesson whose recorded step still waits for the teacher (a restart after the reply was saved)
     # says so, and the screen's Continue answers it with ``resume``.
     out["awaiting_teacher"] = awaiting_teacher(state)
+    # The question being prepared when the teacher's call is owed only because it could not be prepared: the screen
+    # that watched it being prepared asks for that call itself (no learner action is waiting to be answered).
+    out["goes_on_after_refused_question"] = _refused_question_waiting(state) if out["awaiting_teacher"] else None
     out["step"] = dict(step) if step is not None else {"running": False, "lesson_id": None, "kind": None}
     # LS4 (§8.3): what Continue (or a resend) would meet for the lesson's unresolved work, read from its receipts; never
     # while a step works on it. Read-only.

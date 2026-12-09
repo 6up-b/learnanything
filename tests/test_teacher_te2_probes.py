@@ -21,7 +21,7 @@ from tests.teacher_fakes import (
     close_turn,
     plan_turn,
 )
-from tests.teacher_te2_probes_helpers import _Lesson, _probe, probe_turn
+from tests.teacher_te2_probes_helpers import ProbeAuthor, _Lesson, _probe, probe_turn
 
 def test_a_probe_is_generated_once_served_cold_and_never_again(tmp_path):
     lesson = _Lesson(tmp_path, [probe_turn])
@@ -231,6 +231,59 @@ def test_a_generation_that_fails_twice_is_refused_and_the_teacher_is_told(tmp_pa
         ("refused", "generation_failed")]
     lesson.act("reply", {"text": "ok"}, turns=[close_turn()])
     assert "couldn't prepare that question" in lesson.fake.all_prompts()
+
+
+def test_after_a_refused_question_the_teacher_goes_on_without_a_learner_reply(tmp_path):
+    # UX audit part 4, UX-132: "I couldn't prepare that question, so the lesson goes on without it." and then
+    # nothing until the learner typed (exam-r4 #174, beginner-r4 #146-151, lesson-r4-base #5).
+    lesson = _Lesson(tmp_path, [probe_turn])
+    lesson.author.error = RuntimeError("transport")
+    lesson.generate()
+    probe = _probe(lesson)
+    assert probe.status == "refused"
+    view = lesson.look()
+    assert view["awaiting_teacher"] is True
+    assert view["goes_on_after_refused_question"] == probe.ref
+    teacher_calls = len(lesson.fake.prompts)
+    # The screen that watched the question being prepared asks for the teacher's turn itself: ``resume``.
+    after = lesson.act("resume", turns=[close_turn()])
+    assert len(lesson.fake.prompts) == teacher_calls + 1
+    assert "couldn't prepare that question" in lesson.fake.prompts[-1][1]
+    assert lesson.rows("SELECT COUNT(*) FROM lesson_turns WHERE lesson_id = ? AND action = 'learner_reply'",
+                       (lesson.lesson_id,)) == [(0,)]
+    assert after["awaiting_teacher"] is False and after["goes_on_after_refused_question"] is None
+
+
+def test_a_question_s_result_or_a_reply_is_not_mistaken_for_a_refused_question(tmp_path):
+    lesson = _Lesson(tmp_path, [probe_turn])
+    lesson.generate()
+    view = lesson.look()
+    assert view["probe"]["status"] == "open" and view["goes_on_after_refused_question"] is None
+    lesson.act("answer_probe", {"answer": "(1, 0) by three"}, turns=[close_turn()])
+    assert lesson.look()["goes_on_after_refused_question"] is None
+
+
+class _MalformedAuthor(ProbeAuthor):
+    """FG1's author whose question repeats one criterion's id: FG1's output check refuses it (not admitted)."""
+
+    def run_followup_probe_authoring(self, context):
+        authored = super().run_followup_probe_authoring(context)
+        return authored.model_copy(update={"criteria": [authored.criteria[0], authored.criteria[0]]})
+
+
+def test_a_refusal_records_which_admission_check_refused_the_question(tmp_path):
+    # UX-132: the four refusals the audit read were all ``not_admitted``, which four different checks give.
+    lesson = _Lesson(tmp_path, [probe_turn])
+    lesson.author = _MalformedAuthor()
+    lesson.generate()
+    probe = _probe(lesson)
+    assert probe.status == "refused" and probe.reason == "not_admitted"
+    (payload,) = lesson.rows("SELECT p.payload_json FROM lesson_turn_payloads p JOIN lesson_turns t ON t.id = p.turn_id "
+                             "WHERE t.action = 'probe_refused'")
+    assert '"check": "output_check:criteria_contract_invalid"' in payload[0]
+    # The teacher reads only that the question could not be prepared, never the check.
+    lesson.act("resume", turns=[close_turn()])
+    assert "criteria_contract_invalid" not in lesson.fake.all_prompts()
 
 
 def test_the_cap_and_one_question_per_node(tmp_path):

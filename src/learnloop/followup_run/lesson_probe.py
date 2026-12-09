@@ -166,11 +166,12 @@ def run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients: 
         return False
     done = terminal_state(job, "done", None, clock=clock)
 
-    def refused(reason: str, token: SL.StepToken | None = None) -> bool:
-        # Under the shared lesson lock (waited for, holding nothing else), with the job's terminal state.
+    def refused(reason: str, token: SL.StepToken | None = None, *, check: str | None = None) -> bool:
+        # Under the shared lesson lock (waited for, holding nothing else), with the job's terminal state. ``check``
+        # names the check that refused (``not_admitted`` alone covers four), so a refusal can be traced afterwards.
         with _shared(repository, cancelled, token):
             P.record_refused(vault, repository, lesson_id=lesson_id, node_id=node_id, reason=reason, clock=clock,
-                             terminal=done)
+                             terminal=done, check=check)
         return True
 
     if not enabled(vault):
@@ -179,7 +180,7 @@ def run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients: 
         return refused("lesson_closed")
     lo = probe.learning_object_id
     if not lo or lo not in vault.learning_objects:
-        return refused("not_admitted")
+        return refused("not_admitted", check="topic_missing")
 
     try:
         reserved = authoring.reserved_view(vault, repository)
@@ -192,8 +193,8 @@ def run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients: 
         template, card = admission._template_and_card(vault, repository, lo, clock)
         context, refs = _context(vault, repository, learning_object_id=lo, readings=probe.readings, card=card,
                                  template=template)
-    except admission.AdmissionFailed:
-        return refused("not_admitted")
+    except admission.AdmissionFailed as failed:
+        return refused("not_admitted", check=f"template_or_card:{failed.reason}")
     except authoring.AuthoringRejected:
         return refused("protection_unavailable")
     client = _author_client(vault, clients)
@@ -208,7 +209,8 @@ def run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients: 
     try:
         checked = authoring.check_output(vault, repository, authored, refs=refs, learning_object_id=lo)
     except authoring.AuthoringRejected as rejected:
-        return refused("protection_unavailable" if str(rejected) == "protection_unavailable" else "not_admitted")
+        return refused("protection_unavailable" if str(rejected) == "protection_unavailable" else "not_admitted",
+                       check=f"output_check:{rejected}")
     # LS2 §7.5: generation is done (no lock held while the model wrote); what is written into the lesson now waits for
     # the shared lesson lock, so it never commits while a lesson step runs.
     with _shared(repository, cancelled, None) as held:
@@ -224,7 +226,7 @@ def run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients: 
         except admission.AdmissionFailed as failed:
             return refused("reserved_match" if failed.reason in authoring.RESERVED_MATCHES else
                            "protection_unavailable" if failed.reason == "protection_unavailable" else
-                           "not_admitted", held)
+                           "not_admitted", held, check=f"persist_item:{failed.reason}")
         receipt = {
             "version": ADMISSION_VERSION, "instance_gate": "passed", "never_before_seen": "passed",
             "reserved_check": "passed", "manipulation_audit": "not_applicable_no_source_question",
