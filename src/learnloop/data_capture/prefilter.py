@@ -1,4 +1,4 @@
-"""A1: what was decided before the router saw candidates, linked into each committed decision.
+"""What was decided before the router saw candidates, linked into each committed decision.
 
 A decision's own row holds the candidates it chose among and the propensity of its
 draw. Offline evaluation also needs what stood upstream of that: which items were
@@ -209,7 +209,7 @@ def plan_pool_material(
     plan_config: Mapping[str, Any],
     versions: Mapping[str, Any],
 ) -> Material:
-    """The plan's pool: the scheduler's gates, then the lanes (A1's "no OfferTrace today")."""
+    """The plan's pool: the scheduler's gates, then the lanes."""
 
     built = _trace_parts(trace)
     gate_refused = built["gates"]["exclusions"]
