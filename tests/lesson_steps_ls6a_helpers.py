@@ -32,7 +32,7 @@ from learnloop.vault.loader import load_vault
 
 job = json.loads(sys.argv[1])
 repository = Repository.attach(Path(job["db"]))
-clock = FrozenClock(datetime.fromisoformat(job["at"]))
+clock = FrozenClock(datetime.fromisoformat(job["at"])) if job.get("at") else None
 
 if job["op"] == "boundary":
     # A desktop boundary in this process while another holds the step: its debt, then its waiter blocks here until the
@@ -43,6 +43,27 @@ if job["op"] == "boundary":
                                     origin="desktop", clock=clock)
     Path(job["marker"]).write_text(json.dumps(written), encoding="utf-8")
     time.sleep(600)
+elif job["op"] == "reveal":
+    # Another process's lesson display committing reveal rows on an item.
+    repository.insert_reveal_event(
+        {"practice_item_id": job["item"], "learning_object_id": job["lo"], "source_kind": "tutor_answer",
+         "amount": 1.0, "basis": job["basis"]})
+    print(json.dumps(True))
+elif job["op"] == "submit_and_hang":
+    # A cold submission whose process dies while it is graded: its admission is written, then this process waits at
+    # the grade until it is killed.
+    from learnloop.attempts import attempts as A
+
+    def hang(*args, **kwargs):
+        Path(job["marker"]).write_text("grading", encoding="utf-8")
+        time.sleep(600)
+
+    A.calculate_rubric_score = hang
+    A.complete_self_graded_attempt(
+        load_vault(Path(job["root"])), repository,
+        A.AttemptDraft(practice_item_id=job["item"], learner_answer_md=job["answer"], submission_id=job["submission"],
+                       entry_surface="desktop_practice"),
+        A.SelfGradeInput(criterion_points={"correctness": 4}, confidence=4))
 elif job["op"] == "close":
     # A lesson step's admission in this process (Close: no model call). What its first write (the outbox row) saw of
     # the boundary debts is written down there.
@@ -149,5 +170,44 @@ def partial_rows(repository: Any, lesson_id: str) -> list[str]:
             "ORDER BY seq", (lesson_id,)).fetchall()]
 
 
+def cold_item(tmp_path: Path) -> Any:
+    """A basic vault whose one item is a due cold retry's measurement (created a day ago, due an hour ago, on the system
+    clock: a second process sees it due as well)."""
+
+    from datetime import UTC, datetime, timedelta
+    from types import SimpleNamespace
+
+    from learnloop.clock import FrozenClock
+    from learnloop.db.repositories import Repository
+    from learnloop.vault.loader import load_vault
+    from tests.helpers import create_basic_vault
+
+    paths = create_basic_vault(tmp_path / "vault")
+    repository = Repository(paths.sqlite_path)
+    now = datetime.now(UTC).replace(microsecond=0)
+    iso = lambda moment: moment.isoformat().replace("+00:00", "Z")  # noqa: E731 - the ledger's form
+    task = repository.create_followup_task(
+        kind="cold_retry", case_kind="misconception", case_ref="ep_ls6a", not_before=iso(now - timedelta(hours=1)),
+        expires_at=iso(now + timedelta(days=30)), selected_item_id="pi_svd_define_001",
+        clock=FrozenClock(now - timedelta(days=1)))
+    return SimpleNamespace(paths=paths, vault=load_vault(paths.root), repository=repository, item="pi_svd_define_001",
+                           lo="lo_svd_definition", task=task)
+
+
+def admissions(repository: Any) -> list[dict[str, Any]]:
+    return _rows(repository, "SELECT * FROM cold_submission_admissions ORDER BY admitted_at, id")
+
+
+def dispositions(repository: Any) -> list[dict[str, Any]]:
+    return _rows(repository, "SELECT * FROM cold_submission_dispositions ORDER BY decided_at, id")
+
+
+def _rows(repository: Any, sql: str) -> list[dict[str, Any]]:
+    with repository.connection() as connection:
+        cursor = connection.execute(sql)
+        names = [description[0] for description in cursor.description]
+        return [dict(zip(names, row, strict=True)) for row in cursor.fetchall()]
+
+
 __all__ = ["CHILD", "HeldStep", "WAIT", "Waiters", "boundary", "child_result", "debts", "partial_rows", "start_child",
-           "step_held"]
+           "step_held", "admissions", "cold_item", "dispositions"]

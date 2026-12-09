@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import functools
 import json
 import logging
 import sqlite3
@@ -100,6 +101,7 @@ from learnloop.attempts.blind_grading import (
 )
 from learnloop.attempts.evidence import attempt_evidence_mass
 from learnloop import serve_eligibility
+from learnloop.attempts import cold_outcomes
 from learnloop.attempts.stuck import (
     EMPTY_STUCK_EVIDENCE,
     EMPTY_STUCK_FEEDBACK,
@@ -631,6 +633,30 @@ class AttemptValidationError(ValueError):
     pass
 
 
+class EligibilityRefused(AttemptValidationError):
+    """Submit's eligibility decision refused the draft: at the door before grading (``stage`` ``door``) or again in the
+    application's own transaction (``application``, after grading: a refusal at application). Every handler of
+    :class:`AttemptValidationError` handles it unchanged; it carries the decision so the door's record of a cold
+    submission (``cold_outcomes``) can be written after the application's transaction rolled back."""
+
+    def __init__(self, message: str, *, decision: serve_eligibility.EligibilityDecision, stage: str) -> None:
+        super().__init__(message)
+        self.decision = decision
+        self.stage = stage
+
+
+def _tracked(door):
+    """A grading door inside ``cold_outcomes.track``: what its decisions make of a cold submission is recorded. A door
+    called by another tracked door (the agent's self-grade fallback) is tracked by the outer one."""
+
+    @functools.wraps(door)
+    def run(vault, repository, *args, **kwargs):
+        with cold_outcomes.track(repository):
+            return door(vault, repository, *args, **kwargs)
+
+    return run
+
+
 #: Delayed follow-up lanes whose defining claim is an UNASSISTED attempt: the
 #: repair-scoped cold retry (causal §6.2, migration 058) and the certification
 #: cold probe (measurement §5.7, migration 139). Named here rather than importing
@@ -688,6 +714,7 @@ def complete_attempt_with_ai_fallback(
     )
 
 
+@_tracked
 def _complete_attempt_with_agent_fallback(
     vault: LoadedVault,
     repository: Repository,
@@ -1017,6 +1044,7 @@ def plan_grading_calls(
     )
 
 
+@_tracked
 def _complete_attempt_with_agent_required(
     vault: LoadedVault,
     repository: Repository,
@@ -1079,6 +1107,7 @@ def _complete_attempt_with_agent_required(
         return result
 
 
+@_tracked
 def complete_self_graded_attempt(
     vault: LoadedVault,
     repository: Repository,
@@ -1178,6 +1207,7 @@ def complete_self_graded_attempt(
     return result
 
 
+@_tracked
 def complete_empty_stuck_attempt(
     vault: LoadedVault,
     repository: Repository,
@@ -1243,6 +1273,7 @@ def complete_empty_stuck_attempt(
     )
 
 
+@_tracked
 def complete_codex_graded_attempt(
     vault: LoadedVault,
     repository: Repository,
@@ -2618,6 +2649,22 @@ def submit_decision(
     the writes a serve would persist (``serve_eligibility.pending_writes``:
     re-times, and None for a withdrawn task)."""
 
+    return submit_decision_and_inputs(repository, draft, clock=clock, learning_object_id=learning_object_id,
+                                      retimed=retimed, window_bounded=window_bounded)[1]
+
+
+def submit_decision_and_inputs(
+    repository: Repository,
+    draft: AttemptDraft,
+    *,
+    clock: Clock | None = None,
+    learning_object_id: str | None = None,
+    retimed: Mapping[str, str | None] | None = None,
+    window_bounded: bool = False,
+) -> tuple[serve_eligibility.EligibilityInputs, serve_eligibility.EligibilityDecision]:
+    """:func:`submit_decision` with the inputs it decided on (the reveal rows its read returned, the tasks), which the
+    record of a cold submission keeps by row identity."""
+
     at = utc_now_iso(clock)
     inputs = submit_eligibility_inputs(
         repository,
@@ -2639,7 +2686,7 @@ def submit_decision(
     fold = draft.server_hint_fold
     worked = fold is not None and bool(fold.folded_primed or fold.held_primed or fold.held_worked)
     inputs = replace(inputs, worked_help_taken=worked)
-    return serve_eligibility.decide(inputs, serve_eligibility.SUBMIT)
+    return inputs, serve_eligibility.decide(inputs, serve_eligibility.SUBMIT)
 
 
 def validate_attempt_draft(
@@ -2672,6 +2719,7 @@ def _resolve_attempt_target(
     clock: Clock | None = None,
     retimed_tasks: Mapping[str, str | None] | None = None,
     window_bounded: bool = False,
+    at_application: bool = False,
 ):
     unsupported = unsupported_attempt_types([draft.attempt_type])
     if unsupported:
@@ -2758,13 +2806,24 @@ def _resolve_attempt_target(
         # serve path asks first (``serve_eligibility``), so an item served as a
         # cold check is refused here only when its state changed since the
         # serve, and the refusal names the change.
-        decision = submit_decision(
+        inputs, decision = submit_decision_and_inputs(
             repository, draft, clock=clock, learning_object_id=learning_object.id, retimed=retimed_tasks,
             window_bounded=window_bounded,
         )
+        # The record of a cold submission (no decision changes): a tracked door's admission before grading, and what
+        # the application's decision counted that the admission had not seen.
+        after_admission = at_application or cold_outcomes.admitted()
+        if after_admission:
+            # A decision after the door's (the graded door's own check before it applies, the application, a fallback
+            # door of the same submission): what it counted that the admission had not seen.
+            words = cold_outcomes.late_refusal_words(cold_outcomes.at_application(repository, inputs, decision))
+        else:
+            words = None
+            cold_outcomes.at_door(repository, draft, inputs, decision, clock=clock)
         if decision.verdict == serve_eligibility.REFUSE:
             serve_eligibility.log_decision(decision, path="submit")
-            raise AttemptValidationError(decision.message or serve_eligibility.COLD_CHECK_REFUSAL)
+            raise EligibilityRefused(words or decision.message or serve_eligibility.COLD_CHECK_REFUSAL,
+                                     decision=decision, stage="application" if after_admission else "door")
     return item, learning_object, rubric, draft
 
 
@@ -3218,6 +3277,10 @@ def _apply_attempt_in_transaction(
     )
     if not attempt.replace_existing:
         record_attempt_knowledge(repository, application.result.attempt_id, attempt.draft, clock=clock)
+        # A tracked door's cold submission: its disposition, in this transaction, so it exists exactly when the attempt
+        # does.
+        cold_outcomes.record_applied(repository, application.result.attempt_id,
+                                     delayed_exposed=delayed_exposure is not None, clock=clock)
     _dual_write_grade_channel(vault, repository, attempt, application, clock=clock)
     # Teacher TE2: a lesson probe's class and interpretation, before the projection below reads them.
     _record_lesson_probe(vault, repository, attempt, application, clock=clock)
@@ -4310,6 +4373,7 @@ def _compute_resolved_grade_application(
 
     item, learning_object, rubric, draft = _resolve_attempt_target(
         vault, repository, draft, replay=replay, clock=clock, window_bounded=reveal_window_bounded,
+        at_application=True,
     )
     observed_at = (clock or SystemClock()).now().astimezone(UTC)
     if mastery_facts_recorded(vault.config.algorithms.algorithm_version):  # the whole second replay observes at
