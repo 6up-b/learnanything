@@ -76,6 +76,10 @@ walk say "I expected a Save button here"    a note for the record; the app never
 
 Numbers refer to the latest observation only.
 
+`scroll` turns the mouse wheel on the desktop; on the phone it is a one-finger swipe that starts
+inside the region (`--in`) or the screen, since a phone has no wheel and chromedriver refuses wheel
+input under touch emulation.
+
 `select` selects text the way a person drags over it: a real pointer drag (press before the first
 character, move, release after the last), so the Reader's intent box, its actions, highlights, notes
 and Ask on the passage react as to a mouse. The words are matched in the page's visible text with
