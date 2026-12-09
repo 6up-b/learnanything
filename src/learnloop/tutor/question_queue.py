@@ -17,6 +17,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from learnloop.content.pipeline.add_source import learner_title
+from learnloop.content.sources.source_outline import title_from_local_uri
 from learnloop.db.repositories import Repository
 from learnloop.vault.models import LoadedVault
 
@@ -102,9 +104,6 @@ def _place_label(repository: Repository, label: str | None) -> str | None:
     Two labels name something else: a file's address names a folder on this machine (a source with no title of its
     own carries one), and a grounding passage's ``<relation>:<source id>`` names a database row. A source no longer
     known is named by nothing rather than by its id."""
-
-    from learnloop.content.pipeline.add_source import learner_title
-    from learnloop.content.sources.source_outline import title_from_local_uri
 
     if not label:
         return label
