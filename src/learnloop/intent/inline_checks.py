@@ -1,4 +1,4 @@
-"""Reader workbench v2 inline checks, the reads (spec §3.4, §12.6.1): the due delayed checks with their hosts
+"""Reader workbench v2 inline checks, the reads: the due delayed checks with their hosts
 (:func:`due_checks`, for the server's own use: the goal lens, the begun card), and the desks' opaque handles
 (:func:`due_handles`, ``checks.due_for``'s reply, and :func:`resolve_handle`). Read only; nothing of the item.
 
@@ -8,10 +8,10 @@ host is the learning object's primary path section: with a goal, the first core 
 latest path; without one, the passage the learning object is provenance-linked to as its primary
 source. A check whose learning object has neither has no host and is still listed.
 
-Here, beside "Check once" serving (``intent.checks``), rather than in ``learnloop.curriculum`` (the spec's
-``curriculum/inline_checks.py``): it reads serving's check state (``scheduling.intent``), and ``scheduling``
-already imports ``curriculum``, so a module there would close a package cycle (``pyproject.toml``'s acyclic
-contract). The administration protocol (``check.begin_inline`` and the rest) is not built yet.
+Here, beside "Check once" serving (``intent.checks``), rather than in ``learnloop.curriculum``: it reads
+serving's check state (``scheduling.intent``), and ``scheduling`` already imports ``curriculum``, so a module
+there would close a package cycle (``pyproject.toml``'s acyclic contract). The administration protocol
+(``check.begin_inline`` and the rest) is :mod:`learnloop.intent.inline_administration`.
 """
 from __future__ import annotations
 
@@ -196,7 +196,7 @@ def answered_checks(vault: Any, repository: Any, *, since: str, clock: Clock | N
     return out
 
 
-# -- the desks' handles (the owner's decision on RD7-56: an unlocated marker) ----------------------------------------
+# -- the desks' handles (an unlocated marker) --------------------------------------------------------------------------
 #
 # Before "check now" the desks know only that a check is due: ``checks.due_for`` answers an opaque handle per due check
 # and nothing else (no LO, host passage, provenance, due date or commitment id), and ``check.begin_inline`` resolves the

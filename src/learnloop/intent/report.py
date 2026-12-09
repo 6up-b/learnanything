@@ -1,8 +1,8 @@
-"""Intent in ``learnloop plan report`` (spec §5.3): what is committed, and the
+"""Intent in ``learnloop plan report``: what is committed, and the
 recall-target fallbacks.
 
 Read-only over one connection. For every active item whose resolved recall
-target is not 0.90, §5.3's effective
+target is not 0.90, the effective
 due is computed and its fallback counted: no item state, a null ``due_at``,
 no qualifying (FSRS-eligible) attempt, or an anchor not before ``due_at``.
 Uncommitted items at 0.90 never fall back (their ratio is exactly 1).
