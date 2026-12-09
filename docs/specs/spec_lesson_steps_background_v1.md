@@ -11,10 +11,13 @@ applies them. The stages are built in order (§14), with an adversarial review a
 **Status:** revision 4. LS0 and LS1 landed at `d1725e2642` on 2026-12-08 (record:
 `docs/reviews/lessons-ls0-ls1.md`). LS1b and LS2 landed at `30e6dec45c` on 2026-12-08 (record:
 `docs/reviews/lessons-ls1b-ls2.md`). LS3 landed at `65837ad0f5` on 2026-12-08 (migration 283; record:
-`docs/reviews/lessons-ls3.md`). LS4 is built on branch `lessons/ls4-ls5`, not landed (no migration, no tag; record:
-`docs/reviews/lessons-ls4.md`); after three reviews it keeps §8.1's restoration by the turn checkpoint's key "as
-today" and does not restore a captured answer whose next prompt hashes differently (ledger UX-123, UX-124). LS5 onwards
-are not built. The text below is the design as written; line references
+`docs/reviews/lessons-ls3.md`). LS4 landed at `59f22d8715` on 2026-12-08 (no migration, no tag; record:
+`docs/reviews/lessons-ls4.md`), shrunk after three reviews to the capture plus key-based reuse (restoration by the turn
+checkpoint's key "as today"; ledger UX-123, UX-124). LS5's step 0 (the inventory of item writers and adoption paths) is
+on branch `lessons/ls5` (record: `docs/reviews/lessons-ls5.md`) and stopped there: §9's two step-0 checks do not hold as
+written (writers inside a transaction or under the completion lock when FG1's switch is off; request-thread writers in
+flows §6.1 says are not held; a vault open that can neither wait nor keep a snapshot), and the record gives options for
+a decision. Nothing of LS5's behaviour is built; LS6 onwards are not built. The text below is the design as written; line references
 are at its base, `origin/main` `253a0f832a` (head tag `mvp-0.87`, migration head 282). The owner chose this direction ("Lesson steps:
 option A", 2026-12-07) after two designs were rejected in adversarial review. Revision 1 was itself reviewed "rework"
 the same day: its staging and most foundations stood, but its presentation-gated exposure (old LS6) changed how
