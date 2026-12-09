@@ -1,8 +1,8 @@
-"""RW2d: workbench signals in the learner field (spec_reader_workbench_v1 §5.11, G41).
+"""Workbench signals in the learner field.
 
 Two sources join the field's interaction-signal derivation
 (:func:`learnloop.field.signals.load_interaction_signals`) with
-``workbench.field_signals_enabled`` on (the successor
+``workbench.field_signals_enabled`` on (from the algorithm version
 ``WORKBENCH_FIELD_SIGNALS_ALGORITHM_VERSION``):
 
 * **A mid-work stuck step.** A workbench stuck step with text says where the
@@ -11,14 +11,14 @@ Two sources join the field's interaction-signal derivation
   (an edit or an undo continues the chain), observed when the chain first
   held text: the ledger is append-only, so a later edit or delete never
   takes back that the learner was stuck then. An empty stuck step says
-  nothing about understanding (the owner's ruling for an empty stuck answer,
-  2026-10-12), so it is no signal. The row stands whatever the session's
-  submit later says (review F2): a session submitted as a stuck answer
+  nothing about understanding (no more than an empty stuck answer does), so
+  it is no signal. The row stands whatever the session's
+  submit later says: a session submitted as a stuck answer
   (``declared_stuck``) keeps its step-time row, from the step's own time, so
   what blocked routing before the submit still blocks it after (a deleted
   stuck step leaves an empty stuck answer, which says nothing, and never
   erases what the step said). The stuck answer's own grader row
-  (``stuck:<attempt>``) is the predecessor's and stays beside it unchanged;
+  (``stuck:<attempt>``) comes from the stuck-answer derivation and stays beside it unchanged;
   both are zero-mass and blocking is per LO, so nothing is counted twice.
 * **Help before the first step.** A help request on the workbench (a hint,
   the bridge to the book, a worked example) whose logged step snapshot
@@ -29,9 +29,9 @@ Two sources join the field's interaction-signal derivation
   that carries no kind and text (the worked example logs identity only:
   chain, step row id, number, hash) is read through the step row it names,
   which the append-only ledger never changes; an entry whose row cannot be
-  found leaves the snapshot unknown, never "no work" (review F1).
+  found leaves the snapshot unknown, never "no work".
 
-**Never the record (F2).** Each row has no outcome, no mass and no attempt
+**Never the record.** Each row has no outcome, no mass and no attempt
 link: no predictor observes it, no attempt's hint outcome or assistance is
 capped by it and the report's question strata do not count it
 (``signals.enrich_attempts``). It blocks fast-track
@@ -43,11 +43,11 @@ through these two sources, never as a failure.
 **Targets.** A submitted session's attempt gives the LO and subject (the rows
 meet the attempt rows). An open or abandoned session gives the LO of the
 assessment contract it froze when it opened on (or bound to) its item
-(``workbench_sessions.assessment_contract_version_id``), never today's item:
+(``workbench_sessions.assessment_contract_version_id``), never the current item:
 an item later moved to another LO, or removed, leaves the signal on the LO
-the learner was working on (review F3). Its subject is the one recorded with
+the learner was working on. Its subject is the one recorded with
 that contract (``workbench_sessions.contract_subject_id``, migration 219: what
-a submit then would have recorded), never today's label (re-review F3); a
+a submit then would have recorded), never the current label; a
 session whose subject was never recorded (its contract frozen before 219) has
 the explicit ``SUBJECT_UNRECORDED``, which no subject-aware check matches, and
 is counted (``workbench_subject_unrecorded_sessions``). Live routing blocks
@@ -57,7 +57,7 @@ before contracts were snapshotted) has no target and is counted as unmapped.
 
 The workbench tables are read by SQL here, never through the workbench's
 modules (the ``evidence-never-reads-the-workbench`` import contract), and only
-when the successor is live: switched off, nothing here runs.
+when that version is live and switched on: otherwise nothing here runs.
 The pure part (:func:`derive_workbench_signals`) takes plain rows.
 """
 
@@ -85,7 +85,7 @@ HELP_PREFIX = "workbench_help:"
 HELP_ASSIST_KINDS: tuple[str, ...] = ("hint", "bridge", "example")
 #: ``subject_id`` of an unsubmitted session's row whose subject was never
 #: recorded with its contract (frozen before migration 219): missing
-#: provenance, said as such, never today's label (re-review F3). Not a
+#: provenance, said as such, never the current label. Not a
 #: subject id any vault can name, so no subject-aware check matches it.
 SUBJECT_UNRECORDED = "workbench:subject-unrecorded"
 
@@ -98,7 +98,7 @@ def workbench_field_signals_live(vault: Any) -> bool:
 
 
 def is_workbench_signal(signal: SignalRow) -> bool:
-    """A row only the successor's derivation produces (the predecessor's are the rest)."""
+    """A row only this module's derivation produces (the rest come from ``field.signals``)."""
 
     return signal.signal_id.startswith((STUCK_PREFIX, HELP_PREFIX))
 
@@ -110,7 +110,7 @@ def _has_text(value: Any) -> bool:
 def _chain_roots(steps: Iterable[Mapping[str, Any]], wanted: Iterable[str]) -> dict[str, str]:
     """The chain root of each ``wanted`` step row: an edit, tombstone or undo
     supersedes the head. Memoized with path compression, so a long autosaved
-    history costs linear time in the rows walked (review F4); a cycle (never
+    history costs linear time in the rows walked; a cycle (never
     written by the ledger) stops at the first repeated row."""
 
     parent = {str(step["id"]): (str(step["supersedes_id"]) if step.get("supersedes_id") else None)
@@ -139,7 +139,7 @@ def _snapshot_has_work(raw: Any, step_rows: Mapping[str, Mapping[str, Any]] | No
     ``chain_id``, ``step_id``, ``number``, ``hash``) is read through the
     immutable step row its ``step_id`` names in ``step_rows``. True as soon as
     one entry is work; None (unknown, never "no work") when the snapshot is
-    unreadable or an entry that is not work could not be read (review F1)."""
+    unreadable or an entry that is not work could not be read."""
 
     try:
         entries = json.loads(raw) if isinstance(raw, str) else raw
@@ -205,7 +205,7 @@ def derive_workbench_signals(
     signals: list[SignalRow] = []
     steps = sorted(steps, key=lambda s: (str(s["created_at"]), str(s["id"])))
     step_rows = {str(step["id"]): step for step in steps}
-    # Only the chains a stuck step with text is on are resolved (review F4).
+    # Only the chains a stuck step with text is on are resolved.
     stuck_steps = [step for step in steps if step.get("kind") == "stuck" and not step.get("deleted")
                    and _has_text(step.get("body_md"))]
     roots = _chain_roots(steps, (str(step["id"]) for step in stuck_steps))
@@ -263,7 +263,7 @@ def _rows(connection: Any, sql: str) -> list[dict[str, Any]]:
 def load_workbench_signals(
     connection: Any, vault: Any, *, diagnostics: dict[str, Any] | None = None,
 ) -> tuple[SignalRow, ...]:
-    """The workbench rows for a live successor (empty otherwise). Read-only; never migrates."""
+    """The workbench rows when their algorithm version is live (empty otherwise). Read-only; never migrates."""
 
     if not workbench_field_signals_live(vault) or not _table_present(connection, "workbench_sessions"):
         return ()
@@ -303,11 +303,11 @@ def load_workbench_signals(
 def _contract_targets(
     connection: Any, sessions: Iterable[Mapping[str, Any]], attempts: Mapping[str, Any],
 ) -> dict[str, str]:
-    """The LO per contract version an unsubmitted session froze (review F3).
+    """The LO per contract version an unsubmitted session froze.
 
     The contract's own ``learning_object_id``, read only from a contract
     snapshotted for the session's item; nothing here reads today's vault (the
-    subject is the one recorded with the contract, re-review F3)."""
+    subject is the one recorded with the contract)."""
 
     wanted: dict[str, str] = {}
     for session in sessions:

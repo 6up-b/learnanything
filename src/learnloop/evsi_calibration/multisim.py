@@ -16,7 +16,7 @@ reproduces :func:`.simulate.run_learner` exactly (tested).
 The system's model is one of:
 
 * ``family``: the truth family's own calibrated single-cause model;
-* ``hand_set``: today's vocabulary rows (prior: the truth family's);
+* ``hand_set``: the live vocabulary rows (prior: the truth family's);
 * another family's name: that family's calibrated model (RankCert rotation:
   the system calibrated to one structure, the world another).
 
@@ -59,9 +59,9 @@ from learnloop.scheduling import evsi as EV
 
 #: v2: the successor arms follow serving/voi-stopping at 086c24c0 (the episode
 #: maximum lifted onto value; a decision at stake over the posterior support).
-#: v3 (Codex review): no count bound on any episode (F4); the package serves
-#: the successor's choice, with the top-value serving its own arm (F1); the
-#: ``nrm``/``cdm`` systems average response probabilities over the item pool (F3).
+#: v3: no count bound on any episode; the package serves
+#: the successor's choice, with the top-value serving its own arm; the
+#: ``nrm``/``cdm`` systems average response probabilities over the item pool.
 MULTISIM_VERSION = "evsi_multisim_v3"
 SYSTEM_FAMILY = "family"
 SYSTEM_HAND_SET = "hand_set"
@@ -78,7 +78,7 @@ class MultiSimSettings:
     policies: tuple[str, ...] = P.ALL_POLICIES + P.SUCCESSOR_POLICIES
     #: ``family`` | ``hand_set`` | another family's name (a cross system).
     system: str = SYSTEM_FAMILY
-    #: No count bound (review F4): the bank is finite, so every episode ends by
+    #: No count bound: the bank is finite, so every episode ends by
     #: its own rule or when the subject's questions run out.
     policy: P.PolicySettings = field(default_factory=lambda: P.PolicySettings(safety_bound=None))
     truth_unresolved_minutes: float = 0.0

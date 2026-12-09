@@ -1,6 +1,6 @@
 """Query embeddings for the practice index: cached, capped, and opt-in.
 
-Queries are embedded with the ``retrieval-query`` task prefix through the Phase 1
+Queries are embedded with the ``retrieval-query`` task prefix through the
 embedding route, which never falls back to a chat provider and is off while
 ``embedding.enabled`` is false. Each vector is cached in ``embedding_vectors``
 (record kind ``practice_query``) so an evaluation rerun or a repeated request
@@ -39,7 +39,7 @@ BATCH_SIZE = 32
 
 def normalize_query(text: str) -> str:
     # The one whitespace normalisation, shared with the bound Reader's guard
-    # and delivery plan (``learnloop.text_canon``, RW1c fix round 11), so the
+    # and delivery plan (``learnloop.text_canon``), so the
     # search, the rewrite and the guard cannot drift apart.
     return collapse_whitespace(text)
 
@@ -87,7 +87,7 @@ def cached_query_vectors(repository: Repository, model_id: str,
                          queries: dict[str, str], *,
                          record_kind: str = QUERY_RECORD_KIND) -> dict[str, np.ndarray]:
     """Stored query vectors; ``record_kind`` keeps another consumer's queries apart
-    (Slice 2 T6 uses ``source_query``)."""
+    (the tutor's span retrieval uses ``source_query``)."""
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         found = {}
         for record_id, text in queries.items():

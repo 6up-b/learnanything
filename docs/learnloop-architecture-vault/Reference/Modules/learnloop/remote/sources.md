@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/remote/_package|learnloop.remote]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.remote.sources` exists within [[Reference/Modules/learnloop/remote/_package|learnloop.remote]] to own the behavior summarized by its module contract: Grounded passages for a chat host (spec_mcp_frontend_c1 §4.5).
+`learnloop.remote.sources` exists within [[Reference/Modules/learnloop/remote/_package|learnloop.remote]] to own the behavior summarized by its module contract: Grounded passages for a chat host.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -85,7 +85,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `_item_files_unreadable(vault: Any) -> bool` ([source](../../../../../../src/learnloop/remote/sources.py), line 88) — Whether a practice item's file failed to load (its id is then unknown).
 - `_protected_spans(vault: Any, repository: Any, withheld: Any) -> tuple[frozenset[tuple[str, str]], frozenset[str]]` ([source](../../../../../../src/learnloop/remote/sources.py), line 95) — The own passages of every item a check or reservation holds.
-- `_named_los(vault: Any, repository: Any, learning_object_ids: Sequence[str], alias_key: bytes | None) -> tuple[list[str], list[str]]` ([source](../../../../../../src/learnloop/remote/sources.py), line 120) — The topics a request names, read as ``learning_context`` reads them (spec §4.7): an authored topic's id, or a generated topic's opaque alias.
+- `_named_los(vault: Any, repository: Any, learning_object_ids: Sequence[str], alias_key: bytes | None) -> tuple[list[str], list[str]]` ([source](../../../../../../src/learnloop/remote/sources.py), line 120) — The topics a request names, read as ``learning_context`` reads them: an authored topic's id, or a generated topic's opaque alias.
 - `_scope(vault: Any, repository: Any, intent: str, learning_object_ids: Sequence[str], misconception_id: str | None, alias_key: bytes | None=None) -> tuple[list[str], list[str], list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/remote/sources.py), line 138)
 - `_record(vault: Any, repository: Any, result: PassageResult, *, call_id: str, clock: Clock | None) -> list[str]` ([source](../../../../../../src/learnloop/remote/sources.py), line 207)
 - `_classifier(vault: Any, repository: Any, withheld: Any) -> Callable[[Sequence[tuple[str, str, str, str]]], dict[tuple[str, str], str]]` ([source](../../../../../../src/learnloop/remote/sources.py), line 217) — ``(extraction, span, role, block type)`` rows to the reason each is withheld from a chat host (``exam_material``, ``solutions`` or ``held_for_a_check``), the rows it keeps absent.

@@ -1,4 +1,4 @@
-"""Embedding space identity (spec_local_contextual_retrieval_v1 §4.2).
+"""Embedding space identity.
 
 Every field is part of the id, so a change to any of them is a new space;
 vectors are never mixed across spaces (the preview card's own requirement).

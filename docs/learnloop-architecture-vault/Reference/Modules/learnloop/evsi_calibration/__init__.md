@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/evsi_calibration/_package|learnloop.evsi_calib
 
 ## Why this module exists
 
-`learnloop.evsi_calibration` exists within [[Reference/Modules/learnloop/evsi_calibration/_package|learnloop.evsi_calibration]] to own the behavior summarized by its module contract: EVSI/EIG calibration (owner question 2026-10-12): measure instead of assume.
+`learnloop.evsi_calibration` exists within [[Reference/Modules/learnloop/evsi_calibration/_package|learnloop.evsi_calibration]] to own the behavior summarized by its module contract: EVSI/EIG calibration: measure instead of assume.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

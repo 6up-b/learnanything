@@ -1,4 +1,4 @@
-"""The optional append-only ``post-commit`` hook (spec §3.1–3.2, P1, gate G1).
+"""The optional append-only ``post-commit`` hook.
 
 The hook only appends one JSON line ``{"repo_id", "sha", "at"}`` to the vault's
 ``projects/pending.jsonl`` and always exits 0: it never prompts, never runs
@@ -33,7 +33,7 @@ HOOK_NAME = "post-commit"
 # full markers of one registration.
 HOOK_BEGIN = "# >>> learnloop project capture"
 HOOK_END = "# <<< learnloop project capture"
-# The single-registration block of the first M1 build (no repo id, no guard).
+# The single-registration block older installs wrote (no repo id, no guard).
 _LEGACY_MARKERS = (
     "# >>> learnloop project capture (append-only; never blocks a commit) >>>",
     "# <<< learnloop project capture <<<",

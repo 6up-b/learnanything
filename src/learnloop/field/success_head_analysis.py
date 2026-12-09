@@ -1,8 +1,8 @@
-"""The pre-registered T8 analysis: a harness hook returning aggregates only.
+"""The success head's pre-registered analysis: a harness hook returning aggregates only.
 
 The three-way interval rule, the gated heads and the descriptive comparisons,
 exactly as recorded in ``docs/reviews/slice-2-t8.md`` and frozen in
-``success_head.PREREGISTRATION`` (v4). Every interval in the T8 report
+``success_head.PREREGISTRATION`` (v4). Every interval in the success-head report
 clusters on items. The verdict intervals (primary and gated) and the
 descriptive ``emb_ridge_vs_tag_logistic`` comparison (the primary comparison
 itself whenever e* is ``tag_logistic``) are cluster-robust t intervals (CR1,
@@ -92,7 +92,7 @@ def _number(value: float) -> str:
 def _bound(value: float, holds: Callable[[float], bool]) -> str:
     """``value`` at 4 significant figures, or as many more as it takes for the
     printed number to satisfy ``holds``, the comparison the reason states
-    (review F3: 0.0049996 is not "0.005 < δ = 0.005")."""
+    (0.0049996 is not "0.005 < δ = 0.005")."""
     for digits in range(4, 18):
         text = f"{value:.{digits}g}"
         if holds(float(text)):
@@ -180,7 +180,7 @@ def _decision_rule() -> dict:
 
 
 def make_t8_analysis(*, unavailable: Mapping[str, str] | None = None) -> Callable[[ReplayArrays], dict]:
-    """The pre-registered T8 analysis as a harness hook (aggregates only).
+    """The pre-registered success-head analysis as a harness hook (aggregates only).
 
     ``unavailable`` names arms deliberately not run, with the reason (for
     example no solver-panel difficulty, or no prepared LLM cache).
@@ -189,7 +189,7 @@ def make_t8_analysis(*, unavailable: Mapping[str, str] | None = None) -> Callabl
 
     def analysis(arrays: ReplayArrays) -> dict:
         if arrays.bootstrap_unit != "item":
-            # One unit per report: every T8 interval clusters on items (the descriptive
+            # One unit per report: every interval in it clusters on items (the descriptive
             # ones resample them).
             raise ValueError("The T8 report clusters on items: run the harness with bootstrap_unit='item'")
         ability_scored = int(arrays.ability.sum())
@@ -217,7 +217,7 @@ def make_t8_analysis(*, unavailable: Mapping[str, str] | None = None) -> Callabl
             gated[arm] = comparison
         # The pure embedding increment. It is the primary comparison itself whenever
         # e* is tag_logistic, so it carries the verdict's t interval rather than a
-        # second, narrower percentile one (review F4).
+        # second, narrower percentile one.
         descriptive = {"emb_ridge_vs_tag_logistic": _comparison(arrays, PRIMARY_ARM, ["tag_logistic"],
                                                                 t_interval=True)}
         for arm in LLM_ARMS:
@@ -269,7 +269,7 @@ def _t_interval(gain: Mapping) -> str:
 
 
 def summary_lines(analysis: Mapping) -> list[str]:
-    """Aggregate-only markdown for the top of the T8 report."""
+    """Aggregate-only markdown for the top of the success-head report."""
     primary = analysis["primary"]
     comparison, verdict = primary["comparison"], primary["verdict"]
     rule = analysis["decision_rule"]

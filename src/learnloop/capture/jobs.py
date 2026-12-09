@@ -1,10 +1,10 @@
-"""Accepted jobs for the phone's long mutations (mobile spec §6.3).
+"""Accepted jobs for the phone's long mutations.
 
 The host accepts a long request here, in one transaction, and only then answers;
 its job worker runs the accepted copy through the ordinary sidecar handler, whether
 or not the phone is still connected. Everything here is the ``mobile_jobs`` ledger:
 no handler, no provider, no evidence. Reads work on a read-only repository, so the
-status endpoints can never resume a completion or wait on a lock (§3.1).
+status endpoints can never resume a completion or wait on a lock.
 """
 
 from __future__ import annotations
@@ -20,14 +20,14 @@ from .devices import _now
 from .errors import CaptureError
 
 ACCEPTED, RUNNING, COMPLETED, FAILED = "accepted", "running", "completed", "failed"
-#: A submit whose attempt committed and whose completion has not finished (orchestrator ruling
-#: R2). Not a failure: the attempt stands, its key is spent, and only its feedback is delayed.
+#: A submit whose attempt committed and whose completion has not finished.
+#: Not a failure: the attempt stands, its key is spent, and only its feedback is delayed.
 RECORDED = "recorded"
 OPEN_STATES = (ACCEPTED, RUNNING)
 SUBMIT_METHODS = ("submit_attempt", "submit_dont_know")
 #: The error a recorded submit answers /rpc with, the sidecar's own refusal for this.
 SUBMISSION_COMMITTED = "submission_committed"
-#: A job a restarted host has picked up this many times has failed for good (§6.3).
+#: A job a restarted host has picked up this many times has failed for good.
 MAX_BOOTS = 3
 HOST_RESTART_EXHAUSTED = "host_restart_exhausted"
 
@@ -58,7 +58,7 @@ def get_job(repo: Repository, job_id: str) -> dict[str, Any] | None:
 
 
 def job_for_request(repo: Repository, request_id: str) -> dict[str, Any] | None:
-    """The newest job for a request id, whichever device made it (reads are unrestricted, §6.5)."""
+    """The newest job for a request id, whichever device made it (reads are unrestricted)."""
 
     with repo.connection() as conn:
         row = conn.execute(
@@ -80,7 +80,7 @@ def accept_job(
     check_new: Callable[[], None] | None = None,
     now: datetime | None = None,
 ) -> tuple[dict[str, Any], bool]:
-    """``(job, enqueue)``, committed before the host answers (§6.3).
+    """``(job, enqueue)``, committed before the host answers.
 
     The same id with the same hash returns the existing job: identical retries are
     coalesced, with no second provider call. The same id with another hash is
@@ -88,7 +88,7 @@ def accept_job(
     down, a busy database) wrote nothing a retry could repeat: the same request runs
     it again, under the same row, which is how "retry later" works on one
     submission id. ``check_new`` runs in this transaction, only when a new row or
-    a retry is about to be accepted: admission and session ownership (§6.5), so no
+    a retry is about to be accepted: admission and session ownership, so no
     adopt commits between the check and the job.
     """
 
@@ -126,9 +126,9 @@ def accept_job(
 
 
 def submission_in_flight(repo: Repository, practice_item_id: str) -> bool:
-    """A phone's answer to ``practice_item_id`` accepted and not yet finished (mobile v2 V3; Codex review of V3, F2).
+    """A phone's answer to ``practice_item_id`` accepted and not yet finished.
 
-    Its acceptance checked the session's owner, and it completes after a handoff (§6.5): until then, whatever its
+    Its acceptance checked the session's owner, and it completes after a handoff: until then, whatever its
     answer consumes (a probe's presentation, the feedback it releases) is still the answer's. Reads only."""
 
     with repo.connection() as conn:
@@ -173,7 +173,7 @@ def finish_job(
 
 
 def job_receipt(connection: Any, job_id: str) -> Any:
-    """Mobile v2 V4 (Codex review F5): the result an open job's handler already committed, or None.
+    """The result an open job's handler already committed, or None.
 
     An outbox intent's handler writes its rows and this receipt in one transaction (``write_job_receipt``), so a
     job a restart re-runs (``recover_jobs`` keeps ``result_json``) answers from the receipt and writes nothing
@@ -197,7 +197,7 @@ def write_job_receipt(connection: Any, job_id: str, result: Any) -> None:
 
 
 def recover_jobs(repo: Repository, boot_id: str, *, now: datetime | None = None) -> list[dict[str, Any]]:
-    """What a starting host owes (§6.3): the jobs another run left open, to run again.
+    """What a starting host owes: the jobs another run left open, to run again.
 
     A receipt means the handler finished and only its job row did not: mark it
     completed. Otherwise the job is requeued, and the handler decides what that
@@ -205,7 +205,7 @@ def recover_jobs(repo: Repository, boot_id: str, *, now: datetime | None = None)
     without grading again, and no attempt means no evidence was written, so it grades
     again. After :data:`MAX_BOOTS` runs it fails with ``host_restart_exhausted``, and
     the draft is still in the checkpoint; unless the attempt committed, which makes it
-    :data:`RECORDED` (R2). A recorded job is one more completion owed, so it gets the
+    :data:`RECORDED`. A recorded job is one more completion owed, so it gets the
     same bounded tries.
     """
 

@@ -16,7 +16,7 @@ questions differ in how reliably they elicit a misconception).
 
 The **system's model** is what the selectors believe ``P(option | h)`` is:
 
-* ``hand_set``: today's live vocabulary, the contrast-card default rows
+* ``hand_set``: the live vocabulary, the contrast-card default rows
   (:data:`probe_families.CONTRAST_CONFUSABLE_DEFAULT_ROWS`) compiled through
   :data:`probe_families.ORDINAL_VOCABULARY`, mapped onto the four options;
 * ``eedi_fitted``: the fitted subject means (what a calibrated card would say,
@@ -227,7 +227,7 @@ def eedi_row(
 
 
 def hand_set_row(hypothesis: str, question: EediQuestion) -> dict[str, float]:
-    """Today's ordinal-vocabulary contrast-card row mapped onto four options.
+    """The live ordinal-vocabulary contrast-card row mapped onto four options.
 
     Slots: ``knows`` reads ``robust_initial_grasp``; a misconception on a
     question that targets it reads ``confuses_with_neighbor``; an off-target

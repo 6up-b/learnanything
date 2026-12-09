@@ -78,7 +78,7 @@ def _hash(value: Any) -> str:
 def _plan_served(plan_served, attempt, candidate_id):
     """The plan's ``item_served`` receipt for this attempt, or None.
 
-    Owner decision 2026-10-12: an attempt the daily plan served is labelled
+    An attempt the daily plan served is labelled
     ``daily_plan`` (or ``learner_pick``, for a pick the plan served). The
     receipt matches by the offer it was served with; an attempt without one
     matches the latest receipt for its item in its own session served no
@@ -138,7 +138,7 @@ def _serving(connection, attempt, plan_served=None):
         ).fetchone()
         if intent and offer and candidate_id in _json(offer[0], []):
             return "learner_pick", None, candidate_id
-    # Daily-loop DL1 (owner decision 2026-10-12): the plan serves block by
+    # The daily plan serves block by
     # block and publishes no offer list, so its own item_served receipt is the
     # serving record. Its propensity is not a verified action probability.
     if plan_served is None:
@@ -245,7 +245,7 @@ def resolve_legacy_fallback(vault, legacy_fallback=None) -> str:
 
 
 def _unverified(record) -> bool:
-    """A criterion the PF-c valid-alternative gate recorded as unverified."""
+    """A criterion the valid-alternative gate recorded as unverified."""
     attribution = record.get("attribution_json")
     return isinstance(attribution, dict) and (
         attribution.get("negative_evidence_blocked") == UNVERIFIED_CRITERION_BLOCK
@@ -263,13 +263,13 @@ def current_criterion_evidence(evidence) -> list:
 
 
 def unverified_criterion_ids(evidence) -> set[str]:
-    """PF-c: the criteria of the current grade the valid-alternative gate recorded unverified."""
+    """The criteria of the current grade the valid-alternative gate recorded unverified."""
     return {r["criterion_id"] for r in current_criterion_evidence(evidence) if _unverified(r)}
 
 
 def wholly_unassessed(evidence) -> bool:
-    """PF-c: every criterion of the current grade is unverified, so the attempt measures
-    nothing (owner decision 2026-10-12), whatever its scheduling grade."""
+    """Every criterion of the current grade is unverified, so the attempt measures
+    nothing, whatever its scheduling grade."""
     current = current_criterion_evidence(evidence)
     return bool(current) and all(_unverified(r) for r in current)
 
@@ -433,12 +433,12 @@ def _load(connection, vault, *, legacy_fallback=None, as_of=None, retrieval=Fals
     """Derive attempt and facet rows; ``retrieval`` adds the memory-arm fields.
 
     The family grouping is the CURRENT authored assignment, deliberately
-    retrospective (PF-a applies families after the fact); it never retargets a
+    retrospective (the family memory arms apply families after the fact); it never retargets a
     row's LO, outcome or revision status.
 
     ``attempt_rows``: the ``practice_attempts`` rows to derive from, in
     ``(created_at, id)`` order, instead of the whole table. Adaptive
-    difficulty passes its material view's rows (A8), so a withheld answer
+    difficulty passes its material view's rows, so a withheld answer
     never enters a cross-attempt derivation (the familiarity history, the
     reveal windows) of a row it keeps; None reads the table, as every other
     caller does.
@@ -450,7 +450,7 @@ def _load(connection, vault, *, legacy_fallback=None, as_of=None, retrieval=Fals
         repository, (r.get("active_interpretation") for r in ledger.values()),
     )
     activity_by_attempt = repository.all_causal_activity_classifications()
-    # Settled merges only: an interrupted facet-identity action's rows wait for it (F12).
+    # Settled merges only: an interrupted facet-identity action's rows wait for it.
     merges = dict(settled_merge_rows(connection))
 
     def canonical(facet):
@@ -490,10 +490,10 @@ def _load(connection, vault, *, legacy_fallback=None, as_of=None, retrieval=Fals
         # Partial supersession is cumulative: select the latest surviving
         # record for each criterion, not merely the largest revision number.
         evidence = current_criterion_evidence(evidence)
-        # PF-c (Slice 1 M2): a criterion the valid-alternative gate recorded as
+        # A criterion the valid-alternative gate recorded as
         # unverified (the final answer verifies; the grader marked it down
-        # without locating an error) is not a measurement. Owner decision
-        # 2026-10-12: it is unassessed everywhere - here, in the attempt's
+        # without locating an error) is not a measurement. It is
+        # unassessed everywhere - here, in the attempt's
         # grade and in the projection - like a criterion the grader never
         # scored, so its shortfall is never a failure outcome and its kept
         # points are not credited either.
@@ -540,8 +540,8 @@ def _load(connection, vault, *, legacy_fallback=None, as_of=None, retrieval=Fals
                 learner_answer_md=attempt.get("learner_answer_md") or "", evidence=vault.config.evidence,
                 declared_stuck=bool(attempt.get("declared_stuck")),
             )
-            # PF-c: the facets only unassessed criteria measure leave with
-            # them, by the projection's criterion -> facet map (review F1).
+            # The facets only unassessed criteria measure leave with
+            # them, by the projection's criterion -> facet map.
             pfc_facet_weights = (
                 target_criterion_facet_weights(item, rubric, resolve=canonical) if unverified else None
             )
@@ -631,7 +631,7 @@ def _load(connection, vault, *, legacy_fallback=None, as_of=None, retrieval=Fals
             item is None or item.difficulty is None or llm_estimate
         ):
             difficulty_source += "_missing_historical_prior"
-        # Retrospective PF-a grouping from today's authored families (above).
+        # Retrospective grouping from the current authored families (above).
         current = vault.practice_items.get(attempt["practice_item_id"])
         family_id = getattr(current, "family_id", None)
         relation = getattr(current, "variant_relation", None)
@@ -733,8 +733,8 @@ def fsrs_predicted_retrievability(
     none). Answers still waiting for a grade are skipped. A grade the proofs
     route check holds for review (``held_attempt_ids``, mvp-0.17) applies no
     review, as on the live schedule, while its time still counts as the item's
-    last attempt. Router R1's outcome replayer records it as a coldness
-    covariate (owner decision D12); it is the historical retrievability the
+    last attempt. The router decision log's outcome replayer records it as a
+    coldness covariate; it is the historical retrievability the
     field's ``ItemFeatures.retrievability`` has been missing. Read-only, no
     model call.
     """
@@ -769,9 +769,9 @@ def load_effective_replay_rows(connection, vault: LoadedVault, *, legacy_fallbac
 
     The one place interaction signals (linked leak telemetry, help before work)
     are folded into replay rows. Evaluation and the family-memory projection
-    both read it, so they fold the same effective history (review F7).
-    ``include_workbench`` false (the family-memory rebuild) leaves RW2d's
-    workbench rows out of ``signals``; the folded attempt and facet rows are
+    both read it, so they fold the same effective history.
+    ``include_workbench`` false (the family-memory rebuild) leaves the
+    workbench signal rows out of ``signals``; the folded attempt and facet rows are
     the same either way (those rows link to no attempt).
     """
     attempts, facets = load_replay_rows(connection, vault, legacy_fallback=legacy_fallback)
@@ -832,10 +832,10 @@ def data_check(connection, vault: LoadedVault, *, legacy_fallback=None) -> dict[
     compared = mismatched = 0
     unverified_attempts = load_diagnostics["unverified_criterion_attempts"]
     for row in facets:
-        # PF-c attempts stay outside this comparison, as they were in M2, so
-        # the validation counts keep their meaning. (Since the 2026-10-12
-        # decision the live debug outcome leaves an unverified criterion
-        # unassessed too, so the two now agree there.)
+        # Attempts with an unverified criterion stay outside this comparison,
+        # so the counts mean the same for every stored payload: older debug
+        # payloads scored such a criterion, while the derivation (like the
+        # live debug outcome) leaves it unassessed.
         if row.attempt_id in unverified_attempts:
             continue
         recorded = debug_by_attempt.get(row.attempt_id, {}).get(row.facet_id)

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/field/_package|learnloop.field]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.field.claim_attempts` exists within [[Reference/Modules/learnloop/field/_package|learnloop.field]] to own the behavior summarized by its module contract: Later work on a claim's skill, as the learner field derives it at read (evidence packets §4.2, step EP1).
+`learnloop.field.claim_attempts` exists within [[Reference/Modules/learnloop/field/_package|learnloop.field]] to own the behavior summarized by its module contract: Later work on a claim's skill, as the learner field derives it at read.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

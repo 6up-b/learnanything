@@ -1,4 +1,4 @@
-"""The six ``llm_probability`` harness arms: V1-V3 x {decider, llm} (field §7.2).
+"""The six ``llm_probability`` harness arms: V1-V3 x {decider, llm}.
 
 Each arm is a point predictor over probabilities prepared earlier and cached
 outside the vault. It has no store, network or model access: ``predict``
@@ -16,7 +16,7 @@ Every (variant, judge) is reported twice:
   own past (raw prediction, outcome) pairs only. It is refit after each
   observation, so a prediction never sees its own outcome.
 
-These arms are never active (G11): ``calibrated_uncertainty`` is False, they
+These arms are never active: ``calibrated_uncertainty`` is False, they
 are not in the predictor registry, and ``field.active_predictor`` accepts
 only the incumbent.
 """
@@ -138,7 +138,7 @@ class CachedProbabilityArm:
         alias: str | None = None,
     ) -> None:
         #: The arm this one is: its own name, or the name it is reported under
-        #: elsewhere (``alias``, for example T8's ``llm_zero_data``).
+        #: elsewhere (``alias``, for example the success-head report's ``llm_zero_data``).
         self.alias_of = arm_name(variant, judge, recalibrated=recalibrated)
         self.name = alias or self.alias_of
         self.variant, self.judge, self.recalibrated = variant, judge, recalibrated

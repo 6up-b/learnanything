@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] · Root
 
 ## Why this module exists
 
-`learnloop.projects.ai_contracts` exists within [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] to own the behavior summarized by its module contract: Structured AI contracts for delayed probes (spec §5.2, §7; gate G3).
+`learnloop.projects.ai_contracts` exists within [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] to own the behavior summarized by its module contract: Structured AI contracts for delayed probes.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

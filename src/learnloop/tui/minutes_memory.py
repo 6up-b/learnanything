@@ -1,6 +1,6 @@
-"""The TUI's remembered session minutes (daily-loop DL0, ``spec_daily_loop_v1.md`` §6.6).
+"""The TUI's remembered session minutes.
 
-The TUI begins practice without recording a session row (unchanged by DL0: an
+The TUI begins practice without recording a session row (an
 open row would be adopted by the desktop as its active session, and a row moves
 the streak and the re-entry gap), so "the last session's minutes" never sees a
 TUI Begin. The
@@ -10,9 +10,9 @@ the vault's resolved path. Start offers the newer of this choice and the last
 session's minutes (``remembered_session_minutes``).
 
 Best effort, like any preference: a missing, unreadable or unwritable file means
-nothing is remembered, never a failed Begin. DL1's
+nothing is remembered, never a failed Begin. The daily plan's
 ``daily_plans.remembered_minutes`` is the desktop plan's; the TUI has no plan
-view and keeps the open queue and this store (owner decision 2026-10-12).
+view and keeps the open queue and this store.
 """
 
 from __future__ import annotations

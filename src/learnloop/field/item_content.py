@@ -1,4 +1,4 @@
-"""Read-only T8 content index: the text each attempt showed, and its stored vectors.
+"""Read-only content index for the success head: the text each attempt showed, and its stored vectors.
 
 The text follows the outcome view's revision status: an ``exact`` row uses the
 graded item snapshot's prompt, an explicitly ``reconstructed_current`` row the
@@ -84,7 +84,7 @@ def seen_stem_records(
     """``item/stem`` records for the exact text each scored attempt showed.
 
     Retired items and earlier wordings are included: the recipe's current
-    records skip them, but T8 replays history. Retrieval reads only current
+    records skip them, but the success head replays history. Retrieval reads only current
     content hashes, so these vectors never enter a live index.
     """
     recipe = EMBEDDING_RECIPES["item/stem"]
@@ -109,7 +109,7 @@ def load_content_index(
     has_vectors = _table_exists(connection, "embedding_vectors")
     skeleton_hashes: dict[str, str] = {}
     if skeleton_recipe is not None:
-        # PF-b skeletons describe the CURRENT item content, so they apply only
+        # Problem-family skeletons describe the CURRENT item content, so they apply only
         # to attempts that saw exactly the current prompt.
         skeleton_hashes = {record.record_id: record.content_hash
                            for record in skeleton_recipe.records(loaded)}

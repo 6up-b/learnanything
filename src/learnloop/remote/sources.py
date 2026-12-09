@@ -1,4 +1,4 @@
-"""Grounded passages for a chat host (spec_mcp_frontend_c1 §4.5).
+"""Grounded passages for a chat host.
 
 The chat's ``find_sources`` is the sources track's own service
 (``instructional.sources.propose_sources`` → ``source_retrieval.find_sources``)
@@ -119,8 +119,8 @@ def _protected_spans(vault: Any, repository: Any, withheld: Any) -> tuple[frozen
 
 def _named_los(vault: Any, repository: Any, learning_object_ids: Sequence[str],
                alias_key: bytes | None) -> tuple[list[str], list[str]]:
-    """The topics a request names, read as ``learning_context`` reads them
-    (spec §4.7): an authored topic's id, or a generated topic's opaque alias.
+    """The topics a request names, read as ``learning_context`` reads them:
+    an authored topic's id, or a generated topic's opaque alias.
     A withheld generated topic's raw id names nothing, as an id the vault
     does not have (accepting it would confirm a guessed title)."""
 
@@ -429,8 +429,8 @@ def plan_passages(
                                       limit=max(1, min(int(limit), 12)), targets=targets)
     rewrite = search.get("rewrite") or {"status": search.get("status"), "calls": 0}
     embedding = search.get("query_embedding") or {"status": search.get("status"), "calls": 0}
-    # The fallback space's query (local contextual retrieval P1, Codex review
-    # F2): already in the search's calls and dollars; listed as its own step.
+    # The fallback space's query: already in the search's calls and dollars;
+    # listed as its own step.
     fallback_query = search.get("fallback_query_embedding")
     steps = (rewrite, embedding, verification, *((fallback_query,) if fallback_query else ()))
     calls = int(search.get("calls") or 0) + int(verification.get("calls") or 0)

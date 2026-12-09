@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/remote/_package|learnloop.remote]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.remote.endpoint_token` exists within [[Reference/Modules/learnloop/remote/_package|learnloop.remote]] to own the behavior summarized by its module contract: The MCP endpoint's persistent secret path (spec_mcp_frontend_c1 §3.2).
+`learnloop.remote.endpoint_token` exists within [[Reference/Modules/learnloop/remote/_package|learnloop.remote]] to own the behavior summarized by its module contract: The MCP endpoint's persistent secret path.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

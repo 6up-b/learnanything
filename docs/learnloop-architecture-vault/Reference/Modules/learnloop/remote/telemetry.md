@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/remote/_package|learnloop.remote]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.remote.telemetry` exists within [[Reference/Modules/learnloop/remote/_package|learnloop.remote]] to own the behavior summarized by its module contract: Every chat tool call in the existing ledgers (spec_mcp_frontend_c1 §5).
+`learnloop.remote.telemetry` exists within [[Reference/Modules/learnloop/remote/_package|learnloop.remote]] to own the behavior summarized by its module contract: Every chat tool call in the existing ledgers.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

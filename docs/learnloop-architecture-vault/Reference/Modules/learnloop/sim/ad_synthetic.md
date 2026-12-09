@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/sim/_package|learnloop.sim]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.sim.ad_synthetic` exists within [[Reference/Modules/learnloop/sim/_package|learnloop.sim]] to own the behavior summarized by its module contract: Synthetic learners, vaults with known structure and synthetic readers (spec_adaptive_difficulty_v1 §14).
+`learnloop.sim.ad_synthetic` exists within [[Reference/Modules/learnloop/sim/_package|learnloop.sim]] to own the behavior summarized by its module contract: Synthetic learners, vaults with known structure and synthetic readers.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,9 +59,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `rng_for(text: str) -> np.random.Generator` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 65) — A generator from a seed string (the pre-registered ``g-ad2-18:<scenario>:<i>`` form).
 - `coding(point: Mapping[str, Any] | None) -> np.ndarray` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 73) — ``φ(x)`` over :data:`BETA` (cumulative dummy coding relative to ``x_ref``).
 - `waypoint_points() -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 80) — The default trajectory's four waypoint tuples (the incumbent ladder's points).
-- `pool_points(capability: str, *, waypoints: bool=False) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 86) — ``X_c`` of the capability's default ladder (§6.1), with the incumbent's waypoints when asked (amendment A4: the incumbent comparator serves its waypoints' items).
+- `pool_points(capability: str, *, waypoints: bool=False) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 86) — ``X_c`` of the capability's default ladder, with the incumbent's waypoints when asked (amendment A4: the incumbent comparator serves its waypoints' items).
 - `true_success(eta_e: np.ndarray) -> np.ndarray` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 97) — The family-expected success: ``ε`` integrated, lapse (guess 0).
-- `sample_category(eta: np.ndarray, u: np.ndarray) -> np.ndarray` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 103) — §5.4's graded response at the realized ``η`` (residual included), from uniforms ``u``.
+- `sample_category(eta: np.ndarray, u: np.ndarray) -> np.ndarray` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 103) — The model's graded response at the realized ``η`` (residual included), from uniforms ``u``.
 - `cell_spec(lo: str, facet: str, capability: str, *, loadings: Mapping[str, float] | None=None, subject: str=SUBJECT) -> ItemSpec` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 111) — A generated pool item at the reference tuple of a cell (``z_origin = 1``).
 - `class Truth` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 122) — ``n`` learners' true parameters (known to the simulation, never to AD).
   - `ability(self, facet: str, capability: str) -> np.ndarray` (line 138; public)
@@ -76,7 +76,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `weights(self) -> np.ndarray` (line 207; public)
   - `mix(self, values: np.ndarray, weights: np.ndarray | None=None) -> np.ndarray` (line 210; public) — Mixture over each learner's grid points: ``(n*P, ...) -> (n, ...)``.
   - `ensure(self, spec: ItemSpec, at: float=0.0) -> None` (line 217; public)
-  - `score(self, spec: ItemSpec, codings: np.ndarray, *, information: bool=False, weights: np.ndarray | None=None) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]` (line 220; public) — ``(P_band, p̄, I_c)`` of each learner at each point, ``(n, K)`` (mixtures, §5.7).
+  - `score(self, spec: ItemSpec, codings: np.ndarray, *, information: bool=False, weights: np.ndarray | None=None) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]` (line 220; public) — ``(P_band, p̄, I_c)`` of each learner at each point, ``(n, K)`` (mixtures).
   - `predict(self, spec: ItemSpec, codings_rows: np.ndarray, weights: np.ndarray | None=None) -> np.ndarray` (line 236; public) — ``p̄`` of each learner's own served point (``codings_rows`` ``(n, len(BETA))``).
   - `draw(self, spec: ItemSpec, codings: np.ndarray, available: np.ndarray, keys: Sequence[str]) -> tuple[np.ndarray, np.ndarray, np.ndarray]` (line 246; public) — Each learner's draw (``ad_select_v1``) over the points it still has items at: ``(chosen point index, band mode, propensity)``.
   - `observe(self, spec: ItemSpec, coding_rows: np.ndarray, category: np.ndarray, at: float, active: np.ndarray | None=None) -> None` (line 273; public)
@@ -101,7 +101,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `trivial_success_rate(self, arm: str) -> float` (line 447; public)
 - `time_to_usable(scenario: str, *, n: int=200, answers: int=30, seed: str='g-ad2-18') -> UsableResult` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 456) — G-AD2-18's three scenarios (``one_cell``, ``wrong_prior``, ``plan_flow``).
 - `own_answers_before_band(logs: Sequence[StepLog], cell: tuple[str, str]) -> np.ndarray` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 505) — Per learner, the own answers a cell needed before its first band-mode draw (inf: never).
-- `feature_time_correlation(points: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 524) — §5.8's first diagnostic on a served sequence (the report's own function).
+- `feature_time_correlation(points: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 524) — The first confound diagnostic on a served sequence (the report's own function).
 - `class RecoveryResult` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 533)
 - `recovery(*, policy: str, n: int=200, answers: int=60, seed: str='g-ad2-8', no_feature_effect: bool=False) -> RecoveryResult` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 541) — One cell, the LO view, 60 answers; ``policy`` ``ad_select_v1`` (live draw) or ``monotone`` (the ladder's points in ascending prior demand, one step every answers/len points).
 - `class CensoringResult` ([source](../../../../../../src/learnloop/sim/ad_synthetic.py), line 592)

@@ -1,4 +1,4 @@
-"""The ``state`` each ``llm_probability`` variant sends (field spec §7.2).
+"""The ``state`` each ``llm_probability`` variant sends.
 
 Both judges get the same state for a prediction; only the question wrapper
 differs. Every variant is past-only by construction:
@@ -12,7 +12,7 @@ differs. Every variant is past-only by construction:
   turn was served). Nothing stamped later counts: ``created_at`` includes
   grading, and an intent (minus the client's latency) can be stamped after
   the click when the serial sidecar queues the request, so no margin bounds
-  it (review F1, re-review F1). When neither record exists (older attempts,
+  it. When neither record exists (older attempts,
   items opened directly, teach-back), the start cannot be established and
   **no history is shown at all**: not a window, not a card, not the
   incumbent's fitted numbers. Every record shown must be strictly before the
@@ -23,14 +23,14 @@ differs. Every variant is past-only by construction:
 * **Historical content follows the harness's revision policy.** An ``exact``
   row renders its verified snapshot and the rubric frozen in its assessment
   contract; a ``reconstructed_current`` row (the explicit, labelled
-  ``--legacy-fallback current_content``) renders today's content and says
+  ``--legacy-fallback current_content``) renders the current content and says
   so; anything else renders no item text or rubric, and V3 omits it and
-  counts it (review F3).
+  counts it.
 
 The variants:
 
 * **V1, item only:** the item stem, its LO and facet names, and its
-  difficulty prior (solver-panel difficulty when Phase 5a provides it,
+  difficulty prior (solver-panel difficulty when problem-family generation provides it,
   otherwise empirical or authored), exactly as the harness's frozen features
   carry it.
 * **V2, right/wrong window:** V1 plus the last 25 graded interactions the
@@ -40,17 +40,17 @@ The variants:
 * **V3, rich state:** V1 plus a ``LearnerStateCardV1``-style rendering
   restricted to the LO, its same-concept LOs and its one-hop prerequisites:
   the incumbent predictor's numbers and region statuses (fitted only on
-  observations before the cutoff, review F2), recent attempts (answer
+  observations before the cutoff), recent attempts (answer
   excerpts, blind-grade fields, hint totals and tutor-question timing),
   typed prior hypotheses with their evidence for and against (only attempts
   that measured the hypothesis's target facets; other work on its LO is
-  labelled context, re-review F7) and the repairs tried, and tutor
-  questions, under the router card's token budget (router spec §4, D8):
+  labelled context) and the repairs tried, and tutor
+  questions, under the router card's token budget:
   older successes drop first, then older text excerpts, then older attempts;
   typed fields never drop. Evidence entries carry their own summary, and a
-  reference whose work entry the budget dropped says so (re-review F8).
+  reference whose work entry the budget dropped says so.
   What LearnLoop does not record (ordinary hint timing) is named, not
-  implied (review F5).
+  implied.
 """
 from __future__ import annotations
 
@@ -73,12 +73,12 @@ from learnloop.field.types import AttemptRow
 from learnloop.learner.assessment_contracts import rubric_from_contract
 from learnloop.vault.models import LoadedVault, PracticeItem, Rubric
 
-#: v4 (RO0, spec_router_objective_v1 §4): a question's ``hints_used_before`` is now populated by the server, where
-#: every earlier row has null. The card's shape is unchanged; its input is not, so its version records it.
+#: v4: a question's ``hints_used_before`` is populated by the server (the objective's receipts), where every
+#: earlier row has null. The card's shape is unchanged; its input is not, so its version records it.
 STATE_VERSION = "llm-probability-state-v4"
 VARIANTS = ("v1", "v2", "v3")
 V2_WINDOW = 25
-#: router.card_token_budget's default (router spec §4, D8): V3 uses the same.
+#: router.card_token_budget's default: V3 uses the same.
 CARD_TOKEN_BUDGET = 16_000
 STEM_LIMIT = 1_500
 HISTORY_STEM_LIMIT = 200
@@ -110,7 +110,7 @@ UNKNOWN_AS_OF = "unknown_as_of_this_attempt"
 
 
 def estimate_tokens(value: Any) -> int:
-    """UTF-8 bytes / 4, rounded up: the Slice 1 context estimator."""
+    """UTF-8 bytes / 4, rounded up: the estimate the router card and the grading and diagnosis prompts use."""
 
     text = value if isinstance(value, str) else canonical_json(value)
     return math.ceil(len(text.encode("utf-8")) / 4)
@@ -320,7 +320,7 @@ class StateRenderer:
 
         item = self._item(row)
         f = row.features
-        # LLM-estimated difficulty is never a point value (field §4.3): the
+        # LLM-estimated difficulty is never a point value: the
         # harness's b already falls back to the LO prior, and the estimate
         # itself is withheld rather than shown to another model.
         llm_estimated = f.difficulty_source.startswith("llm") or (
@@ -594,7 +594,7 @@ class StateRenderer:
         A record shows only when it was written, and its source attempt
         completed, strictly before the cutoff (the store's as-of rule).
         Evidence is read from the same verified attempts the card shows, and
-        only from attempts that bear on the hypothesis (re-review F7): when it
+        only from attempts that bear on the hypothesis: when it
         names target facets, later attempts that measured one of them; when it
         names none, later attempts on its LO. **For** is the attempt it was
         diagnosed from plus later non-passes there; **against** is later
@@ -617,7 +617,7 @@ class StateRenderer:
         from learnloop.diagnosis.claims import ClaimHead, SkillAttempt, claim_cards
 
         records = store.hypotheses_before(reference, list(scope))
-        # Each hypothesis is read as its claim card (evidence packets §4.2) at the store's cutoff, its later work
+        # Each hypothesis is read as its claim card at the store's cutoff, its later work
         # from the attempts this card already verified; the for/against lists below keep their own adapter.
         later = tuple(SkillAttempt(
             attempt_id=attempt.attempt_id, created_at=attempt.completed_at,
@@ -725,7 +725,7 @@ def _cited(entry: Mapping[str, Any], kept: set[Any], dropped: set[Any], *, key: 
 
 
 def _strip_private(card: Mapping[str, Any]) -> dict[str, Any]:
-    """The card as sent: private keys gone, every reference reconciled (re-review F8).
+    """The card as sent: private keys gone, every reference reconciled.
 
     A reference whose work entry the budget dropped keeps its stable card
     label and its own summary, and says ``in_recent_work: false``; the card
@@ -755,7 +755,7 @@ def _strip_private(card: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _fit(card: dict[str, Any], budget: int = CARD_TOKEN_BUDGET) -> dict[str, Any]:
-    """Truncate to the card budget in the router spec's order; typed fields stay."""
+    """Truncate to the card budget in the router card's order; typed fields stay."""
 
     def size() -> int:
         return estimate_tokens(_strip_private(card))

@@ -1,17 +1,17 @@
-"""Read-only views for remote frontends: status, today, progress, library (spec_mcp_frontend_c1 §4).
+"""Read-only views for remote frontends: status, today, progress, library.
 
 Every view reads through a read-only attach (``RemoteRuntime.read_repository``):
 a write anywhere below it raises instead of happening, so "viewing changes
 nothing" is structural, not a convention. In particular ``today`` never builds
 or advances a plan, never starts a session and never records study time
-(MCP-7, "preview is not participation"): it shows the plan the app already
+("preview is not participation"): it shows the plan the app already
 built today, and says so when there is none yet.
 
 No view shows a question's text: plan blocks carry topics, minutes and why;
-practice happens in the app (chat practice is C2).
+practice happens in the app (chat offers none).
 
 **Topic names and ids** in ``today`` and ``progress`` go through the read
-model's one guard (``learner_context.TextGuard``, Q12): a topic the
+model's one guard (``learner_context.TextGuard``): a topic the
 learner-text pipeline generated (its title drafted from the learner's words)
 shows a fixed label and an opaque keyed alias, as in ``learning_context``,
 unless its drafter's write-time record is complete and safe (rule (c), behind

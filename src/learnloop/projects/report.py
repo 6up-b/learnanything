@@ -1,9 +1,9 @@
-"""The M1 probe report (spec §8.3): are the probes valid, and are they worth it?
+"""The probe report: are the probes valid, and are they worth it?
 
 Quality reports carry no thresholds. Every figure comes with its sample size,
 and small samples are flagged rather than hidden. The report reads only the
 project store; it never calls a model, git or ``state.sqlite``, and it never
-renders a question that has not been served (G5).
+renders a question that has not been served.
 
 Outcome of record: an owner adjudication when one exists, else the grade.
 Accuracy is reported over graded *unassisted* answers (the measurement), with
@@ -187,7 +187,7 @@ def build_report(store: ProjectStore, config: LearnLoopConfig, *, clock: Clock |
         "median_lateness_days": None if not lateness_days else round(median(lateness_days), 2),
     }
 
-    # --- by provenance (§5.3: provenance decides where probes go, never a grade) ---------
+    # --- by provenance (provenance decides where probes go, never a grade) ---------------
     def label_sets(response: dict[str, Any]) -> dict[str, str]:
         probe = probes_by_id.get(response["probe_id"]) or {}
         diff = diffs_by_id.get(probe.get("diff_id", "")) or {}
@@ -218,7 +218,7 @@ def build_report(store: ProjectStore, config: LearnLoopConfig, *, clock: Clock |
         for dimension, labels in sorted(grouped.items())
     }
 
-    # Only questions already served (answered) can appear here (G5).
+    # Only questions already served (answered) can appear here.
     unfair_examples = []
     for response in responses:
         if response["response_kind"] != "unfair":
@@ -328,7 +328,7 @@ def build_status(
     disclosure: bool = False,
     include_diffs: bool = False,
 ) -> dict[str, Any]:
-    """Counts per repo. Never renders a question, sealed or not (G5)."""
+    """Counts per repo. Never renders a question, sealed or not."""
 
     now = utc_now_iso(clock)
     repos = store.repos()

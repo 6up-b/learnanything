@@ -1,16 +1,16 @@
-"""The local space's pins (spec_local_contextual_retrieval_v1 §4.1, §4.2, §7.2, §9.6).
+"""The local space's pins.
 
-Moved from E1 (``experiments/contextual_embeddings/e1/pins.py``) for the
-production package, which never imports ``learnloop.experiments``
+The values shared with E1 (``experiments/contextual_embeddings/e1/pins.py``)
+are copies, because the production package never imports ``learnloop.experiments``
 (import-linter ``experiments-stay-outside-production``).
-``tests/test_local_embeddings_pins.py`` pins every moved value equal to E1's,
+``tests/test_local_index.py`` (``test_the_moved_pins_equal_e1s``) pins every shared value equal to E1's,
 so the two cannot drift apart while E1's record stays frozen.
 
 What stays fixed here is either an **identity** (the model, its files and
 reviewed code, the environment: a change is a new space, never an edit) or a
 **guardrail** labelled ``keep`` with its reason (memory floors and scopes, the
 canary tolerance, the batching default). No ranking weight or quality margin
-lives here (§9: those are learned).
+lives here (those are learned).
 """
 from __future__ import annotations
 
@@ -58,11 +58,11 @@ PRECISION = "bf16"
 ATTENTION_IMPLEMENTATION = "sdpa"
 FP32_MODULES = ("contextual_projection",)
 OUTPUT_FORMAT = "int8_valued"
-#: E1 measured ordinary cosine; the Qwen space's mean-centring is not applied (§4.2).
+#: E1 measured ordinary cosine; the Qwen space's mean-centring is not applied.
 SCORE_TRANSFORM = "l2_normalize_cosine"
 QUERY_METHOD = "[Q] prefix, mean pool"
 
-# -- memory and GPU guardrails (keep: safety, §9.6; E1 measured these limits) ----------
+# -- memory and GPU guardrails (keep: safety; E1 measured these limits) -----------------
 SCOPE_MEMORY_MAX = "12G"
 SCOPE_SWAP_MAX = "0"
 SCOPE_MEMORY_MAX_BYTES = 12 * 1024 ** 3
@@ -90,10 +90,10 @@ INDEX_BATCH_SIZE = 1
 QUERY_BATCH_SIZE = 1
 BATCH_INVARIANCE_MIN_COS = 0.995
 CONTEXT_SENSITIVITY_MAX_COS = 0.9999
-#: keep (identity check, §9.6): E1 measured padding/batch invariance at 0.99991,
+#: keep (identity check): E1 measured padding/batch invariance at 0.99991,
 #: so a canary below this is a different computation, not a quality change.
 CANARY_MIN_COS = 0.999
-#: P0: the true 8,192-token profile (sizes by the model's own token count).
+#: The true 8,192-token profile (sizes by the model's own token count).
 PROFILE_TOKENS = (2048, 4096, 8192)
 PROFILE_REPEATS = 3
 #: The index batch wait is ``embedding.local.index_batch_minutes`` (config, keep).
@@ -124,7 +124,7 @@ WORKER_VERSION = "local-index-worker-v1"
 
 
 def data_root() -> Path:
-    """``$XDG_DATA_HOME/learnloop`` (default ``~/.local/share/learnloop``; Q11)."""
+    """``$XDG_DATA_HOME/learnloop`` (default ``~/.local/share/learnloop``)."""
 
     base = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
     return Path(base) / "learnloop"

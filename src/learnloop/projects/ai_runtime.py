@@ -1,9 +1,9 @@
-"""Routes, spend admission and receipts for project model calls (spec §4, §7).
+"""Routes, spend admission and receipts for project model calls.
 
 - **Routes.** Authoring and the closed-book check use ``ai.routing.project``
   (default: the grading route, then the active provider); probe grading uses
   ``ai.routing.grading`` at ``project.grading_reasoning_effort`` (default
-  ``high``, spec §5.2's one high-effort pass).
+  ``high``: grading is one high-effort pass).
 - **Isolation.** Every call promises a scope in its receipt (``diff``,
   ``questions_only``, ``quoted_evidence``), and the project store beside the
   vault holds the reference answers. Clients are built around an *empty
@@ -13,7 +13,7 @@
   in the bubblewrap sandbox of ``learnloop.ai.isolation`` (no home, vault or
   repo visible), chat transports are tool-free by construction, and any other
   transport is refused before a request is sent. Receipts record which.
-- **Spend** (Slice A plan §5 rule 6). Every logical call is admitted against
+- **Spend.** Every logical call is admitted against
   the command's call and candidate caps. Metered routes (OpenRouter, OpenAI
   keys) are also admitted against token and dollar caps; an unknown price
   fails closed unless the owner passes ``--price-per-million``; a hidden
@@ -114,7 +114,7 @@ def _config_for_workdir(config: LearnLoopConfig, vault_root: Path) -> LearnLoopC
 def config_for_role(config: LearnLoopConfig, role: str) -> LearnLoopConfig:
     """The configuration a role's client is built from.
 
-    Spec §5.2 asks for one *high-effort* grading pass, but the shared grading
+    Grading is one *high-effort* pass, but the shared grading
     route defaults to a low-effort profile. For the grading role (closed-book
     judgments and answer grades) ``project.grading_reasoning_effort`` replaces
     the routed profile's effort whenever that profile takes one (every Codex
@@ -389,7 +389,7 @@ class PaidCalls:
                 checkpoint=None, failure=failure,
             )
         except LastAnswer as last:
-            # A stage whose failure hands back the last answer (last_answer_or) validates it itself, as before contracts.
+            # A stage whose failure hands back the last answer (last_answer_or) validates it itself.
             return last.answer
 
     def _send(
@@ -464,7 +464,7 @@ class PaidCalls:
                         if state["physical"] > 1 and not route.subscription:
                             # A hidden provider retry: admit it as a retry first,
                             # reserved at the output allowance it is sent with (a
-                            # truncation retry asks for twice the budget; review F1).
+                            # truncation retry asks for twice the budget).
                             allowance = event.get("output_budget_tokens")
                             sent = allowance if isinstance(allowance, int) and not isinstance(allowance, bool) else 0
                             retry_tokens = estimated_tokens - output_tokens + max(output_tokens, sent)

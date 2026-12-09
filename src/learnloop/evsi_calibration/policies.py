@@ -13,17 +13,17 @@
   action equivalence stop, then (from the minimum independent observations on)
   the robust completion gate (``couldnt_reliably_distinguish``); on a stable
   one the decision stable stop after the minimum, else action equivalence.
-  Which gate is ``PolicySettings.robust_gate_fixes``: by default today's
+  Which gate is ``PolicySettings.robust_gate_fixes``: by default the live one
   (mvp-0.59, ``probe.episode.robust_gate_fixes``: only a fragile stop ends the
   episode, the selector abstaining while its stop rule fires, with identical
-  ensembles counted once), or the predecessor's (mvp-0.58: every abstention of
+  ensembles counted once), or mvp-0.58's (every abstention of
   ``robust_composition.evaluate_selection`` over the remaining instruments
   ends it), the gate the recorded studies (``docs/reviews/evsi-*.md``) ran. The
   thresholds are read from :class:`learnloop.config.schema.ProbeEpisodeConfig`,
   never copied.
 * ``caps_only``: a simplified cap-only comparator: the same chooser and caps
   WITHOUT the robust completion gate (what a legacy, unpinned episode does).
-  It is not today's serving.
+  It is not the live serving.
 * ``random`` and ``max_entropy``: a random question / the question whose
   predicted answer is most uncertain, under the cap-only rules.
 
@@ -56,20 +56,19 @@ POLICIES = ("evsi", "eig", "incumbent", "caps_only", "random", "max_entropy")
 #: change the action alone no longer ends the episode by itself.
 VARIANTS = ("evsi_lcb_only", "evsi_lookahead", "eig_no_gate")
 ALL_POLICIES = POLICIES + VARIANTS
-#: Stage evsi-multisim: the value-of-information successor (branch
-#: ``serving/voi-stopping``, built as mvp-0.17 and relabelled mvp-0.21 at its
-#: merge onto main) as built, and the package of changes
+#: The multi-family study's arms: the value-of-information stopping as built
+#: (mvp-0.21), called the successor here, and the package of changes
 #: the multi-family study proposes for it. Not in ``ALL_POLICIES``, so the
 #: single-family study's arms are unchanged.
 #:
-#: ``voi_successor`` (the branch at ``086c24c0``, after its review fixes):
-#: today's per-episode stops (``probe_completion.evaluate_completion``: decision
+#: ``voi_successor`` (the branch at ``086c24c0``):
+#: the live per-episode stops (``probe_completion.evaluate_completion``: decision
 #: stable, action equivalent, the robust completion gate) with the episode's
 #: ``maximum_observations`` lifted onto value (``episode_maximum_binds`` is
 #: false while the site is on), and, on every next observation, the
 #: successor's value gate (``voi_stopping.value_candidates``): where the
-#: hypotheses with posterior mass route to two or more repairs (review F6:
-#: the whole support, not the plausible ones), ``rank_feasible``'s robust EVSI
+#: hypotheses with posterior mass route to two or more repairs (the whole
+#: support, not the plausible ones), ``rank_feasible``'s robust EVSI
 #: stop; where it abstains on a flip, or no decision is at stake, the robust
 #: EIG times ``VALUE_PER_NAT_MINUTES`` against the minutes. It serves the
 #: incumbent's highest-EIG instrument when that one pays, else the best paying
@@ -79,7 +78,7 @@ ALL_POLICIES = POLICIES + VARIANTS
 #: never handed to the nat scale (the robust LCB decides), and the 2-3 check
 #: lookahead when no single check pays. Everything else is the successor's:
 #: the episode maximum lifted, the stability stops, and the serving rule
-#: (review F1: the package serves the successor's choice among the paying
+#: (the package serves the successor's choice among the paying
 #: checks, so it is the successor plus three changes and nothing else).
 #: Leave-one-out ablations of ``voi_proposed`` (:func:`decide_package`), each
 #: putting back one piece of the successor as built: ``voi_p_with_gate`` (the
@@ -90,8 +89,8 @@ ALL_POLICIES = POLICIES + VARIANTS
 #: decision).
 #: ``voi_p_top_value``: the package serving ``rank_feasible``'s top-ranked
 #: paying check (or the paying batch's first) instead of the successor's
-#: choice: the serving change the first multisim run measured unawares (review
-#: F1), now its own arm so it is ablated on its own.
+#: choice: its own arm, so the serving change is ablated on its own (the first
+#: multisim run measured it unawares).
 SUCCESSOR_ABLATIONS = ("voi_p_with_gate", "voi_p_with_fallback", "voi_p_one_step")
 SUCCESSOR_VARIANTS = ("voi_p_top_value",)
 SUCCESSOR_POLICIES = ("voi_successor", "voi_proposed") + SUCCESSOR_ABLATIONS + SUCCESSOR_VARIANTS
@@ -124,23 +123,22 @@ class PolicySettings:
     draw_count: int = 32
     check_minutes: float = 1.0
     repair_minutes: float = AL.DEFAULT_INTERVENTION_MINUTES
-    #: Minutes an unresolved misconception costs later (Part C). 0 is today's
+    #: Minutes an unresolved misconception costs later (Part C). 0 is the live
     #: minutes-only loss.
     unresolved_minutes: float = 0.0
     max_candidates: int = 12
     #: A count bound on any policy's episode (``None``: none, the default of
     #: both studies). The bank is finite, so an episode always ends by its rule
     #: or when the subject's questions run out, and a bound censors exactly the
-    #: episodes whose cost a value rule is judged on (multi-family review F4).
-    #: The single-family study ran with 25 until stage
-    #: ``evsi-single-family-unbounded`` (2026-10-13); a bound stays available as
+    #: episodes whose cost a value rule is judged on.
+    #: The single-family study's reports up to v3 ran with 25; a bound stays available as
     #: an explicit option (``learnloop evsi simulate --safety-bound N``).
     safety_bound: int | None = None
-    #: Which robust completion gate ``_incumbent_stop`` mirrors. True: today's
+    #: Which robust completion gate ``_incumbent_stop`` mirrors. True: the live
     #: serving (``probe.episode.robust_gate_fixes``, mvp-0.59): only a fragile
     #: stop ends the episode (the selector abstains and its stop rule fires),
     #: and identical ensembles are one instrument before the runner-up is
-    #: taken. False: the predecessor (mvp-0.58, or the switch off), where
+    #: taken. False: mvp-0.58's gate (or the switch off), where
     #: every abstention ends it; the recorded single- and multi-family studies
     #: ran that gate.
     robust_gate_fixes: bool = True
@@ -354,7 +352,7 @@ def _robust_gate_ends(state: EpisodeState, settings: PolicySettings) -> bool:
 
 def _incumbent_stop(state: EpisodeState, settings: PolicySettings, config: ProbeEpisodeConfig, *,
                     budget: bool = True) -> str | None:
-    """``probe_completion.evaluate_completion`` in its own order (review F8).
+    """``probe_completion.evaluate_completion`` in its own order.
     ``budget=False``: the episode maximum lifted onto value (mvp-0.21)."""
 
     n = state.observations
@@ -429,7 +427,7 @@ class ValueGate:
 def _successor_value_gate(state: EpisodeState, settings: PolicySettings) -> ValueGate:
     """``voi_stopping.value_candidates`` on this episode."""
 
-    # Review F6 on the successor: a decision is at stake when the hypotheses
+    # In the successor, a decision is at stake when the hypotheses
     # with posterior MASS (the support, not the plausible ones) route to two
     # or more repairs; EVSI then weighs the whole posterior.
     support = [h for h, p in state.belief.items() if p > 0]

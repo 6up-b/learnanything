@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/capture/_package|learnloop.capture]] · Root: 
 
 ## Why this module exists
 
-`learnloop.capture.jobs` exists within [[Reference/Modules/learnloop/capture/_package|learnloop.capture]] to own the behavior summarized by its module contract: Accepted jobs for the phone's long mutations (mobile spec §6.3).
+`learnloop.capture.jobs` exists within [[Reference/Modules/learnloop/capture/_package|learnloop.capture]] to own the behavior summarized by its module contract: Accepted jobs for the phone's long mutations.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,14 +56,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `recorded_error(attempt: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/capture/jobs.py), line 44) — What a recorded submit says, in ``CommandError``'s four fields.
 - `get_job(repo: Repository, job_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/capture/jobs.py), line 54)
-- `job_for_request(repo: Repository, request_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/capture/jobs.py), line 60) — The newest job for a request id, whichever device made it (reads are unrestricted, §6.5).
-- `accept_job(repo: Repository, *, device_id: str, request_id: str, method: str, params: dict[str, Any], params_sha256: str, boot_id: str, check_new: Callable[[], None] | None=None, now: datetime | None=None) -> tuple[dict[str, Any], bool]` ([source](../../../../../../src/learnloop/capture/jobs.py), line 71) — ``(job, enqueue)``, committed before the host answers (§6.3).
-- `submission_in_flight(repo: Repository, practice_item_id: str) -> bool` ([source](../../../../../../src/learnloop/capture/jobs.py), line 128) — A phone's answer to ``practice_item_id`` accepted and not yet finished (mobile v2 V3; Codex review of V3, F2).
+- `job_for_request(repo: Repository, request_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/capture/jobs.py), line 60) — The newest job for a request id, whichever device made it (reads are unrestricted).
+- `accept_job(repo: Repository, *, device_id: str, request_id: str, method: str, params: dict[str, Any], params_sha256: str, boot_id: str, check_new: Callable[[], None] | None=None, now: datetime | None=None) -> tuple[dict[str, Any], bool]` ([source](../../../../../../src/learnloop/capture/jobs.py), line 71) — ``(job, enqueue)``, committed before the host answers.
+- `submission_in_flight(repo: Repository, practice_item_id: str) -> bool` ([source](../../../../../../src/learnloop/capture/jobs.py), line 128) — A phone's answer to ``practice_item_id`` accepted and not yet finished.
 - `start_job(repo: Repository, job_id: str, *, now: datetime | None=None) -> None` ([source](../../../../../../src/learnloop/capture/jobs.py), line 147)
 - `finish_job(repo: Repository, job_id: str, *, result: Any=None, error: dict[str, Any] | None=None, state: str | None=None, now: datetime | None=None) -> None` ([source](../../../../../../src/learnloop/capture/jobs.py), line 155) — ``state`` is only for :data:`RECORDED`, which carries an error and is no failure.
-- `job_receipt(connection: Any, job_id: str) -> Any` ([source](../../../../../../src/learnloop/capture/jobs.py), line 175) — Mobile v2 V4 (Codex review F5): the result an open job's handler already committed, or None.
+- `job_receipt(connection: Any, job_id: str) -> Any` ([source](../../../../../../src/learnloop/capture/jobs.py), line 175) — The result an open job's handler already committed, or None.
 - `write_job_receipt(connection: Any, job_id: str, result: Any) -> None` ([source](../../../../../../src/learnloop/capture/jobs.py), line 189) — The handler's result on its open job's row, in the handler's transaction (see :func:`job_receipt`).
-- `recover_jobs(repo: Repository, boot_id: str, *, now: datetime | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/capture/jobs.py), line 199) — What a starting host owes (§6.3): the jobs another run left open, to run again.
+- `recover_jobs(repo: Repository, boot_id: str, *, now: datetime | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/capture/jobs.py), line 199) — What a starting host owes: the jobs another run left open, to run again.
 
 ### Module constants
 

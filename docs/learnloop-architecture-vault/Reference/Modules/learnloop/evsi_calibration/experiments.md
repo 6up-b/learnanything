@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `class ExperimentSettings` ([source](../../../../../../src/learnloop/evsi_calibration/experiments.py), line 65)
   - `as_dict(self) -> dict[str, Any]` (line 91; public)
-- `hand_set_implied(bank: EediBank, scenarios: Sequence[Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/experiments.py), line 119) — What today's constants imply for the quantities Eedi measures.
+- `hand_set_implied(bank: EediBank, scenarios: Sequence[Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/experiments.py), line 119) — What the live constants imply for the quantities Eedi measures.
 - `starting_truth_probability(world: Sequence[Any], learners: Sequence[Any], *, system_model: str='eedi_fitted') -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/experiments.py), line 186) — Mean probability the system's starting belief puts on each learner's truth.
 - `bound_counts(episodes: Sequence[Any], *, reference_bound: int=REFERENCE_BOUND) -> dict[str, int]` ([source](../../../../../../src/learnloop/evsi_calibration/experiments.py), line 214) — How a count bound bears on one arm's episodes (``count_bound_stops``-style).
 - `run_experiments(bank: EediBank, fit: ResponseFit, settings: ExperimentSettings, *, progress: Callable[[str], None] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/experiments.py), line 244)

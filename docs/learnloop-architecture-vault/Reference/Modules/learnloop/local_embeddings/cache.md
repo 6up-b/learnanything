@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embe
 
 ## Why this module exists
 
-`learnloop.local_embeddings.cache` exists within [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embeddings]] to own the behavior summarized by its module contract: The local space's vector cache (spec_local_contextual_retrieval_v1 §4.4, Q11).
+`learnloop.local_embeddings.cache` exists within [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embeddings]] to own the behavior summarized by its module contract: The local space's vector cache.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

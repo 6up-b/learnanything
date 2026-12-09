@@ -111,7 +111,7 @@ class Torus(Static):
 
 
 class MinutesPicker(Static):
-    """Focusable one-tap minute chips; ←/→ cycle (daily-loop §6.6).
+    """Focusable one-tap minute chips; ←/→ cycle.
 
     The chips are the presets plus the remembered value when it isn't one, so
     the minutes Begin uses are always the selected, visible chip.
@@ -179,7 +179,7 @@ class MinutesPicker(Static):
 class StartScreen(Screen):
     """Session warm-up: minutes only, a queue preview, then begin.
 
-    Daily-loop DL0 (§6.6): no readiness form. The minutes default to the last
+    No readiness form. The minutes default to the last
     session's (25 on a fresh vault) and change with one tap.
     """
 

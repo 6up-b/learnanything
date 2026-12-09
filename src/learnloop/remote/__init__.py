@@ -1,8 +1,8 @@
-"""Application services for frontends that run outside the desktop (spec_mcp_frontend_c1).
+"""Application services for frontends that run outside the desktop.
 
 The MCP chat adapter (``learnloop_mcp``) calls only this package and the shared
 read model (``learnloop.learner_context``); it holds no learning policy of its
-own. Mobile M2 can attach the same way later (``runtime``).
+own. Another remote frontend could attach the same way (``runtime``).
 
 * ``runtime``: secondary attach to a vault the desktop owns (no migration, no
   startup work), with content freshness;

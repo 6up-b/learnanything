@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embe
 
 ## Why this module exists
 
-`learnloop.local_embeddings.student_server` exists within [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embeddings]] to own the behavior summarized by its module contract: The query process: the adopted student, serving query vectors over a Unix socket (spec_local_contextual_retrieval_v1 §7.1 "Serving", §7.2; P2).
+`learnloop.local_embeddings.student_server` exists within [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embeddings]] to own the behavior summarized by its module contract: The query process: the adopted student, serving query vectors over a Unix socket.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -58,7 +58,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `choose_device(job: Mapping[str, Any], *, gpu: Callable[[], Mapping[str, Any] | None]=W.gpu_state, lock_free: Callable[[Path], bool]=gpu_lock_free) -> tuple[str, str]` ([source](../../../../../../src/learnloop/local_embeddings/student_server.py), line 105) — ``(device, why)``: the GPU when >= the VRAM floor is free and the GPU lock is free, else the CPU.
 - `start_problems(job: Mapping[str, Any], *, meminfo: Mapping[str, int], scope: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/local_embeddings/student_server.py), line 125)
 - `checkpoint_problems(job: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/local_embeddings/student_server.py), line 142) — The checkpoint's files against their SHA-256 pins and its own digest.
-- `base_check(job: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/local_embeddings/student_server.py), line 159) — The adopted base's pinned files, checked before ``load_base`` runs any of its code (``trust_remote_code``): Codex review F6.
+- `base_check(job: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/local_embeddings/student_server.py), line 159) — The adopted base's pinned files, checked before ``load_base`` runs any of its code (``trust_remote_code``).
 - `startup_problems(job: Mapping[str, Any], *, meminfo: Mapping[str, int], scope: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/local_embeddings/student_server.py), line 166) — Everything checked before any model code is loaded: the scope and floor, the checkpoint pins and the base pins.
 - `canary_check(service: Any, job: Mapping[str, Any], device_class: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/local_embeddings/student_server.py), line 179)
 - `class TorchService` ([source](../../../../../../src/learnloop/local_embeddings/student_server.py), line 190) — The checkpoint on its device, BF16, FP32 normalized output.

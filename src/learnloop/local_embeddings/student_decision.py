@@ -1,14 +1,14 @@
-"""The query student's decisions, as expected utility (spec_local_contextual_retrieval_v1 §9.1, §9.3, §9.5; P2).
+"""The query student's decisions, as expected utility.
 
-Functional core: numpy only, no I/O, deterministic for a seed. The P2 driver
-(``source_retrieval.query_student``) and the resolver call it.
+Functional core: numpy only, no I/O, deterministic for a seed. The query student's
+driver (``source_retrieval.query_student``) and the resolver call it.
 
-No fixed margin decides anything here (owner, 2026-10-24). Every decision is
+No fixed margin decides anything here. Every decision is
 
 ``U(a) = q(a) + b(a) - lambda * m(a) - mu * p_late(a) - nu * h(a)``
 
 over posterior draws, acted on by ``argmax E[U]`` with ``P(a is best)`` and the
-expected loss of acting now reported (spec §9.1). The terms:
+expected loss of acting now reported. The terms:
 
 * ``q`` - posterior expected Complete Evidence@10 on the labelled bank
   (:func:`bank_quality_draws`), or on development the teacher's bank quality
@@ -23,10 +23,9 @@ expected loss of acting now reported (spec §9.1). The terms:
 * ``mu`` - the quality lost when a query misses the box: the bank posterior
   of the dense arm against keyword-only when the bank has R0, else its upper
   bound (the dense arm's whole quality); ``b`` - the owner's preference
-  beyond quality and money (seeded from the 2026-10-24 decision: 0, see
-  :data:`PRIOR_BASIS`).
+  beyond quality and money (seeded at 0, see :data:`PRIOR_BASIS`).
 
-The cold-start wait (spec §5.1 item 3) is the same rule specialized: waiting
+The cold-start wait is the same rule specialized: waiting
 for a starting student is worth it only when ``P(in time) * w * mu`` beats
 ``(1 - P(in time)) * mu``, i.e. ``P(in time) > 1 / (1 + w)`` with ``w`` the
 student list's weight share (:func:`should_wait`): the rule has no constant of
@@ -98,7 +97,7 @@ def in_time_probability(start_seconds: Sequence[float], remaining_s: float) -> f
 
 
 def should_wait(start_seconds: Sequence[float], remaining_s: float, weight_share: float) -> tuple[bool, float]:
-    """Spec §5.1 item 3: wait for a starting student iff ``P(in time) > 1 / (1 + w)``.
+    """Wait for a starting student iff ``P(in time) > 1 / (1 + w)``.
 
     Waiting gains ``P * w * mu`` (the student list's share of the dense
     quality, delivered in time) and risks ``(1 - P) * mu`` (the whole query
@@ -342,7 +341,7 @@ def next_round_gain(points: Sequence[tuple[int, float, float]], next_budget: int
 
 def continue_training(points: Sequence[tuple[int, float, float]], next_budget: int, *, hours: float,
                       hours_left: float, teacher_quality: float, nu: float, seed: int = 0) -> dict[str, Any]:
-    """Spec §9.3: train another round iff its expected quality gain beats its GPU-hours, inside the cap."""
+    """Train another round iff its expected quality gain beats its GPU-hours, inside the cap."""
 
     gain = next_round_gain(points, next_budget, seed=seed)
     expected = float(np.mean(gain)) * float(teacher_quality)

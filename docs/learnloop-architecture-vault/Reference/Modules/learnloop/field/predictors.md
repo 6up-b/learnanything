@@ -83,7 +83,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `observe(self, row: ObservationRow) -> None` (line 439; public)
   - `rebuild(self, rows: Iterable[ObservationRow]) -> None` (line 451; public)
   - `snapshot_bytes(self) -> bytes` (line 456; public)
-- `register_predictor(name: str, factory: Callable[..., Predictor], *, sweep: bool=False, inputs: Iterable[str]=_EKF_INPUTS, groups: Iterable[str]=()) -> None` ([source](../../../../../../src/learnloop/field/predictors.py), line 470) — Phase 3's family arms register here without changing the harness.
+- `register_predictor(name: str, factory: Callable[..., Predictor], *, sweep: bool=False, inputs: Iterable[str]=_EKF_INPUTS, groups: Iterable[str]=()) -> None` ([source](../../../../../../src/learnloop/field/predictors.py), line 470) — Register an arm (the family arms among them) without changing the harness.
 - `registered_predictors(*, include_sweeps: bool=True, group: str | None=None) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/field/predictors.py), line 488)
 - `create_predictor(name: str, **kwargs) -> Predictor` ([source](../../../../../../src/learnloop/field/predictors.py), line 496)
 - `is_calibrated_predictor(predictor: str | Predictor) -> bool` ([source](../../../../../../src/learnloop/field/predictors.py), line 507)
@@ -103,7 +103,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `_probability(logit: float, clip: float=1e-09) -> float` ([source](../../../../../../src/learnloop/field/predictors.py), line 33)
 - `_hash(value: object) -> str` ([source](../../../../../../src/learnloop/field/predictors.py), line 38)
-- `_mastery_hash_view(config: MasteryConfig) -> dict` ([source](../../../../../../src/learnloop/field/predictors.py), line 49) — The mastery config as an offline arm's version hash reads it: with the fields arc C retired (``mastery.irt.discrimination_min/max``), so an arm keeps the hash recorded before they went (config/retired.py).
+- `_mastery_hash_view(config: MasteryConfig) -> dict` ([source](../../../../../../src/learnloop/field/predictors.py), line 49) — The mastery config as an offline arm's version hash reads it: with the retired fields (``mastery.irt.discrimination_min/max``), so an arm keeps the hash recorded before they went (config/retired.py).
 - `_order(row: ObservationRow) -> tuple[str, str, str]` ([source](../../../../../../src/learnloop/field/predictors.py), line 57)
 - `_eligible(row: ObservationRow, mass: float | None=None) -> bool` ([source](../../../../../../src/learnloop/field/predictors.py), line 62)
 

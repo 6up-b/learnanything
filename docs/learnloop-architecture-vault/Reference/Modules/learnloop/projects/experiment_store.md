@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] · Root
 
 ## Why this module exists
 
-`learnloop.projects.experiment_store` exists within [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] to own the behavior summarized by its module contract: ``<vault>/projects/project_store.sqlite``: the standalone M1 store (spec §6.1).
+`learnloop.projects.experiment_store` exists within [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] to own the behavior summarized by its module contract: ``<vault>/projects/project_store.sqlite``: the standalone project store.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,84 +47,84 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/projects/experiment_store.py](../../../../../../src/learnloop/projects/experiment_store.py) |
-| Source lines | 977 |
+| Source lines | 975 |
 | Owning package | [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `store_path(vault_root: Path) -> Path` ([source](../../../../../../src/learnloop/projects/experiment_store.py), line 294)
-- `pending_path(vault_root: Path) -> Path` ([source](../../../../../../src/learnloop/projects/experiment_store.py), line 298)
-- `class StoreSchemaError(RuntimeError)` ([source](../../../../../../src/learnloop/projects/experiment_store.py), line 302) — The store was written by a newer LearnLoop.
-- `class ProjectStore` ([source](../../../../../../src/learnloop/projects/experiment_store.py), line 324) — Short transactions over the standalone store; owns every SQL write.
-  - `__init__(self, path: Path, *, busy_timeout_ms: int | None=None, read_only: bool=False) -> None` (line 333; internal)
-  - `for_vault(cls, vault_root: Path, *, busy_timeout_ms: int | None=None) -> 'ProjectStore'` (line 344; public)
-  - `existing(cls, vault_root: Path, *, busy_timeout_ms: int | None=None, read_only: bool=False) -> 'ProjectStore | None'` (line 348; public) — Open the store only if it exists; never create it (``read_only``: never write it).
-  - `_connect(self) -> sqlite3.Connection` (line 360; internal)
-  - `connection(self) -> Iterator[sqlite3.Connection]` (line 367; public)
-  - `_schema_of(self, connection: sqlite3.Connection) -> int` (line 376; internal)
-  - `_check_schema(self) -> None` (line 384; internal) — A read-only open: refuse a newer store, read an older one as it is.
-  - `_ensure_schema(self) -> None` (line 390; internal)
-  - `meta(self, key: str) -> str | None` (line 407; public)
-  - `set_meta(self, key: str, value: str) -> None` (line 412; public)
-  - `repos(self, *, enabled_only: bool=False) -> list[dict[str, Any]]` (line 422; public)
-  - `repo(self, repo_id: str) -> dict[str, Any] | None` (line 427; public)
-  - `repo_by_path(self, path: str) -> dict[str, Any] | None` (line 432; public)
-  - `enroll_repo(self, row: dict[str, Any]) -> tuple[dict[str, Any], bool]` (line 437; public) — Insert a repo, or re-enable the existing one.
-  - `set_repo_enabled(self, repo_id: str, enabled: bool) -> None` (line 460; public)
-  - `set_hook_installed(self, repo_id: str, installed: bool) -> None` (line 464; public)
-  - `record_repo_sweep(self, repo_id: str, *, swept_at: str, error: str | None) -> None` (line 468; public)
-  - `known_commit_shas(self, repo_id: str) -> set[str]` (line 477; public)
-  - `diff_with_patch_id(self, repo_id: str, patch: str) -> dict[str, Any] | None` (line 485; public)
-  - `diff_for_commit(self, repo_id: str, sha: str) -> dict[str, Any] | None` (line 493; public)
-  - `diff_for_worktree_bundle(self, repo_id: str, bundle_hash: str) -> dict[str, Any] | None` (line 501; public)
-  - `insert_diff(self, row: dict[str, Any]) -> tuple[dict[str, Any], bool]` (line 509; public) — Insert a capture; a concurrent duplicate returns the stored row.
-  - `diff(self, diff_id: str) -> dict[str, Any] | None` (line 540; public)
-  - `diffs(self, *, repo_id: str | None=None, probe_status: str | None=None) -> list[dict[str, Any]]` (line 545; public)
-  - `record_generation_failure(self, diff_id: str, *, error: str, max_attempts: int) -> None` (line 560; public)
-  - `finish_generation(self, diff_id: str, *, status: str, generated_at: str) -> None` (line 569; public)
-  - `retry_failed_generation(self, diff_id: str) -> bool` (line 576; public) — Back to ``pending`` with fresh attempts; probes from finished stages are kept.
-  - `add_provenance(self, row: dict[str, Any]) -> None` (line 589; public)
-  - `latest_provenance(self) -> dict[str, dict[str, Any]]` (line 597; public) — Per diff, the newest self-reported accept style and usage tap.
-  - `probes_for_diff(self, diff_id: str) -> list[dict[str, Any]]` (line 612; public)
-  - `insert_probe_candidates(self, rows: list[dict[str, Any]], judgments: list[dict[str, Any]]=()) -> None` (line 621; public) — Insert a diff's candidates and their validity verdicts in one transaction.
-  - `record_closed_book_answers(self, answers: dict[str, str], *, model: str) -> None` (line 638; public)
-  - `record_closed_book_grades(self, grades: list[dict[str, Any]]) -> int` (line 646; public) — Each ``{probe_id, verdict, score, generic, judgment}`` with its judgment, atomically.
-  - `select_probes(self, probe_ids: list[str]) -> None` (line 668; public)
-  - `probe(self, probe_id: str) -> dict[str, Any] | None` (line 675; public)
-  - `all_probes(self) -> list[dict[str, Any]]` (line 680; public)
-  - `due_probes(self, now_iso: str, *, repo_id: str | None=None) -> list[dict[str, Any]]` (line 684; public) — Selected probes past their seal with no response, oldest first.
-  - `insert_response(self, row: dict[str, Any], judgment: dict[str, Any] | None=None) -> bool` (line 703; public) — Insert a response (and the owner verdict it carries) in one transaction.
-  - `response(self, response_id: str) -> dict[str, Any] | None` (line 721; public)
-  - `response_for_probe(self, probe_id: str) -> dict[str, Any] | None` (line 726; public)
-  - `responses(self, *, grade_status: str | None=None) -> list[dict[str, Any]]` (line 733; public)
-  - `record_grade(self, response_id: str, *, score: float, verdict: str, feedback: str, provider: str, model: str, prompt_version: str, graded_at: str, judgment: dict[str, Any]) -> bool` (line 742; public) — The grade and its judgment, atomically; ``False`` if the answer was no longer pending.
-  - `retry_failed_grade(self, response_id: str) -> bool` (line 764; public) — Back to ``pending`` with fresh attempts; the answer and receipts are kept.
-  - `record_grade_failure(self, response_id: str, *, max_attempts: int) -> None` (line 775; public)
-  - `record_adjudication(self, response_id: str, *, score: float, note: str, adjudicated_at: str, judgment: dict[str, Any]) -> bool` (line 784; public) — The owner's adjudication and its judgment, atomically.
-  - `enqueue_pending(self, entries: list[dict[str, Any]], *, offset: int, received_at: str) -> int` (line 811; public) — Queue hook entries and advance the pending-file offset in one transaction.
-  - `pending_commits(self, repo_id: str | None=None) -> list[dict[str, Any]]` (line 829; public)
-  - `dequeue_pending(self, repo_id: str, sha: str) -> None` (line 840; public)
-  - `note_unattributed(self, row: dict[str, Any]) -> bool` (line 846; public)
-  - `resolve_unattributed(self, repo_id: str, sha: str, diff_id: str) -> None` (line 855; public)
-  - `unattributed(self, *, unresolved_only: bool=True) -> list[dict[str, Any]]` (line 862; public)
-  - `append_judgment(self, *, task: str, left_kind: str, left_id: str, judge: str, input_hash: str, verdict: str, rationale: str, created_at: str, score: float | None=None, judge_model: str | None=None, prompt_version: str | None=None, supersedes_id: str | None=None) -> str` (line 871; public)
-  - `judgments(self, *, task: str | None=None, left_id: str | None=None) -> list[dict[str, Any]]` (line 898; public)
-  - `record_model_event(self, action: str, event: dict[str, Any], *, owner_kind: str, owner_id: str, diff_id: str | None=None, disclosure: dict[str, Any] | None=None, cost_label: str | None=None) -> None` (line 915; public) — The ``observe_model_calls`` sink: a durable start, then a finish.
-  - `set_receipt_estimate(self, call_id: str, estimated_usd: float | None) -> None` (line 953; public)
-  - `receipts(self, *, diff_id: str | None=None) -> list[dict[str, Any]]` (line 959; public)
+- `store_path(vault_root: Path) -> Path` ([source](../../../../../../src/learnloop/projects/experiment_store.py), line 292)
+- `pending_path(vault_root: Path) -> Path` ([source](../../../../../../src/learnloop/projects/experiment_store.py), line 296)
+- `class StoreSchemaError(RuntimeError)` ([source](../../../../../../src/learnloop/projects/experiment_store.py), line 300) — The store was written by a newer LearnLoop.
+- `class ProjectStore` ([source](../../../../../../src/learnloop/projects/experiment_store.py), line 322) — Short transactions over the standalone store; owns every SQL write.
+  - `__init__(self, path: Path, *, busy_timeout_ms: int | None=None, read_only: bool=False) -> None` (line 331; internal)
+  - `for_vault(cls, vault_root: Path, *, busy_timeout_ms: int | None=None) -> 'ProjectStore'` (line 342; public)
+  - `existing(cls, vault_root: Path, *, busy_timeout_ms: int | None=None, read_only: bool=False) -> 'ProjectStore | None'` (line 346; public) — Open the store only if it exists; never create it (``read_only``: never write it).
+  - `_connect(self) -> sqlite3.Connection` (line 358; internal)
+  - `connection(self) -> Iterator[sqlite3.Connection]` (line 365; public)
+  - `_schema_of(self, connection: sqlite3.Connection) -> int` (line 374; internal)
+  - `_check_schema(self) -> None` (line 382; internal) — A read-only open: refuse a newer store, read an older one as it is.
+  - `_ensure_schema(self) -> None` (line 388; internal)
+  - `meta(self, key: str) -> str | None` (line 405; public)
+  - `set_meta(self, key: str, value: str) -> None` (line 410; public)
+  - `repos(self, *, enabled_only: bool=False) -> list[dict[str, Any]]` (line 420; public)
+  - `repo(self, repo_id: str) -> dict[str, Any] | None` (line 425; public)
+  - `repo_by_path(self, path: str) -> dict[str, Any] | None` (line 430; public)
+  - `enroll_repo(self, row: dict[str, Any]) -> tuple[dict[str, Any], bool]` (line 435; public) — Insert a repo, or re-enable the existing one.
+  - `set_repo_enabled(self, repo_id: str, enabled: bool) -> None` (line 458; public)
+  - `set_hook_installed(self, repo_id: str, installed: bool) -> None` (line 462; public)
+  - `record_repo_sweep(self, repo_id: str, *, swept_at: str, error: str | None) -> None` (line 466; public)
+  - `known_commit_shas(self, repo_id: str) -> set[str]` (line 475; public)
+  - `diff_with_patch_id(self, repo_id: str, patch: str) -> dict[str, Any] | None` (line 483; public)
+  - `diff_for_commit(self, repo_id: str, sha: str) -> dict[str, Any] | None` (line 491; public)
+  - `diff_for_worktree_bundle(self, repo_id: str, bundle_hash: str) -> dict[str, Any] | None` (line 499; public)
+  - `insert_diff(self, row: dict[str, Any]) -> tuple[dict[str, Any], bool]` (line 507; public) — Insert a capture; a concurrent duplicate returns the stored row.
+  - `diff(self, diff_id: str) -> dict[str, Any] | None` (line 538; public)
+  - `diffs(self, *, repo_id: str | None=None, probe_status: str | None=None) -> list[dict[str, Any]]` (line 543; public)
+  - `record_generation_failure(self, diff_id: str, *, error: str, max_attempts: int) -> None` (line 558; public)
+  - `finish_generation(self, diff_id: str, *, status: str, generated_at: str) -> None` (line 567; public)
+  - `retry_failed_generation(self, diff_id: str) -> bool` (line 574; public) — Back to ``pending`` with fresh attempts; probes from finished stages are kept.
+  - `add_provenance(self, row: dict[str, Any]) -> None` (line 587; public)
+  - `latest_provenance(self) -> dict[str, dict[str, Any]]` (line 595; public) — Per diff, the newest self-reported accept style and usage tap.
+  - `probes_for_diff(self, diff_id: str) -> list[dict[str, Any]]` (line 610; public)
+  - `insert_probe_candidates(self, rows: list[dict[str, Any]], judgments: list[dict[str, Any]]=()) -> None` (line 619; public) — Insert a diff's candidates and their validity verdicts in one transaction.
+  - `record_closed_book_answers(self, answers: dict[str, str], *, model: str) -> None` (line 636; public)
+  - `record_closed_book_grades(self, grades: list[dict[str, Any]]) -> int` (line 644; public) — Each ``{probe_id, verdict, score, generic, judgment}`` with its judgment, atomically.
+  - `select_probes(self, probe_ids: list[str]) -> None` (line 666; public)
+  - `probe(self, probe_id: str) -> dict[str, Any] | None` (line 673; public)
+  - `all_probes(self) -> list[dict[str, Any]]` (line 678; public)
+  - `due_probes(self, now_iso: str, *, repo_id: str | None=None) -> list[dict[str, Any]]` (line 682; public) — Selected probes past their seal with no response, oldest first.
+  - `insert_response(self, row: dict[str, Any], judgment: dict[str, Any] | None=None) -> bool` (line 701; public) — Insert a response (and the owner verdict it carries) in one transaction.
+  - `response(self, response_id: str) -> dict[str, Any] | None` (line 719; public)
+  - `response_for_probe(self, probe_id: str) -> dict[str, Any] | None` (line 724; public)
+  - `responses(self, *, grade_status: str | None=None) -> list[dict[str, Any]]` (line 731; public)
+  - `record_grade(self, response_id: str, *, score: float, verdict: str, feedback: str, provider: str, model: str, prompt_version: str, graded_at: str, judgment: dict[str, Any]) -> bool` (line 740; public) — The grade and its judgment, atomically; ``False`` if the answer was no longer pending.
+  - `retry_failed_grade(self, response_id: str) -> bool` (line 762; public) — Back to ``pending`` with fresh attempts; the answer and receipts are kept.
+  - `record_grade_failure(self, response_id: str, *, max_attempts: int) -> None` (line 773; public)
+  - `record_adjudication(self, response_id: str, *, score: float, note: str, adjudicated_at: str, judgment: dict[str, Any]) -> bool` (line 782; public) — The owner's adjudication and its judgment, atomically.
+  - `enqueue_pending(self, entries: list[dict[str, Any]], *, offset: int, received_at: str) -> int` (line 809; public) — Queue hook entries and advance the pending-file offset in one transaction.
+  - `pending_commits(self, repo_id: str | None=None) -> list[dict[str, Any]]` (line 827; public)
+  - `dequeue_pending(self, repo_id: str, sha: str) -> None` (line 838; public)
+  - `note_unattributed(self, row: dict[str, Any]) -> bool` (line 844; public)
+  - `resolve_unattributed(self, repo_id: str, sha: str, diff_id: str) -> None` (line 853; public)
+  - `unattributed(self, *, unresolved_only: bool=True) -> list[dict[str, Any]]` (line 860; public)
+  - `append_judgment(self, *, task: str, left_kind: str, left_id: str, judge: str, input_hash: str, verdict: str, rationale: str, created_at: str, score: float | None=None, judge_model: str | None=None, prompt_version: str | None=None, supersedes_id: str | None=None) -> str` (line 869; public)
+  - `judgments(self, *, task: str | None=None, left_id: str | None=None) -> list[dict[str, Any]]` (line 896; public)
+  - `record_model_event(self, action: str, event: dict[str, Any], *, owner_kind: str, owner_id: str, diff_id: str | None=None, disclosure: dict[str, Any] | None=None, cost_label: str | None=None) -> None` (line 913; public) — The ``observe_model_calls`` sink: a durable start, then a finish.
+  - `set_receipt_estimate(self, call_id: str, estimated_usd: float | None) -> None` (line 951; public)
+  - `receipts(self, *, diff_id: str | None=None) -> list[dict[str, Any]]` (line 957; public)
 
 ### Module constants
 
-- `_LOG` ([src/learnloop/projects/experiment_store.py](../../../../../../src/learnloop/projects/experiment_store.py), line 31)
-- `STORE_SCHEMA_VERSION` ([src/learnloop/projects/experiment_store.py](../../../../../../src/learnloop/projects/experiment_store.py), line 36)
-- `STORE_RELATIVE_PATH` ([src/learnloop/projects/experiment_store.py](../../../../../../src/learnloop/projects/experiment_store.py), line 37)
-- `PENDING_RELATIVE_PATH` ([src/learnloop/projects/experiment_store.py](../../../../../../src/learnloop/projects/experiment_store.py), line 38)
-- `_SCHEMA` ([src/learnloop/projects/experiment_store.py](../../../../../../src/learnloop/projects/experiment_store.py), line 40)
-- `_RECEIPT_START_FIELDS` ([src/learnloop/projects/experiment_store.py](../../../../../../src/learnloop/projects/experiment_store.py), line 283)
-- `_RECEIPT_FINISH_FIELDS` ([src/learnloop/projects/experiment_store.py](../../../../../../src/learnloop/projects/experiment_store.py), line 287)
-- `_JUDGMENT_COLUMNS` ([src/learnloop/projects/experiment_store.py](../../../../../../src/learnloop/projects/experiment_store.py), line 306)
+- `_LOG` ([src/learnloop/projects/experiment_store.py](../../../../../../src/learnloop/projects/experiment_store.py), line 29)
+- `STORE_SCHEMA_VERSION` ([src/learnloop/projects/experiment_store.py](../../../../../../src/learnloop/projects/experiment_store.py), line 34)
+- `STORE_RELATIVE_PATH` ([src/learnloop/projects/experiment_store.py](../../../../../../src/learnloop/projects/experiment_store.py), line 35)
+- `PENDING_RELATIVE_PATH` ([src/learnloop/projects/experiment_store.py](../../../../../../src/learnloop/projects/experiment_store.py), line 36)
+- `_SCHEMA` ([src/learnloop/projects/experiment_store.py](../../../../../../src/learnloop/projects/experiment_store.py), line 38)
+- `_RECEIPT_START_FIELDS` ([src/learnloop/projects/experiment_store.py](../../../../../../src/learnloop/projects/experiment_store.py), line 281)
+- `_RECEIPT_FINISH_FIELDS` ([src/learnloop/projects/experiment_store.py](../../../../../../src/learnloop/projects/experiment_store.py), line 285)
+- `_JUDGMENT_COLUMNS` ([src/learnloop/projects/experiment_store.py](../../../../../../src/learnloop/projects/experiment_store.py), line 304)
 
 ### Explicit exports
 
@@ -140,7 +140,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_insert_judgment(connection: sqlite3.Connection, judgment: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/projects/experiment_store.py), line 312) — Insert one ``judgments`` row on ``connection`` (inside its transaction).
+- `_insert_judgment(connection: sqlite3.Connection, judgment: dict[str, Any]) -> str` ([source](../../../../../../src/learnloop/projects/experiment_store.py), line 310) — Insert one ``judgments`` row on ``connection`` (inside its transaction).
 
 ## Who imports or calls it
 

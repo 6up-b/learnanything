@@ -1,8 +1,8 @@
-"""Reader activity frozen for the delayed-completion definition (data capture; Codex re-review F1).
+"""Reader activity frozen for the delayed-completion definition (data capture).
 
 A section completed the hour before an answer leaves that answer warm, whatever adaptive difficulty is set to. AD's
-reading receipts (``ad_reading_opportunities``) are written only under its ``forecast_receipts``, and its spec keeps
-them so (G-AD1-11), so this is data capture's own record of the same facts: **the same list of sources**, read by the
+reading receipts (``ad_reading_opportunities``) are written only under its ``forecast_receipts``, by design, so this
+is data capture's own record of the same facts: **the same list of sources**, read by the
 collectors AD reads (:func:`learnloop.reading_sources.listed_events`), written to ``reading_exposure_receipts``.
 
 What differs from AD's receipt, because the question differs. AD's is a dose on a learned state; this one is a fact the
@@ -13,12 +13,12 @@ outcome reads:
   Reading held-out material is an exposure all the same, and the row holds only its LO and the time;
 * **no doses, no dwell, no answer text**: the fact and its source time, no more.
 
-**One read** (landing ruling R1): :func:`read` is how ``router_outcomes_v3``, the time metric and the capture report see
+**One read**: :func:`read` is how ``router_outcomes_v3``, the time metric and the capture report see
 Reader exposures: the stored receipts plus the source activity not yet swept, through the same collectors, the same
 mapping and the same source time as the sweep, and a section's coverage rows live. Correctness rests on this read, which
 lists every source row, so **the sweep only freezes**: no answer depends on whether Today has run.
 
-**The sweep and the foreground** (ruling R6). :func:`sweep` runs where Today prepares, so it reads only from the newest
+**The sweep and the foreground.** :func:`sweep` runs where Today prepares, so it reads only from the newest
 recorded source time less AD's overlap (:data:`learnloop.reading_sources.SWEEP_OVERLAP`) and takes the write lock only when
 it has something to write. A row it never reaches (stamped older than its window, or a section no LO named at the time)
 stays where the whole read finds it. Today's other reads pass ``since`` (:func:`recent_since`, and for an answer
@@ -32,7 +32,7 @@ call, no write, no clock. Measured on copies of the owner's vaults in ``docs/rev
 
 Frozen where Today prepares (:func:`learnloop.daily_plan.measurement.settle`), at every version and whatever
 ``data_capture.receipts`` says: a receipt changes nothing served, and only ``router_outcomes_v3`` and the time metric read it. Never
-evidence, FSRS, the projection or replay (A12 stands: this writes nothing AD reads).
+evidence, FSRS, the projection or replay (this writes nothing AD reads).
 """
 
 from __future__ import annotations
@@ -254,7 +254,7 @@ def _covered_sections(connection: Any) -> list[tuple[str, str]]:
 def read(connection: Any, vault: Any, repository: Any, *, since: str | None = None) -> list[tuple[str, str]]:
     """Every Reader exposure, ``(LO, source time)``: the stored receipts plus the source activity not yet swept.
 
-    The one read of them (R1), the same before and after a sweep. Read-only, whichever connection and repository it is
+    The one read of them, the same before and after a sweep. Read-only, whichever connection and repository it is
     given, and at any switch: reading an exposure changes nothing served. ``since`` lists only activity after it (the
     foreground's, see the module's note); the stored receipts are always all read."""
 

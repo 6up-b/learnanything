@@ -9,7 +9,7 @@ average ``P(option | hypothesis, question)`` and the prior over the
 simulation's hypotheses (``knows``, ``mis:<id>``, ``other``) implied by the
 family. The average is over the learners holding each hypothesis AND over the
 item pool a question's parameters are drawn from: the response probabilities
-of every item are averaged, never the parameters (review F3: a softmax of
+of every item are averaged, never the parameters (a softmax of
 mean parameters is not the mean response). The system never knows a
 question's own parameters, exactly as in the single-family study.
 
@@ -95,7 +95,7 @@ IMPLIED_BOOTSTRAP = 400
 #: Per process: the continuous family's finished system rows, keyed by the
 #: model's fingerprint (item pool, typical item, holder shift, subject,
 #: hypotheses) and everything a row reads from the question (its id, key and
-#: distractor labels: a revised bank reuses ids, re-review F6). An episode
+#: distractor labels: a revised bank reuses ids). An episode
 #: chunk builds fresh scenario models, and averaging over a pooled item pool is
 #: the study's costliest step, so a worker computes each row once per study,
 #: not once per chunk.
@@ -663,7 +663,7 @@ class NrmScenario(ScenarioModel):
         return dict(self._prior)
 
     def _compute_system_rows(self, question: EediQuestion) -> dict[str, dict[str, float]]:
-        # The row reads the question's key and labels, not only its id (re-review F6).
+        # The row reads the question's key and labels, not only its id.
         key = (f"{self._fingerprint}:{float(self.holder_shift)!r}", question.question_id, question.correct,
                tuple(sorted((str(o), str(m)) for o, m in question.misconception_by_option.items())))
         cached = _NRM_ROW_CACHE.get(key)
@@ -872,7 +872,7 @@ def build_families(bank: EediBank, fits: FamilyFits) -> dict[str, FamilyModel]:
 
 @dataclass
 class HandSetSystem:
-    """Today's vocabulary as the system's rows (prior: the truth family's)."""
+    """The live vocabulary as the system's rows (prior: the truth family's)."""
 
     name: str = "hand_set"
 

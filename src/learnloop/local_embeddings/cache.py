@@ -1,4 +1,4 @@
-"""The local space's vector cache (spec_local_contextual_retrieval_v1 §4.4, Q11).
+"""The local space's vector cache.
 
 ``<vault>/.learnloop/vector-cache/<space_id>.sqlite``: derived local state,
 outside ``state.sqlite`` (out of snapshots, the table-role registry and the

@@ -4,7 +4,7 @@ Only ``ItemFeatures`` crosses the prediction boundary. Outcomes and reliability
 are delivered afterward, in observation rows. Identifiers are opaque strings;
 timestamps are UTC ISO strings, normalized by the projection layer.
 
-The same rows feed every offline arm, including the PF-a memory arms: an
+The same rows feed every offline arm, including the family memory arms: an
 ``AttemptRow`` also carries the persisted FSRS rating and the strict
 retrieval-coldness verdict those arms train on (``memory_eligible``).
 """
@@ -28,7 +28,7 @@ class ArmConstants:
     early_help_cap: float = 0.3
     signal_scale: float = 1.0
     signal_daily_cap: float = 0.3
-    # PF-a idea_hier family effect u_F ~ N(0, 0.5), independent in v1.
+    # idea_hier's family effect u_F ~ N(0, 0.5), independent in v1.
     family_variance: float = 0.5
 
     def __post_init__(self) -> None:
@@ -61,17 +61,17 @@ class ItemFeatures:
     facet_id: str | None = None
     facet_share: float = 1.0
     # Only a past-administered, skeleton-derived measurement may populate this
-    # (PF-b). Authored transfer labels are never substituted for it.
+    # (problem-family generation). Authored transfer labels are never substituted for it.
     variant_distance: float | None = None
 
 
 # Graded cold retrievals of these relations train family memory; ``near`` and
-# ``far`` variants are prediction-only transfer probes (PF-a P11 default).
+# ``far`` variants are prediction-only transfer probes (by default).
 MEMORY_TRAINING_RELATIONS = frozenset({"same_target", "isomorph"})
 
 #: The learner's pre-answer confidence tap (``practice_attempts.answer_confidence``,
 #: 1-5) as a probability, the explicit consumption-time mapping of the
-#: calibration duel (spec_hypothesis_surfaces §4.6). Stored taps stay 1-5.
+#: calibration duel. Stored taps stay 1-5.
 ANSWER_CONFIDENCE_PROBABILITY: Mapping[int, float] = {1: 0.10, 2: 0.30, 3: 0.50, 4: 0.70, 5: 0.90}
 
 

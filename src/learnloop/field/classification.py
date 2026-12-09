@@ -7,7 +7,7 @@ single-physical-call classifier with hidden SDK retries disabled. There are no
 implicit retries here: a rerun resumes successful WORKFLOW rows and re-admits
 unfinished work.
 
-A Codex route is billed to the owner's subscription (Slice A §5 rule 6): it runs
+A Codex route is billed to the owner's subscription: it runs
 without the physical-request bound, its token and dollar caps are not enforced
 and an unknown price does not refuse it, while the candidate and call caps
 still stop a runaway loop. Its cost is estimated from reported token usage
@@ -59,7 +59,7 @@ def _price_per_token(estimate: SpendEstimate) -> float | None:
 
 
 def load_cached_classifications(connection: Any) -> tuple[dict[str, Any], ...]:
-    # Dry-run against a pre-F1 copy must not migrate just to estimate work.
+    # A dry run against a copy without the table must not migrate just to estimate work.
     if connection.execute(
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='question_classifications'"
     ).fetchone() is None:

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] · Root
 
 ## Why this module exists
 
-`learnloop.projects.probes` exists within [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] to own the behavior summarized by its module contract: Delayed probes: generation, filters, selection, sealing, answers, grades (spec §5.2).
+`learnloop.projects.probes` exists within [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] to own the behavior summarized by its module contract: Delayed probes: generation, filters, selection, sealing, answers, grades.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -66,7 +66,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class Validity` ([source](../../../../../../src/learnloop/projects/probes.py), line 270)
 - `is_prose_document(path: str) -> bool` ([source](../../../../../../src/learnloop/projects/probes.py), line 322)
 - `stated_reason(quote: str, source: str, reference_answer: str, *, span_lines: list[str]=(), path: str='', preceding: list[str]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/projects/probes.py), line 390) — Whether a cited span itself states the reason a ``why`` reference gives.
-- `validate_candidate(candidate: ProbeCandidate, bundle: dict[str, Any], *, agent_committed: bool) -> Validity` ([source](../../../../../../src/learnloop/projects/probes.py), line 422) — Deterministic checks: citations resolve and quotes are verbatim (§5.2).
+- `validate_candidate(candidate: ProbeCandidate, bundle: dict[str, Any], *, agent_committed: bool) -> Validity` ([source](../../../../../../src/learnloop/projects/probes.py), line 422) — Deterministic checks: citations resolve and quotes are verbatim.
 - `grade_items(paid: PaidCalls, route: ProjectRoute, items: list[dict[str, Any]], *, diff_id: str | None, stage: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/projects/probes.py), line 511) — Blind-grade ``items`` ({key, question, reference_answer, citations, answer}).
 - `class GenerationReport` ([source](../../../../../../src/learnloop/projects/probes.py), line 570)
   - `as_dict(self) -> dict[str, Any]` (line 579; public)

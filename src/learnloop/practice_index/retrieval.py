@@ -16,7 +16,7 @@
 
 The direct path (step 2 over every admissible item) is the default. The
 two-level path is used only when the latest retrieval evaluation on the current
-index manifest found that it beats direct item search (Slice 2 §5.9's bar), or
+index manifest found that it beats direct item search (:mod:`.evaluation`'s bar), or
 when the owner forces it. Embeddings only rank; nothing here writes evidence,
 scheduling or projection state. Every call leaves a proposal receipt.
 """
@@ -108,12 +108,12 @@ _RERANK_INSTRUCTIONS = (
 )
 
 
-#: What a request is for (spec_source_practice_and_probes_v1 §8.1). ``practice``
-#: is today's relevance ranking; the value intents are ranked by value of
+#: What a request is for. ``practice``
+#: is the relevance ranking; the value intents are ranked by value of
 #: information through an injected valuer and refused without one.
 INTENTS = ("practice", "discriminate", "retention", "remediate")
 VALUE_INTENTS = frozenset({"discriminate", "retention"})
-#: The Reader spec's names for the same intents (its §9.3); receipts store the
+#: The Reader's names for the same intents; receipts store the
 #: canonical name.
 INTENT_ALIASES = {"diagnostic_probe": "discriminate", "retention_check": "retention"}
 KINDS = ("items", "source_exercises", "both")
@@ -126,8 +126,8 @@ def canonical_intent(value: str | None) -> str:
     return intent
 
 
-#: Constraint fields added by the canonical-sources track, with the defaults
-#: that leave a request exactly as Phase 5b handled it.
+#: The constraint fields beyond a plain relevance search (intents, kinds, exact
+#: filters), with the defaults that leave a request a plain relevance search.
 _LATER_FIELD_DEFAULTS: dict[str, Any] = {
     "intent": "practice", "kinds": None, "target_hypotheses": [], "unattempted_only": False,
     "exclude_family_ids": [], "exclude_revealed_families": False, "facet_match": "any",
@@ -144,14 +144,14 @@ class IntentUnavailable(ValueError):
 
 
 class ContinuationMismatch(ValueError):
-    """A cursor resumed another request than the one that made it (Codex third pass F12)."""
+    """A cursor resumed another request than the one that made it."""
 
     code = "continuation_invalid"
 
 
 def continuation_binding(text: str, constraints: "PracticeConstraints") -> str:
     """What a cursor is bound to: the normalized query and every normalized
-    constraint (Codex third pass F12). A continuation that narrows, widens or
+    constraint. A continuation that narrows, widens or
     otherwise changes any filter is a new request, never a resumed one."""
 
     return content_key({"query_id": query_id(normalize_query(text)), "constraints": constraints.as_dict()})
@@ -176,7 +176,7 @@ class PracticeConstraints:
     kinds: str | None = None
     #: The rival hypotheses a value intent targets: ``{"kind", "id"}`` refs.
     target_hypotheses: tuple[Any, ...] = ()
-    #: Exact filters (§8.1): never attempted; families excluded by id or because
+    #: Exact filters: never attempted; families excluded by id or because
     #: a member's answer was revealed within the cold delay; every listed facet
     #: (an integrative problem) or any; source-authored and owner-authored only;
     #: at most this many estimated minutes (needs an injected estimator).
@@ -211,7 +211,7 @@ class PracticeConstraints:
         values = dict(values or {})
         tuples = {"learning_object_ids", "subjects", "facet_ids", "practice_modes", "exclude_item_ids",
                   "target_hypotheses", "exclude_family_ids"}
-        # The Reader spec's names for the same filters (its §9.3).
+        # The Reader's names for the same filters.
         for alias, name in (("unseen_required", "unattempted_only"),
                             ("exclude_exposed_families", "exclude_revealed_families"),
                             ("allow_generated_variants", "allow_generated")):
@@ -224,10 +224,10 @@ class PracticeConstraints:
                       for key, value in values.items()})
 
     def as_dict(self) -> dict[str, Any]:
-        """The receipt form. Fields added after Phase 5b are left out at their
-        defaults, so a request that uses none of them writes the receipt Phase
-        5b wrote, less its two difficulty-label filters (removed: the label is
-        not a filter anyone can ask for)."""
+        """The receipt form. The ``_LATER_FIELD_DEFAULTS`` fields are left out at
+        their defaults, so a plain relevance request writes only the base fields,
+        as receipts written before those fields existed did, less their two
+        difficulty-label filters (removed: the label is not a filter anyone can ask for)."""
         values = {key: list(value) if isinstance(value, tuple) else value
                   for key, value in asdict(self).items()}
         for key, default in _LATER_FIELD_DEFAULTS.items():
@@ -311,7 +311,7 @@ def filter_context(vault: LoadedVault, repository: Repository, constraints: "Pra
                     "SELECT DISTINCT practice_item_id FROM practice_attempts"))
             if constraints.exclude_revealed_families:
                 # A routine full-answer display counts by its coverage
-                # (``learnloop.reveal_coverage``, UX Phase 4 round 4).
+                # (``learnloop.reveal_coverage``).
                 from learnloop.reveal_coverage import routine_window_start
                 from learnloop.db.stores.reveal_verdicts import connection_knowledge
                 from learnloop.serve_eligibility import items_shown
@@ -425,8 +425,8 @@ def load_snapshot(vault: LoadedVault, repository: Repository, *,
     dossier_vectors = False
     if model_id is not None:
         with closing(connect(repository.sqlite_path, read_only=True)) as connection:
-            # Phase 5a's skeletons exist only for the items PF-b generated or
-            # judged: a partial skeleton index must not displace the item-text
+            # Item outlines (skeletons) exist only for the items problem-family generation
+            # made or judged: a partial skeleton index must not displace the item-text
             # vectors of every other item, so a preferred recipe must cover them.
             text_ids = set(_manifest(vault, ITEM_RECIPE_PREFERENCE[-1]))
             for name in ITEM_RECIPE_PREFERENCE:
@@ -572,8 +572,8 @@ FACET_SHORTLIST_LABEL = "a shortlist by keyword and stored vectors; the caller's
 def facet_shortlist(vault: LoadedVault, repository: Repository, query: str, *,
                     limit: int = 10) -> dict[str, Any]:
     """Facets for a phrase: BM25 over labels and dossiers, plus stored dossier
-    vectors when the query's vector is already cached (canonical sources S4,
-    the router's ``facet_lookup``). Never calls a model or an embedder."""
+    vectors when the query's vector is already cached (``facet_lookup``, for
+    the typed tools and the router). Never calls a model or an embedder."""
     snapshot = load_snapshot(vault, repository)
     facets = snapshot.facets
     text = " ".join(str(query or "").split())
@@ -658,7 +658,7 @@ def _candidate_context(vault: LoadedVault, pool: Sequence[str]) -> list[dict[str
             "ref": f"c{index}", "practice_mode": item.practice_mode,
             "learning_object": learning_object.title if learning_object else item.learning_object_id,
             "facets": labels[:4],
-            # The question as presented, the instruction whole (method-explicit-3 F4/F5).
+            # The question as presented, the instruction whole.
             "prompt": fit_presented_prompt(item.prompt, item.required_method, CANDIDATE_PROMPT_CHARS, _candidate_clip),
         })
     return context
@@ -685,8 +685,7 @@ def _rerank_prompt(query_text: str, pick_at_most: int, context: list[dict[str, A
 RERANK_TASK = ListwiseTask(
     route_task="practice_rerank", ledger_task="practice_relevance", left_kind="practice_query",
     right_kind="practice_item", id_prefix="prr_", prompt_version=RERANK_PROMPT_VERSION,
-    # The route's policy budget (learnloop.ai.output_budget; the 2,500-token
-    # cap is retired, owner 2026-10-12).
+    # The route's policy budget (learnloop.ai.output_budget), not a fixed cap.
     output_tokens=None, result_model=PracticeRerank, verdict_field="relevance",
     scores=RELEVANCE_SCORE, price_setting="practice_index.rerank_price_per_million",
     route_label="rerank ",
@@ -944,7 +943,7 @@ def plan_find_practice(
 def _proposed_entry(entry: Mapping[str, Any], *, with_rationale: bool) -> dict[str, Any]:
     """One proposed candidate as the receipt keeps it. A service caller's
     receipt also keeps the learner-visible rationale, so an impression can
-    record exactly what was shown (Phase 5b's receipts are unchanged)."""
+    record exactly what was shown (any other receipt keeps the three ranked fields only)."""
     value = {"practice_item_id": entry["practice_item_id"], "rank": entry["rank"],
              "relevance": entry["relevance"]}
     if with_rationale:
@@ -954,7 +953,7 @@ def _proposed_entry(entry: Mapping[str, Any], *, with_rationale: bool) -> dict[s
 
 
 #: The mixed pool's rerank: practice items and textbook exercises judged in one
-#: listwise call (canonical sources S1, §7.1). Items-only requests keep v1.
+#: listwise call (the source-exercise arm). Items-only requests keep v1.
 MIXED_RERANK_PROMPT_VERSION = "practice_rerank.v2"
 EXERCISE_STATEMENT_PROMPT_CHARS = 1200
 _MIXED_INSTRUCTIONS = (
@@ -1045,7 +1044,7 @@ def _quote_in(quote: str, text: str) -> bool:
 
 def provisional_metadata(entry: Any, exercise: Mapping[str, Any], vocabulary: Sequence[Mapping[str, str]],
                          modes: Sequence[str]) -> dict[str, Any]:
-    """The model's provisional facets and mode, checked in code (§8.1).
+    """The model's provisional facets and mode, checked in code.
 
     A facet survives only when it is in the shown vocabulary and its quote is
     verbatim in the exercise's statement; an unknown mode is dropped.
@@ -1079,7 +1078,7 @@ class MixedOutcome:
 def rerank_mixed_pool(vault: LoadedVault, repository: Repository, *, query_text: str, items: Sequence[str],
                       exercises: Sequence[Mapping[str, Any]], pick_at_most: int, owner_id: str,
                       constraints: PracticeConstraints, client: Any | None = None) -> MixedOutcome:
-    """One listwise call over items and textbook exercises (canonical sources S1)."""
+    """One listwise call over items and textbook exercises (the source-exercise arm)."""
     if not items and not exercises:
         return MixedOutcome("empty_pool")
     route = plan_route(vault, "practice_rerank", client)
@@ -1172,7 +1171,7 @@ def find_practice(
     """Propose practice items for a natural-language request. Never serves.
 
     ``caller`` (``{"kind", "ref"}``) is the server-derived caller context of
-    the canonical-sources service (its S0): it is recorded on the receipt so
+    the canonical-sources service: it is recorded on the receipt so
     usage signals, impressions and later outcomes can be joined to who asked.
 
     ``exercise_arm`` (injected by the service's adapters, never imported here)
@@ -1183,10 +1182,10 @@ def find_practice(
     A value intent (``discriminate``, ``retention``) pages on inside the call
     until every admissible candidate was offered to the judge, a budget or
     ``deadline`` (``time.monotonic``) stops it, or no unjudged candidate can
-    clear the stop (§8.3.4); a stop before exhaustion returns a cursor that
+    clear the stop; a stop before exhaustion returns a cursor that
     resumes it, carrying the relevant candidates found so far.
 
-    ``already_chosen`` (a caller's live checks for the same question; RW6b)
+    ``already_chosen`` (a caller's live checks for the same question, such as the Reader's follow-ups)
     is passed to the valuer only when given, which starts its greedy
     conditional selection from them; it is not a filter and not part of the
     continuation binding.
@@ -1250,7 +1249,7 @@ def find_practice(
     value_search = constraints.intent in VALUE_INTENTS
     if value_search:
         # Every admissible item is offered before exhaustion is declared: the
-        # ones no list ranked come last, labelled (§8.3.4).
+        # ones no list ranked come last, labelled.
         ranked_order += [item_id for item_id in corpus if item_id not in set(ranked_order)]
     unranked = set(ranked_order) - set(ranking.order)
     use_rerank = config.rerank_enabled if constraints.rerank is None else constraints.rerank
@@ -1258,11 +1257,11 @@ def find_practice(
         use_rerank = True  # relevance comes first: the judge keeps what bears on the request
     # A continuation of a value search carries the candidates judged relevant
     # on earlier pages, so the valuation stays conditional across pages and
-    # calls (Codex re-review F5); each is re-checked for admissibility here
+    # calls; each is re-checked for admissibility here
     # and for independence by the valuer.
     carried = _carried_relevance(cursor, admissible=admissible) if value_search else _Carried()
     # A carried exercise is readmitted as the arm and the exact filters see it
-    # NOW (Codex third pass F12): one imported, excluded, re-extracted or
+    # NOW: one imported, excluded, re-extracted or
     # failing a filter since the earlier page is dropped, never restored.
     continuation_dropped = _readmit_carried(
         carried, vault=vault, repository=repository, text=text, constraints=constraints, estimator=estimator,
@@ -1290,14 +1289,14 @@ def find_practice(
     while True:
         # One page: the next unjudged items and exercise regions, one judge
         # call. A value search pages on inside the call until exhaustion, a
-        # refused budget or deadline, or the perfect-information stop
-        # (§8.3.4, G8): ``candidate_pool`` bounds a prompt, never the search.
+        # refused budget or deadline, or the perfect-information stop:
+        # ``candidate_pool`` bounds a prompt, never the search.
         pool = [item_id for item_id in ranked_order if item_id not in judged_items][: config.candidate_pool]
         exercise_pool = None
         exercises = []
         if want_exercises and exercise_arm is not None:
             # Judged regions leave the arm's candidates before its pool is cut
-            # (F9): a continuation reaches the regions past the first pool.
+            # so a continuation reaches the regions past the first pool.
             exercise_pool = exercise_arm(
                 vault, repository, text, constraints, pool_size=config.candidate_pool, embedder=embedder,
                 owner_id=proposal_id, **({"list_depth": list_depths} if list_depths else {}),
@@ -1323,7 +1322,7 @@ def find_practice(
         if outcome.model:
             models.append(outcome.model)
         page_keys = {exercise["key"]: exercise for exercise in exercises}
-        # Only completed judgments advance the cursor (F6); a configured-off
+        # Only completed judgments advance the cursor; a configured-off
         # judge's display page advances what it showed.
         judged_items |= (set(pool) if outcome.status == "disabled" else set(outcome.judgments) & set(pool))
         judged_exercises |= set(outcome.judgments) & set(page_keys)
@@ -1331,7 +1330,7 @@ def find_practice(
         page_metadata = mixed.metadata if mixed else {}
         metadata.update(page_metadata)
         # Exact filters on raw exercises read their provisional, quote-verified
-        # metadata; an unknown value fails a set filter and is counted (§8.1).
+        # metadata; an unknown value fails a set filter and is counted.
         for key, exercise in page_keys.items():
             if key not in outcome.judgments:
                 continue
@@ -1388,7 +1387,7 @@ def find_practice(
         chosen = _valued_order(valuation, relevant) if valuation is not None else []
     else:
         # Unjudged textbook exercises are never proposed: every learner-visible
-        # pick passes a judge (SC7). Items keep Phase 5b's unreranked fallback.
+        # pick passes a judge. Items keep the unreranked fallback.
         page_reranked = outcome.status in {"reranked", "cached"}
         chosen = outcome.picks if page_reranked else pool[:limit]
         chosen = [key for key in chosen if key in by_key or key in vault.practice_items]
@@ -1412,7 +1411,7 @@ def find_practice(
             "rank": rank, "practice_item_id": item_id,
             "learning_object_id": item.learning_object_id,
             "learning_object_title": learning_object.title if learning_object else None,
-            # The question as presented (method-explicit-3 review F4): the
+            # The question as presented: the
             # statement, then a required method's instruction.
             "practice_mode": item.practice_mode, "prompt": presented_prompt(item.prompt, item.required_method),
             "facet_ids": sorted(snapshot.item_facets.get(item_id, set())),
@@ -1440,7 +1439,7 @@ def find_practice(
         signals["pages"] = pages
     if paging.get("cursor") is not None:
         # The receipt keeps what resumes the search (a later call, an RPC or
-        # a tool's ``continue_from``; Codex re-review F5).
+        # a tool's ``continue_from``).
         signals["paging"] = {"outcome": paging["outcome"], "cursor": paging["cursor"]}
     manifest = {**snapshot.manifest(), "manifest_hash": snapshot.manifest_hash(),
                 "algorithm_version": vault.config.algorithms.algorithm_version}
@@ -1497,7 +1496,7 @@ def find_practice(
 
 def exercise_filter(constraints: PracticeConstraints, metadata: Mapping[str, Any] | None,
                     estimator: Any | None) -> str | None:
-    """A raw exercise's exact-filter verdict from its provisional metadata (§8.1)."""
+    """A raw exercise's exact-filter verdict from its provisional metadata."""
     facets = set((metadata or {}).get("facets") or ())
     if constraints.facet_ids:
         if not facets:
@@ -1526,7 +1525,7 @@ def _valued_order(valuation: Mapping[str, Any], relevant: Sequence[str]) -> list
     relevance order: learner-initiated results list every group; nothing falls
     back to an entropy order."""
     # Hard exclusions (the exposure rule, an unverified key) are not
-    # "unvalued": no group, and no tail, ever restores them (F7).
+    # "unvalued": no group, and no tail, ever restores them.
     excluded = set(valuation.get("excluded") or ()) | {
         ref for ref, verdict in (valuation.get("eligibility") or {}).items() if verdict.get("eligible") is False}
     ordered: list[str] = []
@@ -1568,7 +1567,7 @@ def _remediation_corpus(vault: LoadedVault, repository: Repository, constraints:
 
 @dataclass
 class _Carried:
-    """A continuation's earlier relevant candidates (F5): order, judgments,
+    """A continuation's earlier relevant candidates: order, judgments,
     provisional metadata and the exercise records the valuer needs."""
 
     order: list[str] = field(default_factory=list)
@@ -1602,7 +1601,7 @@ def _readmit_carried(carried: _Carried, *, vault: LoadedVault, repository: Repos
                      constraints: PracticeConstraints, estimator: Any | None, exercise_arm: Any | None,
                      owner_id: str) -> Counter[str]:
     """Drop the carried exercises the arm or the exact filters would not admit
-    now; keep the rest as the arm records them now (Codex third pass F12).
+    now; keep the rest as the arm records them now.
 
     The arm readmits by its own rules (scope, ingest exclusions, already
     imported, the region still read the same: ``readmit``, no search and no
@@ -1636,7 +1635,7 @@ def _readmit_carried(carried: _Carried, *, vault: LoadedVault, repository: Repos
 
 def _carry_relevance(order: Sequence[str], judgments: Mapping[str, Any], metadata: Mapping[str, Any],
                      by_key: Mapping[str, Mapping[str, Any]], vault: LoadedVault) -> dict[str, Any]:
-    """The cursor's record of the relevant candidates judged so far (F5)."""
+    """The cursor's record of the relevant candidates judged so far."""
 
     kept = [key for key in order if key in by_key or key in vault.practice_items]
     return {"relevant": {
@@ -1651,10 +1650,10 @@ def _paging(constraints: PracticeConstraints, *, ranked: Sequence[str], judged_i
             judged_exercises: set[str], pending_exercises: set[str], exercise_pool: Any,
             valuation: Mapping[str, Any] | None, outcome: RerankOutcome, estimator: Any | None,
             vault: LoadedVault) -> dict[str, Any]:
-    """Why paging stopped, and the cursor that resumes it (§8.3.4).
+    """Why paging stopped, and the cursor that resumes it.
 
     Only candidates with a completed, persisted judgment are in the judged
-    sets (Codex re-review F6): a page whose rerank was refused (its budget),
+    sets: a page whose rerank was refused (its budget),
     failed or had no judge stays pending, so a resumed call judges it. With
     the judge switched off by configuration (``disabled``) the page is a
     display page, and what it showed is in the judged set."""
@@ -1688,7 +1687,7 @@ def _paging(constraints: PracticeConstraints, *, ranked: Sequence[str], judged_i
 
 def _below_perfect_information(valuation: Mapping[str, Any], unjudged: Sequence[str], vault: LoadedVault,
                                estimator: Any | None) -> bool:
-    """No unjudged candidate can be worth more than perfect information (§6.2 C)."""
+    """No unjudged candidate can be worth more than perfect information."""
     from learnloop.diagnosis.robust_composition import BURDEN_COST, LAMBDA_TIME
 
     bounds = [float(section.get("perfect_information_minutes") or 0.0) for section in valuation.get("problems") or ()]

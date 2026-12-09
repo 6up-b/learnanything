@@ -315,7 +315,7 @@ def run_simulation(
     repository = vault_repository(VaultPaths(vault.root, vault.config))
     profile = _resolve_auto_misconceptions(vault, profile)
     student = SyntheticStudent(profile, seed)
-    # Deterministic RNG for planted grader-confusion injection (§9.7.1). Seeded so
+    # Deterministic RNG for planted grader-confusion injection. Seeded so
     # the corrupted grades replay bit-for-bit; unused (and thus a no-op) when no
     # confusion is configured -> byte-identical to a clean run.
     confusion_seed = seed ^ (getattr(grader_confusion, "seed", 0) or 0) ^ 0x6D69_7367
@@ -615,7 +615,7 @@ def _simulate_one_attempt(
         grader_confidence = 0.9
         answer_md = f"[sim answer p_know={outcome.p_correct_truth:.2f}]"
 
-    # Planted grader-confusion injection (§9.7.1): corrupt the OBSERVED grade before
+    # Planted grader-confusion injection: corrupt the OBSERVED grade before
     # it becomes a ResolvedGrade, keeping the student's true state for metrics. A
     # no-op (byte-identical) unless a GraderConfusion is configured and this is a
     # graded (non-dont_know) attempt.
@@ -674,7 +674,7 @@ def _simulate_one_attempt(
     result = apply_attempt(
         vault,
         repository,
-        # Q33: the simulated day is a past instant on a kept-state copy; only
+        # The simulated day is a past instant on a kept-state copy; only
         # reveals stamped by then count (``serve_eligibility``).
         ApplyAttemptInput(draft=draft, attempt_id=attempt_id, grade=grade, reveal_window_bounded=True),
         clock=clock,

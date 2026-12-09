@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embe
 
 ## Why this module exists
 
-`learnloop.local_embeddings.student_pins` exists within [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embeddings]] to own the behavior summarized by its module contract: The query student's pins (spec_local_contextual_retrieval_v1 §7.1, §7.2, §9.3, §9.6; P2).
+`learnloop.local_embeddings.student_pins` exists within [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embeddings]] to own the behavior summarized by its module contract: The query student's pins.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `students_root(data_root: Path) -> Path` ([source](../../../../../../src/learnloop/local_embeddings/student_pins.py), line 178) — Everything P2 makes lives under the data root (never in a vault or the repository, §11).
+- `students_root(data_root: Path) -> Path` ([source](../../../../../../src/learnloop/local_embeddings/student_pins.py), line 178) — Everything the query student makes lives under the data root (never in a vault or the repository).
 - `space_home(data_root: Path, space_id: str) -> Path` ([source](../../../../../../src/learnloop/local_embeddings/student_pins.py), line 184) — The student's home under the space it was trained for (a teacher change retires it).
 - `bases_manifest_path(data_root: Path) -> Path` ([source](../../../../../../src/learnloop/local_embeddings/student_pins.py), line 192)
 - `base_dir(data_root: Path, name: str) -> Path` ([source](../../../../../../src/learnloop/local_embeddings/student_pins.py), line 196)

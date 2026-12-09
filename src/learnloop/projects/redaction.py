@@ -1,4 +1,4 @@
-"""Secret filtering before anything is stored or sent (spec §4, gate G2).
+"""Secret filtering before anything is stored or sent.
 
 Two layers:
 

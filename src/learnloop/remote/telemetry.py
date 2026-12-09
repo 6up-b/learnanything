@@ -1,11 +1,11 @@
-"""Every chat tool call in the existing ledgers (spec_mcp_frontend_c1 §5).
+"""Every chat tool call in the existing ledgers.
 
 One ``interaction_events`` row per MCP tool call (migration 203): kind
 ``chat_tool_call``, origin ``chat_host`` (a host model acting in the learner's
 chat), the surface ``chat_mcp``, the host (``claude`` | ``chatgpt`` |
 ``unknown``, from the request), the tool, its arguments (bounded:
-:func:`bounded_arguments`; learner data-relax 2, owner principle 2026-11-01:
-the learner's questions are not private, so what a chat asked about is kept,
+:func:`bounded_arguments`; the learner's questions are not private, so what a
+chat asked about is kept,
 not only its hash) with a hash of them and of its result, the result's
 counts, the learning objects it touched and the exposure rows it wrote. The row is written before the result is returned: a call that
 cannot be recorded returns an error instead (everything the chat side does is
@@ -46,7 +46,7 @@ CHAT_EXPOSURE_ENTITY = "chat_tool_call"
 CHAT_EXPOSURE_CONTEXT = "library"
 HOSTS = ("claude", "chatgpt", "unknown")
 TRANSPORTS = ("streamable_http", "stdio", "in_process")
-#: v2 (learner data-relax 2): the payload also keeps ``arguments`` (bounded).
+#: v2: the payload also keeps ``arguments`` (bounded).
 PAYLOAD_SCHEMA_VERSION = "chat-tool-call-v2"
 ACTOR = "chat_host_model"
 #: keep: storage bound: one argument string's characters (the longest a tool's

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embe
 
 ## Why this module exists
 
-`learnloop.local_embeddings.student_decision` exists within [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embeddings]] to own the behavior summarized by its module contract: The query student's decisions, as expected utility (spec_local_contextual_retrieval_v1 §9.1, §9.3, §9.5; P2).
+`learnloop.local_embeddings.student_decision` exists within [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embeddings]] to own the behavior summarized by its module contract: The query student's decisions, as expected utility.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,43 +47,43 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/local_embeddings/student_decision.py](../../../../../../src/learnloop/local_embeddings/student_decision.py) |
-| Source lines | 359 |
+| Source lines | 358 |
 | Owning package | [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embeddings]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `in_time_probability(start_seconds: Sequence[float], remaining_s: float) -> float` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 92) — P(a cold start answers within ``remaining_s``), KT-estimated from measured starts.
-- `should_wait(start_seconds: Sequence[float], remaining_s: float, weight_share: float) -> tuple[bool, float]` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 100) — Spec §5.1 item 3: wait for a starting student iff ``P(in time) > 1 / (1 + w)``.
-- `late_draws(late: int, total: int, *, draws: int=DRAWS, seed: int=0) -> np.ndarray` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 114) — Draws of ``p_late`` from measured counts (Jeffreys).
-- `class ArmOutcomes` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 125) — One arm's per-question outcomes on the bank: ``{question: value}``, value 1 (complete evidence in the top 10), 0, a soft label in [0, 1] (a label-noise model's probability), or None (unknown: latent).
-- `bank_quality_draws(arm: ArmOutcomes, *, draws: int=DRAWS, seed: int=0) -> np.ndarray` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 175) — Posterior draws of an arm's population CE@10: family rates partially pooled, unknown labels imputed from their family's posterior, families weighted by their question counts.
-- `aggregate_arm(name: str, per_family: Mapping[str, tuple[float, int]]) -> ArmOutcomes` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 196) — An arm known only by per-family aggregates (rate, n), such as a committed report's table: expanded into soft outcomes so the same model applies (unpaired, wider).
-- `dev_quality_draws(agreements: Sequence[float], teacher_quality: np.ndarray, *, seed: int=0) -> np.ndarray` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 210) — Development quality of a student run: its mean teacher top-10 agreement (a Jeffreys Beta on the soft counts) times the teacher's bank quality draws (:data:`PRIOR_BASIS`).
-- `class ExchangeRate` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 223) — A log-grid posterior over a positive rate (quality per dollar, or per GPU-hour).
-  - `grid(self) -> tuple[np.ndarray, np.ndarray]` (line 236; public)
-  - `mean(self) -> float` (line 248; public)
-  - `draws(self, count: int=DRAWS, *, seed: int=0) -> np.ndarray` (line 252; public)
-  - `observe(self, *, dq: float, cost: float, s: float, accepted: bool, what: str='') -> None` (line 256; public)
-  - `as_dict(self) -> dict[str, Any]` (line 260; public)
-  - `from_dict(cls, value: Mapping[str, Any]) -> 'ExchangeRate'` (line 265; public)
-- `seeded_lambda() -> ExchangeRate` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 270)
-- `seeded_nu(mu: float, cap_hours: float, lam: ExchangeRate | None=None) -> ExchangeRate` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 275)
-- `class Action` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 282) — One action's terms: quality draws plus its measured costs.
-- `decide(actions: Sequence[Action], *, lam: np.ndarray | float, mu: np.ndarray | float, nu: np.ndarray | float=0.0) -> dict[str, Any]` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 293) — ``argmax E[U]`` with ``P(best)``, each action's ``E[U]`` and the expected loss of acting now.
-- `difference_sd(a: np.ndarray, b: np.ndarray) -> float` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 321)
-- `next_round_gain(points: Sequence[tuple[int, float, float]], next_budget: int, *, draws: int=DRAWS, seed: int=0) -> np.ndarray` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 327) — Draws of the agreement gain at ``next_budget`` from ``(budget, mean, se)`` points, log-linear between the last two measured budgets (:data:`PRIOR_BASIS`).
-- `continue_training(points: Sequence[tuple[int, float, float]], next_budget: int, *, hours: float, hours_left: float, teacher_quality: float, nu: float, seed: int=0) -> dict[str, Any]` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 343) — Spec §9.3: train another round iff its expected quality gain beats its GPU-hours, inside the cap.
+- `in_time_probability(start_seconds: Sequence[float], remaining_s: float) -> float` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 91) — P(a cold start answers within ``remaining_s``), KT-estimated from measured starts.
+- `should_wait(start_seconds: Sequence[float], remaining_s: float, weight_share: float) -> tuple[bool, float]` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 99) — Wait for a starting student iff ``P(in time) > 1 / (1 + w)``.
+- `late_draws(late: int, total: int, *, draws: int=DRAWS, seed: int=0) -> np.ndarray` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 113) — Draws of ``p_late`` from measured counts (Jeffreys).
+- `class ArmOutcomes` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 124) — One arm's per-question outcomes on the bank: ``{question: value}``, value 1 (complete evidence in the top 10), 0, a soft label in [0, 1] (a label-noise model's probability), or None (unknown: latent).
+- `bank_quality_draws(arm: ArmOutcomes, *, draws: int=DRAWS, seed: int=0) -> np.ndarray` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 174) — Posterior draws of an arm's population CE@10: family rates partially pooled, unknown labels imputed from their family's posterior, families weighted by their question counts.
+- `aggregate_arm(name: str, per_family: Mapping[str, tuple[float, int]]) -> ArmOutcomes` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 195) — An arm known only by per-family aggregates (rate, n), such as a committed report's table: expanded into soft outcomes so the same model applies (unpaired, wider).
+- `dev_quality_draws(agreements: Sequence[float], teacher_quality: np.ndarray, *, seed: int=0) -> np.ndarray` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 209) — Development quality of a student run: its mean teacher top-10 agreement (a Jeffreys Beta on the soft counts) times the teacher's bank quality draws (:data:`PRIOR_BASIS`).
+- `class ExchangeRate` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 222) — A log-grid posterior over a positive rate (quality per dollar, or per GPU-hour).
+  - `grid(self) -> tuple[np.ndarray, np.ndarray]` (line 235; public)
+  - `mean(self) -> float` (line 247; public)
+  - `draws(self, count: int=DRAWS, *, seed: int=0) -> np.ndarray` (line 251; public)
+  - `observe(self, *, dq: float, cost: float, s: float, accepted: bool, what: str='') -> None` (line 255; public)
+  - `as_dict(self) -> dict[str, Any]` (line 259; public)
+  - `from_dict(cls, value: Mapping[str, Any]) -> 'ExchangeRate'` (line 264; public)
+- `seeded_lambda() -> ExchangeRate` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 269)
+- `seeded_nu(mu: float, cap_hours: float, lam: ExchangeRate | None=None) -> ExchangeRate` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 274)
+- `class Action` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 281) — One action's terms: quality draws plus its measured costs.
+- `decide(actions: Sequence[Action], *, lam: np.ndarray | float, mu: np.ndarray | float, nu: np.ndarray | float=0.0) -> dict[str, Any]` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 292) — ``argmax E[U]`` with ``P(best)``, each action's ``E[U]`` and the expected loss of acting now.
+- `difference_sd(a: np.ndarray, b: np.ndarray) -> float` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 320)
+- `next_round_gain(points: Sequence[tuple[int, float, float]], next_budget: int, *, draws: int=DRAWS, seed: int=0) -> np.ndarray` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 326) — Draws of the agreement gain at ``next_budget`` from ``(budget, mean, se)`` points, log-linear between the last two measured budgets (:data:`PRIOR_BASIS`).
+- `continue_training(points: Sequence[tuple[int, float, float]], next_budget: int, *, hours: float, hours_left: float, teacher_quality: float, nu: float, seed: int=0) -> dict[str, Any]` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 342) — Train another round iff its expected quality gain beats its GPU-hours, inside the cap.
 
 ### Module constants
 
-- `DECISION_VERSION` ([src/learnloop/local_embeddings/student_decision.py](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 44)
-- `DRAWS` ([src/learnloop/local_embeddings/student_decision.py](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 47)
-- `RATE_GRID_POINTS` ([src/learnloop/local_embeddings/student_decision.py](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 49)
-- `RATE_GRID_SPAN_SD` ([src/learnloop/local_embeddings/student_decision.py](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 51)
-- `LAMBDA_SEED_DECISIONS` ([src/learnloop/local_embeddings/student_decision.py](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 56)
-- `PRIOR_BASIS` ([src/learnloop/local_embeddings/student_decision.py](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 60)
+- `DECISION_VERSION` ([src/learnloop/local_embeddings/student_decision.py](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 43)
+- `DRAWS` ([src/learnloop/local_embeddings/student_decision.py](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 46)
+- `RATE_GRID_POINTS` ([src/learnloop/local_embeddings/student_decision.py](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 48)
+- `RATE_GRID_SPAN_SD` ([src/learnloop/local_embeddings/student_decision.py](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 50)
+- `LAMBDA_SEED_DECISIONS` ([src/learnloop/local_embeddings/student_decision.py](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 55)
+- `PRIOR_BASIS` ([src/learnloop/local_embeddings/student_decision.py](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 59)
 
 ### Explicit exports
 
@@ -111,9 +111,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_rng(seed: int) -> np.random.Generator` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 87)
-- `_family_counts(arm: ArmOutcomes) -> dict[str, tuple[float, int, int]]` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 135) — ``family -> (soft successes, known count, unknown count)``.
-- `_pooling(counts: Mapping[str, tuple[float, int, int]]) -> tuple[float, float]` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 153) — ``(m, kappa)``: the pooled rate and the Beta concentration, by method of moments.
+- `_rng(seed: int) -> np.random.Generator` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 86)
+- `_family_counts(arm: ArmOutcomes) -> dict[str, tuple[float, int, int]]` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 134) — ``family -> (soft successes, known count, unknown count)``.
+- `_pooling(counts: Mapping[str, tuple[float, int, int]]) -> tuple[float, float]` ([source](../../../../../../src/learnloop/local_embeddings/student_decision.py), line 152) — ``(m, kappa)``: the pooled rate and the Beta concentration, by method of moments.
 
 ## Who imports or calls it
 

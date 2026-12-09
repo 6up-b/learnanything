@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/field/_package|learnloop.field]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.field.success_head_analysis` exists within [[Reference/Modules/learnloop/field/_package|learnloop.field]] to own the behavior summarized by its module contract: The pre-registered T8 analysis: a harness hook returning aggregates only.
+`learnloop.field.success_head_analysis` exists within [[Reference/Modules/learnloop/field/_package|learnloop.field]] to own the behavior summarized by its module contract: The success head's pre-registered analysis: a harness hook returning aggregates only.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,8 +54,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `make_t8_analysis(*, unavailable: Mapping[str, str] | None=None) -> Callable[[ReplayArrays], dict]` ([source](../../../../../../src/learnloop/field/success_head_analysis.py), line 182) — The pre-registered T8 analysis as a harness hook (aggregates only).
-- `summary_lines(analysis: Mapping) -> list[str]` ([source](../../../../../../src/learnloop/field/success_head_analysis.py), line 271) — Aggregate-only markdown for the top of the T8 report.
+- `make_t8_analysis(*, unavailable: Mapping[str, str] | None=None) -> Callable[[ReplayArrays], dict]` ([source](../../../../../../src/learnloop/field/success_head_analysis.py), line 182) — The pre-registered success-head analysis as a harness hook (aggregates only).
+- `summary_lines(analysis: Mapping) -> list[str]` ([source](../../../../../../src/learnloop/field/success_head_analysis.py), line 271) — Aggregate-only markdown for the top of the success-head report.
 
 ### Module constants
 
@@ -66,7 +66,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_bootstrap(arrays: ReplayArrays, differences, clusters) -> dict` ([source](../../../../../../src/learnloop/field/success_head_analysis.py), line 33) — A descriptive percentile item bootstrap, labelled with its method.
 - `_comparison(arrays: ReplayArrays, challenger: str, baselines: Iterable[str], *, t_interval: bool=False) -> dict` ([source](../../../../../../src/learnloop/field/success_head_analysis.py), line 39) — e* (the best of ``baselines``) against ``challenger`` on their common attempts.
 - `_number(value: float) -> str` ([source](../../../../../../src/learnloop/field/success_head_analysis.py), line 88)
-- `_bound(value: float, holds: Callable[[float], bool]) -> str` ([source](../../../../../../src/learnloop/field/success_head_analysis.py), line 92) — ``value`` at 4 significant figures, or as many more as it takes for the printed number to satisfy ``holds``, the comparison the reason states (review F3: 0.0049996 is not "0.005 < δ = 0.005").
+- `_bound(value: float, holds: Callable[[float], bool]) -> str` ([source](../../../../../../src/learnloop/field/success_head_analysis.py), line 92) — ``value`` at 4 significant figures, or as many more as it takes for the printed number to satisfy ``holds``, the comparison the reason states (0.0049996 is not "0.005 < δ = 0.005").
 - `_rounded_down(value: float) -> str` ([source](../../../../../../src/learnloop/field/success_head_analysis.py), line 103) — ``value`` rounded down to 4 significant figures, so "any δ <= it" stays true.
 - `_verdict(comparison: dict, ability_scored: int) -> dict` ([source](../../../../../../src/learnloop/field/success_head_analysis.py), line 111) — The v4 three-way rule on the 95% cluster-robust t interval of the gain.
 - `_decision_rule() -> dict` ([source](../../../../../../src/learnloop/field/success_head_analysis.py), line 164) — The rule and constants in force, recorded in every report (the owner monitors δ).

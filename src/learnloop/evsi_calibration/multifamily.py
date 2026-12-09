@@ -1,6 +1,5 @@
-"""The multi-family study behind ``learnloop evsi multisim`` (stage ``evsi-multisim``).
+"""The multi-family study behind ``learnloop evsi multisim``.
 
-Owner decision 2026-10-13: *multiple sim families for EVSI calibration*.
 RankCert (arXiv 2609.26069): a policy or parameter conclusion drawn under one
 simulator family is a statement about that family; certify it only when it
 holds under every structurally different family that fits the data.
@@ -9,7 +8,7 @@ For every family (:mod:`.families`; ``lca``, ``cdm``, ``nrm``, ``lta``, plus
 the ``lta_reveal`` stress variant) and under common seeds:
 
 1. **main** (fitted strength, repair 3): every policy with the family's own
-   calibrated system, today's ``hand_set`` vocabulary, and every other fitted
+   calibrated system, the live ``hand_set`` vocabulary, and every other fitted
    family's calibrated system (RankCert's rotation of which family is truth).
 2. **regimes**: instrument strength (fitted, 0.7, 0.9) x repair minutes
    (3, 10, 30), the family's own calibrated system.
@@ -92,11 +91,11 @@ from learnloop.evsi_calibration.world import (
 
 #: v2: rotation claims per regime, S4, the A ablations, ``no difference``, and
 #: C6c's log loss bootstrapped per arm.
-#: v3 (Codex review): only families that pass the adequacy gate vote, and a
-#: claim missing a voting family's cell is ``insufficient evidence`` (F2); a
+#: v3: only families that pass the adequacy gate vote, and a
+#: claim missing a voting family's cell is ``insufficient evidence``; a
 #: value certifies only through a CI (C1a's from the subjects); A4 (the
-#: package's serving rule) and S4 on the top-value variant (F1); episodes that
-#: ran out of questions are counted (F4).
+#: package's serving rule) and S4 on the top-value variant; episodes that
+#: ran out of questions are counted.
 MULTIFAMILY_VERSION = "evsi_multifamily_v3"
 
 #: Paired comparisons recorded in every cell: (left, right) -> mean(right - left).
@@ -211,7 +210,7 @@ def _policy_table(run: MultiSimRun, *, seed: int, draws: int) -> dict[str, Any]:
             "max_checks": max((x.checks for x in episodes), default=0),
             #: Episodes that ended because the subject's questions ran out (the
             #: bank, not the policy's rule, stopped them), and any a count bound
-            #: stopped (none since review F4).
+            #: stopped (none: no cell sets a count bound).
             "ran_out_of_questions": sum(1 for x in episodes if x.stop_reason == "no_question_left"),
             "count_bound_stops": sum(1 for x in episodes if x.stop_reason == "safety_bound"),
             "mean_total_minutes": e.get("mean_total_minutes"),
@@ -423,7 +422,7 @@ def _stream_job(payload: tuple[World, Sequence[FamilyLearner], str, float, float
 
 
 def study_base(settings: MultiFamilySettings) -> MultiSimSettings:
-    """Every cell's starting settings. No count bound on any episode (review F4):
+    """Every cell's starting settings. No count bound on any episode:
     the bank is finite, so an episode ends by its rule or when its subject's
     questions run out, and a bound would censor exactly the episodes whose
     cost a value rule is judged on."""
@@ -687,7 +686,7 @@ def _voting_families(report: Mapping[str, Any],
     The study's required families come from its settings. One absent from the
     report but validated adequate would have voted, so it stays in the
     coverage requirement: every claim lacks its cells and none certifies
-    without it (re-review F2). One absent whose validation failed or is
+    without it. One absent whose validation failed or is
     missing could never vote; its absence blocks nothing and is reported."""
 
     validation = ((report.get("fits") or {}).get("validation") or {}).get("families") or {}
@@ -983,9 +982,9 @@ def analyze(report: Mapping[str, Any], *, seed: int | None = None, draws: int | 
     required = set(settings.get("families") or [])
     fitted = [n for n in names if n in required or report["families"][n].get("fitted")]
     stress = [n for n in names if n not in fitted]
-    # Review F2: only families that pass the adequacy gate vote; a claim must
+    # Only families that pass the adequacy gate vote; a claim must
     # cover every voting family (and cell), else it is insufficient evidence.
-    # Re-review F2: a required, adequate family absent from the report stays
+    # A required, adequate family absent from the report stays
     # in that coverage (``coverage``), so its absence never certifies a claim.
     families, coverage, excluded = _voting_families(report, fitted)
     enough = len(families) >= MIN_VOTING_FAMILIES
@@ -1095,7 +1094,7 @@ def analyze(report: Mapping[str, Any], *, seed: int | None = None, draws: int | 
     paired_claim("C8w:fitted/3", "fitted/3: the agreement gate saves minutes because the nat-scaled rule "
                  "over-measures (eig - eig_no_gate < 0)", "fitted", 3.0, "eig-eig_no_gate", -1)
 
-    # S: the successor as built, and the proposed package, against today's incumbent.
+    # S: the successor as built, and the proposed package, against the incumbent.
     for consistency, repair in (("fitted", 3.0), ("fitted", 30.0), ("0.7", 30.0), ("0.9", 10.0), ("0.9", 30.0)):
         regime = f"{consistency}/{repair:g}"
         paired_claim(f"S1:{regime}", f"{regime}: the successor as built (voi_successor) costs no more minutes than "
@@ -1127,7 +1126,7 @@ def analyze(report: Mapping[str, Any], *, seed: int | None = None, draws: int | 
                      "voi_p_with_fallback-voi_successor", -1)
         paired_claim(f"S6:{regime}", f"{regime}: voi_p_with_fallback costs fewer minutes than the incumbent",
                      consistency, repair, "voi_p_with_fallback-incumbent", -1)
-        # Review F1: the serving rule, ablated on its own.
+        # The serving rule, ablated on its own.
         paired_claim(f"A4:{regime}", f"{regime}: inside the package, serving rank_feasible's top-ranked paying "
                      "check instead of the successor's choice (the highest-EIG check when it pays) saves minutes "
                      "(voi_p_top_value - voi_proposed < 0)", consistency, repair, "voi_p_top_value-voi_proposed", -1)

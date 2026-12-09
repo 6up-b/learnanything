@@ -1,7 +1,7 @@
 """`learnloop diagnosis calibration`: how good were the saved forecasts?
 
-Reads the forecast receipt family (saved diagnosis forecasts, owner go-ahead
-2026-10-15; docs/reviews/diagnosis-forecast-receipts.md) and resolves each
+Reads the forecast receipt family (saved diagnosis forecasts;
+docs/reviews/diagnosis-forecast-receipts.md) and resolves each
 receipt at read time, through its own exact binding and nothing else:
 
 * ``diagnosis_next_observation`` (``forecast_receipts``): the frozen rule in
@@ -13,18 +13,18 @@ receipt at read time, through its own exact binding and nothing else:
   no hint); assisted, primed or non-test attempts before it are counted as
   intervening. It must answer a plan or probe presentation or a scheduler
   offer whose record verifies (it exists, is of the answered item and was
-  administered to that attempt: Codex review F4), else the forecast is
+  administered to that attempt), else the forecast is
   censored ``unbound_attempt`` (a reference that establishes nothing is
   listed as rejected): the next observation is never replaced by a later
   one. The facet must first be assessed under the assessment contract the
   current grade cites (the latest row of every criterion citing one and the
-  same version, as EVSI calibration review F5 reads a grade; anything else is
-  ``graded_contract_unknown``, never today's content: F2); unassessed or
+  same version, as :mod:`.live_report` reads a grade; anything else is
+  ``graded_contract_unknown``, never the current content); unassessed or
   unmapped, the forecast is censored. Then its emission: ``same_error`` when
   an error event attributed to the facet (the facets it names, else those of
   the criteria it names, else the contract's only facet; never one the grader
   scoped off the learner) shows the pattern (error type or registry
-  misconception: F1), else ``pass`` when the facet's outcome (EVSI
+  misconception), else ``pass`` when the facet's outcome (EVSI
   calibration's target-facet weighting, bucketed as the facet updater buckets
   it) is ``high``, else ``other_error``.
 * ``repair_cold_outcome`` (``forecast_receipts``): the task's consumed attempt
@@ -79,8 +79,8 @@ from learnloop.vault.models import LoadedVault
 from learnloop.vault.paths import VaultPaths
 
 #: v1: the three kinds, exact bindings, held grades unresolved, the honest n.
-#: v2 (Codex review 2026-10-15): bindings verified, the graded contract or
-#: censored (never today's content), the pattern only on the facet once it is
+#: v2: bindings verified, the graded contract or
+#: censored (never the current content), the pattern only on the facet once it is
 #: assessed, the repair outcome through the shared effective-outcome rule.
 REPORT_VERSION = "forecast_calibration_report_v2"
 
@@ -179,12 +179,12 @@ class _Ledgers:
         return self._held[attempt_id]
 
     def _contract(self, contract_id: str | None) -> Mapping[str, Any] | None:
-        """The assessment contract the current grade cites (Codex review F2).
+        """The assessment contract the current grade cites.
 
         Only a version the grade's rows cite is read. A grade that cites none
         (or several) was read under content that is not on record: a regrade
         of an item without a frozen method reads the item as it was then and
-        cites nothing. Compiling today's item instead would let an edit of
+        cites nothing. Compiling the current item instead would let an edit of
         its rubric rewrite a resolved forecast, so it is ``None``
         (``graded_contract_unknown``)."""
 
@@ -203,7 +203,7 @@ class _Ledgers:
         grade cites: ``(outcome, "realized", contract)``, or ``(None, why
         not, contract or None)``.
 
-        As EVSI calibration reads a follow-up's target facet (review F5) and
+        As :mod:`.live_report` reads a follow-up's target facet and
         ``recall_coverage.derive_facet_outcomes`` weights it: each current,
         assessed criterion whose observation targets include the facet
         (canonical now), weighted by its points and the facet's role-weighted
@@ -265,9 +265,8 @@ class _Ledgers:
         the surviving rows in (created_at, criterion) order, the last row of
         a criterion winning (a regrade's rows supersede the grade they
         replace). The contract is the one version the winning rows ALL cite
-        (EVSI calibration review F5's rule), else None: a regrade whose rows
-        cite none, or rows citing different versions, establish no contract
-        (Codex review F2)."""
+        (the live report's rule), else None: a regrade whose rows
+        cite none, or rows citing different versions, establish no contract."""
 
         latest: dict[str, sqlite3.Row] = {}
         for row in self.connection.execute(
@@ -317,7 +316,7 @@ class _Ledgers:
         self, attempt_id: str, pattern: Mapping[str, Any], facet_id: str, contract: Mapping[str, Any]
     ) -> bool:
         """Does an error event on the attempt attributed to ``facet_id`` show
-        the pattern (Codex review F1)? An error confined to another facet is
+        the pattern? An error confined to another facet is
         that facet's, never this one's recurrence. An error that names no
         target is attributed to the facet only when the contract measures no
         other facet."""
@@ -353,7 +352,7 @@ class _Ledgers:
 
 def _plan_binding(ledgers: _Ledgers, attempt: Mapping[str, Any]) -> str | None:
     """Why the attempt's plan presentation does not bind it (None: it does):
-    router R2a's own write-time rule, read again (it exists, is of the item,
+    the plan presentation's own write-time rule, read again (it exists, is of the item,
     no other attempt answered it)."""
 
     bound, why = bindable_presentation(
@@ -428,7 +427,7 @@ _BINDINGS = (
 
 
 def _binding(ledgers: _Ledgers, attempt: Mapping[str, Any]) -> tuple[str | None, dict[str, str]]:
-    """The exact receipt the attempt answered (Codex review F4): the first of
+    """The exact receipt the attempt answered: the first of
     its references whose record verifies, ``(label, {})``; else ``(None,
     {label: why})`` for every reference it carries that establishes nothing.
     A nonempty column is a claim, not a binding (none of them is checked by a
@@ -500,7 +499,7 @@ def resolve_diagnosis(ledgers: _Ledgers, receipt: Mapping[str, Any]) -> dict[str
     if not ledgers.graded(attempt_id):
         return _resolution(PENDING, "ungraded", **common)
     # The facet must be assessed under the graded contract before anything
-    # resolves, a recurrence included (Codex review F1).
+    # resolves, a recurrence included.
     outcome, why, contract = ledgers.facet_outcome(attempt_id, found["facet"])
     if outcome is None or contract is None:
         if why == "ungraded":
@@ -557,7 +556,7 @@ def resolve_repair(ledgers: _Ledgers, receipt: Mapping[str, Any]) -> dict[str, A
         return _resolution(PENDING, "awaiting_cold_verification", **common)
     if disposition["outcome"] not in _MEASURED:
         return _resolution(CENSORED, str(disposition["outcome"]), **common)
-    # The rule the repair forecaster's measured sample reads (Codex review F3).
+    # The rule the repair forecaster's measured sample reads.
     threshold = float(((receipt.get("forecast") or {}).get("target") or {}).get("success_threshold", 0.8))
     emission, why = effective_cold_outcome(connection, cold_attempt_id, threshold=threshold)
     if emission is None:
@@ -568,7 +567,7 @@ def resolve_repair(ledgers: _Ledgers, receipt: Mapping[str, Any]) -> dict[str, A
                        regraded_since_verification=emission != disposition["outcome"], **common)
 
 
-# -- teacher TE1: the lesson forecasts (spec_teacher_v1 §8.3, §12.2) ------------------------------------
+# -- the teacher's lesson forecasts ----------------------------------------------------------------------
 
 #: A lesson check (and a cold outcome) is "right" at full credit: the lesson's own result rule.
 _LESSON_RIGHT = 1.0
@@ -610,7 +609,7 @@ def resolve_lesson_check(ledgers: _Ledgers, receipt: Mapping[str, Any]) -> dict[
 
 
 def resolve_lesson_probe(ledgers: _Ledgers, receipt: Mapping[str, Any]) -> dict[str, Any]:
-    """``lesson_probe_correct`` (teacher TE2): resolved on the probe's own attempt (the id minted with the request,
+    """``lesson_probe_correct``: resolved on the lesson probe's own attempt (the id minted with the request,
     in the receipt's inputs) under its current grade; a probe never served (refused, retired unused, or its lesson
     closed first) is censored; a held grade waits; an unanswered one in an open lesson is pending."""
 
@@ -826,7 +825,7 @@ def _resolve_all(
         elif receipt["kind"] == FR.LESSON_PROBE_CORRECT:
             resolution = resolve_lesson_probe(ledgers, receipt)
         elif receipt["kind"] in (FR.LESSON_STEP_RETAINED, FR.LESSON_NODE_HELD):
-            # TE2-log's lesson_node_held resolves on the same first qualifying cold outcome (§11.3).
+            # lesson_node_held resolves on the same first qualifying cold outcome.
             resolution = resolve_lesson_step(ledgers, receipt)
         else:
             resolution = _resolution(CENSORED, "kind_without_resolver")

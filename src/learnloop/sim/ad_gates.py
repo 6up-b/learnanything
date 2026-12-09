@@ -1,10 +1,11 @@
-"""AD2+AD3's simulation gates as metrics (spec_adaptive_difficulty_v1 §14; pre-registration §1.5-1.9).
+"""Adaptive difficulty's simulation gates as metrics.
 
 Each function runs one gate's pre-registered scenarios on :mod:`.ad_synthetic`
 and returns its figures and, per pass condition, whether it holds. The tests
 (``tests/test_ad23_sim.py``) assert the conditions; ``learnloop.sim.ad_gates``
 run as a module prints every figure as JSON for the review file. Nothing is
-tuned on a run: the scenarios, seeds and thresholds are the pre-registered ones.
+tuned on a run: the scenarios, seeds and thresholds are the pre-registered ones
+(``docs/reviews/adaptive-difficulty-ad23.md`` §1.5-1.9).
 """
 
 from __future__ import annotations
@@ -293,7 +294,7 @@ def g_ad3_9(*, seeds: int = 200, attempts: int = 300) -> dict[str, Any]:
         worse = 1.0 / (1.0 + np.exp(-(logit + shift)))
         twin_a = 1.0 / (1.0 + np.exp(-(logit + rng.normal(0.0, 0.3, attempts))))
         twin_b = 1.0 / (1.0 + np.exp(-(logit + rng.normal(0.0, 0.3, attempts))))
-        # Teacher TE3a's lesson flag is the same comparison flag (its own arm, its own split).
+        # AD's lesson-curve flag is the same comparison flag (its own arm, its own split).
         for name in ("sharing_worse_than_topic_only", "coupling_worse_than_uniform", "reading_worse_than_no_reading",
                      "verdicts_worse_than_no_verdicts", "lessons_worse_than_no_lessons"):
             terms = [MON.log_loss_difference(a, b, c) for a, b, c in zip(worse, p, y, strict=True)]

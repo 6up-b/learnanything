@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/field/_package|learnloop.field]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.field.probability_states` exists within [[Reference/Modules/learnloop/field/_package|learnloop.field]] to own the behavior summarized by its module contract: The ``state`` each ``llm_probability`` variant sends (field spec §7.2).
+`learnloop.field.probability_states` exists within [[Reference/Modules/learnloop/field/_package|learnloop.field]] to own the behavior summarized by its module contract: The ``state`` each ``llm_probability`` variant sends.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `estimate_tokens(value: Any) -> int` ([source](../../../../../../src/learnloop/field/probability_states.py), line 112) — UTF-8 bytes / 4, rounded up: the Slice 1 context estimator.
+- `estimate_tokens(value: Any) -> int` ([source](../../../../../../src/learnloop/field/probability_states.py), line 112) — UTF-8 bytes / 4, rounded up: the estimate the router card and the grading and diagnosis prompts use.
 - `canonical_json(value: Any) -> str` ([source](../../../../../../src/learnloop/field/probability_states.py), line 119)
 - `state_hash(state: Any) -> str` ([source](../../../../../../src/learnloop/field/probability_states.py), line 123)
 - `excerpt(text: str | None, limit: int) -> str` ([source](../../../../../../src/learnloop/field/probability_states.py), line 127)
@@ -126,8 +126,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_days(value: str | None, cutoff: datetime | None) -> float | None` ([source](../../../../../../src/learnloop/field/probability_states.py), line 699)
 - `_bounded(entries: list[dict[str, Any]], *, keep_first: bool=False) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/field/probability_states.py), line 706) — The most recent references; the diagnosing attempt always stays.
 - `_cited(entry: Mapping[str, Any], kept: set[Any], dropped: set[Any], *, key: str='ref', flag: str='in_recent_work') -> Mapping[str, Any]` ([source](../../../../../../src/learnloop/field/probability_states.py), line 716) — The entry, marked when the work entry its reference names was dropped.
-- `_strip_private(card: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/field/probability_states.py), line 727) — The card as sent: private keys gone, every reference reconciled (re-review F8).
-- `_fit(card: dict[str, Any], budget: int=CARD_TOKEN_BUDGET) -> dict[str, Any]` ([source](../../../../../../src/learnloop/field/probability_states.py), line 757) — Truncate to the card budget in the router spec's order; typed fields stay.
+- `_strip_private(card: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/field/probability_states.py), line 727) — The card as sent: private keys gone, every reference reconciled.
+- `_fit(card: dict[str, Any], budget: int=CARD_TOKEN_BUDGET) -> dict[str, Any]` ([source](../../../../../../src/learnloop/field/probability_states.py), line 757) — Truncate to the card budget in the router card's order; typed fields stay.
 
 ## Who imports or calls it
 

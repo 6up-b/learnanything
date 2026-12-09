@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embe
 
 ## Why this module exists
 
-`learnloop.local_embeddings.student_trainer` exists within [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embeddings]] to own the behavior summarized by its module contract: The query-student trainer: one run, one recipe, one seed, then exit (spec_local_contextual_retrieval_v1 §7.1, §7.2; P2).
+`learnloop.local_embeddings.student_trainer` exists within [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embeddings]] to own the behavior summarized by its module contract: The query-student trainer: one run, one recipe, one seed, then exit.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -60,7 +60,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `hidden_size(model: Any, base: Mapping[str, Any]) -> int` ([source](../../../../../../src/learnloop/local_embeddings/student_trainer.py), line 141) — The loaded model's own width (the pinned base's is 1024; a test's tiny model is smaller).
 - `load_base(base_dir: Path, base: Mapping[str, Any], *, device: str) -> tuple[Any, Any]` ([source](../../../../../../src/learnloop/local_embeddings/student_trainer.py), line 147) — The pinned base and its tokenizer, offline, FP32 master weights on ``device``.
 - `tokenize(tokenizer: Any, texts: Sequence[str], *, prefix: str, max_tokens: int, device: str) -> tuple[Any, Any]` ([source](../../../../../../src/learnloop/local_embeddings/student_trainer.py), line 160)
-- `recipe_loss(student_vectors: Any, teacher_vectors: Any, *, recipe: str, documents: Any | None=None, topk: Any | None=None, positives: Sequence[Sequence[int]] | None=None, temperature: float=0.05, negatives: Sequence[Sequence[int]] | None=None) -> tuple[Any, dict[str, float]]` ([source](../../../../../../src/learnloop/local_embeddings/student_trainer.py), line 166) — Spec §7.1's losses (all terms per-query means, summed unweighted).
+- `recipe_loss(student_vectors: Any, teacher_vectors: Any, *, recipe: str, documents: Any | None=None, topk: Any | None=None, positives: Sequence[Sequence[int]] | None=None, temperature: float=0.05, negatives: Sequence[Sequence[int]] | None=None) -> tuple[Any, dict[str, float]]` ([source](../../../../../../src/learnloop/local_embeddings/student_trainer.py), line 166) — The recipe's losses (all terms per-query means, summed unweighted).
 - `encode(student: Any, tokenizer: Any, texts: Sequence[str], *, prefix: str, max_tokens: int, device: str, batch_size: int=64, dtype: Any=None) -> np.ndarray` ([source](../../../../../../src/learnloop/local_embeddings/student_trainer.py), line 207)
 - `agreement(student: np.ndarray, teacher: np.ndarray, documents: np.ndarray, k: int) -> np.ndarray` ([source](../../../../../../src/learnloop/local_embeddings/student_trainer.py), line 225) — Per query: the share of the teacher's top-k over the whole index the student's top-k holds.
 - `run_training(job: Mapping[str, Any], *, model_factory: Callable[..., tuple[Any, Any]]=load_base, device: str | None=None, sampler: Any=None, base_check: Callable[[Mapping[str, Any]], list[str]] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/local_embeddings/student_trainer.py), line 248) — One run: train, measure, save the checkpoint files; returns the output record.

@@ -57,7 +57,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Public API
 
 - `build_metrics(vault: LoadedVault, repository: Repository, student: 'SyntheticStudent', *, attempts: list['SimAttemptRecord'], day_records: list['SimDayRecord'], detection_days: dict[str, dict[str, Any]], lo_facet_weights: dict[str, dict[str, float]], final_day: float, goal_tracking: dict[str, dict[str, Any]] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/metrics.py), line 25)
-- `canonical_facet_belief_mae(repository: Repository, student: 'SyntheticStudent', final_day: float, *, facet_truth_key=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/metrics.py), line 95) — KM2 sim re-key (§16): belief-vs-truth MAE over canonical facet parents.
+- `canonical_facet_belief_mae(repository: Repository, student: 'SyntheticStudent', final_day: float, *, facet_truth_key=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/metrics.py), line 95) — Belief-vs-truth MAE over canonical facet parents.
 
 ### Module constants
 

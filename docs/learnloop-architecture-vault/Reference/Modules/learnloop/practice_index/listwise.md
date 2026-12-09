@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_ind
 
 ## Why this module exists
 
-`learnloop.practice_index.listwise` exists within [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] to own the behavior summarized by its module contract: One listwise LLM judge for every live rerank (Phase 5b; shared with Slice 2 T6).
+`learnloop.practice_index.listwise` exists within [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] to own the behavior summarized by its module contract: One listwise LLM judge for every live rerank.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

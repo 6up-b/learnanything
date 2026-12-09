@@ -1,7 +1,7 @@
-"""The M2 usage report (mobile spec §9, §10): read-only, no thresholds.
+"""The phone usage report: read-only, no thresholds.
 
-``suspected_figure`` (§6.4) is a pattern over the prompts of items that reached the phone.
-**It is report-only.** §6.4 says pattern lists misfire, so nothing that decides serving reads
+``suspected_figure`` is a pattern over the prompts of items that reached the phone.
+**It is report-only.** Pattern lists misfire, so nothing that decides serving reads
 it: eligibility reads Markdown structure (``scheduling.device_eligibility``), and a prompt this
 pattern catches stays eligible. A hit is a prompt for the owner to look at, in case its figure was
 lost on the way into text. Both directions of error are visible and cost nothing here.
@@ -20,8 +20,8 @@ from learnloop.db.repositories import Repository
 
 SUBMIT_ENDPOINTS = ("rpc:submit_attempt", "rpc:submit_dont_know")
 GRADE_CONTEST = "grade_contest"
-#: A contest counts for the attempt's surface, wherever it was made (R7): M2a's phone has no
-#: button for it (spec §9.9), and a phone attempt can still be contested on the desktop.
+#: A contest counts for the attempt's surface, wherever it was made: the phone has no
+#: button for it, and a phone attempt can still be contested on the desktop.
 CONTEST_NOTE = "The phone has no contest button; a phone attempt is contested on the desktop."
 _NOUN = r"(?:figure|fig\.|diagram|picture|image|graph|plot|chart|table|illustration)"
 _LOCATOR = r"(?:above|below|shown|pictured|following|attached|see|given in)"
@@ -59,14 +59,14 @@ def _rate(part: int, whole: int) -> float | None:
     return round(part / whole, 4) if whole else None
 
 
-#: Mobile v2 §4.5's budget for a fresh short read, a ``keep`` bound the report checks and nothing
+#: The budget for a fresh short read, a ``keep`` bound the report checks and nothing
 #: gates on: p50 at or under a second.
 SHORT_READ_P50_BUDGET_MS = 1000.0
 
 
 def round_trips(rows: list[Mapping[str, Any]], *, short_methods: frozenset[str] | None = None) -> dict[str, Any]:
     """Per method: the host's own time (``rpc:``), the phone's round trip (``client:``) and the network's
-    part of it (``network:``), each p50/p95 in ms, from the request log (mobile v2 §4.5).
+    part of it (``network:``), each p50/p95 in ms, from the request log.
 
     ``network_share`` is the median network time over the median round trip. ``short_methods``, the
     allowlist's short ones, are checked against the short-read budget (reported, never enforced).
@@ -100,11 +100,11 @@ def round_trips(rows: list[Mapping[str, Any]], *, short_methods: frozenset[str] 
 def mobile_report(
     repo: Repository, *, prompts: Mapping[str, str] | None = None, short_methods: frozenset[str] | None = None,
 ) -> dict[str, Any]:
-    """§9's M2a report, §10's device split and §6.4's suspected figures.
+    """The phone usage report, the device split and the suspected figures.
 
     ``prompts`` is the loaded vault's item prompts; without it the suspected-figure list is
     not computed (``None``), which says so rather than reporting an empty list. ``round_trips``
-    is mobile v2 §4.5's latency table.
+    is the latency table.
     """
 
     with repo.connection() as conn:

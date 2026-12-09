@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/remote/_package|learnloop.remote]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.remote.views` exists within [[Reference/Modules/learnloop/remote/_package|learnloop.remote]] to own the behavior summarized by its module contract: Read-only views for remote frontends: status, today, progress, library (spec_mcp_frontend_c1 §4).
+`learnloop.remote.views` exists within [[Reference/Modules/learnloop/remote/_package|learnloop.remote]] to own the behavior summarized by its module contract: Read-only views for remote frontends: status, today, progress, library.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

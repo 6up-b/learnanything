@@ -1,6 +1,6 @@
 """Paid LLM calls for the practice index, admitted one by one under spend caps.
 
-Two billing modes (Slice A §5 rule 6):
+Two billing modes:
 
 * **subscription** (Codex: ``codex_sdk`` and the Codex HTTP adapter; and the
   ``chatgpt_plan`` provider) runs on the owner's ChatGPT subscription. It has no marginal dollar cost and its
@@ -109,8 +109,8 @@ def transport_problem(route: PaidRoute, client: Any) -> str | None:
     """Why ``client`` cannot run this route's paid calls, or None.
 
     A metered route needs ``BOUNDED_STRUCTURED_COMPLETION``: one physical
-    request per admitted attempt. Codex (subscription) is exempt by the owner's
-    decision (Slice A §5 rule 6).
+    request per admitted attempt. Codex (subscription) is exempt: its turns
+    expose no physical-request bound and cost no marginal dollars.
     """
     name = getattr(client, "provider_name", None) or route.provider or "the provider"
     if not client.supports(STRUCTURED_COMPLETION):
@@ -179,7 +179,7 @@ def _routed_plan(vault: LoadedVault, task: AITask, selection: AIProviderSelectio
 def _granted_provider(vault: LoadedVault, task: AITask, selection: AIProviderSelection) -> str | None:
     """The OpenRouter profile when the learner chose it for ``task`` and the plan cannot serve, else None.
 
-    Plan-first transport T1, landing onto main: a paid role plans its route
+    Under the plan-first transport a paid role plans its route
     here, so the route names the profile that serves and its billing is that
     profile's (a granted OpenRouter call is metered, held to every cap; never
     "subscription"). Mirrors routing's ``_plan_unavailable``: a routed plan
@@ -210,7 +210,7 @@ def resolve_client(vault: LoadedVault, route: PaidRoute) -> tuple[Any | None, st
     """Build the planned route's client, pinned: no silent fallback to another model.
 
     A routed ChatGPT-plan route resolves through routing's unpinned path
-    (T1, landing onto main), so an unavailable plan reports "unavailable"
+    (the plan-first transport), so an unavailable plan reports "unavailable"
     and asks about OpenRouter like every other route, and a ready one notes
     its route for a mid-call availability failure. Whatever that path picks
     must be the planned profile: a grant planned onto OpenRouter arrives
@@ -274,7 +274,7 @@ class UsageTotals:
     estimated_only_usd: float | None = 0.0
     #: Every attempt's reported tokens, or its estimate when it reported none,
     #: whatever the billing (``estimated_only_tokens`` on a subscription). A
-    #: metered run's token estimate (Codex re-review F6 on RW4e): the budget
+    #: metered run's token estimate: the budget
     #: charges ``max(estimate, reported)``, never this.
     usage_tokens: int = 0
     #: Answers recovered (from a checkpoint or a receipt) instead of being paid for again.
@@ -467,13 +467,13 @@ class PaidCalls:
 
         Only a fresh answer is checked against ``contract``: a saved one (a
         checkpoint, else a completed receipt) is reused through ``validate``
-        alone, as before the contract, and never paid for again.
+        alone, and never paid for again.
 
         ``incomplete="default"`` is for a caller whose own handling takes an
         incomplete answer (the reading and deliverable paths default it, the
         retrieval questions filter it): once the correction is spent, or was
         not sent for want of a slot or time, the last answer is returned to
-        that handling instead of failing, as before contracts. Both requests
+        that handling instead of failing. Both requests
         keep their receipts.
 
         ``readmit`` reads the protection of the prompt's material again
@@ -491,11 +491,11 @@ class PaidCalls:
 
         ``request_timeout_seconds`` bounds each attempt's request on its own
         (with ``deadline``, the smaller bound). A caller that must know when
-        its request is over (reader RW6b part 2, final verify F3: a claim's
+        its request is over (the Reader's session narrative: a claim's
         lease that outlives its request) passes the route's configured
         timeout here instead of trusting the transport's default.
 
-        ``images`` (reader RW5a) go with the prompt to a transport that
+        ``images`` (for example a Reader figure) go with the prompt to a transport that
         declares ``image_input`` (refused before sending otherwise). The
         request identity is the prompt's, so a caller with images names their
         digests in the prompt: a checkpoint never answers another image.

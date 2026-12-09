@@ -2,7 +2,7 @@
 
 Okapi BM25 with the standard k1 = 1.2, b = 0.75, and reciprocal-rank fusion
 (Cormack, Clarke and Buettcher, SIGIR 2009). Fusion uses ranks only, so no
-cosine or BM25 score threshold is ever hand-set (Slice 2 R4).
+cosine or BM25 score threshold is ever hand-set.
 """
 from __future__ import annotations
 

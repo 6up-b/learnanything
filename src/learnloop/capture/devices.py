@@ -1,7 +1,6 @@
 """Hashed credentials and durable, serialized pairing admission.
 
-Revision 2 pairing is intentional: the owner's implementation request retains
-scopes and exchange even though the later on-disk spec removes them.
+Pairing keeps scopes and the exchange step on purpose (revision 2 pairing).
 """
 
 from __future__ import annotations

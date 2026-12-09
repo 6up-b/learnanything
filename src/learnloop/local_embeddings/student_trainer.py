@@ -1,9 +1,9 @@
-"""The query-student trainer: one run, one recipe, one seed, then exit (spec_local_contextual_retrieval_v1 §7.1, §7.2; P2).
+"""The query-student trainer: one run, one recipe, one seed, then exit.
 
 Run ONLY by ``source_retrieval.query_student`` through the local launcher, inside its own
 ``systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0`` (the 9B worker's scope and
-floors, spec §7.1 "Host side"), holding the exclusive GPU lock and the full-suite lock, under
-the capped P2 GPU meter, with the SEPARATE environment's interpreter::
+floors), holding the exclusive GPU lock and the full-suite lock, under
+the query student's capped GPU meter, with the SEPARATE environment's interpreter::
 
     <env>/bin/python -I student_trainer.py --job JOB.json --out OUT.json --heartbeat HB.json
 
@@ -15,8 +15,8 @@ What one run does:
   network is blocked for the whole process.
 * **The student**: the base (its own pooling: mean for pplx-embed-v1, last token for
   Qwen3-Embedding; its own query prefix) and a ``Linear(hidden -> 2048)`` head in FP32. Output
-  FP32, compared after L2 normalization; never rounded to int8 (spec §7.1).
-* **The recipe** (spec §7.1, in its order): ``projection_only`` (base frozen, the head only),
+  FP32, compared after L2 normalization; never rounded to int8.
+* **The recipe** (one of ``RECIPES``): ``projection_only`` (base frozen, the head only),
   ``align`` (``1 - cos(student(q), teacher(q))``), ``align_kd`` (plus the KL between the
   teacher's and the student's softmax over the teacher's top-50 documents), ``align_kd_mp``
   (plus a multi-positive contrastive term: every required support of the query's intended set
@@ -24,7 +24,7 @@ What one run does:
   terms are summed unweighted: any other weight would be a made-up constant, and the recipe is
   itself chosen by expected utility. The temperature comes with the job (the app sets it from
   development data: the spread of the teacher's own top-50 scores).
-* **Diagnostics** (never gates, spec §9.3): per development query the cosine to its teacher
+* **Diagnostics** (never gates): per development query the cosine to its teacher
   target and the teacher top-10 agreement over the whole document index; latency on the
   training device and on the CPU; the canary vectors per device class.
 * **The checkpoint**: ``student.safetensors`` (the head, plus the base's weights unless the
@@ -167,10 +167,10 @@ def recipe_loss(student_vectors: Any, teacher_vectors: Any, *, recipe: str, docu
                 topk: Any | None = None, positives: Sequence[Sequence[int]] | None = None,
                 temperature: float = 0.05,
                 negatives: Sequence[Sequence[int]] | None = None) -> tuple[Any, dict[str, float]]:
-    """Spec §7.1's losses (all terms per-query means, summed unweighted).
+    """The recipe's losses (all terms per-query means, summed unweighted).
 
     The multi-positive term's hard negatives are ``negatives[row]`` when given: the app's
-    permitted manifest (Codex review F3), the teacher's top-k restricted to the query's own
+    permitted manifest, the teacher's top-k restricted to the query's own
     source, every candidate already from a training family; otherwise the teacher's top-k."""
 
     import torch
@@ -267,7 +267,7 @@ def run_training(job: Mapping[str, Any], *, model_factory: Callable[..., tuple[A
     documents_np /= np.clip(np.linalg.norm(documents_np, axis=1, keepdims=True), 1e-12, None)
     recipe = str(job["recipe"])
     started = time.monotonic()
-    # Codex review F1: ``load_base``'s device is keyword-only (a positional call raised TypeError).
+    # ``load_base``'s device is keyword-only (a positional call raises TypeError).
     base_model, tokenizer = model_factory(Path(job["base_dir"]), base, device=device)
     load_s = time.monotonic() - started
     frozen = recipe == "projection_only"
@@ -348,13 +348,13 @@ def run_training(job: Mapping[str, Any], *, model_factory: Callable[..., tuple[A
                 "recipe": recipe, "seed": int(job["seed"]), "budget": int(job["budget"]), "dims": int(job["dimensions"]),
                 "precision": job["precision"], "frozen_base": frozen, "max_query_tokens": max_tokens,
                 "files": files, "canaries": canaries, "temperature": temperature,
-                # Codex review F9: the checkpoint names the dataset (vault, bank, splits, candidates) it learned.
+                # The checkpoint names the dataset (vault, bank, splits, candidates) it learned.
                 "dataset_fingerprint": str(job.get("dataset_fingerprint") or "")}
     if job.get("training_families") is not None:
-        # Codex final verify F19: the families it trained on, pinned with it, so a re-evaluation on
+        # The families it trained on, pinned with it, so a re-evaluation on
         # another campaign builds its seen/unseen strata from this snapshot, not the current one.
         manifest["training_families"] = sorted(str(family) for family in job["training_families"])
-        if job.get("training_families_provenance"):  # which producer listed them (F19 residual)
+        if job.get("training_families_provenance"):  # which producer listed them
             manifest["training_families_provenance"] = str(job["training_families_provenance"])
     (checkpoint / "student.json").write_text(json.dumps(manifest, sort_keys=True, indent=1) + "\n", encoding="utf-8")
     return {"status": "complete", "version": TRAINER_VERSION, "recipe": recipe, "seed": int(job["seed"]),
@@ -405,7 +405,7 @@ def checkpoint_digest(manifest: Mapping[str, Any]) -> str:
     core = {key: manifest[key] for key in ("format", "space_id", "base_name", "base", "recipe", "seed", "budget",
                                            "dims", "precision", "frozen_base", "max_query_tokens", "files")}
     core["dataset_fingerprint"] = str(manifest.get("dataset_fingerprint") or "")
-    for key in ("training_families", "training_families_provenance"):  # F19; older manifests keep their digest
+    for key in ("training_families", "training_families_provenance"):  # if present; older manifests keep their digest
         if key in manifest:
             core[key] = manifest[key]
     return hashlib.sha256(json.dumps(core, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()

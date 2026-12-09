@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/remote/_package|learnloop.remote]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.remote.runtime` exists within [[Reference/Modules/learnloop/remote/_package|learnloop.remote]] to own the behavior summarized by its module contract: Secondary attach: a second process on a vault the desktop owns (spec_mcp_frontend_c1 §3).
+`learnloop.remote.runtime` exists within [[Reference/Modules/learnloop/remote/_package|learnloop.remote]] to own the behavior summarized by its module contract: Secondary attach: a second process on a vault the desktop owns.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,11 +57,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `vault_sqlite_path(vault_root: Path) -> Path` ([source](../../../../../../src/learnloop/remote/runtime.py), line 76) — The vault's database, from its configuration only (no dotenv, no load).
 - `refuse_below_floor_as_mismatch(vault_root: Path) -> None` ([source](../../../../../../src/learnloop/remote/runtime.py), line 84) — Refuse a vault below the oldest supported tag as this process's own :class:`SchemaMismatch` (exit 78): only ``learnloop upgrade`` brings it there, so a supervisor restarting the process would loop.
 - `check_schema(sqlite_path: Path, *, vault_root: Path | None=None) -> None` ([source](../../../../../../src/learnloop/remote/runtime.py), line 94) — Refuse a database whose applied migrations differ from this code's.
-- `refuse_interrupted_activation(sqlite_path: Path) -> None` ([source](../../../../../../src/learnloop/remote/runtime.py), line 105) — Refuse a vault whose activation did not commit (LP-min (a), re-review F2).
+- `refuse_interrupted_activation(sqlite_path: Path) -> None` ([source](../../../../../../src/learnloop/remote/runtime.py), line 105) — Refuse a vault whose activation did not commit.
 - `class RemoteRuntime` ([source](../../../../../../src/learnloop/remote/runtime.py), line 116) — One vault, attached as a secondary process.
   - `attach(cls, vault_root: Path | str, *, load_environment: bool=True) -> 'RemoteRuntime'` (line 131; public) — Attach without migrating; :class:`SchemaMismatch` unless the schema matches.
   - `vault(self) -> LoadedVault` (line 146; public) — The loaded vault, reloaded when its files changed (at most every 2 s).
-  - `forget_vault(self) -> None` (line 177; public) — Drop the cached vault (the writer fence refused a write computed from it, WF-R12): the next request loads the vault again at once, not after the fingerprint's window.
+  - `forget_vault(self) -> None` (line 177; public) — Drop the cached vault (the writer fence refused a write computed from it): the next request loads the vault again at once, not after the fingerprint's window.
   - `config_behind(self) -> str | None` (line 184; public) — Plain words for a config that names another tag than the database (``learnloop upgrade`` repairs it), or None: what a refused request says instead of "try again", which would only be refused again.
   - `writes(self)` (line 194; public) — The writer fence's scope for one request: its writes are bound to the vault it loads now.
   - `_settled_load(self, files: dict[str, tuple[int, int]], fingerprint: str) -> tuple[LoadedVault, str | None]` (line 199; internal) — A load whose files did not change while it ran, with its fingerprint; else the last load, marked unsettled, and no fingerprint.

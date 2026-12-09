@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/capture/_package|learnloop.capture]] · Root: 
 
 ## Why this module exists
 
-`learnloop.capture.report` exists within [[Reference/Modules/learnloop/capture/_package|learnloop.capture]] to own the behavior summarized by its module contract: The M2 usage report (mobile spec §9, §10): read-only, no thresholds.
+`learnloop.capture.report` exists within [[Reference/Modules/learnloop/capture/_package|learnloop.capture]] to own the behavior summarized by its module contract: The phone usage report: read-only, no thresholds.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,8 +55,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `suspected_figure(prompt: str) -> str | None` ([source](../../../../../../src/learnloop/capture/report.py), line 35) — The phrase that reads like a missing figure, or None.
-- `round_trips(rows: list[Mapping[str, Any]], *, short_methods: frozenset[str] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/capture/report.py), line 67) — Per method: the host's own time (``rpc:``), the phone's round trip (``client:``) and the network's part of it (``network:``), each p50/p95 in ms, from the request log (mobile v2 §4.5).
-- `mobile_report(repo: Repository, *, prompts: Mapping[str, str] | None=None, short_methods: frozenset[str] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/capture/report.py), line 100) — §9's M2a report, §10's device split and §6.4's suspected figures.
+- `round_trips(rows: list[Mapping[str, Any]], *, short_methods: frozenset[str] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/capture/report.py), line 67) — Per method: the host's own time (``rpc:``), the phone's round trip (``client:``) and the network's part of it (``network:``), each p50/p95 in ms, from the request log.
+- `mobile_report(repo: Repository, *, prompts: Mapping[str, str] | None=None, short_methods: frozenset[str] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/capture/report.py), line 100) — The phone usage report, the device split and the suspected figures.
 
 ### Module constants
 

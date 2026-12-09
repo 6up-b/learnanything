@@ -1,7 +1,7 @@
-"""EVSI/EIG calibration (owner question 2026-10-12): measure instead of assume.
+"""EVSI/EIG calibration: measure instead of assume.
 
-Value of information is about to become the only limit on probes and
-follow-ups, so the numbers it runs on must be measured where they can be and
+Value of information decides when probes and follow-ups stop, so the
+numbers it runs on must be measured where they can be and
 labelled honestly where they cannot. This package holds the two read-only
 halves of that work:
 
@@ -14,7 +14,7 @@ halves of that work:
   :func:`learnloop.scheduling.evsi.rank_feasible`) choose the checks; the
   harness scores their forecasts against what the simulated learner did.
   ``learnloop evsi simulate``.
-* **Several simulator families** (stage ``evsi-multisim``; :mod:`.family_data`,
+* **Several simulator families** (:mod:`.family_data`,
   :mod:`.family_fit`, :mod:`.families`, :mod:`.multisim`,
   :mod:`.multifamily`): a cognitive diagnosis model, a nominal-response IRT
   model with a misconception trait and a learning (latent transition) model

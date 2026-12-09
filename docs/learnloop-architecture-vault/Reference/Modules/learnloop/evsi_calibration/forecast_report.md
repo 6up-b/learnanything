@@ -46,23 +46,23 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/evsi_calibration/forecast_report.py](../../../../../../src/learnloop/evsi_calibration/forecast_report.py) |
-| Source lines | 904 |
+| Source lines | 903 |
 | Owning package | [[Reference/Modules/learnloop/evsi_calibration/_package|learnloop.evsi_calibration]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `next_observation(ledgers: _Ledgers, receipt: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 451) — The frozen rule's observation: ``{attempt, intervening, facet}`` or a reason.
-- `resolve_diagnosis(ledgers: _Ledgers, receipt: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 481)
-- `resolve_repair(ledgers: _Ledgers, receipt: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 521)
-- `resolve_lesson_check(ledgers: _Ledgers, receipt: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 581) — ``lesson_check_correct``: resolved on the check's own attempt (``lesson_checks`` by lesson and check ref) under its current grade; a withdrawn check is censored, a held grade waits, an ungraded one is pending, and a check never answered in a closed lesson is censored.
-- `resolve_lesson_probe(ledgers: _Ledgers, receipt: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 612) — ``lesson_probe_correct`` (teacher TE2): resolved on the probe's own attempt (the id minted with the request, in the receipt's inputs) under its current grade; a probe never served (refused, retired unused, or its lesson closed first) is censored; a held grade waits; an unanswere…
-- `resolve_lesson_step(ledgers: _Ledgers, receipt: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 642) — ``lesson_step_retained``: resolved on the first qualifying cold outcome on the node's LO after the forecast (``learner.lesson_weight.qualifying_outcomes``: the outcome the pool weight learns from, held grades left out until released); pending until one exists.
-- `check_outcome_rows(connection: sqlite3.Connection, vault: LoadedVault, *, since: str | None) -> list[tuple[dict[str, Any], dict[str, Any]]]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 666) — ``voi_forecasts`` as receipts of the family, each with its resolution.
-- `summarize(rows: Sequence[tuple[Mapping[str, Any], Mapping[str, Any]]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 790) — Per kind, per forecaster: the honest n and the reliability tables.
-- `resolved_receipts(vault: LoadedVault, *, since: str | None=None, include_checks: bool=False) -> list[tuple[dict[str, Any], dict[str, Any]]]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 839) — Every receipt with its read-time resolution (read-only, one snapshot).
-- `forecast_calibration_report(vault: LoadedVault, *, since: str | None=None, include_checks: bool=True) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 851) — The report (read-only, one snapshot).
+- `next_observation(ledgers: _Ledgers, receipt: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 450) — The frozen rule's observation: ``{attempt, intervening, facet}`` or a reason.
+- `resolve_diagnosis(ledgers: _Ledgers, receipt: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 480)
+- `resolve_repair(ledgers: _Ledgers, receipt: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 520)
+- `resolve_lesson_check(ledgers: _Ledgers, receipt: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 580) — ``lesson_check_correct``: resolved on the check's own attempt (``lesson_checks`` by lesson and check ref) under its current grade; a withdrawn check is censored, a held grade waits, an ungraded one is pending, and a check never answered in a closed lesson is censored.
+- `resolve_lesson_probe(ledgers: _Ledgers, receipt: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 611) — ``lesson_probe_correct``: resolved on the lesson probe's own attempt (the id minted with the request, in the receipt's inputs) under its current grade; a probe never served (refused, retired unused, or its lesson closed first) is censored; a held grade waits; an unanswered one i…
+- `resolve_lesson_step(ledgers: _Ledgers, receipt: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 641) — ``lesson_step_retained``: resolved on the first qualifying cold outcome on the node's LO after the forecast (``learner.lesson_weight.qualifying_outcomes``: the outcome the pool weight learns from, held grades left out until released); pending until one exists.
+- `check_outcome_rows(connection: sqlite3.Connection, vault: LoadedVault, *, since: str | None) -> list[tuple[dict[str, Any], dict[str, Any]]]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 665) — ``voi_forecasts`` as receipts of the family, each with its resolution.
+- `summarize(rows: Sequence[tuple[Mapping[str, Any], Mapping[str, Any]]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 789) — Per kind, per forecaster: the honest n and the reliability tables.
+- `resolved_receipts(vault: LoadedVault, *, since: str | None=None, include_checks: bool=False) -> list[tuple[dict[str, Any], dict[str, Any]]]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 838) — Every receipt with its read-time resolution (read-only, one snapshot).
+- `forecast_calibration_report(vault: LoadedVault, *, since: str | None=None, include_checks: bool=True) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 850) — The report (read-only, one snapshot).
 
 ### Module constants
 
@@ -73,10 +73,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `HELD` ([src/learnloop/evsi_calibration/forecast_report.py](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 92)
 - `CENSORED` ([src/learnloop/evsi_calibration/forecast_report.py](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 93)
 - `_CHECK_PENDING` ([src/learnloop/evsi_calibration/forecast_report.py](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 97)
-- `_BINDINGS` ([src/learnloop/evsi_calibration/forecast_report.py](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 423)
-- `_MEASURED` ([src/learnloop/evsi_calibration/forecast_report.py](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 518)
-- `_LESSON_RIGHT` ([src/learnloop/evsi_calibration/forecast_report.py](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 574)
-- `_BINARY_EVENT` ([src/learnloop/evsi_calibration/forecast_report.py](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 710)
+- `_BINDINGS` ([src/learnloop/evsi_calibration/forecast_report.py](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 422)
+- `_MEASURED` ([src/learnloop/evsi_calibration/forecast_report.py](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 517)
+- `_LESSON_RIGHT` ([src/learnloop/evsi_calibration/forecast_report.py](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 573)
+- `_BINARY_EVENT` ([src/learnloop/evsi_calibration/forecast_report.py](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 709)
 
 ### Explicit exports
 
@@ -100,15 +100,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_has(connection: sqlite3.Connection, table: str) -> bool` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 109)
 - `_resolution(state: str, reason: str, **extra: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 115)
 - `class _Ledgers` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 122) — Lazy, read-only views every resolver shares (one snapshot).
-- `_plan_binding(ledgers: _Ledgers, attempt: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 354) — Why the attempt's plan presentation does not bind it (None: it does): router R2a's own write-time rule, read again (it exists, is of the item, no other attempt answered it).
-- `_probe_binding(ledgers: _Ledgers, attempt: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 366) — Why the attempt's probe presentation does not bind it: it must exist, be of the item, and this attempt be the one that answered it.
-- `_scheduler_binding(ledgers: _Ledgers, attempt: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 390) — Why the attempt's scheduler offer does not bind it: the exact offer link the attempt store writes (``_link_attempt_to_scheduler_candidate``) and the data-quality report checks: a returned candidate of the item, in the attempt's slate and session, generated no later than the answ…
-- `_binding(ledgers: _Ledgers, attempt: Mapping[str, Any]) -> tuple[str | None, dict[str, str]]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 430) — The exact receipt the attempt answered (Codex review F4): the first of its references whose record verifies, ``(label, {})``; else ``(None, {label: why})`` for every reference it carries that establishes nothing.
-- `_lesson_emission(correctness: Any) -> str` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 577)
-- `_round(value: float | None, digits: int=4) -> float | None` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 705)
-- `_score(kind: str, rows: Sequence[tuple[Mapping[str, Any], Mapping[str, Any]]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 715)
-- `_splits(rows: Sequence[tuple[Mapping[str, Any], Mapping[str, Any]]], key: Callable[[Mapping[str, Any]], Any], event: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 772)
-- `_resolve_all(connection: sqlite3.Connection, vault: LoadedVault, *, since: str | None, include_checks: bool) -> tuple[list[tuple[dict[str, Any], dict[str, Any]]], _Ledgers]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 814)
+- `_plan_binding(ledgers: _Ledgers, attempt: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 353) — Why the attempt's plan presentation does not bind it (None: it does): the plan presentation's own write-time rule, read again (it exists, is of the item, no other attempt answered it).
+- `_probe_binding(ledgers: _Ledgers, attempt: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 365) — Why the attempt's probe presentation does not bind it: it must exist, be of the item, and this attempt be the one that answered it.
+- `_scheduler_binding(ledgers: _Ledgers, attempt: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 389) — Why the attempt's scheduler offer does not bind it: the exact offer link the attempt store writes (``_link_attempt_to_scheduler_candidate``) and the data-quality report checks: a returned candidate of the item, in the attempt's slate and session, generated no later than the answ…
+- `_binding(ledgers: _Ledgers, attempt: Mapping[str, Any]) -> tuple[str | None, dict[str, str]]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 429) — The exact receipt the attempt answered: the first of its references whose record verifies, ``(label, {})``; else ``(None, {label: why})`` for every reference it carries that establishes nothing.
+- `_lesson_emission(correctness: Any) -> str` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 576)
+- `_round(value: float | None, digits: int=4) -> float | None` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 704)
+- `_score(kind: str, rows: Sequence[tuple[Mapping[str, Any], Mapping[str, Any]]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 714)
+- `_splits(rows: Sequence[tuple[Mapping[str, Any], Mapping[str, Any]]], key: Callable[[Mapping[str, Any]], Any], event: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 771)
+- `_resolve_all(connection: sqlite3.Connection, vault: LoadedVault, *, since: str | None, include_checks: bool) -> tuple[list[tuple[dict[str, Any], dict[str, Any]]], _Ledgers]` ([source](../../../../../../src/learnloop/evsi_calibration/forecast_report.py), line 813)
 
 ## Who imports or calls it
 

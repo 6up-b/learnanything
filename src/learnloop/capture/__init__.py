@@ -1,4 +1,4 @@
-"""Shared M1 capture domain. Importing this package never attaches or migrates."""
+"""Shared capture domain. Importing this package never attaches or migrates."""
 
 from .devices import (
     authenticate_device,

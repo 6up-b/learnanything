@@ -99,9 +99,9 @@ def canonical_facet_belief_mae(
     *,
     facet_truth_key=None,
 ) -> dict[str, Any]:
-    """KM2 sim re-key (§16): belief-vs-truth MAE over canonical facet parents.
+    """Belief-vs-truth MAE over canonical facet parents.
 
-    Reads the shared canonical ``facet_recall_state`` aggregate (post-KM2) rather
+    Reads the shared canonical ``facet_recall_state`` aggregate rather
     than per-LO keys, so the same facet exercised under several LOs is scored
     once against one truth value. This is the aggregation that must improve vs the
     per-LO baseline: pooled evidence reaches a confident belief with fewer

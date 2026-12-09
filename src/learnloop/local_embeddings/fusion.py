@@ -1,16 +1,16 @@
-"""Learned rank fusion across embedding spaces (spec_local_contextual_retrieval_v1 §5.2, §9.2).
+"""Learned rank fusion across embedding spaces.
 
 Functional core: no I/O. The resolver (``source_retrieval.spaces``), the
 delivery recorder (``source_retrieval.feedback``) and the replayer
 (``retrieval_fusion_posteriors``) call it.
 
-**Lists are identities, not names (Codex review F12).** A list is
+**Lists are identities, not names.** A list is
 ``<name>@<space id>`` (plus ``#<query encoder id>`` for a local space), so a
 re-indexed local space under a new software epoch, a new hosted model or a
 new query encoder is a NEW list: it never inherits the coefficients learned
-for another geometry, and starts from its own declared prior (§10).
+for another geometry, and starts from its own declared prior (below).
 
-**The model (Codex review F8).** For consumer ``c`` and query kind ``k``, a
+**The model.** For consumer ``c`` and query kind ``k``, a
 signal ``t`` (a validated citation, a result open, a teacher anchor) on a
 delivered span ``d`` follows the examination-and-relevance likelihood
 
@@ -23,10 +23,10 @@ randomized-delivery correction is inverse-propensity weighting by the
 logged propensities only (Joachims, Swaminathan and Schnabel 2017): the
 joint probability that the resolver's policy, applied to the Thompson draw,
 selected exactly the lists it queried (:func:`selection_propensity`, under
-the posterior's covariance, forced stand-ins included; Codex re-review F18),
+the posterior's covariance, forced stand-ins included),
 times the exploration propensity of the span's final position.
 
-**Serving (§5.2, Codex review F7, F14).** With
+**Serving.** With
 ``embedding.source_space.learned_fusion`` on, the served weights are a
 Thompson draw from the posterior (seeded by the query receipt), and the
 probability of the selection it led to (and each list's) is logged. A list
@@ -36,10 +36,10 @@ learn its way up. The posterior's own ``rrf_k`` serves with its
 coefficients. Off (the default) the seed serves at the configured ``rrf_k``;
 the learned weights are only logged.
 
-**Priors, each with its basis (no made-up constants, owner 2026-10-24).**
+**Priors, each with its basis (no made-up constants).**
 
 * ``beta`` (global): mean at the CURRENT DEFAULT space (basis ``legacy``:
-  full weight on today's default, zero on the others), its scale the
+  full weight on the current default, zero on the others), its scale the
   default-only maximum-likelihood coefficient (``empirical``); covariance the
   unit-information prior (``published``: Kass and Wasserman 1995, a prior
   worth one observation, computed from the data's own Fisher information).
@@ -60,7 +60,7 @@ the learned weights are only logged.
 posterior score gap is smaller than its own posterior standard deviation (the
 posterior cannot order the pair: a structural band, unit signal-to-noise),
 and records each span's propensity; it runs at each consumer's delivery
-boundary, so the propensity describes the delivered position (Codex review F9).
+boundary, so the propensity describes the delivered position.
 """
 from __future__ import annotations
 
@@ -108,7 +108,7 @@ PRIOR_BASIS = {
 
 def list_key(name: str, space_id: str | None = None, encoder_id: str | None = None) -> str:
     """A list's immutable identity: its name, its space id, and (for a local
-    space) its query encoder id (Codex review F12)."""
+    space) its query encoder id."""
 
     key = f"{name}@{space_id}" if space_id else name
     return f"{key}#{encoder_id}" if encoder_id else key
@@ -237,7 +237,7 @@ def parse_feedback(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 def _set_propensity(payload: Mapping[str, Any], lists: Sequence[str], ranked: set[str]) -> float:
     """The logged probability that the resolver's policy selected the set of
     lists this search queried (:func:`selection_propensity`, recorded at
-    serve time; Codex re-review F18), consumed as recorded; 1 under the seed,
+    serve time), consumed as recorded; 1 under the seed,
     whose selection is not random."""
 
     del lists, ranked  # the joint probability is recorded whole, never rebuilt from marginals
@@ -427,7 +427,7 @@ def learned_weights(posterior: Mapping[str, Any] | None, available: Sequence[str
 
 def thompson_weights(posterior: Mapping[str, Any] | None, available: Sequence[str], *, seed: int
                      ) -> dict[str, float] | None:
-    """A Thompson draw of the weights (§5.2): ``max(beta, 0)`` of one posterior
+    """A Thompson draw of the weights: ``max(beta, 0)`` of one posterior
     draw, renormalized over ``available``. None without a posterior (the seed
     serves). The probability of what the draw selects is
     :func:`selection_propensity`'s: it depends on the resolver's policy, not
@@ -448,8 +448,7 @@ def selection_propensity(posterior: Mapping[str, Any] | None, available: Sequenc
                          seed: int) -> tuple[float, dict[str, float]]:
     """The probability that the resolver's selection ``policy``, applied to a
     Thompson draw from ``posterior`` over ``available``, selects exactly
-    ``chosen``, and each list's probability of being selected (Codex
-    re-review F18).
+    ``chosen``, and each list's probability of being selected.
 
     ``policy`` maps the set of lists drawn positive to the set the resolver
     queries (its coverage assignment, the forced cheapest stand-in included);
