@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/checks.py](../../../../../../src/learnloop/teacher/checks.py) |
-| Source lines | 429 |
+| Source lines | 426 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -61,12 +61,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `mint_check_item(root: Path, *, lesson_id: str, check_ref: str, check: CheckV1, learning_object_id: str, book: SourceBook, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/teacher/checks.py), line 64) — Write the check's held item (vault YAML) and return its id.
 - `lesson_item(item: Any) -> bool` ([source](../../../../../../src/learnloop/teacher/checks.py), line 105)
 - `cold_reference(vault: Any, repository: Any, learning_object_id: str, *, lesson_id: str, exclude: Sequence[str], lesson_item_ids: Sequence[str], node_id: str | None=None, prior_nodes: Sequence[Mapping[str, Any]]=(), draw: Any=DRAW_AT_LANDING, fixed: Mapping[str, str | None] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/checks.py), line 117) — The committed cold item a node's retention forecast is about, as of now (§12.2; review F5): the item the delayed retention check would commit (``teacher.delayed``'s candidate rule and picker, excluding the lesson's own and shown items and their lineage), its IRT parameters (the…
-- `check_mass(vault: Any, repository: Any, *, learning_object_id: str, tap: int | None, hedge: str | None, correctness: float, item: Any, as_of: str, p_teacher_retained: float | None, family: str, reference: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/checks.py), line 181) — The mass this check enters mastery at, with every input (``weight_inputs``).
-- `grade_checkpoint_key(attempt_id: str, item_id: str, answer: str) -> str` ([source](../../../../../../src/learnloop/teacher/checks.py), line 261)
-- `grade_answer(vault: Any, repository: Any, client: Any, *, item: Any, attempt_id: str, answer: str, runtime: Any=None, clock: Clock | None=None) -> tuple[Any, str]` ([source](../../../../../../src/learnloop/teacher/checks.py), line 265) — The blind grader's validated grade of ``answer`` (the answer only), as a ResolvedGrade, and its run id.
-- `prepare_check_attempt(vault: Any, repository: Any, *, item: Any, attempt_id: str, answer: str, grade: Any, grading_source: str, grading_run_id: str, tap: int | None, clock: Clock | None) -> Any` ([source](../../../../../../src/learnloop/teacher/checks.py), line 360)
-- `record_answered_check(vault: Any, repository: Any, *, lesson_id: str, node_id: str, check_ref: str, item: Any, prepared: Any, tap: int | None, mass: Mapping[str, Any], created_at: str, forecast_correct_key: str | None, forecast_retained_key: str | None, clock: Clock | None=None) -> Any` ([source](../../../../../../src/learnloop/teacher/checks.py), line 375) — One transaction: the ``lesson_checks`` row (the mass the attempt step reads), then the attempt.
-- `withdraw_check(repository: Any, *, lesson_id: str, node_id: str, check_ref: str, item: Any, overlap: float, created_at: str) -> str` ([source](../../../../../../src/learnloop/teacher/checks.py), line 405)
+- `check_mass(vault: Any, repository: Any, *, learning_object_id: str, tap: int | None, hedge: str | None, correctness: float, item: Any, as_of: str, p_teacher_retained: float | None, family: str, reference: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/checks.py), line 180) — The mass this check enters mastery at, with every input (``weight_inputs``).
+- `grade_checkpoint_key(attempt_id: str, item_id: str, answer: str) -> str` ([source](../../../../../../src/learnloop/teacher/checks.py), line 258)
+- `grade_answer(vault: Any, repository: Any, client: Any, *, item: Any, attempt_id: str, answer: str, runtime: Any=None, clock: Clock | None=None) -> tuple[Any, str]` ([source](../../../../../../src/learnloop/teacher/checks.py), line 262) — The blind grader's validated grade of ``answer`` (the answer only), as a ResolvedGrade, and its run id.
+- `prepare_check_attempt(vault: Any, repository: Any, *, item: Any, attempt_id: str, answer: str, grade: Any, grading_source: str, grading_run_id: str, tap: int | None, clock: Clock | None) -> Any` ([source](../../../../../../src/learnloop/teacher/checks.py), line 357)
+- `record_answered_check(vault: Any, repository: Any, *, lesson_id: str, node_id: str, check_ref: str, item: Any, prepared: Any, tap: int | None, mass: Mapping[str, Any], created_at: str, forecast_correct_key: str | None, forecast_retained_key: str | None, clock: Clock | None=None) -> Any` ([source](../../../../../../src/learnloop/teacher/checks.py), line 372) — One transaction: the ``lesson_checks`` row (the mass the attempt step reads), then the attempt.
+- `withdraw_check(repository: Any, *, lesson_id: str, node_id: str, check_ref: str, item: Any, overlap: float, created_at: str) -> str` ([source](../../../../../../src/learnloop/teacher/checks.py), line 402)
 
 ### Module constants
 
@@ -75,7 +75,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `ENTRY_SURFACE` ([src/learnloop/teacher/checks.py](../../../../../../src/learnloop/teacher/checks.py), line 41)
 - `EVIDENCE_ORIGIN` ([src/learnloop/teacher/checks.py](../../../../../../src/learnloop/teacher/checks.py), line 42)
 - `DRAW_AT_LANDING` ([src/learnloop/teacher/checks.py](../../../../../../src/learnloop/teacher/checks.py), line 114)
-- `GRADE_CHECKPOINT_PURPOSE` ([src/learnloop/teacher/checks.py](../../../../../../src/learnloop/teacher/checks.py), line 258)
+- `GRADE_CHECKPOINT_PURPOSE` ([src/learnloop/teacher/checks.py](../../../../../../src/learnloop/teacher/checks.py), line 255)
 
 ### Explicit exports
 
@@ -95,7 +95,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_validated(proposal: Any, *, attempt_id: str, item: Any, vault: Any, answer: str) -> Any` ([source](../../../../../../src/learnloop/teacher/checks.py), line 246)
+- `_validated(proposal: Any, *, attempt_id: str, item: Any, vault: Any, answer: str) -> Any` ([source](../../../../../../src/learnloop/teacher/checks.py), line 243)
 
 ## Who imports or calls it
 
@@ -128,7 +128,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `new_ulid`; calls `new_ulid`
 - [[Reference/Modules/learnloop/ingest/locators|learnloop.ingest.locators]] — imports `BLOCK_SPAN_V1`, `format_block_span`; calls `format_block_span`
 - [[Reference/Modules/learnloop/learner/lesson_weight|learnloop.learner.lesson_weight]] — imports `module`; calls `CheckSensitivity`, `confidence_term`, `pool_implied_mass`, `posterior_after`, `predicted_success`, `prediction_term`, `replay_state`
-- [[Reference/Modules/learnloop/learner/mastery|learnloop.learner.mastery]] — imports `initial_mastery_state_for_learning_object`, `resolve_item_irt_params`; calls `initial_mastery_state_for_learning_object`, `resolve_item_irt_params`
+- [[Reference/Modules/learnloop/learner/mastery|learnloop.learner.mastery]] — imports `initial_mastery_state_for_learning_object`, `item_irt_params`; calls `initial_mastery_state_for_learning_object`, `item_irt_params`
 - [[Reference/Modules/learnloop/learner_protection|learnloop.learner_protection]] — imports `withheld_items`; calls `withheld_items`
 - [[Reference/Modules/learnloop/teacher/brief|learnloop.teacher.brief]] — imports `SourceBook`, `lo_prediction`; calls `lo_prediction`
 - [[Reference/Modules/learnloop/teacher/contracts|learnloop.teacher.contracts]] — imports `CheckV1`

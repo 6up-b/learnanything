@@ -48,87 +48,87 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/repositories.py](../../../../../../src/learnloop/db/repositories.py) |
-| Source lines | 3034 |
+| Source lines | 3030 |
 | Owning package | [[Reference/Modules/learnloop/db/_package|learnloop.db]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class BlueprintNotReviewed(Exception)` ([source](../../../../../../src/learnloop/db/repositories.py), line 100) — A golden-path confirmation named a blueprint version that is not reviewed/active (spec_p2 §3.1 step 1).
-  - `__init__(self, blueprint_version_id: str, *, status: str | None)` (line 104; internal)
-- `class GoalAlreadyConfirmed(Exception)` ([source](../../../../../../src/learnloop/db/repositories.py), line 112) — The goal already has a confirmed contract head whose content differs from the v1 this confirmation would mint (spec_p2 §1.2 invariant 2).
-  - `__init__(self, goal_id: str, *, head_version_id: str | None)` (line 117; internal)
-- `class Repository(IngestQueueStoreMixin, AttemptCompletionStoreMixin, ModelCallStoreMixin, CollectionStoreMixin, DiagnosisStoreMixin, RecurrenceStoreMixin, SessionOwnershipStoreMixin, ReadingRequestStoreMixin, ActivityStoreMixin, SourceDocumentStoreMixin, ReaderStoreMixin, GoalStoreMixin, TaskBlueprintStoreMixin, AttemptStoreMixin, GradingStoreMixin, CausalStoreMixin, ProbeStoreMixin, LearnerModelStoreMixin, RemediationStoreMixin, ContentStoreMixin, QuestionStoreMixin, PracticeStateStoreMixin, FacetProjectionStoreMixin, MaintenanceStoreMixin)` ([source](../../../../../../src/learnloop/db/repositories.py), line 290)
-  - `__init__(self, sqlite_path: Path)` (line 316; internal) — Create the database, or attach to one at this code's migrations.
-  - `attach(cls, sqlite_path: Path, *, read_only: bool=False) -> Repository` (line 331; public) — Attach to an existing database without applying migrations.
-  - `_initialize(self, sqlite_path: Path, *, read_only: bool) -> None` (line 349; internal)
-  - `_connect(self) -> sqlite3.Connection` (line 362; internal)
-  - `connection(self) -> sqlite3.Connection` (line 366; public)
-  - `in_atomic(self) -> bool` (line 374; public) — This thread is inside an ``atomic()`` block (a new one would be a savepoint of it).
-  - `atomic(self) -> Iterator[None]` (line 382; public) — Commit a local operation once, including its nested store writes.
-  - `pinned(self) -> Iterator[None]` (line 426; public) — Reuse one connection for the block, on this thread only.
-  - `deactivate_practice_item_serving(self, practice_item_id: str, *, clock: Clock | None=None) -> dict[str, int]` (line 457; public) — Atomically close every serving door for one terminal item.
-  - `record_deferred_regrade(self, *, attempt_id: str, new_evidence_rows: Iterable[Mapping[str, Any]], superseded_by_evidence_id: str, mastery_state: MasteryState, attempt_update: Mapping[str, Any], content_events: Iterable[Mapping[str, Any]]=(), clock: Clock | None=None) -> None` (line 503; public)
-  - `_projected_causal_candidates(self, learning_object_id: str, *, statement_normalized: str | None=None) -> list[dict[str, Any]]` (line 576; internal) — Compatibility projection over P1's single hypothesis owner.
-  - `misconception_candidate_by_normalized(self, learning_object_id: str, statement_normalized: str) -> dict[str, Any] | None` (line 746; public) — The open candidate for one normalized statement on an LO, if any.
-  - `misconception_candidates_for_learning_object(self, learning_object_id: str, statuses: Iterable[str]=('candidate',)) -> list[dict[str, Any]]` (line 785; public)
-  - `update_misconception_candidate(self, candidate_id: str, *, severity: float | None=None, occurrence_count: int | None=None, append_source_error_event_ids: Iterable[str] | None=None, add_surface_families: Iterable[str] | None=None, add_item_ids: Iterable[str] | None=None, signature: str | None=None, mechanism: str | None=None, target_facet: str | None=None, confused_with_facet: str | None=None, status: str | None=None, promoted_misconception_id: str | None=None, promotion_reason: str | None=None, clock: Clock | None=None) -> dict[str, Any] | None` (line 816; public)
-  - `calibration_duel_pairs(self) -> list[dict[str, Any]]` (line 966; public) — Matched pre-outcome learner/model predictions on ordinary cold attempts.
-  - `gate_training_rows(self) -> list[dict[str, Any]]` (line 993; public) — Every persisted gate evaluation LEFT JOINed to its usefulness rating (via gate_attempt_id) — the gate fitter's raw input, oldest first.
-  - `requested_practice_item_ids(self, *, skip_commitment_ids: Sequence[str]=()) -> list[str]` (line 1019; public) — Practice items with a learner request not yet consumed by a later attempt.
-  - `record_learner_claim_application(self, claim_id: str, learning_object_id: str) -> int` (line 1093; public) — Record how many of the LO's attempts were applied when the claim was; that count.
-  - `reset_learning_object_derived_state(self, learning_object_id: str) -> None` (line 1111; public)
-  - `clear_derived_projection_tables(self, table_names: Iterable[str]) -> dict[str, int]` (line 1164; public) — Atomically clear explicitly registered DERIVED projection tables.
-  - `replace_attempt_derived_outcome(self, *, attempt: Mapping[str, Any], error_events: Iterable[Mapping[str, Any]], surprise: Mapping[str, Any], practice_item_state: PracticeItemState, mastery_state: MasteryState, facet_uncertainty_states: Iterable[Mapping[str, Any]]=(), quality_state: Mapping[str, Any] | None=None, ability_transition: Mapping[str, Any] | None=None, attempt_debug_payload: Mapping[str, Any] | None=None, item_parameter_state: ItemParameterState | None=None) -> None` (line 1194; public)
-  - `rebuild_stamp_snapshot(self, tables: Iterable[str]) -> dict[str, dict[tuple[Any, ...], dict[str, Any]]]` (line 1323; public) — The cells of these derived tables as a rebuild found them (see :meth:`keep_unchanged_rebuild_stamps`).
-  - `keep_unchanged_rebuild_stamps(self, snapshot: Mapping[str, Mapping[tuple[Any, ...], Mapping[str, Any]]]) -> int` (line 1338; public) — Give each cell a rebuild left as it found it the stamps it had then.
-  - `chosen_candidate_outcomes(self) -> list[dict[str, Any]]` (line 1373; public) — Slate candidates joined to their realized attempts (`learnloop eval` prediction-calibration input), oldest first.
-  - `active_probe_presentation_for_session(self, session_id: str) -> ProbePresentationRecord | None` (line 1392; public) — The scheduler-backed assignment currently owned by one session.
-  - `qualifying_probe_observation_count_for_session(self, session_id: str) -> int` (line 1412; public) — Qualifying diagnostic observations recorded in one session (§5.9 cap).
-  - `probe_observations_for_episode(self, probe_episode_id: str, *, as_recorded: bool=False) -> list[dict[str, Any]]` (line 1436; public) — Observations joined through attempt → presentation → episode (§5.1).
-  - `record_scheduler_slate(self, explanations: Iterable[dict[str, Any]], *, session_id: str | None, algorithm_version: str, requested_limit: int | None=None, session_context: Mapping[str, Any] | None=None, config_snapshot: Mapping[str, Any] | None=None, selection_policy: str='selection_reward_v1', probe_presentation: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` (line 1484; public)
-  - `most_recent_ended_at(self, *, stale_open_before: str | None=None) -> str | None` (line 1666; public) — When the learner was last really active outside an open session, or None.
-  - `end_open_sessions_except(self, session_id: str, *, clock: Clock | None=None) -> int` (line 1709; public) — End every other open (stale) session at its own last activity.
-  - `session_attempt_counts(self, session_id: str) -> dict[str, int] | None` (line 1737; public)
-  - `session_attempt_rows(self, session_id: str) -> list[dict[str, Any]]` (line 1762; public) — The session's attempts, oldest first, with what the session finish reads (the same session window as :meth:`session_attempt_counts`).
-  - `review_session_rows(self) -> list[dict[str, Any]]` (line 1788; public) — Reverse-chronological session spine for the Review surface.
-  - `consumer_pins_for_versions(self, version_ids: Sequence[str]) -> list[dict[str, Any]]` (line 1820; public) — UNION projection (§1.5) of every consumer pin whose ``target_contract_version_id`` is in ``version_ids``: probe episodes, assessment reservations, and administrations.
-  - `capture_local_transaction(self, *, source_id: str, client_idempotency_key: str, annotation: Mapping[str, Any] | None, anchor: Mapping[str, Any] | None, interaction_event: Mapping[str, Any], outbox: Mapping[str, Any], clock: Clock | None=None) -> dict[str, Any]` (line 1857; public) — The one local-first capture transaction (§5.3): create annotation + version + anchor + segments, append the typed interaction event, and write ONE durable outbox row -- all in a SINGLE SQLite transaction.
-  - `ensure_outcome_schema(self, *, slug: str, kind: str, clock: Clock | None=None) -> str` (line 1989; public)
-  - `insert_calibration_model(self, *, model: Mapping[str, Any], alphas: Mapping[str, Mapping[str, float]], clock: Clock | None=None) -> str` (line 2006; public) — Insert one immutable model version + its per-Z Dirichlet alpha rows.
-  - `active_interpretation_for_observation(self, observation_id: str) -> dict[str, Any] | None` (line 2084; public)
-  - `grade_head_review(self, observation_id: str, interpretation_id: str) -> dict[str, Any] | None` (line 2096; public) — How a review made this interpretation the observation's head, or None when the grade pipeline wrote it: ``{"kind": "adjudication", "adjudication_id": ...}`` for an adjudication's result, ``{"kind": "quarantine"}`` for a quarantined head, ``{"kind": "review_flag"}`` for a head a…
-  - `pending_grade_reviews(self) -> list[dict[str, Any]]` (line 2124; public) — Active-head grade interpretations flagged for review or quarantined (§4.4, §5).
-  - `causal_hypotheses_for_learning_object(self, learning_object_id: str, *, statuses: Iterable[str]=('candidate',), latest_only: bool=True, statement_normalized: str | None=None, groups: Mapping[str, str] | None=None) -> list[dict[str, Any]]` (line 2161; public) — Hypothesis heads on an LO; ``statement_normalized`` is a recurrence key.
-  - `expired_cold_retry_tasks_without_outcome(self) -> list[dict[str, Any]]` (line 2213; public) — Expired repair-lane retries whose terminal disposition is unrecorded.
-  - `find_record(self, identifier: str) -> tuple[str, dict[str, Any]] | None` (line 2233; public)
-  - `_insert_practice_attempt(self, connection: sqlite3.Connection, attempt: Mapping[str, Any]) -> None` (line 2271; internal)
-  - `_link_attempt_to_scheduler_candidate(self, connection: sqlite3.Connection, attempt: Mapping[str, Any]) -> None` (line 2361; internal)
-  - `source_auto_build_state(self, source_id: str) -> dict[str, Any]` (line 2411; public) — The book's automatic-build generation and pending reading position (generation 0 and nothing pending when the book has no row yet).
-  - `advance_source_auto_build_generation(self, source_id: str, *, clock: Clock | None=None) -> int` (line 2427; public) — Undo: start a new generation (older builds never apply) and drop any pending reading position.
-  - `delete_source_artifact(self, source_id: str) -> dict[str, int]` (line 2456; public) — Remove a source artifact and everything derived from it, atomically.
-  - `record_depth_transition_atomic(self, *, commitment_id: str, milestone_slug: str, milestone_detail_json: str | None, transition_detail_json: str | None, receipt_key: str, fork_spec: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` (line 2607; public) — B4: append the step-7 ``depth_milestone_reached`` + ``depth_transition_committed`` events AND (when supplied) the step-6 fork lineage/edge/state in ONE transaction.
-  - `confirm_golden_path_atomic(self, *, receipt_key: str, blueprint_version_id: str, goal_id: str, goal_contract: Mapping[str, Any], commitment: Mapping[str, Any], run: Mapping[str, Any], reservation: Mapping[str, Any] | None=None, fault_hook: Any=None, clock: Clock | None=None) -> dict[str, Any]` (line 2742; public) — The ONE atomic confirmation (spec_p2 §3.1).
-  - `failure_triage_routes(self, *, active_only: bool=True) -> list[dict[str, Any]]` (line 3000; public)
-  - `failure_triage_route_for_reason(self, reason: str) -> dict[str, Any] | None` (line 3012; public)
-  - `failure_triage_events_for(self, run_id: str) -> list[dict[str, Any]]` (line 3021; public)
+- `class BlueprintNotReviewed(Exception)` ([source](../../../../../../src/learnloop/db/repositories.py), line 99) — A golden-path confirmation named a blueprint version that is not reviewed/active (spec_p2 §3.1 step 1).
+  - `__init__(self, blueprint_version_id: str, *, status: str | None)` (line 103; internal)
+- `class GoalAlreadyConfirmed(Exception)` ([source](../../../../../../src/learnloop/db/repositories.py), line 111) — The goal already has a confirmed contract head whose content differs from the v1 this confirmation would mint (spec_p2 §1.2 invariant 2).
+  - `__init__(self, goal_id: str, *, head_version_id: str | None)` (line 116; internal)
+- `class Repository(IngestQueueStoreMixin, AttemptCompletionStoreMixin, ModelCallStoreMixin, CollectionStoreMixin, DiagnosisStoreMixin, RecurrenceStoreMixin, SessionOwnershipStoreMixin, ReadingRequestStoreMixin, ActivityStoreMixin, SourceDocumentStoreMixin, ReaderStoreMixin, GoalStoreMixin, TaskBlueprintStoreMixin, AttemptStoreMixin, GradingStoreMixin, CausalStoreMixin, ProbeStoreMixin, LearnerModelStoreMixin, RemediationStoreMixin, ContentStoreMixin, QuestionStoreMixin, PracticeStateStoreMixin, FacetProjectionStoreMixin, MaintenanceStoreMixin)` ([source](../../../../../../src/learnloop/db/repositories.py), line 289)
+  - `__init__(self, sqlite_path: Path)` (line 315; internal) — Create the database, or attach to one at this code's migrations.
+  - `attach(cls, sqlite_path: Path, *, read_only: bool=False) -> Repository` (line 330; public) — Attach to an existing database without applying migrations.
+  - `_initialize(self, sqlite_path: Path, *, read_only: bool) -> None` (line 348; internal)
+  - `_connect(self) -> sqlite3.Connection` (line 361; internal)
+  - `connection(self) -> sqlite3.Connection` (line 365; public)
+  - `in_atomic(self) -> bool` (line 373; public) — This thread is inside an ``atomic()`` block (a new one would be a savepoint of it).
+  - `atomic(self) -> Iterator[None]` (line 381; public) — Commit a local operation once, including its nested store writes.
+  - `pinned(self) -> Iterator[None]` (line 425; public) — Reuse one connection for the block, on this thread only.
+  - `deactivate_practice_item_serving(self, practice_item_id: str, *, clock: Clock | None=None) -> dict[str, int]` (line 456; public) — Atomically close every serving door for one terminal item.
+  - `record_deferred_regrade(self, *, attempt_id: str, new_evidence_rows: Iterable[Mapping[str, Any]], superseded_by_evidence_id: str, mastery_state: MasteryState, attempt_update: Mapping[str, Any], content_events: Iterable[Mapping[str, Any]]=(), clock: Clock | None=None) -> None` (line 502; public)
+  - `_projected_causal_candidates(self, learning_object_id: str, *, statement_normalized: str | None=None) -> list[dict[str, Any]]` (line 575; internal) — Compatibility projection over P1's single hypothesis owner.
+  - `misconception_candidate_by_normalized(self, learning_object_id: str, statement_normalized: str) -> dict[str, Any] | None` (line 745; public) — The open candidate for one normalized statement on an LO, if any.
+  - `misconception_candidates_for_learning_object(self, learning_object_id: str, statuses: Iterable[str]=('candidate',)) -> list[dict[str, Any]]` (line 784; public)
+  - `update_misconception_candidate(self, candidate_id: str, *, severity: float | None=None, occurrence_count: int | None=None, append_source_error_event_ids: Iterable[str] | None=None, add_surface_families: Iterable[str] | None=None, add_item_ids: Iterable[str] | None=None, signature: str | None=None, mechanism: str | None=None, target_facet: str | None=None, confused_with_facet: str | None=None, status: str | None=None, promoted_misconception_id: str | None=None, promotion_reason: str | None=None, clock: Clock | None=None) -> dict[str, Any] | None` (line 815; public)
+  - `calibration_duel_pairs(self) -> list[dict[str, Any]]` (line 965; public) — Matched pre-outcome learner/model predictions on ordinary cold attempts.
+  - `gate_training_rows(self) -> list[dict[str, Any]]` (line 992; public) — Every persisted gate evaluation LEFT JOINed to its usefulness rating (via gate_attempt_id) — the gate fitter's raw input, oldest first.
+  - `requested_practice_item_ids(self, *, skip_commitment_ids: Sequence[str]=()) -> list[str]` (line 1018; public) — Practice items with a learner request not yet consumed by a later attempt.
+  - `record_learner_claim_application(self, claim_id: str, learning_object_id: str) -> int` (line 1092; public) — Record how many of the LO's attempts were applied when the claim was; that count.
+  - `reset_learning_object_derived_state(self, learning_object_id: str) -> None` (line 1110; public)
+  - `clear_derived_projection_tables(self, table_names: Iterable[str]) -> dict[str, int]` (line 1163; public) — Atomically clear explicitly registered DERIVED projection tables.
+  - `replace_attempt_derived_outcome(self, *, attempt: Mapping[str, Any], error_events: Iterable[Mapping[str, Any]], surprise: Mapping[str, Any], practice_item_state: PracticeItemState, mastery_state: MasteryState, facet_uncertainty_states: Iterable[Mapping[str, Any]]=(), quality_state: Mapping[str, Any] | None=None, ability_transition: Mapping[str, Any] | None=None, attempt_debug_payload: Mapping[str, Any] | None=None) -> None` (line 1193; public)
+  - `rebuild_stamp_snapshot(self, tables: Iterable[str]) -> dict[str, dict[tuple[Any, ...], dict[str, Any]]]` (line 1319; public) — The cells of these derived tables as a rebuild found them (see :meth:`keep_unchanged_rebuild_stamps`).
+  - `keep_unchanged_rebuild_stamps(self, snapshot: Mapping[str, Mapping[tuple[Any, ...], Mapping[str, Any]]]) -> int` (line 1334; public) — Give each cell a rebuild left as it found it the stamps it had then.
+  - `chosen_candidate_outcomes(self) -> list[dict[str, Any]]` (line 1369; public) — Slate candidates joined to their realized attempts (`learnloop eval` prediction-calibration input), oldest first.
+  - `active_probe_presentation_for_session(self, session_id: str) -> ProbePresentationRecord | None` (line 1388; public) — The scheduler-backed assignment currently owned by one session.
+  - `qualifying_probe_observation_count_for_session(self, session_id: str) -> int` (line 1408; public) — Qualifying diagnostic observations recorded in one session (§5.9 cap).
+  - `probe_observations_for_episode(self, probe_episode_id: str, *, as_recorded: bool=False) -> list[dict[str, Any]]` (line 1432; public) — Observations joined through attempt → presentation → episode (§5.1).
+  - `record_scheduler_slate(self, explanations: Iterable[dict[str, Any]], *, session_id: str | None, algorithm_version: str, requested_limit: int | None=None, session_context: Mapping[str, Any] | None=None, config_snapshot: Mapping[str, Any] | None=None, selection_policy: str='selection_reward_v1', probe_presentation: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` (line 1480; public)
+  - `most_recent_ended_at(self, *, stale_open_before: str | None=None) -> str | None` (line 1662; public) — When the learner was last really active outside an open session, or None.
+  - `end_open_sessions_except(self, session_id: str, *, clock: Clock | None=None) -> int` (line 1705; public) — End every other open (stale) session at its own last activity.
+  - `session_attempt_counts(self, session_id: str) -> dict[str, int] | None` (line 1733; public)
+  - `session_attempt_rows(self, session_id: str) -> list[dict[str, Any]]` (line 1758; public) — The session's attempts, oldest first, with what the session finish reads (the same session window as :meth:`session_attempt_counts`).
+  - `review_session_rows(self) -> list[dict[str, Any]]` (line 1784; public) — Reverse-chronological session spine for the Review surface.
+  - `consumer_pins_for_versions(self, version_ids: Sequence[str]) -> list[dict[str, Any]]` (line 1816; public) — UNION projection (§1.5) of every consumer pin whose ``target_contract_version_id`` is in ``version_ids``: probe episodes, assessment reservations, and administrations.
+  - `capture_local_transaction(self, *, source_id: str, client_idempotency_key: str, annotation: Mapping[str, Any] | None, anchor: Mapping[str, Any] | None, interaction_event: Mapping[str, Any], outbox: Mapping[str, Any], clock: Clock | None=None) -> dict[str, Any]` (line 1853; public) — The one local-first capture transaction (§5.3): create annotation + version + anchor + segments, append the typed interaction event, and write ONE durable outbox row -- all in a SINGLE SQLite transaction.
+  - `ensure_outcome_schema(self, *, slug: str, kind: str, clock: Clock | None=None) -> str` (line 1985; public)
+  - `insert_calibration_model(self, *, model: Mapping[str, Any], alphas: Mapping[str, Mapping[str, float]], clock: Clock | None=None) -> str` (line 2002; public) — Insert one immutable model version + its per-Z Dirichlet alpha rows.
+  - `active_interpretation_for_observation(self, observation_id: str) -> dict[str, Any] | None` (line 2080; public)
+  - `grade_head_review(self, observation_id: str, interpretation_id: str) -> dict[str, Any] | None` (line 2092; public) — How a review made this interpretation the observation's head, or None when the grade pipeline wrote it: ``{"kind": "adjudication", "adjudication_id": ...}`` for an adjudication's result, ``{"kind": "quarantine"}`` for a quarantined head, ``{"kind": "review_flag"}`` for a head a…
+  - `pending_grade_reviews(self) -> list[dict[str, Any]]` (line 2120; public) — Active-head grade interpretations flagged for review or quarantined (§4.4, §5).
+  - `causal_hypotheses_for_learning_object(self, learning_object_id: str, *, statuses: Iterable[str]=('candidate',), latest_only: bool=True, statement_normalized: str | None=None, groups: Mapping[str, str] | None=None) -> list[dict[str, Any]]` (line 2157; public) — Hypothesis heads on an LO; ``statement_normalized`` is a recurrence key.
+  - `expired_cold_retry_tasks_without_outcome(self) -> list[dict[str, Any]]` (line 2209; public) — Expired repair-lane retries whose terminal disposition is unrecorded.
+  - `find_record(self, identifier: str) -> tuple[str, dict[str, Any]] | None` (line 2229; public)
+  - `_insert_practice_attempt(self, connection: sqlite3.Connection, attempt: Mapping[str, Any]) -> None` (line 2267; internal)
+  - `_link_attempt_to_scheduler_candidate(self, connection: sqlite3.Connection, attempt: Mapping[str, Any]) -> None` (line 2357; internal)
+  - `source_auto_build_state(self, source_id: str) -> dict[str, Any]` (line 2407; public) — The book's automatic-build generation and pending reading position (generation 0 and nothing pending when the book has no row yet).
+  - `advance_source_auto_build_generation(self, source_id: str, *, clock: Clock | None=None) -> int` (line 2423; public) — Undo: start a new generation (older builds never apply) and drop any pending reading position.
+  - `delete_source_artifact(self, source_id: str) -> dict[str, int]` (line 2452; public) — Remove a source artifact and everything derived from it, atomically.
+  - `record_depth_transition_atomic(self, *, commitment_id: str, milestone_slug: str, milestone_detail_json: str | None, transition_detail_json: str | None, receipt_key: str, fork_spec: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` (line 2603; public) — B4: append the step-7 ``depth_milestone_reached`` + ``depth_transition_committed`` events AND (when supplied) the step-6 fork lineage/edge/state in ONE transaction.
+  - `confirm_golden_path_atomic(self, *, receipt_key: str, blueprint_version_id: str, goal_id: str, goal_contract: Mapping[str, Any], commitment: Mapping[str, Any], run: Mapping[str, Any], reservation: Mapping[str, Any] | None=None, fault_hook: Any=None, clock: Clock | None=None) -> dict[str, Any]` (line 2738; public) — The ONE atomic confirmation (spec_p2 §3.1).
+  - `failure_triage_routes(self, *, active_only: bool=True) -> list[dict[str, Any]]` (line 2996; public)
+  - `failure_triage_route_for_reason(self, reason: str) -> dict[str, Any] | None` (line 3008; public)
+  - `failure_triage_events_for(self, run_id: str) -> list[dict[str, Any]]` (line 3017; public)
 
 ### Module constants
 
-- `OBSERVATION_CHANNEL_LEARNER_QUESTION` ([src/learnloop/db/repositories.py](../../../../../../src/learnloop/db/repositories.py), line 91)
-- `ITEM_WINDOW_QUESTION_CONTEXTS` ([src/learnloop/db/repositories.py](../../../../../../src/learnloop/db/repositories.py), line 97)
-- `_REBUILD_STAMPED_TABLES` ([src/learnloop/db/repositories.py](../../../../../../src/learnloop/db/repositories.py), line 139)
-- `CANONICAL_STAMPED_TABLES` ([src/learnloop/db/repositories.py](../../../../../../src/learnloop/db/repositories.py), line 155)
-- `REBUILD_STAMPED_TABLES` ([src/learnloop/db/repositories.py](../../../../../../src/learnloop/db/repositories.py), line 159)
+- `OBSERVATION_CHANNEL_LEARNER_QUESTION` ([src/learnloop/db/repositories.py](../../../../../../src/learnloop/db/repositories.py), line 90)
+- `ITEM_WINDOW_QUESTION_CONTEXTS` ([src/learnloop/db/repositories.py](../../../../../../src/learnloop/db/repositories.py), line 96)
+- `_REBUILD_STAMPED_TABLES` ([src/learnloop/db/repositories.py](../../../../../../src/learnloop/db/repositories.py), line 138)
+- `CANONICAL_STAMPED_TABLES` ([src/learnloop/db/repositories.py](../../../../../../src/learnloop/db/repositories.py), line 154)
+- `REBUILD_STAMPED_TABLES` ([src/learnloop/db/repositories.py](../../../../../../src/learnloop/db/repositories.py), line 158)
 
 ## Internal implementation anchors
 
-- `class _RebuildStamps` ([source](../../../../../../src/learnloop/db/repositories.py), line 127) — A derived table whose stamps a rebuild keeps on the cells it leaves as they were: ``compared`` says what a cell is (a projected stamp included), ``stamps`` say when it last changed.
-- `_roll_back_after(connection: sqlite3.Connection, failure: BaseException) -> bool` ([source](../../../../../../src/learnloop/db/repositories.py), line 162) — Roll back after ``failure`` without replacing it; report success.
-- `class _PinnedConnection` ([source](../../../../../../src/learnloop/db/repositories.py), line 185) — Proxy that hands the same SQLite connection to every repository call.
-- `_bindable_plan_presentation(connection: sqlite3.Connection, attempt: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/db/repositories.py), line 264) — Router R2a: the ``plan_presentation_id`` an attempt may record, or None.
-- `_learning_object_id_from_target_scope(target_scope: Any) -> str | None` ([source](../../../../../../src/learnloop/db/repositories.py), line 3030)
+- `class _RebuildStamps` ([source](../../../../../../src/learnloop/db/repositories.py), line 126) — A derived table whose stamps a rebuild keeps on the cells it leaves as they were: ``compared`` says what a cell is (a projected stamp included), ``stamps`` say when it last changed.
+- `_roll_back_after(connection: sqlite3.Connection, failure: BaseException) -> bool` ([source](../../../../../../src/learnloop/db/repositories.py), line 161) — Roll back after ``failure`` without replacing it; report success.
+- `class _PinnedConnection` ([source](../../../../../../src/learnloop/db/repositories.py), line 184) — Proxy that hands the same SQLite connection to every repository call.
+- `_bindable_plan_presentation(connection: sqlite3.Connection, attempt: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/db/repositories.py), line 263) — Router R2a: the ``plan_presentation_id`` an attempt may record, or None.
+- `_learning_object_id_from_target_scope(target_scope: Any) -> str | None` ([source](../../../../../../src/learnloop/db/repositories.py), line 3026)
 
 ## Who imports or calls it
 
@@ -139,7 +139,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/adaptive_difficulty/relatedness_jobs|learnloop.adaptive_difficulty.relatedness_jobs]] — imports `Repository`
 - [[Reference/Modules/learnloop/ai/runs|learnloop.ai.runs]] — imports `Repository`
 - [[Reference/Modules/learnloop/attempts/attempt_trace|learnloop.attempts.attempt_trace]] — imports `Repository`
-- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `ItemParameterState`, `MasteryState`, `PracticeItemState`, `Repository`; statically calls `PracticeItemState`
+- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `MasteryState`, `PracticeItemState`, `Repository`; statically calls `PracticeItemState`
 - [[Reference/Modules/learnloop/attempts/calibration_streams|learnloop.attempts.calibration_streams]] — imports `Repository`
 - [[Reference/Modules/learnloop/attempts/clarification|learnloop.attempts.clarification]] — imports `Repository`
 - [[Reference/Modules/learnloop/attempts/coldness_receipt|learnloop.attempts.coldness_receipt]] — imports `Repository`
@@ -388,7 +388,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/learner/independence_audit|learnloop.learner.independence_audit]] — imports `Repository`
 - [[Reference/Modules/learnloop/learner/learner_review_feed|learnloop.learner.learner_review_feed]] — imports `Repository`
 - [[Reference/Modules/learnloop/learner/lesson_weight|learnloop.learner.lesson_weight]] — imports `MasteryState`; statically calls `MasteryState`
-- [[Reference/Modules/learnloop/learner/mastery|learnloop.learner.mastery]] — imports `ItemParameterState`, `MasteryState`; statically calls `ItemParameterState`, `MasteryState`
+- [[Reference/Modules/learnloop/learner/mastery|learnloop.learner.mastery]] — imports `MasteryState`; statically calls `MasteryState`
 - [[Reference/Modules/learnloop/learner/mastery_seed|learnloop.learner.mastery_seed]] — imports `Repository`
 - [[Reference/Modules/learnloop/learner/overconfidence|learnloop.learner.overconfidence]] — imports `Repository`
 - [[Reference/Modules/learnloop/learner/recall_calibration|learnloop.learner.recall_calibration]] — imports `MasteryState`, `Repository`; statically calls `MasteryState`
@@ -567,8 +567,6 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [scripts/ad_surprise_kl.py](../../../../../../scripts/ad_surprise_kl.py)
 - [scripts/benchmark_sqlite_concurrency.py](../../../../../../scripts/benchmark_sqlite_concurrency.py)
 - [scripts/check_credit_report.py](../../../../../../scripts/check_credit_report.py)
-- [scripts/exam_pool_strata_compare.py](../../../../../../scripts/exam_pool_strata_compare.py)
-- [scripts/label_retirement_counts.py](../../../../../../scripts/label_retirement_counts.py)
 - [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py)
 
 ## Dependencies
@@ -579,7 +577,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/connection|learnloop.db.connection]] — imports `connect`; calls `connect`
 - [[Reference/Modules/learnloop/db/migrate|learnloop.db.migrate]] — imports `create_or_attach_current`; calls `create_or_attach_current`
-- [[Reference/Modules/learnloop/db/records|learnloop.db.records]] — imports `ItemParameterState`, `MasteryState`, `PracticeItemState`, `ProbePresentationRecord`, `_CAPABILITY_RESIDUAL_PROJECTION`, `_FACET_CAPABILITY_PROJECTION`, `_FACET_RECALL_PROJECTION`, `_decode_attempt`, `_decode_causal_hypothesis`, `_decode_decision_features`, `_decode_elicitation_event`, `_decode_error_event`, `_decode_followup_task`, `_decode_hypothesis_set`, `_decode_intervention_need`, `_decode_learning_outcome_label`, `_decode_misconception_candidate`, `_decode_observation_event`, `_decode_observation_template`, `_decode_proposal_batch`, `_decode_proposal_item`, `_decode_scheduler_explanation`, `_decode_scheduler_slate`, `_decode_scheduler_slate_candidate`, `_decode_surprise`, `_facet_uncertainty_state`, `_insert_probe_presentation_row`, `_probe_observation_record`, `_probe_presentation_record`, `_probe_state_record`; calls `_decode_causal_hypothesis`, `_decode_followup_task`, `_decode_misconception_candidate`, `_insert_probe_presentation_row`, `_probe_observation_record`, `_probe_presentation_record`
+- [[Reference/Modules/learnloop/db/records|learnloop.db.records]] — imports `MasteryState`, `PracticeItemState`, `ProbePresentationRecord`, `_CAPABILITY_RESIDUAL_PROJECTION`, `_FACET_CAPABILITY_PROJECTION`, `_FACET_RECALL_PROJECTION`, `_decode_attempt`, `_decode_causal_hypothesis`, `_decode_decision_features`, `_decode_elicitation_event`, `_decode_error_event`, `_decode_followup_task`, `_decode_hypothesis_set`, `_decode_intervention_need`, `_decode_learning_outcome_label`, `_decode_misconception_candidate`, `_decode_observation_event`, `_decode_observation_template`, `_decode_proposal_batch`, `_decode_proposal_item`, `_decode_scheduler_explanation`, `_decode_scheduler_slate`, `_decode_scheduler_slate_candidate`, `_decode_surprise`, `_facet_uncertainty_state`, `_insert_probe_presentation_row`, `_probe_observation_record`, `_probe_presentation_record`, `_probe_state_record`; calls `_decode_causal_hypothesis`, `_decode_followup_task`, `_decode_misconception_candidate`, `_insert_probe_presentation_row`, `_probe_observation_record`, `_probe_presentation_record`
 - [[Reference/Modules/learnloop/db/row_serialization|learnloop.db.row_serialization]] — imports `_json`, `_loads`; calls `_json`, `_loads`
 - [[Reference/Modules/learnloop/db/scopes|learnloop.db.scopes]] — imports `AtomicConnection`, `OwnedConnection`; calls `AtomicConnection`, `OwnedConnection`
 - [[Reference/Modules/learnloop/db/stores/activity|learnloop.db.stores.activity]] — imports `ActivityStoreMixin`
@@ -1398,8 +1396,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_hypothesis_set_prior_stays_uniform_without_weights`
   - `test_question_join_records_prediction_and_appends_a_dialogue_hypothesis`
   - `test_submit_eliciting_response_records_a_factor_response`
-- [tests/test_difficulty_four_way.py](../../../../../../tests/test_difficulty_four_way.py) — direct import
-  - `test_the_prefix_replay_predicts_as_ads_own_observer_does`
 - [tests/test_discrimination_profiles.py](../../../../../../tests/test_discrimination_profiles.py) — direct import
   - `test_a_discriminating_profile_passes_and_plants_every_profile`
   - `test_profile_whose_signature_equals_the_answer_key_is_blocked`
@@ -1727,12 +1723,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_keyboard_interrupt_during_parallel_inventory_releases_waiting_workers`
   - `test_parallel_inventory_notices_cancellation_without_polling_the_database_constantly`
 - [tests/test_irt_difficulty.py](../../../../../../tests/test_irt_difficulty.py) — direct import
-- [tests/test_irt_end_to_end.py](../../../../../../tests/test_irt_end_to_end.py) — direct import
 - [tests/test_item_fingerprints.py](../../../../../../tests/test_item_fingerprints.py) — direct import
   - `test_a_vault_without_families_has_no_fingerprint_rows`
-- [tests/test_item_parameters.py](../../../../../../tests/test_item_parameters.py) — direct import
-  - `test_from_the_label_retirement_no_reader_fetches_the_empirical_difficulty_rows`
-  - `test_resolver_uses_posterior_only_when_enabled`
 - [tests/test_joint_grading_builder.py](../../../../../../tests/test_joint_grading_builder.py) — direct import
 - [tests/test_judge_routes.py](../../../../../../tests/test_judge_routes.py) — direct import
   - `test_receipts_store_labels_and_unlabelled_calls_work_below_175`
@@ -1753,8 +1745,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_km5_sim_gates.py](../../../../../../tests/test_km5_sim_gates.py) — direct import
   - `test_residual_activation_improves_capability_mae_without_parent_inflation`
   - `test_shadow_intent_logs_practice_integration_at_the_right_moment`
-- [tests/test_label_retirement_counts.py](../../../../../../tests/test_label_retirement_counts.py) — direct import
-  - `test_the_counts_before_and_after_the_upgrade_and_their_comparison`
 - [tests/test_label_writers_stopped.py](../../../../../../tests/test_label_writers_stopped.py) — direct import
   - `test_a_stored_proposal_carrying_a_label_applies_without_writing_one`
   - `test_an_owners_edited_payload_keeps_the_label_it_sets_or_clears`
@@ -1790,7 +1780,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_mastery.py](../../../../../../tests/test_mastery.py) — direct import
 - [tests/test_mastery_seed_replay.py](../../../../../../tests/test_mastery_seed_replay.py) — direct import
   - `test_an_interrupted_materialization_leaves_neither_the_row_nor_its_record`
-  - `test_the_upgrade_freezes_the_predecessors_seeds_then_new_claims_seed_nothing`
 - [tests/test_matching.py](../../../../../../tests/test_matching.py) — direct import
 - [tests/test_measurement_corrections.py](../../../../../../tests/test_measurement_corrections.py) — direct import
   - `test_attempted_item_correction_is_append_only_and_projection_versioned`
@@ -2257,8 +2246,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_sweep_ends_with_a_host_nobody_uses`
 - [tests/test_reading_step_switch.py](../../../../../../tests/test_reading_step_switch.py) — direct import
   - `test_replay_never_reads_the_switch`
-- [tests/test_rebuild_closed_row_answer.py](../../../../../../tests/test_rebuild_closed_row_answer.py) — direct import
-  - `test_the_upgrade_freezes_the_predecessors_reading_then_new_answers_capture_their_own`
 - [tests/test_rebuild_equivalence.py](../../../../../../tests/test_rebuild_equivalence.py) — direct import
   - `test_a_second_learner_report_on_an_lo_after_an_attempt_rebuilds_to_live`
 - [tests/test_rebuild_equivalence_review.py](../../../../../../tests/test_rebuild_equivalence_review.py) — direct import
@@ -2414,7 +2401,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_backfill_is_held_to_its_money_cap`
 - [tests/test_rw2c_fix_round2.py](../../../../../../tests/test_rw2c_fix_round2.py) — direct import
 - [tests/test_same_second_order.py](../../../../../../tests/test_same_second_order.py) — direct import
-  - `test_the_upgrade_ranks_legacy_attempts_in_id_order_then_new_ones_follow_in_application_order`
   - `test_two_connections_with_reversed_allocation_and_completion_rebuild_to_live`
 - [tests/test_scheduler.py](../../../../../../tests/test_scheduler.py) — direct import
   - `test_ordinary_due_pick_carries_no_followup_kind`
@@ -2654,7 +2640,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_rebuild_reproduces_every_surprise_row_and_writes_no_receipt`
   - `test_a_regrade_rereads_the_answers_first_forecast`
   - `test_a_writer_committing_between_the_read_and_the_write_leaves_the_recorded_forecast_standing`
-  - `test_ads_trace_records_the_kl_of_its_posterior_from_the_tag_on`
+  - `test_ads_trace_records_the_kl_of_its_posterior`
   - `test_an_answer_dated_before_recorded_evidence_gets_no_grade_time_forecast`
   - `test_history_before_the_tag_falls_back_to_mastery_marked`
   - `test_the_diagnosis_receipt_switch_does_not_discard_the_grade_time_forecast`

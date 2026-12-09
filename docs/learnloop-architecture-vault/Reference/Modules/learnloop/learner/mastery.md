@@ -47,85 +47,83 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/learner/mastery.py](../../../../../../src/learnloop/learner/mastery.py) |
-| Source lines | 1151 |
+| Source lines | 1054 |
 | Owning package | [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class MasteryObservation` ([source](../../../../../../src/learnloop/learner/mastery.py), line 38)
-- `class MasteryDisplay` ([source](../../../../../../src/learnloop/learner/mastery.py), line 77)
-- `class IrtObservation` ([source](../../../../../../src/learnloop/learner/mastery.py), line 86) — The 2PL link linearized at the prior mean (spec_irt_difficulty.md §4.1).
-- `class MasteryObservationTrace` ([source](../../../../../../src/learnloop/learner/mastery.py), line 102) — Full IRT picture of one mastery update, for debug logging (spec §7.1).
-- `sigmoid(value: float) -> float` ([source](../../../../../../src/learnloop/learner/mastery.py), line 131)
-- `logit(value: float) -> float` ([source](../../../../../../src/learnloop/learner/mastery.py), line 135)
-- `display_mastery(state: MasteryState) -> MasteryDisplay` ([source](../../../../../../src/learnloop/learner/mastery.py), line 140)
-- `initial_mastery_state(learning_object_id: str, algorithm_version: str, now_iso: str, *, logit_variance: float=1.0) -> MasteryState` ([source](../../../../../../src/learnloop/learner/mastery.py), line 158)
-- `claim_fixes_live(vault) -> bool` ([source](../../../../../../src/learnloop/learner/mastery.py), line 176) — LP-min (a): the claim-fixes successor's kill switch.
-- `after_what_they_replaced(claims: list[dict[str, Any]], keys: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 200) — ``keys`` (claim id -> order key, or None for an unordered claim) with each replacing claim after what it replaced.
-- `initial_mastery_state_for_learning_object(vault, repository, learning_object_id: str, now_iso: str, *, claims_made: Collection[str] | None=None) -> MasteryState` ([source](../../../../../../src/learnloop/learner/mastery.py), line 275) — The LO's prior: the cold start, or the covering claim's re-anchor.
-- `class MasterySeed` ([source](../../../../../../src/learnloop/learner/mastery.py), line 311) — A learning object's zero-evidence seed and what it read (mvp-0.67 records the reading where a row is first persisted): every covering claim considered (``considered``, replaced ones included where the variance bound reads them), the ones in force among them, and the claim whose…
-- `seed_for_learning_object(vault, repository, learning_object_id: str, now_iso: str, *, claims_made: Collection[str] | None=None) -> MasterySeed` ([source](../../../../../../src/learnloop/learner/mastery.py), line 322) — :func:`initial_mastery_state_for_learning_object`'s state together with the claims it read.
-- `seed_from_recorded_claims(vault, learning_object_id: str, now_iso: str, claims: Collection[dict[str, Any]], in_force_ids: Collection[str]) -> MasteryState` ([source](../../../../../../src/learnloop/learner/mastery.py), line 342) — The seed a recorded reading gives (mvp-0.67): the same rule as :func:`seed_for_learning_object`, over the claims the first persistence considered instead of the claims on record now.
-- `apply_claim_evidence(state: MasteryState, *, claimed_level: float, prior_pseudo_count: float, now_iso: str, mean_only: bool=False) -> MasteryState` ([source](../../../../../../src/learnloop/learner/mastery.py), line 449) — Precision-weighted merge of a learner claim into an existing state.
-- `reanchor_mastery_from_claim(vault, repository, learning_object_id: str, *, claimed_level: float, prior_pseudo_count: float, now_iso: str, claims_made: Collection[str] | None=None, claim_id: str | None=None) -> MasteryState` ([source](../../../../../../src/learnloop/learner/mastery.py), line 495) — Make a newly written claim take effect on an already-materialized LO.
-- `replace_claim_and_reanchor(vault, repository, claim: dict[str, Any], *, clock=None) -> str` ([source](../../../../../../src/learnloop/learner/mastery.py), line 546) — The replace seam and the re-anchor of an LO-scoped learner report, as one write; the claim's id.
-- `live_seed_inputs(vault, learning_object_id: str, seed: MasterySeed, *, materialized_at: str) -> MasterySeedInputs | None` ([source](../../../../../../src/learnloop/learner/mastery.py), line 612) — The record a live first persistence of ``learning_object_id``'s mastery writes with its row (mvp-0.67): every claim ``seed`` considered; None below the tag, where nothing is recorded.
-- `recorded_seed_state(vault, inputs: MasterySeedInputs, now_iso: str) -> MasteryState` ([source](../../../../../../src/learnloop/learner/mastery.py), line 626) — The zero-evidence state a recorded seed gives (mvp-0.67).
-- `covering_learner_claim(vault, repository, learning_object_id: str, *, claims_made: Collection[str] | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/learner/mastery.py), line 632) — The one claim that seeds ``learning_object_id``'s prior, or None.
-- `covering_claims(vault, repository, learning_object_id: str, *, include_superseded: bool=False) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 670) — Every learner claim in force that covers ``learning_object_id`` (any scope).
-- `learning_objects_with_covering_claims(vault, repository, learning_object_ids) -> list[str]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 691) — The given LOs that at least one learner claim covers, sorted.
-- `observation_weight(observation: MasteryObservation) -> float` ([source](../../../../../../src/learnloop/learner/mastery.py), line 771) — Reliability weight of an observation (spec §4.1).
-- `mastery_application_facts(prior: MasteryState, posterior: MasteryState, observation: MasteryObservation, trace: 'MasteryObservationTrace | None', *, item_a: float, item_b: float, variance_floor: float | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 792) — What one mastery application did, as facts (from the facts' tag, ``mastery_facts_recorded``): whether the update applied (``trace`` None: nothing assessed, the state passed through), the state it started from, the instant, score, curve, weight and interpretation noise it was giv…
-- `predicted_logit_variance(prior: MasteryState, observation: MasteryObservation, config: MasteryConfig) -> float` ([source](../../../../../../src/learnloop/learner/mastery.py), line 820) — ``P_pred = min(P + sigma2_drift * days_since, p_max)`` — prior variance grown by drift.
-- `item_irt_params(item: 'PracticeItem | None', learning_object: 'LearningObject | None', config: MasteryConfig, *, algorithm_version: str | None) -> tuple[float, float]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 834) — Resolve ``(a, b)`` from the **static** authored/LLM scalar (spec §4.3).
-- `resolve_item_irt_params(item: 'PracticeItem | None', learning_object: 'LearningObject | None', config: MasteryConfig, item_state: 'ItemParameterState | None'=None, *, algorithm_version: str | None) -> tuple[float, float]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 867) — ``(a, b)`` with the EB scalar/IRT posterior b when enabled, else authored.
-- `update_item_difficulty(prior: 'ItemParameterState | None', *, practice_item_id: str, authored_b: float, item_a: float, learner_mu_posterior: float, observation: MasteryObservation, config: MasteryConfig, algorithm_version: str, updated_at: str) -> 'ItemParameterState'` ([source](../../../../../../src/learnloop/learner/mastery.py), line 890) — Alternating conditional EKF step on scalar/IRT item difficulty b.
-- `irt_observation(item_a: float, item_b: float, prior: MasteryState, observation: MasteryObservation, config: MasteryConfig) -> IrtObservation` ([source](../../../../../../src/learnloop/learner/mastery.py), line 940) — Linearize the 2PL link at the prior mean (spec §4.1).
-- `irt_observation_at(p_raw: float, item_a: float, prior: MasteryState, observation: MasteryObservation, config: MasteryConfig) -> IrtObservation` ([source](../../../../../../src/learnloop/learner/mastery.py), line 956) — :func:`irt_observation` around a predicted success ``p_raw`` given directly (a forecast's), clipped once by the configured ``p_clip``: the same sensitivity ``a·p(1−p)``, noise and innovation variance.
-- `update_mastery(prior: MasteryState, observation: MasteryObservation, config: MasteryConfig, algorithm_version: str, *, item_a: float=1.0, item_b: float=0.0) -> MasteryState` ([source](../../../../../../src/learnloop/learner/mastery.py), line 988)
-- `update_mastery_traced(prior: MasteryState, observation: MasteryObservation, config: MasteryConfig, algorithm_version: str, *, item_a: float=1.0, item_b: float=0.0, item_id: str='') -> tuple[MasteryState, MasteryObservationTrace]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 1003) — Difficulty-aware mastery update returning the posterior plus an IRT trace.
+- `class MasteryObservation` ([source](../../../../../../src/learnloop/learner/mastery.py), line 35)
+- `class MasteryDisplay` ([source](../../../../../../src/learnloop/learner/mastery.py), line 74)
+- `class IrtObservation` ([source](../../../../../../src/learnloop/learner/mastery.py), line 83) — The 2PL link linearized at the prior mean (spec_irt_difficulty.md §4.1).
+- `class MasteryObservationTrace` ([source](../../../../../../src/learnloop/learner/mastery.py), line 99) — Full IRT picture of one mastery update, for debug logging (spec §7.1).
+- `sigmoid(value: float) -> float` ([source](../../../../../../src/learnloop/learner/mastery.py), line 128)
+- `logit(value: float) -> float` ([source](../../../../../../src/learnloop/learner/mastery.py), line 132)
+- `display_mastery(state: MasteryState) -> MasteryDisplay` ([source](../../../../../../src/learnloop/learner/mastery.py), line 137)
+- `initial_mastery_state(learning_object_id: str, algorithm_version: str, now_iso: str, *, logit_variance: float=1.0) -> MasteryState` ([source](../../../../../../src/learnloop/learner/mastery.py), line 155)
+- `claim_fixes_live(vault) -> bool` ([source](../../../../../../src/learnloop/learner/mastery.py), line 173) — LP-min (a): the claim-fixes successor's kill switch.
+- `after_what_they_replaced(claims: list[dict[str, Any]], keys: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 197) — ``keys`` (claim id -> order key, or None for an unordered claim) with each replacing claim after what it replaced.
+- `initial_mastery_state_for_learning_object(vault, repository, learning_object_id: str, now_iso: str, *, claims_made: Collection[str] | None=None) -> MasteryState` ([source](../../../../../../src/learnloop/learner/mastery.py), line 272) — The LO's prior: the cold start, or the covering claim's re-anchor.
+- `class MasterySeed` ([source](../../../../../../src/learnloop/learner/mastery.py), line 308) — A learning object's zero-evidence seed and what it read (mvp-0.67 records the reading where a row is first persisted): every covering claim considered (``considered``, replaced ones included where the variance bound reads them), the ones in force among them, and the claim whose…
+- `seed_for_learning_object(vault, repository, learning_object_id: str, now_iso: str, *, claims_made: Collection[str] | None=None) -> MasterySeed` ([source](../../../../../../src/learnloop/learner/mastery.py), line 319) — :func:`initial_mastery_state_for_learning_object`'s state together with the claims it read.
+- `seed_from_recorded_claims(vault, learning_object_id: str, now_iso: str, claims: Collection[dict[str, Any]], in_force_ids: Collection[str]) -> MasteryState` ([source](../../../../../../src/learnloop/learner/mastery.py), line 339) — The seed a recorded reading gives (mvp-0.67): the same rule as :func:`seed_for_learning_object`, over the claims the first persistence considered instead of the claims on record now.
+- `apply_claim_evidence(state: MasteryState, *, claimed_level: float, prior_pseudo_count: float, now_iso: str, mean_only: bool=False) -> MasteryState` ([source](../../../../../../src/learnloop/learner/mastery.py), line 446) — Precision-weighted merge of a learner claim into an existing state.
+- `reanchor_mastery_from_claim(vault, repository, learning_object_id: str, *, claimed_level: float, prior_pseudo_count: float, now_iso: str, claims_made: Collection[str] | None=None, claim_id: str | None=None) -> MasteryState` ([source](../../../../../../src/learnloop/learner/mastery.py), line 492) — Make a newly written claim take effect on an already-materialized LO.
+- `replace_claim_and_reanchor(vault, repository, claim: dict[str, Any], *, clock=None) -> str` ([source](../../../../../../src/learnloop/learner/mastery.py), line 543) — The replace seam and the re-anchor of an LO-scoped learner report, as one write; the claim's id.
+- `live_seed_inputs(vault, learning_object_id: str, seed: MasterySeed, *, materialized_at: str) -> MasterySeedInputs | None` ([source](../../../../../../src/learnloop/learner/mastery.py), line 609) — The record a live first persistence of ``learning_object_id``'s mastery writes with its row (mvp-0.67): every claim ``seed`` considered; None below the tag, where nothing is recorded.
+- `recorded_seed_state(vault, inputs: MasterySeedInputs, now_iso: str) -> MasteryState` ([source](../../../../../../src/learnloop/learner/mastery.py), line 623) — The zero-evidence state a recorded seed gives (mvp-0.67).
+- `covering_learner_claim(vault, repository, learning_object_id: str, *, claims_made: Collection[str] | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/learner/mastery.py), line 629) — The one claim that seeds ``learning_object_id``'s prior, or None.
+- `covering_claims(vault, repository, learning_object_id: str, *, include_superseded: bool=False) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 667) — Every learner claim in force that covers ``learning_object_id`` (any scope).
+- `learning_objects_with_covering_claims(vault, repository, learning_object_ids) -> list[str]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 688) — The given LOs that at least one learner claim covers, sorted.
+- `observation_weight(observation: MasteryObservation) -> float` ([source](../../../../../../src/learnloop/learner/mastery.py), line 768) — Reliability weight of an observation (spec §4.1).
+- `mastery_application_facts(prior: MasteryState, posterior: MasteryState, observation: MasteryObservation, trace: 'MasteryObservationTrace | None', *, item_a: float, item_b: float, variance_floor: float | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 789) — What one mastery application did, as facts (from the facts' tag, ``mastery_facts_recorded``): whether the update applied (``trace`` None: nothing assessed, the state passed through), the state it started from, the instant, score, curve, weight and interpretation noise it was giv…
+- `predicted_logit_variance(prior: MasteryState, observation: MasteryObservation, config: MasteryConfig) -> float` ([source](../../../../../../src/learnloop/learner/mastery.py), line 817) — ``P_pred = min(P + sigma2_drift * days_since, p_max)`` — prior variance grown by drift.
+- `item_irt_params(config: MasteryConfig) -> tuple[float, float]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 831) — ``(a, b)`` for any item: the configured discrimination and no item term (``b = 0``).
+- `irt_observation(item_a: float, item_b: float, prior: MasteryState, observation: MasteryObservation, config: MasteryConfig) -> IrtObservation` ([source](../../../../../../src/learnloop/learner/mastery.py), line 843) — Linearize the 2PL link at the prior mean (spec §4.1).
+- `irt_observation_at(p_raw: float, item_a: float, prior: MasteryState, observation: MasteryObservation, config: MasteryConfig) -> IrtObservation` ([source](../../../../../../src/learnloop/learner/mastery.py), line 859) — :func:`irt_observation` around a predicted success ``p_raw`` given directly (a forecast's), clipped once by the configured ``p_clip``: the same sensitivity ``a·p(1−p)``, noise and innovation variance.
+- `update_mastery(prior: MasteryState, observation: MasteryObservation, config: MasteryConfig, algorithm_version: str, *, item_a: float=1.0, item_b: float=0.0) -> MasteryState` ([source](../../../../../../src/learnloop/learner/mastery.py), line 891)
+- `update_mastery_traced(prior: MasteryState, observation: MasteryObservation, config: MasteryConfig, algorithm_version: str, *, item_a: float=1.0, item_b: float=0.0, item_id: str='') -> tuple[MasteryState, MasteryObservationTrace]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 906) — Difficulty-aware mastery update returning the posterior plus an IRT trace.
 
 ### Module constants
 
-- `REANCHORING_CLAIM_SOURCES` ([src/learnloop/learner/mastery.py](../../../../../../src/learnloop/learner/mastery.py), line 270)
+- `REANCHORING_CLAIM_SOURCES` ([src/learnloop/learner/mastery.py](../../../../../../src/learnloop/learner/mastery.py), line 267)
 
 ## Internal implementation anchors
 
-- `_in_force(claims: list[dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 188) — The claims among ``claims`` that no claim among them replaced (successor mvp-0.36).
-- `_seed_from(vault, learning_object_id: str, now_iso: str, made: list[dict[str, Any]], claims: list[dict[str, Any]], *, fixes: bool) -> MasterySeed` ([source](../../../../../../src/learnloop/learner/mastery.py), line 353)
-- `_claim_seed(vault, claim: dict[str, Any], cold: MasteryState, now_iso: str, *, fixes: bool) -> MasteryState` ([source](../../../../../../src/learnloop/learner/mastery.py), line 376) — The zero-evidence state ``claim`` seeds.
-- `_retained_cold_variance(vault, claims: list[dict[str, Any]], learning_object_id: str, cold: MasteryState, now_iso: str) -> float` ([source](../../../../../../src/learnloop/learner/mastery.py), line 406) — The largest variance a re-anchoring claim's seed left on the zero-evidence row (re-review F8).
-- `_made_order(claim: dict[str, Any]) -> tuple[float, str]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 442) — A claim's place in the ``(created_at, id)`` order; an unparseable stamp sorts first.
-- `_reanchor_in_transaction(vault, repository, learning_object_id: str, *, claimed_level: float, prior_pseudo_count: float, now_iso: str, claims_made: Collection[str] | None) -> MasteryState` ([source](../../../../../../src/learnloop/learner/mastery.py), line 576)
-- `_claims_made(vault, repository, learning_object_id: str, claims_made: Collection[str] | None, *, fixes: bool) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 651) — The covering claims made by the caller's point: replay's ``claims_made``, else those in force now.
-- `_winning_claim(claims: list[dict[str, Any]], *, fixes: bool) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/learner/mastery.py), line 685)
-- `_claim_covers_learning_object(claim: dict[str, Any], learning_object) -> bool` ([source](../../../../../../src/learnloop/learner/mastery.py), line 711)
-- `_claim_rank(claim: dict[str, Any]) -> tuple[int, float, float, str, str]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 725)
-- `_parse_instant(value: Any) -> datetime | None` ([source](../../../../../../src/learnloop/learner/mastery.py), line 742)
-- `_claim_rank_by_recency(claim: dict[str, Any]) -> tuple[int, float, float, str]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 749) — The claim-fixes successor's order: specificity, recency, pseudo-count.
-- `_iso(value: datetime) -> str` ([source](../../../../../../src/learnloop/learner/mastery.py), line 767)
-- `_ekf_update_mastery(prior: MasteryState, observation: MasteryObservation, config: MasteryConfig, algorithm_version: str, item_a: float, item_b: float, item_id: str) -> tuple[MasteryState, MasteryObservationTrace]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 1024)
-- `_legacy_update_mastery(prior: MasteryState, observation: MasteryObservation, config: MasteryConfig, algorithm_version: str, item_a: float, item_b: float, item_id: str) -> tuple[MasteryState, MasteryObservationTrace]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 1099) — The pre-IRT logit-space Kalman update, reproduced bit-for-bit (spec §6.2).
+- `_in_force(claims: list[dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 185) — The claims among ``claims`` that no claim among them replaced (successor mvp-0.36).
+- `_seed_from(vault, learning_object_id: str, now_iso: str, made: list[dict[str, Any]], claims: list[dict[str, Any]], *, fixes: bool) -> MasterySeed` ([source](../../../../../../src/learnloop/learner/mastery.py), line 350)
+- `_claim_seed(vault, claim: dict[str, Any], cold: MasteryState, now_iso: str, *, fixes: bool) -> MasteryState` ([source](../../../../../../src/learnloop/learner/mastery.py), line 373) — The zero-evidence state ``claim`` seeds.
+- `_retained_cold_variance(vault, claims: list[dict[str, Any]], learning_object_id: str, cold: MasteryState, now_iso: str) -> float` ([source](../../../../../../src/learnloop/learner/mastery.py), line 403) — The largest variance a re-anchoring claim's seed left on the zero-evidence row (re-review F8).
+- `_made_order(claim: dict[str, Any]) -> tuple[float, str]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 439) — A claim's place in the ``(created_at, id)`` order; an unparseable stamp sorts first.
+- `_reanchor_in_transaction(vault, repository, learning_object_id: str, *, claimed_level: float, prior_pseudo_count: float, now_iso: str, claims_made: Collection[str] | None) -> MasteryState` ([source](../../../../../../src/learnloop/learner/mastery.py), line 573)
+- `_claims_made(vault, repository, learning_object_id: str, claims_made: Collection[str] | None, *, fixes: bool) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 648) — The covering claims made by the caller's point: replay's ``claims_made``, else those in force now.
+- `_winning_claim(claims: list[dict[str, Any]], *, fixes: bool) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/learner/mastery.py), line 682)
+- `_claim_covers_learning_object(claim: dict[str, Any], learning_object) -> bool` ([source](../../../../../../src/learnloop/learner/mastery.py), line 708)
+- `_claim_rank(claim: dict[str, Any]) -> tuple[int, float, float, str, str]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 722)
+- `_parse_instant(value: Any) -> datetime | None` ([source](../../../../../../src/learnloop/learner/mastery.py), line 739)
+- `_claim_rank_by_recency(claim: dict[str, Any]) -> tuple[int, float, float, str]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 746) — The claim-fixes successor's order: specificity, recency, pseudo-count.
+- `_iso(value: datetime) -> str` ([source](../../../../../../src/learnloop/learner/mastery.py), line 764)
+- `_ekf_update_mastery(prior: MasteryState, observation: MasteryObservation, config: MasteryConfig, algorithm_version: str, item_a: float, item_b: float, item_id: str) -> tuple[MasteryState, MasteryObservationTrace]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 927)
+- `_legacy_update_mastery(prior: MasteryState, observation: MasteryObservation, config: MasteryConfig, algorithm_version: str, item_a: float, item_b: float, item_id: str) -> tuple[MasteryState, MasteryObservationTrace]` ([source](../../../../../../src/learnloop/learner/mastery.py), line 1002) — The pre-IRT logit-space Kalman update, reproduced bit-for-bit (spec §6.2).
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/adaptive_difficulty/forecasters|learnloop.adaptive_difficulty.forecasters]] — imports `resolve_item_irt_params`; statically calls `resolve_item_irt_params`
-- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `MasteryObservation`, `MasteryObservationTrace`, `MasterySeed`, `display_mastery`, `item_irt_params`, `mastery_application_facts`, `resolve_item_irt_params`, `seed_for_learning_object`, `update_item_difficulty`, `update_mastery_traced`; statically calls `MasteryObservation`, `display_mastery`, `item_irt_params`, `mastery_application_facts`, `resolve_item_irt_params`, `seed_for_learning_object`, `update_item_difficulty`, `update_mastery_traced`
+- [[Reference/Modules/learnloop/adaptive_difficulty/forecasters|learnloop.adaptive_difficulty.forecasters]] — imports `item_irt_params`; statically calls `item_irt_params`
+- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `MasteryObservation`, `MasteryObservationTrace`, `MasterySeed`, `display_mastery`, `item_irt_params`, `mastery_application_facts`, `seed_for_learning_object`, `update_mastery_traced`; statically calls `MasteryObservation`, `display_mastery`, `item_irt_params`, `mastery_application_facts`, `seed_for_learning_object`, `update_mastery_traced`
 - [[Reference/Modules/learnloop/attempts/surprise|learnloop.attempts.surprise]] — imports `MasteryObservation`, `irt_observation`, `irt_observation_at`, `logit`, `observation_weight`, `sigmoid`; statically calls `irt_observation`, `irt_observation_at`, `logit`, `observation_weight`, `sigmoid`
 - [[Reference/Modules/learnloop/content/authoring/item_authoring|learnloop.content.authoring.item_authoring]] — imports `replace_claim_and_reanchor`; statically calls `replace_claim_and_reanchor`
 - [[Reference/Modules/learnloop/content/authoring/practice_generation|learnloop.content.authoring.practice_generation]] — imports `covering_learner_claim`, `display_mastery`; statically calls `covering_learner_claim`, `display_mastery`
 - [[Reference/Modules/learnloop/content/authoring/rung_variants|learnloop.content.authoring.rung_variants]] — imports `display_mastery`, `replace_claim_and_reanchor`; statically calls `display_mastery`, `replace_claim_and_reanchor`
-- [[Reference/Modules/learnloop/daily_plan/lesson_suggestion|learnloop.daily_plan.lesson_suggestion]] — imports `initial_mastery_state_for_learning_object`, `resolve_item_irt_params`; statically calls `initial_mastery_state_for_learning_object`, `resolve_item_irt_params`
-- [[Reference/Modules/learnloop/delayed_checks|learnloop.delayed_checks]] — imports `initial_mastery_state_for_learning_object`, `resolve_item_irt_params`; statically calls `initial_mastery_state_for_learning_object`, `resolve_item_irt_params`
+- [[Reference/Modules/learnloop/daily_plan/lesson_suggestion|learnloop.daily_plan.lesson_suggestion]] — imports `initial_mastery_state_for_learning_object`, `item_irt_params`; statically calls `initial_mastery_state_for_learning_object`, `item_irt_params`
+- [[Reference/Modules/learnloop/delayed_checks|learnloop.delayed_checks]] — imports `initial_mastery_state_for_learning_object`, `item_irt_params`; statically calls `initial_mastery_state_for_learning_object`, `item_irt_params`
 - [[Reference/Modules/learnloop/diagnosis/calibration_sessions|learnloop.diagnosis.calibration_sessions]] — imports `covering_learner_claim`, `display_mastery`; statically calls `covering_learner_claim`, `display_mastery`
 - [[Reference/Modules/learnloop/diagnosis/probe_hypotheses|learnloop.diagnosis.probe_hypotheses]] — imports `covering_learner_claim`, `initial_mastery_state_for_learning_object`, `sigmoid`; statically calls `covering_learner_claim`, `initial_mastery_state_for_learning_object`, `sigmoid`
-- [[Reference/Modules/learnloop/diagnosis/probes|learnloop.diagnosis.probes]] — imports `covering_learner_claim`, `initial_mastery_state_for_learning_object`, `resolve_item_irt_params`, `sigmoid`; statically calls `covering_learner_claim`, `initial_mastery_state_for_learning_object`, `resolve_item_irt_params`, `sigmoid`
-- [[Reference/Modules/learnloop/field/outcomes|learnloop.field.outcomes]] — imports `resolve_item_irt_params`; statically calls `resolve_item_irt_params`
+- [[Reference/Modules/learnloop/diagnosis/probes|learnloop.diagnosis.probes]] — imports `covering_learner_claim`, `initial_mastery_state_for_learning_object`, `item_irt_params`, `sigmoid`; statically calls `covering_learner_claim`, `initial_mastery_state_for_learning_object`, `item_irt_params`, `sigmoid`
+- [[Reference/Modules/learnloop/field/outcomes|learnloop.field.outcomes]] — imports `item_irt_params`; statically calls `item_irt_params`
 - [[Reference/Modules/learnloop/field/predictors|learnloop.field.predictors]] — imports `MasteryObservation`, `initial_mastery_state`, `update_mastery`; statically calls `MasteryObservation`, `initial_mastery_state`, `update_mastery`
 - [[Reference/Modules/learnloop/field/priors|learnloop.field.priors]] — imports `initial_mastery_state_for_learning_object`; statically calls `initial_mastery_state_for_learning_object`
 - [[Reference/Modules/learnloop/goals/goal_projection|learnloop.goals.goal_projection]] — imports `covering_learner_claim`; statically calls `covering_learner_claim`
@@ -135,18 +133,18 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/learner/mastery_seed|learnloop.learner.mastery_seed]] — imports `MasterySeed`, `live_seed_inputs`, `recorded_seed_state`, `seed_for_learning_object`; statically calls `live_seed_inputs`, `recorded_seed_state`, `seed_for_learning_object`
 - [[Reference/Modules/learnloop/learner/recall_coverage|learnloop.learner.recall_coverage]] — imports `display_mastery`; statically calls `display_mastery`
 - [[Reference/Modules/learnloop/placement/claim_check|learnloop.placement.claim_check]] — imports `claim_fixes_live`; statically calls `claim_fixes_live`
-- [[Reference/Modules/learnloop/placement/predictor|learnloop.placement.predictor]] — imports `initial_mastery_state_for_learning_object`, `resolve_item_irt_params`; statically calls `initial_mastery_state_for_learning_object`, `resolve_item_irt_params`
-- [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]] — imports `resolve_item_irt_params`; statically calls `resolve_item_irt_params`
-- [[Reference/Modules/learnloop/scheduling/selection_rewards|learnloop.scheduling.selection_rewards]] — imports `resolve_item_irt_params`; statically calls `resolve_item_irt_params`
-- [[Reference/Modules/learnloop/sim/ad_memory_experiment|learnloop.sim.ad_memory_experiment]] — imports `MasteryObservation`, `initial_mastery_state`, `update_mastery`; statically calls `MasteryObservation`, `initial_mastery_state`, `update_mastery`
-- [[Reference/Modules/learnloop/sim/ad_synthetic|learnloop.sim.ad_synthetic]] — imports `MasteryObservation`, `display_mastery`, `initial_mastery_state`, `update_mastery`; statically calls `MasteryObservation`, `display_mastery`, `initial_mastery_state`, `update_mastery`
+- [[Reference/Modules/learnloop/placement/predictor|learnloop.placement.predictor]] — imports `initial_mastery_state_for_learning_object`, `item_irt_params`; statically calls `initial_mastery_state_for_learning_object`, `item_irt_params`
+- [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]] — imports `item_irt_params`; statically calls `item_irt_params`
+- [[Reference/Modules/learnloop/scheduling/selection_rewards|learnloop.scheduling.selection_rewards]] — imports `item_irt_params`; statically calls `item_irt_params`
+- [[Reference/Modules/learnloop/sim/ad_memory_experiment|learnloop.sim.ad_memory_experiment]] — imports `MasteryObservation`, `initial_mastery_state`, `item_irt_params`, `update_mastery`; statically calls `MasteryObservation`, `initial_mastery_state`, `item_irt_params`, `update_mastery`
+- [[Reference/Modules/learnloop/sim/ad_synthetic|learnloop.sim.ad_synthetic]] — imports `MasteryObservation`, `display_mastery`, `initial_mastery_state`, `item_irt_params`, `update_mastery`; statically calls `MasteryObservation`, `display_mastery`, `initial_mastery_state`, `item_irt_params`, `update_mastery`
 - [[Reference/Modules/learnloop/sim/metrics|learnloop.sim.metrics]] — imports `display_mastery`; statically calls `display_mastery`
 - [[Reference/Modules/learnloop/sim/runner|learnloop.sim.runner]] — imports `display_mastery`; statically calls `display_mastery`
 - [[Reference/Modules/learnloop/substrate/rebuild_orchestrator|learnloop.substrate.rebuild_orchestrator]] — imports `initial_mastery_state_for_learning_object`, `live_seed_inputs`, `recorded_seed_state`, `seed_for_learning_object`; statically calls `initial_mastery_state_for_learning_object`, `live_seed_inputs`, `recorded_seed_state`, `seed_for_learning_object`
 - [[Reference/Modules/learnloop/substrate/replay|learnloop.substrate.replay]] — imports `module`; statically calls `after_what_they_replaced`, `claim_fixes_live`, `covering_claims`, `reanchor_mastery_from_claim`, `recorded_seed_state`, `seed_for_learning_object`
 - [[Reference/Modules/learnloop/substrate/state_sync|learnloop.substrate.state_sync]] — imports `initial_mastery_state_for_learning_object`; statically calls `initial_mastery_state_for_learning_object`
-- [[Reference/Modules/learnloop/teacher/brief|learnloop.teacher.brief]] — imports `initial_mastery_state_for_learning_object`, `resolve_item_irt_params`; statically calls `initial_mastery_state_for_learning_object`, `resolve_item_irt_params`
-- [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `initial_mastery_state_for_learning_object`, `resolve_item_irt_params`; statically calls `initial_mastery_state_for_learning_object`, `resolve_item_irt_params`
+- [[Reference/Modules/learnloop/teacher/brief|learnloop.teacher.brief]] — imports `initial_mastery_state_for_learning_object`, `item_irt_params`; statically calls `initial_mastery_state_for_learning_object`, `item_irt_params`
+- [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `initial_mastery_state_for_learning_object`, `item_irt_params`; statically calls `initial_mastery_state_for_learning_object`, `item_irt_params`
 - [[Reference/Modules/learnloop/tui/screens/feedback|learnloop.tui.screens.feedback]] — imports `sigmoid`; statically calls `sigmoid`
 - [[Reference/Modules/learnloop/tui/screens/practice|learnloop.tui.screens.practice]] — imports `sigmoid`; statically calls `sigmoid`
 - [[Reference/Modules/learnloop/tui/screens/today|learnloop.tui.screens.today]] — imports `sigmoid`; statically calls `sigmoid`
@@ -161,14 +159,13 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `label_retired`, `mastery_seed_on`; calls `label_retired`, `mastery_seed_on`
+- [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `mastery_seed_on`; calls `mastery_seed_on`
 - [[Reference/Modules/learnloop/attempts/evidence|learnloop.attempts.evidence]] — imports `attempt_evidence_mass`; calls `attempt_evidence_mass`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `parse_utc`, `utc_now_iso`; calls `parse_utc`, `utc_now_iso`
 - [[Reference/Modules/learnloop/config/__init__|learnloop.config]] — imports `MasteryConfig`
 - [[Reference/Modules/learnloop/db/mastery_seed_inputs|learnloop.db.mastery_seed_inputs]] — imports `BASIS_CAPTURED`, `MasterySeedInputs`
-- [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `ItemParameterState`, `MasteryState`; calls `ItemParameterState`, `MasteryState`
+- [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `MasteryState`; calls `MasteryState`
 - [[Reference/Modules/learnloop/numeric|learnloop.numeric]] — imports `clamp`; calls `clamp`
-- [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `LearningObject`, `PracticeItem`
 
 ### Platform and third-party dependencies
 
@@ -203,11 +200,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_grade_application_core.py](../../../../../../tests/test_grade_application_core.py) — direct import
 - [tests/test_irt_difficulty.py](../../../../../../tests/test_irt_difficulty.py) — direct import
   - `test_default_step_cap_leaves_normal_attempts_untouched`
-  - `test_difficulty_defaults_to_zero_when_unset`
-  - `test_difficulty_falls_back_to_learning_object_prior`
-  - `test_difficulty_from_prior_toggle_pins_b_to_default`
-  - `test_difficulty_is_clamped_to_b_abs_max`
-  - `test_difficulty_resolves_practice_item_first`
   - `test_enabled_ekf_differs_from_legacy_on_target`
   - `test_kalman_gain_well_defined_at_extreme_difficulty`
   - `test_kill_switch_ignores_difficulty_entirely`
@@ -215,8 +207,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_mu_clamp_bounds_the_mean`
   - `test_step_cap_limits_overshoot_on_broad_prior`
   - `test_sustained_brutal_corrects_do_not_drift_past_mu_abs_max`
-- [tests/test_item_parameters.py](../../../../../../tests/test_item_parameters.py) — direct import
-  - `test_resolver_uses_posterior_only_when_enabled`
+  - `test_the_seam_has_no_item_term_whatever_the_label`
 - [tests/test_learner_report_superseded.py](../../../../../../tests/test_learner_report_superseded.py) — direct import
   - `test_a_failure_between_the_replacement_and_its_re_anchor_leaves_the_earlier_report_in_force`
   - `test_a_report_chain_longer_than_the_recursion_limit_replays_and_seeds`

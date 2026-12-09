@@ -118,7 +118,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_lo_no_writer_materialized_is_materialized_and_recorded_by_the_rebuild`
   - `test_below_the_tag_nothing_is_recorded_and_the_rebuild_reads_the_claims_in_force_now`
   - `test_several_starting_level_changes_around_an_attempt_rebuild_to_live`
-  - `test_the_upgrade_freezes_the_predecessors_seeds_then_new_claims_seed_nothing`
 - [tests/test_rerun_proposals.py](../../../../../../tests/test_rerun_proposals.py) — direct import
   - `test_an_append_resolves_its_brief_and_inherits_the_learners_level`
 

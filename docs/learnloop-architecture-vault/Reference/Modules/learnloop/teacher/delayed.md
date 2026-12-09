@@ -144,14 +144,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/test_data_capture_a6_delayed_pick.py](../../../../../../tests/test_data_capture_a6_delayed_pick.py) — direct import
-  - `test_a_near_tie_is_no_tie`
   - `test_a_retention_forecasts_item_answered_before_commitment_is_marked_on_the_commitment`
   - `test_an_exact_tie_is_a_logged_uniform_draw_with_probability_one_over_n`
   - `test_commit_checks_carry_the_delayed_check_receipt_fields`
   - `test_each_landed_nodes_retention_forecast_targets_the_item_it_is_committed`
   - `test_from_the_label_retirement_an_los_items_tie_and_the_pick_draws`
   - `test_the_lessons_forecast_reference_is_the_item_the_check_would_commit`
-  - `test_the_pick_is_the_item_nearest_the_band_not_the_smallest_id`
   - `test_two_landed_nodes_on_one_lo_draw_their_checks_from_their_own_seeds`
 - [tests/test_difficulty_kinds_apart.py](../../../../../../tests/test_difficulty_kinds_apart.py) — direct import
 - [tests/test_teacher_te1_review_fixes.py](../../../../../../tests/test_teacher_te1_review_fixes.py) — direct import

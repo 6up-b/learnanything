@@ -21,7 +21,6 @@ source_paths:
   - "src/learnloop/diagnosis/probe_completion.py"
   - "src/learnloop/diagnosis/probes.py"
   - "src/learnloop/ops/debug_time.py"
-  - "src/learnloop/ops/upgrades.py"
   - "src/learnloop/cli/app.py"
   - "src/learnloop/diagnosis/causal_attribution.py"
   - "src/learnloop_sidecar/handlers/inspector.py"

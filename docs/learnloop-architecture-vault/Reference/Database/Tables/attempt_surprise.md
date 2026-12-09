@@ -21,9 +21,9 @@ source_paths:
   - "src/learnloop/curriculum/knowledge_map_transparency.py"
   - "src/learnloop/db/repositories.py"
   - "src/learnloop/db/stores/attempts.py"
-  - "src/learnloop/db/stores/grade_curves.py"
   - "src/learnloop/db/stores/intent_reads.py"
   - "src/learnloop/db/stores/learner_model.py"
+  - "src/learnloop/db/stores/practice_state.py"
   - "src/learnloop/attempts/attempts.py"
   - "src/learnloop/attempts/post_attempt.py"
   - "src/learnloop/cli/app.py"
@@ -117,7 +117,6 @@ Database triggers:
 - `src/learnloop/curriculum/knowledge_map_transparency.py`
 - `src/learnloop/db/repositories.py`
 - `src/learnloop/db/stores/attempts.py`
-- `src/learnloop/db/stores/grade_curves.py`
 - `src/learnloop/db/stores/intent_reads.py`
 - `src/learnloop/db/stores/learner_model.py`
 - `src/learnloop/db/stores/practice_state.py`
@@ -180,8 +179,8 @@ Database triggers:
 - `tests/test_sg_slip_vs_gap.py`
 - `tests/test_shadow_rebuild.py`
 - `tests/test_signal_quantiles.py`
-- `tests/test_teacher_te5_grade_curves.py`
 - `tests/test_voi_forecasts.py`
+- `tests/test_voi_merge_composition.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

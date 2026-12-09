@@ -84,7 +84,7 @@ For system intent, use [[Learning System]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/_package|learnloop]] — 24 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 23 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 17 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 17 static module edges
 - [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 15 static module edges
@@ -137,7 +137,7 @@ flowchart LR
     n_learnloop_attempts["learnloop.attempts"]
     n_learnloop_cli["learnloop.cli"]
     n_learnloop_diagnosis["learnloop.diagnosis"]
-    center -->|24| n_learnloop
+    center -->|23| n_learnloop
     n_learnloop_sidecar_handlers -->|23| center
     n_learnloop_learner -->|6| center
     center -->|15| n_learnloop_learner

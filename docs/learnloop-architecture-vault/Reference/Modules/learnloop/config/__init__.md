@@ -320,11 +320,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_irt_difficulty.py](../../../../../../tests/test_irt_difficulty.py) — direct import
   - `test_conditional_masses_match_spec_table_at_b_zero`
   - `test_default_step_cap_leaves_normal_attempts_untouched`
-  - `test_difficulty_defaults_to_zero_when_unset`
-  - `test_difficulty_falls_back_to_learning_object_prior`
-  - `test_difficulty_from_prior_toggle_pins_b_to_default`
-  - `test_difficulty_is_clamped_to_b_abs_max`
-  - `test_difficulty_resolves_practice_item_first`
   - `test_eig_prefers_boundary_items_over_trivial_and_impossible`
   - `test_enabled_ekf_differs_from_legacy_on_target`
   - `test_every_conditional_is_normalized`
@@ -333,8 +328,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_mu_clamp_bounds_the_mean`
   - `test_step_cap_limits_overshoot_on_broad_prior`
   - `test_sustained_brutal_corrects_do_not_drift_past_mu_abs_max`
-- [tests/test_item_parameters.py](../../../../../../tests/test_item_parameters.py) — direct import
-  - `test_resolver_uses_posterior_only_when_enabled`
+  - `test_the_seam_has_no_item_term_whatever_the_label`
 - [tests/test_judge_routes.py](../../../../../../tests/test_judge_routes.py) — direct import
   - `test_an_explicit_vault_profile_stays_authoritative`
   - `test_profiles_come_from_code_defaults_for_configs_that_predate_them`

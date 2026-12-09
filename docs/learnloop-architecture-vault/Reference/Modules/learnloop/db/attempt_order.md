@@ -108,7 +108,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/adaptive_difficulty/replay|learnloop.adaptive_difficulty.replay]] — imports `UNBOUND_SEQUENCE`, `attempt_order_for`; statically calls `attempt_order_for`
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `attempt_order_for`; statically calls `attempt_order_for`
 - [[Reference/Modules/learnloop/companion/hunch|learnloop.companion.hunch]] — imports `AttemptOrder`, `LEGACY_ORDER`, `attempt_order_for`; statically calls `attempt_order_for`
-- [[Reference/Modules/learnloop/db/stores/attempts|learnloop.db.stores.attempts]] — imports `APPLICATION_ORDER_TABLE`, `AttemptOrder`, `BASIS_APPLIED`, `BASIS_LEGACY_ORDER_UNKNOWN`, `LEGACY_ORDER`
+- [[Reference/Modules/learnloop/db/stores/attempts|learnloop.db.stores.attempts]] — imports `APPLICATION_ORDER_TABLE`, `AttemptOrder`, `BASIS_APPLIED`, `LEGACY_ORDER`
 - [[Reference/Modules/learnloop/db/stores/facet_projection|learnloop.db.stores.facet_projection]] — imports `AttemptOrder`, `LEGACY_ORDER`
 - [[Reference/Modules/learnloop/db/stores/observation_ledger|learnloop.db.stores.observation_ledger]] — imports `AttemptOrder`, `LEGACY_ORDER`
 - [[Reference/Modules/learnloop/field/outcomes|learnloop.field.outcomes]] — imports `attempt_order_for`; statically calls `attempt_order_for`
@@ -148,7 +148,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_reservation_is_the_next_sequence_and_a_second_one_returns_it`
   - `test_occurrence_time_stays_first`
   - `test_on_a_ledger_with_no_rows_the_application_order_is_the_legacy_order`
-  - `test_ranking_legacy_attempts_fills_only_the_unbound_in_the_predecessor_order_after_every_sequence`
   - `test_the_application_order_breaks_ties_by_sequence_and_unbound_rows_last_by_id`
   - `test_the_legacy_boundary_is_the_predecessor_expression_on_every_pair`
   - `test_the_legacy_order_is_created_at_then_id_whatever_the_sequences_say`
@@ -164,7 +163,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_facet_timeline_walks_the_attempts_in_the_projections_order`
   - `test_the_family_memory_fold_breaks_a_tie_by_the_ledgers_order`
   - `test_the_tag`
-  - `test_the_upgrade_ranks_legacy_attempts_in_id_order_then_new_ones_follow_in_application_order`
 
 ## Modification guidance
 

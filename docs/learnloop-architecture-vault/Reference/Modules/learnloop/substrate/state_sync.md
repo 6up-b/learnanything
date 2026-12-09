@@ -294,7 +294,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_item_authoring.py](../../../../../../tests/test_item_authoring.py) — direct import
   - `test_author_item_creates_learner_card`
   - `test_retire_item_stops_all_serving`
-- [tests/test_item_parameters.py](../../../../../../tests/test_item_parameters.py) — direct import
 - [tests/test_km2_sim_gates.py](../../../../../../tests/test_km2_sim_gates.py) — direct import
 - [tests/test_km2_write_path.py](../../../../../../tests/test_km2_write_path.py) — direct import
   - `test_rebuild_uses_presented_contract_after_live_target_change`

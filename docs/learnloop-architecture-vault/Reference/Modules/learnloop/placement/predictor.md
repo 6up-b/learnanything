@@ -47,33 +47,33 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/placement/predictor.py](../../../../../../src/learnloop/placement/predictor.py) |
-| Source lines | 190 |
+| Source lines | 181 |
 | Owning package | [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class PredictorNotActivatable(ValueError)` ([source](../../../../../../src/learnloop/placement/predictor.py), line 30) — The configured active predictor has no live adapter (needs Phase 4).
-- `class LiveMasteryPredictor` ([source](../../../../../../src/learnloop/placement/predictor.py), line 39) — ``mastery_ekf`` served from the persisted per-LO posterior.
-  - `__init__(self, vault: LoadedVault, repository: Repository, *, mastery_states: Mapping[str, MasteryState] | None=None, now_iso: str='1970-01-01T00:00:00Z') -> None` (line 47; internal)
-  - `_state(self, learning_object_id: str) -> tuple[MasteryState, bool]` (line 76; internal) — (posterior or claim-anchored prior, untested).
-  - `_item(self, item: ItemFeatures | str) -> tuple[str, float, float]` (line 90; internal)
-  - `predict(self, features: ItemFeatures) -> float` (line 105; public)
-  - `predict_item(self, item: ItemFeatures | str) -> ItemPrediction` (line 108; public)
-  - `region_estimates(self, scope: Iterable[str] | None=None) -> dict[str, RegionEstimate]` (line 116; public)
-  - `conditional_gain(self, item: ItemFeatures | str, chosen: Iterable[ItemFeatures | str], weights: Mapping[str, float]) -> float` (line 131; public) — Expected posterior-variance reduction, weighted by region.
-  - `observe(self, row: Any) -> None` (line 167; public)
-  - `rebuild(self, rows: Iterable[Any]) -> None` (line 170; public)
-- `active_predictor(vault: LoadedVault, repository: Repository, *, mastery_states: Mapping[str, MasteryState] | None=None, now_iso: str='1970-01-01T00:00:00Z') -> LearnerPredictor` ([source](../../../../../../src/learnloop/placement/predictor.py), line 174) — The configured ``field.active_predictor``, served live.
+- `class PredictorNotActivatable(ValueError)` ([source](../../../../../../src/learnloop/placement/predictor.py), line 29) — The configured active predictor has no live adapter (needs Phase 4).
+- `class LiveMasteryPredictor` ([source](../../../../../../src/learnloop/placement/predictor.py), line 38) — ``mastery_ekf`` served from the persisted per-LO posterior.
+  - `__init__(self, vault: LoadedVault, repository: Repository, *, mastery_states: Mapping[str, MasteryState] | None=None, now_iso: str='1970-01-01T00:00:00Z') -> None` (line 46; internal)
+  - `_state(self, learning_object_id: str) -> tuple[MasteryState, bool]` (line 71; internal) — (posterior or claim-anchored prior, untested).
+  - `_item(self, item: ItemFeatures | str) -> tuple[str, float, float]` (line 85; internal)
+  - `predict(self, features: ItemFeatures) -> float` (line 96; public)
+  - `predict_item(self, item: ItemFeatures | str) -> ItemPrediction` (line 99; public)
+  - `region_estimates(self, scope: Iterable[str] | None=None) -> dict[str, RegionEstimate]` (line 107; public)
+  - `conditional_gain(self, item: ItemFeatures | str, chosen: Iterable[ItemFeatures | str], weights: Mapping[str, float]) -> float` (line 122; public) — Expected posterior-variance reduction, weighted by region.
+  - `observe(self, row: Any) -> None` (line 158; public)
+  - `rebuild(self, rows: Iterable[Any]) -> None` (line 161; public)
+- `active_predictor(vault: LoadedVault, repository: Repository, *, mastery_states: Mapping[str, MasteryState] | None=None, now_iso: str='1970-01-01T00:00:00Z') -> LearnerPredictor` ([source](../../../../../../src/learnloop/placement/predictor.py), line 165) — The configured ``field.active_predictor``, served live.
 
 ### Module constants
 
-- `LIVE_INCUMBENT_VERSION` ([src/learnloop/placement/predictor.py](../../../../../../src/learnloop/placement/predictor.py), line 27)
+- `LIVE_INCUMBENT_VERSION` ([src/learnloop/placement/predictor.py](../../../../../../src/learnloop/placement/predictor.py), line 26)
 
 ## Internal implementation anchors
 
-- `_sigmoid(value: float) -> float` ([source](../../../../../../src/learnloop/placement/predictor.py), line 34)
+- `_sigmoid(value: float) -> float` ([source](../../../../../../src/learnloop/placement/predictor.py), line 33)
 
 ## Who imports or calls it
 
@@ -93,11 +93,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `label_retired`; calls `label_retired`
 - [[Reference/Modules/learnloop/config/retired|learnloop.config.retired]] — imports `identity_dump`; calls `identity_dump`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `MasteryState`, `Repository`
 - [[Reference/Modules/learnloop/field/types|learnloop.field.types]] — imports `ItemFeatures`, `ItemPrediction`, `LearnerPredictor`, `RegionEstimate`; calls `ItemPrediction`, `RegionEstimate`
-- [[Reference/Modules/learnloop/learner/mastery|learnloop.learner.mastery]] — imports `initial_mastery_state_for_learning_object`, `resolve_item_irt_params`; calls `initial_mastery_state_for_learning_object`, `resolve_item_irt_params`
+- [[Reference/Modules/learnloop/learner/mastery|learnloop.learner.mastery]] — imports `initial_mastery_state_for_learning_object`, `item_irt_params`; calls `initial_mastery_state_for_learning_object`, `item_irt_params`
 - [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `LoadedVault`
 
 ### Platform and third-party dependencies
@@ -125,8 +124,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_predictor_assumption_is_impossible_under_the_incumbent`
 - [tests/test_discriminating_search.py](../../../../../../tests/test_discriminating_search.py) — direct import
   - `test_retention_is_posed_only_after_an_assisted_only_success_with_the_active_predictor`
-- [tests/test_item_parameters.py](../../../../../../tests/test_item_parameters.py) — direct import
-  - `test_from_the_label_retirement_no_reader_fetches_the_empirical_difficulty_rows`
 - [tests/test_quick_check.py](../../../../../../tests/test_quick_check.py) — direct import
   - `test_selection_is_the_largest_conditional_gain_and_deterministic`
 - [tests/test_reader_followups_review.py](../../../../../../tests/test_reader_followups_review.py) — direct import

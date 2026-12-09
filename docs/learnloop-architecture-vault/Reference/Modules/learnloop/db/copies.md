@@ -109,10 +109,8 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 - [scripts/ad_surprise_kl.py](../../../../../../scripts/ad_surprise_kl.py); calls `copy_tree_with_databases`
 - [scripts/benchmark_sqlite_concurrency.py](../../../../../../scripts/benchmark_sqlite_concurrency.py); calls `copy_tree_with_databases`
-- [scripts/difficulty_four_way.py](../../../../../../scripts/difficulty_four_way.py); calls `copy_tree_with_databases`, `is_companion_file_name`, `is_database_file_name`
-- [scripts/difficulty_receipt_coverage.py](../../../../../../scripts/difficulty_receipt_coverage.py); calls `is_companion_file_name`, `is_database_file_name`
-- [scripts/exam_pool_strata_compare.py](../../../../../../scripts/exam_pool_strata_compare.py); calls `is_companion_file_name`, `is_database_file_name`
 - [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `copy_tree_with_databases`
+- [scripts/owner_copy_io.py](../../../../../../scripts/owner_copy_io.py); calls `is_companion_file_name`, `is_database_file_name`
 - [scripts/rebuild_against_base.py](../../../../../../scripts/rebuild_against_base.py); calls `copy_tree_with_databases`
 - [scripts/reveal_adjudication_stored.py](../../../../../../scripts/reveal_adjudication_stored.py); calls `copy_tree_with_databases`
 - [scripts/s0_landing.py](../../../../../../scripts/s0_landing.py); calls `copy_tree_with_databases`
@@ -154,9 +152,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ad23_fix_r5.py](../../../../../../tests/test_ad23_fix_r5.py) — direct import
   - `test_with_the_kill_switch_off_today_projects_the_predecessors_blocks`
 - [tests/test_ad23_successor.py](../../../../../../tests/test_ad23_successor.py) — direct import
-- [tests/test_ad_label_signal_retired.py](../../../../../../tests/test_ad_label_signal_retired.py) — direct import
-  - `test_a_vault_born_at_the_tag_replays_as_an_upgraded_one`
-  - `test_from_the_tag_the_replay_reads_no_label_and_the_recorded_rows_stand`
 - [tests/test_ad_surprise_kl_script.py](../../../../../../tests/test_ad_surprise_kl_script.py) — direct import
   - `test_newer_nonempty_diagnosis_does_not_leave_an_old_negative_label`
   - `test_task_timing_cannot_be_bypassed_through_a_completed_episode`
@@ -186,15 +181,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_diagnosis_replay.py](../../../../../../tests/test_diagnosis_replay.py) — direct import
   - `test_joint_fixture_rebuild_is_identical_at_the_previous_version`
   - `test_joint_reads_are_untouched_by_the_overlay`
-- [tests/test_difficulty_four_way.py](../../../../../../tests/test_difficulty_four_way.py) — direct import
-- [tests/test_difficulty_receipt_arms.py](../../../../../../tests/test_difficulty_receipt_arms.py) — direct import
-  - `test_stdout_reports_the_receipt_counts_and_no_id`
-- [tests/test_difficulty_receipt_coverage.py](../../../../../../tests/test_difficulty_receipt_coverage.py) — direct import
-  - `test_stdout_is_counts_only_and_a_live_vault_or_an_out_inside_is_refused`
 - [tests/test_embedding_store.py](../../../../../../tests/test_embedding_store.py) — direct import
   - `test_replay_preserves_paid_inputs_without_models`
-- [tests/test_exam_pool_strata_retired.py](../../../../../../tests/test_exam_pool_strata_retired.py) — direct import
-  - `test_the_comparison_prints_counts_only_and_refuses_a_live_vault`
 - [tests/test_exam_protection_review.py](../../../../../../tests/test_exam_protection_review.py) — direct import
   - `test_replay_never_reads_the_switch`
 - [tests/test_figure_prefetch_migration.py](../../../../../../tests/test_figure_prefetch_migration.py) — direct import
@@ -215,8 +203,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_author_then_write_writes_what_import_exercises_writes`
 - [tests/test_intent_recall_targets.py](../../../../../../tests/test_intent_recall_targets.py) — direct import
   - `test_the_anchor_reproduces_every_stored_due_at_on_fixture_copies`
-- [tests/test_label_retirement_counts.py](../../../../../../tests/test_label_retirement_counts.py) — direct import
-  - `test_the_counts_before_and_after_the_upgrade_and_their_comparison`
 - [tests/test_learner_notes_migration.py](../../../../../../tests/test_learner_notes_migration.py) — direct import
   - `test_229_on_the_durability_lane`
 - [tests/test_lp_claim_fixes.py](../../../../../../tests/test_lp_claim_fixes.py) — direct import

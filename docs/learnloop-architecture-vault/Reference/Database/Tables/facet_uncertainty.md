@@ -131,7 +131,6 @@ Indexes and uniqueness:
 - `tests/test_codex_attempt_flow.py`
 - `tests/test_e2e_codex_mock.py`
 - `tests/test_facet_diagnostics_v03.py`
-- `tests/test_item_parameters.py`
 - `tests/test_show.py`
 - `tests/test_source_ingestion.py`
 

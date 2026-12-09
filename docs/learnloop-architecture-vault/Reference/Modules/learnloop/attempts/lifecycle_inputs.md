@@ -47,23 +47,18 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/lifecycle_inputs.py](../../../../../../src/learnloop/attempts/lifecycle_inputs.py) |
-| Source lines | 125 |
+| Source lines | 95 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class LifecycleInputsMissing(RuntimeError)` ([source](../../../../../../src/learnloop/attempts/lifecycle_inputs.py), line 33) — An attempt applied at the tag has no recorded lifecycle inputs: its replay cannot be told what it read.
-  - `__init__(self, attempt_id: str)` (line 36; internal)
-- `reconstructing_legacy_lifecycle_inputs() -> Iterator[dict[str, LifecycleInputs]]` ([source](../../../../../../src/learnloop/attempts/lifecycle_inputs.py), line 45) — Collect, while the block runs, the predecessor's reading for every replayed attempt that has no row (the first reading of each attempt; a later pass of the same rebuild reuses it).
-- `recorded_for_replay(vault: LoadedVault, repository: Repository, attempt_id: str) -> LifecycleInputs | None` ([source](../../../../../../src/learnloop/attempts/lifecycle_inputs.py), line 57) — The set recorded for a replayed or regraded attempt (None below the tag, or where none was recorded).
-- `application_required_facets(vault: LoadedVault, repository: Repository, *, attempt_id: str, learning_object_id: str, replay: bool, recorded: LifecycleInputs | None) -> tuple[Collection[str], bool, LifecycleInputs | None]` ([source](../../../../../../src/learnloop/attempts/lifecycle_inputs.py), line 68) — The required facets a grade application counts, whether its coverage sums them in canonical (sorted) order, and the new capture its attempt records (None on replay, on a regrade and below the tag).
-- `application_lifecycle_inputs(vault: LoadedVault, repository: Repository, *, attempt_id: str, learning_object_id: str, replay: bool, recorded: LifecycleInputs | None) -> tuple[LifecycleInputs, bool]` ([source](../../../../../../src/learnloop/attempts/lifecycle_inputs.py), line 89) — At the tag: the set this application reads, and whether it is a new capture its attempt must record.
-
-### Module constants
-
-- `_RECONSTRUCTING` ([src/learnloop/attempts/lifecycle_inputs.py](../../../../../../src/learnloop/attempts/lifecycle_inputs.py), line 30)
+- `class LifecycleInputsMissing(RuntimeError)` ([source](../../../../../../src/learnloop/attempts/lifecycle_inputs.py), line 25) — An attempt applied at the tag has no recorded lifecycle inputs: its replay cannot be told what it read.
+  - `__init__(self, attempt_id: str)` (line 28; internal)
+- `recorded_for_replay(vault: LoadedVault, repository: Repository, attempt_id: str) -> LifecycleInputs | None` ([source](../../../../../../src/learnloop/attempts/lifecycle_inputs.py), line 36) — The set recorded for a replayed or regraded attempt (None below the tag, or where none was recorded).
+- `application_required_facets(vault: LoadedVault, repository: Repository, *, attempt_id: str, learning_object_id: str, replay: bool, recorded: LifecycleInputs | None) -> tuple[Collection[str], bool, LifecycleInputs | None]` ([source](../../../../../../src/learnloop/attempts/lifecycle_inputs.py), line 47) — The required facets a grade application counts, whether its coverage sums them in canonical (sorted) order, and the new capture its attempt records (None on replay, on a regrade and below the tag).
+- `application_lifecycle_inputs(vault: LoadedVault, repository: Repository, *, attempt_id: str, learning_object_id: str, replay: bool, recorded: LifecycleInputs | None) -> tuple[LifecycleInputs, bool]` ([source](../../../../../../src/learnloop/attempts/lifecycle_inputs.py), line 68) — At the tag: the set this application reads, and whether it is a new capture its attempt must record.
 
 ### Explicit exports
 
@@ -72,7 +67,6 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `LifecycleInputsMissing`
 - `application_lifecycle_inputs`
 - `application_required_facets`
-- `reconstructing_legacy_lifecycle_inputs`
 - `recorded_for_replay`
 
 ## Internal implementation anchors
@@ -85,7 +79,6 @@ No private top-level function or class definition is declared in this file.
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `application_required_facets`, `recorded_for_replay`; statically calls `application_required_facets`, `recorded_for_replay`
-- [[Reference/Modules/learnloop/ops/upgrades|learnloop.ops.upgrades]] — imports `reconstructing_legacy_lifecycle_inputs`; statically calls `reconstructing_legacy_lifecycle_inputs`
 
 ## Dependencies
 
@@ -99,7 +92,7 @@ No private top-level function or class definition is declared in this file.
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `contextlib`, `contextvars`
+- Standard library: `__future__`, `collections`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -109,7 +102,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/ops/upgrades|learnloop.ops.upgrades]].
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

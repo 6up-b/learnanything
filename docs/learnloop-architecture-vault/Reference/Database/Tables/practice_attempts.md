@@ -178,7 +178,6 @@ Database triggers:
 - `Repository.probe_observations_for_episode()`
 - `Repository.qualifying_probe_observation_attempt_ids()`
 - `Repository.qualifying_probe_observation_count_for_session()`
-- `Repository.rank_legacy_attempts()`
 - `Repository.real_attempt_trace_rows()`
 - `Repository.record_deferred_regrade()`
 - `Repository.record_false_remediation()`
@@ -233,7 +232,6 @@ Database triggers:
 - `src/learnloop/db/stores/collection.py`
 - `src/learnloop/db/stores/daily_plans.py`
 - `src/learnloop/db/stores/diagnoses.py`
-- `src/learnloop/db/stores/grade_curves.py`
 - `src/learnloop/db/stores/help_assists.py`
 - `src/learnloop/db/stores/hypothesis_marks.py`
 - `src/learnloop/db/stores/intent_reads.py`

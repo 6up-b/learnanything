@@ -296,9 +296,8 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 - [scripts/ad_surprise_kl.py](../../../../../../scripts/ad_surprise_kl.py); calls `connect`
 - [scripts/benchmark_sqlite_concurrency.py](../../../../../../scripts/benchmark_sqlite_concurrency.py); calls `connect`
-- [scripts/difficulty_four_way.py](../../../../../../scripts/difficulty_four_way.py); calls `connect`
-- [scripts/label_retirement_counts.py](../../../../../../scripts/label_retirement_counts.py); calls `connect`
 - [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `connect`
+- [scripts/owner_copy_io.py](../../../../../../scripts/owner_copy_io.py); calls `connect`
 - [scripts/reveal_adjudication_stored.py](../../../../../../scripts/reveal_adjudication_stored.py); calls `connect`
 
 ## Dependencies
@@ -447,7 +446,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ad_guard_reachable_reads.py](../../../../../../tests/test_ad_guard_reachable_reads.py) — direct import
   - `test_every_serving_branch_runs_with_zero_denials_and_fields_labels`
 - [tests/test_ad_label_signal_retired.py](../../../../../../tests/test_ad_label_signal_retired.py) — direct import
-  - `test_from_the_tag_the_replay_reads_no_label_and_the_recorded_rows_stand`
 - [tests/test_ad_projection.py](../../../../../../tests/test_ad_projection.py) — direct import
   - `test_every_protected_table_reads_as_in_the_absent_copy`
 - [tests/test_ad_protected_readings.py](../../../../../../tests/test_ad_protected_readings.py) — direct import
@@ -561,8 +559,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f5_replay_never_reads_the_switch_or_the_records`
 - [tests/test_diagnosis_replay.py](../../../../../../tests/test_diagnosis_replay.py) — direct import
   - `test_joint_reads_are_untouched_by_the_overlay`
-- [tests/test_difficulty_receipt_arms.py](../../../../../../tests/test_difficulty_receipt_arms.py) — direct import
-  - `test_the_receipt_rule_picks_the_first_bound_attempt_with_a_valid_subject_view_receipt`
 - [tests/test_dl2_rw4b_keyed_pick_check.py](../../../../../../tests/test_dl2_rw4b_keyed_pick_check.py) — direct import
 - [tests/test_e0_corpus.py](../../../../../../tests/test_e0_corpus.py) — direct import
   - `test_prepare_copies_uses_the_backup_api_under_fixtures_local_only`
@@ -586,6 +582,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_hint_shown_then_attached_after_the_cutoff_is_partly_reconstructable`
   - `test_ad_replay_and_field_rows_admit_an_attempt_at_exactly_as_of`
 - [tests/test_exam_pool_strata_retired.py](../../../../../../tests/test_exam_pool_strata_retired.py) — direct import
+  - `test_a_reservation_recorded_with_strata_keeps_them_and_a_fresh_one_records_none`
 - [tests/test_exam_protection.py](../../../../../../tests/test_exam_protection.py) — direct import
   - `test_a_pick_of_an_item_reserved_since_its_proposal_is_refused_before_anything_is_recorded`
   - `test_a_reader_question_about_held_out_material_is_refused_before_anything_is_sent`
@@ -1113,7 +1110,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_loader_uses_the_seen_text_and_never_substitutes_current_vectors`
   - `test_seen_stem_records_follow_the_seen_revision_and_scored_rows`
 - [tests/test_surprise_reads_ad_forecast.py](../../../../../../tests/test_surprise_reads_ad_forecast.py) — direct import
-  - `test_ads_trace_records_the_kl_of_its_posterior_from_the_tag_on`
+  - `test_ads_trace_records_the_kl_of_its_posterior`
   - `test_the_diagnosis_receipt_switch_does_not_discard_the_grade_time_forecast`
   - `test_the_grade_does_not_wait_on_a_second_clock`
   - `test_the_label_does_not_move_mastery`
