@@ -54,7 +54,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/placement/claim_check|learnloop.placement.claim_check]] | [[Reference/Modules/learnloop/placement/claim_check#^module-purpose|purpose]] | `ACTIVE` | 1 | 2 |
 | [[Reference/Modules/learnloop/placement/decisions|learnloop.placement.decisions]] | [[Reference/Modules/learnloop/placement/decisions#^module-purpose|purpose]] | `ACTIVE` | 4 | 17 |
 | [[Reference/Modules/learnloop/placement/field_receipts|learnloop.placement.field_receipts]] | [[Reference/Modules/learnloop/placement/field_receipts#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
-| [[Reference/Modules/learnloop/placement/predictor|learnloop.placement.predictor]] | [[Reference/Modules/learnloop/placement/predictor#^module-purpose|purpose]] | `ACTIVE` | 8 | 8 |
+| [[Reference/Modules/learnloop/placement/predictor|learnloop.placement.predictor]] | [[Reference/Modules/learnloop/placement/predictor#^module-purpose|purpose]] | `ACTIVE` | 8 | 7 |
 | [[Reference/Modules/learnloop/placement/report|learnloop.placement.report]] | [[Reference/Modules/learnloop/placement/report#^module-purpose|purpose]] | `ACTIVE` | 1 | 2 |
 | [[Reference/Modules/learnloop/placement/rules|learnloop.placement.rules]] | [[Reference/Modules/learnloop/placement/rules#^module-purpose|purpose]] | `ACTIVE` | 4 | 7 |
 | [[Reference/Modules/learnloop/placement/signals|learnloop.placement.signals]] | [[Reference/Modules/learnloop/placement/signals#^module-purpose|purpose]] | `ACTIVE` | 3 | 3 |
@@ -64,7 +64,7 @@ For system intent, use [[Architecture Overview]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/_package|learnloop]] — 9 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 8 static module edges
 - [[Reference/Modules/learnloop/field/_package|learnloop.field]] — 8 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 5 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 4 static module edges
@@ -109,7 +109,7 @@ flowchart LR
     n_learnloop_diagnosis_text_gaps["learnloop.diagnosis.text_gaps"]
     n_learnloop_scheduling["learnloop.scheduling"]
     n_learnloop_vault["learnloop.vault"]
-    center -->|9| n_learnloop
+    center -->|8| n_learnloop
     n_learnloop_diagnosis -->|8| center
     center -->|8| n_learnloop_field
     n_learnloop_sidecar_handlers -->|6| center

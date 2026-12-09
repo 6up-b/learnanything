@@ -81,6 +81,7 @@ from learnloop.teacher import episodes as E
 from learnloop.teacher import exposure as X
 from learnloop.teacher import guards as G
 from learnloop.teacher import intake as I
+from learnloop.teacher import inventory as IV
 from learnloop.teacher import paid_work as PW
 from learnloop.teacher import probes as PR
 from learnloop.teacher import step_lock as SL
@@ -171,6 +172,24 @@ def _step(repository: Any, *, kind: str, lesson_id: str | None, token: SL.StepTo
     finally:
         if held is not token:
             held.release()
+
+
+def _step_vault(vault: Any) -> IV.StepVault:
+    """The step's own vault: the host's vault for everything but items, read from the item files now, under the lesson
+    lock, so the step's guards and reveal rows never miss an item another thread or process wrote since the host last
+    adopted the vault. A file that keeps changing refuses the step before any model request or lesson effect."""
+
+    try:
+        return IV.admit(vault)
+    except IV.InventoryUnsettled as unsettled:
+        raise LessonError(IV.UNSETTLED_CODE, IV.UNSETTLED_MESSAGE, details={"files": unsettled.files}) from unsettled
+
+
+def _accepted_topics(state: LessonState) -> list[str]:
+    """The learning objects the lesson's accepted topic requests created."""
+
+    return [str((row.get("payload") or {}).get("learning_object_id")) for row in state.turns
+            if row["action"] == "topic_accepted" and (row.get("payload") or {}).get("learning_object_id")]
 
 
 # -- LS3 (§5): the input's outbox -------------------------------------------------------------------------------------
@@ -1103,6 +1122,8 @@ def open_lesson(vault: Any, repository: Any, *, entry: str, learning_object_ids:
             if terminal is not None:
                 return _from_tombstone(vault, repository, terminal, locked=False)
         with _step(repository, kind="lesson.turn", lesson_id=lesson_id, token=token, request_id=request_id):
+            # Before the input is written: a refused inventory leaves no outbox row, so the same id may be sent again.
+            vault = _step_vault(vault)
             intake = None
             minted = lesson_id if origin == "router" and lesson_id else f"les_{new_ulid().lower()}"
             if request_id:
@@ -1219,8 +1240,6 @@ def _open_lesson(vault: Any, repository: Any, *, entry: str, learning_object_ids
     # Teacher TE2 (§11.5): a typed goal resolves to topics before the brief is built.
     typed = None
     if entry == "typed_goal":
-        from learnloop.vault.loader import load_vault
-
         lesson_id = minted or f"les_{new_ulid().lower()}"
         try:
             with PW.working_on(PW.opening_work(lesson_id)):
@@ -1230,7 +1249,8 @@ def _open_lesson(vault: Any, repository: Any, *, entry: str, learning_object_ids
         except TP.TopicsRefused as exc:
             raise LessonError(exc.code, str(exc)) from exc
         if typed.created:
-            vault = load_vault(vault.root)
+            # The created topics' own files, not a reload: the step's items stay its inventory's.
+            vault = IV.with_learning_objects(vault, [entry["learning_object_id"] for entry in typed.created])
         # A typed goal's lesson is stored with entry 'learning_object' (lessons.entry has no 'typed_goal'; the
         # goal JSON's ``typed`` block says what it was).
         entry, los, how, selected = "learning_object", typed.learning_object_ids, typed.how, None
@@ -1539,10 +1559,35 @@ def view_lesson(vault: Any, repository: Any, lesson_id: str, *, clock: Clock | N
         state = load_state(repository, lesson_id)
         if not state.closed and PR.reconcile_lock_failures(vault, repository, lesson_id, state.turns, clock=clock):
             state = load_state(repository, lesson_id)
+        if _view_accounts(repository, state):
+            try:
+                vault = IV.admit(vault)
+            except IV.InventoryUnsettled:
+                # An item file is mid-save: this view's accounting could miss it, so it writes nothing.
+                return view(vault, repository, lesson_id, clock=clock, writes=False,
+                            step={"running": False, "lesson_id": None, "kind": None})
         outcome = recover(vault, repository, state, clock=clock, reads=False)
         return view(vault, repository, lesson_id, outcome=outcome, clock=clock)
     finally:
         held.release()
+
+
+def _view_accounts(repository: Any, state: LessonState) -> bool:
+    """Whether a writing view will write something that reads items for its guards or accounting: an interrupted turn's
+    effects, a ready quick question's first serve, or a served one whose recorded answer's result is owed. A closed
+    lesson, or one with nothing owed (a question still being prepared, a plain look), reads no items for accounting, so
+    its view skips reading every item file."""
+
+    if state.closed:
+        return False
+    if state.unexecuted is not None:
+        return True
+    for probe in PR.probes(state.turns):
+        if probe.status == "ready":
+            return True
+        if probe.status == "served" and probe.attempt_id and repository.fetch_practice_attempt(probe.attempt_id):
+            return True
+    return False
 
 
 def take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, payload: Mapping[str, Any],
@@ -1579,6 +1624,8 @@ def take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, paylo
             if terminal is not None:
                 return _from_tombstone(vault, repository, terminal, locked=False)
         with _step(repository, kind="lesson.turn", lesson_id=lesson_id, token=token, request_id=request_id):
+            # Before the input is written: a refused inventory leaves no outbox row, so the same id may be sent again.
+            vault = _step_vault(vault)
             intake = None
             if request_id:
                 admitted = I.admit(repository, request_id=request_id, lesson_id=lesson_id, replaces=replaces,
@@ -1596,7 +1643,7 @@ def take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, paylo
                           details={"request_id": request_id, "input": None, "replaces": replaces,
                                    "reason": str(exc)}) from exc
     except LessonError as exc:
-        if exc.code in ("lesson_busy", "lessons_unavailable"):
+        if exc.code in ("lesson_busy", "lessons_unavailable", IV.UNSETTLED_CODE):
             exc.details.setdefault("lesson_id", lesson_id)
             exc.details.setdefault("retry", "repeat")
         if request_id:
@@ -1661,10 +1708,8 @@ def _take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, payl
                 return view(vault, repository, lesson_id, outcome=outcome)
             finished_topic = _finish_topic_requests(vault, repository, state, clock=clock, resolver=clients.resolver)
             if finished_topic:
-                from learnloop.vault.loader import load_vault
-
-                vault = load_vault(vault.root)
                 state.turns = load_state(repository, lesson_id).turns
+                vault = IV.with_learning_objects(vault, _accepted_topics(state))
             try:
                 result = _learner_action(vault, repository, state, action, payload, clients=clients, clock=clock,
                                          based_on_seq=based_on_seq)
@@ -1821,7 +1866,6 @@ def _learner_action(vault: Any, repository: Any, state: LessonState, action: str
 
 def _topic_decision(vault: Any, repository: Any, state: LessonState, verb: str, offer: Mapping[str, Any], *,
                     clients: Clients, clock: Clock | None, command: str = "") -> dict[str, Any]:
-    from learnloop.vault.loader import load_vault
 
     refs = {"offer": offer["id"]}
     data = offer["payload"]
@@ -1894,7 +1938,9 @@ def _topic_decision(vault: Any, repository: Any, state: LessonState, verb: str, 
     outcome = _Outcome()
     if verb == "add":
         outcome.vault_changed = _finish_topic_requests(vault, repository, current, clock=clock, recheck=False)
-    return view(load_vault(vault.root) if outcome.vault_changed else vault, repository, state.lesson_id, outcome=outcome)
+    if outcome.vault_changed:
+        vault = IV.with_learning_objects(vault, _accepted_topics(load_state(repository, state.lesson_id)))
+    return view(vault, repository, state.lesson_id, outcome=outcome)
 
 
 def _settle_matching_commands(repository: Any, state: LessonState, verb: str, offer_id: str,
@@ -2036,7 +2082,6 @@ def _record_help(repository: Any, state: LessonState, text: str, *, clock: Clock
 
 def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapping[str, Any], *, clients: Clients,
                   clock: Clock | None) -> dict[str, Any]:
-    from learnloop.vault.loader import load_vault
 
     open_check = state.open_check
     answer = str(payload.get("answer") or "").strip()
@@ -2051,8 +2096,10 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
     tap = payload.get("tap")
     tap = int(tap) if tap is not None and int(tap) in (1, 2, 3, 4, 5) else None
     thinking = str(payload.get("thinking") or "").strip() or None
-    vault = load_vault(vault.root) if open_check["item_id"] not in vault.practice_items else vault
-    item = vault.practice_items.get(open_check["item_id"])
+    # Graded and applied against the items as read now, pinned: the feedback's boundary after grading refreshes the
+    # step's view, and must not change the contract this answer is graded under.
+    graded = IV.pinned(IV.at_boundary(vault))
+    item = graded.practice_items.get(open_check["item_id"])
     if item is None:
         raise LessonError("not_found", "Couldn’t open the question. Reopen the lesson to try again.")
     # The learner's answer turn commits with its grade, below: a grade that fails leaves no
@@ -2073,7 +2120,7 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
     grading_client = clients.grading()
     try:
         with PW.working_on(PW.answer_work(attempt_id)):
-            grade, run_id = CK.grade_answer(vault, repository, grading_client, item=item, attempt_id=attempt_id,
+            grade, run_id = CK.grade_answer(graded, repository, grading_client, item=item, attempt_id=attempt_id,
                                             answer=answer, clock=clock)
     except ResultNotSaved as exc:
         # LS4 (§8.2): before the broad handler below; the submission stays saved, its grade's outcome unknown.
@@ -2084,7 +2131,7 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
                 vault, repository, state, exc, action="check_answer", key="check_ref", ref=open_check["check_ref"],
                 refs={"item": item.id}, answer={"answer": answer, "thinking": thinking, "tap": tap}, clock=clock)
         raise LessonError("grading_unavailable", "Couldn’t check your answer. Select Submit answer again.") from exc
-    max_points = max(int(getattr(vault.rubric_for_item(item), "max_points", 1) or 1), 1)
+    max_points = max(int(getattr(graded.rubric_for_item(item), "max_points", 1) or 1), 1)
     correctness = max(0.0, min(1.0, float(grade.rubric_score) / max_points))
     hedges = [row.get("learner_confidence") for row in grade.evidence_rows
               if row.get("learner_confidence") in ("hedged", "confident")]
@@ -2095,12 +2142,15 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
     # The pool's forecaster is the one that made the forecast being mixed in (its doctrine and model).
     family = str((retained or {}).get("family") or _family_of(state.lesson.get("model")))
     correct_forecast = _latest_forecast(state, "lesson_check_correct", open_check["check_ref"])
-    prepared = CK.prepare_check_attempt(vault, repository, item=item, attempt_id=attempt_id, answer=answer,
+    prepared = CK.prepare_check_attempt(graded, repository, item=item, attempt_id=attempt_id, answer=answer,
                                         grade=grade, grading_source=clients.grading_source, grading_run_id=run_id,
                                         tap=tap, clock=clock)
+    # After the grader returned: one view for the feedback's screening, its accounting and the reference's candidates,
+    # so an item written while the grader waited is accounted if the feedback states its answer.
+    shown = IV.at_boundary(vault)
     # The inline grader's feedback is shown (and read by the teacher) only when it quotes no question kept for an
     # exam or held out (teacher exam-question guard); the grade stands either way. Read before the write lock.
-    feedback = G.shown_feedback(grade.feedback_md, G.reserved_book(vault, repository))
+    feedback = G.shown_feedback(grade.feedback_md, G.reserved_book(shown, repository))
     # The weighing, its recorded prior and the check's own application read one state: another
     # process's grade on this learning object commits wholly before the weighing or after the check is recorded.
     # The check's instant is read under the writer lock and is its attempt's too: an answer another process applied
@@ -2125,18 +2175,18 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
             # The node closed before this answer: its reference reads the draw committed when it closed (none for a
             # node closed below TE6's tag), never a draw taken now under a tag its forecast was not made at.
             committed = DG.check_of(repository, state.lesson_id, node_id)
-            reference = CK.cold_reference(vault, repository, lo, lesson_id=state.lesson_id, node_id=node_id,
-                                          exclude=_lesson_shown(vault, state),
+            reference = CK.cold_reference(shown, repository, lo, lesson_id=state.lesson_id, node_id=node_id,
+                                          exclude=_lesson_shown(shown, state),
                                           lesson_item_ids=[c["minted_item_id"] for c in state.checks
                                                            if c.get("minted_item_id")],
                                           prior_nodes=_landed_before(state, node_id),
                                           draw=(committed.draw or None) if committed is not None else None,
                                           fixed=_fixed_allocation(state))
-        mass = CK.check_mass(vault, repository, learning_object_id=lo, tap=tap, hedge=hedge, correctness=correctness,
+        mass = CK.check_mass(graded, repository, learning_object_id=lo, tap=tap, hedge=hedge, correctness=correctness,
                              item=item, as_of=as_of, p_teacher_retained=(retained or {}).get("p"), family=family,
                              reference=reference)
         CK.record_answered_check(
-            vault, repository, lesson_id=state.lesson_id, node_id=node_id, check_ref=open_check["check_ref"],
+            graded, repository, lesson_id=state.lesson_id, node_id=node_id, check_ref=open_check["check_ref"],
             item=item, prepared=prepared, tap=tap, mass=mass, created_at=as_of,
             forecast_correct_key=(correct_forecast or {}).get("key"),
             forecast_retained_key=(retained or {}).get("key"), clock=FrozenClock(_parse_utc(as_of)))
@@ -2149,7 +2199,7 @@ def _answer_check(vault: Any, repository: Any, state: LessonState, payload: Mapp
         account = _display_account(vault, repository, state, clock=clock)
         if account is not None:
             # TE8a: the feedback the feed shows beside the result is a display, accounted in this transaction.
-            result[EXPOSURE_KEY] = account(feedback or "")
+            result[EXPOSURE_KEY] = account(feedback or "", vault_now=shown)
         _append(repository, state, actor="code", action="check_result", refs={"attempt": attempt_id, "item": item.id},
                 payload=result, clock=clock)
         # The DERIVED weight tables are refreshed in the answer's own transaction, so no crash leaves an
@@ -2795,6 +2845,9 @@ def _call_teacher(vault: Any, repository: Any, state: LessonState, client: Any, 
         _refuse_turn(repository, state, checkpoint, validation="invalid",
                      payload={"reason": "contract", "detail": problem, "turn": wire_data}, clock=clock)
         return None
+    # A boundary: the answer's guards and the accepted turn's reveal rows read one view of the items, read from the files
+    # after the answer returned, so an item written while the request was out is guarded and accounted.
+    vault = IV.at_boundary(vault)
     exempt = list(state.minted.values())
     if te2:
         # TE2: a probe answered or retired is never served again, so the teacher may discuss its question.
@@ -2982,8 +3035,10 @@ def _display_account(vault: Any, repository: Any, state: LessonState, *,
 
     def account(text: str, *, exclude: Sequence[str] = (), vault_now: Any = None,
                 attempt_id: str | None = None) -> list[dict[str, Any]]:
-        return _record_reveals(vault_now if vault_now is not None else vault, repository, state, text, clock=clock,
-                               exclude=exclude, attempt_id=attempt_id)
+        # A caller that read its items at its own boundary passes that view, so what it shows and what it accounts are
+        # one revision; otherwise this display is its own boundary.
+        current = vault_now if vault_now is not None else IV.at_boundary(vault)
+        return _record_reveals(current, repository, state, text, clock=clock, exclude=exclude, attempt_id=attempt_id)
 
     return account
 
@@ -3015,7 +3070,10 @@ def _record_reveals(vault: Any, repository: Any, state: LessonState, message: st
     los = set(state.los)
     minted = set(state.minted.values()) | {str(item_id) for item_id in exclude}
     passages = [state.book.passages[alias]["text"] for alias in G.cited_aliases(message) if alias in state.book.passages]
-    items = [item for item in sorted(vault.practice_items.values(), key=lambda value: value.id)
+    # Revisions the step's inventory no longer finds in a file are accounted too: a host that loaded them may still serve
+    # them.
+    items = [item for item in sorted([*vault.practice_items.values(), *IV.retained_items(vault)],
+                                     key=lambda value: value.id)
              if item.learning_object_id in los and item.id not in minted and not CK.lesson_item(item)]
     exposed_items = record_lesson_display(repository, items, message, passages, basis=f"lesson:{state.lesson_id}",
                                           measure_answer=answer_leak_overlap, measure_span=span_answer_overlap,
@@ -3026,11 +3084,9 @@ def _record_reveals(vault: Any, repository: Any, state: LessonState, message: st
 
 def _withdraw(vault: Any, repository: Any, state: LessonState, *, overlap: float, clock: Clock | None,
               outcome: _Outcome, turn_entry: Mapping[str, Any] | None = None) -> None:
-    from learnloop.vault.loader import load_vault
-
     assert state.open_check is not None
     check = state.open_check
-    loaded = vault if check["item_id"] in vault.practice_items else load_vault(vault.root)
+    loaded = vault if check["item_id"] in vault.practice_items else IV.at_boundary(vault)
     item = loaded.practice_items[check["item_id"]]
     with repository.atomic():
         CK.withdraw_check(repository, lesson_id=state.lesson_id, node_id=str(check["check"]["node"]),
@@ -3339,6 +3395,9 @@ def _visual(vault: Any, repository: Any, state: LessonState, turn_obj: TeacherTu
 
         record = V.build(vault, repository, state, resolved, builder, caller=caller_for(state))
     text = ""
+    # A boundary, after the figure is built: its guards and its reveal rows read one view of the items, read from the
+    # files now.
+    vault = IV.at_boundary(vault)
     if record["status"] == V.SHOWN:
         row = V.figure_row(repository, str(record["figure_id"]))
         text = V.figure_text(row)
@@ -3391,8 +3450,10 @@ def _pose_check(vault: Any, repository: Any, state: LessonState, check: CheckV1,
         lo = (state.brief.get("goal") or {}).get("learning_object_ids", [None])[0]
     check_ref = f"c{len(state.minted) + 1}"
     # Idempotent: the item id is the lesson's and the check ref's (a recovered pose rewrites the same file).
-    item_id = CK.mint_check_item(Path(vault.root), lesson_id=state.lesson_id, check_ref=check_ref, check=check,
-                                 learning_object_id=str(lo), book=state.book, clock=clock)
+    minted = CK.mint_check_item(Path(vault.root), lesson_id=state.lesson_id, check_ref=check_ref, check=check,
+                                learning_object_id=str(lo), book=state.book, clock=clock, loaded_vault=vault)
+    IV.add_item(vault, minted)
+    item_id = minted.id
     data = {"check_ref": check_ref, "item_id": item_id, "learning_object_id": lo, "check": check.model_dump()}
     _append(repository, state, actor="teacher", action="pose_check",
             refs=_effect_refs(turn_entry, "check", {"item": item_id}), payload=data, clock=clock)
@@ -3443,8 +3504,11 @@ def _forecast(vault: Any, repository: Any, state: LessonState, request: ActionRe
             # the state rides with the receipt so the pool scores p_A for the item that resolves it.
             from learnloop.learner.lesson_weight import predicted_success
 
-            reference = CK.cold_reference(vault, repository, lo, lesson_id=state.lesson_id, node_id=node,
-                                          exclude=_lesson_shown(vault, state),
+            # The allocation's own boundary: its exclusions and its candidates read one view of the items, read from
+            # the files now (the accepted turn's view may be old by the time a recovery runs this effect).
+            candidates = IV.at_boundary(vault)
+            reference = CK.cold_reference(candidates, repository, lo, lesson_id=state.lesson_id, node_id=node,
+                                          exclude=_lesson_shown(candidates, state),
                                           lesson_item_ids=[c["minted_item_id"] for c in state.checks
                                                            if c.get("minted_item_id")],
                                           prior_nodes=_landed_before(state, node), fixed=_fixed_allocation(state))
@@ -3506,7 +3570,6 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
     entry in one transaction (§7 step 7; review F9: never a closed row without its close entry)."""
 
     from learnloop.teacher import delayed as D
-    from learnloop.vault.loader import load_vault
 
     if state.closed:
         return
@@ -3517,7 +3580,8 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
         _reread_ledger(repository, state)
         if state.closed:
             return
-        loaded = load_vault(vault.root) if any(i not in vault.practice_items for i in state.minted.values()) else vault
+        # A boundary: the close's shown items, check candidates and receipt read the items as the files hold them now.
+        loaded = IV.at_boundary(vault)
         rows = state.checks
         landed = landed_nodes(state, rows)
         lesson_items_by_lo, forecast_items = _check_items(rows)
@@ -3713,9 +3777,6 @@ def _close_te2(vault: Any, repository: Any, state: LessonState, *, closed_at: st
             PR.retire(vault, repository, state.lesson, turns, probe, reason="lesson_closed", clock=clock)
     if "episodes" not in state.capabilities:
         return
-    from learnloop.vault.loader import load_vault
-
-    loaded = load_vault(vault.root)
     with repository.connection() as connection:
         rows = [row for row in store.episodes(connection, state.lesson_id) if row["closed_at"] is None
                 and row["kind"] in ("gap", "goal_lo")] if store.episode_tables_present(connection) else []
@@ -3729,10 +3790,20 @@ def _close_te2(vault: Any, repository: Any, state: LessonState, *, closed_at: st
             E.close_one(repository, state.lesson_id, str(row["opened_by"]), closed_at=closed_at,
                         reason="resolved" if action else "lesson_closed", outcome={"gap_result": action or "pending"})
         else:
-            learning_object = loaded.learning_objects.get(str(row.get("created_lo_id") or ""))
+            learning_object = _created_topic(vault, str(row.get("created_lo_id") or ""))
             E.close_one(repository, state.lesson_id, str(row["opened_by"]), closed_at=closed_at,
                         reason="lesson_closed",
                         outcome={"lo_undo_state": learning_object.status if learning_object else "missing"})
+
+
+def _created_topic(vault: Any, learning_object_id: str) -> Any:
+    """An added topic's learning object as its file holds it now (its undo may have changed it since the step began): a
+    read of that one file, not of the vault."""
+
+    from learnloop.vault.loader import load_learning_object_file
+
+    path = IV.learning_object_file(vault.root, learning_object_id) if learning_object_id else None
+    return load_learning_object_file(path, vault, issues=[]) if path is not None else None
 
 
 def _receipt_te2_fields(repository: Any, state: LessonState) -> dict[str, Any]:
@@ -4270,10 +4341,17 @@ def _te2_feed_entry(vault: Any, action: str, data: Mapping[str, Any], *, answere
 
     if action == PR.SERVED:
         ref = str(data.get("probe_ref"))
-        item = (getattr(vault, "practice_items", {}) or {}).get(str(data.get("item_id") or ""))
-        if item is None or not (closed or ref in answered):
+        if not (closed or ref in answered):
             return None
-        return {"kind": "probe_question", "probe_ref": ref, "question": item.prompt}
+        # The question as it was displayed when served (recorded on the row); a row written before that falls back to
+        # the item, as it always did.
+        question = data.get("question")
+        if not question:
+            item = (getattr(vault, "practice_items", {}) or {}).get(str(data.get("item_id") or ""))
+            if item is None:
+                return None
+            question = item.prompt
+        return {"kind": "probe_question", "probe_ref": ref, "question": question}
     if action == PR.ANSWER:
         return {"kind": "learner", "text": data.get("answer"), "check_ref": None, **_unassessed_note(data)}
     if action == PR.RESULT:
@@ -4321,6 +4399,21 @@ def _view_te2(vault: Any, repository: Any, state: LessonState, out: dict[str, An
                         "submitted": _shown_submission(repository, state, str(served["probe_ref"]))}
 
 
+def _partial_owed(repository: Any, lesson_id: str) -> bool:
+    """Whether a partial receipt would record something now (a node landed that none recorded), read without a write
+    transaction; the receipt reads it again under its own."""
+
+    from learnloop.teacher import open_lessons as OL
+
+    with repository.connection() as connection:
+        if not OL.lesson_on(store.lesson(connection, lesson_id)) or OL.last_activity(connection, lesson_id) is None:
+            return False
+        rows = store.checks(connection, lesson_id)
+    state = load_state(repository, lesson_id)
+    recorded = set(state.partial_nodes())
+    return any(str(node["id"]) not in recorded for node in landed_nodes(state, rows))
+
+
 def write_partial_receipt(vault: Any, repository: Any, lesson_id: str, *, boundary: str, origin: str | None,
                           clock: Clock | None = None) -> bool:
     """TE8a (``teacher.open_lessons``): the lesson's partial receipt at a desktop ``boundary``, when a node landed that
@@ -4332,11 +4425,15 @@ def write_partial_receipt(vault: Any, repository: Any, lesson_id: str, *, bounda
 
     from learnloop.teacher import delayed as D
     from learnloop.teacher import open_lessons as OL
-    from learnloop.vault.loader import load_vault
 
     if not OL.may_write(vault, repository, origin):
         return False
     now = utc_now_iso(clock)
+    # The items are read before the write transaction, and only when there is something to write: parsing every item
+    # file must not hold SQLite's writer. What decides the receipt is read again inside the transaction.
+    if not _partial_owed(repository, lesson_id):
+        return False
+    loaded = IV.at_boundary(vault)
     with repository.atomic():
         connection = repository.connection()
         if not OL.lesson_on(store.lesson(connection, lesson_id)):
@@ -4352,8 +4449,6 @@ def write_partial_receipt(vault: Any, repository: Any, lesson_id: str, *, bounda
         new = [node for node in landed if str(node["id"]) not in recorded]
         if not new:
             return False
-        loaded = (load_vault(vault.root) if any(i not in vault.practice_items for i in state.minted.values())
-                  else vault)
         shown = D.shown_vault_items(loaded, displayed_texts(state))
         lesson_items_by_lo, forecast_items = _check_items(rows)
         entries, warnings = D.commit_checks(

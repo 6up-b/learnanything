@@ -41,7 +41,7 @@ def _z_panel(paths, item, served_at):
     content_hash, _ = item_revision(item)
     with ad_operation(vault, repository, read_only=True) as op, \
             closing(connect(repository.sqlite_path, read_only=True)) as connection:
-        signals, _ = signal_vector(connection, item, content_hash, served_at, view=op.view, label_signal=False)
+        signals, _ = signal_vector(connection, item, content_hash, served_at, view=op.view)
     return signals["z_panel"]
 
 
@@ -140,8 +140,8 @@ def test_one_operation_reads_the_published_panels_once_for_every_unlabelled_item
             closing(connect(paths.sqlite_path, read_only=True)) as connection:
         connection.set_trace_callback(lambda sql: reads.append(sql) if "FROM pf_candidates" in sql else None)
         try:
-            got = {item.id: signal_vector(connection, item, item_revision(item)[0], AFTER_PUBLISH, view=op.view,
-                                          label_signal=False)[0]["z_panel"] for item in support}
+            got = {item.id: signal_vector(connection, item, item_revision(item)[0], AFTER_PUBLISH,
+                                          view=op.view)[0]["z_panel"] for item in support}
         finally:
             connection.set_trace_callback(None)
     assert got == expected

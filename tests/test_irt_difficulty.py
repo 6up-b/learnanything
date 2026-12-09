@@ -26,7 +26,7 @@ from learnloop.diagnosis.probes import (
     conditional_distribution,
     expected_information_gain,
 )
-from learnloop.vault.models import LearningObject, PracticeItem, Rubric
+from learnloop.vault.models import PracticeItem, Rubric
 
 VERSION = "mvp-0.1"
 NOW = datetime(2026, 5, 19, 12, 0, tzinfo=UTC)
@@ -35,10 +35,6 @@ TRIVIAL_B = -2.0
 TARGET_B = 0.0
 BRUTAL_B = 2.0
 
-from learnloop.algorithm_versions import PROBE_ROUTER_ALGORITHM_VERSION
-
-#: The predecessor of the label's retirement (H3): what these tests pin.
-BEFORE = PROBE_ROUTER_ALGORITHM_VERSION
 
 
 def _prior(mean: float = 0.0, variance: float = 1.0) -> MasteryState:
@@ -224,20 +220,6 @@ def test_sustained_brutal_corrects_do_not_drift_past_mu_abs_max():
 # --- Difficulty sourcing precedence (§4.3) -----------------------------------
 
 
-def _lo(difficulty_prior=None) -> LearningObject:
-    return LearningObject(
-        id="lo",
-        title="t",
-        subjects=["s"],
-        concept="c",
-        knowledge_type="concept",
-        summary="s",
-        difficulty_prior=difficulty_prior,
-        created_at="x",
-        updated_at="x",
-    )
-
-
 def _pi(difficulty=None) -> PracticeItem:
     return PracticeItem(
         id="pi",
@@ -251,32 +233,15 @@ def _pi(difficulty=None) -> PracticeItem:
     )
 
 
-def test_difficulty_resolves_practice_item_first():
-    a, b = item_irt_params(_pi(difficulty=0.8), _lo(difficulty_prior=0.2), MasteryConfig(), algorithm_version=BEFORE)
-    assert a == 1.0
-    assert b == pytest.approx(2.5 * (0.8 - 0.5) * 2)  # 1.5, from the PI not the LO
-
-
-def test_difficulty_falls_back_to_learning_object_prior():
-    _a, b = item_irt_params(_pi(difficulty=None), _lo(difficulty_prior=0.2), MasteryConfig(), algorithm_version=BEFORE)
-    assert b == pytest.approx(2.5 * (0.2 - 0.5) * 2)  # -1.5
-
-
-def test_difficulty_defaults_to_zero_when_unset():
-    _a, b = item_irt_params(_pi(difficulty=None), _lo(difficulty_prior=None), MasteryConfig(), algorithm_version=BEFORE)
-    assert b == 0.0
-
-
-def test_difficulty_is_clamped_to_b_abs_max():
-    cfg = MasteryConfig(irt=MasteryIRTConfig(difficulty_prior_scale=10.0, b_abs_max=4.0))
-    _a, b = item_irt_params(_pi(difficulty=1.0), _lo(), cfg, algorithm_version=BEFORE)
-    assert b == 4.0  # 10*(1-0.5)*2 = 10, clamped to 4
-
-
-def test_difficulty_from_prior_toggle_pins_b_to_default():
-    cfg = MasteryConfig(irt=MasteryIRTConfig(difficulty_from_prior=False, difficulty_default=0.0))
-    _a, b = item_irt_params(_pi(difficulty=0.9), _lo(difficulty_prior=0.9), cfg, algorithm_version=BEFORE)
-    assert b == 0.0
+def test_the_seam_has_no_item_term_whatever_the_label():
+    # The difficulty label is not read since its retirement (mvp-0.71; the version floor passed it): b = 0 for
+    # every item, labelled or not, and a is the configured discrimination.
+    assert item_irt_params(MasteryConfig()) == (1.0, 0.0)
+    assert item_irt_params(MasteryConfig(irt=MasteryIRTConfig(discrimination_default=1.7))) == (1.7, 0.0)
+    # A config that still sets the label's retired keys loads, and they change nothing.
+    legacy = MasteryConfig(irt=MasteryIRTConfig.model_validate({"difficulty_prior_scale": 10.0,
+                                                                "difficulty_from_prior": True}))
+    assert item_irt_params(legacy) == (1.0, 0.0)
 
 
 # --- Difficulty-aware probe conditionals & EIG (§5) --------------------------

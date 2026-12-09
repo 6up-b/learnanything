@@ -159,7 +159,7 @@ fields = [
   "claim_fixes_enabled: bool = true",
   "display_strong_threshold: float = 0.6",
   "display_developing_threshold: float = 0.35",
-  "irt: MasteryIRTConfig = MasteryIRTConfig({\"b_abs_max\": 4.0, \"b_learning_rate_scale\": 0.2, \"b_max_step\": 0.25, \"b_prior_variance\": 0.25, \"b_var_min\": 0.01, \"difficulty_default\": 0.0, \"difficulty_from_prior\": true, \"difficulty_prior_scale\": 2.5, \"discrimination_default\": 1.0, \"eb_difficulty_enabled\": false, \"enabled\": true, \"max_logit_step\": 4.0, \"mu_abs_max\": 5.0, \"p_clip\": 0.0001, \"priming_b_offset\": 2.0})",
+  "irt: MasteryIRTConfig = MasteryIRTConfig({\"discrimination_default\": 1.0, \"enabled\": true, \"max_logit_step\": 4.0, \"mu_abs_max\": 5.0, \"p_clip\": 0.0001, \"priming_b_offset\": 2.0})",
 ]
 
 ["learnloop.config.schema:MasteryIRTConfig"]
@@ -168,21 +168,21 @@ fields = [
   "(extra=None)",
   "enabled: bool = true",
   "discrimination_default: float = 1.0",
-  "difficulty_default: float = 0.0",
-  "difficulty_from_prior: bool = true",
-  "difficulty_prior_scale: float = 2.5",
-  "b_abs_max: float = 4.0",
   "p_clip: float = 0.0001",
   "mu_abs_max: float = 5.0",
   "max_logit_step: float = 4.0",
   "priming_b_offset: float = 2.0",
-  "eb_difficulty_enabled: bool = false",
-  "b_prior_variance: float = 0.25",
-  "b_learning_rate_scale: float = 0.2",
-  "b_max_step: float = 0.25",
-  "b_var_min: float = 0.01",
   "retired discrimination_min: float = 0.2",
   "retired discrimination_max: float = 3.0",
+  "retired difficulty_default: float = 0.0",
+  "retired difficulty_from_prior: bool = true",
+  "retired difficulty_prior_scale: float = 2.5",
+  "retired b_abs_max: float = 4.0",
+  "retired eb_difficulty_enabled: bool = false",
+  "retired b_prior_variance: float = 0.25",
+  "retired b_learning_rate_scale: float = 0.2",
+  "retired b_max_step: float = 0.25",
+  "retired b_var_min: float = 0.01",
 ]
 
 ["learnloop.config.schema:OpenAICompatibleProviderConfig"]

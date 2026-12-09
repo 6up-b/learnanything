@@ -313,28 +313,6 @@ def _rebuild(vault, repository):
     rebuild_all_derived_state(load_vault(vault.root), repository, clock=FrozenClock(NOW + timedelta(days=1)))
 
 
-def test_the_upgrade_reads_the_revisions_already_on_record(tmp_path):
-    from learnloop.ops.upgrades import upgrade
-
-    vault, repository, episode = _seeded(tmp_path, BEFORE, "upgraded")
-    below_posterior, below_marginals = _reading(vault, repository, episode)
-    raw = _tables(repository, RAW)
-
-    result = upgrade(vault.root, to=AT, clock=FrozenClock(NOW + timedelta(days=2)))
-    assert result.upgraded and (result.from_version, result.to_version) == (BEFORE, AT)
-    upgraded = load_vault(vault.root)
-    posterior, marginals = _reading(upgraded, repository, episode)
-
-    # The vault that lived at the tag reads and stores the same.
-    live_vault, live_repository, live_episode = _seeded(tmp_path, AT, "live")
-    live_posterior, live_marginals = _reading(live_vault, live_repository, live_episode)
-    assert posterior == pytest.approx(live_posterior) and posterior != pytest.approx(below_posterior)
-    assert marginals == pytest.approx(live_marginals) and marginals != pytest.approx(below_marginals)
-    assert {row["algorithm_version"] for row in repository.state_beliefs(scope_type="misconception")} == {AT}
-    # No ledger or receipt row is written or rewritten: the upgrade only reads them again.
-    assert _tables(repository, RAW) == raw
-
-
 @pytest.mark.parametrize("tag", [BEFORE, AT])
 def test_a_rebuild_reproduces_the_live_rows(tmp_path, tag):
     from learnloop.substrate.shadow_rebuild import shadow_rebuild

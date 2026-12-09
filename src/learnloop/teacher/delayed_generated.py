@@ -326,6 +326,11 @@ def _screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, expo
         return MISSING
     item = PracticeItem.model_validate(content["payload"])
     gate, receipt = screen(item, exposure)
+    if gate == UNRECOVERABLE_GATE:
+        # Nothing could be compared, so nothing is decided and nothing is recorded: the check stays unserved and is
+        # screened again (an unreadable item may be back by then). No screen row either: the rows are one per lesson
+        # turn and append-only, so one written now would keep a later passing screen at the same turn from counting.
+        return check.recorded_state()[0]
     if at_turn is not None:
         # TE8a: every screen at serve is its own record, with the lesson turn it read (the serving build publishes the
         # check only while that turn of its latest passing screen is still the lesson's latest).
@@ -414,6 +419,26 @@ def receipt_entry(repository: Any, lesson_id: str, node_id: str) -> dict[str, An
     return _receipt_entry(repository, lesson_id, node_id)
 
 
+def deferred_commitment(repository: Any, lesson_id: str, node_id: str) -> dict[str, Any] | None:
+    """The closed lesson's retention entry (its date) for a generated check whose question was written and that no
+    screen has decided, else None. A closed lesson's written question is screened at its close or as soon as it is
+    written, so such a check is one those screens could not compare (a served probe's item unreadable then): it is
+    screened at serve, against the lesson's journal, as a partial receipt's check is."""
+
+    from learnloop.algorithm_versions import open_lessons_on
+
+    check = check_of(repository, lesson_id, node_id)
+    if check is None or ADMITTED not in check.events or {READY, MISSING, EXPOSED, SERVED} & set(check.events):
+        return None
+    with repository.connection() as connection:
+        lesson = store.lesson(connection, lesson_id) or {}
+    # Only where screens at serve exist (a lesson opened at the open-lessons tag): below it a written question whose
+    # job runs after its date is missing, as before.
+    if not lesson.get("closed_at") or not open_lessons_on(lesson.get("algorithm_version")):
+        return None
+    return receipt_entry(repository, lesson_id, node_id)
+
+
 def partial_commitment(repository: Any, lesson_id: str, node_id: str) -> dict[str, Any] | None:
     """TE8a: the node's retention entry (its date) when a partial receipt committed its check, else None: such a check
     is screened when it is served, never when its question is written or its lesson closes."""
@@ -428,6 +453,6 @@ __all__ = [
     "ADMISSION_VERSION", "ADMITTED", "ANSWERED", "BEING_WRITTEN", "CHECK_ATTEMPT_TYPES", "CHECK_MODE", "COMMITTED",
     "DECISION", "DRAW_VERSION", "DelayedCheck", "EXPOSED", "Exposure", "GENERATED", "MISSING", "PURPOSE", "READY",
     "REVEAL_JUDGE", "SCREEN_VERSION", "SERVED", "STATES", "VAULT", "VAULT_SHARE", "at_close", "check_of", "checks",
-    "commit_at_landing", "exposure_of", "lesson_receipt", "on", "parse_key", "partial_commitment", "past",
+    "commit_at_landing", "deferred_commitment", "exposure_of", "lesson_receipt", "on", "parse_key", "partial_commitment", "past",
     "receipt_entry", "refuse", "screen", "screen_and_commit", "screen_at_serve", "source_draw", "state", "write_event",
 ]

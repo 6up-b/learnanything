@@ -140,7 +140,6 @@ UNTAGGED_SWITCHES: tuple[KillSwitch, ...] = tuple(_untagged(*row) for row in (
     ("teacher.visuals", True),
     ("source_retrieval.enabled", True),
     ("mastery.irt.enabled", True),
-    ("mastery.irt.difficulty_from_prior", True),
     ("scheduler.followup.gate_mode", "score"),
     ("tutor_qa.adopt_reference_questions", True),
     ("tutor_qa.expanded_delivery", True),

@@ -116,8 +116,10 @@ def create_goal_lo(root: Path | str, repository: Any, request: GoalLoRequest, *,
     root = Path(root)
     with vault_mutation_lock(root, purpose="create_goal_lo"):
         made = _write_goal_lo(root, repository, request, clock=clock)
-    # A retry can find the YAML after the first call died before its database writes committed.
-    sync_vault_state(load_vault(root), repository, clock=clock)
+    # A retry can find the YAML after the first call died before its database writes committed. Only learning-object
+    # state: a topic's creation writes no item, and reconciling every item here could deactivate one this load caught
+    # mid-save by an outside tool (the watcher, seeing the restored file equal to its snapshot, would never repair it).
+    sync_vault_state(load_vault(root), repository, clock=clock, practice_items=False)
     return made
 
 

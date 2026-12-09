@@ -15,7 +15,6 @@ import hashlib
 from collections.abc import Iterable, Sequence
 from typing import Any
 
-from learnloop.algorithm_versions import label_retired
 
 #: The receipt's shape and the picker's rule (data capture A6).
 PICK_VERSION = "delayed_pick_v2"
@@ -123,14 +122,10 @@ def predicted_item_success(vault: Any, repository: Any, item: Any) -> float | No
 
     from learnloop.clock import utc_now_iso
     from learnloop.learner.lesson_weight import predicted_success
-    from learnloop.learner.mastery import initial_mastery_state_for_learning_object, resolve_item_irt_params
+    from learnloop.learner.mastery import initial_mastery_state_for_learning_object, item_irt_params
 
     learning_object = vault.learning_objects.get(item.learning_object_id)
-    version = vault.config.algorithms.algorithm_version
-    # From the label's retirement the seam reads no empirical difficulty: the row is not fetched.
-    a, b = resolve_item_irt_params(item, learning_object, vault.config.mastery,
-                                   None if label_retired(version) else repository.item_parameter_state(item.id),
-                                   algorithm_version=version)
+    a, b = item_irt_params(vault.config.mastery)
     state = repository.mastery_state(item.learning_object_id)
     if state is None and learning_object is not None:
         state = initial_mastery_state_for_learning_object(vault, repository, item.learning_object_id, utc_now_iso())

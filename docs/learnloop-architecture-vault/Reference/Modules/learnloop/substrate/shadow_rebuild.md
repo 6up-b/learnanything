@@ -47,31 +47,31 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/substrate/shadow_rebuild.py](../../../../../../src/learnloop/substrate/shadow_rebuild.py) |
-| Source lines | 644 |
+| Source lines | 648 |
 | Owning package | [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ShadowRebuildError(RuntimeError)` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 36) — Base error for a shadow rebuild that could not be evaluated safely.
-- `class ConfigOverrideError(ShadowRebuildError, ValueError)` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 40) — A ``--set dotted.path=value`` assignment is malformed or invalid.
-- `class LiveDatabaseChangedError(ShadowRebuildError)` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 44) — The live SQLite file changed while a shadow rebuild was running.
-  - `__init__(self, before: str, after: str)` (line 47; internal)
-- `class ShadowRebuildResult` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 57) — Candidate replay result, semantic deltas, and live-isolation proof.
-  - `live_database_unchanged(self) -> bool` (line 88; public)
-  - `as_dict(self) -> dict[str, Any]` (line 91; public)
-- `build_candidate_config(config: LearnLoopConfig, assignments: Sequence[str]=(), *, vault_root: Path | None=None) -> tuple[LearnLoopConfig, dict[str, Any]]` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 238) — Return a validated config with repeated dotted assignments applied.
-- `shadow_rebuild(vault: LoadedVault, *, assignments: Sequence[str]=(), observe: Callable[[LoadedVault, Repository], Any] | None=None) -> ShadowRebuildResult` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 309) — Replay all history on a scratch DB and compare learner projections.
-- `learner_state_snapshot(repository: Repository, *, include_calibration_effects: bool=False) -> dict[str, dict[tuple[Any, ...], dict[str, Any]]]` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 451) — Read semantic rows for a shadow report or an atomic import's before/after report.
-- `semantic_diff(before: Mapping[str, Mapping[tuple[Any, ...], Mapping[str, Any]]], after: Mapping[str, Mapping[tuple[Any, ...], Mapping[str, Any]]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 553) — Compare the families selected by the snapshot, excluding write stamps and surrogate ids.
+- `class ShadowRebuildError(RuntimeError)` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 37) — Base error for a shadow rebuild that could not be evaluated safely.
+- `class ConfigOverrideError(ShadowRebuildError, ValueError)` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 41) — A ``--set dotted.path=value`` assignment is malformed or invalid.
+- `class LiveDatabaseChangedError(ShadowRebuildError)` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 45) — The live SQLite file changed while a shadow rebuild was running.
+  - `__init__(self, before: str, after: str)` (line 48; internal)
+- `class ShadowRebuildResult` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 58) — Candidate replay result, semantic deltas, and live-isolation proof.
+  - `live_database_unchanged(self) -> bool` (line 89; public)
+  - `as_dict(self) -> dict[str, Any]` (line 92; public)
+- `build_candidate_config(config: LearnLoopConfig, assignments: Sequence[str]=(), *, vault_root: Path | None=None) -> tuple[LearnLoopConfig, dict[str, Any]]` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 239) — Return a validated config with repeated dotted assignments applied.
+- `shadow_rebuild(vault: LoadedVault, *, assignments: Sequence[str]=(), observe: Callable[[LoadedVault, Repository], Any] | None=None) -> ShadowRebuildResult` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 313) — Replay all history on a scratch DB and compare learner projections.
+- `learner_state_snapshot(repository: Repository, *, include_calibration_effects: bool=False) -> dict[str, dict[tuple[Any, ...], dict[str, Any]]]` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 455) — Read semantic rows for a shadow report or an atomic import's before/after report.
+- `semantic_diff(before: Mapping[str, Mapping[tuple[Any, ...], Mapping[str, Any]]], after: Mapping[str, Mapping[tuple[Any, ...], Mapping[str, Any]]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 557) — Compare the families selected by the snapshot, excluding write stamps and surrogate ids.
 
 ### Module constants
 
-- `_PROJECTION_SPECS` ([src/learnloop/substrate/shadow_rebuild.py](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 121)
-- `_CALIBRATION_SPECS` ([src/learnloop/substrate/shadow_rebuild.py](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 216)
-- `GATE_RECORD_COLUMNS` ([src/learnloop/substrate/shadow_rebuild.py](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 485)
-- `_GATE_EMPTY` ([src/learnloop/substrate/shadow_rebuild.py](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 486)
+- `_PROJECTION_SPECS` ([src/learnloop/substrate/shadow_rebuild.py](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 122)
+- `_CALIBRATION_SPECS` ([src/learnloop/substrate/shadow_rebuild.py](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 217)
+- `GATE_RECORD_COLUMNS` ([src/learnloop/substrate/shadow_rebuild.py](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 489)
+- `_GATE_EMPTY` ([src/learnloop/substrate/shadow_rebuild.py](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 490)
 
 ### Explicit exports
 
@@ -88,17 +88,17 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 
 ## Internal implementation anchors
 
-- `class _ProjectionSpec` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 111)
-- `_observed(observe: Callable[[LoadedVault, Repository], Any], vault: LoadedVault, repository: Repository, side: str) -> Any` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 403)
-- `_parse_override_value(raw_value: str) -> Any` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 415)
-- `_sha256_database(path: Path) -> str` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 422) — Digest of the main database file followed by its ``-wal``.
-- `_backup_database(source: Repository, destination: Repository) -> None` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 443) — Make a transactionally consistent copy using the requested attach APIs.
-- `_gate_records(repository: Repository) -> dict[str, tuple[Any, ...]]` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 489)
-- `_forecast_digests(repository: Repository) -> dict[str, str]` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 498) — One digest per family, in stable identity order with JSON values decoded before hashing.
-- `_ledger_counts(repository: Repository) -> dict[str, int]` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 523) — Rows per ledger and receipt table (``db.table_roles``), the tables a replay must not write history into.
-- `_gate_records_diff(before: Mapping[str, tuple[Any, ...]], after: Mapping[str, tuple[Any, ...]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 535) — Counts only: rows on each side, rows the gate wrote something on before, and rows whose records changed.
-- `_key_fields_for_projection(projection: str) -> frozenset[str]` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 607)
-- `_numeric_delta(before: Mapping[str, Any] | None, after: Mapping[str, Any] | None) -> dict[str, int | float]` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 614)
+- `class _ProjectionSpec` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 112)
+- `_observed(observe: Callable[[LoadedVault, Repository], Any], vault: LoadedVault, repository: Repository, side: str) -> Any` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 407)
+- `_parse_override_value(raw_value: str) -> Any` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 419)
+- `_sha256_database(path: Path) -> str` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 426) — Digest of the main database file followed by its ``-wal``.
+- `_backup_database(source: Repository, destination: Repository) -> None` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 447) — Make a transactionally consistent copy using the requested attach APIs.
+- `_gate_records(repository: Repository) -> dict[str, tuple[Any, ...]]` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 493)
+- `_forecast_digests(repository: Repository) -> dict[str, str]` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 502) — One digest per family, in stable identity order with JSON values decoded before hashing.
+- `_ledger_counts(repository: Repository) -> dict[str, int]` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 527) — Rows per ledger and receipt table (``db.table_roles``), the tables a replay must not write history into.
+- `_gate_records_diff(before: Mapping[str, tuple[Any, ...]], after: Mapping[str, tuple[Any, ...]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 539) — Counts only: rows on each side, rows the gate wrote something on before, and rows whose records changed.
+- `_key_fields_for_projection(projection: str) -> frozenset[str]` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 611)
+- `_numeric_delta(before: Mapping[str, Any] | None, after: Mapping[str, Any] | None) -> dict[str, int | float]` ([source](../../../../../../src/learnloop/substrate/shadow_rebuild.py), line 618)
 
 ## Who imports or calls it
 
@@ -108,16 +108,13 @@ The authoritative system-level explanation remains in [[Learning System]], [[Sta
 - [[Reference/Modules/learnloop/cli/runtime|learnloop.cli.runtime]] — imports `ShadowRebuildError`, `shadow_rebuild`
 - [[Reference/Modules/learnloop/ops/calibration|learnloop.ops.calibration]] — imports `learner_state_snapshot`, `semantic_diff`; statically calls `learner_state_snapshot`, `semantic_diff`
 
-### Repository tooling consumers
-
-- [scripts/difficulty_four_way.py](../../../../../../scripts/difficulty_four_way.py); calls `shadow_rebuild`
-
 ## Dependencies
 
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `OLDEST_SUPPORTED`
 - [[Reference/Modules/learnloop/config/__init__|learnloop.config]] — imports `LearnLoopConfig`
+- [[Reference/Modules/learnloop/config/retired|learnloop.config.retired]] — imports `carry_retired_values`; calls `carry_retired_values`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/db/table_roles|learnloop.db.table_roles]] — imports `TABLE_ROLES`, `TableRole`
 - [[Reference/Modules/learnloop/substrate/rebuild_orchestrator|learnloop.substrate.rebuild_orchestrator]] — imports `OrchestratedRebuildResult`, `rebuild_all_derived_state`; calls `rebuild_all_derived_state`
@@ -156,8 +153,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_iii_a_shadow_rebuild_is_zero_with_the_checks_present`
 - [tests/test_curriculum_c1_plan_follows_path.py](../../../../../../tests/test_curriculum_c1_plan_follows_path.py) — direct import
   - `test_a_shadow_rebuild_is_zero_and_never_reads_a_deliverable_path`
-- [tests/test_difficulty_four_way.py](../../../../../../tests/test_difficulty_four_way.py) — direct import
-  - `test_arm_a_equals_a_plain_shadow_rebuild`
 - [tests/test_followup_fg1d_probe_shadow.py](../../../../../../tests/test_followup_fg1d_probe_shadow.py) — direct import
   - `test_a_generated_probes_answer_on_its_presentation_reads_zero_in_the_shadow`
   - `test_an_answer_without_its_presentation_is_incidental_on_both_sides`
@@ -193,6 +188,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_held_unrecorded_grade_is_no_evidence`
 - [tests/test_replay_keeps_diagnosis_ids.py](../../../../../../tests/test_replay_keeps_diagnosis_ids.py) — direct import
   - `test_the_shadow_rebuild_reports_no_difference`
+- [tests/test_retired_config_identities.py](../../../../../../tests/test_retired_config_identities.py) — direct import
+  - `test_a_shadow_candidate_built_without_assignments_keeps_every_retired_value`
+  - `test_a_shadow_candidate_cannot_assign_a_retired_field`
 - [tests/test_reveal_verdicts.py](../../../../../../tests/test_reveal_verdicts.py) — direct import
   - `test_a_verdict_after_the_submit_changes_nothing_about_that_attempt_and_shows_marked`
 - [tests/test_ro1_upgrade_report.py](../../../../../../tests/test_ro1_upgrade_report.py) — direct import
@@ -211,8 +209,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_shadow_rebuild_after_a_lesson_has_zero_projection_deltas`
 - [tests/test_teacher_te2_lessons.py](../../../../../../tests/test_teacher_te2_lessons.py) — direct import
   - `test_rebuild_equivalence_on_a_lesson_with_a_probe`
-- [tests/test_teacher_te5_grade_curves.py](../../../../../../tests/test_teacher_te5_grade_curves.py) — direct import
-  - `test_upgrade_freezes_once_then_refits_and_rebuilds_twice`
 - [tests/test_version_floor.py](../../../../../../tests/test_version_floor.py) — direct import
   - `test_a_shadow_rebuild_cannot_be_forced_below_the_floor`
   - `test_a_shadow_rebuild_cannot_be_forced_to_a_tag_this_code_does_not_know`

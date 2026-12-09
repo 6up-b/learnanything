@@ -177,7 +177,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_review_f1_the_ledger_reads_the_evidence_as_the_attempt_step_does`
   - `test_review_f2_a_scored_cold_probe_regraded_into_a_hold_abstains`
 - [tests/test_lesson_weight_facts.py](../../../../../../tests/test_lesson_weight_facts.py) — direct import
-  - `test_the_window_query_counts_what_the_freeze_will_not_reconstruct`
 - [tests/test_modelling_findings_evidence.py](../../../../../../tests/test_modelling_findings_evidence.py) — direct import
   - `test_17_an_adjudicated_lower_bound_never_exceeds_its_posteriors_certainty`
   - `test_17_the_invariant_moves_no_certification_mass`
@@ -210,9 +209,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_teach_back.py](../../../../../../tests/test_teach_back.py) — direct import
 - [tests/test_teacher_te1_review_fixes.py](../../../../../../tests/test_teacher_te1_review_fixes.py) — direct import
   - `test_f2_a_held_cold_grade_resolves_nothing_until_released`
-- [tests/test_teacher_te5_grade_curves.py](../../../../../../tests/test_teacher_te5_grade_curves.py) — direct import
-  - `test_an_unapplied_adjudication_before_the_upgrade_is_not_given_the_applied_epochs_curve`
-  - `test_pool_only_endpoint_uses_its_snapshot_and_reports_an_unapplied_replacement`
 - [tests/test_unresolved_cause_gate.py](../../../../../../tests/test_unresolved_cause_gate.py) — direct import
 - [tests/test_ux_phase4_feedback.py](../../../../../../tests/test_ux_phase4_feedback.py) — direct import
   - `test_f3_an_unresolved_contest_is_queued_for_review_and_adjudication_clears_it`

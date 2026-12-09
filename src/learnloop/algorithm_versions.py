@@ -1413,39 +1413,6 @@ def pad_text_on(config: object) -> bool:
 PROBE_ROUTER_VERSIONS: frozenset[str] = successors_from(PROBE_ROUTER_ALGORITHM_VERSION)
 
 
-# Versions where the difficulty label is retired from mastery and surprise. Gates read it through
-# :func:`label_retired`.
-LABEL_RETIRED_VERSIONS: frozenset[str] = successors_from(LABEL_RETIRED_ALGORITHM_VERSION)
-
-
-def label_retired(algorithm_version: str | None) -> bool:
-    """Mastery's IRT seam reads no difficulty label and surprise reads adaptive difficulty's forecast (the retirement's tag);
-    below it, the predecessor's seam exactly. Takes the vault's tag (the seam's callers hold only the mastery
-    section of the config)."""
-
-    return algorithm_version in LABEL_RETIRED_VERSIONS
-
-
-AD_LABEL_SIGNAL_RETIRED_VERSIONS: frozenset[str] = successors_from(AD_LABEL_SIGNAL_RETIRED_ALGORITHM_VERSION)
-
-
-def ad_label_signal_retired(algorithm_version: str | None) -> bool:
-    """Adaptive difficulty reads no difficulty label: no ``z_llm`` at serve, in replay or in its priors (the AD
-    retirement's tag); below it the predecessor's signal exactly. Takes the vault's tag."""
-
-    return algorithm_version in AD_LABEL_SIGNAL_RETIRED_VERSIONS
-
-
-EXAM_STRATA_RETIRED_VERSIONS: frozenset[str] = successors_from(EXAM_STRATA_RETIRED_ALGORITHM_VERSION)
-
-
-def exam_strata_retired(algorithm_version: str | None) -> bool:
-    """A new exam reservation reads no difficulty label: no stratum in its ties or its rows (the exam strata
-    retirement's tag); below it the predecessor's stratified reservation exactly. Takes the vault's tag."""
-
-    return algorithm_version in EXAM_STRATA_RETIRED_VERSIONS
-
-
 OWN_DISCLOSURE_VERSIONS: frozenset[str] = successors_from(OWN_DISCLOSURE_ALGORITHM_VERSION)
 
 
@@ -1512,14 +1479,6 @@ OUTCOME_FIXES_VERSIONS = successors_from(OUTCOME_FIXES_ALGORITHM_VERSION)
 def unapplied_answers_resolve_nothing(algorithm_version: str | None) -> bool:
     """An answer whose recorded mastery application says it was not applied is no lesson outcome (mvp-0.76); below it
     every outcome reader is mvp-0.75's. Takes the vault's tag."""
-
-    return algorithm_version in OUTCOME_FIXES_VERSIONS
-
-
-def forecast_clipped_after_shift(algorithm_version: str | None) -> bool:
-    """Without mastery's IRT link, the forecast surprise is scored against is clipped by the configured clip once,
-    after a primed answer's shift, as the IRT link already does (mvp-0.76, FR3-16); below it mvp-0.73's unclipped
-    centre exactly. Takes the vault's tag."""
 
     return algorithm_version in OUTCOME_FIXES_VERSIONS
 

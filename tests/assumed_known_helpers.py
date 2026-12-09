@@ -18,6 +18,11 @@ from tests.helpers import NOW, create_placement_vault
 
 
 LOW_Q = "[placement]\nfast_track_q = 0.51\n"
+#: Two clean answers carried P(known) over 0.51 when the label's hard items moved mastery further than b = 0 does
+#: (no item term since the second floor: 0.49 after two). A sharper observation (0.5 instead of 1.0) restores that, so
+#: the fast-track tests keep their two-answer premise: after one answer P(known) is 0.497 (and min_correct binds),
+#: after two 0.63.
+FAST_TRACK = LOW_Q + "[mastery]\nbase_observation_variance = 0.5\n"
 EVIDENCE_TABLES = (
     "practice_attempts",
     "grading_evidence",
@@ -32,8 +37,9 @@ EVIDENCE_TABLES = (
 )
 
 
-# The placement vault's authored labels order its items' predicted success, which these tests rely on; from the
-# difficulty label's retirement the incumbent reads no label, so they run at the newest tag before it.
+# The tag these tests were written at (the newest before the difficulty label's retirement, when the placement vault's
+# authored labels ordered its items' predicted success). Since the second floor the label is read at no tag: every
+# never-seen item of an LO predicts alike, and a choice among them falls to the item ids.
 LABEL_READ_VERSION = PROBE_ROUTER_ALGORITHM_VERSION
 
 

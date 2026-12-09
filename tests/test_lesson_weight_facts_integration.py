@@ -137,27 +137,6 @@ def test_an_exam_finish_retried_under_its_one_attempt_id_observes_at_the_attempt
     assert _blocks(repository) == once
 
 
-def test_the_four_way_arm_f_at_the_facts_tag_is_production(tmp_path):
-    """(iii): at mvp-0.75 the label is off and surprise reads the receipts already, so arm (f), through production
-    replay, is today's arm; the script runs on scratch copies and leaves the input as it was."""
-
-    from datetime import UTC, datetime
-
-    from tests.difficulty_replay_helpers import HISTORY, build_vault, file_digests, forbid_model_clients, load_script
-
-    paths = build_vault(tmp_path / "vault", version=LATEST_ALGORITHM_VERSION)
-    before = file_digests(paths.root)
-    with pytest.MonkeyPatch.context() as monkeypatch:
-        forbid_model_clients(monkeypatch)
-        report = load_script("difficulty_four_way").run_four_way(paths.root, as_of=datetime(2027, 1, 15, tzinfo=UTC),
-                                                                 top_k=(3, 10))
-    assert report["arms"]["f_label_off_and_receipt"]["replayed_attempts"] == len(HISTORY)
-    values = report["values"]
-    assert values["f_label_off_and_receipt"]["mastery"] == values["a_today"]["mastery"]
-    assert values["f_label_off_and_receipt"]["surprise"] == values["a_today"]["surprise"]
-    assert report["input_databases_unchanged"] is True and file_digests(paths.root) == before
-
-
 def test_the_shadow_reports_forecast_digests_hold_across_two_rebuilds_at_the_facts_tag(tmp_path):
     """(iv): a rebuild at mvp-0.75 rewrites each payload's mastery record but moves no surprise row, grade receipt or
     subject KL: the shadow report's forecast digests agree before and after, twice."""

@@ -103,7 +103,13 @@ def _answer_binds_by_presentation(paths, ctx, session_id, check, step):
 # -- RW3a's "check me" under the mixture ------------------------------------------------------
 
 
-@pytest.mark.parametrize("case", sorted(CASES))
+#: RW3a's cases under the mixture. Not ``new_pick_block``: it needs an open plan without the checked item, and at B no
+#: budget gives one with the items valued without their difficulty labels (since the second version floor); the new
+#: pick block's own decision is pinned at the head by ``test_reader_rw3a_landing.py``.
+MIXTURE_CASES = sorted(set(CASES) - {"new_pick_block"})
+
+
+@pytest.mark.parametrize("case", MIXTURE_CASES)
 def test_check_me_under_the_mixture_is_logged_once_and_binds_to_its_presentation(tmp_path, monkeypatch, case):
     runtime = fake_runtime(decider=FakeDecider(choice=first_option), llm=FakeLLM(),
                            seed=seed_with_first_uniform(at_least=0.2))
@@ -128,17 +134,11 @@ def test_check_me_under_the_mixture_is_logged_once_and_binds_to_its_presentation
         assert after["router_decisions"] == before["router_decisions"] and delivery["router_decision_id"] is None
         return
     assert decision["receipt_key"] == f"plan_block:{step['blockId']}"
-    if case == "new_pick_block":
-        # The learner's own block decision: logged once, no propensity, even under the mixture.
-        assert presentation["origin"] == "learner_pick"
-        assert (decision["learner_pick"], decision["propensity"], decision["propensity_kind"]) == (1, None, "none")
-        assert after["router_decisions"] - before["router_decisions"] == 1
-    else:
-        # A planned item opened from the list is served by its block: the mixture's draw.
-        assert after["router_decisions"] == before["router_decisions"]
-        assert decision["learner_pick"] == 0 and presentation["origin"] != "learner_pick"
-        assert decision["policy"] == "router_mixture_v1" and decision["propensity_kind"] == "exact"
-        assert 0.0 < decision["propensity"] <= 1.0
+    # A planned item opened from the list is served by its block: the mixture's draw.
+    assert after["router_decisions"] == before["router_decisions"]
+    assert decision["learner_pick"] == 0 and presentation["origin"] != "learner_pick"
+    assert decision["policy"] == "router_mixture_v1" and decision["propensity_kind"] == "exact"
+    assert 0.0 < decision["propensity"] <= 1.0
     assert delivery["router_decision_id"] == decision["id"]
     assert result["proposalPick"]["routerDecisionId"] == decision["id"]
     attempt_id, outcomes = _answer_binds_by_presentation(paths, ctx, session_id, check, step)

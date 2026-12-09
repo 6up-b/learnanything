@@ -56,7 +56,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - `export type UnresolvedKind = "reply" | "prediction" | "check" | "probe"` — type, line 27
 - `export type UnresolvedState = "checking" | "pending" | "returned" | "not_sent"` — type, line 30
-- `export type NotSentReason = "lesson_busy" | "lessons_unavailable"` — type, line 33
+- `export type NotSentReason = "lesson_busy" | "lessons_unavailable" | "vault_unsettled"` — type, line 33
 - `export interface UnresolvedStep` — interface, line 35
 - `export function newRequestId(now: number = Date.now()): string` — function, line 61
 - `export function inputFromRow(row: LessonPendingInputDto): LessonTurnInput` — function, line 80

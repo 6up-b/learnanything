@@ -13,7 +13,6 @@ from typing import Any, Iterable, Mapping, Sequence
 from learnloop.db.stores.grade_curves import capture_grade_curve
 from learnloop.clock import Clock, SystemClock, parse_utc, utc_now_iso
 from learnloop.db.records import (
-    ItemParameterState,
     MasteryState,
     PracticeItemState,
     _decode_attempt,
@@ -24,7 +23,6 @@ from learnloop.db.records import (
 from learnloop.db.attempt_order import (
     APPLICATION_ORDER_TABLE,
     BASIS_APPLIED,
-    BASIS_LEGACY_ORDER_UNKNOWN,
     LEGACY_ORDER,
     AttemptOrder,
 )
@@ -202,24 +200,6 @@ def reserve_application_sequence(
     )
 
 
-def rank_legacy_attempts(connection: Any, *, algorithm_version: str, recorded_at: str) -> int:
-    """Give every attempt without a sequence one, in the predecessor's ``(created_at, id)`` order, after every
-    sequence that exists; how many were ranked. Their basis says the order is not known, only kept."""
-
-    attempt_ids = [
-        str(row[0])
-        for row in connection.execute(
-            f"SELECT id FROM practice_attempts AS attempt WHERE NOT EXISTS (SELECT 1 FROM {APPLICATION_ORDER_TABLE} "
-            "AS application_order WHERE application_order.attempt_id = attempt.id) ORDER BY created_at, id"
-        )
-    ]
-    connection.executemany(
-        f"INSERT INTO {APPLICATION_ORDER_TABLE}(attempt_id, basis, algorithm_version, recorded_at) VALUES (?, ?, ?, ?)",
-        [(attempt_id, BASIS_LEGACY_ORDER_UNKNOWN, algorithm_version, recorded_at) for attempt_id in attempt_ids],
-    )
-    return len(attempt_ids)
-
-
 def _insert_attempt_lifecycle_inputs(
     connection: Any, attempt_id: str, inputs: LifecycleInputs, *, recorded_at: str
 ) -> None:
@@ -231,16 +211,6 @@ def _insert_attempt_lifecycle_inputs(
         (attempt_id, inputs.learning_object_id, inputs.required_facets_json(), inputs.basis, inputs.policy_version,
          recorded_at),
     )
-
-
-def record_legacy_lifecycle_inputs(
-    connection: Any, inputs_by_attempt: Mapping[str, LifecycleInputs], *, recorded_at: str
-) -> int:
-    """Record the upgrade's reconstructed inputs for attempts that have no row, in attempt id order; how many."""
-
-    for attempt_id in sorted(inputs_by_attempt):
-        _insert_attempt_lifecycle_inputs(connection, attempt_id, inputs_by_attempt[attempt_id], recorded_at=recorded_at)
-    return len(inputs_by_attempt)
 
 
 class AttemptStoreMixin:
@@ -1371,7 +1341,6 @@ class AttemptStoreMixin:
         quality_state: Mapping[str, Any] | None = None,
         ability_transition: Mapping[str, Any] | None = None,
         attempt_debug_payload: Mapping[str, Any] | None = None,
-        item_parameter_state: ItemParameterState | None = None,
         lifecycle_inputs: LifecycleInputs | None = None,
         mastery_seed_inputs: MasterySeedInputs | None = None,
     ) -> None:
@@ -1408,8 +1377,6 @@ class AttemptStoreMixin:
                 self._upsert_practice_item_quality_state(connection, quality_state)
             if ability_transition is not None:
                 self._upsert_ability_transition_event(connection, ability_transition)
-            if item_parameter_state is not None:
-                self._upsert_item_parameter_state_record(connection, item_parameter_state)
             if attempt_debug_payload is not None:
                 connection.execute(
                     """

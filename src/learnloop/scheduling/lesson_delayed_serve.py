@@ -65,6 +65,9 @@ def publish_due(vault: Any, repository: Any, *, session_id: str | None = None,
         if check.source != LD.GENERATED or not check.item_id:
             continue
         due = at_serve.get((check.lesson_id, check.node_id))
+        if due is None and check.recorded_state()[0] == LD.BEING_WRITTEN:
+            # A closed lesson's written question that no screen could decide: its job screens it again.
+            due = _undecided_closed_due(repository, check)
         if due is not None and check.recorded_state()[0] == LD.BEING_WRITTEN:
             # TE8a: written, due and not screened: its job screens it now.
             if str(due)[:10] <= now[:10]:
@@ -82,6 +85,26 @@ def publish_due(vault: Any, repository: Any, *, session_id: str | None = None,
             # Its id and the failure's kind only: a failure's message may quote the sealed question.
             LOG.warning("lesson delayed check %s not published: %s", check.item_id, type(failure).__name__)
     return published
+
+
+def _undecided_closed_due(repository: Any, check: LD.DelayedCheck) -> str | None:
+    """The date of a closed lesson's generated check whose question was written and that no screen decided (its close
+    or its job could not compare it: a served probe's item unreadable then), else None. Only for a lesson opened at the
+    open-lessons tag; below it such a question is missing at its date, as before."""
+
+    from learnloop.algorithm_versions import open_lessons_on
+    from learnloop.db.stores import lessons as lesson_store
+
+    if LD.ADMITTED not in check.events or {LD.READY, LD.MISSING, LD.EXPOSED, LD.SERVED} & set(check.events):
+        return None
+    with repository.connection() as connection:
+        lesson = lesson_store.lesson(connection, check.lesson_id) or {}
+        if not lesson.get("closed_at") or not open_lessons_on(lesson.get("algorithm_version")):
+            return None
+        receipt = lesson_store.receipt(connection, check.lesson_id) or {}
+    return next((str(entry["due"]) for entry in receipt.get("delayed_checks") or ()
+                 if entry.get("purpose") == "retention" and str(entry.get("node_id")) == check.node_id
+                 and entry.get("due")), None)
 
 
 def _current(repository: Any, check: LD.DelayedCheck) -> LD.DelayedCheck | None:

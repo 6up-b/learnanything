@@ -99,6 +99,7 @@ None found by exact static reference scan.
 - `tests/test_followups_batch5_recap_dependencies.py`
 - `tests/test_followups_batch5_recap_protection.py`
 - `tests/test_lesson_close_keeps_saved_answer.py`
+- `tests/test_lesson_steps_ls5.py`
 - `tests/test_reader_rw5d_p4b_teacher_visuals.py`
 - `tests/test_reveal_adjudication_stored_script.py`
 - `tests/test_te3a_lesson_opportunity.py`
@@ -109,6 +110,7 @@ None found by exact static reference scan.
 - `tests/test_teacher_te2log_episodes.py`
 - `tests/test_teacher_te5_review_recovery.py`
 - `tests/test_teacher_te5_review_spend.py`
+- `tests/test_teacher_te8a_serve_screen.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

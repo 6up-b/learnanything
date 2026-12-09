@@ -11,7 +11,7 @@ from learnloop.db.attempt_order import attempt_order_for
 from learnloop.db.repositories import CANONICAL_STAMPED_TABLES, Repository
 from learnloop.attempts.attempts import AttemptResult, GradeAttribution, recover_grade_channel, replay_existing_attempt
 from learnloop.learner import mastery as learner_mastery
-from learnloop.learner.mastery_seed import note_rebuilt_seed, recorded_seed_for_replay
+from learnloop.learner.mastery_seed import recorded_seed_for_replay
 from learnloop.vault.models import LoadedVault
 
 
@@ -218,7 +218,6 @@ class _ClaimStream:
                     claims_made=self._made_by(lambda position: position[0] <= index),
                 )
                 self._repository.upsert_mastery_state(seed.state)
-                note_rebuilt_seed(self._learning_object_id, seed)
             # Claims placed before the first attempt are in its seed already.
             self._pending = [pair for pair in self._pending if pair[0][0] > index]
             return

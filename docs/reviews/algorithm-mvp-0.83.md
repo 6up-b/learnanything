@@ -1,5 +1,7 @@
 # mvp-0.83: adaptive difficulty reads no difficulty label (arc H, H4)
 
+> **To reproduce:** measurement scripts this record runs (among `scripts/difficulty_four_way.py`, `difficulty_receipt_coverage.py`, `label_retirement_counts.py` and `exam_pool_strata_compare.py`) left the tip with the second version floor; check out the git tag `pre-floor-mvp-0.84` to run them.
+
 Branch `refactor/h4-ad-signal`, from D8's tip `a485b6b4a3` (mvp-0.82, migration head 280). The design is
 [refactor-h3-h6-design.md](refactor-h3-h6-design.md) §4, §7 and §11 (Q9, Q11). The owner said "Go ahead with H4-H6"
 on Dec 3; this branch builds H4 only. Everything here was measured on a synthetic vault; the owner's copies are the

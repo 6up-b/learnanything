@@ -20,6 +20,7 @@ from learnloop.ids import kebab_case, snake_case
 from learnloop.version_floor import refuse_below_floor
 from learnloop.vault.models import (
     ActivityFamily,
+    Concept,
     ConceptGraph,
     ConceptsFile,
     DefaultRubric,
@@ -694,6 +695,33 @@ def _canonicalized_learning_object_facets(loaded: LoadedVault, learning_object: 
         ]})
         for blueprint in learning_object.blueprints
     ]})
+
+
+def subject_directories(root: Path) -> list[Path]:
+    """The subject folders whose items :func:`load_vault` reads, in its order: every folder under ``subjects/`` with a
+    valid ``subject.md``. Two folders declaring one subject id both count (the ``subjects`` map keeps one of them, but
+    the items of both are loaded)."""
+
+    subjects_root = Path(root).resolve() / "subjects"
+    if not subjects_root.exists():
+        return []
+    return [folder for folder in sorted(path for path in subjects_root.iterdir() if path.is_dir())
+            if _load_markdown_model(folder / "subject.md", SubjectMetadata, [])[0] is not None]
+
+
+def load_concepts_file(path: Path) -> dict[str, Concept] | None:
+    """The concepts file as the full loader reads it, or None when it cannot be read."""
+
+    concepts_file = _load_yaml_model(path, ConceptsFile, [])
+    return concepts_file.concepts if concepts_file else None
+
+
+def load_learning_object_file(path: Path, loaded: LoadedVault, *,
+                              issues: list[DoctorIssue] | None = None) -> LearningObject | None:
+    """Parse one Learning Object through the full loader's path (its facets canonicalized against ``loaded``)."""
+
+    learning_object = _load_yaml_model(path, LearningObject, loaded.issues if issues is None else issues)
+    return _canonicalized_learning_object_facets(loaded, learning_object) if learning_object is not None else None
 
 
 def load_practice_item_file(

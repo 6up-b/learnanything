@@ -74,7 +74,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `subject_name(subject: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 243)
 - `capability_name(subject: str, capability: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 247)
 - `class Bank` ([source](../../../../../../src/learnloop/adaptive_difficulty/model.py), line 251) — ``B = groups x len(points)`` filters sharing one event skeleton (see the module docstring).
-  - `__init__(self, points: Sequence[P.HyperPoint], *, groups: int=1, structure: Structure | None=None, reading: bool=False, verdict: bool=False, rating: bool=False, timing: bool=False, outside: bool=False, capacity: int=64, label_signal: bool=True) -> None` (line 254; internal)
+  - `__init__(self, points: Sequence[P.HyperPoint], *, groups: int=1, structure: Structure | None=None, reading: bool=False, verdict: bool=False, rating: bool=False, timing: bool=False, outside: bool=False, capacity: int=64) -> None` (line 254; internal)
   - `_reserve(self, capacity: int) -> None` (line 296; internal)
   - `_views(self) -> None` (line 310; internal)
   - `_append(self, name: str, mean: np.ndarray, var: np.ndarray, *, cov: np.ndarray | None=None, s0_row: np.ndarray | None=None, s0_var: np.ndarray | None=None, topic: bool=False) -> int` (line 315; internal)
@@ -172,7 +172,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### Repository tooling consumers
 
-- [scripts/difficulty_four_way.py](../../../../../../scripts/difficulty_four_way.py); calls `cell_name`
+- [scripts/owner_copy_io.py](../../../../../../scripts/owner_copy_io.py); calls `cell_name`
 
 ## Dependencies
 

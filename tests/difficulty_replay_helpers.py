@@ -1,5 +1,6 @@
-"""The synthetic vault and the script loader shared by the difficulty replay's tests (``scripts/difficulty_four_way.py``,
-``scripts/difficulty_receipt_coverage.py``): the placement vault, a second facet, two LLM-estimated labels and twelve
+"""The synthetic vault and the script loader shared by the label-retirement and owner-copy script tests (first written
+for the difficulty four-way replay, retired with the label at the second floor): the placement vault, a second facet,
+two LLM-estimated labels and twelve
 graded attempts with repeats and one primed retry. With ``served=True`` the attempts are answered from plan
 presentations whose serve AD's own hook recorded (its ``ad_threshold@*`` receipts), except where :data:`UNBOUND`
 says not; the primed retry answers the presentation of the attempt before it (:data:`RETRY`)."""

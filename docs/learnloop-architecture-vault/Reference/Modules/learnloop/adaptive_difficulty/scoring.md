@@ -153,7 +153,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ad2_model.py](../../../../../../tests/test_ad2_model.py) — direct import
   - `test_ad_never_writes_evidence`
   - `test_pre_exposed_presentation_excluded_from_update_and_scoring`
-- [tests/test_ad_label_signal_retired.py](../../../../../../tests/test_ad_label_signal_retired.py) — direct import
 - [tests/test_epp_prediction_snapshots.py](../../../../../../tests/test_epp_prediction_snapshots.py) — direct import
   - `test_the_snapshot_names_the_resolver_that_scores_it`
 - [tests/test_epp_receipt_repairs.py](../../../../../../tests/test_epp_receipt_repairs.py) — direct import

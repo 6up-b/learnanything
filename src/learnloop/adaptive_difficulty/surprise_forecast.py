@@ -21,9 +21,7 @@ from typing import Any
 
 from learnloop.adaptive_difficulty.grade_forecast import receipt_id, safe_grade_receipt
 from learnloop.adaptive_difficulty.grade_forecast import receipt_key as grade_receipt_key
-from learnloop.algorithm_versions import (
-    SELECTED_FORECAST_VERSIONS, inline_guard_reads_first_grade, label_retired,
-)
+from learnloop.algorithm_versions import SELECTED_FORECAST_VERSIONS, inline_guard_reads_first_grade
 from learnloop.clock import utc_now_iso
 from learnloop.db.stores import forecast_receipts as receipts
 from learnloop.db.stores.answered_revision import first_grade_contract
@@ -64,7 +62,7 @@ def with_grade_forecast(vault: Any, repository: Any, attempt: Any, *, clock: Any
     compute none: they read the one recorded then. The forecast records the events it read
     (``events_fingerprint``): another writer committing between this read and the grade's write does not change it."""
 
-    if attempt.replace_existing or not label_retired(vault.config.algorithms.algorithm_version):
+    if attempt.replace_existing:
         return attempt
     at = utc_now_iso(clock)
     kwargs = {}
@@ -229,8 +227,6 @@ def read_surprise_forecast(vault: Any, repository: Any, draft: Any, *, attempt_i
     both sides (H3-R28). An inline answer whose contract froze no revision reads mastery: its grade receipt may describe
     a later edit. From the outcome fixes' tag that contract is the original grade's, never a regrade epoch's (FR3-11)."""
 
-    if not label_retired(vault.config.algorithms.algorithm_version):
-        return None
     practice_item_id, plan_presentation_id = draft.practice_item_id, draft.plan_presentation_id
     with repository.connection() as connection:
         selected = vault.config.algorithms.algorithm_version in SELECTED_FORECAST_VERSIONS

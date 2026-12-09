@@ -25,7 +25,7 @@ from learnloop.teacher import service as S
 from tests.teacher_fakes import check_turn, close_turn, landed_turn
 from learnloop.db.stores import lessons as store
 from tests.teacher_te8a_helpers import (
-    BEFORE, boundary, jobs_on_its_date, next_day, on_its_date, open_lesson, partials, serve_on_its_date,
+    BEFORE, boundary, final_receipt, jobs_on_its_date, next_day, on_its_date, open_lesson, partials, serve_on_its_date,
 )
 
 
@@ -384,20 +384,147 @@ def test_a_probe_whose_premise_gives_the_answer_exposes_the_check_answered_or_re
         assert LD.EXPOSED in check.events and LD.SERVED not in check.events, answered
 
 
-def test_a_served_probe_whose_item_cannot_be_read_back_fails_the_screen_closed(tmp_path, monkeypatch):
-    from learnloop.teacher import delayed_generated as DG
+def _probe_file(lesson):
+    from learnloop.teacher import probes as PR
+
+    with lesson.repository.connection() as connection:
+        [probe] = PR.probes(store.turns(connection, lesson.lesson_id))
+    [path] = list(lesson.paths.root.rglob(f"practice-items/{probe.item_id}.yaml"))
+    return path
+
+
+def _verdicts(lesson) -> list[str]:
+    return [verdict for _turn, verdict in _screens(lesson)]
+
+
+@pytest.mark.parametrize("recorded", [False, True])
+def test_a_served_probe_whose_item_cannot_be_read_back_leaves_the_check_unserved_and_screened_again(
+        tmp_path, monkeypatch, recorded):
+    """A served probe's item gone fails the screen closed, whether or not its ``probe_served`` row records the question
+    it displayed (the screen also compares the candidate with the probe's solution and lineage, which only the item
+    holds); nothing terminal is recorded, so once the item is back the check is screened again on the real comparison
+    and passes."""
+
     from learnloop.teacher import probes as PR
 
     lesson = _written(tmp_path, monkeypatch)
     _probe_served(lesson, "For the map [[3,0],[0,7]], name a vector it only stretches, and by how much.")
-    with lesson.repository.connection() as connection:
-        [probe] = PR.probes(store.turns(connection, lesson.lesson_id))
-    [path] = list(lesson.paths.root.rglob(f"practice-items/{probe.item_id}.yaml"))
+    if not recorded:
+        with lesson.repository.connection() as connection:
+            connection.execute("UPDATE lesson_turn_payloads SET payload_json = json_remove(payload_json, '$.question') "
+                               "WHERE turn_id IN (SELECT id FROM lesson_turns WHERE lesson_id = ? AND action = ?)",
+                               (lesson.lesson_id, PR.SERVED))
+            connection.commit()
+    path = _probe_file(lesson)
+    saved = path.read_text(encoding="utf-8")
     path.unlink()
     serve_on_its_date(lesson)
     jobs_on_its_date(lesson, hours=1)
     check = lesson.check("n1")
-    assert LD.EXPOSED in check.events and check.events[LD.EXPOSED]["reason"] == DG.UNRECOVERABLE_GATE
+    # No verdict at all: nothing could be compared, so nothing is recorded that would decide or block a later screen.
+    assert _verdicts(lesson) == []
+    assert not {LD.EXPOSED, LD.MISSING, LD.READY, LD.SERVED} & set(check.events)
+    path.write_text(saved, encoding="utf-8")
+    serve_on_its_date(lesson, hours=2)
+    jobs_on_its_date(lesson, hours=3)
+    check = lesson.check("n1")
+    assert _verdicts(lesson)[-1] == "passed" and LD.READY in check.events and LD.EXPOSED not in check.events
+
+
+def test_a_check_the_probes_solution_gives_away_is_still_refused_once_the_probes_item_is_back(tmp_path, monkeypatch):
+    """The item comes back carrying a solution that gives the check's answer away (admission never serves such a probe,
+    so the file is restored that way here): the retried screen compares for real and refuses the check."""
+
+    from learnloop.vault.yaml_io import read_yaml, write_yaml_atomic
+    from tests.teacher_te6_helpers import KEY
+
+    lesson = _written(tmp_path, monkeypatch)
+    _probe_served(lesson, "Name the bird the riddle hides.")
+    path = _probe_file(lesson)
+    data = read_yaml(path)
+    path.unlink()
+    serve_on_its_date(lesson)
+    jobs_on_its_date(lesson, hours=1)
+    assert not {LD.EXPOSED, LD.MISSING} & set(lesson.check("n1").events)
+    data["expected_answer"] = KEY
+    write_yaml_atomic(path, data)
+    serve_on_its_date(lesson, hours=2)
+    jobs_on_its_date(lesson, hours=3)
+    assert lesson.check("n1").events[LD.EXPOSED]["reason"] == "same_as_lesson_check"
+
+
+@pytest.mark.parametrize("late", [False, True])
+def test_a_closed_lessons_check_its_close_could_not_compare_is_screened_again_at_serve(tmp_path, monkeypatch, late):
+    """At the close too: a served probe's item gone leaves the generated check written and undecided (never missing),
+    and once the item is back the serving build has its job screen it again, on its date or after it (a written
+    question is never late); it passes."""
+
+    from tests.teacher_te8a_helpers import open_lesson
+
+    lesson = open_lesson(tmp_path, monkeypatch, arm="generated")
+    lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
+    lesson.run_jobs()  # the question written while the lesson is open; the close screens it
+    _probe_served(lesson, "For the map [[3,0],[0,7]], name a vector it only stretches, and by how much.")
+    path = _probe_file(lesson)
+    saved = path.read_text(encoding="utf-8")
+    path.unlink()
+    lesson.act("close")
+    check = lesson.check("n1")
+    assert LD.ADMITTED in check.events and not {LD.MISSING, LD.EXPOSED, LD.READY} & set(check.events)
+    path.write_text(saved, encoding="utf-8")
+    from datetime import datetime, timedelta
+    from types import SimpleNamespace
+
+    from learnloop.clock import FrozenClock
+    from learnloop.followup_run.jobs import process_next_job
+    from tests.teacher_te8a_helpers import serve_today
+
+    due = next(entry["due"] for entry in final_receipt(lesson)["delayed_checks"] if entry.get("node_id") == "n1")
+    noon = datetime.fromisoformat(f"{due}T12:00:00+00:00") + timedelta(days=3 if late else 0)
+    serve_today(lesson, FrozenClock(noon))
+    while process_next_job(lesson.vault(), lesson.repository, owner="test",
+                           clients=SimpleNamespace(author=lesson.delayed_author),
+                           clock=FrozenClock(noon + timedelta(hours=1))):
+        pass
+    check = lesson.check("n1")
+    assert LD.READY in check.events and not {LD.MISSING, LD.EXPOSED} & set(check.events)
+
+
+@pytest.mark.parametrize("kin", ["same_solution", "shared_lineage"])
+def test_a_served_probes_recorded_question_never_stands_in_for_its_solution_and_lineage(tmp_path, monkeypatch, kin):
+    """A candidate the probe's solution gives away, or that shares the probe's lineage, is refused while the probe's
+    item is there; with the item gone the screen fails closed rather than passing it on the recorded question alone."""
+
+    from dataclasses import replace
+
+    from learnloop.teacher import delayed_generated as DG
+    from learnloop.teacher import displays as DS
+
+    lesson = _written(tmp_path, monkeypatch)
+    _probe_served(lesson, "For the map [[3,0],[0,7]], name a vector it only stretches, and by how much.")
+    with lesson.repository.connection() as connection:
+        row = store.lesson(connection, lesson.lesson_id)
+        turns = store.turns(connection, lesson.lesson_id)
+    [probe_item] = DS.served_probe_items(turns)
+    vault = lesson.vault()
+    probe = vault.practice_items[probe_item].model_copy(update={"family_id": "fam_shared"})
+    vault.practice_items[probe_item] = probe
+    candidate = probe.model_copy(update={
+        "id": "pi_candidate", "prompt": "Name the bird the riddle hides, and the number it carries.",
+        **({"family_id": None} if kin == "same_solution"
+           else {"family_id": "fam_shared", "expected_answer": "an unrelated wren, eleven"})})
+
+    def gate(holding):
+        inputs = DS.screen_inputs(holding, row, turns, DS.book(turns).passages, list(DS.minted(turns).values()), None,
+                                  [])
+        exposure = DG.exposure_of(holding, inputs["texts"], inputs["minted"], inputs["shown"],
+                                  unrecoverable=inputs.get("unrecoverable") or ())
+        return DG.screen(candidate, exposure)[0]
+
+    assert gate(vault) == ("same_as_lesson_check" if kin == "same_solution" else "restates_lesson")
+    gone = replace(vault, practice_items={key: value for key, value in vault.practice_items.items()
+                                          if key != probe_item})
+    assert gate(gone) == DG.UNRECOVERABLE_GATE
 
 
 # -- a served probe's question is a display like any other ------------------------------------------------------------

@@ -571,7 +571,6 @@ No private top-level function or class definition is declared in this file.
 
 - [scripts/ad_surprise_kl.py](../../../../../scripts/ad_surprise_kl.py); calls `parse_utc`
 - [scripts/check_credit_report.py](../../../../../scripts/check_credit_report.py); calls `parse_utc`
-- [scripts/difficulty_four_way.py](../../../../../scripts/difficulty_four_way.py); calls `FrozenClock`, `parse_utc`
 - [scripts/rebuild_against_base.py](../../../../../scripts/rebuild_against_base.py); calls `FrozenClock`
 - [scripts/voi_cap_report.py](../../../../../scripts/voi_cap_report.py); calls `SystemClock`
 
@@ -1181,12 +1180,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_item_in_at_most_one_unreleased_pool`
   - `test_only_never_attempted_items_are_reservable`
   - `test_release_frees_items`
-  - `test_reservation_covers_scope_facets_and_strata`
+  - `test_reservation_covers_scope_facets_and_records_no_stratum`
   - `test_reservation_is_idempotent_per_goal`
   - `test_scheduler_skips_reserved_items`
   - `test_uncovered_facets_reported_when_no_item_tests_a_facet`
 - [tests/test_exam_pool_strata_retired.py](../../../../../tests/test_exam_pool_strata_retired.py) — direct import
-  - `test_a_reservation_recorded_before_the_upgrade_keeps_its_strata`
+  - `test_a_reservation_recorded_with_strata_keeps_them_and_a_fresh_one_records_none`
 - [tests/test_exam_protection.py](../../../../../tests/test_exam_protection.py) — direct import
   - `test_a_reader_check_over_held_out_material_is_refused_before_any_model_call`
   - `test_a_reader_import_of_held_out_material_is_refused_before_any_model_call`
@@ -1541,11 +1540,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_coverage_reads_the_row_synthesis_reads`
 - [tests/test_irt_difficulty.py](../../../../../tests/test_irt_difficulty.py) — direct import
   - `test_difficulty_source_round_trips_through_the_writer`
-- [tests/test_irt_end_to_end.py](../../../../../tests/test_irt_end_to_end.py) — direct import
-  - `test_decisive_hard_correct_concentrates_posterior_more_than_trivial`
-  - `test_hard_correct_completes_probe_on_hypothesis_convergence`
 - [tests/test_item_authoring.py](../../../../../tests/test_item_authoring.py) — direct import
-- [tests/test_item_parameters.py](../../../../../tests/test_item_parameters.py) — direct import
 - [tests/test_joint_grading_builder.py](../../../../../tests/test_joint_grading_builder.py) — direct import
 - [tests/test_k1_remediation_cold_reservation.py](../../../../../tests/test_k1_remediation_cold_reservation.py) — direct import
   - `test_a_cold_item_chosen_for_a_treatment_is_reserved_before_its_task_exists`
@@ -1796,7 +1791,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_probe_episodes.py](../../../../../tests/test_probe_episodes.py) — direct import
   - `test_stop_and_teach_ends_measurement_and_segments_evidence`
 - [tests/test_probe_held_release.py](../../../../../tests/test_probe_held_release.py) — direct import
-  - `test_the_upgrade_reads_the_revisions_already_on_record`
 - [tests/test_probe_hierarchy.py](../../../../../tests/test_probe_hierarchy.py) — direct import
 - [tests/test_probe_instance_generation.py](../../../../../tests/test_probe_instance_generation.py) — direct import
   - `test_approving_an_answered_probe_keeps_its_scheduling_state`
@@ -2426,8 +2420,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_teacher_te2log_report.py](../../../../../tests/test_teacher_te2log_report.py) — direct import
   - `test_the_pool_weights_trajectory_per_forecaster`
 - [tests/test_teacher_te5_grade_curves.py](../../../../../tests/test_teacher_te5_grade_curves.py) — direct import
-  - `test_pool_only_endpoint_uses_its_snapshot_and_reports_an_unapplied_replacement`
-  - `test_upgrade_freezes_once_then_refits_and_rebuilds_twice`
+  - `test_the_lesson_fit_reads_the_curves_the_upgrade_froze`
 - [tests/test_teacher_te5_review_recovery.py](../../../../../tests/test_teacher_te5_review_recovery.py) — direct import
   - `test_a_graded_answer_survives_a_crash_and_is_graded_once`
   - `test_an_answer_edited_after_a_stranded_one_is_graded_as_its_own_revision`
@@ -2463,6 +2456,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_below_the_tag_an_open_lesson_writes_nothing_and_is_only_left_out`
   - `test_the_lesson_weight_fit_resolves_each_forecast_once_after_resuming_and_finishing`
 - [tests/test_teacher_te8a_serve_screen.py](../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
+  - `test_a_closed_lessons_check_its_close_could_not_compare_is_screened_again_at_serve`
   - `test_a_question_whose_premise_gives_a_published_checks_answer_left_unanswered_makes_it_not_cold`
   - `test_below_the_tag_a_written_question_whose_job_runs_after_its_date_is_missing`
   - `test_feedback_after_a_generated_check_is_published_makes_its_answer_not_cold`

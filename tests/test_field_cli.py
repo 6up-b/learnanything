@@ -74,7 +74,7 @@ def test_eval_families_runs_the_shared_harness_read_only(tmp_path, monkeypatch):
     def forbidden(*args, **kwargs):
         raise AssertionError("offline replay must not read live memory or scheduling caches")
 
-    for name in ("practice_item_state", "activity_card_state", "item_parameter_state"):
+    for name in ("practice_item_state", "activity_card_state"):
         monkeypatch.setattr(Repository, name, forbidden)
     before = hashlib.sha256(paths.sqlite_path.read_bytes()).hexdigest()
     output = tmp_path / "reports"

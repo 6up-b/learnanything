@@ -18,13 +18,9 @@ source_paths:
   - "migrations/016_fitted_parameters.sql"
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
-  - "src/learnloop/attempts/attempts.py"
   - "src/learnloop/db/repositories.py"
-  - "src/learnloop/db/stores/attempts.py"
-  - "src/learnloop/db/stores/practice_state.py"
-  - "src/learnloop/delayed_checks.py"
-  - "src/learnloop/placement/predictor.py"
   - "src/learnloop/substrate/rebuild_orchestrator.py"
+  - "src/learnloop/substrate/replay.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/derived"
@@ -79,30 +75,18 @@ Indexes and uniqueness:
 
 ### Repository access surface
 
-- `Repository._upsert_item_parameter_state_record()`
-- `Repository.item_parameter_state()`
-- `Repository.item_parameter_states()`
-- `Repository.record_attempt_outcome()`
-- `Repository.replace_attempt_derived_outcome()`
 - `Repository.reset_learning_object_derived_state()`
 
 ### Direct SQL readers
 
 - `src/learnloop/db/repositories.py`
-- `src/learnloop/db/stores/practice_state.py`
 
 ### Direct SQL writers
 
 - `src/learnloop/db/repositories.py`
-- `src/learnloop/db/stores/practice_state.py`
 
 ### Upstream callers of the repository access surface
 
-- `src/learnloop/attempts/attempts.py`
-- `src/learnloop/db/repositories.py`
-- `src/learnloop/db/stores/attempts.py`
-- `src/learnloop/delayed_checks.py`
-- `src/learnloop/placement/predictor.py`
 - `src/learnloop/substrate/replay.py`
 
 > [!note] Static-reference boundary
@@ -110,9 +94,6 @@ Indexes and uniqueness:
 
 ## Tests that define behavior
 
-- `tests/test_difficulty_kinds_apart.py`
-- `tests/test_field_cli.py`
-- `tests/test_item_parameters.py`
 - `tests/test_rebuild_orchestrator.py`
 - `tests/test_teacher_te1_review_fixes.py`
 - `tests/test_teacher_te5_grade_curves.py`

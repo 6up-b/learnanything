@@ -399,6 +399,14 @@ def test_f5_a_forecast_agreeing_with_the_cold_prediction_leaves_the_mass_near_th
 # --- F6: the likelihood recomputes the LO's recorded trajectory ----------------------------------------
 
 
+def _measured_difficulty_rows(repository, item_id: str) -> int:
+    """Rows of the retired empirical-Bayes difficulty for an item (the table stays until arc J drops it)."""
+
+    with repository.connection() as connection:
+        return connection.execute("SELECT COUNT(*) FROM item_parameter_state WHERE practice_item_id = ?",
+                                  (item_id,)).fetchone()[0]
+
+
 @pytest.mark.parametrize("measured", [False, True])
 def test_f6_the_trajectory_at_the_recorded_mass_reproduces_the_outcomes_recorded_prior(tmp_path, measured):
     from learnloop.learner.mastery import item_irt_params
@@ -413,10 +421,9 @@ def test_f6_the_trajectory_at_the_recorded_mass_reproduces_the_outcomes_recorded
     _cold(paths, repository, "pi_eig_1", T0 + timedelta(days=2), points=4, hints=1)
     vault = load_vault(paths.root)
     item = vault.practice_items["pi_eig_1"]
-    _, before_priming = item_irt_params(item, vault.learning_objects[item.learning_object_id], vault.config.mastery,
-                                        algorithm_version=vault.config.algorithms.algorithm_version)
-    # From the label's retirement mastery's pair has no item term and measured difficulty does not run.
-    assert repository.item_parameter_state(item.id) is None
+    _, before_priming = item_irt_params(vault.config.mastery)
+    # Mastery's pair has no item term, and measured difficulty (a retired key a vault may still set) writes nothing.
+    assert _measured_difficulty_rows(repository, item.id) == 0
     primed = _cold(paths, repository, item.id, T0 + timedelta(days=3), points=0, primed=True)
     outcome = _cold(paths, repository, "pi_eig_2", T0 + timedelta(days=4), points=4)
     live = LW._state_rows(LW.replay_state(vault, repository))

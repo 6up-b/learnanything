@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/field/outcomes.py](../../../../../../src/learnloop/field/outcomes.py) |
-| Source lines | 909 |
+| Source lines | 906 |
 | Owning package | [[Reference/Modules/learnloop/field/_package|learnloop.field]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -60,14 +60,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `unverified_criterion_ids(evidence) -> set[str]` ([source](../../../../../../src/learnloop/field/outcomes.py), line 265) — PF-c: the criteria of the current grade the valid-alternative gate recorded unverified.
 - `wholly_unassessed(evidence) -> bool` ([source](../../../../../../src/learnloop/field/outcomes.py), line 270) — PF-c: every criterion of the current grade is unverified, so the attempt measures nothing (owner decision 2026-10-12), whatever its scheduling grade.
 - `measurement_masses(connection, vault: LoadedVault, ledger) -> dict[str, float]` ([source](../../../../../../src/learnloop/field/outcomes.py), line 277) — Per attempt, its effective mass before the item-dependent (familiarity) and assistance discounts: the attempt type's mass (an independent attempt's for a hinted one, as ``mass_without_assistance``), quarantine, an unassessable type and the grade's reliability.
-- `load_attempt_rows(connection, vault: LoadedVault, *, legacy_fallback=None, as_of=None, retrieval=False, attempt_rows=None) -> tuple[AttemptRow, ...]` ([source](../../../../../../src/learnloop/field/outcomes.py), line 701) — Immutable attempt rows, including zero-mass exclusions for accounting.
-- `load_replay_rows(connection, vault: LoadedVault, *, legacy_fallback=None)` ([source](../../../../../../src/learnloop/field/outcomes.py), line 717) — Attempt and facet rows for one prequential replay, read in one pass.
-- `load_rows(connection, vault: LoadedVault, *, as_of=None)` ([source](../../../../../../src/learnloop/field/outcomes.py), line 722) — Attempt and facet rows in one pass, as the rebuilt cache derives them (no memory-arm fields).
-- `fsrs_predicted_retrievability(connection, vault: LoadedVault, repository: Repository, *, held_attempt_ids=frozenset()) -> dict[str, float]` ([source](../../../../../../src/learnloop/field/outcomes.py), line 727) — FSRS-predicted retrievability at each graded attempt, from the ledger.
-- `load_effective_replay_rows(connection, vault: LoadedVault, *, legacy_fallback=None, include_workbench=True)` ([source](../../../../../../src/learnloop/field/outcomes.py), line 770) — ``(attempts, facets, signals)`` with the complete coldness derivation.
-- `load_facet_rows(connection, vault: LoadedVault, *, legacy_fallback=None, as_of=None) -> tuple[FacetRow, ...]` ([source](../../../../../../src/learnloop/field/outcomes.py), line 785)
-- `rebuild_outcome_view(connection, vault: LoadedVault, *, legacy_fallback=None) -> int` ([source](../../../../../../src/learnloop/field/outcomes.py), line 789) — Replace only the outcome cache; transaction ownership stays with caller.
-- `data_check(connection, vault: LoadedVault, *, legacy_fallback=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/field/outcomes.py), line 802) — Aggregate-only diagnostic; no learner answers, prompts or debug text.
+- `load_attempt_rows(connection, vault: LoadedVault, *, legacy_fallback=None, as_of=None, retrieval=False, attempt_rows=None) -> tuple[AttemptRow, ...]` ([source](../../../../../../src/learnloop/field/outcomes.py), line 698) — Immutable attempt rows, including zero-mass exclusions for accounting.
+- `load_replay_rows(connection, vault: LoadedVault, *, legacy_fallback=None)` ([source](../../../../../../src/learnloop/field/outcomes.py), line 714) — Attempt and facet rows for one prequential replay, read in one pass.
+- `load_rows(connection, vault: LoadedVault, *, as_of=None)` ([source](../../../../../../src/learnloop/field/outcomes.py), line 719) — Attempt and facet rows in one pass, as the rebuilt cache derives them (no memory-arm fields).
+- `fsrs_predicted_retrievability(connection, vault: LoadedVault, repository: Repository, *, held_attempt_ids=frozenset()) -> dict[str, float]` ([source](../../../../../../src/learnloop/field/outcomes.py), line 724) — FSRS-predicted retrievability at each graded attempt, from the ledger.
+- `load_effective_replay_rows(connection, vault: LoadedVault, *, legacy_fallback=None, include_workbench=True)` ([source](../../../../../../src/learnloop/field/outcomes.py), line 767) — ``(attempts, facets, signals)`` with the complete coldness derivation.
+- `load_facet_rows(connection, vault: LoadedVault, *, legacy_fallback=None, as_of=None) -> tuple[FacetRow, ...]` ([source](../../../../../../src/learnloop/field/outcomes.py), line 782)
+- `rebuild_outcome_view(connection, vault: LoadedVault, *, legacy_fallback=None) -> int` ([source](../../../../../../src/learnloop/field/outcomes.py), line 786) — Replace only the outcome cache; transaction ownership stays with caller.
+- `data_check(connection, vault: LoadedVault, *, legacy_fallback=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/field/outcomes.py), line 799) — Aggregate-only diagnostic; no learner answers, prompts or debug text.
 
 ### Module constants
 
@@ -125,7 +125,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/field/signals|learnloop.field.signals]] — imports `enrich_attempts`, `load_interaction_signals`; calls `enrich_attempts`, `load_interaction_signals`
 - [[Reference/Modules/learnloop/field/types|learnloop.field.types]] — imports `AnswerSignals`, `AttemptRow`, `FacetRow`, `ItemFeatures`; calls `AnswerSignals`, `AttemptRow`, `FacetRow`, `ItemFeatures`
 - [[Reference/Modules/learnloop/learner/assessment_contracts|learnloop.learner.assessment_contracts]] — imports `compile_assessment_contract`, `rubric_from_contract`; calls `compile_assessment_contract`, `rubric_from_contract`
-- [[Reference/Modules/learnloop/learner/mastery|learnloop.learner.mastery]] — imports `resolve_item_irt_params`; calls `resolve_item_irt_params`
+- [[Reference/Modules/learnloop/learner/mastery|learnloop.learner.mastery]] — imports `item_irt_params`; calls `item_irt_params`
 - [[Reference/Modules/learnloop/learner/recall_coverage|learnloop.learner.recall_coverage]] — imports `derive_facet_outcomes`, `familiarity_discount_from_attempts`, `resolve_coverage`, `resolve_reliability`, `scale_coverage_for_graded_criteria`, `target_criterion_facet_weights`; calls `derive_facet_outcomes`, `familiarity_discount_from_attempts`, `resolve_coverage`, `resolve_reliability`, `scale_coverage_for_graded_criteria`, `target_criterion_facet_weights`
 - [[Reference/Modules/learnloop/params/fitted_params|learnloop.params.fitted_params]] — imports `resolve_fsrs_weights`; calls `resolve_fsrs_weights`
 - [[Reference/Modules/learnloop/scheduling/review_log|learnloop.scheduling.review_log]] — imports `predicted_retrievability_by_attempt`, `review_log_from_attempts`; calls `predicted_retrievability_by_attempt`, `review_log_from_attempts`

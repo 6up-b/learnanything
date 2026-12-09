@@ -38,7 +38,6 @@ RESOLUTION_VERSION = "ad_feature_resolution_v1"
 #: z_v1's recalibration: field's logit-intercept MAP fit with an N(0, 1)
 #: prior (``field.probability_arms.fit_intercept``), on past items only.
 Z_V1_RECALIBRATION = "z_v1_logit_intercept_map_n01_v1"
-LLM_ESTIMATE = "llm_estimate"
 SOLVER_PANEL = "solver_panel"
 _SUCCESS = 0.8
 _CLIP = (0.001, 0.999)
@@ -122,15 +121,10 @@ def pre_exposed(repository: Any, item: Any, served_at: str, *, view: Any, connec
 # -- signals --------------------------------------------------------------------------------
 
 
-def _z_llm(item: Any, *, label_signal: bool) -> dict[str, Any]:
-    if not label_signal:
-        # The row still names the signal, so a reader of the frozen inputs sees why it has no value.
-        return {"value": None, "available": False, "why": "retired"}
-    if getattr(item, "difficulty_source", None) == LLM_ESTIMATE and getattr(item, "difficulty", None) is not None:
-        # The existing map (learner.mastery.item_irt_params): b = 2.5 (2d - 1).
-        return {"value": round(2.5 * (2.0 * float(item.difficulty) - 1.0), 8), "available": True,
-                "receipt_id": None, "received_at": None, "source": "item.difficulty"}
-    return {"value": None, "available": False, "why": "not_llm_estimate"}
+def _z_llm(item: Any) -> dict[str, Any]:
+    # The difficulty label is no signal (the AD label retirement, mvp-0.83; the version floor passed it). The row
+    # still names the signal, so a reader of the frozen inputs sees why it has no value.
+    return {"value": None, "available": False, "why": "retired"}
 
 
 def _smoothed(rate: Any) -> float | None:
@@ -264,12 +258,10 @@ def _z_origin(item: Any) -> dict[str, Any]:
 
 
 def signal_vector(connection: Any, item: Any, content_hash: str, served_at: str, *,
-                  view: Any, label_signal: bool) -> tuple[dict[str, Any], str]:
-    """``label_signal``: the vault reads the label as ``z_llm`` (``successor.label_signal_read``)."""
-
+                  view: Any) -> tuple[dict[str, Any], str]:
     recalibration = z_v1_recalibration(connection, served_at, view=view, exclude_hash=content_hash)
     signals = {
-        "z_llm": _z_llm(item, label_signal=label_signal),
+        "z_llm": _z_llm(item),
         "z_panel": _z_panel(connection, item, served_at),
         "z_v1": {**_z_v1(connection, content_hash, served_at, recalibration, view=view),
                  "recalibration": recalibration},
@@ -303,12 +295,11 @@ def feature_inputs(connection: Any, item: Any, content_hash: str, served_at: str
 
 
 def build_row(repository: Any, connection: Any, item: Any, *, presentation_kind: str, presentation_id: str,
-              served_at: str, created_at: str, view: Any, label_signal: bool) -> dict[str, Any]:
+              served_at: str, created_at: str, view: Any) -> dict[str, Any]:
     content_hash, item_json = item_revision(item)
     store.insert_item_snapshot(connection, content_hash_value=content_hash, practice_item_id=str(item.id),
                                item_json=item_json, created_at=created_at)
-    signals, recalibration = signal_vector(connection, item, content_hash, served_at, view=view,
-                                           label_signal=label_signal)
+    signals, recalibration = signal_vector(connection, item, content_hash, served_at, view=view)
     row: dict[str, Any] = {
         "receipt_key": f"{presentation_kind}:{presentation_id}",
         "presentation_kind": presentation_kind,

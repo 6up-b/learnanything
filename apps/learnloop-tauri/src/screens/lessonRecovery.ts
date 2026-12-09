@@ -30,7 +30,7 @@ export type UnresolvedKind = "reply" | "prediction" | "check" | "probe";
 export type UnresolvedState = "checking" | "pending" | "returned" | "not_sent";
 
 /** Why words are known not sent (the sidecar's refusal codes; nothing reached the outbox). */
-export type NotSentReason = "lesson_busy" | "lessons_unavailable";
+export type NotSentReason = "lesson_busy" | "lessons_unavailable" | "vault_unsettled";
 
 export interface UnresolvedStep {
   /** The vault the words belong to (the open vault when they were sent). */

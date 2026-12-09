@@ -200,7 +200,7 @@ def test_with_learned_coupling_off_ad_computes_the_base_codes_bytes(monkeypatch)
     in every way the landing changed) gives every view's state hash, the serialized state rows and trace, and the
     float64 bytes of the projections and predictions of probes on missing multi-facet and partially existing
     coordinates, exactly as the code before the landing computed them (``tests/goldens/ad_coupling_off.json``, written
-    by ``origin/main`` ``65837ad0f5``; ``tests/ad_coupling_off_golden_helpers.py``). A one-ULP change to a predicted
+    by ``origin/main`` ``65837ad0f5``, rewritten label-free at the second floor; ``tests/ad_coupling_off_golden_helpers.py``). A one-ULP change to a predicted
     variance fails it (checked when it was written). None of the changed paths is reached."""
 
     from tests.ad_coupling_off_golden_helpers import GOLDEN, compute

@@ -5,7 +5,6 @@ from datetime import UTC, datetime
 from math import exp, log, pi, sqrt
 from typing import Any
 
-from learnloop.algorithm_versions import forecast_clipped_after_shift
 from learnloop.clock import parse_utc
 from learnloop.config import LearnLoopConfig
 from learnloop.db.repositories import MasteryState
@@ -75,8 +74,6 @@ def compute_surprise(
     item_b: float = 0.0,
     forecast: Any = None,
     priming_offset: float = 0.0,
-    record_source: bool = False,
-    direct: bool = False,
 ) -> SurpriseResult:
     """``forecast`` (a :class:`~learnloop.attempts.surprise_forecast.SurpriseForecast`, from the label's
     retirement): adaptive difficulty's ``p̄`` made before the answer, which the predictive part is scored against
@@ -84,9 +81,10 @@ def compute_surprise(
     at the prior mean equals ``p̄``; a primed answer takes the same ``priming_offset`` mastery's ``b`` took).
     Mastery's own ``(a, b)``, its prediction (``expected_correctness``) and the Bayesian surprise (the mastery
     update's KL) are unchanged, and the interval factor always reads mastery's residual, so FSRS never reads AD.
-    ``record_source``: the row records which prediction it was scored against (from the retirement's tag).
-    ``direct`` (from the corrections' tag, mvp-0.73): the forecast's probability is scored directly
-    (:func:`_open_logit`, the configured clip once), also without the IRT link, and every row names its source."""
+    The forecast's probability is scored directly (:func:`_open_logit`, the configured clip once, after a primed
+    answer's shift), also without the IRT link, and every row names the prediction it was scored against. (Below the
+    label's retirement and its corrections, mvp-0.71 to mvp-0.76, other rules applied; the version floor passed
+    them.)"""
 
     prior_variance = max(prior.logit_variance, 1e-9)
     posterior_variance = max(posterior.logit_variance, 1e-9)
@@ -99,7 +97,7 @@ def compute_surprise(
         predictive_variance = max(obs.innovation_variance, 1e-9)
         residual = (y - obs.p) / sqrt(predictive_variance)
         mastery_residual = residual
-        if forecast is not None and direct:
+        if forecast is not None:
             # The forecast's own probability, shifted on its logit by a primed answer's offset and clipped once by
             # the configured clip; no inverse through ``b`` (none exists at a = 0) and no second clamp.
             p_effective = sigmoid(_open_logit(float(forecast.p), config.mastery.irt.p_clip) + item_a * priming_offset)
@@ -110,17 +108,7 @@ def compute_surprise(
                       "forecaster": forecast.forecaster, "p_ad": float(forecast.p), "p_scored": scored_obs.p,
                       **({"b_scored": prior.logit_mean - log(scored_obs.p / (1.0 - scored_obs.p)) / item_a}
                          if item_a else {})}
-        elif forecast is not None:
-            clip = config.mastery.irt.p_clip
-            p_effective = sigmoid(logit(clamp(float(forecast.p), clip, 1.0 - clip)) + item_a * priming_offset)
-            b_scored = prior.logit_mean - logit(clamp(p_effective, clip, 1.0 - clip)) / item_a
-            scored_obs = irt_observation(item_a, b_scored, prior, observation, config.mastery)
-            predictive_variance = max(scored_obs.innovation_variance, 1e-9)
-            residual = (y - scored_obs.p) / sqrt(predictive_variance)
-            scored = {"prediction_source": forecast.source, "receipt_key": forecast.receipt_key,
-                      "forecaster": forecast.forecaster, "p_ad": float(forecast.p),
-                      "p_scored": scored_obs.p, "b_scored": b_scored}
-        elif record_source:
+        else:
             scored = {"prediction_source": "mastery", "p_scored": obs.p}
     else:
         observation_variance = compute_observation_variance(observation, config)
@@ -129,21 +117,20 @@ def compute_surprise(
         residual = (z_obs - prior.logit_mean) / sqrt(predictive_variance)
         mastery_residual = residual
         expected_correctness = sigmoid(prior.logit_mean)
-        if direct and forecast is not None:
+        if forecast is not None:
             # Without the IRT link the observation is a logit score: surprise is centred on the forecast's logit
             # (a primed answer's offset added) instead of mastery's mean; the mastery update and the interval factor
             # keep mastery's residual.
             clip = config.mastery.irt.p_clip
             centre = _open_logit(float(forecast.p), clip) + priming_offset
-            if forecast_clipped_after_shift(config.algorithms.algorithm_version):
-                # The configured clip once, after the shift (as the IRT link's ``irt_observation_at``), and the exact
-                # logit of that probability (mastery's ``logit`` holds any value to [0.02, 0.98]): the residual and
-                # ``p_scored`` read the same probability.
-                centre = _open_logit(clamp(sigmoid(centre), clip, 1.0 - clip), clip)
+            # The configured clip once, after the shift (as the IRT link's ``irt_observation_at``), and the exact
+            # logit of that probability (mastery's ``logit`` holds any value to [0.02, 0.98]): the residual and
+            # ``p_scored`` read the same probability.
+            centre = _open_logit(clamp(sigmoid(centre), clip, 1.0 - clip), clip)
             residual = (z_obs - centre) / sqrt(predictive_variance)
             scored = {"prediction_source": forecast.source, "receipt_key": forecast.receipt_key,
                       "forecaster": forecast.forecaster, "p_ad": float(forecast.p), "p_scored": sigmoid(centre)}
-        elif direct and record_source:
+        else:
             scored = {"prediction_source": "mastery", "p_scored": expected_correctness}
 
     predictive_surprise = 0.5 * (residual**2 + log(2 * pi * predictive_variance))
