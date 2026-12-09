@@ -25,10 +25,10 @@ def _normalized_words(text: str) -> str:
 #: is a whole short held-out block) can be a common phrase of the subject ("Later we define a basis carefully."), so
 #: it counts when it carries something distinctive (:func:`quotes_reserved`):
 #:
-#: * a distinctive number by the matcher's own numeric rule, read from this text (Codex review F1: "Factor 9871 into
-#:   primes."; an ordinary item showing 9871 doesn't make the whole question ordinary: re-review);
-#: * or, a whole stem, a word distinctive in this vault by the vault's own text (landing ruling R1, after F1 reopened
-#:   twice on short stems: "Decrypt QEBNRFZH using Caesar cipher.", also inside "Please decrypt QEBNRFZH using Caesar
+#: * a distinctive number by the matcher's own numeric rule, read from this text ("Factor 9871 into
+#:   primes."; an ordinary item showing 9871 doesn't make the whole question ordinary);
+#: * or, a whole stem, a word distinctive in this vault by the vault's own text ("Decrypt QEBNRFZH using Caesar
+#:   cipher.", also inside "Please decrypt QEBNRFZH using Caesar
 #:   cipher."): no other item and no readable passage shows it (``practice_leakage.distinctive_words``). Punctuation
 #:   and position don't matter. A stem made only of common words ("Define a basis.") stays a phrase.
 #:
@@ -79,7 +79,7 @@ def quotes_reserved(text: str, reserved: ReservedBook) -> bool:
     if not spans:
         return False
     # The distinctive numbers this text shows, by the matcher's numeric rule, as its normalized words ("16.0" ->
-    # "16 0"); read from the text itself, so an ordinary item showing the number doesn't drop it (re-review F1).
+    # "16 0"); read from the text itself, so an ordinary item showing the number doesn't drop it.
     numbers = [f" {_normalized_words(number)} " for number in inventory_for_texts([str(text)]).numerics]
     # A stem finding means the text holds the stem's whole word sequence contiguously (the matcher's own test).
     return any(any(number.strip() and number in f" {finding['value']} " for number in numbers)

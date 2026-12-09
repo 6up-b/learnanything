@@ -1,22 +1,22 @@
-"""A2 — laddered stems (spec_measurement_efficiency_v1 §3.A2). Plan item 6.4.
+"""Laddered stems: one stimulus, parts that walk one facet up the capability vocabulary.
 
 THE HYPOTHESIS
 --------------
-"One stimulus; parts that walk the same facet up the capability vocabulary: state
+One stimulus; parts that walk the same facet up the capability vocabulary: state
 it (``retrieval``) -> which theorem applies (``method_selection``) -> execute
 (``procedure_execution``) -> the edge case where coordination is the difficulty.
 One context-loading cost, four columns. The dominant cost in any assessment is
 loading the problem into the learner's head. Laddered stems amortize it, and they
 are the only instrument that fills a *row* of the capability grid rather than a
-cell." §3.A2's stated hypothesis: *capability-grid rows fill without an increase
+cell. The claim: *capability-grid rows fill without an increase
 in items authored; ``questions_to_certification`` falls on LOs whose blueprints
 span >= 3 capabilities.*
 
 THE REVERT CRITERION, AND THE CODE THAT MEASURES IT
 --------------------------------------------------
-"*Revert if:* cross-column outcomes on one stem correlate as tightly as
-within-column ones, i.e. the independence claim is empirically false. **Measure
-this before trusting it**; it is a claim about learners, not about code."
+*Revert if* cross-column outcomes on one stem correlate as tightly as
+within-column ones, i.e. the independence claim is empirically false. It must be
+measured before it is trusted: it is a claim about learners, not about code.
 
 :func:`stem_independence_signal` is that measurement. Per stem it pairs the
 learner's outcomes on parts that share a capability (within-column) against those
@@ -30,7 +30,7 @@ reader to compare two numbers and remember which way round the claim went.
 
 THE KINSHIP RULE LIVES IN ONE PLACE, AND IT IS NOT HERE
 -------------------------------------------------------
-Augmentation §8 requires one code path for kinship, and
+Kinship has one code path, and
 ``EvidenceFingerprint.shared_stimulus_id`` already exists. So the rule — parts of
 one stem co-cluster within a capability column and never across columns — is two
 edge cases inside ``familiarity.tight_kinship_clusters``, the existing
@@ -40,10 +40,10 @@ measurement above. There is deliberately no clustering, no grouping and no
 independent-group arithmetic in this file: a second implementation that agreed
 with the first today would disagree with it eventually.
 
-WHY THE LIVE PROJECTION NEEDED NO CHANGE, AND THE SOFT-KINSHIP PASS DID
------------------------------------------------------------------------
+WHY THE LIVE PROJECTION NEEDS NO STEM RULE, AND THE SOFT-KINSHIP PASS DOES
+--------------------------------------------------------------------------
 There are two places in the vault that decide how many independent observations
-a set of surfaces is worth, and they were not equally wrong about stems:
+a set of surfaces is worth, and they do not treat stems alike:
 
 * ``canonical_projection`` accumulates ``independent_surface_groups`` **per
   ``(facet, capability)`` cell**, and its ``surface_group_id`` collapses a shared
@@ -51,21 +51,21 @@ a set of surfaces is worth, and they were not equally wrong about stems:
   capability, two parts at one capability share a group inside one cell
   (correlated within a column) while two parts at different capabilities land in
   *different cells* and each contribute their own group (independent across
-  columns). A2's rule is a consequence of the cell key there, and touching it
+  columns). The stem rule is a consequence of the cell key there, and touching it
   would be a change in search of a bug.
 * ``familiarity.tight_kinship_clusters`` clusters by *warmth features*, which
   carry no capability at all. Parts of one stem share a stimulus, a source and
-  usually a facet, so warmth between them is high and the pre-A2 pass would
-  correctly-by-its-own-lights collapse a whole capability row into one
-  observation. That is the implementation the spec names ("``progression.py``
-  soft kinship"), and it is the one this ships an edge case into.
+  usually a facet, so warmth between them is high and the pass, without the stem
+  rule, would correctly-by-its-own-lights collapse a whole capability row into one
+  observation. That is the soft-kinship pass, and it is the one this module's
+  identity feeds an edge case into.
 
 WHY THE PARTS ARE SEPARATE ITEMS
 --------------------------------
 See ``vault.models.LadderedStemContract``. Briefly: credit is filed per
 ``(facet, capability)`` cell and a ``PracticeItem`` declares one capability, so a
 single item holding four parts would have to file all four under one rung —
-§5.8.2's 72% loss, reproduced inside one item.
+the single-capability loss of credit, reproduced inside one item.
 """
 
 from __future__ import annotations
@@ -88,11 +88,11 @@ LADDERED_STEM_VERSION = "laddered_stem_v1"
 def stem_id_for_item(item: PracticeItem) -> str | None:
     """This item's stem, from either of the two places it can be declared.
 
-    ``laddered_stem.stem_id`` is A2's authoring field;
+    ``laddered_stem.stem_id`` is the stem's authoring field;
     ``evidence_fingerprint.shared_stimulus_id`` is the pre-existing global
     fingerprint the kinship and held-out machinery already key on. They are
     supposed to agree, and the authoring prompt says so — but reading BOTH means
-    a stem authored before A2 (a shared stimulus with no ``laddered_stem`` block)
+    a stem authored without the field (a shared stimulus with no ``laddered_stem`` block)
     still participates in the rule, and a stem whose fingerprint was dropped in
     an edit does not silently become four independent observations.
 
@@ -133,8 +133,8 @@ def stem_columns_for_surfaces(
 
     Surfaces whose item is not a stem part are ABSENT from the result rather than
     mapped to ``None``: ``familiarity._stem_edge`` treats absence as "the stem
-    rule has no opinion", which is the correct reading and keeps the pre-A2
-    behaviour exactly for every other surface.
+    rule has no opinion", which is the correct reading and leaves every other
+    surface exactly as the kinship pass alone judges it.
     """
 
     columns: dict[str, tuple[str, str]] = {}
@@ -254,7 +254,7 @@ MIN_INDEPENDENCE_MARGIN = 0.10  # decision parameter
 def stem_independence_signal(
     vault: LoadedVault, repository: Repository, *, since: str | None = None
 ) -> Metric:
-    """``laddered_stem_cross_column_agreement``: A2's revert producer.
+    """``laddered_stem_cross_column_agreement``: the laddered stems' revert producer.
 
     DEFINITION
     ----------
@@ -273,15 +273,15 @@ def stem_independence_signal(
 
     * ``independence_supported`` — margin at or above
       :data:`MIN_INDEPENDENCE_MARGIN`;
-    * ``independence_not_supported`` — margin below it: §3.A2's revert
+    * ``independence_not_supported`` — margin below it: the revert
       condition, "cross-column outcomes on one stem correlate as tightly as
       within-column ones";
     * ``insufficient_pairs`` — one of the two arms is too thin to compare.
 
-    WHY AGREEMENT RATES AND NOT A CORRELATION. Standing constraint 1: this is a
+    WHY AGREEMENT RATES AND NOT A CORRELATION. This is a
     single-learner vault. A correlation coefficient over a handful of pairs is a
-    number with a confidence interval covering everything, and §3.A2 explicitly
-    asks for this to be measured rather than trusted — so the statistic has to be
+    number with a confidence interval covering everything, and the independence
+    claim must be measured rather than trusted — so the statistic has to be
     one the available data can actually support.
 
     THE LOWER BOUND ON HONESTY. Both arms are reported with their pair counts, so

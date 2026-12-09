@@ -66,28 +66,28 @@ class PracticeExpansionTarget:
     blueprint_components: list[dict[str, Any]] = field(default_factory=list)
     # Surface families already used for this LO — the batch must not repeat them.
     existing_surface_families: list[str] = field(default_factory=list)
-    # Stage 5.1 (Meas §5.8.2): the unreachable contract cells this LO owes
+    # The unreachable contract cells this LO owes
     # instruments for, in `commissioning_queue()` order, each carrying the
     # capability the CONTRACT names and the waypoint that authors AT it. Non-empty
-    # => `rung` above is the first of these, not the mastery-band waypoint: Step 0
-    # measured that 72% of attempts landed at a capability the contract never
+    # => `rung` above is the first of these, not the mastery-band waypoint: a measurement
+    # found 72% of attempts landed at a capability the contract never
     # asked for, purely because the rung was chosen independently of the contract.
     commissioned_cells: list[dict[str, Any]] = field(default_factory=list)
     # Every capability this LO's contract names (reachable cells included) — the
     # admission set `_RungGate` holds generated items to. Empty for a legacy LO
-    # with no blueprint, which keeps today's single-rung behaviour exactly.
+    # with no blueprint, which keeps the single mastery-band rung exactly.
     contract_capabilities: list[str] = field(default_factory=list)
-    # Cells generation may NOT author, with their typed reason (§5.8.3: a
-    # `coordination` integration is owed a reviewed depth envelope / A1 capstone,
+    # Cells generation may NOT author, with their typed reason (a
+    # `coordination` integration is owed a reviewed depth envelope / conjunctive capstone,
     # not a quietly-lowered rung). Reported, never silently dropped.
     deferred_cells: list[dict[str, Any]] = field(default_factory=list)
-    # Meas §3.A4 (plan item 6.4): the facet pairs no instrument in this vault can
-    # separate, as authoring REQUESTS. §3.A4 is explicit that contrast pairs are
-    # "commissioned, not merely permitted" -- so the findings have to reach the
+    # The facet pairs no instrument in this vault can
+    # separate, as authoring REQUESTS. Contrast pairs are
+    # commissioned, not merely permitted -- so the findings have to reach the
     # authoring model as targets, exactly as `commissioned_cells` does, rather
     # than sitting in a report a human might one day read.
     contrast_pair_requests: list[dict[str, Any]] = field(default_factory=list)
-    # Adaptive difficulty AD2+AD3 (spec §7.1, the generation contract): the
+    # Adaptive difficulty's generation contract: the
     # commission draw that named this target's feature point. Set, the payload
     # carries none of the incumbent's state.
     ad_commission_id: str | None = None
@@ -108,12 +108,12 @@ class PracticeExpansionTarget:
             "existing_surface_families": self.existing_surface_families,
         }
         if self.ad_commission_id is not None:
-            # Under the generation contract the difficulty is AD's commissioned point (§7.1): the
+            # Under the generation contract the difficulty is AD's commissioned point: the
             # incumbent's ability estimate is not given to the writer. It is the incumbent's live
             # state, which counts answers AD withholds, so leaving it out keeps the commissioned
-            # request what it would be without them (A8, fix round 9's contract).
+            # request what it would be without them.
             payload.pop("mastery_mean")
-            # The probe counts are the incumbent's evidence too (fix round 10).
+            # The probe counts are the incumbent's evidence too.
             payload.pop("probe_attempts_completed")
             payload.pop("probe_attempts_target")
             payload["ad_commission_id"] = self.ad_commission_id
@@ -139,9 +139,9 @@ class PracticeExpansionTarget:
 @dataclass(frozen=True)
 class PracticeExpansionPlan:
     targets: list[PracticeExpansionTarget]
-    #: Adaptive difficulty's material view when the plan was built under the generation contract
-    #: (A8): the authoring request is then built from the vault it sees and revalidated before it
-    #: is sent (fix round 9, R2). None on the predecessor's path; never serialized.
+    #: Adaptive difficulty's material view when the plan was built under the generation contract:
+    #: the authoring request is then built from the vault it sees and revalidated before it
+    #: is sent. None without the contract; never serialized.
     material_view: Any = field(default=None, repr=False, compare=False)
 
     @property
@@ -154,9 +154,9 @@ class PracticeExpansionPlan:
             "requested_new_items": self.requested_new_items,
         }
         # Deferred contract cells ride on the PLAN, not on the prompt payload:
-        # they are an authoring obligation nobody may discharge yet (§5.8.3), so
+        # they are an authoring obligation nobody may discharge yet, so
         # naming them to the model would only invite a wrong-rung item, while
-        # dropping them entirely is how 18 uncertifiable objectives went unseen.
+        # dropping them entirely would hide uncertifiable objectives (18 went unseen that way).
         deferred = [
             {"learning_object_id": target.learning_object_id, **cell}
             for target in self.targets
@@ -258,7 +258,7 @@ class DiagnosticPracticeResult:
     patch_id: str
     plan: DiagnosticPracticePlan
     fulfilled_need_ids: list[str]
-    # Stage 5.3 (Meas §3.0): the planted-persona gate's roll-up for this batch.
+    # The planted-persona gate's roll-up for this batch.
     # Blocked rows are persisted `validation_status="invalid"` (acceptance refuses
     # them); flagged rows lost auto-apply and carry a review note. Reported here so
     # the CLI can name the decisive reason instead of the caller re-deriving it.
@@ -298,22 +298,22 @@ def build_practice_expansion_plan(
     ad_commission_id: str | None = None,
 ) -> PracticeExpansionPlan:
     """``ad_commission_id``: a serve-time adaptive difficulty commission this plan generates for
-    (its LO's target is written at that commission's point, §6.1, §7.1)."""
+    (its LO's target is written at that commission's point)."""
     if target_items_per_lo <= 0:
         raise PracticeExpansionError("target_items_per_lo must be positive")
     if max_new_per_lo <= 0:
         raise PracticeExpansionError("max_new_per_lo must be positive")
     _validate_mode_mix(mode_mix)
     named_lo_ids = list(dict.fromkeys(learning_object_ids or []))
-    # Adaptive difficulty AD2+AD3 (A8; Codex verify F21, fix round 9 R2): under the generation
+    # Adaptive difficulty: under the generation
     # contract, with the held-out predicate available, the whole plan reads the vault as AD's
     # material view sees it (withheld items removed): contract and contrast reachability, the
     # targets' counts (and so the deficit), facets and surface families. With the contract off, or
-    # the view unavailable, the predecessor's reads exactly.
+    # the view unavailable, the plan reads the vault and repository directly.
     ad_view = _ad_material_view(vault, repository)
     if ad_view is not None:
         vault = ad_view.vault_view()
-    # Stage 5.1: 3.1's reachability report, resolved into rung-correct authoring
+    # The contract reachability report, resolved into rung-correct authoring
     # targets. One static pass over vault content (no attempts, no provider), and
     # it is what makes the contract — rather than the learner's mastery band — the
     # authority on the capability new items are authored at.
@@ -340,7 +340,7 @@ def build_practice_expansion_plan(
                                                states=ad_states)
     facet_unions = _active_evidence_facet_unions(vault, repository, items=ad_items, states=ad_states)
     surface_families = _active_surface_families(vault, repository, items=ad_items, states=ad_states)
-    # Meas §3.A4: the identifiability findings a contrast pair can close, keyed by
+    # The identifiability findings a contrast pair can close, keyed by
     # the facets they name. One static pass, no provider, and it reuses the SAME
     # `analyze_identifiability` the doctor runs -- a request here and a finding
     # there can never disagree about what is non-identifiable.
@@ -356,14 +356,14 @@ def build_practice_expansion_plan(
             continue
         if concept_filter and learning_object.concept not in concept_filter:
             continue
-        # Stage 5.1 corollary: the completed-probe gate follows probe *evidence*,
+        # The completed-probe gate follows probe *evidence*,
         # but a commissionable contract cell is an authoring obligation that
         # exists regardless of probes — the rung below comes from the contract,
         # not the mastery band, so the gate would only starve the contract it
         # exists to protect. (Measured: with the gate unconditional,
         # fixtures/linear_algebra yields 0 targets while 18 LOs hold
         # commissionable cells, because lo_probe_state has no rows.) LOs with
-        # nothing commissionable keep the gate byte-for-byte.
+        # nothing commissionable keep the gate exactly.
         commissioned = commissions.for_learning_object(learning_object.id)
         probe_state = repository.probe_state(learning_object.id)
         if (
@@ -392,8 +392,8 @@ def build_practice_expansion_plan(
             # the count target still needs one focused item.
             requested = 1
         if ad_view is not None:
-            # Adaptive difficulty's commissioned path reads no incumbent mastery or evidence (A8;
-            # Codex verify F21, fix round 10): the incumbent's state counts answers AD withholds.
+            # Adaptive difficulty's commissioned path reads no incumbent mastery or evidence:
+            # the incumbent's state counts answers AD withholds.
             # The rung is selected from the learner's claim and the view's own count of graded
             # answers (the rung's default prior otherwise), never from mastery_ekf.
             mastery = None
@@ -410,13 +410,13 @@ def build_practice_expansion_plan(
             if mastery is None:
                 claim = covering_learner_claim(vault, repository, learning_object.id)
                 claimed_level = float(claim["claimed_level"]) if claim is not None else None
-        # Rung-correct generation (Stage 5.1 / Meas §5.8.2): when this LO's own
+        # Rung-correct generation: when this LO's own
         # blueprint names cells no authored item can observe, the CONTRACT sets the
         # waypoint — the head of the commissioning queue for this LO, honouring
-        # 3.1's `_queue_sort_key` rather than a second priority invented here.
-        # Otherwise nothing changes: `select_rung`'s mastery-band / probe-hypothesis
-        # / milestone path stands exactly as before, which is why a legacy vault
-        # with no authored blueprints is byte-for-byte unaffected.
+        # the report's `_queue_sort_key` rather than a second priority invented here.
+        # Otherwise `select_rung`'s mastery-band / probe-hypothesis
+        # / milestone path stands, which is why a legacy vault
+        # with no authored blueprints is unaffected.
         deferred = commissions.deferred_for_learning_object(learning_object.id)
         if commissioned:
             rung = commissioned[0].rung
@@ -431,8 +431,8 @@ def build_practice_expansion_plan(
                 claimed_level=claimed_level,
                 **({"episode_hypotheses": False} if ad_view is not None else {}),
             )
-        # Adaptive difficulty AD2+AD3 (spec §6.1, §7.1; the generation contract,
-        # under AD's master switch): AD's commission draw names the feature point at
+        # Adaptive difficulty's generation contract (under AD's master switch):
+        # AD's commission draw names the feature point at
         # the waypoint's capability.
         rung, target_commission_id = _ad_commissioned_rung(
             vault, repository, learning_object.id, rung, commission_id=ad_commission_id, view=ad_view
@@ -481,20 +481,20 @@ def build_practice_expansion_plan(
 
 def _ad_gate_vault(plan: Any, vault: LoadedVault) -> LoadedVault:
     """The vault the post-generation gates compare a commissioned batch against: AD's material view
-    of it (fix round 10), so a withheld item's surface family or facet never decides whether a
-    commissioned item is kept. The predecessor's plan (no view) uses the vault as loaded."""
+    of it, so a withheld item's surface family or facet never decides whether a
+    commissioned item is kept. A plan without a view uses the vault as loaded."""
 
     view = getattr(plan, "material_view", None)
     return view.vault_view() if view is not None else vault
 
 
 def _ad_request_options(plan: Any, *, grounding: Sequence[tuple[Any, Any]] = ()) -> dict[str, Any]:
-    """The authoring call's AD options (fix round 9, R2): with a plan built through AD's material
+    """The authoring call's AD options: with a plan built through AD's material
     view, the authoring context is built from the vault that view sees (re-read at send time), and
     the serialized request is revalidated before it is sent; a request quoting withheld material
     is refused. ``grounding``: the source spans the instructions quote (cross-source grounding),
-    revalidated at every dispatch, repairs included (fix round 11, F34). The predecessor's call (no
-    view) is unchanged."""
+    revalidated at every dispatch, repairs included. A call without a view
+    carries no AD options."""
 
     if getattr(plan, "material_view", None) is None:
         return {}
@@ -515,7 +515,7 @@ def _ad_material_view(vault: LoadedVault, repository: Repository) -> Any:
         return None
     from learnloop.adaptive_difficulty.material_view import detached_view
 
-    # The incumbent's generation boundary (E1, the AD23 redesign): generation runs outside an AD
+    # The incumbent's generation boundary: generation runs outside an AD
     # operation (it writes the incumbent's tables) and keeps the protections built for it.
     view = detached_view(vault, repository)
     return view if view.available else None
@@ -525,7 +525,7 @@ def _ad_commissioned_rung(
     vault: LoadedVault, repository: Repository, learning_object_id: str, rung: RungTarget | None,
     *, commission_id: str | None = None, view: Any = None,
 ) -> tuple[RungTarget | None, str | None]:
-    """The generation contract's waypoint (adaptive difficulty §7.1): with AD off,
+    """The generation contract's waypoint (adaptive difficulty's): with AD off,
     nothing commissioned, or no material view (the predicate unavailable), the incumbent's rung
     exactly. ``commission_id``: the serve-time commission a background job generates for (its
     point, whatever the incumbent's capability). ``view``: the plan's AD material view."""
@@ -688,7 +688,7 @@ def _stale_tutor_gap_need(
     *,
     now: datetime,
 ) -> bool:
-    """Lazily retire tutor_gap_declaration needs (spec §3 G3).
+    """Lazily retire tutor_gap_declaration needs.
 
     A gap need goes stale when every target facet has landed >=1 *successful*
     attempt after the need was created (mirrors question-signal resolution
@@ -737,7 +737,7 @@ def _stale_tutor_gap_need(
 
 
 def _attempt_failed(attempt: dict[str, Any]) -> bool:
-    """Failure predicate mirroring ``question_signal._attempt_failed`` (§3 G3).
+    """Failure predicate mirroring ``question_signal._attempt_failed``.
 
     Kept in sync deliberately so tutor_gap staleness resolves on exactly the same
     "successful attempt" definition the question-signal channel uses.
@@ -771,14 +771,14 @@ def generate_diagnostic_practice_proposal(
     if not plan.targets:
         raise PracticeExpansionError("No pending intervention needs require diagnostic Practice Items.")
     source_refs = _diagnostic_source_refs(plan)
-    # Stage 5.3 (Meas §3.0): the planted-persona gate on the LIVE diagnostic route.
+    # The planted-persona gate on the LIVE diagnostic route.
     # It rides the same `row_transform` seam `_RungGate`/`_SelectedResponseGate`
     # use, so it runs after validation/repair and before persist + auto-apply. The
     # gate is passed the provider as its grading client: `PersonaGate` escalates to
     # `grade_diagnostic_fire` only when the provider exposes it, and falls back to
     # the deterministic in-memory rule otherwise (a provider outage must not block
     # authoring). Nothing about the tier is decided here — see `classify_instrument`.
-    # Meas §3.A4 (plan item 6.4): the pair gate is chained after the persona gate
+    # The pair gate is chained after the persona gate
     # on every route, and separate from it — the persona gate asks whether the
     # belief-holder fails exactly one member (a question about beliefs); the pair
     # gate asks whether the two payloads are a pair at all. The diagnostic route
@@ -824,7 +824,7 @@ def generate_diagnostic_practice_proposal(
         if (item_id is not None and item_id in blocked_item_ids) or (
             item_id is None and nothing_shippable
         ):
-            # §3.0 hard tier: a diagnostic that cannot discriminate must not
+            # Hard tier: a diagnostic that cannot discriminate must not
             # consume the need that asked for it, or the learner silently loses the
             # measurement. Same reopen convention as `proposals._reopen_need_after_
             # gate_failure`. The row is left `pending` + `invalid` rather than
@@ -941,7 +941,7 @@ def generate_post_probe_practice_proposal(
     if not plan.targets:
         raise PracticeExpansionError("No completed probe Learning Objects need more Practice Items.")
     rung_gate = _RungGate(repository, plan)
-    # Meas §3.0, advisory tier for plain practice (plan §7.3): chained onto the
+    # The persona gate's advisory tier for plain practice: chained onto the
     # plain-practice route too, so that a row which is *structurally* a diagnostic
     # instrument is hard-gated even when produced here. The tier is never a
     # property of the route.
@@ -1029,7 +1029,7 @@ def generate_post_probe_practice_proposal(
             rung_gate.violations
             + surface_gate.violations
             + persona_gate.violations
-            # Meas §3.A4: a refused pair is a hard authoring failure like any
+            # A refused contrast pair is a hard authoring failure like any
             # other gate's, and it surfaces on the same list so a caller that
             # already reports violations does not need to learn a new field.
             + pair_gate.violations
@@ -1039,12 +1039,12 @@ def generate_post_probe_practice_proposal(
 
 
 def _empty_goal_scope_message(goal: Any, ad_view: Any) -> str:
-    """Why a goal has no scope to populate (refactor bug ledger D-7: the refusal hid a cause).
+    """Why a goal has no scope to populate, so the refusal names its cause.
 
-    With AD's generation contract on, the scope is resolved on AD's material view (F37), so a goal
+    With AD's generation contract on, the scope is resolved on AD's material view, so a goal
     whose concepts or facets only held-out exam material measures has none: the refusal names that
     cause. It names it as the rule, never by checking whether held-out material is what emptied this
-    goal: AD's A8 contract (``test_ad23_contract``) makes protected material indistinguishable from
+    goal: AD's protection contract (``test_ad23_contract``) makes protected material indistinguishable from
     absent material in every outcome, this refusal included, so the message reads the same whether
     the goal's material is held out or does not exist."""
 
@@ -1077,7 +1077,7 @@ def build_goal_practice_plan(
 
     from learnloop.goals.goal_projection import goal_report, resolve_goal_scope
 
-    # Adaptive difficulty's generation contract (Codex verify F37, fix round 12): the goal's scope is
+    # Adaptive difficulty's generation contract: the goal's scope is
     # resolved on the vault AD's material view sees, before planning, so a facet only a withheld
     # item measures brings no LO into the plan; the LO-to-facet mapping is kept for the focus.
     ad_view = _ad_material_view(vault, repository)
@@ -1096,7 +1096,7 @@ def build_goal_practice_plan(
         force_named_targets=False,
     )
     if plan.material_view is not None:
-        # Adaptive difficulty's generation contract (Codex verify F37, fix round 11): the focus is
+        # Adaptive difficulty's generation contract: the focus is
         # AD's own forecast on visible evidence, never the incumbent's goal projection.
         from learnloop.adaptive_difficulty.generation import goal_focus_facets
 
@@ -1153,7 +1153,7 @@ def generate_goal_practice_proposal(
         f"{goal_preamble} {extra_instructions}" if extra_instructions else goal_preamble
     )
     rung_gate = _RungGate(repository, plan)
-    # Meas §3.0 (see `generate_post_probe_practice_proposal` for the tier note).
+    # The persona gate (see `generate_post_probe_practice_proposal` for the tier note).
     # One shared composition: `authoring_gates`.
     gates = build_instrument_gates(
         _ad_gate_vault(plan, vault),
@@ -1186,7 +1186,7 @@ def generate_goal_practice_proposal(
             rung_gate.violations
             + surface_gate.violations
             + persona_gate.violations
-            # Meas §3.A4: a refused pair is a hard authoring failure like any
+            # A refused contrast pair is a hard authoring failure like any
             # other gate's, and it surfaces on the same list so a caller that
             # already reports violations does not need to learn a new field.
             + pair_gate.violations
@@ -1197,7 +1197,7 @@ def generate_goal_practice_proposal(
 
 @dataclass(frozen=True)
 class LeakageBlock:
-    """One generated practice item blocked by the held-out leakage gate (§8.5)."""
+    """One generated practice item blocked by the held-out leakage gate."""
 
     client_item_id: str | None
     learning_object_id: str | None
@@ -1231,7 +1231,7 @@ class CrossSourcePracticeResult:
 def _blueprint_shaping(vault: LoadedVault, learning_object) -> list[dict[str, Any]]:
     """Task-family / capability distribution from the LO's assessment blueprints.
 
-    Shapes generation toward the exam's declared task families (§8.5). Weights are
+    Shapes generation toward the exam's declared task families. Weights are
     normalized across the LO's blueprints; capabilities come from recipe components."""
 
     families: list[dict[str, Any]] = []
@@ -1293,10 +1293,10 @@ def _cross_source_instructions(
         _CONSTRUCTED_RESPONSE_RULE,
         _BLUEPRINT_SPREAD_RULE,
         _CONJUNCTIVE_ITEM_RULE,
-        # Only A5 on this route. The cross-source path is already carrying a
-        # multi-source grounding contract and a hard leakage screen, and A2/A3/A4
-        # each add a second authoring contract on top of that; A5 adds a field to
-        # items the route was authoring anyway, and it is the producer Stage 7's
+        # Only discrimination profiles on this route. The cross-source path is already carrying a
+        # multi-source grounding contract and a hard leakage screen, and laddered stems, error hunts
+        # and contrast pairs each add a second authoring contract on top of that; a profile adds a field to
+        # items the route was authoring anyway, and it is the producer the
         # planted-ground-truth harness consumes, so it is the one worth the
         # tokens here.
         _DISCRIMINATION_PROFILE_RULE,
@@ -1337,14 +1337,14 @@ def generate_cross_source_practice_proposal(
     codex_revision: str | None = None,
 ) -> CrossSourcePracticeResult:
     """Assessment-blueprint-driven, multi-source practice generation with HARD
-    leakage controls (spec §8.5, ING M8).
+    leakage controls.
 
     Draws bounded ``entity_source_links`` grounding spans (semantic authority first,
     alternates for variety) per target LO, shaped by the LO's assessment blueprints,
     and runs a deterministic held-out leakage gate over every generated surface: any
     item that reproduces held-out exam wording/numbers is blocked (never auto-applied
     and marked invalid). Per-item context is capped at ``max_spans_per_item`` so it
-    does not grow with source count (KM §12.9)."""
+    does not grow with source count."""
 
     from learnloop.content.authoring.practice_leakage import (
         build_cross_source_spans,
@@ -1413,7 +1413,7 @@ def generate_cross_source_practice_proposal(
             )
 
     rung_gate = _RungGate(repository, plan)
-    # Meas §3.0 note as on the other routes; the cross-source route
+    # The persona gate as on the other routes; the cross-source route
     # additionally runs its leakage gate FIRST, as a `leading` hook on the one
     # shared composition.
     gates = build_instrument_gates(
@@ -1476,7 +1476,7 @@ def _validate_named_learning_objects(
     itself is the learner's declared intent to practice these LOs) or the LO is
     in ``contract_backed`` — its blueprint names commissionable contract cells,
     so the contract, not probe evidence, is the authority on what gets authored
-    (Stage 5.1) and the plan loop would waive the same LO anyway.
+    and the plan loop would waive the same LO anyway.
     """
 
     contract_backed = contract_backed or set()
@@ -1505,7 +1505,7 @@ def _validate_named_learning_objects(
 def _contrast_pair_requests_by_facet(
     vault: LoadedVault, repository: Repository
 ) -> dict[str, list[dict[str, Any]]]:
-    """Canonical facet id -> the A4 authoring requests that name it (Meas §3.A4).
+    """Canonical facet id -> the contrast-pair authoring requests that name it.
 
     Indexed by facet rather than by learning object because an identifiability
     finding is a statement about a FACET PAIR — it has no learning object, and
@@ -1567,15 +1567,14 @@ class _RungGate:
     forced off the auto-apply route; the diagnostics surface on the result.
     Fail-closed: an exception here aborts persistence, never silently admits.
 
-    Stage 5.1 changes *which* waypoint an item is held to, not how strictly. For a
+    The contract changes *which* waypoint an item is held to, not how strictly. For a
     contract-bearing LO the admission set is the set of capabilities that LO's own
     blueprint names, and each item is validated against the trajectory waypoint of
     the capability it declares — so an item authored at the contract's capability is
-    admitted where it used to hard-fail against the mastery-band waypoint, and an
-    item at a capability the contract never names hard-fails where it used to pass.
-    That inversion *is* item 5.1: §5.4 files credit per ``(facet, capability)``
-    cell, so an off-contract rung produces evidence that can never close the cell.
-    An LO with no contract cells keeps the previous single-rung behaviour exactly.
+    admitted rather than hard-failed against the mastery-band waypoint, and an
+    item at a capability the contract never names hard-fails. Credit is filed per
+    ``(facet, capability)`` cell, so an off-contract rung produces evidence that can
+    never close the cell. An LO with no contract cells keeps the single mastery-band rung exactly.
     """
 
     def __init__(self, repository: Repository, plan: PracticeExpansionPlan):
@@ -1590,7 +1589,7 @@ class _RungGate:
         }
         # LO -> {capability the contract names: the waypoint authoring AT it}. The
         # value is ``None`` for ``coordination``: the contract legitimately asks for
-        # it (§5.8.3) but the default trajectory has no waypoint there, so the item
+        # it but the default trajectory has no waypoint there, so the item
         # is admitted with a review diagnostic rather than validated against a
         # waypoint that does not exist or silently re-aimed one rung down.
         self._contract_rungs_by_lo: dict[str, dict[str, RungTarget | None]] = {
@@ -1759,7 +1758,7 @@ def _active_practice_item_counts(
     states: Any = None,
 ) -> dict[str, int]:
     """``items``/``states``: AD's material view's items and item states under the generation
-    contract (fix round 12); None reads the vault and the repository."""
+    contract; None reads the vault and the repository."""
     states = states if states is not None else repository.practice_item_states()
     excluded = exclude_item_ids or set()
     counts: dict[str, int] = {}
@@ -1898,14 +1897,12 @@ _BLUEPRINT_SPREAD_RULE = (
     "the answer's shape. Each item must state in its rationale which blueprint component it probes."
 )
 
-#: Conjunctive instruments (Meas §3.A1, plan item 6.1). §2 F2/F3 measured the two
-#: reasons cells-per-question sits near 1: a generated criterion could not author
-#: ``targets`` at all, and the spread rule pushed one blueprint component per item
-#: by policy. The schema half is fixed (``CriterionTargetPayload``); this is the
-#: authoring half.
+#: Conjunctive instruments. Cells-per-question sits near 1 for two reasons:
+#: a generated criterion without ``targets`` (``CriterionTargetPayload``) observes
+#: one cell, and the spread rule pushes one blueprint component per item
+#: by policy. The schema carries targets; this is the authoring half.
 #:
-#: The measurement spec asks for the spread rule to be *inverted*. The plan
-#: deliberately does not adopt that: a pool holding only capstones starves
+#: Inverting the spread rule is deliberately not done: a pool holding only capstones starves
 #: diagnosis, because a conjunctive failure localizes only when the learner got
 #: far enough to diverge somewhere specific, and a weak learner fails at step 1 of
 #: every capstone. So authoring produces BOTH shapes and selection picks between
@@ -1934,11 +1931,11 @@ _CONJUNCTIVE_ITEM_RULE = (
     "to consume, they are the item's own facets restated at a discount."
 )
 
-#: Meas §3.A5 discrimination profiles (plan item 6.4). Today an item can author
+#: Discrimination profiles. Without them an item can author
 #: ONE link from a fatal error to a belief; the *shape* of the wrong answer — where
-#: the diagnostic information actually lives — is discarded. Authoring it is the
-#: change; it is then reused three times (the §3.0 gate's oracle, a grading prior,
-#: A4's commissioning input) rather than re-derived.
+#: the diagnostic information actually lives — is discarded. Authored once, a
+#: profile is reused three times (the persona gate's oracle, a grading prior,
+#: the contrast pair's commissioning input) rather than re-derived.
 _DISCRIMINATION_PROFILE_RULE = (
     "WRITE DOWN WHAT A WRONG ANSWER LOOKS LIKE, not only that one is wrong. For an item "
     "that can plausibly go wrong in a NAMED way, author `discrimination_profiles`: per "
@@ -1957,7 +1954,7 @@ _DISCRIMINATION_PROFILE_RULE = (
     "them all is a first-class outcome the system watches for."
 )
 
-#: Meas §3.A2 laddered stems. The instrument that fills a ROW of the capability
+#: Laddered stems. The instrument that fills a ROW of the capability
 #: grid rather than a cell, by amortizing the one cost that dominates assessment:
 #: loading the problem into the learner's head.
 _LADDERED_STEM_RULE = (
@@ -1977,7 +1974,7 @@ _LADDERED_STEM_RULE = (
     "separately. A 'stem' whose parts all sit at one capability is a set of near-clones."
 )
 
-#: Meas §3.A3 error hunts. Cheap per cell, and dangerous if authored casually:
+#: Error hunts. Cheap per cell, and dangerous if authored casually:
 #: an error any careful reader catches measures carefulness.
 _ERROR_HUNT_RULE = (
     "ERROR HUNTS ARE REPAIR TASKS, NOT PROOFREADING. To author one, set `error_hunt` "
@@ -1997,7 +1994,7 @@ _ERROR_HUNT_RULE = (
     "believe, and the rotation is what stops 'there is always an error' from working."
 )
 
-#: Meas §3.A4 contrast pairs. The one instrument that removes the learner's
+#: Contrast pairs. The one instrument that removes the learner's
 #: general ability as a nuisance parameter instead of averaging over it.
 _CONTRAST_PAIR_RULE = (
     "A CONTRAST PAIR IS TWO PROMPTS DIFFERING IN EXACTLY ONE REQUIREMENT. Author both "
@@ -2021,10 +2018,10 @@ _CONTRAST_PAIR_RULE = (
     "exactly what the pair has to separate."
 )
 
-#: Rung-correct authoring (Stage 5.1, Meas §5.8.2). Step 0 measured that 100% of
+#: Rung-correct authoring. A measurement found that 100% of
 #: attempts hit a facet the contract requires and only 28% hit a required
 #: ``(facet, capability)`` cell — every attempt on-topic, nearly three quarters of
-#: the practice discarded by the capability axis alone. The prompt now hands the
+#: the practice discarded by the capability axis alone. The prompt hands the
 #: model the cells themselves rather than one learner-derived waypoint, and
 #: ``_RungGate`` enforces the admission set deterministically.
 _CONTRACT_CELL_RULE = (
@@ -2060,7 +2057,7 @@ _TEACH_BACK_GENERATION_GUIDANCE = (
 
 
 def _ladder_capabilities(target: "PracticeExpansionTarget") -> int:
-    """How many distinct capabilities this target's contract spans (Meas §3.A2).
+    """How many distinct capabilities this target's contract spans.
 
     A laddered stem fills a ROW of the capability grid, so a target whose
     components all sit at one capability has no row to fill and is not told about
@@ -2081,7 +2078,7 @@ def _ladder_capabilities(target: "PracticeExpansionTarget") -> int:
 
 
 def _ad_contract_lines() -> tuple[str, ...]:
-    """Adaptive difficulty's generation contract (§7.1) for every target, commissioned or not: an item is
+    """Adaptive difficulty's generation contract for every target, commissioned or not: an item is
     written at its waypoint's features and its difficulty is measured from the answers. No target carries a
     band and no item is asked for a difficulty label."""
 
@@ -2120,23 +2117,23 @@ def _practice_expansion_instructions(
         _CONSTRUCTED_RESPONSE_RULE,
         _BLUEPRINT_SPREAD_RULE,
         _CONJUNCTIVE_ITEM_RULE,
-        # Meas §3.A3/§3.A5 (plan item 6.4). Unconditional: both are things ANY
+        # Error hunts and discrimination profiles. Unconditional: both are things ANY
         # item can be, and an item that could plausibly go wrong in a named way
         # is not a property of the target payload.
         _ERROR_HUNT_RULE,
         _DISCRIMINATION_PROFILE_RULE,
         "For each target, create exactly requested_new_items Practice Items.",
     ]
-    # A2 and A4 are stated only when a target can actually discharge them, on the
+    # Laddered stems and contrast pairs are stated only when a target can actually discharge them, on the
     # same reasoning `_CONTRACT_CELL_RULE` uses below: a rule naming fields no
     # target carries is noise the model has to read past on every call, and both
     # of these have a precondition that is visible in the plan.
     #
-    # A2's precondition is a capability LADDER to climb — a target whose
+    # A laddered stem's precondition is a capability LADDER to climb — a target whose
     # blueprint components sit at one capability has no row to fill.
     if any(_ladder_capabilities(target) >= 2 for target in plan.targets):
         lines.append(_LADDERED_STEM_RULE)
-    # A4 is "commissioned, not merely permitted" (§3.A4), so the rule appears when
+    # A contrast pair is commissioned, not merely permitted, so the rule appears when
     # identifiability has actually asked for a pair.
     if any(target.contrast_pair_requests for target in plan.targets):
         lines.append(_CONTRAST_PAIR_RULE)

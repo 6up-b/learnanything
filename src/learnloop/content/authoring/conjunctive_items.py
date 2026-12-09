@@ -1,51 +1,47 @@
-"""Conjunctive instruments — item shape, the two A1 guards, and the posterior
+"""Conjunctive instruments — item shape, the two supporting-credit guards, and the posterior
 rule that decides which shape to serve.
 
-Spec: ``spec_measurement_efficiency_v1.md`` §3.A1 (conjunctive items with
-authored supporting targets); implementation plan item 6.1.
-
-**What A1 changes.** §2 F2 measured that a generated practice item can only ever
-fill one column: ``RubricCriterionPayload`` had no ``targets`` field, so
-``compile_criterion_targets`` fell back to every criterion -> ``primary`` at the
+**What authored targets change.** Without a ``targets`` field on
+``RubricCriterionPayload``, a generated practice item can only ever fill one column:
+``compile_criterion_targets`` falls back to every criterion -> ``primary`` at the
 item's single declared capability, and the ``supporting`` role (weight 0.3,
-banked as *embedded* credit, already honoured by the ledger) was structurally
-unreachable from the practice-expansion path. Item 6.1 adds the field. This
-module owns everything that follows from a criterion now being able to say "this
-step *consumes* facet F" rather than only "this step *is* facet F".
+banked as *embedded* credit, honoured by the ledger) is structurally
+unreachable from the practice-expansion path. With the field, a criterion can say "this
+step *consumes* facet F" rather than only "this step *is* facet F"; this
+module owns everything that follows from that.
 
 **The asymmetry, and why it is safe.** A pass credits every cell — primary at
 1.0, supporting at 0.3 as embedded. A failure localizes through first-divergence
 (``localize_criterion_outcomes``) and only the diverged facet takes the
 negative. Success on a conjunction is strong evidence for every conjunct;
 failure is weak evidence about any particular one. The passed-facet write
-barrier (causal §1 principle 5) is what makes the negative direction safe, and
-A1 depends on that barrier rather than negotiating with it.
+barrier is what makes the negative direction safe, and
+supporting targets depend on that barrier rather than negotiating with it.
 
 **The new exposure is positive smearing**, which the firewall does not cover:
 crediting a facet the learner never exercised is a harmful write in the other
 sign, and it is more dangerous than the negative kind because nothing contests
-it. §3.A1 names three guards; two of them live here and the third is a statement
-about §5.3:
+it. There are three guards; two of them live here and the third is a statement
+about certification:
 
 1. :func:`partition_supporting_targets` — supporting credit requires trace
    evidence that the facet was actually exercised. Absent that observation the
    target is *recorded* as an ``unexercised_supporting_target`` and confers
-   nothing. The observation channel is A6 (item 6.2,
-   ``learnloop.attempts.trace_evidence``); before A6 has run on an attempt this
+   nothing. The observation channel is the trace evidence
+   (``learnloop.attempts.trace_evidence``); before it has run on an attempt this
    partition returns every supporting target as unexercised, which is the
    correct reading of "no evidence it was exercised".
 2. :func:`cap_embedded_credit` — no cell may take more than
    ``[evidence.certification].max_embedded_credit_share`` of its certification
    credit from embedded observations. A cell whose entire history is supporting
-   credit is not demonstrated; it is inferred, and Part II already has an honest
-   label for that.
+   credit is not demonstrated; it is inferred, and the measurement-state labels
+   already have an honest label for that.
 3. Certification is unaffected: embedded credit feeds mass and Ready, and
-   whether it may certify is governed by §5.3, never by A1. Nothing here touches
-   ``goal_certification``.
+   whether it may certify is governed by the certification rules, never by
+   supporting targets. Nothing here touches ``goal_certification``.
 
-**The shape rule (plan item 6.1's amendment to §3.A1).** The measurement spec
-asks for ``_BLUEPRINT_SPREAD_RULE`` to be *inverted* — cover the blueprint in as
-few honest items as possible. The plan deliberately does not adopt that: a pool
+**The shape rule.** Inverting ``_BLUEPRINT_SPREAD_RULE`` — covering the blueprint in as
+few honest items as possible — is deliberately not done: a pool
 holding only conjunctive items starves diagnosis, because a conjunctive failure
 localizes to one facet only when the learner got far enough to diverge somewhere
 specific, and a weak learner fails at step 1 of every capstone. So authoring
@@ -67,7 +63,7 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
     from learnloop.vault.models import CriterionTarget
 
 #: Typed marker for a supporting target that earned nothing because no trace
-#: evidence showed the facet exercised (§3.A1 guard 1). Recorded, never silent.
+#: evidence showed the facet exercised (guard 1). Recorded, never silent.
 UNEXERCISED_SUPPORTING_TARGET = "unexercised_supporting_target"
 
 #: An item counts as *conjunctive* once its rubric observes this many distinct
@@ -97,13 +93,13 @@ class ItemShape:
     criterion_count: int
     has_dependency_chain: bool
     #: Whether the rubric AUTHORED its targets, rather than having them compiled
-    #: from the legacy fallback. Load-bearing, and the Stage 6 review is why:
+    #: from the legacy fallback. Load-bearing:
     #: ``compile_criterion_targets`` maps each legacy criterion to its own facet,
-    #: so any pre-A1 rubric whose criteria name different facets already yields
-    #: two or more primary cells. On ``fixtures/linear_algebra`` -- a vault
-    #: authored entirely before A1 -- that was 6 of 55 items, five with no
-    #: authored targets at all. Treating those as capstones perturbed
-    #: ``selection_reward`` on ordinary content and blinded the calibration
+    #: so any rubric without authored targets whose criteria name different facets
+    #: already yields two or more primary cells. On ``fixtures/linear_algebra`` -- a vault
+    #: authored entirely without targets -- that was 6 of 55 items, five with no
+    #: authored targets at all. Treating those as capstones perturbs
+    #: ``selection_reward`` on ordinary content and blinds the calibration
     #: sweep to a genuinely decision-relevant scheduler parameter.
     has_authored_targets: bool = False
 
@@ -113,7 +109,7 @@ class ItemShape:
 
         Two conditions, not one. The cell count alone describes what the rubric
         happens to observe; the authored flag is what says someone wrote it as a
-        single task requiring several components -- which is the claim §3.A1's
+        single task requiring several components -- which is the claim the
         shape rule is about. A legacy rubric with one criterion per facet
         observes several cells and is not a capstone.
         """
@@ -219,18 +215,17 @@ def partition_supporting_targets(
 ) -> SupportingPartition:
     """Split supporting targets by whether the trace showed the facet exercised.
 
-    ``exercised_facets`` is the set of canonical facet ids A6 observed in this
-    attempt's trace
+    ``exercised_facets`` is the set of canonical facet ids the trace evidence
+    observed in this attempt's trace
     (``learnloop.attempts.trace_evidence.exercised_facets_for_attempt``).
     Primary targets are not partitioned — they are the step the criterion owns,
     and the criterion outcome IS their evidence.
 
-    Matching is on the **facet**, not the ``(facet, capability)`` cell: A6's
+    Matching is on the **facet**, not the ``(facet, capability)`` cell: the trace
     observation is "the trace shows this facet being used", and the capability
     at which that use counts is decided by the criterion's own authored target,
     not by the grader. Letting the grader pick the capability would hand a
-    model-reported field authority over the ledger cell, which is standing
-    constraint 8 inverted.
+    model-reported field authority over the ledger cell.
     """
 
     resolve = canonical_facet_id or (lambda facet: facet)
@@ -268,11 +263,11 @@ def cap_embedded_credit(
 
     * ``direct_credit == 0`` with ``max_embedded_share < 1`` yields **0**. A cell
       whose entire history is supporting credit is not demonstrated. It is not
-      zero *evidence* — the mass is still in the ledger and Part II may label the
+      zero *evidence* — the mass is still in the ledger and the measurement-state labels may mark the
       cell ``inferred`` — it is zero *certification credit*, which is the only
       quantity ``capability_grid`` reads for Demonstrated.
     * ``max_embedded_share >= 1`` disables the cap entirely, for a vault that
-      wants A1's throughput before the delayed cold probe (§5.7) has enough
+      wants supporting credit's throughput before the delayed cold probe has enough
       cohorts to detect positive smearing.
     """
 

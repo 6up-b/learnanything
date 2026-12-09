@@ -20,8 +20,8 @@ from learnloop.content.proposals.ai_contracts import (
 )
 from learnloop.vault.required_method import CRITERIA_BY_FACT_GUIDANCE
 
-#: What a figure selected with an exercise is to that exercise (Reader CA1,
-#: the Astra redesign): ``stimulus``, input the learner needs to answer it
+#: What a figure selected with an exercise is to that exercise:
+#: ``stimulus``, input the learner needs to answer it
 #: (the graph to read from, the circuit to analyse); ``answer``, what the
 #: learner is asked to produce, drawn completed; ``worked``, part of a worked
 #: example or the book's solution; ``unrelated``, anything else.
@@ -66,15 +66,15 @@ class ExerciseAuthoredItem(WireModel):
     transfer_distance: float | None = Field(default=None, ge=0.0, le=1.0)
     scaffold_level: float | None = Field(default=None, ge=0.0, le=1.0)
     classification_reason: str = ""
-    # Canonical sources S1 (§7.3 rung 1): when the context carries the book's
+    # The verifier ladder's first rung: when the context carries the book's
     # own solution, a verbatim quote from it that states the answer (checked
     # in code against the solution passage); empty otherwise.
     cited_quote: str = ""
-    # Method-explicit items (owner rule 2026-10-13): only when the BOOK'S
+    # Method-explicit items: only when the BOOK'S
     # statement itself requires a method and the mapped object is that method;
     # the statement is never rewritten, so the writer drops one it does not state.
     required_method: RequiredMethodPayload | None = None
-    # Reader CA1 (the Astra redesign): the role of each figure in
+    # The role of each figure in
     # ``context.figures`` for THIS exercise. Only a validated ``stimulus`` is
     # shown with the problem (``exercise_authoring._figure_roles``).
     figure_roles: list[FigureRolePayload] = Field(
@@ -104,12 +104,12 @@ class ExerciseAuthoringContext:
     learning_objects: list = field(default_factory=list)
     learning_object_hint: str = ""
     task_feature_schema: dict = field(default_factory=dict)
-    # Canonical sources S1: the book's own solution to this exercise, when the
+    # The book's own solution to this exercise, when the
     # verifier ladder's first rung found one ({"label", "text", "instructions"}).
     # Left out of the prompt when empty, so a Reader import's prompt is
-    # byte-identical to before.
+    # byte-identical to one built without it.
     book_solution: dict = field(default_factory=dict)
-    # Reader CA1 (the Astra redesign): the figure blocks of the selection
+    # The figure blocks of the selection
     # ({"blocks": [{"span_id", "text"}], "instructions"}), whose role each
     # item reports in ``figure_roles``. Left out of the prompt when empty, as
     # ``book_solution`` is.
@@ -177,10 +177,10 @@ class VideoStoryboard(WireModel):
     shots: list[VideoShot] = Field(default_factory=list)
 
 
-#: mvp-0.3 (owner rule 2026-10-13): criteria by fact; a required method only
-#: when the book's own statement requires it on a method target. ``-v2``
-#: (review F14 reopened): the shared guidance leaves the sentence to LearnLoop.
-#: ``mvp-0.4``: figure roles (Reader CA1, the Astra redesign). ``mvp-0.5``: no
+#: mvp-0.3: criteria by fact; a required method only
+#: when the book's own statement requires it on a method target. ``-v2``:
+#: the shared guidance leaves the sentence to LearnLoop.
+#: ``mvp-0.4``: figure roles. ``mvp-0.5``: no
 #: difficulty label is asked for, and the result carries none.
 EXERCISE_AUTHORING_PROMPT_VERSION = "mvp-0.5-figure-roles-criteria-by-fact-v2-no-label"
 CONCEPT_ANIMATION_PROMPT_VERSION = "mvp-0.2-structured-explainer"
@@ -236,7 +236,7 @@ that method in `required_method_targets`; otherwise leave it null.
 EXERCISE_AUTHORING_PROMPT = EXERCISE_AUTHORING_PROMPT.replace("__CRITERIA_BY_FACT__", CRITERIA_BY_FACT_GUIDANCE)
 
 #: Sent in ``context.figures.instructions`` only when the selection holds a
-#: figure (Reader CA1, the Astra redesign): the learner sees a ``stimulus``
+#: figure: the learner sees a ``stimulus``
 #: figure with the problem, including during a check on their own, and never
 #: any other.
 FIGURE_ROLE_INSTRUCTIONS = (

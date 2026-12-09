@@ -1,11 +1,11 @@
-"""Post-import validation of an authored exercise against its request (spec §8.1).
+"""Post-import validation of an authored exercise against its request.
 
 It lives in the content layer so the interactive import job, which may not
 import the service, validates a learner's pick against the proposal it came
-from (Codex re-review F7); ``learnloop.instructional.validation`` re-exports it.
+from; ``learnloop.instructional.validation`` re-exports it.
 
 A raw textbook exercise matched a request on provisional, quote-verified
-metadata. Before it fulfils a need (S2b), serves as an independent check or
+metadata. Before it fulfils a need, serves as an independent check or
 is harvested for a thin facet, its authored draft is checked against the same
 constraints:
 
@@ -90,7 +90,7 @@ def duration_estimator(duration_by_mode: Mapping[str, Mapping[str, Any]]) -> Cal
     """The plan estimator's carried response per practice mode
     (``instructional.practice.duration_response``), evaluated on the authored
     draft: ``(item_id, practice_mode, expected_minutes) -> minutes``, or None
-    for a mode it has no estimate for (Codex third pass F7).
+    for a mode it has no estimate for.
 
     An authored duration (``expected_minutes`` > 0) is the estimator's prior;
     without one the estimator's fallback holds, as the plan computes it."""

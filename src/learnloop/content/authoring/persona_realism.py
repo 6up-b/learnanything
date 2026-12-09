@@ -1,4 +1,4 @@
-"""B2 blinded persona-vs-real realism matcher.
+"""Blinded persona-vs-real realism matcher.
 
 The matcher sees only observable answer text.  It receives neither grades nor
 diagnoses, fits its text-shape baseline out of fold, and persists only aggregate
@@ -216,7 +216,7 @@ def match_persona_realism(
     persist: bool = True,
     clock: Clock | None = None,
 ) -> PersonaRealismReport:
-    """Run B2 and optionally append its aggregate result.
+    """Run the realism matcher and optionally append its aggregate result.
 
     ``real_traces=None`` reads the vault corpus.  Explicit traces are useful for
     a held-out evaluation or a deterministic test; neither path ever persists
@@ -310,7 +310,7 @@ def latest_realism_license(
     persona_source: str | None = None,
     persona_corpus_hash: str | None = None,
 ) -> dict[str, Any] | None:
-    """Latest matching B2 run; callers must inspect ``verdict``."""
+    """Latest matching realism run; callers must inspect ``verdict``."""
 
     return repository.latest_persona_realism_run(
         generator_family=generator_family,

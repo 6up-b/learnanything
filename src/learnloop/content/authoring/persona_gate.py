@@ -1,31 +1,24 @@
-"""§3.0's shared planted-persona gate, wired into the live authoring path.
+"""The shared planted-persona gate, wired into the live authoring path.
 
-(``spec_measurement_efficiency_v1.md`` §3.0 ~line 168; plan item 5.3.)
-
-WHAT §3.0 ASKS FOR, VERBATIM
----------------------------
-"A persona **holding** the target facet must pass the item. A persona holding the
-target misconception must **fail** it. For a contrast pair (A4), the
+THE RULE
+--------
+A persona **holding** the target facet must pass the item. A persona holding the
+target misconception must **fail** it. For a contrast pair, the
 misconception-holder must fail **exactly one** member. If the personas do not
-separate, the item does not ship." Zero learner cost, no state writes: the
+separate, the item does not ship. Zero learner cost, no state writes: the
 personas are graded *in memory*.
 
-WHY THE LIVE PATH BYPASSED IT
------------------------------
-The harness has existed since spec_misconception_diagnostics §6
-(``learnloop.diagnosis.diagnostic_gate.run_discrimination_gate``), and one
-caller enforces
-it as ship/no-ship: ``proposals.generate_diagnostic_proposal(need_id=...)``. That
-function has **no production callers** — only ``tests/test_diagnostic_generation``.
-The `learnloop generate-diagnostics` CLI route calls a *different* entry point,
+WHY IT RUNS AS A ROW TRANSFORM
+------------------------------
+The discrimination harness (``learnloop.diagnosis.diagnostic_gate.run_discrimination_gate``)
+takes a ``MisconceptionRecord``, and the one caller that enforces it as
+ship/no-ship, ``proposals.generate_diagnostic_proposal(need_id=...)``, is on no
+production route. The `learnloop generate-diagnostics` CLI route calls
 ``practice_generation.generate_diagnostic_practice_proposal``, which reaches
 ``proposals.generate_authoring_proposal`` directly and never constructs a
-``MisconceptionRecord``, so nothing on the live route could call a gate whose
-signature demands one. The gate was not disabled; it was simply attached to the
-branch of the generation tree that production does not use.
+``MisconceptionRecord``, so a gate attached to that signature would never run on
+the live routes.
 
-THE FIX IS THE SEAM THE OTHER GATES ALREADY USE
------------------------------------------------
 ``generate_authoring_proposal(row_transform=...)`` runs once over the final
 persisted rows, after validation/repair and before persist + auto-apply — the
 same seam ``_RungGate`` and ``_SelectedResponseGate`` occupy. :class:`PersonaGate`
@@ -35,27 +28,27 @@ no route on which a diagnostic instrument escapes the hard tier, because the tie
 is read off the row's own payload (:func:`classify_instrument`) rather than passed
 in by whichever route happens to be running.
 
-THE TIERING (plan §7.3, resolved)
----------------------------------
-* **Hard ship/no-ship** for *diagnostic instruments*: error-hunts (A3), contrast
-  pairs (A4), discrimination profiles (A5), and any item that makes an explicit
-  misconception-discrimination claim (the class spec §6 already hard-gates). An
+THE TIERING
+-----------
+* **Hard ship/no-ship** for *diagnostic instruments*: error hunts, contrast
+  pairs, discrimination profiles, and any item that makes an explicit
+  misconception-discrimination claim. An
   instrument whose whole purpose is to discriminate and which demonstrably does
-  not discriminate is worthless as evidence, and A3 states the rule outright: "a
-  freehand error is an untyped instrument."
-* **Advisory flag-for-review** for plain practice items until augmentation §3
-  B2's blinded realism matcher licenses the authored-signature corpus. Once
-  licensed, the same failure is hard: Stage 7 upgrades the tier rather than
+  not discriminate is worthless as evidence; a freehand error is an untyped
+  instrument.
+* **Advisory flag-for-review** for plain practice items until the blinded realism
+  matcher (``persona_realism``) licenses the authored-signature corpus. Once
+  licensed, the same failure is hard: the tier is upgraded rather than
   leaving a validated gate advisory forever.
 
 A PASS IS LICENSED OR PROVISIONAL, AND SAYS WHICH
 -------------------------------------------------
-§3.0: "Persona realism inherits augmentation §3 B2's blinded matcher: if a matcher
+Persona realism rests on the blinded matcher: if a matcher
 can separate persona traces from real vault traces, the gate is measuring a
-distribution that does not exist and its verdicts do not count." Every audit
-record carries ``persona_realism_validated`` and the B2 run id. A pre-B2 pass is
-an authoring check; a licensed pass counts, while a separable corpus invalidates
-an otherwise passing result.
+distribution that does not exist and its verdicts do not count. Every audit
+record carries ``persona_realism_validated`` and the realism run id. A pass with no
+licensing run is an authoring check; a licensed pass counts, while a separable
+corpus invalidates an otherwise passing result.
 
 WHAT THE DETERMINISTIC PATH ACTUALLY CATCHES
 --------------------------------------------
@@ -83,7 +76,7 @@ consume the measurement it was asked for.
 
 WHAT IS DECIDED JOINTLY
 -----------------------
-Every verdict is per-row except A4's, which cannot be: "the misconception-holder
+Every verdict is per-row except a contrast pair's, which cannot be: "the misconception-holder
 must fail **exactly one** member" is a property of the *pair*.
 :meth:`PersonaGate.__call__` therefore groups rows sharing a
 ``contrast_pair:<id>`` tag (:data:`CONTRAST_PAIR_TAG_PREFIX`) and judges them
@@ -111,25 +104,25 @@ from learnloop.vault.models import LoadedVault
 logger = logging.getLogger(__name__)
 
 #: Stamped into every audit record so a later reader can tell which harness
-#: version produced a verdict (the gate's semantics are expected to change when
-#: B2 lands and the plain-practice tier is promoted).
+#: version produced a verdict (``v2``: a realism-licensed pass promotes the
+#: plain-practice tier to hard).
 PERSONA_GATE_VERSION = "persona_gate_v2_realism_licensed"
 
-#: The B2 persona corpus this gate's authored personas belong to.
+#: The realism matcher's persona corpus this gate's authored personas belong to.
 PERSONA_GATE_REALISM_SOURCE = "authored_signature"
 
 
 class RealismLicenseStatus(StrEnum):
-    """Why a row's pass is (or is not) B2-licensed -- persisted in the audit.
+    """Why a row's pass is (or is not) realism-licensed -- persisted in the audit.
 
     Every value except :data:`LICENSED` means "not licensed", but they are not the
     same fact and a reader must not have to guess which one happened. In
-    particular :data:`LOOKUP_FAILED` (the B2 ledger could not be read) is a repo
-    fault, not evidence about realism, and it used to be indistinguishable from
-    :data:`NO_RUN` because the lookup swallowed every exception.
+    particular :data:`LOOKUP_FAILED` (the realism ledger could not be read) is a repo
+    fault, not evidence about realism, and must stay distinguishable from
+    :data:`NO_RUN` (a lookup that swallowed every exception would merge them).
     """
 
-    #: No repository was supplied, so B2 was never consulted.
+    #: No repository was supplied, so the realism ledger was never consulted.
     UNCHECKED = "unchecked"
     #: The ledger was read and holds no authored-signature run at all.
     NO_RUN = "no_run"
@@ -152,28 +145,27 @@ class RealismLicenseStatus(StrEnum):
 
 
 class InstrumentClass(StrEnum):
-    """The closed vocabulary of authored instrument classes §3.0 governs.
+    """The closed vocabulary of authored instrument classes the persona gate governs.
 
-    Read off the payload alone. The plan's requirement is that "a diagnostic
-    instrument is hard-gated whether or not anyone remembers to pass an option",
-    so the discriminator must be a property of the artifact, not of the call.
+    Read off the payload alone: a diagnostic instrument is hard-gated whether or
+    not anyone remembers to pass an option, so the discriminator must be a
+    property of the artifact, not of the call.
 
     ``ERROR_HUNT`` / ``CONTRAST_PAIR`` / ``DISCRIMINATION_PROFILE``
-        Meas A3/A4/A5. Not authorable yet (Stage 6 owns them); the arms exist so
-        that the day an authoring route emits one it is hard-gated on arrival
-        rather than after someone remembers to extend this enum.
+        Authored through the proposal schema's ``error_hunt``, ``contrast_of`` /
+        ``differing_component`` and ``discrimination_profiles`` fields, and
+        hard-gated on arrival.
     ``MISCONCEPTION_DIAGNOSTIC``
         The item makes an explicit discrimination claim: it declares the
         categorically-divergent answer a belief-holder would give
-        (``misconception_consistent_answer``, spec_misconception_diagnostics
-        §5.2.2) and/or keys a fatal error to a registry ``misconception_id``.
-        This is the class spec §6 already gates; wiring it here changes *where*
-        the rule runs, not the rule.
+        (``misconception_consistent_answer``) and/or keys a fatal error to a
+        registry ``misconception_id``. The diagnostic route's sim gate judges
+        this class too; wiring it here changes *where* the rule runs, not the rule.
     ``PLAIN_PRACTICE``
         A practice item that makes no discrimination claim. Advisory tier. Note a
         ``practice_mode`` of ``diagnostic_probe`` alone does NOT promote an item
-        here: a probe that names no belief has made no claim to check, and the
-        plan forbids throttling authoring throughput on an unvalidated simulator.
+        here: a probe that names no belief has made no claim to check, and
+        authoring throughput is not throttled on an unvalidated simulator.
     ``NOT_AN_INSTRUMENT``
         The payload is not something a persona can answer at all — neither a
         prompt nor an expected answer. The gate abstains rather than reporting
@@ -200,9 +192,9 @@ class GateTier(StrEnum):
     NONE = "none"
 
 
-#: The A3/A4/A5 classes whose *entire* content is a planted discrimination. For
-#: these, "the gate could not be run" is itself disqualifying — A3: "Plant from
-#: the registry, never freehand ... A freehand error is an untyped instrument."
+#: The instrument classes whose *entire* content is a planted discrimination. For
+#: these, "the gate could not be run" is itself disqualifying: plant from
+#: the registry, never freehand — a freehand error is an untyped instrument.
 UNPLANTABLE_IS_FATAL: frozenset[InstrumentClass] = frozenset(
     {
         InstrumentClass.ERROR_HUNT,
@@ -212,12 +204,12 @@ UNPLANTABLE_IS_FATAL: frozenset[InstrumentClass] = frozenset(
 )
 
 #: Hard-tier classes = the diagnostic instruments. Everything else that is an
-#: instrument at all is advisory until B2 validates persona realism.
+#: instrument at all is advisory until the realism matcher validates persona realism.
 DIAGNOSTIC_INSTRUMENT_CLASSES: frozenset[InstrumentClass] = UNPLANTABLE_IS_FATAL | {
     InstrumentClass.MISCONCEPTION_DIAGNOSTIC
 }
 
-#: ``practice_mode`` / tag tokens that name an A3/A4/A5 instrument. Matched on
+#: ``practice_mode`` / tag tokens that name an error hunt, contrast pair or discrimination profile. Matched on
 #: both fields because neither is a closed vocabulary in the schema today, and a
 #: gate that only read one of them would be trivially side-stepped.
 _A_CLASS_TOKENS: tuple[tuple[str, InstrumentClass], ...] = (
@@ -268,7 +260,7 @@ def contrast_pair_key(payload: Mapping[str, Any]) -> str | None:
 
     1. the ``contrast_pair:<id>`` tag — an explicit batch-local grouping, and the
        only one available before either member has a persisted id;
-    2. A4's structural field ``contrast_of``, from which the key is derived as
+    2. the contrast pair's structural field ``contrast_of``, from which the key is derived as
        the sorted ``a|b`` id pair, so both members compute the SAME key without
        either having to name the pair.
 
@@ -276,7 +268,7 @@ def contrast_pair_key(payload: Mapping[str, Any]) -> str | None:
     grouping had to be authored separately from ``contrast_of`` could disagree
     with itself, and the disagreement would silently split a pair into two
     single-member groups — each of which then passes the gate on its own, which
-    is exactly the check §3.0 wrote the joint rule to prevent.
+    is exactly the check the joint rule exists to prevent.
     """
 
     for tag in payload.get("tags") or []:
@@ -293,7 +285,7 @@ def contrast_pair_key(payload: Mapping[str, Any]) -> str | None:
 
 
 def classify_instrument(payload: Mapping[str, Any]) -> InstrumentClass:
-    """The instrument class of one proposal-row payload (§3.0 tiering input).
+    """The instrument class of one proposal-row payload (the tiering input).
 
     Pure, total, and payload-only. Order matters: an item that is both an
     error-hunt and keys a misconception is an error-hunt (the deeper obligation).
@@ -303,9 +295,9 @@ def classify_instrument(payload: Mapping[str, Any]) -> InstrumentClass:
     structural fields (``error_hunt``, ``contrast_of`` / ``differing_component``,
     ``discrimination_profiles``) catch one that merely *is*. An item carrying a
     worked solution with planted errors is an error hunt whether or not anyone
-    remembered the tag, and the plan's requirement is that the tier be "read off
+    remembered the tag, and the tier must be read off
     the row's own payload rather than passed in by whichever route happens to be
-    running" — a tag is closer to a caller flag than to a property.
+    running — a tag is closer to a caller flag than to a property.
     """
 
     if not normalize_answer(str(payload.get("prompt") or "")) and not normalize_answer(
@@ -336,7 +328,7 @@ def classify_instrument(payload: Mapping[str, Any]) -> InstrumentClass:
 
 
 class PersonaKind(StrEnum):
-    """Who is answering. §3.0 names exactly two roles plus the clean control."""
+    """Who is answering: exactly two roles plus the clean control."""
 
     #: Holds the target facet correctly — must PASS.
     FACET_HOLDER = "facet_holder"
@@ -350,8 +342,8 @@ class Persona:
 
     ``belief`` is the raw material it was planted from — a registry
     misconception statement, a payload-declared belief-consistent answer, or a
-    facet payload's ``error_signatures`` entry (D2 uses the same field, which is
-    the "one mechanism, three uses" §3.0/D2 call for).
+    facet payload's ``error_signatures`` entry (the facet mint gate uses the same
+    field: one mechanism, used again).
     """
 
     persona_id: str
@@ -362,7 +354,7 @@ class Persona:
     # facet_error_signature | expected_answer
     source: str
     #: The registry belief this persona holds, when it is a registry-linked one.
-    #: A3's invisibility check needs to know WHICH belief a persona holds so it
+    #: The error hunt's invisibility check needs to know WHICH belief a persona holds so it
     #: can pair a planted error with its own holder rather than with whichever
     #: persona happens to be first.
     misconception_id: str | None = None
@@ -402,7 +394,7 @@ class GateDecision(StrEnum):
     """The four outcomes, and the four different things they mean.
 
     ``PASS``
-        The personas separated. Provisional pre-B2 (see module docstring).
+        The personas separated. Provisional without a licensing realism run (see module docstring).
     ``FLAG_FOR_REVIEW``
         They did not separate, and the class is advisory tier: the row loses
         auto-apply and carries a review note, but ships to the review queue.
@@ -445,13 +437,13 @@ class PersonaGateReason(StrEnum):
     CONTRAST_PAIR_FAILS_BOTH = "contrast_pair_fails_both"
     #: FAIL (A4): the belief-holder fails neither member.
     CONTRAST_PAIR_FAILS_NEITHER = "contrast_pair_fails_neither"
-    #: ABSTAIN (A4): the pair could not be judged, because the deterministic
+    #: ABSTAIN (contrast pair): the pair could not be judged, because the deterministic
     #: fallback cannot decide it and no semantic oracle is wired.
     #:
     #: A profile supplies ONE ``observable_signature`` per hypothesis, and the
     #: string rule fires whenever that answer differs from a member's expected
     #: answer. A signature written as what a believer would actually produce —
-    #: which is what §3.A5 asks for — differs from BOTH members, so the string
+    #: which is what a discrimination profile asks for — differs from BOTH members, so the string
     #: rule reports "fails both" on every honestly-authored pair and the pair is
     #: blocked. The gate would then be enforcing "the signature is byte-identical
     #: to one member's expected answer", which is a property of the prose, not of
@@ -463,21 +455,21 @@ class PersonaGateReason(StrEnum):
     #: error to it, so a failure cannot be attributed. Mirrors
     #: `diagnostic_gate`'s `no_keyed_fatal_error` blocking reason.
     NO_KEYED_DETECTOR = "no_keyed_detector"
-    #: ABSTAIN / (hard tier for A3-A5) FAIL: nothing to plant from — no declared
+    #: ABSTAIN / (hard tier for the planted instruments) FAIL: nothing to plant from — no declared
     #: belief answer, no registry signature, no facet `error_signatures`.
     INSUFFICIENT_PERSONA_PAYLOAD = "insufficient_persona_payload"
     #: ABSTAIN: the row is not a created practice item.
     NOT_AN_INSTRUMENT = "not_an_instrument"
-    #: B2: a blind matcher separated this persona corpus from real learner
+    #: The blind realism matcher separated this persona corpus from real learner
     #: traces.  Mechanical discrimination on an unreal distribution is not a
     #: valid gate result.
     PERSONA_REALISM_SEPARABLE = "persona_realism_separable"
 
-    # -- A3 error hunts (§3.A3). Seven arms because the instrument has seven
+    # -- error hunts. Seven arms because the instrument has seven
     # distinct ways of being untyped, and each one has a different remedy.
     #: PASS: every planted error is invisible to a holder of the belief it was
-    #: planted from — the non-triviality criterion §3.A3 states outright ("the
-    #: misconception-persona must *not* find the error").
+    #: planted from — the non-triviality criterion (the misconception-persona
+    #: must *not* find the error).
     ERROR_HUNT_PLANTS_INVISIBLE = "error_hunt_plants_invisible"
     #: PASS: the item is the deliberate clean-solution rotation. It plants
     #: nothing, so it discriminates nothing, and that is the point — "a rotation
@@ -487,7 +479,7 @@ class PersonaGateReason(StrEnum):
     #: instrument depends on.
     ERROR_HUNT_CLEAN_CONTROL = "error_hunt_clean_control"
     #: FAIL: a holder of the targeted belief would spot the planted error, so the
-    #: item measures carefulness rather than the belief. §3.A3's revert direction,
+    #: item measures carefulness rather than the belief. The error hunt's revert direction,
     #: caught at authoring time instead of after twenty attempts.
     ERROR_HUNT_PLANT_VISIBLE_TO_BELIEF_HOLDER = "error_hunt_plant_visible_to_belief_holder"
     #: FAIL: the plant names no registry belief and no facet error signature the
@@ -495,7 +487,7 @@ class PersonaGateReason(StrEnum):
     #: freehand error is an untyped instrument."
     ERROR_HUNT_PLANT_NOT_FROM_REGISTRY = "error_hunt_plant_not_from_registry"
     #: FAIL: a plant with no `required_repair`. Flagging is recognition;
-    #: repairing is construction, and §11 forbids recognition items.
+    #: repairing is construction, and recognition items are not authored.
     ERROR_HUNT_NO_REPAIR_REQUIRED = "error_hunt_no_repair_required"
     #: FAIL: the prompt states how many errors there are. "A prompt saying 'find
     #: the 2 errors' is a scavenger hunt."
@@ -553,7 +545,7 @@ def _fires(
                 **dict(fire_context or {}),
             )
         except Exception:
-            # A provider outage must never block authoring (spec §6); fall
+            # A provider outage must never block authoring; fall
             # through to the deterministic rule rather than failing the batch.
             pass
     normalized = normalize_answer(answer)
@@ -572,7 +564,7 @@ def separation_verdict(
     fire_context: Mapping[str, Any] | None = None,
     checkpoints: Any = None,
 ) -> SeparationVerdict:
-    """§3.0's single question, asked over one item's personas.
+    """The persona gate's single question, asked over one item's personas.
 
     Separation requires BOTH directions: every ``BELIEF_HOLDER`` must fire and
     every ``FACET_HOLDER`` must not. One-directional checking is what lets a
@@ -621,18 +613,18 @@ def separation_verdict(
 
 
 # ---------------------------------------------------------------------------
-# A3 error hunts: the plant must be INVISIBLE to the belief it was planted from
+# Error hunts: the plant must be INVISIBLE to the belief it was planted from
 # ---------------------------------------------------------------------------
 
 #: Plant provenances the vault can corroborate. There is no ``freehand`` arm and
-#: there must never be one: §3.A3 — "Plant from the registry, never freehand ...
-#: A freehand error is an untyped instrument."
+#: there must never be one: plant from the registry, never freehand —
+#: a freehand error is an untyped instrument.
 _REGISTRY_PLANT_SOURCES: frozenset[str] = frozenset(
     {"misconception_registry", "facet_error_signature"}
 )
 
-#: Prompt surfaces that hand the learner the error count. §3.A3: "A prompt saying
-#: 'find the 2 errors' is a scavenger hunt." Both the digit and the spelled forms,
+#: Prompt surfaces that hand the learner the error count: a prompt saying
+#: 'find the 2 errors' is a scavenger hunt. Both the digit and the spelled forms,
 #: because the authoring model uses whichever reads better. Matched against the
 #: prompt only — the worked solution itself may legitimately contain numerals.
 _ERROR_COUNT_PATTERNS: tuple[str, ...] = (
@@ -668,7 +660,7 @@ def _plant_holder(
 ) -> Persona | None:
     """The persona who holds the belief THIS plant was drawn from, or ``None``.
 
-    Pairing a plant with its own holder is what makes §3.A3's criterion checkable
+    Pairing a plant with its own holder is what makes the error hunt's criterion checkable
     at all: "the planted error must be invisible to a holder of the
     misconception" is a statement about one specific belief, and testing it
     against whichever belief-holder happened to be built first would answer a
@@ -678,7 +670,7 @@ def _plant_holder(
 
     1. ``misconception_id`` -> the registry record's signature;
     2. ``facet_id`` -> the facet's ``error_signatures``, if one of them is the
-       planted text (D2 plants from the same field);
+       planted text (the facet mint gate plants from the same field);
     3. otherwise, an already-built persona whose answer IS the planted text.
 
     ``None`` means the vault cannot corroborate the plant, which the caller
@@ -726,20 +718,20 @@ def error_hunt_verdict(
     repository: Repository | None = None,
     grading_client: Any = None,
 ) -> SeparationVerdict:
-    """§3.0's separation question, asked the way an A3 item answers it.
+    """The separation question, asked the way an error hunt answers it.
 
     The ordinary gate asks "does the belief-holder get this item wrong?". On an
     error hunt that question inverts, and the inversion is the whole design:
 
     * a holder of the belief the error was planted from **cannot see** the error
       (it is what they would have written), so they fail to repair it and the
-      item marks them wrong — they *fire*, exactly as §3.0 requires of a
+      item marks them wrong — they *fire*, exactly as the gate requires of a
       belief-holder;
     * a learner who holds the facet sees it and repairs it, so they pass.
 
     An item whose plant a belief-holder *would* catch is measuring carefulness —
-    §3.A3: "An error-hunt item that any careful reader catches measures
-    carefulness, which is not a facet anyone wants." That is
+    an error-hunt item that any careful reader catches measures
+    carefulness, which is not a facet anyone wants. That is
     ``ERROR_HUNT_PLANT_VISIBLE_TO_BELIEF_HOLDER``, and it is caught here rather
     than inferred later from uncorrelated outcomes.
 
@@ -849,24 +841,23 @@ def build_personas(
     vault: LoadedVault,
     repository: Repository | None = None,
 ) -> tuple[Persona, ...]:
-    """Plant the personas §3.0 needs from whatever the payload/registry supplies.
+    """Plant the personas the gate needs from whatever the payload/registry supplies.
 
     Sources, in descending authority — the first that yields a belief answer wins,
     because a payload-declared belief answer is the author's own claim about what
     the item discriminates and is therefore the claim to hold them to:
 
-    0. A5 ``discrimination_profiles`` (§3.A5). Highest authority, and the reason
-       A5 ships first in plan item 6.4: a profile is the item's own written-down
+    0. ``discrimination_profiles``. Highest authority: a profile is the item's own written-down
        statement of "what a holder of this hypothesis visibly produces", which is
-       exactly what a planted persona is. §3.A5 lists "by §3.0 as the authoring
-       gate's oracle" as the first of its consumers, and one item may carry
+       exactly what a planted persona is. This gate is the profile's first
+       consumer (as the authoring gate's oracle), and one item may carry
        several — so unlike every source below, this one plants EVERY profile
        rather than the first, and separation then requires the item to be blind
        to none of them.
-    1. ``misconception_consistent_answer`` on the payload (§5.2.2);
+    1. ``misconception_consistent_answer`` on the payload;
     2. the registry ``MisconceptionRecord.signature`` for a keyed fatal error;
-    3. the target facets' ``error_signatures`` — the ingest-emitted field D2 also
-       plants from (§3.0/D2: "one mechanism, three uses").
+    3. the target facets' ``error_signatures`` — the ingest-emitted field the facet
+       mint gate also plants from (one mechanism, used again).
 
     The ``FACET_HOLDER`` control is always the item's own expected answer: a
     learner who holds every target facet writes the answer key. Under the
@@ -1000,10 +991,10 @@ class PersonaGateOutcome:
             "decision": str(self.decision),
             "reason": str(self.reason),
             "target_facets": list(self.target_facets),
-            # §3.0's own validity precondition. A pass is an authoring check
-            # until augmentation §3 B2's blinded matcher says the personas
+            # The gate's own validity precondition. A pass is an authoring check
+            # until the blinded realism matcher says the personas
             # resemble real learners; recorded per row so no reader can mistake
-            # a pre-B2 pass for diagnostic validity.
+            # an unlicensed pass for diagnostic validity.
             "persona_realism_validated": self.persona_realism_validated,
             "persona_realism_run_id": self.persona_realism_run_id,
             "persona_realism_status": str(self.persona_realism_status),
@@ -1012,7 +1003,7 @@ class PersonaGateOutcome:
 
 
 class PersonaGate:
-    """§3.0 as a ``row_transform`` over persisted proposal rows (plan item 5.3).
+    """The persona gate as a ``row_transform`` over persisted proposal rows.
 
     Fail-closed in the same sense as ``_RungGate``: this runs before persist, so
     an exception aborts the batch rather than silently admitting an ungated item.
@@ -1130,7 +1121,7 @@ class PersonaGate:
         self._record(row, outcome)
 
     def persona_generator_family(self) -> str | None:
-        """B3 family identity of whatever authored the personas being gated.
+        """The generator-family identity of whatever authored the personas being gated.
 
         The authoring client is the gate's client: ``practice_generation`` hands
         the same Codex client that wrote the candidates. ``None`` means the gate
@@ -1150,23 +1141,23 @@ class PersonaGate:
         return model_family(provider, model)
 
     def _licenses_this_gate(self, row: Mapping[str, Any]) -> bool:
-        """Is this B2 run a license for the material THIS gate is judging?
+        """Is this realism run a license for the material THIS gate is judging?
 
         Scoped on what an authored-signature run actually records:
 
         * ``matcher_version`` -- a verdict is a property of the matcher that
           produced it. A run from a retired matcher does not license today's gate.
-        * ``generator_family`` -- B2 says "personas from generator X are
+        * ``generator_family`` -- a run says "personas from generator X are
           indistinguishable from real traces". It says nothing about generator Y.
 
         RESIDUAL GAP (typed deliberately, not an oversight): the authored-signature
         corpus hash is NOT bound. ``persona_realism`` hashes the exact traces it
         scored, but the gate builds its personas per row via ``build_personas`` and
-        never registers that corpus with B2, so there is nothing to compare against.
+        never registers that corpus with the matcher, so there is nothing to compare against.
         A license therefore still covers a generator family rather than the specific
         personas in front of it, and corpus drift within a family goes undetected
-        until the next B2 run. Closing it means plumbing the gate's persona corpus
-        into a B2 run (and re-running B2 when authored personas change), which is a
+        until the next realism run. Closing it means plumbing the gate's persona corpus
+        into a realism run (and re-running it when authored personas change), which is a
         substrate change rather than a scoping fix.
         """
 
@@ -1180,7 +1171,7 @@ class PersonaGate:
     def _authored_signature_runs(
         self, outcome: PersonaGateOutcome
     ) -> tuple[list[Mapping[str, Any]], PersonaGateOutcome | None]:
-        """Read the B2 ledger. The second element is a short-circuit outcome."""
+        """Read the realism ledger. The second element is a short-circuit outcome."""
 
         assert self._repository is not None
         try:
@@ -1210,7 +1201,7 @@ class PersonaGate:
     def _apply_realism_license(
         self, outcome: PersonaGateOutcome
     ) -> PersonaGateOutcome:
-        """B2 licenses a pass, or invalidates it when personas are separable.
+        """The realism matcher licenses a pass, or invalidates it when personas are separable.
 
         A license is SCOPED (see :meth:`_licenses_this_gate`): one
         ``indistinguishable`` run does not promote every authored-signature gate
@@ -1286,7 +1277,7 @@ class PersonaGate:
     def _judge_contrast_pair(
         self, key: str, members: Sequence[Mapping[str, Any]]
     ) -> list[PersonaGateOutcome]:
-        """§3.0's A4 clause: the belief-holder must fail EXACTLY one member.
+        """The contrast-pair clause: the belief-holder must fail EXACTLY one member.
 
         The verdict is a property of the pair, so every member carries the same
         decision. Failing both means the pair localizes nothing (one hard item with
@@ -1303,8 +1294,8 @@ class PersonaGate:
                 break
         outcomes: list[PersonaGateOutcome] = []
         if not beliefs:
-            # Unplantable A4 pair: A3's rule ("a freehand error is an untyped
-            # instrument") applies to every A-class instrument.
+            # Unplantable contrast pair: the error hunt's rule ("a freehand error is an untyped
+            # instrument") applies to every planted instrument.
             for row in members:
                 outcomes.append(
                     self._pair_outcome(
@@ -1406,7 +1397,7 @@ class PersonaGate:
             )
         personas = build_personas(payload, vault=self._vault, repository=self._repository)
         if instrument_class is InstrumentClass.ERROR_HUNT:
-            # A3 inverts the question the ordinary verdict asks (see
+            # An error hunt inverts the question the ordinary verdict asks (see
             # `error_hunt_verdict`), so it gets its own oracle rather than a flag
             # threaded through the shared one.
             hunt_verdict = error_hunt_verdict(
@@ -1450,7 +1441,7 @@ class PersonaGate:
         if verdict.separates:
             return GateDecision.PASS
         if verdict.reason is PersonaGateReason.INSUFFICIENT_PERSONA_PAYLOAD:
-            # Untestable. For A3/A4/A5 the plant IS the instrument, so an
+            # Untestable. For the planted instruments the plant IS the instrument, so an
             # unplantable one is untyped and must not ship; for every other class
             # this is an honest abstention, not a failed prediction.
             if instrument_class in UNPLANTABLE_IS_FATAL:
@@ -1523,37 +1514,37 @@ def gate_precision(
     ``precision = |gated ∧ genuinely_bad| / |gated|`` where *gated* = the items on
     which the gate made a prediction (``BLOCK`` or ``FLAG_FOR_REVIEW``; ``PASS``
     and ``UNTESTED`` are excluded — ``UNTESTED`` is an abstention and scoring it
-    would punish the gate for honesty). The denominator is countable **today** and
+    would punish the gate for honesty). The denominator is countable **now** and
     is reported on every arm.
 
     THE GROUND TRUTH IT AWAITS, AND THE PROXY IT REFUSES
     ---------------------------------------------------
     "Genuinely bad" must come from a judgement that **cannot see the gate's
-    verdict**. Two future producers qualify:
+    verdict**. Two producers qualify:
 
-    * augmentation §3 **B2**'s blinded realism matcher — §3.0's own validity
-      precondition ("if a matcher can separate persona traces from real vault
-      traces ... its verdicts do not count"). Until it runs, a pass/fail from this
+    * the blinded realism matcher (``persona_realism``) — the gate's own validity
+      precondition (if a matcher can separate persona traces from real vault
+      traces, its verdicts do not count). Without a licensing run, a pass/fail from this
       harness is a statement about a distribution that may not exist, so there is
       no defensible label at all.
-    * Stage 7 **B1**'s planted-vs-adjudicated side, which
-      ``scoreboard.planted_vs_adjudicated_agreement`` already reports as
+    * the planted side of the planted-vs-adjudicated agreement, which
+      ``scoreboard.planted_vs_adjudicated_agreement`` reports as
       ``no_producer``: the adjudicated half exists
-      (``diagnosis_adjudication.adjudicated_ground_truth``), the planted half is
-      B1's.
+      (``diagnosis_adjudication.adjudicated_ground_truth``), the planted half
+      has no producer.
 
     The obvious proxy — "the reviewer rejected it" — is **inadmissible and is not
     computed here**. The gate writes its reason into ``validation_errors``, which
     is exactly what the reviewer reads, so a reviewer-decision label is caused by
     the prediction it is supposed to score; it would render as a high precision
-    number that measures the review UI. Reviewer decisions ARE captured (from day
-    one, per plan 5.3) and reported in ``detail.reviewer_decisions`` as descriptive
+    number that measures the review UI. Reviewer decisions ARE captured and
+    reported in ``detail.reviewer_decisions`` as descriptive
     counts, with no rate derived from them.
 
     AVAILABILITY (same discipline as ``learnloop.diagnosis.scoreboard``)
     --------------------------------------------------------
     * no gated items yet -> ``no_data`` (remedy: author some items);
-    * gated items but no blinded labels -> ``no_producer`` (remedy: land B2/B1);
+    * gated items but no blinded labels -> ``no_producer`` (remedy: a blinded label producer);
     * labels supplied -> ``available``.
 
     A rate over zero gated items is never 0.0 and never 1.0.

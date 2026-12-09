@@ -222,7 +222,7 @@ def audit_variant_manipulation_contract(
     reviewer_agent_run_id: str | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """P2 shared diff audit for harder/easier/rung-shift siblings.
+    """The shared diff audit for harder/easier/rung-shift siblings.
 
     Direction-specific deterministic checks remain above; undeclared semantic
     differences are reviewed by the same independent mechanism used for causal
@@ -395,12 +395,12 @@ def request_rung_variant(
     # Claim FIRST so a cold LO's initial mastery (materialized at attempt time)
     # seeds from it (mastery.initial_mastery_state_for_learning_object).
     claim_level = config.easier_claim_level if direction == "easier" else config.harder_claim_level
-    # The replace seam: one rung-variant claim in force per LO; from the
-    # successor mvp-0.36 on the earlier one stays as a replaced row for replay,
-    # and the replacement and its re-anchor are one transaction (review F1).
-    # Re-anchor immediately: for a warm LO the claim was previously inert
-    # (covering_learner_claim only feeds first materialization), which meant a
-    # learner asking for harder work changed nothing the scheduler or the
+    # The replace seam: one rung-variant claim in force per LO; from
+    # mvp-0.36 on the earlier one stays as a replaced row for replay,
+    # and the replacement and its re-anchor are one transaction.
+    # Re-anchor immediately: for a warm LO the claim alone is inert
+    # (covering_learner_claim only feeds first materialization), so a
+    # learner asking for harder work would change nothing the scheduler or the
     # generation rung selector could see.
     claim_id = replace_claim_and_reanchor(
         vault,
@@ -488,7 +488,7 @@ def _target_rung(
             f"This item already sits at the easiest waypoint ({trajectory_slugs()[0]}).",
         )
     # Harder past select_method: only a commitment's reviewed depth envelope
-    # authorizes deeper work (spec v2: depth is a learner-authorized program).
+    # authorizes deeper work (depth is a learner-authorized program).
     mastery = repository.mastery_state(item.learning_object_id)
     mastery_mean = display_mastery(mastery).mastery_mean if mastery is not None else None
     for commitment_id in (
@@ -576,10 +576,9 @@ def generate_rung_variant(
         return {"request_id": request_id, "status": "failed"}
     # A rung-variant request is an explicit instruction to author one step off the
     # LO's own waypoint (the cheap correction when an item landed too hard/easy), so
-    # it deliberately opts out of Stage 5.1's contract-driven admission set: the
+    # it deliberately opts out of the contract-driven admission set: the
     # commissioning fields are cleared and `_RungGate` holds the variant to
-    # `target_rung` alone, exactly as it did before rung-correct generation landed.
-    # Leaving them populated would hard-fail an easier variant as "off-contract"
+    # `target_rung` alone. Leaving them populated would hard-fail an easier variant as "off-contract"
     # and break the safety valve.
     targets = [
         dataclasses.replace(
@@ -621,10 +620,10 @@ def generate_rung_variant(
         from learnloop.content.authoring.authoring_gates import build_instrument_gates
 
         rung_gate = _RungGate(repository, plan)
-        # The variant lane previously ran ONLY the rung gate + variant stamps,
-        # so a variant that was structurally a diagnostic instrument (or a
-        # selected-response surface) bypassed the Stage-5.3/6 chain every other
-        # authoring lane runs. One shared composition now, same as everywhere.
+        # Not only the rung gate + variant stamps: a variant that is
+        # structurally a diagnostic instrument (or a selected-response surface)
+        # must not bypass the instrument-gate chain every other authoring lane
+        # runs. One shared composition, same as everywhere.
         instrument_gates = build_instrument_gates(
             vault, repository, grading_client=client, rung_gate=rung_gate
         )
@@ -649,14 +648,14 @@ def generate_rung_variant(
                     rung_gate.violations.extend(
                         audit_variant_direction(source_item, payload, expected_kind)
                     )
-                # §5.8 rule 2 / §7: persist the SHARED diff audit as well. The
+                # Persist the SHARED diff audit as well. The
                 # direction checks above are direction-specific; this is the
                 # cross-lane structural diff (undeclared axis changes,
-                # held-constant violations) plus the seat the adversarial-LLM
-                # reviewer takes at P2. Recorded on every variant even without a
-                # reviewer, because the spec's own plan is that the declarations
-                # are that reviewer's audit substrate in the meantime — and a
-                # deterministic violation is a violation now, reviewer or not.
+                # held-constant violations) plus the seat an adversarial-LLM
+                # reviewer takes. Recorded on every variant even without a
+                # reviewer, because the declarations are that reviewer's audit
+                # substrate — and a deterministic violation is a violation now,
+                # reviewer or not.
                 audit = audit_variant_manipulation_contract(
                     repository,
                     source_item,
@@ -779,7 +778,7 @@ def _variant_instructions(
     request: dict[str, Any],
     extra: str | None,
 ) -> str:
-    # The generation contract (adaptive difficulty §7.1): written at the waypoint's features, the difficulty
+    # The generation contract (adaptive difficulty's): written at the waypoint's features, the difficulty
     # measured from the answers; no label is asked for.
     from learnloop.adaptive_difficulty.generation import CONTRACT_TEXT, WAYPOINT_CLAUSE
 

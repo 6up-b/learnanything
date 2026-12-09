@@ -40,7 +40,7 @@ class ItemAuthoringError(ValueError):
     """Invalid learner authoring operation."""
 
 
-# The §3.7 typed retirement taxonomy (retirement_records.reason CHECK, migration
+# The typed retirement taxonomy (retirement_records.reason CHECK, migration
 # 065) -- also exactly the learner vocabulary from the Matuschak talk-aloud notes
 # ("too easy", "I knew the prompt, not the concept", ...).
 RETIREMENT_REASONS = (
@@ -189,7 +189,7 @@ def edit_item(
     learner-editable; measurement plumbing (facets, weights, rubric) is not.
 
     The item is read and written inside the vault mutation lock, so a family
-    apply/undo cannot interleave and drop either write (review F1)."""
+    apply/undo cannot interleave and drop either write."""
 
     with vault_mutation_lock(root, purpose="learner_item_edit"):
         vault = load_vault(root)
@@ -246,7 +246,7 @@ def retire_item(
             item = _require_item(vault, practice_item_id)
         else:
             # The caller's snapshot may predate another writer (a family
-            # apply/undo): write back the item as it is on disk now (review F1).
+            # apply/undo): write back the item as it is on disk now.
             vault = loaded_vault
             _require_item(vault, practice_item_id)
             item = current_practice_item(root, practice_item_id, loaded_vault=vault)
@@ -293,8 +293,8 @@ def _apply_placement_self_report(
     reason: str,
     clock: Clock | None = None,
 ) -> dict[str, Any] | None:
-    """Learner field F2 (mvp-0.11): "too easy" also marks the item's LO
-    assumed known (not tested), checked in its first review (spec §5.2, D5).
+    """From mvp-0.11, "too easy" also marks the item's LO
+    assumed known (not tested), checked in its first review.
 
     A routing preference, not evidence: it appends only an
     ``assumption_decisions`` receipt. No-op while placement is off.
@@ -341,10 +341,10 @@ def _apply_difficulty_report(
     claim_level = (
         config.harder_claim_level if reason == "too_easy" else config.easier_claim_level
     )
-    # The replace seam: one learner report in force per LO. From the successor
+    # The replace seam: one learner report in force per LO. From
     # mvp-0.36 on the earlier report stays as a replaced row, so replay can
     # apply its re-anchor at its own time (below it, it is deleted); the
-    # replacement and its re-anchor are one transaction (review F1).
+    # replacement and its re-anchor are one transaction.
     replace_claim_and_reanchor(
         vault,
         repository,

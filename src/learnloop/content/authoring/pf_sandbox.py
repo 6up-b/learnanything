@@ -1,4 +1,4 @@
-"""The PF-b sandbox for LLM-written Python (Slice 2 §5.3, P7).
+"""The problem-family sandbox for LLM-written Python.
 
 Generator programs and LLM-written sympy equivalence checks run unattended, so
 the boundary is mandatory everywhere: generation **fails closed** wherever
@@ -395,7 +395,7 @@ def equivalence_confirmations(result: SandboxResult, count: int, *,
     nothing: every pair is then ``False``. A failed sandbox run confirms
     nothing either (``None`` per pair), nor does a check whose answer to a
     negative control is not a boolean (``inconclusive_controls``: ``None``
-    per pair, fix round 2 F4). The harness never coerces an answer, so a
+    per pair). The harness never coerces an answer, so a
     pair's value is ``True``/``False`` only for a boolean answer and
     ``None`` otherwise. Every caller of :func:`run_equivalence_checks`
     decides agreement through this function.
