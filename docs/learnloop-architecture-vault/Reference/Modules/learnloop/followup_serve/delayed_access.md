@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_ser
 
 ## Why this module exists
 
-`learnloop.followup_serve.delayed_access` exists within [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] to own the behavior summarized by its module contract: A lesson's generated delayed check at its own door: its lifecycle state (teacher TE6; FG1 §4.2's ``lesson_delayed`` row; spec_teacher_v2 §7.2).
+`learnloop.followup_serve.delayed_access` exists within [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] to own the behavior summarized by its module contract: A lesson's generated delayed check at its own door: its lifecycle state (its single-use identity's ``lesson_delayed`` row).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

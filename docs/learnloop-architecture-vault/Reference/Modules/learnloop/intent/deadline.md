@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/intent/_package|learnloop.intent]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.intent.deadline` exists within [[Reference/Modules/learnloop/intent/_package|learnloop.intent]] to own the behavior summarized by its module contract: Goals as optional deadlines (spec §5.4).
+`learnloop.intent.deadline` exists within [[Reference/Modules/learnloop/intent/_package|learnloop.intent]] to own the behavior summarized by its module contract: Goals as optional deadlines.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `goal_id_for(commitment_id: str) -> str` ([source](../../../../../../src/learnloop/intent/deadline.py), line 49) — The deadline goal's stable identity: one per commitment (F9).
+- `goal_id_for(commitment_id: str) -> str` ([source](../../../../../../src/learnloop/intent/deadline.py), line 49) — The deadline goal's stable identity: one per commitment.
 - `set_deadline(vault: Any, repository: Any, scope: Scope, due_at: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/intent/deadline.py), line 78) — Add or move the deadline of the scope's own depth commitment.
 
 ### Explicit exports

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]]
 
 ## Why this module exists
 
-`learnloop.followup_run.decision_view` exists within [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] to own the behavior summarized by its module contract: The router's decision, in one plain line (spec §6.4).
+`learnloop.followup_run.decision_view` exists within [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] to own the behavior summarized by its module contract: The router's decision, in one plain line.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_ser
 
 ## Why this module exists
 
-`learnloop.followup_serve.marks` exists within [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] to own the behavior summarized by its module contract: The learner's marks on possible causes: the pure parts and the receipts (spec §7).
+`learnloop.followup_serve.marks` exists within [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] to own the behavior summarized by its module contract: The learner's marks on possible causes: the pure parts and the receipts.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,8 +57,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `display_order(attempt_id: str, keys: Sequence[str]) -> tuple[str, tuple[str, ...]]` ([source](../../../../../../src/learnloop/followup_serve/marks.py), line 39) — (the logged seed, the stable identities in display order).
 - `latest_marks(rows: Iterable[Mapping[str, Any]]) -> dict[str | None, Mapping[str, Any]]` ([source](../../../../../../src/learnloop/followup_serve/marks.py), line 52) — A change of mind appends and the latest counts: per hypothesis identity (None is the None of these line), the latest row in ``rows``, oldest first, unless it took the mark back.
 - `opinion_entries(rows: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/followup_serve/marks.py), line 62) — What the diagnoser reads of one attempt's marks: the latest counts.
-- `opinion_block(rows: Iterable[Mapping[str, Any]]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/followup_serve/marks.py), line 78) — The attributed block a context carries for one attempt, or None (it renders as before).
-- `marked_causes(rows: Iterable[Mapping[str, Any]]) -> tuple[tuple[str, str], ...]` ([source](../../../../../../src/learnloop/followup_serve/marks.py), line 85) — (hypothesis version, statement) of each cause the opinion shows: model-written text, so what reads the opinion read it, and it folds into that writer's provenance record (Codex review F1).
+- `opinion_block(rows: Iterable[Mapping[str, Any]]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/followup_serve/marks.py), line 78) — The attributed block a context carries for one attempt, or None (it renders without one).
+- `marked_causes(rows: Iterable[Mapping[str, Any]]) -> tuple[tuple[str, str], ...]` ([source](../../../../../../src/learnloop/followup_serve/marks.py), line 85) — (hypothesis version, statement) of each cause the opinion shows: model-written text, so what reads the opinion read it, and it folds into that writer's provenance record.
 - `attempt_marks(repository: Any, attempt_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/followup_serve/marks.py), line 96) — One attempt's ledger rows, oldest first; none below migration 242.
 - `probe_state(connection: Any, *, factor_id: str | None, workflow: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/followup_serve/marks.py), line 103) — Whether the attempt's probe has been answered, by which attempt, and its outcome if known.
 

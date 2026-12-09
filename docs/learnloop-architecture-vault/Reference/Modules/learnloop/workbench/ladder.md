@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] · Ro
 
 ## Why this module exists
 
-`learnloop.workbench.ladder` exists within [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] to own the behavior summarized by its module contract: Reader workbench RW2b: the help ladder's Reader side (spec_reader_workbench_v1 §5.2, §5.5, §5.6, G60, G62).
+`learnloop.workbench.ladder` exists within [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] to own the behavior summarized by its module contract: Reader workbench: the help ladder's Reader side.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/workbench/ladder.py](../../../../../../src/learnloop/workbench/ladder.py) |
-| Source lines | 417 |
+| Source lines | 416 |
 | Owning package | [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -58,18 +58,18 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `live_workbench_steps(repository: Repository, session_id: str) -> list[hint_workbench.WorkbenchStep]` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 58)
 - `last_shown_check(rows: Sequence[Mapping[str, Any]]) -> Mapping[str, Any] | None` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 74)
 - `hint_context(vault: Any, repository: Repository, session: Mapping[str, Any], *, focused_step: str | None=None, feedback_step: str | None=None, answered: Mapping[str, Any] | None=None, offered_level: int | None=None, suggestion_id: str | None=None, steps: Sequence[hint_workbench.WorkbenchStep] | None=None, symbolic_now: Any=None) -> hint_workbench.WorkbenchHintContext` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 96) — What the hint service is given for one workbench request (module docstring).
-- `help_outcome_lines(vault: Any, repository: Repository, session: Mapping[str, Any]) -> tuple[dict[str, Any], ...]` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 150) — RW2c (§5.10): the typed help-outcome lines for the problem's item's facets, read now, while ``workbench.help_outcomes_enabled`` is on; ``()`` otherwise or without history (so the writer's and the chooser's inputs are exactly as before).
-- `fallback_level(repository: Repository, session_id: str, about_step: str | None) -> int` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 172) — The Reader's progression (§5.5, G62): rung 1 the first time on a step, then one rung above the last rung offered or taken there, up to 5.
+- `help_outcome_lines(vault: Any, repository: Repository, session: Mapping[str, Any]) -> tuple[dict[str, Any], ...]` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 150) — The typed help-outcome lines for the problem's item's facets, read now, while ``workbench.help_outcomes_enabled`` is on; ``()`` otherwise or without history (so the writer's and the chooser's inputs carry no such lines).
+- `fallback_level(repository: Repository, session_id: str, about_step: str | None) -> int` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 172) — The Reader's progression: rung 1 the first time on a step, then one rung above the last rung offered or taken there, up to 5.
 - `offered_events(repository: Repository, session_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 192) — The ``workbench_help_offered`` events of a problem, oldest first.
 - `hint_views(vault: Any, repository: Repository, session_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 211) — The problem's shown hints, discriminating answers and bridges, in order, as the workbench restores them under their steps (resume keeps the assistance history).
-- `standalone_examples(vault: Any, repository: Repository, session_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 274) — RW2c: the shown "Show me a similar example" results (not under a hint), the latest per step, oldest first.
-- `row_claims(row: Mapping[str, Any], *, symbolic_enabled: bool=False) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 292) — A hint row's own claims as checked (Reader §5.3; fix round 1, F14); with symbolic checks off a stored checked claim is the model's reading (fix round 10).
-- `served_claims(repository: Repository, assist_id: str | None, *, symbolic_enabled: bool=False) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 302) — The claims of the hint ``assist_id`` (``[]`` when it has none).
-- `passage_draw_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 324) — ``workbench.passage_draw_enabled`` NOW: RW2c's bridge fields (the draw, "another passage", the book a drawn or picked passage is in) are serialized only while it is on (fix round 2, 3).
+- `standalone_examples(vault: Any, repository: Repository, session_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 274) — The shown "Show me a similar example" results (not under a hint), the latest per step, oldest first.
+- `row_claims(row: Mapping[str, Any], *, symbolic_enabled: bool=False) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 292) — A hint row's own claims as checked; with symbolic checks off a stored checked claim is the model's reading.
+- `served_claims(repository: Repository, assist_id: str | None, *, symbolic_enabled: bool=False) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 301) — The claims of the hint ``assist_id`` (``[]`` when it has none).
+- `passage_draw_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 323) — ``workbench.passage_draw_enabled`` NOW: the passage draw's bridge fields (the draw, "another passage", the book a drawn or picked passage is in) are serialized only while it is on.
 - `bridge_view(row: Mapping[str, Any], *, passage_draw: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 337) — A shown bridge as the workbench restores it.
-- `unavailable_message(reason: str | None, *, authored_left: bool) -> str` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 356)
-- `stuck_texts(repository: Repository, session_id: str) -> list[str]` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 372) — The newest version of every non-empty stuck step (its row id).
-- `queue_stuck_texts(vault: Any, repository: Repository, session_id: str) -> list[str]` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 381) — Queue each stuck step's newest text (``workbench_text``, role ``stuck``); idempotent per version, so a step queued once and unchanged is not queued again.
+- `unavailable_message(reason: str | None, *, authored_left: bool) -> str` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 355)
+- `stuck_texts(repository: Repository, session_id: str) -> list[str]` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 371) — The newest version of every non-empty stuck step (its row id).
+- `queue_stuck_texts(vault: Any, repository: Repository, session_id: str) -> list[str]` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 380) — Queue each stuck step's newest text (``workbench_text``, role ``stuck``); idempotent per version, so a step queued once and unchanged is not queued again.
 
 ### Module constants
 
@@ -110,7 +110,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `_rows(repository: Repository, session_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 69)
 - `_verdicts(check: Mapping[str, Any] | None, steps: Sequence[hint_workbench.WorkbenchStep], *, symbolic_enabled: bool=False) -> list[hint_workbench.StepVerdict]` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 79) — The check's verdicts that still describe the steps (same text).
-- `_step_line(about: int | None, continue_from: int | None) -> str` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 318)
+- `_step_line(about: int | None, continue_from: int | None) -> str` ([source](../../../../../../src/learnloop/workbench/ladder.py), line 317)
 
 ## Who imports or calls it
 

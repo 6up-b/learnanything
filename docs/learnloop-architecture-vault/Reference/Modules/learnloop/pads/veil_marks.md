@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] · Root: [[Modu
 
 ## Why this module exists
 
-`learnloop.pads.veil_marks` exists within [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] to own the behavior summarized by its module contract: What a check's veil leaves in a comparison table's view (WB3 WC1): the placeholder a veiled cell shows, and the test for a payload carrying it.
+`learnloop.pads.veil_marks` exists within [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] to own the behavior summarized by its module contract: What a check's veil leaves in a comparison table's view: the placeholder a veiled cell shows, and the test for a payload carrying it.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

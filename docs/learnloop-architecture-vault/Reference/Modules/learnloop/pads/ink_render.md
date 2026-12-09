@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] · Root: [[Modu
 
 ## Why this module exists
 
-`learnloop.pads.ink_render` exists within [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] to own the behavior summarized by its module contract: Strokes to an image, on the server, deterministically (spec §10.10: ``ink.transcribe`` renders the strokes and sends the image).
+`learnloop.pads.ink_render` exists within [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] to own the behavior summarized by its module contract: Strokes to an image, on the server, deterministically (``ink.transcribe`` renders the strokes and sends the image).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

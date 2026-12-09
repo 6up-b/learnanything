@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] · Ro
 
 ## Why this module exists
 
-`learnloop.workbench.help_outcomes` exists within [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] to own the behavior summarized by its module contract: Reader workbench RW2c: what helps this learner, a replayable read (spec_reader_workbench_v1 §5.10, G39).
+`learnloop.workbench.help_outcomes` exists within [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] to own the behavior summarized by its module contract: Reader workbench: what helps this learner, a replayable read.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py) |
-| Source lines | 795 |
+| Source lines | 796 |
 | Owning package | [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -62,29 +62,29 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `empty(self) -> bool` (line 203; public)
 - `class HelpOutcomesV1` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 208)
   - `as_dict(self) -> dict[str, Any]` (line 217; public)
-- `help_outcomes(repository: Any, facet_ids: Iterable[str], as_of: str, *, item_facets: Mapping[str, Iterable[str]], vault: Any | None=None) -> HelpOutcomesV1` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 351) — The read (module docstring).
-- `lines_for(outcomes: HelpOutcomesV1, *, limit: int=MAX_LINES, per_facet: int=MAX_LINES_PER_FACET) -> tuple[dict[str, Any], ...]` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 709) — Typed lines (kinds, levels, counts, outcomes; never text): per facet, the help kinds shown most, then those with the most observed outcomes (a continuation or a later independent attempt), then the most recent; then where the work goes off.
-- `item_facets_of(vault: Any) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 761) — Each item's evidence facets, canonical (the vault's).
-- `lines_for_item(vault: Any, repository: Any, item: Any, *, as_of: str) -> tuple[dict[str, Any], ...]` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 772) — The lines for one item's facets at ``as_of`` (the workbench's hint context).
+- `help_outcomes(repository: Any, facet_ids: Iterable[str], as_of: str, *, item_facets: Mapping[str, Iterable[str]], vault: Any | None=None) -> HelpOutcomesV1` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 352) — The read (module docstring).
+- `lines_for(outcomes: HelpOutcomesV1, *, limit: int=MAX_LINES, per_facet: int=MAX_LINES_PER_FACET) -> tuple[dict[str, Any], ...]` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 710) — Typed lines (kinds, levels, counts, outcomes; never text): per facet, the help kinds shown most, then those with the most observed outcomes (a continuation or a later independent attempt), then the most recent; then where the work goes off.
+- `item_facets_of(vault: Any) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 762) — Each item's evidence facets, canonical (the vault's).
+- `lines_for_item(vault: Any, repository: Any, item: Any, *, as_of: str) -> tuple[dict[str, Any], ...]` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 773) — The lines for one item's facets at ``as_of`` (the workbench's hint context).
 
 ### Module constants
 
-- `VERSION` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 84)
-- `LABEL` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 85)
-- `GUESSES_LABEL` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 86)
-- `CAUSES_LABEL` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 87)
-- `CORRECT` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 90)
-- `S5_SUCCESS` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 92)
-- `MAX_LINES` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 95)
-- `MAX_LINES_PER_FACET` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 96)
-- `_SLUG` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 98)
-- `_HELP_KINDS` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 99)
+- `VERSION` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 85)
+- `LABEL` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 86)
+- `GUESSES_LABEL` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 87)
+- `CAUSES_LABEL` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 88)
+- `CORRECT` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 91)
+- `S5_SUCCESS` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 93)
+- `MAX_LINES` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 96)
+- `MAX_LINES_PER_FACET` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 97)
+- `_SLUG` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 99)
+- `_HELP_KINDS` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 100)
 - `FIGURE_KIND` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 104)
 - `_S5_COLD_PASS` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 105)
 - `_S5_COLD_FAIL` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 106)
 - `_S5_COLD_PENDING` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 107)
 - `_PASSAGE_KINDS` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 249)
-- `UNJUDGED` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 607)
+- `UNJUDGED` ([src/learnloop/workbench/help_outcomes.py](../../../../../../src/learnloop/workbench/help_outcomes.py), line 608)
 
 ### Explicit exports
 
@@ -114,14 +114,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_help_key(row: Mapping[str, Any]) -> tuple[str, str | None, str | None]` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 233)
 - `_passage_pick(row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 252)
 - `_after(value: Any, cutoff: datetime) -> bool` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 256) — Was this stamp written after the cutoff?
-- `_grades_at(connection: sqlite3.Connection, attempts: Mapping[str, Mapping[str, Any]], cutoff: datetime, vault: Any | None) -> dict[str, tuple[Any, bool]]` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 263) — ``(correctness, held)`` of each attempt as the grading ledger stood at the cutoff (review F6), with the shared grading-history machinery.
-- `_grade_from_ledger(attempt: Mapping[str, Any], rows: Sequence[Mapping[str, Any]], records: Sequence[Mapping[str, Any]], cutoff: datetime, vault: Any | None, namespace: Any) -> tuple[Any, bool]` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 319)
-- `_s5_outcomes_at(connection: sqlite3.Connection, vault: Any | None, cutoff: datetime, graded: Mapping[str, tuple[Any, bool]]) -> Mapping[str, Any] | None` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 589) — S5's outcomes at ``cutoff`` by intervention id (fix round 2, 5), from the sources spec's own historical read (:func:`learnloop.substrate.intervention_outcomes.outcomes_as_of`) over the grades as they stood then; None when S5's tables are absent.
-- `class _Unjudged(Mapping[str, Any])` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 610) — Every intervention's outcome is :data:`UNJUDGED` (no vault given).
-- `_s5_links(connection: sqlite3.Connection, assist_ids: set[str], cutoff: datetime, outcomes: Mapping[str, Any]) -> tuple[dict[str, Mapping[str, Any] | None], set[str]]` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 623) — The S5 records that name a workbench passage BY ITS ASSIST ID (the record's ``caller_ref``, or ``assets.help_assist_id``; never a match on time, item or spans), written by ``cutoff``: ``({assist id: its outcome row or None}, {those records' ids})``.
-- `_s5_next(outcome: Mapping[str, Any] | None, attempts: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 654)
-- `_s5_cold(outcome: Mapping[str, Any] | None, attempts: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 666)
-- `_causes(proposal_json: Any) -> list[str]` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 684) — The diagnoser's typed causes: never a statement or a quote.
+- `_grades_at(connection: sqlite3.Connection, attempts: Mapping[str, Mapping[str, Any]], cutoff: datetime, vault: Any | None) -> dict[str, tuple[Any, bool]]` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 263) — ``(correctness, held)`` of each attempt as the grading ledger stood at the cutoff, with the shared grading-history machinery.
+- `_grade_from_ledger(attempt: Mapping[str, Any], rows: Sequence[Mapping[str, Any]], records: Sequence[Mapping[str, Any]], cutoff: datetime, vault: Any | None, namespace: Any) -> tuple[Any, bool]` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 320)
+- `_s5_outcomes_at(connection: sqlite3.Connection, vault: Any | None, cutoff: datetime, graded: Mapping[str, tuple[Any, bool]]) -> Mapping[str, Any] | None` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 590) — The intervention outcomes at ``cutoff`` by intervention id, from their own historical read (:func:`learnloop.substrate.intervention_outcomes.outcomes_as_of`) over the grades as they stood then; None when their tables are absent.
+- `class _Unjudged(Mapping[str, Any])` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 611) — Every intervention's outcome is :data:`UNJUDGED` (no vault given).
+- `_s5_links(connection: sqlite3.Connection, assist_ids: set[str], cutoff: datetime, outcomes: Mapping[str, Any]) -> tuple[dict[str, Mapping[str, Any] | None], set[str]]` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 624) — The intervention records that name a workbench passage BY ITS ASSIST ID (the record's ``caller_ref``, or ``assets.help_assist_id``; never a match on time, item or spans), written by ``cutoff``: ``({assist id: its outcome row or None}, {those records' ids})``.
+- `_s5_next(outcome: Mapping[str, Any] | None, attempts: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 655)
+- `_s5_cold(outcome: Mapping[str, Any] | None, attempts: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 667)
+- `_causes(proposal_json: Any) -> list[str]` ([source](../../../../../../src/learnloop/workbench/help_outcomes.py), line 685) — The diagnoser's typed causes: never a statement or a quote.
 
 ## Who imports or calls it
 

@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_ser
 
 ## Why this module exists
 
-`learnloop.followup_serve` exists within [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] to own the behavior summarized by its module contract: Follow-up generate and serve (FG1): docs/specs/spec_followup_generate_serve_v1.md.
+`learnloop.followup_serve` exists within [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] to own the behavior summarized by its module contract: Follow-up generate and serve.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

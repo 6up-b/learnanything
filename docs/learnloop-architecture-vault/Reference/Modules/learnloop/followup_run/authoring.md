@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]]
 
 ## Why this module exists
 
-`learnloop.followup_run.authoring` exists within [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] to own the behavior summarized by its module contract: The one new authoring operation (spec §4.1), on a frontier LLM.
+`learnloop.followup_run.authoring` exists within [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] to own the behavior summarized by its module contract: The one new authoring operation, on a frontier LLM.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,13 +59,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `protection_view(vault: Any, repository: Repository) -> Any` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 69) — The withheld items; raises when they can't be read, so no prompt is built.
 - `admissible_item(withheld: Any, item: Any) -> bool` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 80)
 - `reserved_view(vault: Any, repository: Repository) -> Any` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 84) — The questions still reserved or withheld, as ``protection_view`` says; raises when they can't be read, so nothing is compared against half a list and no prompt is built.
-- `causes_match_reserved(vault: Any, repository: Repository, hypothesis_ids: Sequence[str]) -> bool` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 105) — The owner's ruling of Nov 4, 2026: a cause stops its probe only by reproducing a question still reserved, read by its words.
+- `causes_match_reserved(vault: Any, repository: Repository, hypothesis_ids: Sequence[str]) -> bool` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 105) — A cause stops its probe only by reproducing a question still reserved, read by its words.
 - `causes_coverage(vault: Any, repository: Repository, hypothesis_ids: Sequence[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 121) — For the admission receipt: what each cause's write-time record covers.
 - `build_context(vault: Any, repository: Repository, *, learning_object_id: str, hypotheses: Sequence[Mapping[str, Any]], router_decision: Mapping[str, Any], target_facets: Sequence[str], source_item_id: str | None, measurement_pattern: str | None=None, avoid_phrases: Sequence[str]=()) -> tuple[FollowupProbeContext, dict[str, str]]` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 150) — The prompt's context, and the reference -> hypothesis id map.
 - `request_authored_probe(client: Any, context: FollowupProbeContext, *, rejection_reason: str | None=None, retry_deadline: datetime | None=None, clock: Clock | None=None) -> FollowupProbeAuthored` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 223)
 - `check_structure(authored: FollowupProbeAuthored, refs: Mapping[str, str]) -> dict[str, tuple[str, ...]]` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 248) — The original ordered pipeline, including its interleaved terminal checks.
 - `authoring_contract(refs: Mapping[str, str]) -> tuple[Predicate[FollowupProbeAuthored], ...]` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 282) — Adapt only the pipeline's retryable failures; terminal failures still raise.
-- `check_output(vault: Any, repository: Repository, authored: FollowupProbeAuthored, *, refs: Mapping[str, str], learning_object_id: str) -> AuthoredProbe` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 304) — Check structure, then protection, before anything is written (§4.1).
+- `check_output(vault: Any, repository: Repository, authored: FollowupProbeAuthored, *, refs: Mapping[str, str], learning_object_id: str) -> AuthoredProbe` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 304) — Check structure, then protection, before anything is written.
 - `resolve_author_client(vault: Any) -> Any | None` ([source](../../../../../../src/learnloop/followup_run/authoring.py), line 337) — The route's client, or None when it is not ready (nothing is spent).
 
 ### Module constants

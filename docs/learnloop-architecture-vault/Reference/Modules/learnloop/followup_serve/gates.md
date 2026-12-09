@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_ser
 
 ## Why this module exists
 
-`learnloop.followup_serve.gates` exists within [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] to own the behavior summarized by its module contract: The switches of follow-up generate and serve (FG1).
+`learnloop.followup_serve.gates` exists within [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] to own the behavior summarized by its module contract: The switches of follow-up generate and serve.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,8 +55,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `generate_and_serve_on(config: Any) -> bool` ([source](../../../../../../src/learnloop/followup_serve/gates.py), line 28)
-- `hypothesis_marks_on(config: Any) -> bool` ([source](../../../../../../src/learnloop/followup_serve/gates.py), line 33) — FG1c's kill switch (``followup.hypothesis_marks``), at every algorithm version: a mark and an exposure are receipts, and an attributed opinion moves nothing.
-- `effective_auto_generate_on_entry(config: Any) -> bool` ([source](../../../../../../src/learnloop/followup_serve/gates.py), line 41) — §4.3: true while FG1 is on, whatever the file says.
+- `hypothesis_marks_on(config: Any) -> bool` ([source](../../../../../../src/learnloop/followup_serve/gates.py), line 33) — The marks' kill switch (``followup.hypothesis_marks``), at every algorithm version: a mark and an exposure are receipts, and an attributed opinion moves nothing.
+- `effective_auto_generate_on_entry(config: Any) -> bool` ([source](../../../../../../src/learnloop/followup_serve/gates.py), line 41) — True while generate and serve is on, whatever the file says.
 
 ### Module constants
 

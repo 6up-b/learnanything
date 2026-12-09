@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] · Root: [[Modu
 
 ## Why this module exists
 
-`learnloop.pads.blocks` exists within [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] to own the behavior summarized by its module contract: Scratchpads and their blocks (spec §10, §3.4): ``pad.get``, ``pad.list`` and the ``pad.apply`` ops.
+`learnloop.pads.blocks` exists within [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] to own the behavior summarized by its module contract: Scratchpads and their blocks: ``pad.get``, ``pad.list`` and the ``pad.apply`` ops.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -70,7 +70,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class TransformBlock(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 170) — Atomic ``Turn Into`` (WB3 WC5): transform an editable block's kind in place while preserving ``block_id``, ``supersedes_id`` lineage, and every ``pad_block_anchors`` link.
 - `class SetTableCell(_Op)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 184) — The learner's own cell of a compare table (a ``› you`` column), patched onto the stored table.
 - `class PadNotFound(LookupError)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 233)
-- `compute_stale_upstream(connection: Any, heads: list[dict[str, Any]]) -> dict[str, list[dict[str, str]]]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 280) — Deterministic Marimo-style stale-upstream detection (WB3 WC2, zero model calls).
+- `compute_stale_upstream(connection: Any, heads: list[dict[str, Any]]) -> dict[str, list[dict[str, str]]]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 280) — Deterministic Marimo-style stale-upstream detection (zero model calls).
 - `pad_view(repository: Any, pad_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 354) — ``pad.get``: the pad, its standing blocks in order (removed blocks left out) and their links.
 - `pad_list(repository: Any, *, desk_id: str | None=None, query: str | None=None, kept: bool | None=None, cursor: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 409) — ``pad.list``: pads most recently changed first, a page at a time, each with its first line.
 - `key_between(a: str | None, b: str | None) -> str` ([source](../../../../../../src/learnloop/pads/blocks.py), line 456) — A position key strictly between ``a`` and ``b`` (either may be None: before or after everything).
@@ -106,7 +106,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class _Op(WireModel)` ([source](../../../../../../src/learnloop/pads/blocks.py), line 46)
 - `_block_out(head: dict[str, Any], created: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 217)
 - `_pad_out(row: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 226)
-- `class _Places` ([source](../../../../../../src/learnloop/pads/blocks.py), line 237) — Where a link points, enough to open it with no window of that source open (review finding 13): the source the reading belongs to (a ``ContentRef``'s ``source_id``), and on a transcript the cue's start (``t``, a video reference's time).
+- `class _Places` ([source](../../../../../../src/learnloop/pads/blocks.py), line 237) — Where a link points, enough to open it with no window of that source open: the source the reading belongs to (a ``ContentRef``'s ``source_id``), and on a transcript the cue's start (``t``, a video reference's time).
 - `_inherited_anchors(connection: Any, heads: list[dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/pads/blocks.py), line 261) — Links a lifted block carries from the block it was lifted out of, where a lift made before links moved with the words left them on the stub: shown on the lifted block, read-only (``inherited_from_block_id`` names the stub's block, whose link events they are).
 - `_active_sync_canonical(connection: Any, block_id: str) -> str | None` ([source](../../../../../../src/learnloop/pads/blocks.py), line 325) — Resolve an active ``pad_block_syncs`` row for ``ref_block_id`` -> ``canonical_block_id``.
 - `_sync_peer_count(connection: Any, canonical_block_id: str) -> int` ([source](../../../../../../src/learnloop/pads/blocks.py), line 341)

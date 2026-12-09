@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.tutor.durable_promotion` exists within [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] to own the behavior summarized by its module contract: Durable-promotion arms (c) and (d) — the late-evidence path (§5.6).
+`learnloop.tutor.durable_promotion` exists within [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] to own the behavior summarized by its module contract: Durable-promotion arms (c) and (d) — the late-evidence path.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,8 +57,8 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `class BeliefEffect` ([source](../../../../../../src/learnloop/tutor/durable_promotion.py), line 121) — What one late-evidence arm did to durable belief state.
   - `changed(self) -> bool` (line 137; public)
   - `as_dict(self) -> dict[str, Any]` (line 140; public)
-- `apply_adjudicated_belief_effects(vault: LoadedVault, repository: Repository, *, attempt_id: str, clock: Clock | None=None) -> BeliefEffect` ([source](../../../../../../src/learnloop/tutor/durable_promotion.py), line 329) — §5.6 arm (d): route the active verdict on ``attempt_id`` into belief state.
-- `apply_proved_and_confirmed_promotion(vault: LoadedVault, repository: Repository, *, attempt_id: str, clock: Clock | None=None) -> BeliefEffect` ([source](../../../../../../src/learnloop/tutor/durable_promotion.py), line 524) — §5.6 arm (c): deterministic proof AND learner confirmation, conjunctively.
+- `apply_adjudicated_belief_effects(vault: LoadedVault, repository: Repository, *, attempt_id: str, clock: Clock | None=None) -> BeliefEffect` ([source](../../../../../../src/learnloop/tutor/durable_promotion.py), line 329) — Arm (d): route the active verdict on ``attempt_id`` into belief state.
+- `apply_proved_and_confirmed_promotion(vault: LoadedVault, repository: Repository, *, attempt_id: str, clock: Clock | None=None) -> BeliefEffect` ([source](../../../../../../src/learnloop/tutor/durable_promotion.py), line 524) — Arm (c): deterministic proof AND learner confirmation, conjunctively.
 - `apply_late_promotion_evidence(vault: LoadedVault, repository: Repository, *, attempt_id: str, clock: Clock | None=None) -> list[BeliefEffect]` ([source](../../../../../../src/learnloop/tutor/durable_promotion.py), line 602) — Run both late arms for one attempt.
 - `sweep_late_promotion_evidence(vault: LoadedVault, repository: Repository, *, learning_object_id: str, clock: Clock | None=None) -> list[BeliefEffect]` ([source](../../../../../../src/learnloop/tutor/durable_promotion.py), line 628) — Catch up on late evidence for one learning object.
 

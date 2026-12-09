@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/intent/_package|learnloop.intent]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.intent.inline_checks` exists within [[Reference/Modules/learnloop/intent/_package|learnloop.intent]] to own the behavior summarized by its module contract: Reader workbench v2 inline checks, the reads (spec §3.4, §12.6.1): the due delayed checks with their hosts (:func:`due_checks`, for the server's own use: the goal lens, the begun card), and the desks' opaque handles (:func:`due_handles`, ``checks.due_for``'s reply, and :func:`re…
+`learnloop.intent.inline_checks` exists within [[Reference/Modules/learnloop/intent/_package|learnloop.intent]] to own the behavior summarized by its module contract: Reader workbench v2 inline checks, the reads: the due delayed checks with their hosts (:func:`due_checks`, for the server's own use: the goal lens, the begun card), and the desks' opaque handles (:func:`due_handles`, ``checks.due_for``'s reply, and :func:`resolve_handle`).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

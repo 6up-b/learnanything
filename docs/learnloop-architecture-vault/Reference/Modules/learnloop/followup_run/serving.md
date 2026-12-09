@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]]
 
 ## Why this module exists
 
-`learnloop.followup_run.serving` exists within [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] to own the behavior summarized by its module contract: What the learner's screen and Next read from a workflow (spec §6).
+`learnloop.followup_run.serving` exists within [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] to own the behavior summarized by its module contract: What the learner's screen and Next read from a workflow.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -60,10 +60,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `view(vault: Any, repository: Repository, attempt_id: str, *, phone: bool=False) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/followup_run/serving.py), line 87) — The screen's read of the attempt's workflow, or None (the bundle stays as it was).
 - `source_of_probe_attempt(repository: Repository, attempt_id: str) -> str | None` ([source](../../../../../../src/learnloop/followup_run/serving.py), line 122) — The miss whose held feedback this probe answer released, or None.
 - `router_wait() -> str` ([source](../../../../../../src/learnloop/followup_run/serving.py), line 134)
-- `plan_will_place(vault: Any, repository: Repository, attempt_id: str, *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_run/serving.py), line 140) — R12, R13: a plan serves a workflow's probe only if the miss came from the plan, which the attempt's own validated ``plan_presentation_id`` records, and placement itself says this probe has a live placement or gets one at the next step.
-- `next_action(vault: Any, repository: Repository, attempt_id: str, *, plan_serves: bool, clock: Clock | None=None, surface: str=SERVING_SURFACE) -> NextAction` ([source](../../../../../../src/learnloop/followup_run/serving.py), line 156) — §6.1: what Next does.
-- `continue_without(repository: Repository, attempt_id: str, *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_run/serving.py), line 232) — §6.1: logged, it retires the probe, and §5.1 records today's *Teach me now* authorisation.
-- `show_anyway(repository: Repository, attempt_id: str, *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_run/serving.py), line 255) — §6.0: releases what's held and marks the probe's answer not independent.
+- `plan_will_place(vault: Any, repository: Repository, attempt_id: str, *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_run/serving.py), line 140) — A plan serves a workflow's probe only if the miss came from the plan, which the attempt's own validated ``plan_presentation_id`` records, and placement itself says this probe has a live placement or gets one at the next step.
+- `next_action(vault: Any, repository: Repository, attempt_id: str, *, plan_serves: bool, clock: Clock | None=None, surface: str=SERVING_SURFACE) -> NextAction` ([source](../../../../../../src/learnloop/followup_run/serving.py), line 156) — What Next does.
+- `continue_without(repository: Repository, attempt_id: str, *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_run/serving.py), line 232) — Logged, it retires the probe, and records the learner's *Teach me now* preference on the factor.
+- `show_anyway(repository: Repository, attempt_id: str, *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_run/serving.py), line 255) — Releases what's held and marks the probe's answer not independent.
 - `bind_plan_step(repository: Repository, step: Mapping[str, Any] | None, *, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/followup_run/serving.py), line 267) — The plan served it: the decision's second presentation joins its binding.
 - `abandon(repository: Repository, practice_item_id: str, *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_run/serving.py), line 279) — A generated probe skipped: abandonment closes it, for every generated probe, with or without a workflow, and what its workflow held is released.
 
