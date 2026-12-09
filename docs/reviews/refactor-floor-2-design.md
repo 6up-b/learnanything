@@ -713,6 +713,19 @@ recorded (`test_teacher_te5_grade_curves`, both cases). Each fails when its read
 row. (3) The comment on mastery's pair says why it re-derives it while the lesson fit reads the frozen pair. (4) The
 records that run the deleted measurement scripts name `pre-floor-mvp-0.84` as the checkout to reproduce them.
 
+**The landing gate's 16 failures (2026-12-08).** Every one ran below the floor, and each was checked against main
+`59f22d8715` run with the gates F2 removed answering as at a supported tag: the results are identical, so nothing
+at or above mvp-0.84 moved. The R2 route requests (pinned at mvp-0.24, below the objective router) moved only in two
+topics' label-derived predicted-success values, byte-identical to main with the label not read: re-pinned with that
+reason. Eight journey-golden cases at mvp-0.7, mvp-0.21 and mvp-0.69 moved in predictions and surprise: those entries
+re-recorded (the head's cases did not move). Five placement and quick-check tests whose helper defaults to mvp-0.70
+needed the label to reach the fast-track threshold in two answers: they run at the head with the shared sharper
+observation. One follow-up test at mvp-0.69 drew a lesson offer instead of its ready item once candidates were
+valued without the label (its draws are seeded by its node id): it keeps the mix from drawing a stop or offer and
+asserts its premise. A wider sweep then ran the 839 test files the import graph selects for the changed src (all but
+the conftest-imported repositories module, whose only change is the removed item-parameter methods) that no earlier
+selection had run: 10,437 passed, none failed.
+
 **Where this stops.** F4 (the mvp-0.59 to mvp-0.64 gates) retires the three switches
 `facet_diagnostic.canonical_belief_fixes`, `probe.episode.robust_gate_fixes` and `figures.prefetch.pressed_waits`,
 which the owner tied to the vault report (§6) and which this task left out; the rest of F3 needs the decision above.
