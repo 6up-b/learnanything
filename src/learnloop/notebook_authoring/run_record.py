@@ -21,7 +21,7 @@ from typing import Any
 SCHEMA = 'notebook-run-record-v1'
 LOCKED, RELEASED, COMPLETED = 'locked', 'released', 'completed'
 #: How many locked passes a record needs: two runs of the same revision in fresh sessions, so a cell whose output
-#: changes between them (an unseeded draw, a clock) is seen (spec §11.2 item 3, same-seed reproducibility).
+#: changes between them (an unseeded draw, a clock) is seen (same-seed reproducibility).
 LOCKED_PASSES = 2
 
 # -- marimo's WebSocket messages, as the pinned marimo sends them (checked by ``marimo_message_problems``) ----------
@@ -159,7 +159,8 @@ def build_record(states: Sequence[dict[str, Any]], *, artifact: bytes, structure
                  pins: dict[str, str], limits: dict[str, Any], state_seconds: float,
                  volatile: Sequence[re.Pattern[str]] = ()) -> dict[str, Any]:
     """The record of a run: ``states`` as the headless runner returns them (as mappings), joined with the
-    artifact's parsed cells (H1's parser, in file order) so each receipt names its cell and says whether it was due
+    artifact's parsed cells (``structure``: the static parser's cells, in file order) so each receipt names its cell
+    and says whether it was due
     to run in that state."""
 
     held = {cell['id'] for cell in structure if cell.get('options', {}).get('disabled')}

@@ -1,4 +1,4 @@
-"""What the layout check measures in a rendered notebook page (spec §11.5 layer 1), as the script the page runs.
+"""What the layout check measures in a rendered notebook page, as the script the page runs.
 
 The harness owns the measurement; the browser driver (``learnloop.cli.notebook_browser``) only loads the page,
 scrolls and runs :data:`PROBE` with an ``op``:
@@ -32,7 +32,7 @@ from __future__ import annotations
 
 #: The size the page is measured at: the workbench's notebook frame (the mockup's Teacher lesson state at 1440 x 900
 #: draws it 516 x 518 CSS px; ``scripts/desk_harness/notebook.py`` FRAME_BOX), at one device pixel per CSS pixel.
-#: Where notebooks render, not a judgment; the phone width is a later state of the interaction script (§11.5).
+#: Where notebooks render, not a judgment; the phone width would be a later state of the interaction script.
 VIEWPORT = {'width': 516, 'height': 518}
 
 #: What the probe keys on in marimo's page, as the pinned marimo's frontend writes it: each cell's container

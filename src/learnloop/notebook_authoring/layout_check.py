@@ -1,5 +1,5 @@
 """Run one notebook revision with a browser page as its frame and lint the rendered layout:
-``learnloop notebook check PATH --scope layout`` (spec §11.5 layer 1).
+``learnloop notebook check PATH --scope layout``.
 
 Like the run check, the harness never starts a server or a browser: the caller hands it ``run``, which runs the
 bytes in the sandbox with a browser page as the session's frame and returns the states with each one's page
