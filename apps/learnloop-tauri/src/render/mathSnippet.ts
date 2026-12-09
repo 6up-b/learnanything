@@ -53,18 +53,36 @@ const SYMBOLS: Record<string, string> = {
 /** Commands that only style or size what follows: dropped, their argument kept. */
 const STYLE = new Set([
   "text", "textbf", "textit", "emph", "mathrm", "mathbf", "mathbb", "mathcal", "mathfrak", "mathit", "mathsf", "mathtt",
-  "boldsymbol", "bm", "operatorname", "hat", "widehat", "bar", "overline", "underline", "vec", "tilde", "widetilde",
+  "boldsymbol", "bm", "operatorname", "underline",
   "left", "right", "big", "Big", "bigl", "bigr", "Bigl", "Bigr", "displaystyle", "textstyle", "limits", "nolimits"
 ]);
 
 /** A formula's TeX as readable text: symbols as characters (a big operator after a space, so "1/N ∑"), styling
  *  dropped, any other command as its name. */
+/** Accents as the combining mark they draw: an accent changes what the letter means (x̄ is not x), so it is kept. */
+const ACCENTS: Record<string, string> = {
+  bar: "\u0304", overline: "\u0305", hat: "\u0302", widehat: "\u0302", tilde: "\u0303", widetilde: "\u0303",
+  vec: "\u20d7", dot: "\u0307", ddot: "\u0308",
+};
+
+/** A fraction's part as it reads after "/": one token alone, anything longer in parentheses, so (a+b)/(c+d) does
+ *  not read as a+b/c+d. */
+function fractionPart(part: string): string {
+  const trimmed = part.trim();
+  return /^[\w.\u0370-\u03ff\\]+$/.test(trimmed) ? trimmed : `(${trimmed})`;
+}
+
 function plainTex(tex: string): string {
-  let text = tex;
+  let text = tex
+    .replace(/\\(bar|overline|hat|widehat|tilde|widetilde|vec|dot|ddot)\s*\{([^{}]*)\}/g,
+      (_whole, name: string, body: string) => `${body}${ACCENTS[name]}`)
+    .replace(/\\(bar|overline|hat|widehat|tilde|widetilde|vec|dot|ddot)\s+(\\[A-Za-z]+|\w)/g,
+      (_whole, name: string, body: string) => `${body}${ACCENTS[name]}`);
   for (let round = 0; round < 3; round++) {
     text = text
-      .replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "$1/$2")
-      .replace(/\\sqrt\s*\{([^{}]*)\}/g, "√$1");
+      .replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,
+        (_whole, top: string, bottom: string) => `${fractionPart(top)}/${fractionPart(bottom)}`)
+      .replace(/\\sqrt\s*\{([^{}]*)\}/g, (_whole, body: string) => `√${fractionPart(body)}`);
   }
   return text
     .replace(/\\\\/g, " ")
@@ -76,9 +94,15 @@ function plainTex(tex: string): string {
     .replace(/&/g, " ");
 }
 
-/** Markdown outside formulas, as the one-line snippets always showed it: emphasis and heading marks dropped. */
-function plainMarkdown(text: string): string {
-  return text.replace(/[*_`#>]/g, "");
+/** Markdown outside formulas as one line of text: emphasis and code marks dropped, a heading's or a quote's mark only
+ *  where it starts the line. A ">" or "_" inside the words is meaning ("x > 0", "snake_case"), not markup. */
+function plainMarkdown(text: string, atStart: boolean): string {
+  let out = text
+    .replace(/\*\*|__|`/g, "")
+    .replace(/(^|[^\w*])\*(?=\S)([^*]*?\S)\*(?![\w*])/g, "$1$2")
+    .replace(/(^|[^\w])_(?=\S)([^_]*?\S)_(?!\w)/g, "$1$2");
+  if (atStart) out = out.replace(/^\s*(?:#{1,6}\s+|>\s?)+/, "");
+  return out;
 }
 
 /**
@@ -91,13 +115,15 @@ export function plainMathLine(markdown: string): string {
   let at = 0;
   for (const match of markdown.matchAll(MATH)) {
     const start = match.index ?? 0;
-    out += plainMarkdown(markdown.slice(at, start));
+    out += plainMarkdown(markdown.slice(at, start), at === 0);
     out += plainTex(match[1] ?? match[2] ?? match[3] ?? match[4] ?? "");
     at = start + match[0].length;
   }
   const rest = markdown.slice(at);
   const opener = rest.search(/\\\(|\\\[|\$/);
-  out += opener >= 0 ? plainMarkdown(rest.slice(0, opener)) + plainTex(rest.slice(opener).replace(/^(\\\(|\\\[|\$\$?)/, "")) : plainMarkdown(rest);
+  out += opener >= 0
+    ? plainMarkdown(rest.slice(0, opener), at === 0) + plainTex(rest.slice(opener).replace(/^(\\\(|\\\[|\$\$?)/, ""))
+    : plainMarkdown(rest, at === 0);
   return out.replace(/\s+/g, " ").trim();
 }
 
