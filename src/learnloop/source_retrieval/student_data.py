@@ -1,20 +1,20 @@
-"""The query student's training data: synthetic questions from permitted passages (spec_local_contextual_retrieval_v1 §7.1 "Data", "Leakage rules"; Q8; P2).
+"""The query student's training data: synthetic questions from permitted passages.
 
 ``learnloop embeddings local student generate --vault V --bank BANK`` asks the generator for
 8-12 varied questions per passage over the vault's own books and stores them, with their
-intended supporting blocks, under the data root (never in the vault or the repository, §11).
+intended supporting blocks, under the data root (never in the vault or the repository).
 
 * **Permitted text only.** Passages are consecutive ``teaching``-class blocks of a section (the
   window rule's policy classes: no exam, held-out, solution or assessment-lane block, by the
   production predicates), at most :data:`~learnloop.local_embeddings.student_pins.PASSAGE_TOKENS`
   estimated tokens. Protection is read again for every call, so a block held out since the run
   began never reaches the model.
-* **The bank never leaks (spec §7.1).** The frozen E0/E1 bank's gold supports (every required
+* **The bank never leaks.** The frozen E0/E1 bank's gold supports (every required
   span and answer span) are left out of every passage, so they never enter a generation prompt
   and are never a hard negative. A question with 5-gram overlap above 0.5 with any bank question
   is dropped here; the teacher-cosine guard (>= 0.90) runs when the teacher has encoded both
   (``query_student.run_targets``). Counts are reported. A run without a bank is refused.
-* **The generator (Q8).** Route ``ai.routing.retrieval_query_generator`` (default: the ChatGPT
+* **The generator.** Route ``ai.routing.retrieval_query_generator`` (default: the ChatGPT
   plan's ``chatgpt_luna``, GPT-6 Luna). Background-quiet: no OpenRouter offer is raised and no
   grant is ridden unless the command itself carries the owner's grant
   (``LEARNLOOP_AI_FALLBACK=openrouter``); a plan that cannot serve is reported with how to ask.
@@ -25,8 +25,8 @@ intended supporting blocks, under the data root (never in the vault or the repos
   compare), deictic Reader questions about a selected block (the query then carries the
   selection exactly as the Reader sends it), definition and theorem lookups, and paraphrases
   sharing no vocabulary with the passage.
-* **Splits and budgets.** Families group a vault's sources by the bank's own rule (Codex review
-  F8): alternate editions and overlapping copies (the same source bytes or the same title stem)
+* **Splits and budgets.** Families group a vault's sources by the bank's own rule:
+  alternate editions and overlapping copies (the same source bytes or the same title stem)
   share a family, recorded once in the data directory's ``families.json`` and read by
   generation, the splits, training and evaluation alike. One family per vault (by a stable hash
   over the mapping's current families) is held out: never trained on, the unseen-source test. A
@@ -80,7 +80,7 @@ SHAPES = ("plain", "deictic", "definition_lookup", "theorem_lookup", "paraphrase
 SELECTION_LABEL = "Selected passage: "
 #: keep (measurement split, structural): one passage in ten of the training families is development.
 DEV_SHARE_DENOMINATOR = 10
-#: keep (spec §7.1): the longest question text accepted from the generator, in characters.
+#: keep: the longest question text accepted from the generator, in characters.
 MAX_QUESTION_CHARS = 600
 #: keep (operational): retries one call may use (a failed or invalid answer is a new attempt).
 MAX_RETRIES_PER_CALL = 1
@@ -139,9 +139,9 @@ def load_bank(path: Path) -> list[dict[str, Any]]:
                      "answerable": bool(row.get("answerable", True)), "evidence_sets": sets,
                      "answer_spans": [(str(ref[0]), str(ref[1])) for ref in row.get("answer_spans") or []
                                       if len(ref) >= 2],
-                     # Codex review F4: the bank's own slice and stratum (its denominators), kept.
+                     # The bank's own slice and stratum (its denominators), kept.
                      "split": str(row.get("split") or ""), "stratum": str(row.get("stratum") or ""),
-                     # Codex review F5: the blocks the label protocol judged for this question, when the
+                     # The blocks the label protocol judged for this question, when the
                      # bank records them; a retrieved block outside them is unjudged, never a miss.
                      "judged": (None if row.get("judged") is None else
                                 sorted({(str(ref[0]), str(ref[1])) for ref in row.get("judged") or []
@@ -246,7 +246,7 @@ def family_map(directory: Path | None, repository: Repository, *, persist: bool 
     """``{source_id: family}``: sources sharing source bytes or a title stem share a family.
     With ``directory``, the mapping is persisted there (``families.json``) and a source keeps the
     family it was first given, so a later book never moves a trained question's family. With
-    ``persist=False`` (every dry run, Codex re-review F18) the stored assignments are read and the
+    ``persist=False`` (every dry run) the stored assignments are read and the
     additions computed in memory: nothing is created or rewritten."""
 
     path = None if directory is None else Path(directory) / "families.json"
@@ -289,7 +289,7 @@ def extraction_families(repository: Repository, families: Mapping[str, str]) -> 
 
 def question_families(question: Mapping[str, Any], by_extraction: Mapping[str, str]) -> set[str]:
     """A bank question's families in THIS mapping: those of its evidence's sources (the bank's own
-    family labels are aliases of another tool and never compared, Codex review F8)."""
+    family labels are aliases of another tool and never compared)."""
 
     refs = [ref for required in question.get("evidence_sets") or [] for ref in required] + \
         list(question.get("answer_spans") or [])
@@ -322,14 +322,14 @@ def held_out_among(families: Iterable[str]) -> str | None:
 
 
 def vault_held_out(by_extraction: Mapping[str, str]) -> str | None:
-    """THE vault's held-out family, read by generation and by every dataset build alike (Codex
-    final verify F19, spec §7): the hold-out among the family mapping's current families."""
+    """THE vault's held-out family, read by generation and by every dataset build alike: the
+    hold-out among the family mapping's current families."""
 
     return held_out_among(by_extraction.values())
 
 
 def current_split(row: Mapping[str, Any], held_out: str | None) -> str:
-    """A stored row's split under the CURRENT hold-out (F19, spec §7: a held-out family is never
+    """A stored row's split under the CURRENT hold-out (a held-out family is never
     trained on). A row stored before its family was held out is held out now; a row of a family no
     longer held out takes its passage's split. A row without a passage key keeps its stored split
     unless its family is the held-out one."""
@@ -342,7 +342,7 @@ def current_split(row: Mapping[str, Any], held_out: str | None) -> str:
 
 
 def current_rows(rows: Iterable[Mapping[str, Any]], by_extraction: Mapping[str, str]) -> list[dict[str, Any]]:
-    """Stored rows under the CURRENT family mapping and hold-out (F19, F20): each row's family from
+    """Stored rows under the CURRENT family mapping and hold-out: each row's family from
     its extraction, its split by :func:`current_split`. Generation's progress, every dataset build
     and the doctor's view all count these, never the labels stored with the rows."""
 
@@ -524,7 +524,7 @@ def generate(vault: LoadedVault, repository: Repository, *, space_id: str, bank_
     by_extraction = extraction_families(repository, families)
     held_out = vault_held_out(by_extraction)
     done = done_passages(directory)
-    # F20: progress and the remaining budget count the CURRENT splits, never the stored labels.
+    # Progress and the remaining budget count the CURRENT splits, never the stored labels.
     stored = current_rows(stored_queries(directory), by_extraction)
     owed = [passage for passage in found if passage["key"] not in done]
     route = plan_route(vault, TASK, client)
@@ -567,7 +567,7 @@ def generate(vault: LoadedVault, repository: Repository, *, space_id: str, bank_
     if client is None and models_off():
         return {**out, "status": "unavailable", "reason": f"{MODELS_ENV}=off: no generator model is reached"}
     granted = plan_fallback.is_granted(TASK, vault.root)
-    # Background-quiet (Q8): no OpenRouter offer and no grant unless this command carries the owner's.
+    # Background-quiet: no OpenRouter offer and no grant unless this command carries the owner's.
     with (nullcontext() if granted else plan_fallback.quiet()):
         if client is None:
             client, reason = resolve_client(vault, route)

@@ -1,4 +1,4 @@
-"""The hosted Voyage fallback space (spec_local_contextual_retrieval_v1 §8; P1b).
+"""The hosted Voyage fallback space.
 
 A separate index in a separate space: ``voyage-context-4`` grouped windows by
 the shared window rule (``source_retrieval.windows``), queried with itself
@@ -7,7 +7,7 @@ the shared window rule (``source_retrieval.windows``), queried with itself
 ``content_hash`` = the window key: reuse by content therefore only ever
 matches the same window, and no Qwen reader ever sees them (other model id).
 
-Money (T1's rules for an explicit opt-in embedding route):
+Money (the rules for an explicit opt-in embedding route):
 
 * nothing is sent while ``embedding.enabled`` or ``embedding.fallback.enabled``
   is false, and the profile must be a ``voyage_contextual_embedding`` profile
@@ -76,7 +76,7 @@ MAX_RETRIES = 2
 
 
 def token_upper_bound(text: str) -> int:
-    """UTF-8 bytes plus a special-token allowance: no tokenizer emits more (E0's bound)."""
+    """UTF-8 bytes plus a special-token allowance: no tokenizer emits more (the bound experiment E0 used)."""
 
     return len(text.encode("utf-8")) + 8
 
@@ -196,7 +196,7 @@ def _missing(vault: LoadedVault, repository: Repository, space: str,
 
 def run_budget(vault: LoadedVault, repository: Repository, extraction_ids: Sequence[str], *,
                cancelled: Callable[[], bool] | None = None) -> SpendBudget:
-    """ONE budget for a backfill run over many sources (Codex review F3): its
+    """ONE budget for a backfill run over many sources: its
     calls and tokens are the run's whole plan, its dollars the per-run cap
     (``embedding.fallback.max_cost_usd_per_run``, keep), so a command over
     many sources never spends more than one run's cap."""
@@ -287,7 +287,7 @@ def backfill_fallback_vectors(vault: LoadedVault, repository: Repository, extrac
                     raise ValueError("the fallback provider returned the wrong number of vectors")
                 with repository.connection() as connection:
                     if not embedded:
-                        # The hosted space joins the vault's space registry (spec §4.4).
+                        # The hosted space joins the vault's space registry.
                         from learnloop.db.stores.retrieval_spaces import has_tables, register_space
 
                         if has_tables(connection):
@@ -340,13 +340,13 @@ def _cached_queries(repository: Repository, space: str, wanted: Mapping[str, str
 
 def plan_query(vault: LoadedVault, repository: Repository, texts: Mapping[str, str], *,
                unknown: int = 0) -> dict[str, Any]:
-    """The dry run of :func:`query_vectors` at its worst case (Codex review F2):
+    """The dry run of :func:`query_vectors` at its worst case:
     whether the fallback space may be queried for this search, and the one
     request's token and dollar bound. Read-only: no client, nothing sent.
 
     ``unknown`` counts the texts a dry run cannot know yet (the rewrite's):
-    each is pending and planned at its largest encoding, ``LARGEST_QUERY_TEXT``
-    (Codex re-review F2), never looked up in the cache."""
+    each is pending and planned at its largest encoding, ``LARGEST_QUERY_TEXT``,
+    never looked up in the cache."""
 
     reason = fallback_reason(vault.config)
     if reason is not None:
@@ -373,7 +373,7 @@ def query_vectors(vault: LoadedVault, repository: Repository, texts: Mapping[str
 
     ``budget`` is the CALLER's (a deep search's, a CLI or MCP run's): the
     request is admitted against it, so it counts toward that caller's calls
-    and dollars (Codex review F2). Without one, the Qwen query path's own
+    and dollars. Without one, the Qwen query path's own
     caps apply (one request, at most a cent)."""
 
     space, _pins = fallback_space(vault.config)

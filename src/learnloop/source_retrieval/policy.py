@@ -1,15 +1,15 @@
-"""Retrieval policies: what a caller's context may receive (spec_source_practice_and_probes_v1 §5).
+"""Retrieval policies: what a caller's context may receive.
 
 The caller's server-side context decides what may be retrieved, never a
-model's arguments (SC2). This module is pure: :class:`CallerContext` names
+model's arguments. This module is pure: :class:`CallerContext` names
 where a call comes from (built on the server by ``learnloop.instructional``),
 and :func:`derive_policy` maps it to one of the four learner-facing policies
-the Reader spec defines (its §7.2): ``reading``, ``assisted_practice``,
+shared with the Reader: ``reading``, ``assisted_practice``,
 ``post_attempt`` and ``cold_attempt``. ``authoring`` is not a policy any caller
-can request; S1's verifier builds that scope itself.
+can request; a verifier that needs an authoring scope builds it itself.
 
 It lives here, below the service, so ``find_sources`` and ``compare_sources``
-can derive and assert a policy without importing the service (SC12).
+can derive and assert a policy without importing the service.
 """
 from __future__ import annotations
 
@@ -18,10 +18,10 @@ from typing import Any, Literal, Mapping
 
 RetrievalPolicy = Literal["reading", "assisted_practice", "post_attempt", "cold_attempt"]
 POLICIES: tuple[str, ...] = ("reading", "assisted_practice", "post_attempt", "cold_attempt")
-#: Caller kinds (§5.2). ``code`` is a server-side caller with no model in the
-#: loop (the plan, S2b, the Reader's UI); ``agent`` is an external agent;
-#: ``teacher`` is a lesson's teacher (teacher TE1, spec_teacher_v1 §9.1: reading
-#: with no check open, assisted practice bound to an open lesson check's item).
+#: Caller kinds. ``code`` is a server-side caller with no model in the
+#: loop (the plan, the Reader's UI); ``agent`` is an external agent;
+#: ``teacher`` is a lesson's teacher (reading with no check open, assisted
+#: practice bound to an open lesson check's item).
 CALLER_KINDS: tuple[str, ...] = ("tutor", "plan", "reader", "need", "router", "agent", "harvest",
                                  "learner", "dl3_box", "code", "teacher")
 #: Tutor contexts bound to a practice item.
@@ -29,7 +29,7 @@ ITEM_BOUND_CONTEXTS = frozenset({"practice", "feedback"})
 
 
 class PolicyRefused(ValueError):
-    """A request the caller's context does not allow (G2)."""
+    """A request the caller's context does not allow."""
 
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
@@ -78,7 +78,7 @@ class CallerContext:
 
 
 def derive_policy(caller: CallerContext) -> tuple[str, str]:
-    """``(policy, how it was derived)`` for ``caller`` (§5.2)."""
+    """``(policy, how it was derived)`` for ``caller``."""
 
     if caller.cold:
         if "exam_reserved" in caller.notes:
@@ -96,7 +96,7 @@ def derive_policy(caller: CallerContext) -> tuple[str, str]:
 
 
 def assert_policy(caller: CallerContext, requested: str | None) -> str:
-    """The derived policy; a requested policy that differs is refused (G2).
+    """The derived policy; a requested policy that differs is refused.
 
     An argument can narrow a request but never widen its policy, so a
     ``policy`` argument is only ever an assertion of the derived one.

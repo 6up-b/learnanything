@@ -1,4 +1,4 @@
-"""A labelled nearest-LO suggestion for a reader span without provenance (T6).
+"""A labelled nearest-LO suggestion for a reader span without provenance.
 
 ``learning_objects_for_span`` maps a span to the learning objects whose
 provenance cites its section, and returns ``[]`` when none does. For such a
@@ -7,14 +7,14 @@ span this module ranks active learning objects by two lists fused by RRF:
 * ``keyword``: BM25 of the span text over each LO's title, summary and its
   facets' titles and claims (no model);
 * ``meaning``: the span's stored ``source_block/text`` vector against the
-  stored ``facet/definition`` vectors (both ``retrieval-document``; Phase 1
+  stored ``facet/definition`` vectors (both ``retrieval-document``;
   mean-centred cosine over the complete current facet index), each LO ranked by
   its best facet. Used only when both vectors exist for ``embedding.model``;
   never a paid call.
 
 Every entry is labelled ``"label": "suggestion"``. A suggestion is display
 only: it is never written as a candidate, a promotion target or a filing, so
-nothing is grounded or measured on it (R1). The learner chooses.
+nothing is grounded or measured on it. The learner chooses.
 """
 from __future__ import annotations
 

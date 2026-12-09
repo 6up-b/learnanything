@@ -1,4 +1,4 @@
-"""``compare_sources``: syntopic retrieval as a first-class operation (spec_source_practice_and_probes_v1 §9.4).
+"""``compare_sources``: syntopic retrieval as a first-class operation.
 
 How do the learner's sources treat one question? Every source in the
 caller's scope is considered, not only those a first page happens to show:
@@ -29,9 +29,8 @@ caller's scope is considered, not only those a first page happens to show:
 7. **Stored** in ``source_comparisons`` with the caller context, so reopening
    it does not pay twice.
 
-Reader CA3 (ux_reader_compare_ask_v1 §4.1, §12.2, K12) adds two optional
-arguments, each absent from the call and its manifest when not given (so a
-pinned comparison is exactly as before):
+Two optional arguments scope a comparison, each absent from the call and its
+manifest when not given (so a pinned comparison keeps its identity):
 
 * ``anchor_span_keys``: the passage the comparison is about (a selection, the
   passage a tutor answer was asked on). It passes the pins' filters first
@@ -45,7 +44,7 @@ pinned comparison is exactly as before):
   compared; the other books in scope with a passage on the question are
   listed under "also discussed in", unchecked and never sent to a model.
 
-Reader CA4 (ux_reader_compare_ask_v1 §5, §12.2, K13) adds ``by_point``: the
+``by_point`` asks for a comparison by point: the
 same route and one call, under ``source_compare.v2``. The model names the
 **points** the books can be compared on; per point and per compared source a
 cell (the book's verbatim words and LearnLoop's one line) or ``not_addressed``;
@@ -97,7 +96,7 @@ from learnloop.tutor.tutor_qa import span_leaks_expected
 from learnloop.vault.models import LoadedVault
 
 COMPARE_PROMPT_VERSION = "source_compare.v1"
-#: Reader CA4: the comparison by point (same route, one call).
+#: The comparison by point (same route, one call).
 COMPARE_PROMPT_VERSION_V2 = "source_compare.v2"
 #: The comparison's output budget is its route's under main's shared policy
 #: (``PaidRoute.output_tokens``; PaidCalls retries a truncation once at double it).
@@ -197,7 +196,7 @@ class Comparison:
     dropped_pins: list[dict[str, Any]] = field(default_factory=list)
     manifest: dict[str, Any] = field(default_factory=dict)
     reused: bool = False
-    #: Reader CA4 (``by_point``): the points, each with its cells and relations
+    #: ``by_point``: the points, each with its cells and relations
     #: (None for a v1 comparison, so its payload is v1's exactly).
     points: list[dict[str, Any]] | None = None
 
@@ -263,12 +262,12 @@ def compare_sources(
     config = vault.config.source_service
     # The comparison's kill switch, at the boundary every entry point shares
     # (propose_comparison, find_sources(intent="compare"), the RPCs and the
-    # tools): off, nothing is compared and nothing is paid for (re-review F8).
+    # tools): off, nothing is compared and nothing is paid for.
     for switch in ("enabled", "compare"):
         if not getattr(config, switch):
             raise PolicyRefused("source_service_disabled", f"source_service.{switch} is off")
     # The whole comparison (retrieval, verification and the comparison call) is
-    # under the service's shared daily cap, on every entry point (re-review F2).
+    # under the service's shared daily cap, on every entry point.
     with service_spend(vault, repository, clock=clock):
         result = _compare_sources(vault, repository, query, caller=caller, facet_ids=facet_ids,
                                   requested_perspectives=requested_perspectives, pinned_span_ids=pinned_span_ids,
@@ -313,7 +312,7 @@ def _compare_sources(
     lo_ids = list(caller.learning_object_ids) or ([item.learning_object_id] if item is not None else [])
     scope = scope_for(vault, repository, policy=derived, scope="library", learning_object_ids=lo_ids, item=item)
     owner_id = "cmp_" + new_ulid()
-    # CA4: a comparison by point is cached under its own identity (a v1 row
+    # A comparison by point is cached under its own identity (a v1 row
     # is never reused for it, nor it for a v1 request); v1's is unchanged.
     query_hash = content_key([query, sorted(requested_perspectives)]
                              + ([COMPARE_PROMPT_VERSION_V2] if by_point else []))[:32]
@@ -323,7 +322,7 @@ def _compare_sources(
     if by_point:
         result.manifest["contract"] = COMPARE_PROMPT_VERSION_V2
 
-    # CA3: named books only narrow the scope; one outside it is refused, as a
+    # Named books only narrow the scope; one outside it is refused, as a
     # wider policy is, before anything is read or paid for.
     sources = _by_source(scope)
     named = list(dict.fromkeys(str(value) for value in source_ids if str(value).strip()))
@@ -334,7 +333,7 @@ def _compare_sources(
                                 "a named source is not among the sources this comparison may read")
         result.manifest["source_ids"] = named
 
-    # Pins (and CA3's anchor) pass the policy's filters before anything
+    # Pins (and the anchor) pass the policy's filters before anything
     # reaches a model.
     def admitted(keys: set[tuple[str, str]]) -> list[tuple[str, str]]:
         passed: list[tuple[str, str]] = []
@@ -369,7 +368,7 @@ def _compare_sources(
     # The anchor keeps the learner's order (its first block names it).
     anchor_order = list(dict.fromkeys(_ordered_keys(anchor_span_keys)))
     anchor: SpanHit | None = None
-    #: The anchor's blocks, in the learner's order (Codex review F4: a passage
+    #: The anchor's blocks, in the learner's order (a passage
     #: of several blocks is stored, cached and kept as all of them).
     anchor_blocks: list[tuple[str, str]] = []
     if anchor_order:
@@ -380,7 +379,7 @@ def _compare_sources(
             result.manifest["anchor_keys"] = [list(key) for key in anchor_keys]
     anchor_source = anchor.source_id if anchor is not None else None
     if named:
-        # CA3 (Q13; Codex review F3): with named books, only those (and the
+        # With named books, only those (and the
         # anchor's) are verified and compared, so a pin from another book is
         # left out with its reason before anything reaches a model.
         allowed = set(named) | ({anchor_source} if anchor_source else set())
@@ -390,7 +389,7 @@ def _compare_sources(
                 result.dropped_pins.append({"extraction_id": key[0], "span_id": key[1],
                                             "reason": "its book is not among the books you chose"})
 
-    # Counterparts: every source in scope (CA3: the named ones), one shared
+    # Counterparts: every source in scope (or only the named ones), one shared
     # query embedding.
     vectors: dict[str, Any] | None = None
     if vault.config.embedding.enabled or embedder is not None:
@@ -409,7 +408,7 @@ def _compare_sources(
         sources = {source_id: sources[source_id] for source_id in compared_ids}
     else:
         others = {}
-    # Facet targeting (§9.1): the facets' teaching links rank as one more list
+    # Facet targeting: the facets' teaching links rank as one more list
     # per source, and verification is told what the passages should bear on.
     facet_list, facet_labels = facet_lists(vault, repository, facet_ids)
     if facet_labels:
@@ -448,7 +447,7 @@ def _compare_sources(
             per_source.setdefault(extraction.source_id, []).insert(0, hit)
 
     if others:
-        # CA3 (Q13): the books not named, with a passage on the question, are
+        # The books not named, with a passage on the question, are
         # listed (one key to add), unchecked and never sent to a model.
         listed = _also_in(vault, repository, query, scope, others)
         if listed:
@@ -515,7 +514,7 @@ def _compare_sources(
                                        "sources_with_hits": len(per_source), "sources_in_scope": len(sources)}
 
     if anchor is not None:
-        # CA3: the anchor is its book's passage (the learner chose it), first.
+        # The anchor is its book's passage (the learner chose it), first.
         verified[anchor.source_id] = anchor
         verdicts[anchor.source_id] = "anchor"
         ordered_sources.insert(0, anchor.source_id)
@@ -537,13 +536,13 @@ def _compare_sources(
         compared.append(source_id)
     counterpart_keys = [[verified[sid].extraction_id, verified[sid].span_id] for sid in compared]
     if anchor is not None and anchor.source_id in compared and len(anchor_blocks) > 1:
-        # Codex review F4: the anchor's later blocks are part of what was
+        # The anchor's later blocks are part of what was
         # compared: the cache identity (a reuse needs the same passage) and
         # every later read of the comparison's passages name them.
         at = counterpart_keys.index([anchor.extraction_id, anchor.span_id]) + 1
         counterpart_keys[at:at] = [list(key) for key in anchor_blocks[1:]]
     result.manifest["counterpart_keys"] = counterpart_keys
-    # Local contextual retrieval P1 (Codex review F9): each source's search
+    # The delivery log: each source's search
     # delivered the one passage the comparison reads (nothing while no new
     # embedding space is on).
     from learnloop.source_retrieval.feedback import deliver
@@ -563,14 +562,14 @@ def _compare_sources(
     if stored is not None:
         result.reused = True
         result.comparison_id = stored["id"]
-        # Codex review F1 (Reader follow-ups Nov 1): RW4d's whole-comparison
-        # provenance is the union across reuse, so what this call dropped or
+        # A kept comparison's whole provenance (:mod:`kept_comparisons`) is
+        # the union across reuse, so what this call dropped or
         # could not check joins the stored comparison's, and every later read
         # of it (the library's deliveries and keeps) reads them. A pin naming
         # no passage contributed nothing and is not written (it would make the
         # shared comparison unresolvable for everyone).
         reuse_pins = [pin for pin in result.dropped_pins if pin.get("reason") != NO_SUCH_PASSAGE]
-        # Codex re-review F1: the tutor question this reuse is for, unless it
+        # The tutor question this reuse is for, unless it
         # is the one the comparison was made for. A tool run's row links it
         # too, but a direct RPC writes none. A question that does not exist
         # names no passage and is not written (it would make the shared
@@ -622,7 +621,7 @@ def _compare_sources(
     calls = PaidCalls(route=route, budget=SpendBudget(caps), price_per_million=config.llm_price_per_million,
                       repository=repository, owner_kind="source_compare", owner_id=owner_id)
     try:
-        # The service's daily cap is shared by every S-phase (spec §9.6, F2).
+        # The service's daily cap is shared by every source-service operation.
         with service_spend(vault, repository, clock=clock):
             answer: Any = calls.call(
                 client, purpose="source_compare", prompt=prompt,
@@ -686,9 +685,9 @@ def _compare_sources(
                                        if perspective in requested_perspectives]
     model = calls.last_resolved_model or route.model
     comparison_id = "scmp_" + new_ulid()
-    # Reader follow-ups Nov 1b (open item 3): the fresh path writes the pins
-    # it dropped as the reuse path does (Codex review F1): a pin naming no
-    # passage contributed nothing and is not written, since RW4d's rule
+    # The fresh path writes the pins it dropped as the reuse path does: a
+    # pin naming no passage contributed nothing and is not written, since
+    # the kept comparisons' provenance rule
     # could never resolve it and would withhold the shared comparison from
     # every later reader. This call still carries it (result.dropped_pins),
     # so it fails closed on it.
@@ -707,7 +706,7 @@ def _compare_sources(
         )
     result.comparison_id = comparison_id
     result.manifest["usage"] = calls.report()
-    # (The post-attempt debit of the item's own passage is taken at the exit, K6-8.)
+    # (The post-attempt debit of the item's own passage is taken at the exit.)
     return result
 
 
@@ -730,7 +729,7 @@ def _cell_holders(repository: Repository, refs: Mapping[str, SpanHit], anchor: S
 def _verified_points(answer: SourceComparisonV2, refs: Mapping[str, SpanHit], passages: Mapping[str, str],
                      holders: Mapping[str, list[tuple[str, str, str]]], requested: list[str],
                      dropped: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The v2 output as it may be shown (K13): every quoted cell's quote is in
+    """The v2 output as it may be shown: every quoted cell's quote is in
     its own source's passage (else ``not_addressed``, listed as dropped);
     every compared source has a cell on every point; a relation stands only
     between two quoted cells of its point with both quotes verified (one per
@@ -765,7 +764,7 @@ def _verified_points(answer: SourceComparisonV2, refs: Mapping[str, SpanHit], pa
                                 "reason": "its quote is not in that source's passage"})
                 cells[ref] = {"ref": ref, "status": "not_addressed"}
                 continue
-            # The block that holds the whole quote (Codex review F5): a quote
+            # The block that holds the whole quote: a quote
             # that runs across two of an anchor's blocks is in the joined
             # passage but in neither block, so Peek/Open could show only part
             # of it and Keep could not cite it; it is not shown as quoted.
@@ -848,7 +847,7 @@ def _anchor_hit(repository: Repository, scope: Scope,
 
 def _also_in(vault: LoadedVault, repository: Repository, query: str, scope: Scope,
              others: Mapping[str, list[str]]) -> list[dict[str, Any]]:
-    """The other books with a keyword passage on the question (CA3, Q13): one
+    """The other books with a keyword passage on the question: one
     unchecked hit each, exam material withheld, never sent to a model."""
 
     found: list[dict[str, Any]] = []
@@ -871,7 +870,7 @@ def _entry(hit: SpanHit, ref: str, anchor: SpanHit | None,
     if anchor is not None and hit.key == anchor.key:
         entry["anchor"] = True
         if len(anchor_blocks) > 1:
-            # Codex review F4: the passage is every block of the anchor (its
+            # The passage is every block of the anchor (its
             # first names it), so Keep and the tutor read all of it.
             entry["span_ids"] = [key[1] for key in anchor_blocks]
     return entry

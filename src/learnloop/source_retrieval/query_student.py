@@ -1,4 +1,4 @@
-"""P2, the query student: teacher targets, the screen, recipes, seeds, evaluation and adoption (spec_local_contextual_retrieval_v1 §7.1, §7.2, §9.3, §10 P2).
+"""The query student: teacher targets, the screen, recipes, seeds, evaluation and adoption.
 
 It lives in source_retrieval (the windows, the policy predicates, the vector cache readers) and
 drives learnloop.local_embeddings (the 9B worker, the trainer, the meter, the locks, the
@@ -7,14 +7,14 @@ decision core), which never imports source_retrieval back.
 Every step is owner-run (``learnloop embeddings local student ...``), resumable, and has a dry
 run that starts nothing:
 
-1. ``setup``: the two pinned 0.6B bases (owner, 2026-10-26: ``pplx-embed-v1-0.6b`` primary,
+1. ``setup``: the two pinned 0.6B bases (``pplx-embed-v1-0.6b`` primary,
    ``Qwen3-Embedding-0.6B`` second), downloaded into the data root at their pinned revisions or
    adopted in place (``--adopt-base NAME=DIR``, verified, never moved), every file checked.
-2. ``generate`` (``student_data``): synthetic questions from permitted passages (Q8).
+2. ``generate`` (``student_data``): synthetic questions from permitted passages.
 3. ``targets`` (:func:`run_targets`): ONE 9B worker batch in query mode encodes every training
    question and every bank question (``encode_queries``, ``[Q]``, mean pool) into int8 shards,
-   under the GPU lock and the full-suite lock, in the worker's 12G scope, charged to the capped
-   P2 meter (6 GPU-hours, keep). Canaries and the software epoch are checked before anything is
+   under the GPU lock and the full-suite lock, in the worker's 12G scope, charged to the student's
+   capped meter (6 GPU-hours, keep). Canaries and the software epoch are checked before anything is
    kept. The teacher-cosine leakage guard (>= 0.90 to any bank question) runs here, only against
    the COMPLETE bank, and records that bank's fingerprint: a question is eligible for training or
    evaluation only when that bank's screen passed it (:func:`eligible_rows`). The teacher and the
@@ -38,17 +38,17 @@ run that starts nothing:
    candidate units and labels, a supplied arm proving it by the comparison fingerprint; unjudged
    retrieved material latent and listed for labelling), beside the teacher's bank vectors and any
    adopted incumbent, per stratum (deictic, logged, unseen family: unseen by the families pinned in
-   the checkpoint's manifest, or ``unknown_family`` without that provenance); §9.3's expected utility over
-   the MEASURED actions RECOMMENDS (E1's aggregates are reported as priors, never decided on),
+   the checkpoint's manifest, or ``unknown_family`` without that provenance); the expected utility over
+   the MEASURED actions RECOMMENDS (experiment E1's aggregates are reported as priors, never decided on),
    with its posterior draws kept. No evaluation changes the serving state by itself: a losing
    re-evaluation recommends withdrawal. Adoption and withdrawal are the owner's (``student
-   adopt`` / ``reject`` / ``revoke``: :func:`owner_choice`) until P0's §9.1 label-noise posterior
-   holds that authority; every verdict (the rule's, the owner's) is appended to
+   adopt`` / ``reject`` / ``revoke``: :func:`owner_choice`) until a label-noise posterior (not
+   built yet) holds that authority; every verdict (the rule's, the owner's) is appended to
    ``judgment_ledger``, and the owner's answer to a costed recommendation is an observation of
    lambda. ``adoption.json`` is only the serving pointer. Its weight in the fusion is then learned
-   (§9.2) like every list.
+   like every list.
 
-Book text, teacher vectors and checkpoints live under ``<data root>/students/<space id>/`` (§11),
+Book text, teacher vectors and checkpoints live under ``<data root>/students/<space id>/``,
 never in the repository. A vault's ``state.sqlite`` holds the generator's paid-call receipts and
 checkpoints (``PaidCalls``: the prompt and output receipts the paid-output invariant needs) and
 the adoption verdicts in ``judgment_ledger``; no training data or vector is written there.
@@ -102,7 +102,7 @@ DEV_MAX = 2_000
 #: keep (numerical): the smallest cosine spread a temperature may take (a degenerate dev set).
 MIN_TEMPERATURE = 1e-3
 #: Committed E1 aggregates (docs/reviews/experiments-e1-report.md, primary slice, 29 scored per copy):
-#: the teacher (V2_grouped), Qwen (R1) and Voyage (R5_grouped) CE@10. Legacy priors for arms the
+#: the teacher (V2_grouped), Qwen (R1) and Voyage (R5_grouped) CE@10 (E1's arm names). Legacy priors for arms the
 #: owner has not supplied per-question outcomes for (unpaired, so wider).
 E1_AGGREGATES: dict[str, dict[str, tuple[float, int]]] = {
     "teacher": {"linear_algebra": (0.862, 29), "probability": (0.793, 29)},
@@ -129,7 +129,7 @@ def home(root: Path, space: str) -> Path:
 
 
 def p2_meter(root: Path, space: str) -> GpuMeter:
-    """P2's capped meter (6 GPU-hours, keep): teacher targets, every run, failed runs included."""
+    """The query student's capped meter (6 GPU-hours, keep): teacher targets, every run, failed runs included."""
 
     return GpuMeter(home(root, space) / "gpu-meter", cap_hours=SP.P2_GPU_HOURS_CAP)
 
@@ -252,8 +252,8 @@ def screen_current(index: Mapping[str, Any], bank: Sequence[Mapping[str, Any]]) 
 
 def screen_leakage(index: dict[str, Any], targets_dir: Path, rows: Sequence[Mapping[str, Any]],
                    bank: Sequence[Mapping[str, Any]]) -> bool:
-    """The teacher-cosine leakage guard (keep, may only tighten), bound to ONE complete bank
-    (Codex review F2): it runs only when every question of this bank has its teacher vector,
+    """The teacher-cosine leakage guard (keep, may only tighten), bound to ONE complete bank:
+    it runs only when every question of this bank has its teacher vector,
     screens every synthetic question that has a target against all of them, and records the
     bank's fingerprint with the screened ids. A question is admitted to training only when this
     bank screened it (:func:`eligible_rows`); a partial run screens nothing."""
@@ -279,7 +279,7 @@ def screen_leakage(index: dict[str, Any], targets_dir: Path, rows: Sequence[Mapp
 
 def eligible_rows(rows: Sequence[Mapping[str, Any]], index: Mapping[str, Any],
                   bank: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """THE admission rule, shared by training and evaluation (Codex review F2, F7): a question
+    """THE admission rule, shared by training and evaluation: a question
     with a teacher target that this bank's complete leakage screen passed. Nothing is eligible
     while the bank's targets or its screen are incomplete."""
 
@@ -426,7 +426,7 @@ def _documents(vault: LoadedVault, repository: Repository, space: str, *, exclud
     """``(record ids, unit float32 matrix, each row's extraction, blocks left out as bank-tainted)``.
 
     A grouped (contextual) window that holds an ``exclude`` span taints EVERY member's vector: each
-    was encoded with that span in its context (Codex review F3), so all of them are left out, not
+    was encoded with that span in its context, so all of them are left out, not
     only the span's own row."""
 
     current = sorted(current_extractions(repository))
@@ -473,7 +473,7 @@ def documents(vault: LoadedVault, repository: Repository, space: str, *,
 
 def training_candidates(vault: LoadedVault, repository: Repository, space: str, *, bank: Sequence[Mapping[str, Any]],
                         rows: Sequence[Mapping[str, Any]], by_extraction: Mapping[str, str]) -> dict[str, Any]:
-    """The permitted training candidate manifest (Codex review F3): the covered blocks of the
+    """The permitted training candidate manifest: the covered blocks of the
     TRAINING families only (no held-out family, no source without training questions), with every
     contextual window that holds a bank support left out. The KD top-k and the multi-positive
     term's hard negatives are mined from it alone."""
@@ -506,7 +506,7 @@ def unjudged_blocks(ranked: Sequence[str], question: Mapping[str, Any], k: int =
 
 
 def judged_outcome(ranked: Sequence[str], question: Mapping[str, Any], k: int = 10) -> float | None:
-    """Complete evidence, with unjudged material latent (Codex review F5, re-review F5, spec §9.1):
+    """Complete evidence, with unjudged material latent:
     when no set completes but the top ``k`` holds a block the label protocol never judged for this
     question, that block may be another complete set: the outcome is unknown (None, imputed by the
     posterior and listed for labelling), never a miss. A bank without ``judged`` lists judged only
@@ -534,7 +534,7 @@ def effective_budgets(n_train: int) -> list[int]:
 
 
 def _spec_key(spec: Mapping[str, Any]) -> str:
-    # Codex review F9: a run is reused only on the dataset it learned (vault, bank, splits, candidates).
+    # A run is reused only on the dataset it learned (vault, bank, splits, candidates).
     return f"{spec['base']}|{spec['recipe']}|{spec['budget']}|{spec['seed']}|{spec.get('dataset') or ''}"
 
 
@@ -564,7 +564,7 @@ def _rates_path(space_home: Path) -> Path:
 
 def exchange_rates(space_home: Path, mu: float) -> tuple[SD.ExchangeRate, SD.ExchangeRate]:
     """``(lambda, nu)``: the seeded priors (``student_decision.PRIOR_BASIS``) updated by every
-    recorded owner choice (Codex review F14). The SAME posteriors serve the screen, the
+    recorded owner choice. The SAME posteriors serve the screen, the
     continuation rule and the adoption recommendation."""
 
     stored = _read_json(_rates_path(space_home), {})
@@ -579,7 +579,7 @@ def record_owner_choice(space_home: Path, *, rate: str, dq: float, cost: float, 
                         what: str, judgment_id: str | None = None) -> dict[str, Any]:
     """One costed owner choice, an observation of ``rate`` (``lambda``: quality per dollar;
     ``nu``: quality per GPU-hour) in the logistic choice model ``P(accept) = sigma((dq - rate *
-    cost) / s)`` (spec §9.1: "every owner decision between costed options is an observation")."""
+    cost) / s)`` (every owner decision between costed options is an observation)."""
 
     if rate not in ("lambda", "nu"):
         raise ValueError("rate is lambda or nu")
@@ -706,19 +706,19 @@ def _vault_rows(root: Path, space: str, vault: LoadedVault) -> list[dict[str, An
 
 def campaign(vault: LoadedVault, repository: Repository, *, root: Path, space: str,
              bank: Sequence[Mapping[str, Any]], persist: bool = True) -> dict[str, Any]:
-    """One vault's training campaign against one bank (Codex review F7, F8, F9): the eligible
+    """One vault's training campaign against one bank: the eligible
     questions (:func:`eligible_rows`), their families in the vault's persisted family mapping,
     the permitted training candidates, and the dataset fingerprint that names every run and
     checkpoint made from them. A campaign belongs to ONE vault: another vault, another bank,
     other splits or other candidates are another dataset, and no run is reused across them.
-    ``persist=False`` (the dry runs, re-review F18) reads the family mapping and writes nothing."""
+    ``persist=False`` (the dry runs) reads the family mapping and writes nothing."""
 
     space_home = home(root, space)
     index = targets_index(space_home)
     families = D.family_map(D.data_dir(root, space, vault), repository, persist=persist)
     by_extraction = D.extraction_families(repository, families)
     held_out = D.vault_held_out(by_extraction)
-    # Spec §7, F19: each row's family and split under the CURRENT mapping and hold-out.
+    # Each row's family and split under the CURRENT mapping and hold-out.
     rows = D.current_rows(eligible_rows(_vault_rows(root, space, vault), index, bank), by_extraction)
     candidates = (training_candidates(vault, repository, space, bank=bank, rows=rows, by_extraction=by_extraction)
                   if rows else {"ids": [], "matrix": np.zeros((0, SP.STUDENT_DIMENSIONS), np.float32), "sources": [],
@@ -747,8 +747,8 @@ def _incomplete_bank(camp: Mapping[str, Any]) -> str | None:
 def build_dataset(vault: LoadedVault, repository: Repository, *, root: Path, space: str, budget: int,
                   bank_path: Path, out_dir: Path, camp: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """The run's files: the nested training budget, the development split, the permitted training
-    candidates and the teacher's top-k over them (no held-out family, no bank-tainted window,
-    Codex review F3), each query's same-source hard negatives, the temperature."""
+    candidates and the teacher's top-k over them (no held-out family, no bank-tainted window),
+    each query's same-source hard negatives, the temperature."""
 
     space_home = home(root, space)
     camp = camp or campaign(vault, repository, root=root, space=space, bank=D.load_bank(bank_path))
@@ -777,7 +777,7 @@ def build_dataset(vault: LoadedVault, repository: Repository, *, root: Path, spa
             spreads.extend(np.take_along_axis(scores, topk.astype(np.int64), axis=1).std(axis=1).tolist())
         positives = [[position[block_record_id(row["extraction_id"], span)] for span in row["supports"]
                       if block_record_id(row["extraction_id"], span) in position] for row in items]
-        # Spec §7.1: in-sequence SAME-SOURCE hard negatives, from the training candidates only.
+        # In-sequence SAME-SOURCE hard negatives, from the training candidates only.
         negatives = [[int(index) for index in topk[number] if sources[int(index)] == row["extraction_id"]]
                      for number, row in enumerate(items)]
         (out_dir / f"{split}_texts.json").write_text(json.dumps([row["text"] for row in items]), encoding="utf-8")
@@ -915,15 +915,15 @@ def run_next(vault: LoadedVault, repository: Repository, *, bank_path: Path | No
 
 
 # -- 5. evaluation, the recommendation, and the owner's adoption ----------------------------------------------
-#: The label model behind the bank outcomes (Codex review F5, re-review F5). P0's §9.1 posterior
-#: (Dawid-Skene label noise from the blinded passes and the adjudications) is not built; until a
-#: stage supplies it, an evaluation RECOMMENDS and never changes the serving state: the owner
+#: The label model behind the bank outcomes. The full label-noise posterior
+#: (Dawid-Skene label noise from the blinded passes and the adjudications) is not built; until
+#: it exists, an evaluation RECOMMENDS and never changes the serving state: the owner
 #: adopts, rejects or revokes, so this simplified posterior holds no authority alone.
 LABEL_MODEL = ("simplified: per-arm family-pooled Beta posteriors, unknown and unjudged outcomes latent; "
                "no label-noise model (spec §9.1's Dawid-Skene posterior is owed by P0)")
 PRIOR_ALTERNATIVE = ("prior: E1's committed aggregates (another corpus, other candidate units, the primary "
                      "development slice's denominator): reported for context, never an action in the decision")
-#: Spec §9.1's value-of-information rule needs the next label batch's price, which P2 does not
+#: The value-of-information rule needs the next label batch's price, which the student does not
 #: record: the evaluation lists the owed labels and the expected loss, and acts on neither.
 LABEL_ACQUISITION = ("owed by P0: spec §9.1 buys labels first when the expected loss of acting now exceeds "
                      "lambda x the next label batch's cost; no label price is recorded in P2, so the unjudged "
@@ -952,7 +952,7 @@ def _outcomes(bank: Sequence[Mapping[str, Any]], vectors: Mapping[str, np.ndarra
 
 
 def comparison_fingerprint(bank_print: str, record_ids: Sequence[str], question_ids: Sequence[str]) -> str:
-    """What makes two arms' outcomes comparable (re-review F4): the bank's labels (its
+    """What makes two arms' outcomes comparable: the bank's labels (its
     fingerprint), the candidate units every arm ranks (the space's current block ids) and the
     in-scope questions. A supplied arm names it; ``student evaluate --dry-run`` prints it."""
 
@@ -962,7 +962,7 @@ def comparison_fingerprint(bank_print: str, record_ids: Sequence[str], question_
 def _evaluation_candidate(ledger: Mapping[str, Any], step: Mapping[str, Any], adoption: Mapping[str, Any] | None,
                           checkpoint: str | None, *, root: Path, space: str
                           ) -> tuple[Mapping[str, Any] | None, str, str | None]:
-    """``(run, basis, refusal)``: the checkpoint to evaluate (re-review F17). An explicit one
+    """``(run, basis, refusal)``: the checkpoint to evaluate. An explicit one
     (any completed run's), else the schedule's candidate on the current dataset, else the serving
     checkpoint: corrected labels (a new bank, so a new dataset) stop training reuse, never the
     evaluation of what already exists."""
@@ -988,9 +988,9 @@ def _evaluation_candidate(ledger: Mapping[str, Any], step: Mapping[str, Any], ad
     return None, "", None
 
 
-#: The producer of a pinned ``training_families`` list (F19 residual): a manifest pinned by any
-#: other producer (the first F19 round pinned candidate families only, which could omit consumed
-#: ones) is not provenance. Bump it whenever :func:`run_training_families` changes what it lists.
+#: The producer of a pinned ``training_families`` list: a manifest pinned by any other producer
+#: (an earlier one pinned candidate families only, which could omit consumed ones) is not
+#: provenance. Bump it whenever :func:`run_training_families` changes what it lists.
 TRAINING_FAMILIES_PROVENANCE = "consumed-queries-and-candidates-v1"
 
 
@@ -1004,7 +1004,7 @@ def _consumed_queries(camp: Mapping[str, Any], budget: int) -> tuple[list[Mappin
 
 
 def run_training_families(camp: Mapping[str, Any], budget: int) -> list[str]:
-    """Every family a run at ``budget`` on this campaign consumes (Codex final verify F19): its
+    """Every family a run at ``budget`` on this campaign consumes: its
     training and development queries' families and the families of the candidate blocks its KD
     top-k, positives and hard negatives come from (and the candidate manifest's own families).
     The trainer pins them in the checkpoint manifest; the current-dataset fallback derives the
@@ -1020,7 +1020,7 @@ def run_training_families(camp: Mapping[str, Any], budget: int) -> list[str]:
 
 def checkpoint_training_families(run: Mapping[str, Any], camp: Mapping[str, Any], *, root: Path, space: str
                                  ) -> tuple[set[str] | None, str]:
-    """``(families, basis)``: the families the checkpoint actually trained on (F19). The pinned
+    """``(families, basis)``: the families the checkpoint actually trained on. The pinned
     manifest's record when its digest still matches the pin and the current producer made it
     (``TRAINING_FAMILIES_PROVENANCE``: ``checkpoint_manifest``), else the
     families :func:`run_training_families` derives from the current campaign at the run's budget
@@ -1048,7 +1048,7 @@ def checkpoint_training_families(run: Mapping[str, Any], camp: Mapping[str, Any]
 
 def _strata(bank: Sequence[Mapping[str, Any]], question_families: Mapping[str, set[str]],
             trained_families: set[str] | None) -> dict[str, set[str]]:
-    """The reported strata. ``trained_families`` is the checkpoint's own snapshot (F19); None (no
+    """The reported strata. ``trained_families`` is the checkpoint's own snapshot; None (no
     recoverable provenance) puts every question with a family under ``unknown_family``."""
 
     out = {"all": {q["query_id"] for q in bank},
@@ -1063,7 +1063,7 @@ def _strata(bank: Sequence[Mapping[str, Any]], question_families: Mapping[str, s
 
 
 def bank_scope(bank: Sequence[Mapping[str, Any]], repository: Repository) -> tuple[list[dict[str, Any]], dict[str, int]]:
-    """The questions every arm is scored on (Codex review F4): those whose every evidence and
+    """The questions every arm is scored on: those whose every evidence and
     answer span lies in THIS vault's current corpus. A question about another vault's books is
     out of scope for every arm alike, never a miss for one of them."""
 
@@ -1093,8 +1093,8 @@ def _monthly_query_usd(repository: Repository) -> float:
 
 def _judge(repository: Repository, *, checkpoint: str, space: str, judge: str, verdict: str,
            evidence: Mapping[str, Any], score: float | None = None) -> str:
-    """An auditable verdict in ``judgment_ledger`` (handoff §0.6: every verifier or owner verdict;
-    Codex review F15). The local ``adoption.json`` is only the serving pointer it materializes."""
+    """An auditable verdict in ``judgment_ledger`` (every verifier or owner verdict is recorded
+    there). The local ``adoption.json`` is only the serving pointer it materializes."""
 
     from learnloop.db.stores.judgments import append_judgment
 
@@ -1123,13 +1123,13 @@ def evaluate(vault: LoadedVault, repository: Repository, *, bank_path: Path | No
              encoder_factory: Callable[[str], Any] | None = None, arms: Mapping[str, Path] | None = None,
              dry_run: bool = False, checkpoint: str | None = None) -> dict[str, Any]:
     """A checkpoint on the bank beside the teacher (and any adopted incumbent), every arm on the
-    same frozen questions, candidate units and labels; §9.3's expected utility over the MEASURED
+    same frozen questions, candidate units and labels; the expected utility over the MEASURED
     actions RECOMMENDS. The checkpoint is ``checkpoint`` (any completed run's), else the
-    schedule's candidate, else the serving one, so a corrected bank re-evaluates what serves
-    (re-review F17). E1's aggregates are priors, reported and never decided on, and a supplied arm
-    must name this comparison's fingerprint (re-review F4). No evaluation changes the serving
+    schedule's candidate, else the serving one, so a corrected bank re-evaluates what serves.
+    E1's aggregates are priors, reported and never decided on, and a supplied arm
+    must name this comparison's fingerprint. No evaluation changes the serving
     state: a losing re-evaluation RECOMMENDS withdrawal, and adopting, rejecting and revoking are
-    the owner's until P0's label-noise posterior holds that authority (Codex review F5, re-review F5)."""
+    the owner's until a label-noise posterior holds that authority."""
 
     from learnloop.source_retrieval.student_encoder import StudentEncoder, read_adoption
 
@@ -1275,7 +1275,7 @@ def evaluate(vault: LoadedVault, repository: Repository, *, bank_path: Path | No
         actions.append(SD.Action("incumbent", SD.bank_quality_draws(
             SD.ArmOutcomes("incumbent", outcomes["incumbent"], families), seed=14), monthly_usd=0.0,
             late=SD.late_draws(i_late + sum(1 for v in i_starts if v > box), i_total + len(i_starts), seed=22)))
-    # Only arms measured on THIS comparison are actions (re-review F4); E1's aggregates stay priors.
+    # Only arms measured on THIS comparison are actions; E1's aggregates stay priors.
     for i, (name, arm) in enumerate(sorted(alternatives.items())):
         actions.append(SD.Action(name, SD.bank_quality_draws(arm, seed=31 + i), monthly_usd=monthly))
     lam_draws = lam.draws(seed=41)
@@ -1309,7 +1309,7 @@ def evaluate(vault: LoadedVault, repository: Repository, *, bank_path: Path | No
     evaluation_id = f"ev_{started.strftime('%Y%m%dT%H%M%S')}_{uuid4().hex[:8]}"
     evaluation_dir = space_home / "evaluation"
     evaluation_dir.mkdir(parents=True, exist_ok=True)
-    # The posterior draws, kept for audit (spec §9.1), with the seeds that made them.
+    # The posterior draws, kept for audit, with the seeds that made them.
     np.savez_compressed(evaluation_dir / f"{evaluation_id}.npz", lam=lam_draws, mu=np.asarray(mu, dtype=float),
                         **{f"quality_{action.name}": np.asarray(action.quality, dtype=float) for action in actions})
     record_out = {"kind": "evaluation", "evaluation_id": evaluation_id, "checkpoint_sha256": sha, "space_id": space,
@@ -1336,7 +1336,7 @@ def evaluate(vault: LoadedVault, repository: Repository, *, bank_path: Path | No
                   "dataset": camp["fingerprint"], "comparison": comparison},
         score=(float(decision["expected_utility"]["student"] - decision["expected_utility"][choice["against"]])
                if choice else None))
-    # The serving pointer is reconciled by the owner, never here (re-review F4, F5): a losing
+    # The serving pointer is reconciled by the owner, never here: a losing
     # re-evaluation is a verifier's withdrawal RECOMMENDATION in judgment_ledger.
     withdrawal = None
     if adoption is not None and recommendation != "unmeasured":
@@ -1372,7 +1372,7 @@ def evaluate(vault: LoadedVault, repository: Repository, *, bank_path: Path | No
 
 
 def _is_evaluation(record: Mapping[str, Any]) -> bool:
-    # Re-review F16: owner decisions also name their evaluation_id; only evaluation records qualify.
+    # Owner decisions also name their evaluation_id; only evaluation records qualify.
     return record.get("kind") == "evaluation" or ("kind" not in record and "recommendation" in record
                                                   and "owner" not in record)
 
@@ -1390,10 +1390,10 @@ def owner_choice(vault: LoadedVault, repository: Repository, *, accept: bool, ro
 
     Adopting writes the serving pointer (``adoption.json``) from a ``judgment_ledger`` owner
     verdict; rejecting withdraws the checkpoint if it serves. The answer resolves to the latest
-    EVALUATION of the checkpoint (never an earlier owner decision: re-review F16), so adopt and
+    EVALUATION of the checkpoint (never an earlier owner decision), so adopt and
     reject may follow each other. An answer to a costed recommendation (the student against its
-    strongest measured alternative) is an observation of lambda (quality per dollar, spec §9.1;
-    Codex review F14); an answer with nothing measured to compare against is not."""
+    strongest measured alternative) is an observation of lambda (quality per dollar);
+    an answer with nothing measured to compare against is not."""
 
     from learnloop.source_retrieval.student_encoder import read_adoption
 
@@ -1467,7 +1467,7 @@ def revoke(vault: LoadedVault, repository: Repository | None = None, *, root: Pa
 
 
 def status(vault: LoadedVault, repository: Repository, *, root: Path | None = None) -> dict[str, Any]:
-    """Doctor's view of P2: bases, data, targets, runs, the meter, the adoption and the replay."""
+    """Doctor's view of the query student: bases, data, targets, runs, the meter, the adoption and the replay."""
 
     from learnloop.source_retrieval.student_encoder import read_adoption, replay_report
 
@@ -1478,7 +1478,7 @@ def status(vault: LoadedVault, repository: Repository, *, root: Path | None = No
     space_home = home(root, space)
     by_extraction = D.extraction_families(repository, D.family_map(D.data_dir(root, space, vault), repository,
                                                                    persist=False))
-    # The splits a dataset would use now (F19, spec §7), not the ones stored with the rows.
+    # The splits a dataset would use now, not the ones stored with the rows.
     rows = D.current_rows(_vault_rows(root, space, vault), by_extraction)
     index = targets_index(space_home)
     ledger = read_ledger(space_home)
@@ -1499,7 +1499,7 @@ def status(vault: LoadedVault, repository: Repository, *, root: Path | None = No
 
 def plan(vault: LoadedVault, repository: Repository, *, bank_path: Path | None, root: Path | None = None,
          client: Any | None = None) -> dict[str, Any]:
-    """The whole P2 dry run: what each owner command would do, with time, GPU and plan-call estimates."""
+    """The whole query-student dry run: what each owner command would do, with time, GPU and plan-call estimates."""
 
     root = root or pins.data_root()
     manifest, space, reason = context(vault, root)

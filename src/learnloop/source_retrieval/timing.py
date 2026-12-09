@@ -1,7 +1,7 @@
 """How long the tutor's source retrieval takes, from the questions' receipts.
 
-The owner chose (2026-10-12) not to cancel the tutor's retrieval at a deadline
-yet, but to log its time: every tutor question records each step's wall time
+The tutor's retrieval is not cancelled at a deadline (unless
+``tutor_deadline_cancels`` is set); its time is logged: every tutor question records each step's wall time
 (``source_context.source_retrieval.timings_ms``: rewrite, query embedding,
 retrieval, verification, total). This report reads them back and gives each
 step's p50 and p90, and how often a step went over the soft deadline

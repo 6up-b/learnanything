@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 def queue_source_vectors(ctx: JobContext, extraction_id: str, *, title: str | None = None) -> str | None:
     """Queue the source-block embedding backfill a completed extraction owes.
 
-    Tutor delivery fixes (2026-10-13): every path that establishes an
+    Every path that establishes an
     extraction run (an import, a page repair, any extractor; a fresh run or a
     completed one a retry reuses) calls this, so a re-extracted source does
     not silently fall back to keyword search. Acts only when
@@ -31,7 +31,7 @@ def queue_source_vectors(ctx: JobContext, extraction_id: str, *, title: str | No
     its own batch (``source_embedding_backfill``): the import never waits on
     the embedding and its failure never fails the import.
 
-    Codex review F3: an obligation that cannot be queued is not dropped. The
+    An obligation that cannot be queued is not dropped. The
     job fails retryably (``source_vectors_not_queued``) and its retry, which
     reuses the completed extraction, queues it. Returns the batch id, or None."""
 
@@ -67,13 +67,13 @@ def queue_source_vectors(ctx: JobContext, extraction_id: str, *, title: str | No
 
 
 def queue_coverage_on_extract(ctx: JobContext, config: Any, extraction_id: str) -> str | None:
-    """Deliverable curriculum C0b (spec §6.3): a completed extraction queues one
+    """Coverage on extract: a completed extraction queues one
     ``curriculum_coverage_on_extract`` job, which judges the already-covered LOs again
     so the new reading's sections join their coverage (quiet: the plan only).
 
     Only while ``curriculum.enabled`` and ``curriculum.coverage_on_extract`` are on,
-    and only when some LO is covered. **Coalesced only with a job still queued** (Codex
-    review F7): a queued job reads the library when it starts, so it sees this
+    and only when some LO is covered. **Coalesced only with a job still queued**:
+    a queued job reads the library when it starts, so it sees this
     extraction; a running one read it already, so an extraction completed while it runs
     queues one more pass (at most one queued and one running). One job judges every
     covered LO, coalesced per LO. Its failure never fails the import: coverage is
@@ -99,7 +99,7 @@ def queue_coverage_on_extract(ctx: JobContext, config: Any, extraction_id: str) 
 
 
 def queue_contextual_indexes(ctx: JobContext, config: Any, extraction_id: str, *, title: str | None = None) -> list[str]:
-    """Local contextual retrieval P1a/P1b (spec §4.1, §8): a completed
+    """Local contextual retrieval: a completed
     extraction queues the local index job and the Voyage fallback backfill.
 
     Each acts only while its switch is on (``embedding.local.enabled`` with
@@ -108,7 +108,7 @@ def queue_contextual_indexes(ctx: JobContext, config: Any, extraction_id: str, *
     One live local index job indexes everything owed, so a second is not
     queued; a fallback backfill is queued once per current extraction.
 
-    Codex review F4: an obligation that cannot be queued is not dropped (the
+    An obligation that cannot be queued is not dropped (the
     ``source_vectors`` survival rule): the extraction job fails retryably
     (``contextual_index_not_queued``) and its retry, which reuses the
     completed extraction, queues it. A local job that defers (the batch wait,
@@ -223,7 +223,7 @@ _SOURCE_VECTORS_DONE = frozenset({"complete", "disabled", "no_extraction"})
 
 
 def handle_curriculum_coverage_on_extract(ctx: JobContext) -> dict[str, Any]:
-    """curriculum_coverage_on_extract: judge the covered LOs again after an extraction (C0b, §6.3).
+    """curriculum_coverage_on_extract: judge the covered LOs again after an extraction.
 
     Quiet (plan only); a fresh state pays nothing; the result is counts and statuses,
     never text. A plan that cannot run leaves the job ``waiting`` (completed): the next
@@ -245,7 +245,7 @@ def handle_source_embedding_backfill(ctx: JobContext) -> dict[str, Any]:
     Through ``ops.embedding_backfill`` (switches, caps, lock, receipts); the
     result is the aggregate report (counts, caps, charges), never block text.
 
-    Codex review F4: only a complete run (or one with nothing to do) completes
+    Only a complete run (or one with nothing to do) completes
     the job. Lock contention and provider failures fail it retryably, a run
     over its money cap or a vector-width conflict fails it for the owner to
     resolve, and a cancellation cancels it; the batches paid before a failure
@@ -285,7 +285,7 @@ def handle_source_embedding_backfill(ctx: JobContext) -> dict[str, Any]:
 
 
 def _source_vectors_failure(status: str, report: Mapping[str, Any]) -> IngestRunnerError:
-    """The workflow failure for an unsuccessful source backfill (Codex review F4).
+    """The workflow failure for an unsuccessful source backfill.
 
     ``details`` carries the aggregate report only (counts, caps, charges,
     model, the provider's error class), never block text."""

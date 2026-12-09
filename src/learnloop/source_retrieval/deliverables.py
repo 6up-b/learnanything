@@ -1,51 +1,51 @@
-"""Deliverable curriculum C0b: the deliverable and its scope, in the learner's own words
-(spec_deliverable_curriculum_v1 §5, §6.5, §9.1, §12).
+"""The deliverable curriculum: the deliverable and its scope, in the learner's own words.
 
 **A deliverable is an existing learner goal** (``goals.yaml``): its sentence
 (``intent_sentence``), its deadline (``due_at``) and its exam switch already say
 whether it is a quest, an exam or a project, so no goal object and no kind field are
-added (§5.1). What this module adds is the durable record of *how* the learner scoped
+added. What this module adds is the durable record of *how* the learner scoped
 it and how that was resolved.
 
-**Scope inputs** (§5.2; ``deliverable_scope_inputs``, RAW_LEDGER): the learner's
+**Scope inputs** (``deliverable_scope_inputs``, RAW_LEDGER): the learner's
 text, a pasted topic list, a passage of one of their books (span refs only), a
 correction ("not Jordan form; we skipped it": learner text over a delete button) and
-the depth, asked once (the newest standing; §5.4). A passage that is exam material
+the depth, asked once (the newest standing). A passage that is exam material
 (the one predicate, held-out units included) or a reading held back is **refused
-before a row is written** (§9.1, G-C2), in plain words.
+before a row is written**, in plain words.
 
-**Resolution** (§5.3; ``deliverable_scope_resolutions``, WORKFLOW): one call (route
+**Resolution** (``deliverable_scope_resolutions``, WORKFLOW): one call (route
 ``deliverable_scope_resolver``, a pressed action) reads the inputs in order and the
 vault's active LOs as compact records (id, title, statement, concept, prerequisites),
 never their items and never exam text, and returns the LOs the deliverable needs, each
 with the phrase it answers, and the phrases it could not match, each with a proposed
 LO. Code validates every id, writes the resolution and then the goal's facet scope
-(``set_scope``) under the vault mutation lock, the way DL2's ``set_deadline`` writes a
-goal. An unmatched phrase creates an LO **only when the learner says yes**
-(``confirm_unmatched`` through ``goals.goal_lo.create_goal_lo``, TE §11.5's action,
-built once here). Re-resolution happens only when an input is added; a resolution of
+(``set_scope``) under the vault mutation lock, the way the intent control's
+``set_deadline`` writes a goal. An unmatched phrase creates an LO **only when the learner
+says yes** (``confirm_unmatched`` through ``goals.goal_lo.create_goal_lo``, the action the
+teacher's typed goals share). Re-resolution happens only when an input is added; a resolution of
 the same inputs over the same LOs is answered from its row, with no call.
 
-**"Also about…"** (§6.5): the learner's words on a section are resolved by the same
-resolver, without a new route, and written as C0a's ``is_about`` correction.
+**"Also about…"**: the learner's words on a section are resolved by the same
+resolver, without a new route, and written as the section coverage's ``is_about`` correction.
 
-**Curriculum C3: exam scoping from a syllabus** (§9.1, §9.2, §12):
+**Exam scoping from a syllabus and past papers**:
 
 * *A syllabus is a scope input.* A source given the ``syllabus`` role (``role_authority``:
   assessment alignment only, never semantic authority, never exam material) is read here
   and nowhere else: its passages, or the whole short document, may be a ``passage`` input
-  (:func:`scope_library`: C0a's library plus syllabus readings, the exam predicate
+  (:func:`scope_library`: the coverage's library plus syllabus readings, the exam predicate
   unchanged). It never teaches, is never a coverage candidate, a primary or an alternate,
   and is never inventoried for a study map. A syllabus given the ``exam`` role is exam
-  material whole (rule 1) and is refused like any exam passage (G-C2).
+  material whole (rule 1) and is refused like any exam passage.
 * *Your past papers test these topics.* With ``curriculum.exam_units_in_scope`` on, the
   resolver also reads the ids (never the text) of the active LOs whose provenance cites
   practice-available exam or problem-set material (``blueprint_only`` /
   ``available_for_practice`` units: exam or problem-set material the predicate does not
   hold out; :func:`past_paper_learning_objects`). Held-out units, readings held back and
   exam-reserved items contribute nothing. Off, or with nothing to contribute, the prompt
-  is C0b's byte for byte (no key, ``deliverable_scope_resolver.v1``).
-* *Past papers, option A* (C2b, §5.3 as built). When the deliverable's subject is known
+  is byte for byte the one without past papers (no key, ``deliverable_scope_resolver.v1``),
+  so earlier resolutions keep their keys.
+* *Past papers by subject.* When the deliverable's subject is known
   (:func:`deliverable_subjects`) only that subject's ids are sent (v2, a code filter). When it
   is ambiguous, every active subject's ids are sent grouped by subject name, and the resolver
   is told to use only the group of the deliverable's own subject (``past_papers_by_subject``,
@@ -92,26 +92,27 @@ from learnloop.source_retrieval.service_spend import SharedDailyEnvelope, midnig
 
 SCOPE_ROUTE = "deliverable_scope_resolver"
 PATH_ROUTE = "deliverable_path_judge"
-#: Every route the curriculum's daily cap counts (C0a's coverage judge and C0b's two).
+#: Every route the curriculum's daily cap counts (the coverage judge, the scope resolver and
+#: the path judge).
 OWNER_KINDS: tuple[str, ...] = SC.CURRICULUM_OWNER_KINDS
 SCOPE_PROMPT_VERSION = "deliverable_scope_resolver.v1"
-#: C3 (§9.2): v1 plus the ids of the topics the learner's past papers test. Used only when
-#: that list is non-empty; otherwise the prompt is v1's byte for byte.
+#: v1 plus the ids of the topics the learner's past papers test. Used only when that list
+#: is non-empty; otherwise the prompt is v1's byte for byte.
 SCOPE_PAST_PAPERS_PROMPT_VERSION = "deliverable_scope_resolver.v2"
-#: C2b (past papers option A, §5.3 as built): when the deliverable's subject is ambiguous
+#: When the deliverable's subject is ambiguous
 #: (:func:`deliverable_subjects` names none), the past-papers ids grouped by subject name,
 #: with an instruction to use only the group of the deliverable's own subject. Used only
 #: when at least one group is non-empty; a known subject keeps v2 (its own ids only).
 SCOPE_PAST_PAPERS_GROUPED_PROMPT_VERSION = "deliverable_scope_resolver.v3"
-#: The roles a scope input may read beyond the teaching library (C3, §9.1): a syllabus.
+#: The roles a scope input may read beyond the teaching library: a syllabus.
 SCOPE_READABLE_ROLES: frozenset[str] = SCOPE_ONLY_ROLES
-#: The roles whose practice-available units contribute their LO mapping (§9.2). Exam
+#: The roles whose practice-available units contribute their LO mapping. Exam
 #: material is the predicate's (every exam member, unit and outline pick); problem sets are
 #: members or unit overrides with that role.
 PAST_PAPER_ROLES: tuple[str, ...] = ("exam", "problem_set")
 DECISION_VERSION = "deliverable_scope_decision.v1"
 SCOPE_LEDGER_TASK = "deliverable_scope"
-#: ``LEARNLOOP_CURRICULUM_MODELS=off``: neither C0b route resolves a real client (the
+#: ``LEARNLOOP_CURRICULUM_MODELS=off``: neither the scope resolver nor the path judge resolves a real client (the
 #: test suite sets it); an injected client still answers.
 MODELS_ENV = "LEARNLOOP_CURRICULUM_MODELS"
 
@@ -161,7 +162,7 @@ def _one_line(text: Any, limit: int = PHRASE_CHARS) -> str:
 
 
 # ---------------------------------------------------------------------------
-# The two C0b routes (chat; plan-first under T1, the curriculum's daily cap)
+# The scope resolver's and the path judge's routes (chat; plan-first, the curriculum's daily cap)
 # ---------------------------------------------------------------------------
 
 class RouteUnavailable(Exception):
@@ -180,8 +181,8 @@ ADMISSION_REASONS: frozenset[str] = frozenset({"models_off", "unrouted", "unpric
 
 
 def daily_envelope(vault: Any, repository: Repository, *, clock: Clock | None = None) -> SharedDailyEnvelope:
-    """The curriculum's one daily cap (``curriculum.max_daily_cost_usd``) over its routes (C0a's
-    coverage judge, C0b's two and, since C2b, the note link judge)."""
+    """The curriculum's one daily cap (``curriculum.max_daily_cost_usd``) over its routes (the
+    coverage judge, the scope resolver, the path judge and the note link judge)."""
 
     return SharedDailyEnvelope(vault, repository, day=midnight(clock),
                                cap=float(vault.config.curriculum.max_daily_cost_usd), clock=clock, name=SC.ENVELOPE,
@@ -195,7 +196,7 @@ def capped_message(vault: Any) -> str:
 
 
 #: The one route an automatic (unattended) call may ask: the subscription
-#: ChatGPT plan (curriculum C1's daily refresh, §7.6; fix round 5, Medium 1).
+#: ChatGPT plan (the plan's daily path refresh), so nothing unattended is metered.
 PLAN_ONLY_REASON = "not_plan_route"
 
 
@@ -205,21 +206,20 @@ def _is_plan_type(profile_type: Any) -> bool:
     return str(profile_type or "").strip().lower() == CHATGPT_PLAN_PROFILE_TYPE
 
 
-#: Teacher TE2's typed goal (spec_teacher_v1 rev 5 §24 row TE2: "Plan route only, nothing metered"; Codex review
-#: F5): a metered route or client is sent nothing.
+#: A teacher lesson's typed goal is resolved on a subscription route only, nothing metered: a metered route or
+#: client is sent nothing.
 SUBSCRIPTION_ONLY_REASON = "not_subscription_route"
 
 
 class ChatRoute:
-    """One C0b route's pinned plan for one call (RW7a's ``JudgeRoute`` shape).
+    """One curriculum route's pinned plan for one call (the reading paths' ``JudgeRoute`` shape).
 
-    ``plan_only`` (curriculum C1's automatic refresh; Reader follow-ups Nov 1,
-    closing the C1 round-5 ruling's follow-up (a)): the planned route must be
+    ``plan_only`` (the plan's automatic path refresh): the planned route must be
     the subscription ChatGPT plan (``problem``), and so must the exact client
     that sends (``ask`` checks the client it resolved, or was given, before
     any request): anything else is ``not_plan_route`` and sends nothing.
 
-    ``subscription_only`` (teacher TE2's typed goal): the same two checks for
+    ``subscription_only`` (a teacher lesson's typed goal): the same two checks for
     any subscription transport (the plan or Codex): a metered route or client
     is ``not_subscription_route`` and sends nothing."""
 
@@ -276,11 +276,11 @@ class ChatRoute:
     def ask(self, prompt: str, result_model: type[WireModel], *, owner_id: str, prompt_version: str,
             guard: SC.CoverageGuard | None = None, validate: Callable[[Any], Any] | None = None,
             contract=None) -> Any:
-        """One call. ``guard`` (Codex review F1): protection read again, from the vault as
+        """One call. ``guard``: protection read again, from the vault as
         it is now, before each attempt and each physical request (a retry or a
         provider's follow-up too); a change raises :class:`SC.ProtectionChanged`, which
-        no layer here retries or relabels. ``validate`` (curriculum C2, Codex review
-        F12): ``PaidCalls``' semantic check, so an unusable answer is retried and never
+        no layer here retries or relabels. ``validate``: ``PaidCalls``' semantic
+        check, so an unusable answer is retried and never
         checkpointed (a recovered one is checked again)."""
 
         problem = self.problem()
@@ -361,7 +361,7 @@ def _write_goals(path: Path, data: dict[str, Any]) -> None:
     os.replace(temporary, path)
 
 
-# -- the publication journal (Codex review F8) ---------------------------------------------------
+# -- the publication journal ----------------------------------------------------------------------
 #
 # A deliverable's canonical scope lives in goals.yaml and its receipt in SQLite; no
 # rename makes the two one atomic write. Every publication that touches both is
@@ -370,7 +370,7 @@ def _write_goals(path: Path, data: dict[str, Any]) -> None:
 # the entry is removed. A process that stops between the steps leaves its entry, and
 # :func:`recover_publications` (every curriculum RPC and resolution runs it first)
 # finishes it forward when its receipt committed, or drops it when nothing did. A
-# learner's own edit of a goal is never overwritten (Codex re-review F15): a scope
+# learner's own edit of a goal is never overwritten: a scope
 # entry records the goal's revision it expects to replace (``before``: the facet scope
 # and ``updated_at`` it read under the lock) and the scope it writes (``scope``).
 # Recovery writes only over that same revision; a goal already showing the intended
@@ -486,7 +486,7 @@ def _scope_key(scope: Any) -> dict[str, list[str]]:
 
 
 def _finish_scope(vault_root: Path | str, entry: Mapping[str, Any], receipt: Mapping[str, Any]) -> bool:
-    """Finish one stopped scope publication without overwriting a later learner edit (F15).
+    """Finish one stopped scope publication without overwriting a later learner edit.
 
     True when goals.yaml was written. The goal already showing the intended scope is a
     finished publication; the goal still at the revision the entry read is finished
@@ -529,10 +529,10 @@ def goal_of(vault: Any, goal_id: str) -> Any:
 
 
 def kind_of(goal: Any) -> str:
-    """How the deliverable is shown (§5.1; shown, never stored): an exam, a quest or a project.
+    """How the deliverable is shown (shown, never stored): an exam, a quest or a project.
 
     An exam is a goal with its exam switch on; anything else is a quest (a repo-linked
-    project is spec_project_understanding_v1's, §13)."""
+    project belongs to project understanding, not to this module)."""
 
     return "exam" if getattr(goal.exam, "enabled", False) else "quest"
 
@@ -541,7 +541,7 @@ def create_deliverable(vault: Any, repository: Repository, sentence: str, *, due
                        exam: bool = False, clock: Clock | None = None) -> dict[str, Any]:
     """A new learner goal from the learner's sentence, and the sentence as its first scope input.
 
-    Journalled (Codex review F8): the input row commits first, then the goal is
+    Journalled: the input row commits first, then the goal is
     appended; a stop between the two is finished by :func:`recover_publications`.
     The caller reloads the vault (the goal lives in ``goals.yaml``) and then resolves."""
 
@@ -578,9 +578,9 @@ def create_deliverable(vault: Any, repository: Repository, sentence: str, *, due
 
 
 def scope_for(vault: Any, repository: Repository, learning_object_ids: Sequence[str]) -> dict[str, list[str]]:
-    """The goal's ``facet_scope`` for the resolved LOs (§5.3).
+    """The goal's ``facet_scope`` for the resolved LOs.
 
-    It names the LOs' canonical scope facets (DL2's ``set_deadline`` rule, Codex review F8):
+    It names the LOs' canonical scope facets (the intent control's ``set_deadline`` rule):
     a concept would pull in every other LO on it, which the learner did not ask for; a
     facet is exactly as narrow as the LO. An LO with no facet is named by its concept, the
     only handle it has."""
@@ -596,8 +596,8 @@ def scope_for(vault: Any, repository: Repository, learning_object_ids: Sequence[
         if found:
             facets |= found
         else:
-            # An LO with no evidence facet can be named only by its concept (§5.3: "the
-            # concepts of the resolved LOs, plus facets where narrower").
+            # An LO with no evidence facet can be named only by its concept (the scope is
+            # the concepts of the resolved LOs, plus facets where narrower).
             concepts.add(vault.learning_objects[lo_id].concept)
     return {"concepts": sorted(concepts), "facets": sorted(facets)}
 
@@ -618,12 +618,12 @@ def write_facet_scope(vault: Any, repository: Repository, goal_id: str, learning
 
 def _publish(vault: Any, repository: Repository, goal_id: str, row: dict[str, Any], ledger: Mapping[str, Any], *,
              now: str) -> dict[str, Any]:
-    """One resolution receipt and the goal's scope, journalled (Codex review F8). The
-    caller holds the vault mutation lock and has checked the head (F2)."""
+    """One resolution receipt and the goal's scope, journalled. The
+    caller holds the vault mutation lock and has checked the head."""
 
     root = Path(vault.root)
     scope = json.loads(row["facet_scope_json"])
-    # The revision this publication replaces and the scope it writes (F15): recovery
+    # The revision this publication replaces and the scope it writes: recovery
     # finishes it only over that revision, never over a learner's later edit.
     before = _goal_revision(root, goal_id)
     journal = _journal_write(root, {"id": "dpj_" + new_ulid(), "kind": "scope", "goal_id": goal_id,
@@ -651,10 +651,11 @@ def _input_row(goal_id: str, kind: str, text: str | None, *, now: str, extractio
 
 
 def scope_library(vault: Any, repository: Repository) -> SC.Library:
-    """The library a scope input reads (C3, §9.1): C0a's teaching library plus the readings
+    """The library a scope input reads: the coverage's teaching library plus the readings
     of ``syllabus`` sources (``SCOPE_READABLE_ROLES``), with exam and held-out material,
-    readings held back and every other non-teaching role left out exactly as C0a leaves
-    them. Only scope inputs read it; coverage, the path and correspondents read C0a's.
+    readings held back and every other non-teaching role left out exactly as the coverage
+    leaves them. Only scope inputs read it; coverage, the path and correspondents read the
+    teaching library.
     An unreadable predicate raises ``SC.CoverageError`` (fail closed)."""
 
     return SC.Library(vault, repository, protection=SC.read_protection(
@@ -668,8 +669,8 @@ def syllabus_extractions(vault: Any, repository: Repository) -> frozenset[str]:
 
 
 def syllabus_documents(vault: Any, repository: Repository) -> list[dict[str, str]]:
-    """The syllabi the learner may attach whole as a scope input (C3, §5.2; Codex review
-    F5): every reading a ``syllabus`` member holds whole that the scope library reads now
+    """The syllabi the learner may attach whole as a scope input: every reading a
+    ``syllabus`` member holds whole that the scope library reads now
     (exam material, a reading held back or an unreadable predicate: none). By title."""
 
     try:
@@ -689,7 +690,7 @@ def syllabus_documents(vault: Any, repository: Repository) -> list[dict[str, str
 
 
 def whole_document_spans(vault: Any, repository: Repository, extraction_id: str) -> list[str]:
-    """Every readable span of a syllabus, in reading order (§5.2: "a whole short document").
+    """Every readable span of a syllabus, in reading order (a whole short document).
 
     Only a reading a ``syllabus`` member holds whole; anything else asks for a selection."""
 
@@ -711,7 +712,7 @@ def whole_document_spans(vault: Any, repository: Repository, extraction_id: str)
 
 def passage_texts(vault: Any, repository: Repository, extraction_id: str,
                   span_ids: Sequence[str]) -> list[str]:
-    """A passage's text, read through the exam predicate now (§9.1, G-C2).
+    """A passage's text, read through the exam predicate now.
 
     Exam material (rule 1-3), a reading held back (rule 4), a span without teaching
     authority (a syllabus aside: :func:`scope_library`) or an unreadable predicate refuses
@@ -753,7 +754,7 @@ def add_input(vault: Any, repository: Repository, goal_id: str, kind: str, *, te
     elif kind == "passage":
         if not extraction_id:
             raise DeliverableError("validation_error", "A passage names its reading.")
-        # C3: a syllabus with no selection is read whole; its spans are recorded explicitly.
+        # A syllabus with no selection is read whole; its spans are recorded explicitly.
         span_ids = [str(span) for span in span_ids] or whole_document_spans(vault, repository, extraction_id)
         passage_texts(vault, repository, extraction_id, span_ids)
         words = None
@@ -767,7 +768,7 @@ def add_input(vault: Any, repository: Repository, goal_id: str, kind: str, *, te
 
 
 def depth_of(repository: Repository, goal_id: str) -> str | None:
-    """The deliverable's depth: its newest ``depth`` input (None: ask once, §5.4)."""
+    """The deliverable's depth: its newest ``depth`` input (None: ask once)."""
 
     with repository.connection() as connection:
         if not store.tables_present(connection):
@@ -832,7 +833,7 @@ _ALSO_ABOUT = (
 
 def topic_records(vault: Any, *, statement_chars: int = STATEMENT_CHARS,
                   withheld: Callable[[str], bool] | None = None) -> list[dict[str, Any]]:
-    """The vault's active LOs as compact records (§5.3): never their items. ``withheld``: the catalog screen
+    """The vault's active LOs as compact records: never their items. ``withheld``: the catalog screen
     (:func:`catalog_screen`); a record whose words it withholds is left out whole, so it can be neither read nor
     chosen."""
 
@@ -882,11 +883,11 @@ class ScopePrompt:
     state_key: str
     #: The template it was rendered from (v2 only when the past-papers list was sent).
     version: str = SCOPE_PROMPT_VERSION
-    #: The past-papers ids sent (C3, §9.2) and the subjects they were read for: the request
-    #: guard reads them again before every request and the publication (Codex review F4).
+    #: The past-papers ids sent and the subjects they were read for: the request
+    #: guard reads them again before every request and the publication.
     past_papers: tuple[str, ...] = ()
     subjects: frozenset[str] = frozenset()
-    #: C2b (option A): with the subject ambiguous, the groups sent, ``(subject id, ids)`` each;
+    #: With the subject ambiguous, the groups sent, ``(subject id, ids)`` each;
     #: the guard reads every group again for its own subject.
     past_paper_groups: tuple[tuple[str, tuple[str, ...]], ...] = ()
     #: The topics the catalog sent: only these can be chosen.
@@ -907,7 +908,7 @@ def _bounded_topics(vault: Any, budget_chars: int, withheld: Callable[[str], boo
 
 
 def exam_units_in_scope(vault: Any) -> bool:
-    """C3's kill switch (``curriculum.exam_units_in_scope``): off, the resolver reads C0b's prompt."""
+    """The past papers' kill switch (``curriculum.exam_units_in_scope``): off, the resolver's prompt has no past papers."""
 
     return bool(getattr(getattr(vault.config, "curriculum", None), "exam_units_in_scope", False))
 
@@ -954,8 +955,8 @@ def _active_subjects(vault: Any, learning_object_ids: Iterable[str]) -> set[str]
 
 def deliverable_subjects(vault: Any, repository: Repository, goal_id: str,
                          inputs: Sequence[Mapping[str, Any]]) -> frozenset[str]:
-    """The subjects a deliverable is about, from its own explicit context (§5.3: the
-    past-papers mapping is "of this subject"; Codex review F1), first that names one:
+    """The subjects a deliverable is about, from its own explicit context (the
+    past-papers mapping is "of this subject"), first that names one:
 
     1. the source sets holding the readings its passage inputs (a syllabus) come from;
     2. the subjects of the topics its newest resolution needs, when they are one subject;
@@ -980,7 +981,7 @@ def deliverable_subjects(vault: Any, repository: Repository, goal_id: str,
         return frozenset(needed)
     if needed:
         return frozenset()
-    # The vault's only *active subject* (orchestrator scoped verify, F1 remainder): not the
+    # The vault's only *active subject*: not the
     # only subject its active topics name. A second active subject with no topics yet may be
     # this deliverable's, so its absence from the LOs says nothing: ambiguous, no papers.
     active = [subject_id for subject_id, subject in (getattr(vault, "subjects", None) or {}).items()
@@ -996,7 +997,7 @@ def _subject_name(vault: Any, subject_id: str) -> str:
 
 def past_paper_groups(vault: Any, repository: Repository,
                       among: Iterable[str] | None = None) -> list[tuple[str, list[str]]]:
-    """C2b (past papers option A, §5.3 as built): with the deliverable's subject ambiguous,
+    """With the deliverable's subject ambiguous,
     each active subject's past-papers ids (:func:`past_paper_learning_objects` for that
     subject alone, so a unit counts only for its own subject), empty groups left out, in
     subject-id order. ``among``: the subjects named when several are (else every active
@@ -1016,8 +1017,8 @@ def past_paper_groups(vault: Any, repository: Repository,
 
 
 def _learning_object_refs(vault: Any, learning_object: Any) -> list[Any]:
-    """The LO's own source refs and its canonical facets' (Reader's mapping,
-    ``reader_progression.learning_objects_for_section``; Codex review F2)."""
+    """The LO's own source refs and its canonical facets' (the Reader's mapping,
+    ``reader_progression.learning_objects_for_section``)."""
 
     from learnloop.vault.models import learning_object_facet_union
 
@@ -1031,11 +1032,11 @@ def _learning_object_refs(vault: Any, learning_object: Any) -> list[Any]:
 
 
 def past_paper_learning_objects(vault: Any, repository: Repository, subjects: Iterable[str]) -> list[str]:
-    """§9.2: the active LOs of ``subjects`` that practice-available exam and problem-set
+    """The active LOs of ``subjects`` that practice-available exam and problem-set
     units of those subjects map to, by id.
 
     A unit maps to an LO when the LO's provenance, or one of its canonical evidence
-    facets' (Codex review F2), cites a block of it. Practice-available is the predicate's:
+    facets', cites a block of it. Practice-available is the predicate's:
     exam material (every exam member, exam unit and outline exam pick) or problem-set
     material (members or unit overrides) that is *not* in the held-out partition
     (``held_out_evaluation`` units, readings held back until marked, held-out signals),
@@ -1043,7 +1044,7 @@ def past_paper_learning_objects(vault: Any, repository: Repository, subjects: It
     never does. A ref naming an extraction without a block counts only when that
     extraction is assessment material whole with nothing held out in it.
 
-    **Of this subject** (Codex review F1): only LOs of ``subjects`` count, and a unit whose
+    **Of this subject**: only LOs of ``subjects`` count, and a unit whose
     source belongs to source sets counts only when one of them is of ``subjects`` (a source
     in no set, an outline pick, is judged by its LO's subject). No subjects (ambiguous,
     :func:`deliverable_subjects`): nothing. Ids only: no text of any unit is read. An
@@ -1097,7 +1098,7 @@ def build_scope_prompt(vault: Any, repository: Repository, goal: Any,
         else:
             text = str(row.get("text_md") or "")
         sent.append({"n": index, "kind": row["kind"], "text": text})
-    # C3 (§9.2): ids only, of this deliverable's subject, and only behind the switch; off (or
+    # Past papers: ids only, of this deliverable's subject, and only behind the switch; off (or
     # nothing to add) leaves v1 exactly.
     subjects: frozenset[str] = frozenset()
     past: list[str] = []
@@ -1108,9 +1109,9 @@ def build_scope_prompt(vault: Any, repository: Repository, goal: Any,
             # A known subject: only its own ids (the code filters; v2, unchanged).
             past = past_paper_learning_objects(vault, repository, subjects)
         else:
-            # Ambiguous (C2b, option A): every candidate subject's ids (the named ones when
-            # several are named, e.g. a syllabus in two subjects' sets: Codex re-review C2b R3
-            # F4; else every active subject), grouped by its name; the resolver is told to use
+            # Ambiguous: every candidate subject's ids (the named ones when
+            # several are named, e.g. a syllabus in two subjects' sets; else every active
+            # subject), grouped by its name; the resolver is told to use
             # only the group of this deliverable's subject.
             groups = past_paper_groups(vault, repository, subjects or None)
             subjects = frozenset()
@@ -1208,12 +1209,12 @@ def needed_learning_objects(vault: Any, repository: Repository, goal_id: str) ->
 def passage_guard(vault: Any, repository: Repository, inputs: Sequence[Mapping[str, Any]], *,
                   live_vault: Callable[[], Any] | None = None,
                   prompt: ScopePrompt | None = None) -> SC.CoverageGuard | None:
-    """C0a's :class:`SC.CoverageGuard` over the sections the passage inputs read (Codex
-    review F1): protection is read again, from the vault as it is now (``live_vault``,
+    """The coverage's :class:`SC.CoverageGuard` over the sections the passage inputs read:
+    protection is read again, from the vault as it is now (``live_vault``,
     the sidecar's generation-bound provider; else its files), before every physical
     request and before the receipt.
 
-    C3 (Codex review F4): when ``prompt`` sent past-papers ids, the same guard also reads
+    When ``prompt`` sent past-papers ids, the same guard also reads
     them again, on the same snapshot (its ``gate``), for the subjects they were read for:
     an id that no longer has a practice-available unit (one marked held out meanwhile)
     refuses every later request and the publication, text-only inputs included.
@@ -1246,7 +1247,7 @@ def passage_guard(vault: Any, repository: Repository, inputs: Sequence[Mapping[s
 
         def gate(now: Any) -> bool:
             if groups:
-                # C2b (option A): each group read again for its own subject.
+                # Each group read again for its own subject.
                 return all(set(ids) <= set(past_paper_learning_objects(now, repository, (subject_id,)))
                            for subject_id, ids in groups)
             return set(sent) <= set(past_paper_learning_objects(now, repository, subjects))
@@ -1268,12 +1269,12 @@ def resolve(vault: Any, repository: Repository, goal_id: str, *, client: Any | N
     """One resolver call over the inputs in order (none when this state was resolved),
     the resolution row and its ledger verdict, then the goal's facet scope.
 
-    **Published only over the head it read** (Codex review F2): under the vault
+    **Published only over the head it read**: under the vault
     mutation lock, after the call, the goal's inputs and newest resolution are read
     again. An input added meanwhile makes this answer obsolete: its ledger verdict
     (``superseded``) keeps the paid answer, and nothing is activated (``superseded``).
     A resolution of this same state published meanwhile stands (``fresh``). Protection
-    is checked before every request and the receipt (F1, ``passage_guard``).
+    is checked before every request and the receipt (``passage_guard``).
 
     Never raises for a model failure (``unavailable`` with the reason). The caller reloads
     the vault afterwards (the scope lives in ``goals.yaml``)."""
@@ -1315,7 +1316,7 @@ def resolve(vault: Any, repository: Repository, goal_id: str, *, client: Any | N
                                 if row["kind"] in SCOPE_KINDS)
             head = store.latest_resolution(connection, goal_id)
         moved = (head or {}).get("id") != (latest or {}).get("id")
-        # Protection first, before any write of this answer (Codex re-review F1): the
+        # Protection first, before any write of this answer: the
         # superseded verdict below keeps the answer's phrases too, so a passage protected
         # during the call keeps nothing, on every branch.
         if guard is not None:
@@ -1346,13 +1347,13 @@ def resolve(vault: Any, repository: Repository, goal_id: str, *, client: Any | N
 
 def decide_unmatched(vault: Any, repository: Repository, goal_id: str, phrase: str, decision: str, *,
                      subject_id: str | None = None, clock: Clock | None = None) -> dict[str, Any]:
-    """The learner's *add it* / *no* on an unmatched phrase (§5.3).
+    """The learner's *add it* / *no* on an unmatched phrase.
 
     *add it* creates the proposed LO through ``create_goal_lo`` (the learner's request is
     the decision; ``origin = codex_proposal``, ``mechanism = deliverable_scope_v1``), adds
     it to the needed LOs and writes the scope again; *no* declines the phrase. Either is a
     ``learner`` resolution row (a ``learner_card`` verdict) copied forward from the newest,
-    published under the vault mutation lock over the head it read (F2) and journalled (F8)."""
+    published under the vault mutation lock over the head it read and journalled."""
 
     from learnloop.goals import goal_lo as GL
     from learnloop.vault_lock import vault_mutation_lock
@@ -1415,8 +1416,8 @@ def decide_unmatched(vault: Any, repository: Repository, goal_id: str, phrase: s
 def _first_subject(vault: Any, title: str, *, clock: Clock | None = None) -> str:
     """A library with no subject yet (no book's questions built so far) gets its first one
     when the learner says *add it*, named after the topic: there is nothing to choose
-    between, and without it the refusal left *add it* doing nothing (UX journey audit
-    UX-7, beginner-1 #54). Under the caller's vault mutation lock."""
+    between, and without it the refusal would leave *add it* doing nothing. Under the
+    caller's vault mutation lock."""
 
     from learnloop.ids import kebab_case
     from learnloop.vault.loader import add_subject
@@ -1442,13 +1443,13 @@ def _subject_for(vault: Any, needs: Sequence[Mapping[str, Any]]) -> str | None:
 
 
 # ---------------------------------------------------------------------------
-# "Also about…": free text on a section, resolved by the same resolver (§6.5)
+# "Also about…": free text on a section, resolved by the same resolver
 # ---------------------------------------------------------------------------
 
 def also_about(vault: Any, repository: Repository, extraction_id: str, section_id: str, text: str, *,
                client: Any | None = None, clock: Clock | None = None,
                live_vault: Callable[[], Any] | None = None) -> dict[str, Any]:
-    """Resolve the learner's words to one LO and write C0a's ``is_about`` correction.
+    """Resolve the learner's words to one LO and write the coverage's ``is_about`` correction.
 
     ``{"status": "corrected", "correction", "learning_object_id"}``, or ``unmatched`` with
     the proposal (nothing written: a new topic is created only from a deliverable's
@@ -1475,7 +1476,7 @@ def also_about(vault: Any, repository: Repository, extraction_id: str, section_i
                                       {"instructions": _ALSO_ABOUT, "context": context})
     route = ChatRoute(vault, repository, SCOPE_ROUTE, client=client,
                       envelope=daily_envelope(vault, repository, clock=clock), label="what this section is about")
-    # The section's title and book are sent: the same request-time check as every route (F1).
+    # The section's title and book are sent: the same request-time check as every route.
     guard = SC.CoverageGuard(library, [(extraction_id, section_id)], live_vault=live_vault)
     try:
         output = route.ask(prompt, ScopeResolutionV1, owner_id=f"{extraction_id}/{section_id}",
@@ -1511,7 +1512,7 @@ def also_about(vault: Any, repository: Repository, extraction_id: str, section_i
 
 
 def scope_view(vault: Any, repository: Repository, goal_id: str) -> dict[str, Any]:
-    """What the learner sees of the scope (§5.3): one line per topic with the phrase it
+    """What the learner sees of the scope: one line per topic with the phrase it
     answers, the phrases not in the library yet with their state, and the receipt on demand."""
 
     goal = goal_of(vault, goal_id)
@@ -1524,7 +1525,7 @@ def scope_view(vault: Any, repository: Repository, goal_id: str) -> dict[str, An
                "title": vault.learning_objects[entry["learning_object_id"]].title, "phrase": entry["phrase"]}
               for entry in needs]
     if topics and exam_units_in_scope(vault):
-        # C3 (§9.2): "your past papers test this", by id; off, the view is C0b's exactly.
+        # "Your past papers test this", by id; off, the view has no such mark.
         tested = set(past_paper_learning_objects(vault, repository, deliverable_subjects(
             vault, repository, goal_id, [row for row in inputs if row["kind"] in SCOPE_KINDS])))
         for topic in topics:
@@ -1536,7 +1537,7 @@ def scope_view(vault: Any, repository: Repository, goal_id: str) -> dict[str, An
                     "extraction_id": row.get("extraction_id"), "created_at": row["created_at"]} for row in inputs],
         "topics": topics,
         "unmatched": list((latest or {}).get("unmatched") or ()),
-        # *add it* needs a subject (Codex re-review F16): the one the needed topics share,
+        # *add it* needs a subject: the one the needed topics share,
         # else None, and then the learner picks one of these.
         "subject_id": _subject_for(vault, needs),
         "subjects": [{"subject_id": subject_id, "title": subject.metadata.title}
@@ -1546,8 +1547,8 @@ def scope_view(vault: Any, repository: Repository, goal_id: str) -> dict[str, An
             "id": latest["id"], "origin": latest["origin"], "model": latest["model"],
             "created_at": latest["created_at"], "facet_scope": latest.get("facet_scope") or {}},
     }
-    # C3 (§5.2; Codex review F5): the syllabi the panel offers to read whole, present only
-    # when the library has one (no syllabus: the view is C0b's exactly).
+    # The syllabi the panel offers to read whole, present only when the library has one
+    # (no syllabus: the view has no such key).
     syllabi = syllabus_documents(vault, repository)
     if syllabi:
         view["syllabi"] = syllabi
@@ -1571,7 +1572,7 @@ def learning_objects_of(entries: Iterable[Mapping[str, Any]]) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
-# Teacher TE2: a typed lesson goal through this resolver (spec_teacher_v1 rev 5 §11.5)
+# A teacher lesson's typed goal through this resolver
 # ---------------------------------------------------------------------------
 
 #: A typed lesson goal's resolution rows are keyed by this prefix and the text's key: never a learner goal (nothing
@@ -1585,9 +1586,9 @@ def typed_goal_key(text: str) -> str:
 
 def resolve_typed_goal(vault: Any, repository: Repository, text: str, *, client: Any | None = None,
                        clock: Clock | None = None) -> ScopeResult:
-    """C0b's resolver on a lesson's typed goal alone (§11.5): one call returns the needed LOs, each with the phrase
+    """The scope resolver on a lesson's typed goal alone: one call returns the needed LOs, each with the phrase
     it answers, and the phrases it could not match with a proposed title and statement; ids are validated. The same
-    text over the same LOs is answered from the stored resolution (``fresh``, no call). Writes C0b's resolution row
+    text over the same LOs is answered from the stored resolution (``fresh``, no call). Writes the resolution row
     and its ledger verdict under :func:`typed_goal_key`; nothing to goals.yaml. Never raises for a model failure."""
 
     words = _one_line(text, INPUT_CHARS)
@@ -1608,7 +1609,7 @@ def resolve_typed_goal(vault: Any, repository: Repository, text: str, *, client:
         cached = store.resolver_state(connection, key, state_key) if store.tables_present(connection) else None
     if cached is not None:
         return ScopeResult("fresh", resolution=cached)
-    # §24 row TE2: the plan route only, nothing metered (Codex review F5).
+    # A subscription route only, nothing metered.
     route = ChatRoute(vault, repository, SCOPE_ROUTE, client=client,
                       envelope=daily_envelope(vault, repository, clock=clock), label="your lesson's goal",
                       subscription_only=True)

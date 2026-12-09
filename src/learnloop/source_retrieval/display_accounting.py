@@ -44,7 +44,7 @@ def record_comparison(vault: LoadedVault, repository: Repository, caller: Caller
 def record_retrieval(repository: Repository, item: PracticeItem, hits: Sequence[Mapping[str, Any]], *,
                      leaks_expected: Callable[[str, Any], bool], clock: Clock | None) -> str | None:
     """A ``post_attempt`` display of the item's own passages or solutions is a
-    reveal: the family is treated as revealed afterwards (§5.1, §5.4 rule 2)."""
+    reveal: the family is treated as revealed afterwards."""
 
     from learnloop.attempts.reveal_ledger import record_reveal
 
@@ -62,8 +62,8 @@ def record_shown_spans(repository: Repository, keys: Sequence[str], *, context: 
                        clock: Clock | None = None, exposure_fields: Mapping[str, Any] | None = None) -> list[str]:
     """One ``source_exposure_events`` row per span whose text became visible.
 
-    Written whatever ``source_service.interventions`` says: the exposure rule
-    (§5.4 rule 3), the coldness receipts and the Reader's progress read these
+    Written whatever ``source_service.interventions`` says: the exposure rule,
+    the coldness receipts and the Reader's progress read these
     rows, so a passage shown on any surface stops being "unseen".
     """
 
@@ -139,7 +139,7 @@ def record_tutor_display(repository: Any, item: Any, *, leak_overlap: float, epi
                 clock=clock,
             )
         if citations and bound_item is None and source_span_provider is not None:
-            # Bound Reader citations were counted above. With retrieval disabled, keep its predecessor's debit.
+            # Bound Reader citations were counted above; unbound citations are debited here as ``source_review``.
             span_overlap = measure_citations(citations, item.expected_answer)
             record_reveal(
                 repository,

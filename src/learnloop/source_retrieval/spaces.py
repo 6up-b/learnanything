@@ -1,4 +1,4 @@
-"""The source-space resolver: the ONE new seam in ``search_spans`` (spec_local_contextual_retrieval_v1 §5).
+"""The source-space resolver: the ONE seam through which contextual spaces enter ``search_spans``.
 
 ``resolve_source_spaces`` decides, per query, which embedding spaces may
 contribute a meaning ranking and with what weight, and records why each
@@ -6,13 +6,13 @@ space is in or out. Scores from different spaces are never mixed raw: each
 space ranks its own covered extractions by its own cosine, and the rankings
 are combined by rank, ``fused(d) = sum_s w_s / (rrf_k + rank_s(d))``.
 
-* **Availability (§5.1).** A space contributes only when it is enabled, it
+* **Availability.** A space contributes only when it is enabled, it
   covers the extraction (its whole current window set; a stale or partial
   extraction is uncovered, never served from stale vectors), its query
   encoder can answer within the existing time box, and it is not in
   ``epoch_drift``. Reasons: ``ok``, ``incomplete``, ``encoder_unavailable``,
   ``encoder_late``, ``disabled``, ``epoch_drift``, ``retired``.
-* **Weights (§5.2, §9.2).** The seed puts full weight on the current default
+* **Weights.** The seed puts full weight on the current default
   space (``embedding.source_space.default``, Qwen) and zero on the others.
   With ``learned_fusion`` off (the default) the served weights ARE the seed;
   the learned posterior's weights are only logged.
@@ -28,11 +28,11 @@ list is exactly Qwen's ranking (tested byte-identical on ``find_sources``).
 With both new switches off the resolver is never consulted at all.
 
 The local space's query encoder is :data:`LOCAL_QUERY_ENCODER`: in production the
-ADOPTED query student (P2, ``student_encoder.adopted_encoder``), or None (no student adopted,
+ADOPTED query student (``student_encoder.adopted_encoder``), or None (no student adopted,
 ``embedding.local.student`` off): then the local space reports ``encoder_unavailable``. A
 student whose query process is not up is started in the background, and the query waits for it
 only when ``P(in time) > 1 / (1 + w)`` on its measured start times, ``w`` the local lists'
-weight share (§5.1 item 3, ``student_decision.should_wait``); otherwise the local space is
+weight share (``student_decision.should_wait``); otherwise the local space is
 ``encoder_late`` for this query and the others serve.
 """
 from __future__ import annotations
@@ -60,12 +60,12 @@ VOYAGE = "voyage"
 USABLE = ("ok", "partial")
 #: structural: the spaces whose query embedding is a paid request (the local
 #: space's encoder runs on this machine): a caller's shared budget makes room
-#: for each of them (Codex re-review F17).
+#: for each of them.
 PAID_QUERY_SPACES = (QWEN, VOYAGE)
 
 
 class LocalQueryEncoder:
-    """The protocol a P1c teacher session or a P2 student implements."""
+    """The protocol a 9B teacher session or a query student implements."""
 
     encoder_id: str
 
@@ -79,7 +79,7 @@ def _adopted_student(vault: LoadedVault) -> LocalQueryEncoder | None:
     return adopted_encoder(vault)  # type: ignore[return-value]
 
 
-#: ``vault -> encoder or None``: the adopted query student (P2), else None.
+#: ``vault -> encoder or None``: the adopted query student, else None.
 LOCAL_QUERY_ENCODER: Callable[[LoadedVault], LocalQueryEncoder | None] = _adopted_student
 
 
@@ -117,7 +117,7 @@ def resolver_active(config: Any) -> bool:
 
 
 def query_kind(*, roles: Sequence[str], context_text: str | None, rewritten: bool) -> str:
-    """The query kind from existing features (§5.2): a role filter, a selection
+    """The query kind from existing features: a role filter, a selection
     present (deictic), the conceptual rewrite, else a lookup."""
 
     if roles:
@@ -150,7 +150,7 @@ class SpaceState:
 
     @property
     def list_key(self) -> str:
-        """The list's immutable identity in the fusion model (Codex review F12)."""
+        """The list's immutable identity in the fusion model."""
 
         return fusion.list_key(self.name, self.space_id, self.encoder_id)
 
@@ -182,7 +182,7 @@ class Resolution:
     #: assignment policy (empty under the seed).
     query_propensity: dict[str, float] = field(default_factory=dict)
     #: The joint probability that the policy selected exactly the lists it
-    #: did (Codex re-review F18); None under the seed (not random).
+    #: did; None under the seed (not random).
     query_set_propensity: float | None = None
     #: The extractions some contributing space actually answered for (set by
     #: :func:`meaning_lists`; None before it ran): coverage counts these only.
@@ -202,7 +202,7 @@ class Resolution:
     @property
     def coverage(self) -> str:
         """``ready`` when every embeddable extraction in scope has a contributor
-        that answered (Codex review F6: an assigned space whose query failed
+        that answered (an assigned space whose query failed
         does not cover anything)."""
 
         expected = max((state.expected for state in self.spaces.values()), default=0)
@@ -387,7 +387,7 @@ def resolve_source_spaces(vault: LoadedVault, repository: Repository, scope: Sco
         return frozenset(keys[name] for pairs in assignment.values() for name, _w in pairs)
 
     if config.embedding.source_space.learned_fusion:
-        # §5.2 (Codex review F7, F14): a Thompson draw, seeded by the receipt,
+        # A Thompson draw, seeded by the receipt,
         # at the posterior's own rrf_k.
         drawn = fusion.thompson_weights(posterior, [keys[name] for name in available],
                                         seed=fusion.rng_seed(receipt_id or "unseeded"))
@@ -397,7 +397,7 @@ def resolve_source_spaces(vault: LoadedVault, repository: Repository, scope: Sco
             rrf_k = float((posterior or {}).get("rrf_k") or rrf_k)
     assignment = assign(served)
     if source == "learned":
-        # Codex re-review F18: the logged probability is the joint one of the
+        # The logged probability is the joint one of the
         # set this policy selected (the assignment above applied to a draw,
         # the forced stand-in included), under the posterior's covariance.
         def policy(positive: frozenset[str]) -> frozenset[str]:
@@ -418,7 +418,7 @@ def resolve_source_spaces(vault: LoadedVault, repository: Repository, scope: Sco
 
 def _rank(vectors: Mapping[str, Mapping[str, np.ndarray]], extraction_ids: Sequence[str], query: np.ndarray, *,
           limit: int, allow: Callable[[str], bool]) -> list[str]:
-    """Plain cosine over a contextual space's covered blocks (E1's transform), ties by record id."""
+    """Plain cosine over a contextual space's covered blocks (experiment E1's transform), ties by record id."""
 
     ids, rows = [], []
     for extraction_id in sorted(extraction_ids):
@@ -455,7 +455,7 @@ def meaning_lists(vault: LoadedVault, repository: Repository, resolution: Resolu
     request failed, timed out or was over budget) covers nothing: the
     extractions it alone was serving are reassigned to the cheapest other
     available space that covers them, within the remaining time box and the
-    caller's budget, and that space is queried (Codex review F6).
+    caller's budget, and that space is queried.
     ``resolution.answered`` records the extractions some answered query covers.
 
     Returns ``{"fused": {key: [record ids]}, "per_space": {space: {key: [record ids]}},
@@ -496,7 +496,7 @@ def meaning_lists(vault: LoadedVault, repository: Repository, resolution: Resolu
             encoded = _encode(encoder, [texts[key] for key in keys], deadline=deadline,
                               receipt_id=resolution.receipt_id)
         except TimeoutError:
-            # A starting student that did not answer within the time box (spec §5.1 item 3).
+            # A starting student that did not answer within the time box.
             state.query = {"status": "encoder_late", "paid": False}
             state.status, state.reason = "encoder_late", "the local query encoder did not answer within the time box"
             return {}
@@ -585,7 +585,7 @@ def space_ranks(per_space: Mapping[str, Mapping[str, Sequence[str]]], key: str =
                 identities: Mapping[str, str] | None = None) -> dict[str, dict[str, int]]:
     """``{record id: {list identity: rank}}`` in each space's ``key`` list (the
     fusion model's features); ``identities`` maps a space name to its list
-    identity (Codex review F12), else the name is used."""
+    identity, else the name is used."""
 
     ranks: dict[str, dict[str, int]] = {}
     for name, lists in per_space.items():

@@ -1,13 +1,13 @@
-"""Deliverable curriculum C0b: the curated path across all sources, the Guide's slice,
-the learner's overrides, "Am I ready?" and the report's rows
-(spec_deliverable_curriculum_v1 §7.1-§7.5, §8.5, §9, §11, §12).
+"""The deliverable curriculum's path: the curated path across all sources, the Guide's
+slice, the learner's overrides, "Am I ready?" and the report's rows.
 
 **One call per deliverable and depth** (route ``deliverable_path_judge``): for every LO
 the deliverable needs, and every prerequisite LO the learner has not demonstrated or
 been assumed to know (the needed LOs' prerequisite closure, to depth 1 for *get the
 idea* and 2 otherwise, and what their sections assume), the judge reads the LO's
 status, the phrase of the learner's it answers and its coverage rows across every book
-(C0a's standing coverage: book and section titles, treatment, roles, notation, minutes;
+(the standing section coverage of :mod:`section_coverage`: book and section titles,
+treatment, roles, notation, minutes;
 never passage text), plus the learner's own context as text (which books they have
 been reading, their earlier choices on this deliverable, the days left). It picks, per
 LO, **one primary section** and a one-line why, the **alternates** with a one-line
@@ -15,37 +15,38 @@ difference, and the order (prerequisites before what assumes them). "Best for th
 learner" is its judgment over that context in plain words: no score, and code never
 re-ranks its choice.
 
-**Code keeps the honest labels** (§7.1), after the model and again at display:
+**Code keeps the honest labels**, after the model and again at display:
 
 * exactly one primary per (deliverable, depth, LO), a candidate whose coverage for that
   LO is ``introduces`` or ``develops`` (an invalid or missing choice falls back to the
-  first such row in C0a's order, with code's own line); an LO with none is not on the
+  first such row in the coverage's order, with code's own line); an LO with none is not on the
   path ("not in your books yet");
 * **core** for a needed LO; **prerequisite** for a prerequisite LO (never demonstrated,
   never assumed); **already shown** only while the LO is demonstrated
   (``lo_certification(...).demonstrated``); **assumed** only with an open
-  ``assumption_decisions`` row (RW7a's rules); anything else falls back to core;
+  ``assumption_decisions`` row (the same rules as the per-book reading paths'); anything
+  else falls back to core;
 * **alternate**: another treatment the LO's coverage names; never planned.
 
 Sections of no needed LO are not on the path. Exam-role sources have no teaching
-authority, so C0a's library never lists them: never a primary, never an alternate.
+authority, so the coverage's library never lists them: never a primary, never an alternate.
 
-**Overrides** (§7.3): *use this one instead* (an alternate becomes the primary), *read
-it anyway*, *skip it*, and *I know this, check me later*: a Check once on the LO (DL2's
-``test_me_later``, provenance ``{via: "deliverable_path", goal_id}``) that takes the
+**Overrides**: *use this one instead* (an alternate becomes the primary), *read
+it anyway*, *skip it*, and *I know this, check me later*: a Check once on the LO (a
+``test_me_later`` commitment, provenance ``{via: "deliverable_path", goal_id}``) that takes the
 line off the path until the check is answered; a satisfied check that did not leave the
 LO demonstrated puts it back. The newest learner row per (deliverable, depth, LO) stands
 across re-judgments. Nothing marks anything known.
 
-**"Am I ready?"** (§8.5): a pressed button, never a prompt. One Check once per needed LO
+**"Am I ready?"**: a pressed button, never a prompt. One Check once per needed LO
 not demonstrated and without a pending check, its item chosen by code (unattempted, no
 reveal, never protected: :func:`learner_protection.withheld_items` covers exam,
-held-out, reservations, open cold checks and probes) or the LO itself (DL2's serving
-then picks, after its routine exclusions), dated by retrievability, never after the
-deadline. The answer per LO is *demonstrated*, *likely* (AD's labelled prediction) or
+held-out, reservations, open cold checks and probes) or the LO itself (Check once's
+serving then picks, after its routine exclusions), dated by retrievability, never after the
+deadline. The answer per LO is *demonstrated*, *likely* (adaptive difficulty's labelled prediction) or
 *untested*, and the dated checks still to come; it never counts what was read.
 
-C0b is display only. **C1** (spec §7.6, §8.1; the successor
+The Guide's path is display only. **The daily plan** (from
 ``DELIVERABLE_PLAN_ALGORITHM_VERSION``) is the one serving reader: the daily plan's
 reading block follows the nearest active deliverable's fresh path
 (:func:`plan_deliverable`, :func:`deliverable_plan_path`: the same lines the Guide
@@ -94,12 +95,12 @@ CHIPS: dict[str, str] = {
 }
 #: The learner's choices on a path line; ``none`` clears an earlier one.
 OVERRIDES: tuple[str, ...] = ("use_instead", "read_anyway", "skip", "check_later", "none")
-#: A primary's coverage for its LO (§7.1's core rule).
+#: A primary's coverage for its LO: only a section that introduces or develops it.
 PRIMARY_TREATMENTS: tuple[str, ...] = ("introduces", "develops")
-#: How far the needed LOs' prerequisite closure reaches per depth (§7.2; ``keep``: RW7a's
-#: depth semantics are the reason: *get the idea* wants what a section builds on directly,
-#: the deeper depths the background of that background too). A structural bound, never a
-#: model parameter.
+#: How far the needed LOs' prerequisite closure reaches per depth (``keep``: the reading
+#: paths' depth semantics are the reason: *get the idea* wants what a section builds on
+#: directly, the deeper depths the background of that background too). A structural bound,
+#: never a model parameter.
 CLOSURE_DEPTH: dict[str, int] = {"get_the_idea": 1, "learn_to_use_it": 2, "fluency": 2}
 WORDS_PER_MINUTE = RP.WORDS_PER_MINUTE
 REASON_CHARS = 160
@@ -110,16 +111,17 @@ NOT_SHOWN_REASON = "Not shown on your own yet, so it stays on your path."
 #: The lines code writes (every other stored reason is the model's).
 CODE_REASONS: frozenset[str] = frozenset({DEFAULT_REASON, PREREQUISITE_REASON, NOT_SHOWN_REASON})
 
-# "Am I ready?" dates (§8.5, TE §13). No new number (Codex review F13): the retrievability a
-# check is due at, and the delay of a check on an LO with no FSRS state, are DL2's own
-# registered decision parameters, read from the vault's configuration where they are
-# governed (``intent.recall_targets.<preset>``, the recall target DL2 maintains the
-# check's depth preset at; ``capture.test_me_later_days``, the delay DL2 gives any Check
-# once without a date). RW6b's valuation replaces both when it lands (one producer).
-#: The depth preset a readiness check is created with (DL2's lightest; its recall target dates it).
+# "Am I ready?" dates. No new number: the retrievability a check is due at, and the delay
+# of a check on an LO with no FSRS state, are Check once's own registered decision
+# parameters, read from the vault's configuration where they are governed
+# (``intent.recall_targets.<preset>``, the recall target the intent control maintains the
+# check's depth preset at; ``capture.test_me_later_days``, the delay any Check once without
+# a date gets).
+#: The depth preset a readiness check is created with (the lightest; its recall target dates it).
 READY_DEPTH_PRESET = "keep_in_touch"
-#: ``keep``: nothing waits longer (RW6b's ``max_wait_days``): a promised check is never
-#: silently dropped. A guardrail, not a model parameter.
+#: ``keep``: nothing waits longer (the same cap as the reader follow-ups'
+#: ``followups.max_wait_days``): a promised check is never silently dropped. A guardrail,
+#: not a model parameter.
 READY_MAX_WAIT_DAYS = 14
 
 READY_VIA = "deliverable_ready"
@@ -201,7 +203,7 @@ class PathInputs:
         return {entry.learning_object_id: entry.status for entry in self.los}
 
     def state_key(self) -> str:
-        """The cache key (§7.2): the depth, the resolved scope, the coverage rows, the LO
+        """The cache key: the depth, the resolved scope, the coverage rows, the LO
         statuses, the learner-context digest and the prompt version (the prompt itself)."""
 
         payload = {
@@ -215,9 +217,9 @@ class PathInputs:
 
 
 def reading_pace(vault: Any) -> int:
-    """DL1's reading pace (``plan.read_words_per_minute``, spec_daily_loop_v1 §6.4): the
-    path's minutes, the minutes available and the report's estimates are all DL1's, so
-    they are comparable (Codex review F11, F14)."""
+    """The daily plan's reading pace (``plan.read_words_per_minute``): the path's minutes,
+    the minutes available and the report's estimates all use the plan's pace, so they are
+    comparable."""
 
     plan = getattr(getattr(vault, "config", None), "plan", None)
     return max(1, int(getattr(plan, "read_words_per_minute", 0) or WORDS_PER_MINUTE))
@@ -289,7 +291,7 @@ def prerequisite_closure(vault: Any, needed: Sequence[str], depth: str) -> dict[
 
 
 def _didnt_help(repository: Repository, library: SC.Library, refs: set[str]) -> list[dict[str, Any]]:
-    """RW1c's "that didn't help" (a ``remediate`` follow-on): the path's sections among the
+    """The reader's "that didn't help" (a ``remediate`` follow-on): the path's sections among the
     passages the answer it followed had shown. Only sections still readable (the
     library's own map), and only the path's (the digest moves only with them)."""
 
@@ -321,7 +323,7 @@ def _didnt_help(repository: Repository, library: SC.Library, refs: set[str]) -> 
 
 
 def _kept(vault: Any, repository: Repository, library: SC.Library, lo_ids: Sequence[str]) -> list[dict[str, Any]]:
-    """RW4d's kept comparisons on these LOs (protection-filtered by their reader): the
+    """The learner's kept comparisons on these LOs (protection-filtered by their reader): the
     books they compared, the relations kept and how many takes the learner wrote."""
 
     from learnloop.source_retrieval.kept_comparisons import kept_comparisons_for_card
@@ -348,8 +350,8 @@ def _kept(vault: Any, repository: Repository, library: SC.Library, lo_ids: Seque
 
 
 def daily_minutes(vault: Any, repository: Repository) -> int:
-    """DL1's daily reading-and-practice budget (spec_daily_loop_v1 §6.6's remembered
-    minutes): the latest plan's, else the last session's, else ``plan.default_minutes``."""
+    """The daily plan's reading-and-practice budget (the remembered minutes): the latest
+    plan's, else the last session's, else ``plan.default_minutes``."""
 
     from learnloop.db.stores import daily_plans as plans
 
@@ -370,11 +372,10 @@ def daily_minutes(vault: Any, repository: Repository) -> int:
 def learner_context(vault: Any, repository: Repository, library: SC.Library, goal_id: str,
                     depth: str, due_at: str | None, *, refs: Iterable[str] = (), lo_ids: Sequence[str] = (),
                     clock: Clock | None = None) -> dict[str, Any]:
-    """What the judge reads of the learner, as text (§7.2): the books they have been
-    reading, the path's passages they said didn't help (RW1c), their kept comparisons
-    and takes on these LOs (RW4d), their earlier choices on this deliverable, the days
-    left and the minutes available before the deadline (DL1's daily budget times the
-    days left; Codex review F11).
+    """What the judge reads of the learner, as text: the books they have been reading,
+    the path's passages they said didn't help, their kept comparisons and takes on these
+    LOs, their earlier choices on this deliverable, the days left and the minutes
+    available before the deadline (the daily plan's budget times the days left).
 
     The books are named, not counted: the context is part of the path's cache key, and a
     count would make every section read a new judgment (one paid call per section on the
@@ -433,7 +434,7 @@ def path_inputs(vault: Any, repository: Repository, goal_id: str, *, library: SC
     needed_ids = [str(entry["learning_object_id"]) for entry in needed]
     standing = SC.standing(vault, repository, library, needed_ids)
     closure = prerequisite_closure(vault, needed_ids, depth)
-    # What the needed LOs' primary-eligible sections assume (§7.1) is background too.
+    # What the needed LOs' primary-eligible sections assume is background too.
     for lo_id in needed_ids:
         for entry in standing.get(lo_id, {}).values():
             if entry.about and entry.treatment in PRIMARY_TREATMENTS:
@@ -505,7 +506,7 @@ _INSTRUCTIONS = (
 )
 
 
-#: How a prompt over the bound is made smaller (Codex review F12), in order, each step
+#: How a prompt over the bound is made smaller, in order, each step
 #: keeping every topic and its primary-eligible sections (the only ones a primary may be):
 #: ``full``; ``plain`` (no roles or notation lines); ``eligible`` (only introducing or
 #: developing sections: the others could only be alternates, which code fills from
@@ -548,7 +549,7 @@ def build_prompt(inputs: PathInputs, level: str = "full") -> str:
 
 
 def bounded_prompt(vault: Any, inputs: PathInputs) -> str | None:
-    """The prompt within ``curriculum.max_prompt_tokens`` (Codex review F12), made smaller
+    """The prompt within ``curriculum.max_prompt_tokens``, made smaller
     by :data:`PROMPT_LEVELS` in order; None when even the smallest is over (not sent)."""
 
     bound = int(vault.config.curriculum.max_prompt_tokens) * DL._CHARS_PER_TOKEN
@@ -565,7 +566,7 @@ def _one_line(text: Any) -> str:
 
 
 def honest_label(lo: PathLo, status: RP.LoStatus | None = None) -> tuple[str, bool]:
-    """``(label, changed)`` for an LO's primary (§7.1): a prerequisite LO is a
+    """``(label, changed)`` for an LO's primary: a prerequisite LO is a
     prerequisite; a needed LO is already shown only while demonstrated, assumed only with
     an open assumption row, otherwise core."""
 
@@ -597,7 +598,7 @@ def _fallback_primary(lo: PathLo) -> Treatment | None:
 
 def validate(output: DeliverablePathOutputV1, inputs: PathInputs) -> list[Line]:
     """The model's choices made honest: one primary per LO that is primary-eligible
-    (else the first eligible row in C0a's order, code's line), alternates only from the
+    (else the first eligible row in the coverage's order, code's line), alternates only from the
     LO's own coverage, every LO with an eligible section on the path, prerequisites
     before what they are background for. Unknown ids and refs are dropped."""
 
@@ -658,7 +659,7 @@ def validate(output: DeliverablePathOutputV1, inputs: PathInputs) -> list[Line]:
 
 
 # ---------------------------------------------------------------------------
-# One exercise worth trying per core section (no model; RW7a's rule)
+# One exercise worth trying per core section (no model; the reading paths' rule)
 # ---------------------------------------------------------------------------
 
 def exercise_for(vault: Any, repository: Repository, library: SC.Library, extraction_id: str,
@@ -763,17 +764,16 @@ def judge(vault: Any, repository: Repository, goal_id: str, *, client: Any | Non
 
     The prompt is held to ``curriculum.max_prompt_tokens`` (:func:`bounded_prompt`; over
     it, nothing is sent: ``too_large``). Every section it names is checked against
-    protection as it is then (C0a's :class:`SC.CoverageGuard`, ``live_vault``) before each
-    attempt and physical request and again inside the write: a change keeps nothing
-    (``stale``, Codex review F1). ``still_wanted`` (C1's automatic refresh: its gate; fix
-    round 5) is asked of the same vault snapshot as protection, inside the guard's
-    generation-bound validation (Reader follow-ups Nov 1, the round-5 ruling's follow-up
-    (b)), before each attempt and physical request and inside the write: closed, nothing
-    is sent or kept (``switched_off``). It receives the snapshot's vault.
+    protection as it is then (the coverage's :class:`SC.CoverageGuard`, ``live_vault``)
+    before each attempt and physical request and again inside the write: a change keeps
+    nothing (``stale``). ``still_wanted`` (the gate of the plan's automatic refresh) is
+    asked of the same vault snapshot as protection, inside the guard's generation-bound
+    validation, before each attempt and physical request and inside the write: closed,
+    nothing is sent or kept (``switched_off``). It receives the snapshot's vault.
 
-    ``route`` (the refresh's own pinned route, already checked plan-only; the round-5
-    ruling's follow-up (a)): the call is sent on exactly that route, never on one resolved
-    again here."""
+    ``route`` (the refresh's own pinned route, already checked plan-only): the call is
+    sent on exactly that route, never on one resolved again here, so the check that
+    passed is the route that is used."""
 
     inputs = inputs or path_inputs(vault, repository, goal_id, clock=clock)
     if inputs is None:
@@ -884,7 +884,7 @@ def _judge_claimed(vault: Any, repository: Repository, goal_id: str, *, inputs: 
     return JudgeResult("ready", state_key=key)
 
 
-#: C1's gate closed while its automatic refresh ran (fix round 5): the guard's
+#: The plan's gate closed while its automatic refresh ran: the guard's
 #: :class:`SC.GateClosed`, raised by its checks at request and write admission, so no
 #: layer retries or relabels it.
 _GateOff = SC.GateClosed
@@ -892,7 +892,7 @@ _GateOff = SC.GateClosed
 
 def path_route(vault: Any, repository: Repository, *, client: Any | None = None, clock: Clock | None = None,
                plan_only: bool = False) -> DL.ChatRoute:
-    """The path judge's pinned route for one judgment (``plan_only``: C1's automatic
+    """The path judge's pinned route for one judgment (``plan_only``: the plan's automatic
     refresh, which asks the subscription plan only, on the route and on the client)."""
 
     return DL.ChatRoute(vault, repository, DL.PATH_ROUTE, client=client,
@@ -906,9 +906,9 @@ def path_route(vault: Any, repository: Repository, *, client: Any | None = None,
 
 def check_due(vault: Any, repository: Repository, learning_object_id: str, *, due_at: str | None,
               clock: Clock | None = None) -> str:
-    """The day a check on the LO is due (``YYYY-MM-DD``; §8.5, TE §13): the first day its
-    predicted retrievability falls to DL2's recall target for the check's preset (FSRS on
-    the LO's most recently answered item), else DL2's Check once delay from now; never
+    """The day a check on the LO is due (``YYYY-MM-DD``): the first day its predicted
+    retrievability falls to the recall target for the check's preset (FSRS on the LO's
+    most recently answered item), else Check once's delay from now; never
     before tomorrow, never more than :data:`READY_MAX_WAIT_DAYS` away, never after the
     deadline."""
 
@@ -937,9 +937,9 @@ def check_due(vault: Any, repository: Repository, learning_object_id: str, *, du
 
 
 def ready_parameters(vault: Any) -> tuple[float, int]:
-    """``(retrievability target, fallback days)`` for a readiness check: DL2's
+    """``(retrievability target, fallback days)`` for a readiness check:
     ``intent.recall_targets[READY_DEPTH_PRESET]`` and ``capture.test_me_later_days``,
-    as the vault's configuration has them now (Codex review F13)."""
+    as the vault's configuration has them now."""
 
     from learnloop.config.schema import DEFAULT_RECALL_TARGETS
 
@@ -953,7 +953,7 @@ def ready_parameters(vault: Any) -> tuple[float, int]:
 
 def pending_checks(repository: Repository) -> dict[str, list[dict[str, Any]]]:
     """LO -> its pending Check once commitments (an LO target, or an item of it, is read by
-    the caller), from DL2's own snapshots; read only."""
+    the caller), from the intent control's own snapshots; read only."""
 
     from learnloop.scheduling.intent.resolution import load_snapshots
 
@@ -995,11 +995,11 @@ def commitment_state(repository: Repository, commitment_id: str | None) -> str |
 
 
 def check_item(vault: Any, repository: Repository, learning_object_id: str) -> str | None:
-    """An item for a readiness check by TE §13's candidate rule, chosen by code: active, of
+    """An item for a readiness check by the delayed checks' candidate rule, chosen by code: active, of
     the LO, never attempted, no reveal row, and never protected
     (``learner_protection.withheld_items``: exam, held-out, reservations, open cold
     checks, probes; fail closed: unreadable protection picks no item). None: the check
-    names the LO and DL2's serving picks after its own routine exclusions."""
+    names the LO and Check once's serving picks after its own routine exclusions."""
 
     from learnloop.learner_protection import withheld_items
     from learnloop.db.stores.reveal_verdicts import connection_knowledge
@@ -1028,7 +1028,7 @@ def check_item(vault: Any, repository: Repository, learning_object_id: str) -> s
 
 def create_check(vault: Any, repository: Repository, goal: Any, learning_object_id: str, *, via: str,
                  key: str, clock: Clock | None = None) -> dict[str, Any]:
-    """One Check once commitment on the LO (DL2's ``test_me_later``; its serving rule is unchanged)."""
+    """One Check once commitment on the LO (a ``test_me_later`` one, served by Check once's own rule)."""
 
     from learnloop.curriculum import commitments as C
 
@@ -1087,7 +1087,7 @@ def override(vault: Any, repository: Repository, goal_id: str, learning_object_i
         if chosen is None:
             raise DL.DeliverableError("validation_error", "That section is not another treatment of this topic.")
         if not chosen.primary_eligible:
-            # §7.1: the section read for an LO introduces or develops it (Codex review F10).
+            # The section read for an LO introduces or develops it.
             raise DL.DeliverableError("validation_error", (
                 f"That section only {SC.TREATMENT_WORDS.get(chosen.treatment, chosen.treatment)}: it doesn't "
                 "introduce or develop this topic, so it can't be the one you read for it. Open it as another way."))
@@ -1130,7 +1130,7 @@ def _section_view(treatment: Treatment, *, read: bool) -> dict[str, Any]:
             "book": treatment.source_title, "source_id": treatment.source_id,
             "start_span_id": treatment.start_span_id, "minutes": treatment.minutes, "treatment": treatment.treatment,
             "treatment_words": SC.TREATMENT_WORDS.get(treatment.treatment, treatment.treatment), "read": read,
-            # *use this one instead* only on a section that may be read for the LO (§7.1; F10).
+            # *use this one instead* only on a section that may be read for the LO.
             "can_use_instead": treatment.primary_eligible}
 
 
@@ -1171,13 +1171,13 @@ def effective_lines(vault: Any, repository: Repository, inputs: PathInputs,
                     rows: Sequence[Mapping[str, Any]]) -> list[EffectiveLine]:
     """The path's lines as the learner sees them now: the judge's rows for the LOs still on
     the path whose sections are still readable, the honest label at today's statuses,
-    the learner's newest choice per LO on top (one rule the Guide shows and C1 will read)."""
+    the learner's newest choice per LO on top (one rule the Guide shows and the plan reads)."""
 
     with repository.connection() as connection:
         chosen = store.overrides(connection, inputs.goal_id, inputs.depth)
     judged_refs = {f"{row['extraction_id']}/{row['section_id']}" for row in rows}
     # A judgment that named a section no longer readable (withheld since): none of its
-    # model lines is shown (RW7a's rule; fail closed).
+    # model lines is shown (fail closed, as in the per-book reading paths).
     held_back = bool(judged_refs - set(inputs.readable))
     by_lo: dict[str, list[Mapping[str, Any]]] = {}
     for row in rows:
@@ -1191,7 +1191,7 @@ def effective_lines(vault: Any, repository: Repository, inputs: PathInputs,
         if judge_primary is None:
             continue
         primary = lo.treatment(f"{judge_primary['extraction_id']}/{judge_primary['section_id']}")
-        # §7.1's core rule again at display (Codex review F10): a primary whose coverage
+        # The core rule again at display: a primary whose coverage
         # no longer introduces or develops the LO is replaced by code's choice.
         reselected = primary is not None and not primary.primary_eligible
         if reselected or primary is None:
@@ -1263,7 +1263,7 @@ def effective_lines(vault: Any, repository: Repository, inputs: PathInputs,
 def _unjudged_lines(repository: Repository, inputs: PathInputs, chosen: Mapping[str, Mapping[str, Any]], *,
                     placed: set[str], start: int) -> list[EffectiveLine]:
     """The scope's LOs that have an eligible section but no line in the judgment shown
-    (a topic added since: Codex review F9), each on code's first eligible section with
+    (a topic added since), each on code's first eligible section with
     code's line, until the next judgment places it. Never a model line."""
 
     out: list[EffectiveLine] = []
@@ -1328,7 +1328,7 @@ def path_view(vault: Any, repository: Repository, goal_id: str, *, judging: Mapp
               clock: Clock | None = None, inputs: PathInputs | None = None) -> dict[str, Any]:
     """What the deliverable's path shows. ``judging``: the background judgment's state
     for the current key; ``covering``: coverage is being checked for its topics now;
-    ``coverage_failure``: that check failed (Codex review F6): a path that is not current
+    ``coverage_failure``: that check failed: a path that is not current
     shows ``failed`` with its reason and *try again*, never a quiet "no sections".
     ``inputs``: the path's inputs when the caller already read them now (the goal lens reads
     them once for the band and its levels)."""
@@ -1404,7 +1404,7 @@ def owed_among(vault: Any, repository: Repository, ids: Sequence[str]) -> list[s
         if not coverage_store.table_present(connection):
             return ids
         states = coverage_store.judged_states(connection, ids)
-    # Owed by the current statement (Codex review F5): a judgment of an older title or
+    # Owed by the current statement: a judgment of an older title or
     # statement (``lo_hash``) is one ``SC.standing`` no longer reads, so it owes a new one.
     return [lo_id for lo_id in ids if not any(
         all(row.get("lo_hash") == coverage_key(vault, lo_id) for row in rows) for rows in states.get(lo_id, ()))]
@@ -1421,21 +1421,22 @@ def attempt_keys(vault: Any, repository: Repository, ids: Sequence[str]) -> dict
 
 
 def coverage_key(vault: Any, learning_object_id: str) -> str | None:
-    """What C0a's judge read of the LO (its ``lo_hash``): the key an attempt is remembered
-    by, so a statement changed since is tried again (Codex review F5)."""
+    """What the coverage judge read of the LO (its ``lo_hash``): the key an attempt is
+    remembered by, so a statement changed since is tried again."""
 
     learning_object = vault.learning_objects.get(learning_object_id)
     return SC.lo_hash(learning_object) if learning_object is not None else None
 
 
 # ---------------------------------------------------------------------------
-# The Guide's slice (§7.5): the deliverable's lines in the open book
+# The Guide's slice: the deliverable's lines in the open book
 # ---------------------------------------------------------------------------
 
 def guide_goal(vault: Any, repository: Repository, extraction_id: str) -> Any | None:
-    """The deliverable the Guide shows for this reading: the goal RW7a's ``goal_for_source``
-    picks over the reading's linked LOs (so RW7a's goal line and the slice never
-    disagree), when it is a deliverable; else, the highest ``(priority, id)`` deliverable
+    """The deliverable the Guide shows for this reading: the goal
+    :func:`RP.goal_for_source` picks over the reading's linked LOs (so the reading path's
+    goal line and the slice never disagree), when it is a deliverable; else, the highest
+    ``(priority, id)`` deliverable
     whose path names a section of this reading."""
 
     from learnloop.reader.reader_progression import learning_objects_by_section
@@ -1459,7 +1460,7 @@ def guide_slice(vault: Any, repository: Repository, extraction_id: str, *,
     """What the Guide's path card shows for this reading when a deliverable's path names
     it: its lines here (core, prerequisite, alternate), its other-book lines ("on your
     path in Strang §6.1"), and this book's sections of no needed LO ("not needed for
-    <deliverable>"). ``status: none`` leaves the Guide to RW7a."""
+    <deliverable>"). ``status: none`` leaves the Guide to the book's own reading path."""
 
     goal = guide_goal(vault, repository, extraction_id)
     if goal is None:
@@ -1512,7 +1513,7 @@ def guide_slice(vault: Any, repository: Repository, extraction_id: str, *,
 
 
 # ---------------------------------------------------------------------------
-# "Am I ready?" (§8.5)
+# "Am I ready?"
 # ---------------------------------------------------------------------------
 
 #: AD's labelled prediction for one LO, injected by the adapter (source retrieval never
@@ -1522,7 +1523,7 @@ LikelyReader = Callable[[str], Mapping[str, Any] | None]
 
 def readiness(vault: Any, repository: Repository, goal_id: str, *,
               likely: LikelyReader | None = None) -> dict[str, Any]:
-    """The answer to "am I ready?" (§8.5): per needed LO, demonstrated, likely (AD's
+    """The answer to "am I ready?": per needed LO, demonstrated, likely (adaptive difficulty's
     labelled prediction, through ``likely``) or untested, and the dated checks still to
     come. Never counts what was read; never "ready" from in-session success."""
 
@@ -1573,7 +1574,7 @@ def ready_checks(vault: Any, repository: Repository, goal_id: str, *, likely: Li
 
 
 # ---------------------------------------------------------------------------
-# The report's coverage, choice and time rows (§11; aggregates only, read-only)
+# The report's coverage, choice and time rows (aggregates only, read-only)
 # ---------------------------------------------------------------------------
 
 def report(vault: Any, repository: Repository) -> dict[str, Any]:
@@ -1617,10 +1618,10 @@ TIME_LABEL = ("minutes_read is recorded (the Reader's active minutes in the path
 
 
 def time_row(vault: Any, repository: Repository, goal: Any) -> dict[str, Any] | None:
-    """§11's time row for one deliverable (Codex review F14): the minutes the learner read
-    (recorded) against DL1's estimate for book order. Each section is counted once (a
+    """The report's time row for one deliverable: the minutes the learner read (recorded)
+    against the daily plan's estimate for book order. Each section is counted once (a
     section primary for two LOs is one section to read); estimates are words left at
-    DL1's pace (``reader_section_progress``'s share of spans seen), never minutes read."""
+    the plan's pace (``reader_section_progress``'s share of spans seen), never minutes read."""
 
     try:
         library = SC.Library(vault, repository)
@@ -1680,33 +1681,35 @@ def time_row(vault: Any, repository: Repository, goal: Any) -> dict[str, Any] | 
 
 
 # ---------------------------------------------------------------------------
-# C1: the path the plan's reading block follows (spec §7.6, §8.1; pure reads,
-# plus the daily quiet re-judgment the sidecar starts)
+# The path the plan's reading block follows (pure reads, plus the daily quiet
+# re-judgment the sidecar starts)
 # ---------------------------------------------------------------------------
 
-#: The effective labels the plan's reading block may open (§7.6, RW7b's rule):
+#: The effective labels the plan's reading block may open (the reading paths' rule):
 #: alternates, already shown, assumed, a *skip it* and a pending *check me later*
 #: are never planned.
 PLANNED_LABELS: tuple[str, ...] = RP.PLANNED_LABELS
-#: A deliverable path's state for the plan (RW7b's vocabulary, :data:`RP.PLAN_PATH_STATUSES`,
+#: A deliverable path's state for the plan (the reading paths' :data:`RP.PLAN_PATH_STATUSES`,
 #: plus ``no_scope``). ``path``: a judgment for the learner's current state at the
 #: deliverable's depth (labels re-checked now, the learner's choices on top), followed;
 #: ``stale``: judged only for an older state, not followed (the plan calls no model; the
 #: daily job re-judges it quietly); ``no_scope`` / ``no_depth``: not resolved, or no depth
 #: chosen; ``not_judged``: nothing judged at the depth; ``withheld``: protection could not
 #: be read, so the path is followed and plans nothing (fail closed); ``unreadable``: the
-#: path could not be read (the plan keeps RW7b's choice, and says so).
+#: path could not be read (the plan keeps each book's reading-path choice, and says so).
 PLAN_PATH_STATUSES: tuple[str, ...] = ("path", "stale", "no_scope", "no_depth", "not_judged", "withheld",
                                        "unreadable")
 #: Statuses that put a deliverable "in play" for the plan's receipt: a path that was not
-#: resolved, has no depth or was never judged leaves the plan RW7b's byte for byte.
+#: resolved, has no depth or was never judged leaves the plan, receipt included, exactly
+#: what it is without deliverables: each book's own reading path.
 IN_PLAY_STATUSES: frozenset[str] = frozenset({"path", "stale", "withheld", "unreadable"})
 
 
 @dataclass(frozen=True)
 class PlanStep:
     """One line of a fresh deliverable path as the plan read it, with the rows it came
-    from (RW7b's F3 rule): the judge's row and the learner's newest override row."""
+    from (as :class:`RP.PlanSectionRef` does): the judge's row and the learner's newest
+    override row, so a later judgment or override never changes what the receipt says was read."""
 
     learning_object_id: str
     extraction_id: str
@@ -1732,7 +1735,7 @@ class PlanStep:
 
 @dataclass(frozen=True)
 class DeliverablePlanPath:
-    """What C1's plan reads of one deliverable's path (RW7b's :class:`RP.PlanPath`'s sibling).
+    """What the plan reads of one deliverable's path (the sibling of :class:`RP.PlanPath`).
     Only a ``path`` or a ``withheld`` path is followed."""
 
     goal_id: str
@@ -1786,7 +1789,7 @@ class DeliverablePlanPath:
 
 def deliverable_plan_path(vault: Any, repository: Repository, goal: Any, *,
                           clock: Clock | None = None) -> DeliverablePlanPath:
-    """The deliverable path C1's plan follows for one goal, read now and never judged here
+    """The deliverable path the plan follows for one goal, read now and never judged here
     (the plan calls no model). The lines are the Guide's (:func:`effective_lines`) from the
     judge's rows **for the learner's current state**: the honest labels at today's
     statuses, sections still readable (a section withheld since is never a line), the
@@ -1850,14 +1853,14 @@ def _nearest_key(goal: Any) -> tuple[Any, ...]:
 
 
 def nearest_deliverables(vault: Any, repository: Repository) -> list[Any]:
-    """The active deliverables (:func:`DL.deliverable_goals`), nearest first (§7.6, Q11)."""
+    """The active deliverables (:func:`DL.deliverable_goals`), nearest first."""
 
     return sorted(DL.deliverable_goals(vault, repository), key=_nearest_key)
 
 
 def plan_deliverable(vault: Any, repository: Repository, *,
                      clock: Clock | None = None) -> tuple[DeliverablePlanPath | None, list[DeliverablePlanPath]]:
-    """Which deliverable the plan follows (§7.6): the nearest active goal among goals with
+    """Which deliverable the plan follows: the nearest active goal among goals with
     a fresh deliverable path (or a withheld one, which is followed and plans nothing).
     Returns ``(followed, consulted)``: every deliverable read, nearest first, up to and
     including the one followed. A deliverable whose path was not resolved, has no depth
@@ -1882,7 +1885,8 @@ def plan_deliverable(vault: Any, repository: Repository, *,
 
 #: The daily re-judgment's statuses: ``fresh`` (the nearest in-play path is current: no
 #: call), ``ready`` (judged now), ``unavailable`` (the plan is down, capped or unrouted:
-#: nothing asks, the plan falls back to RW7b and its receipt says ``stale``), ``none``
+#: nothing asks, the plan falls back to each book's reading path and its receipt says
+#: ``stale``), ``none``
 #: (no deliverable path to refresh), ``switched_off``, ``coalesced`` (a judgment for the same
 #: deliverable and path state is already in flight, the Guide's: no second call), plus
 #: :class:`JudgeResult`'s others.
@@ -1891,8 +1895,8 @@ REFRESH_STATUSES: tuple[str, ...] = ("fresh", "ready", "unavailable", "none", "s
 
 
 def plan_refresh_reason(vault: Any) -> str | None:
-    """Why C1's daily re-judgment does not run (None: it does). The plan-side gate
-    (RW7b's switch) is the caller's; this reads the curriculum switch."""
+    """Why the plan's daily re-judgment does not run (None: it does). The plan-side gate
+    (the reading paths' plan switch) is the caller's; this reads the curriculum switch."""
 
     section = getattr(vault.config, "curriculum", None)
     if not bool(getattr(section, "enabled", False)):
@@ -1901,8 +1905,8 @@ def plan_refresh_reason(vault: Any) -> str | None:
 
 
 def plan_refresh_route_problem(vault: Any, client: Any | None = None) -> str | None:
-    """Why C1's automatic refresh may not send its judgment on the route the path judge
-    resolves to (None: it may). "Plan route only" (§7.6; fix round 5, Medium 1): only the
+    """Why the plan's automatic refresh may not send its judgment on the route the path judge
+    resolves to (None: it may). "Plan route only": only the
     subscription ChatGPT-plan route (``chatgpt_plan``) is ever asked automatically; any
     other resolution (a metered provider, priced and budgeted or not) sends nothing. A
     learner-initiated Guide judgment is not held to this."""
@@ -1913,8 +1917,8 @@ def plan_refresh_route_problem(vault: Any, client: Any | None = None) -> str | N
     return None if DL._is_plan_type(route.profile_type) else DL.PLAN_ONLY_REASON
 
 
-#: The daily re-judgment's record (refactor B8): its non-ready outcomes lived only in the sidecar's memory and a
-#: log line, so "why was the stale path not judged again today?" had no stored answer.
+#: The daily re-judgment's record, so "why was the stale path not judged again today?" has a stored answer
+#: and not only the sidecar's memory and a log line.
 REFRESH_RECORD = "curriculum_path_refresh"
 #: Outcomes that decided nothing worth a row: no deliverable in play, or its path already fresh.
 _UNRECORDED_REFRESH = frozenset({"none", "fresh"})
@@ -1966,9 +1970,9 @@ def refresh_for_plan(vault: Any, repository: Repository, *, client: Any | None =
                      in_flight: Callable[[str, str, str], AbstractContextManager[bool]] | None = None,
                      still_wanted: Callable[[Any], bool] | None = None,
                      ) -> dict[str, Any]:
-    """C1's daily re-judgment (:func:`_refresh_for_plan`), with its outcome kept as a ``curriculum_path_refresh``
+    """The plan's daily re-judgment (:func:`_refresh_for_plan`), with its outcome kept as a ``curriculum_path_refresh``
     record when it decided something (never ``none`` or ``fresh``). The record is written after the job, in a short
-    transaction of its own, and never raises: the job's result, or its exception, is returned or raised as before."""
+    transaction of its own, and never raises: the job's result, or its exception, is returned or raised unchanged."""
 
     from learnloop.db.stores.provenance import write_decision
 
@@ -2003,27 +2007,26 @@ def _refresh_for_plan(vault: Any, repository: Repository, *, client: Any | None 
                       in_flight: Callable[[str, str, str], AbstractContextManager[bool]] | None = None,
                       still_wanted: Callable[[Any], bool] | None = None,
                       ) -> dict[str, Any]:
-    """C1's daily job (§7.6): the deliverable path's key includes learner state (the days
+    """The plan's daily job: the deliverable path's key includes learner state (the days
     left among it), so a path the plan would follow goes stale; once a day, before the
     plan is built, the nearest deliverable whose path is in play is judged again,
     **quietly** (``plan_fallback.quiet``: the plan only, no OpenRouter offer, no grant
     honoured). A fresh path pays nothing. With the plan down the job ends ``unavailable``
-    and nothing asks: the plan falls back to RW7b and its receipt says ``stale``. Counts
-    and statuses only, never text.
+    and nothing asks: the plan falls back to each book's reading path and its receipt says
+    ``stale``. Counts and statuses only, never text.
 
     ``in_flight(goal_id, depth, state_key)`` (the sidecar's coalescing set, shared with the
-    Guide's judgments; Codex review fix round 2, Medium 5) is entered immediately around the
-    judgment, keyed by the inputs this job prepared and then sends (fix round 3, Medium 3),
-    and yields whether it claimed that deliverable's path state: unclaimed (the Guide's
-    judgment for the same state is running), nothing is sent (``coalesced``).
+    Guide's judgments) is entered immediately around the judgment, keyed by the inputs this
+    job prepared and then sends, and yields whether it claimed that deliverable's path
+    state: unclaimed (the Guide's judgment for the same state is running), nothing is sent
+    (``coalesced``).
 
-    Fix round 5: the job asks the subscription plan route only
-    (:func:`plan_refresh_route_problem`; any other resolution is ``unavailable`` with no
-    call, and the plan's receipt stays ``stale``), and ``still_wanted`` (the sidecar's check
-    of C1's complete gate) is asked before the claim (``still_wanted(None)``: the vault as
-    it is now), then of each admitted snapshot, before the request and inside the write:
-    false, nothing is sent or kept (``switched_off``). Reader follow-ups Nov 1 (the round-5
-    ruling's follow-ups): the route is resolved once and the judgment sends on it, the
+    The job asks the subscription plan route only (:func:`plan_refresh_route_problem`; any
+    other resolution is ``unavailable`` with no call, and the plan's receipt stays
+    ``stale``), and ``still_wanted`` (the sidecar's check of the plan's complete gate) is
+    asked before the claim (``still_wanted(None)``: the vault as it is now), then of each
+    admitted snapshot, before the request and inside the write: false, nothing is sent or
+    kept (``switched_off``). The route is resolved once and the judgment sends on it, the
     exact client is held to the plan too, and the gate is read inside the guard's snapshot
     validation."""
 
@@ -2033,7 +2036,7 @@ def _refresh_for_plan(vault: Any, repository: Repository, *, client: Any | None 
     if reason is not None:
         return {"status": "switched_off", "reason": reason}
     # The route is resolved once, checked plan-only here, and the judgment sends on it
-    # (the round-5 ruling's follow-up (a)); the exact client is checked again in ``ask``.
+    # (a route resolved again could differ); the exact client is checked again in ``ask``.
     route = path_route(vault, repository, client=client, clock=clock, plan_only=True)
     route_problem = route.plan_only_problem()
     if route_problem is not None:
@@ -2046,7 +2049,7 @@ def _refresh_for_plan(vault: Any, repository: Repository, *, client: Any | None 
             if path.status != "stale":
                 continue  # nothing judged, no depth, withheld or unreadable: nothing to refresh here
             # The inputs sent are prepared here, once, and the claim is their key, taken
-            # immediately before the call (fix round 3, Medium 3): a state that moved since
+            # immediately before the call: a state that moved since
             # the stale read is the one claimed and sent, and the judge gathers nothing again.
             try:
                 inputs = path_inputs(vault, repository, path.goal_id, clock=clock)

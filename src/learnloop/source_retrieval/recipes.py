@@ -1,4 +1,4 @@
-"""The ``source_block/text`` embedding recipe (Slice 2 R3, §12) and its manifests.
+"""The ``source_block/text`` embedding recipe and its manifests.
 
 One record per substantive block of every source's current extraction:
 ``Section: <path>`` (when the block has one) and the block's own text,
@@ -14,7 +14,7 @@ orders of magnitude larger than the item and facet corpora, so joining the
 default would make every default-capped backfill plan exceed its caps (and so
 stop backfilling the other recipes), and would buy the whole library for an
 owner who never asked for it. A completed extraction queues the recipe for its
-own source (``source_retrieval.source_vectors``; tutor delivery fixes) when
+own source (``source_retrieval.source_vectors``) when
 both embedding switches are on, so a new import or a re-extraction keeps its
 source in dense retrieval without a library-wide run.
 """
@@ -105,8 +105,8 @@ def source_block_passage(block: BlockRow, titles: Mapping[str, str]) -> str:
 
     Not the embedded text: the recipe caps the body at ``MAX_BLOCK_CHARS``
     (an embedding input bound), which would hide the end of a long block from
-    the judge without counting the cut (tutor delivery fixes, Codex review
-    F2). The judge's own passage budget (``verify.judge_passage``) is the only
+    the judge without counting the cut. The judge's own passage budget
+    (``verify.judge_passage``) is the only
     bound, applied once and counted.
     """
 

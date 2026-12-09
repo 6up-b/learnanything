@@ -1,4 +1,4 @@
-"""Strict wire contracts for T6's paid LLM roles.
+"""Strict wire contracts for source retrieval's paid LLM roles.
 
 Every field is required, so the strict output schema and runtime validation
 agree; length and count limits are applied after validation.

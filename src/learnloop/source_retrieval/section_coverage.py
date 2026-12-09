@@ -1,13 +1,12 @@
-"""Deliverable curriculum C0a: section coverage, the correspondence backbone
-(spec_deliverable_curriculum_v1 §6, §9, §12; ux_reader_compare_ask_v1 §6, §12.3).
+"""Section coverage, the deliverable curriculum's correspondence backbone.
 
 **Coverage is judged per learning object.** Two sections of two books
 correspond when both treat the same LO, so the backbone is one judged row per
 (section, LO) in ``section_coverage`` and correspondence is a join on the LO:
 O(sections), never O(sections²). How two treatments relate stays on demand in
-``compare_sources`` and in what the learner kept (RW4d).
+``compare_sources`` and in what the learner kept (:mod:`kept_comparisons`).
 
-**Per LO, listwise, on demand** (§6.2):
+**Per LO, listwise, on demand**:
 
 1. *Candidates, without a model*: the sections the LO's (and its facets')
    provenance cites; one ``search_spans(consumer="coverage")`` per source in
@@ -25,22 +24,22 @@ O(sections), never O(sections²). How two treatments relate stays on demand in
    shared ``judge_listwise``, ledger task ``section_coverage``): per
    candidate its ``treatment``, the roles it saw, the LOs it ``assumes`` and
    a notation line. Every section it names must be a candidate (refs are
-   validated); each passage it reads may also get RW4e role proposals
-   through RW4e's own writer (judge ``section_coverage_judge``), at no extra
-   call, while ``roles.on_demand_enabled`` is on. The ledger records them
+   validated); each passage it reads may also get role proposals through
+   the role proposals' own writer (judge ``section_coverage_judge``), at no
+   extra call, while ``roles.on_demand_enabled`` is on. The ledger records them
    with the verdicts, and they commit in one transaction with the rows (the
-   rows mark the state done; re-review F10): a proposal changes the prompt a
+   rows mark the state done): a proposal changes the prompt a
    stopped run is resumed by, so a run that stopped before the commit keeps
    neither and is answered from the ledger next time, with no call.
 
 **Protection while it runs** (:class:`CoverageGuard`): the predicate is read
 again before each attempt, each physical request and each record, from the
 vault as it is then (the sidecar's published snapshot, bound to its reload
-generation; for the CLI, the vault's files loaded again: re-review F1); a
+generation; for the CLI, the vault's files loaded again); a
 section it reads that is protected now, or another open vault, refuses the
 rest (``stale``, nothing kept). A batch reads protection again before each LO
 (the CLI's from the vault's files). Candidate discovery's metered query embeddings count in
-the same envelopes as the judge (the daily one; the owner-run batch's).
+the same envelopes as the judge (the daily one; the CLI batch's).
 
 The judgment is cached by its ``state_key`` (the prompt version, the LO's
 statement and every candidate with its block hashes): a fresh judgment makes
@@ -49,7 +48,7 @@ no call. A read drops a row whose section or LO changed since it was judged
 judgment that matches the LO and its sections as they are now (a state judged
 before and current again is read again).
 
-**Reading it** (:func:`correspondents`, §6.4): from a section, the other
+**Reading it** (:func:`correspondents`): from a section, the other
 books' sections whose standing coverage names one of its LOs with a treatment
 other than ``not_about``, per LO and per book, ordered by treatment
 (``introduces``, ``develops`` first) and then by the candidate's rank, each
@@ -58,17 +57,17 @@ locator. No model call and no write. A section with no judged correspondent
 may return the keyword search hits per book instead (no query embedding, no
 delivery log), labelled *found by search, not checked*.
 
-**The learner's corrections** (§6.5): *not about this*, *also about…* (and
+**The learner's corrections**: *not about this*, *also about…* (and
 ``none``, clearing one) are ``learner`` rows with a ``learner_card`` ledger
 verdict; the newest per (section, LO) stands over judge rows across
-re-judgments. Reader CA5a's *not about this* on an unchecked hit
+re-judgments. The Reader compare's *not about this* on an unchecked hit
 (:func:`dismiss`) is one operation in one transaction: a section-pair
 ``learner_card`` verdict (task ``section_correspondence``) and those rows
 for the open section's LOs, idempotent by the client's operation id, with an
-undo of its own. CA5a's peek (:func:`peek`) reads a hit's first blocks under
+undo of its own. The compare's peek (:func:`peek`) reads a hit's first blocks under
 protection as it is then, the section's own blocks only.
 
-Never evidence, never a prerequisite edge, never provenance (§6.6): nothing
+Never evidence, never a prerequisite edge, never provenance: nothing
 in scoring, scheduling, projection, grading or serving reads this module's
 rows, and nothing here writes ``source_refs``, ``entity_source_links``,
 ``relations.yaml`` or an LO's status. Coverage describes books and never
@@ -114,15 +113,15 @@ from learnloop.source_retrieval.corpus import (
 )
 from learnloop.source_retrieval.service_spend import SharedDailyEnvelope, midnight
 
-#: The treatment vocabulary (§6.1): what the section does with the LO. A
+#: The treatment vocabulary: what the section does with the LO. A
 #: structural description, never a weight.
 TREATMENTS: tuple[str, ...] = ("introduces", "develops", "applies", "mentions", "not_about")
 ABOUT: tuple[str, ...] = TREATMENTS[:4]
-#: The learner's words for a treatment (ux_reader_compare_ask_v1 §6.2).
+#: The learner's words for a treatment.
 TREATMENT_WORDS: dict[str, str] = {
     "introduces": "introduces it", "develops": "develops it", "applies": "uses it", "mentions": "mentions it",
 }
-#: How a candidate arrived (§6.1).
+#: How a candidate arrived.
 ORIGINS: tuple[str, ...] = ("provenance", "retrieval", "learner")
 #: The learner's corrections; ``none`` clears an earlier one.
 OVERRIDES: tuple[str, ...] = ("is_about", "not_about", "none")
@@ -137,9 +136,9 @@ CORRECTION_VERSION = "section_coverage_correction.v1"
 #: a judged chapter, so ``origin`` is ``learner`` and this version (with the ledger verdict) says where it came from.
 CHAPTER_VERSION = "section_coverage_chapter_accepted.v1"
 ENVELOPE = "curriculum.max_daily_cost_usd"
-#: The routes that one daily cap counts: this judge and C0b's scope resolver and path judge
-#: (``source_retrieval.deliverables``), so the curriculum spends at most one cap a day.
-#: C2b: the note link judge (ordinary quiet-route rules since then) counts toward the same cap.
+#: The routes that one daily cap counts: this judge, the deliverables' scope resolver and path judge
+#: (``source_retrieval.deliverables``) and the note link judge (on ordinary quiet-route rules), so the
+#: curriculum spends at most one cap a day.
 CURRICULUM_OWNER_KINDS: tuple[str, ...] = (ROUTE_TASK, "deliverable_scope_resolver", "deliverable_path_judge",
                                            "note_link_judge")
 COVER_CAP_SETTING = "curriculum.cover_max_cost_usd"
@@ -154,8 +153,8 @@ NOTATION_LABEL = "LearnLoop's note (AI-written)"
 
 # Prompt and display bounds (structural: what fits a prompt or a line; none is
 # a learning threshold, a weight or a margin).
-#: Retrieval candidates per source and LO (spec §12.1's cost shape, "≤ 3
-#: sections per source"): one source never crowds another out.
+#: Retrieval candidates per source and LO (bounds the judgment's cost to at most
+#: three sections per source): one source never crowds another out.
 SECTIONS_PER_SOURCE = 3
 #: Ranked passages read per source before grouping them to sections (the
 #: retrieval list's depth for the grouping, not a cutoff on any score).
@@ -251,7 +250,7 @@ class Protection:
     excluded_extractions: frozenset[str]
     excluded_spans: frozenset[tuple[str, str]]
     held_back: frozenset[str]
-    #: Roles without teaching authority this protection lets through (curriculum C3's
+    #: Roles without teaching authority this protection lets through (a deliverable's
     #: scope input reads ``syllabus`` passages); never exam or held-out material.
     readable_roles: frozenset[str] = frozenset()
 
@@ -281,11 +280,11 @@ def read_protection(vault: Any, repository: Repository, *,
     """The predicate read afresh; unreadable, ``CoverageError("withheld")`` (fail closed).
 
     ``readable_roles``: the teaching exclusions' roles a non-teaching reader may read
-    (``corpus.teaching_exclusions``; curriculum C3's scope input: ``syllabus``). Coverage,
+    (``corpus.teaching_exclusions``; a deliverable's scope input: ``syllabus``). Coverage,
     the path and correspondents never pass it.
 
-    A vault whose source sets did not load is never a protection snapshot
-    (landing F1): the loader turns a nonempty source-sets file it cannot parse
+    A vault whose source sets did not load is never a protection snapshot:
+    the loader turns a nonempty source-sets file it cannot parse
     or validate into a ``yaml:invalid`` issue and *no* source sets, and such a
     load still settles, so exam material would silently become readable. The
     shared ``learner_protection.protection_issues`` names that (and an empty
@@ -322,7 +321,7 @@ class Library:
         self.vault = vault
         self.repository = repository
         base = scope if scope is not None else library_scope(repository)
-        #: What the library was read from (Reader CA5's cache compares it).
+        #: What the library was read from (:class:`LibraryCache` compares it).
         self.scope_signature = scope_signature(base)
         self.protection = protection if protection is not None else read_protection(vault, repository)
         self.material = self.protection.material
@@ -490,7 +489,7 @@ def scope_signature(scope: Scope) -> str:
 
 
 class LibraryCache:
-    """Reader CA5's per-vault library for the Guide's reads (CA5a open item 7).
+    """The per-vault library for the Guide's correspondent reads.
 
     ``reader.correspondents`` runs on every crossing into a new section, on
     the serial sidecar. A fresh :class:`Library` parses each reading it
@@ -578,9 +577,9 @@ def search_sections(vault: Any, repository: Repository, library: Library, query:
     ``source_id -> [(extraction_id, section_id, hit spans)]`` in rank order.
 
     ``deep`` is kept whatever the Qwen query's fate: a failed or capped Qwen
-    query leaves the space resolver's other spaces to answer (Codex review
-    F3). ``read_only`` (the read API's fallback): keyword retrieval only, no
-    query embedding, no model call and no delivery log (Codex review F7)."""
+    query leaves the space resolver's other spaces to answer. ``read_only``
+    (the read API's fallback): keyword retrieval only, no query embedding, no
+    model call and no delivery log."""
 
     from learnloop.source_retrieval.feedback import deliver
     from learnloop.source_retrieval.search import search_spans
@@ -606,8 +605,8 @@ def search_sections(vault: Any, repository: Repository, library: Library, query:
             picked.setdefault(key, []).append(hit.span_id)
         if picked:
             found[source_id] = [(e, s, spans) for (e, s), spans in picked.items()]
-            # Local contextual retrieval P1: the passages this consumer delivers
-            # (nothing is logged while no new embedding space is on; never from a read).
+            # The delivery log: the passages this consumer delivers (nothing is
+            # logged while no new embedding space is on; never from a read).
             if not read_only:
                 deliver(vault, repository, search,
                         [(e, span) for (e, _s), spans in picked.items() for span in spans])
@@ -615,7 +614,7 @@ def search_sections(vault: Any, repository: Repository, library: Library, query:
 
 
 def _kept_keys(vault: Any, repository: Repository, learning_object_ids: Sequence[str]) -> list[dict[str, Any]]:
-    """RW4d's kept comparisons on these LOs (held-out ones left out, fail closed), while keep is on."""
+    """The learner's kept comparisons on these LOs (held-out ones left out, fail closed), while keep is on."""
 
     from learnloop.source_retrieval import kept_comparisons as KC
 
@@ -629,7 +628,7 @@ def _kept_keys(vault: Any, repository: Repository, learning_object_ids: Sequence
 
 def candidates_for(vault: Any, repository: Repository, library: Library, learning_object_id: str, *,
                    deep: bool = True, embedder: Any | None = None, owner_id: str = "") -> list[Candidate]:
-    """The LO's candidate sections across the library (§6.2 step 1), each once,
+    """The LO's candidate sections across the library (step 1 above), each once,
     provenance first, then the learner's, then retrieval's, each in rank order."""
 
     learning_object = library.vault.learning_objects[learning_object_id]
@@ -668,7 +667,7 @@ def candidates_for(vault: Any, repository: Repository, library: Library, learnin
 
 def state_key(learning_object: Any, library: Library, candidates: Sequence[Candidate]) -> str:
     """The judgment's cache key: the prompt version, the LO's statement and
-    every candidate with its block hashes (§6.1)."""
+    every candidate with its block hashes."""
 
     entries = []
     for candidate in candidates:
@@ -691,13 +690,13 @@ class CoverageJudgment(WireModel):
     treatment: Literal["introduces", "develops", "applies", "mentions", "not_about"]
     #: One short line about how the section treats the LO.
     rationale: str
-    #: The instructional roles the section plays for this LO (RW4e's vocabulary).
+    #: The instructional roles the section plays for this LO (the role proposals' vocabulary).
     roles: list[str]
     #: Refs of the related topics the section takes as known.
     assumes: list[str]
     #: One line when the section's notation differs from the statement's; "" otherwise.
     notation: str
-    #: Per passage, the roles it plays (RW4e proposals).
+    #: Per passage, the roles it plays (role proposals).
     passages: list[PassageRoles]
 
     @model_validator(mode="before")
@@ -731,8 +730,8 @@ COVERAGE_TASK = ListwiseTask(
     # structural, never read as a weight.
     scores={**{treatment: 1.0 for treatment in ABOUT}, "not_about": 0.0},
     price_setting="source_retrieval.llm_price_per_million", route_label="coverage ",
-    # ``passages`` too (Codex review F5): the ledger alone recovers a judgment's
-    # RW4e proposals when a run stopped before applying them.
+    # ``passages`` too: the ledger alone recovers a judgment's
+    # role proposals when a run stopped before applying them.
     drop_pick_verdicts=frozenset({"not_about"}), ledger_fields=("roles", "assumes", "notation", "passages"),
 )
 
@@ -869,7 +868,7 @@ def daily_envelope(vault: Any, repository: Repository, *, clock: Clock | None = 
 
 
 def _daily_if_inactive(vault: Any, repository: Repository, clock: Clock | None) -> SharedDailyEnvelope | None:
-    """The daily envelope, unless a caller (the owner-run batch) has it active already."""
+    """The daily envelope, unless a caller (the CLI batch) has it active already."""
 
     if any(getattr(envelope, "name", None) == ENVELOPE for envelope in active_envelopes()):
         return None
@@ -899,7 +898,7 @@ def admission_problem(vault: Any, repository: Repository, *, client: Any | None 
 
 
 # ---------------------------------------------------------------------------
-# Protection while a judgment runs (Codex review F1, F8)
+# Protection while a judgment runs
 # ---------------------------------------------------------------------------
 
 class ProtectionChanged(BaseException):
@@ -916,8 +915,8 @@ class ProtectionChanged(BaseException):
 
 class GateClosed(ProtectionChanged):
     """The caller's gate (``CoverageGuard(gate=...)``) is closed on the snapshot
-    being admitted: nothing more is sent or recorded (curriculum C1's
-    automatic refresh, its switches turned off; Reader follow-ups Nov 1)."""
+    being admitted: nothing more is sent or recorded (the plan's automatic
+    deliverable-path refresh, its switches turned off)."""
 
 
 #: The refusal a closed gate records (``CoverageGuard.changed``).
@@ -925,16 +924,16 @@ GATE_CLOSED = "its caller's switches are off"
 
 
 #: How many times a check reads protection again when the loaded vault was
-#: reloaded while it was being read (re-review F1), before refusing: a
-#: guardrail (keep: a bound on a check's retry cost, as AD's ``sending.RELOAD_RETRIES``), not
+#: reloaded while it was being read, before refusing: a
+#: guardrail (keep: a bound on a check's retry cost, as adaptive difficulty's ``sending.RELOAD_RETRIES``), not
 #: a model parameter.
 RELOAD_RETRIES = 3
 
 
 def vault_on_disk(root: Path | str) -> Any:
     """The vault as its files say now, for a caller with no loaded-vault
-    provider (the CLI: the desktop may change a source's role meanwhile;
-    re-review F1). A load the files changed under, or one that caught the
+    provider (the CLI: the desktop may change a source's role meanwhile).
+    A load the files changed under, or one that caught the
     source-sets file empty mid-rewrite, is refused (``CoverageError``: fail
     closed), never trusted for protection."""
 
@@ -992,28 +991,27 @@ class CoverageGuard:
     with ``live_vault`` (the sidecar's loaded-vault provider), the snapshot
     it publishes, so a same-vault reload's source sets count; without one
     (the CLI), the vault's files loaded again (:func:`vault_on_disk`), so a
-    source the desktop made an exam meanwhile counts too (re-review F1). A
+    source the desktop made an exam meanwhile counts too. A
     vault other than the job's refuses everything (a switch). The first
     refusal refuses every later request and record of the judgment.
 
-    Generation-bound (re-review F1): a provider with ``snapshot()`` and
+    Generation-bound: a provider with ``snapshot()`` and
     ``admit(generation)`` (the sidecar's) is read as one snapshot, and the
     check admits only if that snapshot is still the published one when its
     verdict is reached (``admit`` compares under the provider's publication
     lock). A reload published while protection was being read is read again,
-    up to :data:`RELOAD_RETRIES` times, then refused. The guarantee is AD's
+    up to :data:`RELOAD_RETRIES` times, then refused. The guarantee is adaptive difficulty's
     (``adaptive_difficulty.sending``): nothing is sent or recorded that is
     protected in the snapshot current at that request's or record's
     admission; a reload after admission is an edit made a moment after it.
 
-    ``gate`` (curriculum C1's automatic refresh: its complete gate; Reader
-    follow-ups Nov 1, closing the C1 round-5 ruling's follow-up (b)) is asked
-    of the same snapshot, inside the same validation: the verdict counts only
+    ``gate`` (the complete gate of the plan's automatic deliverable-path
+    refresh) is asked of the same snapshot, inside the same validation: the verdict counts only
     if that snapshot is still the published one, so a reload that turns the
     caller's switches off cannot slip between the gate's read and the
     admission. Closed (or unreadable: fail closed) raises :class:`GateClosed`.
 
-    ``also`` (curriculum C2, Codex re-review F2): a further authorization
+    ``also``: a further authorization
     judged on the *same* snapshot (``also(vault)`` is why it refuses, or
     None), so a reload between the two can never admit on one snapshot's
     authorization and the other's protection; its refusal raises
@@ -1129,8 +1127,8 @@ def _write_rows(repository: Repository, library: Library, learning_object: Any, 
                 prompt: Prompt, key: str, rows: Mapping[tuple[str, str], Mapping[str, Any]], model: str,
                 clock: Clock | None, guard: CoverageGuard | None = None, *, vault: Any | None = None,
                 claims: Sequence[Mapping[str, Any]] = ()) -> None:
-    """The judgment's RW4e role proposals (``claims``) and its rows, in one
-    transaction (re-review F10): a proposal changes the sections' roles, so
+    """The judgment's role proposals (``claims``) and its rows, in one
+    transaction: a proposal changes the sections' roles, so
     the rebuilt prompt, and with it the ledger lookup a stopped run is
     resumed by. Committed together, a stop before the commit leaves neither
     (the next run rebuilds the same prompt and answers it from the ledger,
@@ -1175,10 +1173,10 @@ def _write_rows(repository: Repository, library: Library, learning_object: Any, 
 
 
 def _proposal_claims(prompt: Prompt, rows: Mapping[tuple[str, str], Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """The RW4e role claims the ledger records for this prompt's passages
+    """The role claims the ledger records for this prompt's passages
     (each section's ``passages``), so a judgment answered from the ledger (a
     run that stopped before applying them) yields the same claims as the
-    paid answer did (Codex review F5)."""
+    paid answer did."""
 
     claims = []
     for ref, section_key in prompt.refs.items():
@@ -1206,25 +1204,25 @@ def judge(vault: Any, repository: Repository, learning_object_id: str, *, librar
           before_call: Callable[[int], str | None] | None = None,
           live_vault: Callable[[], Any] | None = None) -> JudgeResult:
     """Judge one LO's coverage across the library: no call when its current
-    state is stored; otherwise one listwise call, then its RW4e proposals and
+    state is stored; otherwise one listwise call, then its role proposals and
     its rows in one transaction (they mark the state done; a run that stopped
     before the commit is answered from the ledger next time, under the same
-    prompt, with no call: re-review F10). Never raises for a model failure.
+    prompt, with no call). Never raises for a model failure.
 
     Candidate discovery and the judgment run inside the daily envelope (a
-    metered query embedding counts there too; Codex review F2). Every
+    metered query embedding counts there too). Every
     request and record is checked against protection as it is then
     (:class:`CoverageGuard`, ``live_vault``): a change refuses the rest, and
     the result is ``stale``, with nothing kept.
 
-    ``before_call(estimated_tokens)`` (the owner-run batch's cap) may refuse
+    ``before_call(estimated_tokens)`` (the CLI batch's cap) may refuse
     the call with a reason."""
 
     learning_object = vault.learning_objects.get(learning_object_id)
     if learning_object is None or learning_object.status != "active":
         raise CoverageError("validation_error", f"No active learning object {learning_object_id!r}.")
     if not enabled(vault):
-        # The kill switch, for every caller (C0b Codex review F3): off, nothing is searched,
+        # The kill switch, for every caller: off, nothing is searched,
         # called or written, whoever asks (a queued job included).
         return JudgeResult("unavailable", learning_object_id, reason="curriculum_disabled",
                            message="The deliverable curriculum is off (curriculum.enabled = false).")
@@ -1312,7 +1310,7 @@ def _judge(vault: Any, repository: Repository, learning_object: Any, *, library:
     model = str(outcome.model or route.model or "unknown")
     try:
         # The proposals and the rows in one transaction, after the last check
-        # inside it (re-review F10): a stop before the commit is resumed from
+        # inside it: a stop before the commit is resumed from
         # the ledger with no call, under the same prompt.
         claims = _proposal_claims(prompt, outcome.rows) if RS.on_demand_enabled(vault) else []
         _write_rows(repository, library, learning_object, found, prompt, key, outcome.rows, model, clock,
@@ -1340,7 +1338,7 @@ def cover(vault: Any, repository: Repository, learning_object_ids: Sequence[str]
             break
         if not _active(vault, lo_id):
             continue
-        # The vault's files now: the desktop may have changed a source's role (re-review F1).
+        # The vault's files now: the desktop may have changed a source's role.
         library = library.refreshed(protection=protection_on_disk(vault, repository))
         result = judge(vault, repository, lo_id, library=library, client=client, embedder=embedder, clock=clock)
         results.append(result)
@@ -1350,7 +1348,7 @@ def cover(vault: Any, repository: Repository, learning_object_ids: Sequence[str]
 
 
 # ---------------------------------------------------------------------------
-# C0b: curriculum.coverage_on_extract (spec §6.3)
+# Coverage on extract: curriculum.coverage_on_extract
 # ---------------------------------------------------------------------------
 
 #: The ingest job a completed extraction queues while both switches are on.
@@ -1383,14 +1381,14 @@ def rejudge_on_extract(vault: Any, repository: Repository, extraction_id: str, *
                        embedder: Any | None = None, clock: Clock | None = None,
                        cancelled: Callable[[], bool] = lambda: False) -> dict[str, Any]:
     """The on-extract job: judge every covered LO again, so the new (or re-read) reading's
-    candidate sections join its next judgment (§6.3). Coalesced per LO: each is judged at
+    candidate sections join its next judgment. Coalesced per LO: each is judged at
     most once, and a state already judged (nothing new among its candidates) is ``fresh``
     and pays nothing. Quiet (``plan_fallback.quiet``): the plan only, no OpenRouter offer
     and no grant honoured; when the plan cannot run, the job stops ``waiting`` and the
     next extraction or a pressed check judges again.
 
-    **Both switches are read when the job runs and again before each LO** (Codex review
-    F3), from the vault's files (:func:`vault_on_disk`), as protection is: a learner who
+    **Both switches are read when the job runs and again before each LO**, from the
+    vault's files (:func:`vault_on_disk`), as protection is: a learner who
     turns ``curriculum.enabled`` or ``curriculum.coverage_on_extract`` off after the job
     was queued stops it (``switched_off``), with nothing searched, called or written after."""
 
@@ -1436,7 +1434,7 @@ def rejudge_on_extract(vault: Any, repository: Repository, extraction_id: str, *
 
 
 # ---------------------------------------------------------------------------
-# The owner-run batch: learnloop curriculum cover --source <id> [--dry-run]
+# The CLI batch: learnloop curriculum cover --source <id> [--dry-run]
 # ---------------------------------------------------------------------------
 
 def source_learning_objects(vault: Any, repository: Repository, library: Library, extraction_id: str) -> list[str]:
@@ -1499,7 +1497,7 @@ def query_embedding_plan(vault: Any, repository: Repository, query: str, *,
 
 def _run_usage(results: Sequence[JudgeResult], budget: SpendBudget, command: SpendEnvelope, route: Any, *,
                subscription: bool, price: float | None) -> dict[str, Any]:
-    """The run's usage (Codex review F9, as ``role_labeller._usage``): the
+    """The run's usage (as ``role_labeller._usage``): the
     judge's tokens and dollars estimated from each call's reported usage
     (``estimated_only`` on a subscription; unknown with no price), and apart,
     the metered dollars the run's envelope was charged (a metered judge's
@@ -1522,15 +1520,15 @@ def cover_source(vault: Any, repository: Repository, extraction_id: str, *, dry_
                  client: Any | None = None, embedder: Any | None = None, clock: Clock | None = None,
                  cancelled: Callable[[], bool] = lambda: False) -> dict[str, Any]:
     """Judge a book's sections against the LOs their candidates suggest
-    (§6.2, owner-run; never on a hot path). Each LO whose candidates include
+    (run from the CLI; never on a hot path). Each LO whose candidates include
     a section of this book is judged once across the whole library (its
     other books' sections too), unless its current state is stored.
 
     Money: one envelope ``curriculum.cover_max_cost_usd`` for the run and the
     daily ``curriculum.max_daily_cost_usd`` hold every metered request of it,
     candidate discovery's query embeddings included, each by its own billing
-    (a subscription judge is ``estimated_only``, never refused for money;
-    Codex review F2); the judge's call is also checked before it is sent with
+    (a subscription judge is ``estimated_only``, never refused for money);
+    the judge's call is also checked before it is sent with
     its estimate. Protection is read again before each LO.
 
     ``dry_run``: zero calls and zero writes; candidates are read by keyword
@@ -1605,7 +1603,7 @@ def cover_source(vault: Any, repository: Repository, extraction_id: str, *, dry_
                 continue
             if not dry_run:
                 try:
-                    # The vault's files now: the desktop may have changed a source's role (re-review F1).
+                    # The vault's files now: the desktop may have changed a source's role.
                     library = library.refreshed(protection=protection_on_disk(vault, repository))
                 except CoverageError as exc:
                     entry.update(status="stale", reason="protection_unreadable", message=str(exc))
@@ -1682,7 +1680,7 @@ class Standing:
     rank: int
     by: str
     learner_text: str | None = None
-    #: The LOs the judge read the section as taking for known (C0b's prerequisite choice reads them).
+    #: The LOs the judge read the section as taking for known (the deliverable path's prerequisite choice reads them).
     assumes: tuple[str, ...] = ()
     #: The accepted video chapter a learner row came from (``chapter_accepted``), else None.
     chapter_id: str | None = None
@@ -1701,7 +1699,7 @@ def standing(vault: Any, repository: Repository, library: Library,
     (the library has none).
 
     The current judgment is the newest one that matches the LO's statement
-    and every section it judged as they are now (Codex review F4: a state
+    and every section it judged as they are now (a state
     judged before and current again, A then B then A, reads A's rows, which
     ``judge`` found fresh); with none matching wholly, the newest one that
     matches the statement, row by row."""
@@ -1815,7 +1813,7 @@ def correct(vault: Any, repository: Repository, extraction_id: str, section_id: 
 def _write_correction(connection: sqlite3.Connection, vault: Any, section: Section, learning_object_id: str,
                       choice: str, words: str | None, now: str, *, operation_id: str | None = None) -> dict[str, Any]:
     """One learner correction in the caller's transaction: its ``learner_card``
-    verdict and its ``learner`` row (CA5a's dismissal names its operation)."""
+    verdict and its ``learner`` row (a :func:`dismiss` names its operation)."""
 
     learning_object = vault.learning_objects[learning_object_id]
     rationale: dict[str, Any] = {"override": choice, "text": words}
@@ -1839,7 +1837,7 @@ def _write_correction(connection: sqlite3.Connection, vault: Any, section: Secti
 
 
 # ---------------------------------------------------------------------------
-# An accepted video chapter (owner decision 2026-11-23: "accepted video chapters feed section coverage")
+# An accepted video chapter feeds section coverage
 # ---------------------------------------------------------------------------
 
 
@@ -1917,20 +1915,20 @@ def chapter_accepted(connection: sqlite3.Connection, vault: Any, library: Librar
 
 
 # ---------------------------------------------------------------------------
-# Reader CA5a: "not about this" on an unchecked hit, as one durable operation
+# The Reader compare: "not about this" on an unchecked hit, as one durable operation
 # ---------------------------------------------------------------------------
 #
 # The learner's *not about this* on a search hit of *find this section in my
-# other books* (ux_reader_compare_ask_v1 §6.2) is one operation, committed in
+# other books* is one operation, committed in
 # one transaction: a section-pair ``learner_card`` verdict (task
 # ``section_correspondence``: from the open section to the hit) that is the
-# operation's record, and, for each LO of the open section, C0a's learner row
+# operation's record, and, for each LO of the open section, coverage's learner row
 # and verdict. A section with no LO still gets the pair verdict, so the
 # correction works on every unchecked hit without inferring an LO from search
-# similarity (Codex review F6). The client names the operation
+# similarity. The client names the operation
 # (``operation_id``): the same request again answers from its record and
 # writes nothing (a lost reply, a retry), and undo is an operation of its own
-# over the one it names (Codex review F3).
+# over the one it names.
 
 PAIR_TASK = "section_correspondence"
 PAIR_KIND = "reader_section"
@@ -1978,11 +1976,11 @@ def dismiss(vault: Any, repository: Repository, origin: tuple[str, str], target:
     that operation's LOs whose newest correction on the target is still
     ``not_about``. Idempotent by ``operation_id``.
 
-    ``learning_object_ids`` (Reader CA5, a judged line): the LOs the line is
+    ``learning_object_ids`` (a judged correspondent line): the LOs the line is
     listed under, the shared LOs the learner says the hit is not about. Each
     must be one of the origin's LOs; the correction is written for those only
-    (the pair verdict is the operation's record as before). Absent, every LO
-    of the origin (CA5a's unchecked hit, which has no LO of its own)."""
+    (the pair verdict is still the operation's record). Absent, every LO
+    of the origin (an unchecked search hit, which has no LO of its own)."""
 
     if not _OPERATION_ID.match(operation_id or ""):
         raise CoverageError("validation_error", "operation_id must be 8-80 letters, digits, '-' or '_'.")
@@ -2014,8 +2012,8 @@ def dismiss(vault: Any, repository: Repository, origin: tuple[str, str], target:
         if existing is not None:
             record = _operation_view(existing, replayed=True)
             # The id binds the whole correction: its pair, what it undoes and,
-            # when the caller names them, its LOs (Codex review F1: a retry
-            # after "also about…" must not acknowledge the earlier LO set).
+            # when the caller names them, its LOs (a retry after "also about…"
+            # must not acknowledge the earlier LO set).
             reused = not same_question(existing) or record["undo_of"] != undo_of
             if undo_of is None and learning_object_ids is not None:
                 reused = reused or set(record["learning_object_ids"]) != set(chosen)
@@ -2066,19 +2064,19 @@ def _pair_dismissed(repository: Repository, origin: Section) -> set[str]:
 
 
 # ---------------------------------------------------------------------------
-# Reader CA5a: peek at an unchecked hit (protection read now; its blocks only)
+# The Reader compare: peek at an unchecked hit (protection read now; its blocks only)
 # ---------------------------------------------------------------------------
 
-#: The blocks a peek shows (a display bound: "the first blocks", spec §6.3).
+#: The blocks a peek shows (a display bound: "the first blocks").
 PEEK_BLOCKS = 3
 
 
 def peek(vault: Any, repository: Repository, extraction_id: str, section_id: str, *,
          cache: LibraryCache | None = None) -> dict[str, Any]:
-    """A section's first blocks, from its jump locator, for CA5a's peek.
+    """A section's first blocks, from its jump locator, for the compare's peek.
 
     Protection is read now (a book marked exam material after the search is
-    refused: Codex review F1) and every block returned is the section's own,
+    refused) and every block returned is the section's own,
     so a peek never runs on into the next unit, protected or not. A pure read:
     the caller records the exposure of exactly these blocks."""
 
@@ -2108,13 +2106,13 @@ def peek(vault: Any, repository: Repository, extraction_id: str, section_id: str
 
 
 # ---------------------------------------------------------------------------
-# Reader CA6: one section of the other book, for side by side's second pane
+# One section of the other book, for side by side's second pane
 # ---------------------------------------------------------------------------
 
 def section_text(vault: Any, repository: Repository, extraction_id: str, section_id: str) -> dict[str, Any]:
     """A whole section's blocks, from its jump locator, for side by side's second pane.
 
-    The same protection as CA5a's peek, read now: a reading that is exam,
+    The same protection as :func:`peek`, read now: a reading that is exam,
     held-out or not teaching material, and a section with any withheld span,
     are refused (``withheld``), so a pane never shows protected text and
     never runs on into the next unit. With it, the reading's neighbouring
@@ -2197,9 +2195,9 @@ def _section_view(section: Section, *, read: bool) -> dict[str, Any]:
 def _kept_between(vault: Any, repository: Repository, library: Library, origin: Section,
                   learning_object_ids: Sequence[str]) -> dict[tuple[str, str], list[dict[str, Any]]]:
     """Per other section, what the learner kept comparing it with the origin
-    (RW4d; held-out keeps left out): when, and the fine labels of the kept
-    relations whose two ends are the origin and that section (Codex review
-    F6: a comparison of three sections never lends one pair's relation to
+    (held-out keeps left out): when, and the fine labels of the kept
+    relations whose two ends are the origin and that section (a comparison
+    of three sections never lends one pair's relation to
     another; a section kept with the origin but related to neither shows the
     keep with no relation)."""
 
@@ -2315,8 +2313,7 @@ def _fallback(vault: Any, repository: Repository, library: Library, origin: Sect
               embedder: Any | None) -> dict[str, Any]:
     """The live search hits per other book for a section with no judged
     correspondent: its title, its LOs' titles and its lead passage as the
-    query, by keyword only: no model call, no query embedding, no write
-    (Codex review F7)."""
+    query, by keyword only: no model call, no query embedding, no write."""
 
     reading = library.reading(origin.extraction_id)
     lead = reading.texts.get(origin.span_ids[0], "") if reading is not None and origin.span_ids else ""
@@ -2329,7 +2326,7 @@ def _fallback(vault: Any, repository: Repository, library: Library, origin: Sect
     # A section the learner said is not about one of this section's LOs is not listed again.
     dismissed = {key for lo in learning_object_ids for key, entry in (rows.get(lo) or {}).items()
                  if entry.by == "learner" and entry.treatment == "not_about"}
-    # And a hit the learner said is not about this section (CA5a's pair verdict;
+    # And a hit the learner said is not about this section (the pair verdict of :func:`dismiss`;
     # the one correction a section with no LO can carry).
     pairs = _pair_dismissed(repository, origin)
     sources = []

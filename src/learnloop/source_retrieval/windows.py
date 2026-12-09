@@ -1,4 +1,4 @@
-"""Contextual windows over production blocks (spec_local_contextual_retrieval_v1 §4.1, §4.3).
+"""Contextual windows over production blocks.
 
 A contextual vector depends on its whole window, so the window rule is part
 of every contextual space's identity (``WINDOW_RULE``) and every vector key.
@@ -20,11 +20,11 @@ One rule serves the local 9B space and the Voyage fallback alike:
   offsets into parts of at most ``WINDOW_TOKENS`` estimated tokens each
   (markers included; cut on whitespace where the part has any, else hard
   cut), so EVERY window of both variants holds the bound; its vector is the
-  token-weighted mean of its parts (``split_mean``; Codex review F15);
+  token-weighted mean of its parts (``split_mean``);
 * a section header the policy withholds (any class but ``teaching``) reads as
   ``WITHHELD_HEADING`` in every descendant's section path, so a protected
   heading never reaches a permitted block's window, and marking a heading
-  changes its descendants' texts, hence their keys (Codex review F1, E0's
+  changes its descendants' texts, hence their keys (experiment E0's
   ``permitted_titles`` rule).
 
 Every key is content-addressed (:func:`window_key`): a re-extraction, a new
@@ -113,7 +113,7 @@ def _sha(value: Any) -> str:
 
 
 def window_key(space_id: str, window: Window, span_id: str) -> str:
-    """The vector key of ``span_id``'s vector in ``window`` (§4.2): the space,
+    """The vector key of ``span_id``'s vector in ``window``: the space,
     the extraction, the whole window (members, texts, offsets, policy class)
     and the target block."""
 
@@ -226,7 +226,7 @@ def _header_spans(blocks: Sequence[Any]) -> dict[str, str]:
 def permitted_titles(extraction_id: str, titles: Mapping[str, str], headers: Mapping[str, str],
                      classes: Mapping[tuple[str, str], str]) -> dict[str, str]:
     """``titles`` with every header whose block is not ``teaching`` (or that
-    no current block anchors) replaced by ``WITHHELD_HEADING`` (Codex review F1)."""
+    no current block anchors) replaced by ``WITHHELD_HEADING``."""
 
     permitted: dict[str, str] = {}
     for element, text in titles.items():

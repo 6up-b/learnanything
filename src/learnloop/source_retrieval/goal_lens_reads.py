@@ -1,4 +1,4 @@
-"""The goal lens's reads (Reader workbench v2 §12): everything ``curriculum.goal_lens`` (the pure level
+"""The goal lens's reads: everything ``curriculum.goal_lens`` (the pure level
 rules) is computed from, gathered from the real model and never computed a second time.
 
 * The deliverable's path as the learner sees it now (``deliverable_path.effective_lines`` over its
@@ -11,7 +11,7 @@ rules) is computed from, gathered from the real model and never computed a secon
 * The learner's choices on sections for this goal (``goal_lens_choices``).
 
 The caller supplies what this package may not read: the due checks and today's answers (serving's
-check state), AD's labelled prediction, and which unjudged LOs the background coverage already tried.
+check state), adaptive difficulty's labelled prediction, and which unjudged LOs the background coverage already tried.
 Read only: no model call, no write.
 """
 from __future__ import annotations
@@ -54,7 +54,7 @@ class GoalModel:
     statuses: dict[str, RP.LoStatus] = field(default_factory=dict)
     #: The LOs of each depth, as the path's closure reaches at that depth (sizes in the path view).
     by_depth: dict[str, list[str]] = field(default_factory=dict)
-    #: Coverage treatments per goal LO (primary-eligible first, C0a's order), for primaries off the path.
+    #: Coverage treatments per goal LO (primary-eligible first, in coverage order), for primaries off the path.
     treatments: dict[str, tuple[DP.Treatment, ...]] = field(default_factory=dict)
     #: The goal LOs whose coverage has not been judged for their current statement.
     owed: list[str] = field(default_factory=list)
@@ -179,8 +179,8 @@ def primary_of(model: GoalModel, lo_id: str) -> DP.Treatment | None:
 
 
 def depth_sizes(model: GoalModel) -> list[dict[str, Any]]:
-    """Each depth with the size of its path (§12.5, decision D3): its LOs, and the distinct primary sections
-    they read (the path's choice, else coverage's first eligible one) with their minutes at DL1's pace."""
+    """Each depth with the size of its path: its LOs, and the distinct primary sections
+    they read (the path's choice, else coverage's first eligible one) with their minutes at the daily plan's pace."""
 
     out = []
     for depth in RP.DEPTHS:
@@ -264,7 +264,7 @@ UNTESTED_LINE = "Not tested on your own yet."
 
 
 def goal_view(goal: Any) -> dict[str, Any]:
-    """"◎ YOUR GOAL · <KIND> · <deadline> (your words, <date set>)" (§12.2 part 1). Kind is shown, never stored."""
+    """"◎ YOUR GOAL · <KIND> · <deadline> (your words, <date set>)". Kind is shown, never stored."""
 
     return {"id": goal.id, "title": goal.title, "sentence": goal.intent_sentence or goal.title,
             "kind": DL.kind_of(goal), "due_at": goal.due_at, "set_at": goal.created_at}
@@ -285,7 +285,7 @@ def _readiness(model: GoalModel, lo_id: str, likely: LikelyReader | None) -> tup
 
 def protection(vault: Any, repository: Repository, due: Sequence[Mapping[str, Any]],
                model: GoalModel | None = None) -> GL.Protection:
-    """What the replies may not say while checks are due (spec §12.6.1, D15), from every due LO whatever the goal:
+    """What the replies may not say while checks are due, from every due LO whatever the goal:
     their titles; the sections that treat them (standing coverage about them, their path placements in any goal,
     their checks' hosts); the LOs whose explanations depend on them (prerequisites, or what a section read for an
     LO takes as known). Read only."""
@@ -335,7 +335,7 @@ def band_view(vault: Any, repository: Repository, model: GoalModel, *, due: Sequ
               pace: Mapping[str, Any] | None = None, progress: Mapping[str, Any] | None = None,
               due_anywhere: int | None = None) -> dict[str, Any]:
     """``goal.band``: the goal, its LOs as dots, the depth with each depth's size, the next step, pace and
-    the path's view, masked by ``protection`` (required: no band leaves here unmasked; D15). ``due``: the checks the
+    the path's view, masked by ``protection`` (required: no band leaves here unmasked). ``due``: the checks the
     band may place (the masked ones); ``due_anywhere``: how many checks are due in the whole vault, the band's count
     (a count of this goal's would say which goal a check is about)."""
 
@@ -393,7 +393,7 @@ def _band_view(vault: Any, repository: Repository, model: GoalModel, *, due: Seq
             "depths": depth_sizes(model),
             "learning_objects": GL.band_learning_objects(band_los),
             "counts": GL.band_counts(band_los),
-            # No LO on the ◇: while a check is due its LO is not named beside it (§12.6.1).
+            # No LO on the ◇: while a check is due its LO is not named beside it.
             "checks": {"due_today": checks_due, "answered_today": len({row["commitment_id"] for row in answered_here}),
                        "first": {"commitment_id": first["commitment_id"], "host": first.get("host")} if first else None},
             "next": GL.next_for_goal(checks_due, {"commitment_id": first["commitment_id"], "host": first.get("host")}
@@ -403,7 +403,7 @@ def _band_view(vault: Any, repository: Repository, model: GoalModel, *, due: Seq
 
 
 def _held_line(line: Mapping[str, Any]) -> dict[str, Any]:
-    """A path row whose LO has a due check: its purpose text hidden until the check is answered (§12.6.1)."""
+    """A path row whose LO has a due check: its purpose text hidden until the check is answered."""
 
     return {**line, "reason": None, "held": True,
             "alternates": [{**alternate, "difference": ""} for alternate in line.get("alternates", ())]}
@@ -412,8 +412,8 @@ def _held_line(line: Mapping[str, Any]) -> dict[str, Any]:
 def lens_view(vault: Any, repository: Repository, model: GoalModel, extraction_id: str, *, protection: GL.Protection,
               from_span_id: str | None = None, to_span_id: str | None = None, t0: float | None = None,
               t1: float | None = None) -> dict[str, Any]:
-    """``goal.lens``: one level per section the range touches (passages inherit it, decision D1), masked by
-    ``protection`` (required: no lens leaves here unmasked; D15)."""
+    """``goal.lens``: one level per section the range touches (passages inherit it), masked by
+    ``protection`` (required: no lens leaves here unmasked)."""
 
     return GL.protect_lens(_lens_view(vault, repository, model, extraction_id, from_span_id=from_span_id,
                                       to_span_id=to_span_id, t0=t0, t1=t1), protection)

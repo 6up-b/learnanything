@@ -1,27 +1,25 @@
-"""Reader workbench RW7a: reading paths in the Guide, display only
-(spec_reader_workbench_v1 §10.1, G47; UX §4.11, Moment 0, W1).
+"""Reading paths in the Guide.
 
 At the depth the learner picks for a source, each section of the reading is
 **core**, **prerequisite**, **enrichment**, **already shown** or **assumed**,
 with a one-line why and the learner's *read it anyway* / *skip it*; each core
 section names one exercise worth trying; one line at the top suggests the
 next activity. Nothing here is evidence: no projection, grading or replay
-path reads a path, and *skip it* marks nothing as known. Below RW7b's tag no
-plan, scheduling or serving path reads one either (G47's display-only
-part); at it, :func:`plan_path` is the plan's one read (RW7b, spec §10.2:
-the reading block opens the next core or prerequisite section), with the
-same labels the Guide shows.
+path reads a path, and *skip it* marks nothing as known. No scheduling or
+serving path reads one either; from ``READING_PATH_PLAN_ALGORITHM_VERSION``,
+:func:`plan_path` is the plan's one read (the reading block opens the next
+core or prerequisite section), with the same labels the Guide shows.
 
 **The depth is the learner's**, asked once per source and remembered
-(``reader_path_depths``). DL2's intent control on the source (Master, Learn,
+(``reader_path_depths``). The intent control on the source (Master, Learn,
 Keep, Light touch) maps onto it and the two read as one setting: the newer of
-the Guide's choice and DL2's choice governs the path. The mapping is
-display-level only: nothing here writes DL2's commitments (orchestrator
-note 7), so what DL2 serves is unchanged.
+the Guide's choice and the intent control's choice governs the path. The
+mapping is display-level only: nothing here writes the intent control's
+commitments, so what it serves is unchanged.
 
 **Labels: one call per source and depth** (route ``reading_path_judge``) over
-the section list, each section's roles (ingest ``role_hint`` and RW4e's
-visible proposals through :func:`source_roles.best_roles`), the linked LOs'
+the section list, each section's roles (ingest ``role_hint`` and the
+visible role proposals through :func:`source_roles.best_roles`), the linked LOs'
 titles and statuses, the depth and the goal's title. Withheld sections (the
 one exam predicate, held-out included) are never sent and never shown.
 Cached by :func:`state_key` (the depth, the sent section list, every linked
@@ -29,7 +27,7 @@ LO's status, the goal, and the whole prompt: roles and titles too): a fresh
 path makes no call. A durable claim per state (``judgment_work_claims``)
 keeps two sidecars from paying for the same judgment.
 
-**Honest labels in code** (G47): ``already_shown`` stands only when the
+**Honest labels in code**: ``already_shown`` stands only when the
 section teaches at least one LO and every one is demonstrated
 (``lo_certification(...).demonstrated``); ``assumed`` only when every LO is
 demonstrated or has an open ``assumption_decisions`` row, at least one
@@ -94,7 +92,7 @@ from learnloop.scheduling.intent.model import CHOICE_LABEL, choice_for
 from learnloop.scheduling.intent.resolution import load_snapshots
 from learnloop.source_retrieval.service_spend import SharedDailyEnvelope, midnight
 
-#: The three depths (§10.1), in the order the Guide asks.
+#: The three depths, in the order the Guide asks.
 DEPTHS: tuple[str, ...] = ("get_the_idea", "learn_to_use_it", "fluency")
 DEPTH_LABELS: dict[str, str] = {
     "get_the_idea": "get the idea", "learn_to_use_it": "learn to use it", "fluency": "fluency",
@@ -104,11 +102,11 @@ DEPTH_MEANS: dict[str, str] = {
     "learn_to_use_it": "explanations, worked examples, practice",
     "fluency": "novel problems, changed assumptions, delayed checks",
 }
-#: DL2's depth intents onto the Guide's depths (§10.1); the rest map to nothing.
+#: The intent control's depth intents onto the Guide's depths; the rest map to nothing.
 INTENT_DEPTH: dict[str, str] = {
     "master": "fluency", "learn": "learn_to_use_it", "keep": "get_the_idea", "light_touch": "get_the_idea",
 }
-#: The five labels, and their chips (UX §4.11; ● is the evidence vocabulary's).
+#: The five labels, and their chips (● is the evidence vocabulary's).
 LABELS: tuple[str, ...] = ("core", "prerequisite", "enrichment", "already_shown", "assumed")
 CHIPS: dict[str, str] = {
     "core": "core", "prerequisite": "prerequisite", "enrichment": "enrichment",
@@ -207,11 +205,11 @@ class PathInputs:
         return content_key([[s.section_id, s.label, list(s.learning_object_ids)] for s in self.sections])
 
     def state_key(self, depth: str) -> str:
-        """The cache key (§10.1): the depth, the section list sent and every
+        """The cache key: the depth, the section list sent and every
         linked LO's status (and the goal the path names, and the prompt).
 
-        ``judgment_input`` is the canonical prompt itself (Codex review F5):
-        every section's roles (a new or withdrawn RW4e proposal, the
+        ``judgment_input`` is the canonical prompt itself:
+        every section's roles (a new or withdrawn role proposal, the
         ``roles.positive_filter_enabled`` switch), the LO and goal titles and
         the depth's wording. Whatever changes what the judge is asked
         changes the key, so a cached path is never "fresh" for a question
@@ -229,7 +227,7 @@ class PathInputs:
 
 def open_assumption_rows(vault: Any, repository: Repository) -> set[str]:
     """LOs with an open placement assumption that IS an ``assumption_decisions``
-    row (Codex review F1). Placement also reads a created prerequisite's
+    row. Placement also reads a created prerequisite's
     light commitment (``learner_gap_commitments``) as an open assumption so
     it gets its one delayed check; that row names a gap the learner's own
     text revealed, never something assumed known, so it is left out here."""
@@ -275,7 +273,7 @@ def lo_statuses(vault: Any, repository: Repository, learning_object_ids: Iterabl
 
 def goal_for_source(vault: Any, learning_object_ids: Iterable[str]) -> Any | None:
     """The active goal whose facet scope covers the source's LOs (the Guide's
-    ``goal_for_item`` over each, the highest priority); RW7a creates none."""
+    ``goal_for_item`` over each, the highest priority); reading paths create none."""
 
     goals = []
     for lo_id in learning_object_ids:
@@ -344,7 +342,7 @@ def path_inputs(vault: Any, repository: Repository, extraction_id: str) -> PathI
 
 
 # ---------------------------------------------------------------------------
-# Honest labels (pure; G47)
+# Honest labels (pure)
 # ---------------------------------------------------------------------------
 
 def honest_label(label: str, learning_object_ids: Sequence[str], statuses: Mapping[str, LoStatus]) -> tuple[str, bool]:
@@ -373,7 +371,7 @@ def effective_label(stored: str, override_row: Mapping[str, Any] | None, learnin
     honest label (:func:`honest_label`), the learner's newest choice (``None``
     when there is none or it was cleared) and what that makes the section: a
     "read it anyway" is ``core``, a "skip it" is ``skipped``, otherwise the
-    label. The one rule the Guide shows and RW7b's plan reads."""
+    label. The one rule the Guide shows and the plan reads."""
 
     label, changed = honest_label(stored, learning_object_ids, statuses)
     choice = None if override_row is None or override_row["learner_override"] == "none" else str(
@@ -545,7 +543,7 @@ def exercise_view(vault: Any, repository: Repository, inputs: PathInputs, lead_s
     if statement is None:
         return None
     page = inputs.pages.get(spans[0])
-    # The workbench's stem is the whole exercise (Codex review F2): a clipped
+    # The workbench's stem is the whole exercise: a clipped
     # one would lose a condition stated late, and it is what the workbench
     # shows until the import binds (or for good, when the import fails).
     # Only the preview is clipped.
@@ -554,8 +552,8 @@ def exercise_view(vault: Any, repository: Repository, inputs: PathInputs, lead_s
     return {
         "label": exercise_label(statement.text, page), "extraction_id": inputs.extraction_id,
         "span_ids": list(spans), "page": page, "statement": text, "preview": preview,
-        # "Try it": the Reader's own import of a selected problem (RW4b's fallback path).
-        # Reader CA6b fix round 6: the selection names its reading (span ids repeat across books).
+        # "Try it": the Reader's own import of a selected problem (its fallback path).
+        # The selection names its reading (span ids repeat across books).
         "import_request": {"extraction_id": inputs.extraction_id, "source_id": inputs.source_id,
                            "revision_id": inputs.revision_id,
                            "raw_selection": {**selection_nodes(statement), "extraction_id": inputs.extraction_id}},
@@ -563,11 +561,11 @@ def exercise_view(vault: Any, repository: Repository, inputs: PathInputs, lead_s
 
 
 # ---------------------------------------------------------------------------
-# The depth: the Guide's choice and DL2's, one setting (display-level)
+# The depth: the Guide's choice and the intent control's, one setting (display-level)
 # ---------------------------------------------------------------------------
 
 def _intent_choice(vault: Any, repository: Repository, source_id: str, extraction_id: str) -> dict[str, Any] | None:
-    """DL2's own choice on this source (its intent-control commitment for the
+    """The intent control's own choice on this source (its commitment for the
     source or one of its readings), newest; read only."""
 
     try:
@@ -605,8 +603,8 @@ def _instant(value: str) -> datetime:
 
 
 def depth_choice(vault: Any, repository: Repository, source_id: str, extraction_id: str) -> dict[str, Any]:
-    """The depth the path is for: the newer of the Guide's choice and DL2's
-    (mapped); ``depth`` None asks the learner. DL2's stored intent is only read."""
+    """The depth the path is for: the newer of the Guide's choice and the intent
+    control's (mapped); ``depth`` None asks the learner. The stored intent is only read."""
 
     with repository.connection() as connection:
         guide = store.latest_depth(connection, source_id) if store.tables_present(connection) else None
@@ -721,7 +719,7 @@ class JudgeRoute:
 #: The refusals :meth:`JudgeRoute.problem` gives before any call: they last
 #: only while their condition does (the switch's env, the route, the price,
 #: the day's cap), so a caller re-asks :func:`admission_problem` instead of
-#: keeping them (Codex review F4).
+#: keeping them.
 ADMISSION_REASONS: frozenset[str] = frozenset({"models_off", "unrouted", "unpriced", "capped",
                                                model_use.WAITING_CODE})
 
@@ -745,7 +743,7 @@ class JudgeResult:
     message: str | None = None
 
 
-# -- the judgment's durable claim (Codex review F6) ---------------------------------------------
+# -- the judgment's durable claim ---------------------------------------------------------------
 #
 # One judgment per (reading, depth, state key) across every process using the
 # vault: the claim (``judgment_work_claims``, the shared judge's leased-claim
@@ -1014,7 +1012,7 @@ def _done(progress: Mapping[str, Mapping[str, Any]], section_id: str) -> bool:
 
 def next_activity(sections: Sequence[Mapping[str, Any]], depth: str,
                   progress: Mapping[str, Mapping[str, Any]]) -> dict[str, Any] | None:
-    """The suggested next activity, composed without a model (§10.1): the
+    """The suggested next activity, composed without a model: the
     next unfinished core or prerequisite section (a "read it anyway" counts
     as core, a "skip it" leaves it out) and, at learn to use it and fluency,
     its exercise. An offer: the learner's position and choices win."""
@@ -1044,7 +1042,7 @@ def judged_sections(rows: Iterable[Mapping[str, Any]]) -> frozenset[str]:
     writes one row per section it sent (``validate`` answers every sent
     section, in one transaction, and the table is append-only), so a state
     key's rows are exactly the prompt's section list; no extra column is
-    needed (orchestrator fix round, ruling 1)."""
+    needed."""
 
     return frozenset(str(row["section_id"]) for row in rows)
 
@@ -1054,7 +1052,7 @@ def reasons_held_back(rows: Iterable[Mapping[str, Any]], inputs: PathInputs) -> 
     may not be sent now (withheld since: held out, or exam material). Any
     model-written reason of that judgment may quote it (A's line "Prepares
     you for 3 Diagonalization" after 3 is held out), so none is shown:
-    code's own line takes its place (orchestrator fix round, ruling 1). Fail
+    code's own line takes its place. Fail
     closed: a judged section missing from today's sendable list counts,
     whatever the reason it is missing."""
 
@@ -1140,17 +1138,17 @@ def path_view(vault: Any, repository: Repository, extraction_id: str, *, inputs:
 
 
 # ---------------------------------------------------------------------------
-# RW7b: the path the plan's reading block follows (spec §10.2; pure reads)
+# The path the plan's reading block follows (pure reads)
 # ---------------------------------------------------------------------------
 
-#: The effective labels the plan's reading block may open (§10.2): enrichment,
+#: The effective labels the plan's reading block may open: enrichment,
 #: already shown, assumed and a "skip it" are never planned.
 PLANNED_LABELS: tuple[str, ...] = ("core", "prerequisite")
 #: A path's state for the plan. ``path``: a judgment for the learner's
 #: current state at their depth (the labels are re-checked now); ``stale``:
 #: judged only for an older state (a changed goal, LO status, section list
-#: or role), so the plan keeps the predecessor's order for that reading
-#: (RW7a's handoff default; Codex review F2) and calls no model; ``no_depth``:
+#: or role), so the plan keeps its plain reading order for that reading
+#: and calls no model; ``no_depth``:
 #: the learner has not chosen one; ``not_judged``: nothing judged at that
 #: depth; ``withheld``: the reading is held out (or its exam predicate
 #: unreadable), so the path plans nothing; ``unreadable``: the path could
@@ -1161,7 +1159,7 @@ PLAN_PATH_STATUSES: tuple[str, ...] = ("path", "stale", "no_depth", "not_judged"
 @dataclass(frozen=True)
 class PlanSectionRef:
     """One section's effective label as the plan read it, with the rows it
-    came from (Codex review F3): the judge's row and the learner's newest
+    came from: the judge's row and the learner's newest
     override row (None when there is none)."""
 
     section_id: str
@@ -1177,9 +1175,9 @@ class PlanSectionRef:
 
 @dataclass(frozen=True)
 class PlanPath:
-    """What RW7b's plan reads of one reading's path. Only a ``path`` or a
+    """What the plan reads of one reading's path. Only a ``path`` or a
     ``withheld`` path is followed; the others leave the reading to the
-    predecessor's order."""
+    plan's plain reading order."""
 
     extraction_id: str
     status: str
@@ -1192,7 +1190,7 @@ class PlanPath:
     #: sections that may not be sent or shown now (exam, held out).
     withheld: frozenset[str] = frozenset()
     #: the key of the judgment whose rows were consumed (a ``path`` only;
-    #: taken from the rows themselves, Codex review F3).
+    #: taken from the rows themselves).
     judged_state_key: str | None = None
     #: a ``stale`` path: the newest state judged at this depth (never read).
     latest_judged_state_key: str | None = None
@@ -1220,7 +1218,7 @@ class PlanPath:
         return self.label_for(section_id) in PLANNED_LABELS
 
     def receipt(self) -> dict[str, Any]:
-        """The receipt's entry (Codex review F3): the inputs' key and the
+        """The receipt's entry: the inputs' key and the
         consumed judgment's key apart, and every judge and override row the
         labels came from, so neither a later judgment nor a later override
         changes what the receipt says was read."""
@@ -1237,13 +1235,13 @@ class PlanPath:
 
 
 def plan_path(vault: Any, repository: Repository, extraction_id: str) -> PlanPath:
-    """The reading path RW7b's plan follows for one reading, read now and
+    """The reading path the plan follows for one reading, read now and
     never judged here (the plan calls no model). The labels are the Guide's
     (:func:`effective_label`) from the judge's rows **for the learner's
     current state**, the honest-label rule applied at today's LO statuses
     and the learner's choices on top. A path judged only for an older state
-    is ``stale`` and not followed (Codex review F2: the plan keeps the
-    predecessor's order there, the receipt names it; the Guide re-judges on
+    is ``stale`` and not followed (the plan keeps its plain reading order
+    there, the receipt names it; the Guide re-judges on
     its next open). A reading held out for an exam (or whose exam predicate
     cannot be read) is ``withheld``: followed, it plans nothing (fail
     closed)."""
@@ -1289,7 +1287,7 @@ def plan_path(vault: Any, repository: Repository, extraction_id: str) -> PlanPat
 
 
 def skipped_section_learning_objects(vault: Any, repository: Repository) -> dict[str, dict[str, list[str]]]:
-    """RW7b's report adapter (spec §15's reading-path row, Codex review F4):
+    """The report's reading-path adapter:
     for every reading with a "skip it" row, each skipped section's linked
     LOs (``reader_progression.learning_objects_by_section``, the map the
     report's connection-only reader does not have). ``extraction_id ->

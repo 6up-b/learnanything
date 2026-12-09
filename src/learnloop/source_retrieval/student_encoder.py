@@ -1,23 +1,23 @@
-"""The adopted query student behind the resolver's hook (spec_local_contextual_retrieval_v1 §5.1, §7.1 "Serving", §9.3; P2).
+"""The adopted query student behind the resolver's hook.
 
 :func:`adopted_encoder` is ``spaces.LOCAL_QUERY_ENCODER``'s production value. It returns a
 :class:`StudentEncoder` only when every switch allows it and a checkpoint was adopted by the
-expected-utility rule of §9.3 (``query_student.evaluate``):
+expected-utility rule (``query_student.evaluate``):
 
 * ``embedding.local.enabled`` and ``embedding.local.student`` (the student's kill switch) on;
 * the local space set up (``learnloop embeddings local setup``) and the student bases recorded;
 * ``<data root>/students/<space id>/adoption.json`` naming a checkpoint present under the space.
 
 Otherwise ``None``: the local space reports ``encoder_unavailable`` and the resolver serves
-through the other spaces exactly as in P1.
+through the other spaces exactly as without a student.
 
 **The query process** (``local_embeddings.student_server``) is started lazily on the first
 local query, in its own ``systemd-run --user --scope -p MemoryMax=4G -p MemorySwapMax=0``, and
 exits after ``embedding.local.student_idle_minutes`` idle. The app never imports torch: it talks
-JSON over the process's Unix socket. Whether a query waits for a starting process is the rule of
-§5.1 item 3 (``student_decision.should_wait``) on the MEASURED start times this module records.
+JSON over the process's Unix socket. Whether a query waits for a starting process is the rule
+``student_decision.should_wait`` on the MEASURED start times this module records.
 
-**The nightly teacher replay (§9.3).** With ``embedding.local.teacher_replay`` on, every query
+**The nightly teacher replay.** With ``embedding.local.teacher_replay`` on, every query
 the student answers for a logged search (a receipt id) is queued in the vault's
 ``.learnloop/student-replay.sqlite`` (learner text stays local, outside ``state.sqlite``, like
 the vector cache). The next index batch, which loads the 9B anyway, re-encodes a sample with the
@@ -91,7 +91,7 @@ def student_space(manifest: Mapping[str, Any]) -> str:
 
     The teacher's query vectors do not depend on the window variant, so the student serves both
     local lists; any change to the 9B's pins (revision, code, precision, epoch) is a new space and
-    retires the student (spec §4.2)."""
+    retires the student."""
 
     from learnloop.source_retrieval.local_index import local_spaces
 
@@ -349,7 +349,7 @@ class StudentEncoder:
                receipt_id: str | None = None) -> list[list[float]]:
         if not self.ready():
             self.start()
-            # Never an unbounded wait (batch landing, 2026-10-26): without the caller's
+            # Never an unbounded wait: without the caller's
             # deadline the start wait gets the query process's own time box, so a student
             # that never becomes ready is a TimeoutError (the resolver's encoder_late).
             self._await_ready(deadline if deadline is not None else time.monotonic() + SP.SOCKET_TIMEOUT_S)
@@ -382,7 +382,7 @@ def _pid_alive(pid: Any) -> bool:
 
 def yield_gpu_students(*, wait_s: float = SP.YIELD_WAIT_S, sleep: Callable[[float], None] = time.sleep,
                        clock: Callable[[], float] = time.monotonic) -> dict[str, Any]:
-    """Before an exclusive GPU job's start checks (Codex review F11): every query process serving
+    """Before an exclusive GPU job's start checks: every query process serving
     on the GPU is asked to shut down and waited for (at most ``wait_s``, keep), so the 9B
     worker, the teacher targets and the trainer never find it resident. The next query starts it
     again, on the CPU while the job holds the lock (``student_server.choose_device``). A CPU
@@ -498,7 +498,7 @@ def record_replay(vault_root: Path, results: Sequence[Mapping[str, Any]]) -> int
 
 
 def replay_report(vault: LoadedVault, repository: Any) -> dict[str, Any]:
-    """§9.3 on real traffic: the student's teacher top-10 agreement, and the signalled spans each
+    """The teacher replay on real traffic: the student's teacher top-10 agreement, and the signalled spans each
     list held in its top 10 (biased toward the delivered student list: a lower bound on the
     teacher's advantage)."""
 

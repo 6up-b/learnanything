@@ -8,7 +8,7 @@ material by the one predicate (``content.sources.exam_material``), source-set
 material whose role lacks ``semantic_contract`` authority (problem set, notes,
 unknown; whole members or unit overrides, in every extraction of the source)
 and spans linked by ``exercise`` or ``assessment_alignment`` provenance. Assessment lanes
-never enter a teaching context (ING M8 §9.1). A source with no role (in no
+never enter a teaching context. A source with no role (in no
 source set, cited by no teaching link) fails closed like an unknown role. In an
 item-bound context (practice, feedback) the item's own linked passages, and
 exercise and solution blocks, are dropped as well.
@@ -175,7 +175,7 @@ class Exclusions:
 
 
 #: Lead roles withheld from item-bound grounding, whatever the block's hint
-#: says (Codex re-review F7).
+#: says.
 ITEM_BOUND_LEAD_ROLES = frozenset({"exercise", "solution"})
 
 
@@ -192,9 +192,8 @@ def has_item_bound_lead(text: str, *, allow_exercise: bool = False) -> bool:
 def _teaches(role: str | None) -> bool:
     """A role whose sources may ground teaching: ``semantic_contract`` authority.
 
-    ``exam``, ``problem_set``, ``notes`` and every unknown role fail closed
-    (spec_source_ingestion_v2 §4.2), so the tutor reads only what the old
-    semantic-authority links could cite.
+    ``exam``, ``problem_set``, ``notes`` and every unknown role fail closed,
+    so the tutor reads only what the old semantic-authority links could cite.
     """
 
     return role_authority(role).semantic_contract
@@ -207,7 +206,7 @@ def _withheld_besides_exams(role: str | None) -> bool:
     return not _teaches(role) and not is_exam_role(role)
 
 
-#: The exam use mode of a protected, held-out evaluation unit (spec_source_ingestion_v2 §4.2).
+#: The exam use mode of a protected, held-out evaluation unit.
 HELD_OUT_EVALUATION = EM.HELD_OUT_EVALUATION
 
 
@@ -251,7 +250,7 @@ def teaching_exclusions(vault: LoadedVault, repository: Repository, *,
     and every span an ``exercise`` or ``assessment_alignment`` link cites (or,
     for a locator that does not name a block, its whole extraction).
 
-    ``readable_roles`` (curriculum C3): roles without teaching authority that
+    ``readable_roles``: roles without teaching authority that
     a caller which is not a teaching context may read (the deliverable scope
     input reads ``syllabus`` passages). It never lifts exam or held-out
     material, which is the predicate's whatever the role.
@@ -282,8 +281,8 @@ def exam_exclusions(vault: LoadedVault, repository: Repository) -> Exclusions:
 
 def source_exam_exclusions(vault: LoadedVault, repository: Repository, *, source_id: str,
                            revision_id: str | None) -> Exclusions:
-    """The exam material a book's automatic build must leave out (UX Phase 1:
-    a book's scope is planned before its first study map exists), by the one
+    """The exam material a book's automatic build must leave out (a book's
+    scope is planned before its first study map exists), by the one
     predicate (``content.sources.exam_material``), so there is exactly one
     exam and held-out test.
 
@@ -342,7 +341,7 @@ def effective_hint(row: HintRow, titles: Mapping[str, str]) -> str | None:
     return hint
 
 
-#: Kept for callers written before the hint was public (canonical sources S1).
+#: The old private name, kept for callers that still import it.
 _effective_hint = effective_hint
 
 
@@ -372,7 +371,7 @@ def role_proposal_keys(vault: LoadedVault, repository: Repository, extraction_id
                        roles: Iterable[str]) -> tuple[set[tuple[str, str]], set[tuple[str, str]]]:
     """Spans a role proposal gives one of ``roles``: ``(confident, low)``.
 
-    Reader RW4e's proposals (``content_json.kind = "instructional_role"``,
+    The Reader's role proposals (``content_json.kind = "instructional_role"``,
     the role in ``authorial_role``) come from
     :func:`learnloop.reader.source_roles.role_keys`: head versions proposed
     or reviewed, on the current reading, without any object exam protection
@@ -381,7 +380,7 @@ def role_proposal_keys(vault: LoadedVault, repository: Repository, extraction_id
     (any version proposed or reviewed). A ``low``-confidence proposal counts
     only when nothing better exists (the caller decides). A proposal only
     ever widens the positive filter: the scope, ingest's exclusions and item
-    links still apply (the Reader's G44). Feature-detected: no table, or no
+    links still apply. Feature-detected: no table, or no
     proposal, gives nothing."""
 
     from learnloop.reader.source_roles import PROPOSAL_KIND_SQL, role_keys as proposal_role_keys
@@ -429,7 +428,7 @@ def block_roles(connection, keys: Iterable[tuple[str, str]]) -> dict[tuple[str, 
     body included: the unhinted text after a "Solution:" lead is ``solution``.
 
     The Marker ``block_type`` (``Text``, ``ListGroup``) is not a role; readers
-    that must withhold solutions read this instead (spec §5.3, SC3).
+    that must withhold solutions read this instead.
     """
 
     wanted = {(str(key[0]), str(key[1])) for key in keys}
@@ -453,7 +452,7 @@ def block_roles(connection, keys: Iterable[tuple[str, str]]) -> dict[tuple[str, 
     return roles
 
 
-#: Effective roles a model reader never receives (spec §5.3, SC3).
+#: Effective roles a model reader never receives.
 MODEL_WITHHELD_ROLES = frozenset({"solution"})
 
 
@@ -506,7 +505,7 @@ def _role_hint_exclusions(connection, extraction_ids: Iterable[str]) -> set[tupl
 def exercise_and_solution_spans(repository: Repository, extraction_ids: Iterable[str]) -> set[tuple[str, str]]:
     """Every exercise and solution block of these readings (a solution with the
     body after its lead), by effective role hint: what an item-bound scope
-    drops (the same rule; curriculum C0a's coverage candidates drop it too)."""
+    drops (the same rule; section coverage's candidates drop it too)."""
 
     wanted = sorted({str(value) for value in extraction_ids if value})
     if not wanted:
@@ -696,17 +695,16 @@ SpanKeys = Callable[[list[tuple[str, str]]], Collection[tuple[str, str]]]
 class Eligibility:
     """What one caller may be given: the one effective-eligibility rule.
 
-    A low-confidence role row counts only when no stronger candidate remains
-    (sources §9.1, §9.2), and "remains" means "this caller could be given
-    it". Codex review F3 and re-review F5 each fixed one reader of that
-    question and left another asking a narrower one (fix round 3: a strong
-    passage the caller excluded still suppressed the ``roles`` filter's
-    fallback). So every reader asks this object: ``find_sources``' intent
-    lists, :func:`learnloop.source_retrieval.search.role_filter` (the
-    ``roles=`` filter, inside ``search_spans``) and RW3b's contrast list.
+    A low-confidence role row counts only when no stronger candidate remains,
+    and "remains" means "this caller could be given it". Readers that each
+    asked that question their own way disagreed (a strong passage the caller
+    excluded could still suppress the ``roles`` filter's fallback), so every
+    reader asks this object: ``find_sources``' intent lists,
+    :func:`learnloop.source_retrieval.search.role_filter` (the ``roles=``
+    filter, inside ``search_spans``) and the discovered cues' contrast list.
 
     A key is eligible when ``scope`` allows it, it is not among the caller's
-    ``excluded`` keys, ``admits`` (a caller's own per-key rule: RW3b's target
+    ``excluded`` keys, ``admits`` (a caller's own per-key rule: the discovered cues' target
     LOs and protection) accepts it, it is not exam or held-out material (the
     one predicate, ``content.sources.exam_material``), and ``withheld`` (a
     caller's own batch rule: the model-reader filter, the answer-overlap
@@ -745,7 +743,7 @@ def effective_eligibility(vault: LoadedVault, repository: Repository, scope: Sco
                           admits: Callable[[tuple[str, str]], bool] | None = None,
                           withheld: SpanKeys | None = None) -> Eligibility:
     """The caller's :class:`Eligibility`: the one rule every "does a stronger
-    candidate remain?" decision reads (fix round 3)."""
+    candidate remain?" decision reads."""
 
     return Eligibility(vault, repository, scope, excluded=excluded, admits=admits, withheld=withheld)
 

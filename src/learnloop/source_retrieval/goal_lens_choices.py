@@ -1,10 +1,10 @@
-"""The learner's choices on a section for one goal (Reader workbench v2 §12.5): *read it anyway* on a
+"""The learner's choices on a section for one goal: *read it anyway* on a
 section the goal lens dims (skippable, or needed only deeper), or ``none``, clearing it.
 
 A path line's own choices (*use this one instead*, *read it anyway*, *skip it*, *check me later*) are
 ``deliverable_path.override``'s, per LO, unchanged. A section that is not about any LO on the path has
 no line to carry one, so its choice is a ``learner_card`` verdict in the judgment ledger (the goal
-lens writes only receipts: Reader workbench v2 fence 4), as Reader CA5a keeps *not about this*: no new
+lens writes only receipts), as the Reader compare keeps *not about this*: no new
 table, one row per choice, the newest per (goal, section) standing, idempotent by the client's
 operation id. It changes only what the lens shows (the section stays lit); nothing else reads it.
 """

@@ -1,9 +1,9 @@
-"""``find_sources``: passages for an instructional intent (spec_source_practice_and_probes_v1 §9).
+"""``find_sources``: passages for an instructional intent.
 
-One shared contract with the Reader spec (its §7.2): the four learner-facing
+One contract shared with the Reader: the four learner-facing
 policies, ``scope`` defaulting to the library, ``roles`` as a positive filter,
 ``expand`` over the LO graph, ``exclude_span_ids`` and ``verify`` default off
-for ``explain``. This track adds the intents:
+for ``explain``. The intents:
 
 | intent | extra ranked lists | verdicts, best first |
 |---|---|---|
@@ -19,7 +19,7 @@ listwise verification for fit (route ``source_rerank``, ledger task
 ``source_intent_fit``); only picked spans are returned. ``cold_attempt``
 returns nothing by construction. Hits are verbatim, labelled source-authored,
 and carry their source and revision identity; the manifest lets anyone
-reconstruct what the call could read (§5.5).
+reconstruct what the call could read.
 """
 from __future__ import annotations
 
@@ -149,7 +149,7 @@ def intent_task(intent: str) -> ListwiseTask:
 
 @dataclass
 class SourceHits:
-    """Verbatim passages for an intent, plus the receipt-grade manifest (§5.5)."""
+    """Verbatim passages for an intent, plus the receipt-grade manifest."""
 
     intent: str
     policy: str
@@ -180,11 +180,11 @@ def span_keys(values: Sequence[Any]) -> set[SpanKey]:
 
 def scope_for(vault: LoadedVault, repository: Repository, *, policy: str, scope: str,
               learning_object_ids: Sequence[str], item: PracticeItem | None) -> Scope:
-    """The policy's scope (§5.1). ``post_attempt`` with an open window is
+    """The policy's scope. ``post_attempt`` with an open window is
     ``assisted_practice``; after it, reading plus the item's own passages.
 
-    The item's own passages never reopen exam material (exam protection,
-    2026-10-13): an extraction that is exam material whole is never in its
+    The item's own passages never reopen exam material (exam protection):
+    an extraction that is exam material whole is never in its
     scope, and every exam span (the item's own included) stays excluded, by
     the one predicate."""
 
@@ -249,7 +249,7 @@ def _locator_span_id(locator: str | None) -> str | None:
 
 def facet_lists(vault: LoadedVault, repository: Repository,
                 facet_ids: Sequence[str]) -> tuple[dict[str, list[SpanKey]], list[dict[str, str]]]:
-    """Facet targeting (§9.1): one ranked list of the spans the facets' teaching
+    """Facet targeting: one ranked list of the spans the facets' teaching
     source links cite (primary first), and each facet's label for the
     verification context. Unknown facets contribute nothing."""
 
@@ -294,10 +294,9 @@ def expanded_learning_objects(vault: LoadedVault, lo_ids: Sequence[str], kind: s
     * ``confusables``: the concepts an anchor LO lists as confusable, and its
       concept's ``confusable_with`` neighbours (either direction).
 
-    Known LOs only, never the starting ones. The Reader's caller-side
-    expansion (its RW4a) reads the graph here too; the Reader review records
-    that the first reading took the lists as LO ids, which matched no real
-    vault (docs/reviews/reader-workbench-RW4a.md)."""
+    Known LOs only, never the starting ones. The Reader's library ask expands
+    through this function too, so both read the lists as concepts (read as LO
+    ids, they match nothing in a real vault)."""
 
     if kind not in EXPANSIONS:
         raise ValueError(f"expand must name {', '.join(EXPANSIONS)}")
@@ -354,8 +353,8 @@ def expansion_lists(vault: LoadedVault, repository: Repository, lo_ids: Sequence
 
 def correction_lists(vault: LoadedVault, repository: Repository, misconception: Any,
                      extraction_ids: Sequence[str]) -> tuple[dict[str, list[SpanKey]], dict[str, Any]]:
-    """§9.3: the misconception's correction facets' spans, and keyword hits in
-    the sources ``correction_source_span_ids`` names (source ids, §3.2 item 2)."""
+    """The misconception's correction facets' spans, and keyword hits in
+    the sources ``correction_source_span_ids`` names (source ids, despite the name)."""
 
     lists: dict[str, list[SpanKey]] = {}
     report: dict[str, Any] = {"misconception_id": getattr(misconception, "id", None)}
@@ -397,23 +396,23 @@ def source_object_lists(vault: LoadedVault, repository: Repository, intent: str,
                         extraction_ids: Sequence[str], *,
                         eligible: Callable[[list[SpanKey]], list[SpanKey]] | None = None,
                         ) -> dict[str, list[SpanKey]]:
-    """Source objects whose type (or RW4e authorial role) matches the intent (§9.2).
+    """Source objects whose type (or proposed instructional role) matches the intent.
 
-    Every source object but Reader RW4e's is read as it always was (any
-    version proposed or reviewed, by type or ``authorial_role``). RW4e's role
+    Every source object but a role proposal is read by any version proposed
+    or reviewed, by type or ``authorial_role``. Role
     proposals (``content_json.kind = "instructional_role"``) come only from
     :func:`learnloop.reader.source_roles.role_proposals` (the head version,
     the current reading, nothing exam protection hides now), by role or by
     their mapped type, and not at all while ``roles.positive_filter_enabled``
-    is off. ``low``-confidence rows count only when nothing better exists
-    (Codex review F3): the list is its confident rows the caller may be given
+    is off. ``low``-confidence rows count only when nothing better exists:
+    the list is its confident rows the caller may be given
     (``eligible``: the caller's effective eligibility,
-    ``corpus.Eligibility``, with its role filter (fix round 3); every row
+    ``corpus.Eligibility``, with its role filter; every row
     when None), and its low ones only when none is left.
 
-    With ``roles.positive_filter_enabled`` off (fix round 4) the list is
-    a12ba5ba9's exactly: every matching legacy row, the low ones appended
-    after the rest, and ``eligible`` is not read.
+    With ``roles.positive_filter_enabled`` off the list is unfiltered:
+    every matching legacy row, the low ones appended after the rest, and
+    ``eligible`` is not read.
     """
 
     from learnloop.reader.source_roles import PROPOSAL_KIND_SQL, positive_filter_enabled, role_proposals
@@ -453,7 +452,7 @@ def source_object_lists(vault: LoadedVault, repository: Repository, intent: str,
         confidence = (json.loads(content_json or "{}") or {}).get("confidence") if content_json else None
         (weak if confidence == "low" else strong).append(key)
     if not positive_filter_enabled(vault):
-        # Switch off: the base list (no RW4e proposal is read; the low rows last).
+        # Switch off: the base list (no role proposal is read; the low rows last).
         keys = list(dict.fromkeys(strong + weak))
         if keys:
             lists["source_objects"] = keys
@@ -489,7 +488,7 @@ _span_keys = span_keys
 def _answer_overlap(repository: Repository, item: PracticeItem) -> Callable[[list[SpanKey]], set[SpanKey]]:
     """The keys whose passage reproduces ``item``'s key: the answer-overlap
     filter ``find_sources`` applies to an assisted-practice pool, read for
-    its effective eligibility (fix round 3) from the same block text."""
+    its effective eligibility from the same block text."""
 
     def leaks(keys: list[SpanKey]) -> set[SpanKey]:
         with closing(connect(repository.sqlite_path, read_only=True)) as connection:
@@ -516,7 +515,7 @@ def verification_context(intent: str, *, policy: str, misconceptions: Sequence[A
                          planned_practice_question: str | None = None) -> dict[str, Any]:
     """The request-specific context the verification is given beside its candidates.
 
-    ``planned_practice_question`` (RW1c fix round 10): a bound Reader
+    ``planned_practice_question``: a bound Reader
     lookup's practice question as its delivery plan fitted and checked it,
     sent unchanged; None builds it here, as every other caller does."""
 
@@ -530,7 +529,7 @@ def verification_context(intent: str, *, policy: str, misconceptions: Sequence[A
     if intent == "worked_example" and learner_work_md:
         context["learner_work"] = learner_work_md[:3000]
     if item is not None and policy == "assisted_practice":
-        # Review F5: the statement is shortened, never the instruction.
+        # The statement is shortened, never the instruction.
         context["practice_question"] = (planned_practice_question if planned_practice_question is not None
                                         else practice_question(item))
     if facet_labels:
@@ -655,9 +654,9 @@ def find_sources(
     enters only the worked-example verification context. ``rewrite`` is the
     search's query-rewrite switch (None: the config and the conceptual-question
     gate, as every existing caller; False: never, for a background caller that
-    pays for no rewrite, adaptive hints H1's map seeds).
+    pays for no rewrite, such as the adaptive hints' map seeds).
     ``planned_practice_question``: a bound Reader lookup's practice question,
-    planned and checked by its delivery plan (RW1c fix round 10), which the
+    planned and checked by its delivery plan, which the
     verification sends unchanged instead of building and cutting its own.
     """
 
@@ -680,7 +679,7 @@ def find_sources(
     if not lo_ids and item is not None:
         lo_ids = [item.learning_object_id]
     if intent == "compare":
-        # §9.1: compare delegates to compare_sources (the syntopic operation).
+        # Compare delegates to compare_sources (the syntopic operation).
         return _delegate_compare(vault, repository, query, result, policy=policy, item=item, lo_ids=lo_ids,
                                  facet_ids=facet_ids, caller=caller, deadline=deadline, embedder=embedder,
                                  rerank_client=rerank_client, compare_client=compare_client, clock=clock)
@@ -708,15 +707,15 @@ def find_sources(
     effective_roles = tuple(roles)
     if intent == "worked_example" and not effective_roles:
         effective_roles = ("worked_example",)
-    # What this caller may be given (fix round 3: the one effective
-    # eligibility): the scope, its exclusions, no exam or held-out material,
+    # What this caller may be given (the one effective eligibility): the
+    # scope, its exclusions, no exam or held-out material,
     # and under assisted practice no passage the answer-overlap filter below
     # withholds. The intent lists and the search's role filter both ask it
     # whether a stronger candidate remains, so they cannot disagree. A
     # cursor's judged passages are not excluded here: they were candidates,
     # and every page keeps the first page's role filter.
-    # With roles.positive_filter_enabled off (fix round 4) none of this
-    # applies: the intent lists and the role filter are a12ba5ba9's.
+    # With roles.positive_filter_enabled off none of this applies: the
+    # intent lists and the role filter are unfiltered.
     from learnloop.reader.source_roles import positive_filter_enabled
 
     eligibility: Eligibility | None = None
@@ -725,7 +724,7 @@ def find_sources(
             vault, repository, span_scope, excluded=excluded,
             withheld=_answer_overlap(repository, item) if policy == "assisted_practice" and item is not None
             else None)
-        # The search's own role rule (Codex re-review F5): a row it would drop
+        # The search's own role rule: a row it would drop
         # is no stronger candidate.
         role_permitted = (role_filter(vault, repository, span_scope, effective_roles, eligible=eligibility)[0]
                           if effective_roles else None)
@@ -738,7 +737,7 @@ def find_sources(
         extra.update(source_object_lists(vault, repository, intent, extraction_ids))
     query_text = verification_question(query, intent, misconceptions)
     depth = None if cursor is None else cursor.get("list_depths")
-    # Paging deepens the lists until they are exhausted (§8.3.4), so the pool
+    # Paging deepens the lists until they are exhausted, so the pool
     # is the whole fused order: a dense_plus_bm25 pool would stay cut to its
     # dense top and extras whatever the depth.
     search = search_spans(
@@ -753,8 +752,8 @@ def find_sources(
     # predicate): never judged by the verification model nor offered as a
     # passage for an intent, under every policy. A learner still reads it in
     # the Reader. Under post_attempt the item's own passages stay (the reveal
-    # this policy is for) unless they are exam material (exam protection,
-    # 2026-10-13: an exam item's solution is never reopened).
+    # this policy is for) unless they are exam material (an exam item's
+    # solution is never reopened).
     exam = exam_withheld(vault, repository, [hit.key for hit in pool])
     if exam:
         pool = [hit for hit in pool if hit.key not in exam]
@@ -811,7 +810,7 @@ def find_sources(
         if intent == "explain" and not verify:
             verification = {"status": "not_requested", "label": "unverified: retrieval rank only"}
     if result.hits:
-        # Local contextual retrieval P1 (Codex review F9): the passages this
+        # The delivery log: the passages this
         # service returns are its delivery, in their final order (nothing is
         # logged while no new embedding space is on).
         from learnloop.source_retrieval.feedback import deliver
@@ -902,7 +901,7 @@ def _record_post_attempt_reveal(repository: Repository, item: PracticeItem, hits
 def find_sources_for_caller(vault: LoadedVault, repository: Repository, query: str, *, caller: CallerContext,
                             policy: str | None = None, item: PracticeItem | None = None,
                             **kwargs: Any) -> SourceHits:
-    """``find_sources`` under the caller's derived policy; a differing ``policy`` is refused (G2)."""
+    """``find_sources`` under the caller's derived policy; a differing ``policy`` is refused."""
 
     derived, reason = derive_policy(caller)
     if policy is not None and policy != derived:

@@ -1,12 +1,12 @@
-"""Source-block vectors follow extraction (tutor delivery fixes, 2026-10-13).
+"""Source-block vectors follow extraction.
 
 Dense retrieval ranks an extraction only when every embeddable block of it has
-a ``source_block/text`` vector (``source_retrieval.dense``). Until now only the
+a ``source_block/text`` vector (``source_retrieval.dense``). If only the
 explicit ``learnloop embeddings backfill --record-kind source_block`` command
-bought them, so a new import or a re-extraction (a repair, another engine, a
-future GLM-OCR pass) quietly left its source to keyword search.
+bought them, a new import or a re-extraction (a repair, another engine, a
+GLM-OCR pass) would quietly leave its source to keyword search.
 
-Now a completed extraction queues the backfill of its source's current
+So a completed extraction queues the backfill of its source's current
 extraction (``source_embedding_backfill`` ingest job) when both embedding
 switches are on and ``embedding.backfill_sources_on_extract`` is true. The job
 runs through the existing path (``ops.embedding_backfill.backfill_embeddings``:
@@ -16,14 +16,14 @@ model-call receipts, content-addressed reuse), capped at
 nothing is queued and nothing is sent; a job queued before a switch went off
 records ``disabled`` and sends nothing.
 
-The obligation survives an interruption (Codex review F3): every path that
+The obligation survives an interruption: every path that
 establishes an extraction, a fresh one or a completed one a retry reuses,
 asks :func:`backfill_owed` and queues the job when the source's current
 extraction is not fully covered and no live job already owes it. A completed
 extraction whose worker died before queueing is therefore queued by the retry,
 and a covered one queues nothing (no second purchase).
 
-A job reports what happened (Codex review F4): ``complete`` (or nothing to
+A job reports what happened: ``complete`` (or nothing to
 do: ``disabled``, ``no_extraction``) completes it; lock contention
 (``busy``), a provider failure (``provider_failed``, ``unavailable``) or a
 cancellation do not, and neither does a run over its money cap
@@ -247,7 +247,7 @@ def source_coverage(vault: LoadedVault, repository: Repository) -> dict[str, Any
     from learnloop.source_retrieval.spaces import resolver_active
 
     if resolver_active(config):
-        # Local contextual retrieval P1: the new spaces, only while one is on.
+        # The contextual spaces, only while one is on.
         report["source_spaces"] = source_spaces_note(vault, repository)
     return report
 

@@ -14,7 +14,7 @@ extractions of the scope:
 * ``disabled`` / ``empty`` / ``unavailable``: switched off, nothing to embed,
   or mixed vector widths.
 
-Scores are the Phase 1 mean-centred cosine (``db.stores.embedding_vectors.
+Scores are the mean-centred cosine (``db.stores.embedding_vectors.
 retrieve``) over the covered blocks: the centroid is theirs, exclusions are
 applied after centring like ``candidate_ids``, ties go to the smaller record
 id. A test pins a complete scope's ranking and scores to ``retrieve()``.
@@ -74,7 +74,7 @@ class DenseIndex:
 
     @property
     def ready(self) -> bool:
-        """Every block in scope has a vector (the Phase 1 complete-index rule)."""
+        """Every block in scope has a vector (the complete-index rule)."""
 
         return self.status == "ready"
 

@@ -1,7 +1,7 @@
-"""Question-dependent tutor spans (Slice 2 T6), injected into ``tutor_qa``.
+"""Question-dependent tutor spans, injected into ``tutor_qa``.
 
-Before T6 a practice, feedback or library question got the same four
-learning-object-linked spans whatever it asked. Now:
+A practice, feedback or library question is grounded in spans chosen for what
+it asks, not in the same four learning-object-linked spans whatever it asks:
 
 0. **Check verification first.** If the verification route cannot run (no
    route, a metered route without a price, a provider that is not ready),
@@ -27,18 +27,18 @@ and the linked spans' top ``pool_keyword_extras`` that dense did not return)
 or ``hybrid_rrf`` (every list fused by rank, cut to ``tutor_candidate_pool``).
 Without a complete dense index the pool is ``hybrid_rrf``.
 
-Timing (owner, 2026-10-12): no deadline cancels the tutor's retrieval.
+Timing: no deadline cancels the tutor's retrieval.
 Every step (rewrite, query embedding, retrieval, verification, total) records
 its wall time on the question's receipt (``timings_ms``), and a step over the
 ``retrieval_timeout_seconds`` soft deadline is named in
 ``over_soft_deadline``; ``tutor_deadline_cancels = true`` restores the time
-box. When verification cannot run, the tutor keeps the LO-linked spans exactly
-as before, and the question records why (``source_context.source_retrieval``,
+box. When verification cannot run, the tutor keeps the LO-linked spans
+unchanged, and the question records why (``source_context.source_retrieval``,
 with the span keys it saw, never their text). Spans are context: nothing here
 touches evidence, the facet -> LO mapping or scheduling (cited spans are
 reveal-accounted by ``tutor_qa``).
 
-Delivery (tutor delivery fixes, 2026-10-13): a picked or pinned span reaches
+Delivery: a picked or pinned span reaches
 the tutor as its complete canonical block (``span_context``; no 600-character
 cut), and the numbered blocks it cites ("by Theorem 3.2") join it as
 ``referenced`` spans when they pass the same rules a retrieved span passes (the
@@ -100,8 +100,8 @@ def over_soft_deadline(timings: dict[str, int], seconds: float) -> list[str]:
     return [step for step in TIMED_STEPS if timings.get(step, 0) > seconds * 1000]
 
 
-#: The predecessor's cut of a retrieved or pinned span (whitespace collapsed),
-#: restored by ``tutor_qa.expanded_delivery = false`` (Codex review F5).
+#: The cut of a retrieved or pinned span (whitespace collapsed) used while
+#: ``tutor_qa.expanded_delivery`` is false.
 SPAN_TEXT_CAP = SPAN_CHARS
 
 
@@ -109,7 +109,7 @@ def span_context(hit: SpanHit, *, complete: bool = True) -> dict[str, Any]:
     """A verified span in the tutor's ``source_spans`` shape: the complete
     canonical block (``tutor_qa.context_token_budget`` is the only bound), or
     with ``complete`` false (``tutor_qa.expanded_delivery``, the kill switch)
-    the predecessor's ``SPAN_TEXT_CAP`` characters of its collapsed text."""
+    the first ``SPAN_TEXT_CAP`` characters of its collapsed text."""
 
     label = hit.source_title if not hit.section else f"{hit.source_title} · {hit.section}"
     return {
@@ -133,7 +133,7 @@ def reference_filter(vault: LoadedVault, repository: Repository, scope: Scope, *
     "Problem 3.2.", "Solution:") nor a passage that reproduces the item's
     answer. The lead guard covers what role hints miss: a transcript's
     captions are all ``ordinary_prose``, and an extraction's hints may be
-    missing or wrong (Codex re-review F7)."""
+    missing or wrong."""
 
     exam: list[Any] = []
 
@@ -168,9 +168,9 @@ def linked_reference_filter(vault: LoadedVault, repository: Repository, *, conte
     ``entity_source_links`` of any relation and its provenance refs, the same
     text in the source's other extractions, the worked example, exercise or
     solution body such a passage leads), every exercise and solution block
-    with its region's body (Codex review F1, tutor delivery fixes), and,
+    with its region's body, and,
     whatever its role hint, a block whose own lead names an exercise or a
-    solution (Codex re-review F7: a caption, or a missing or wrong hint). The
+    solution (a caption, or a missing or wrong hint). The
     scope is built on the first block asked about."""
 
     item_bound = context in ITEM_BOUND_CONTEXTS and item is not None
@@ -226,7 +226,7 @@ def tutor_scope(vault: LoadedVault, repository: Repository, *, context: str,
     """The scope the tutor's pool searches for one question: the teaching scope
     of its LOs, with the item's exclusions in a practice or feedback context.
     Its dense index, not the library's, decides whether that pool is dense
-    (the T6 report reads it per question; review F8)."""
+    (the T6 report, :mod:`evaluation`, reads it per question)."""
 
     item_bound = context in ITEM_BOUND_CONTEXTS and item is not None
     lo_ids = [lo_id for lo_id in dict.fromkeys(learning_object_ids) if lo_id in vault.learning_objects]
@@ -251,9 +251,9 @@ def tutor_pool(
     then the pool by ``pool`` (None: ``source_retrieval.pool``).
     The T6 report calls this with ``query_vectors`` (and a ``rewritten``
     query) it already paid for, and ``pool`` / ``pool_extras`` for the pool it
-    measures, so it verifies exactly what the tutor would (review F5).
-    ``extra_lists`` join the ``provenance`` list (canonical sources S3: a
-    remediate intent's correction lists), and ``scope`` reuses a scope the
+    measures, so it verifies exactly what the tutor would.
+    ``extra_lists`` join the ``provenance`` list (a remediate intent's
+    correction lists), and ``scope`` reuses a scope the
     caller already built with :func:`tutor_scope`.
     """
 
@@ -308,8 +308,8 @@ def tutor_pool(
     else:
         hits = hits[: config.tutor_candidate_pool]
     # The verifier reads the question as the learner is shown it (the
-    # required method's instruction rendered after the statement, whole:
-    # method-explicit-3 review F4/F5), never the stored statement alone.
+    # required method's instruction rendered after the statement, whole),
+    # never the stored statement alone.
     return TutorPool(hits, search, scope, withheld,
                      practice_question(item, ellipsis=True) if item_bound and item is not None else None)
 
@@ -326,9 +326,9 @@ class TutorSpanProvider:
         self.rewrite_client = rewrite_client
         self.rerank_client = rerank_client
         self.clock = clock
-        # Canonical sources S3 (§9.5): ``intent_for(vault, repository, context=,
-        # item=)`` -> ``{"intent": "remediate", "misconceptions": [...]}`` or
-        # None (explain). Injected by the adapter; None keeps T6's behaviour.
+        # ``intent_for(vault, repository, context=, item=)`` ->
+        # ``{"intent": "remediate", "misconceptions": [...]}`` or None
+        # (explain). Injected by the adapter; None always explains.
         self.intent_for = intent_for
 
     def __call__(self, vault: LoadedVault, repository: Repository, *, context: str,
@@ -341,7 +341,7 @@ class TutorSpanProvider:
             return None, {"basis": "lo_provenance",
                           "reason": "source_retrieval.tutor_rerank is false"}
         started = time.monotonic()
-        # A soft deadline unless the owner restores the time box.
+        # A soft deadline unless ``tutor_deadline_cancels`` restores the time box.
         deadline = started + config.retrieval_timeout_seconds if config.tutor_deadline_cancels else None
         ready = verification_route(vault, self.rerank_client)
         if not ready.ready:
@@ -428,7 +428,7 @@ class TutorSpanProvider:
             {"statement": getattr(m, "statement", ""), "correction": getattr(m, "correction_statement", "")}
             for m in misconceptions]}
         if item is not None:
-            # Method-explicit-3 review F5: the statement is shortened, never
+            # The statement is shortened, never
             # the required method's instruction.
             context["practice_question"] = practice_question(item)
         verify_started = time.monotonic()
@@ -465,8 +465,8 @@ class TutorSpanProvider:
 
 def _delivered(vault: LoadedVault, repository: Repository, search: SpanSearch, picks: list[SpanHit]) -> list[SpanHit]:
     """The verified spans the tutor is given, recorded as this consumer's
-    delivery in their final order (local contextual retrieval P1, Codex
-    review F9; nothing is logged while no new embedding space is on)."""
+    delivery in their final order (the delivery log; nothing is logged while
+    no new embedding space is on)."""
 
     from learnloop.source_retrieval.feedback import deliver
 
@@ -474,7 +474,7 @@ def _delivered(vault: LoadedVault, repository: Repository, search: SpanSearch, p
 
 
 class PinnedSpanProvider:
-    """"Explain this with my work" (canonical sources S4, §10.3): the tutor is
+    """"Explain this with my work": the tutor is
     grounded in the passages the learner chose, through the same filters any
     retrieved span passes (an item-bound question never receives an exercise,
     a solution, a span linked to its item or one that reproduces its answer).

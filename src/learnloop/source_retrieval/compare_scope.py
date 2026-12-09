@@ -1,4 +1,4 @@
-"""Reader CA3: reading the learner's words for a comparison (ux_reader_compare_ask_v1 §4.3, §4.4, §12.2).
+"""Reading the learner's words for a comparison.
 
 The ask box (``Ctrl+Shift+F`` in the Reader, *Ask* on the library page) and a
 comparison's refine box (``/``) take the learner's own words: *how do Axler
@@ -28,7 +28,7 @@ by the decision API's own limits (128 questions, 255 options), which bound how
 many books can be named in one request and how many words a topic is read
 from; they are structural bounds of the request, not tuned values.
 
-**Pressed only.** A reading is made on Enter, never while typing (T1: a
+**Pressed only.** A reading is made on Enter, never while typing (a
 pressed action; nothing speculative), and only for the ask box and the refine
 box: the other doors (a selection, the tutor's offer, a library answer) know
 their scope already. An empty text makes no call. An unavailable, timed-out
@@ -310,7 +310,7 @@ def calls_today(repository: Any, *, clock: Clock | None = None) -> int:
 def _reserve(repository: Any, *, reading_id: str, limit: int, clock: Clock | None = None) -> str | None:
     """Claim one request of the day's allowance, or None at ``limit``: the
     count and the claim are one write transaction, so two readings can never
-    both take the last one (the intent box's rule, Codex review of RW1b F2)."""
+    both take the last one (the intent box's rule)."""
 
     if limit <= 0:
         return None
@@ -385,7 +385,7 @@ def read(
     clock: Clock | None = None,
     reading_id: str | None = None,
 ) -> Reading:
-    """Read one pressed text of the ask box or the refine box (§4.3, §4.4)."""
+    """Read one pressed text of the ask box or the refine box."""
 
     if mode not in MODES:
         raise ValueError(f"unknown mode {mode!r}")

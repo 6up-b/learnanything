@@ -11,11 +11,10 @@ Lists, each restricted to the scope before fusion:
   query, when a conceptual question was rewritten;
 * caller lists (the tutor adds its learning objects' linked spans).
 
-Two ways to turn the lists into one candidate pool (``source_retrieval.pool``,
-owner 2026-10-12):
+Two ways to turn the lists into one candidate pool (``source_retrieval.pool``):
 
-* ``hybrid_rrf``: Phase 5b's ``reciprocal_rank_fusion`` of every list: ranks
-  only, so no BM25 or cosine cutoff is ever hand-set (R4).
+* ``hybrid_rrf``: ``reciprocal_rank_fusion`` of every list: ranks
+  only, so no BM25 or cosine cutoff is ever hand-set.
 * ``dense_plus_bm25``: the dense top ``k`` (``meaning``, fused with
   ``rewrite_meaning`` when the question was rewritten), then the BM25 top ``m``
   that dense did not already return, then the same for each caller list (the
@@ -128,7 +127,7 @@ class SpanSearch:
     #: Wall time of each step in milliseconds (rewrite, query_embedding, total).
     timings_ms: dict[str, int] = field(default_factory=dict)
     #: Per list, whether it reached its source's end at the depth asked
-    #: (canonical sources §8.3.4: paging ends only on exhaustion).
+    #: (paging ends only on exhaustion).
     list_ends: dict[str, bool] = field(default_factory=dict)
     #: The whole pool's order: in a hybrid_rrf pool every key any list ranked
     #: (the fused order), in a dense_plus_bm25 pool the pool itself; not just
@@ -138,17 +137,17 @@ class SpanSearch:
     list_depths: dict[str, int] = field(default_factory=dict)
     roles: list[str] = field(default_factory=list)
     #: With ``roles``: how many spans each kind of role evidence admitted
-    #: (ingest hints, RW4e proposals, low-confidence proposals).
+    #: (ingest hints, role proposals, low-confidence proposals).
     role_basis: dict[str, int] = field(default_factory=dict)
-    #: Local contextual retrieval P1 (spec_local_contextual_retrieval_v1 §5):
-    #: which embedding spaces contributed the meaning ranking and why, the
+    #: Which embedding spaces contributed the meaning ranking and why, the
     #: served and would-be learned weights, the exploration draw and the
     #: feedback receipt. Empty (and absent from ``describe``) while no new
-    #: space is switched on: today's result, byte for byte.
+    #: space is switched on, so the result is then byte for byte the one
+    #: without contextual spaces.
     space_selection: dict[str, Any] = field(default_factory=dict)
     #: The in-memory resolution behind ``space_selection`` (never serialized):
     #: the consumer's delivery boundary records its final order against it
-    #: (``source_retrieval.feedback.deliver``; Codex review F9).
+    #: (``source_retrieval.feedback.deliver``).
     resolution: Any = field(default=None, repr=False, compare=False)
 
     @property
@@ -234,21 +233,21 @@ def role_filter(vault: LoadedVault, repository: Repository, scope: Scope,
                 ) -> tuple[set[SpanKey], dict[str, int]]:
     """The spans the ``roles`` positive filter permits in ``scope``, and its basis.
 
-    Ingest's effective hints and the Reader's RW4e role proposals; a
-    low-confidence proposal only when nothing better exists (§9.1), "better"
+    Ingest's effective hints and the Reader's role proposals; a
+    low-confidence proposal only when nothing better exists, "better"
     being a confident passage the caller could be given: ``eligible``, the
     caller's one effective eligibility (the scope, its exclusions, exam and
-    held-out material; fix round 3), else the scope's with exam material
+    held-out material), else the scope's with exam material
     withheld. The one rule: :func:`search_spans` filters by it, and
     ``find_sources`` applies it to an intent list's eligibility before
-    choosing strong over weak rows (Codex re-review F5), so a strong row the
+    choosing strong over weak rows, so a strong row the
     filter drops never suppresses a weak one it keeps. Eligibility only
     decides the fallback: the permitted set is the hints and confident
-    proposals as before, or the low ones alone.
+    proposals, or the low ones alone.
 
-    With ``roles.positive_filter_enabled`` off (fix round 4) the rule is
-    a12ba5ba9's exactly: the low ones only when no hint or confident row
-    exists at all, and ``eligible`` is not read.
+    With ``roles.positive_filter_enabled`` off the rule is simpler: the low
+    ones only when no hint or confident row exists at all, and ``eligible``
+    is not read.
     """
 
     from learnloop.reader.source_roles import positive_filter_enabled
@@ -316,7 +315,7 @@ def search_spans(
     needs a deep search over a complete dense index, else it falls back to
     ``hybrid_rrf`` (``result.pool["fallback"]`` says why).
 
-    Canonical sources S1: ``roles`` is a positive filter (every list keeps only
+    ``roles`` is a positive filter (every list keeps only
     blocks whose effective role hint is one of them); ``list_depth`` (one depth,
     or one per list name) deepens recall, which ``limit`` never does, and the
     result says per list whether it reached its source's end (``list_ends``)
@@ -326,11 +325,11 @@ def search_spans(
     ``dense_plus_bm25`` pool is cut to its dense top and extras whatever the
     depth asked.
 
-    ``eligible`` (fix round 3): the caller's effective eligibility, which
+    ``eligible``: the caller's effective eligibility, which
     the ``roles`` filter asks whether a confident passage remains (None: the
     scope's, exam material withheld). It decides only that fallback.
 
-    ``consumer`` (local contextual retrieval P1) names the caller for the
+    ``consumer`` names the caller for the
     space resolver's per-consumer weights and its feedback receipts. The
     resolver runs only while ``embedding.local.enabled`` or
     ``embedding.fallback.enabled`` is on; otherwise nothing here changes.
@@ -520,7 +519,7 @@ def _resolved_meaning(vault: LoadedVault, repository: Repository, scope: Scope, 
                       rewrite_result: Rewrite | None, keep: Any, depth: Any, embedder: Any, owner_id: str,
                       budget: SpendBudget | None, deadline: float | None,
                       query_vectors: Mapping[str, np.ndarray] | None, consumer: str, kind: str) -> Any:
-    """The meaning lists through the space resolver (spec §5): each contributing
+    """The meaning lists through the space resolver: each contributing
     space ranks its own extractions, the rankings fuse by rank. With Qwen the
     only contributor the lists are exactly today's."""
 
@@ -578,7 +577,7 @@ def _log_delivery(vault: LoadedVault, repository: Repository, result: SpanSearch
                   owner_id: str) -> None:
     """The query receipt of one resolved search, with its candidates' ranks
     (never fails the search). The DELIVERED rows are written at each
-    consumer's delivery boundary (``feedback.deliver``; Codex review F9)."""
+    consumer's delivery boundary (``feedback.deliver``)."""
 
     from learnloop.source_retrieval import feedback
 
