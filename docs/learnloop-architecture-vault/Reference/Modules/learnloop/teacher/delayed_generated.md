@@ -191,6 +191,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_retry_that_read_the_check_before_the_close_never_screens_it_again`
 - [tests/test_teacher_te8a_serve_screen.py](../../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
   - `test_a_served_probe_whose_item_cannot_be_read_back_fails_the_screen_closed`
+  - `test_a_served_probes_recorded_question_never_stands_in_for_its_solution_and_lineage`
   - `test_below_the_tag_a_written_question_whose_job_runs_after_its_date_is_missing`
 
 ## Modification guidance

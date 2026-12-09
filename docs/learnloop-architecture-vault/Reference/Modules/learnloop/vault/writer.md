@@ -329,6 +329,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls5_2_a_host_map_holding_another_revision_than_the_file_does_not_leak_into_the_step`
   - `test_ls5_3_an_edited_items_old_key_stays_guarded_only_through_a_recorded_snapshot`
   - `test_ls5_5_an_item_write_does_not_depend_on_the_lesson_lock`
+  - `test_ls5_7_an_answer_is_graded_and_applied_against_the_item_as_it_was_when_grading_began`
+  - `test_ls5_7_an_item_written_whole_keeps_its_files_mode`
   - `test_ls5_7_learnloops_item_writes_replace_the_file_whole`
   - `test_ls5_8_a_refresh_changes_neither_the_hosts_map_nor_item_state`
 - [tests/test_lesson_weight_facts_integration.py](../../../../../../tests/test_lesson_weight_facts_integration.py) — direct import

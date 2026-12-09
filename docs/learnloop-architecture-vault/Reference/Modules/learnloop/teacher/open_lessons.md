@@ -124,6 +124,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/teacher_te8a_helpers.py](../../../../../../tests/teacher_te8a_helpers.py) — direct import
+- [tests/test_lesson_steps_ls5.py](../../../../../../tests/test_lesson_steps_ls5.py) — direct import
+  - `test_ls5_6_every_boundary_reads_a_view_refreshed_on_its_own_path_after_the_last_answer`
+  - `test_ls5_8_a_candidate_deleted_before_a_desktop_partial_receipt_is_not_committed`
 - [tests/test_teacher_te8a_boundaries.py](../../../../../../tests/test_teacher_te8a_boundaries.py) — direct import
   - `test_a_receipt_while_the_learner_is_still_in_the_lesson_is_harmless`
   - `test_only_the_desktop_writes_a_partial_receipt`

@@ -183,6 +183,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_steps_ls5.py](../../../../../../tests/test_lesson_steps_ls5.py) — direct import
   - `test_ls5_5_an_item_write_does_not_depend_on_the_lesson_lock`
   - `test_ls5_7_an_item_file_that_keeps_changing_refuses_the_admission_with_nothing_written`
+  - `test_ls5_8_a_pending_inputs_retry_refused_unsettled_stays_pending_and_its_discard_releases_it`
 
 ## Modification guidance
 

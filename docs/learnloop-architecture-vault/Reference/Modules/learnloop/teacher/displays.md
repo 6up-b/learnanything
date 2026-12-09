@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/displays.py](../../../../../../src/learnloop/teacher/displays.py) |
-| Source lines | 189 |
+| Source lines | 187 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -60,9 +60,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `taught(shown: Sequence[str], passages: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 91) — What the lesson showed, its words and the passages they cited (a later question's answer is measured against them).
 - `served_probe_items(turns: Sequence[Mapping[str, Any]]) -> list[str]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 101) — Every probe item the lesson ever put in front of the learner (served, whatever became of it after: answered, or retired unanswered), in id order.
 - `screen_inputs(vault: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], passages: Mapping[str, Any], minted: Sequence[str], recap: str | None, shown_items: Sequence[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 109) — TE6: what a generated delayed check is screened against: everything the lesson displayed with its cited passages and recap, its own check items and the vault items it showed.
-- `book(turns: Sequence[Mapping[str, Any]]) -> SourceBook` ([source](../../../../../../src/learnloop/teacher/displays.py), line 147) — The lesson's source book: the passages its opening delivered and those its reads added since.
-- `minted(turns: Sequence[Mapping[str, Any]]) -> dict[str, str]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 158) — The lesson's own check items, by check.
-- `screen_exposure(vault: Any, repository: Any, lesson_id: str) -> tuple[Any, int]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 165) — TE8a: everything the lesson has displayed by now as TE6's screen reads it (``delayed_generated.Exposure``), and the lesson's latest turn: what a check committed by a partial receipt is screened against when it is served (in the caller's write transaction, so no turn is appended…
+- `book(turns: Sequence[Mapping[str, Any]]) -> SourceBook` ([source](../../../../../../src/learnloop/teacher/displays.py), line 144) — The lesson's source book: the passages its opening delivered and those its reads added since.
+- `minted(turns: Sequence[Mapping[str, Any]]) -> dict[str, str]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 155) — The lesson's own check items, by check.
+- `screen_exposure(vault: Any, repository: Any, lesson_id: str) -> tuple[Any, int]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 162) — TE8a: everything the lesson has displayed by now as TE6's screen reads it (``delayed_generated.Exposure``), and the lesson's latest turn: what a check committed by a partial receipt is screened against when it is served (in the caller's write transaction, so no turn is appended…
 
 ### Explicit exports
 
@@ -101,7 +101,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]] — imports `module`; calls `shown_vault_items`
 - [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `module`; calls `exposure_of`
 - [[Reference/Modules/learnloop/teacher/guards|learnloop.teacher.guards]] — imports `module`; calls `cited_aliases`
-- [[Reference/Modules/learnloop/teacher/inventory|learnloop.teacher.inventory]] — imports `module`; calls `covering`
+- [[Reference/Modules/learnloop/teacher/inventory|learnloop.teacher.inventory]] — imports `module`; calls `at_boundary`
 - [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `module`; calls `probes`
 - [[Reference/Modules/learnloop/teacher/topics|learnloop.teacher.topics]] — imports `module`; calls `proposal_text`
 - [[Reference/Modules/learnloop/teacher/visuals|learnloop.teacher.visuals]] — imports `module`; calls `displayed`
@@ -124,20 +124,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
-No test imports this module directly. These tests exercise a direct production consumer:
-
-- [tests/test_teacher_te6_content_access.py](../../../../../../tests/test_teacher_te6_content_access.py) — imports consumer [[Reference/Modules/learnloop/followup_run/lesson_delayed|learnloop.followup_run.lesson_delayed]]
-- [tests/display_accounting_helpers.py](../../../../../../tests/display_accounting_helpers.py) — imports consumer [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]]
-- [tests/figures_prefetch_review_fixes_helpers.py](../../../../../../tests/figures_prefetch_review_fixes_helpers.py) — imports consumer [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]]
-- [tests/identity_pins_helpers.py](../../../../../../tests/identity_pins_helpers.py) — imports consumer [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]]
-- [tests/lesson_steps_ls3_helpers.py](../../../../../../tests/lesson_steps_ls3_helpers.py) — imports consumer [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]]
-- [tests/lesson_steps_ls4_helpers.py](../../../../../../tests/lesson_steps_ls4_helpers.py) — imports consumer [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]]
-- [tests/live_dialogue_contract_helpers.py](../../../../../../tests/live_dialogue_contract_helpers.py) — imports consumer [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]]
-- [tests/reader_rw5d_p4b_teacher_visuals_helpers.py](../../../../../../tests/reader_rw5d_p4b_teacher_visuals_helpers.py) — imports consumer [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]]
-- [tests/teacher_fakes.py](../../../../../../tests/teacher_fakes.py) — imports consumer [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]]
-- [tests/teacher_te1_lesson_helpers.py](../../../../../../tests/teacher_te1_lesson_helpers.py) — imports consumer [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]]
-- [tests/teacher_te1_review_fixes_helpers.py](../../../../../../tests/teacher_te1_review_fixes_helpers.py) — imports consumer [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]]
-- [tests/teacher_te2_probes_helpers.py](../../../../../../tests/teacher_te2_probes_helpers.py) — imports consumer [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]]
+- [tests/test_teacher_te8a_serve_screen.py](../../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
+  - `test_a_served_probes_recorded_question_never_stands_in_for_its_solution_and_lineage`
 
 ## Modification guidance
 
