@@ -735,7 +735,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_placement_fixture_copies.py](../../../../../tests/test_placement_fixture_copies.py) — direct import
   - `test_no_lo_answered_without_a_due_time_leaves_the_queue_at_the_latest_tag`
   - `test_the_hole_stays_at_the_old_tag_and_with_the_switch_off`
+- [tests/test_placement_report.py](../../../../../tests/test_placement_report.py) — direct import
 - [tests/test_placement_sidecar.py](../../../../../tests/test_placement_sidecar.py) — direct import
+- [tests/test_placement_signals.py](../../../../../tests/test_placement_signals.py) — direct import
+  - `test_asking_never_changes_the_record_only_routing`
+  - `test_curiosity_carries_no_negative_signal`
 - [tests/test_placement_split_grades.py](../../../../../tests/test_placement_split_grades.py) — direct import
 - [tests/test_placement_unevidenced_return.py](../../../../../tests/test_placement_unevidenced_return.py) — direct import
   - `test_the_successor_is_one_constant_after_its_predecessor_and_the_latest`
@@ -788,6 +792,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_projection_evidence_polarity.py](../../../../../tests/test_projection_evidence_polarity.py) — direct import
 - [tests/test_projection_timeline_agreement.py](../../../../../tests/test_projection_timeline_agreement.py) — direct import
   - `test_a_regrade_under_a_retargeted_item_takes_the_old_facets_credit_off_the_curve`
+- [tests/test_quick_check.py](../../../../../tests/test_quick_check.py) — direct import
+  - `test_an_abandoned_quick_check_still_feeds_the_split_after_its_budget`
+  - `test_results_are_withheld_until_the_end_then_feed_the_split`
 - [tests/test_reader_ca2_one_ask.py](../../../../../tests/test_reader_ca2_one_ask.py) — direct import
   - `test_the_successor_is_one_constant_after_rebuild_equivalence`
 - [tests/test_reader_cues.py](../../../../../tests/test_reader_cues.py) — direct import
