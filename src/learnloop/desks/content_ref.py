@@ -1,4 +1,4 @@
-"""One model for "something to show" (spec §3.4): a window's content, an open spec, a
+"""One model for "something to show": a window's content, an open spec, a
 claim's target, a search result, a promoted row and a path row all carry a :data:`ContentRef`.
 
 The models accept the desktop's camelCase as well as snake_case and refuse unknown fields, like every
@@ -98,7 +98,7 @@ ContentRef = Annotated[
     Field(discriminator="kind"),
 ]
 
-#: What a pad stack may hold (spec §5.2: pads, and Teacher lessons as tabs).
+#: What a pad stack may hold (pads, and Teacher lessons as tabs).
 StackEntry = Annotated[Union[PadRef, LessonRef], Field(discriminator="kind")]
 
 
