@@ -344,26 +344,47 @@ def test_the_report_counts_a_failed_submit_in_the_share_of_202(world):
     assert report["submit_responses"] == {"total": 11, "returned_200": 1, "returned_202": 1, "failed": 9}
 
 
-def test_a_phone_finish_counts_its_own_answers_apart_from_those_before_it_took_the_session(world):
-    """UX audit part 4, the phone re-walk (phone-r4b #96): a session continued from the desktop carried the desktop's
-    answer, and the phone's finish said "1 answer" when none of its own had been accepted."""
+def test_a_phone_finish_counts_the_answers_since_it_continued_the_session(world, monkeypatch):
+    """UX audit part 4, the phone re-walk (phone-r4b #96): a session continued from the desktop carried an earlier
+    answer, and the phone's finish read "1 answer" as its own. The count is the latest stretch this phone has held the
+    session, not a claim about which device gave an answer: phone, then desktop, then the same phone again, with no
+    answer since, is "none since you continued here", whoever gave the earlier one."""
 
     phone, desktop, *_ = world
     session = phone.start()
     sid = session["sessionId"]
     assert phone.submit(sid, "sub1").status_code == 200
-    # The desktop takes it, then the phone takes it back: the answer is from before the phone last took it.
-    _desktop(desktop, "adopt_session", {"sessionId": sid, "expectedGeneration": session["ownerGeneration"]})
-    phone.rpc("adopt_session", {"sessionId": sid, "expectedGeneration": session["ownerGeneration"] + 1})
+    # The takeovers come a while after the answer (whole-second times would otherwise tie them).
+    from learnloop.db.stores import session_ownership
+
+    with monkeypatch.context() as later:
+        later.setattr(session_ownership, "utc_now_iso", lambda clock=None: "2099-01-01T00:00:00Z")
+        _desktop(desktop, "adopt_session", {"sessionId": sid, "expectedGeneration": session["ownerGeneration"]})
+        phone.rpc("adopt_session", {"sessionId": sid, "expectedGeneration": session["ownerGeneration"] + 1})
     ended = phone.rpc("end_session", {"sessionId": sid})
-    assert (ended["attemptsRecorded"], ended["attemptsOnThisDevice"]) == (1, 0)
+    assert (ended["attemptsRecorded"], ended["attemptsSinceContinued"]) == (1, 0)
 
 
-def test_a_phone_finish_of_a_session_it_started_counts_every_answer_as_its_own_and_the_desktop_is_unchanged(world):
+def test_an_answer_in_the_takeovers_own_second_counts_as_since_continuing(world):
+    """Timestamps are whole seconds: an answer recorded in the second the phone took the session over is counted
+    with what came after (the boundary is inclusive), never dropped. Handoffs are append-only, so the boundary is
+    put at the answer's own second directly."""
+
+    phone, desktop, repository, *_ = world
+    session = _desktop(desktop, "start_session", {"availableMinutes": 25})
+    sid = session["sessionId"]
+    phone.rpc("adopt_session", {"sessionId": sid, "expectedGeneration": 0})
+    assert phone.submit(sid, "sub1").status_code == 200
+    created = rows(repository, "SELECT created_at FROM practice_attempts WHERE submission_id='sub1'")[0]["created_at"]
+    assert repository.session_attempt_counts(sid, since=created)["attempts_recorded"] == 1
+    assert phone.rpc("end_session", {"sessionId": sid})["attemptsSinceContinued"] == 1
+
+
+def test_a_session_the_phone_started_and_the_desktops_finish_carry_no_split(world):
     phone, desktop, *_ = world
     session = phone.start()
     assert phone.submit(session["sessionId"], "sub1").status_code == 200
     ended = phone.rpc("end_session", {"sessionId": session["sessionId"]})
-    assert (ended["attemptsRecorded"], ended["attemptsOnThisDevice"]) == (1, 1)
+    assert ended["attemptsRecorded"] == 1 and "attemptsSinceContinued" not in ended
     own = _desktop(desktop, "start_session", {"availableMinutes": 25})
-    assert "attempts_on_this_device" not in _desktop(desktop, "end_session", {"sessionId": own["sessionId"]})
+    assert "attempts_since_continued" not in _desktop(desktop, "end_session", {"sessionId": own["sessionId"]})

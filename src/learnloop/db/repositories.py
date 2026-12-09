@@ -1730,15 +1730,15 @@ class Repository(
             connection.commit()
             return cursor.rowcount
 
-    def session_attempt_counts(self, session_id: str, *, after: str | None = None) -> dict[str, int] | None:
-        # ``after``: only attempts created strictly later (a handoff's time; timestamps are whole seconds, so an answer
-        # in the handoff's own second stays with the device that gave the session up, not the one that took it).
+    def session_attempt_counts(self, session_id: str, *, since: str | None = None) -> dict[str, int] | None:
+        # ``since``: only attempts created at or after it (a takeover's time; timestamps are whole seconds, so an answer
+        # in the takeover's own second is counted with what followed rather than lost from both sides).
         session = self.fetch_session(session_id)
         if session is None:
             return None
         started_at = session["started_at"]
         ended_at = session["ended_at"] or utc_now_iso()
-        later = "" if after is None else "AND created_at > ?"
+        later = "" if since is None else "AND created_at >= ?"
         with self.connection() as connection:
             row = connection.execute(
                 f"""
@@ -1751,7 +1751,7 @@ class Repository(
                      AND created_at >= ? AND created_at <= ?
                    )) {later}
                 """,
-                (session_id, started_at, ended_at, *(() if after is None else (after,))),
+                (session_id, started_at, ended_at, *(() if since is None else (since,))),
             ).fetchone()
         return {
             "attempts_recorded": int(row["attempts_recorded"] if row is not None else 0),

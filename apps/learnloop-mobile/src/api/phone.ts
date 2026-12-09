@@ -388,10 +388,11 @@ export interface SpokenTranscribeResultDto {
   readonly payload: Record<string, unknown>;
 }
 
-/** The session's finish as the phone gets it: the host adds how many of the session's answers this phone gave (a
- *  session continued from the desktop carries the desktop's answers too). Absent from an older host. */
+/** The session's finish as the phone gets it: for a session this phone continued from another device, the host adds
+ *  how many answers were recorded since it took the session over (the rest came before). Absent for a session the
+ *  phone started, and from an older host. */
 export interface PhoneSessionEndDto extends SessionEndSummary {
-  readonly attemptsOnThisDevice?: number;
+  readonly attemptsSinceContinued?: number;
 }
 
 export const phone = {

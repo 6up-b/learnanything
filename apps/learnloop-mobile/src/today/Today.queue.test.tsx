@@ -72,27 +72,33 @@ describe("the first evening, step 7: the finish says what comes next, dated, wit
   });
 });
 
-// UX audit part 4, the phone re-walk (phone-r4b #96): the session the phone continued from the desktop carried the
-// desktop's answer, and "Session finished: 1 answer." read as the phone's when none of its own had been accepted.
-describe("the finish counts this phone's own answers apart", () => {
-  it("names the answers from before the session moved here apart from this phone's", async () => {
-    answers.end_session = { attemptsRecorded: 1, attemptsOnThisDevice: 0 };
+// UX audit part 4, the phone re-walk (phone-r4b #96): the session the phone continued from the desktop carried an
+// earlier answer, and "Session finished: 1 answer." read as the phone's when none of its own had been accepted. The
+// host says how many came since the phone continued the session (never which device gave them).
+describe("the finish of a session continued here", () => {
+  async function finishWith(summary: Record<string, unknown>) {
+    answers.end_session = summary;
     await beginSession();
     fireEvent.click(screen.getByRole("button", { name: "End session" }));
-    expect(await screen.findByText("Session finished: no answers on this phone, 1 from before it moved here.")).toBeTruthy();
+  }
+
+  it("says none came since continuing here, and how many before", async () => {
+    await finishWith({ attemptsRecorded: 1, attemptsSinceContinued: 0 });
+    expect(await screen.findByText("Session finished: none since you continued here, 1 before.")).toBeTruthy();
   });
 
-  it("says it as before when every answer was this phone's, or the host does not say", async () => {
-    answers.end_session = { attemptsRecorded: 2, attemptsOnThisDevice: 2 };
-    await beginSession();
-    fireEvent.click(screen.getByRole("button", { name: "End session" }));
+  it("counts both sides in words", async () => {
+    await finishWith({ attemptsRecorded: 3, attemptsSinceContinued: 1 });
+    expect(await screen.findByText("Session finished: 1 answer since you continued here, 2 before.")).toBeTruthy();
+  });
+
+  it("says it as before when every answer came since", async () => {
+    await finishWith({ attemptsRecorded: 2, attemptsSinceContinued: 2 });
     expect(await screen.findByText("Session finished: 2 answers.")).toBeTruthy();
   });
 
-  it("counts several of each in words", async () => {
-    answers.end_session = { attemptsRecorded: 3, attemptsOnThisDevice: 1 };
-    await beginSession();
-    fireEvent.click(screen.getByRole("button", { name: "End session" }));
-    expect(await screen.findByText("Session finished: 1 answer on this phone, 2 from before it moved here.")).toBeTruthy();
+  it("says it as before when the host does not say (a session started here, or an older host)", async () => {
+    await finishWith({ attemptsRecorded: 2 });
+    expect(await screen.findByText("Session finished: 2 answers.")).toBeTruthy();
   });
 });

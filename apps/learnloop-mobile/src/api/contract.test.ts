@@ -151,7 +151,7 @@ const READS: Record<string, readonly string[]> = {
   start_session: SESSION_READS,
   get_session: SESSION_READS,
   adopt_session: [],
-  end_session: ["attemptsRecorded", "attemptsOnThisDevice"],
+  end_session: ["attemptsRecorded"],
   get_today_queue: [
     "sections[].items[].practiceItemId", "sections[].items[].schedulerCandidateId", "sections[].items[].learningObjectTitle", "deviceDeferredCount"
   ],
