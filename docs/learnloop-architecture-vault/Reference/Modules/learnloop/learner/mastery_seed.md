@@ -47,22 +47,16 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/learner/mastery_seed.py](../../../../../../src/learnloop/learner/mastery_seed.py) |
-| Source lines | 120 |
+| Source lines | 80 |
 | Owning package | [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `reconstructing_legacy_mastery_seeds() -> Iterator[dict[str, MasterySeedInputs]]` ([source](../../../../../../src/learnloop/learner/mastery_seed.py), line 44) — Collect, while the block runs, the seed the rebuild gives every learning object without a record (the first seed of each).
-- `note_rebuilt_seed(learning_object_id: str, seed: MasterySeed) -> bool` ([source](../../../../../../src/learnloop/learner/mastery_seed.py), line 56) — Hand a rebuild's seed of an unrecorded learning object to the observation pass; whether one is running.
-- `recorded_seed_for_replay(vault: LoadedVault, repository: Repository, learning_object_id: str) -> MasterySeedInputs | None` ([source](../../../../../../src/learnloop/learner/mastery_seed.py), line 69) — The seed recorded for a replayed learning object (None below the tag, or where none was recorded).
-- `materialize_mastery(vault: LoadedVault, repository: Repository, learning_object_id: str, now_iso: str) -> bool` ([source](../../../../../../src/learnloop/learner/mastery_seed.py), line 77) — Vault sync's first persistence of a learning object's mastery at the tag; whether it wrote a row.
-- `attempt_seed_capture(vault: LoadedVault, learning_object_id: str, seed: MasterySeed | None, *, replay: bool, now_iso: str) -> MasterySeedInputs | None` ([source](../../../../../../src/learnloop/learner/mastery_seed.py), line 99) — The seed record an attempt's own write carries: the seed its prior was built from when its learning object had no row (a live application at the tag); None otherwise.
-
-### Module constants
-
-- `_RECONSTRUCTING` ([src/learnloop/learner/mastery_seed.py](../../../../../../src/learnloop/learner/mastery_seed.py), line 40)
+- `recorded_seed_for_replay(vault: LoadedVault, repository: Repository, learning_object_id: str) -> MasterySeedInputs | None` ([source](../../../../../../src/learnloop/learner/mastery_seed.py), line 35) — The seed recorded for a replayed learning object (None below the tag, or where none was recorded).
+- `materialize_mastery(vault: LoadedVault, repository: Repository, learning_object_id: str, now_iso: str) -> bool` ([source](../../../../../../src/learnloop/learner/mastery_seed.py), line 43) — Vault sync's first persistence of a learning object's mastery at the tag; whether it wrote a row.
+- `attempt_seed_capture(vault: LoadedVault, learning_object_id: str, seed: MasterySeed | None, *, replay: bool, now_iso: str) -> MasterySeedInputs | None` ([source](../../../../../../src/learnloop/learner/mastery_seed.py), line 65) — The seed record an attempt's own write carries: the seed its prior was built from when its learning object had no row (a live application at the tag); None otherwise.
 
 ### Explicit exports
 
@@ -70,8 +64,6 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - `attempt_seed_capture`
 - `materialize_mastery`
-- `note_rebuilt_seed`
-- `reconstructing_legacy_mastery_seeds`
 - `recorded_seed_for_replay`
 
 ## Internal implementation anchors
@@ -84,9 +76,8 @@ No private top-level function or class definition is declared in this file.
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `attempt_seed_capture`; statically calls `attempt_seed_capture`
-- [[Reference/Modules/learnloop/ops/upgrades|learnloop.ops.upgrades]] — imports `reconstructing_legacy_mastery_seeds`; statically calls `reconstructing_legacy_mastery_seeds`
-- [[Reference/Modules/learnloop/substrate/rebuild_orchestrator|learnloop.substrate.rebuild_orchestrator]] — imports `note_rebuilt_seed`, `recorded_seed_for_replay`; statically calls `note_rebuilt_seed`, `recorded_seed_for_replay`
-- [[Reference/Modules/learnloop/substrate/replay|learnloop.substrate.replay]] — imports `note_rebuilt_seed`, `recorded_seed_for_replay`; statically calls `note_rebuilt_seed`, `recorded_seed_for_replay`
+- [[Reference/Modules/learnloop/substrate/rebuild_orchestrator|learnloop.substrate.rebuild_orchestrator]] — imports `recorded_seed_for_replay`; statically calls `recorded_seed_for_replay`
+- [[Reference/Modules/learnloop/substrate/replay|learnloop.substrate.replay]] — imports `recorded_seed_for_replay`; statically calls `recorded_seed_for_replay`
 - [[Reference/Modules/learnloop/substrate/state_sync|learnloop.substrate.state_sync]] — imports `materialize_mastery`; statically calls `materialize_mastery`
 
 ## Dependencies
@@ -94,14 +85,14 @@ No private top-level function or class definition is declared in this file.
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `mastery_seed_on`; calls `mastery_seed_on`
-- [[Reference/Modules/learnloop/db/mastery_seed_inputs|learnloop.db.mastery_seed_inputs]] — imports `BASIS_LEGACY_RECONSTRUCTED`, `MasterySeedInputs`
+- [[Reference/Modules/learnloop/db/mastery_seed_inputs|learnloop.db.mastery_seed_inputs]] — imports `MasterySeedInputs`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/learner/mastery|learnloop.learner.mastery]] — imports `MasterySeed`, `live_seed_inputs`, `recorded_seed_state`, `seed_for_learning_object`; calls `live_seed_inputs`, `recorded_seed_state`, `seed_for_learning_object`
 - [[Reference/Modules/learnloop/vault/models|learnloop.vault.models]] — imports `LoadedVault`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `contextlib`, `contextvars`
+- Standard library: `__future__`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -111,7 +102,7 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/ops/upgrades|learnloop.ops.upgrades]], [[Reference/Modules/learnloop/substrate/rebuild_orchestrator|learnloop.substrate.rebuild_orchestrator]], [[Reference/Modules/learnloop/substrate/replay|learnloop.substrate.replay]], [[Reference/Modules/learnloop/substrate/state_sync|learnloop.substrate.state_sync]].
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/substrate/rebuild_orchestrator|learnloop.substrate.rebuild_orchestrator]], [[Reference/Modules/learnloop/substrate/replay|learnloop.substrate.replay]], [[Reference/Modules/learnloop/substrate/state_sync|learnloop.substrate.state_sync]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

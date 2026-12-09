@@ -44,9 +44,13 @@ from tests.probe_orchestration_remainder_helpers import CLOCK, ITEM_ID, LO_ID, _
 # --- §6.5 re-probe: repeated prediction errors --------------------------------------
 
 
-def test_repeated_prediction_errors_reopen_probing(tmp_path):
-    # The confident learner below is set on mastery; from the difficulty label's retirement surprise is scored
-    # against adaptive difficulty's forecast, which that state does not reach, so the trigger runs at the tag before.
+def test_repeated_prediction_errors_reopen_probing(tmp_path, monkeypatch):
+    # The confident learner below is set on mastery, and a grade scores its surprise against adaptive difficulty's
+    # forecast, which that state does not reach. Without a forecast the grade scores against mastery (the recorded
+    # fallback), so the answers here are graded with none: the trigger reads the surprise rows, whatever scored them.
+    import learnloop.attempts.attempts as attempts_module
+
+    monkeypatch.setattr(attempts_module, "with_grade_forecast", lambda vault, repository, attempt, **_: attempt)
     _, loaded, repository = _setup(tmp_path, version=PROBE_ROUTER_ALGORITHM_VERSION)
     episode_config = loaded.config.probe.episode
     episode_config.reprobe_predictive_surprise_threshold = 0.0

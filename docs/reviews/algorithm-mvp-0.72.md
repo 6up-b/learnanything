@@ -1,5 +1,7 @@
 # mvp-0.72 · Lesson-weight replay inputs
 
+> **To reproduce:** measurement scripts this record runs (among `scripts/difficulty_four_way.py`, `difficulty_receipt_coverage.py`, `label_retirement_counts.py` and `exam_pool_strata_compare.py`) left the tip with the second version floor; check out the git tag `pre-floor-mvp-0.84` to run them.
+
 **Owner decision, 2026-11-23. Option 2.** Freeze the historical reconstruction at upgrade and refit the lesson weights and forecast pools. Future grades capture the curve used by mastery. Measured item difficulty (`mastery.irt.eb_difficulty_enabled`) stays off by default. The tag has no kill switch.
 
 ## What ships

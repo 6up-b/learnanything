@@ -182,6 +182,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls4_a_command_interrupted_in_its_resolution_is_settled_by_the_same_decision_under_another_id`
   - `test_ls4_a_fence_refusal_whose_input_cannot_be_read_says_its_outcome_is_unknown`
   - `test_ls4_a_pending_commands_started_work_reads_unknown_until_the_input_is_discarded`
+- [tests/test_lesson_steps_ls5.py](../../../../../../tests/test_lesson_steps_ls5.py) — direct import
+  - `test_ls5_8_a_pending_inputs_retry_refused_unsettled_stays_pending_and_its_discard_releases_it`
 
 ## Modification guidance
 

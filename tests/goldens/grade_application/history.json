@@ -902,7 +902,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -2024,7 +2023,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -3057,7 +3055,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -4088,7 +4085,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -5262,7 +5258,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -6379,7 +6374,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -7327,7 +7321,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -8003,7 +7996,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": true,
     "rubric": {
      "__type__": "Rubric",
@@ -9149,7 +9141,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -10263,7 +10254,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -11473,7 +11463,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -12556,7 +12545,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -13486,7 +13474,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -14490,7 +14477,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -15496,7 +15482,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -16430,7 +16415,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -17364,7 +17348,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -18298,7 +18281,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -19234,7 +19216,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -20307,7 +20288,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -21327,7 +21307,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -22180,7 +22159,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -22770,7 +22748,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -23790,7 +23767,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -24809,7 +24785,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -25899,7 +25874,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -27363,7 +27337,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -28349,7 +28322,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -29279,7 +29251,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -30283,7 +30254,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -31289,7 +31259,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -32223,7 +32192,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -33157,7 +33125,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -34091,7 +34058,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -35027,7 +34993,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -36100,7 +36065,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -37120,7 +37084,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -37973,7 +37936,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -38563,7 +38525,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -39583,7 +39544,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -40602,7 +40562,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -41692,7 +41651,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -42561,7 +42519,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",
@@ -43403,7 +43360,6 @@
      "error_hunt": null,
      "probe_block_end": null
     },
-    "item_parameter_state": null,
     "grade_held": false,
     "rubric": {
      "__type__": "Rubric",

@@ -21,9 +21,10 @@ correction), probe retirement (``retire_probe_instance``), a probe dialogue's
 single use and an applied proposal patch. None leaves a time replay can apply
 the closure at. From mvp-0.66 the live grade application records the required
 facet set it read (``attempt_lifecycle_inputs``) and replay and regrade read it
-back, so every closure path is covered without one; the upgrade reconstructs the
-set for earlier attempts from the predecessor's own replay
-(``legacy_reconstructed``) and freezes it (docs/reviews/algorithm-mvp-0.66.md).
+back, so every closure path is covered without one; the mvp-0.66 upgrade
+reconstructed the set for earlier attempts from the predecessor's own replay
+(``legacy_reconstructed``) and froze it (docs/reviews/algorithm-mvp-0.66.md).
+That code and its tests left with the second floor's upgrade-only code.
 """
 from __future__ import annotations
 
@@ -31,7 +32,6 @@ import json
 
 import pytest
 
-from learnloop.db.repositories import Repository
 from learnloop.algorithm_versions import NOT_RIGHT_NOW_ALGORITHM_VERSION
 from learnloop.algorithm_versions import (
     LATEST_ALGORITHM_VERSION,
@@ -43,7 +43,6 @@ from learnloop.algorithm_versions import (
 )
 from learnloop.clock import utc_now_iso
 from learnloop.content.authoring.item_authoring import retire_item
-from learnloop.ops.upgrades import upgrade
 from learnloop.substrate.rebuild_orchestrator import rebuild_all_derived_state
 from learnloop.substrate.state_sync import sync_vault_state
 from learnloop.vault.loader import load_vault
@@ -51,10 +50,6 @@ from learnloop.vault.writer import upsert_practice_item
 
 from tests.helpers import NOW_ISO
 from tests.rebuild_equivalence_helpers import ZERO, _answer, _at, _mastery, _shadow_summary, _vault
-from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
-
-#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
-pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 AT, BEFORE = LIFECYCLE_INPUTS_ALGORITHM_VERSION, APPLICATION_ORDER_ALGORITHM_VERSION
 LO = "lo_svd_definition"
@@ -329,35 +324,29 @@ def test_an_attempt_applied_at_the_tag_without_its_capture_refuses_to_replay(tmp
     assert _mastery(repository) == before
 
 
-# -- the upgrade --------------------------------------------------------------------------------------------------
+# -- lifecycle inputs the upgrade reconstructed ---------------------------------------------------------------
 
 
-def test_the_upgrade_freezes_the_predecessors_reading_then_new_answers_capture_their_own(tmp_path):
-    # At mvp-0.65 the retirement after the last answer leaves live and rebuild apart (the defect). The upgrade cannot
-    # recover when the sibling closed: it records the set the predecessor's replay reads (closed throughout), labelled
-    # a reconstruction, and the rebuild under the tag normalizes the live rows to it.
-    paths, vault, repository, _item_path = _with_an_application_item(tmp_path, version=BEFORE)
+def test_a_reconstructed_reading_stands_and_a_reopened_sibling_reaches_only_new_answers(tmp_path):
+    # A vault upgraded through mvp-0.66 holds, for each earlier attempt, the facet set its predecessor's replay read
+    # (labelled a reconstruction): here the sibling counted as closed throughout. A rebuild reads those rows, never
+    # today's lifecycle, so reopening the sibling later changes no earlier attempt; a new answer records what it read.
+    paths, vault, repository, _item_path = _with_an_application_item(tmp_path)
     first = _answer(vault, repository, DEFINE_ITEM, minutes=1).attempt_id
     second = _answer(vault, repository, DEFINE_ITEM, minutes=61, points=2.0).attempt_id
     _close(repository, minutes=62)
-    predecessor_live = _mastery(repository)
-    assert _shadow_summary(paths)["summary"] != ZERO
-
-    result = upgrade(paths.root, to=AT)
-    assert result.upgraded, result.problems
+    with repository.connection() as connection:
+        connection.execute("UPDATE attempt_lifecycle_inputs SET required_facets_json = ?, basis = 'legacy_reconstructed'",
+                           (json.dumps(RECALL_ONLY),))
+        connection.commit()
+    # The upgrade's own rebuild derived the live rows from them.
+    rebuild_all_derived_state(load_vault(paths.root), repository)
     rows = _lifecycle_rows(repository)
-    assert {attempt: row[:4] for attempt, row in rows.items()} == {
-        first: (LO, RECALL_ONLY, "legacy_reconstructed", "active_item_evidence_facets_v1"),
-        second: (LO, RECALL_ONLY, "legacy_reconstructed", "active_item_evidence_facets_v1"),
-    }
-    assert _mastery(repository) != predecessor_live
-    assert _shadow_summary(paths)["summary"] == ZERO
+    assert {attempt: row[1:3] for attempt, row in rows.items()} == {
+        first: (RECALL_ONLY, "legacy_reconstructed"), second: (RECALL_ONLY, "legacy_reconstructed")}
 
-    # Frozen: reopening the sibling later reaches no reconstructed attempt, and a new answer records what it read.
-    # (The writer fence: the repository opened for the predecessor's vault stays bound to it; the reload reopens it.)
-    vault = load_vault(paths.root)
-    repository = Repository(paths.sqlite_path)
     repository.set_practice_item_active(APPLY_ITEM, active=True, clock=_at(63))
+    vault = load_vault(paths.root)
     third = _answer(vault, repository, DEFINE_ITEM, minutes=60 * 24).attempt_id
     assert _lifecycle_rows(repository)[third][1:3] == (BOTH, "captured_at_application")
     live = _mastery(repository)
@@ -365,23 +354,6 @@ def test_the_upgrade_freezes_the_predecessors_reading_then_new_answers_capture_t
     assert _mastery(repository) == live
     assert {attempt: row for attempt, row in _lifecycle_rows(repository).items() if attempt != third} == rows
     assert _read_by_both(repository, first) == (RECALL_ONLY, RECALL_ONLY)
-
-    # A second upgrade does nothing: the rebuild's receipt is the activation's.
-    again = upgrade(paths.root, to=AT)
-    assert not again.upgraded and again.problems == [f"vault is already {AT}"]
-    assert set(_lifecycle_rows(repository)) == {first, second, third}
-
-
-def test_the_upgrade_changes_nothing_where_no_sibling_changed(tmp_path):
-    paths, vault, repository, _item_path = _with_an_application_item(tmp_path, version=BEFORE)
-    _answer(vault, repository, DEFINE_ITEM, minutes=1)
-    _answer(vault, repository, APPLY_ITEM, minutes=61, points=2.0)
-    predecessor_live = _mastery(repository)
-
-    assert upgrade(paths.root, to=AT).upgraded
-    assert set(row[2] for row in _lifecycle_rows(repository).values()) == {"legacy_reconstructed"}
-    assert _mastery(repository) == predecessor_live
-    assert _shadow_summary(paths)["summary"] == ZERO
 
 
 # -- canonical iteration ------------------------------------------------------------------------------------------

@@ -113,6 +113,15 @@ def _twin_plan(tmp_path) -> dict:
     return json.loads(normalized(call(context(twin.root), "get_daily_plan", {})))
 
 
+def _twin_queue(tmp_path) -> dict:
+    """Today's queue on the same fixture built again with no path, depth or override. a76c8358a's golden queue scored
+    its items through the difficulty label (the vault's tag is below the label's retirement), which the second version
+    floor removed from mastery's seam, so the comparison is with this vault, scored by the same code."""
+
+    twin, _repository, _spans = build_path_vault(tmp_path / "twin_queue", version=INTENT_ALGORITHM_VERSION)
+    return json.loads(normalized(call(context(twin.root), "get_today_queue", {})))
+
+
 def _ctx(paths, fake=None, **attrs):
     return context(paths.root, reading_path_judge_client=fake if fake is not None else PathJudgeFake(),
                    reading_path_inline=True, **attrs)
@@ -183,7 +192,7 @@ def test_switched_off_the_guide_contract_and_palette_are_a76c8358a_and_every_rpc
     fake = PathJudgeFake()
     ctx = _ctx(paths, fake)
     assert json.loads(normalized(call(ctx, "get_daily_plan", {}))) == _twin_plan(tmp_path)
-    assert json.loads(normalized(call(ctx, "get_today_queue", {}))) == GOLDEN["queue"]
+    assert json.loads(normalized(call(ctx, "get_today_queue", {}))) == _twin_queue(tmp_path)
     assert json.loads(normalized(call(ctx, "reader.guide_plan", {"extraction_id": EXT}))) == GOLDEN["guide"]
     assert _without_rw5a(json.loads(normalized(call(ctx, "reader.prompt_contract", {})))) == GOLDEN["contract"]
     before = table_counts(repository)
@@ -212,7 +221,7 @@ def test_with_paths_depths_overrides_and_a_skip_stored_plan_today_and_guide_are_
         assert connection.execute("SELECT COUNT(*) FROM reader_path_sections").fetchone()[0] == 11
     ctx = context(paths.root)
     assert json.loads(normalized(call(ctx, "get_daily_plan", {}))) == _twin_plan(tmp_path)
-    assert json.loads(normalized(call(ctx, "get_today_queue", {}))) == GOLDEN["queue"]
+    assert json.loads(normalized(call(ctx, "get_today_queue", {}))) == _twin_queue(tmp_path)
     assert json.loads(normalized(call(ctx, "reader.guide_plan", {"extraction_id": EXT}))) == GOLDEN["guide"]
 
 

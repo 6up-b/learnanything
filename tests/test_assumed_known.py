@@ -26,7 +26,7 @@ from learnloop.substrate.state_sync import sync_vault_state
 from learnloop.vault.loader import load_vault
 
 from tests.helpers import NOW
-from tests.assumed_known_helpers import LOW_Q, _answer, _at, _decisions, _queue, _setup, _snapshot
+from tests.assumed_known_helpers import FAST_TRACK, LOW_Q, _answer, _at, _decisions, _queue, _setup, _snapshot
 
 def _served(queue) -> list[str]:
     return [scheduled.practice_item_id for scheduled in queue]
@@ -142,8 +142,9 @@ def test_self_report_marks_assumed_withholds_new_items_and_schedules_the_check(t
     due = _queue(vault, repository, 14 * 24 * 60 + 5, persist=False)
     checks = [s for s in due if s.learning_object_id == "lo_diag"]
     assert len(checks) == 1 and checks[0].components["assumed_check"] == 1.0
-    # The median predicted success of the never-seen items: a normal cold item.
-    assert checks[0].practice_item_id == "pi_diag_mid"
+    # The median predicted success of the never-seen items, a normal cold item: they all predict alike (no item
+    # term), so the median falls to the item ids (easy, hard, mid).
+    assert checks[0].practice_item_id == "pi_diag_hard"
     assert "this is the check" in checks[0].plain_english[0]
 
 
@@ -199,7 +200,7 @@ def test_too_easy_retirement_marks_the_lo_assumed_without_extra_writes(tmp_path)
 
 
 def test_fast_track_needs_min_clean_answers_and_the_threshold(tmp_path):
-    paths, vault, repository = _setup(tmp_path, placement_toml=LOW_Q)
+    paths, vault, repository = _setup(tmp_path, placement_toml=FAST_TRACK)
     _answer(vault, repository, "pi_diag_hard", minutes=1)
     assert reconcile_fast_track(vault, repository, clock=_at(2)) == []  # one answer is not enough
     _answer(vault, repository, "pi_diag_mid", minutes=3)
@@ -286,7 +287,8 @@ def test_failed_first_review_quietly_returns_the_lo_to_learning(tmp_path):
     assert assumption.status == "failed" and not state.open_by_lo
     queue = _queue(vault, repository, check_minutes + 2, persist=False)
     returned = {s.practice_item_id for s in queue if s.components.get("new_material")}
-    assert {"pi_diag_easy", "pi_diag_hard"} <= returned
+    assert check.practice_item_id == "pi_diag_hard"
+    assert {"pi_diag_easy", "pi_diag_mid"} <= returned
 
 
 def test_passed_first_review_keeps_the_lo_in_maintenance(tmp_path):
@@ -323,7 +325,7 @@ def test_i_dont_know_this_returns_an_assumed_lo_to_learning_immediately(tmp_path
 
 def test_fast_track_receipt_recomputes_its_decision(tmp_path):
     # The decision row carries the vault's tag, which the receipt check below names.
-    paths, vault, repository = _setup(tmp_path, version="mvp-0.11", placement_toml=LOW_Q)
+    paths, vault, repository = _setup(tmp_path, version="mvp-0.11", placement_toml=FAST_TRACK)
     _answer(vault, repository, "pi_diag_hard", minutes=1)
     _answer(vault, repository, "pi_diag_mid", minutes=2)
     (decision,) = reconcile_fast_track(vault, repository, clock=_at(3))
@@ -355,27 +357,12 @@ def test_check_item_choice_is_deterministic(tmp_path):
         tuple(s.practice_item_id for s in _queue(vault, repository, minutes, persist=False) if s.components.get("assumed_check"))
         for _ in range(3)
     }
-    assert picks == {("pi_eig_mid",)}
-
-
-def test_from_the_label_retirement_the_check_choice_reads_no_label(tmp_path):
-    """The incumbent predicts every never-attempted item of one LO alike once it reads no label, so the median of the
-    predicted success falls to the item ids (still deterministic). AD for selection is a later question."""
-
-    from learnloop.algorithm_versions import LABEL_RETIRED_ALGORITHM_VERSION
-
-    paths, vault, repository = _setup(tmp_path, version=LABEL_RETIRED_ALGORITHM_VERSION)
-    record_self_report(vault, repository, learning_object_ids=["lo_eigen_basics"], report="know_this", clock=_at(1))
-    minutes = 14 * 24 * 60 + 5
-    picks = {
-        tuple(s.practice_item_id for s in _queue(vault, repository, minutes, persist=False) if s.components.get("assumed_check"))
-        for _ in range(3)
-    }
+    # Every never-attempted item of the LO predicts alike (no item term), so the median falls to the item ids.
     assert picks == {("pi_eig_hard",)}
 
 
 def test_session_queue_runs_fast_track_before_serving(tmp_path):
-    paths, vault, repository = _setup(tmp_path, placement_toml=LOW_Q)
+    paths, vault, repository = _setup(tmp_path, placement_toml=FAST_TRACK)
     session_id = repository.create_session(available_minutes=25, clock=_at(0))
     _answer(vault, repository, "pi_diag_hard", minutes=1, session_id=session_id)
     _answer(vault, repository, "pi_diag_mid", minutes=2, session_id=session_id)
@@ -412,7 +399,7 @@ def test_placement_receipts_survive_rebuild_with_zero_model_calls(tmp_path, monk
 
     monkeypatch.setattr(client, "make_ai_provider_client", forbidden)
     monkeypatch.setattr(client, "make_ai_provider_client_from_profile", forbidden)
-    paths, vault, repository = _setup(tmp_path, placement_toml=LOW_Q)
+    paths, vault, repository = _setup(tmp_path, placement_toml=FAST_TRACK)
     record_self_report(vault, repository, learning_object_ids=["lo_eigen_basics"], report="know_this", clock=_at(1))
     _answer(vault, repository, "pi_diag_hard", minutes=2)
     _answer(vault, repository, "pi_diag_mid", minutes=3)
@@ -459,29 +446,29 @@ def test_a_passed_check_keeps_the_remaining_learning_items_withheld(tmp_path):
     paths, vault, repository = _setup(tmp_path)
     record_self_report(vault, repository, learning_object_ids=["lo_diag"], report="know_this", clock=_at(1))
     (check,) = [s for s in _queue(vault, repository, CHECK, persist=False) if s.learning_object_id == "lo_diag"]
-    assert check.practice_item_id == "pi_diag_mid"
-    _answer(vault, repository, "pi_diag_mid", 4.0, minutes=CHECK + 1)
+    assert check.practice_item_id == "pi_diag_hard"  # the median by id: the items predict alike
+    _answer(vault, repository, "pi_diag_hard", 4.0, minutes=CHECK + 1)
     (assumption,) = load_placement_state(vault, repository).assumptions
     assert assumption.status == "passed"
     assert _intent(vault, repository) == "maintenance"
 
     for minutes in (CHECK + 2, CHECK + 3 * 24 * 60, CHECK + 30 * 24 * 60):
         served = _lo_items(_queue(vault, repository, minutes, persist=False))
-        assert served.isdisjoint({"pi_diag_easy", "pi_diag_hard"}), minutes
+        assert served.isdisjoint({"pi_diag_easy", "pi_diag_mid"}), minutes
 
     # A later miss on the LO is a lapse: back to learning, untouched items return.
-    _answer(vault, repository, "pi_diag_mid", 1.0, minutes=CHECK + 31 * 24 * 60)
+    _answer(vault, repository, "pi_diag_hard", 1.0, minutes=CHECK + 31 * 24 * 60)
     assert _intent(vault, repository) == "learning"
     queue = _queue(vault, repository, CHECK + 31 * 24 * 60 + 1, persist=False)
     returned = {s.practice_item_id for s in queue if s.components.get("new_material")}
-    assert {"pi_diag_easy", "pi_diag_hard"} <= returned
+    assert {"pi_diag_easy", "pi_diag_mid"} <= returned
 
 
 def test_fast_track_check_waits_for_its_review_interval(tmp_path):
     """F2: nothing routine is served before the check date, and practice before
     it is recorded as early practice, never as the check."""
 
-    paths, vault, repository = _setup(tmp_path, placement_toml=LOW_Q)
+    paths, vault, repository = _setup(tmp_path, placement_toml=FAST_TRACK)
     _answer(vault, repository, "pi_diag_hard", minutes=1)
     _answer(vault, repository, "pi_diag_mid", minutes=2)
     (decision,) = reconcile_fast_track(vault, repository, clock=_at(3))
@@ -549,7 +536,7 @@ def test_a_post_reveal_answer_cannot_pass_the_check(tmp_path):
 def test_a_post_reveal_answer_never_counts_toward_fast_track(tmp_path):
     from learnloop.attempts.reveal_ledger import record_reveal
 
-    paths, vault, repository = _setup(tmp_path, placement_toml=LOW_Q)
+    paths, vault, repository = _setup(tmp_path, placement_toml=FAST_TRACK)
     record_reveal(
         repository, practice_item_id="pi_diag_easy", learning_object_id="lo_diag",
         source_kind="repair_display", amount=0.5, clock=_at(0.5),
@@ -560,7 +547,7 @@ def test_a_post_reveal_answer_never_counts_toward_fast_track(tmp_path):
 
     # Without the reveal the same answers fire, and the receipt keeps the
     # independence facts it read.
-    other_paths, other_vault, other_repo = _setup(tmp_path, placement_toml=LOW_Q, name="clean")
+    other_paths, other_vault, other_repo = _setup(tmp_path, placement_toml=FAST_TRACK, name="clean")
     _answer(other_vault, other_repo, "pi_diag_hard", minutes=1)
     _answer(other_vault, other_repo, "pi_diag_mid", minutes=2)
     (decision,) = reconcile_fast_track(other_vault, other_repo, clock=_at(3))

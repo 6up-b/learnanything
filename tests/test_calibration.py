@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from learnloop.algorithm_versions import LABEL_RETIRED_ALGORITHM_VERSION, PROBE_ROUTER_ALGORITHM_VERSION
+from learnloop.algorithm_versions import LATEST_ALGORITHM_VERSION
 from learnloop.clock import FrozenClock
 from learnloop.db.repositories import MasteryState, Repository
 from learnloop.attempts.attempts import AttemptDraft, SelfGradeInput, complete_self_graded_attempt
@@ -39,9 +39,7 @@ def _sample(item_id: str, score: int, expected: float | None, lo: str = "lo_svd_
     }
 
 
-def _vault(tmp_path, version: str = PROBE_ROUTER_ALGORITHM_VERSION):
-    """Below the label's retirement by default, where the flag names the label's ``b``."""
-
+def _vault(tmp_path, version: str = LATEST_ALGORITHM_VERSION):
     vault_root = tmp_path / "vault"
     set_algorithm_version(create_basic_vault(vault_root), version)
     return load_vault(vault_root)
@@ -60,7 +58,7 @@ def test_persistent_overperformance_flags_too_hard(tmp_path):
     assert flags[0].direction == "too_hard"
     assert flags[0].attempts == 5
     assert flags[0].mean_innovation > 0.5
-    assert "b too hard" in flags[0].message
+    assert "plays easier than its learning object" in flags[0].message
 
 
 def test_persistent_underperformance_flags_too_easy(tmp_path):
@@ -70,7 +68,7 @@ def test_persistent_underperformance_flags_too_easy(tmp_path):
     assert len(flags) == 1
     assert flags[0].direction == "too_easy"
     assert flags[0].mean_innovation < -0.5
-    assert "b too easy" in flags[0].message
+    assert "plays harder than its learning object" in flags[0].message
 
 
 def test_below_min_attempts_is_not_flagged(tmp_path):
@@ -111,9 +109,10 @@ def test_threshold_and_min_attempts_are_configurable(tmp_path):
 # --- integration: through the real attempt pipeline + doctor -----------------
 
 
-def _ace_repeatedly(tmp_path, difficulty: float, count: int, *, version: str = PROBE_ROUTER_ALGORITHM_VERSION,
-                    prior_mean: float = 0.0):
-    """Below the label's retirement by default: the label's own check (the curve reads the label)."""
+def _ace_repeatedly(tmp_path, difficulty: float, count: int, *, version: str = LATEST_ALGORITHM_VERSION,
+                    prior_mean: float = -2.0):
+    """Aces an item ``count`` times against an LO prior at ``prior_mean`` (mastery predicts every item of the LO alike:
+    no item term). The item's ``difficulty`` label is written and read by nothing."""
 
     vault_root = tmp_path / "vault"
     paths = create_basic_vault(vault_root)
@@ -156,19 +155,10 @@ def _ace_repeatedly(tmp_path, difficulty: float, count: int, *, version: str = P
     return vault_root, loaded, repository
 
 
-def test_pipeline_flags_an_item_rated_too_hard(tmp_path):
-    _root, loaded, repository = _ace_repeatedly(tmp_path, difficulty=0.95, count=6)
-    flags = difficulty_miscalibration_flags(loaded, repository)
-    item_flags = {flag.practice_item_id: flag for flag in flags}
-    assert "pi_mislabeled" in item_flags
-    assert item_flags["pi_mislabeled"].direction == "too_hard"
-
-
-def test_from_the_label_retirement_the_flag_names_how_the_item_plays_against_its_lo_and_no_label(tmp_path):
-    root, loaded, repository = _ace_repeatedly(tmp_path, difficulty=0.95, count=6,
-                                               version=LABEL_RETIRED_ALGORITHM_VERSION, prior_mean=-2.0)
+def test_the_flag_names_how_the_item_plays_against_its_lo_and_no_label(tmp_path):
+    root, loaded, repository = _ace_repeatedly(tmp_path, difficulty=0.95, count=6)
     [flag] = difficulty_miscalibration_flags(loaded, repository)
-    assert flag.practice_item_id == "pi_mislabeled" and flag.direction == "too_hard" and not flag.label_read
+    assert flag.practice_item_id == "pi_mislabeled" and flag.direction == "too_hard"
     assert "plays easier than its learning object" in flag.message and "no difficulty label is read" in flag.message
     assert " b " not in flag.message and "(b " not in flag.message
     issues = {(issue.code, issue.entity_id): issue.message for issue in run_doctor(root).issues}
@@ -183,8 +173,8 @@ def test_doctor_surfaces_miscalibration_warning(tmp_path):
 
 
 def test_doctor_does_not_flag_a_well_calibrated_item(tmp_path):
-    # Acing a genuinely easy item (b ~ -2.25) matches the prediction -> no flag.
-    root, _loaded, _repository = _ace_repeatedly(tmp_path, difficulty=0.05, count=6)
+    # Acing an item of an LO the learner is predicted to know (mu ~ +2.25) matches the prediction -> no flag.
+    root, _loaded, _repository = _ace_repeatedly(tmp_path, difficulty=0.05, count=6, prior_mean=2.25)
     report = run_doctor(root)
     codes = {issue.code for issue in report.issues}
     assert "difficulty:miscalibrated" not in codes

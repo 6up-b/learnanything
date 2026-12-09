@@ -74,8 +74,22 @@ def key_sets(vault: Any, repository: Any, learning_object_ids: Iterable[str],
         book = key_book(connection, vault, unknowns)
     exempt = {str(item) for item in exempt_items}
     exempt_ids = {_identity(key) for item in exempt for key in book.item(item)}
-    keys = [key for key in book.los(list(learning_object_ids)) if _identity(key) not in exempt_ids]
+    lesson_los = list(learning_object_ids)
+    los = {str(lo) for lo in lesson_los}
+    keys = [key for key in book.los(lesson_los) if _identity(key) not in exempt_ids]
     every = list({_identity(key): key for item_keys in book.by_item.values() for key in item_keys}.values())
+    # A lesson step's retained revisions (an item whose file no longer parses, was removed, or now names another id)
+    # may still be served by a host that loaded them, so their keys stay guarded.
+    from learnloop.teacher.inventory import retained_items
+
+    for item in retained_items(vault):
+        key = item.expected_answer
+        if key in (None, "", {}, []) or str(item.id) in exempt:
+            continue
+        if item.learning_object_id in los and _identity(key) not in {_identity(known) for known in keys}:
+            keys.append(key)
+        if _identity(key) not in {_identity(known) for known in every}:
+            every.append(key)
     return keys, every, book.unreadable
 
 

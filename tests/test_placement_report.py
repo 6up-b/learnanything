@@ -13,13 +13,14 @@ from learnloop.db.connection import connect
 from learnloop.placement.decisions import reconcile_fast_track, record_self_report
 from learnloop.placement.report import placement_report
 
-from tests.assumed_known_helpers import LOW_Q, _answer, _at, _queue, _setup
+from learnloop.algorithm_versions import LATEST_ALGORITHM_VERSION
+from tests.assumed_known_helpers import FAST_TRACK, _answer, _at, _queue, _setup
 
 CHECK = 14 * 24 * 60 + 5
 
 
 def _scenario(tmp_path):
-    paths, vault, repository = _setup(tmp_path, placement_toml=LOW_Q)
+    paths, vault, repository = _setup(tmp_path, version=LATEST_ALGORITHM_VERSION, placement_toml=FAST_TRACK)
     # fast_track on lo_diag, later passed at its check.
     _answer(vault, repository, "pi_diag_hard", minutes=1)
     _answer(vault, repository, "pi_diag_mid", minutes=2)

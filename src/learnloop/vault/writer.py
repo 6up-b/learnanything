@@ -303,7 +303,9 @@ def upsert_practice_item(
         merged = _merge_entity(existing, raw, PRACTICE_ITEM_ORDER, clock=clock)
         validated = PracticeItem.model_validate(merged).model_dump(mode="json", exclude_none=False)
         _ensure_subject_path(paths, primary_subject, target_path)
-        write_yaml(target_path, validated)
+        # Replaced whole, never rewritten in place: a reader (another process's load, a lesson's inventory) must see the
+        # old item or the new one, because a truncated prefix can still parse as an item with the wrong answer.
+        write_yaml_atomic(target_path, validated)
     return target_path
 
 

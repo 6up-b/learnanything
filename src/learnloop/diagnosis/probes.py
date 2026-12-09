@@ -19,7 +19,7 @@ from learnloop.db.stores.learner_model import (
 from learnloop.learner.mastery import (
     covering_learner_claim,
     initial_mastery_state_for_learning_object,
-    resolve_item_irt_params,
+    item_irt_params,
     sigmoid,
 )
 from learnloop.vault.models import LoadedVault, PracticeItem, Rubric
@@ -296,15 +296,9 @@ def enter_probe(
 
 
 def resolve_item_irt(vault: LoadedVault, item: PracticeItem) -> tuple[float, float, ProbeIRTConfig]:
-    """``(a, b, ProbeIRTConfig)`` for an item — Channel 1's authored scalar fallback.
+    """``(a, b, ProbeIRTConfig)`` for an item: the label-free seam (no item term), never FSRS D."""
 
-    Without an item-parameter posterior, the seam uses the static authored/LLM
-    scalar (spec §4.3), never FSRS D.
-    """
-
-    learning_object = vault.learning_object_for_item(item)
-    item_a, item_b = resolve_item_irt_params(item, learning_object, vault.config.mastery,
-                                             algorithm_version=vault.config.algorithms.algorithm_version)
+    item_a, item_b = item_irt_params(vault.config.mastery)
     return item_a, item_b, vault.config.probe.irt
 
 

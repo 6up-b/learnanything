@@ -148,31 +148,18 @@ class HypothesisConfig(BaseModel):
 class MasteryIRTConfig(KeepsRetiredFields):
     enabled: bool = True                     # false -> legacy logit-space update (bit-for-bit)
     discrimination_default: float = 1.0
-    difficulty_default: float = 0.0          # b at mu_0
-    difficulty_from_prior: bool = True       # derive b from PracticeItem.difficulty / LO.difficulty_prior
-    difficulty_prior_scale: float = 2.5      # difficulty 0..1 -> b in [-2.5, 2.5]; also the prior-trust dial
-    b_abs_max: float = 4.0
+    # No item term: b = 0 for every item (the difficulty label's config went with the second version floor;
+    # config/retired.py keeps it for the identities that hashed it).
     p_clip: float = 1e-4                     # numerical clamp on p before H/R_y
     mu_abs_max: float = 5.0                  # sanity clamp on logit_mean
     max_logit_step: float = 4.0              # per-attempt cap on |mu_new - mu| (EKF-overshoot guard)
-    # Empirical-Bayes per-item difficulty, off by default:
-    # theta and b are confounded at N=1, and a bad b trajectory corrupts
-    # mastery, surprise, and gating simultaneously — validate via calibration
-    # flags + flag-flip-and-rebuild before defaulting on. The authored value
-    # stays the prior mean; b learns ~5x slower than mu (gain scale) with a
-    # per-attempt step clamp.
     # Primed attempts (retry launched from the source-review panel): the item
     # is effectively easier because the source is fresh in working memory.
-    # Applied as b_eff = b - priming_b_offset AFTER resolve_item_irt_params
+    # Applied as b_eff = b - priming_b_offset AFTER item_irt_params
     # clamping, so a primed success barely moves mu (predicted p near 1) while
     # a primed failure moves it strongly. Default is provisional pending sim
     # sweep calibration (mastery.irt.priming_b_offset in default_sweep.yaml).
     priming_b_offset: float = 2.0
-    eb_difficulty_enabled: bool = False
-    b_prior_variance: float = 0.25           # sigma = 0.5 logits around the authored prior
-    b_learning_rate_scale: float = 0.2
-    b_max_step: float = 0.25
-    b_var_min: float = 0.01
 
 
 class ProbeIRTConfig(BaseModel):

@@ -112,8 +112,8 @@ def screen_inputs(vault: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping
     """TE6: what a generated delayed check is screened against: everything the lesson displayed with its cited
     passages and recap, its own check items and the vault items it showed. From the open-lessons tag (a lesson opened
     at it) every probe it ever served counts among its own check items, and the question that probe displayed among
-    its texts (a probe's premise can state another question's answer); a probe item ``vault`` cannot hold (reloaded
-    once) is named ``unrecoverable``, and the screen refuses on it (fail closed)."""
+    its texts (a probe's premise can state another question's answer); a probe item ``vault`` (the caller's boundary
+    view) cannot hold is named ``unrecoverable``, and the screen refuses on it (fail closed)."""
 
     from learnloop.algorithm_versions import open_lessons_on
 
@@ -122,15 +122,19 @@ def screen_inputs(vault: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping
     unrecoverable: list[str] = []
     if open_lessons_on(lesson.get("algorithm_version")):
         probes = served_probe_items(turns)
-        if any(item_id not in vault.practice_items for item_id in probes):
-            from learnloop.vault.loader import load_vault
-
-            vault = load_vault(vault.root)
+        # Each served probe's question as displayed (recorded on its row); a row from before that is read from its item.
+        recorded = {str((entry.get("payload") or {}).get("item_id")): str((entry.get("payload") or {}).get("question"))
+                    for entry in turns if entry["action"] == PR.SERVED and (entry.get("payload") or {}).get("question")}
         for item_id in probes:
             item = vault.practice_items.get(item_id)
             if item is None:
+                # The screen also compares a candidate with each probe's solution and lineage, which only the item
+                # holds: a probe whose item the caller's view cannot hold fails the screen closed, recorded question
+                # or not.
                 unrecoverable.append(item_id)
-            elif item.prompt:
+            if item_id in recorded:
+                texts.append(recorded[item_id])
+            elif item is not None and item.prompt:
                 texts.append(str(item.prompt))
         items = sorted({*items, *probes})
     return {"texts": [*texts, *([recap] if recap else [])], "minted": items, "shown": list(shown_items),
@@ -158,19 +162,18 @@ def minted(turns: Sequence[Mapping[str, Any]]) -> dict[str, str]:
 def screen_exposure(vault: Any, repository: Any, lesson_id: str) -> tuple[Any, int]:
     """TE8a: everything the lesson has displayed by now as TE6's screen reads it (``delayed_generated.Exposure``), and
     the lesson's latest turn: what a check committed by a partial receipt is screened against when it is served (in the
-    caller's write transaction, so no turn is appended between the read and the verdict)."""
+    caller's write transaction, so no turn is appended between the read and the verdict). ``vault`` is the caller's
+    item view, read at its own boundary before that transaction began: nothing is read from the item files here."""
 
     from learnloop.db.stores import lessons as store
     from learnloop.teacher import delayed as D
     from learnloop.teacher import delayed_generated as DG
-    from learnloop.vault.loader import load_vault
 
     with repository.connection() as connection:
         lesson = store.lesson(connection, lesson_id) or {}
         turns = store.turns(connection, lesson_id)
     items = minted(turns)
-    needed = [*items.values(), *served_probe_items(turns)]
-    loaded = load_vault(vault.root) if any(i not in vault.practice_items for i in needed) else vault
+    loaded = vault
     shown = D.shown_vault_items(loaded, displayed_texts(lesson, turns))
     screen = screen_inputs(loaded, lesson, turns, book(turns).passages, list(items.values()), None, shown)
     turn = max((int(entry["seq"]) for entry in turns), default=0)

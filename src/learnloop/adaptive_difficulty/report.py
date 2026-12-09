@@ -188,7 +188,7 @@ def _identifiability(snapshot: RP.Snapshot, records: Sequence[A.Record]) -> dict
     top = int(np.argmax(weights))
     events = [e for e in snapshot.events.attempts if e.eligible and e.spec is not None]
     correlations = feature_time_correlation([event.spec.features for event in events])
-    alphas = P.alpha_priors(label_signal=snapshot.settings.label_signal)
+    alphas = P.alpha_priors()
     names = list(P.BETA_NAMES) + [name for name, _m, _v in alphas]
     prior_var = {name: var for name, _m, var in list(P.BETA_PRIORS) + list(alphas)}
     idx = [bank.index[name] for name in names]

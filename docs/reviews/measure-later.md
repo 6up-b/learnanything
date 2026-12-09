@@ -114,3 +114,29 @@ decision after it, by the owner.
 - **Would change it:** a non-negligible rate makes the capture-slot design (a slot per unresolved turn, with
   replacement semantics governing every reuse path) worth building.
 
+## 10. The lesson step's item inventory refresh (lesson steps LS5, 2026-12-08: built with synthetic figures only)
+
+- **Decided:** a lesson step reads every practice-item file at admission and again at each display and accounting
+  boundary (reading and hashing every file, parsing the changed ones), with no mtime shortcut
+  (spec_lesson_steps_background_v1 §9.3). Measured only on synthetic files (`docs/reviews/lessons-ls5.md`).
+- **Risk:** on a large vault, or with a cold page cache or a slow disk, the reads add to every synchronous `lesson.turn`
+  and every writing `lesson.view`, multiplied by the number of boundaries a step crosses.
+- **Measure:** on a real vault, warm and cold: the admission read, the refreshes of one full step (a reply with a check,
+  a close), and a writing view; the number of item files and their total bytes; how often a refresh finds a changed file.
+- **Synthetic figures (warm cache):** admission 42 ms / 290 ms / 1.5 s and an unchanged refresh 4 / 14 / 74 ms at about
+  500 / 2,000 / 10,000 item files; the admission is dominated by parsing every item.
+- **Would change it:** a cost that matters on the synchronous path justifies an incremental scheme that keeps per-file
+  exactness: first a content-addressed parse cache (an item parsed once per digest and facet-alias map, reused by later
+  admissions), then change notification from the watcher with a full read as the fallback; never an mtime-only test.
+
+## 11. Generated checks waiting on a deleted quick question (lesson steps LS5, 2026-12-08: retry, no persisted material)
+
+- **Decided:** a generated delayed check whose screen cannot read a served quick question's item (deleted or unreadable)
+  decides nothing: it stays unserved and is screened again later; restoring the item lets it pass or fail
+  (spec_lesson_steps_background_v1 §9.7). No copy of the probe's solution and lineage is kept with its served row.
+- **Cost:** a probe item deleted for good leaves every generated cold check of its lesson unserved for good (ledger
+  UX-127), and each serving build re-queues their screen jobs (an item-only read each).
+- **Measure:** how often a served probe's item file disappears (deleted, renamed, unreadable) and stays gone; how many
+  generated checks sit undecided because of it, and for how long; the screen jobs re-queued for them per day.
+- **Would change it:** a non-negligible count makes persisting the solution and lineage with `probe_served` (one more
+  recorded field, as the question already is) worth its identity and migration review.

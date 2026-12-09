@@ -10,8 +10,8 @@ aliases:
 config_schema_version: 2
 algorithm_version: "mvp-0.9"
 section_count: 74
-field_count: 1145
-field_status_counts: {"ACTIVE": 1125, "COMPAT": 1, "DORMANT": 15, "LEGACY": 4}
+field_count: 1136
+field_status_counts: {"ACTIVE": 1121, "COMPAT": 1, "DORMANT": 10, "LEGACY": 4}
 generated: true
 source_paths:
   - "src/learnloop/config/schema.py"
@@ -32,17 +32,17 @@ The section notes below enumerate every leaf in the effective configuration of a
 
 ## Runtime and refactor status
 
-Every one of the 1145 effective leaves has a semantic Function, a runtime/refactor Status, and concrete schema or consumer anchors. Status is about authority, not truthiness:
+Every one of the 1136 effective leaves has a semantic Function, a runtime/refactor Status, and concrete schema or consumer anchors. Status is about authority, not truthiness:
 
 | Status | Effective leaves | Meaning |
 |---|---:|---|
-| `ACTIVE` | 1125 | Canonical typed input to current behavior. |
-| `DORMANT` | 15 | Implemented but shadow-only, default-inert, or behind a shipped-off activation gate. |
+| `ACTIVE` | 1121 | Canonical typed input to current behavior. |
+| `DORMANT` | 10 | Implemented but shadow-only, default-inert, or behind a shipped-off activation gate. |
 | `COMPAT` | 1 | Effective compatibility seam retained while canonical behavior uses another field or route. |
 | `LEGACY` | 4 | Read only by a frozen historical replay path. |
 
 > [!warning] Compatibility aliases are not effective leaves
-> One-way aliases and discarded retired keys are listed under **Compatibility-only inputs** in the affected section notes. They are accepted inputs, but do not survive as additional leaves in the 1145-path effective model. See [[Legacy Configuration Compatibility]].
+> One-way aliases and discarded retired keys are listed under **Compatibility-only inputs** in the affected section notes. They are accepted inputs, but do not survive as additional leaves in the 1136-path effective model. See [[Legacy Configuration Compatibility]].
 
 ## Sections
 
@@ -55,7 +55,7 @@ Every one of the 1145 effective leaves has a semantic Function, a runtime/refact
 | [[Config - scheduler|`scheduler`]] | 40 | Learning policy; see [[Learning System]] |
 | [[Config - goals|`goals`]] | 2 | Learning policy; see [[Learning System]] |
 | [[Config - hypothesis|`hypothesis`]] | 6 | Runtime configuration |
-| [[Config - mastery|`mastery`]] | 23 | Learning policy; see [[Learning System]] |
+| [[Config - mastery|`mastery`]] | 14 | Learning policy; see [[Learning System]] |
 | [[Config - probe|`probe`]] | 62 | Learning policy; see [[Learning System]] |
 | [[Config - recall_coverage|`recall_coverage`]] | 75 | Learning policy; see [[Learning System]] |
 | [[Config - facet_diagnostic|`facet_diagnostic`]] | 5 | Runtime configuration |

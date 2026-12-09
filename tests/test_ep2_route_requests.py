@@ -19,10 +19,14 @@ from tests.packet_route_helpers import ROUTES, packets, payload_digest, request_
 # unchanged, and main without the packet code produces these same digests. Re-pinned at mvp-0.87 (teacher TE8a's open
 # lessons): the routes' normalized payloads dumped from this test on main a60fd8ead7 and on the merge are equal once
 # that field's "mvp-0.87" (once in objective_block, twice in objective_interrupt) reads "mvp-0.86"; nothing else moved.
+# The R2 routes' pinned version predates the difficulty label's retirement, and no vault is opened there any longer:
+# their digests were re-pinned when the label's code left. Only the predicted-success values of the two topics with
+# authored labels moved (in both models' requests and the stored cards); main's code with the label not read sends
+# these same bytes, so the builders are unchanged. The objective routes, at the newest version, did not move.
 DIGESTS = {
     "objective_block": "6707c64b6de60a77a431d21fac3fa2eda23849c0904970d13036da6a6e8c6d19",
-    "r2_block": "8cdcd53887810c9927930316261822ac5c88708de34bb711dc3a5358e9865e18",
-    "r2_restraint": "45a1aaf95ab2a4f009cededa520c86bf78d8a3ea1c67e633b7b3889c7a28c80c",
+    "r2_block": "d5be93c7cc74ea7600482fb39090620389fbce81b83f9f1ccf1112887d5fc274",
+    "r2_restraint": "760bca2045d0a9c6dafe36bac7477bf133d367dfdcfd16c7f30aa97158d7fd77",
     "objective_interrupt": "7998005fb794f7b0259c2a7884afc3efb64203fe3cef71ffe3718034a337529d",
 }
 

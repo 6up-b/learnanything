@@ -1,5 +1,7 @@
 # mvp-0.71: the difficulty label leaves mastery, and surprise reads AD's forecast (arc H, H3)
 
+> **To reproduce:** measurement scripts this record runs (among `scripts/difficulty_four_way.py`, `difficulty_receipt_coverage.py`, `label_retirement_counts.py` and `exam_pool_strata_compare.py`) left the tip with the second version floor; check out the git tag `pre-floor-mvp-0.84` to run them.
+
 Branch `refactor/h3-difficulty-design`, from origin/main `69b0ec9886`, with origin/main merged at `8d920e5eaa`,
 `0d4dea79e1`, `e66c055d84` and `473005e9c9` (`604f17b706`: G2's second round with migration 273). The tag before it is
 `mvp-0.70` (the probe router). H3 lands first and takes `mvp-0.71`; L4-2 follows as `mvp-0.72` with migration 274 and

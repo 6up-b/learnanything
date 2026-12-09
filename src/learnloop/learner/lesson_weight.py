@@ -638,9 +638,7 @@ def recorded_trajectory(connection: Any, vault: Any, mastery_config: Any, check:
         else:
             if not delta or not debug or debug.get("observation_weight") is None:
                 return None
-            item = vault.practice_items.get(str(item_id))
-            a, b = item_irt_params(item, vault.learning_objects.get(lo), mastery_config,
-                                  algorithm_version=vault.config.algorithms.algorithm_version)
+            a, b = item_irt_params(mastery_config)
         mu0, var0 = float(delta["mu_before"]), float(delta["P_before"])
         mu1, var1 = float(delta["mu_after"]), float(delta["P_after"])
         applied = correctness is not None and str(attempt_id) not in held and (mu0 != mu1 or var0 != var1)
@@ -1249,10 +1247,7 @@ def _outcome_item_params(vault: Any, mastery_config: Any, outcome: Mapping[str, 
         return {}
     from learnloop.learner.mastery import item_irt_params
 
-    item = vault.practice_items.get(str(outcome["practice_item_id"]))
-    learning_object = vault.learning_objects.get(str(outcome["learning_object_id"]))
-    a, b = item_irt_params(item, learning_object, mastery_config,
-                           algorithm_version=vault.config.algorithms.algorithm_version)
+    a, b = item_irt_params(mastery_config)
     return {"item_a": float(a), "item_b": float(b)}
 
 

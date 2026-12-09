@@ -23,6 +23,7 @@ from pydantic import ValidationError
 
 from learnloop.algorithm_versions import OLDEST_SUPPORTED
 from learnloop.config import LearnLoopConfig
+from learnloop.config.retired import carry_retired_values
 from learnloop.db.repositories import Repository
 from learnloop.substrate.rebuild_orchestrator import (
     OrchestratedRebuildResult,
@@ -281,6 +282,9 @@ def build_candidate_config(
         candidate = type(config).model_validate(payload)
     except ValidationError as exc:
         raise ConfigOverrideError(f"candidate config is invalid: {exc}") from exc
+    # The payload is a plain dump, which leaves retired fields out: the candidate takes the values the baseline's
+    # config set them to, or every identity that puts them back would name another version than the vault's.
+    carry_retired_values(config, candidate, replaced=tuple(parts for _path, parts in requested_paths))
     # A replay forced below the floor would run code no vault may be opened at any longer. Only a forced tag is
     # judged: the baseline's own tag was judged when the vault was opened.
     forced = any(parts == ("algorithms", "algorithm_version") for _path, parts in requested_paths)

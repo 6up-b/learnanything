@@ -116,6 +116,7 @@ Indexes and uniqueness:
 - `tests/test_exam_protection_review.py`
 - `tests/test_followups_batch5_recap_protection.py`
 - `tests/test_lesson_steps_ls3_bindings.py`
+- `tests/test_lesson_steps_ls5.py`
 - `tests/test_protection_surface_matrix.py`
 - `tests/test_teacher_exam_question_guard.py`
 - `tests/test_teacher_te1_review_fixes.py`
@@ -128,7 +129,6 @@ Indexes and uniqueness:
 - `tests/test_ai_compare.py`
 - `tests/test_characterization_assessment_exam.py`
 - `tests/test_deliverable_path.py`
-- `tests/test_exam_pool.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

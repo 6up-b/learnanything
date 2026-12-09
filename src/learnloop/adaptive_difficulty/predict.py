@@ -151,12 +151,10 @@ def current_spec(vault: Any, connection: Any, item: Any, *, at: str, view: Any,
 
     from learnloop.adaptive_difficulty.feature_audit import item_revision
     from learnloop.adaptive_difficulty.serve_inputs import feature_inputs, signal_vector
-    from learnloop.adaptive_difficulty.successor import label_signal_read
 
     content_hash, _json = item_revision(item)
     features = feature_inputs(connection, item, content_hash, at)["resolved_features"]
-    vector, _version = signal_vector(connection, item, content_hash, at, view=view,
-                                     label_signal=label_signal_read(vault.config))
+    vector, _version = signal_vector(connection, item, content_hash, at, view=view)
     signals = {name: float(entry["value"]) for name, entry in vector.items()
                if isinstance(entry, Mapping) and entry.get("available") and entry.get("value") is not None}
     if not outside:

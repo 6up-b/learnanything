@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/probes.py](../../../../../../src/learnloop/teacher/probes.py) |
-| Source lines | 641 |
+| Source lines | 665 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -69,11 +69,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `record_refused(vault: Any, repository: Any, *, lesson_id: str, node_id: str, reason: str, clock: Clock | None=None, terminal: Callable[[Any], Any] | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/probes.py), line 286) — No question passed: the ``probe_refused`` entry and its episode closed ``refused`` with the reason.
 - `reconcile_lock_failures(vault: Any, repository: Any, lesson_id: str, turns: Sequence[Mapping[str, Any]], *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/probes.py), line 312) — LS2 review fix: a probe whose generation job ended ``failed`` because the lesson lock could not be opened is still ``preparing`` (nothing could be written into the lesson then).
 - `serve(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], *, clock: Clock | None=None, account: Callable[..., list[dict[str, Any]]] | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 353) — The question the screen may show now: a served probe again (the same administration), or a ready one served now (FG1's atomic first-serve claim, surface ``lesson``, and its ``probe_served`` entry, before any text leaves).
-- `retire(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], probe: Probe, *, reason: str, clock: Clock | None=None, on_retired: Callable[[Any, str], None] | None=None) -> None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 406) — Retire an unanswered probe unused ("Teach it anyway", the lesson's close, an unservable item): its queued job is skipped, a generated item retired (FG1's ledger: no door opens it again), a ``probe_retired`` entry, and its episode closed ``retired``.
-- `class StaleProbe(ValueError)` ([source](../../../../../../src/learnloop/teacher/probes.py), line 432) — The prepared answer lost its probe before it could commit.
-- `record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe: Probe, *, answer: str | None, tap: int | None, grading_client: Any, grading_source: str, clock: Clock | None=None, taught: Sequence[str]=(), account: Callable[[str], list[dict[str, Any]]] | None=None, on_answer: Callable[[Any, str], None] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/probes.py), line 451) — The learner's answer to the open probe: blind-graded (the answer only), one ``diagnostic_probe`` attempt at full evidence through the attempts path, its independence from the reveal ledger's topic-wide check (carried into the attempt's activity class), the item retired (never se…
-- `finish_recorded(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], *, clock: Clock | None=None, account: Callable[[str], list[dict[str, Any]]] | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/probes.py), line 592) — The view's recovery (no model call): a served probe whose attempt is already recorded but whose result is not (an interrupted write before Codex review F3's one transaction) is finished from the stored attempt, so its result reaches the feed and the teacher (``probe_result`` is…
-- `transcript_entry(entry: Mapping[str, Any]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 609) — A probe step as the teacher reads it (TE2 lessons only), or None: never the question's key or rubric.
+- `served_question(turns: Sequence[Mapping[str, Any]], probe_ref: str) -> str | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 414) — The question a probe's first serve displayed (recorded on its ``probe_served`` row), or None for a row written before the question was recorded.
+- `retire(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], probe: Probe, *, reason: str, clock: Clock | None=None, on_retired: Callable[[Any, str], None] | None=None) -> None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 425) — Retire an unanswered probe unused ("Teach it anyway", the lesson's close, an unservable item): its queued job is skipped, a generated item retired (FG1's ledger: no door opens it again), a ``probe_retired`` entry, and its episode closed ``retired``.
+- `class StaleProbe(ValueError)` ([source](../../../../../../src/learnloop/teacher/probes.py), line 451) — The prepared answer lost its probe before it could commit.
+- `record_answer(vault: Any, repository: Any, lesson: Mapping[str, Any], probe: Probe, *, answer: str | None, tap: int | None, grading_client: Any, grading_source: str, clock: Clock | None=None, taught: Sequence[str]=(), account: Callable[..., list[dict[str, Any]]] | None=None, on_answer: Callable[[Any, str], None] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/probes.py), line 470) — The learner's answer to the open probe: blind-graded (the answer only), one ``diagnostic_probe`` attempt at full evidence through the attempts path, its independence from the reveal ledger's topic-wide check (carried into the attempt's activity class), the item retired (never se…
+- `finish_recorded(vault: Any, repository: Any, lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]], *, clock: Clock | None=None, account: Callable[..., list[dict[str, Any]]] | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/probes.py), line 616) — The view's recovery (no model call): a served probe whose attempt is already recorded but whose result is not (an interrupted write before Codex review F3's one transaction) is finished from the stored attempt, so its result reaches the feed and the teacher (``probe_result`` is…
+- `transcript_entry(entry: Mapping[str, Any]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 633) — A probe step as the teacher reads it (TE2 lessons only), or None: never the question's key or rubric.
 
 ### Module constants
 
@@ -131,8 +132,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `_probe_of(connection: Any, lesson_id: str, node_id: str) -> tuple[dict[str, Any] | None, Probe | None]` ([source](../../../../../../src/learnloop/teacher/probes.py), line 242)
 - `_close_episode(repository: Any, lesson_id: str, probe: Probe, *, closed_at: str, reason: str, outcome: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 336) — Close the probe's own episode row (opened by its request), once.
-- `_current(connection: Any, lesson_id: str, ref: str) -> Probe | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 436)
-- `_stored_feedback(repository: Any, attempt_id: str) -> str | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 440) — The grader's feedback an already-recorded attempt was shown with (its saved completion), or None.
+- `_current(connection: Any, lesson_id: str, ref: str) -> Probe | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 455)
+- `_stored_feedback(repository: Any, attempt_id: str) -> str | None` ([source](../../../../../../src/learnloop/teacher/probes.py), line 459) — The grader's feedback an already-recorded attempt was shown with (its saved completion), or None.
 
 ## Who imports or calls it
 
@@ -167,9 +168,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/teacher/episodes|learnloop.teacher.episodes]] — imports `module`; calls `close_one`, `node_known`, `node_lo`, `open_episode`
 - [[Reference/Modules/learnloop/teacher/exposure|learnloop.teacher.exposure]] — imports `EXPOSURE_KEY`, `exposed_identities`; calls `exposed_identities`
 - [[Reference/Modules/learnloop/teacher/guards|learnloop.teacher.guards]] — imports `module`; calls `reserved_book`, `shown_feedback`
+- [[Reference/Modules/learnloop/teacher/inventory|learnloop.teacher.inventory]] — imports `module`; calls `at_boundary`, `pinned`
 - [[Reference/Modules/learnloop/teacher/te2|learnloop.teacher.te2]] — imports `LESSON_SURFACE`
 - [[Reference/Modules/learnloop/tutor/tutor_qa|learnloop.tutor.tutor_qa]] — imports `answer_leak_overlap`; calls `answer_leak_overlap`
-- [[Reference/Modules/learnloop/vault/loader|learnloop.vault.loader]] — imports `load_vault`; calls `load_vault`
 
 ### Platform and third-party dependencies
 
@@ -227,7 +228,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_teaching_on_an_itemless_topic_makes_a_generated_probe_on_it_dependent`
 - [tests/test_teacher_te8a_serve_screen.py](../../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
   - `test_a_probe_whose_premise_gives_the_answer_exposes_the_check_answered_or_retired_unanswered`
-  - `test_a_served_probe_whose_item_cannot_be_read_back_fails_the_screen_closed`
+  - `test_a_served_probe_whose_item_cannot_be_read_back_leaves_the_check_unserved_and_screened_again`
 
 ## Modification guidance
 

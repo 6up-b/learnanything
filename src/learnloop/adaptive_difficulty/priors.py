@@ -21,9 +21,11 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
+#: The priors before the AD label retirement (mvp-0.83), with the label's weight ``alpha:z_llm``: named by the AD
+#: category event (``snapshot_parts``) and by receipts recorded then.
 PRIORS_VERSION = "ad_priors_v1"
-#: ``ad_priors_v1`` without ``alpha:z_llm``: from the AD label retirement's tag the difficulty label is no signal, so
-#: its weight is no coordinate (every other prior is v1's, unchanged).
+#: ``ad_priors_v1`` without ``alpha:z_llm``: the difficulty label is no signal, so its weight is no coordinate (every
+#: other prior is v1's, unchanged). The only prior set since the version floor passed the retirement.
 LABEL_FREE_PRIORS_VERSION = "ad_priors_v2"
 HYPER_VERSION = "ad_hyper_v1"
 HYPER_FINE_VERSION = "ad_hyper_fine_v1"
@@ -141,27 +143,26 @@ ALPHA_PRIORS: tuple[tuple[str, float, float], ...] = (
 )
 ALPHA_V1_PRIOR = ("alpha:z_v1", 0.2, 0.04)
 BASE_SIGNALS = ("z_llm", "z_panel", "z_origin")
-#: The difficulty label as a signal (``2.5 (2d - 1)`` of an LLM-estimated label), read below the AD label
-#: retirement's tag only.
+#: The difficulty label as a signal (``2.5 (2d - 1)`` of an LLM-estimated label): read by nothing since the AD
+#: label retirement (mvp-0.83), which the version floor passed. A serve-input row still names it as retired, and a
+#: row frozen before the retirement still holds it: replay skips it.
 LABEL_SIGNAL = "z_llm"
 
 
-def alpha_priors(*, label_signal: bool) -> tuple[tuple[str, float, float], ...]:
-    """The signal weights' priors: v1's, less the label's weight once the label is no signal."""
+def alpha_priors() -> tuple[tuple[str, float, float], ...]:
+    """The signal weights' priors: v1's, less the label's weight (the label is no signal)."""
 
-    if label_signal:
-        return ALPHA_PRIORS
     return tuple(prior for prior in ALPHA_PRIORS if prior[0] != f"alpha:{LABEL_SIGNAL}")
 
 
-def base_signals(*, label_signal: bool) -> tuple[str, ...]:
+def base_signals() -> tuple[str, ...]:
     """The signals a view reads (``z_v1`` joins only in the outside arm)."""
 
-    return BASE_SIGNALS if label_signal else tuple(name for name in BASE_SIGNALS if name != LABEL_SIGNAL)
+    return tuple(name for name in BASE_SIGNALS if name != LABEL_SIGNAL)
 
 
-def priors_version(*, label_signal: bool) -> str:
-    return PRIORS_VERSION if label_signal else LABEL_FREE_PRIORS_VERSION
+def priors_version() -> str:
+    return LABEL_FREE_PRIORS_VERSION
 
 GAMMA_PRIOR = ("gamma", 0.2, 0.01)
 ZETA_PRIOR = ("zeta", 1.0, 0.25)
@@ -327,8 +328,8 @@ def prior_demand(features: Mapping[str, Any] | None) -> float:
     return float(sum(means[name] * value for name, value in feature_coding(features).items()))
 
 
-def versions(*, label_signal: bool) -> dict[str, str]:
-    return {"priors": priors_version(label_signal=label_signal), "hyper": HYPER_VERSION,
+def versions() -> dict[str, str]:
+    return {"priors": priors_version(), "hyper": HYPER_VERSION,
             "feature_schema": FEATURE_SCHEMA}
 
 

@@ -149,10 +149,6 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/teacher/report|learnloop.teacher.report]] — imports `LESSON_NODE_HELD`
 - [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `ForecastReceipt`, `LESSON_CHECK_ATTEMPT`, `LESSON_COLD_OUTCOME`, `record_receipts`; statically calls `ForecastReceipt`, `record_receipts`
 
-### Repository tooling consumers
-
-- [scripts/difficulty_four_way.py](../../../../../../scripts/difficulty_four_way.py); calls `valid_for_serve`
-
 ## Dependencies
 
 ### LearnLoop dependencies

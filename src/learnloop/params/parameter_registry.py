@@ -2555,7 +2555,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
     _ConfigRule(_prefix("probe.generation.", "probe.dialogue."), "structural", "operational",
                 "generation/dialogue turn budgets; no measurement authority."),
     # --- structural: numerical clamps / epsilons / display ---
-    _ConfigRule(_exact("mastery.irt.p_clip", "mastery.irt.b_var_min"),
+    _ConfigRule(_exact("mastery.irt.p_clip"),
                 "structural", "numerical", "numerical clamp/epsilon; mathematical identity."),
     _ConfigRule(_exact("mastery.display_strong_threshold", "mastery.display_developing_threshold"),
                 "structural", "display", "display formatting threshold (§6 excluded)."),
@@ -2617,7 +2617,7 @@ _CONFIG_RULES: list[_ConfigRule] = [
     # Dormant-with-monitoring constraint parameters (caps/floors/clamps, bind-log).
     _ConfigRule(_exact(
         "evidence.certification.max_groups_per_attempt",
-        "mastery.irt.b_abs_max", "mastery.irt.mu_abs_max", "mastery.irt.max_logit_step",
+        "mastery.irt.mu_abs_max", "mastery.irt.max_logit_step",
         "scheduler.followup.tau_repeated_item_failures",
         "scheduler.followup.tau_repeated_facet_failures",
         "scheduler.followup.max_interventions_per_lo_per_session",
@@ -2799,12 +2799,6 @@ _CONFIG_RULES: list[_ConfigRule] = [
                 "stake and no single check pays (the study's rank 2; one check per surface group); a "
                 "valuation depth, never a count of observations served; 1 turns the lookahead off."),
     # Dormant ships-dark forward-compat params (subsystem disabled).
-    _ConfigRule(_exact(
-        "mastery.irt.b_prior_variance", "mastery.irt.b_learning_rate_scale",
-        "mastery.irt.b_max_step",
-    ), "decision", "prior",
-        "forward-compat IRT/EB parameter; ships dark (fixed / feature-disabled in Phase A).",
-        lifecycle="dormant", bind_site="mastery.irt (feature-gated, dark)"),
     _ConfigRule(_prefix("capabilities.residual_"), "decision", "threshold",
                 "residual-activation parameter; ships dark (residual_activation_enabled=False).",
                 lifecycle="dormant", bind_site="capabilities.residual (feature-gated, dark)"),

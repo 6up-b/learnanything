@@ -7,11 +7,12 @@ the removals it allows, chiefly what is left of the retired difficulty label (ar
 
 **Status (2026-12-07).** The owner answered §6: floor mvp-0.84, delete the three H2/H3 measurement scripts, remove
 `mastery.irt.difficulty_from_prior`, retire the three switches after the vault report, H3-R11 by option (a) with the
-`+difficulty` arm retired under its own tag after this arc; "move the floor up". F0 landed; F1 is built (§8 records it,
-with what it changed against this note). The counts below were taken at mvp-0.86 and corrected where mvp-0.87 (open
+`+difficulty` arm retired under its own tag after this arc; "move the floor up". F0 and F1 landed (origin/main
+`46e156e8cc`, route tag `pre-floor-mvp-0.84`; §8 records F1). F2 and most of F3 are built (2026-12-08, §9); the capture
+activation stays for now by decision (a later step, §9), and F4 waits on the owner. The counts below were taken at mvp-0.86 and corrected where mvp-0.87 (open
 lessons, merged before F1) changes them.
 
-**Nothing here is built.** No source change, no tag, no migration. Base: `034fb46dc7` (origin/main, mvp-0.86,
+**As written, nothing here was built** (§8 and §9 record what was built since). No source change, no tag, no migration. Base: `034fb46dc7` (origin/main, mvp-0.86,
 migration head 281); line numbers are at that commit. No test was run, no vault or copy was opened, no model was
 called. Line counts are measured where a whole function or file goes and estimated (marked ~) where a branch goes;
 each step's record gives the exact numbers.
@@ -615,3 +616,117 @@ below it, it did. The copies' history had been derived below mvp-0.61, and the u
   (it fails the strict mark once the fix lands, and the mark goes then). On arxiv_v2 no item holds a due time at
   the floor (its 3 `self_report` attempts are all requests, and its only anchors are 2 of them), so the test had
   nothing to reproduce and failed only its own "checked > 0" guard; it now skips there, saying so.
+
+## 9. F2 and F3, as built (2026-12-08)
+
+Branch `refactor/floor-f2`, from origin/main `46e156e8cc` (F1 landed), with origin/main `a57dfd0cf7` (the AD coupling
+landing, untagged) merged before the final runs. No algorithm tag, no migration. Seven commits, each with its own
+targeted tests; the full gates are the orchestrator's.
+
+**F2a, the H2/H3 measurement scripts (Q5).** `scripts/difficulty_four_way.py`, `difficulty_receipt_coverage.py` and
+`label_retirement_counts.py` go with their four test files and the arm-(f) case in
+`test_lesson_weight_facts_integration.py`. What `scripts/ad_surprise_kl.py`, `offline_policy_readiness.py` and
+`reveal_adjudication_stored.py` imported from the four-way script (reading AD events from an owner copy, digests, the
+private-output and live-vault guards) moves unchanged to `scripts/owner_copy_io.py`. *Differs from §2.1:*
+`tests/difficulty_replay_helpers.py` stays: ten other test modules build their vaults with it.
+
+**F2b, mastery's seam.** `item_irt_params(config)` returns `(irt.discrimination_default, 0.0)`;
+`resolve_item_irt_params` and `update_item_difficulty` go and their 13 callers call the seam. The EB step, the
+`item_parameter_state` prior field and read, `BeliefUpdate.next_item_parameters`, `db/records.ItemParameterState` and
+its store methods go (the table stays, arc J's); the recorded-curve branch in `attempts.py`; the label branch of
+`learner/calibration.py`; the placement predictor's version hash keeps the constant `"item_term": "none"`. The nine
+`MasteryIRTConfig` label and EB fields go into `RETIRED_FIELDS` with their defaults (*differs from §2.1:* `b_abs_max`
+too, a clamp only the deleted step read); the untagged switch `mastery.irt.difficulty_from_prior`, its registry rules
+and the vault report's row for it go. Moved on purpose (C1, Q6): identity shapes (`MasteryConfig`,
+`MasteryIRTConfig`); `identities.toml` `C1.legacy`, now the label-free bytes, equal to what main's code gives at the
+head tag; the retired-config identity test's three recorded `live_mastery` hashes, each equal to main's code at the head
+tag; the effective-defaults golden (nine lines); the grade-application golden (44 `"item_parameter_state": null`
+fields); the VOI restore golden's integration half (its mvp-0.21 scenario read the label). Predecessor tests go
+(`test_item_parameters.py`, `test_irt_end_to_end.py`, the label halves of `test_irt_difficulty.py`,
+`test_data_capture_a6_delayed_pick.py`, the te5 label-graded upgrade); `test_assumed_known` and `test_calibration`
+are re-seeded to reach the same states without a label.
+
+**F2c, surprise.** `compute_surprise` keeps one path (the forecast recorded at grade time, clipped after the shift):
+`record_source`, `direct` and the unclipped centre go, with `forecast_clipped_after_shift` and
+`surprise_forecast.py`'s early returns. No pin or golden moved.
+
+**F2d, AD.** `label_signal` goes from `Bank`, `predict`, `serve`, `signal_vector`, `build_row`, the repeat receipts and
+the report; `successor.label_signal_read`, `ReplaySettings.label_signal`, `label_retired`, `ad_label_signal_retired`
+and their sets go (the tag constants stay). The serve writes the "retired" unavailable `z_llm` row as since
+mvp-0.83; `_frozen_signals` skips a frozen `z_llm` unconditionally; `key()` still emits `"label_signal": false`.
+*Differs from §2.1:* `ReplaySettings.kl_measure` stays a field (a vault's settings set it; default settings, an offline
+harness's, keep their traces). Moved on purpose: `identities.toml` `EPp-repeat.keys` (the pin built the predecessor's
+receipts with `ad_priors_v1`; the new bytes equal main's code with the label off); after the merge, the coupling
+landing's golden `tests/goldens/ad_coupling_off.json` (57 of 68 digests: it replays default settings, which carried
+the label; main `a57dfd0cf7` with `label_signal=False` computes exactly the rewritten bytes, and with its default
+still reproduces the original file).
+
+**F2e, the exam strata.** `_difficulty_stratum`, `_DIFFICULTY_STRATA`, the stratum tie-break, the `stratify` flag,
+`exam_strata_retired` and its set go; a standing pool still reports the strata its rows recorded. *Differs from §2.1:*
+`scripts/exam_pool_strata_compare.py` (H5's measurement of the pools with and without strata) goes too, as Q5's
+scripts did: it cannot run without the strata. No pin or golden moved.
+
+**F3, upgrade-only code, in part.** Five activations of their own go with what only they used: mvp-0.65
+(`rank_legacy_attempts`), mvp-0.66 (`record_legacy_lifecycle_inputs`, `reconstructing_legacy_lifecycle_inputs` and
+its context variable), mvp-0.67 (`record_legacy_mastery_seeds`, `reconstructing_legacy_mastery_seeds`,
+`note_rebuilt_seed` and its two replay call sites), mvp-0.72 (`snapshot_grade_curves` with its two private helpers,
+and the activation transaction's `snapshot` hook, which only it used), mvp-0.79 (the activation; its
+`reproject_revised_probe_beliefs` stays for regrade and the CLI). The rows they wrote stay and are read as recorded
+(`legacy_order_unknown`, `legacy_reconstructed`, `missing_at_upgrade`, `reconstructed_at_upgrade`). Their tests go
+(12 tests in seven modules, each named for the upgrade it ran); `tests/below_floor_upgrades.py` gives their rows the
+plain whole-vault rebuild each ended with, so a test that still crosses one of those tags tests its gate, never the
+activation. No pin or golden moved.
+
+**Below-floor tests the label-term selection missed.** F2b's selection followed the label's names; a sweep of every
+test file naming a tag below the floor, and of the users of helpers that default to one, found eleven more whose
+premise was a below-floor vault scored through the label, or surprise scored against mastery below mvp-0.71. Each
+keeps its subject: `test_reading_paths` compares today's queue with a twin vault, as it already did the plan (its
+a76c8358a golden queue was label-scored); `test_curriculum_c1_fix_round3` checks C1's move at the head, where the item
+now wins the next step; `test_field_workbench_signals` takes the shared `assumed_known_helpers.FAST_TRACK`
+(`test_assumed_known`'s sharper observation); `test_probe_belief_posterior` reads the live posterior after a high
+score at the head (a mid score is symmetric without an item term); `test_probe_orchestration_remainder` and the two
+RO1 modules grade without AD's forecast, so surprise is mastery's, as it was at the tags they compare;
+`test_reader_rw3a_landing`'s new-pick-block case runs at the head, and `test_router_r2bc_landing` drops that case
+(no budget at mvp-0.23 or mvp-0.24 gives an open plan without the checked item once the label is gone).
+
+*Not done, and why:* the capture activation (`legacy_diagnosis_inputs_then_projection`, `db/stores/legacy_captures.py`,
+537 lines) and `rebuild_orchestrator`'s below-capture branch stay. The migration-head fixture is at `mvp-0.6`;
+`tests/helpers.head_vault_at_latest` brings it to the head only through that activation (it runs the predecessor's
+replay, which appends the hypothesis versions a later rebuild needs, then freezes the captures), and tests that build a
+vault below the capture tag rebuild through the branch. Built without them, the head fixture's later rebuilds refuse
+(`replay hypothesis has no recorded version`). **Decided (orchestrator, 2026-12-08, with the review's agreement):
+keep them for now.** Removing them is a later step, with two options: upgrade the tracked head fixture to the floor
+(with the capture activation of main's code, under the fixture procedure), or let the tests below the capture tag go
+first (F7), after which nothing walks the fixture through the activation.
+
+**The review's fixes (2026-12-08, after merging origin/main `8453bb5a2c`).** (1) A shadow rebuild re-validates its
+candidate config from a plain dump, which leaves retired fields out, so a config setting the nine retired mastery
+fields away from their defaults gave a candidate whose placement-predictor identity differed from the vault's
+(`01b3d750…` against `1cccd596…`). `config.retired.carry_retired_values` now gives the candidate the baseline's
+remembered values (a subtree an assignment replaced keeps its own); a round-trip test with non-default retired fields
+failed before the fix, and assigning a retired path is still refused. (2) The deleted upgrade tests also asserted how
+supported tags read what those upgrades wrote. Three supported-tag tests now seed the recorded rows directly and
+assert the readers: reconstructed mastery seeds stand and a later starting level seeds nothing
+(`test_mastery_seed_replay`), reconstructed lifecycle inputs stand and a reopened sibling reaches only new answers
+(`test_rebuild_closed_row_answer`), and the lesson fit reads frozen curves as recorded and falls back where none was
+recorded (`test_teacher_te5_grade_curves`, both cases). Each fails when its reader is mutated to ignore the recorded
+row. (3) The comment on mastery's pair says why it re-derives it while the lesson fit reads the frozen pair. (4) The
+records that run the deleted measurement scripts name `pre-floor-mvp-0.84` as the checkout to reproduce them.
+
+**The landing gate's 16 failures (2026-12-08).** Every one ran below the floor, and each was checked against main
+`59f22d8715` run with the gates F2 removed answering as at a supported tag: the results are identical, so nothing
+at or above mvp-0.84 moved. The R2 route requests (pinned at mvp-0.24, below the objective router) moved only in two
+topics' label-derived predicted-success values, byte-identical to main with the label not read: re-pinned with that
+reason. Eight journey-golden cases at mvp-0.7, mvp-0.21 and mvp-0.69 moved in predictions and surprise: those entries
+re-recorded (the head's cases did not move). Five placement and quick-check tests whose helper defaults to mvp-0.70
+needed the label to reach the fast-track threshold in two answers: they run at the head with the shared sharper
+observation. One follow-up test at mvp-0.69 drew a lesson offer instead of its ready item once candidates were
+valued without the label (its draws are seeded by its node id): it keeps the mix from drawing a stop or offer and
+asserts its premise. A wider sweep then ran the 839 test files the import graph selects for the changed src (all but
+the conftest-imported repositories module, whose only change is the removed item-parameter methods) that no earlier
+selection had run: 10,437 passed, none failed.
+
+**Where this stops.** F4 (the mvp-0.59 to mvp-0.64 gates) retires the three switches
+`facet_diagnostic.canonical_belief_fixes`, `probe.episode.robust_gate_fixes` and `figures.prefetch.pressed_waits`,
+which the owner tied to the vault report (§6) and which this task left out; the rest of F3 needs the decision above.
+F5 to F7 come after F4 in the design's order and each carries a flagged decision of its own (§5).

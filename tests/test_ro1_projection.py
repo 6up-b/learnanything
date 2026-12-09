@@ -53,6 +53,21 @@ SWITCH_TOML = {
 }
 
 
+@pytest.fixture(scope="module", autouse=True)
+def _graded_without_ad_forecast():
+    """Grade with no adaptive-difficulty forecast, so surprise is scored against mastery (the recorded fallback), as
+    it was at both tags compared here when they were the head (below the label's retirement, mvp-0.71). Since the
+    second version floor a grade at any tag reads AD's grade-time forecast, which differs across these tags; the
+    comparisons are about the interval factor, and with the forecast left out they compare what they always did."""
+
+    import learnloop.attempts.attempts as attempts_module
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(attempts_module, "with_grade_forecast", lambda vault, repository, attempt, **_: attempt)
+        yield
+
+
+
 def _toml(off: set[str]) -> str:
     sections: dict[str, list[str]] = {}
     for name in sorted(off):

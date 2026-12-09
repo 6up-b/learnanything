@@ -404,7 +404,7 @@ def test_historical_subject_and_demand_ignore_current_lo(blueprint_vault, llm, c
         before, = load_attempt_rows(connection, vault)
         assert before.revision_status == "exact"
         assert before.features.subject_id == "historical"
-        assert before.features.b == pytest.approx(.37 if captured else vault.config.mastery.irt.difficulty_default)
+        assert before.features.b == pytest.approx(.37 if captured else 0.0)  # no item term without a capture
         assert before.features.difficulty_variance == (1.0 if llm else 0.0)
         assert before.features.difficulty_source.endswith("_missing_historical_prior") is not captured
         lo = vault.learning_objects[item.learning_object_id]

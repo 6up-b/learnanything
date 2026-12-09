@@ -237,12 +237,14 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_lesson_left_open_writes_one_partial_receipt_with_its_landed_node_and_its_check`
   - `test_a_write_that_fails_never_fails_its_boundary_and_the_next_boundary_writes_it`
 - [tests/test_teacher_te8a_serve_screen.py](../../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
+  - `test_a_check_the_probes_solution_gives_away_is_still_refused_once_the_probes_item_is_back`
   - `test_a_claimed_check_whose_file_was_not_written_is_never_published_after_its_lesson_went_on`
+  - `test_a_closed_lessons_check_its_close_could_not_compare_is_screened_again_at_serve`
   - `test_a_display_after_its_screen_sends_it_back_and_a_given_away_check_is_exposed_never_served`
   - `test_a_probe_whose_premise_gives_the_answer_exposes_the_check_answered_or_retired_unanswered`
   - `test_a_question_written_after_its_lesson_closed_is_still_screened_only_when_served`
   - `test_a_second_passing_screen_is_recorded_and_the_serving_build_alone_publishes_it`
-  - `test_a_served_probe_whose_item_cannot_be_read_back_fails_the_screen_closed`
+  - `test_a_served_probe_whose_item_cannot_be_read_back_leaves_the_check_unserved_and_screened_again`
   - `test_a_turn_after_the_second_passing_screen_holds_publication_and_screens_again`
   - `test_below_the_tag_a_written_question_whose_job_runs_after_its_date_is_missing`
   - `test_feedback_on_an_inline_check_that_states_the_answer_exposes_the_delayed_check`

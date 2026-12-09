@@ -123,7 +123,7 @@ For system intent, use [[Learning System]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/_package|learnloop]] — 42 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 43 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 26 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 14 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 14 static module edges
@@ -191,7 +191,7 @@ flowchart LR
     n_learnloop_vault["learnloop.vault"]
     n_learnloop_evsi_calibration["learnloop.evsi_calibration"]
     n_learnloop -->|2| center
-    center -->|42| n_learnloop
+    center -->|43| n_learnloop
     center -->|26| n_learnloop_db
     n_learnloop_diagnosis -->|10| center
     center -->|11| n_learnloop_diagnosis

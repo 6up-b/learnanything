@@ -45,7 +45,13 @@ from learnloop.adaptive_difficulty.relatedness import VaultStructure
 from learnloop.adaptive_difficulty.state import ItemSpec, View
 from learnloop.config import MasteryConfig
 from learnloop.curriculum.depth_rungs import DEFAULT_TRAJECTORY, UNCERTAIN_EVIDENCE_COUNT, UNCERTAIN_OPTIMISM_STEPS
-from learnloop.learner.mastery import MasteryObservation, display_mastery, initial_mastery_state, update_mastery
+from learnloop.learner.mastery import (
+    MasteryObservation,
+    display_mastery,
+    initial_mastery_state,
+    item_irt_params,
+    update_mastery,
+)
 from learnloop.scheduling.randomization_layer import draw_from, reading_dose_propensities
 
 ITEMS_PER_POINT = 8
@@ -276,7 +282,7 @@ class Arm:
 
 class Incumbent:
     """``select_rung``'s band ladder and optimism step on the mastery EKF, per LO; uniform among the
-    waypoint's items. Difficulty-blind (no item difficulty label: ``b = difficulty_default``)."""
+    waypoint's items. Difficulty-blind (no item term: ``b = 0``, mastery's seam)."""
 
     name = "incumbent"
 
@@ -316,7 +322,7 @@ class Incumbent:
                                              attempt_type="independent_attempt", observed_at=when,
                                              attempt_evidence_mass=1.0)
             states[i] = update_mastery(states[i], observation, self.config, "sim", item_a=1.0,
-                                       item_b=float(self.config.irt.difficulty_default))
+                                       item_b=float(item_irt_params(self.config)[1]))
 
 
 # -- item pools -------------------------------------------------------------------------------
@@ -572,8 +578,8 @@ def recovery(*, policy: str, n: int = 200, answers: int = 60, seed: str = "g-ad2
     idx = [bank.index[name] for name in BETA]
     mean = bank.mu[:, idx]
     sd = np.sqrt(np.maximum(np.einsum("bii->bi", bank.S[:, idx][:, :, idx]), 0.0))
-    names = list(BETA) + [name for name, _m, _v in P.ALPHA_PRIORS]
-    prior = {name: var for name, _m, var in list(P.BETA_PRIORS) + list(P.ALPHA_PRIORS)}
+    names = list(BETA) + [name for name, _m, _v in P.alpha_priors()]
+    prior = {name: var for name, _m, var in list(P.BETA_PRIORS) + list(P.alpha_priors())}
     full = [bank.index[name] for name in names]
     dependent = [aliased_coordinates(bank.S[b][np.ix_(full, full)], [prior[name] for name in names], names)
                  for b in range(bank.B)]

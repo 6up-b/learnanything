@@ -101,7 +101,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/attempts/paid_grades|learnloop.attempts.paid_grades]] — imports `current_epoch`; statically calls `current_epoch`
 - [[Reference/Modules/learnloop/attempts/regrade|learnloop.attempts.regrade]] — imports `next_grading_revision`; statically calls `next_grading_revision`
 - [[Reference/Modules/learnloop/attempts/replay_reading|learnloop.attempts.replay_reading]] — imports `graded_more_than_once`; statically calls `graded_more_than_once`
-- [[Reference/Modules/learnloop/db/stores/grade_curves|learnloop.db.stores.grade_curves]] — imports `GradingEpoch`, `current_epoch`, `group_epochs`; statically calls `current_epoch`, `group_epochs`
+- [[Reference/Modules/learnloop/db/stores/grade_curves|learnloop.db.stores.grade_curves]] — imports `GradingEpoch`, `current_epoch`; statically calls `current_epoch`
 - [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]] — imports `current_epoch`, `graded_more_than_once`; statically calls `current_epoch`, `graded_more_than_once`
 - [[Reference/Modules/learnloop/diagnosis/probe_evidence|learnloop.diagnosis.probe_evidence]] — imports `graded_more_than_once`; statically calls `graded_more_than_once`
 - [[Reference/Modules/learnloop/learner/facet_evidence_timeline|learnloop.learner.facet_evidence_timeline]] — imports `current_epoch`, `only_grade`, `ordered_epochs`; statically calls `current_epoch`, `only_grade`, `ordered_epochs`
