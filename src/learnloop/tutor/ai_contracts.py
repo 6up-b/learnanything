@@ -34,21 +34,21 @@ class TutorQAContext:
     diagnostic_decision: dict | None = None
     source_spans: list[dict] = field(default_factory=list)
     answer_mode: str | None = None
-    #: Teacher TE0 (spec_teacher_v1 §15.2): the learner's confidence events on
-    #: the context's topics (``learnloop.confidence_events``). None renders and
-    #: hashes exactly as before TE0 (:func:`tutor_context_payload`).
+    #: The learner's confidence events on the context's topics
+    #: (``learnloop.confidence_events``). None is omitted, so the context
+    #: renders and hashes as it does without the field (:func:`tutor_context_payload`).
     learner_confidence: dict | None = None
-    #: Learner-blindness relax (``reader_tutor.learner_state_enabled``; owner
-    #: direction 2026-11-01): a Reader context's learner state on the
+    #: Learner-blindness relax (``reader_tutor.learner_state_enabled``): a
+    #: Reader context's learner state on the
     #: passage's learning objects (``learnloop.reader_learner_state``:
     #: readiness in words, recent exchanges and attempt outcomes through
-    #: ``learner_protection``). None renders and hashes exactly as before
-    #: (:func:`tutor_context_payload`).
+    #: ``learner_protection``). None is omitted, so the context renders and
+    #: hashes as it does without the field (:func:`tutor_context_payload`).
     learner_state: dict | None = None
-    #: The workbench companion (owner decision 2026-11-23, "send the goal to the tutor"): the goal in view on the
+    #: The workbench companion's "send the goal to the tutor": the goal in view on the
     #: desk the question was asked from, as the goal lens shows it: the learner's own sentence and the depth they
     #: chose (``learnloop_sidecar.handlers.companion_ask``; never sent while it names a topic whose cold check is
-    #: due). None renders and hashes exactly as before.
+    #: due). None is omitted, so the context renders and hashes as it does without the field.
     goal_in_view: dict | None = None
 
 
@@ -65,21 +65,21 @@ def tutor_context_payload(context: "TutorQAContext") -> dict:
 
 def reader_learner_state_on(context: "TutorQAContext") -> bool:
     """Whether a Reader context carries the learner state (its own prompt
-    version suffix and task wording; every other context renders as before)."""
+    version suffix and task wording; every other context renders without them)."""
 
     return context.context == "reader" and context.learner_state is not None
 
 
 def reader_goal_on(context: "TutorQAContext") -> bool:
     """Whether a Reader context carries the goal in view (its own prompt version suffix and one task sentence;
-    without it the prompt is byte for byte what it was)."""
+    without it the prompt is byte for byte the one without a goal)."""
 
     return context.context == "reader" and context.goal_in_view is not None
 
 
 @dataclass(frozen=True)
 class ReaderTutorQAContext(TutorQAContext):
-    """Reader workbench RW1c: the Reader context of a tutor that looks things up.
+    """The Reader context of a tutor that looks things up.
 
     Used only while ``reader_tutor.retrieval_enabled``; off, the Reader's
     context is :class:`TutorQAContext`, byte for byte. ``reader_tutor`` carries
@@ -95,15 +95,14 @@ class ReaderTutorQAContext(TutorQAContext):
 
 @dataclass(frozen=True)
 class ReaderTutorExplorableQAContext(ReaderTutorQAContext):
-    """RW5b: :class:`ReaderTutorQAContext` while figure offers are on (no new
+    """:class:`ReaderTutorQAContext` while figure offers are on (no new
     fields; the prompt adds the ``explorable`` judgment and carries its own
-    version, and each delivered equation or figure block carries ``block``:
-    Codex review F7)."""
+    version, and each delivered equation or figure block carries ``block``)."""
 
 
 @dataclass(frozen=True)
 class ReaderTutorShowMeQAContext(ReaderTutorQAContext):
-    """Reader RW5d P1 ("show me", with RW5b's offers): the
+    """Show me (with the figure offers on): the
     Reader context whose answer may carry an optional ``figure_goal`` (no new
     fields; its own prompt version). Used when no equation or figure block is
     delivered; with one, :class:`ReaderTutorExplorableShowMeQAContext`."""
@@ -111,7 +110,7 @@ class ReaderTutorShowMeQAContext(ReaderTutorQAContext):
 
 @dataclass(frozen=True)
 class ReaderTutorExplorableShowMeQAContext(ReaderTutorExplorableQAContext):
-    """RW5d P1: RW5b's explorable context with the optional ``figure_goal``."""
+    """The explorable context with the optional ``figure_goal``."""
 
 
 @dataclass(frozen=True)
@@ -160,7 +159,7 @@ class TutorCitation(WireModel):
     label: str | None = None
 
 
-#: The kinds a learner text's gap can be (implementation_handoffs §4).
+#: The kinds a learner text's gap can be.
 LEARNER_GAP_KINDS = ("prerequisite", "misconception", "slip", "wording", "none")
 
 
@@ -205,7 +204,7 @@ class TutorAnswer(WireModel):
     citations: list[TutorCitation] = Field(default_factory=list)
     embedded_prediction: str | None = None
     new_candidate_cause: CandidateCause | None = None
-    # Learner-text gaps (implementation_handoffs §4): the tutor names the gap
+    # Learner-text gaps: the tutor names the gap
     # the question reveals in the call that answers it.
     learner_gap: LearnerGap | None = None
 
@@ -273,12 +272,12 @@ class ReaderTutorExplorableAnswerWithTools(ReaderTutorAnswerWithTools):
     explorable: list[ExplorableCitation] = Field(default_factory=list)
 
 
-#: RW5d P1: a tutor's figure goal is at most this long (spec §6.3; display).
+#: A tutor's figure goal is at most this long (for display).
 FIGURE_GOAL_CHARS = 160
 
 
 class _FigureGoal(WireModel):
-    #: RW5d P1: when an explorable figure would help THIS question although no
+    #: When an explorable figure would help THIS question although no
     #: cited block is a ready equation, the figure to build, in one line
     #: (AI-written, shown as a button the learner presses); else null.
     figure_goal: str | None = None
@@ -334,29 +333,29 @@ class PromotionAnalysis(WireModel):
 TUTOR_QA_PROMPT_VERSION = "mvp-0.9-tutor-qa-learner-gap"
 #: The gap rules' own version (the field and the stuck-text reader share them).
 LEARNER_GAP_RULES_VERSION = "learner-gap-v1"
-#: The same prompt plus the source-tool request section (S4; tutor_tools on).
-#: The branch named it "mvp-0.9-tutor-qa-source-tool-requests" over the
-#: pre-gap prompt; composed with learner-text gaps' prompt at the sources
-#: merge, it is a new prompt and carries its own version.
+#: The same prompt plus the source-tool request section (tutor_tools on).
+#: With the learner-gap rules in it, it is a prompt of its own and carries
+#: its own version; "mvp-0.9-tutor-qa-source-tool-requests" named the tool
+#: section over the prompt without the gap rules.
 TUTOR_QA_TOOLS_PROMPT_VERSION = "mvp-0.10-tutor-qa-learner-gap-source-tool-requests"
-#: RW1c: the Reader tutor that looks things up (three answer modes, retrieved
-#: passages, abstention), alone and with S4's tool requests. Only while
+#: The Reader tutor that looks things up (three answer modes, retrieved
+#: passages, abstention), alone and with tool requests. Only while
 #: ``reader_tutor.retrieval_enabled``; off, the Reader's prompt is one of the two above.
 READER_TUTOR_PROMPT_VERSION = "mvp-0.11-tutor-qa-reader-modes"
 READER_TUTOR_TOOLS_PROMPT_VERSION = "mvp-0.11-tutor-qa-reader-modes-source-tool-requests"
-#: RW5b (figure offers, with RW1c's lookup and offers): the same
+#: Figure offers (with the Reader tutor's lookup and offers): the same
 #: prompts plus the ``explorable`` judgment on cited equation and figure blocks.
 READER_TUTOR_EXPLORABLE_PROMPT_VERSION = READER_TUTOR_PROMPT_VERSION + "-explorable"
 READER_TUTOR_EXPLORABLE_TOOLS_PROMPT_VERSION = READER_TUTOR_TOOLS_PROMPT_VERSION + "-explorable"
-#: RW5d P1 ("show me", with RW5b's offers): each of the four
-#: Reader-tutor prompts plus the optional ``figure_goal``; off, they are RW5b's.
+#: Show me (with the figure offers): each of the four
+#: Reader-tutor prompts plus the optional ``figure_goal``; off, they are the four above.
 SHOW_ME_PROMPT_SUFFIX = "-show-me"
 READER_TUTOR_SHOW_ME_PROMPT_VERSION = READER_TUTOR_PROMPT_VERSION + SHOW_ME_PROMPT_SUFFIX
 READER_TUTOR_SHOW_ME_TOOLS_PROMPT_VERSION = READER_TUTOR_TOOLS_PROMPT_VERSION + SHOW_ME_PROMPT_SUFFIX
 READER_TUTOR_EXPLORABLE_SHOW_ME_PROMPT_VERSION = READER_TUTOR_EXPLORABLE_PROMPT_VERSION + SHOW_ME_PROMPT_SUFFIX
 READER_TUTOR_EXPLORABLE_SHOW_ME_TOOLS_PROMPT_VERSION = READER_TUTOR_EXPLORABLE_TOOLS_PROMPT_VERSION + SHOW_ME_PROMPT_SUFFIX
 #: Learner-blindness relax: the suffix of every Reader-tutor prompt version
-#: whose context carries the learner state (absent: today's versions).
+#: whose context carries the learner state (absent: the versions above).
 READER_LEARNER_STATE_SUFFIX = "+learner-state-v1"
 READER_GOAL_SUFFIX = "+goal-in-view-v1"
 TEACH_BACK_PROMPT_VERSION = "mvp-0.4-teach-back"
@@ -538,7 +537,7 @@ _TUTOR_QA_CONTEXT_TASKS = {
     ),
 }
 
-#: The goal in view (owner decision 2026-11-23): added to the Reader task only when the context carries it.
+#: The goal in view: added to the Reader task only when the context carries it.
 _TUTOR_QA_READER_GOAL_SENTENCE = (
     " context.goal_in_view is what the learner is working toward on this desk: their own sentence and the depth "
     "they chose (and what that depth means). Aim the answer at it where it helps: what to stress, what to connect "
@@ -572,7 +571,7 @@ _TUTOR_QA_READER_MODE_TASKS = {
     ),
 }
 
-#: Reader CA2 (ux_reader_compare_ask_v1 §7.4): the help style's answer mode
+#: The help style's answer mode
 #: during an attempt. Every mode stays inside the practice context's leak
 #: control (never the answer, never the derivation, never a verdict on the
 #: learner's work); the mode decides how much of the idea comes first.
@@ -591,8 +590,8 @@ _TUTOR_QA_PRACTICE_MODE_TASKS = {
     ),
 }
 
-#: Reader CA2: the prompt-version suffix of a practice or feedback question
-#: answered in a help-style mode (absent: today's prompt and version).
+#: The prompt-version suffix of a practice or feedback question
+#: answered in a help-style mode (absent: the prompt and version without a mode).
 TUTOR_QA_ANSWER_MODE_SUFFIX = "+answer-mode-v1"
 
 _TEACH_BACK_TASK = (
@@ -720,7 +719,7 @@ _TUTOR_QA_READER_LOOKUP_TASK = (
 )
 
 
-#: RW5b: the explorable judgment (added only to an explorable context's task).
+#: The explorable judgment (added only to an explorable context's task).
 _TUTOR_QA_READER_EXPLORABLE_TASK = (
     " `explorable`: for each passage you cite (in `citations` or the excerpt) that carries `block` "
     "(`equation` or `figure`: LearnLoop marks them; a figure's text may be only its caption), "
@@ -731,7 +730,7 @@ _TUTOR_QA_READER_EXPLORABLE_TASK = (
 )
 
 
-#: RW5d P1: the optional figure goal (added only to a show-me context's task).
+#: The optional figure goal (added only to a show-me context's task).
 _TUTOR_QA_READER_SHOW_ME_TASK = (
     " `figure_goal`: when an explorable figure (something the learner changes with sliders and watches respond) "
     "would help THIS question and no cited passage is already a ready equation or figure for it, one line "
@@ -746,7 +745,7 @@ def tutor_qa_prompt(context: TutorQAContext, *, tools: bool = False) -> str:
     task = _TUTOR_QA_CONTEXT_TASKS.get(context.context, _TUTOR_QA_CONTEXT_TASKS["library"])
     if context.context == "reader" and context.answer_mode:
         task = task + _TUTOR_QA_READER_MODE_TASKS.get(context.answer_mode, "")
-    # Reader CA2: the help style's mode during an attempt and after it (the
+    # The help style's mode during an attempt and after it (the
     # feedback context may explain fully, so it takes the Reader's wording).
     moded = context.context in ("practice", "feedback") and bool(context.answer_mode)
     if moded and context.context == "practice":
@@ -757,8 +756,8 @@ def tutor_qa_prompt(context: TutorQAContext, *, tools: bool = False) -> str:
         task = task + " " + _TUTOR_QA_DIAGNOSTIC_DECISION_TASK
     shared = _TUTOR_QA_OPENING_SHARED if opening else _TUTOR_QA_SHARED
     with_tools = tools and not opening
-    # RW1c: only a ReaderTutorQAContext (reader_tutor.retrieval_enabled) adds
-    # the three answer modes; every other context renders exactly as before.
+    # Only a ReaderTutorQAContext (reader_tutor.retrieval_enabled) adds
+    # the three answer modes; every other context renders without them.
     lookup = isinstance(context, ReaderTutorQAContext) and not opening
     if lookup and isinstance(context, ReaderTutorExplorableShowMeQAContext):
         version = (READER_TUTOR_EXPLORABLE_SHOW_ME_TOOLS_PROMPT_VERSION if with_tools
@@ -780,11 +779,11 @@ def tutor_qa_prompt(context: TutorQAContext, *, tools: bool = False) -> str:
         version = version + TUTOR_QA_ANSWER_MODE_SUFFIX
     if reader_learner_state_on(context):
         # Learner-blindness relax: the Reader reads the learner state (off:
-        # today's task and version, byte for byte).
+        # the task and version without it, byte for byte).
         task = task.replace(_READER_BLIND_SENTENCE, _TUTOR_QA_READER_LEARNER_STATE_SENTENCE)
         version = version + READER_LEARNER_STATE_SUFFIX
     if reader_goal_on(context):
-        # The goal in view: one sentence and a version suffix (none: today's task and version, byte for byte).
+        # The goal in view: one sentence and a version suffix (none: the task and version without it, byte for byte).
         task = task + _TUTOR_QA_READER_GOAL_SENTENCE
         version = version + READER_GOAL_SUFFIX
     return render_structured_prompt(

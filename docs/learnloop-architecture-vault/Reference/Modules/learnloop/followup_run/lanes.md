@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]]
 
 ## Why this module exists
 
-`learnloop.followup_run.lanes` exists within [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] to own the behavior summarized by its module contract: Which lane a miss takes (spec §4), read after its diagnosis.
+`learnloop.followup_run.lanes` exists within [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] to own the behavior summarized by its module contract: Which lane a miss takes, read after its diagnosis.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/followup_run/lanes.py](../../../../../../src/learnloop/followup_run/lanes.py) |
-| Source lines | 112 |
+| Source lines | 113 |
 | Owning package | [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -56,9 +56,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `class LaneChoice` ([source](../../../../../../src/learnloop/followup_run/lanes.py), line 21)
 - `concrete_rivals(repository: Repository, factor: dict[str, Any]) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/followup_run/lanes.py), line 28) — The factor's concrete cause hypotheses that still exist, in its own order.
-- `open_rival_factor(vault: Any, repository: Repository, workflow: Mapping[str, Any], *, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/followup_run/lanes.py), line 45) — R9, just before :func:`select_lane`: rival causes are all this lane needs, so a miss that has them and no factor gets one.
+- `open_rival_factor(vault: Any, repository: Repository, workflow: Mapping[str, Any], *, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/followup_run/lanes.py), line 45) — Just before :func:`select_lane`: rival causes are all this lane needs, so a miss that has them and no factor gets one.
 - `select_lane(repository: Repository, workflow: dict[str, Any]) -> LaneChoice` ([source](../../../../../../src/learnloop/followup_run/lanes.py), line 59) — The probe lane needs an open factor with two rivals; anything else is practice.
-- `settle_practice_lane(vault: Any, repository: Repository, row: Mapping[str, Any], *, reason: str, release: str=WF.RELEASE_PRACTICE_LANE, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_run/lanes.py), line 73) — The practice lane, or the one fallback: the predecessor's chooser runs once.
+- `settle_practice_lane(vault: Any, repository: Repository, row: Mapping[str, Any], *, reason: str, release: str=WF.RELEASE_PRACTICE_LANE, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_run/lanes.py), line 73) — The practice lane, or the one fallback: the ordinary follow-up chooser (``evaluate_attempt_intervention_followup``) runs once.
 
 ### Explicit exports
 

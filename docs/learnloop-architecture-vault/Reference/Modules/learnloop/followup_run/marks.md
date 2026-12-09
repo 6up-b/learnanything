@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]]
 
 ## Why this module exists
 
-`learnloop.followup_run.marks` exists within [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] to own the behavior summarized by its module contract: What the screen reads and writes of a learner's marks (spec §7; spec_router_objective_v1 §4 row 6).
+`learnloop.followup_run.marks` exists within [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] to own the behavior summarized by its module contract: What the screen reads and writes of a learner's marks.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -60,7 +60,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `claim_checked_ids_of(causal_feedback: Mapping[str, Any] | None) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/followup_run/marks.py), line 102) — The cause ids of a feedback bundle's ``causalFeedback`` (the camel-cased ``claim_checked_feedback`` the bundle already computed), as ``_claim_checked_ids`` reads them.
 - `markable_list(vault: Any, repository: Repository, attempt_id: str, *, claim_checked_ids: Sequence[str] | None=None) -> MarkableList | None` ([source](../../../../../../src/learnloop/followup_run/marks.py), line 109) — The attempt's list, or None with no concrete cause to mark.
 - `view(vault: Any, repository: Repository, attempt_id: str, *, surface: str=SURFACE_FEEDBACK, claim_checked_ids: Sequence[str] | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/followup_run/marks.py), line 148) — What the panel shows for one attempt, or None: the switch is off, the list is held, or there is nothing to mark.
-- `bundle_view(vault: Any, repository: Repository, attempt_id: str, *, claim_checked_ids: Sequence[str] | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/followup_run/marks.py), line 183) — §3 step 8: an answer to a generated probe shows the earlier miss's list, since that is what its answer was about.
+- `bundle_view(vault: Any, repository: Repository, attempt_id: str, *, claim_checked_ids: Sequence[str] | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/followup_run/marks.py), line 183) — An answer to a generated probe shows the earlier miss's list, since that is what its answer was about.
 - `record_exposure(vault: Any, repository: Repository, *, attempt_id: str, surface: str, hypothesis_version_ids: Sequence[str], shown_at: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/followup_run/marks.py), line 200) — One display, from the client's display event, in the order as displayed.
 - `record_inspector_exposure(vault: Any, repository: Repository, attempt_id: str) -> str | None` ([source](../../../../../../src/learnloop/followup_run/marks.py), line 250) — The inspector shows every cause of the attempt, held or not.
 - `record_mark(vault: Any, repository: Repository, *, attempt_id: str, mark: str, hypothesis_version_id: str | None=None, free_text: str | None=None, surface: str=SURFACE_FEEDBACK, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/followup_run/marks.py), line 282) — Append one mark and return the panel's new read; None with the switch off.

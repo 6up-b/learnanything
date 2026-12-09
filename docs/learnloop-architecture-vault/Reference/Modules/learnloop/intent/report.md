@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/intent/_package|learnloop.intent]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.intent.report` exists within [[Reference/Modules/learnloop/intent/_package|learnloop.intent]] to own the behavior summarized by its module contract: Intent in ``learnloop plan report`` (spec §5.3): what is committed, and the recall-target fallbacks.
+`learnloop.intent.report` exists within [[Reference/Modules/learnloop/intent/_package|learnloop.intent]] to own the behavior summarized by its module contract: Intent in ``learnloop plan report``: what is committed, and the recall-target fallbacks.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

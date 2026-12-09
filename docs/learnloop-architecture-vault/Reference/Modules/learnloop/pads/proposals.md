@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] · Root: [[Modu
 
 ## Why this module exists
 
-`learnloop.pads.proposals` exists within [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] to own the behavior summarized by its module contract: LearnLoop's suggested connections for a pad block, and what the learner did with them (spec §10.6, §14).
+`learnloop.pads.proposals` exists within [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] to own the behavior summarized by its module contract: LearnLoop's suggested connections for a pad block, and what the learner did with them.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

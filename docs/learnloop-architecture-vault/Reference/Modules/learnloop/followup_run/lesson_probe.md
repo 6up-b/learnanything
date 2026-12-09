@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]]
 
 ## Why this module exists
 
-`learnloop.followup_run.lesson_probe` exists within [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] to own the behavior summarized by its module contract: Teacher TE2: a lesson's probe, written by FG1's generation path (spec_teacher_v1 rev 5 §11.3 "What code does").
+`learnloop.followup_run.lesson_probe` exists within [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] to own the behavior summarized by its module contract: A lesson's probe, written by the follow-up generation path.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,25 +47,25 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/followup_run/lesson_probe.py](../../../../../../src/learnloop/followup_run/lesson_probe.py) |
-| Source lines | 245 |
+| Source lines | 243 |
 | Owning package | [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `parse_key(dedupe_key: str) -> tuple[str, str] | None` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 53) — ``(lesson id, node id)`` from a lesson job's key.
-- `enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 62)
-- `terminal_state(job: Mapping[str, Any], state: str, error: str | None, *, clock: Clock | None) -> Callable[[Any], Any]` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 72) — The generation job's terminal state, written on the connection of the lesson report's own transaction.
-- `refuse(vault: Any, repository: Repository, job: Mapping[str, Any], reason: str, *, clock: Clock | None, finish: tuple[str, str | None] | None=None, cancelled: Callable[[], bool] | None=None, token: SL.StepToken | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 90) — The lesson's ``probe_refused`` (under the shared lesson lock), with the job's terminal state ``finish`` in its transaction.
-- `failure_reason(error: str) -> str` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 106) — A job's last error as the probe's refusal reason (its runs exhausted).
-- `run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients: Any, clock: Clock | None, cancelled: Callable[[], bool] | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 149) — One lesson job: a typed refusal recorded in the lesson, or the admitted question.
+- `parse_key(dedupe_key: str) -> tuple[str, str] | None` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 51) — ``(lesson id, node id)`` from a lesson job's key.
+- `enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 60)
+- `terminal_state(job: Mapping[str, Any], state: str, error: str | None, *, clock: Clock | None) -> Callable[[Any], Any]` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 70) — The generation job's terminal state, written on the connection of the lesson report's own transaction.
+- `refuse(vault: Any, repository: Repository, job: Mapping[str, Any], reason: str, *, clock: Clock | None, finish: tuple[str, str | None] | None=None, cancelled: Callable[[], bool] | None=None, token: SL.StepToken | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 88) — The lesson's ``probe_refused`` (under the shared lesson lock), with the job's terminal state ``finish`` in its transaction.
+- `failure_reason(error: str) -> str` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 104) — A job's last error as the probe's refusal reason (its runs exhausted).
+- `run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients: Any, clock: Clock | None, cancelled: Callable[[], bool] | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 147) — One lesson job: a typed refusal recorded in the lesson, or the admitted question.
 
 ### Module constants
 
-- `ADMISSION_VERSION` ([src/learnloop/followup_run/lesson_probe.py](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 47)
-- `LESSON_DECISION` ([src/learnloop/followup_run/lesson_probe.py](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 49)
-- `HOLDER_KIND` ([src/learnloop/followup_run/lesson_probe.py](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 69)
+- `ADMISSION_VERSION` ([src/learnloop/followup_run/lesson_probe.py](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 45)
+- `LESSON_DECISION` ([src/learnloop/followup_run/lesson_probe.py](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 47)
+- `HOLDER_KIND` ([src/learnloop/followup_run/lesson_probe.py](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 67)
 
 ### Explicit exports
 
@@ -83,8 +83,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_shared(repository: Repository, cancelled: Callable[[], bool] | None, token: SL.StepToken | None) -> Any` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 84) — The lesson lock, shared, waited for (holding nothing else): released by the block's end.
-- `_context(vault: Any, repository: Repository, *, learning_object_id: str, readings: list[str], card: Any, template: Any) -> tuple[Any, dict[str, str]]` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 112) — FG1's context with the readings as the rival readings (no causal hypothesis row exists for them).
+- `_shared(repository: Repository, cancelled: Callable[[], bool] | None, token: SL.StepToken | None) -> Any` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 82) — The lesson lock, shared, waited for (holding nothing else): released by the block's end.
+- `_context(vault: Any, repository: Repository, *, learning_object_id: str, readings: list[str], card: Any, template: Any) -> tuple[Any, dict[str, str]]` ([source](../../../../../../src/learnloop/followup_run/lesson_probe.py), line 110) — The follow-up context with the readings as the rival readings (no causal hypothesis row exists for them).
 
 ## Who imports or calls it
 

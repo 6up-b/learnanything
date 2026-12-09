@@ -1,14 +1,14 @@
-"""Promote a socratic tutor question into practice / a gap need (spec_tutor_promotion.md §3).
+"""Promote a socratic tutor question into practice / a gap need.
 
 ``promote_tutor_question`` is the sidecar-facing entry point. It is idempotent by
 the ``question_promotions`` PK: a turn that was already promoted returns its
-existing ledger row unchanged. Otherwise it runs the Step-0 PromotionAnalysis,
+existing ledger row unchanged. Otherwise it first runs the PromotionAnalysis,
 short-circuits on dedup, materializes the exchange as a grounding note, then
 either authors a practice item (practice intent) or files a gap need with a
 self-report claim and inline diagnostic generation (gap intent). Every path
 records a ``decision_features`` row (``decision_type='question_promotion'``) whose
-features are recomputable read-side from a bare ``question_event`` (§0 fitting
-contract), and the promotion never touches ``question_events.rating`` (§2 v3).
+features are recomputable read-side from a bare ``question_event`` (the fitting
+contract), and the promotion never touches ``question_events.rating``.
 """
 
 from __future__ import annotations
@@ -129,7 +129,7 @@ def _reader_anchor(event: dict[str, Any]) -> tuple[str, str] | None:
 
 
 def _suggestion_note(vault: LoadedVault, event: dict[str, Any]) -> str:
-    """Name a recorded nearest-LO suggestion (Slice 2 T6), labelled as one.
+    """Name a recorded nearest-LO suggestion, labelled as one.
 
     A suggestion is never a target: the learner must choose the LO explicitly.
     """
@@ -190,7 +190,7 @@ def promote_tutor_question(
     progress: Callable[[str], None] | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Promote one answered tutor turn (spec_tutor_promotion.md §3).
+    """Promote one answered tutor turn.
 
     ``intent`` is ``"practice"`` (keep the socratic question as a rep) or
     ``"gap"`` (the learner could not answer it — measure before scheduling; the
@@ -562,7 +562,7 @@ def _promote_existing_item(
     existing_item_id: str,
     clock: Clock | None,
 ) -> dict[str, Any]:
-    """Dedup route: schedule the existing item; gap intent still writes the claim (§3 Step 0)."""
+    """Dedup route: schedule the existing item; gap intent still writes the claim."""
 
     learner_claim_id: str | None = None
     if intent == "gap" and origin_lo is not None:
@@ -609,7 +609,7 @@ def _promote_practice(
     reader_source_refs: list[dict[str, Any]] | None,
     clock: Clock | None,
 ) -> dict[str, Any]:
-    """Practice route: author a practice item, enforcing routing in code (§3 Steps 2-3)."""
+    """Practice route: author a practice item, enforcing routing in code."""
 
     source_refs, has_authoritative_grounding = _promotion_source_refs(
         vault,
@@ -720,14 +720,14 @@ def _promote_gap(
     saved_note_id: str,
     clock: Clock | None,
 ) -> dict[str, Any]:
-    """Gap route: self-report claim + intervention need + inline diagnostic gen (§3 Step 2.5)."""
+    """Gap route: self-report claim + intervention need + inline diagnostic gen."""
 
     assert origin_lo is not None  # enforced by the caller (practice/feedback only)
     learner_claim_id = _write_gap_claim(
         repository, vault, origin_lo, attributed, event_id=str(event["id"]), clock=clock
     )
 
-    # Need-filing dedup (§4b): link to a pending gap need on the same facets.
+    # Need-filing dedup: link to a pending gap need on the same facets.
     existing_need = repository.pending_gap_need_for_facets(attributed) if attributed else None
     if existing_need is not None:
         need_id = str(existing_need["id"])
@@ -783,16 +783,15 @@ def _write_gap_claim(
     event_id: str,
     clock: Clock | None,
 ) -> str:
-    """G2 self-report: a low ``tutor_gap_declaration`` claim scoped to the LO / facet.
+    """Self-report: a low ``tutor_gap_declaration`` claim scoped to the LO / facet.
 
-    Under the claim-fixes successor (LP-min (a), spec_learned_parameters_v1
-    §3.0b item 1) the claim also re-anchors the LO's mastery at once, as a
-    rung-variant request or a too-easy/too-hard report does: before it, the
-    claim seeded only a row materialized later, and sync materializes every
-    LO's row up front, so a gap declaration was inert on existing LOs. Off, or
-    below the tag: the claim is written and nothing else, as the predecessor.
+    With the claim fixes live (:func:`claim_fixes_live`) the claim also
+    re-anchors the LO's mastery at once, as a rung-variant request or a
+    too-easy/too-hard report does: a claim that only seeded a row
+    materialized later would be inert, because sync materializes every LO's
+    row up front. Otherwise the claim is written and nothing else.
 
-    Atomic and retry-safe under the successor (review F1): the claim's id
+    Atomic and retry-safe with the claim fixes live: the claim's id
     carries the question event's (``<ULID>_gap_<event id>``: the ULID keeps
     the shared ``(created_at, id)`` order replay places it by, the suffix is
     the idempotency key), and ONE ``BEGIN IMMEDIATE`` transaction finds or
@@ -842,7 +841,7 @@ def _write_gap_claim(
             claimed_level=config.gap_claim_level,
             prior_pseudo_count=config.gap_claim_pseudo_count,
             now_iso=now_iso,
-            # Records the claim's place among the LO's attempts (re-review F7).
+            # Records the claim's place among the LO's attempts.
             claim_id=claim_id,
         )
     return claim_id
@@ -863,7 +862,7 @@ def _file_gap_need(
     event: dict[str, Any],
     clock: Clock | None,
 ) -> str:
-    """G3 instrument authoring: file a ``tutor_gap_declaration`` intervention need."""
+    """Instrument authoring: file a ``tutor_gap_declaration`` intervention need."""
 
     now = utc_now_iso(clock)
     transfer_biased = analysis.question_nature in _TRANSFER_NATURES
@@ -920,12 +919,12 @@ def _record_promotion_decision_features(
     outcome: str,
     clock: Clock | None,
 ) -> None:
-    """Log the promotion training signal (§3 Step 4 / §0 fitting contract).
+    """Log the promotion training signal (the fitting contract).
 
     Mirrors ``_record_followup_decision_features``: every feature is recomputable
     read-side from a bare ``question_event`` so promotable-but-unpromoted turns
     can serve as the fitting negatives. ``rating`` is copied through as-is and is
-    NEVER written back (spec §2 v3)."""
+    NEVER written back."""
 
     mastery_mean, mastery_variance = _origin_mastery(repository, origin_lo)
     uncertainty_snapshot: dict[str, float] = {}
@@ -952,7 +951,7 @@ def _record_promotion_decision_features(
         context={
             "question_type": event.get("question_type"),
             "hint_equivalent": bool(event.get("hint_equivalent")),
-            # Read-only: the 👍/👎 rating is copied as-is, never auto-set (§2 v3).
+            # Read-only: the 👍/👎 rating is copied as-is, never auto-set.
             "rating": event.get("rating"),
             "seconds_into_attempt": event.get("seconds_into_attempt"),
             "context": event.get("context"),

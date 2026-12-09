@@ -1,8 +1,8 @@
-"""The router's decision for one workflow, before any item exists (spec §5, §5.1).
+"""The router's decision for one workflow, before any item exists.
 
 The router decides whether and when; the orchestrator keeps the measurement. The value
-checks log and do not decide on this lane (the Nov 2 decision that the nat-scale rule stop
-deciding): the repair classes and, where they settle it, the repair lane's verdict are on the
+checks log and do not decide on this lane (the nat-scale rule no longer decides): the
+repair classes and, where they settle it, the repair lane's verdict are on the
 row; where they don't, the verdict is recorded as absent, since no instrument exists yet. What still refuses is hard:
 a learner's own "Not now", pending machine checks, and an episode that is already measuring.
 
@@ -10,12 +10,11 @@ The decision is appended to the immutable ``router_decisions``, naming the workf
 separate binding links it to the generated item and both presentations, and receipts,
 outcome joins and data capture's measurement follow that binding.
 
-**No plan** (§5.1): there is no ``plan_interrupt`` timing decision, classic Today still logs
-its ``today_offer``, and the probe goes first. No ``no_intervention`` draw is made (the
-spec's default, recorded in the review file).
+**No plan**: there is no ``plan_interrupt`` timing decision, classic Today still logs
+its ``today_offer``, and the probe goes first. No ``no_intervention`` draw is made.
 
-Every decision, logged or not, leaves one ``followup_gate`` decision record (refactor B5;
-``refusal_records``): the arm, the rule, the arms' probabilities, the components' statuses
+Every decision, logged or not, leaves one ``followup_gate`` decision record
+(``refusal_records``): the arm, the rule, the arms' probabilities, the components' statuses
 (their answers by reference, on the ``router_decisions`` row), and whether the value checks
 failed. A logged one is written in the decision's own transaction.
 """
@@ -43,7 +42,7 @@ WAIT = "continue_current"
 NO_INTERVENTION = "no_intervention"
 DECLINE = "decline"
 
-#: How the screen names each arm (§6.4).
+#: How the screen names each arm.
 ARM_LABELS: Mapping[str, str] = {
     ASK_NOW: "ask now", WAIT: "wait", NO_INTERVENTION: "no question", DECLINE: "can't ask",
 }
@@ -66,11 +65,11 @@ class FollowupDecision:
     plan_id: str | None = None
     plan_kind: str | None = None
     local_date: str | None = None
-    #: IH2 (spec_instruct_handoff_v1 §5 item 3): what a drawn lesson offer needs to become the plan's next step, in the
+    #: What a drawn lesson offer needs to become the plan's next step, in the
     #: decision's transaction: ``(env, record id, candidate)``. None: no offer was drawn, or this is a recorded decision.
     offer_placement: Any = None
     #: Why the logged value checks failed (``observational`` is then ``{}``): only the gate's decision record keeps
-    #: its class and frame (the map's S14); the router's row is unchanged.
+    #: its class and frame; the router's row is unchanged.
     value_check_error: BaseException | None = field(default=None, compare=False, repr=False)
 
     @property
@@ -99,7 +98,7 @@ FACTOR_DECIDED_ON_LEARNER_LANE = "factor_decided_on_learner_lane"
 
 
 def hard_refusal(vault: Any, repository: Repository, row: Mapping[str, Any], *, factor_id: str) -> str | None:
-    """§5: what still refuses, in the orchestrator's own terms, before anything is spent."""
+    """What still refuses, in the orchestrator's own terms, before anything is spent."""
 
     from learnloop.diagnosis.probe_hard_stops import learner_preference, probe_episode_conflict
     from learnloop.diagnosis.machine_checks import pending_machine_checks_for_factor
@@ -114,13 +113,13 @@ def hard_refusal(vault: Any, repository: Repository, row: Mapping[str, Any], *, 
     if pending_machine_checks_for_factor(repository, factor_id=factor_id,
                                          learning_object_id=str(row["learning_object_id"])):
         return "pending_machine_checks"
-    # The repair lane's own check (one copy, K9-9): another episode owns the learning object and has measured.
+    # The repair lane's own check (one copy): another episode owns the learning object and has measured.
     reason = probe_episode_conflict(repository, factor_id=factor_id, learning_object_id=str(row["learning_object_id"]))
     return str(reason) if reason is not None else None
 
 
 def observational(repository: Repository, factor_id: str) -> dict[str, Any]:
-    """§5 item 5: the checks that stopped deciding on this lane, still on the record."""
+    """The checks that stopped deciding on this lane, still on the record."""
 
     return _observe(repository, factor_id)[0]
 
@@ -168,7 +167,7 @@ def _card_facts(vault: Any, repository: Repository, choice: Any, seen: Mapping[s
     ]
     facts = ["Possible causes of the miss: " + "; ".join(value for value in statements if value)]
     if seen and not seen.get("repair_class_divergence"):
-        # §5 item 5: a fact on the card, since minutes may be spent on improving the model.
+        # A fact on the card, since minutes may be spent on improving the model.
         facts.append("These causes share one repair, so the answer would not change what is taught next.")
     return facts
 
@@ -189,17 +188,17 @@ def _plan_context(vault: Any, repository: Repository, row: Mapping[str, Any], *,
     if record is None or not record.is_open:
         return None
     if not (router_active(vault) and mixture_active(vault)) or policy.restraint is None:
-        # §5: the restraint off means the plan never waits, as DL1's rules.
+        # The restraint off means the plan never waits, as in the daily plan's own rules.
         return env, record, None
     from learnloop.daily_plan.router_chooser import FollowupGate
     if probe_router_on(vault.config) and not objective_active(vault):
-        # The probe router's tag with the objective off: FG1's old gate would draw the unwritten probe as an option;
+        # The probe router's tag with the objective off: the follow-up gate would draw the unwritten probe as an option;
         # the router's logged fallback (the probe coin alone) decides instead.
         return env, record, None
     gate_class: Any = FollowupGate
     if objective_active(vault):
-        # Router objective RO5 (spec §8.3): with the objective serving, the follow-up's decision is the two-policy
-        # mix's; with the objective off, FG1's gate as before.
+        # With the router objective serving, the follow-up's decision is the two-policy
+        # mix's; with the objective off, the follow-up gate's.
         from learnloop.daily_plan.objective_chooser import ObjectiveFollowupGate
 
         gate_class = ObjectiveFollowupGate
@@ -218,9 +217,9 @@ PROBE_COIN_ROUTER_OFF = "probe_coin_router_off"
 
 def _coin_decision(vault: Any, row: Mapping[str, Any], *, decided_by: str, observational: dict[str, Any],
                    value_check_error: BaseException | None, **plan_fields: Any) -> FollowupDecision:
-    """The probe router's tag with no plan or no router to draw: the probe is not written yet, so no policy can value it
-    (G2 design decision 1); no intervention, unless the probe coin asks it now (``probe_coin``), with its exact
-    propensity and its own assignment row. Below the tag the probe is asked now, deterministically."""
+    """The probe router's tag with no plan or no router to draw: the probe is not written yet, so no policy can value
+    it; no intervention, unless the probe coin asks it now (``probe_coin``), with its exact propensity and its own
+    assignment row. Below the tag the probe is asked now, deterministically."""
 
     from learnloop.ids import new_ulid
     from learnloop.router_objective import probe_coin as PC
@@ -277,11 +276,11 @@ def decide(vault: Any, repository: Repository, row: Mapping[str, Any], *, choice
                                   value_check_error=seen_error, **plan_fields)
         return FollowupDecision(ASK_NOW, "router_off", "staged", observational=seen, value_check_error=seen_error,
                                 **plan_fields)
-    # Waiting is a choice only when there is a block to finish and room after it (Codex review F8's rule).
+    # Waiting is a choice only when there is a block to finish and room after it.
     remaining = sum(entry.est_minutes for entry in block.items if not entry.resolved) if block is not None else 0.0
     wait_feasible = block is not None and record.minutes_left() - remaining > 0
-    # IH2 (spec_instruct_handoff_v1 §5 item 3): a lesson available is one more arm of this decision. The phone serves no
-    # lesson until V6, so a miss on the phone's surface decides as before.
+    # A lesson available is one more arm of this decision. Only the serving surface offers one (the phone serves no
+    # lesson), so a miss on the phone's surface decides without that arm.
     offer = None
     if str(row.get("surface") or SERVING_SURFACE) == SERVING_SURFACE:
         from learnloop.daily_plan.engine import interrupt_offer
@@ -301,7 +300,7 @@ def decide(vault: Any, repository: Repository, row: Mapping[str, Any], *, choice
 
 def decide_once(vault: Any, repository: Repository, row: Mapping[str, Any], *, choice: Any, clients: Any,
                 clock: Clock | None) -> FollowupDecision:
-    """The workflow's one decision (§5 item 2): the one it already recorded, else a new one.
+    """The workflow's one decision: the one it already recorded, else a new one.
 
     A retry or a lease recovery after a failed generation keeps the arm, the propensity
     and the outcome binding the first draw committed; no model is asked again. The draw
@@ -341,7 +340,7 @@ def record_decision(vault: Any, repository: Repository, row: Mapping[str, Any], 
                     clock: Clock | None) -> FollowupDecision:
     """Log it, with its objective frozen, and name it on the workflow, in one transaction, so
     a crash leaves both or neither. Logging never blocks the learner's plan; with no plan
-    there is no decision to log (§5.1). A receipt already logged is the decision: what the
+    there is no decision to log. A receipt already logged is the decision: what the
     row says stands, and nothing is written twice."""
 
     from learnloop.adaptive_difficulty.readiness import decision_state_fields
@@ -360,10 +359,10 @@ def record_decision(vault: Any, repository: Repository, row: Mapping[str, Any], 
     decision_id: str | None = None
     now = utc_now_iso(clock)
     probe_router = probe_router_on(vault.config)
-    # IH2: a follow-up that lost to a lesson is decided again later, on a receipt of its own naming that decision.
+    # A follow-up that lost to a lesson offer is decided again later, on a receipt of its own naming that decision.
     redraw_of = wf.lost_offer_decision(repository, str(row["id"]))
     offer_block_id = new_ulid() if decision.lesson_offer else None
-    # RO0 rows 9 and 13: the follow-up's LO, read before the transaction opens.
+    # Objective receipts: the follow-up's LO, read before the transaction opens.
     from learnloop.diagnosis.probe_episodes import effective_posterior_reader
 
     state = decision_state.prepare(
@@ -382,7 +381,7 @@ def record_decision(vault: Any, repository: Repository, row: Mapping[str, Any], 
             if probe_router and redraw_of is None and decision.chosen_ref != DECLINE:
                 # One initial probe decision per factor across the two lanes, claimed in this transaction: the learner
                 # lane decided this factor first (its feedback was released, "Show anyway"), so this lane's draw is
-                # refused and the learner lane's decision stands. IH2's later redraw after a lesson is a boundary of
+                # refused and the learner lane's decision stands. The later redraw after a lesson offer is a boundary of
                 # its own and keeps it.
                 from learnloop.router.plan_log import learner_probe_decision
 
@@ -408,7 +407,7 @@ def record_decision(vault: Any, repository: Repository, row: Mapping[str, Any], 
             if decision_id is not None:
                 decision_state.record(connection, decision_id=decision_id, decision_kind="plan_interrupt", material=state,
                                       config=vault.config, at=now)
-                # RO5 landing ruling R5 (1): at the tag the objective's decision carries its trace (none below it,
+                # At the tag the objective's decision carries its trace (none below it,
                 # where the record holds no ``objective_trace``: nothing is written).
                 from learnloop.router_objective import trace as objective_trace
 
@@ -438,8 +437,8 @@ def record_decision(vault: Any, repository: Repository, row: Mapping[str, Any], 
                                       propensity=decision.propensity)
             if decision_id is not None and not decision.refused and not decision.lesson_offer:
                 offered = (decision.record or {}).get("objective_followup")
-                # At the tag the frozen support is the objective decision's own (R5 (1), R8: the three arms, or
-                # ask-now alone with no room to wait); below it, FG1's arms as before.
+                # At the tag the frozen support is the objective decision's own (the three arms, or
+                # ask-now alone with no room to wait); below it, the follow-up gate's arms.
                 support = (list(offered["support"]) if isinstance(offered, Mapping) and offered.get("support")
                            else [ASK_NOW, *([WAIT] if decision.wait_feasible else []), NO_INTERVENTION])
                 arm = {WAIT: objectives.ARM_WAIT, NO_INTERVENTION: objectives.ARM_NO_INTERVENTION}.get(
@@ -453,8 +452,8 @@ def record_decision(vault: Any, repository: Repository, row: Mapping[str, Any], 
                                   decision_id=decision_id)
             logged = replace(decision, decision_id=decision_id)
             # The gate's record, in the decision's own transaction (after the decision, holding the lock it took), then
-            # what each routed call was shown (EP2): this writer writes no model answers, so the packets hang from the
-            # gate record, under ids derived from its own.
+            # what each routed call was shown (evidence packets): this writer writes no model answers, so the packets
+            # hang from the gate record, under ids derived from its own.
             gate = refusal_records.built(refusal_records.FOLLOWUP_GATE,
                                          lambda: _gate_record(row, logged, logged=decision_id is not None))
             gate_id = provenance.write(connection, gate) if gate is not None else None
@@ -464,11 +463,11 @@ def record_decision(vault: Any, repository: Repository, row: Mapping[str, Any], 
     except Exception:  # noqa: BLE001 - logging never blocks the learner's plan
         LOG.warning("follow-up decision not logged for %s", row["id"], exc_info=True)
     if probe_router and not decision.refused:
-        # The probe router's tag: an unlogged decision serves the predecessor-safe arm, no intervention: never a probe
+        # The probe router's tag: an unlogged decision serves the safe arm, no intervention: never a probe
         # asked without its decision and assignment, and never another arm in a drawn lesson's place.
         decision = replace(decision, chosen_ref=NO_INTERVENTION, offer_placement=None, propensity=1.0)
     elif decision.lesson_offer:
-        # IH2: with no receipt there is no offer to answer, so the rules' pick, the follow-up, stands.
+        # A lesson offer with no receipt has no offer to answer, so the rules' pick, the follow-up, stands.
         decision = replace(decision, chosen_ref=ASK_NOW, offer_placement=None)
     wf.set_fields(repository, str(row["id"]), chosen_ref=decision.chosen_ref, decision_id=None, clock=clock)
     unlogged = replace(decision, decision_id=None)
@@ -478,7 +477,7 @@ def record_decision(vault: Any, repository: Repository, row: Mapping[str, Any], 
 
 def record_outcome(repository: Repository, row: Mapping[str, Any], decision: FollowupDecision, *, outcome: str,
                    clock: Clock | None) -> None:
-    """Generation failure, skip and abandonment are distinct outcomes (§5 item 2)."""
+    """Generation failure, skip and abandonment are distinct outcomes."""
 
     if decision.decision_id:
         append_outcome(repository, str(decision.decision_id), str(row["id"]), outcome=outcome, clock=clock)

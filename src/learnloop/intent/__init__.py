@@ -1,4 +1,4 @@
-"""Daily-loop DL2: the single intent control (``spec_daily_loop_v1.md`` §5).
+"""The daily loop's single intent control.
 
 Commitments carry intent; goals are optional deadlines on top. This package
 writes commitments through ``learnloop.curriculum.commitments`` for the control

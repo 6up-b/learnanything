@@ -53,7 +53,7 @@ SUBSTANTIVE_QUESTION_TYPES = frozenset({"prerequisite", "mechanism", "strategy"}
 QUESTION_SIGNAL_WINDOW_DAYS = 7
 MAX_QUESTION_OBSERVATIONS_PER_FACET = 3
 
-# Frontier natures (spec §3 G2): a gap declared while probing a transfer / edge /
+# Frontier natures: a gap declared while probing a transfer / edge /
 # what-if boundary must NOT degrade a facet the diagnostics already call solid —
 # it marks the learner's frontier boundary, not core decay.
 _FRONTIER_NATURES = frozenset({"transfer", "edge_case", "what_if"})
@@ -96,7 +96,7 @@ class QuestionSignal:
     events_by_facet: dict[str, list[dict[str, Any]]]
     unfaceted_events: list[dict[str, Any]]
     likelihood: ResolvedQuestionLikelihood
-    # Second read-side channel (spec §3 G2 + §4b): gap-declared promotions
+    # Second read-side channel: gap-declared promotions
     # (``question_promotions`` intent='gap') act as unresolved-question
     # observations on their attributed facets, independent of question_type, with
     # their OWN empirically-fit likelihood slot. Kept separate from
@@ -161,7 +161,7 @@ def resolve_question_likelihood(repository: Repository, config: TutorQAConfig) -
 def resolve_gap_declaration_likelihood(
     repository: Repository, config: TutorPromotionConfig
 ) -> ResolvedQuestionLikelihood:
-    """Calibrate the gap-declaration solid-likelihood ratio (spec §3 G2).
+    """Calibrate the gap-declaration solid-likelihood ratio.
 
     Mirrors ``resolve_question_likelihood`` but conditions the questioned sample
     on **gap-declared** promotions (``question_promotions`` intent='gap') rather
@@ -493,7 +493,7 @@ def _apply_question_channels(
     of ``MAX_QUESTION_OBSERVATIONS_PER_FACET`` so the two channels together never
     exceed the per-facet observation budget.
 
-    §13.4: an event classified ``interaction_preference`` is a request about
+    An event classified ``interaction_preference`` is a request about
     HOW to be tutored, not evidence of missing knowledge; its likelihood ratio
     is damped toward 1 by ``preference_damping`` (retained-strength factor —
     0 removes its mastery effect entirely) until contextual likelihoods are

@@ -1,16 +1,16 @@
-"""Goals as optional deadlines (spec §5.4).
+"""Goals as optional deadlines.
 
 "Add a deadline" on a commitment creates (or updates) a learner ``Goal`` with
 ``creation_source: "learner"``, the ``due_at`` and the commitment's LOs as its
 scope, then appends a commitment version whose ``goal_id`` names it.
 
-**Scope** (Codex review F8): the goal names the commitment's LOs' canonical
+**Scope**: the goal names the commitment's LOs' canonical
 scope facets (``facet_scope.facets``), never their concepts: a concept would
 pull in every other LO on it, which the learner did not choose. An LO that
 shares a facet with the commitment's LOs still meets the goal on that shared
 facet, as the goal model counts facets.
 
-**Recovery** (Codex review F9): the goal's id is derived from the commitment
+**Recovery**: the goal's id is derived from the commitment
 (``goal_intent_<commitment id>``), and the read-modify-write of
 ``goals.yaml``, its atomic replace and the link run under the vault mutation
 lock. A crash after the goal is published and before the link is appended
@@ -19,8 +19,8 @@ updates it and links it, so no orphan goal keeps an earlier deadline active;
 two writers serialize on the lock. The link already exists on
 commitment versions, so no vault model or schema change is needed. The goal
 machinery is reused unchanged: frontier, forecasts, exams, the goal report,
-and the push lane's goal frontiers (§5.4: push takes items on active-goal
-frontiers, as today).
+and the push lane's goal frontiers (push takes items on active-goal
+frontiers).
 
 The version appended for the link carries ``change_reason =
 "intent_deadline"``: linking a deadline is not a choice, so it never moves the
@@ -47,7 +47,7 @@ from learnloop.vault_lock import vault_mutation_lock
 
 
 def goal_id_for(commitment_id: str) -> str:
-    """The deadline goal's stable identity: one per commitment (F9)."""
+    """The deadline goal's stable identity: one per commitment."""
 
     return f"goal_intent_{commitment_id.lower()}"
 
@@ -113,7 +113,7 @@ def set_deadline(
         now = utc_now_iso(clock)
         target = float(vault.config.intent.recall_targets.get(commitment.depth_preset, 0.90))
         # The linked goal, else the commitment's own (published by an
-        # attempt that did not get to link it: F9).
+        # attempt that did not get to link it).
         wanted = [goal_id for goal_id in (commitment.goal_id, goal_id_for(commitment.id)) if goal_id]
         existing = next(
             (
@@ -127,7 +127,7 @@ def set_deadline(
         created = existing is None
         if existing is not None:
             existing["due_at"] = due
-            # DL2 verify F17 (fix round 5): the goal targets the commitment's
+            # The goal targets the commitment's
             # current depth (a Keep made Master, then moved, targets Master's).
             existing["target_recall"] = target
             existing["status"] = "active"

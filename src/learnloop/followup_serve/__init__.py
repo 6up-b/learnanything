@@ -1,4 +1,4 @@
-"""Follow-up generate and serve (FG1): docs/specs/spec_followup_generate_serve_v1.md.
+"""Follow-up generate and serve.
 
 A miss with rival causes gets one generated, single-use probe, served next. This
 package holds the durable workflow, the single-use identity, the authoring operation,

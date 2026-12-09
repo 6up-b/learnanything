@@ -1,8 +1,8 @@
-"""LearnLoop's suggested connections for a pad block, and what the learner did with them (spec §10.6, §14).
+"""LearnLoop's suggested connections for a pad block, and what the learner did with them.
 
 A proposal is a gutter marker on one committed block of the learner's own words: "<source> p.<page> takes this to
 the next step". It is computed when the block's words are committed (never while typing), for the learner's own
-blocks only, at most one per block version (the marker density is the attention budget's), and kept as a receipt
+blocks only, at most one per block version (the attention budget sets the marker density), and kept as a receipt
 (``pad_proposals``). "Not this", "dismiss", "opened" and an ignored marker are labels (``proposal_labels``): ranking
 and offline evaluation, never evidence.
 

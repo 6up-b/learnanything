@@ -1,20 +1,19 @@
-"""Serving "Check once" (spec §5.2) and how a served check looks (Reader §9.3).
+"""Serving "Check once" and how a served check looks.
 
 * :func:`settle_answered_checks` writes ``satisfy_single_check`` for every
   pending check an attempt has answered (an attempt on an item it decides at
   or after its date). Resolution already reads such a check as ``satisfied``
   (``serving.build_checks``), so this only makes the commitment's own
   disposition say so; it runs where a Today build prepares (never in replay).
-* :func:`served_check` is the practice view of a due check (DL2's surface,
-  Reader §9.3 item 10, D42, D46): the cold banner; help is never blocked, and
+* :func:`served_check` is the practice view of a due check: the cold banner;
+  help is never blocked, and
   the help ladder's header states the consequence (no confirmation dialog);
   the header locates nothing (no exercise number, page, section, link or
   *why*) until feedback. Only when the one eligibility decision lets the
-  item be taken cold now (DL2 Codex review F3): an item whose answer was
+  item be taken cold now: an item whose answer was
   shown is labelled practice instead, with no cold banner or ladder header,
   and the check comes back after its delay.
-* **A stricter measurement duty** (DL2 verify F15, orchestrator ruling R3 of
-  fix round 4): when the check's item is also a due cold follow-up
+* **A stricter measurement duty**: when the check's item is also a due cold follow-up
   (``cold_retry``, ``certification_cold_probe``) or an active diagnostic
   presentation, it is served under that duty, whose safeguards stay as they
   are (no hints on a cold check; hints disabled in a diagnostic block). The
@@ -23,9 +22,9 @@
   follow-up, the probe contract passes ``duty="diagnostic"``. An answer on
   your own completes the duty and answers the check (a pure diagnostic is on
   your own by the activity policy).
-* :func:`restoration_link` (Reader §9.3 item 9): after the measurement, "Back
+* :func:`restoration_link`: after the measurement, "Back
   to where you studied this" when the commitment's provenance carries inquiry
-  roots or anchor spans (RW6b supplies them; rendered only when present).
+  roots or anchor spans (the reader follow-ups supply them; rendered only when present).
 """
 
 from __future__ import annotations
@@ -38,23 +37,23 @@ from learnloop.clock import Clock, SystemClock
 from learnloop.curriculum import commitments as C
 from learnloop.scheduling.intent.serving import CheckState, intent_serving
 
-#: The cold banner (Reader §9.3 item 10, verbatim).
+#: The cold banner.
 COLD_BANNER = "A check on your own. Help is still here — using it makes this practice with help."
-#: The help ladder's header during a check on your own (D42): stated before a
+#: The help ladder's header during a check on your own: stated before a
 #: rung is taken; Enter on a rung takes it (the ladder's choose-then-take).
 HELP_LADDER_HEADER = "Taking any help makes this attempt practice with help, not a check on your own."
 #: The plan line's purpose before the check (kept; the check itself says none).
 PLAN_LINE = "check · on your own"
-#: F3: a check's item that cannot be taken cold now (its answer was shown):
+#: A check's item that cannot be taken cold now (its answer was shown):
 #: honest about what this attempt is, and that the check is not lost.
 PRACTICE_BANNER = (
     "Practice: you've seen this answer, so this one is practice, not your check on your own. "
     "Your check comes back later."
 )
-#: F15 (R3): the check's item is also measured under a stricter duty (a cold
+#: The check's item is also measured under a stricter duty (a cold
 #: follow-up, a diagnostic): no help is promised, because none is offered.
 MEASURED_BANNER = "A check on your own: this one is measured on your own, so no help is offered."
-#: mvp-0.69 (spec §12.6.5): the check is open in the Reader; this attempt is practice, the check is answered there.
+#: mvp-0.69: the check is open in the Reader; this attempt is practice, the check is answered there.
 BEING_ANSWERED_BANNER = "This check is being answered in the Reader, so this one is practice."
 #: The stricter duties a check's item can carry.
 DUTY_COLD_FOLLOWUP = "cold_followup"
@@ -104,7 +103,7 @@ def restoration_link(provenance: Mapping[str, Any]) -> dict[str, Any] | None:
 
 
 def _measured_view(check: CheckState, *, duty: str) -> dict[str, Any]:
-    """F15 (R3): a cold check served under the item's stricter duty, whose
+    """A cold check served under the item's stricter duty, whose
     safeguards refuse help; the view promises none and offers no ladder
     header. (A check that is not cold is practice: :func:`_view`.)"""
 
@@ -134,7 +133,7 @@ def cold_followup_duty(repository: Any, practice_item_id: str, *, now: datetime)
 
 def _view(check: CheckState, *, cold: bool) -> dict[str, Any]:
     if not cold:
-        # F3: practice, honestly labelled; nothing to protect, so the item
+        # Practice, honestly labelled; nothing to protect, so the item
         # shows as any practice does (no ladder header, locators shown).
         return {
             "kind": "check_once",
@@ -154,7 +153,7 @@ def _view(check: CheckState, *, cold: bool) -> dict[str, Any]:
         "cold": True,
         "banner": COLD_BANNER,
         "help_header": HELP_LADDER_HEADER,
-        # D46: the header names nothing that locates the exercise until feedback.
+        # The header names nothing that locates the exercise until feedback.
         "locators_hidden": True,
         "restoration": restoration_link(check.provenance),
     }
@@ -164,12 +163,12 @@ def served_check(
     vault: Any, repository: Any, practice_item_id: str, *, now: datetime, duty: str | None = None
 ) -> dict[str, Any] | None:
     """The practice view of ``practice_item_id`` when it is a due check now:
-    cold only when the one eligibility decision says so at this serve (F3:
-    an exposure after the check was planned is read here).
+    cold only when the one eligibility decision says so at this serve (an
+    exposure after the check was planned is read here).
 
     ``duty``: a stricter measurement the caller is serving the item under
-    (``"diagnostic"``: the probe contract) gives the measured view (F15). A
-    due cold follow-up does not (Reader CA2, §15 Q4): help is never withheld
+    (``"diagnostic"``: the probe contract) gives the measured view. A
+    due cold follow-up does not: help is never withheld
     on one, and taking it makes the attempt practice with help, so the check
     is served with the ladder's take step like any other."""
 
@@ -184,7 +183,7 @@ def served_check(
         # mvp-0.69: an open inline administration holds this check; Today says so and serves the item as practice.
         return {**_view(check, cold=False), "being_answered_in": "reader", "banner": BEING_ANSWERED_BANNER}
     if not cold:
-        # F3: practice whatever else the item carries; the measured banner
+        # Practice whatever else the item carries; the measured banner
         # would claim a check this attempt cannot answer.
         return _view(check, cold=False)
     if duty is not None:
@@ -193,7 +192,7 @@ def served_check(
 
 
 def cold_followup_view(vault: Any, repository: Any, practice_item_id: str, *, now: datetime) -> dict[str, Any] | None:
-    """Reader CA2 (§15 Q4): the practice view of a due cold follow-up served
+    """The practice view of a due cold follow-up served
     without a "Check once": the cold banner, the help ladder's header (choose,
     then take) and no locators until feedback, exactly as a check's cold
     view. None when no cold follow-up selects the item."""

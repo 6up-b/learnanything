@@ -1,4 +1,4 @@
-"""A scratchpad's words as learner text (spec §10.11, the contract per review F4; mvp-0.68).
+"""A scratchpad's words as learner text (from mvp-0.68).
 
 The one exit from the pads to the learner-text gap pipeline (import fence 1, ``pyproject.toml``): nothing that
 writes evidence reads a pad, and this module hands the pipeline a frozen snapshot instead. What it does, per block:
@@ -45,7 +45,7 @@ EMITTED: Mapping[str, frozenset[str]] = {
     "note": frozenset({"learner"}),
     "ink": frozenset({"ink_transcription", "learner_correction"}),
 }
-#: Additional WB3 block kinds emitted only when ``wb3_on(config)`` is true (spec §4.1, §4.3).
+#: Additional block kinds emitted only when ``wb3_on(config)`` is true (from mvp-0.78).
 WB3_EMITTED: Mapping[str, frozenset[str]] = {
     "spoken": frozenset({"spoken_transcription", "learner_correction"}),
     "compare_table": frozenset({"learner", "learnloop"}),
@@ -59,7 +59,7 @@ _MAX_LIFTS = 64
 
 def compare_table_learner_text(payload: Mapping[str, Any] | None) -> str:
     """Extract ONLY the learner's own words from a ``compare_table`` payload: ``› you`` cells and rows with
-    ``prompt_provenance == 'learner'``. Source quotes and model summaries never emit (WB3 WC1 firewall)."""
+    ``prompt_provenance == 'learner'``. Source quotes and model summaries never emit (the emission firewall)."""
 
     if not isinstance(payload, Mapping):
         return ""
@@ -99,7 +99,7 @@ def emitted_text(version: Mapping[str, Any], *, wb3: bool = False) -> str:
 
 
 def emittable(version: Mapping[str, Any] | None, *, wb3: bool = False) -> bool:
-    """A version of the learner's own, standing words (spec §10.11 "What is emitted", WB3 §4.1/§4.3)."""
+    """A version of the learner's own, standing words (with ``wb3``, the extra kinds of :data:`WB3_EMITTED` too)."""
 
     if version is None or version["tombstone"]:
         return False

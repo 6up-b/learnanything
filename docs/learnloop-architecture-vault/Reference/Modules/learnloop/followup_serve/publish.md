@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_ser
 
 ## Why this module exists
 
-`learnloop.followup_serve.publish` exists within [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] to own the behavior summarized by its module contract: A generated question becomes a parked practice item (FG1 §4.1): its identity first, then its file.
+`learnloop.followup_serve.publish` exists within [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] to own the behavior summarized by its module contract: A generated question becomes a parked practice item: its identity first, then its file.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `register_parked(repository: Repository, *, family: Mapping[str, Any], revision: str, source: str, workflow_id: str | None=None, episode_id: str | None=None, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/followup_serve/publish.py), line 20) — The identity and the parking family link, in the caller's transaction (or one of their own).
 - `write_parked_file(vault: Any, repository: Repository, payload: Mapping[str, Any], *, clock: Clock | None=None, from_snapshot: bool=False) -> Any` ([source](../../../../../../src/learnloop/followup_serve/publish.py), line 31) — The item's file and its inactive state row, stamped with the content hash state sync would stamp (so a rebuild reproduces the row).
-- `publish_parked(vault: Any, repository: Repository, payload: Mapping[str, Any], *, family: Mapping[str, Any], revision: str, source: str, workflow_id: str | None=None, episode_id: str | None=None, clock: Clock | None=None) -> Any` ([source](../../../../../../src/learnloop/followup_serve/publish.py), line 51) — Identity and family link, then the file (FG1's mint).
+- `publish_parked(vault: Any, repository: Repository, payload: Mapping[str, Any], *, family: Mapping[str, Any], revision: str, source: str, workflow_id: str | None=None, episode_id: str | None=None, clock: Clock | None=None) -> Any` ([source](../../../../../../src/learnloop/followup_serve/publish.py), line 51) — Identity and family link, then the file (the follow-up mint).
 
 ### Explicit exports
 

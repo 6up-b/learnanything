@@ -1,27 +1,26 @@
-"""Reader workbench RW2c: "Compare with the book's method" after a correct Submit (spec_reader_workbench_v1 §5.10, §5.4, G40).
+"""Reader workbench: "Compare with the book's method" after a correct Submit.
 
 After a correct Submit of a workbench problem, the feedback screen offers
 "Compare with the book's method": the learner's route beside the reference
 solution, with one AI-written line per difference in assumptions or steps
 (labelled), the learner's steps in the learner's voice and the reference
-labelled by where it comes from. A valid different route is named valid
-(PF-c's rule).
+labelled by where it comes from. A valid different route is named valid.
 
-**The reference is read by id, never retrieved** (§3.4 item 17): the item's
+**The reference is read by id, never retrieved**: the item's
 own key, which feedback already shows after grading; or, for an imported
-textbook exercise whose key status is ``book_solution`` (the sources spec's
-ladder, §7.3-7.4), the book's solution passage through the item's
+textbook exercise whose key status is ``book_solution`` (the key-status
+ladder of the source service), the book's solution passage through the item's
 ``canonical_exercise`` and the span ids the key check recorded. Nothing is
 searched. An item that is exam or held-out material is never offered (the
 shared predicates), and a book passage that is exam material is never shown
 (the item's key is used instead).
 
-**A reveal before anything is shown** (§5.4's table): in the transaction
+**A reveal before anything is shown**: in the transaction
 that writes the ``compare_methods`` row, one ``reveal_events`` row of an
 existing kind ON THE ITEM, never on the submitted attempt: ``answer_display``
 for the item's key, ``source_review`` for the book's passage, amount 1, basis
 ``compare_methods:<assist id>``. A failed reveal shows nothing. The
-reveal-aware cold lane and RW6b's family exclusion then treat the family as
+reveal-aware cold lane and the reader follow-ups' family exclusion then treat the family as
 revealed, through the ledger's existing meaning; nothing on the attempt, its
 evidence, mastery, scheduling or certification changes. The reveal is
 stamped no earlier than the second after the attempt, so the next attempt's
@@ -35,25 +34,25 @@ new route. When the route cannot run, the reference is still shown with the
 reason; when the model's line names a step that does not exist, the line is
 dropped.
 
-**One reference per comparison** (Codex review F9): the row records the
+**One reference per comparison**: the row records the
 identity of the reference it showed (``reference_hash``: its kind, text and
 span ids). Reopening returns that row only while the reference is still the
 same; an edited key, or a key status that moved to (or from) the book's
 solution, opens a new comparison with its own reveal of the right kind, and
 lines are never written against a reference other than the row's.
 
-**One generation per comparison** (F7): the lines are claimed on the row
+**One generation per comparison**: the lines are claimed on the row
 (``lines_claim``, in a write transaction) before the model is called; a
 second worker finds the claim and calls nothing, and the lines are settled
 only by the claim's holder. A claim older than :data:`CLAIM_SECONDS` (its
 worker gone) can be taken over.
 
-**The verdict is a judgment** (F2): with the lines, in their transaction,
+**The verdict is a judgment**: with the lines, in their transaction,
 one ``judgment_ledger`` row (task ``workbench_compare_methods``, the
 comparison's assist row against the attempt; the model, prompt version and
 input hash; the verdict and what validation kept and dropped, never text).
 
-**Switched off** (``workbench.compare_methods_enabled``, F8): nothing is
+**Switched off** (``workbench.compare_methods_enabled``): nothing is
 generated, and the sidecar delivers no pending result.
 """
 
@@ -98,10 +97,10 @@ BOOK_LABEL = "The book's solution"
 KEY_LABEL = "The item's answer key"
 VALID_ROUTE_LINE = "Your route is valid — a different method from the reference."
 SAME_ROUTE_LINE = "Your route follows the reference's method."
-#: The judgment the comparison's verdict is recorded as (F2).
+#: The judgment the comparison's verdict is recorded as.
 LEDGER_TASK = "workbench_compare_methods"
 #: How long a lines claim holds before another worker may take it over
-#: (the sidecar's default per-request timeout; F7).
+#: (the sidecar's default per-request timeout).
 CLAIM_SECONDS = 960
 IN_PROGRESS_MESSAGE = "Still comparing the methods; the lines will appear here."
 
@@ -188,7 +187,7 @@ def reference_for(vault: Any, repository: Repository, item: Any) -> dict[str, An
 
 
 def reference_hash(reference: Mapping[str, Any]) -> str:
-    """The identity of a reference as shown: its kind, text and span ids (F9)."""
+    """The identity of a reference as shown: its kind, text and span ids."""
 
     return content_key({"kind": reference.get("kind"), "text": reference.get("text"),
                         "extraction_id": reference.get("extraction_id"),
@@ -233,7 +232,7 @@ def offer(vault: Any, repository: Repository, attempt_id: str) -> dict[str, Any]
     from learnloop.reader import workbench as WB
 
     if not WB.statement_cleared(vault, repository, attempt["session"]):
-        # Fix round 3 (L6): a picked exercise held out since: the workbench's
+        # A picked exercise held out since: the workbench's
         # one statement gate, before anything of the reference is read.
         return {"available": False, "reason": "exercise_withheld"}
     if attempt["held"] or attempt["correctness"] is None or float(attempt["correctness"]) < CORRECT:
@@ -292,7 +291,7 @@ def open_comparison(vault: Any, repository: Repository, attempt_id: str, *, cloc
                     if json.loads(row.get("placement_json") or "{}").get("attempt_id") == attempt_id]
     reference = reference_for(vault, repository, item)
     identity = reference_hash(reference)
-    # F9: the earlier comparison is reused only while its reference is the
+    # The earlier comparison is reused only while its reference is the
     # one shown now; otherwise a new comparison, with its own reveal.
     same = [row for row in existing
             if json.loads(row.get("placement_json") or "{}").get("reference_hash") == identity]
@@ -324,7 +323,7 @@ def open_comparison(vault: Any, repository: Repository, attempt_id: str, *, cloc
     with repository.atomic():
         connection = repository.connection()
         assists_store.insert_assist(connection, row)
-        # The reveal on the ITEM, never the submitted attempt (§5.4): a failed
+        # The reveal on the ITEM, never the submitted attempt: a failed
         # write rolls the row back and nothing is shown.
         repository.insert_reveal_event({
             "id": reveal_id, "practice_item_id": item.id, "learning_object_id": item.learning_object_id,
@@ -400,7 +399,7 @@ def _claim_live(claim: Any, now: Any) -> bool:
 
 
 def _claim(repository: Repository, assist_id: str, *, clock: Clock | None) -> tuple[str, Any]:
-    """Claim the lines (F7): ``("claimed", token)``, ``("ready", lines)``,
+    """Claim the lines: ``("claimed", token)``, ``("ready", lines)``,
     ``("in_progress", None)`` or ``("not_found", None)``, decided in one
     write transaction (``BEGIN IMMEDIATE``) so two workers never both claim."""
 
@@ -444,10 +443,10 @@ def compare_lines(vault: Any, repository: Repository, assist_id: str, *, client:
                   still_enabled: Any | None = None) -> dict[str, Any]:
     """Ask for the lines and keep them on the row. Never raises for a model
     failure: ``{status: ready | unavailable, ...}``. One generation per
-    comparison (F7), against the row's own reference (F9), never while the
-    switch is off (F8), with its verdict in ``judgment_ledger`` (F2).
+    comparison, against the row's own reference, never while the
+    switch is off, with its verdict in ``judgment_ledger``.
     ``still_enabled()``: the CURRENT switches, read again just before the
-    call (fix round 3, L4: a switch-off after the start makes no call)."""
+    call (a switch-off after the start makes no call)."""
 
     from learnloop.db.stores.judgments import append_judgment
     from learnloop.workbench.check import CheckRoute, CheckUnavailable, daily_envelope
@@ -468,7 +467,7 @@ def compare_lines(vault: Any, repository: Repository, assist_id: str, *, client:
     steps = _steps(repository, session_id)
     reference = reference_for(vault, repository, item)
     if reference_hash(reference) != placement.get("reference_hash"):
-        # F9: the reference changed since this comparison was shown; its lines
+        # The reference changed since this comparison was shown; its lines
         # would describe another reference. Reopening opens a new comparison.
         return {"status": "unavailable", "assist_id": assist_id, "reason": "reference_changed",
                 "message": "The reference changed since this comparison was opened; open it again."}
@@ -520,7 +519,7 @@ def compare_lines(vault: Any, repository: Repository, assist_id: str, *, client:
         _row_now, current = _placement_of(connection, assist_id)
         claim = current.get("lines_claim")
         if current.get("lines") is not None or not (isinstance(claim, Mapping) and claim.get("token") == token):
-            # Settled by the claim's holder only (F7): another worker took over
+            # Settled by the claim's holder only: another worker took over
             # a stale claim and wrote first, or is still writing.
             if current.get("lines") is not None:
                 return {"status": "ready", "assist_id": assist_id, "lines": current["lines"]}
@@ -533,7 +532,7 @@ def compare_lines(vault: Any, repository: Repository, assist_id: str, *, client:
             "model": route.model, "prompt_version": PROMPT_VERSION, "input_hash": input_hash,
             "latency_ms": int((time.monotonic() - started) * 1000),
         })
-        # F2: the model's verdict and what validation did to it, with the
+        # The model's verdict and what validation did to it, with the
         # lines (one transaction), never the lines' text.
         append_judgment(
             connection, task=LEDGER_TASK, left_kind="help_assist", left_id=assist_id,

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] · Ro
 
 ## Why this module exists
 
-`learnloop.workbench.passage_draw` exists within [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] to own the behavior summarized by its module contract: Reader workbench RW2c: a logged choice where it costs nothing (spec_reader_workbench_v1 §5.10, G39).
+`learnloop.workbench.passage_draw` exists within [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] to own the behavior summarized by its module contract: Reader workbench: a logged choice where it costs nothing.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,33 +47,33 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/workbench/passage_draw.py](../../../../../../src/learnloop/workbench/passage_draw.py) |
-| Source lines | 279 |
+| Source lines | 280 |
 | Owning package | [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `new_seed() -> str` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 46) — A fresh seed for one draw (logged; :func:`draw` reproduces from it).
-- `option_id(passage: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 56)
-- `option_record(passage: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 60) — What a row keeps of an option: its identity and label, never its text.
-- `best_class(passages: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 76) — The passages of the best verdict present (worked examples: the route first), in the judge's order; passages without a verdict are one class.
-- `class Draw` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 88)
-  - `drawn(self) -> dict[str, Any]` (line 96; public)
-  - `columns(self) -> dict[str, Any]` (line 99; public) — The ``help_assists`` columns that log the draw.
-- `draw(passages: Sequence[Mapping[str, Any]], *, seed: str) -> Draw | None` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 114) — One uniform draw over the options, or None when fewer than two (then the first passage is shown as before, with nothing logged).
-- `options_of(row: Mapping[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 128)
-- `next_option(options: Sequence[Mapping[str, Any]], current_id: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 137) — The option after ``current_id``, wrapping round; None with fewer than two.
-- `alternatives_view(row: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 155) — "another passage" on a shown bridge or example: present only when its row logged a draw (or is a pick among one), so with the draw switched off a view is exactly what it was.
-- `class NoAlternative(Exception)` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 169) — The row has no other passage to show.
-- `option_withheld(vault: Any, repository: Any, item: Any, option: Mapping[str, Any], *, workbench_session_id: str) -> str | None` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 173) — Why a cached draw option may NOT be shown now, or None (fix round 2, 2).
-- `another_passage(repository: Any, *, workbench_session_id: str, assist_id: str, line_for: Any, shown_at: str, withheld: Any | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 223) — Show the next option of a shown bridge or example (no search, no call): a new row, ``chooser = 'learner_pick'``, no propensity, counted by nothing.
+- `new_seed() -> str` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 47) — A fresh seed for one draw (logged; :func:`draw` reproduces from it).
+- `option_id(passage: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 57)
+- `option_record(passage: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 61) — What a row keeps of an option: its identity and label, never its text.
+- `best_class(passages: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 77) — The passages of the best verdict present (worked examples: the route first), in the judge's order; passages without a verdict are one class.
+- `class Draw` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 89)
+  - `drawn(self) -> dict[str, Any]` (line 97; public)
+  - `columns(self) -> dict[str, Any]` (line 100; public) — The ``help_assists`` columns that log the draw.
+- `draw(passages: Sequence[Mapping[str, Any]], *, seed: str) -> Draw | None` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 115) — One uniform draw over the options, or None when fewer than two (then the first passage is shown, with nothing logged).
+- `options_of(row: Mapping[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 129)
+- `next_option(options: Sequence[Mapping[str, Any]], current_id: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 138) — The option after ``current_id``, wrapping round; None with fewer than two.
+- `alternatives_view(row: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 156) — "another passage" on a shown bridge or example: present only when its row logged a draw (or is a pick among one), so with the draw switched off a view is exactly what it was.
+- `class NoAlternative(Exception)` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 170) — The row has no other passage to show.
+- `option_withheld(vault: Any, repository: Any, item: Any, option: Mapping[str, Any], *, workbench_session_id: str) -> str | None` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 174) — Why a cached draw option may NOT be shown now, or None.
+- `another_passage(repository: Any, *, workbench_session_id: str, assist_id: str, line_for: Any, shown_at: str, withheld: Any | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 224) — Show the next option of a shown bridge or example (no search, no call): a new row, ``chooser = 'learner_pick'``, no propensity, counted by nothing.
 
 ### Module constants
 
-- `POLICY_VERSION` ([src/learnloop/workbench/passage_draw.py](../../../../../../src/learnloop/workbench/passage_draw.py), line 38)
-- `MAX_OPTIONS` ([src/learnloop/workbench/passage_draw.py](../../../../../../src/learnloop/workbench/passage_draw.py), line 41)
-- `EXAMPLE_VERDICTS` ([src/learnloop/workbench/passage_draw.py](../../../../../../src/learnloop/workbench/passage_draw.py), line 43)
+- `POLICY_VERSION` ([src/learnloop/workbench/passage_draw.py](../../../../../../src/learnloop/workbench/passage_draw.py), line 39)
+- `MAX_OPTIONS` ([src/learnloop/workbench/passage_draw.py](../../../../../../src/learnloop/workbench/passage_draw.py), line 42)
+- `EXAMPLE_VERDICTS` ([src/learnloop/workbench/passage_draw.py](../../../../../../src/learnloop/workbench/passage_draw.py), line 44)
 
 ### Explicit exports
 
@@ -97,8 +97,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_rng(seed: str) -> random.Random` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 52)
-- `_placement(row: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 147)
+- `_rng(seed: str) -> random.Random` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 53)
+- `_placement(row: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/workbench/passage_draw.py), line 148)
 
 ## Who imports or calls it
 

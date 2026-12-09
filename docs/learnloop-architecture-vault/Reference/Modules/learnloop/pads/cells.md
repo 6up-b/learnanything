@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] · Root: [[Modu
 
 ## Why this module exists
 
-`learnloop.pads.cells` exists within [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] to own the behavior summarized by its module contract: A pad's marimo cells (spec §10.4 ``cell``, §11.5): the standing ``cell`` blocks of one pad, in pad order.
+`learnloop.pads.cells` exists within [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] to own the behavior summarized by its module contract: A pad's marimo cells: the standing ``cell`` blocks of one pad, in pad order.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

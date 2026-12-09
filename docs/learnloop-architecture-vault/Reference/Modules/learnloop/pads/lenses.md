@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] · Root: [[Modu
 
 ## Why this module exists
 
-`learnloop.pads.lenses` exists within [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] to own the behavior summarized by its module contract: Thinking Move ``/lens`` journeys & *ThinkFlow* pattern extractor (WB3 WC6, spec §4.6).
+`learnloop.pads.lenses` exists within [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] to own the behavior summarized by its module contract: Thinking Move ``/lens`` journeys & *ThinkFlow* pattern extractor.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

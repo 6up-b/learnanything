@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.tutor.context_delivery` exists within [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] to own the behavior summarized by its module contract: What the tutor actually reads of its sources (tutor delivery fixes, 2026-10-13).
+`learnloop.tutor.context_delivery` exists within [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] to own the behavior summarized by its module contract: What the tutor actually reads of its sources.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -69,8 +69,8 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
   - `block(self, extraction_id: str | None, span_id: str | None) -> BlockRow | None` (line 166; public)
 - `passage_label(text: str | None) -> str` ([source](../../../../../../src/learnloop/tutor/context_delivery.py), line 171) — A short citation label from a passage's own words.
 - `neighbour_order(text: ExtractionText, first: int, last: int, *, radius: int=NEIGHBOUR_RADIUS) -> list[tuple[int, int]]` ([source](../../../../../../src/learnloop/tutor/context_delivery.py), line 178) — ``(position, offset)`` of the content blocks around ``first..last``, nearest first and alternating sides: i-1, i+1, i-2, i+2, ...
-- `predecessor_window(text: ExtractionText, index: int, *, radius: int=PREDECESSOR_RADIUS) -> list[int]` ([source](../../../../../../src/learnloop/tutor/context_delivery.py), line 205) — The predecessor's Reader neighbours of the block at ``index``: the span view's ordinal-adjacent blocks, page furniture and empty blocks included, the ``radius`` before (in document order) then the ``radius`` after.
-- `predecessor_cut(span: Mapping[str, Any], limit: int, *, collapse: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/tutor/context_delivery.py), line 215) — ``span`` with its text cut as the predecessor cut it: the first ``limit`` characters, of the whitespace-collapsed text for a retrieved or pinned span (``collapse``), else as stored (a span-view preview).
+- `predecessor_window(text: ExtractionText, index: int, *, radius: int=PREDECESSOR_RADIUS) -> list[int]` ([source](../../../../../../src/learnloop/tutor/context_delivery.py), line 205) — The short window's Reader neighbours of the block at ``index``: the span view's ordinal-adjacent blocks, page furniture and empty blocks included, the ``radius`` before (in document order) then the ``radius`` after.
+- `predecessor_cut(span: Mapping[str, Any], limit: int, *, collapse: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/tutor/context_delivery.py), line 215) — ``span`` with its text cut short: the first ``limit`` characters, of the whitespace-collapsed text for a retrieved or pinned span (``collapse``), else as stored (a span-view preview).
 - `class References` ([source](../../../../../../src/learnloop/tutor/context_delivery.py), line 227) — The referenced spans to add, and what was and was not followed.
   - `describe(self) -> dict[str, Any]` (line 234; public)
   - `empty(self) -> bool` (line 238; public)

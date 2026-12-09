@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] · Root: [[Modu
 
 ## Why this module exists
 
-`learnloop.pads.compare_table` exists within [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] to own the behavior summarized by its module contract: Living ``compare_table`` scratchpad blocks (WB3 WC1, spec §4.1).
+`learnloop.pads.compare_table` exists within [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] to own the behavior summarized by its module contract: Living ``compare_table`` scratchpad blocks.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

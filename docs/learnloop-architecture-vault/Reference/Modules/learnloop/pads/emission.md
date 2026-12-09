@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] · Root: [[Modu
 
 ## Why this module exists
 
-`learnloop.pads.emission` exists within [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] to own the behavior summarized by its module contract: A scratchpad's words as learner text (spec §10.11, the contract per review F4; mvp-0.68).
+`learnloop.pads.emission` exists within [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] to own the behavior summarized by its module contract: A scratchpad's words as learner text (from mvp-0.68).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `compare_table_learner_text(payload: Mapping[str, Any] | None) -> str` ([source](../../../../../../src/learnloop/pads/emission.py), line 60) — Extract ONLY the learner's own words from a ``compare_table`` payload: ``› you`` cells and rows with ``prompt_provenance == 'learner'``.
 - `emitted_text(version: Mapping[str, Any], *, wb3: bool=False) -> str` ([source](../../../../../../src/learnloop/pads/emission.py), line 93) — The learner-authored text carried by ``version`` for emission.
-- `emittable(version: Mapping[str, Any] | None, *, wb3: bool=False) -> bool` ([source](../../../../../../src/learnloop/pads/emission.py), line 101) — A version of the learner's own, standing words (spec §10.11 "What is emitted", WB3 §4.1/§4.3).
+- `emittable(version: Mapping[str, Any] | None, *, wb3: bool=False) -> bool` ([source](../../../../../../src/learnloop/pads/emission.py), line 101) — A version of the learner's own, standing words (with ``wb3``, the extra kinds of :data:`WB3_EMITTED` too).
 - `lineage(connection: Any, block_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/pads/emission.py), line 132) — The versions whose words this block carries, oldest first: its own versions since its last lift-out stub (earlier ones went to the lifted block), after the versions of the block it was lifted from, if it was.
 - `words_version(versions: list[dict[str, Any]], *, wb3: bool=False) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/pads/emission.py), line 139) — The version where the head's words were written: the earliest of the run of versions, ending at the head, with the head's kind and words.
 - `context_blocks(connection: Any, head: Mapping[str, Any]) -> tuple[list[str], list[str]]` ([source](../../../../../../src/learnloop/pads/emission.py), line 155) — The blocks and pads whose links and quotes a block's words carry: the block itself, every block of its lift lineage (a lifted block's words came from there, and a lift made before anchors moved with the words left its links on the stub), and the block each of them is a note unde…

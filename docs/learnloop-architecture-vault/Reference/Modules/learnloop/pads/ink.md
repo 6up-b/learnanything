@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] · Root: [[Modu
 
 ## Why this module exists
 
-`learnloop.pads.ink` exists within [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] to own the behavior summarized by its module contract: The learner's ink (spec §10.10, §15.1): ``ink.save``, the ``erase_ink`` pad op and the reads that return an owner's strokes as they stand.
+`learnloop.pads.ink` exists within [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] to own the behavior summarized by its module contract: The learner's ink: ``ink.save``, the ``erase_ink`` pad op and the reads that return an owner's strokes as they stand.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

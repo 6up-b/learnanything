@@ -1,14 +1,14 @@
-"""What the screen reads and writes of a learner's marks (spec §7; spec_router_objective_v1 §4 row 6).
+"""What the screen reads and writes of a learner's marks.
 
-Marks follow §6.0: nothing while what the workflow holds is held, so a list never primes the probe's
+Marks follow the feedback hold: nothing while what the workflow holds is held, so a list never primes the probe's
 answer. With no probe, or once it is answered, the list rides on the feedback bundle. ``Show anyway``
-releases it and FG1 keeps the probe's answer labelled not independent.
+releases it and the workflow keeps the probe's answer labelled not independent.
 
-The order is shuffled once, with a logged seed, over stable hypothesis identities (§11 of the router
-objective spec), and each display of any list of an attempt's causes writes an exposure receipt from
+The order is shuffled once, with a logged seed, over stable hypothesis identities, and each display of
+any list of an attempt's causes writes an exposure receipt from
 the client's display event. A display event is what happened on screen, so it is recorded even while
 feedback is held, and ``workflow.probe_answer_exposed`` reads it: causes on screen before a probe's
-answer make that answer not independent, whichever surface showed them (R1 of the landing record).
+answer make that answer not independent, whichever surface showed them.
 A mark decides nothing: it is appended to a raw ledger and is not forwarded to
 ``record_unresolved_cause_self_report``.
 """
@@ -111,7 +111,7 @@ def markable_list(vault: Any, repository: Repository, attempt_id: str, *,
     """The attempt's list, or None with no concrete cause to mark. Holding is the caller's check.
 
     ``claim_checked_ids``: the attempt's claim-checked causes when the caller already has them (the
-    desktop's feedback bundle computed them a moment ago, FG1d); None reads them here."""
+    desktop's feedback bundle computed them a moment ago); None reads them here."""
 
     from learnloop.diagnosis.split.jobs import diagnosis_status
 
@@ -148,7 +148,7 @@ def _state(repository: Repository, listed: MarkableList) -> dict[str, Any]:
 def view(vault: Any, repository: Repository, attempt_id: str, *, surface: str = SURFACE_FEEDBACK,
          claim_checked_ids: Sequence[str] | None = None) -> dict[str, Any] | None:
     """What the panel shows for one attempt, or None: the switch is off, the list is held, or there
-    is nothing to mark. Replaces the diagnosis card's tap only on the probe lane (§7)."""
+    is nothing to mark. Replaces the diagnosis card's tap only on the probe lane."""
 
     if not hypothesis_marks_on(vault.config):
         return None
@@ -182,11 +182,11 @@ def view(vault: Any, repository: Repository, attempt_id: str, *, surface: str = 
 
 def bundle_view(vault: Any, repository: Repository, attempt_id: str, *,
                 claim_checked_ids: Sequence[str] | None = None) -> dict[str, Any] | None:
-    """§3 step 8: an answer to a generated probe shows the earlier miss's list, since that is what
+    """An answer to a generated probe shows the earlier miss's list, since that is what
     its answer was about. Any other attempt shows its own.
 
     ``claim_checked_ids`` are ``attempt_id``'s own claim-checked causes, from the bundle the panel
-    rides on (FG1d: recomputing them cost every feedback open tens of milliseconds). A probe answer's
+    rides on (recomputing them would cost every feedback open tens of milliseconds). A probe answer's
     list is the earlier miss's, whose causes that bundle doesn't carry, so they are read there."""
 
     if not hypothesis_marks_on(vault.config):

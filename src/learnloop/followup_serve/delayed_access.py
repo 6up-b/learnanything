@@ -1,5 +1,5 @@
-"""A lesson's generated delayed check at its own door: its lifecycle state (teacher TE6; FG1 §4.2's ``lesson_delayed``
-row; spec_teacher_v2 §7.2).
+"""A lesson's generated delayed check at its own door: its lifecycle state (its single-use identity's
+``lesson_delayed`` row).
 
 The item door (``learnloop_sidecar.serving``) and the serve step read the check's state here:
 

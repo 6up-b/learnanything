@@ -1,11 +1,11 @@
-"""The one new authoring operation (spec §4.1), on a frontier LLM.
+"""The one new authoring operation, on a frontier LLM.
 
 It takes the router's decision and the rival causes, and writes the question, the key, an
 independently authored criterion contract and a manipulation contract. There is no
 template fallback on this lane: parametric templates can't aim at specific hypotheses,
-so a failure here is a typed failure (§6.2).
+so a failure here is a typed failure.
 
-The context builder is where exam material is kept out (§4.1, §8): it reads the one
+The context builder is where exam material is kept out: it reads the one
 authority (``learner_protection.withheld_items``), fails closed when that can't be read,
 and an authored question is then checked, locally, against what was withheld.
 """
@@ -29,11 +29,11 @@ from learnloop.diagnosis.ai_contracts import (
 )
 
 AUTHORING_PURPOSE = "followup_probe_authoring"
-#: The structured route's task: a frontier LLM, not the Decider (owner, Nov 3).
+#: The structured route's task: a frontier LLM, not the Decider.
 AUTHOR_ROUTE = "followup_probe_author"
 #: The axes an author may declare; the rest are the system's to write.
 AUTHOR_AXES: frozenset[str] = frozenset({"surface_wording", "answer_contract", "rubric"})
-#: Why a miss takes the practice lane on the owner's ruling of Nov 4, 2026: a cause, or the
+#: Why a miss takes the practice lane: a cause, or the
 #: question written for it, reproduces a question still reserved.
 CAUSE_MATCHES_RESERVED = "cause_matches_reserved_question"
 QUESTION_MATCHES_RESERVED = "question_matches_reserved_question"
@@ -103,7 +103,7 @@ def _cause_words(hypothesis: Mapping[str, Any]) -> str:
 
 
 def causes_match_reserved(vault: Any, repository: Repository, hypothesis_ids: Sequence[str]) -> bool:
-    """The owner's ruling of Nov 4, 2026: a cause stops its probe only by reproducing a question
+    """A cause stops its probe only by reproducing a question
     still reserved, read by its words. What it was written from no longer decides, so past exam
     answers can inform a cause and an old record doesn't block one (:func:`causes_coverage` says
     what each record covered, on the receipt). Raises when protection can't be read."""
@@ -191,8 +191,8 @@ def build_context(
 
     refs: dict[str, str] = {}
     rows: list[dict[str, Any]] = []
-    # The rival causes are read as claim cards (evidence packets §4.2), each under its packet-local name; the
-    # prompt shows what it showed before, never a postdictive claim or the learner's answer.
+    # The rival causes are read as claim cards (evidence packets), each under its packet-local name; the
+    # prompt shows each cause's statement, scope and target, never a postdictive claim or the learner's answer.
     with repository.connection() as connection:
         claims = claim_cards(connection, Cutoff.current(), [ClaimHead.from_stored(row) for row in hypotheses])
     for claim in claims:
@@ -309,7 +309,7 @@ def check_output(
     refs: Mapping[str, str],
     learning_object_id: str,
 ) -> AuthoredProbe:
-    """Check structure, then protection, before anything is written (§4.1)."""
+    """Check structure, then protection, before anything is written."""
 
     failing = check_structure(authored, refs)
     prompt = authored.prompt_md.strip()

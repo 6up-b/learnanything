@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] · Ro
 
 ## Why this module exists
 
-`learnloop.workbench.route_example` exists within [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] to own the behavior summarized by its module contract: Reader workbench RW2c: a worked example that takes your route (spec_reader_workbench_v1 §5.10, G40).
+`learnloop.workbench.route_example` exists within [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] to own the behavior summarized by its module contract: Reader workbench: a worked example that takes your route.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,16 +46,16 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/workbench/route_example.py](../../../../../../src/learnloop/workbench/route_example.py) |
-| Source lines | 342 |
+| Source lines | 341 |
 | Owning package | [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `s3_available(vault: Any) -> tuple[bool, str | None]` ([source](../../../../../../src/learnloop/workbench/route_example.py), line 71) — Whether the sources spec's ``worked_example`` intent can run here.
+- `s3_available(vault: Any) -> tuple[bool, str | None]` ([source](../../../../../../src/learnloop/workbench/route_example.py), line 71) — Whether the source service's ``worked_example`` intent can run here.
 - `examples_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/workbench/route_example.py), line 87)
-- `available(vault: Any) -> bool` ([source](../../../../../../src/learnloop/workbench/route_example.py), line 91) — The switch is on and the sources spec's S3 can serve the intent.
+- `available(vault: Any) -> bool` ([source](../../../../../../src/learnloop/workbench/route_example.py), line 91) — The switch is on and the source service can serve the intent.
 - `learner_work_md(steps: Sequence[Any]) -> str` ([source](../../../../../../src/learnloop/workbench/route_example.py), line 97) — The learner's steps as the verification reads them (numbered).
 - `caller_for_session(repository: Repository, workbench_session_id: str, item: Any) -> Any` ([source](../../../../../../src/learnloop/workbench/route_example.py), line 123) — The workbench session's caller: the item's practice context (assisted practice), cold when a cold administration of the item is open.
 - `keep(vault: Any, repository: Repository, item: Any, hits: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/workbench/route_example.py), line 133) — The verified passages a learner may be shown, route first (module docstring).
@@ -98,9 +98,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Internal implementation anchors
 
 - `_label(hit: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/workbench/route_example.py), line 103)
-- `_default_find(vault: Any, repository: Repository, query: str, *, caller: Any, learner_work_md: str, owner_id: str) -> Any` ([source](../../../../../../src/learnloop/workbench/route_example.py), line 112) — The sources spec's search under the caller's derived policy and the service's own daily cap (``propose_sources``).
+- `_default_find(vault: Any, repository: Repository, query: str, *, caller: Any, learner_work_md: str, owner_id: str) -> Any` ([source](../../../../../../src/learnloop/workbench/route_example.py), line 112) — The source service's search under the caller's derived policy and the service's own daily cap (``propose_sources``).
 - `_settle(repository: Repository, assist_id: str, fields: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/workbench/route_example.py), line 153)
-- `_verdicts_json(hint: Mapping[str, Any] | None, verdicts: Sequence[Mapping[str, Any]] | None) -> str | None` ([source](../../../../../../src/learnloop/workbench/route_example.py), line 296) — The verdicts an example row keeps (fix round 3, M1): after a hint, a copy of the hint's record as stored (read through the one accessor); on "show me", the workbench context's; None when neither is on record.
+- `_verdicts_json(hint: Mapping[str, Any] | None, verdicts: Sequence[Mapping[str, Any]] | None) -> str | None` ([source](../../../../../../src/learnloop/workbench/route_example.py), line 296) — The verdicts an example row keeps: after a hint, a copy of the hint's record as stored (read through the one accessor); on "show me", the workbench context's; None when neither is on record.
 - `_metered(vault: Any) -> bool` ([source](../../../../../../src/learnloop/workbench/route_example.py), line 314)
 
 ## Who imports or calls it

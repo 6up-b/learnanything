@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] · Ro
 
 ## Why this module exists
 
-`learnloop.workbench.bridge` exists within [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] to own the behavior summarized by its module contract: Reader workbench RW2b: "Compare with the book" under a hint (spec_reader_workbench_v1 §5.2 bridging, G8).
+`learnloop.workbench.bridge` exists within [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] to own the behavior summarized by its module contract: Reader workbench: "Compare with the book" under a hint.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -73,7 +73,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_metered_verification(vault: Any) -> bool` ([source](../../../../../../src/learnloop/workbench/bridge.py), line 49) — Whether the bridge's paid step (T6's listwise verification) bills by the token: only then can the workbench's daily budget refuse it.
+- `_metered_verification(vault: Any) -> bool` ([source](../../../../../../src/learnloop/workbench/bridge.py), line 49) — Whether the bridge's paid step (the listwise verification) bills by the token: only then can the workbench's daily budget refuse it.
 - `_settle(repository: Repository, assist_id: str, fields: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/workbench/bridge.py), line 61)
 
 ## Who imports or calls it

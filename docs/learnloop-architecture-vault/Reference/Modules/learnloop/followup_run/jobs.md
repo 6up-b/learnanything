@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]]
 
 ## Why this module exists
 
-`learnloop.followup_run.jobs` exists within [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] to own the behavior summarized by its module contract: The follow-up generation worker (spec §5 item 1, §8).
+`learnloop.followup_run.jobs` exists within [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] to own the behavior summarized by its module contract: The follow-up generation worker.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/followup_run/jobs.py](../../../../../../src/learnloop/followup_run/jobs.py) |
-| Source lines | 611 |
+| Source lines | 612 |
 | Owning package | [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,15 +55,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `class GenerationDeferred(RuntimeError)` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 50) — The route is not ready: nothing was spent, and the job may run again.
-- `class QuestionEcho(RuntimeError)` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 54) — R10: a draft reproduced a reserved question and the job has its one retry left.
+- `class QuestionEcho(RuntimeError)` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 54) — A draft reproduced a reserved question and the job has its one retry left.
 - `class AuthoringContractRetry(RuntimeError)` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 59) — The job's remaining attempt corrects an incomplete answer, inside its original deadline.
 - `class JobOutcome` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 64)
 - `process_next_job(vault: Any, repository: Repository, *, owner: str, clients: Any=None, cancelled: Callable[[], bool] | None=None, clock: Clock | None=None) -> JobOutcome | None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 77) — Lease and run the next runnable job; None when none is.
 - `lesson_probe_failure(error: str) -> str` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 230)
-- `fail_workflow(vault: Any, repository: Repository, workflow_id: str, *, reason: str, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 236) — §6.2: nothing passed.
-- `recover_workflow(vault: Any, repository: Repository, row: Mapping[str, Any], *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 254) — §6.2's "Next never strands": a pending workflow whose diagnosis ended and whose job a crash lost gets that job; one whose job ended with the workflow still pending fails, with its failure line.
+- `fail_workflow(vault: Any, repository: Repository, workflow_id: str, *, reason: str, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 236) — Nothing passed.
+- `recover_workflow(vault: Any, repository: Repository, row: Mapping[str, Any], *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 254) — Next never strands: a pending workflow whose diagnosis ended and whose job a crash lost gets that job; one whose job ended with the workflow still pending fails, with its failure line.
 - `recover_pending_workflows(vault: Any, repository: Repository, *, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 278) — At startup: what a previous process committed and never handed off.
-- `reloaded(vault: Any) -> Any` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 592) — The vault with the item just written; its config stays the run's.
+- `reloaded(vault: Any) -> Any` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 593) — The vault with the item just written; its config stays the run's.
 
 ### Module constants
 
@@ -96,19 +96,19 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `_iso_after(clock: Clock | None, seconds: float) -> str` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 72)
 - `_process_leased(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients: Any, cancelled: Callable[[], bool] | None, clock: Clock | None) -> JobOutcome` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 118) — Run one leased job to its outcome.
-- `_record_delayed_exposures(vault: Any, repository: Repository, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 181) — Teacher TE6: this worker writes the delayed checks' lifecycle, so each pass records the exposures of ready questions no door has reached (every queue leaves an exposed one out, so no door would).
+- `_record_delayed_exposures(vault: Any, repository: Repository, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 181) — This worker writes the lesson delayed checks' lifecycle, so each pass records the exposures of ready questions no door has reached (every queue leaves an exposed one out, so no door would).
 - `_finish(repository: Repository, job: Mapping[str, Any], state: str, error: str | None, clock: Clock | None, *, not_before: str | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 194)
 - `_retry_or_fail(vault: Any, repository: Repository, job: Mapping[str, Any], outcome: JobOutcome, error: str, clock: Clock | None, *, cancelled: Callable[[], bool] | None=None) -> JobOutcome` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 202)
-- `_run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients: Any, clock: Clock | None, cancelled: Callable[[], bool] | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 288) — Run the job's work; True when the work itself wrote the job's terminal state (a lesson probe's report, LS2).
-- `_run_entry(vault: Any, repository: Repository, episode_id: str, *, clients: Any, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 323) — §4.3: the worker chooses the contract.
-- `_causal_factor_of(episode: Any) -> str | None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 347)
-- `_author_for_factor(vault: Any, repository: Repository, *, factor_id: str, learning_object_id: str, attempt_id: str, episode_id: str | None, clients: Any, clock: Clock | None) -> str | None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 353) — §4.1's contract with no workflow: an active candidate on the factor, unreserved.
-- `_run_factor_need(vault: Any, repository: Repository, factor_id: str, *, clients: Any, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 374) — §6.2: a failed probe lane's need, deduplicated by factor and cancelled if it closed.
-- `_run_need(vault: Any, repository: Repository, need_id: str, *, clients: Any, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 386) — §4: a recorded need fills in the background, S2b's order kept: an existing item was the chooser's, then a textbook exercise, then a generated practice item.
-- `_run_workflow(vault: Any, repository: Repository, workflow_id: str, *, clients: Any, clock: Clock | None, attempt: int=MAX_GENERATION_ATTEMPTS, cancelled: Callable[[], bool] | None=None) -> None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 419)
-- `_author_client(vault: Any, clients: Any) -> Any` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 460) — The test seam's client, else the route's; never the Decider.
-- `_run_probe_lane(vault: Any, repository: Repository, row: Mapping[str, Any], *, choice: Any, clients: Any, clock: Clock | None, attempt: int=MAX_GENERATION_ATTEMPTS, cancelled: Callable[[], bool] | None=None) -> None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 469) — §5: the decision first and the item after it.
-- `_withdraw(repository: Repository, item_id: str | None, *, reason: str, workflow_id: str, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 602)
+- `_run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients: Any, clock: Clock | None, cancelled: Callable[[], bool] | None=None) -> bool` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 288) — Run the job's work; True when the work itself wrote the job's terminal state (a lesson probe's report).
+- `_run_entry(vault: Any, repository: Repository, episode_id: str, *, clients: Any, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 323) — The worker chooses the contract.
+- `_causal_factor_of(episode: Any) -> str | None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 348)
+- `_author_for_factor(vault: Any, repository: Repository, *, factor_id: str, learning_object_id: str, attempt_id: str, episode_id: str | None, clients: Any, clock: Clock | None) -> str | None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 354) — The rival-cause probe's contract with no workflow: an active candidate on the factor, unreserved.
+- `_run_factor_need(vault: Any, repository: Repository, factor_id: str, *, clients: Any, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 375) — A failed probe lane's need, deduplicated by factor and cancelled if it closed.
+- `_run_need(vault: Any, repository: Repository, need_id: str, *, clients: Any, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 387) — A recorded need fills in the background, in this order: an existing item was the chooser's, then a textbook exercise, then a generated practice item.
+- `_run_workflow(vault: Any, repository: Repository, workflow_id: str, *, clients: Any, clock: Clock | None, attempt: int=MAX_GENERATION_ATTEMPTS, cancelled: Callable[[], bool] | None=None) -> None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 420)
+- `_author_client(vault: Any, clients: Any) -> Any` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 461) — The test seam's client, else the route's; never the Decider.
+- `_run_probe_lane(vault: Any, repository: Repository, row: Mapping[str, Any], *, choice: Any, clients: Any, clock: Clock | None, attempt: int=MAX_GENERATION_ATTEMPTS, cancelled: Callable[[], bool] | None=None) -> None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 470) — The decision first and the item after it.
+- `_withdraw(repository: Repository, item_id: str | None, *, reason: str, workflow_id: str, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/jobs.py), line 603)
 
 ## Who imports or calls it
 

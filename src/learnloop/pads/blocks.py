@@ -1,4 +1,4 @@
-"""Scratchpads and their blocks (spec §10, §3.4): ``pad.get``, ``pad.list`` and the ``pad.apply`` ops.
+"""Scratchpads and their blocks: ``pad.get``, ``pad.list`` and the ``pad.apply`` ops.
 
 A block's versions form one chain: ``insert_block`` writes its first version, and every later op
 (``edit_block``, ``remove_block``, ``move_block``, ``lift_out``) names the head it expects and appends a
@@ -6,7 +6,7 @@ version superseding it; the schema refuses a second child of one version, so the
 head. Ids are client-minted (pad, block, version), so a client can chain edits in its outbox before
 the server answers, and a retry never mints a second object.
 
-Provenance is never laundered (a P3 invariant): an edit keeps its block's provenance, except an ink
+Provenance is never laundered: an edit keeps its block's provenance, except an ink
 block's transcription, whose edit is the learner's correction; quoted source, tutor and figure blocks
 and lifted stubs are not the learner's to edit. Workflow data and the learner's own writing, never
 evidence: the explicit exits are ``pads.emission`` (committed words to learner-text gaps) and
@@ -35,8 +35,8 @@ BlockKind = Literal["text", "note", "source_quote", "source_piece", "tutor_quote
                     "lifted", "check_cell", "compare_table", "spoken", "synced_ref"]
 Provenance = Literal["learner", "source", "tutor", "learnloop", "ink_transcription", "learner_correction",
                      "spoken_transcription"]
-#: The kinds the learner edits in place (spec §10.4's "editable" column); the rest quote someone else.
-#: ``synced_ref`` edits route onto the canonical block chain (WB3 WC5).
+#: The kinds the learner edits in place; the rest quote someone else.
+#: ``synced_ref`` edits route onto the canonical block chain (``pads.sync``).
 EDITABLE_KINDS = frozenset({"text", "note", "sketch", "cell", "ink", "check_cell", "compare_table", "spoken",
                             "synced_ref"})
 #: A pad listing's page (a paging size, not a cap: the cursor reaches every pad).
@@ -90,7 +90,7 @@ class KeepBoth(WireModel):
 
     block_id: str = Field(min_length=1)
     version_id: str | None = None
-    #: The client's own words for the mark (spec: "from your other device · <time>"), kept in the payload.
+    #: The client's own words for the mark (such as "from your other device · <time>"), kept in the payload.
     label: str = ""
 
 
@@ -102,7 +102,7 @@ class EditBlock(_Op):
     body_md: str | None = None
     payload: dict[str, Any] | None = None
     #: On a stale head: keep the server's head and put these words in a block of their own after it (one op, so a
-    #: retried batch never writes them twice). Absent: a stale head is a conflict, as before.
+    #: retried batch never writes them twice). Absent: a stale head is a conflict.
     keep_both: KeepBoth | None = None
 
 
@@ -235,7 +235,7 @@ class PadNotFound(LookupError):
 
 
 class _Places:
-    """Where a link points, enough to open it with no window of that source open (review finding 13): the source
+    """Where a link points, enough to open it with no window of that source open: the source
     the reading belongs to (a ``ContentRef``'s ``source_id``), and on a transcript the cue's start (``t``, a video
     reference's time). Each reading is looked up once."""
 
@@ -278,7 +278,7 @@ def _inherited_anchors(connection: Any, heads: list[dict[str, Any]]) -> list[dic
 
 
 def compute_stale_upstream(connection: Any, heads: list[dict[str, Any]]) -> dict[str, list[dict[str, str]]]:
-    """Deterministic Marimo-style stale-upstream detection (WB3 WC2, zero model calls).
+    """Deterministic Marimo-style stale-upstream detection (zero model calls).
 
     Any block with ``payload.depends_on_block_ids`` whose head ``created_at`` precedes a referenced
     block's current head ``created_at`` (and whose referenced head version is not acknowledged in

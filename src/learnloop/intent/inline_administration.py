@@ -1,14 +1,14 @@
-"""Inline cold checks in the Reader (spec §12.6; mvp-0.69): the administration protocol of a due "Check once" where
-the learner reads, beside Today's (decision D2: the Reader adds a place, not a rule).
+"""Inline cold checks in the Reader (mvp-0.69): the administration protocol of a due "Check once" where
+the learner reads, beside Today's (the Reader adds a place, not a rule).
 
-The protocol (``docs/reviews/reader-rd7a.md`` §1.2) is a small state machine over ``check_administrations``:
+The protocol is a small state machine over ``check_administrations``:
 ``begin`` opens one (the item Today's check view would serve, its contract frozen by the serve itself, the protection
 computed and its first veil set written) before the prompt leaves; ``protect_more`` appends a veil set for what came
 into view; ``expose`` records what the learner opened and writes its reveal at once; ``submit`` records the attempt
 through the one attempt service (the sidecar calls it between :func:`prepare_submit` and :func:`finish_submit`) and
 then settles as any qualifying attempt does; ``abandon`` closes with no attempt. ``reopen`` is the restart read.
 
-The owner's rulings (2026-11-23):
+The rules:
 
 * **Opening a veil** writes a ``source_review`` reveal on each of the check's candidates, sized by the opened text's
   overlap with that candidate's answer key (``tutor_qa.span_answer_overlap``, as the Reader tutor debits a passage it
@@ -42,7 +42,7 @@ from learnloop.ids import new_ulid
 #: The serving surface an inline administration records (``attempts.entry_surface``, ``check_administrations``).
 SURFACE = "reader_inline"
 #: How the protection was computed: the check's LO's covered passages by structure, every note-bearing surface by
-#: default (the owner's ruling on uncertain protection).
+#: default (where protection is uncertain, veil).
 METHOD = "structural+notes_by_default"
 #: The submit reply's sub-reason when the answer is practice because a note's veil was opened (``notes_opened``).
 PRIMED_BY_NOTE = "unmeasured_note"
@@ -202,7 +202,7 @@ def _window_group(kind: str) -> str:
 
 
 def narrow(veiled: list[dict[str, Any]], judgment: Any | None = None) -> list[dict[str, Any]]:
-    """The Decider's seam (spec §12.6.3): once the reveal adjudication judgment exists it may un-veil what it judges
+    """The Decider's seam: once the reveal adjudication judgment exists it may un-veil what it judges
     states nothing of the answer. It narrows the set only; it never widens what an opened veil means. Until then, the
     identity."""
 
@@ -549,7 +549,7 @@ def _text_of(repository: Any, ref: Mapping[str, Any]) -> list[tuple[str, str, st
     """What an opened (measured) veil shows, as the server stores and sends it: ``(kind, id, text)`` per passage
     (``span``, id ``extraction_id|span_id``), pad block (``block``) or exchange (``exchange``). The texts are measured
     against the answer keys, and what was measured is granted (``check_view``): the reads send exactly those words,
-    and nothing that changed since. A note's words are never read here: a note is never evidence (curriculum C2), so
+    and nothing that changed since. A note's words are never read here: a note is never evidence, so
     an opened note is unmeasured."""
 
     from learnloop.db.stores import pad_reads
@@ -600,7 +600,7 @@ def _granted(texts: Sequence[tuple[str, str, str]]) -> dict[str, list[list[str]]
 
 
 def _unmeasured(ref: Mapping[str, Any]) -> list[str]:
-    """The notes an opened veil showed (their ids only; C2: a note is never evidence)."""
+    """The notes an opened veil showed (their ids only: a note is never evidence)."""
 
     ids = [str(value) for value in ref.get("note_ids") or ()]
     if ref.get("kind") == "note" and ref.get("note_id"):
@@ -623,10 +623,10 @@ def expose(vault: Any, repository: Any, *, token: str, ref: Mapping[str, Any], k
     a refusal or failure records nothing, and the veil must stay).
 
     * ``opened_veil``, measured: a ``source_review`` reveal on each frozen candidate, sized by the opened text's
-      overlap with that candidate's frozen key (the owner's overlap rule).
+      overlap with that candidate's frozen key (the overlap rule above).
     * ``opened_veil``, unmeasured (a note, a figure, a lesson, ink, …), and ``left`` (the learner reached a surface the
       veils do not cover): a ``source_review`` reveal at the priming threshold on every frozen candidate. What was shown
-      cannot be measured, so the answer counts as practice (confirmed by the owner for notes, 2026-11-23); the reveals
+      cannot be measured, so the answer counts as practice (notes included); the reveals
       outlive the administration (not now, a crash, a supersede), so the next attempt on the check's material, on any
       surface, is not cold either. No note is read.
     * ``navigated`` and ``help``: recorded only (help is the hint path's, which the attempt service already counts).
@@ -821,7 +821,7 @@ def prepare_submit(vault: Any, repository: Any, *, token: str, submission_id: st
 def notes_opened(admin: Mapping[str, Any]) -> bool:
     """Whether the learner opened a note's veil during this administration (an exposure event with unmeasured notes).
     Its reveals already make the answer practice; the flag names why (``primed_by``) and declares the attempt primed.
-    Confirmed by the owner (2026-11-23): opening one of your own notes during a cold check counts as practice."""
+    Opening one of your own notes during a cold check counts as practice."""
 
     return any(event.get("kind") == "opened_veil" and event.get("unmeasured_notes") for event in admin.get("exposure") or ())
 

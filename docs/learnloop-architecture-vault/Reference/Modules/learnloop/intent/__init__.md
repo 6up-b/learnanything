@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/intent/_package|learnloop.intent]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.intent` exists within [[Reference/Modules/learnloop/intent/_package|learnloop.intent]] to own the behavior summarized by its module contract: Daily-loop DL2: the single intent control (``spec_daily_loop_v1.md`` §5).
+`learnloop.intent` exists within [[Reference/Modules/learnloop/intent/_package|learnloop.intent]] to own the behavior summarized by its module contract: The daily loop's single intent control.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

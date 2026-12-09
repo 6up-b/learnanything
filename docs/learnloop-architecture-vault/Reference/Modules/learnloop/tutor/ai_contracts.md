@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py) |
-| Source lines | 819 |
+| Source lines | 818 |
 | Owning package | [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -56,86 +56,86 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 - `class TutorQAContext` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 21)
 - `tutor_context_payload(context: 'TutorQAContext') -> dict` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 55) — The context as rendered and hashed; an absent confidence block, learner state or goal is omitted.
-- `reader_learner_state_on(context: 'TutorQAContext') -> bool` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 66) — Whether a Reader context carries the learner state (its own prompt version suffix and task wording; every other context renders as before).
-- `reader_goal_on(context: 'TutorQAContext') -> bool` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 73) — Whether a Reader context carries the goal in view (its own prompt version suffix and one task sentence; without it the prompt is byte for byte what it was).
-- `class ReaderTutorQAContext(TutorQAContext)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 81) — Reader workbench RW1c: the Reader context of a tutor that looks things up.
-- `class ReaderTutorExplorableQAContext(ReaderTutorQAContext)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 97) — RW5b: :class:`ReaderTutorQAContext` while figure offers are on (no new fields; the prompt adds the ``explorable`` judgment and carries its own version, and each delivered equation or figure block carries ``block``: Codex review F7).
-- `class ReaderTutorShowMeQAContext(ReaderTutorQAContext)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 105) — Reader RW5d P1 ("show me", with RW5b's offers): the Reader context whose answer may carry an optional ``figure_goal`` (no new fields; its own prompt version).
-- `class ReaderTutorExplorableShowMeQAContext(ReaderTutorExplorableQAContext)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 113) — RW5d P1: RW5b's explorable context with the optional ``figure_goal``.
-- `class TeachBackQuestionContext` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 118)
-- `class TeachBackAuthoringContext` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 133)
-- `class PromotionAnalysisContext` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 147)
-- `class TutorCitation(WireModel)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 157)
-- `class LearnerGap(WireModel)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 167) — What a learner's own text reveals, NAMED before it is classified.
-- `class TutorAnswer(WireModel)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 198)
-- `class TutorAnswerWithTools(TutorAnswer)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 213) — The tutor's answer with typed source-tool requests (canonical sources S4, §10.3).
-- `class ReaderExcerpt(WireModel)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 222) — RW1c's "From your books": a verbatim piece of one provided passage.
-- `class ReaderTutorAnswer(TutorAnswer)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 230) — The Reader tutor's answer in up to three labelled parts (RW1c, spec §4.6): ``excerpt`` ("From your books", quote-verified in code), ``answer_md`` (LearnLoop's grounded explanation) and ``bridge_md`` (connecting it to the learner's work, only when that work is in context).
-- `class ReaderTutorAnswerWithTools(TutorAnswerWithTools)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 240) — :class:`ReaderTutorAnswer` with S4's tool requests (``source_service.tutor_tools`` on).
-- `class ExplorableCitation(WireModel)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 247) — RW5b: whether one cited equation or figure block could become an explorable figure (the tutor's judgment, in the call that answers).
-  - `_tolerate(cls, data: Any) -> Any` (line 258; internal)
-- `class ReaderTutorExplorableAnswer(ReaderTutorAnswer)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 264) — RW5b (figure offers, with ``figures.enabled``): :class:`ReaderTutorAnswer` with ``explorable`` on each cited equation or figure block; an output without the field reads as no offers.
-- `class ReaderTutorExplorableAnswerWithTools(ReaderTutorAnswerWithTools)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 272)
-- `class ReaderTutorShowMeAnswer(ReaderTutorAnswer, _FigureGoal)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 287) — RW5d P1 ("show me"): :class:`ReaderTutorAnswer` with the optional ``figure_goal``; an output without it reads as no goal.
-- `class ReaderTutorShowMeAnswerWithTools(ReaderTutorAnswerWithTools, _FigureGoal)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 292)
-- `class ReaderTutorExplorableShowMeAnswer(ReaderTutorExplorableAnswer, _FigureGoal)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 296)
-- `class ReaderTutorExplorableShowMeAnswerWithTools(ReaderTutorExplorableAnswerWithTools, _FigureGoal)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 300)
-- `class TeachBackQuestion(WireModel)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 304)
-- `class TeachBackCriterionDraft(WireModel)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 308)
-- `class TeachBackAuthoring(WireModel)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 317)
-- `class PromotionAnalysis(WireModel)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 327)
-- `tutor_qa_prompt(context: TutorQAContext, *, tools: bool=False) -> str` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 744)
-- `teach_back_question_prompt(context: TeachBackQuestionContext) -> str` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 798)
-- `teach_back_authoring_prompt(context: TeachBackAuthoringContext) -> str` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 806)
-- `promotion_analysis_prompt(context: PromotionAnalysisContext) -> str` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 814)
+- `reader_learner_state_on(context: 'TutorQAContext') -> bool` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 66) — Whether a Reader context carries the learner state (its own prompt version suffix and task wording; every other context renders without them).
+- `reader_goal_on(context: 'TutorQAContext') -> bool` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 73) — Whether a Reader context carries the goal in view (its own prompt version suffix and one task sentence; without it the prompt is byte for byte the one without a goal).
+- `class ReaderTutorQAContext(TutorQAContext)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 81) — The Reader context of a tutor that looks things up.
+- `class ReaderTutorExplorableQAContext(ReaderTutorQAContext)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 97) — :class:`ReaderTutorQAContext` while figure offers are on (no new fields; the prompt adds the ``explorable`` judgment and carries its own version, and each delivered equation or figure block carries ``block``).
+- `class ReaderTutorShowMeQAContext(ReaderTutorQAContext)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 104) — Show me (with the figure offers on): the Reader context whose answer may carry an optional ``figure_goal`` (no new fields; its own prompt version).
+- `class ReaderTutorExplorableShowMeQAContext(ReaderTutorExplorableQAContext)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 112) — The explorable context with the optional ``figure_goal``.
+- `class TeachBackQuestionContext` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 117)
+- `class TeachBackAuthoringContext` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 132)
+- `class PromotionAnalysisContext` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 146)
+- `class TutorCitation(WireModel)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 156)
+- `class LearnerGap(WireModel)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 166) — What a learner's own text reveals, NAMED before it is classified.
+- `class TutorAnswer(WireModel)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 197)
+- `class TutorAnswerWithTools(TutorAnswer)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 212) — The tutor's answer with typed source-tool requests (canonical sources S4, §10.3).
+- `class ReaderExcerpt(WireModel)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 221) — RW1c's "From your books": a verbatim piece of one provided passage.
+- `class ReaderTutorAnswer(TutorAnswer)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 229) — The Reader tutor's answer in up to three labelled parts (RW1c, spec §4.6): ``excerpt`` ("From your books", quote-verified in code), ``answer_md`` (LearnLoop's grounded explanation) and ``bridge_md`` (connecting it to the learner's work, only when that work is in context).
+- `class ReaderTutorAnswerWithTools(TutorAnswerWithTools)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 239) — :class:`ReaderTutorAnswer` with S4's tool requests (``source_service.tutor_tools`` on).
+- `class ExplorableCitation(WireModel)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 246) — RW5b: whether one cited equation or figure block could become an explorable figure (the tutor's judgment, in the call that answers).
+  - `_tolerate(cls, data: Any) -> Any` (line 257; internal)
+- `class ReaderTutorExplorableAnswer(ReaderTutorAnswer)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 263) — RW5b (figure offers, with ``figures.enabled``): :class:`ReaderTutorAnswer` with ``explorable`` on each cited equation or figure block; an output without the field reads as no offers.
+- `class ReaderTutorExplorableAnswerWithTools(ReaderTutorAnswerWithTools)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 271)
+- `class ReaderTutorShowMeAnswer(ReaderTutorAnswer, _FigureGoal)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 286) — RW5d P1 ("show me"): :class:`ReaderTutorAnswer` with the optional ``figure_goal``; an output without it reads as no goal.
+- `class ReaderTutorShowMeAnswerWithTools(ReaderTutorAnswerWithTools, _FigureGoal)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 291)
+- `class ReaderTutorExplorableShowMeAnswer(ReaderTutorExplorableAnswer, _FigureGoal)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 295)
+- `class ReaderTutorExplorableShowMeAnswerWithTools(ReaderTutorExplorableAnswerWithTools, _FigureGoal)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 299)
+- `class TeachBackQuestion(WireModel)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 303)
+- `class TeachBackCriterionDraft(WireModel)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 307)
+- `class TeachBackAuthoring(WireModel)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 316)
+- `class PromotionAnalysis(WireModel)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 326)
+- `tutor_qa_prompt(context: TutorQAContext, *, tools: bool=False) -> str` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 743)
+- `teach_back_question_prompt(context: TeachBackQuestionContext) -> str` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 797)
+- `teach_back_authoring_prompt(context: TeachBackAuthoringContext) -> str` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 805)
+- `promotion_analysis_prompt(context: PromotionAnalysisContext) -> str` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 813)
 
 ### Module constants
 
-- `LEARNER_GAP_KINDS` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 164)
-- `FIGURE_GOAL_CHARS` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 277)
-- `TUTOR_QA_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 334)
-- `LEARNER_GAP_RULES_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 336)
-- `TUTOR_QA_TOOLS_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 341)
-- `READER_TUTOR_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 345)
-- `READER_TUTOR_TOOLS_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 346)
-- `READER_TUTOR_EXPLORABLE_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 349)
-- `READER_TUTOR_EXPLORABLE_TOOLS_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 350)
-- `SHOW_ME_PROMPT_SUFFIX` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 353)
-- `READER_TUTOR_SHOW_ME_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 354)
-- `READER_TUTOR_SHOW_ME_TOOLS_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 355)
-- `READER_TUTOR_EXPLORABLE_SHOW_ME_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 356)
-- `READER_TUTOR_EXPLORABLE_SHOW_ME_TOOLS_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 357)
-- `READER_LEARNER_STATE_SUFFIX` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 360)
-- `READER_GOAL_SUFFIX` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 361)
-- `TEACH_BACK_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 362)
-- `TEACH_BACK_AUTHORING_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 363)
-- `PROMOTION_ANALYSIS_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 364)
-- `TUTOR_PROMOTION_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 366)
-- `PROMOTION_ANALYSIS_PROMPT` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 368)
-- `TUTOR_PROMOTION_PROMPT` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 393)
-- `TUTOR_PROMOTION_PROMPT` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 442)
-- `_TUTOR_QA_LEARNER_EXTRACTION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 448)
-- `LEARNER_GAP_RULES` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 466)
-- `_TUTOR_QA_SHARED` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 481)
-- `_READER_BLIND_SENTENCE` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 506)
-- `_TUTOR_QA_CONTEXT_TASKS` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 510)
-- `_TUTOR_QA_READER_GOAL_SENTENCE` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 542)
-- `_TUTOR_QA_READER_LEARNER_STATE_SENTENCE` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 551)
-- `_TUTOR_QA_READER_MODE_TASKS` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 560)
-- `_TUTOR_QA_PRACTICE_MODE_TASKS` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 579)
-- `TUTOR_QA_ANSWER_MODE_SUFFIX` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 596)
-- `_TEACH_BACK_TASK` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 598)
-- `_TEACH_BACK_AUTHORING_TASK` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 618)
-- `_TUTOR_QA_DIAGNOSTIC_DECISION_TASK` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 656)
-- `_TUTOR_QA_OPENING_SHARED` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 673)
-- `_TUTOR_QA_TOOLS_TASK` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 687)
-- `_TUTOR_QA_READER_LOOKUP_TASK` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 700)
-- `_TUTOR_QA_READER_EXPLORABLE_TASK` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 724)
-- `_TUTOR_QA_READER_SHOW_ME_TASK` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 735)
+- `LEARNER_GAP_KINDS` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 163)
+- `FIGURE_GOAL_CHARS` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 276)
+- `TUTOR_QA_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 333)
+- `LEARNER_GAP_RULES_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 335)
+- `TUTOR_QA_TOOLS_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 340)
+- `READER_TUTOR_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 344)
+- `READER_TUTOR_TOOLS_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 345)
+- `READER_TUTOR_EXPLORABLE_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 348)
+- `READER_TUTOR_EXPLORABLE_TOOLS_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 349)
+- `SHOW_ME_PROMPT_SUFFIX` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 352)
+- `READER_TUTOR_SHOW_ME_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 353)
+- `READER_TUTOR_SHOW_ME_TOOLS_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 354)
+- `READER_TUTOR_EXPLORABLE_SHOW_ME_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 355)
+- `READER_TUTOR_EXPLORABLE_SHOW_ME_TOOLS_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 356)
+- `READER_LEARNER_STATE_SUFFIX` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 359)
+- `READER_GOAL_SUFFIX` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 360)
+- `TEACH_BACK_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 361)
+- `TEACH_BACK_AUTHORING_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 362)
+- `PROMOTION_ANALYSIS_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 363)
+- `TUTOR_PROMOTION_PROMPT_VERSION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 365)
+- `PROMOTION_ANALYSIS_PROMPT` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 367)
+- `TUTOR_PROMOTION_PROMPT` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 392)
+- `TUTOR_PROMOTION_PROMPT` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 441)
+- `_TUTOR_QA_LEARNER_EXTRACTION` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 447)
+- `LEARNER_GAP_RULES` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 465)
+- `_TUTOR_QA_SHARED` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 480)
+- `_READER_BLIND_SENTENCE` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 505)
+- `_TUTOR_QA_CONTEXT_TASKS` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 509)
+- `_TUTOR_QA_READER_GOAL_SENTENCE` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 541)
+- `_TUTOR_QA_READER_LEARNER_STATE_SENTENCE` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 550)
+- `_TUTOR_QA_READER_MODE_TASKS` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 559)
+- `_TUTOR_QA_PRACTICE_MODE_TASKS` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 578)
+- `TUTOR_QA_ANSWER_MODE_SUFFIX` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 595)
+- `_TEACH_BACK_TASK` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 597)
+- `_TEACH_BACK_AUTHORING_TASK` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 617)
+- `_TUTOR_QA_DIAGNOSTIC_DECISION_TASK` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 655)
+- `_TUTOR_QA_OPENING_SHARED` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 672)
+- `_TUTOR_QA_TOOLS_TASK` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 686)
+- `_TUTOR_QA_READER_LOOKUP_TASK` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 699)
+- `_TUTOR_QA_READER_EXPLORABLE_TASK` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 723)
+- `_TUTOR_QA_READER_SHOW_ME_TASK` ([src/learnloop/tutor/ai_contracts.py](../../../../../../src/learnloop/tutor/ai_contracts.py), line 734)
 
 ## Internal implementation anchors
 
-- `class _FigureGoal(WireModel)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 280)
+- `class _FigureGoal(WireModel)` ([source](../../../../../../src/learnloop/tutor/ai_contracts.py), line 279)
 
 ## Who imports or calls it
 

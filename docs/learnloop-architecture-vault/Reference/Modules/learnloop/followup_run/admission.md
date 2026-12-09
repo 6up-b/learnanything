@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]]
 
 ## Why this module exists
 
-`learnloop.followup_run.admission` exists within [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] to own the behavior summarized by its module contract: From an authored question to a pinned offer, with no human in the loop (spec §4.1, §5.1).
+`learnloop.followup_run.admission` exists within [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] to own the behavior summarized by its module contract: From an authored question to a pinned offer, with no human in the loop.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `class AdmissionFailed(RuntimeError)` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 54) — No question passed the checks (§6.2).
+- `class AdmissionFailed(RuntimeError)` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 54) — No question passed the checks.
   - `__init__(self, reason: str, *, detail: Mapping[str, Any] | None=None) -> None` (line 57; internal)
 - `class OfferRefused(RuntimeError)` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 63) — A hard refusal arrived at the pin (an episode conflict): nothing is served.
   - `__init__(self, reason: str) -> None` (line 66; internal)
@@ -64,8 +64,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `author_probe(vault: Any, repository: Repository, *, workflow: Mapping[str, Any], factor_id: str, decision: Mapping[str, Any], client: Any, avoid_phrases: Sequence[str]=(), rejection_reason: str | None=None, retry_deadline: datetime | None=None, clock: Clock | None=None, contract_job: Any=None) -> tuple[AuthoredProbe, Any, Any]` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 176) — The one authoring call for this workflow, and its output checks.
 - `class GatedItem` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 243) — An authored question that passed admission's checks, not written anywhere yet: the practice item it becomes, its family link (``Repository.link_probe_item_family``'s arguments) and its identity revision.
   - `id(self) -> str` (line 252; public)
-- `gated_item(vault: Any, repository: Repository, probe: AuthoredProbe, *, template: Any, card: Any, workflow_id: str | None, episode_id: str | None=None, client: Any=None, clock: Clock | None=None, practice_mode: str='diagnostic_probe', attempt_types: Sequence[str]=('diagnostic_probe', 'dont_know')) -> GatedItem` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 256) — The mint's payload and checks (§4.1), nothing written: reserved questions (a sealed delayed check's by its hashes), the structural instance gate, never-before-seen, and no repeat of a sealed delayed check's id, surface family or prompt (which no vault item holds until it is serv…
-- `persist_item(vault: Any, repository: Repository, probe: AuthoredProbe, *, template: Any, card: Any, workflow_id: str | None, episode_id: str | None=None, source: str='workflow', client: Any=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 364) — The mint's persistence and single-use handling, reused (§4.1).
+- `gated_item(vault: Any, repository: Repository, probe: AuthoredProbe, *, template: Any, card: Any, workflow_id: str | None, episode_id: str | None=None, client: Any=None, clock: Clock | None=None, practice_mode: str='diagnostic_probe', attempt_types: Sequence[str]=('diagnostic_probe', 'dont_know')) -> GatedItem` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 256) — The mint's payload and checks, nothing written: reserved questions (a sealed delayed check's by its hashes), the structural instance gate, never-before-seen, and no repeat of a sealed delayed check's id, surface family or prompt (which no vault item holds until it is served).
+- `persist_item(vault: Any, repository: Repository, probe: AuthoredProbe, *, template: Any, card: Any, workflow_id: str | None, episode_id: str | None=None, source: str='workflow', client: Any=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 364) — The mint's persistence and single-use handling, reused.
 - `admit(repository: Repository, *, candidate_id: str, receipt: Mapping[str, Any], clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 388) — The machine admission receipt: the ladder, walked by what actually checked it.
 - `commission_only(vault: Any, repository: Repository, probe: AuthoredProbe, *, factor_id: str, practice_item_id: str, client: Any=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 400) — An entry or a failed lane's later generation: an active candidate, pinned by no one yet.
 - `commission_and_pin(vault: Any, repository: Repository, probe: AuthoredProbe, *, workflow: Mapping[str, Any], factor_id: str, router_decision_id: str | None, practice_item_id: str, client: Any=None, clock: Clock | None=None) -> AdmittedProbe` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 437) — Commissioning of the explicit item, machine admission, and the pinned offer.
@@ -98,9 +98,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `_task_feature_axes(vault: Any, repository: Repository, factor_id: str, practice_item_id: str) -> set[str]` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 119) — Each task feature of the missed item or the new one is an axis of the audit's diff, and none is the author's to declare (``AUTHOR_AXES``).
 - `_template_and_card(vault: Any, repository: Repository, learning_object_id: str, clock: Clock | None) -> tuple[Any, Any]` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 145)
-- `_restore_open_set_arm(repository: Repository, factor: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 159) — A factor written before the tag lost its ``H_OTHER`` arm when its episode was materialized a second time; every open factor on the owner's copies has.
+- `_restore_open_set_arm(repository: Repository, factor: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 159) — A factor written before the tag lost its ``H_OTHER`` arm when its episode was materialized a second time (every open factor in a vault that old did).
 - `_reserved(vault: Any, repository: Repository) -> Any` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 233)
-- `_sealed_repeats(repository: Repository, payload: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 342) — The instance gate's duplication rule against the questions sealed for delayed checks on the same LO (teacher TE6): the same id, surface family or prompt, compared by the sealed store's index and the prompt's hash, never by reading a sealed question.
+- `_sealed_repeats(repository: Repository, payload: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/followup_run/admission.py), line 342) — The instance gate's duplication rule against the questions sealed for lesson delayed checks on the same LO: the same id, surface family or prompt, compared by the sealed store's index and the prompt's hash, never by reading a sealed question.
 
 ## Who imports or calls it
 

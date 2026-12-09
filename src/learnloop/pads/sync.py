@@ -1,4 +1,4 @@
-"""Cross-desk synced / transcluded concept blocks (WB3 WC5, spec §4.5).
+"""Cross-desk synced / transcluded concept blocks.
 
 Uses migration 277's ``pad_block_syncs`` table and ``kind='synced_ref'`` blocks:
 - ``create_synced_ref`` creates a ``synced_ref`` block in a target pad pointing to a canonical block.

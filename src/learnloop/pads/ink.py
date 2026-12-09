@@ -1,4 +1,4 @@
-"""The learner's ink (spec §10.10, §15.1): ``ink.save``, the ``erase_ink`` pad op and the reads that return an owner's
+"""The learner's ink: ``ink.save``, the ``erase_ink`` pad op and the reads that return an owner's
 strokes as they stand.
 
 An owner is a pad block of kind ``ink`` (a freewrite line) or a source annotation (a handwritten margin note). Each
@@ -10,7 +10,7 @@ order without the erased ones; its ``content_hash`` names exactly those strokes,
 
 Storage is lossless: the points are kept as the client sent them (``zlib-json-v1``: zlib over their canonical JSON),
 so nothing here rounds or thins a stroke. ``ink.save`` follows the write protocol (``learnloop.desks.protocol``) and
-shares the client's one batch numbering with ``desk.apply`` and ``pad.apply`` (spec §3.5: one outbox); its receipt
+shares the client's one batch numbering with ``desk.apply`` and ``pad.apply`` (one outbox); its receipt
 is a pad-channel receipt, filed under the owning block's pad ('' for a margin note's ink). Workflow data and the
 learner's own writing, never evidence.
 """

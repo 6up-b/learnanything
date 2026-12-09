@@ -1,4 +1,4 @@
-"""Which lane a miss takes (spec §4), read after its diagnosis.
+"""Which lane a miss takes, read after its diagnosis.
 
 **Probe:** the diagnosis leaves two or more current concrete rival causes in the selected
 factor (``H_OTHER`` stays in the set and is not counted). **Practice:** the cause is known,
@@ -44,7 +44,7 @@ def concrete_rivals(repository: Repository, factor: dict[str, Any]) -> tuple[str
 
 def open_rival_factor(vault: Any, repository: Repository, workflow: Mapping[str, Any], *,
                       clock: Clock | None = None) -> str | None:
-    """R9, just before :func:`select_lane`: rival causes are all this lane needs, so a miss that
+    """Just before :func:`select_lane`: rival causes are all this lane needs, so a miss that
     has them and no factor gets one. Weak cases are the router's to decline. Below the tag and with
     the switch off, nothing changes."""
 
@@ -79,7 +79,8 @@ def settle_practice_lane(
     release: str = WF.RELEASE_PRACTICE_LANE,
     clock: Clock | None = None,
 ) -> bool:
-    """The practice lane, or the one fallback: the predecessor's chooser runs once.
+    """The practice lane, or the one fallback: the ordinary follow-up chooser
+    (``evaluate_attempt_intervention_followup``) runs once.
 
     The move, what it closes and the insertion commit together, so a crash leaves none of
     them and a retry runs all of it once; a workflow something else settled inserts nothing.
@@ -104,7 +105,7 @@ def settle_practice_lane(
                 defer_diagnosis_hooks=True, insertion_only=True, clock=clock,
             )
     if decision is not None and decision.need_id:
-        # §4: a recorded need fills in the background, textbook first (S2b).
+        # A recorded need fills in the background, textbook first.
         enqueue_need(repository, str(decision.need_id), clock=clock)
     return True
 

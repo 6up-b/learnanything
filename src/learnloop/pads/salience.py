@@ -1,4 +1,4 @@
-"""Zero-typing Salience Clicker (``*``) pre-funnel (WB3 WC4, spec §4.4).
+"""Zero-typing Salience Clicker (``*``) pre-funnel.
 
 Pressing ``*`` drops a quiet ``source_annotation_versions`` row with ``annotation_type='salience'``
 (zero popup, zero typing, zero badge debt). Unprocessed marks from the current session surface in

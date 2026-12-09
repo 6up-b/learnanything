@@ -1,10 +1,10 @@
-"""Reader workbench RW2c: a logged choice where it costs nothing (spec_reader_workbench_v1 §5.10, G39).
+"""Reader workbench: a logged choice where it costs nothing.
 
 When bridging, or a worked-example search, finds two or more verified
 passages that all passed the judge, one is shown by a logged draw and the
 others stay one click away ("another passage"). Every option passed the same
-judge, so no learner gets worse help on purpose: the cue holdout's pattern
-(D10), not a hint-quality experiment (§17 keeps those unplanned).
+judge, so no learner gets worse help on purpose: the cue holdout's pattern,
+not a hint-quality experiment.
 
 * **The options**: the passages the judge kept, in its order, at most
   :data:`MAX_OPTIONS`; for a worked example, only those of the best verdict
@@ -16,8 +16,9 @@ judge, so no learner gets worse help on purpose: the cue holdout's pattern
 * **What is logged** on the bridge or example row (the existing
   ``help_assists`` columns): ``options_json`` (the options, by passage id and
   label), ``probabilities_json``, ``drawn_option_json``, ``propensity``,
-  ``seed`` and ``policy_version``. The sources spec's S5 may copy the
-  propensity and seed into its reserved fields (§18).
+  ``seed`` and ``policy_version``. A retrieval intervention record could
+  carry the propensity and seed in its reserved fields; none is written for
+  a drawn passage (``help_outcomes._s5_links``).
 * **"another passage"**: the next option after the one on screen, with no
   search and no call, recorded as its own row with ``chooser =
   'learner_pick'`` and no propensity (a pick, not a draw).
@@ -39,7 +40,7 @@ POLICY_VERSION = "passage-draw-v1"
 #: At most this many passages are drawn between (the rest of the judge's
 #: picks are not shown; a display bound).
 MAX_OPTIONS = 3
-#: The worked example's verdicts, best first (the sources spec's §9.2).
+#: The worked example's verdicts, best first (the listwise verification's).
 EXAMPLE_VERDICTS = ("follows_learner_route", "worked_example")
 
 
@@ -64,7 +65,7 @@ def option_record(passage: Mapping[str, Any]) -> dict[str, Any]:
               "extraction_id": passage.get("extraction_id"),
               "label": str(passage.get("label") or passage.get("source_title") or "a passage")[:120]}
     if passage.get("source_id"):
-        # The book the option is in (review F1: another book opens there).
+        # The book the option is in (a passage in another book opens there).
         record["source_id"] = str(passage["source_id"])
     if passage.get("verdict"):
         record["verdict"] = str(passage["verdict"])
@@ -113,7 +114,7 @@ class Draw:
 
 def draw(passages: Sequence[Mapping[str, Any]], *, seed: str) -> Draw | None:
     """One uniform draw over the options, or None when fewer than two (then
-    the first passage is shown as before, with nothing logged)."""
+    the first passage is shown, with nothing logged)."""
 
     options = tuple(option_record(passage) for passage in list(passages)[:MAX_OPTIONS])
     if len(options) < 2:
@@ -172,8 +173,8 @@ class NoAlternative(Exception):
 
 def option_withheld(vault: Any, repository: Any, item: Any, option: Mapping[str, Any], *,
                     workbench_session_id: str) -> str | None:
-    """Why a cached draw option may NOT be shown now, or None (fix round 2,
-    2). An option passed the item-bound scope when it was drawn; "another
+    """Why a cached draw option may NOT be shown now, or None. An option
+    passed the item-bound scope when it was drawn; "another
     passage" shows it later, so it is checked again against what holds NOW,
     with no search and no model call:
 
@@ -225,7 +226,7 @@ def another_passage(repository: Any, *, workbench_session_id: str, assist_id: st
     """Show the next option of a shown bridge or example (no search, no call):
     a new row, ``chooser = 'learner_pick'``, no propensity, counted by nothing.
     ``line_for(option, placement)`` writes its line. Returns the new row.
-    ``withheld(option) -> reason | None`` (fix round 2, 2): an option that may
+    ``withheld(option) -> reason | None``: an option that may
     not be shown NOW is skipped for the next; none left refuses."""
 
     from learnloop.db.stores import help_assists as store

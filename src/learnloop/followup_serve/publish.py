@@ -1,10 +1,10 @@
-"""A generated question becomes a parked practice item (FG1 §4.1): its identity first, then its file.
+"""A generated question becomes a parked practice item: its identity first, then its file.
 
-Two writers share this: FG1's mint (``followup_run.admission.persist_item``), at admission, and a lesson's delayed
-check's serve step (``scheduling.lesson_delayed_serve``), which publishes its sealed question only when the check is
-served. The order is the safety: the identity and the family link whose pending review parks the item from state sync
-commit before the file exists, so a crash after them leaves a question no door serves (the retry withdraws it, or it
-stays parked), never a file with neither, which state sync would activate as an ordinary item.
+Two writers share this: the follow-up mint (``followup_run.admission.persist_item``), at admission, and a lesson's
+delayed check's serve step (``scheduling.lesson_delayed_serve``), which publishes its sealed question only when the
+check is served. The order is the safety: the identity and the family link whose pending review parks the item from
+state sync commit before the file exists, so a crash after them leaves a question no door serves (the retry withdraws
+it, or it stays parked), never a file with neither, which state sync would activate as an ordinary item.
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ def write_parked_file(vault: Any, repository: Repository, payload: Mapping[str, 
 def publish_parked(vault: Any, repository: Repository, payload: Mapping[str, Any], *, family: Mapping[str, Any],
                    revision: str, source: str, workflow_id: str | None = None, episode_id: str | None = None,
                    clock: Clock | None = None) -> Any:
-    """Identity and family link, then the file (FG1's mint)."""
+    """Identity and family link, then the file (the follow-up mint)."""
 
     register_parked(repository, family=family, revision=revision, source=source, workflow_id=workflow_id,
                     episode_id=episode_id, clock=clock)

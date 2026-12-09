@@ -1,17 +1,18 @@
-"""Teacher v2 TE6: a lesson's generated delayed check, written in FG1's worker slot (spec_teacher_v2 §7.2 step 2).
+"""A lesson's generated delayed check, written in the follow-up generation worker's slot.
 
 A ``followup_generation_jobs`` row of kind ``lesson_delayed`` (key ``lesson_delayed:<lesson>:<node>:retention``) runs
-here, queued when the node landed (``teacher.delayed_generated.commit_at_landing``). It authors one question through
-FG1's operation (``followup_probe_author``) under FG1's envelope: every call is recorded as ``followup_generation``,
-on the plan route only (a metered client is sent nothing), with at most :data:`jobs.MAX_GENERATION_ATTEMPTS` physical
-requests: each is sent under ``single_request()``, so no transport retry, token-refresh retry or JSON repair is a
-request the job did not debit. The author's target is the LO and its taught facets, never the lesson's transcript. An answer that parses but
-breaks a retryable rule is corrected once through the shared contract step, the correction spending the job's second
-run. FG1's output checks admit it (``admission.gated_item``: an ordinary mode answered as a Check once), and it is
-sealed (``db.stores.lesson_delayed_sealed``), never published as a practice item: its serve step publishes it when
-the check is served. When the lesson has closed, the teacher's screen runs at once.
+here, queued when the node landed (``teacher.delayed_generated.commit_at_landing``). It authors one question through the
+follow-up authoring operation (``followup_probe_author``) under its envelope: every call is recorded as
+``followup_generation``, on the plan route only (a metered client is sent nothing), with at most
+:data:`jobs.MAX_GENERATION_ATTEMPTS` physical requests: each is sent under ``single_request()``, so no transport retry,
+token-refresh retry or JSON repair is a request the job did not debit. The author's target is the LO and its taught
+facets, never the lesson's transcript. An answer that parses but breaks a retryable rule is corrected once through the
+shared contract step, the correction spending the job's second run. The follow-up output checks admit it
+(``admission.gated_item``: an ordinary mode answered as a Check once), and it is sealed
+(``db.stores.lesson_delayed_sealed``), never published as a practice item: its serve step publishes it when the check is
+served. When the lesson has closed, the teacher's screen runs at once.
 
-Teacher v2 TE8a: a check a partial receipt committed is screened only when it is served. The job writes its question
+A check a partial receipt committed is screened only when it is served. The job writes its question
 and stops; on or after the check's date the serving build queues the job again (``scheduling.lesson_delayed_serve``),
 and it screens the question against the lesson's journal as it stands, in one transaction.
 
@@ -59,8 +60,9 @@ def _iso_after(clock: Clock | None, seconds: float) -> str:
 
 
 def _context(vault: Any, repository: Any, *, learning_object_id: str, card: Any, template: Any) -> tuple[Any, dict[str, str]]:
-    """FG1's context with one reading, "no longer holds what was taught": the LO and its taught facets as the target.
-    Never the lesson's transcript, its checks or its examples (§7.2: the teacher and the author would reach for the
+    """The follow-up context with one reading, "no longer holds what was taught": the LO and its taught facets as the
+    target.
+    Never the lesson's transcript, its checks or its examples (the teacher and the author would reach for the
     same canonical example); the existing questions it must not repeat are the vault's admissible, unreserved ones."""
 
     from learnloop.content.authoring.practice_leakage import reserved_findings
@@ -168,7 +170,7 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
     check = DG.check_of(repository, lesson_id, node_id)
     partial = DG.partial_commitment(repository, lesson_id, node_id)
     if check is not None and partial is not None and check.item_id:
-        # Teacher v2 TE8a: written, and committed by a partial receipt: screened only when it is served.
+        # Written, and committed by a partial receipt: screened only when it is served.
         _screen_at_serve(vault, repository, check, partial, clock=clock)
         return
     if check is None or check.recorded_state()[0] != DG.BEING_WRITTEN:
@@ -217,7 +219,7 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
         wait("protection_unavailable")
     client = author_client
     if client is None or not is_subscription_transport(client=client):
-        # The plan route only (spec_teacher_v2 §12): a metered client is sent nothing. The check waits for the plan.
+        # The plan route only: a metered client is sent nothing. The check waits for the plan.
         wait(WAIT_REASON)
     failed: AuthorFailed | None = None
     try:
@@ -260,7 +262,7 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
                                "instance_gate": "passed", "never_before_seen": "passed", "reserved_check": "passed",
                                "sealed": True},
                        clock=clock)
-        # TE8a: a check a partial receipt committed (read in this transaction too) is not screened when written.
+        # A check a partial receipt committed (read in this transaction too) is not screened when written.
         entry_receipt, entry = ((None, None) if DG.partial_commitment(repository, lesson_id, node_id) is not None
                                 else _closed_entry(repository, lesson_id, node_id))
     if entry is not None:
@@ -272,7 +274,7 @@ def run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: A
 
 def _screen_at_serve(vault: Any, repository: Any, check: Any, entry: Mapping[str, Any], *,
                      clock: Clock | None) -> None:
-    """Teacher v2 TE8a: on or after its date (the serving build queued this run), the check a partial receipt committed
+    """On or after its date (the serving build queued this run), the check a partial receipt committed
     is screened against its lesson's whole journal as it stands, in one write transaction: no turn is appended between
     the read and the verdict, which is recorded with that turn (``delayed_generated.screen_at_serve``). It never
     publishes: the serving build does. Before its date nothing happens. It needs no receipt or boundary: the journal

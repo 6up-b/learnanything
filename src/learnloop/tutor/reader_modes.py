@@ -1,4 +1,4 @@
-"""Reader workbench RW1c: the Reader tutor's three answer modes (spec_reader_workbench_v1 §4.6).
+"""The Reader tutor's three answer modes.
 
 A tutor that looks things up answers in the Reader in up to three labelled
 parts, chosen per answer by the tutor:
@@ -9,19 +9,19 @@ parts, chosen per answer by the tutor:
    the tutor was not given, that quotes the learner's own selection text,
    that is held-out material, or that reproduces the answer of an item being
    practised is dropped, and the answer falls back to mode 2. The drop is on
-   the receipt (the report counts it, §15).
+   the receipt (the report counts it).
 2. **A grounded explanation**: ``answer_md`` with its validated citations
-   (today's answer, now with retrieved passages).
+   (the tutor's ordinary answer, with retrieved passages among its sources).
 3. **A bridge to the learner's work**: ``bridge_md``, kept only when the
    learner's open questions or recent workbench steps were in the context
    (personalized only).
 
-**Abstention** (round 1 §7, round 3 §4): when retrieval's verification ran
+**Abstention**: when retrieval's verification ran
 and kept no passage, the answer opens with :data:`ABSTENTION_LINE`, the
 excerpt is dropped and no citation is shown as the books'.
 
-Nothing here touches evidence, mastery or grading inputs (T6's ruling): the
-answer's reveal accounting is ``tutor_qa``'s, unchanged. This package never
+Nothing here touches evidence, mastery or grading inputs: the answer's
+reveal accounting is ``tutor_qa``'s, unchanged. This package never
 imports the retrieval package: the adapter injects the retrieval as
 :class:`ReaderTutorRequest.retrieve`.
 """
@@ -54,7 +54,7 @@ MAX_BRIDGE_CHARS = 1500
 
 
 #: What a bound request's prompt shows in place of an earlier answer that
-#: would give the item's answer away (fix round 5, R2).
+#: would give the item's answer away.
 EARLIER_ANSWER_LEFT_OUT = "[An earlier answer is left out while you work this problem.]"
 
 
@@ -63,12 +63,13 @@ class BoundAsk:
     """A Reader question a workbench session binds to a practice item, derived
     on the server and validated (``handlers.reader_tutor.bound_ask``).
 
-    Fix round 5, ruling R1: the binding is its own value, built before and
-    apart from the retrieval request, whenever either RW1c switch is on and
-    the request names a bound workbench session. Retrieval being off changes
-    only whether retrieval runs; it never drops the item, its guards or its
-    accounting (rounds 1-4 hung all three off the retrieval request, which
-    is None with retrieval off, so an offers-only bound ask lost them).
+    The binding is its own value, built before and apart from the retrieval
+    request, whenever either Reader tutor switch (``retrieval_enabled``,
+    ``offers_enabled``) is on and the request names a bound workbench
+    session. Retrieval being off changes only whether retrieval runs; it
+    never drops the item, its guards or its accounting (the retrieval
+    request is None with retrieval off, so anything hung off it would be
+    lost by a bound ask with only the offers on).
 
     * ``item`` and ``practice_session_id``: the row is stored on them, so the
       item window counts its hint (``Repository.count_hint_equivalent_question_events``)
@@ -79,10 +80,10 @@ class BoundAsk:
     * ``answer_guard``: the same guard's check for one text
       (``text -> leaks``): earlier answers in the thread, model-written
       learner-work lines and every model-written input to the lookup pass it
-      before anything model-visible is built (R2; fix round 6, R1 and R3).
+      before anything model-visible is built.
     * ``answer_overlap``: the same matcher's score for one text
       (``text -> 0..1``), which picks the answer to withhold first when only
-      their combination gives the item's answer away (fix round 6, R1).
+      their combination gives the item's answer away.
 
     The guards are injected by the adapter; this package never imports
     retrieval."""
@@ -94,9 +95,9 @@ class BoundAsk:
     answer_overlap: Callable[[str], float] | None = None
 
     def hint_equivalent(self, substantive: bool) -> bool:
-        """The bound row's hint flag, the one value stored and returned (R1).
+        """The bound row's hint flag, the one value stored and returned.
 
-        Under Reader CA2's one help rule (K10) every bound Ask, cold or not,
+        Under the one help rule every bound Ask, cold or not,
         uses the ordinary classification (``substantive``: its type is in
         ``tutor_qa.HINT_EQUIVALENT_TYPES``), whether or not the client's cold
         attempt row exists or can be fetched (that row only deduplicates:
@@ -108,7 +109,7 @@ class BoundAsk:
 
 #: How the texts one prompt carries together are read as one: side by side,
 #: one space apart. Each is canonical and trimmed, so the union of them is
-#: canonical too and the guard scores it as given (fix round 12, R2).
+#: canonical too and the guard scores it as given.
 _JOIN = " "
 
 
@@ -120,10 +121,10 @@ def withhold(texts: Sequence[str], binding: BoundAsk | None, *, placeholders: Se
     the texts delivered (each withheld one as its ``placeholders`` entry,
     empty when dropped) still give it away TOGETHER, the kept text with the
     highest individual overlap (ties: the most recent, the highest index) is
-    withheld and the whole is checked again (fix round 6, R1). ``already``
+    withheld and the whole is checked again. ``already``
     are withheld from the start (another call's decision on the same text).
-    ``fixed`` are read with the rest but never withheld (fix round 10, R2:
-    the item's own question). Empty texts are ignored."""
+    ``fixed`` are read with the rest but never withheld (the item's own
+    question). Empty texts are ignored."""
 
     if binding is None or binding.answer_guard is None:
         return set(already)
@@ -155,7 +156,7 @@ def withhold_for_call(slots: Sequence[Slot], binding: BoundAsk | None, *,
                       placeholders: Mapping[str, str] | None = None,
                       already: Mapping[str, Collection[int]] | None = None,
                       fixed: Collection[str] = ()) -> dict[str, set[int]]:
-    """The withheld indexes, per slot, of ONE model call (fix round 7, R1).
+    """The withheld indexes, per slot, of ONE model call.
 
     The union of every model-written text the call is given (each slot's
     texts, in delivery order) is read as one by :func:`withhold`, so texts
@@ -164,7 +165,7 @@ def withhold_for_call(slots: Sequence[Slot], binding: BoundAsk | None, *,
     they give the item's answer away. ``placeholders`` is what a withheld
     text of a slot is delivered as (empty: dropped); ``already`` are the
     indexes another call withheld; the slots named in ``fixed`` are read but
-    never withheld (fix round 10, R2)."""
+    never withheld."""
 
     placeholders, already = dict(placeholders or {}), dict(already or {})
     keys = [(name, index) for name, pairs in slots for index, _text in pairs]
@@ -183,12 +184,12 @@ def fit_slots(learner: str, slots: Sequence[str], *, limit: int, join: str = " "
     """A model-bound string of at most ``limit`` characters: the learner's own
     text, then WHOLE model-written ``slots``; ``(text, indexes of the slots in it)``.
 
-    Fix round 8 (R1): no model-written slot is ever cut mid-text. A length
+    No model-written slot is ever cut mid-text. A length
     limit applied after the plan could turn a passing statement into a
-    leaking one ("The probability is 2/130." cut to "... 2/13"), so the
-    learner's text may be truncated as before (it is theirs), and a slot that
+    leaking one ("The probability is 2/130." cut to "... 2/13"), so only the
+    learner's text may be truncated (it is theirs), and a slot that
     does not fit whole is dropped with every later one (the latest, lowest
-    priority first). Fitting only (fix round 9): the guard reads the whole
+    priority first). Fitting only: the guard reads the whole
     call it is delivered in, inside :func:`plan_bound_delivery`'s loop."""
 
     learner = learner[:limit]
@@ -212,7 +213,7 @@ _MATH_GROUPS = {"$$": "$$", "$": "$", "\\(": "\\)", "\\[": "\\]"}
 
 def whole_token_cut(text: str, limit: int) -> str:
     """``text`` on one line within ``limit`` characters, cut only at a space
-    where every group is closed (fix round 10, R1; fix round 11, R4): a
+    where every group is closed: a
     token, a number or a LaTeX group is never split ("2/130" never becomes
     "2/13"). The groups are explicit matched states: inline ``$...$``,
     display ``$$...$$``, ``\\(...\\)``, ``\\[...\\]`` and brace depth; an
@@ -277,7 +278,7 @@ def open_question_work(gaps: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]
 
 def _canonical_record(record: Any) -> Any:
     """A misconception record with its statement and correction canonical (the
-    form the plan reads and the verification is sent, fix round 11)."""
+    form the plan reads and the verification is sent)."""
 
     changes = {"statement": canonical(getattr(record, "statement", "")),
                "correction_statement": canonical(getattr(record, "correction_statement", "")) or None}
@@ -295,7 +296,7 @@ def _misconception_text(record: Any) -> str:
 
 @dataclass(frozen=True)
 class BoundDelivery:
-    """What a bound request delivers to its model calls, from ONE withheld set (fix round 7, R1).
+    """What a bound request delivers to its model calls, from ONE withheld set.
 
     ``thread`` is the tutor's thread (a withheld earlier answer replaced by
     the validated placeholder); ``gaps`` and ``misconceptions`` are the lookup's
@@ -310,18 +311,17 @@ class BoundDelivery:
     learner_work: list[dict[str, Any]]
     withheld: dict[str, int]
     #: The lookup's query exactly as the plan checked it (fitted within its
-    #: limit, fix rounds 8 and 9); None when the plan fitted none.
+    #: limit); None when the plan fitted none.
     query: str | None = None
     #: The final pass's delivered texts per model call (``lookup``: the
     #: verification, whose query also feeds the rewrite; ``tutor``), as
-    #: ``(slot, canonical text)``: what the plan checked is what is sent
-    #: (fix round 11, R2 and R3).
+    #: ``(slot, canonical text)``: what the plan checked is what is sent.
     checked: dict[str, list[tuple[str, str]]] = field(default_factory=dict)
     #: The verification's practice question as the plan fitted and read it (a
-    #: fixed member of that call's union: never withheld, fix round 10); None
+    #: fixed member of that call's union: never withheld); None
     #: when the call carries none. ``stem_leaks_alone`` records an item whose
-    #: own question, fitted, states its answer: its authoring, not this
-    #: stage's, so nothing is withheld on its account.
+    #: own question, fitted, states its answer: a fault of its authoring, not
+    #: of this delivery, so nothing is withheld on its account.
     practice_question: str | None = None
     stem_leaks_alone: bool = False
 
@@ -336,7 +336,7 @@ def plan_bound_delivery(binding: BoundAsk | None, *, thread: Sequence[Mapping[st
                         learner_work: Sequence[Mapping[str, Any]] = (), query_learner: str | None = None,
                         query_limit: int | None = None, practice_question_limit: int | None = None,
                         ) -> BoundDelivery:
-    """Every model-written text a bound request delivers, withheld once (fix round 7, R1).
+    """Every model-written text a bound request delivers, withheld once.
 
     Two model calls read them: the lookup's verification (and its query
     rewrite, which reads a prefix of the same query) carries the open-gap
@@ -352,19 +352,19 @@ def plan_bound_delivery(binding: BoundAsk | None, *, thread: Sequence[Mapping[st
     earlier questions, their workbench steps). Unbound, everything is
     delivered as given.
 
-    Fix round 9 (R1): this loop is the ONE owner of the final check. The
+    This loop is the ONE owner of the final check. The
     lookup's query is fitted here (``query_learner``, the learner's own
     query text, then whole gap statements within ``query_limit``:
     :func:`fit_slots`), so the verification call's union is read exactly as
     delivered: the gap statements that fit, the misconceptions and their
-    corrections. A statement dropped for length changes that union (round
-    8's check read the fitted gaps alone), and one that fits only after
+    corrections. A statement dropped for length changes that union (so the
+    fitted gaps alone are not enough to read), and one that fits only after
     another is withheld changes it again: every call is rebuilt and read
     again after every new withholding, until nothing changes. It ends:
     withholding only ever grows, and the last pass reads every call as it
     is delivered. The plan's ``query`` is what the lookup sends.
 
-    Fix round 10 (R1, R2): the verification's practice question is planned
+    The verification's practice question is planned
     too. With ``practice_question_limit`` (the verification carries one:
     an assisted-practice lookup), the item's presented question is fitted
     here ONCE, cut only between whole tokens (:func:`whole_token_cut`, the
@@ -386,10 +386,10 @@ def plan_bound_delivery(binding: BoundAsk | None, *, thread: Sequence[Mapping[st
     bridged = any(entry.get("kind") == "open_question" for entry in work)
     if binding is None or binding.answer_guard is None:
         return BoundDelivery(turns, gaps, records, work, {})
-    # The replacement is validated too (round 6, R1): a key that the fixed
+    # The replacement is validated too: a key that the fixed
     # line itself states gets the empty answer instead.
     placeholder = "" if binding.answer_guard(EARLIER_ANSWER_LEFT_OUT) else EARLIER_ANSWER_LEFT_OUT
-    # Fix round 11 (R1, R2): every model-written text is read AND sent in its
+    # Every model-written text is read AND sent in its
     # canonical form (``text_canon.canonical``: NFKC, no invisible
     # characters, whitespace collapsed), so a later whitespace collapse (the
     # search's, the rewrite's) can never turn a checked text into another.
@@ -499,17 +499,18 @@ class ReaderTutorRequest:
 
     ``retrieve`` returns ``(spans or None, manifest)``: None when nothing was
     retrieved (verification could not run, a cold administration, a failure),
-    so the tutor keeps today's delivery and no abstention is claimed; ``[]``
+    so the tutor answers from the selection and its neighbours and no
+    abstention is claimed; ``[]``
     with ``manifest["books_cover"] is False`` when verification ran and kept
     no passage. Bound, it is called with the inputs
     :func:`plan_bound_delivery` kept (``inputs``: the gap statements and the
     misconceptions its query and verification use). ``learner_work`` is the
     bridge's context (empty unless personalized); ``gaps`` and
-    ``misconceptions`` are the lookup's model-written inputs as read (fix
-    round 7: the plan withholds from them, then the lookup builds its query
+    ``misconceptions`` are the lookup's model-written inputs as read (the
+    plan withholds from them, then the lookup builds its query
     from what is kept). The item a workbench session binds the question to,
     its guards and its accounting are NOT here: they are the
-    :class:`BoundAsk`, which holds with retrieval off too (fix round 5, R1)."""
+    :class:`BoundAsk`, which holds with retrieval off too."""
 
     retrieve: Callable[..., tuple[list[dict[str, Any]] | None, dict[str, Any]]] | None = None
     intent: str = "explain"
@@ -518,28 +519,28 @@ class ReaderTutorRequest:
     gaps: list[dict[str, Any]] = field(default_factory=list)
     misconceptions: list[Any] | None = None
     #: The learner's own query text and the query's limit: bound, the plan
-    #: fits the gap statements to them and checks the whole verification call
-    #: (fix round 9); None: no lookup query to fit.
+    #: fits the gap statements to them and checks the whole verification call;
+    #: None: no lookup query to fit.
     query_learner: str | None = None
     query_limit: int | None = None
     #: The verification's practice-question limit when it carries the item's
     #: question (an assisted-practice lookup): the plan fits it once and the
-    #: retrieval sends that text (fix round 10); None: it carries none.
+    #: retrieval sends that text; None: it carries none.
     practice_question_limit: int | None = None
     #: The caller's derived policy (``reading``, ``assisted_practice`` or
     #: ``cold_attempt``), kept apart from the binding so a cold
-    #: administration is never read as ``reading`` (Codex review F2).
+    #: administration is never read as ``reading``.
     policy: str = "reading"
     #: "Another way": every passage the inquiry has shown (its exchanges'
     #: selections, citations, excerpts and retrieved passages, and the
     #: passages its pressed offers showed). No new excerpt or citation shown
-    #: may be one of them (Codex review F7); they stay in the tutor's context.
+    #: may be one of them; they stay in the tutor's context.
     shown_span_keys: Sequence[str] = ()
 
 
 def run_retrieval(request: ReaderTutorRequest, inputs: Mapping[str, Any] | None = None,
                   ) -> tuple[list[dict[str, Any]] | None, dict[str, Any]]:
-    """The injected retrieval; any failure keeps today's delivery (retrieval is context).
+    """The injected retrieval; any failure keeps the ordinary delivery (retrieval is context).
     ``inputs`` (bound): the plan's kept gap statements and misconceptions."""
 
     if request.retrieve is None:
@@ -555,7 +556,7 @@ def deliver(reader_spans: Sequence[Mapping[str, Any]], retrieved: Sequence[Mappi
             budget_tokens: int, withheld: Any = None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """The selection and its neighbours first, then each retrieved passage not
     already delivered, within the context budget (the citation allowlist keeps
-    the selection first, §4.6). A retrieved passage the held-out material
+    the selection first). A retrieved passage the held-out material
     covers never reaches the tutor (a second guard: the sources service
     already withholds exam and held-out material)."""
 
@@ -609,7 +610,7 @@ def verify_excerpt(excerpt: Any, spans: Sequence[Mapping[str, Any]], *, withheld
         return None, "held-out material"
     if item is not None and (span_leaks_expected(quote, item.expected_answer)
                              or span_leaks_expected(str(found.get("text") or ""), item.expected_answer)):
-        # The span guard (Codex review F3): a short key ("2/13") is exposed by
+        # The span guard: a short key ("2/13") is exposed by
         # a passage that states it, which the long-answer overlap misses.
         return None, "it reproduces the answer to the item being practised"
     return {"extraction_id": extraction_id, "span_id": span_id, "quote": quote,
@@ -631,13 +632,13 @@ def finalize(answer: Any, spans: Sequence[Mapping[str, Any]], citations: list[di
         excerpt, dropped = None, "the books don't cover this, so nothing is quoted as theirs"
     shown = set(request.shown_span_keys) if request.intent == "alternative" else set()
     if excerpt is not None and f"{excerpt['extraction_id']}:{excerpt['span_id']}" in shown:
-        # "Another way" never repeats a passage the inquiry showed (G48).
+        # "Another way" never repeats a passage the inquiry showed.
         excerpt, dropped = None, "this inquiry has already shown that passage"
     repeated = [c for c in citations if f"{c.get('extraction_id')}:{c.get('span_id')}" in shown]
     if repeated:
         citations = [c for c in citations if c not in repeated]
     # A citation of a passage from another book carries its source, so the
-    # Reader can open it there (Codex review F9).
+    # Reader can open it there.
     sources = {(str(span.get("extraction_id")), str(span.get("span_id"))): span.get("source_id")
                for span in spans if span.get("source_id")}
     citations = [{**c, "source_id": sources[(str(c.get("extraction_id")), str(c.get("span_id")))]}
@@ -670,10 +671,10 @@ def finalize(answer: Any, spans: Sequence[Mapping[str, Any]], citations: list[di
         view["repeated_citations"] = len(repeated)
     judged = getattr(answer, "explorable", None)
     if judged is not None:
-        # RW5b (an explorable answer model only, so off the view is RW1c's):
-        # the blocks the tutor judged explorable among those it shows as cited
-        # (never on abstention, never one it did not cite). Code decides later
-        # which are equation or figure blocks.
+        # Figure offers (an explorable answer model only, so with them off
+        # the view has no such list): the blocks the tutor judged explorable
+        # among those it shows as cited (never on abstention, never one it did
+        # not cite). Code decides later which are equation or figure blocks.
         cited = {(str(c.get("extraction_id")), str(c.get("span_id"))) for c in citations}
         if excerpt is not None:
             cited.add((str(excerpt["extraction_id"]), str(excerpt["span_id"])))
@@ -684,11 +685,11 @@ def finalize(answer: Any, spans: Sequence[Mapping[str, Any]], citations: list[di
         view["explorable"] = list({(e["extraction_id"], e["span_id"]): e for e in yes}.values())
     goal = " ".join(str(getattr(answer, "figure_goal", None) or "").split())
     if goal:
-        # RW5d P1 (a show-me answer model only, so off the view is RW5b's): the
-        # tutor's figure goal (AI-written, at most 160 characters), grounded
-        # in the passages the answer shows as cited (none on abstention: the
-        # figure is then "not from your books"). The press builds; this is
-        # what the press is checked against.
+        # Show me (a show-me answer model only, so with it off the view has
+        # no goal): the tutor's figure goal (AI-written, at most 160
+        # characters), grounded in the passages the answer shows as cited
+        # (none on abstention: the figure is then "not from your books"). The
+        # press builds; this is what the press is checked against.
         from learnloop.figure_admission import GROUNDING_PASSAGES
         from learnloop.tutor.ai_contracts import FIGURE_GOAL_CHARS
 
@@ -709,7 +710,7 @@ def displayed_text(answer_md: str | None, view: Mapping[str, Any] | None, *, exc
     and the bridge. ``excerpt=False`` leaves the excerpt out: a bound item's
     ``tutor_answer`` overlap is measured on the explanation and the bridge,
     and the excerpt is debited with the passages it opens (``source_review``),
-    so each displayed component is counted once (Codex re-review F11)."""
+    so each displayed component is counted once."""
 
     view = view or {}
     parts = [str(answer_md or ""), str((view.get("excerpt") or {}).get("quote") or "") if excerpt else "",

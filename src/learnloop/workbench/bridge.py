@@ -1,8 +1,8 @@
-"""Reader workbench RW2b: "Compare with the book" under a hint (spec_reader_workbench_v1 §5.2 bridging, G8).
+"""Reader workbench: "Compare with the book" under a hint.
 
 After a hint is shown in the Reader, a background request may add a verified
-passage of the learner's own source the hint relies on. It uses T6's
-``TutorSpanProvider`` in the ``practice`` context unchanged: the item-bound
+passage of the learner's own source the hint relies on. It uses the tutor-span
+retrieval's ``TutorSpanProvider`` in the ``practice`` context unchanged: the item-bound
 scope (no exercise or solution block, nothing linked to the item, answer-
 overlap spans withheld) and listwise verification. It never delays the hint
 (the hint shows *finding the matching step in the book…* meanwhile). A
@@ -11,12 +11,12 @@ second bridge to the same passage.
 
 The bridge is a ``help_assists`` row (``assist_kind = 'bridge'``) counted by
 neither the server nor the client: the book being open already counts as one
-hint (§5.4), and peeking the passage with the book hidden shows the book,
+hint, and peeking the passage with the book hidden shows the book,
 which counts it then through the book's own rule. Its passage and the
 retrieval manifest are kept on the row (``cited_span_ids_json``,
 ``retrieval_manifest_json``).
 
-**Inside the workbench's limits** (fix round 1, F9). A search is one of the
+**Inside the workbench's limits.** A search is one of the
 workbench's own calls: its row is written BEFORE the search runs, in the
 transaction that checks ``workbench.max_calls_per_session``, so every search
 counts against the problem's calls whether it finds a passage or not (a
@@ -47,7 +47,7 @@ NOTHING_LINE = "no matching step in your books for this hint"
 
 
 def _metered_verification(vault: Any) -> bool:
-    """Whether the bridge's paid step (T6's listwise verification) bills by
+    """Whether the bridge's paid step (the listwise verification) bills by
     the token: only then can the workbench's daily budget refuse it."""
 
     from learnloop.practice_index.paid import plan_route
@@ -80,7 +80,7 @@ def bridge_for_hint(
     Returns ``{status: ready | none | unavailable, assist_id, line, ...}``.
     ``envelope``: the workbench's daily envelope (the caller's); ``max_calls``:
     ``workbench.max_calls_per_session`` (module docstring). ``draw_enabled``
-    (RW2c, ``workbench.passage_draw_enabled``): with two or more verified
+    (``workbench.passage_draw_enabled``): with two or more verified
     passages, the one shown is drawn and the draw logged on the row
     (:mod:`learnloop.workbench.passage_draw`); ``seed`` fixes the draw."""
 
@@ -145,8 +145,8 @@ def bridge_for_hint(
     drawn = None
     if draw_enabled and chosen is not None and isinstance(manifest, dict) \
             and manifest.get("basis") == "retrieved_verified":
-        # RW2c (§5.10): a draw only between spans T6's listwise judge passed.
-        # Fix round 2 (4): those are the manifest's ``span_keys`` (the
+        # A draw only between spans the listwise judge passed:
+        # those are the manifest's ``span_keys`` (the
         # verification's picks), never a numbered block a pick cites, which
         # ``with_references`` appends AFTER verification (judged by nobody).
         from learnloop.workbench import passage_draw
@@ -167,7 +167,7 @@ def bridge_for_hint(
         "body_md": line,
         "placement_json": json.dumps({"hint_assist_id": hint_assist_id, "span_id": chosen.get("span_id"),
                                       "extraction_id": chosen.get("extraction_id"), "label": label,
-                                      # Fix round 2 (7): the book the passage is in
+                                      # The book the passage is in
                                       # (a drawn passage may be in another book).
                                       **({"source_id": str(chosen["source_id"])} if chosen.get("source_id") else {}),
                                       "status": "found"}, sort_keys=True),
@@ -179,7 +179,7 @@ def bridge_for_hint(
               "extraction_id": chosen.get("extraction_id"), "label": label}
     if chosen.get("source_id"):
         # Shown only while ``workbench.passage_draw_enabled`` is on (the
-        # sidecar's payload drops RW2c's bridge fields otherwise; fix round 2, 3).
+        # sidecar's payload drops the draw's bridge fields otherwise).
         result["source_id"] = str(chosen["source_id"])
     if drawn is not None:
         result["alternatives"] = len(drawn.options) - 1
@@ -189,7 +189,7 @@ def bridge_for_hint(
 def verified_spans(spans: list[dict[str, Any]], manifest: dict[str, Any]) -> list[dict[str, Any]]:
     """The spans among ``spans`` that the listwise judge passed: those the
     manifest's ``span_keys`` name (``extraction_id/span_id``), in their order.
-    No ``span_keys``: none (fail closed; fix round 2, 4)."""
+    No ``span_keys``: none (fail closed)."""
 
     from learnloop.source_retrieval.recipes import block_record_id
 

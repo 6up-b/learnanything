@@ -1,4 +1,4 @@
-"""The desk drain's read (spec §10.12): closing a desk lists the pads it worked on today, and gives before it asks.
+"""The desk drain's read: closing a desk lists the pads it worked on today, and gives before it asks.
 
 Each row shows what the pad holds (its title, kind, whether it is kept, its first and last lines) and, when the last
 line is a question, offers to carry it. The answers are the existing writes: keep and leave are ``pad.apply``'s

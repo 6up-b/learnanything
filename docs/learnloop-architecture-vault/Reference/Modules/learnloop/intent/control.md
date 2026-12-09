@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/intent/_package|learnloop.intent]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.intent.control` exists within [[Reference/Modules/learnloop/intent/_package|learnloop.intent]] to own the behavior summarized by its module contract: The single intent control (spec §5.1, §5.2): choose, preview, apply.
+`learnloop.intent.control` exists within [[Reference/Modules/learnloop/intent/_package|learnloop.intent]] to own the behavior summarized by its module contract: The single intent control: choose, preview, apply.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,7 +59,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `as_dict(self) -> dict[str, str]` (line 79; public)
 - `class ScopeContents` ([source](../../../../../../src/learnloop/intent/control.py), line 84) — What a scope covers: its LO targets (or its one item) and every item.
   - `targets(self) -> list[dict[str, str]]` (line 92; public)
-- `scope_contents(vault: Any, repository: Any, scope: Scope) -> ScopeContents` ([source](../../../../../../src/learnloop/intent/control.py), line 101) — A subject or source fans out to its active LOs (§5.1).
+- `scope_contents(vault: Any, repository: Any, scope: Scope) -> ScopeContents` ([source](../../../../../../src/learnloop/intent/control.py), line 101) — A subject or source fans out to its active LOs.
 - `own_commitments(snapshots: Sequence[CommitmentSnapshot], scope: Scope) -> list[CommitmentSnapshot]` ([source](../../../../../../src/learnloop/intent/control.py), line 163) — The control's commitments for exactly this scope, newest choice last.
 - `class Preview` ([source](../../../../../../src/learnloop/intent/control.py), line 187)
   - `as_dict(self) -> dict[str, Any]` (line 201; public)
@@ -68,7 +68,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `describe(vault: Any, repository: Any, scope: Scope, *, clock: Clock | None=None, cost: CostFunction | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/intent/control.py), line 389) — The control's whole view: the current setting and every choice's preview.
 - `class Applied` ([source](../../../../../../src/learnloop/intent/control.py), line 420)
   - `as_dict(self) -> dict[str, Any]` (line 426; public)
-- `apply_choice(vault: Any, repository: Any, scope: Scope, choice: str, *, clock: Clock | None=None) -> Applied` ([source](../../../../../../src/learnloop/intent/control.py), line 431) — Write the choice (§5.1): create or version the scope's own commitment, or re-dispose it; "Check once" creates a fresh ``test_me_later``.
+- `apply_choice(vault: Any, repository: Any, scope: Scope, choice: str, *, clock: Clock | None=None) -> Applied` ([source](../../../../../../src/learnloop/intent/control.py), line 431) — Write the choice: create or version the scope's own commitment, or re-dispose it; "Check once" creates a fresh ``test_me_later``.
 
 ### Module constants
 

@@ -1,7 +1,7 @@
-"""Reader workbench RW2b: symbolic checks of the learner's own written steps (spec_reader_workbench_v1 §5.3, G9, G38).
+"""Reader workbench: symbolic checks of the learner's own written steps.
 
-**"Checked" comes only from the learner's own written step, parsed by code**
-(fix round 3, the orchestrator's ruling on F3). The check writer (or a hint's
+**"Checked" comes only from the learner's own written step, parsed by code.**
+The check writer (or a hint's
 claim) declares, per step it can classify, ONE transformation kind with its
 inputs in sympy syntax. That declaration only picks WHICH check to try. What
 is checked is the written text itself: :data:`HARNESS` parses its LaTeX with
@@ -13,7 +13,7 @@ inputs: they are compared with the parse, and any disagreement (another
 variable, other bounds, another point, another operand or result, another
 kind) leaves the step the model's reading.
 
-**Names are never resolved** (fix round 6, the orchestrator's ruling): a text
+**Names are never resolved**: a text
 that applies a name as a function (``f(...)``, ``\\phi(...)``, ``g'(x)``, any
 identifier or command written before an argument) or writes a name that the
 problem or an earlier step defines (``name(var) = ...``) is the model's
@@ -26,7 +26,7 @@ a side, or a kind outside the supported ones keeps the honest label "model's
 reading, not checked". Nothing textual can produce "checked": the only regex
 here rejects prose before parsing.
 
-The checks are fixed code run in the PF-b sandbox
+The checks are fixed code run in the sandbox
 (``learnloop.content.authoring.pf_sandbox``: bubblewrap, no network, rlimits,
 a wall-clock timeout), because sympy evaluates what it parses
 (``2^{10^{100}}``). Without bubblewrap the sandbox fails closed and every
@@ -62,7 +62,7 @@ equation to solve, not an identity): the model's reading. One that vanishes
 at every sampled point but that sympy cannot prove, or a decimal constant, is
 *checked numerically*; one that holds on part of the samples only (an
 identity on a domain the step does not state, ``|x| = x``,
-``\\sqrt{x^2} = x``) is the model's reading (fix round 1, F2).
+``\\sqrt{x^2} = x``) is the model's reading.
 """
 
 from __future__ import annotations
@@ -80,10 +80,10 @@ KINDS: tuple[str, ...] = (
 CHECKABLE_KINDS: tuple[str, ...] = (
     "equivalence", "differentiation", "integration", "normalization", "limit", "sum", "solving",
 )
-#: How a verdict was reached (the label beside the marker, W2).
+#: How a verdict was reached (the label beside the marker).
 CHECKED, CHECKED_NUMERICALLY, MODEL = "checked", "checked_numerically", "model"
-#: Bounds (prompt-size and runtime only, never judgments). Fix round 4,
-#: item 1: a claim whose text, earlier steps, problem or declaration exceeds
+#: Bounds (prompt-size and runtime only, never judgments). A claim whose
+#: text, earlier steps, problem or declaration exceeds
 #: its bound is never sent (never a truncated prefix): the model's reading.
 MAX_CHECKS = 12
 MAX_EXPRESSION_CHARS = 400
@@ -116,7 +116,7 @@ class SymbolicClaim:
     text: str = ""
     earlier: tuple[str, ...] = ()
     problem: str = ""
-    #: Texts read only for their names (fix round 7): a hint claim's own step.
+    #: Texts read only for their names: a hint claim's own step.
     names_context: tuple[str, ...] = ()
 
     def oversized(self) -> str | None:
@@ -1024,7 +1024,7 @@ def run_checks(claims: Sequence[SymbolicClaim], *, limits: Any = None,
     if not declared:
         return [], None
     fallback = [SymbolicOutcome(claim.index, MODEL, None, "not checked") for claim in declared]
-    # Fix round 4, item 1: a claim that would need clipping is not checked.
+    # A claim that would need clipping is not checked.
     too_long = {claim.index: SymbolicOutcome(claim.index, MODEL, None, f"too_long:{reason}")
                 for claim in declared if (reason := claim.oversized()) is not None}
     sent = [claim for claim in declared if claim.index not in too_long]

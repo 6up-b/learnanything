@@ -1,7 +1,7 @@
-"""FG1's durable generation queue: the writes domain packages may make (a leaf).
+"""The follow-up's durable generation queue: the writes domain packages may make (a leaf).
 
 One row per deduplicated key. That is the structural bound on physical generation on a
-subscription route, where dollar reservations bound nothing (spec §8).
+subscription route, where dollar reservations bound nothing.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ def enqueue_workflow(repository: Repository, workflow_id: str, *, clock: Clock |
 
 
 def requeue_workflow(repository: Repository, workflow_id: str, *, clock: Clock | None = None) -> bool:
-    """IH2: a follow-up that lost to a lesson with nothing generated goes to a new decision: its job runs again."""
+    """A follow-up that lost to a lesson offer with nothing generated goes to a new decision: its job runs again."""
 
     with repository.atomic(), repository.connection() as connection:
         at = utc_now_iso(clock)
@@ -33,7 +33,7 @@ def requeue_workflow(repository: Repository, workflow_id: str, *, clock: Clock |
 
 
 def enqueue_need(repository: Repository, need_id: str, *, clock: Clock | None = None) -> str | None:
-    """A recorded practice-lane need fills in the background, deduplicated (§4)."""
+    """A recorded practice-lane need fills in the background, deduplicated."""
 
     with repository.atomic(), repository.connection() as connection:
         return store.enqueue_generation_job(
@@ -43,7 +43,7 @@ def enqueue_need(repository: Repository, need_id: str, *, clock: Clock | None = 
 
 def enqueue_factor(repository: Repository, factor_id: str, *, workflow_id: str | None, not_before: str | None = None,
                    clock: Clock | None = None) -> str | None:
-    """A failed probe lane's need stays open for background generation, deduplicated by factor (§6.2)."""
+    """A failed probe lane's need stays open for background generation, deduplicated by factor."""
 
     with repository.atomic(), repository.connection() as connection:
         return store.enqueue_generation_job(
@@ -53,7 +53,7 @@ def enqueue_factor(repository: Repository, factor_id: str, *, workflow_id: str |
 
 
 def enqueue_entry(repository: Repository, episode_id: str, *, clock: Clock | None = None) -> str | None:
-    """An episode entered: its generation is queued, so opening a vault can't stall or burst (§4.3)."""
+    """An episode entered: its generation is queued, so opening a vault can't stall or burst."""
 
     with repository.atomic(), repository.connection() as connection:
         return store.enqueue_generation_job(
@@ -63,14 +63,14 @@ def enqueue_entry(repository: Repository, episode_id: str, *, clock: Clock | Non
 
 
 def lesson_dedupe_key(lesson_id: str, node_id: str) -> str:
-    """Teacher TE2: one generation per (lesson, node); the key names the lesson (no column of its own)."""
+    """A lesson probe: one generation per (lesson, node); the key names the lesson (no column of its own)."""
 
     return f"lesson:{lesson_id}:{node_id}"
 
 
 def enqueue_lesson(repository: Repository, lesson_id: str, node_id: str, *, clock: Clock | None = None) -> str | None:
-    """A lesson's ``serve_probe`` (teacher TE2, spec_teacher_v1 §11.3): its one generation job, deduplicated on
-    (lesson, node); the worker writes it through FG1's authoring operation (``followup_run.lesson_probe``)."""
+    """A lesson's ``serve_probe``: its one generation job, deduplicated on
+    (lesson, node); the worker writes it through the follow-up authoring operation (``followup_run.lesson_probe``)."""
 
     with repository.atomic(), repository.connection() as connection:
         return store.enqueue_generation_job(
@@ -88,20 +88,20 @@ def skip_lesson_job(repository: Repository, lesson_id: str, node_id: str, *, rea
                                          at=utc_now_iso(clock))
 
 
-#: Teacher TE6 (migration 279): the job kind of a lesson's generated delayed check.
+#: Migration 279: the job kind of a lesson's generated delayed check.
 LESSON_DELAYED_KIND = "lesson_delayed"
 
 
 def delayed_dedupe_key(lesson_id: str, node_id: str, purpose: str = "retention") -> str:
-    """Teacher TE6: one generation per (lesson, node, purpose); the key names the check (spec_teacher_v2 §7.2)."""
+    """A lesson delayed check: one generation per (lesson, node, purpose); the key names the check."""
 
     return f"{LESSON_DELAYED_KIND}:{lesson_id}:{node_id}:{purpose}"
 
 
 def enqueue_lesson_delayed(repository: Repository, lesson_id: str, node_id: str, *, purpose: str = "retention",
                            clock: Clock | None = None) -> str | None:
-    """A landed node's generated delayed check (teacher TE6): its one generation job, deduplicated on the check; the
-    worker writes it through FG1's authoring operation (``teacher.delayed_generated``). None for a repeat."""
+    """A landed node's generated delayed check: its one generation job, deduplicated on the check; the
+    worker writes it through the follow-up authoring operation (``teacher.delayed_generated``). None for a repeat."""
 
     with repository.atomic(), repository.connection() as connection:
         return store.enqueue_generation_job(
@@ -112,7 +112,7 @@ def enqueue_lesson_delayed(repository: Repository, lesson_id: str, node_id: str,
 
 def screen_lesson_delayed_again(repository: Repository, lesson_id: str, node_id: str, *, purpose: str = "retention",
                                 clock: Clock | None = None) -> bool:
-    """Teacher v2 TE8a: the check's one job runs again to screen its written question when it is served
+    """The check's one job runs again to screen its written question when it is served
     (``followup_run.lesson_delayed``); a job already queued or running is left as it is (one pending run per check).
     True when it was queued here."""
 

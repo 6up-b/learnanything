@@ -1,7 +1,7 @@
-"""The single intent control (spec §5.1, §5.2): choose, preview, apply.
+"""The single intent control: choose, preview, apply.
 
-One segmented control on an LO, a subject, a source, an item (and, from DL3,
-a capture). Each choice creates or versions the control's **own** commitment
+One segmented control on an LO, a subject, a source or an item (``Scope``).
+Each choice creates or versions the control's **own** commitment
 for that scope through ``learnloop.curriculum.commitments`` (``provenance =
 {"via": "intent_control", "scope": …}``). A later choice on the same scope
 versions or re-disposes that commitment; "Check once" creates a fresh
@@ -13,8 +13,8 @@ The consequence line is computed by the same resolution the queue uses: the
 choice is resolved as a virtual newest commitment and every covered item is
 compared before and after (:func:`preview`), so the line names exactly the
 settings it replaces. The projected cost is "about N min/day of reviews":
-§6.4's estimate of each covered item with memory state, at the choice's
-recall target (§5.3), as §6.3's review-load projection counts them.
+the plan's estimate of each covered item with memory state, at the choice's
+recall target, as the plan's review-load projection counts them.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ from learnloop.scheduling.intent.model import (
 )
 from learnloop.scheduling.intent.resolution import ItemIntent, Resolution, load_snapshots
 
-#: What each choice does, in plain words (§5.2's table).
+#: What each choice does, in plain words.
 CHOICE_DOES: dict[str, str] = {
     "master": "new and harder material keeps coming, and reviews keep it at 92%",
     "learn": "new material until it's fluent, reviews at 90%",
@@ -99,7 +99,7 @@ class ScopeContents:
 
 
 def scope_contents(vault: Any, repository: Any, scope: Scope) -> ScopeContents:
-    """A subject or source fans out to its active LOs (§5.1)."""
+    """A subject or source fans out to its active LOs."""
 
     if scope.kind == "practice_item":
         item = vault.practice_items.get(scope.id)
@@ -431,7 +431,7 @@ class Applied:
 def apply_choice(
     vault: Any, repository: Any, scope: Scope, choice: str, *, clock: Clock | None = None
 ) -> Applied:
-    """Write the choice (§5.1): create or version the scope's own commitment,
+    """Write the choice: create or version the scope's own commitment,
     or re-dispose it; "Check once" creates a fresh ``test_me_later``."""
 
     if choice not in CHOICES:
@@ -465,7 +465,7 @@ def apply_choice(
                         repository, commitment_id=commitment_id, targets=targets, depth_preset=preset,
                         intent_text=intent_text, change_reason="intent_control", clock=clock,
                     )
-                # Choosing again is a new choice (§5.3), and it resumes.
+                # Choosing again is a new choice, and it resumes.
                 C.change_disposition(repository, commitment_id=commitment_id, disposition="active", clock=clock)
         elif choice == "check_once":
             commitment = C.create_commitment(

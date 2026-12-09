@@ -1,4 +1,4 @@
-"""Portable ``Distilled`` pad export with ``learnloop://`` deep links (WB3 WC1, spec §4.1).
+"""Portable ``Distilled`` pad export with ``learnloop://`` deep links.
 
 ``export_distilled_pad(connection, pad_id, format="markdown"|"org")`` strips tombstones, scratch blocks,
 unresolved proposals, and lifted stubs, emitting clean Markdown or Org-mode with clickable

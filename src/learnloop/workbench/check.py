@@ -1,4 +1,4 @@
-"""Reader workbench RW2b: "Check my work" (spec_reader_workbench_v1 §5.2, §5.3, §5.8, G9, G12, G38).
+"""Reader workbench: "Check my work".
 
 One structured call on route ``workbench_check`` reads the learner's numbered
 steps and returns, for each, ``valid``, ``questionable`` or ``unchecked`` with
@@ -11,27 +11,25 @@ must exist, a step depends only on earlier steps, a reason's quote must be
 the learner's, a reason that would state the answer is replaced, map claims
 are checked against the map by the hint service
 (:func:`learnloop.hints.workbench.place_steps`), and the learner's steps are
-checked by fixed sympy code in the PF-b sandbox
+checked by fixed sympy code in the sandbox
 (:mod:`learnloop.workbench.symbolic`): "checked" appears only for the
 learner's own written step, parsed from its LaTeX by code, when the check
-ran and its controls behaved (G9; fix round 3, the orchestrator's ruling on
-F3: a declared transformation only picks which check to try). It never
-gives the correction, never a score, never a colour.
+ran and its controls behaved (a declared transformation only picks which
+check to try). It never gives the correction, never a score, never a colour.
 
-**Every route, Codex included** (fix round 1, F12: the owner's decision of
-2026-10-12 lets Codex run every paid role on the subscription, its cost
-estimated from token usage, ``estimated_only``; the spec's D7 recommends a
-ChatGPT-plan or fast OpenRouter profile for the 10 s p50, a target reported,
-not enforced, §5.8). A metered route is held to
+**Every route, Codex included**: Codex runs on the subscription, its cost
+estimated from token usage (``estimated_only``). A ChatGPT-plan or fast
+OpenRouter profile suits the 10 s median target, which is reported, not
+enforced. A metered route is held to
 ``workbench.max_daily_cost_usd`` at ``workbench.price_per_million`` (unset:
 refused before sending); every route to ``workbench.max_calls_per_session``.
 
-**Help, recorded as one hint-equivalent** (§5.2 "why a check counts as
-help"): the result is a ``help_assists`` row (``assist_kind = 'check'``,
+**Help, recorded as one hint-equivalent** (a check tells the learner which
+step holds): the result is a ``help_assists`` row (``assist_kind = 'check'``,
 counted by the server), written prepared and shown when the workbench
 receives it (the hint service's delivery and fence). The error-kind guess is
 labelled "the model's guess", reaches the diagnoser's trace as context and is
-never written as a diagnosis or an error event (G38).
+never written as a diagnosis or an error event.
 """
 
 from __future__ import annotations
@@ -83,7 +81,7 @@ VERDICTS = ("valid", "questionable", "unchecked")
 _CAPS = dict(max_candidates=0, max_pairs=0, max_retries=2, max_calls=3, max_total_tokens=300_000)
 STEP_CHARS = 4_000
 
-#: The markers beside a step (UX §3.4, §5.4): ✓ checked and follows, ≠ checked
+#: The markers beside a step: ✓ checked and follows, ≠ checked
 #: and doesn't follow, ≈ the model's reading that it holds, ? the model's
 #: reading that it doesn't, · not checked.
 MARKS = {("checked", "valid"): "✓", ("checked", "questionable"): "≠",
@@ -103,7 +101,7 @@ def models_off() -> bool:
 # ---------------------------------------------------------------------------
 
 class Transformation(WireModel):
-    #: '' (none) or one of the declared kinds (§5.3).
+    #: '' (none) or one of the declared kinds.
     kind: str
     #: The input expression in sympy syntax ('' when kind is '').
     expression: str
@@ -217,9 +215,9 @@ def daily_envelope(vault: Any, repository: Repository, *, clock: Clock | None = 
 
 def session_calls_on(connection: Any, workbench_session_id: str) -> int:
     """The workbench's own calls for this problem so far, read on
-    ``connection``: its checks' (and RW2c's comparisons') receipts and its
+    ``connection``: its checks' (and the method comparisons') receipts and its
     bridge and worked-example searches (one row per search, written before it
-    runs, found or not: fix round 1, F9). RW2c's "another passage" rows are
+    runs, found or not). The passage draw's "another passage" rows are
     learner picks among a search's results, no call, and count nothing."""
 
     row = connection.execute(
@@ -279,7 +277,7 @@ class CheckRoute:
     def ask(self, prompt: str, *, assist_id: str, result_model: type[WireModel] | None = None,
             prompt_version: str = PROMPT_VERSION, contract: Contract | None = None,
             cancelled: Callable[[], bool] | None = None) -> Any:
-        """One call on the route. ``result_model`` / ``prompt_version``: RW2c's
+        """One call on the route. ``result_model`` / ``prompt_version``: the method
         comparison uses the same route, caps and receipts with its own output
         (default: the check's)."""
 
@@ -316,7 +314,7 @@ class CheckRoute:
                                        result_model=result_model or WorkbenchCheckOutputV1,
                                        output_tokens=self.route.output_tokens,
                                        metadata={"assist_id": assist_id, "prompt_version": prompt_version},
-                                       # After the one correction the last answer is published as before the contract.
+                                       # After the one correction the last answer goes to this check's validation.
                                        contract=contract, incomplete="default")
         except SpendLimitExceeded:
             problem = self.problem() if contract is not None else None
@@ -399,7 +397,7 @@ def validate(output: WorkbenchCheckOutputV1, steps: Sequence[hint_workbench.Work
             reason = NEUTRAL_REASON if verdict == "questionable" else ""
         assumption = " ".join(str(entry.assumption or "").split())[:200]
         if assumption and _leaks(assumption, item):
-            # Fix round 1, F4: every line the learner sees is leak-checked.
+            # Every line the learner sees is leak-checked.
             dropped.append(f"assumption_gives_answer:{entry.step}")
             assumption = ""
         rows[step.chain_id] = {"step": step, "verdict": verdict, "reason": reason, "quote": quote,
@@ -414,7 +412,7 @@ def validate(output: WorkbenchCheckOutputV1, steps: Sequence[hint_workbench.Work
             continue
         symbolic_rows.append({"step": number, **outcome.as_dict(), "bound": outcome.bound})
         if number in unbound:
-            # F3 (fix round 3): the step's own text did not parse to the
+            # The step's own text did not parse to the
             # declared check, so nothing was checked; it keeps the model's reading.
             dropped.append(f"transformation_not_in_step:{number}")
             continue
@@ -482,8 +480,7 @@ def validate(output: WorkbenchCheckOutputV1, steps: Sequence[hint_workbench.Work
 
 def _claim(index: int, transformation: Any, text: str, earlier: Sequence[hint_workbench.WorkbenchStep],
            problem_text: str, names_context: Sequence[str] = ()) -> symbolic.SymbolicClaim:
-    """Fix round 3 (the orchestrator's ruling on F3): what is checked is
-    ``text``, the learner's own writing, parsed from its LaTeX in the
+    """What is checked is ``text``, the learner's own writing, parsed from its LaTeX in the
     sandbox (:mod:`learnloop.workbench.symbolic`). The declared
     transformation only picks the kind of check; its expressions and
     parameters are compared with the parse, never used as inputs. The
@@ -518,7 +515,7 @@ def claims_from(output: WorkbenchCheckOutputV1, steps: Sequence[hint_workbench.W
 
 
 def _switch_now(vault: Any, symbolic_now: Callable[[], bool] | None) -> bool:
-    """Fix round 13: ``workbench.symbolic_checks_enabled`` NOW: the caller's
+    """``workbench.symbolic_checks_enabled`` NOW: the caller's
     live reader (the sidecar's current vault, after any reload), else this
     vault's; an unreadable switch is off."""
 
@@ -533,9 +530,9 @@ def _switch_now(vault: Any, symbolic_now: Callable[[], bool] | None) -> bool:
 def hint_claim_verifier(vault: Any, item: Any, *, sandbox_run: Callable[..., Any] | None = None,
                         symbolic_now: Callable[[], bool] | None = None,
                         ) -> Callable[[Sequence[Any], Any], list[dict[str, Any]]]:
-    """The check path for a hint's own claims (Reader §5.3 "hints are verified
-    separately"; fix round 1, F14), handed to the hint service. Fix round 3:
-    the same rule as a check. A claim is checked only when its OWN statement
+    """The check path for a hint's own claims (hints are verified separately
+    from the learner's steps), handed to the hint service, with the same rule
+    as a check. A claim is checked only when its OWN statement
     parses (from its LaTeX, by code) to one supported relation that its
     declared kind and fields agree with, and is decided by the same
     sandboxed harness and controls. Names resolve to definitions written in
@@ -548,7 +545,7 @@ def hint_claim_verifier(vault: Any, item: Any, *, sandbox_run: Callable[..., Any
 
     def verify(claims: Sequence[Any], context: Any) -> list[dict[str, Any]]:
         model = [{"method": symbolic.MODEL, "holds": None, "reason": "not checked"} for _ in claims]
-        # Fix round 13: the switch read NOW, right before verification.
+        # The switch read NOW, right before verification.
         if not _switch_now(vault, symbolic_now):
             return model
         by_number = {step.number: step for step in context.steps}
@@ -557,7 +554,7 @@ def hint_claim_verifier(vault: Any, item: Any, *, sandbox_run: Callable[..., Any
             step = by_number.get(int(claim.step))
             if step is None or claim.kind not in symbolic.KINDS:
                 continue
-            # Fix round 7: the steps before the claim's step (a solve claim is
+            # The steps before the claim's step (a solve claim is
             # checked against the step just before it); the claim's own step
             # is read for its names only.
             before = [other for other in context.steps if other.number < step.number]
@@ -571,7 +568,7 @@ def hint_claim_verifier(vault: Any, item: Any, *, sandbox_run: Callable[..., Any
                                         "holds": outcome.holds if bound else None,
                                         "reason": problem or outcome.reason}
             if not _switch_now(vault, symbolic_now):
-                # Fix round 13: off again before the claims are recorded.
+                # Off again before the claims are recorded.
                 return [{"method": symbolic.MODEL, "holds": None, "reason": "not checked"} for _ in claims]
         return model
 
@@ -579,7 +576,7 @@ def hint_claim_verifier(vault: Any, item: Any, *, sandbox_run: Callable[..., Any
 
 
 # ---------------------------------------------------------------------------
-# The verdicts in judgment_ledger (spec W10; fix round 1, F10)
+# The verdicts in judgment_ledger
 # ---------------------------------------------------------------------------
 
 #: The model's verdict per step (judge ``llm``) and the sandbox's per declared
@@ -602,7 +599,7 @@ def ledger_rows(output: WorkbenchCheckOutputV1, steps: Sequence[hint_workbench.W
     """What the check appends to ``judgment_ledger`` (pure): one ``llm``
     verdict per step the model judged, with what validation did to it and
     the verdict shown; one ``verifier`` verdict per declared transformation
-    the sandbox ran (whether it was bound to the learner's step, F3)."""
+    the sandbox ran (whether it was bound to the learner's step)."""
 
     by_number = {step.number: step for step in steps}
     shown = {verdict.chain_id: verdict for verdict in checked.verdicts}
@@ -742,7 +739,7 @@ def run_check(
     outcomes: dict[int, symbolic.SymbolicOutcome] = {}
     sym_problem = None
     claims: list[symbolic.SymbolicClaim] = []
-    # Fix round 13: the switch read NOW (the live reader), right before
+    # The switch read NOW (the live reader), right before
     # symbolic verification, and again before anything is serialized.
     if _switch_now(vault, symbolic_now):
         claims = claims_from(output, live, problem_text=str(getattr(item, "prompt", "") or ""))
@@ -750,7 +747,7 @@ def run_check(
         outcomes = {outcome.index: outcome for outcome in results}
         if not _switch_now(vault, symbolic_now):
             claims, outcomes, sym_problem = [], {}, None
-    # Fix round 3 (F3): the steps the sandbox ran on but could not check as
+    # The steps the sandbox ran on but could not check as
     # written and declared (recorded; they keep the model's reading).
     unbound = {number for number, outcome in outcomes.items() if not outcome.bound} if sym_problem is None else set()
     checked = validate(output, live, item, map_record=map_record, error_kind_enabled=section.error_kind_enabled,
@@ -787,7 +784,7 @@ def run_check(
     with repository.atomic():
         connection = repository.connection()
         assists_store.insert_assist(connection, row)
-        # W10 (F10): the model's and the verifier's verdicts, in the row's transaction.
+        # The model's and the verifier's verdicts, in the row's transaction.
         _append_ledger(connection, assist_id, ledger, model=route.model, input_hash=row["input_hash"],
                        created_at=requested_at)
     return CheckResult("ready", assist_id=assist_id, row=row)
@@ -796,8 +793,8 @@ def run_check(
 def check_view(row: Mapping[str, Any], steps: Sequence[hint_workbench.WorkbenchStep], *,
                symbolic_enabled: bool = False) -> dict[str, Any]:
     """What the workbench shows of a check (no map node or route: the map
-    contains the solution and reaches the learner only through hints). Fix
-    round 10: with symbolic checks off (``symbolic_enabled`` false, the
+    contains the solution and reaches the learner only through hints).
+    With symbolic checks off (``symbolic_enabled`` false, the
     default) a stored symbolic verdict reads as the model's reading, and the
     view says so (``symbolic_enabled``)."""
 
@@ -824,12 +821,12 @@ def check_view(row: Mapping[str, Any], steps: Sequence[hint_workbench.WorkbenchS
             "reason": verdict.reason, "depends_on": list(verdict.depends_on), "assumption": verdict.assumption,
             "first": verdict.chain_id == row.get("first_questionable_step_id"),
             "edited_since_check": changed, "deleted_since_check": step is None,
-            # Fix round 1, F6: the text this verdict was about (the learner's
+            # The text this verdict was about (the learner's
             # own, bounded as the snapshot is), so the workbench dims the
             # marker the moment the step is edited, before any save or call.
             "checked_text": str((snapshot.get(verdict.chain_id) or {}).get("body_md") or ""),
-            # Fix round 5, item 3: the full text's fingerprint, compared with
-            # the text on screen (None on a row written before it).
+            # The full text's fingerprint, compared with
+            # the text on screen (None on a row written before fingerprints were kept).
             "checked_fingerprint": (snapshot.get(verdict.chain_id) or {}).get("fingerprint"),
         })
     guess = row.get("error_kind_guess")

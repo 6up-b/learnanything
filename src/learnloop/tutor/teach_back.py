@@ -1,6 +1,6 @@
 """Teach-back conversations: the learner teaches, an AI naive student asks.
 
-Flow (design decisions, agreed spec):
+Flow (design decisions):
 
 - The learner writes an opening explanation, then the AI — playing a curious
   NAIVE STUDENT (never corrects, never confirms/denies, never reveals) — asks
@@ -284,7 +284,7 @@ def plan_followups(
         ]
         if targets:
             return sorted(targets, key=lambda facet: facet_rank[facet])
-        # P0b authoring honesty: a declared empty map is meaningful. In
+        # Authoring honesty: a declared empty map is meaningful. In
         # particular, item-local source-procedure criteria must not silently
         # inherit every broad facet on the Learning Object.
         if getattr(criterion, "measurement_status", None) is not None:
@@ -595,7 +595,7 @@ def finish_teach_back(
             "purpose": "grading",
             **agent_run_provider_fields(client, runtime),
             "prompt_template": "grading",
-            # Slice 1 §4.1: blind and isolated in a split vault.
+            # Blind and isolated in a split vault.
             **vault_grading_run_identity(context),
             "started_at": utc_now_iso(clock),
             "status": "running",
@@ -754,7 +754,7 @@ def _grade_and_apply_transcript(
                 grade=grade,
                 grading_source=grading_source,
                 grading_agent_run_id=grading_run_id,
-                # Review F11: a split vault graded this transcript blind, so its
+                # A split vault graded this transcript blind, so its
                 # raw grade and calibration lookups take the blind identity
                 # (replay reads it back from the raw grade; no blind record).
                 grader_identity=vault_grading_calibration_identity(),
@@ -1068,8 +1068,8 @@ def _teach_back_authoring_context(
         )
     context = TeachBackAuthoringContext(
         source_practice_item_id=source_item.id,
-        # The task as the learner was set it (method-explicit-3 review F4):
-        # only a source whose question requires a method may ask how that
+        # The task as the learner was set it: only a source whose question
+        # requires a method may ask how that
         # method establishes the result, so the instruction must be visible.
         source_prompt=presented_prompt(source_item.prompt, source_item.required_method),
         source_expected_answer=source_item.expected_answer,

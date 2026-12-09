@@ -7,7 +7,7 @@ stale as soon as the code moves. This sweep rewrites such comments to say why in
 the code or its docstring already says it. Provenance stays where it belongs: in commit messages and in the review
 records under `docs/reviews/`, this file included.
 
-The sweep runs in waves. Each wave is comment-only and is proved so, package by package, one commit per package and a
+The sweep runs in waves (A, B and C so far). Each wave is comment-only and is proved so, package by package, one commit per package and a
 separate commit for the regenerated vault notes (line numbers move).
 
 ## What counts as leakage, and what is kept
@@ -304,3 +304,156 @@ predecessor's order"), "each book's reading path" (`deliverable_path.py`, from "
 `display_accounting.py`'s "unbound citations are debited here as ``source_review``" (from "With retrieval disabled,
 keep its predecessor's debit", whose meaning could not be confirmed, so the comment now states only what the code
 does).
+
+## Wave C
+
+Scope: as wave B's, starting at `tutor`, with `ux/round4-defects-b` as the in-flight branch: its files in a swept
+package, `tutor/question_queue.py` and `router/why.py`, were skipped (recomputed before each package). The method,
+regexes and proofs are wave B's, with these changes:
+
+- the schema base was dumped again at the wave's base commit `2d72fa0651` (2,184 schemas), and every commit's dump
+  compared byte for byte with it;
+- the regex misses history phrased without an id, so each package was also searched for "today's", "as before",
+  "exactly as", "the predecessor's", "the spec's", "not built yet", "when it lands" and stage-relative "until V3";
+  those hits were judged like the flagged blocks (they are not in the flagged counts);
+- `test_architecture.py` is picked up by the source-text search; it was left out of the per-package runs and run
+  alone once for the group, as the brief says;
+- `workbench`, `pads` and `intent` shared one test run (core four, wave B's broad source readers, and the three
+  packages' own source readers): the three changes are independent comment edits, each proved on its own before its
+  commit. The tutor run was its own.
+
+| Package | Files scanned | Flagged blocks | Rewritten | Deleted | Kept | Stale claims |
+|---|---|---|---|---|---|---|
+| tutor | 10 (8 edited; `question_queue.py` skipped, in flight) | 220 | 186 | 0 | 34 | 0 |
+| workbench | 10 (9 edited) | 103 | 95 | 0 | 8 | 0 |
+| pads | 19 (19 edited) | 37 | 26 | 0 | 11 | 0 |
+| intent | 8 (7 edited) | 40 | 32 | 0 | 8 | 2 |
+| followup_run | 12 (11 edited) | 121 | 113 | 0 | 8 | 1 |
+| followup_serve | 8 (8 edited) | 49 | 48 | 0 | 1 | 1 |
+| **total** | 67 (62 edited) | 570 | 500 | 0 | 70 | 4 |
+
+### tutor
+
+Stage ids served as feature names throughout; each was checked against the code before it was renamed. `RW1c` is
+the Reader tutor that looks things up (``reader_tutor.retrieval_enabled``: its own retrieval, three answer modes,
+abstention) and its offers (``offers_enabled``); `RW1a` the Reader branches; `RW4a` the library ask's "ask the tutor
+about these"; `RW5b` the figure offers ("make this explorable", the `explorable` judgment); `RW5d P1` show me (the
+tutor's optional `figure_goal`); `S4` the tutor's tool requests (``source_service.tutor_tools``) and `S0` the tutor
+without them; `T6` the source retrieval injected into the tutor; `CA2` the Ask panel (``ask.panel_enabled``) with the
+help style as answer mode, `K5` its per-attempt keys, `K9` the withheld worked help, `K10` the one help rule, `K11`
+the excerpt before the explanation; `B3` the per-attempt practice thread; `TE0` the learner's confidence events;
+`RO0` the objective receipts; `Q10` the item contract a question is asked about; `AD1` adaptive difficulty's reading
+of the answer mode. `durable_promotion.py` cited `spec_causal_attribution_v1` §5.6 for its four promotion arms; the
+arms stay as (a)-(d), the spec reference goes, and `A6` became the belief withdrawal of `learner.surfaced_beliefs`
+(the system saying it was wrong). In `context_delivery.py` and `tutor_qa.py`, "the predecessor's window/cuts"
+(`tutor_qa.expanded_delivery = false`) became "the short window/cuts": the code names (`predecessor_window`,
+`PREDECESSOR_RADIUS`) stay. "None keeps today's prompt, byte for byte" became "None leaves the prompt byte for byte
+the one without X", which states the invariant the identity pins check.
+
+Kept: `# noqa` reasons, "owner"/"Codex" as roles and transports, the `mvp-0.3` prompt tag, and the program-read
+docstrings below.
+
+### workbench
+
+`RW2a` is the scratchpad (`reader.workbench`), `RW2b` the checks and the help ladder's Reader side, `RW2c` the
+passage draw, the method comparison, the help outcomes and the worked example. `S3` is the source service's
+`worked_example` intent (`s3_available` keeps its name), `S5` the retrieval intervention outcomes
+(`substrate.intervention_outcomes`; the module's `S5_*`/`_s5_*` names stay and the docstring now says what they
+are), `RW6a` the evidence timeline's as-of read, `RW6b` the reader follow-ups. The "PF-b sandbox" is now the sandbox
+(`pf_sandbox`). `check.py`'s "Every route, Codex included" paragraph cited an owner decision and a spec target; it now
+states the rule (Codex on the subscription, cost estimated from tokens) and the 10 s median as a reported target.
+"Fix round 13: the switch read NOW" and the like keep the fact (the switch is read again right before verification)
+without the round.
+
+### pads
+
+The module docstrings cited `spec §10.x` and `WB3 WCn`; the citations go. `WB3` stays only where it names code
+(`wb3_on`, `WB3_EMITTED`); `emission.py` now says the extra kinds come from mvp-0.78, which is `wb3_on`'s tag.
+`ink_transcribe.py` quoted the owner's decision to pass GLM-OCR's text straight through; it now states that as the
+design. Kept: the three wire-model class docstrings below, "owner" as an ink owner, and `# noqa` reasons.
+
+### intent
+
+`DL2` is Check once and the intent control; `D42`, `D46`, `F3`, `F15` and the owner's rulings of 2026-11-23 were the
+provenance of rules the docstrings now state directly (the cold banner, the hidden locators, practice when the answer
+was shown, the measured duty, notes opened during a check count as practice). Kept: `mvp-0.69` tags, the
+`check_view.py` docstring (its one hit is a domain word), `# noqa` reasons.
+
+### followup_run and followup_serve
+
+"Follow-up" is a domain word here, so most regex hits on it were not provenance; the real ones were spec sections
+(`§4`-`§10`), `FG1` (follow-up generate and serve, the packages themselves), `FG1c`/`FG1d` (the learner's marks and
+the feedback bundle's claim-checked causes), `TE2`/`TE6`/`TE8a` (lesson probes, lesson delayed checks, their
+screening at serve), `LS2` (the shared lesson lock), `IH2` (the lesson offer that can beat a follow-up), `RO0`/`RO5`
+(objective receipts, the objective's two-policy mix), `EP2` (evidence packets), mobile `V2`/`V3`, and `R`/`F` ids.
+"The predecessor's chooser/insertion/path" is the ordinary follow-up chooser
+(`diagnosis.followups.evaluate_attempt_intervention_followup`), now named. "The orchestrator" stays: it is the
+diagnosis orchestrator, a component. Version tags (`mvp-0.44`/`mvp-0.45` beside `generate_and_serve`) and migration
+numbers (248, 279) stay. A few docstrings this wave lengthened past 120 columns were rewrapped (docstring text only,
+proved like the rest).
+
+### Stale claims fixed in wave C
+
+- `intent/inline_checks.py`, module docstring: "The administration protocol (`check.begin_inline` and the rest) is
+  not built yet." It is built: `intent/inline_administration.py`, with the sidecar's `check.begin_inline`,
+  `check.protect_more`, `check.expose` and the rest (`learnloop_sidecar/handlers/inline_checks.py`). The docstring now
+  points there.
+- `intent/control.py`, module docstring: the control would also sit on "a capture" from a later stage; `Scope.kind`
+  is only `learning_object | practice_item | subject | source`, so the docstring now lists those.
+- `followup_run/serving.py` and `followup_serve/gates.py`: "the phone serves no generated question until V3" and
+  "every phone door refuses a generated probe until V3". The phone serves probes when `phone_probes` is on at its tag
+  (`learnloop_sidecar/handlers/followup.py` passes `phone=` only otherwise); the comments now state that condition.
+
+### Program-read text left alone in wave C
+
+- `tutor/ai_contracts.py`: the class docstrings of `TutorAnswerWithTools`, `ReaderExcerpt`, `ReaderTutorAnswer`,
+  `ReaderTutorAnswerWithTools`, `ExplorableCitation`, `ReaderTutorExplorableAnswer` and `ReaderTutorShowMeAnswer`
+  (provider wire models; they cite `RW1c`, `RW5b`, `RW5d P1`, `S4`, spec §4.6/§10.3).
+- `pads/blocks.py`: `KeepBoth` ("spec §3.5"), `TransformBlock` ("WB3 WC5") and `SetTableCell`'s "as before the base
+  was sent" (pydantic op models).
+- `pads/ink.py`: `PointerMeta` ("spec §10.10").
+
+### Code gaps and stale strings noticed (for a later fix)
+
+- `practice_index/paid.py` (not a wave C package): `PaidCalls.call`'s docstring explains `incomplete="default"` as
+  "as before the contract" / "as before contracts"; `workbench/check.py` had copied that wording into a comment, which
+  now says what happens (the last answer goes to the check's own validation).
+- Outside this wave's scope, the same kinds of leak remain in docstrings the sweep is not allowed to touch yet:
+  `learner/mastery.claim_fixes_live` ("LP-min (a)", "the predecessor's exactly"), `algorithm_versions.wb3_on` ("WB3
+  ... RE3"), and the sidecar's `handlers/followup.py` ("FG1 §10 as amended by mobile v2 V3 (D3)").
+- No code gap was found in these packages; the stale claims above were in comments only.
+
+### Where wave C stopped
+
+Done, one commit per package: `tutor`, `workbench`, `pads`, `intent`, `followup_run`, `followup_serve`, then one vault
+regeneration for the group (`test_architecture.py` run alone once for the group: 18 passed). Stopped before `router`
+(157 flagged blocks, of which `why.py`'s 16 are in a file `ux/round4-defects-b` touches; `plan_log.py` 40, `card.py`
+33), so that the record could be written with what was left of the session. Still to do, in order: `router`,
+`router_objective` (366), then the other non-excluded packages (check `local_embeddings` for scripts run by path or
+hashed by text first, as wave B noted). The wave's tooling is in `~/.cache/learnloop-csweep/c/` (per-file edit files,
+the schema base for `2d72fa0651`, `srtests.sh` that finds a package's source-text tests, `reflow.py` for rewrapping a
+docstring paragraph, `runtests.sh`).
+
+A tooling note for the next wave: a wait loop written as `until ! pgrep -f "<pattern>"` matches its own shell's
+command line and never ends (earlier waves left such loops running; this wave's were stopped). Write the pattern as
+`[c]sweep/...` or wait on the task itself.
+
+### Where a rewrite may have lost nuance
+
+The rewrites most likely to have lost something are the ones that turned a stage-relative statement into a stated
+invariant or a named feature:
+
+- "byte for byte the one without ..." (`tutor_qa.py`, `ai_contracts.py`, from "None keeps S0's tutor / today's prompt /
+  RW1c's request byte for byte"): the claim is that the off path renders the same prompt and context, which the
+  identity pins check; read `ask_question`'s docstring and `tutor_qa_prompt`'s comments.
+- "the short window / the short cuts" (`context_delivery.py`, `tutor_qa._reader_source_spans`,
+  `_predecessor_reader_delivery`), from "the predecessor's": the code names still say predecessor.
+- `reader_modes.BoundAsk`: "rounds 1-4 hung all three off the retrieval request" became the reason in present terms
+  (the retrieval request is None with retrieval off, so anything hung off it would be lost).
+- `check.py`'s "Every route, Codex included" paragraph (an owner decision and a spec target), and its new comment on
+  `incomplete="default"`.
+- `passage_draw.py` / `help_outcomes._s5_links`: what the sources spec "may" do with the propensity and seed became
+  "a record could carry them in its reserved fields" (the columns exist in migration 193 and are NULL).
+- `intent/inline_administration.py`: "the owner's rulings (2026-11-23)" became "The rules:", and "the owner's ruling on
+  uncertain protection" became "where protection is uncertain, veil".
+- `followup_run/router.py`: "the predecessor-safe arm" became "the safe arm" (no intervention).
