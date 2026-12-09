@@ -173,6 +173,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_hint_h2a_review_round2.py](../../../../../../tests/test_hint_h2a_review_round2.py) — direct import
   - `test_v4_record_reveal_keeps_swallowing_for_its_existing_callers`
 - [tests/test_lesson_steps_ls4.py](../../../../../../tests/test_lesson_steps_ls4.py) — direct import
+- [tests/test_lesson_steps_ls6a_census.py](../../../../../../tests/test_lesson_steps_ls6a_census.py) — direct import
+  - `test_the_eliciting_answer_reads_its_independence_and_inserts_its_report_in_one_transaction`
 - [tests/test_library_exercises.py](../../../../../../tests/test_library_exercises.py) — direct import
   - `test_r3_verify_f11_admission_reads_the_bound_items_own_exposure_and_says_practice_only`
 - [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import

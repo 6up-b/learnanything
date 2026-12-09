@@ -112,6 +112,7 @@ Indexes and uniqueness:
 - `tests/test_followup_reserved_only.py`
 - `tests/test_grade_resolution_pipeline.py`
 - `tests/test_held_grade_evidence.py`
+- `tests/test_lesson_steps_ls6a_exam_finish.py`
 - `tests/test_one_instant_per_grade.py`
 - `tests/test_post_attempt_pipeline.py`
 - `tests/test_rebuild_writes_no_grade_record.py`

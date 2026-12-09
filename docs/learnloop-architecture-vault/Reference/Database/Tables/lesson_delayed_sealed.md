@@ -22,7 +22,7 @@ source_paths:
   - "src/learnloop/followup_run/admission.py"
   - "src/learnloop/followup_run/lesson_delayed.py"
   - "src/learnloop/scheduling/lesson_delayed_serve.py"
-  - "src/learnloop/teacher/delayed_generated.py"
+  - "src/learnloop/teacher/delayed_drain.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"

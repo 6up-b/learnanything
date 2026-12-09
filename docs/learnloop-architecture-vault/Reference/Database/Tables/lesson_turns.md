@@ -22,7 +22,7 @@ source_paths:
   - "src/learnloop/diagnosis/text_gaps/jobs.py"
   - "src/learnloop/diagnosis/text_gaps/sources.py"
   - "src/learnloop/scheduling/lesson_delayed_serve.py"
-  - "src/learnloop/teacher/diagnosed_sources.py"
+  - "src/learnloop/teacher/delayed_drain.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -92,6 +92,7 @@ None found by exact static reference scan.
 - `src/learnloop/db/stores/lessons.py`
 - `src/learnloop/diagnosis/text_gaps/sources.py`
 - `src/learnloop/scheduling/lesson_delayed_serve.py`
+- `src/learnloop/teacher/delayed_drain.py`
 - `src/learnloop/teacher/diagnosed_sources.py`
 - `src/learnloop/teacher/open_lessons.py`
 - `src/learnloop/teacher/summaries.py`
@@ -123,12 +124,12 @@ None found by exact static reference scan.
 - `tests/test_lesson_steps_ls2.py`
 - `tests/test_lesson_steps_ls3.py`
 - `tests/test_lesson_steps_ls5.py`
+- `tests/test_lesson_steps_ls6a_drain.py`
 - `tests/test_live_dialogue_contract_baseline.py`
 - `tests/test_reader_rd9a_fix.py`
 - `tests/test_reader_rw5d_p4b_teacher_visuals.py`
 - `tests/test_reveal_adjudication_stored_script.py`
 - `tests/test_salience_firewall.py`
-- `tests/test_te3a_lesson_opportunity.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

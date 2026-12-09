@@ -106,6 +106,7 @@ None found by exact static reference scan.
 ## Tests that define behavior
 
 - `tests/lesson_partial_receipts_migration_helpers.py`
+- `tests/lesson_steps_ls6a_helpers.py`
 - `tests/test_lesson_partial_receipts_migration.py`
 - `tests/test_salience_firewall.py`
 - `tests/test_teacher_te8a_ad_partial_receipts.py`

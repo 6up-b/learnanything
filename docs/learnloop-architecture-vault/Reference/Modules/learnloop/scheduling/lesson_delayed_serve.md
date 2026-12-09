@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py) |
-| Source lines | 292 |
+| Source lines | 301 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -56,19 +56,21 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - `publish_due(vault: Any, repository: Any, *, session_id: str | None=None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 49) — Publish every ready generated check due now and not exposed (and repair a served one's missing file); the vault snapshot gains each item.
 - `unpublishable(vault: Any, payload: dict[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 162) — Why the vault cannot hold the sealed item now (the vault writer's own checks, asked of the snapshot), or None.
-- `unsettled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 253) — Whether the snapshot's loader could not read some vault file (or saw the vault change while it read).
+- `publish_check(vault: Any, repository: Any, check: LD.DelayedCheck, *, now: str, clock: Clock | None, at_serve: bool) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 248) — One ready check published now, as the serving build publishes it (claim, then file; or the file a crash lost, repaired from its seal), outside any serving session: a lesson step's admission drain (``teacher.delayed_drain``).
+- `unsettled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 262) — Whether the snapshot's loader could not read some vault file (or saw the vault change while it read).
 
 ### Module constants
 
 - `LOG` ([src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 42)
 - `SHOWN_BEFORE_PUBLICATION` ([src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 44)
 - `PUBLISH_PURPOSE` ([src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 46)
-- `_UNREADABLE_SUFFIXES` ([src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 250)
+- `_UNREADABLE_SUFFIXES` ([src/learnloop/scheduling/lesson_delayed_serve.py](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 259)
 
 ### Explicit exports
 
 `__all__` declares:
 
+- `publish_check`
 - `publish_due`
 - `unpublishable`
 
@@ -83,7 +85,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_moved_since_claim(repository: Any, check: Any) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 147) — TE8a: whether the lesson's latest turn is no longer the one the claim recorded (its latest passing screen's).
 - `_screen_again(repository: Any, check: LD.DelayedCheck, *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 154) — TE8a: the check's job queued to screen it again; a job already queued or running is left as it is.
 - `_publish(vault: Any, repository: Any, check: LD.DelayedCheck, *, now: str, session_id: str | None, clock: Clock | None, at_serve: bool=False) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 183)
-- `_record_content_gone(vault: Any, repository: Any, check: LD.DelayedCheck, payload: dict[str, Any], *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 260) — Record the check missing (``content_gone``) only when a settled reading of the vault, made holding the vault lock, still cannot hold its question; withdraw its identity if it was served and not answered.
+- `_record_content_gone(vault: Any, repository: Any, check: LD.DelayedCheck, payload: dict[str, Any], *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed_serve.py), line 269) — Record the check missing (``content_gone``) only when a settled reading of the vault, made holding the vault lock, still cannot hold its question; withdraw its identity if it was served and not answered.
 
 ## Who imports or calls it
 
@@ -91,6 +93,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]] — imports `publish_due`; statically calls `publish_due`
+- [[Reference/Modules/learnloop/teacher/delayed_drain|learnloop.teacher.delayed_drain]] — imports `module`; statically calls `publish_check`
 
 ## Dependencies
 
@@ -122,12 +125,14 @@ Use this module in context through:
 - [[Start a Learning Cycle]]
 - [[Continue a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]].
+Static participation evidence comes from [[Reference/Modules/learnloop/scheduling/scheduler|learnloop.scheduling.scheduler]], [[Reference/Modules/learnloop/teacher/delayed_drain|learnloop.teacher.delayed_drain]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
+- [tests/test_lesson_steps_ls6a_drain.py](../../../../../../tests/test_lesson_steps_ls6a_drain.py) — direct import
+  - `test_a_failing_file_write_leaves_the_check_claimed_and_the_step_goes_on`
 - [tests/test_teacher_te6_publication.py](../../../../../../tests/test_teacher_te6_publication.py) — direct import
 - [tests/test_teacher_te8a_serve_screen.py](../../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
   - `test_a_claimed_check_whose_file_was_not_written_is_never_published_after_its_lesson_went_on`

@@ -47,49 +47,55 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py) |
-| Source lines | 453 |
+| Source lines | 540 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class StepLockError(RuntimeError)` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 71) — The lesson lock could not be taken.
-- `class Holder` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 76) — Who holds the lock exclusively, as its file says (words only; ``lesson_id`` None when it says nothing).
-  - `as_dict(self) -> dict[str, Any]` (line 86; public)
-- `class LessonBusy(StepLockError)` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 91) — Another holder kept the lock past the wait: a step runs (``holder``), or shared holders kept a step out.
-  - `__init__(self, message: str, *, holder: Holder | None) -> None` (line 94; internal)
-- `class StepLockUnavailable(StepLockError)` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 99) — The lock file cannot be created or opened: every holder is refused (§7.6).
-- `class StepWaitCancelled(StepLockError)` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 103) — A waiting acquire was told to stop (its context closed) before it got the lock.
-- `class LockOrderViolation(RuntimeError)` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 107) — The lesson lock was asked for out of order (§7.3), or again on a thread that holds it, without its token.
-- `lock_path(sqlite_path: Path | str) -> Path` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 111) — One lock per database file, however its path is spelled (a relative path, a symlink).
-- `background_capable() -> bool` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 117) — Whether lesson steps may run in the background here (§7.6): only with cross-process ``flock``.
-- `check_order(repository: Any | None) -> None` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 126) — Refuse to take the lesson lock inside a transaction of ``repository``, inside the vault mutation lock or inside the completion lock: those are taken after it, never before (§7.3).
-- `class StepToken` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 153) — The lock, held: handed from the admitting request to its work and passed to internal calls.
-  - `held(self) -> bool` (line 169; public)
-  - `covers(self, path: Path, mode: str) -> bool` (line 172; public) — Whether this token already holds what ``mode`` on ``path`` needs (exclusive covers shared).
-  - `release(self) -> None` (line 177; public) — Let the lock go, from whichever thread holds the token now (a handoff releases where the work ends).
-- `held_here(sqlite_path: Path | str) -> bool` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 237) — This thread took the lesson lock of this database and the token it got is not released (by any thread).
-- `acquire(repository: Any, *, mode: str, wait_s: float | None, kind: str, lesson_id: str | None=None, request_id: str | None=None, token: StepToken | None=None, cancelled: Callable[[], bool] | None=None) -> StepToken` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 246) — Take the lesson lock of ``repository``'s database in ``mode``.
-- `hold(repository: Any, *, mode: str, wait_s: float | None, kind: str, lesson_id: str | None=None, request_id: str | None=None, token: StepToken | None=None, cancelled: Callable[[], bool] | None=None) -> Iterator[StepToken]` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 295) — :func:`acquire` for the block; a token passed in is left held (its owner releases it).
-- `running_step(sqlite_path: Path | str) -> Holder | None` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 368) — The step holding this database's lesson lock now, or None (no model call, nothing written, no waiting).
+- `class StepLockError(RuntimeError)` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 76) — The lesson lock could not be taken.
+- `class Holder` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 81) — Who holds the lock exclusively, as its file says (words only; ``lesson_id`` None when it says nothing).
+  - `as_dict(self) -> dict[str, Any]` (line 91; public)
+- `class LessonBusy(StepLockError)` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 96) — Another holder kept the lock past the wait: a step runs (``holder``), or shared holders kept a step out.
+  - `__init__(self, message: str, *, holder: Holder | None) -> None` (line 99; internal)
+- `class StepLockUnavailable(StepLockError)` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 104) — The lock file cannot be created or opened: every holder is refused (§7.6).
+- `class StepWaitCancelled(StepLockError)` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 108) — A waiting acquire was told to stop (its context closed) before it got the lock.
+- `class LockOrderViolation(RuntimeError)` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 112) — The lesson lock was asked for out of order (§7.3), or again on a thread that holds it, without its token.
+- `lock_path(sqlite_path: Path | str) -> Path` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 116) — One lock per database file, however its path is spelled (a relative path, a symlink).
+- `background_capable() -> bool` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 122) — Whether lesson steps may run in the background here (§7.6): only with cross-process ``flock``.
+- `check_order(repository: Any | None) -> None` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 131) — Refuse to take the lesson lock inside a transaction of ``repository``, inside the vault mutation lock or inside the completion lock: those are taken after it, never before (§7.3).
+- `class StepToken` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 158) — The lock, held: handed from the admitting request to its work and passed to internal calls.
+  - `held(self) -> bool` (line 174; public)
+  - `covers(self, path: Path, mode: str) -> bool` (line 177; public) — Whether this token already holds what ``mode`` on ``path`` needs (exclusive covers shared).
+  - `release(self) -> None` (line 182; public) — Let the lock go, from whichever thread holds the token now (a handoff releases where the work ends).
+- `held_here(sqlite_path: Path | str) -> bool` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 242) — This thread took the lesson lock of this database and the token it got is not released (by any thread).
+- `acquire(repository: Any, *, mode: str, wait_s: float | None, kind: str, lesson_id: str | None=None, request_id: str | None=None, token: StepToken | None=None, cancelled: Callable[[], bool] | None=None) -> StepToken` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 251) — Take the lesson lock of ``repository``'s database in ``mode``.
+- `hold(repository: Any, *, mode: str, wait_s: float | None, kind: str, lesson_id: str | None=None, request_id: str | None=None, token: StepToken | None=None, cancelled: Callable[[], bool] | None=None) -> Iterator[StepToken]` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 300) — :func:`acquire` for the block; a token passed in is left held (its owner releases it).
+- `admission_lock_path(sqlite_path: Path | str) -> Path` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 317)
+- `admission(repository: Any, *, wait_s: float=ADMISSION_WAIT_S) -> Iterator[bool]` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 322) — The admission lock, exclusive, for the block: yields True when held, False when ``wait_s`` passed without it.
+- `acquire_admitted(repository: Any, *, wait_s: float | None, kind: str, lesson_id: str | None=None, request_id: str | None=None) -> StepToken` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 385) — :func:`acquire` exclusively for a step's admission, inside :func:`admission`: every boundary debt committed before this returns is visible to the step's drain, which runs before its first write.
+- `running_step(sqlite_path: Path | str) -> Holder | None` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 454) — The step holding this database's lesson lock now, or None (no model call, nothing written, no waiting).
 
 ### Module constants
 
-- `LOCK_NAME` ([src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py), line 58)
-- `EXCLUSIVE` ([src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py), line 59)
-- `SHARED` ([src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py), line 60)
-- `ADMISSION_WAIT_S` ([src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py), line 63)
-- `_POLL_INTERVAL_S` ([src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py), line 65)
-- `UNAVAILABLE_MESSAGE` ([src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py), line 68)
-- `_LIVE` ([src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py), line 234)
-- `_MEMORY` ([src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py), line 439)
-- `_MEMORY_GUARD` ([src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py), line 440)
+- `LOCK_NAME` ([src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py), line 60)
+- `ADMISSION_LOCK_NAME` ([src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py), line 63)
+- `EXCLUSIVE` ([src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py), line 64)
+- `SHARED` ([src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py), line 65)
+- `ADMISSION_WAIT_S` ([src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py), line 68)
+- `_POLL_INTERVAL_S` ([src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py), line 70)
+- `UNAVAILABLE_MESSAGE` ([src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py), line 73)
+- `_LIVE` ([src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py), line 239)
+- `_ADMISSION_GATES` ([src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py), line 374)
+- `_MEMORY` ([src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py), line 525)
+- `_MEMORY_GUARD` ([src/learnloop/teacher/step_lock.py](../../../../../../src/learnloop/teacher/step_lock.py), line 526)
 
 ### Explicit exports
 
 `__all__` declares:
 
+- `ADMISSION_LOCK_NAME`
 - `ADMISSION_WAIT_S`
 - `EXCLUSIVE`
 - `LOCK_NAME`
@@ -103,6 +109,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `StepToken`
 - `StepWaitCancelled`
 - `acquire`
+- `acquire_admitted`
+- `admission`
+- `admission_lock_path`
 - `background_capable`
 - `check_order`
 - `held_here`
@@ -112,16 +121,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_in_transaction(repository: Any) -> bool` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 138) — This thread is inside ``repository.atomic()``, or the connection it pinned holds an open transaction (read through the repository's per-thread pin, which has no public reader beside ``in_atomic``).
-- `class _LiveTokens` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 212) — Every token not yet released, in this process, whichever thread holds it now (review fix: a token handed to another thread and released there no longer counts as held by the thread that acquired it).
-- `_flock(descriptor: int, path: Path, mode: str, *, deadline: float | None, cancelled: Callable[[], bool] | None) -> None` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 309)
-- `_holder_record(mode: str, kind: str, lesson_id: str | None, request_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 327)
-- `_write_holder(descriptor: int, record: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 332)
-- `_clear_holder(descriptor: int) -> None` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 341)
-- `_holder_of(text: str) -> Holder` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 348)
-- `_read_holder_path(path: Path) -> Holder` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 361)
-- `class _MemoryLock` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 397) — A readers-writer lock in this process only: what the lesson lock is without ``fcntl``.
-- `_memory_lock(path: Path) -> _MemoryLock` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 443)
+- `_in_transaction(repository: Any) -> bool` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 143) — This thread is inside ``repository.atomic()``, or the connection it pinned holds an open transaction (read through the repository's per-thread pin, which has no public reader beside ``in_atomic``).
+- `class _LiveTokens` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 217) — Every token not yet released, in this process, whichever thread holds it now (review fix: a token handed to another thread and released there no longer counts as held by the thread that acquired it).
+- `_admission_gate(path: Path) -> threading.Lock` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 377)
+- `_flock(descriptor: int, path: Path, mode: str, *, deadline: float | None, cancelled: Callable[[], bool] | None) -> None` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 395)
+- `_holder_record(mode: str, kind: str, lesson_id: str | None, request_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 413)
+- `_write_holder(descriptor: int, record: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 418)
+- `_clear_holder(descriptor: int) -> None` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 427)
+- `_holder_of(text: str) -> Holder` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 434)
+- `_read_holder_path(path: Path) -> Holder` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 447)
+- `class _MemoryLock` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 483) — A readers-writer lock in this process only: what the lesson lock is without ``fcntl``.
+- `_memory_lock(path: Path) -> _MemoryLock` ([source](../../../../../../src/learnloop/teacher/step_lock.py), line 529)
 
 ## Who imports or calls it
 
@@ -129,10 +139,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]] — imports `module`
+- [[Reference/Modules/learnloop/followup_run/lesson_delayed|learnloop.followup_run.lesson_delayed]] — imports `module`; statically calls `acquire`
 - [[Reference/Modules/learnloop/followup_run/lesson_probe|learnloop.followup_run.lesson_probe]] — imports `module`; statically calls `hold`
+- [[Reference/Modules/learnloop/teacher/boundary_debts|learnloop.teacher.boundary_debts]] — imports `module`; statically calls `acquire`, `admission`, `check_order`
 - [[Reference/Modules/learnloop/teacher/intake|learnloop.teacher.intake]] — imports `module`; statically calls `hold`, `running_step`
 - [[Reference/Modules/learnloop/teacher/inventory|learnloop.teacher.inventory]] — imports `ADMISSION_WAIT_S`
-- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `acquire`, `running_step`
+- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `acquire`, `acquire_admitted`, `running_step`
 - [[Reference/Modules/learnloop_sidecar/handlers/lesson|learnloop_sidecar.handlers.lesson]] — imports `module`
 
 ## Dependencies
@@ -156,12 +168,13 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]], [[Reference/Modules/learnloop/followup_run/lesson_probe|learnloop.followup_run.lesson_probe]], [[Reference/Modules/learnloop/teacher/intake|learnloop.teacher.intake]], [[Reference/Modules/learnloop/teacher/inventory|learnloop.teacher.inventory]], [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] and 1 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]], [[Reference/Modules/learnloop/followup_run/lesson_delayed|learnloop.followup_run.lesson_delayed]], [[Reference/Modules/learnloop/followup_run/lesson_probe|learnloop.followup_run.lesson_probe]], [[Reference/Modules/learnloop/teacher/boundary_debts|learnloop.teacher.boundary_debts]], [[Reference/Modules/learnloop/teacher/intake|learnloop.teacher.intake]] and 3 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
+- [tests/lesson_steps_ls6a_helpers.py](../../../../../../tests/lesson_steps_ls6a_helpers.py) — direct import
 - [tests/test_lesson_steps_ls2.py](../../../../../../tests/test_lesson_steps_ls2.py) — direct import
   - `test_ls2_2_sigkill_of_the_holder_frees_the_lock_at_once`
   - `test_ls2_5_a_forked_child_releasing_a_token_leaves_the_parents_lock_held`
@@ -184,6 +197,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls5_5_an_item_write_does_not_depend_on_the_lesson_lock`
   - `test_ls5_7_an_item_file_that_keeps_changing_refuses_the_admission_with_nothing_written`
   - `test_ls5_8_a_pending_inputs_retry_refused_unsettled_stays_pending_and_its_discard_releases_it`
+- [tests/test_lesson_steps_ls6a_census.py](../../../../../../tests/test_lesson_steps_ls6a_census.py) — direct import
+  - `test_a_step_is_admitted_at_once_while_an_answer_is_being_graded`
+  - `test_answers_complete_beside_a_step_held_in_another_process_without_the_lesson_lock`
+- [tests/test_lesson_steps_ls6a_debts.py](../../../../../../tests/test_lesson_steps_ls6a_debts.py) — direct import
+  - `test_an_admission_waits_for_a_boundary_caught_between_its_failed_attempt_and_its_debt`
+  - `test_every_partial_receipt_is_written_while_the_lesson_lock_is_held`
 
 ## Modification guidance
 

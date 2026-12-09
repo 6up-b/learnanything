@@ -258,6 +258,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_review_f2_a_scored_cold_probe_regraded_into_a_hold_abstains`
 - [tests/test_instrument_servability_journeys.py](../../../../../../tests/test_instrument_servability_journeys.py) — direct import
   - `test_the_certification_cold_probe_selects_an_instrument_as_its_held_out_item`
+- [tests/test_lesson_steps_ls6a_measurement.py](../../../../../../tests/test_lesson_steps_ls6a_measurement.py) — direct import
+  - `test_a_fault_that_rolls_the_attempt_back_leaves_no_disposition`
 - [tests/test_scoreboard.py](../../../../../../tests/test_scoreboard.py) — direct import
   - `test_false_certification_rate_is_composed_from_item_4_2`
 - [tests/test_sidecar_contract.py](../../../../../../tests/test_sidecar_contract.py) — direct import

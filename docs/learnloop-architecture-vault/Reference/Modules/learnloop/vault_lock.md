@@ -147,6 +147,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_stale_worker_cannot_finish_or_publish_after_replacement`
 - [tests/test_lesson_steps_ls2.py](../../../../../tests/test_lesson_steps_ls2.py) — direct import
   - `test_ls2_5_the_acquire_refuses_inside_a_transaction_the_vault_lock_or_the_completion_lock`
+- [tests/test_lesson_steps_ls6a_debts.py](../../../../../tests/test_lesson_steps_ls6a_debts.py) — direct import
+  - `test_a_boundary_inside_the_vault_lock_leaves_its_receipts_to_a_waiter`
 - [tests/test_plan_first_transport_offer_grants.py](../../../../../tests/test_plan_first_transport_offer_grants.py) — direct import
 - [tests/test_source_ingestion.py](../../../../../tests/test_source_ingestion.py) — direct import
   - `test_ingest_creates_a_new_subject_while_holding_the_vault_lock`

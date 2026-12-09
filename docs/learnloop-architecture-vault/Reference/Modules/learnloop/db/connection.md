@@ -500,6 +500,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_assumed_known.py](../../../../../../tests/test_assumed_known.py) — direct import
 - [tests/test_attempt_content_state_race.py](../../../../../../tests/test_attempt_content_state_race.py) — direct import
   - `test_an_attempt_on_an_item_with_no_row_inserts_the_whole_row`
+- [tests/test_boundary_debts_migration.py](../../../../../../tests/test_boundary_debts_migration.py) — direct import
+  - `test_the_migration_adds_only_its_three_tables`
 - [tests/test_capture_payload_states.py](../../../../../../tests/test_capture_payload_states.py) — direct import
   - `test_the_request_is_exact_only_where_a_receipt_kept_its_bytes`
 - [tests/test_chatgpt_plan_landing.py](../../../../../../tests/test_chatgpt_plan_landing.py) — direct import
@@ -734,6 +736,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls4_a_fence_refusal_of_a_journaled_step_names_its_lesson_and_input_through_the_sidecar`
   - `test_ls4_a_pending_commands_started_work_reads_unknown_until_the_input_is_discarded`
   - `test_ls4_a_schema_repairs_answer_is_captured_with_its_operation`
+- [tests/test_lesson_steps_ls6a_census.py](../../../../../../tests/test_lesson_steps_ls6a_census.py) — direct import
+  - `test_the_export_carries_the_cold_submission_receipts_without_words_and_never_a_boundary_debt`
 - [tests/test_library_asks_migration.py](../../../../../../tests/test_library_asks_migration.py) — direct import
 - [tests/test_library_exercises.py](../../../../../../tests/test_library_exercises.py) — direct import
   - `test_a_long_exercise_opens_on_its_complete_statement_not_the_cards_preview`

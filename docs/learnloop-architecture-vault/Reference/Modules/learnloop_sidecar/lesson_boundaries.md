@@ -50,7 +50,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/lesson_boundaries.py](../../../../../src/learnloop_sidecar/lesson_boundaries.py) |
-| Source lines | 39 |
+| Source lines | 55 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -71,7 +71,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-No private top-level function or class definition is declared in this file.
+- `_waiter_spawner(ctx: Any) -> Any` ([source](../../../../../src/learnloop_sidecar/lesson_boundaries.py), line 40) — How a boundary that met a running lesson step starts its debt's waiter: a job of this context, so closing the context stops the wait (the debt stays in the database for the next admission or boundary).
 
 ## Who imports or calls it
 
@@ -89,6 +89,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/db/writer_fence|learnloop.db.writer_fence]] — imports `module`
 - [[Reference/Modules/learnloop/teacher/open_lessons|learnloop.teacher.open_lessons]] — imports `module`
 - [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; calls `partial_receipts_at`
+- [[Reference/Modules/learnloop_sidecar/background_jobs|learnloop_sidecar.background_jobs]] — imports `background_jobs`; calls `background_jobs`
 
 ### Platform and third-party dependencies
 

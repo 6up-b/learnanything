@@ -84,6 +84,7 @@ No private top-level function or class definition is declared in this file.
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `decision_knowledge`, `payload_reveal_facts`, `record_attempt_knowledge`, `replayed_reveal_facts`, `stamp_watermark`; statically calls `decision_knowledge`, `payload_reveal_facts`, `record_attempt_knowledge`, `replayed_reveal_facts`, `stamp_watermark`
+- [[Reference/Modules/learnloop/attempts/cold_outcomes|learnloop.attempts.cold_outcomes]] — imports `decision_knowledge`; statically calls `decision_knowledge`
 - [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] — imports `decision_knowledge`; statically calls `decision_knowledge`
 - [[Reference/Modules/learnloop/attempts/reveal_verdict_job|learnloop.attempts.reveal_verdict_job]] — imports `recorded_primed_by`; statically calls `recorded_primed_by`
 - [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `decision_knowledge`, `stamp_watermark`; statically calls `decision_knowledge`, `stamp_watermark`
@@ -108,7 +109,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/attempts/reveal_verdict_job|learnloop.attempts.reveal_verdict_job]], [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]].
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/cold_outcomes|learnloop.attempts.cold_outcomes]], [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/attempts/reveal_verdict_job|learnloop.attempts.reveal_verdict_job]], [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

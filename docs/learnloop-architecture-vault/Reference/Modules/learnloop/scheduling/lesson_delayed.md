@@ -137,6 +137,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/scheduling/frame_constraints|learnloop.scheduling.frame_constraints]] — imports `due_items`; statically calls `due_items`
 - [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]] — imports `module`; statically calls `answer_after`, `checks`, `due_now`, `exposure_since`, `write_event`
 - [[Reference/Modules/learnloop/scheduling/serving_exclusions|learnloop.scheduling.serving_exclusions]] — imports `due_items`; statically calls `due_items`
+- [[Reference/Modules/learnloop/teacher/delayed_drain|learnloop.teacher.delayed_drain]] — imports `module`; statically calls `checks`, `due_now`
 - [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `ADMITTED`, `ANSWERED`, `BEING_WRITTEN`, `COMMITTED`, `DelayedCheck`, `EXPOSED`, `GENERATED`, `MISSING`, `PURPOSE`, `READY`, `SERVED`, `STATES`, `VAULT`, `check_of`, `checks`, `past`, `state`, `write_event`; statically calls `check_of`, `state`, `write_event`
 - [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `lifecycle`
 - [[Reference/Modules/learnloop_sidecar/serving|learnloop_sidecar.serving]] — imports `serve_refusal`; statically calls `serve_refusal`
@@ -163,7 +164,7 @@ Use this module in context through:
 - [[Start a Learning Cycle]]
 - [[Continue a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]], [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]], [[Reference/Modules/learnloop/scheduling/frame_constraints|learnloop.scheduling.frame_constraints]], [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]], [[Reference/Modules/learnloop/scheduling/serving_exclusions|learnloop.scheduling.serving_exclusions]] and 3 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]], [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]], [[Reference/Modules/learnloop/scheduling/frame_constraints|learnloop.scheduling.frame_constraints]], [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]], [[Reference/Modules/learnloop/scheduling/serving_exclusions|learnloop.scheduling.serving_exclusions]] and 4 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -173,6 +174,15 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/teacher_te6_helpers.py](../../../../../../tests/teacher_te6_helpers.py) — direct import
 - [tests/test_assessment_hold_readers.py](../../../../../../tests/test_assessment_hold_readers.py) — direct import
   - `test_a_pending_import_check_on_an_item_held_for_good_ends_not_verified`
+- [tests/test_lesson_steps_ls6a_drain.py](../../../../../../tests/test_lesson_steps_ls6a_drain.py) — direct import
+  - `test_a_check_its_screen_rejects_is_recorded_exposed_and_the_step_goes_on`
+  - `test_a_check_whose_lesson_moved_after_its_screen_is_screened_again_before_publication`
+  - `test_a_crash_between_claim_and_file_is_repaired_before_the_next_turn`
+  - `test_a_failing_file_write_leaves_the_check_claimed_and_the_step_goes_on`
+  - `test_a_written_check_is_screened_and_published_at_the_next_admission_before_its_first_write`
+  - `test_an_unfinished_check_is_left_to_its_job`
+  - `test_another_lessons_admission_drains_the_check`
+  - `test_the_screen_job_waits_beside_a_running_step`
 - [tests/test_teacher_te6_author_failures.py](../../../../../../tests/test_teacher_te6_author_failures.py) — direct import
   - `test_a_malformed_author_answer_leaves_no_word_of_it_in_logs_rows_or_ledger`
 - [tests/test_teacher_te6_coldness.py](../../../../../../tests/test_teacher_te6_coldness.py) — direct import

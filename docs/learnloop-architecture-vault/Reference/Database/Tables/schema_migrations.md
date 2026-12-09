@@ -101,6 +101,7 @@ None found by exact static reference scan.
 - `tests/test_ad23_migration.py`
 - `tests/test_attempt_application_order_migration.py`
 - `tests/test_attempt_lifecycle_inputs_migration.py`
+- `tests/test_boundary_debts_migration.py`
 - `tests/test_collection_dataset.py`
 - `tests/test_connection_reuse.py`
 - `tests/test_data_capture_migration.py`
@@ -109,7 +110,6 @@ None found by exact static reference scan.
 - `tests/test_doctor.py`
 - `tests/test_drop_dead_table_remainder_migration.py`
 - `tests/test_exam_protection_identity.py`
-- `tests/test_figure_requests_migration.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

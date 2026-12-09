@@ -199,6 +199,7 @@ Database triggers:
 - `src/learnloop/adaptive_difficulty/data_check.py`
 - `src/learnloop/adaptive_difficulty/material_view.py`
 - `src/learnloop/adaptive_difficulty/surprise_forecast.py`
+- `src/learnloop/attempts/cold_outcomes.py`
 - `src/learnloop/attempts/reactions.py`
 - `src/learnloop/attempts/reveal_verdict_job.py`
 - `src/learnloop/attempts/stuck.py`

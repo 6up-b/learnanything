@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/delayed_generated.py](../../../../../../src/learnloop/teacher/delayed_generated.py) |
-| Source lines | 458 |
+| Source lines | 481 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -69,6 +69,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `receipt_entry(repository: Any, lesson_id: str, node_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 416) — The closed lesson's receipt entry for the node's retention check (its date), or None (still open).
 - `deferred_commitment(repository: Any, lesson_id: str, node_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 422) — The closed lesson's retention entry (its date) for a generated check whose question was written and that no screen has decided, else None.
 - `partial_commitment(repository: Any, lesson_id: str, node_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 442) — TE8a: the node's retention entry (its date) when a partial receipt committed its check, else None: such a check is screened when it is served, never when its question is written or its lesson closes.
+- `closed_exposure(vault: Any, receipt: Any) -> Exposure` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 452) — The closed lesson's screen inputs, as its close kept them on the receipt (never re-read from its journal).
+- `closed_entry(repository: Any, lesson_id: str, node_id: str) -> tuple[Any, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 465) — The closed lesson's receipt and the node's retention entry, or (None, None) while the lesson is open.
 
 ### Module constants
 
@@ -112,6 +114,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `at_close`
 - `check_of`
 - `checks`
+- `closed_entry`
+- `closed_exposure`
 - `commit_at_landing`
 - `deferred_commitment`
 - `exposure_of`
@@ -142,7 +146,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]] — imports `module`; statically calls `on`, `refuse`
-- [[Reference/Modules/learnloop/followup_run/lesson_delayed|learnloop.followup_run.lesson_delayed]] — imports `module`; statically calls `check_of`, `deferred_commitment`, `exposure_of`, `lesson_receipt`, `parse_key`, `partial_commitment`, `past`, `receipt_entry`, `refuse`, `screen_and_commit`, `screen_at_serve`, `write_event`
+- [[Reference/Modules/learnloop/followup_run/lesson_delayed|learnloop.followup_run.lesson_delayed]] — imports `module`; statically calls `check_of`, `closed_entry`, `closed_exposure`, `deferred_commitment`, `parse_key`, `partial_commitment`, `past`, `refuse`, `screen_and_commit`, `write_event`
+- [[Reference/Modules/learnloop/teacher/delayed_drain|learnloop.teacher.delayed_drain]] — imports `module`; statically calls `closed_entry`, `closed_exposure`, `deferred_commitment`, `partial_commitment`, `screen_and_commit`, `screen_at_serve`
 - [[Reference/Modules/learnloop/teacher/displays|learnloop.teacher.displays]] — imports `module`; statically calls `exposure_of`
 - [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `at_close`, `check_of`, `checks`, `commit_at_landing`, `exposure_of`, `on`, `source_draw`
 
@@ -176,7 +181,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]], [[Reference/Modules/learnloop/followup_run/lesson_delayed|learnloop.followup_run.lesson_delayed]], [[Reference/Modules/learnloop/teacher/displays|learnloop.teacher.displays]], [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]].
+Static participation evidence comes from [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]], [[Reference/Modules/learnloop/followup_run/lesson_delayed|learnloop.followup_run.lesson_delayed]], [[Reference/Modules/learnloop/teacher/delayed_drain|learnloop.teacher.delayed_drain]], [[Reference/Modules/learnloop/teacher/displays|learnloop.teacher.displays]], [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

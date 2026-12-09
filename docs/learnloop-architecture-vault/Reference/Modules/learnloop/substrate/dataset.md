@@ -184,6 +184,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_steps_ls3.py](../../../../../../tests/test_lesson_steps_ls3.py) — direct import
   - `test_ls3_9_no_jsonl_file_of_the_export_contains_an_outbox_row`
   - `test_ls3_9_the_exclusion_alone_keeps_the_outbox_out_even_were_its_role_exported`
+- [tests/test_lesson_steps_ls6a_census.py](../../../../../../tests/test_lesson_steps_ls6a_census.py) — direct import
+  - `test_the_export_carries_the_cold_submission_receipts_without_words_and_never_a_boundary_debt`
 - [tests/test_migrations.py](../../../../../../tests/test_migrations.py) — direct import
   - `test_head_163_database_upgrades_to_snapshots_and_fk_free_adjudications`
 - [tests/test_pfc_unassessed_readers.py](../../../../../../tests/test_pfc_unassessed_readers.py) — direct import

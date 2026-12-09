@@ -157,6 +157,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_attempt_lifecycle_inputs_migration.py](../../../../../../tests/test_attempt_lifecycle_inputs_migration.py) — direct import
   - `test_it_adds_the_table_and_changes_nothing_else`
   - `test_the_head_fixture_holds_it_empty_in_rollback_mode`
+- [tests/test_boundary_debts_migration.py](../../../../../../tests/test_boundary_debts_migration.py) — direct import
+  - `test_the_head_fixture_holds_the_three_tables_empty`
+  - `test_the_migration_adds_only_its_three_tables`
+  - `test_the_receipts_are_append_only_and_keyed_by_submission_words_and_measurement`
 - [tests/test_capture_payload_states.py](../../../../../../tests/test_capture_payload_states.py) — direct import
   - `test_the_request_is_exact_only_where_a_receipt_kept_its_bytes`
 - [tests/test_capture_transport.py](../../../../../../tests/test_capture_transport.py) — direct import

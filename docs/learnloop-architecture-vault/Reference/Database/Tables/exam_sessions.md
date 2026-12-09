@@ -109,6 +109,8 @@ Indexes and uniqueness:
 - `tests/test_exam_calibration.py`
 - `tests/test_exam_finish_doors.py`
 - `tests/test_exam_protection_review.py`
+- `tests/test_lesson_steps_ls6a_census.py`
+- `tests/test_lesson_steps_ls6a_exam_finish.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

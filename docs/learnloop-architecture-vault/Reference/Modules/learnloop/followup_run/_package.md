@@ -73,10 +73,10 @@ For system intent, use [[Architecture Overview]].
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 26 static module edges
 - [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] — 18 static module edges
 - [[Reference/Modules/learnloop/_package|learnloop]] — 17 static module edges
-- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 14 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 13 static module edges
+- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 13 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 11 static module edges
-- [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] — 10 static module edges
+- [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] — 11 static module edges
 - [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] — 7 static module edges
 - [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] — 5 static module edges
 - [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] — 4 static module edges
@@ -104,8 +104,8 @@ flowchart LR
     n_learnloop_diagnosis["learnloop.diagnosis"]
     n_learnloop_followup_serve["learnloop.followup_serve"]
     n_learnloop["learnloop"]
-    n_learnloop_db_stores["learnloop.db.stores"]
     n_learnloop_ai["learnloop.ai"]
+    n_learnloop_db_stores["learnloop.db.stores"]
     n_learnloop_db["learnloop.db"]
     n_learnloop_teacher["learnloop.teacher"]
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
@@ -114,10 +114,10 @@ flowchart LR
     center -->|26| n_learnloop_diagnosis
     center -->|18| n_learnloop_followup_serve
     center -->|17| n_learnloop
-    center -->|14| n_learnloop_db_stores
     center -->|13| n_learnloop_ai
+    center -->|13| n_learnloop_db_stores
     center -->|11| n_learnloop_db
-    center -->|10| n_learnloop_teacher
+    center -->|11| n_learnloop_teacher
     n_learnloop_sidecar_handlers -->|9| center
     center -->|7| n_learnloop_daily_plan
     center -->|5| n_learnloop_content_authoring

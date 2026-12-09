@@ -107,6 +107,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_lesson_steps_ls6a_drain.py](../../../../../../tests/test_lesson_steps_ls6a_drain.py) — direct import
+  - `test_a_crash_between_claim_and_file_is_repaired_before_the_next_turn`
+  - `test_a_failing_file_write_leaves_the_check_claimed_and_the_step_goes_on`
 - [tests/test_teacher_te6_publication.py](../../../../../../tests/test_teacher_te6_publication.py) — direct import
   - `test_a_lost_file_is_not_repaired_once_the_check_is_exposed`
   - `test_a_served_checks_administration_survives_a_moment_its_learning_object_is_unreadable`

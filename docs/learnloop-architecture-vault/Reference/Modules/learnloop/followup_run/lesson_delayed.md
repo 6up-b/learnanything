@@ -47,22 +47,23 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/followup_run/lesson_delayed.py](../../../../../../src/learnloop/followup_run/lesson_delayed.py) |
-| Source lines | 340 |
+| Source lines | 333 |
 | Owning package | [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class Parked(RuntimeError)` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 37) — The plan route is not ready: nothing was sent, and the job waits (``not_before``) without spending a run.
-  - `__init__(self, reason: str, not_before: str) -> None` (line 40; internal)
-- `class AuthorFailed(RuntimeError)` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 46) — The author's call failed.
-  - `__init__(self, failure_kind: str) -> None` (line 51; internal)
-- `run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: Any, max_attempts: int, wait_seconds: float, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 157) — One ``lesson_delayed`` job: the admitted question (screened at once when its lesson has closed), a typed ``missing``, or :class:`Parked` while the plan route is down (before the check's date).
+- `class Parked(RuntimeError)` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 36) — The plan route is not ready: nothing was sent, and the job waits (``not_before``) without spending a run.
+  - `__init__(self, reason: str, not_before: str) -> None` (line 39; internal)
+- `class AuthorFailed(RuntimeError)` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 45) — The author's call failed.
+  - `__init__(self, failure_kind: str) -> None` (line 50; internal)
+- `run(vault: Any, repository: Any, job: Mapping[str, Any], *, author_client: Any, max_attempts: int, wait_seconds: float, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 134) — One ``lesson_delayed`` job: the admitted question (screened at once when its lesson has closed), a typed ``missing``, or :class:`Parked` while the plan route is down (before the check's date).
 
 ### Module constants
 
-- `WAIT_REASON` ([src/learnloop/followup_run/lesson_delayed.py](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 34)
+- `WAIT_REASON` ([src/learnloop/followup_run/lesson_delayed.py](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 33)
+- `STEP_RUNNING` ([src/learnloop/followup_run/lesson_delayed.py](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 255)
 
 ### Explicit exports
 
@@ -70,19 +71,18 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `AuthorFailed`
 - `Parked`
+- `STEP_RUNNING`
 - `WAIT_REASON`
 - `run`
 
 ## Internal implementation anchors
 
-- `_iso_after(clock: Clock | None, seconds: float) -> str` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 56)
-- `_context(vault: Any, repository: Any, *, learning_object_id: str, card: Any, template: Any) -> tuple[Any, dict[str, str]]` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 62) — The follow-up context with one reading, "no longer holds what was taught": the LO and its taught facets as the target.
-- `_author(repository: Any, job: Mapping[str, Any], client: Any, context: Any, refs: Mapping[str, str], *, max_attempts: int) -> Any` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 100) — One logical authoring call under the shared contract step: an answer that parses but breaks a retryable rule (an empty question, a missing prediction...) is corrected once, when the job still has a physical run to spend (the correction spends it); otherwise the rejection is the…
-- `_exposure(vault: Any, receipt: Any) -> Any` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 135) — The closed lesson's screen inputs, as its close kept them on the receipt (never re-read from its journal).
-- `_closed_entry(repository: Any, lesson_id: str, node_id: str) -> tuple[Any, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 148) — The closed lesson's receipt and the node's retention entry, or (None, None) while the lesson is open.
-- `_screen_at_serve(vault: Any, repository: Any, check: Any, entry: Mapping[str, Any], *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 275) — On or after its date (the serving build queued this run), the check a partial receipt committed is screened against its lesson's whole journal as it stands, in one write transaction: no turn is appended between the read and the verdict, which is recorded with that turn (``delaye…
-- `_server_named(checked: Any, job_id: str) -> Any` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 298) — The authored question with server-assigned names: its criteria ``c1``, ``c2``...
-- `_seal(vault: Any, repository: Any, gated: Any, *, lesson_id: str, node_id: str, learning_object_id: str, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 323) — The question into the sealed store (the store's one writer): its payload and family link, and the hashes an author's reserved-question check compares against.
+- `_iso_after(clock: Clock | None, seconds: float) -> str` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 55)
+- `_context(vault: Any, repository: Any, *, learning_object_id: str, card: Any, template: Any) -> tuple[Any, dict[str, str]]` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 61) — The follow-up context with one reading, "no longer holds what was taught": the LO and its taught facets as the target.
+- `_author(repository: Any, job: Mapping[str, Any], client: Any, context: Any, refs: Mapping[str, str], *, max_attempts: int) -> Any` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 99) — One logical authoring call under the shared contract step: an answer that parses but breaks a retryable rule (an empty question, a missing prediction...) is corrected once, when the job still has a physical run to spend (the correction spends it); otherwise the rejection is the…
+- `_screen_at_serve(vault: Any, repository: Any, check: Any, entry: Mapping[str, Any], *, clock: Clock | None, wait_seconds: float) -> None` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 258) — On or after its date (the serving build queued this run), the check a partial receipt committed is screened against its lesson's whole journal as it stands, in one write transaction: no turn is appended between the read and the verdict, which is recorded with that turn (``delaye…
+- `_server_named(checked: Any, job_id: str) -> Any` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 291) — The authored question with server-assigned names: its criteria ``c1``, ``c2``...
+- `_seal(vault: Any, repository: Any, gated: Any, *, lesson_id: str, node_id: str, learning_object_id: str, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/followup_run/lesson_delayed.py), line 316) — The question into the sealed store (the store's one writer): its payload and family link, and the hashes an author's reserved-question check compares against.
 
 ## Who imports or calls it
 
@@ -103,15 +103,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/content/authoring/practice_leakage|learnloop.content.authoring.practice_leakage]] — imports `reserved_findings`, `sealed_digests_of`; calls `reserved_findings`, `sealed_digests_of`
 - [[Reference/Modules/learnloop/db/stores/followup_serve|learnloop.db.stores.followup_serve]] — imports `module`; calls `spend_generation_attempt`
 - [[Reference/Modules/learnloop/db/stores/lesson_delayed_sealed|learnloop.db.stores.lesson_delayed_sealed]] — imports `module`; calls `insert`
-- [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]] — imports `module`; calls `lesson`
 - [[Reference/Modules/learnloop/diagnosis/ai_contracts|learnloop.diagnosis.ai_contracts]] — imports `FollowupProbeAuthored`, `FollowupProbeContext`; calls `FollowupProbeContext`
 - [[Reference/Modules/learnloop/diagnosis/probe_instance_generation|learnloop.diagnosis.probe_instance_generation]] — imports `family_measurement_intent`; calls `family_measurement_intent`
 - [[Reference/Modules/learnloop/followup_run/admission|learnloop.followup_run.admission]] — imports `module`; calls `_template_and_card`, `gated_item`
 - [[Reference/Modules/learnloop/followup_run/authoring|learnloop.followup_run.authoring]] — imports `AuthoredProbe`, `admissible_item`, `module`, `protection_view`, `reserved_view`; calls `AuthoredProbe`, `AuthoringRejected`, `admissible_item`, `authoring_contract`, `check_output`, `followup_probe_prompt`, `protection_view`, `reserved_view`
 - [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]] — imports `taught_facets`; calls `taught_facets`
-- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `module`; calls `check_of`, `deferred_commitment`, `exposure_of`, `lesson_receipt`, `parse_key`, `partial_commitment`, `past`, `receipt_entry`, `refuse`, `screen_and_commit`, `screen_at_serve`, `write_event`
-- [[Reference/Modules/learnloop/teacher/displays|learnloop.teacher.displays]] — imports `screen_exposure`; calls `screen_exposure`
+- [[Reference/Modules/learnloop/teacher/delayed_drain|learnloop.teacher.delayed_drain]] — imports `screen_due_now`; calls `screen_due_now`
+- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `module`; calls `check_of`, `closed_entry`, `closed_exposure`, `deferred_commitment`, `parse_key`, `partial_commitment`, `past`, `refuse`, `screen_and_commit`, `write_event`
 - [[Reference/Modules/learnloop/teacher/inventory|learnloop.teacher.inventory]] — imports `module`; calls `at_boundary`
+- [[Reference/Modules/learnloop/teacher/step_lock|learnloop.teacher.step_lock]] — imports `module`; calls `acquire`
 
 ### Platform and third-party dependencies
 

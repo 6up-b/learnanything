@@ -184,6 +184,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls4_a_pending_commands_started_work_reads_unknown_until_the_input_is_discarded`
 - [tests/test_lesson_steps_ls5.py](../../../../../../tests/test_lesson_steps_ls5.py) — direct import
   - `test_ls5_8_a_pending_inputs_retry_refused_unsettled_stays_pending_and_its_discard_releases_it`
+- [tests/test_lesson_steps_ls6a_debts.py](../../../../../../tests/test_lesson_steps_ls6a_debts.py) — direct import
+  - `test_an_admission_waits_for_a_boundary_caught_between_its_failed_attempt_and_its_debt`
 
 ## Modification guidance
 

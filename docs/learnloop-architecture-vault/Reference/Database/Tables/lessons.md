@@ -47,7 +47,7 @@ It belongs to the **operations** navigation family. The family context lives in 
 - **Role:** `raw_ledger` — Authoritative replay input or mixed authoritative state. The rebuild umbrella preserves it.
 - **Functionality status:** `active`.
 - **Introduced by:** `migrations/234_teacher_lessons.sql`.
-- **Schema touched by:** `234_teacher_lessons.sql`, `236_router_lesson_suggestions.sql`, `247_lesson_episodes.sql`, `279_teacher_te6_delayed_generated.sql`, `282_lesson_partial_receipts.sql`, `283_lesson_inputs.sql`.
+- **Schema touched by:** `234_teacher_lessons.sql`, `236_router_lesson_suggestions.sql`, `247_lesson_episodes.sql`, `279_teacher_te6_delayed_generated.sql`, `282_lesson_partial_receipts.sql`, `283_lesson_inputs.sql`, `284_lesson_boundary_debts_and_cold_outcomes.sql`.
 - **Rebuild owner:** none; this table is preserved by the rebuild umbrella.
 
 For the distinction between SQLite state and human-authored vault files, see [[State and Persistence]]. For whole-vault creation and opening behavior, see [[Vault Lifecycle]]. ^table-lifecycle
@@ -107,6 +107,7 @@ None found by exact static reference scan.
 - `src/learnloop/router_objective/miss_cause.py`
 - `src/learnloop/router_objective/offer_report.py`
 - `src/learnloop/router_objective/preference_report.py`
+- `src/learnloop/teacher/boundary_debts.py`
 - `src/learnloop/teacher/open_lessons.py`
 - `src/learnloop/teacher/report.py`
 - `src/learnloop/teacher/service.py`

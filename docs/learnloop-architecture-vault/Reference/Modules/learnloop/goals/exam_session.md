@@ -176,6 +176,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ungraded_answer_is_durable_and_blocks_finish`
 - [tests/test_grade_resolution_pipeline.py](../../../../../../tests/test_grade_resolution_pipeline.py) — direct import
   - `test_exam_answer_dual_writes_assessment_grade`
+- [tests/test_lesson_steps_ls6a_census.py](../../../../../../tests/test_lesson_steps_ls6a_census.py) — direct import
+  - `test_answers_complete_beside_a_step_held_in_another_process_without_the_lesson_lock`
+- [tests/test_lesson_steps_ls6a_exam_finish.py](../../../../../../tests/test_lesson_steps_ls6a_exam_finish.py) — direct import
+  - `test_finish_applies_such_an_answer_primed_claims_no_task_and_completes_the_sitting`
+  - `test_today_finish_raises_on_such_an_answer_every_time`
 - [tests/test_lesson_weight_facts_integration.py](../../../../../../tests/test_lesson_weight_facts_integration.py) — direct import
   - `test_an_exam_finish_retried_under_its_one_attempt_id_observes_at_the_attempts_second`
 - [tests/test_one_instant_per_grade.py](../../../../../../tests/test_one_instant_per_grade.py) — direct import
