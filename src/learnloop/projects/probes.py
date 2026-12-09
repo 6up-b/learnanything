@@ -1,4 +1,4 @@
-"""Delayed probes: generation, filters, selection, sealing, answers, grades (spec §5.2).
+"""Delayed probes: generation, filters, selection, sealing, answers, grades.
 
 Generation runs per captured diff in stages, each persisted before the next
 paid call, so an interrupted or failed run resumes without paying twice:
@@ -9,7 +9,7 @@ paid call, so an interrupted or failed run resumes without paying twice:
    stored head-side lines, quotes must match verbatim, and a ``why`` needs a
    cited span that itself states the reason: prose (commit message or code
    comment), a reason cue, and terms shared with the reference answer
-   (``stated_reason``; P4). Invalid candidates are dropped.
+   (``stated_reason``). Invalid candidates are dropped.
 3. **Closed-book** (``project_closed_book_check``): a model with only the
    question answers each survivor; the probe grader grades that answer against
    the reference, and a ``correct`` answer rejects the candidate as generic.
@@ -17,11 +17,11 @@ paid call, so an interrupted or failed run resumes without paying twice:
    two leaves the diff ``under_probed`` with what it has.
 
 Probes are sealed until ``captured_at + project.probe_delay_days``: nothing
-renders a question before then (G5). Answers are unassisted unless the owner
+renders a question before then. Answers are unassisted unless the owner
 taps "I looked" or "I used AI". The grader (``grading`` route) is blind: it sees
 the question, the reference with its quoted evidence and the answer, nothing
-about who answered or how the code was produced (G3). Probe answers are
-practice only, never cold certification (D6).
+about who answered or how the code was produced. Probe answers are
+practice only, never cold certification.
 """
 
 from __future__ import annotations
@@ -68,8 +68,8 @@ from learnloop.projects.answer_contracts import candidate_contract, closed_book_
 from learnloop.projects.capture import BundleIntegrityError, estimate_tokens, load_bundle, parse_hunks
 from learnloop.projects.experiment_store import ProjectStore, store_path
 
-# Output budgets come from the shared policy (learnloop.ai.output_budget,
-# owner 2026-10-12): the project route's (authoring, closed book) or the
+# Output budgets come from the shared policy (learnloop.ai.output_budget):
+# the project route's (authoring, closed book) or the
 # grading route's budget, which also covers a reasoning model's thinking. On a
 # metered route it is the request's enforced generation limit; a truncated
 # answer is logged and retried once at double the budget, never accepted.
@@ -122,7 +122,7 @@ def safe_error(exc: BaseException) -> str:
     """An error string that can never quote model output.
 
     Invalid-output and validation messages can echo a candidate question,
-    which must not render before it is due (G5); the full output stays in the
+    which must not render before it is due; the full output stays in the
     store's call receipts.
     """
 
@@ -278,7 +278,7 @@ def _clean_quote(quote: str) -> str:
     return quote.replace("\r\n", "\n").strip()
 
 
-# --- does a cited span state the reason? (P4) ------------------------------------------
+# --- does a cited span state the reason? ------------------------------------------------
 
 _COMMENT_START = re.compile(r"^\s*(?:#+|//+!?|/\*+|\*+/?|--|;+|%+|<!--|\"\"\"|\'\'\')\s?")
 _TRAILING_COMMENT = re.compile(r"(?:\s#|\s//|/\*)\s?(.*)$")
@@ -312,7 +312,7 @@ def _comment_text(lines: list[str], *, diff: bool = False) -> str:
     return "\n".join(part for part in parts if part.strip())
 
 
-# Documents written in prose (ADRs, design notes, READMEs): P4 lets their text
+# Documents written in prose (ADRs, design notes, READMEs): their text may
 # state a reason. Code inside them (a fenced block) is still code.
 _PROSE_SUFFIXES = frozenset({".md", ".markdown", ".mdx", ".rst", ".txt", ".adoc", ".asciidoc", ".org"})
 _PROSE_NAMES = frozenset({"readme", "changelog", "changes", "news", "history", "notes", "decisions"})
@@ -398,7 +398,7 @@ def stated_reason(
 ) -> dict[str, Any]:
     """Whether a cited span itself states the reason a ``why`` reference gives.
 
-    Deterministic and conservative (P4: an unsupported reason is never a key):
+    Deterministic and conservative (an unsupported reason is never a key):
     the span must be prose (a commit message, a prose document such as an ADR,
     or a code comment; not code),
     carry a reason cue ("because", "so", "to", "avoid", ...), and share at
@@ -425,7 +425,7 @@ def validate_candidate(
     *,
     agent_committed: bool,
 ) -> Validity:
-    """Deterministic checks: citations resolve and quotes are verbatim (§5.2)."""
+    """Deterministic checks: citations resolve and quotes are verbatim."""
 
     if candidate.kind not in PROBE_KINDS:
         return Validity("invalid_kind", candidate.kind)
@@ -487,7 +487,7 @@ def validate_candidate(
             preceding = excerpt["lines"][: start - excerpt["start_line"]]
         if candidate.kind == "why":
             # Every citation is checked; the model's ``rationale`` flag only
-            # says which one it meant, it proves nothing (P4).
+            # says which one it meant, it proves nothing.
             check = {"citation": len(checks), "flagged": citation.rationale,
                      **stated_reason(quote, citation.source, candidate.reference_answer, span_lines=span_lines,
                                      path=citation.path, preceding=preceding)}
@@ -537,7 +537,7 @@ def grade_items(
         prompt=prompt,
         result_model=ProbeGrades,
         contract=grade_contract(item["key"] for item in items),
-        # A grade still incomplete after its correction fails with the stage's own error, as before contracts.
+        # A grade still incomplete after its correction fails with the stage's own error, not a contract error.
         failure=last_answer_or(_contract_failure),
         output_tokens=route.output_tokens or grading_output_tokens(len(items)),
         diff_id=diff_id,
@@ -722,7 +722,7 @@ def _author(
                 "created_at": now,
             }
         )
-    # The candidates and their verifier verdicts commit together (F5).
+    # The candidates and their verifier verdicts commit together.
     store.insert_probe_candidates(
         rows,
         [
@@ -761,7 +761,7 @@ def _closed_book(
         prompt=prompt,
         result_model=ClosedBookAnswers,
         contract=closed_book_contract(keys),
-        # Answers still incomplete after the correction fail with the stage's own error (F8), as before contracts.
+        # Answers still incomplete after the correction fail with the stage's own error, not a contract error.
         failure=last_answer_or(_contract_failure),
         output_tokens=route.output_tokens or closed_book_output_tokens(len(keys)),
         diff_id=diff["id"],
@@ -775,7 +775,7 @@ def _closed_book(
         },
     )
     # Every question needs exactly one answer: an invented empty answer would
-    # be graded incorrect and let a generic question survive unchecked (F8).
+    # be graded incorrect and let a generic question survive unchecked.
     returned = [answer.id for answer in result.answers]
     missing = sorted(set(keys) - set(returned))
     duplicated = sorted({key for key in returned if returned.count(key) > 1})
@@ -842,7 +842,7 @@ def _closed_book_grades(
                 },
             }
         )
-    # Every verdict commits with its judgment (F5).
+    # Every verdict commits with its judgment.
     store.record_closed_book_grades(entries)
 
 

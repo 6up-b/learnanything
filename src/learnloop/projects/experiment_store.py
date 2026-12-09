@@ -1,15 +1,13 @@
-"""``<vault>/projects/project_store.sqlite``: the standalone M1 store (spec §6.1).
+"""``<vault>/projects/project_store.sqlite``: the standalone project store.
 
-M1 touches no ``state.sqlite`` table, algorithm version or rebuild path (gate
-G6). This module owns the store's schema and every SQL write to it. The schema
-is versioned with ``PRAGMA user_version``; M2's ``import-experiment`` reads it
-into vault tables.
-
-Two tables mirror vault contracts so M2 can import them unchanged:
+The project probes touch no ``state.sqlite`` table, algorithm version or rebuild
+path. This module owns the store's schema and every SQL write to it. The schema
+is versioned with ``PRAGMA user_version``. Nothing imports the store into the
+vault yet; two tables mirror vault contracts so an import could take them unchanged:
 
 - ``judgments`` has ``judgment_ledger``'s columns and append-only rules
   (migration 166); every LLM, verifier and owner verdict lands here.
-- ``call_receipts`` has the vault receipt columns plus the §4 disclosure
+- ``call_receipts`` has the vault receipt columns plus the disclosure
   record (files sent, hunks, bytes, redactions, context scope) and the cost
   label (``estimated_only`` for subscription transports).
 """
@@ -30,7 +28,7 @@ from learnloop.ids import new_ulid
 
 _LOG = logging.getLogger(__name__)
 
-# 1: the M1 tables. 2: ``pending_commits``, the durable queue of post-commit
+# 1: the probe tables. 2: ``pending_commits``, the durable queue of post-commit
 # hook entries. Every statement in _SCHEMA is idempotent, so an older store is
 # upgraded by running it again.
 STORE_SCHEMA_VERSION = 2

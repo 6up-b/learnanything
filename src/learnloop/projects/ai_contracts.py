@@ -1,6 +1,6 @@
-"""Structured AI contracts for delayed probes (spec §5.2, §7; gate G3).
+"""Structured AI contracts for delayed probes.
 
-Arm-blindness is structural (P3, the Slice 1 S1 pattern): the three context
+Arm-blindness is structural: the three context
 dataclasses below have **no field** for an arm, a gate explanation, judge
 feedback, a provenance label (agent, accept style, usage tap), or the owner's
 "I looked / I used AI" declaration. The authoring bundle's commit message has

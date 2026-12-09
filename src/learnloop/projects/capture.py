@@ -1,4 +1,4 @@
-"""Automatic capture of agent-written diffs (spec §3, §4).
+"""Automatic capture of agent-written diffs.
 
 - **Sweep** (``sweep``/``auto_sweep``): every enrolled repo's local branches
   are listed since the repo's ``capture_since``; commits with an agent trailer
@@ -15,7 +15,7 @@ redacted head-side excerpts (±``project.context_lines`` around each hunk,
 extended to the enclosing function or class when the bundle stays within
 ``project.context_token_budget``), plus the redacted commit message. The bundle
 lives in the originals store keyed by content hash, so probes and grades are
-reproducible without git (P6). Secret, ignored, noise and binary files are
+reproducible without git. Secret, ignored, noise and binary files are
 skipped by path before any content is read into the bundle.
 """
 
@@ -124,7 +124,7 @@ def strip_agent_trailers(message: str) -> str:
     """Remove agent attribution (trailers, "Generated with" lines) from a message.
 
     The model-facing bundle must not tell the generator who wrote the code
-    (P3: no provenance labels); the full redacted message stays in the store.
+    (no provenance labels); the full redacted message stays in the store.
     """
 
     kept: list[str] = []
@@ -672,8 +672,8 @@ def _excluded_reason(bundle: Bundle, config: LearnLoopConfig) -> str | None:
     """Why a capture is not probed: only when no probe-able file is left.
 
     Small diffs are probed: a flipped comparison or a changed parameter is two
-    lines and very much worth a question. ``project.min_diff_lines`` is the
-    spec's M1b randomization threshold (§5.1), not an M1 probing filter;
+    lines and very much worth a question. ``project.min_diff_lines`` is not a
+    probing filter (it is reserved for a randomization threshold and only reported);
     candidate validity and the survivor count decide whether a small change
     is under-probed.
     """
@@ -1130,7 +1130,7 @@ def sweep(
                 store.dequeue_pending(repo_row["id"], entry["sha"])
             note = None
             if not complete:
-                # Coverage is reported, never assumed (capture coverage is an M1 report).
+                # Coverage is reported, never assumed (the probe report shows capture coverage).
                 note = (f"history beyond the newest {SWEEP_MAX_SCANNED_COMMITS} commits in the capture window "
                         "was not scanned; older agent commits there can be captured with `project accept --commit`")
                 summary["error"] = note
@@ -1211,7 +1211,7 @@ def auto_sweep(
     min_interval_minutes: int | None = None,
     busy_timeout_ms: int = 1000,
 ) -> dict[str, Any]:
-    """The automatic sweep at app start and plan build. Never raises (G1).
+    """The automatic sweep at app start and plan build. Never raises.
 
     Returns at once, creating nothing, when the kill switch is off or no repo
     was ever enrolled in this vault.
