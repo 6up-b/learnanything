@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/probe_controls.py](../../../../../../src/learnloop/diagnosis/probe_controls.py) |
-| Source lines | 305 |
+| Source lines | 345 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -60,8 +60,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class RouterNext` ([source](../../../../../../src/learnloop/diagnosis/probe_controls.py), line 157) — Where a router-owned episode's next question stands, for every client's "Continue".
 - `router_next(vault: Any, repository: Any, learning_object_id: str, *, episode_id: str | None=None, clock: Clock | None=None) -> RouterNext | None` ([source](../../../../../../src/learnloop/diagnosis/probe_controls.py), line 168) — The one resolver of a router-owned episode's next question, which the desktop's and the terminal's Continue both read: ``pending`` (the router's decision job has not decided yet: no door commits another instrument), ``standing`` (the exact presentation the router's decision pinn…
 - `next_probe_item(vault: LoadedVault, repository: Repository, learning_object_id: str) -> EligibleInstrument | None` ([source](../../../../../../src/learnloop/diagnosis/probe_controls.py), line 203) — The item that would be served next for this LO's open episode, or None.
-- `class AnswerBlockEnd` ([source](../../../../../../src/learnloop/diagnosis/probe_controls.py), line 258) — What :func:`end_block_after_answer` did: the block end's payload, or why it ended nothing.
-- `end_block_after_answer(vault: LoadedVault, repository: Repository, attempt_id: str, *, clock: Clock | None=None) -> AnswerBlockEnd` ([source](../../../../../../src/learnloop/diagnosis/probe_controls.py), line 265) — End the open block of the check an answer belongs to, when the server finds no next question for it.
+- `class AnswerBlockEnd` ([source](../../../../../../src/learnloop/diagnosis/probe_controls.py), line 258) — What :func:`end_block_after_answer` did: the block end's payload (``recovered`` when the block had already ended and its review was read back), or why it ended nothing.
+- `end_block_after_answer(vault: LoadedVault, repository: Repository, attempt_id: str, *, clock: Clock | None=None) -> AnswerBlockEnd` ([source](../../../../../../src/learnloop/diagnosis/probe_controls.py), line 296) — End the open block of the check an answer belongs to, when the server finds no next question for it.
 
 ### Module constants
 
@@ -75,7 +75,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-No private top-level function or class definition is declared in this file.
+- `_block_holds_dialogue(repository: Repository, episode: Any) -> bool` ([source](../../../../../../src/learnloop/diagnosis/probe_controls.py), line 267) — Whether any presentation of the episode's active block, standing or answered, is a dialogue's turn: a dialogue ends at its own endpoint, which also settles its unsubmitted turns, and its turns are kept out of ordinary instrument selection, so "no instrument left" says nothing ab…
+- `_router_holds_next(vault: LoadedVault, repository: Repository, episode: Any) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/probe_controls.py), line 278) — Where an episode the probe router owns stands, read without writing: ``standing`` while its pinned question is open, ``pending`` otherwise (the router has not decided, or its pin is about to be retired and decided again); None when the router does not own it.
 
 ## Who imports or calls it
 
@@ -92,7 +93,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `probe_router_on`; calls `probe_router_on`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
-- [[Reference/Modules/learnloop/diagnosis/probe_blocks|learnloop.diagnosis.probe_blocks]] — imports `block_observation_rows`, `build_typed_transition_decision`, `end_diagnostic_block`, `first_error_from_block`, `settle_block_answers`; calls `block_observation_rows`, `build_typed_transition_decision`, `end_diagnostic_block`, `first_error_from_block`, `settle_block_answers`
+- [[Reference/Modules/learnloop/diagnosis/probe_blocks|learnloop.diagnosis.probe_blocks]] — imports `block_observation_rows`, `build_typed_transition_decision`, `end_diagnostic_block`, `ended_block_review`, `first_error_from_block`, `settle_block_answers`; calls `block_observation_rows`, `build_typed_transition_decision`, `end_diagnostic_block`, `ended_block_review`, `first_error_from_block`, `settle_block_answers`
 - [[Reference/Modules/learnloop/diagnosis/probe_completion|learnloop.diagnosis.probe_completion]] — imports `set_target_decision`, `voi_probe_site_active`; calls `set_target_decision`, `voi_probe_site_active`
 - [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]] — imports `EligibleInstrument`, `eligible_instruments`, `episode_hypothesis_set`, `episode_posterior`, `item_refusals`, `router_pinned_item`, `router_selected_episode`; calls `eligible_instruments`, `episode_hypothesis_set`, `episode_posterior`, `item_refusals`, `router_pinned_item`, `router_selected_episode`
 - [[Reference/Modules/learnloop/diagnosis/probe_targeting|learnloop.diagnosis.probe_targeting]] — imports `open_cause_sets_for_learning_object`, `select_discriminating_instrument`; calls `open_cause_sets_for_learning_object`, `select_discriminating_instrument`
@@ -124,7 +125,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_instrument_servability_journeys.py](../../../../../../tests/test_instrument_servability_journeys.py) — direct import
   - `test_probe_selection_offers_both_instruments`
 - [tests/test_probe_block_end_for_answer.py](../../../../../../tests/test_probe_block_end_for_answer.py) — direct import
-  - `test_an_undecided_next_question_refuses_and_nothing_is_written`
+  - `test_a_dialogue_in_the_block_refuses_though_no_instrument_is_left`
+  - `test_a_second_caller_racing_the_first_writes_nothing_more`
+  - `test_an_undecided_router_question_refuses_and_the_lookup_writes_nothing`
 - [tests/test_probe_episodes.py](../../../../../../tests/test_probe_episodes.py) — direct import
   - `test_next_probe_item_peeks_the_unused_surface_without_committing`
   - `test_stop_and_teach_ends_measurement_and_segments_evidence`

@@ -176,6 +176,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ih7_lesson_sources_follow_diagnosis.py](../../../../../../tests/test_ih7_lesson_sources_follow_diagnosis.py) — direct import
   - `test_the_sidecar_passes_the_learn_this_preference_to_the_opening`
 - [tests/test_lesson_list_positions.py](../../../../../../tests/test_lesson_list_positions.py) — direct import
+  - `test_a_choice_keeps_its_markers_as_its_value_so_the_answer_and_the_graders_input_are_unchanged`
   - `test_a_finished_lesson_lists_its_later_checks_as_its_close_card_reads_them`
   - `test_a_held_row_keeps_its_neutral_title_with_the_new_fields`
   - `test_a_lesson_before_its_plan_has_no_step`

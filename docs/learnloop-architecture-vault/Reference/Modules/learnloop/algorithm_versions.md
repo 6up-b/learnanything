@@ -762,6 +762,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_post_miss_choice.py](../../../../../tests/test_post_miss_choice.py) — direct import
 - [tests/test_pr4_superseded_claims_landing.py](../../../../../tests/test_pr4_superseded_claims_landing.py) — direct import
   - `test_landing_i_a_too_easy_retirement_during_a_session`
+- [tests/test_probe_block_end_for_answer.py](../../../../../tests/test_probe_block_end_for_answer.py) — direct import
 - [tests/test_probe_episodes.py](../../../../../tests/test_probe_episodes.py) — direct import
   - `test_presentation_activity_disqualification_precedes_live_projection`
 - [tests/test_probe_held_release.py](../../../../../tests/test_probe_held_release.py) — direct import

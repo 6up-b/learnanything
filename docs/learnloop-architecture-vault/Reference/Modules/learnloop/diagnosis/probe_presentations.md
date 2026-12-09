@@ -153,6 +153,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_r3_the_serving_counts_leave_out_an_exposed_answer`
 - [tests/test_p2_leakage_suite.py](../../../../../../tests/test_p2_leakage_suite.py) — direct import
 - [tests/test_probe_audit.py](../../../../../../tests/test_probe_audit.py) — direct import
+- [tests/test_probe_block_end_for_answer.py](../../../../../../tests/test_probe_block_end_for_answer.py) — direct import
+  - `test_a_dialogue_in_the_block_refuses_though_no_instrument_is_left`
+  - `test_an_undecided_router_question_refuses_and_the_lookup_writes_nothing`
 - [tests/test_probe_episodes.py](../../../../../../tests/test_probe_episodes.py) — direct import
   - `test_item_excluded_from_live_slate_cannot_be_committed_as_a_probe`
   - `test_presentation_activity_disqualification_precedes_live_projection`

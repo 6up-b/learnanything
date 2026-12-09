@@ -2189,6 +2189,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_lesson_forecast_is_prepared_once_outside_the_writer`
   - `test_withdrawal_during_preparation_discards_the_losing_grade`
 - [tests/test_lesson_list_positions.py](../../../../../../tests/test_lesson_list_positions.py) — direct import
+  - `test_a_choice_keeps_its_markers_as_its_value_so_the_answer_and_the_graders_input_are_unchanged`
   - `test_a_finished_lesson_lists_its_later_checks_as_its_close_card_reads_them`
   - `test_a_lesson_before_its_plan_has_no_step`
   - `test_a_lesson_on_a_topic_a_begun_check_covers_names_nothing_on_the_phone_or_the_lessons_off_list`
@@ -2649,6 +2650,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_probe_block_end.py](../../../../../../tests/test_probe_block_end.py) — direct import
   - `test_block_end_releases_feedback_and_routes_ordinary_practice`
 - [tests/test_probe_block_end_for_answer.py](../../../../../../tests/test_probe_block_end_for_answer.py) — direct import
+  - `test_a_second_caller_racing_the_first_writes_nothing_more`
 - [tests/test_probe_coverage.py](../../../../../../tests/test_probe_coverage.py) — direct import
 - [tests/test_probe_dialogue.py](../../../../../../tests/test_probe_dialogue.py) — direct import
   - `test_adaptive_llm_turn_conditions_on_prior_answers`
