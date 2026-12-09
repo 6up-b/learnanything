@@ -93,7 +93,7 @@ Scope: Python under `src/learnloop/` in packages with no work in flight. Exclude
 
 | Package | Files scanned | Flagged blocks | Rewritten | Deleted | Kept | Factual errors |
 |---|---|---|---|---|---|---|
-| figures | 36 (34 edited; `source_check_harness.py` and `display_format.py` left whole) | 550 | 471 | 1 | 78 | 0 |
+| figures | 36 (34 edited; `source_check_harness.py` and `display_format.py` left whole) | 550 | 471 | 1 | 78 | 2 |
 | ingest | 23 (13 edited) | 69 | 46 | 0 | 23 | 0 |
 | reader | 36 (27 edited) | 471 | 417 | 0 | 54 | 4 stale claims |
 
