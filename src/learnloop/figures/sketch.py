@@ -1,4 +1,4 @@
-"""``SketchProgramV1`` and its ``Scene``: the sketch tier's data (spec_reader_show_me_figures_v1 §9.1; RW5d P2).
+"""``SketchProgramV1`` and its ``Scene``: the sketch tier's data.
 
 A sketch is a small JavaScript program the figure author writes when the
 declarative grammar cannot express the idea (a random process, a simulation
@@ -70,19 +70,19 @@ ODE_SAFETY = 4.0
 #: keep (numerical): how often a correct Monte Carlo sketch may be refused by chance, per check.
 MC_FALSE_ALARM = 1e-6
 #: keep (machine safety): the most grammar-expression steps checking one
-#: sketch's claims may take, over every point read (Codex review F2). Metered
-#: (round 3): every node the grammar's evaluator visits for a claim check is
+#: sketch's claims may take, over every point read. Metered: every node the
+#: grammar's evaluator visits for a claim check is
 #: charged as it runs (``grammar.Meter``), so the Python oracle's work is
 #: bounded like the engine's whatever an estimate said. About 0.3
 #: microseconds a step on carson: a few seconds at the cap.
 SKETCH_MAX_CLAIM_WORK = 20_000_000
 #: keep (machine safety): the most engine output (scene and probe JSON text)
-#: one verification reads, over both runs (Codex review F1). Each result is
+#: one verification reads, over both runs. Each result is
 #: validated, bound and checked as it arrives and only a digest is kept, so
 #: memory holds one result at a time; this bounds the parsing and checking.
 SKETCH_MAX_VERIFY_OUTPUT_BYTES = 256 * 1024 * 1024
-#: keep (machine safety): the wall clock of one verification (spec §8.4: a
-#: sketch is "ready in tens of seconds"); engine calls and claim checks stop
+#: keep (machine safety): the wall clock of one verification (a sketch is
+#: meant to be ready in tens of seconds); engine calls and claim checks stop
 #: at it, and the sketch fails as too slow to verify.
 SKETCH_VERIFY_SECONDS = 60.0
 #: The widest viewport span (as the grammar's plot range).
@@ -100,7 +100,7 @@ INVARIANT_PROPERTIES = ("finite", "bounded", "nonnegative", "sums_to_one", "mono
 #: Names a sketch's claims may bind: the clock's time.
 TIME_NAME = "t"
 _ID = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,39}\Z")
-#: The wording rule (spec §9.5): the only model-written words that reach the
+#: The wording rule: the only model-written words that reach the
 #: frame's code-owned check lines are identifiers (parameter, probe and
 #: variable names, element ids), so none may carry the words the badge slot
 #: and the check lines use: a name can't impersonate a check.
@@ -285,7 +285,7 @@ def sample_steps(compiled: CompiledSketch) -> list[int]:
 
 
 def prediction_step(compiled: CompiledSketch, index: int) -> int:
-    """The clock step a prediction is graded at (Codex review F5): ``run_to``
+    """The clock step a prediction is graded at: ``run_to``
     the step nearest that time (at least 1, at most ``t_max``'s; a tie goes
     up, as the desktop's ``Math.round``); a parameter change ``t_max``'s step
     with a clock, 0 without."""
@@ -299,7 +299,7 @@ def prediction_step(compiled: CompiledSketch, index: int) -> int:
 
 
 def read_steps(compiled: CompiledSketch) -> list[int]:
-    """**The read schedule** (Astra sandbox review, finding 1): the only steps
+    """**The read schedule**: the only steps
     at which any run of this sketch, in either host, calls ``view()`` and
     then ``probes()``, each exactly once per run. Play's ticks
     (:func:`tick_steps`), the checked samples (:func:`sample_steps`) and
@@ -333,7 +333,7 @@ def control_value(parameter: S.Parameter, raw: float) -> float:
 
 
 # ---------------------------------------------------------------------------
-# Claim work (Codex review F2)
+# Claim work
 # ---------------------------------------------------------------------------
 
 def _bound_reach(node: G.Node, ranges: Mapping[str, tuple[float, float]]) -> tuple[float, float] | None:
@@ -388,12 +388,12 @@ def claim_entry_work(program: SketchProgramV1, claim: Claim, nodes: Mapping[str,
     ``dx`` and ``dy`` per path step for ``follows`` (the run and the
     half-step run), one step for an invariant. An estimate only: before a
     check runs, verification refuses early one whose estimate times its
-    entries can't fit in the budget left, but the budget itself is metered
-    (Codex review F2, round 3), so an estimate that falls short (a
+    entries can't fit in the budget left, but the budget itself is metered,
+    so an estimate that falls short (a
     ``follows`` path reaching past ``t_max``) can't let more work run.
 
-    An ``equals`` claim's ``var`` reaches what its probe shape gives it
-    (Codex re-review F2): a series' index runs from ``var_from`` by
+    An ``equals`` claim's ``var`` reaches what its probe shape gives it: a
+    series' index runs from ``var_from`` by
     ``var_step``; a pairs probe's x is its own first coordinate, unknown
     before the sketch runs, so statically a sum over it is charged its most
     terms, and verification charges each check with ``var_reach``, the
@@ -436,8 +436,8 @@ def _parse_expr(where: str, source: str, allowed: set[str], problems: list[str])
 
 
 def canonical_numbers(value: Any) -> Any:
-    """``value`` with every ``-0.0`` made ``0.0`` (the sandbox review verify,
-    Astra round 2). JavaScript's ``JSON.stringify`` writes -0 as ``0`` and
+    """``value`` with every ``-0.0`` made ``0.0``. JavaScript's
+    ``JSON.stringify`` writes -0 as ``0`` and
     Python's ``json`` writes ``-0.0``, so a program that can tell them apart
     (``Object.is(p.a, -0)``) would see different inputs in the two hosts. Every
     number a program is handed (parameters, their ranges and defaults, the
@@ -604,7 +604,7 @@ def parse_sketch(raw: str | Mapping[str, Any]) -> CompiledSketch:
                     problems.append(f"{where}: {name} = {value} is outside its range")
                 elif all(math.isfinite(v) for v in (parameter.min, parameter.max, parameter.step)) \
                         and parameter.step > 0 and control_value(parameter, value) != value:
-                    # Astra sandbox review, finding 2: the answer is graded at
+                    # The answer is graded at
                     # exactly this value and the desktop plays exactly it, so
                     # it must be one the learner's controls can be set to.
                     problems.append(f"{where}: {name} = {value:g} is not a value its control can be set to "
@@ -865,8 +865,8 @@ def element_index(scene: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
 
 def sketch_ready(vault: Any) -> bool:
     """The sketch tier as offered on this machine: figures on, and the engine
-    present with its pinned digest (spec §7.2: an unavailable tier is left
-    out of the author's menu)."""
+    present with its pinned digest (an unavailable tier is left out of the
+    author's menu)."""
 
     if not figures_enabled(vault):
         return False

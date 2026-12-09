@@ -37,14 +37,14 @@ def record_prediction(vault: Any, repository: Repository, figure_id: str, index:
     """The learner's prediction, its observed before/after readout and
     whether it matched (code decides). Idempotent per (figure, prediction).
     ``on_queued`` hears the learner-text job a missed one queued (the
-    sidecar wakes its gap worker with it; Codex review F6). ``assist_id``
-    (RW5d P3, Codex review F7): the open attempt's figure row it is made
+    sidecar wakes its gap worker with it). ``assist_id``: the open attempt's
+    figure row it is made
     under (the caller derives it), kept on the row for the diagnoser."""
 
     if not figures_enabled(vault):
         raise FigureRefused("figures_disabled", "Explorable figures are switched off (figures.enabled).")
     row, compiled = shown_figure(vault, repository, figure_id)
-    # RW5d P3 (Codex review F9): an attempt host's illustration with nothing
+    # An attempt host's illustration with nothing
     # from the learner's books keeps its predictions with no home (NULL),
     # never an invented one.
     home = prediction_home(row)
@@ -57,7 +57,7 @@ def record_prediction(vault: Any, repository: Repository, figure_id: str, index:
     if outcome.get("answer") is None:
         raise FigureRefused("validation_error", "That prediction can't be decided.")
     answer = " ".join(str(answer or "").split())[:ANSWER_CHARS]
-    # RW5c: under code-owned labels an area prediction's choices go out as the
+    # Under code-owned labels an area prediction's choices go out as the
     # shades' element ids; the stored answer stays the shade's own label.
     coded = _code_owned_labels(vault, repository, row, compiled) if outcome.get("kind") == "area" and isinstance(
         compiled, S.CompiledFigure) else None
@@ -90,7 +90,7 @@ def record_prediction(vault: Any, repository: Repository, figure_id: str, index:
 
 
 def _sketch_outcome(compiled: K.CompiledSketch, index: int) -> dict[str, Any]:
-    """A sketch's prediction, decided by code in the sealed engine (spec §9.3)."""
+    """A sketch's prediction, decided by code in the sealed engine."""
 
     from learnloop.figures import sketch_verify as SV
     from learnloop.figures.sketch_engine import SketchEngine, SketchRunError
@@ -107,8 +107,7 @@ def record_explanation(vault: Any, repository: Repository, prediction_id: str, t
                        clock: Clock | None = None, on_queued: Callable[[str], None] | None = None) -> dict[str, Any]:
     """ "What changed, and why?" (optional, once). On a missed prediction it
     is read with the answer: by the prediction's own reading while that is
-    still queued, else as a later text of its own, the earlier reading kept
-    (Codex review F5)."""
+    still queued, else as a later text of its own, the earlier reading kept."""
 
     if not figures_enabled(vault):
         raise FigureRefused("figures_disabled", "Explorable figures are switched off (figures.enabled).")

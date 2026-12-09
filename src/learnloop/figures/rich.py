@@ -1,14 +1,14 @@
-"""Reader RW5d P2b: the rich tiers, their menu, the rich author route and the rich job.
+"""The rich tiers, their menu, the rich author route and the rich job.
 
-**The menu** (spec_reader_show_me_figures_v1 §7.2, §8.4): :func:`tiers_allowed`
+**The menu**: :func:`tiers_allowed`
 is every tier whose switch is on and whose runtime is ready on this machine:
 ``grammar`` (the spec) always; ``sketch`` with the sketch tier on and its
 engine ready; ``manim`` with ``figures.rich_tiers_enabled``, Linux with
 ``bwrap``, Manim installed and the learner's standing opt-in. An unavailable
 tier is left out of the menu, never described as worse. While no rich tier is on the menu the author's
-contract and prompt are P2's (or RW5b's) byte for byte.
+contract and prompt are byte for byte the ones used without rich tiers.
 
-**The rich author** (``figure_rich_author``, §8.6, §12.1): an isolated,
+**The rich author** (``figure_rich_author``): an isolated,
 tool-free turn (refused if the provider can't isolate it), on the figure
 author's daily envelope and price (:class:`learnloop.figures.routes.FigureRoute`
 with its own task). It writes a ``ManimFigureV1`` from the author's brief:
@@ -16,7 +16,7 @@ the concept animation contract (``ManimAnimation``, its scaffold and rules)
 plus the declared functions, claims and ``plotted_from``
 (:mod:`.manim_figure`).
 
-**The rich job** (:func:`run_rich_job`, §8.6): a durable job on the sidecar's
+**The rich job** (:func:`run_rich_job`): a durable job on the sidecar's
 ingest queue (leases, heartbeats, ``report()`` cancellation; a job running at
 a restart is recovered as interrupted). At most :data:`MAX_RICH_ATTEMPTS`
 rich calls, the second told what the first got wrong in code's words
@@ -30,9 +30,9 @@ claim fails after the second attempt is stored ``failed`` (never shown).
 The job writes no row until it ends: a stored rich figure (``tier`` manim,
 ``fuller_of_id`` naming the quick figure when there is one) or a stored
 failure; a cancelled, interrupted or plan-waiting job writes none, so no row
-is ever wedged (G-SM22).
+is ever wedged.
 
-**Origin** (SM9, §8.6): the job is spawned by the pressed ``figure.request``.
+**Origin**: the job is spawned by the pressed ``figure.request``.
 A press whose action is granted for this session carries its token and
 origin, so the grant covers it. Without a grant the job belongs to no
 action: no offer, no grant honoured (``plan_fallback.quiet``); a plan that is
@@ -100,9 +100,9 @@ RICH_TASK = "figure_rich_author"
 RICH_PROMPT_VERSION = "figure_rich_author.v1-manim"
 #: The rich tiers, in menu order.
 RICH_TIERS = ("manim",)
-#: keep: prompt size for the rich call (spec §15: 1,500 characters).
+#: keep: prompt size for the rich call (1,500 characters).
 RICH_BRIEF_MAX = 1_500
-#: keep: rev 1's author cap carried to the rich call (spec §15).
+#: keep: the quick author's attempt cap, carried to the rich call.
 MAX_RICH_ATTEMPTS = 2
 #: The figure row's version tag for the sandbox profile the render ran under.
 SANDBOX_PROFILE_VERSION = "bwrap-hardened-v1"
@@ -117,11 +117,11 @@ WAITING_FOR_PLAN = "waiting_for_plan"
 #: What a stored rich figure shows while the rich tiers are off.
 RICH_OFF_KIND = "an animation (figures.rich_tiers_enabled is off)"
 RICH_OFF_LABEL = "can't show this kind here"
-#: The Manim figure's code-owned badges (spec §6.8; :mod:`.labels`): never "checked against the book".
+#: The Manim figure's code-owned badges (:mod:`.labels`): never "checked against the book".
 MANIM_LABEL = L.MANIM_LABEL
 MANIM_UNCHECKED_LABEL = L.MANIM_UNCHECKED_LABEL
 MANIM_NOT_FROM_BOOKS_LABEL = L.MANIM_NOT_FROM_BOOKS_LABEL
-#: The line every Manim figure's checks end with (spec §6.8).
+#: The line every Manim figure's checks end with.
 MANIM_NOT_COVERED = L.MANIM_NOT_COVERED
 LEDGER_TASK = "figure_verified"
 TIER_LEDGER_TASK = "figure_tier"
@@ -186,7 +186,7 @@ def manim_tier_ready(vault: Any) -> bool:
 
 def manim_opt_in_needed(vault: Any) -> bool:
     """The Manim tier would be on the menu but for the opt-in, never asked yet
-    (the press shows the inline *allow · not now* once; spec §9b.3). Never
+    (the press shows the inline *allow · not now* once). Never
     spawns the Manim probe (the prompt contract asks this): *allow* probes."""
 
     if not rich_tiers_switch(vault) or admission_manim_opt_in(vault) is not None:
@@ -260,7 +260,7 @@ def rich_on_menu(tiers: Sequence[str]) -> bool:
 
 
 def runtime_digest(vault: Any) -> str:
-    """What a Manim figure's reuse key and row name: the Manim version and the sandbox profile (§8.5)."""
+    """What a Manim figure's reuse key and row name: the Manim version and the sandbox profile."""
 
     state = manim_runtime_state(vault)
     return f"manim {state.get('version') or '?'}; {SANDBOX_PROFILE_VERSION}"
@@ -288,7 +288,7 @@ class RichBrief:
 def parse_brief(raw: Any, tiers: Sequence[str], status: str, *, grounded: bool = True) -> tuple[RichBrief | None, list[str]]:
     """The author's ``rich_json`` for a rich status: the tier must be the
     status and on the menu; the brief is capped at :data:`RICH_BRIEF_MAX`.
-    With ``grounded`` False (grounding none), quotes are dropped (§8.3)."""
+    With ``grounded`` False (grounding none), quotes are dropped."""
 
     try:
         data = json.loads(raw) if isinstance(raw, str) else dict(raw or {})
@@ -392,8 +392,8 @@ def rich_context(vault: Any, author_context: Mapping[str, Any], brief: Mapping[s
         "scene_scaffold": CONCEPT_ANIMATION_SCENE_SCAFFOLD,
     })
     if revision:
-        # RW5d P2b (spec §8.5, Codex review F11): "not right?" on an animation:
-        # the learner's note and the earlier program, for a new version.
+        # "Not right?" on an animation: the learner's note and the earlier
+        # program, for a new version.
         context["learner_note"] = str(revision.get("note") or "")
         context["earlier_version"] = dict(revision.get("earlier_program") or {})
     if problems:
@@ -425,14 +425,14 @@ def rich_build_key(vault: Any) -> tuple[Any, ...]:
             admission_manim_opt_in(vault))
 
 
-#: An attempt host's rich job (RW5d P3 ruling R1: attempt hosts are grammar
-#: and sketch only; rich figures stay Reader-side).
+#: An attempt host's rich job (attempt hosts are grammar and sketch only;
+#: rich figures stay Reader-side).
 ATTEMPT_HOST_READER_ONLY = ("Not built: animations are made in the Reader only, never on practice, feedback "
                             "or the workbench.")
 
 
 def attempt_hosted_job(repository: Repository, payload: Mapping[str, Any]) -> bool:
-    """RW5d P3 (orchestrator ruling R1): a rich job for a figure asked on an
+    """A rich job for a figure asked on an
     attempt host (practice, feedback or the workbench). Its payload's flag
     says so, or, for a job queued before the flag existed, its stored
     request's verified host does (``figure_requests.host_ref_json``). Such a
@@ -546,7 +546,7 @@ def _rich_job(vault: Any, repository: Repository, payload: Mapping[str, Any], *,
     from learnloop.ai.execution import gate_model_requests
 
     if attempt_hosted_job(repository, payload):
-        # RW5d P3 ruling R1: before anything else, and so before any model
+        # Before anything else, and so before any model
         # request (a legacy payload's host is resolved from its stored request).
         raise RichJobStopped("figures_changed", ATTEMPT_HOST_READER_ONLY)
     if payload.get("tier") != "manim":
@@ -567,7 +567,7 @@ def _rich_job(vault: Any, repository: Repository, payload: Mapping[str, Any], *,
         raise RichJobStopped("exam_material", message)
     key, hold = rich_build_key, None
     if _inherits_learner_state(payload):
-        # Codex review F4: a revision sends its earlier versions' program,
+        # A revision sends its earlier versions' program,
         # written from the learner states their authors were sent; what those
         # were read from is checked now, before every request and before the
         # store, though the revision sends no learner state of its own.
@@ -579,7 +579,7 @@ def _rich_job(vault: Any, repository: Repository, payload: Mapping[str, Any], *,
             return hold_reason(_inherited_withheld(current, repository, payload), "learner_state")
 
     if _carries_learner_state(payload):
-        # Learner data-relax 2 (Codex review F2): the saved context carries
+        # The saved context carries
         # the learner's state. Switched off since it was saved, it is never
         # sent; otherwise what it was read from is checked again now, before
         # every request and before the figure is stored (the gate's hold),
@@ -599,23 +599,22 @@ def _rich_job(vault: Any, repository: Repository, payload: Mapping[str, Any], *,
 
     prefetch = payload.get("build_mode") == "prefetch"
     if prefetch:
-        # Follow-ups batch 6 (Codex review F1, verify V1): a prebuild never sends an item's own
+        # A prebuild never sends an item's own
         # passage while that item is under a live administration or held open by the stored day
-        # plan (spec §10b.2, G-SM29), either of which may have started after the job was queued or
+        # plan, either of which may have started after the job was queued or
         # first met the plan's limit: checked now, and again before every request and before the
         # store (the hold below). A learner's own press does not come here.
         message = rich_base_item_protected(vault, repository, base, clock=clock)
         if message is not None:
             raise RichJobStopped("exam_material", message)
-        # RW5d P5 (spec §10b.4): a prebuild's rich job stops before its next
-        # request (and before it stores) when figures ahead of need are switched
-        # off or this computer leaves mains power; a render already running
-        # finishes, niced (``capped_scope_prefix(background=True)``). Codex
-        # review F2: never metered, so the rich author's route must be the plan
-        # NOW (it was when queued, and may have changed since); F6: today's
-        # background render minutes are checked when it starts and before each
-        # request; F7: each request first waits for foreground work to end.
-        # Codex re-review F16: that wait is the gate's, before it reads the
+        # A prebuild's rich job stops before its next request (and before it
+        # stores) when figures ahead of need are switched off or this computer
+        # leaves mains power; a render already running finishes, niced
+        # (``capped_scope_prefix(background=True)``). Never metered, so the
+        # rich author's route must be the plan NOW (it was when queued, and may
+        # have changed since); today's background render minutes are checked
+        # when it starts and before each request; each request first waits for
+        # foreground work to end. That wait is the gate's, before it reads the
         # vault it checks, so the whole gate (the switch included) is decided
         # on the configuration read after the wait, at the start too.
         held = _prefetch_hold(repository, client)
@@ -643,7 +642,7 @@ def _rich_job(vault: Any, repository: Repository, payload: Mapping[str, Any], *,
         raise RichJobStopped("figures_changed", str(exc)) from exc
 
 
-#: RW5d P5: why a prebuild's rich job stopped that is not held-out material.
+#: Why a prebuild's rich job stopped that is not held-out material.
 PREFETCH_NOT_PLAN = ("Not built ahead of need: the rich figure author is not the ChatGPT plan now, and a figure "
                      "built ahead of need is never metered.")
 PREFETCH_RENDER_CAP = "Today's minutes for building animations ahead of need are used up."
@@ -659,10 +658,9 @@ BACKGROUND_HOLDS = _background_holds()
 
 
 def _prefetch_hold(repository: Repository, client: Any | None) -> Callable[[Any], str | None]:
-    """RW5d P5: a prebuild's rich job's hold before every request (the vault as configured now):
+    """A prebuild's rich job's hold before every request (the vault as configured now):
     the switch, the power and foreground work (the gate waits for it first, before it reads the
-    vault: Codex re-review F16), the rich author's route on the plan (Codex review F2), and
-    today's background render minutes (F6)."""
+    vault), the rich author's route on the plan, and today's background render minutes."""
 
     from learnloop.figures.power import background_hold
     from learnloop.figures.prefetch_ledger import render_minutes_left
@@ -670,7 +668,7 @@ def _prefetch_hold(repository: Repository, client: Any | None) -> Callable[[Any]
 
     def hold(current: Any) -> str | None:
         # The wait for foreground work is the gate's (``_prefetch_wait``), before it read
-        # ``current``; still busy after it, this yields (Codex re-review F16).
+        # ``current``; still busy after it, this yields.
         reason = background_hold(current)
         if reason is not None:
             return reason
@@ -694,7 +692,7 @@ def _prefetch_wait() -> bool:
 
 @contextmanager
 def _pressed_foreground(pressed: bool) -> Iterator[None]:
-    """RW5d P5 (Codex review F7): a pressed rich build is the learner's work in flight, so
+    """A pressed rich build is the learner's work in flight, so
     background prebuilds yield to it while it runs."""
 
     if not pressed:
@@ -706,7 +704,7 @@ def _pressed_foreground(pressed: bool) -> Iterator[None]:
         yield
 
 
-#: Learner data-relax 2: a saved rich job whose context carries the
+#: A saved rich job whose context carries the
 #: learner's state, run after ``figures.author_learner_state`` went off.
 LEARNER_STATE_OFF = ("Not sent: this animation was to be told where you stand on these topics, and that is "
                      "switched off now (figures.author_learner_state); ask for it again.")
@@ -717,13 +715,13 @@ def _recovered(vault: Any, repository: Repository, payload: Mapping[str, Any],
     """The figure this job's input already stored (a resumed job whose row
     committed before it was acknowledged, or a concurrent store), returned
     only while the learner state its author was sent, as the stored row and
-    the job's payload record it, is not protected now (Codex re-review F2)."""
+    the job's payload record it, is not protected now."""
 
     message = stored_learner_state_withheld(vault, repository, found)
     if message is None and _carries_learner_state(payload):
         message = _learner_state_withheld(vault, repository, payload)
     if message is None and _inherits_learner_state(payload):
-        message = _inherited_withheld(vault, repository, payload)  # Codex review F4
+        message = _inherited_withheld(vault, repository, payload)
     if message is not None:
         raise RichJobStopped("exam_material", message)
     return {"figure_id": found["id"], "verification": found["verification"], "reused": True}
@@ -738,7 +736,7 @@ def _plan_down(exc: BaseException) -> bool:
 
 def _interrupt(report: Report | None, phase: str) -> Callable[[], None] | None:
     """The claim check's ``interrupt`` hook: the job's heartbeat in its
-    current phase, where a cancel is noticed (Codex review F2, F6)."""
+    current phase, where a cancel is noticed."""
 
     if report is None:
         return None
@@ -833,7 +831,7 @@ def _run(vault: Any, repository: Repository, payload: Mapping[str, Any], *, base
             continue
         pacing = lint_scene_pacing(candidate.scene_code, min_seconds=minimum, max_seconds=maximum)
         if pacing and not last:
-            # The pacing repair is the second attempt (spec §8.6); the valid
+            # The pacing repair is the second attempt; the valid
             # scene renders if the repair comes back worse.
             attempts.end(FR.PACING_FAILED, problems=len(pacing))
             fallback = (candidate, found)
@@ -853,7 +851,7 @@ def _run(vault: Any, repository: Repository, payload: Mapping[str, Any], *, base
                         wrapper=capped_scope_prefix(background=payload.get("build_mode") == "prefetch"))
         if rendering_fallback:
             attempts.fact(fallback_rendered=True)
-        # Codex review F6: a cancel pressed while the render ran is noticed
+        # A cancel pressed while the render ran is noticed
         # here, before anything is stored or asked again.
         _say(report, "rendering", PHASES["rendering"])
         if result.ok and result.video_bytes:
@@ -926,7 +924,7 @@ def _repair_render(vault: Any, repository: Repository, payload: Mapping[str, Any
                                 timeout_seconds=config.timeout_seconds, manim_executable=config.manim_executable,
                                 manim_command=resolve_manim_command(config, vault.root),
                                 wrapper=capped_scope_prefix(background=payload.get("build_mode") == "prefetch"))
-                _say(report, "rendering", PHASES["rendering"])  # Codex review F6: the cancel checkpoint
+                _say(report, "rendering", PHASES["rendering"])  # the cancel checkpoint
                 if result.ok and result.video_bytes:
                     attempts.end(FR.RENDER_REPAIRED)
                     figure, checks, video = candidate, found, result.video_bytes
@@ -934,7 +932,7 @@ def _repair_render(vault: Any, repository: Repository, payload: Mapping[str, Any
                     _render_failed(attempts, result)
                     failure = f"the video couldn't be rendered: {(result.stderr_tail or 'manim failed')[-300:]}"
     except (FiguresChanged, *cancellation):
-        # Codex review F6: a cancel (the job's report() raising) is never an
+        # A cancel (the job's report() raising) is never an
         # honest failure to store.
         raise
     except (R.FigureUnavailable, SpendLimitExceeded) as exc:
@@ -1001,7 +999,7 @@ def _store(vault: Any, repository: Repository, payload: Mapping[str, Any], *, ba
         "prompt_version": RICH_PROMPT_VERSION, "input_hash": str(payload["input_hash"]), "created_at": created_at,
         "spec_json": None, "kind": None, "unsupported_kind": None, "program_version": MANIM_FIG_VERSION,
         "runtime_digest": runtime_digest(vault),
-        # A revision of a fuller version stays that quick figure's fuller version (§8.5).
+        # A revision of a fuller version stays that quick figure's fuller version.
         "fuller_of_id": payload.get("fast_figure_id") or payload.get("fuller_of_id"), "checks": [],
         "media_file_name": None,
     }
@@ -1034,9 +1032,8 @@ def _store(vault: Any, repository: Repository, payload: Mapping[str, Any], *, ba
                                           f"{len(row['checks'])} checks")[:400], created_at=created_at)
             attempts.finish(result={"figure_id": figure_id, "verification": row["verification"]})
             # With no quick figure the tier receipt was appended against the
-            # request when the author's choice was accepted (Codex review
-            # F10); the request now names this figure (above), never a
-            # second receipt.
+            # request when the author's choice was accepted; the request now
+            # names this figure (above), never a second receipt.
     except sqlite3.IntegrityError:
         found = _existing(repository, str(payload["input_hash"]))
         if found is None:
@@ -1049,7 +1046,7 @@ def _store(vault: Any, repository: Repository, payload: Mapping[str, Any], *, ba
 # Reading rich jobs back (the fuller line, the pending line)
 # ---------------------------------------------------------------------------
 
-#: The job phases the pending line names in plain words (spec §6.8).
+#: The job phases the pending line names in plain words.
 PHASES = {"writing": "writing an animation for this passage", "checking": "checking it",
           "rendering": "rendering the video (manim)"}
 
@@ -1086,7 +1083,7 @@ def job_state(job: Mapping[str, Any]) -> dict[str, Any]:
 def rich_job_for_quick(repository: Repository, fast_figure_id: str) -> dict[str, Any] | None:
     """The newest rich job started for this quick figure, in any state,
     looked up by its payload over the whole queue (not a recent window), so
-    a recovered intent (Codex review F8) never restarts a build that ran,
+    a recovered intent never restarts a build that ran,
     failed or was cancelled long ago."""
 
     try:
@@ -1098,8 +1095,8 @@ def rich_job_for_quick(repository: Repository, fast_figure_id: str) -> dict[str,
 
 def rich_job_for_request(repository: Repository, request_id: str) -> dict[str, Any] | None:
     """The newest rich job of this figure request, in any state, looked up by
-    its payload over the whole queue (Reader follow-ups Nov 1b, RW5d P2b
-    ruling R1: a stored failure's job, however many rich jobs ran since)."""
+    its payload over the whole queue (a stored failure's job, however many
+    rich jobs ran since)."""
 
     try:
         job = repository.newest_ingest_job_by_payload(RICH_JOB_TYPE, "request_id", request_id)
@@ -1110,9 +1107,9 @@ def rich_job_for_request(repository: Repository, request_id: str) -> dict[str, A
 
 def rich_job_for_figure(repository: Repository, figure_id: str) -> dict[str, Any] | None:
     """The newest rich job correcting this figure (payload ``supersedes_id``),
-    in any state, over the whole queue (Reader follow-ups Nov 1b, Codex
-    review F4: a newer correction speaks for the figure even after it left
-    the recent window, a cancelled one that stored no row included)."""
+    in any state, over the whole queue (a newer correction speaks for the
+    figure even after it left the recent window, a cancelled one that stored
+    no row included)."""
 
     try:
         job = repository.newest_ingest_job_by_payload(RICH_JOB_TYPE, "supersedes_id", figure_id)
@@ -1155,7 +1152,7 @@ def due_for_plan_retry(job_id: str, *, now: float | None = None) -> bool:
 
 def plan_retry_order(job_id: str) -> float:
     """A sort key: the job's last plan retry in this process (``-inf``: never asked), so a scan
-    asks the least recently asked job first (follow-ups batch 6, Codex review F2)."""
+    asks the least recently asked job first."""
 
     with _REQUEUE_GUARD:
         last = _LAST_REQUEUE.get(job_id)

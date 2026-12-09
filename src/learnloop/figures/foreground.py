@@ -1,4 +1,4 @@
-"""Reader RW5d P5: what the learner is waiting for now (spec_reader_show_me_figures_v1 §10b.4, "Yield to the learner").
+"""What the learner is waiting for now, so background figure work yields to the learner.
 
 A process-wide count of foreground work in flight: a pressed figure, a lesson
 turn, a tutor answer, a grading call. The sidecar marks each one with

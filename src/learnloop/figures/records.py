@@ -1,4 +1,4 @@
-"""The figures' decision records (ADR-017, refactor B4): why a figure was built ahead of need or not, and why an author's attempt was kept or not.
+"""The figures' decision records (ADR-017): why a figure was built ahead of need or not, and why an author's attempt was kept or not.
 
 Four kinds, each a :class:`learnloop.provenance.DecisionRecord` of ids, numbers and codes
 (never a goal, a passage, a prompt or the author's text):
@@ -91,7 +91,7 @@ MODEL_FAILED = "model_failed"
 STATUS_INVALID = "status_invalid"
 #: A V3 answer with no ``why_this_tier``.
 TIER_REASON_MISSING = "tier_reason_missing"
-#: Free text that reads like a code-owned check label (spec §9b.4).
+#: Free text that reads like a code-owned check label (:mod:`.labels`).
 LABEL_TEXT = "label_text"
 #: The label text was still there on the last attempt and was stripped (the figure kept).
 LABEL_TEXT_STRIPPED = "label_text_stripped"
@@ -107,7 +107,7 @@ SKETCH_INVALID = "sketch_invalid"
 BRIEF_INVALID = "brief_invalid"
 #: The numeric verification (steps 1-2), the sketch's run, or the sketch engine itself failed.
 VERIFICATION_FAILED = "verification_failed"
-#: RW5c's step 3 proved a stated claim different from the source.
+#: The source check proved a stated claim different from the source.
 SOURCE_DIFFERS = "source_differs"
 #: A rich answer's optional quick figure was dropped (the rich half carries on).
 QUICK_DROPPED = "quick_dropped"

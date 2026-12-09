@@ -1,4 +1,4 @@
-"""Headless verification of a sketch (spec_reader_show_me_figures_v1 §9.5; RW5d P2).
+"""Headless verification of a sketch.
 
 Run in the sidecar, in the sealed engine (:mod:`.sketch_engine`), after the
 program parses and before anything is stored as shown. Steps 1-4 decide
@@ -9,9 +9,9 @@ whether a sketch is shown at all; step 5 decides what it may claim.
    declared things, claim expressions in the grammar); then the code loads in
    the engine and defines ``init``, ``view``, ``probes`` (and ``step`` with a
    clock).
-2. **Runs everywhere it can be moved.** On RW5a's parameter grid (each
+2. **Runs everywhere it can be moved.** On the grammar tier's parameter grid (each
    parameter at min, default and max: at most 81 points), each point a run
-   **as the desktop plays it** (Astra sandbox review, finding 1): a freshly
+   **as the desktop plays it**: a freshly
    loaded program, ``init``, then every step of the read schedule
    (:func:`.sketch.read_steps`: play's ticks, the checked samples and the
    graded steps) stepped to and read, ``view()`` then ``probes()``. Every
@@ -34,7 +34,7 @@ whether a sketch is shown at all; step 5 decides what it may claim.
    :data:`.sketch.CLAIM_REL_TOL`; ``follows`` against the grammar's RK4 at
    the path's step, the tolerance the difference from a half-step run (a
    Richardson estimate) times :data:`.sketch.ODE_SAFETY`; ``invariant`` as
-   RW5a's property checks; ``distribution`` within z standard errors, z for a
+   the grammar tier's property checks; ``distribution`` within z standard errors, z for a
    :data:`.sketch.MC_FALSE_ALARM` false alarm per check.
 
 **Outcomes.** Steps 1-4 fail, or a claim fails: ``failed``, never shown (the
@@ -43,9 +43,9 @@ checks become code-owned check lines (each naming the bound elements or the
 probe by their identifiers, the stated equation as the grammar parsed it,
 marked AI-stated, and how many settings were tested), and drawn elements no
 check covers are named as *not covered*. No claim at all: *nothing in it
-checked*. Never "matches the book" (that is RW5c's question).
+checked*. Never "matches the book" (that is the source check's question).
 
-**What the desktop compares** (Astra, finding 1). The report carries the read
+**What the desktop compares**. The report carries the read
 schedule (``read_steps``) and, for every grid point, the digest
 (:func:`tested_digest`) of each checked read as the engine wrote it
 (``tested``). The desktop computes the same digest for every read it makes;
@@ -73,19 +73,16 @@ from learnloop.figures.sketch_engine import ENGINE_SHA256, SketchEngine, SketchR
 
 #: The seed every verification run (and a sketch's first drawn sample) uses.
 VERIFY_SEED = 1
-#: The version of what verification decides and reports (Codex review F11,
-#: round 3), stored in every report. **Bump it whenever verification's
+#: The version of what verification decides and reports, stored in every report. **Bump it whenever verification's
 #: semantics change** (what passes, what a check line or *not covered* says),
 #: even when the engine is the same: a stored report from another version is
 #: verified again by code before it is shown (``view.sketch_rechecked``),
 #: as one from another engine is. Reports without it are from before it
-#: existed (round 2's verifier and earlier). v3 (fix round 4, the independent
-#: sandbox review): every init on a freshly loaded program, the read schedule,
-#: and the digests of every tested read. v4 (the verify, Astra round 2): no
-#: -0 reaches a program (parsing and both hosts' serializers), and every
-#: prediction's graded read is a tested state too. v5 (orchestrator decision
-#: on round 2): claims are also checked at every graded read, the moment the
-#: learner looks at, and "at N tested settings" counts those too.
+#: existed. v3: every init on a freshly loaded program, the read schedule,
+#: and the digests of every tested read. v4: no -0 reaches a program
+#: (parsing and both hosts' serializers), and every prediction's graded read
+#: is a tested state too. v5: claims are also checked at every graded read,
+#: the moment the learner looks at, and "at N tested settings" counts those too.
 VERIFIER_REPORT_VERSION = "sketch-verify-v5"
 #: How many hex digits of a read's SHA-256 a report keeps per tested state
 #: (128 bits: a program can't search for a collision with its own output).
@@ -162,12 +159,12 @@ def _env(compiled: K.CompiledSketch, point: Mapping[str, float], step: int) -> d
 
 
 class _Budget(G.Meter):
-    """Verification's own limits (Codex review F1, F2): the engine output it
+    """Verification's own limits: the engine output it
     reads (:data:`.sketch.SKETCH_MAX_VERIFY_OUTPUT_BYTES`), the claim work it
     may do (:data:`.sketch.SKETCH_MAX_CLAIM_WORK`) and its wall clock
     (:data:`.sketch.SKETCH_VERIFY_SECONDS`, also every engine call's deadline).
 
-    **Claim work is metered, not estimated** (Codex review F2, round 3). The
+    **Claim work is metered, not estimated**. The
     budget is the :class:`.grammar.Meter` every claim check's grammar
     evaluation is charged to, one step per node at the point it is evaluated
     (each RK4 stage, every term of a sum, every integrand evaluation): when
@@ -226,7 +223,7 @@ _TICK_WORK = 4_096
 @dataclass
 class _Sample:
     """One point read: the parsed scene and probes, held only while it is
-    validated, bound and checked (never kept: Codex review F1)."""
+    validated, bound and checked (never kept, so memory holds one scene at a time)."""
 
     point: dict[str, float]
     step: int
@@ -342,7 +339,7 @@ def _bound_equal(element: Mapping[str, Any], value: Any, shape: str) -> bool:
 
 
 #: What a check says about a bound element when it speaks for one attribute
-#: only (Codex review F3): a series binds a line's heights (its y values), a
+#: only: a series binds a line's heights (its y values), a
 #: heat map's cell values or a circle's radius; an invariant over a pairs
 #: probe reads its y values. ``None``: the whole drawn element (both
 #: coordinates, or a series whose x values are the claim's own index).
@@ -432,7 +429,7 @@ def check_claim(compiled: K.CompiledSketch, claim: K.CompiledClaim, sample: _Sam
     value = sample.probes[spec.probe]
     entry_work = claim.entry_work
     if spec.kind == "equals" and probe.shape == "pairs" and "expr" in claim.nodes and value:
-        # A pairs probe's x is its own (Codex re-review F2): charged at the reach this read has.
+        # A pairs probe's x is its own: charged at the reach this read has.
         xs = [float(pair[0]) for pair in value]
         entry_work = K.claim_entry_work(compiled.program, spec, claim.nodes, "pairs", (min(xs), max(xs)))
     if budget is not None:
@@ -519,7 +516,7 @@ def _statement(claim: K.Claim) -> str:
 
 
 def prediction_target_step(compiled: K.CompiledSketch, index: int) -> int:
-    """The clock step a prediction is graded at (Codex review F5), shared
+    """The clock step a prediction is graded at, shared
     with the desktop so its playback stops exactly there
     (:func:`.sketch.prediction_step`)."""
 
@@ -535,18 +532,17 @@ def prediction_outcome(compiled: K.CompiledSketch, engine: SketchEngine, index: 
     step 0 with the step at that time. ``choice`` names the largest entry of
     the observed series after the change (None on a tie).
 
-    Each side is one run as the desktop plays it (Astra sandbox review,
-    finding 1): a freshly loaded program, ``init``, then the read schedule up
-    to the graded step, every scheduled step read (``view()`` then
-    ``probes()``). The change is the program's own value, which validation
-    requires to be one the controls can be set to (finding 2), so the
+    Each side is one run as the desktop plays it: a freshly loaded program,
+    ``init``, then the read schedule up to the graded step, every scheduled
+    step read (``view()`` then ``probes()``). The change is the program's own
+    value, which validation requires to be one the controls can be set to, so the
     desktop plays exactly the value graded here.
 
     With ``record``, each graded read is appended as (the prediction's index,
     its parameters, its step, :func:`tested_digest` of what the engine wrote,
-    the scene text, the probes text): verification makes them tested states
-    (Astra round 2), so the desktop compares its playback of an answer with
-    the read that graded it, and checks the claims there too (v5)."""
+    the scene text, the probes text): verification makes them tested states,
+    so the desktop compares its playback of an answer with the read that
+    graded it, and checks the claims there too (from v5)."""
 
     program = compiled.program
     prediction = program.predictions[index]
@@ -613,7 +609,7 @@ def verify_sketch(compiled: K.CompiledSketch, *, engine_factory: EngineFactory =
     :func:`.sketch.parse_sketch`): ``failed`` with the reason, or
     ``illustrative`` with its check lines.
 
-    Streamed (Codex review F1): each point read is validated, bound and
+    Streamed: each point read is validated, bound and
     checked as it arrives, and only its digest is kept for step 3's
     comparison, so memory holds one scene at a time whatever the grid. The
     steps still decide in order: a run that fails, then determinism, then
@@ -631,7 +627,7 @@ def verify_sketch(compiled: K.CompiledSketch, *, engine_factory: EngineFactory =
                      for claim in compiled.program.source_claims]
     budget = _Budget(time.monotonic() + K.SKETCH_VERIFY_SECONDS)
     program = compiled.program
-    # Which bound elements each claim may speak for, and how (F3).
+    # Which bound elements each claim may speak for, and how.
     bound: dict[str, list[str]] = {}
     for binding in program.bindings:
         bound.setdefault(binding.probe, []).append(binding.element_id)
@@ -701,7 +697,7 @@ def verify_sketch(compiled: K.CompiledSketch, *, engine_factory: EngineFactory =
                             "depend on anything but its inputs and rand())"])
             finally:
                 second.close()
-            # Every prediction's graded read (Astra round 2; v5): graded as the
+            # Every prediction's graded read: graded as the
             # desktop plays it, it becomes a tested state (its setting's entry,
             # one per setting: the desktop looks up the first match), and a new
             # one is validated, bound and claim-checked like a sample: it is
@@ -762,8 +758,8 @@ def verify_sketch(compiled: K.CompiledSketch, *, engine_factory: EngineFactory =
                 for element_id in bound.get(spec.probe, ()):
                     scopes = {_scope(spec, shape, kind, element_id not in off_domain.get(index, ()))
                               for kind in kinds.get(element_id, ())}
-                    # One scope at every tested setting, or none at all
-                    # (Codex re-review F11): an element drawn as a line at
+                    # One scope at every tested setting, or none at all: an
+                    # element drawn as a line at
                     # some settings and as heat cells at others had no one
                     # attribute checked everywhere, so the check speaks for
                     # the probe and the element stays not covered.

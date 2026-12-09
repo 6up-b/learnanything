@@ -1,4 +1,4 @@
-"""The figure grammar: a hand-written parser and evaluator (spec_reader_workbench_v1 §8.2, G21, G22).
+"""The figure grammar: a hand-written parser and evaluator.
 
 **No generated code runs.** An expression is parsed by the recursive-descent
 parser below into a small tree of :class:`Node` values and evaluated by
@@ -32,11 +32,11 @@ computed one sums to NaN); an integral evaluates its body at most
 
 **Arithmetic follows IEEE doubles as JavaScript does** (``1/0`` is
 ``Infinity``, ``log(0)`` is ``-Infinity``, ``sqrt(-1)`` is ``NaN``), so the
-two evaluators agree on every value, finite or not (G22). A value that is not
+two evaluators agree on every value, finite or not. A value that is not
 finite is a value, not an error: the verifier's structural step refuses a
 figure whose values are not finite on its parameter grid.
 
-**Metered evaluation** (RW5d P2, Codex review F2 round 3): :func:`evaluate`
+**Metered evaluation**: :func:`evaluate`
 takes an optional :class:`Meter` that is charged one step at every node it
 evaluates (including each comparison node of a condition, every term of a sum
 and every integrand evaluation), at the point of evaluation, so a caller's
@@ -61,7 +61,7 @@ MAX_NAME_CHARS = 32
 MAX_SUM_TERMS = 10_001
 #: A sum's bounds and a PMF's support are integers JavaScript counts exactly
 #: (Number.MAX_SAFE_INTEGER, as in figureGrammar.ts): past it k + 1 == k in a
-#: double, so a loop over them would never end (fix round 2).
+#: double, so a loop over them would never end.
 MAX_SAFE_INTEGER = 2 ** 53 - 1
 #: The adaptive Simpson rule (identical in figureGrammar.ts): the tolerance
 #: halves per level; a panel stops at MAX_LEVEL, never before MIN_LEVEL.
@@ -81,8 +81,8 @@ SPECIAL_FORMS = ("piecewise", "integral", "sum")
 CONSTANTS = {"pi": math.pi, "e": math.e}
 KEYWORDS = ("and", "or")
 #: Object.prototype's own names a name may not be, so a name means the same in
-#: both evaluators (a JavaScript object would find these on its prototype; fix
-#: round 3). Names are letters and digits, starting with a letter: no
+#: both evaluators (a JavaScript object would find these on its prototype).
+#: Names are letters and digits, starting with a letter: no
 #: underscore, so no __proto__ either.
 PROTOTYPE_NAMES = frozenset({"constructor", "hasOwnProperty", "isPrototypeOf", "propertyIsEnumerable",
                              "toLocaleString", "toString", "valueOf"})
@@ -363,7 +363,7 @@ def parse(source: str) -> Node:
 
 def walk(node: Node):
     """Every node of ``node`` (no expansion), parent before children, left to
-    right. Iterative (fix round 4): no pass over a tree recurses."""
+    right. Iterative: no pass over a tree recurses."""
 
     stack = [node]
     while stack:
@@ -390,8 +390,8 @@ def free_names(node: Node, bound: frozenset[str] = frozenset()) -> set[str]:
     return found
 
 
-#: The deepest an expression may be once its definitions are expanded (fix
-#: round 4): every recursive pass (both evaluators) is
+#: The deepest an expression may be once its definitions are expanded:
+#: every recursive pass (both evaluators) is
 #: bounded by it, far inside Python's recursion limit. figureGrammar.ts has
 #: the same cap.
 MAX_EXPANDED_DEPTH = 700
@@ -436,7 +436,7 @@ def has_bound_form(node: Node, definitions: Mapping[str, Node]) -> bool:
 
 def check_names(node: Node, *, known: frozenset[str], definitions: Mapping[str, Node]) -> None:
     """Every name is known; the expanded expression stays inside the node and
-    depth caps (checked first, by iterative passes, fix round 4); no integral
+    depth caps (checked first, by iterative passes); no integral
     or sum sits inside another (after expanding definitions)."""
 
     for name in sorted(free_names(node)):
@@ -625,7 +625,7 @@ def exact_sum(function: Any, a: float, b: float) -> float:
     """``function(k)`` summed in order over the integers ``ceil(a) .. floor(b)``
     (a 1e-9 slack on each bound, as in figureGrammar.ts); NaN past
     :data:`MAX_SUM_TERMS` terms, for a bound that is not finite, or for one
-    past :data:`MAX_SAFE_INTEGER` (fix round 2). The loop counts its terms."""
+    past :data:`MAX_SAFE_INTEGER`. The loop counts its terms."""
 
     if not (_finite(a) and _finite(b)):
         return NAN
@@ -703,7 +703,7 @@ def _truth(node: Node, env: Mapping[str, float], definitions: Mapping[str, Node]
 
 def canonical(value: float) -> float:
     """``value`` with negative zero as zero: every result either evaluator
-    gives (fix round 3; JavaScript's Math.min(0, -0) is -0, Python's min(0.0,
+    gives (JavaScript's Math.min(0, -0) is -0, Python's min(0.0,
     -0.0) is 0.0, and 1/-0 is -Infinity)."""
 
     return 0.0 if value == 0 else value
@@ -719,7 +719,7 @@ def evaluate(node: Node, env: Mapping[str, float], definitions: Mapping[str, Nod
     (a definition's expansion, a sum's terms and an integral's integrand
     evaluations included); the meter may stop the evaluation by raising.
 
-    One Python frame per level of the expanded expression (fix round 4): the
+    One Python frame per level of the expanded expression: the
     compiler caps that depth (:data:`MAX_EXPANDED_DEPTH`), so evaluation never
     reaches the interpreter's recursion limit."""
 

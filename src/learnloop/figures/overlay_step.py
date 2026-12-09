@@ -1,4 +1,4 @@
-"""Companion "Test My Step" learner overlay for Show Me / Marimo figures (WB3 DA8).
+"""Companion "Test My Step" learner overlay for Show Me / Marimo figures.
 
 Evaluates a learner's expression (through the safe ``learnloop.figures.grammar`` parser,
 zero ``eval``/``exec``) OR parameter overrides against a ``Show Me`` / ``InteractiveFigureSpecV1``

@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 
 def handle_figure_rich(ctx: JobContext) -> dict[str, Any]:
-    """figure_rich (Reader RW5d P2b): write, check, render and store one rich
+    """figure_rich: write, check, render and store one rich
     figure (a Manim animation) from the figure author's brief.
 
     Payload: the rich job's (``learnloop.figures.rich``): the request, the

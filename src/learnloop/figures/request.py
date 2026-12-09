@@ -40,31 +40,30 @@ from learnloop.figures.sketch import sketch_ready
 from learnloop.figures.view import rich_row, sketch_row
 
 
-#: The origins a request may name. RW5d P1 adds ``show_me`` (the Reader's
-#: intent box with words, or its Ask rail); RW5d P3 adds ``ask`` (CA2's panel
-#: on practice, feedback and the workbench: an attempt host, P3); RW5d P4b adds
-#: ``teacher`` (a lesson's visual: made only by the lesson service, under a
-#: ``teacher`` caller with the lesson as its host, never from an RPC);
-#: ``prefetch`` (P5, reserved by migration 224) is made only in process by the
-#: prefetch service (:func:`build_prefetch_figure`) and refused from every request.
+#: The origins a request may name: ``show_me`` (the Reader's intent box with
+#: words, or its Ask rail); ``ask`` (the Ask panel on practice, feedback and
+#: the workbench: an attempt host); ``teacher`` (a lesson's visual: made only
+#: by the lesson service, under a ``teacher`` caller with the lesson as its
+#: host, never from an RPC). ``prefetch`` is not among them: it is made only in
+#: process by the prefetch service (:func:`build_prefetch_figure`) and refused
+#: from every request.
 ORIGINS = ("selection", "library", "tutor", "show_me", "ask", "teacher")
 RESERVED_ORIGINS = ("prefetch",)
 #: The origins no RPC may name (the lesson service's and the prefetch service's own).
 SERVICE_ORIGINS = ("teacher", "prefetch")
-#: RW5d P4b: a lesson host's tiers (spec §10.4, the teacher spec's "grammar or
-#: sketch tier"; P3 ruling R1's precedent): the turn waits on its figure, so no
-#: rich (minutes-long, queued) tier is on the author's menu in a lesson.
+#: A lesson host's tiers: the turn waits on its figure, so no rich
+#: (minutes-long, queued) tier is on the author's menu in a lesson.
 LESSON_TIERS = ("grammar", "sketch")
-#: RW5d P3 ruling R1: an attempt host's tiers (practice, feedback, the workbench): rich (Manim) figures are made
+#: An attempt host's tiers (practice, feedback, the workbench): rich (Manim) figures are made
 #: and opened in the Reader only. The doors that keep it each read this: no spawner for the build (the sidecar's
 #: press), no fuller version in the view and no rich figure opened or recorded there (the sidecar's attempt
 #: host). The rich worker's refusal of an attempt-hosted job (``rich.attempt_hosted_job``) is the same rule; it
 #: can't import this module, which imports it.
 ATTEMPT_HOST_TIERS = ("grammar", "sketch")
-#: RW5b: the origins an offer builds with.
+#: The origins an offer builds with.
 OFFER_ORIGINS = ("library", "tutor")
-#: RW5d: who wrote a goal (set on the server, never taken from a client;
-#: ``teacher`` only by the lesson service, RW5d P4b).
+#: Who wrote a goal (set on the server, never taken from a client;
+#: ``teacher`` only by the lesson service).
 GOAL_AUTHORS = ("learner", "tutor", "teacher")
 GOAL_CHARS = 600
 GROUNDINGS = ("anchor", "retrieved", "none")
@@ -86,7 +85,7 @@ class FigureRefused(Exception):
 @dataclass
 class FigureRequest:
     #: The home's extraction (the anchor's, else the reading position's);
-    #: None only for an attempt host's figure with no reading position (P3).
+    #: None only for an attempt host's figure with no reading position.
     extraction_id: str | None
     span_ids: list[str]
     #: ``{span_id, bbox}``: a learner-drawn box over a figure block.
@@ -94,14 +93,14 @@ class FigureRequest:
     origin: str = "selection"
     supersedes_id: str | None = None
     revision_note: str | None = None
-    #: RW5d: the goal in the learner's words (or a tutor's goal).
+    #: The goal in the learner's words (or a tutor's goal).
     goal_text: str | None = None
     #: Who wrote the goal (``learner`` | ``tutor``): set on the server only.
     goal_author: str | None = None
     #: ``{extraction_id, span_id}``: where the learner was reading (the home
     #: of a request with no passage; never sent to the author).
     reading_at: dict[str, Any] | None = None
-    #: The host references the server verified (P1: a tutor answer's question event).
+    #: The host references the server verified (e.g. a tutor answer's question event).
     host_ref: dict[str, Any] = field(default_factory=dict)
     #: The caller the server derived (:class:`~learnloop.source_retrieval.policy.CallerContext`).
     caller: Any = None
@@ -110,29 +109,29 @@ class FigureRequest:
     grounding_keys: list[tuple[str, str]] | None = None
     #: A revision keeps its base's grounding (``none`` stays ``none``).
     grounding_fixed: str | None = None
-    #: RW5d P2: the tiers the author's menu offered (set by the build, never by a client).
+    #: The tiers the author's menu offered (set by the build, never by a client).
     tiers_allowed: tuple[str, ...] = ("grammar",)
-    #: RW5d P2b: the menu also needs a way to start the rich job (the sidecar's
+    #: The menu also needs a way to start the rich job (the sidecar's
     #: durable queue); set by the build from its ``spawn_rich``.
     rich_spawnable: bool = False
-    #: RW5d P2b (spec §8.5): "try a different kind of figure" in the note box
+    #: "Try a different kind of figure" in the note box
     #: of an animation's "not right?": the note re-runs the tier choice
     #: instead of going to the rich author with the earlier program.
     different_kind: bool = False
-    #: Learner data-relax 2: the learner's state on the passage's topics
+    #: The learner's state on the passage's topics
     #: (:func:`learnloop.figures.learner_state.learner_state`), set by the build
     #: with ``figures.author_learner_state`` on, never by a client; None when
-    #: off or empty (then payload, prompt and reuse key are the predecessor's).
+    #: off or empty (then payload, prompt and reuse key are those without learner state).
     learner_state: dict[str, Any] | None = None
     #: What that state was read from (``LearnerStateRead.inputs``: answers,
     #: items, questions, passages), set with it by the build, never sent to a
     #: model: a rich job carries it and checks it again before it sends the
-    #: saved state (Codex review F2).
+    #: saved state.
     learner_state_inputs: dict[str, Any] | None = None
-    #: RW5d P5: the prefetch decision this build serves (set only by the
+    #: The prefetch decision this build serves (set only by the
     #: in-process prefetch service, :func:`build_prefetch_figure`).
     prefetch_decision_id: str | None = None
-    #: RW5c (Codex review F3): *rebuild* of a figure whose stated claim differs:
+    #: *Rebuild* of a figure whose stated claim differs:
     #: the check row it answers (in the reuse key only when set, so every other
     #: hash is unchanged) and that row's difference, in code's words, as the
     #: first attempt's problems. Set only by :func:`rebuild_request`.
@@ -145,14 +144,14 @@ class FigureRequest:
 # ---------------------------------------------------------------------------
 
 def attempt_hosted(request: "FigureRequest") -> bool:
-    """RW5d P3: a request made on an attempt host (practice, feedback or the
+    """A request made on an attempt host (practice, feedback or the
     workbench: its verified host references name an item or attempt)."""
 
     return any((request.host_ref or {}).get(name) for name in ATTEMPT_HOST_REFS)
 
 
 def lesson_hosted(request: "FigureRequest") -> bool:
-    """RW5d P4b: a lesson's visual (origin ``teacher``; its host is the lesson,
+    """A lesson's visual (origin ``teacher``; its host is the lesson,
     so it has no reading position and no home: it shows in the lesson only)."""
 
     return request.origin == "teacher"
@@ -160,9 +159,9 @@ def lesson_hosted(request: "FigureRequest") -> bool:
 
 def prediction_home(row: Mapping[str, Any]) -> str | None:
     """The extraction a figure's prediction is recorded under: its home, or
-    (RW5d P3, an attempt host's figure with no home) the first book it was
-    grounded in; None for a homeless illustration (its predictions are kept
-    with no extraction: Codex review F9)."""
+    (an attempt host's figure with no home) the first book it was grounded
+    in; None for a homeless illustration (its predictions are kept with no
+    extraction)."""
 
     if row.get("extraction_id"):
         return str(row["extraction_id"])
@@ -177,8 +176,9 @@ def anchored(request: "FigureRequest") -> bool:
 
 
 def show_me_input(request: "FigureRequest") -> bool:
-    """RW5d: a request whose goal or grounding the author is sent (a goal, or no
-    passage). Every other request is RW5a/b's, prompted and hashed as before."""
+    """A request whose goal or grounding the author is sent (a goal, or no
+    passage). Every other request is prompted and hashed as it was before
+    goals and grounding existed."""
 
     return request.goal_text is not None or not anchored(request)
 
@@ -191,8 +191,8 @@ def build_key(vault: Any) -> tuple[Any, ...]:
     """What a build depends on, compared before every request it makes
     (:class:`~learnloop.figure_admission.FiguresGate`): the vault, the switch,
     the author route as configured, the day's cap and the price, the rich
-    tiers and whether this machine offers Manim, and (learner data-relax 2,
-    Codex review F2) whether the author is sent the learner's state
+    tiers and whether this machine offers Manim, and whether the author is
+    sent the learner's state
     (``figures.author_learner_state``). Admission only: never in the reuse key."""
 
     from learnloop.practice_index.paid import plan_route
@@ -212,17 +212,17 @@ def offered(request: "FigureRequest") -> bool:
 
 def key_for(request: "FigureRequest"):
     if request.origin == "prefetch":
-        # RW5d P5: a background build also stops when figures ahead of need
+        # A background build also stops when figures ahead of need
         # are switched off (its hold also watches the power).
         from learnloop.figures.power import prefetch_switch
 
         return lambda vault: (*build_key(vault), prefetch_switch(vault))
     if lesson_hosted(request):
-        # RW5d P4b: a lesson's visual is admitted only while the teacher's
+        # A lesson's visual is admitted only while the teacher's
         # visuals stay on (switched off since: it asks nothing more).
         return lambda vault: (*build_key(vault), teacher_visuals_enabled(vault))
     if attempt_hosted(request):
-        # RW5d P3 (Codex review F5): a build on an attempt host is admitted
+        # A build on an attempt host is admitted
         # only while figures in attempts stay on (switched off since: it asks
         # nothing more, and its delivery shows nothing).
         return lambda vault: (*build_key(vault), help_kind_enabled(vault))
@@ -233,7 +233,7 @@ def key_for(request: "FigureRequest"):
 # The request path's check
 # ---------------------------------------------------------------------------
 
-#: RW5d P5: set only inside :func:`build_prefetch_figure` (the in-process
+#: Set only inside :func:`build_prefetch_figure` (the in-process
 #: prefetch service); origin ``prefetch`` is refused everywhere else.
 _PREFETCH_BUILD: ContextVar[bool] = ContextVar("learnloop_figures_prefetch_build", default=False)
 #: Who may write a prefetch build's goal: the prefetch judge, or a lesson plan's teacher.
@@ -252,7 +252,7 @@ def _validated_request(vault: Any, repository: Repository, request: FigureReques
         raise FigureRefused("validation_error", f"Unknown figure origin {request.origin!r}.")
     lesson_host = lesson_hosted(request)
     if lesson_host:
-        # RW5d P4b (spec §7.1, G-SM5): a teacher's goal only from the lesson
+        # A teacher's goal only from the lesson
         # service: a teacher caller (the lesson's derived policy), the lesson
         # as host, the passages it was delivered as fixed grounding, no
         # passage selection and no "not right?" in a lesson.
@@ -268,10 +268,10 @@ def _validated_request(vault: Any, repository: Repository, request: FigureReques
     goal_author = request.goal_author if goal is not None else None
     if goal is not None:
         # Who wrote it is the server's: the learner for the box and the rail,
-        # the tutor only for its stored answer's goal (G-SM5).
+        # the tutor only for its stored answer's goal.
         expected = {"selection": "learner", "show_me": "learner", "tutor": "tutor", "ask": "learner",
                     "teacher": "teacher"}.get(request.origin)
-        # RW5d P5: a revision of a prebuilt figure keeps its stored goal and who wrote it.
+        # A revision of a prebuilt figure keeps its stored goal and who wrote it.
         revised_prebuilt = (request.origin == "selection" and request.supersedes_id is not None
                             and goal_author in PREFETCH_GOAL_AUTHORS)
         if (expected is None or goal_author != expected) and not revised_prebuilt:
@@ -291,9 +291,9 @@ def _validated_request(vault: Any, repository: Repository, request: FigureReques
             raise FigureRefused("validation_error", "Select a passage, an equation or a figure first.")
         if reading_at is None and not attempt_host and not lesson_host:
             # A figure with no passage lands under the passage the learner was
-            # reading (spec §7.2, "Home"); RW5d P3: an attempt host's figure
-            # with no reading position has no home (it lands in the panel);
-            # RW5d P4b: a lesson's figure has none either (it shows in the lesson).
+            # reading (its home); an attempt host's figure with no reading
+            # position has no home (it lands in the panel); a lesson's figure
+            # has none either (it shows in the lesson).
             raise FigureRefused("validation_error", "Open a passage first, so the figure has a place to land.")
     region = None
     if request.region is not None:
@@ -321,7 +321,7 @@ def _validated_request(vault: Any, repository: Repository, request: FigureReques
 
 
 def _validated_prefetch(vault: Any, request: FigureRequest) -> FigureRequest:
-    """RW5d P5: a prefetch build's request, as the prefetch service made it:
+    """A prefetch build's request, as the prefetch service made it:
     an anchor (a passage of a book), an optional goal by the prefetch judge
     or a lesson plan's teacher, never an attempt host, a region or a revision."""
 
@@ -331,7 +331,7 @@ def _validated_prefetch(vault: Any, request: FigureRequest) -> FigureRequest:
         raise FigureRefused("prefetch_disabled", "Figures ahead of need are switched off (figures.prefetch_enabled).")
     spans = [str(span) for span in dict.fromkeys(request.span_ids) if span][:40]
     goal = " ".join(str(request.goal_text or "").split())[:GOAL_CHARS] or None
-    # Landing ruling R5: a lesson plan's planned visual is prebuilt as the very request the
+    # A lesson plan's planned visual is prebuilt as the very request the
     # lesson's step will make (teacher.visuals.figure_request): no passage, the delivered
     # passages as fixed grounding keys and the teacher's goal, so the step reuses it.
     planned = (not spans and not request.extraction_id and bool(request.grounding_keys)
@@ -360,10 +360,10 @@ def check_request(vault: Any, repository: Repository, request: FigureRequest) ->
     request = _validated_request(vault, repository, request)
     spans = [*request.span_ids, *([request.region["span_id"]] if request.region else [])]
     if not anchored(request):
-        # RW5d: with no passage, the home (the passage the learner was
+        # With no passage, the home (the passage the learner was
         # reading): a figure never lands on held-out material.
         spans = [str((request.reading_at or {}).get("span_id"))]
-    # RW5d P3: an attempt host's figure with no reading position has no home
+    # An attempt host's figure with no reading position has no home
     # to check (its retrieved passages are checked as they are kept).
     message = withheld_message(vault, repository, request.extraction_id, spans) if request.extraction_id else None
     if message is None and request.grounding_keys:
@@ -378,7 +378,7 @@ def check_request(vault: Any, repository: Repository, request: FigureRequest) ->
         if row_withheld(vault, repository, base) is not None:
             raise FigureRefused("exam_material", "That figure's passage is held out now.")
         if rich_row(base) and not rich_tiers_enabled(vault):
-            # RW5d P2b: an animation is revised only with the rich tiers on
+            # An animation is revised only with the rich tiers on
             # (it lists as "can't show this kind here" while they are off).
             raise FigureRefused("rich_disabled", "That figure is an animation, and rich figures are switched off "
                                                  "(figures.rich_tiers_enabled).")
@@ -387,7 +387,7 @@ def check_request(vault: Any, repository: Repository, request: FigureRequest) ->
             raise FigureRefused("not_found", "That animation is not shown, so there is no version to improve: "
                                              "ask again.")
         if sketch_row(base) and not sketch_ready(vault):
-            # RW5d P2: a sketch is revised only by the sketch tier (a contract
+            # A sketch is revised only by the sketch tier (a contract
             # with no sketch can't write one back).
             raise FigureRefused("sketch_disabled", "That figure is a simulation, and the sketch engine can't run "
                                                    "here.")

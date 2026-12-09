@@ -42,19 +42,20 @@ from learnloop.figures.sketch import sketch_ready
 from learnloop.figures.spec import RICH_SPEC_VERSIONS
 
 
-#: What a figure built with nothing from the learner's books says (RW1c's
+#: What a figure built with nothing from the learner's books says (an
 #: abstention): a code-owned label (:mod:`.labels`).
 NOT_FROM_BOOKS_LABEL = L.NOT_FROM_BOOKS_LABEL
 LEDGER_TASK = "figure_verified"
-#: Why a reconstruction is an illustration in RW5a (the owner's scope
-#: decision, 2026-10-21: "matches the book's equation (checked)" is RW5c's).
+#: Why a reconstruction is an illustration: verification matches nothing
+#: against the source, so "matches the book's equation (checked)" is only the
+#: source check's to say.
 RECONSTRUCTION_REASON = "the book check comes in a later version"
 
 
 LABELS = {
     "illustrative": L.ILLUSTRATIVE_LABEL,
 }
-#: The sketch's code-owned badges (spec §6.6, §9.5; :mod:`.labels`): never "checked against the book".
+#: The sketch's code-owned badges (:mod:`.labels`): never "checked against the book".
 SKETCH_LABEL = L.SKETCH_LABEL
 SKETCH_UNCHECKED_LABEL = L.SKETCH_UNCHECKED_LABEL
 SKETCH_NOT_FROM_BOOKS_LABEL = L.SKETCH_NOT_FROM_BOOKS_LABEL
@@ -64,7 +65,7 @@ ENGINE_CHANGED_REASON = "couldn't run under this version · rebuild"
 
 
 def rich_row(row: Mapping[str, Any]) -> bool:
-    """RW5d P2b: a stored rich figure (a Manim figure)."""
+    """A stored rich figure (a Manim figure)."""
 
     return row.get("tier") in RICH.RICH_TIERS or row.get("spec_version") in RICH_SPEC_VERSIONS
 
@@ -74,9 +75,9 @@ def rich_row(row: Mapping[str, Any]) -> bool:
 # ---------------------------------------------------------------------------
 
 def shown_row(row: Mapping[str, Any]) -> Mapping[str, Any]:
-    """The row as RW5a may show it: nothing in RW5a produces "verified", and a
-    stored one (from a build before the owner's scope decision of
-    2026-10-21) is shown as the illustration RW5a's rules make it."""
+    """The row as it may be shown: no build produces "verified" any more, and
+    a stored one (from an early build) is shown as the illustration the
+    current rules make it."""
 
     if store.shown_verification(row.get("verification")) == row.get("verification"):
         return row
@@ -93,7 +94,7 @@ PROPERTY_CHECKS = ("values_finite", "integrates_to_one", "sums_to_one", "nonnega
 
 
 def _advanced_kinds(row: Mapping[str, Any]) -> list[str]:
-    """The RW5b panel kinds a stored figure's spec uses (none when it has no spec)."""
+    """The advanced panel kinds a stored figure's spec uses (none when it has no spec)."""
 
     if not row.get("spec_json"):
         return []
@@ -104,13 +105,13 @@ def _advanced_kinds(row: Mapping[str, Any]) -> list[str]:
 
 
 def sketch_row(row: Mapping[str, Any]) -> bool:
-    """RW5d P2: a stored sketch."""
+    """A stored sketch."""
 
     return row.get("tier") == "sketch" or row.get("spec_version") == S.SKETCH_VERSION
 
 
 def sketch_off_row(vault: Any, row: Mapping[str, Any]) -> Mapping[str, Any]:
-    """RW5d P2: a shown sketch where the sealed engine can't run (or figures
+    """A shown sketch where the sealed engine can't run (or figures
     are off) is the unsupported-kind state ("can't draw this yet"); its
     program never goes out."""
 
@@ -122,7 +123,7 @@ def sketch_off_row(vault: Any, row: Mapping[str, Any]) -> Mapping[str, Any]:
 
 
 def rich_off_row(vault: Any, row: Mapping[str, Any]) -> Mapping[str, Any]:
-    """RW5d P2b: a shown rich figure while ``figures.rich_tiers_enabled`` is
+    """A shown rich figure while ``figures.rich_tiers_enabled`` is
     off is the unsupported-kind state ("can't show this kind here"); its
     program and video never go out."""
 
@@ -140,9 +141,8 @@ def rich_off_row(vault: Any, row: Mapping[str, Any]) -> Mapping[str, Any]:
 
 _RECHECKED: dict[tuple[str, str, str], dict[str, Any]] = {}
 _RECHECKED_GUARD = threading.Lock()
-#: The input revision a re-verification judgment records (Codex review F8):
-#: the program, the engine it was run under and (Codex review F11, round 3)
-#: the verifier's report version.
+#: The input revision a re-verification judgment records: the program, the
+#: engine it was run under and the verifier's report version.
 REVERIFY_VERSION = "sketch-reverify-v1"
 
 
@@ -163,7 +163,7 @@ def _stored_verifier(row: Mapping[str, Any]) -> str | None:
 
 def _record_reverification(repository: Repository | None, row: Mapping[str, Any], cached: Mapping[str, Any],
                            engine_sha256: str) -> None:
-    """Codex review F8: an engine re-verification is a verifier verdict, so
+    """An engine re-verification is a verifier verdict, so
     it is appended to ``judgment_ledger`` (task ``figure_verified``, judge
     ``verifier``) before the figure is delivered, superseding the figure's
     last verdict on that question. Keyed by the program, the engine and the
@@ -200,7 +200,7 @@ def _record_reverification(repository: Repository | None, row: Mapping[str, Any]
 def sketch_reverification_pending(row: Mapping[str, Any]) -> bool:
     """A shown sketch made under another engine or verifier that this process has not verified again yet: its stored
     check lines are stale and only :func:`sketch_rechecked` with ``run`` (which may write a verdict) can replace them.
-    A read that must not write (lesson steps LS2, the read-only lesson view) withholds such a figure until a view that
+    A read that must not write (lesson steps, the read-only lesson view) withholds such a figure until a view that
     may write has verified it."""
 
     from learnloop.figures import sketch_verify as SV
@@ -216,8 +216,8 @@ def sketch_reverification_pending(row: Mapping[str, Any]) -> bool:
 
 def sketch_rechecked(row: Mapping[str, Any], repository: Repository | None = None, *,
                      run: bool = True) -> Mapping[str, Any]:
-    """Spec §8.5, engine upgrades: a shown sketch verified under another
-    engine, or (Codex review F11, round 3) by another verifier version
+    """Engine upgrades: a shown sketch verified under another
+    engine, or by another verifier version
     (:data:`.sketch_verify.VERIFIER_REPORT_VERSION`: a report made before a
     verification fix may carry a check line the fixed verifier would not
     give), is verified again by code (no model call) before it is shown. One
@@ -225,8 +225,7 @@ def sketch_rechecked(row: Mapping[str, Any], repository: Repository | None = Non
     fails shows "couldn't run under this version · rebuild", never as
     checked. Remembered per (figure, engine, verifier) in this process (a row
     is never rewritten); with a ``repository`` the verdict is appended to
-    ``judgment_ledger`` first (Codex review F8,
-    :func:`_record_reverification`).
+    ``judgment_ledger`` first (:func:`_record_reverification`).
 
     With ``run`` False nothing runs and nothing is written: only a failure this process already found is
     honoured (a read that must not touch the engine or the ledger, such as the correspondents read; opening
@@ -269,9 +268,9 @@ def sketch_rechecked(row: Mapping[str, Any], repository: Repository | None = Non
 
 
 def worded_row(row: Mapping[str, Any]) -> Mapping[str, Any]:
-    """Spec §9b.4 when a stored figure is presented (Reader follow-ups Nov 1b,
-    Codex review F3): a figure stored before the free-text label rule (or by
-    any path that skipped it) is shown, listed and reused without its
+    """The free-text label rule, applied when a stored figure is presented: a
+    figure stored before the rule existed (or by any path that skipped it) is
+    shown, listed and reused without its
     label-like text, as :mod:`.labels` rules for an answer that still
     violates after its repair call: what it shows emptied, a label-like
     assumption (in the spec and in the stored report) dropped, and a Manim
@@ -317,7 +316,7 @@ def drawable_now(vault: Any, row: Mapping[str, Any]) -> bool:
 
 
 def property_checks(report: Mapping[str, Any]) -> list[str]:
-    """The closed keys of the checks a shown figure passed (§8.3 steps 1-2)."""
+    """The closed keys of the checks a shown figure passed (verification's property checks)."""
 
     held = {str(entry.get("kind")) for entry in report.get("invariants") or () if entry.get("holds")}
     passed = {"values_finite"} | held
@@ -390,8 +389,8 @@ def _prediction_view(found: Mapping[str, Any] | None) -> dict[str, Any] | None:
 def _anchor_span(row: Mapping[str, Any], asked: Mapping[str, Any] | None,
                  home: Mapping[str, Any] | None) -> str | None:
     """Where a figure shows: under the selection's last block; a region's
-    figure (no selected text) under the region's block (Codex review F2);
-    RW5d: a figure with no passage under the passage the learner was reading
+    figure (no selected text) under the region's block; a figure with no
+    passage under the passage the learner was reading
     (``home``, else its own request's reading position)."""
 
     region = row.get("region") or {}
@@ -406,7 +405,7 @@ def figure_view(vault: Any, repository: Repository, row: Mapping[str, Any], *, v
     answer is never sent before the learner answers it. A stored "verified"
     shows as an illustration (:func:`shown_row`).
 
-    ``home`` (RW5d, Codex review F3): where a figure with no passage lands in
+    ``home``: where a figure with no passage lands in
     this view (the request delivering it, or one placement in a listing);
     unset, its own request's reading position."""
 
@@ -423,7 +422,7 @@ def figure_view(vault: Any, repository: Repository, row: Mapping[str, Any], *, v
         "revision_note": row.get("revision_note"), "versions": versions, "created_at": row["created_at"],
         "spec_json": None, "demonstrates": None, "assumptions": [], "predictions": [], "property_checks": [],
     }
-    # RW5d: the goal in its author's voice, the grounding and the cited passages.
+    # The goal in its author's voice, the grounding and the cited passages.
     manifest = (asked or {}).get("grounding_manifest") or {}
     view.update({
         "goal_text": row.get("goal_text"), "goal_author": (asked or {}).get("goal_author"),
@@ -432,18 +431,19 @@ def figure_view(vault: Any, repository: Repository, row: Mapping[str, Any], *, v
         if (row.get("grounding") or "anchor") == "retrieved" else [],
     })
     if sketch_ready(vault):
-        # RW5d P2 (absent while the tier is off, so the view is P1's key for key).
+        # Absent while the sketch tier is off, so the view is key for key the one without it.
         view["tier"] = "sketch" if sketch_row(row) else "grammar"
         view["sketch"] = None
     if rich_tiers_enabled(vault):
-        # RW5d P2b (absent while the rich tiers are off, so the view is P2's key
-        # for key): the tier, a Manim figure's video and checks, and on a quick
-        # figure the state of its fuller version (one figure line, two versions).
+        # Absent while the rich tiers are off, so the view is key for key the
+        # one without them: the tier, a Manim figure's video and checks, and on
+        # a quick figure the state of its fuller version (one figure line, two
+        # versions).
         view["tier"] = "manim" if rich_row(row) else ("sketch" if sketch_row(row) else "grammar")
         view["manim"] = None
         view["fuller"] = None if rich_row(row) else fuller_state(vault, repository, row)
     if (row.get("verification_report") or {}).get("source_check_rejected"):
-        # RW5c (§6.6): the frame's failed state, with *rebuild*.
+        # The source check proved a claim different: the frame's failed state, with *rebuild*.
         view["elements"] = []
         view["source_check"] = {"status": "differs", "certification_version": SC.CERTIFICATION_VERSION,
                                 "reasons": ["differs"], "recheck_due": False, "rebuild": True}
@@ -502,7 +502,7 @@ def _sketch_view(vault: Any, repository: Repository, row: Mapping[str, Any], vie
         "not_covered": list(report.get("not_covered") or ()),
         "unnamed_elements": int(report.get("unnamed_elements") or 0),
         "settings": int(report.get("settings") or 0),
-        # Fix round 4 (the independent sandbox review): the read schedule every
+        # The read schedule every
         # run follows and the digest of every read verification checked, per
         # grid point (values in declared order, so no name is camelized); the
         # desktop compares its own and withdraws the checks on a difference.
@@ -523,7 +523,7 @@ def _sketch_view(vault: Any, repository: Repository, row: Mapping[str, Any], vie
         choices = ([{"value": value, "label": S.DIRECTION_LABELS[value]} for value in S.DIRECTIONS]
                    if kind == "direction" else
                    [{"value": label, "label": label} for label in prediction.observe.choices])
-        # target_step (Codex review F5): the clock step the answer is
+        # target_step: the clock step the answer is
         # graded at, so the desktop's playback stops exactly there.
         view["predictions"].append({"index": index, "prompt": prediction.prompt, "kind": kind,
                                     "choices": choices, "answered": _prediction_view(answered.get(index)),
@@ -532,7 +532,7 @@ def _sketch_view(vault: Any, repository: Repository, row: Mapping[str, Any], vie
 
 
 def _manim_view(row: Mapping[str, Any], view: dict[str, Any]) -> dict[str, Any]:
-    """A shown Manim figure (RW5d P2b, spec §6.8): the content-addressed video
+    """A shown Manim figure: the content-addressed video
     (played over ``llmedia://``), its title and transcript, the code-owned
     check lines and *the video itself is not checked frame by frame*. The
     scene code never goes out."""
@@ -557,9 +557,9 @@ def _manim_view(row: Mapping[str, Any], view: dict[str, Any]) -> dict[str, Any]:
 
 
 def source_rejected(vault: Any, repository: Repository, row: Mapping[str, Any]) -> bool:
-    """RW5c (§6.6): the figure's newest check, at the current certification
+    """The figure's newest source check, at the current certification
     version and with the switch on, proved a stated claim different. Nothing
-    reads the ledger with the switch off (G23g)."""
+    reads the ledger with the switch off."""
 
     if not SC.enabled(vault) or not SC.grammar_row(row) or row.get("verification") not in store.SHOWN:
         return False
@@ -577,11 +577,11 @@ def _source_rejected_row(vault: Any, repository: Repository, row: Mapping[str, A
 
 def _source_check_view(vault: Any, repository: Repository, row: Mapping[str, Any], compiled: S.CompiledFigure,
                        view: dict[str, Any]) -> None:
-    """RW5c (§7.4): a shown grammar figure's ``elements`` and ``source_check``,
-    read from the ledger as the switch is now (absent with it off: the view is
-    RW5a/RW5d's key for key). With a ``book`` element every label in the spec
-    goes out as its element id (option B); with none the figure is drawn exactly
-    as before, with the closed reasons for the frame."""
+    """A shown grammar figure's ``elements`` and ``source_check``, read from
+    the ledger as the switch is now (absent with it off: the view is key for
+    key the one without the source check). With a ``book`` element every
+    label in the spec goes out as its element id; with none the figure is
+    drawn exactly as without the check, with the closed reasons for the frame."""
 
     if not SC.enabled(vault) or not SC.grammar_row(row):
         return
@@ -634,18 +634,18 @@ def _presented_row(vault: Any, repository: Repository, row: Mapping[str, Any], *
     row = available_row(vault, shown_row(row))
     if sketch_ready(vault):
         row = sketch_rechecked(row, repository, run=reverify)
-    # RW5c: a stated claim proved different is not shown (§6.6, Q4); the row
-    # keeps steps 1-2's result, and this state comes from the ledger.
+    # A stated claim proved different is not shown; the row keeps
+    # verification's result, and this state comes from the ledger.
     row = _source_rejected_row(vault, repository, row)
     # After the re-verification (it reads the stored program): the free-text
-    # label rule as presented (spec §9b.4, Codex review F3, Nov 1b).
+    # label rule as presented.
     return worded_row(row)
 
 
 def redelivered_view(vault: Any, repository: Repository, view: Mapping[str, Any]) -> dict[str, Any]:
     """A figure view kept since its build (a finished job's result, read
-    again through ``reader.figure_job``) as it may go out now (follow-ups
-    Nov 2): its fuller version is rebuilt from the current rows
+    again through ``reader.figure_job``) as it may go out now: its fuller
+    version is rebuilt from the current rows
     (:func:`fuller_state`), so a fuller version whose learner inputs became
     protected since, or that was stored since, is presented as it is now.
     The caller has already rechecked the figure itself
@@ -663,8 +663,8 @@ def redelivered_view(vault: Any, repository: Repository, view: Mapping[str, Any]
     if "fuller" in view:
         fresh["fuller"] = None if rich_row(presented) else fuller_state(vault, repository, presented)
     if SC.grammar_row(row) and ("source_check" in view or SC.enabled(vault)):
-        # RW5c: the labels and the claim as the switch and the ledger are now,
-        # never as they were when the build finished (§10.1).
+        # The labels and the claim as the switch and the ledger are now,
+        # never as they were when the build finished.
         current = figure_view(vault, repository, row, versions=int(view.get("versions") or 1))
         keep = {key: current[key] for key in ("verification", "shown", "label_code", "label", "reason", "spec_json",
                                               "predictions", "demonstrates", "assumptions", "property_checks")
@@ -678,7 +678,7 @@ def redelivered_view(vault: Any, repository: Repository, view: Mapping[str, Any]
 
 
 def fuller_state(vault: Any, repository: Repository, row: Mapping[str, Any]) -> dict[str, Any] | None:
-    """RW5d P2b (spec §6.8, §8.6): the fuller version of a quick figure, or
+    """The fuller version of a quick figure, or
     None when it has none: ``ready`` (with the rich figure's view),
     ``failed`` (code's reason; the quick version stays), ``pending`` (the
     job's phase), ``waiting_for_plan`` or ``cancelled``."""
@@ -687,7 +687,7 @@ def fuller_state(vault: Any, repository: Repository, row: Mapping[str, Any]) -> 
         return None
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         rows = store.fuller_rows(connection, str(row["id"]))
-    # Codex re-review F2: a fuller version whose author's learner state was
+    # A fuller version whose author's learner state was
     # read from something protected now is not delivered (nor named failed).
     rows = [found for found in rows if learner_state_withheld(vault, repository, found) is None]
     shown = [found for found in rows if found["verification"] in store.SHOWN]
@@ -702,7 +702,7 @@ def fuller_state(vault: Any, repository: Repository, row: Mapping[str, Any]) -> 
     intent = (row.get("verification_report") or {}).get(RICH_INTENT_KEY)
     build_mode = ((job or {}).get("payload") or {}).get("build_mode") if job is not None \
         else (intent or {}).get("build_mode") if isinstance(intent, dict) else None
-    # Landing ruling R1 (final verify F18): a fuller version built ahead of need that nobody
+    # A fuller version built ahead of need that nobody
     # pressed for is marked, so the Reader bounds its reads for it by the prefetch lifetime
     # (pressed figures keep their polling). Present only then: every other view is unchanged.
     speculative = {"speculative": True} if build_mode == "prefetch" and not _prebuilt_pressed(repository, row) \
@@ -717,11 +717,11 @@ def fuller_state(vault: Any, repository: Repository, row: Mapping[str, Any]) -> 
         return {"state": "failed", "tier": "manim", "figure": None, "phase": None, "rich_job_id": None,
                 "reason": str((failed.get("verification_report") or {}).get("reason") or "")[:300] or None}
     if job is None and isinstance(intent, dict):
-        # Codex review F8: the intent committed but no job was started (the
+        # The intent committed but no job was started (the
         # sidecar stopped first, or the enqueue failed): reading this source
         # starts it (resume_rich_intents); until then the line says so.
         if build_mode == "prefetch" and _prefetch_intent_refused(vault, repository, intent):
-            # Landing ruling R1 (final verify F18): a prebuild's intent is started by a read
+            # A prebuild's intent is started by a read
             # only while background admission holds (resume_rich_intents); refused (battery,
             # the switch off, its passage held out) nothing will start it, so it is not pending.
             return None
@@ -731,7 +731,7 @@ def fuller_state(vault: Any, repository: Repository, row: Mapping[str, Any]) -> 
 
 
 def _prefetch_intent_refused(vault: Any, repository: Repository, intent: Mapping[str, Any]) -> bool:
-    """Landing ruling R1: whether background admission refuses a prebuild's unqueued rich
+    """Whether background admission refuses a prebuild's unqueued rich
     intent now: figures ahead of need off, this machine not on mains, or its input held out.
     (Foreground work only delays it, so it is not a refusal.)"""
 
@@ -744,7 +744,7 @@ def _prefetch_intent_refused(vault: Any, repository: Repository, intent: Mapping
 
 
 def _figure_request(repository: Repository, row: Mapping[str, Any]) -> dict[str, Any] | None:
-    """The ``figure_requests`` row a figure was built for (RW5d), or None (RW5a/b rows before 224)."""
+    """The ``figure_requests`` row a figure was built for, or None (rows stored before requests were recorded)."""
 
     if not row.get("request_id"):
         return None

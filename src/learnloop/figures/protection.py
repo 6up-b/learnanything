@@ -84,17 +84,17 @@ from learnloop.figures import routes as R
 _LOG = logging.getLogger(__name__)
 
 
-#: RW5d P3: the host references that name an attempt (an attempt host's
-#: figure has no reading position, so no home: spec §7.2, §13.1).
+#: The host references that name an attempt (an attempt host's figure has
+#: no reading position, so no home).
 ATTEMPT_HOST_REFS = ("item_id", "submission_id", "workbench_session_id", "attempt_id")
 #: The key a quick figure's verification report keeps its rich job's intent
-#: under (Codex review F8): the job's payload, committed with the figure.
+#: under: the job's payload, committed with the figure.
 RICH_INTENT_KEY = "rich_intent"
 #: The rich figure's report key keeping what its author's learner state was
-#: read from (``LearnerStateRead.inputs``; Codex re-review F2). Present only
+#: read from (``LearnerStateRead.inputs``). Present only
 #: when the author was sent a learner state; never shown or sent to a model.
 LEARNER_STATE_INPUTS_KEY = "learner_state_inputs"
-#: Codex review F4: a rich revision job's record of what the learner states
+#: A rich revision job's record of what the learner states
 #: its earlier versions' authors were sent were read from (a list; ``None``
 #: for a version with no record, which fails closed). Absent when none was.
 INHERITED_LEARNER_INPUTS_KEY = "inherited_learner_state_inputs"
@@ -108,7 +108,7 @@ def withheld_message(vault: Any, repository: Repository, extraction_id: str, spa
     """The refusal when any of the spans (or the whole reading) is exam or
     held-out material (``exam_material(...).withheld``), else None: the
     shared :func:`~learnloop.content.sources.exam_material.spans_withheld`,
-    which learner-text gaps ask too (fix round 2, F1). The set is all exam
+    which learner-text gaps ask too. The set is all exam
     material (rules 1-4), wider than the held-out partition the Reader's Ask
     refuses: a past paper with no marks or signals gets no figure, though Ask
     explains it."""
@@ -122,7 +122,7 @@ def _figure_spans(row: Mapping[str, Any]) -> list[str]:
     """Every span a figure was built from: the selection, the region's and
     the crop's block, and the complete manifest of what the author was sent
     (the paragraphs around it too: a figure may show a neighbour's quoted
-    assumption; Codex review F1)."""
+    assumption)."""
 
     spans = [str(span) for span in row.get("span_ids") or ()]
     region = row.get("region") or {}
@@ -135,7 +135,7 @@ def _figure_spans(row: Mapping[str, Any]) -> list[str]:
 
 
 def keys_withheld(vault: Any, repository: Repository, keys: Sequence[Sequence[str]]) -> str | None:
-    """RW5d: the refusal when any ``(extraction_id, span_id)`` (a retrieved
+    """The refusal when any ``(extraction_id, span_id)`` (a retrieved
     passage in any source, or its neighbour) is held out now, else None: the
     one predicate, asked per source."""
 
@@ -152,8 +152,8 @@ def keys_withheld(vault: Any, repository: Repository, keys: Sequence[Sequence[st
 
 def row_withheld(vault: Any, repository: Repository, row: Mapping[str, Any]) -> str | None:
     """A stored figure's held-out refusal now, else None: its home's spans and
-    (RW5d) every retrieved passage it was built from, across sources. A figure
-    with no home (P3's practice hosts) is checked through its keys alone."""
+    every retrieved passage it was built from, across sources. A figure
+    with no home (an attempt host's) is checked through its keys alone."""
 
     message = None
     if row.get("extraction_id"):
@@ -162,17 +162,16 @@ def row_withheld(vault: Any, repository: Repository, row: Mapping[str, Any]) -> 
         return "That figure has no source to check, so it isn't shown."
     message = message or keys_withheld(vault, repository, row.get("input_span_keys") or ())
     if message is None and row.get("id"):
-        # RW5d (Codex review F4): a figure with no passage is also checked at
+        # A figure with no passage is also checked at
         # every place it lands (its homes: never sent to the author, so not in
         # its input manifest), as the request itself was.
         homes = figure_homes(repository, row)
         if homes is None:
             return "That figure's place in the book is unreadable, so it isn't shown."
         message = keys_withheld(vault, repository, homes)
-    # Learner data-relax 2 (Codex re-review F2): a rich figure whose author
-    # was sent the learner's state keeps what that state was read from; it
-    # goes out only while none of that is protected now. Follow-ups Nov 2:
-    # a quick figure too, and every figure it was made from (its earlier
+    # A figure whose author was sent the learner's state keeps what that
+    # state was read from; it goes out only while none of that is protected
+    # now. The same holds for every figure it was made from (its earlier
     # versions, a fuller version's quick figure), read from the current rows.
     return message or learner_state_withheld(vault, repository, row)
 
@@ -183,8 +182,7 @@ def row_withheld(vault: Any, repository: Repository, row: Mapping[str, Any]) -> 
 
 def learner_state_withheld(vault: Any, repository: Repository, row: Mapping[str, Any]) -> str | None:
     """Why a stored figure may not go out now because of the learner state
-    an author of it was sent, or None (follow-ups Nov 2, ruling R1 of learner
-    data-relax 2: exam-material protection, not privacy).
+    an author of it was sent, or None (exam-material protection, not privacy).
 
     Read from the current rows at presentation time, for the figure and every
     figure it was made from (its earlier versions through ``supersedes_id``,
@@ -196,11 +194,10 @@ def learner_state_withheld(vault: Any, repository: Repository, row: Mapping[str,
     is checked by what its job carried). A row whose prompt version says its
     author was sent a learner state (``+learner-v1``) but that keeps no record
     and no intent carrying one (a quick figure built before quick rows kept
-    the record) has dependencies nobody can name: it is withheld (Codex review
-    F3) for good: its dependencies are never inferred (Codex re-review F5), and a
-    press of the same input builds a fresh figure with its own record
-    (:func:`_recorded_input_key`). A figure no author of which was sent a
-    learner state has nothing to check here, exactly as before."""
+    the record) has dependencies nobody can name: it is withheld for good:
+    its dependencies are never inferred, and a press of the same input builds
+    a fresh figure with its own record (:func:`_recorded_input_key`). A figure
+    no author of which was sent a learner state has nothing to check here."""
 
     lineage = _lineage(repository, row)
     if lineage is None:
@@ -217,7 +214,7 @@ def learner_state_withheld(vault: Any, repository: Repository, row: Mapping[str,
     return None
 
 
-#: Codex review F3: a figure whose author was sent the learner's state (its
+#: A figure whose author was sent the learner's state (its
 #: prompt version says so) but whose row keeps no record of what that state
 #: was read from.
 LEARNER_STATE_UNRECORDED = ("That figure was made from what LearnLoop knew about your work then, and what that was "
@@ -230,7 +227,7 @@ def _rich_intent(row: Mapping[str, Any]) -> Any:
 
 
 def _learner_inputs_unrecorded(row: Mapping[str, Any]) -> bool:
-    """Codex review F3: the row's author was sent a learner state (the prompt
+    """The row's author was sent a learner state (the prompt
     version's ``+learner-v1``) and neither its report nor its rich intent
     keeps what that state was read from. An unmarked row (no learner state
     sent) is never unrecorded."""
@@ -268,7 +265,7 @@ def _lineage(repository: Repository, row: Mapping[str, Any]) -> list[Mapping[str
 
 def inherited_learner_inputs(repository: Repository, row: Mapping[str, Any]) -> list[Any]:
     """What every learner state the authors of ``row`` and of the figures it
-    was made from were sent was read from (Codex review F4): a revision's rich
+    was made from were sent was read from: a revision's rich
     job carries it, so the job checks it at admission, before every request
     and before it stores, though the revision sends no learner state of its
     own (it sends the earlier program). A marked row with no record gives
@@ -302,14 +299,14 @@ def figure_homes(repository: Repository, row: Mapping[str, Any]) -> list[tuple[s
 
 
 def show_me_row(row: Mapping[str, Any]) -> bool:
-    """A figure built from a goal or with no anchor (RW5d): absent while ``figures.enabled`` is off."""
+    """A figure built from a goal or with no anchor: absent while ``figures.enabled`` is off."""
 
     return row.get("goal_text") is not None or (row.get("grounding") or "anchor") != "anchor"
 
 
 def figure_withheld(vault: Any, repository: Repository, figure_id: str) -> bool:
     """Whether a stored figure may not go out now (its row is gone, or any
-    span it was built from is held out, or (RW5d) it is a show-me figure
+    span it was built from is held out, or it is a show-me figure
     while figures are off). Fails closed."""
 
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
@@ -370,8 +367,7 @@ def stored_learner_state_withheld(vault: Any, repository: Repository, row: Mappi
     not go out (be delivered, recovered or reused) now, or None: what that
     state was read from is checked again against the protection as it is now
     (``learner_state.inputs_withheld``; a missing record fails closed). A
-    figure whose author was sent no learner state has nothing to check here
-    (Codex re-review F2)."""
+    figure whose author was sent no learner state has nothing to check here."""
 
     report = row.get("verification_report") or {}
     if not isinstance(report, Mapping) or LEARNER_STATE_INPUTS_KEY not in report:
@@ -382,8 +378,8 @@ def stored_learner_state_withheld(vault: Any, repository: Repository, row: Mappi
 def intent_learner_state_withheld(vault: Any, repository: Repository, payload: Any) -> str | None:
     """Why a saved rich job payload's learner state (a quick figure's durable
     rich intent) may not go out now, or None when its author was sent no
-    learner state (follow-ups Nov 2: a fuller version stored with no record of
-    its own is read from its quick figure's intent, the job's payload)."""
+    learner state (a fuller version stored with no record of its own is read
+    from its quick figure's intent, the job's payload)."""
 
     if not isinstance(payload, Mapping) or not _carries_learner_state(payload):
         return None
@@ -434,15 +430,15 @@ def stored_plan_open_items(repository: Repository, *, clock: Clock | None = None
 
 def item_passages(vault: Any, repository: Repository, *,
                   clock: Clock | None = None) -> tuple[frozenset[tuple[str, str]], frozenset[str]] | None:
-    """RW5d P5 (spec §10b.2, G-SM29): the passages no prebuild may send or show now: every passage
+    """The passages no prebuild may send or show now: every passage
     (``corpus.item_exclusions``: its exercise, solution or worked answer, whatever the relation) of
     an item under a live administration (:data:`LIVE_ADMINISTRATION_REASONS`), reserved for a goal's
     exam (an unreleased exam-pool row), or that the stored day plan holds open. Returns ``(spans, whole extractions)``, read fresh on every call; None
     when any of it could not be read (the caller fails closed).
 
     The one core of ``prefetch.item_protection``, of :func:`prefetch_plan_waits` (the Reader's
-    reads and the pass) and of a prebuild's rich job's checks (follow-ups batch 6, Codex review F1).
-    Codex verify V1: the stored plan is read here and is no caller's to add, so no path can leave
+    reads and the pass) and of a prebuild's rich job's checks.
+    The stored plan is read here and is no caller's to add, so no path can leave
     it out; a learner's own press never comes here (``rich.run_rich_job``: prebuilds only)."""
 
     from learnloop import learner_protection as LP
@@ -486,7 +482,7 @@ def item_passages(vault: Any, repository: Repository, *,
 
 
 #: Why a prebuild's rich job is not asked again, or stops before its next request and before its
-#: store (follow-ups batch 6, Codex review F1).
+#: store.
 ITEM_PASSAGE_PROTECTED = ("Not built ahead of need: something this animation was to be told about belongs to a "
                           "question being checked or served now.")
 

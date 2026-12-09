@@ -1,4 +1,4 @@
-"""Reader RW5c: code reads the book's equation (spec_reader_rw5c_checked_labels_v1 §5.3).
+"""Code reads the book's equation.
 
 The closed reader of the "matches the book's equation (checked)" claim. One math
 segment of a source block becomes one relation, and its right-hand side the figure
@@ -15,7 +15,7 @@ grammar's :class:`~learnloop.figures.grammar.Node` values, in three steps:
    ``a``, ``\\sqrt16`` the root of 1 then a 6, ``2 3`` the numeral 23, and ``e^x^2`` an error.
 3. **A closed translator** turns KaTeX's tree into the grammar: an allowlist of tree
    node kinds and exact symbols; anything else is unreadable with a closed reason key
-   (:data:`REASONS`), which the coverage report counts (§12). No model writes any part
+   (:data:`REASONS`), which the coverage report counts. No model writes any part
    of this: the figure author's quote can only point at a segment.
 
 What remains here are the readings KaTeX cannot decide, because they are mathematics
@@ -24,7 +24,7 @@ and not TeX, each failing closed under its own key:
 * ``e`` is Euler's number only as the base of a power or as ``\\mathrm{e}`` (``ambiguous_e``);
 * a symbol directly before a bracket is a product only when the same symbol also
   appears elsewhere without one, or is an argument of the left-hand side
-  (``application``; names are never resolved: RW2b's rule);
+  (``application``; names are never resolved, as in the symbolic workbench);
 * ``n!`` (``factorial``), ``\\frac{d}{dx}`` and a prime (``derivative``), ``\\sin^2 x``
   (``function_power``), ``\\log`` and ``\\ln_2`` (``log_base``), ``\\sin 2x`` (``function_arg``);
 * ``3\\frac{1}{2}`` is a mixed number on a page (``syntax``); ``a / b c`` and ``a / b / c``
@@ -61,7 +61,7 @@ from learnloop.figures import katex_tree as KT
 #: The version of this table and of the KaTeX and markdown behind it, recorded on every check row.
 READER_VERSION = f"book-math-v5+katex-{KT.KATEX_VERSION}+markdown-{KT.MARKDOWN_SHA256[:12]}"
 
-#: Every reason a candidate is unreadable, as a closed key (§5.3, §12).
+#: Every reason a candidate is unreadable, as a closed key.
 REASONS = (
     "ambiguous_e", "ambiguous_slash", "application", "binom", "cases_condition", "cases_cover", "derivative",
     "engine_unavailable", "factorial", "function_arg", "function_power", "gamma", "indicator", "inexact_literal",
@@ -161,7 +161,7 @@ class Relation:
 # ---------------------------------------------------------------------------
 
 def segments(text: str, *, trees: KT.Trees | None = None) -> list[Segment]:
-    """The equations the page shows for a block's text (§5.2), found by the page's own
+    """The equations the page shows for a block's text, found by the page's own
     pipeline (:meth:`.katex_tree.Trees.page_math`), or :class:`Unreadable`. ``trees``: the
     check's loaded engine. ``bookMathRenderCorpus.json``'s ``blocks`` pin them against
     the real ``MarkdownMath``. Unicode math is never one, nor a block with no math element."""
@@ -409,7 +409,7 @@ def _dyadic_text(value: Fraction) -> str:
 
 def binary64_exact(text: str) -> bool:
     """Whether a decimal's exact value is a binary64 value: no made-up bound,
-    no ``Decimal`` context (§6.1): 0, 1, 0.5, 0.375, never 0.3."""
+    no ``Decimal`` context: 0, 1, 0.5, 0.375, never 0.3."""
 
     try:
         value = float(text)
@@ -763,7 +763,7 @@ class _Reader:
 
     def cases_node(self, rows: Rows, depth: int) -> G.Node:
         """``piecewise``: the rows proved not to overlap, and to cover the real
-        line unless an "otherwise" row ends them (§5.3; the interval method of §6.3)."""
+        line unless an "otherwise" row ends them (by the source check's interval method)."""
 
         otherwise = rows[-1][1] is None
         conditioned = rows[:-1] if otherwise else rows
@@ -940,7 +940,7 @@ _PLAIN_ATOMS = {
     ("open", "("): "(", ("open", "["): "[", ("open", r"\{"): "{", ("open", r"\lvert"): "|",
     ("close", ")"): ")", ("close", "]"): "]", ("close", r"\}"): "}", ("close", r"\rvert"): "|", ("close", "!"): "!",
     ("punct", ","): ", ", ("punct", ";"): "; ", ("inner", r"\ldots"): "...",
-    # The router objective's follow-up batch (item 8; reader-rw5c-p1.md's open item): KaTeX writes \cdots as \@cdots.
+    # KaTeX writes \cdots as \@cdots.
     ("inner", r"\@cdots"): "...",
 }
 _PLAIN_ORDS = {"/": "/", "|": "|", r"\|": "||", ".": ".", r"\infty": "infinity", r"\partial": "∂", r"\nabla": "∇", r"\ell": "ell",
@@ -963,7 +963,7 @@ class _NoWords(Exception):
 def plain_words(nodes: Sequence[Tree]) -> str:
     """KaTeX's list as plain text for ``aria-label``s, SVG text and a prediction's choices, in the reader's
     vocabulary, with a fraction's and a script's grouping written out: ``dF(x)/dx``, ``(1-a)/k``, ``e^(-k)``.
-    Anything else is :data:`PLAIN_FALLBACK`, never a guess (Sol verify V1: ``frac1-ak``); the kinds are in
+    Anything else is :data:`PLAIN_FALLBACK`, never a guess (such as ``frac1-ak``); the kinds are in
     ``docs/reviews/reader-rw5c-p1-katex-codex-review.md``."""
 
     try:
