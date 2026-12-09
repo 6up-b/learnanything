@@ -1,15 +1,75 @@
 "use strict";
 let secret = new URLSearchParams(location.hash.slice(1)).get("s");
 history.replaceState(null, "", "/pair");
+
+// The phone app keeps its device token in this origin's IndexedDB (apps/learnloop-mobile/src/store/db.ts and
+// credential.ts: database "learnloop-phone", store "credential", key "device"). A phone that comes back here (the
+// browser's Back, a bookmark, a new-tab tile) is often still paired, and this page's one-time link is spent by then:
+// it says so and leads back into the app instead of only failing to pair again. The database is opened without a
+// version, so this never creates or upgrades it, and closed at once, so it never blocks the app's own upgrade.
+function readPaired() {
+  return new Promise((resolve) => {
+    let request;
+    try {
+      request = indexedDB.open("learnloop-phone");
+    } catch (_) {
+      resolve(false);
+      return;
+    }
+    request.onupgradeneeded = () => request.transaction.abort();  // no app database here yet: leave none behind
+    request.onerror = () => resolve(false);
+    request.onsuccess = () => {
+      const db = request.result;
+      db.onversionchange = () => db.close();
+      if (!db.objectStoreNames.contains("credential")) {
+        db.close();
+        resolve(false);
+        return;
+      }
+      const read = db.transaction("credential", "readonly").objectStore("credential").get("device");
+      read.onsuccess = () => {
+        db.close();
+        resolve(Boolean(read.result && read.result.token));
+      };
+      read.onerror = () => {
+        db.close();
+        resolve(false);
+      };
+    };
+  });
+}
+
+const openLink = document.getElementById("open-app-link");
+// Opening the app replaces this page in the history, so the browser's Back from the app never lands on a pairing
+// page whose link is already spent.
+openLink.addEventListener("click", (event) => {
+  event.preventDefault();
+  location.replace(openLink.href);
+});
+
+if (!secret) {
+  readPaired().then((paired) => {
+    if (!paired || !document.getElementById("token-label").hidden) return;
+    document.getElementById("message").textContent = "This phone is already paired.";
+    openLink.href = "/app/";
+    document.getElementById("open-app").hidden = false;
+  });
+}
+
 document.getElementById("pair").addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = event.target.querySelector("button");
-  button.disabled = true;
   const message = document.getElementById("message");
+  const code = document.getElementById("code").value.trim();
+  if (!secret && !code) {
+    message.textContent = "Enter the code your desktop shows, or scan its QR code again.";
+    return;
+  }
+  button.disabled = true;
   try {
     const payload = {device_label: document.getElementById("label").value};
     if (secret) payload.secret = secret;
-    else payload.code = document.getElementById("code").value.trim();
+    else payload.code = code;
     const response = await fetch("/pair", {
       method: "POST", headers: {"Content-Type": "application/json"},
       credentials: "omit", cache: "no-store", body: JSON.stringify(payload)
@@ -24,8 +84,10 @@ document.getElementById("pair").addEventListener("submit", async (event) => {
     if (result.scope === "app") {
       // The app reads its token from this fragment, which never reaches a server or a log.
       const fragment = new URLSearchParams({token: result.token, device: result.device_id});
-      document.getElementById("open-app-link").href = "/app/#" + fragment.toString();
+      openLink.href = "/app/#" + fragment.toString();
       document.getElementById("open-app").hidden = false;
+    } else {
+      document.getElementById("open-app").hidden = true;
     }
   } catch (_) {
     message.textContent = "Pairing failed. Run pair again on the desktop.";

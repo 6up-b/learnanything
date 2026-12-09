@@ -87,6 +87,15 @@ function insertSymbol(symbol: string, append: (text: string) => void): void {
 }
 
 export const GRADING_DOWN = "AI grading is unavailable; your answer is saved. Retry later or finish on the desktop.";
+/** A submit refused until the learner's OK to use AI: the phone cannot record the OK, so it says where to give it. */
+export const WAITING_FOR_OK = `${WAITING_COPY.aiOkOnDesktop} Your answer stays here.`;
+
+/** A refused submit in the learner's words: the host's own message only where no plainer line exists. */
+function failureLine(failure: CommandError): string {
+  if (failure.code === "grading_fallback_required") return GRADING_DOWN;
+  if (failure.code === "waiting_for_ok") return WAITING_FOR_OK;
+  return failure.message;
+}
 
 /** A skip sent: the host says it did it, the host says it didn't, or no reply says either (F11). */
 export type SkipOutcome = "recorded" | "refused" | "unknown";
@@ -658,7 +667,7 @@ export function QuestionScreen({
         placeholder={stuck ? "Write what you can, or what's confusing you." : "Your answer. $…$ for math."}
       />
       {failure ? (
-        <p className="bad" role="alert">{failure.code === "grading_fallback_required" ? GRADING_DOWN : failure.message}</p>
+        <p className="bad" role="alert">{failureLine(failure)}</p>
       ) : null}
       {/* The owner's case 2 in the desktop's words; that the learner can leave is the phone's own true line (A4). */}
       {submitting ? <Waiting testId="grading-wait" line={WAITING_COPY.checkingAnswer} later={`${WAITING_COPY.checkingAnswerLater} ${CAN_LEAVE}`} /> : null}

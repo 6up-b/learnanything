@@ -73,6 +73,23 @@ describe("a question", () => {
     expect(called("submit_attempt")[1].params.submissionId).toBe(first);
   });
 
+  // UX audit part 4, UX-162 (phone-r4 #20-41): the raw "waiting for your OK" line, four times, with no control.
+  it("says where to give the OK to use AI, and keeps the answer", async () => {
+    answers.submit_attempt = { status: 409, body: { ok: false, error: { code: "waiting_for_ok", message: "LearnLoop is waiting for your OK before it uses AI.", retryable: false } } };
+    await beginSession();
+    fireEvent.click(screen.getByRole("button", { name: /^Next: Topic i1/ }));
+    await screen.findByText("Define it.");
+    const editor = screen.getByRole("textbox", { name: "Your answer" });
+    editor.textContent = "My answer";
+    fireEvent.input(editor);
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    const line = await screen.findByRole("alert");
+    expect(line.textContent).toContain("Say OK on your desktop. Nothing was sent.");
+    expect(line.textContent).toContain("Your answer stays here.");
+    expect(screen.queryByText("LearnLoop is waiting for your OK before it uses AI.")).toBeNull();
+    expect(screen.getByRole("textbox", { name: "Your answer" }).textContent).toBe("My answer");
+  });
+
   it("an answer edited after a failure is a new request under a new key", async () => {
     answers.submit_attempt = { status: 409, body: { ok: false, error: { code: "grading_fallback_required", message: "m", retryable: true } } };
     await beginSession();
