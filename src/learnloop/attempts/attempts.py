@@ -757,9 +757,13 @@ def _complete_attempt_with_agent_fallback(
                 # cannot turn that grade into a second, self-graded attempt. The
                 # caller resumes the committed attempt's saved completion.
                 raise
-            if not asked_again and misechoed(exc):
-                asked_again = True
-                continue
+            if misechoed(exc):
+                if not asked_again and _asks_again_on_misecho(vault):
+                    asked_again = True
+                    continue
+                # A grade that may describe another question is not covered by a self-grade either: nothing is
+                # recorded, and the learner sends the same answer again.
+                raise
             return complete_self_graded_attempt(
                 vault, repository, draft, fallback_grade,
                 fallback_reason=f"{failure_prefix}:{type(exc).__name__}",
@@ -770,12 +774,22 @@ def _complete_attempt_with_agent_fallback(
         return result
 
 
+def _asks_again_on_misecho(vault: LoadedVault) -> bool:
+    """Whether a misechoed grade is asked for once more: only when a grade is one request. With several samples per
+    answer, asking again would re-run them all (several more paid requests) and repeat the modal choice, a retry
+    policy nobody has designed; the refusal stands and the learner sends the answer again."""
+
+    return _blind_sample_count(vault) == 1
+
+
 def misechoed(error: BaseException) -> bool:
     """Whether a grade was refused only because it named another attempt or question than the one asked about.
 
-    Such a grade is asked for once more, as a new request (a fresh attempt id, run and paid record, exactly as the
-    learner's own second Submit would be): the refusal keeps a grade that may describe something else from being
-    applied, while the usual cause, a slip in copying a long identifier, is not repeated by a second answer.
+    Such a grade is asked for once more within the same submit (one-sample grading only, see
+    ``_asks_again_on_misecho``), as a new request (a fresh attempt id, run and paid record, exactly as the learner's
+    own second Submit would be): the refusal keeps a grade that may describe something else from being applied, while
+    the usual cause, a slip in copying a long identifier, is not repeated by a second answer. Each Submit the learner
+    makes may ask again once.
     """
 
     return isinstance(error, GradingEchoMismatch) or isinstance(error.__cause__, GradingEchoMismatch)
@@ -1057,7 +1071,7 @@ def _complete_attempt_with_agent_required(
             raise
         except (CodexUnavailable, TimeoutError, GradingValidationError, AttemptValidationError, ValueError) as exc:
             committed = _finish_run_after_grading_error(repository, agent_run_id, meter, attempt_id, exc, clock=clock)
-            if not committed and not asked_again and misechoed(exc):
+            if not committed and not asked_again and misechoed(exc) and _asks_again_on_misecho(vault):
                 asked_again = True
                 continue
             raise

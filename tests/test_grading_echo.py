@@ -4,7 +4,9 @@ The blind grader echoes the attempt's and the question's ids. A grade whose echo
 describe something else; in returner-r4 the cause was a one-character copying slip, and the learner saw "Grading
 practice_item_id … does not match …". Now the grader is asked once more, as a new request (the learner's own second
 Submit would have been the same request); a second slip is refused in plain words, retryable, and no third request is
-paid for. The model's request is the one every grade sends: nothing about it changes.
+paid for. "Once" is per Submit the learner makes; with several grading samples per answer nothing is asked again
+(that would re-run every sample). A miscopied id is never covered by a self-grade either. The model's request is the
+one every grade sends: nothing about it changes.
 """
 
 from __future__ import annotations
@@ -55,6 +57,34 @@ def test_the_fallback_door_asks_once_more_before_it_falls_back_to_the_self_grade
         vault, repository, _draft(), attempts.SelfGradeInput(criterion_points={}, confidence=3),
         runtime=ReadyRuntime(), ai_client=client, clock=FrozenClock(at(1)))
     assert client.blind_grades == 2 and result.grading_source == "ai"
+
+
+def test_the_fallback_door_records_nothing_after_two_miscopied_ids_even_with_a_self_grade(tmp_path):
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=TAG)
+    client = MiscopiedIdFake(slips=5)
+    with pytest.raises(AttemptValidationError) as refused:
+        attempts.complete_attempt_with_ai_fallback(
+            vault, repository, _draft(), attempts.SelfGradeInput(criterion_points={}, confidence=3),
+            runtime=ReadyRuntime(), ai_client=client, clock=FrozenClock(at(1)))
+    assert client.blind_grades == 2 and attempts.grade_output_refused(refused.value)
+    assert count(paths.sqlite_path, "practice_attempts") == 0
+
+
+@pytest.mark.parametrize("door", ["required", "fallback"])
+def test_with_several_samples_per_answer_a_miscopied_id_is_refused_without_asking_again(tmp_path, door):
+    # Asking again would re-run every sample: the refusal stands and the learner sends the answer again.
+    paths, vault, repository = split_vault(tmp_path, seed=False, version=TAG,
+                                           config="[diagnostic_augmentation]\nsample_count = 3\n")
+    client = MiscopiedIdFake(slips=3)
+    with pytest.raises(AttemptValidationError) as refused:
+        if door == "required":
+            _required(vault, repository, client)
+        else:
+            attempts.complete_attempt_with_ai_fallback(
+                vault, repository, _draft(), attempts.SelfGradeInput(criterion_points={}, confidence=3),
+                runtime=ReadyRuntime(), ai_client=client, clock=FrozenClock(at(1)))
+    assert client.blind_grades == 3 and attempts.grade_output_refused(refused.value)
+    assert count(paths.sqlite_path, "practice_attempts") == 0
 
 
 def test_a_second_miscopied_id_is_refused_and_no_third_request_is_paid_for(tmp_path):
