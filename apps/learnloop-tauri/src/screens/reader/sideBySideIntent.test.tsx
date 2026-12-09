@@ -307,6 +307,22 @@ it("a routed highlight and an exercise import go to the second pane's book", asy
   });
 });
 
+it("note with nothing typed in the second pane opens that pane's note editor; what is written there goes to its book", async () => {
+  await openSideBySide();
+  await sideBox();
+  fireEvent.click(within(pane()!).getByRole("button", { name: "note" }));
+  // The editor for a note on this passage, in this pane; nothing is saved until the learner writes and saves it.
+  const editor = await within(pane()!).findByRole("textbox", { name: "note" });
+  expect(api.readerCapture).not.toHaveBeenCalled();
+  fireEvent.change(editor, { target: { value: "self-adjoint means real eigenvalues" } });
+  fireEvent.keyDown(editor, { key: "Enter" });
+  await waitFor(() => expect(api.readerCapture).toHaveBeenCalledTimes(1));
+  expect(api.readerCapture.mock.calls[0][0]).toMatchObject({
+    action: "annotate", sourceId: "src_axler", revisionId: "rev_axler", extractionId: "ext_axler",
+    rawSelection: { nodes: NODES }, learnerText: "self-adjoint means real eigenvalues",
+  });
+});
+
 it("where else is this explained? asks the library anchored on the second pane's reading", async () => {
   await openSideBySide();
   await route("where_else_explained", "other books");

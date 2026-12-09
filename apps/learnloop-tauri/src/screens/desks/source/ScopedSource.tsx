@@ -3304,13 +3304,20 @@ export function ScopedSource({
         }
         return invokePreset(effect.preset, noteText, meta).then((annotationId) => ({ annotationId }));
       case "highlight": {
+        // "note" with nothing written yet means "I want to write about this": the note opens to be written. With
+        // words, they are the note.
+        const writeNote = effect.note === true && !noteText.trim();
         if (pane.side) {
+          if (writeNote) {
+            // The second pane has its own note editor on its selection, which saves to that pane's book when the
+            // learner writes the note; opened here, nothing is saved until then.
+            sbs.setDraft((current) => (current && current.selection ? { ...current, noting: "" } : current));
+            return;
+          }
           const target = pane.side.target;
           return target ? captureHighlight(noteText, meta, target).then((annotationId) => ({ annotationId })) : undefined;
         }
-        // "note" with nothing written yet means "I want to write about this": the passage is kept as a highlight,
-        // as before, and its note opens to be written, where a note is edited. With words, they are the note.
-        const writeNote = effect.note === true && !noteText.trim();
+        // In the main pane the passage is kept as a highlight, as before, and its note opens where notes are edited.
         const noteSpan = selection ? selectionNodes(selection)[0]?.spanId ?? selection.spanId : null;
         return captureHighlight(noteText, meta).then((annotationId) => {
           if (writeNote) openNewNote(annotationId, noteSpan);
