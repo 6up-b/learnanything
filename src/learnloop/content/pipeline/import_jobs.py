@@ -131,10 +131,9 @@ def _pdf_payload_config(ctx: JobContext) -> dict[str, Any]:
             config["engine"] = engine
     if _local_repair(ctx):
         # A repair the learner OK'd as local ("re-running local extraction",
-        # no "external VLM") is read by a local extractor only (GLM-OCR third
-        # review F10): never the native-PDF model, never hosted Marker, never
-        # hosted GLM-OCR. The per-book "keep on this computer" that narrowed
-        # every reading of a book is retired (reading hardening, part 3).
+        # no "external VLM") is read by a local extractor only: never the
+        # native-PDF model, never hosted Marker, never hosted GLM-OCR. The
+        # per-book "keep on this computer" is retired: it narrows no reading.
         if config.get("engine") == "native":
             config["engine"] = "auto"
         if _hosted_marker_selected(config, glm_selected=_glm_backend(ctx, config) is not None):
@@ -144,8 +143,8 @@ def _pdf_payload_config(ctx: JobContext) -> dict[str, Any]:
 
 def _local_repair(ctx: JobContext) -> bool:
     """Whether this reading must stay on this computer: an extraction repair
-    whose consent is local (GLM-OCR third review F10, set by
-    :func:`handle_extraction_repair`). Nothing else narrows a reading: the
+    whose consent is local (set by :func:`handle_extraction_repair`).
+    Nothing else narrows a reading: the
     per-book "keep on this computer" is retired, and nothing here reads the
     choice a library may still store for a book."""
 
@@ -218,10 +217,10 @@ def _document_extractor(ctx: JobContext, pdf_config: Mapping[str, Any], fetched:
     one-time OK naming z.ai. Under ``auto``, an import with no OK card to
     show (``learnloop import``, the Ingest screen, an external repair) reads
     a PDF locally until the OK is given, flagged ``glm_ocr_needs_upload_ok``
-    so the book offers text recognition (second review F2); a scan it can't
-    read that way asks for the OK on its card (third review F2,
-    :func:`default_extract`). A repair the learner OK'd as local never leaves
-    this computer, whatever the engine (third review F10): ``auto`` passes
+    so the book offers text recognition; a scan it can't
+    read that way asks for the OK on its card (:func:`default_extract`).
+    A repair the learner OK'd as local never leaves
+    this computer, whatever the engine: ``auto`` passes
     over z.ai and a text recognition server on another computer. An image
     needs GLM-OCR: Marker and pypdf read PDFs only."""
 
@@ -265,8 +264,8 @@ def glm_upload_estimate(ctx: JobContext, fetched: FetchedBytes) -> dict[str, Any
 
 
 def _extraction_interrupt(ctx: JobContext) -> Any:
-    """Checked before each request GLM-OCR sends (every window, every retry;
-    second review F4): a cancelled import stops there (never a fallback; the
+    """Checked before each request GLM-OCR sends (every window, every retry):
+    a cancelled import stops there (never a fallback; the
     runner records the job as cancelled). A request already under way is not
     recalled."""
 
@@ -297,7 +296,7 @@ _UPLOAD_FLOW_MESSAGES = {
 }
 # A plain import (`learnloop import`, the Ingest screen) asks nothing where it
 # starts: its words say where the OK is given, the book's card in the Library
-# (third review F2: the card finds the import that waits).
+# (the card finds the import that waits).
 _PLAIN_IMPORT_UPLOAD_MESSAGES = {
     "glm_ocr_upload": (
         "Reading this document with GLM-OCR sends the whole file to z.ai, which needs your OK first. "
@@ -314,9 +313,9 @@ GLM_NEEDS_UPLOAD_OK = "glm_ocr_needs_upload_ok"
 
 def _guard_file_upload(ctx: JobContext, flow: str, *, plain_message: str | None = None,
                        details: Mapping[str, Any] | None = None) -> None:
-    """Before a whole file leaves the computer (UX Phase 1 review F1): an Add
+    """Before a whole file leaves the computer: an Add
     (which asked the learner nothing per book) uploads only after the separate
-    OK for whole files (spec §6.6: the connection's OK covers passages and
+    OK for whole files (the connection's OK covers passages and
     answers only). z.ai's upload (GLM-OCR) always asks, for its own OK.
     ``plain_message`` replaces a plain import's words for this one file."""
 
@@ -326,7 +325,7 @@ def _guard_file_upload(ctx: JobContext, flow: str, *, plain_message: str | None 
 
     model_use.require(ctx.vault_root)
     # z.ai's upload always asks (not only an Add's), for its own OK naming
-    # z.ai (second review F3). Under "auto" a plain import never gets here
+    # z.ai. Under "auto" a plain import never gets here
     # without it (it reads locally); an explicit glm_ocr engine does.
     if ctx.payload.get("require_upload_ok") or flow == "glm_ocr_upload":
         if not _upload_allowed(ctx, flow):
@@ -340,7 +339,7 @@ def _guard_file_upload(ctx: JobContext, flow: str, *, plain_message: str | None 
 def _extract_pdf_locally(
     fetched: FetchedBytes, extractor: Any, pdf_config: Mapping[str, Any], context: Any
 ) -> Any:
-    """Run the extractor with the registry's fallback chain (§2.9): under
+    """Run the extractor with the registry's fallback chain: under
     ``auto``, GLM-OCR degrades to local Marker or pypdf and Marker to pypdf,
     each with a health flag; an explicitly chosen engine fails as itself."""
 
@@ -362,12 +361,11 @@ def _found_no_text(exc: BaseException) -> bool:
 
 
 def default_extract(fetched: FetchedBytes, category: str, ctx: JobContext) -> Any:
-    """Produce Document IR from fetched bytes using the M1 extractor providers.
+    """Produce Document IR from fetched bytes using the extractor providers.
 
     PDFs go through the engine the payload/vault config selects (marker, the
     pypdf fallback, or auto); audio is transcribed via the [ingest.audio]
-    endpoint; everything else gets honest trivial IR from its decoded text
-    (§2.3)."""
+    endpoint; everything else gets honest trivial IR from its decoded text."""
 
     from learnloop.ingest.extractors import markdown_to_ir
     from learnloop.ingest.extractors.base import ExtractionContext
@@ -411,8 +409,8 @@ def default_extract(fetched: FetchedBytes, category: str, ctx: JobContext) -> An
                 and ctx.job.get("job_type") != "extraction_repair"
             ):
                 # Read locally only because the z.ai OK was missing, and a
-                # scan has no text to read that way: the OK is what helps
-                # (third review F2), asked on the book's card. A repair has
+                # scan has no text to read that way: the OK is what helps,
+                # asked on the book's card. A repair has
                 # no card that asks, so it fails as the local reading did.
                 raise IngestRunnerError(
                     _PLAIN_IMPORT_SCAN_MESSAGE, code="needs_upload_ok", retryable=True,
@@ -1087,12 +1085,12 @@ def default_run_legacy_ingest(
 
 
 def _record_import_source(ctx: JobContext, source_id: str, revision_id: str) -> None:
-    """Name the book on its import once the book exists (GLM-OCR third
-    review F2): a link Add's or a plain import's job learns its book only
+    """Name the book on its import once the book exists: a link Add's or a
+    plain import's job learns its book only
     here, and a failed one has no result, so without it the book's card never
     finds the import that waits for an OK. An Add's own ``source_id`` (a
     book that already existed) is left as it is. The revision it registered
-    is named too, so a retry reads that revision's own bytes (re-read safety),
+    is named too, so a retry reads that revision's own bytes,
     not the book's current one."""
 
     if ctx.payload.get("source_id"):
@@ -1106,7 +1104,7 @@ def _record_import_source(ctx: JobContext, source_id: str, revision_id: str) -> 
 def _note_carry_owed(ctx: JobContext, revision_id: str, extraction_id: str) -> None:
     """Before a reading of a revision that already has one completes (or a
     cached one is carried again): the job's payload names the carry-over it
-    owes (re-read safety, Codex review F7; ``reread.carry_owed``)."""
+    owes (``reread.carry_owed``)."""
 
     from learnloop.content.pipeline.reread import CARRY_DONE_KEY, CARRY_OWED_KEY, owes_carry
 
@@ -1131,7 +1129,7 @@ def handle_import(ctx: JobContext) -> dict[str, Any]:
 
     Retries reuse a completed revision (keyed by asset hash) and a completed
     extraction run (keyed by extraction_request_hash), so re-running never
-    duplicates identity rows (§2.1/§2.2)."""
+    duplicates identity rows."""
 
     from learnloop.ingest.hashing import extraction_request_hash, extraction_result_hash
     from learnloop.ingest.ir import IR_SCHEMA_VERSION
@@ -1142,13 +1140,13 @@ def handle_import(ctx: JobContext) -> dict[str, Any]:
     source = str(payload.get("source") or "").strip()
     if not source:
         raise IngestRunnerError("import job requires a 'source'.")
-    # Re-read safety E1: an import that names an existing book (the card's
+    # An import that names an existing book (the card's
     # "Read it again", an Add of a book already here, a retry) keeps the
     # book's own kind and identity and is handed its current revision's BYTES
     # from the originals store, verified by its hash: never whatever sits at
     # its path now (a git-LFS pointer, an edited file), and its path is never
     # classified again (a store file has no extension, so ``resolve_source``
-    # refuses it: GLM-OCR live run, 2026-10-14).
+    # would refuse it).
     known = ctx.repo.get_source_artifact(str(payload["source_id"])) if payload.get("source_id") else None
     if known is not None and known.get("acquisition_kind"):
         category = str(known["acquisition_kind"])
@@ -1181,8 +1179,8 @@ def handle_import(ctx: JobContext) -> dict[str, Any]:
 
     display_title = _compose_display_title(fetched.title, fetched.authors)
     if display_title is None and fetched.raw_bytes.startswith(b"%PDF-"):
-        # A PDF's own title, as Add uses (UX Phase 1 usability round 2: a book
-        # imported through the Ingest screen was titled by its file name).
+        # A PDF's own title, as Add uses (so a book imported through the
+        # Ingest screen is not titled by its file name).
         from learnloop.content.pipeline.add_source import pdf_metadata_title
 
         display_title = pdf_metadata_title(fetched.raw_bytes)
@@ -1278,14 +1276,14 @@ def handle_import(ctx: JobContext) -> dict[str, Any]:
                 health=ir.health.model_dump(mode="json"),
                 clock=ctx.clock,
             )
-    # Re-read safety: the revision becomes current only now that it has a
+    # The revision becomes current only now that it has a
     # completed reading, and a second reading of a revision carries what the
     # learner had on the first (aliases, progress, selection, annotations).
     # The job's payload names the carry-over this reading owes before the
     # reading completes (``_note_carry_owed``) and records it done after: one
     # that fails here (a busy database) or is interrupted stays owed, on the
-    # book's card ("Finish moving them") and in doctor, never silently lost
-    # (Codex review F7). The reading itself stands either way.
+    # book's card ("Finish moving them") and in doctor, never silently lost.
+    # The reading itself stands either way.
     from learnloop.content.pipeline.reread import adopt_revision, carry_over, mark_carried
 
     adopt_revision(ctx.repo, registered.source_id, registered.revision_id, clock=ctx.clock)
@@ -1298,7 +1296,7 @@ def handle_import(ctx: JobContext) -> dict[str, Any]:
         if _carry_noted(ctx, extraction_id):
             mark_carried(ctx.repo, ctx.job_id, extraction_id)
 
-    # Fresh or reused alike (Codex review F3): a retry after a worker died
+    # Fresh or reused alike: a retry after a worker died
     # between completion and this call still queues what the source is owed.
     queue_source_vectors(ctx, extraction_id, title=display_title)
 
@@ -1325,10 +1323,10 @@ def handle_import(ctx: JobContext) -> dict[str, Any]:
 def _actual_model_versions(identity: Mapping[str, Any], ir: Any) -> dict[str, Any]:
     """The model versions of the extractor that really read the document.
 
-    Under ``auto`` a failing extractor's local stand-in (§2.9) reads it
+    Under ``auto`` a failing extractor's local stand-in reads it
     instead; its run records the stand-in's versions and what it stood in
-    for, never the chosen extractor's models (second review F7). That holds
-    through a second fallback (GLM-OCR → Marker → pypdf, third review F7).
+    for, never the chosen extractor's models. That holds
+    through a second fallback (GLM-OCR → Marker → pypdf).
     The ``fallback_from`` entry also keeps a stand-in's run apart from the
     same extractor chosen directly."""
 
@@ -1356,7 +1354,7 @@ def _compose_display_title(title: str | None, authors: Sequence[str]) -> str | N
 
 def handle_legacy_ingest(ctx: JobContext) -> dict[str, Any]:
     """legacy_ingest: wrap the existing one-shot pipeline as one durable job so
-    the current single-source UX keeps working (Quick add compatibility, §6.1)."""
+    the single-source UX keeps working (Quick add compatibility)."""
 
     payload = ctx.payload
     source = str(payload.get("source") or "").strip()
@@ -1367,7 +1365,7 @@ def handle_legacy_ingest(ctx: JobContext) -> dict[str, Any]:
 
     ctx.report("acquired", message="Preparing ingestion")
 
-    # M3.5 v2-lite: when this legacy_ingest depends on a completed import job, the
+    # When this legacy_ingest depends on a completed import job, the
     # source was already extracted once into a Document IR. Feed synthesis the IR's
     # display rendering (selected units only, if a selection was persisted) rather
     # than re-extracting. No import dependency (legacy call path) → ir_markdown
@@ -1421,12 +1419,12 @@ def _legacy_ir_extraction_id(ctx: JobContext) -> str | None:
 
 
 def _legacy_ir_markdown(ctx: JobContext, extraction_id: str | None) -> str | None:
-    """Render the IR from this job's completed ``import`` dependency, if any (§2.3).
+    """Render the IR from this job's completed ``import`` dependency, if any.
 
     Returns the display markdown for the extraction the import stage produced,
     filtered to a persisted unit selection when one exists. Returns ``None`` when
     there is no import dependency or no persisted IR — the legacy path then runs
-    unchanged (extract-once-reuse-everywhere without deep coupling; §15 M3.5)."""
+    unchanged (extract-once-reuse-everywhere without deep coupling)."""
 
     from learnloop.ingest.ir import render_ir_markdown
 
@@ -1442,14 +1440,14 @@ def _legacy_ir_markdown(ctx: JobContext, extraction_id: str | None) -> str | Non
 
 
 def handle_extraction_repair(ctx: JobContext) -> dict[str, Any]:
-    """extraction_repair: a consent-gated, page-range re-extraction (§2.5).
+    """extraction_repair: a consent-gated, page-range re-extraction.
 
     Payload carries the revision, target pages, repair options (force-OCR /
     inline-math / table-processing / an approved external LLM service per
     ``[ingest.pdf]``), and an explicit consent record (provider, purpose, pages,
     cached?). The run re-extracts only the requested pages with
     ``parent_extraction_id`` set, then composes with the parent so unaffected units
-    keep their semantic hashes while repaired units get fresh ones (§2.3). Declining
+    keep their semantic hashes while repaired units get fresh ones. Declining
     repair is simply not enqueuing this job — the flagged parent stays usable."""
 
     from learnloop.ingest.hashing import extraction_request_hash, extraction_result_hash
@@ -1488,7 +1486,7 @@ def handle_extraction_repair(ctx: JobContext) -> dict[str, Any]:
     resolved_category = str((artifact or {}).get("acquisition_kind") or "") or resolve_source(str(source)).category
 
     ctx.report("acquired", message=f"Re-acquiring {len(pages)} page(s) for repair")
-    # The revision's own bytes (re-read safety E1): never what sits at its
+    # The revision's own bytes: never what sits at its
     # path now.
     from learnloop.content.pipeline.reread import revision_bytes
 
@@ -1501,7 +1499,7 @@ def handle_extraction_repair(ctx: JobContext) -> dict[str, Any]:
     repair_config = _repair_pdf_config(options, pages)
     ctx.job["payload"] = {**payload, "pdf_config": repair_config}
     ctx.job["_revision_id"] = revision_id
-    # GLM-OCR third review F10: a repair whose consent is local ("re-running
+    # A repair whose consent is local ("re-running
     # local extraction", no "external VLM") never leaves this computer,
     # whatever the engine.
     ctx.job["_local_repair"] = _repair_is_local(consent)
@@ -1543,7 +1541,7 @@ def handle_extraction_repair(ctx: JobContext) -> dict[str, Any]:
             health=repair_ir.health.model_dump(mode="json"),
             clock=ctx.clock,
         )
-    # Fresh or reused alike (Codex review F3; see handle_import).
+    # Fresh or reused alike (see handle_import).
     queue_source_vectors(ctx, repair_extraction_id)
 
     ctx.report("extracted", message="Composed repaired pages with the parent extraction")
@@ -1647,7 +1645,7 @@ def _units_touching(ir: Any, pages: list[int]) -> list[Any]:
 
 
 def handle_auto_study_map(ctx: JobContext) -> dict[str, Any]:
-    """auto_study_map: plan the automatic question build after an Add (UX Phase 1).
+    """auto_study_map: plan the automatic question build after an Add.
 
     Runs after the source's import (or alone, when the learner connects an AI,
     says "Build them", or reads into the next chapter). Its result is the

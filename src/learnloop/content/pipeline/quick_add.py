@@ -1,4 +1,4 @@
-"""Quick add (spec_source_ingestion_v2 §1).
+"""Quick add.
 
 Paste one source -> auto-selected units, a suggested role, a default brief, and
 ONE confirmation on the happy path (token estimate + any external-AI consent),
@@ -18,7 +18,7 @@ post-confirmation step: it creates the source set and enqueues the priority
 Acquisition (fetch + local extraction) is NOT a consent checkpoint — it is
 deterministic, local, and token-free — so the CLI/sidecar run it before planning
 when the source has no extraction yet (via the existing import machinery). Late
-units beyond the selected relevant scope route through append in M7; the seam is
+units beyond the selected relevant scope route through append; the seam is
 the source-set scope, which append can widen without re-synthesising.
 """
 
@@ -67,9 +67,9 @@ class QuickAddPlan:
     brief: dict[str, Any]
     token_estimate: dict[str, Any]
     external_ai_consent: list[dict[str, Any]] = field(default_factory=list)
-    # How the selected scope was chosen (Slice 2 T6): whole_source or
+    # How the selected scope was chosen: whole_source or
     # unit_text_bm25+label_keywords. None (and absent from the plan) when
-    # source_retrieval is switched off, which selects exactly as before.
+    # source_retrieval is switched off, which selects by unit labels alone.
     scope_basis: str | None = None
 
     @property
@@ -77,7 +77,7 @@ class QuickAddPlan:
         return f"sset_quickadd_{self.source_id}"
 
     def confirmation(self) -> dict[str, Any]:
-        """THE single confirmation checkpoint (§1): what will be imported, the
+        """THE single confirmation checkpoint: what will be imported, the
         selected-unit summary, the suggested role, the token estimate, and any
         external-AI consent. There is no other consent gate in the flow."""
 
@@ -149,11 +149,11 @@ def _keywords(brief: dict[str, Any], vault, subject_id: str | None) -> set[str]:
 def select_relevant_units(
     outline, *, keywords: set[str], cap_tokens: int, ranked_unit_ids: list[str] | None = None,
 ) -> tuple[list[str], list[str], int, bool]:
-    """Deterministic ToC-guided relevant-scope selection (§1).
+    """Deterministic ToC-guided relevant-scope selection.
 
     Whole source when it fits under ``cap_tokens``; otherwise the most relevant
     units up to the cap (falling back to the leading chapters when nothing
-    matches). Relevance is ``ranked_unit_ids`` when given (Slice 2 T6: BM25 over
+    matches). Relevance is ``ranked_unit_ids`` when given (BM25 over
     each unit's text fused with the label match, best first), else the
     brief/subject keyword matches on unit labels in outline order. Picked units
     are returned in outline order. Returns ``(unit_ids, labels, tokens,
@@ -195,11 +195,11 @@ def select_relevant_units(
 
 def rank_units_by_text(repo, outline, extraction_id: str, *, query_text: str,
                        keywords: set[str], rrf_k: int = 60) -> list[str]:
-    """Slice 2 T6: units ranked by relevance to the brief, best first; unmatched omitted.
+    """Units ranked by relevance to the brief, best first; unmatched omitted.
 
     Two ranked lists fused by reciprocal rank (ranks only, no score cutoff):
     each unit's summed FTS5 BM25 over its own blocks (``source_block_fts``,
-    stemmed, so "symmetric" finds "symmetry") and today's label keyword match in
+    stemmed, so "symmetric" finds "symmetry") and the label keyword match in
     outline order. Pure: a local index read, no model, no write.
     """
 
@@ -229,7 +229,7 @@ def rank_units_by_text(repo, outline, extraction_id: str, *, query_text: str,
     if labels:
         lists["label"] = labels
     _order, ranks = reciprocal_rank_fusion(lists, k=rrf_k)
-    # Phase 5b's fusion; equal fused scores keep outline order, not id order.
+    # Reciprocal-rank fusion; equal fused scores keep outline order, not id order.
     scores = {unit_id: sum(1.0 / (rrf_k + rank) for rank in per_list.values())
               for unit_id, per_list in ranks.items()}
     return sorted(scores, key=lambda unit_id: (-scores[unit_id], position.get(unit_id, 0), unit_id))
@@ -359,7 +359,7 @@ def plan_quick_add(
         suggested_role = "reference"
         role_ambiguous = False
     else:
-        # The kind's role guess; an unconfident one proceeds flagged (§1: role
+        # The kind's role guess; an unconfident one proceeds flagged (role
         # ambiguity proceeds flagged, not blocked).
         kind = source_kind(category)
         suggested_role = kind.suggested_role
@@ -429,8 +429,8 @@ def enqueue_quick_add(
     batch_id: str | None = None,
 ) -> dict[str, Any]:
     """Post-confirmation step: create the source set from the plan and enqueue the
-    priority [inventory(selected) -> bootstrap_synthesis] build batch (§1).
-    ``create_goal``: an exam-prep brief's Goal is made with the map (§5.1)."""
+    priority [inventory(selected) -> bootstrap_synthesis] build batch.
+    ``create_goal``: an exam-prep brief's Goal is made with the map."""
 
     from learnloop.vault.writer import upsert_source_set
 

@@ -1,4 +1,4 @@
-"""Concrete ingest jobs and the durable host shared by CLI and sidecar (§6.2).
+"""Concrete ingest jobs and the durable host shared by CLI and sidecar.
 
 Acquisition/provider defaults and domain handlers live here, separate from the
 leased queue state machine in :mod:`learnloop.content.pipeline.runner`. The
@@ -45,7 +45,7 @@ from learnloop.content.pipeline.job_types import applying_job_types, parallel_jo
 
 def _queue_due_replay(host: Any, runner: Any, newest: Mapping[str, Any] | None,
                       now: datetime | None) -> str | None:
-    """Local retrieval P2 (spec §9.3; Codex review F10): the nightly teacher replay for a
+    """The nightly teacher replay for a
     library that is fully indexed. Queries the adopted student answered wait in the vault's
     replay queue; when no index batch has run for ``REPLAY_EVERY_HOURS`` (keep) and the
     queue is due, one replay-only ``local_source_index`` batch is queued (the job takes the
@@ -85,7 +85,7 @@ _LEGACY_JOB_TYPES = ("legacy_ingest", "exam_ingest")
 _ACTIVE_STATUSES = {"queued", "running", "waiting_for_input"}
 _RECENT_LIMIT = 30
 
-# Quick-add build batches drain ahead of bulk import/inventory batches (§1). The
+# Quick-add build batches drain ahead of bulk import/inventory batches. The
 # drain orders by batch priority DESC first, so anything above the default 0
 # jumps the queue between checkpoints. Bulk batches stay at 0.
 QUICK_ADD_PRIORITY = 100
@@ -135,7 +135,7 @@ def _run_reading_sweep(host: "weakref.ref[DurableIngestJobs]") -> None:
 def _reading_due_at(retry_at: str | None) -> datetime | None:
     """When a pending reading request is due: its retry time, or ``None``
     (due now) when it has none or one that does not parse or convert to UTC
-    (``0001-01-01T00:00:00+01:00`` overflows, reading-hardening verify N2),
+    (``0001-01-01T00:00:00+01:00`` overflows),
     so no stored value can keep a request from ever being due."""
 
     if not retry_at:
@@ -173,12 +173,12 @@ class DurableIngestJobs:
         self._work_available = threading.Event()
         self._quick_check_work_available = threading.Event()
         # Demand-paged reader synthesis: the same worker thread drains queued
-        # reader_background_requests with a real model client (spec §6.4);
+        # reader_background_requests with a real model client;
         # nothing else drains them, so without it they would stay queued.
         self._reader_synth_client_factory: Any = None
         self._reader_client: Any = None
         self._reader_client_checked = False
-        # UX Phase 1 (finishing pass, F8/F9): acting on a book's durable
+        # Acting on a book's durable
         # reading request ("keep one chapter ahead") is serialised: the
         # Reader's RPC, the reading sweep, the start and a cancel. The request
         # itself lives in ``source_auto_build_state``, never in memory.
@@ -189,7 +189,7 @@ class DurableIngestJobs:
         self._reading_sweep_thread: threading.Thread | None = None
         self._reading_sweep_wake = threading.Event()
         # Set on the thread running a sweep pass: what fails inside a pass
-        # never wakes that same sweep (Codex review F2). The pass's outcome
+        # never wakes that same sweep. The pass's outcome
         # alone sets its next wait, so a failure's backoff cannot collapse.
         self._in_sweep_pass = threading.local()
         #: The clock the reading sweep and a failed request's backoff read
@@ -231,10 +231,9 @@ class DurableIngestJobs:
     ) -> None:
         """Attach the wrapper to a loaded vault. Called from SidecarContext.load.
 
-        ``sweep_abandoned_synthesis`` (mobile PR-3, ``spec_mobile_tailnet_v1``
-        §3.3): only a primary host finalizes leaseless synthesis runs older
+        ``sweep_abandoned_synthesis``: only a primary host finalizes leaseless synthesis runs older
         than the lease cutoff when it first binds. A secondary host (the
-        mobile host's restricted runner, M3) binds with False: it fences
+        mobile host's restricted runner) binds with False: it fences
         expired leases and leaves a synchronous run the primary may still be
         executing alone. The default keeps the primary's behaviour.
         """
@@ -255,8 +254,8 @@ class DurableIngestJobs:
             self._retired_runners = [old for old in self._retired_runners if old.busy]
             if same_vault and self._runner is not None and self._runner.repo.writer_tags != repository.writer_tags:
                 # The writer fence: the reload follows an upgrade, so the kept runner's repository writes
-                # under the predecessor's tag and every new claim would be refused until a restart. New claims go to
-                # a runner bound to the successor's repository; the old one finishes only the claim it holds, with
+                # under the old tag and every new claim would be refused until a restart. New claims go to
+                # a runner bound to the upgraded repository; the old one finishes only the claim it holds, with
                 # its interrupt handle (kept reachable through ``_retired_runners``).
                 retired = self._runner
                 runner = IngestRunner(
@@ -340,7 +339,7 @@ class DurableIngestJobs:
     def vault_root(self) -> Path:
         return self._require_runner().vault_root
 
-    # -- UX Phase 1: one Add, automatic builds ---------------------------------
+    # -- one Add, automatic builds ---------------------------------------------
 
     def enqueue_add_source(
         self,
@@ -364,8 +363,7 @@ class DurableIngestJobs:
         chosen = options or AddSourceOptions()
         runner = self._require_runner()
         # An Add asked the learner nothing per book: an upload of the whole
-        # file waits for its own OK (UX Phase 1 review F1; enforced where the
-        # bytes would leave).
+        # file waits for its own OK (enforced where the bytes would leave).
         import_payload: dict[str, Any] = {"source": source, "require_upload_ok": True}
         if source_id:
             import_payload["source_id"] = source_id
@@ -374,8 +372,8 @@ class DurableIngestJobs:
         if chosen.problem_set:
             import_payload["reader_enabled"] = False
         if chosen.text_recognition:
-            # An extractor that really recognises text, named explicitly
-            # (review F9): a configured pypdf engine would ignore force_ocr.
+            # An extractor that really recognises text, named explicitly:
+            # a configured pypdf engine would ignore force_ocr.
             # GLM-OCR when it can run (hosted needs only a key), else Marker.
             # Add and the card check that one is available before asking.
             from learnloop.config.loader import load_config
@@ -412,8 +410,8 @@ class DurableIngestJobs:
         (keep one chapter ahead). The request is settled at exactly that
         revision in the enqueue's own transaction, and if it is no longer
         pending there (a cancel settled it first, or a newer request replaced
-        it) nothing is queued and ``None`` is returned (reading-hardening
-        verify, F1). The worker is started only after the commit."""
+        it) nothing is queued and ``None`` is returned. The worker is started
+        only after the commit."""
 
         from learnloop.content.pipeline.add_source import (
             AUTO_BUILD_WORKFLOW,
@@ -438,9 +436,9 @@ class DurableIngestJobs:
         self._ensure_worker()
         return batch_id
 
-    # -- UX Phase 1: the book's reading request (finishing pass, F8/F9) -------
+    # -- the book's reading request ---------------------------------------------
     #
-    # Level-triggered (reading-hardening, part 1): whether a request is acted
+    # Level-triggered: whether a request is acted
     # on never depends on a wake-up. Every pending request is due now or at its
     # retry time; while this host runs, the reading sweep acts on each due one
     # whose book's work is done. A wake (a failure, a finished job, a report)
@@ -454,7 +452,7 @@ class DurableIngestJobs:
     def reading_advance_pending(self, extraction_id: str) -> bool:
         """Whether the book's reading request failed and is not settled: the
         Reader's next report asks again instead of being coalesced. Read from
-        the durable request, so it holds across a restart (F8)."""
+        the durable request, so it holds across a restart."""
 
         return self.repository.reading_request_unsettled(extraction_id)
 
@@ -463,7 +461,7 @@ class DurableIngestJobs:
         a foreground host calls :meth:`sweep_reading_requests` itself). Never
         needed for correctness: the sweep's own pace reaches every request.
 
-        A no-op inside the sweep's own pass (Codex review F2): an act that
+        A no-op inside the sweep's own pass: an act that
         failed there, even one whose failure could not be recorded, must wait
         the sweep's backoff, not cut it to nothing by waking the sweep it runs
         on. A wake from anywhere else (the Reader's RPC, the start, the
@@ -477,14 +475,14 @@ class DurableIngestJobs:
 
     def wake_blocking_work(self) -> None:
         """A request waits behind its book's queued or running work: make sure
-        the ingest worker runs it (after a restart nothing else may start it,
-        Codex finish-verify F1). A foreground host drains on its own."""
+        the ingest worker runs it (after a restart nothing else may start it).
+        A foreground host drains on its own."""
 
         if self._background and self._runner is not None:
             self._ensure_worker()
 
     def resume_contextual_index(self, *, now: datetime | None = None) -> str | None:
-        """Wake a deferred local index obligation (Codex review F4).
+        """Wake a deferred local index obligation.
 
         A ``local_source_index`` job that could not index everything (the
         batch wait, a busy GPU, a partial run) completes with its reason and a
@@ -498,11 +496,11 @@ class DurableIngestJobs:
         An index job that is queued and claimable while no worker runs (the
         obligation was queued but starting the worker failed, or the process
         ended first) gets the worker started, pass after pass until one runs
-        (Codex re-review F4; ``resume_book_preparation`` covers only a book's
+        (``resume_book_preparation`` covers only a book's
         preparation workflows). A foreground host drains on its own.
 
-        With nothing deferred, a due nightly teacher replay (P2, Codex review
-        F10) is queued as a replay-only batch (:func:`_queue_due_replay`)."""
+        With nothing deferred, a due nightly teacher replay is queued as a
+        replay-only batch (:func:`_queue_due_replay`)."""
 
         from learnloop.config.loader import load_config
         from learnloop.source_retrieval.local_index import DEFERRED_STATUSES, INDEX_JOB
@@ -542,8 +540,7 @@ class DurableIngestJobs:
 
     def refresh_fusion_posteriors(self, *, now: datetime | None = None) -> bool:
         """Refit ``retrieval_fusion_posteriors`` from the feedback receipts
-        (spec §9.2: "a nightly job, or one at sidecar start"; Codex review
-        F11): only while a new embedding space is on, only when receipts
+        (nightly, and at the host's first pass): only while a new embedding space is on, only when receipts
         arrived since the stored fit, and at most once per
         ``feedback.REFIT_EVERY_HOURS`` on this host. Idempotent and
         deterministic (the replayer's own body). Returns whether it refitted."""
@@ -574,7 +571,7 @@ class DurableIngestJobs:
         """Start the ingest worker when a book's automatic preparation (an
         Add, a build planner, a planner's build) is queued, the worker could
         run it, and no worker is running. The start calls this, and so does
-        every pass of the reading sweep (reading-hardening Codex review 2, F1).
+        every pass of the reading sweep.
 
         This work never depends on a reading request to run. An act settles
         the request in the transaction that queues its build, and starts the
@@ -628,7 +625,7 @@ class DurableIngestJobs:
         act itself with its backoff; if even that record failed, the request
         is still due and the next pass acts on it. Each request's retry time
         is read on its own: one that cannot be read is due now and never
-        stops the pass from reaching the requests after it (verify N2)."""
+        stops the pass from reaching the requests after it."""
 
         from learnloop.content.pipeline import add_source
 
@@ -728,7 +725,7 @@ class DurableIngestJobs:
             logging.getLogger(__name__).warning("the reading sweep's pass failed; retrying", exc_info=True)
         try:
             # A book's preparation queued with no worker running it (one that
-            # failed to start after its build was queued, Codex review 2 F1),
+            # failed to start after its build was queued),
             # checked every pass whether or not any request is pending.
             self.resume_book_preparation()
         except Exception:  # noqa: BLE001 - checked again on the next pass
@@ -736,14 +733,14 @@ class DurableIngestJobs:
             logging.getLogger(__name__).warning("could not check for a book's queued preparation; retrying",
                                                 exc_info=True)
         try:
-            # Local contextual retrieval P1 (Codex review F4): a deferred
+            # Local contextual retrieval: a deferred
             # local index batch is queued when its retry time comes.
             self.resume_contextual_index()
         except Exception:  # noqa: BLE001 - checked again on the next pass
             logging.getLogger(__name__).warning("could not check for a deferred local index; retrying",
                                                 exc_info=True)
         try:
-            # Codex review F11: the fusion posterior's refit, at this host's
+            # The fusion posterior's refit, at this host's
             # first pass and then nightly, when new receipts arrived.
             self.refresh_fusion_posteriors()
         except Exception:  # noqa: BLE001 - tried again on the next pass
@@ -759,12 +756,11 @@ class DurableIngestJobs:
 
     def _settle_reading_with_cancel(self, runner: IngestRunner, batch_id: str) -> Callable[[], object]:
         """A cancel answers the reading requests of the books whose work it
-        stops: each is settled at the revision it has now (reading-hardening,
-        part 1). It runs inside the cancel's transaction (``alongside``), so
+        stops: each is settled at the revision it has now. It runs inside the
+        cancel's transaction (``alongside``), so
         the two commit together or not at all: a cancel whose settle fails
         cancels nothing and says so, and no crash between them can leave the
-        cancelled work's request due for the sweep to re-plan (Codex review
-        F1)."""
+        cancelled work's request due for the sweep to re-plan."""
 
         from learnloop.content.pipeline import add_source
 
@@ -786,10 +782,10 @@ class DurableIngestJobs:
             if active is not None:
                 raise ActiveIngestJobError(active["id"])
             job_type = "exam_ingest" if mode == "exam" else "legacy_ingest"
-            # v2-lite journey (§6.1 / §15 M3.5): extract once into a Document IR
+            # Extract once into a Document IR
             # (import), then run legacy synthesis over the IR's display rendering.
             # The legacy job depends on the import job, so synthesis reuses the
-            # extraction instead of re-fetching, and the IngestScreen form now
+            # extraction instead of re-fetching, and the IngestScreen form
             # feeds better extraction + unit selection into proposals.
             # Exam papers are assessment material, not reading material — they
             # default OUT of the reader loop (per-source flag, owner-overridable).
@@ -914,13 +910,13 @@ class DurableIngestJobs:
         pdf_engine: str | None = None,
         priority: int = 0,
     ) -> str:
-        """Enqueue an Import (or Import & inventory) batch (§6.1). One import job
+        """Enqueue an Import (or Import & inventory) batch. One import job
         per source; when ``inventory`` is set, a dependent inventory job is queued
         per source. The handler derives extraction + units from the completed
         import dependency, so the public shorthand is directly executable.
 
         A build-plan ``estimate`` (when a batch is started from a plan) is
-        snapshotted onto each import job's payload (§8.6.2)."""
+        snapshotted onto each import job's payload."""
 
         runner = self._require_runner()
         specs: list[JobSpec] = []
@@ -955,7 +951,7 @@ class DurableIngestJobs:
         parent_extraction_id: str | None = None,
         subject_id: str | None = None,
     ) -> str:
-        """Enqueue a consent-gated extraction-repair batch (§2.5)."""
+        """Enqueue a consent-gated extraction-repair batch."""
 
         runner = self._require_runner()
         batch_id = runner.enqueue_batch(
@@ -1001,7 +997,7 @@ class DurableIngestJobs:
     def enqueue_reader_inquiry_check(
         self, *, extraction_id: str, inquiry_root_event_id: str, anchor_span_ids: list[str]
     ) -> str:
-        """Enqueue the reconnect line's passage-scoped quick check (RW1a).
+        """Enqueue the reconnect line's passage-scoped quick check.
 
         The section check's job type, priority and parallel lane. One live job
         per inquiry: while a batch for this root is queued or running, a second
@@ -1034,7 +1030,7 @@ class DurableIngestJobs:
     def enqueue_reader_selection_check(
         self, *, extraction_id: str, anchor_span_ids: list[str], question_style: str
     ) -> str:
-        """Enqueue one active-reading question on a selection (RW1b).
+        """Enqueue one active-reading question on a selection.
 
         The inquiry check's job type, priority and lane. One live job per
         reuse key (extraction, anchor spans, style): a second request while a
@@ -1112,7 +1108,7 @@ class DurableIngestJobs:
         learning_object_hint: str | None = None,
         request: dict[str, Any] | None = None,
     ) -> str:
-        """Enqueue the import of a picked textbook exercise (canonical sources S1).
+        """Enqueue the import of a picked textbook exercise.
 
         Interactive priority on the main single-writer lane, like the Reader's
         exercise import: the handler writes vault YAML. ``request`` is what the
@@ -1152,15 +1148,14 @@ class DurableIngestJobs:
         Background priority (default band): generation after a section completes
         must never starve reader quick-checks or interactive quick-add builds.
 
-        ``ad_commission_id``: an adaptive difficulty serve-time commission
-        (spec_adaptive_difficulty_v1 §6.1, §7.1): one item at its point. The
+        ``ad_commission_id``: an adaptive difficulty serve-time commission:
+        one item at its point. The
         batch id is the commission's, so enqueuing it again (a retried
         schedule, a restart) finds the same durable batch, never a second
         generation. A job of that batch that ran with adaptive difficulty's models off
-        (``AD_MODELS_OFF_CODE``) is requeued here once they are on again (Codex re-review F10),
+        (``AD_MODELS_OFF_CODE``) is requeued here once they are on again,
         but only while its batch is uncancelled: the check and the requeue are one
-        transaction, and an explicit cancellation stays until the user resumes the batch
-        (Codex verify F11)."""
+        transaction, and an explicit cancellation stays until the user resumes the batch."""
 
         runner = self._require_runner()
         if ad_commission_id:
@@ -1260,7 +1255,7 @@ class DurableIngestJobs:
 
     def enqueue_figure_rich(self, *, payload: Mapping[str, Any], grant: Any = None,
                             origin: str | None = None) -> str:
-        """Enqueue one rich figure build (Reader RW5d P2b; interactive band:
+        """Enqueue one rich figure build (interactive band:
         the learner pressed "show me" and the quick figure, if any, is on the
         page). ``grant``/``origin``: the press's, only when its action is
         granted (else the job belongs to no action: no offer, no grant).
@@ -1273,7 +1268,7 @@ class DurableIngestJobs:
         # lease the job before a later write, and would then run it under no
         # trace of the press that asked for it.
         with runner.repo.atomic():
-            # RW5d P5 (Codex review F7): a prebuild's rich job is background work,
+            # A prebuild's rich job is background work,
             # so it takes the default band, after every pressed figure's.
             batch_id = runner.enqueue_batch(
                 "figure_rich",
@@ -1290,7 +1285,7 @@ class DurableIngestJobs:
 
     def retry_figure_rich(self, job_id: str, *, error_code: str) -> bool:
         """Requeue a rich figure job that failed with ``error_code`` (the plan
-        wait), unless it was cancelled (Reader RW5d P2b)."""
+        wait), unless it was cancelled."""
 
         runner = self._require_runner()
         job = runner.repo.get_ingest_job(job_id)
@@ -1313,7 +1308,7 @@ class DurableIngestJobs:
         unlimited_token_budget: bool = False,
         priority: int = 0,
     ) -> str:
-        """Enqueue a role-aware unit-inventory batch (§7). Cached units cost zero
+        """Enqueue a role-aware unit-inventory batch. Cached units cost zero
         tokens; only semantic-hash-changed units re-inventory."""
 
         runner = self._require_runner()
@@ -1350,12 +1345,12 @@ class DurableIngestJobs:
         priority: int = QUICK_ADD_PRIORITY,
         batch_id: str | None = None,
     ) -> str:
-        """Enqueue the Quick-add build batch (§1): inventory(selected units) then
+        """Enqueue the Quick-add build batch: inventory(selected units) then
         bootstrap_synthesis over the freshly-created source set, as one batch that
         drains ahead of bulk work. The synthesis job depends on the inventory job,
         so gates only run once the selected units carry inventories.
 
-        ``create_goal``: the learner's exam-prep brief asked for its Goal (§5.1);
+        ``create_goal``: the learner's exam-prep brief asked for its Goal;
         the synthesis makes it after applying the map."""
 
         runner = self._require_runner()
@@ -1407,7 +1402,7 @@ class DurableIngestJobs:
         create_goal: bool = False,
         priority: int = QUICK_ADD_PRIORITY,
     ) -> str:
-        """Enqueue a study-map build batch for an EXISTING source set (§1/§8): one
+        """Enqueue a study-map build batch for an EXISTING source set: one
         inventory job per member (over its scoped units) followed by a
         bootstrap_synthesis job that depends on all of them, so gates only run once
         every member's units carry inventories. This is the multi-member, in-app
@@ -1480,7 +1475,7 @@ class DurableIngestJobs:
         priority: int = QUICK_ADD_PRIORITY,
     ) -> str:
         """Enqueue a bounded-neighborhood APPEND batch for a collection whose subject
-        already carries a study map (§10). One inventory job per NEW (not-yet-synthesized)
+        already carries a study map. One inventory job per NEW (not-yet-synthesized)
         member — same scoping/roles shape as the bootstrap build — followed by a single
         ``append_synthesis`` job that depends on all of them and reconciles ONLY the new
         material against the existing map through the bounded affected neighborhood. The
@@ -1511,7 +1506,7 @@ class DurableIngestJobs:
             "change_kind": change_kind,
             "new_revision_ids": list(new_revision_ids or []),
             # The "synthesize →" click is the learner's explicit confirmation, so
-            # routine span/assessment attachments auto-apply (§10.3); everything else
+            # routine span/assessment attachments auto-apply; everything else
             # stays a pending review proposal.
             "apply": True,
         }
@@ -1638,9 +1633,9 @@ class DurableIngestJobs:
 
     def _cancel_batch(self, runner: IngestRunner, batch_id: str) -> None:
         """Cancel, and settle the reading requests of the books whose work
-        this was, in one transaction (reading-hardening, part 1: a cancel
-        answers the request, so the sweep never re-plans the work the learner
-        just stopped; review F1: both commit or neither does). Under the
+        this was, in one transaction (a cancel answers the request, so the
+        sweep never re-plans the work the learner just stopped; both commit or
+        neither does). Under the
         reading lock, so no act on the request in this process interleaves."""
 
         with self._reading_lock:
@@ -1822,7 +1817,7 @@ class DurableIngestJobs:
             if ran == 0:
                 self._quick_check_work_available.wait(timeout=self._poll_interval)
 
-    # -- demand-paged reader synthesis drain (spec §6.4) --------------------
+    # -- demand-paged reader synthesis drain ---------------------------------
 
     def kick_reader_drain(self) -> None:
         """Ensure queued demand-paged reader requests get drained.
@@ -1943,7 +1938,7 @@ def _job_view(
     rung_requests_by_id: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """One job as the Batch-progress screen needs it: the checkpoint ladder, live
-    phase/window counts, actual usage, and any waiting_for_input payload (§5.7)."""
+    phase/window counts, actual usage, and any waiting_for_input payload."""
 
     result = job.get("result") or {}
     waiting_payload = result.get("waiting_for_input") if isinstance(result, dict) else None

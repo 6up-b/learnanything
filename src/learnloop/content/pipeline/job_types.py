@@ -70,7 +70,7 @@ JOB_TYPES: tuple[JobType, ...] = (
     # Reader-selected textbook exercises become vault practice items directly.
     JobType("reader_exercise_import", f"{_AUTHORING}:handle_reader_exercise_import", applies_vault=True, affects_queue=True,
             waits_for_ai_ok=True, client_routes=("canonical_ingest",)),
-    # Picked textbook exercise proposals too (canonical sources S1).
+    # Picked textbook exercise proposals too.
     JobType("source_exercise_import", f"{_AUTHORING}:handle_source_exercise_import", applies_vault=True,
             affects_queue=True, waits_for_ai_ok=True, client_routes=("canonical_ingest",)),
     # Reader-driven progressive generation auto-applies grounded items.

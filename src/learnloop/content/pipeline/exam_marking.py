@@ -1,5 +1,4 @@
-"""Marking exam material on a reading (protection redesign, 2026-10-15;
-extraction identity, the same day's fourth round).
+"""Marking exam material on a reading.
 
 Exam and held-out protection never carries to another reading by content,
 alias or label matching, and every mark names the reading it was made on
@@ -30,8 +29,8 @@ until the owner marks it. This module is the owner's side of that rule:
   and the owner's verdict in ``judgment_ledger`` (:data:`MARK_JUDGMENT_TASK`),
   in one transaction. If the reading the Reader opens, or the proposal for
   it, changed since it was shown, nothing is written and a fresh
-  confirmation is returned (:class:`StaleMarkConfirmation`; final verify
-  F13). The earlier readings keep their own marks exactly as they are.
+  confirmation is returned (:class:`StaleMarkConfirmation`). The earlier
+  readings keep their own marks exactly as they are.
 
 Nothing here changes persisted meaning: the unit selection is WORKFLOW state
 that replay never reads, and the verdict is an append-only owner judgment
@@ -295,11 +294,10 @@ def mark_exam_material(vault: Any, repository: Any, source_id: str, *, extractio
 
     The marking records the book's unplaced marks the owner reviewed
     (``exam_material.REVIEWED_UNPLACED``): it covers those only, so a mark
-    made or changed later holds the reading back again (Codex review of
-    extraction identity, F1). The owner's verdict is appended to
+    made or changed later holds the reading back again. The owner's verdict is appended to
     ``judgment_ledger`` (:data:`MARK_JUDGMENT_TASK`, ``judge = owner``: the
     reading, its revision, the proposal, the units held out, when) in the
-    same transaction, once per proposal (F5).
+    same transaction, once per proposal.
 
     A carry-over the re-read still owes is finished first, so the study map's
     chapters reach the selection the marks are written into. Then, in one
@@ -352,8 +350,8 @@ def mark_exam_material(vault: Any, repository: Any, source_id: str, *, extractio
 def _record_verdict(repository: Any, source_id: str, plan: Mapping[str, Any], suggestion: MarkSuggestion,
                     reviewed: list[str], now: str) -> None:
     """The owner's marking as an owner verdict in ``judgment_ledger``, in the
-    caller's transaction, once per confirmed proposal (Codex review of
-    extraction identity, F5: every owner verdict appends to the ledger)."""
+    caller's transaction, once per confirmed proposal (every owner verdict
+    appends to the ledger)."""
 
     judgment_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"learnloop:{MARK_JUDGMENT_TASK}:{plan['proposal_hash']}"))
     with repository.connection() as connection:

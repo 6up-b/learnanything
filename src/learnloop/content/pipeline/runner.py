@@ -1,4 +1,4 @@
-"""Durable ingest runner (spec_source_ingestion_v2 §6.2).
+"""Durable ingest runner.
 
 A repository-backed, leased drain. Work survives restarts: batches/jobs/dependencies live in SQLite, exactly one
 vault-writing worker drains at a time under a lease, and explicitly compatible
@@ -7,7 +7,7 @@ resumable along the checkpoint ladder::
 
     acquired -> registered -> extracted -> inventoried -> synthesized -> proposed -> applied
 
-Design invariants (mirrors §6.2 and §14):
+Design invariants:
 
 - Eligibility = a ``queued`` job whose dependencies are all ``completed``.
 - A dependency that ends ``failed``/``blocked``/``cancelled`` makes every
@@ -19,7 +19,7 @@ Design invariants (mirrors §6.2 and §14):
   drain ticks, and its ``queued`` siblings resume. An attempt whose handler is
   still running in this process is never expired here.
 - Retries are keyed by the stage idempotency hash (asset hash for import,
-  extraction_request_hash for extract — reusing the M1 hash model), so a retry
+  extraction_request_hash for extract — the source layer's hash model), so a retry
   reuses a completed revision/extraction instead of duplicating it.
 - ``usage_json`` accumulates as a deterministic sum over attempts, so retry usage
   stays visible rather than being overwritten.
@@ -62,7 +62,7 @@ from learnloop.content.pipeline.job_contracts import (
 )
 from learnloop.vault_lock import DEFAULT_TIMEOUT_S, VaultLockTimeout, vault_mutation_lock
 
-# The checkpoint ladder (§6.2). Every phase is an independently resumable stage.
+# The checkpoint ladder. Every phase is an independently resumable stage.
 CHECKPOINT_LADDER: tuple[str, ...] = (
     "acquired",
     "registered",
@@ -127,7 +127,7 @@ _BUILD_WORKFLOWS = frozenset({"bootstrap_synthesis", "append_synthesis", "practi
 
 @dataclass
 class RunnerServices:
-    """The side-effecting seams the M2 handlers need. Real by default; tests
+    """The side-effecting seams the job handlers need. Real by default; tests
     inject deterministic stubs so no network/LLM/marker runs."""
 
     fetch: Callable[[str, str, "JobContext"], FetchedBytes] | None = None
@@ -145,16 +145,16 @@ class RunnerServices:
     animation_client_factory: Callable[["JobContext"], Any] | None = None
     animation_renderer: Callable[..., Any] | None = None
     video_client_factory: Callable[["JobContext"], Any] | None = None
-    #: Reader RW5d P2b: the rich figure job's seams (None: the routed client,
+    #: The rich figure job's seams (None: the routed client,
     #: the concept pipeline's render_scene and the sandboxed function checks;
     #: tests inject fakes so no model, Manim or bubblewrap runs).
     figure_rich_client_factory: Callable[["JobContext"], Any] | None = None
     figure_rich_renderer: Callable[..., Any] | None = None
     figure_function_runner: Callable[..., Any] | None = None
-    #: Canonical sources S1: the Reader import's answer-key check runs in a
+    #: The Reader import's answer-key check runs in a
     #: background thread after the import (tests turn it off for determinism).
     background_key_checks: bool = True
-    # UX Phase 1: which provider would write questions for an automatic build
+    # Which provider would write questions for an automatic build
     # and whether it is ready (learnloop.content.pipeline.add_source).
     authoring_route_factory: Callable[["JobContext"], Any] | None = None
     #: Tutor delivery fixes: the embedding client a source_embedding_backfill
@@ -314,8 +314,8 @@ def _batch_unit(runner: "IngestRunner", batch_id: str) -> Iterator[None]:
     """Run one job of ``batch_id`` as its unit: its token, its action; it may ask only when it has an
     action (the offer is kept with the batch and relayed by a read that shows the batch).
 
-    The action is durable (``ingest_batches.origin_method``, migration 218;
-    round 5, Medium 2): a batch resumed after a sidecar restart asks again as
+    The action is durable (``ingest_batches.origin_method``, migration 218):
+    a batch resumed after a sidecar restart asks again as
     its origin. Grants and tokens stay session-only."""
 
     from learnloop.ai.execution import background_model_work
@@ -344,7 +344,7 @@ class JobContext:
     _phase: str | None = None
     _bind_interruptible: Callable[[Any], None] | None = None
     # The runner's own enqueue, so a planning job can queue the work it planned
-    # (UX Phase 1: the automatic build after an Add) as a separate batch.
+    # (the automatic build after an Add) as a separate batch.
     _enqueue_batch: Callable[..., str] | None = None
     # Scopes held until this attempt ends (see ``hold``); set by the runner.
     _held: ExitStack | None = None
@@ -375,7 +375,7 @@ class JobContext:
         """Advance the checkpoint ladder and refresh the lease heartbeat.
 
         Raises :class:`JobCancelled` when cancellation was requested, so long
-        handlers abort cleanly at their next checkpoint (§6.2 — cancellation is
+        handlers abort cleanly at their next checkpoint (cancellation is
         honored between stages)."""
 
         if self._cancel_requested():
@@ -394,7 +394,7 @@ class JobContext:
             raise JobOwnershipLost(f"Job {self.job_id} is owned by another attempt")
 
     def record_usage(self, usage: Mapping[str, Any]) -> None:
-        """Add one call's usage to the running per-attempt sum (§6.2)."""
+        """Add one call's usage to the running per-attempt sum."""
 
         for key, value in usage.items():
             if isinstance(value, (int, float)) and not isinstance(value, bool):
@@ -425,13 +425,13 @@ class JobContext:
 
         A job whose batch was cancelled queues nothing: the check and the
         enqueue are one transaction, so a cancel that committed first raises
-        :class:`JobCancelled` here instead of being followed by the work
-        (reading-hardening verify, F1). Inside a caller's ``atomic()`` it
+        :class:`JobCancelled` here instead of being followed by the work.
+        Inside a caller's ``atomic()`` it
         joins that transaction."""
 
         if self._enqueue_batch is None:
             raise IngestRunnerError("this job context cannot enqueue follow-up work.")
-        # T1 landing (redesign D): a follow-up belongs to this job's action, and
+        # A follow-up belongs to this job's action, and
         # carries its token, only when the caller says it is this job's own work
         # (its planned build); keep-ahead and other follow-ups belong to no
         # action (no token, no offer).
@@ -662,7 +662,7 @@ class IngestRunner:
             if not spec.job_type:
                 raise IngestRunnerError("every job needs a job_type.")
         batch_id = batch_id or f"batch_{new_ulid()}"
-        # T1 landing (redesign D): the batch belongs to the action that created
+        # The batch belongs to the action that created
         # it (the request's method, or its parent's for a job's own planned
         # build) and carries that action's token when it is granted; a batch
         # made under quiet() or off any request belongs to no action. The
@@ -713,7 +713,7 @@ class IngestRunner:
     # -- recovery / drive --------------------------------------------------
 
     def recover_stale_leases(self, *, sweep_abandoned_synthesis: bool = True) -> list[str]:
-        """Startup recovery (§6.2), run when a host opens the vault.
+        """Startup recovery, run when a host opens the vault.
 
         Expired ``running`` leases become ``failed(interrupted)`` and their
         queued siblings resume; then synthesis runs abandoned by an earlier
@@ -721,8 +721,7 @@ class IngestRunner:
         writer holds the vault lock past ``_LEASE_LOCK_TIMEOUT_S``, recovery is
         skipped and returns ``[]``; the drain expires leases on its next tick.
 
-        ``sweep_abandoned_synthesis=False`` (mobile PR-3,
-        ``spec_mobile_tailnet_v1`` §3.3): a secondary host fences expired
+        ``sweep_abandoned_synthesis=False`` (the phone host): a secondary host fences expired
         leases only. The sweep cannot tell an abandoned synchronous synthesis
         run from one the primary (the desktop's RPC or a CLI command) is still
         executing, because those runs hold no lease; only the primary, which
@@ -886,11 +885,11 @@ class IngestRunner:
     def cancel_batch(self, batch_id: str, *, alongside: Callable[[], object] | None = None) -> None:
         """Request cancellation. Completed artifacts are preserved; not-yet-run
         jobs go straight to ``cancelled`` and a running job is flagged so its
-        handler stops at the next checkpoint (§6.2).
+        handler stops at the next checkpoint.
 
         The cancel is one transaction. ``alongside`` runs inside it: writes
         that must commit with the cancel or not at all (a cancel settles the
-        book's reading request, reading-hardening review F1). If it raises,
+        book's reading request). If it raises,
         or the process dies before the commit, nothing is cancelled."""
 
         with self.repo.atomic():
@@ -914,7 +913,7 @@ class IngestRunner:
     def resume_batch(self, batch_id: str) -> None:
         """Resume a partially-complete or cancelled batch: only unfinished jobs
         (failed/blocked/cancelled) are re-queued; completed jobs are preserved,
-        so a resume creates new attempts only for what did not finish (§6.2).
+        so a resume creates new attempts only for what did not finish.
 
         Rung-variant retries also reopen the failed domain request. Its learner
         attempt and claim remain untouched; only generation-owned state resets.
@@ -966,7 +965,7 @@ class IngestRunner:
     def requeue_failed_unless_cancelled(self, batch_id: str, *, error_code: str) -> bool:
         """Requeue the batch's jobs that failed with ``error_code``, only while the batch is
         not cancelled. An automatic retry, never a resume: it never clears a cancellation,
-        which only an explicit :meth:`resume_batch` does (Codex verify F11).
+        which only an explicit :meth:`resume_batch` does.
 
         The cancellation check and the requeue are one transaction, so a cancel that
         commits first leaves every job as it was, and one that commits after finds the
@@ -1218,7 +1217,7 @@ class IngestRunner:
 
     def _propagate_blocks(self, batch_id: str) -> None:
         """Mark every downstream queued job blocked when a dependency failed,
-        blocked, or was cancelled — to a fixpoint (§6.2)."""
+        blocked, or was cancelled — to a fixpoint."""
 
         if self.halted.is_set():
             return
@@ -1286,7 +1285,7 @@ class _FixedClock:
 
 def derive_batch_status(jobs: Sequence[Mapping[str, Any]], batch: Mapping[str, Any] | None) -> str:
     """Batch status is derived from its member jobs and can represent partial
-    completion (§6.2)."""
+    completion."""
 
     statuses = [effective_ingest_job_status(job) for job in jobs]
     if not statuses:

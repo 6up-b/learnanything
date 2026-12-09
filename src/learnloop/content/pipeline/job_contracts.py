@@ -39,7 +39,7 @@ class WaitingForInput(Exception):
     """A handler pauses the job pending user input (unit choice, consent, budget).
 
     Carries the actionable payload the Batch-progress UI renders as a card. The
-    job releases its lease so the rest of the queue keeps draining (§6.2)."""
+    job releases its lease so the rest of the queue keeps draining."""
 
     def __init__(self, payload: Mapping[str, Any], *, message: str = "Waiting for input") -> None:
         self.payload = dict(payload)

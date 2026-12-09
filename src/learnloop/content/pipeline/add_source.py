@@ -1,4 +1,4 @@
-"""One Add for any source (UX Phase 1, docs/specs/ux_learnloop_v1.md §6).
+"""One Add for any source.
 
 A learner drops a book, paper, web page or video in and is reading it at once.
 Everything else happens in the durable queue, without a question on the way:
@@ -8,20 +8,20 @@ Everything else happens in the durable queue, without a question on the way:
    is extracted. A link is fetched by the queue. One ``add_source`` batch holds
    the import and an :data:`AUTO_STUDY_MAP_JOB` that depends on it.
 2. **Plan the first build** (:func:`run_auto_study_map`, the job handler). Once
-   the text is ready: file the book under an automatic subject (Q7), pick the
-   chapter the learner starts in plus the next one (reading order, Q6; a small
+   the text is ready: file the book under an automatic subject, pick the
+   chapter the learner starts in plus the next one (reading order; a small
    source is built whole), check that an AI can write questions and that the
-   learner said OK to it once (Q4), and pause only when the estimate is unusual
-   (Q5). Then queue the ordinary inventory -> synthesis build, applied when every
-   gate passes (Q3, kill switch ``[ingest] auto_apply_passing_builds``).
+   learner said OK to it once, and pause only when the estimate is unusual.
+   Then queue the ordinary inventory -> synthesis build, applied when every
+   gate passes (kill switch ``[ingest] auto_apply_passing_builds``).
 3. **Keep one chapter ahead** (:func:`advance_reading_build`), called when the
    Reader marks a section reached: the chapter being read and the next one.
    The position is the book's durable reading request; the Reader's RPC acts
    on it at once, and while the sidecar runs a periodic reading sweep
    (``DurableIngestJobs.sweep_reading_requests``) acts on every due request
-   whose book's work is done, so none waits on a wake-up (reading-hardening).
+   whose book's work is done, so none waits on a wake-up.
 4. **Say it in one line** (:func:`source_status_line`): the book card's only
-   status line, in the learner's words (§6.3, §6.7, glossary §9).
+   status line, in the learner's words.
 5. **Undo** (:func:`undo_source_questions`): revert the book's applied maps.
 
 The job ledger is the record: every planning decision is an ``auto_study_map``
@@ -32,7 +32,7 @@ planner (:func:`child_batch_id`) and carries the plan on its jobs, so it is
 found even when the planner died before saving its result. Per book, migration
 198 keeps the automatic-build state: the generation an Undo advances and the
 book's reading request. (Its ``source_artifacts.keep_local``, the per-book
-"Keep this book on this computer", is retired (owner, 2026-10-13): nothing
+"Keep this book on this computer", is retired: nothing
 consults it (generic ``SELECT *`` reads still fetch it); ``learnloop doctor``
 notes a book that still has it set.)
 
@@ -85,21 +85,21 @@ MISSING_FILE_MESSAGE = "LearnLoop couldn't find that file. It may have moved."
 EXISTING_MESSAGE = "Already in your library — opened where you left off."
 DATA_FLOW = "passages_and_answers"
 # The separate OK for sending a whole file out: a recording to a transcription
-# service, a whole PDF to a model that reads PDFs (spec §6.6, review F1).
+# service, a whole PDF to a model that reads PDFs.
 FILE_UPLOAD_CONSENT = "whole_files"
 FILE_UPLOAD_DATA_FLOW = "whole_files"
-# The OK that named z.ai (GLM-OCR), its own record (second review F3): an
+# The OK that named z.ai (GLM-OCR), its own record: an
 # earlier OK for "your AI" or an online transcription service never covers
 # sending a whole document to z.ai, nor does this one cover them.
 GLM_OCR_UPLOAD_CONSENT = "whole_files_zai"
-# Automatic builds' batch ids: ``batch_auto_<planner job id>`` (review F3).
+# Automatic builds' batch ids: ``batch_auto_<planner job id>``.
 AUTO_BUILD_BATCH_PREFIX = "batch_auto_"
-# The learner's Undo as an owner verdict in judgment_ledger (review F12).
+# The learner's Undo as an owner verdict in judgment_ledger.
 UNDO_JUDGMENT_TASK = "auto_applied_content"
-# How to get text recognition, plainly (usability round 2: the details pasted
-# the extractor's raw "install marker-pdf for OCR support"). GLM-OCR through
+# How to get text recognition, plainly (never the extractor's raw "install
+# marker-pdf for OCR support"). GLM-OCR through
 # z.ai needs nothing installed, only a key, which Settings saves; a local
-# GLM-OCR server or Marker are the owner's own setups (docs/specs §2.9).
+# GLM-OCR server or Marker are the owner's own setups.
 TEXT_RECOGNITION_HOW_TO = "To add it, paste a z.ai API key in Settings, under Ingestion."
 TEXT_RECOGNITION_UNAVAILABLE_MESSAGE = (
     "Text recognition isn't set up, so this was added without it. "
@@ -111,8 +111,8 @@ FLOOR_TOKENS = 4000
 
 _CHAPTER_NUMBER = re.compile(r"^\s*(?:chapter|ch\.?|part|lecture|unit)?\s*(\d+)\b", re.IGNORECASE)
 _JUNK_PDF_TITLES = re.compile(r"^(?:untitled|microsoft word|document\d*|\s*)$|\.(?:docx?|tex|dvi|pdf)$", re.IGNORECASE)
-# The AI the learner set up, named as they know it (usability round 2: a Codex
-# user's one-time OK said "ChatGPT" while everything else said Codex).
+# The AI the learner set up, named as they know it, the same in the one-time
+# OK as everywhere else.
 _CONSENT_LABEL = {"codex": "Codex (your ChatGPT account)", "chatgpt": "ChatGPT", "openrouter": "OpenRouter"}
 
 
@@ -131,16 +131,15 @@ class AddSourceOptions:
 
 
 def kind_noun(category: str | None) -> str:
-    # A PDF is a "PDF" until its text says it is a book or a paper (UX Phase 1
-    # finishing pass: a paper's hand-over said "Getting this book ready", and a
-    # two-page handout was a "book"); ``learner_kind`` refines it.
+    # A PDF is a "PDF" until its text says it is a book or a paper (so a paper
+    # is never "Getting this book ready", nor a two-page handout a "book");
+    # ``learner_kind`` refines it.
     return source_kind(category).noun
 
 
-# A PDF is a paper when it opens with an abstract and is short (usability
-# round 2: an 11-page paper was called a "book"), a book when it is longer than
-# a handout, and otherwise just a PDF (finishing pass: a two-page handout was a
-# "book").
+# A PDF is a paper when it opens with an abstract and is short (an 11-page
+# paper is not a "book"), a book when it is longer than a handout, and
+# otherwise just a PDF (a two-page handout is not a "book").
 _ABSTRACT_LABEL = re.compile(r"^\s*(?:\d+(?:\.\d+)*\.?\s*)?abstract\s*[.:]?\s*$", re.IGNORECASE)
 _PAPER_MAX_PAGES = 60
 _HANDOUT_MAX_PAGES = 10
@@ -252,8 +251,8 @@ def add_source(vault, ingest_jobs, source: str, options: AddSourceOptions | None
         item.update(status="queued", preparing=True)
 
     if options.text_recognition and not text_recognition_available(config=vault.config):
-        # Text recognition was asked for but nothing installed can do it
-        # (review F9): add the book without it and say so, never pretend.
+        # Text recognition was asked for but nothing installed can do it:
+        # add the book without it and say so, never pretend.
         options = replace(options, text_recognition=False)
         item["message"] = TEXT_RECOGNITION_UNAVAILABLE_MESSAGE
     item["batch_id"] = ingest_jobs.enqueue_add_source(resolved.source, source_id=source_id, options=options)
@@ -309,8 +308,8 @@ def local_display_title(path: Path, raw_bytes: bytes, category: str | None) -> s
 
 def pdf_metadata_title(raw_bytes: bytes) -> str | None:
     """The PDF's own title when it has a real one (not "Untitled", not a file
-    name), else ``None``. Add and the Ingest import both use it (usability
-    round 2: a book imported through Ingest was titled by its file name)."""
+    name), else ``None``. Add and the Ingest import both use it (so a book
+    imported through Ingest is not titled by its file name)."""
 
     try:
         from pypdf import PdfReader
@@ -358,7 +357,7 @@ def _has_text_or_add_in_flight(repo, source_id: str) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# Chapters and reading order (Q6)
+# Chapters and reading order
 # ---------------------------------------------------------------------------
 
 
@@ -498,7 +497,7 @@ def chapter_phrase(labels: Sequence[str], *, whole: bool = False, noun: str = "b
 
 
 # ---------------------------------------------------------------------------
-# Who writes the questions, the learner's OK, and money (Q4, Q5)
+# Who writes the questions, the learner's OK, and money
 # ---------------------------------------------------------------------------
 
 
@@ -510,7 +509,7 @@ class AuthoringRoute:
     subscription: bool = True
     consent_key: str = "codex"
     #: Served through the learner's "Use OpenRouter instead" for this action
-    #: (T1 redesign D). That yes picks the provider for one action; it is not
+    #: That yes picks the provider for one action; it is not
     #: the learner's OK to use AI.
     granted: bool = False
 
@@ -560,7 +559,7 @@ def file_upload_allowed(config, flow: str | None = None) -> bool:
     """The learner's separate OK for sending a whole file out (a recording to
     be transcribed, a whole PDF to a model that reads PDFs, a document to z.ai
     for GLM-OCR, which has its own). The connection's OK covers passages and
-    answers only (spec §6.6)."""
+    answers only."""
 
     return upload_consent_key(flow) in config.ai.consent
 
@@ -586,7 +585,7 @@ def authoring_route_for(vault_root: Path, config) -> AuthoringRoute:
     """The route that would write questions for a build, and whether it is
     ready, the way the build resolves it.
 
-    Resolved through routing's one path (review F3, F6): the routed provider,
+    Resolved through routing's one path: the routed provider,
     else ``ai.fallback_provider`` under :func:`~learnloop.ai.routing.configured_fallback`
     (never Codex, never a silent metered fallback for the ChatGPT plan); a
     plan that cannot serve offers OpenRouter (the request's hint) and a
@@ -624,7 +623,7 @@ def default_authoring_route(ctx) -> AuthoringRoute:
     return authoring_route_for(vault.root, vault.config)
 
 
-# -- Money (Q5; review F2; the owner's 2026-10-13 caps direction) -------------
+# -- Money ---------------------------------------------------------------------
 #
 # Two different things, kept apart:
 # * a *confirmation threshold* (``threshold_usd``, ``daily_cap_fraction``): an
@@ -636,16 +635,15 @@ def default_authoring_route(ctx) -> AuthoringRoute:
 #   it today, priced at the route resolved when the job runs (a runtime
 #   fallback is priced as itself) and counted from the receipts of every
 #   attempt, and so is every physical request inside the job.
-# No per-operation money cap by default (owner, 2026-10-13, applied to
-# automatic book preparation when UX Phase 1 landed on main): the branch's
-# per-build authorization (the estimate with headroom, or the threshold) is
-# no longer a limit. Caps sized from estimates refused ordinary work; spend is
+# No per-operation money cap by default: a per-build authorization (the
+# estimate with headroom, or the threshold) is not a limit, because caps
+# sized from estimates refused ordinary work; spend is
 # observed in real use instead (the receipts, and the dry run's
 # ``daily_remaining_usd``), and the provider key's own limit is the hard
-# backstop. A build planned earlier with a recorded authorization keeps it.
+# backstop. A build planned with a recorded authorization keeps it.
 # Spending is counted from ``model_call_receipts`` (every model call LearnLoop
 # makes, whatever started it), not from planner estimates. Subscription routes
-# (Codex, the ChatGPT plan) are never paused or capped (Slice A §5 rule 6);
+# (Codex, the ChatGPT plan) are never paused or capped;
 # their estimate is kept in tokens, ``cost_basis = estimated_only``.
 
 
@@ -679,7 +677,7 @@ def estimate_usd(config, provider_name: str, totals: Mapping[str, Any]) -> float
 
 
 def cost_pause_reason(config, usd: float, spent_today_usd: float) -> str | None:
-    """``over_threshold`` / ``daily_cap`` when a build should ask first (Q5).
+    """``over_threshold`` / ``daily_cap`` when a build should ask first.
 
     A confirmation threshold only; :func:`decide_cost` enforces the limits."""
 
@@ -760,7 +758,7 @@ def _receipt_tokens(row: Mapping[str, Any]) -> int:
 def auto_build_spend_report(vault, repo, *, days: int = 7, top: int = 5,
                             now: datetime | None = None) -> dict[str, Any]:
     """Automatic book preparation's actual spend, for setting caps from real
-    use (owner, 2026-10-13: spend is observed before caps are set). Reads only.
+    use (spend is observed before caps are set). Reads only.
 
     * ``daily_guard``: today, as admission counts it against
       ``ingest.cost_pause.daily_cap_usd`` (every metered receipt today, of
@@ -940,15 +938,15 @@ def decide_cost(config, repo, provider_name: str, totals: Mapping[str, Any], *,
         if reason is not None:
             return CostDecision(subscription=False, tokens=tokens, estimate_usd=usd, pause=reason,
                                 daily_remaining_usd=remaining)
-    # No per-operation cap (owner, 2026-10-13): the build may spend what the
+    # No per-operation cap: the build may spend what the
     # daily guard leaves, checked again before every job and request.
     return CostDecision(subscription=False, tokens=tokens, estimate_usd=usd, authorized_usd=None,
                         daily_remaining_usd=remaining)
 
 
 def admit_auto_build_job(ctx, *, planned_tokens: int | None = None) -> None:
-    """Admit one paid job attempt of an automatic build, or stop it (F1-F5),
-    and admit each of its model requests (re-review F2).
+    """Admit one paid job attempt of an automatic build, or stop it,
+    and admit each of its model requests.
 
     Runs at the start of every attempt (a retry is admitted again):
     * the kill switch ``[ingest] auto_build`` and the book's Undo generation
@@ -1002,8 +1000,8 @@ def admit_auto_build_job(ctx, *, planned_tokens: int | None = None) -> None:
         daily_left = max(float(cap) - today, 0.0)
         if limit is None or daily_left < limit:
             limit, reason = daily_left, "daily_cap"
-    # limit None: no per-operation cap and no daily guard set (owner,
-    # 2026-10-13): nothing limits the money, and the gate below still stops
+    # limit None: no per-operation cap and no daily guard set: nothing
+    # limits the money, and the gate below still stops
     # a cancelled build's requests and settles what each one cost.
     details = {"reason": reason if limit is not None else None, "provider": route.provider,
                "limit_usd": None if limit is None else round(limit, 4),
@@ -1037,7 +1035,7 @@ def admit_auto_build_job(ctx, *, planned_tokens: int | None = None) -> None:
 
 def _request_output_ceiling(config, job_type: str) -> int:
     """The output a request is reserved for when it names no ceiling of its
-    own (epigraphs; append reconciliation names its own since K3.4): the most
+    own (epigraphs; append reconciliation names its own): the most
     the pipeline keeps from one operation (an inventory window's ceiling; a
     synthesis run's total)."""
 
@@ -1118,7 +1116,7 @@ def _cancel_rest_of_batch(ctx) -> None:
 
 
 def auto_apply_refusal(ctx) -> str | None:
-    """Read immediately before an automatic build applies (F4, F5): the kill
+    """Read immediately before an automatic build applies: the kill
     switches and the Undo generation, as they are now. A refusal (``auto_build_off``,
     ``auto_apply_off``, ``undone``) keeps the build's result as an unapplied record."""
 
@@ -1156,7 +1154,7 @@ class AutoApplyGate:
 
 
 # ---------------------------------------------------------------------------
-# Automatic subjects (Q7)
+# Automatic subjects
 # ---------------------------------------------------------------------------
 
 
@@ -1199,7 +1197,7 @@ def ensure_subject(vault_root: Path, vault, source_id: str, title: str, *, clock
 
 def child_batch_id(planner_job_id: str) -> str:
     """The build batch a planning job queues: derived from the planner, so a
-    planner that dies after queuing it finds it again (review F3) and status,
+    planner that dies after queuing it finds it again and status,
     coverage and Undo find it even when the planner never saved its result."""
 
     return f"{AUTO_BUILD_BATCH_PREFIX}{planner_job_id}"
@@ -1213,7 +1211,7 @@ def _job_source_id(job: Mapping[str, Any]) -> str | None:
 
 def auto_jobs(repo, source_id: str) -> list[dict[str, Any]]:
     """This source's planning jobs, newest first: the whole history, filtered
-    by source in SQL before anything is limited (review F10)."""
+    by source in SQL before anything is limited."""
 
     return repo.ingest_jobs_for_source((AUTO_STUDY_MAP_JOB,), source_id)
 
@@ -1350,7 +1348,7 @@ def _revertable(item: Mapping[str, Any]) -> bool:
 
 @dataclass
 class Coverage:
-    """Which chapters of a book automatic builds cover (review F6).
+    """Which chapters of a book automatic builds cover.
 
     ``built``: a build finished (applied, or waiting for a look); ``reserved``:
     planned or building now; ``failed``: the last build for it failed or was
@@ -1406,7 +1404,7 @@ def coverage(repo, source_id: str, *, exclude_job_id: str | None = None) -> Cove
 
 def built_unit_ids(repo, source_id: str) -> set[str]:
     """Chapters an automatic build covers or is building, and not undone.
-    Failed and stopped builds do not count (review F6)."""
+    Failed and stopped builds do not count."""
 
     return coverage(repo, source_id).covered
 
@@ -1626,8 +1624,7 @@ def exam_material_units(vault, repo, source_id: str, revision_id: str | None,
     ``held_out_evaluation`` unit whatever its member's role, the book's own
     before its first study map included; unresolvable units fail closed).
     ``None``: the whole extraction is exam material. An automatic build never
-    takes them as teaching (the exam composition checks at UX Phase 1's and
-    exam protection's landings on main)."""
+    takes them as teaching."""
 
     from learnloop.db.stores.source_block_fts import extraction_units
     from learnloop.source_retrieval.corpus import source_exam_exclusions
@@ -1665,7 +1662,7 @@ def _without_units(chapters: Sequence[Chapter], withheld: frozenset[str]) -> lis
 def preview_auto_build(vault_root: Path, repo, source_id: str, *, whole_book: bool = False,
                        chapter_ids: Sequence[str] | None = None, approved: bool = False,
                        route: AuthoringRoute | None = None, now: datetime | None = None) -> dict[str, Any]:
-    """The zero-call dry run of an automatic build (review F2): what it would
+    """The zero-call dry run of an automatic build: what it would
     cover, the route, tokens, money and whether it would ask first or stop.
     Writes nothing and calls no model."""
 
@@ -1730,7 +1727,7 @@ def run_auto_study_map(ctx) -> dict[str, Any]:
 
     payload = ctx.payload
     # An earlier attempt of this job may have queued its build and died before
-    # saving its result (review F3): that build is the answer.
+    # saving its result: that build is the answer.
     recovered = _outcome_from_child(ctx.repo, child_batch_id(ctx.job_id))
     if recovered is not None:
         return recovered
@@ -1867,7 +1864,7 @@ def run_auto_study_map(ctx) -> dict[str, Any]:
         priority=BUILD_PRIORITY,
         batch_id=child_batch_id(ctx.job_id),
         # The planned build is this pressed planner's own work: it carries the
-        # planner's grant, if any (T1 landing review round 2).
+        # planner's grant, if any.
         inherit_grant=True,
     )
     return {**outcome, "build_batch_id": build_batch_id}
@@ -1973,11 +1970,11 @@ def start_waiting_sections(ctx: JobContext, source_id: str) -> int:
 
 def after_auto_build(ctx) -> None:
     """An automatic build's synthesis finished: act on reading progress that
-    arrived while it ran (review F7). Best effort.
+    arrived while it ran. Best effort.
 
     It holds no reading lock (it runs on the worker, or in a CLI drain), so
     the follow-on and the settle are one transaction, and the settle is
-    exactly the revision read (reading-hardening verify, F1): a cancel that
+    exactly the revision read: a cancel that
     settled the request first, or a newer request, leaves nothing to queue,
     and a cancel of this build that committed first queues nothing either. A
     request left pending that way is due for the reading sweep."""
@@ -1995,7 +1992,7 @@ def after_auto_build(ctx) -> None:
             return
         wanted = _wanted_chapters(ctx.repo, ctx.vault_root, source_id, request)
         with ctx.repo.atomic():
-            # Exactly the request acted on (F9): a newer one recorded meanwhile
+            # Exactly the request acted on: a newer one recorded meanwhile
             # stays, and one already settled (by a cancel) queues nothing.
             if not ctx.repo.settle_reading_request(source_id, request["revision"]):
                 return
@@ -2046,7 +2043,7 @@ def request_auto_build(ingest_jobs, source_id: str, *, approved: bool = False,
 
 def release_waiting_builds(ingest_jobs) -> list[str]:
     """After an AI is connected: plan again for every book waiting on it, and
-    act on reading progress that waited (complete history, review F10)."""
+    act on reading progress that waited (complete history)."""
 
     repo = ingest_jobs.repository
     released: list[str] = []
@@ -2069,8 +2066,8 @@ def _keep_ahead_ready(repo, vault_root: Path, source_id: str) -> bool:
 
     from learnloop.config.loader import load_config
 
-    # The config alone (review F1): this runs on the Reader's progress path,
-    # and parsing the whole vault there stalled the serial sidecar.
+    # The config alone: this runs on the Reader's progress path,
+    # and parsing the whole vault there would stall the serial sidecar.
     if not load_config(Path(vault_root) / "learnloop.toml").ingest.auto_build:
         return False
     generation = current_generation(repo, source_id)
@@ -2097,9 +2094,8 @@ def _wanted_chapters(repo, vault_root: Path, source_id: str, state: Mapping[str,
 
 
 def reconcile_reading_builds(ingest_jobs, *, skip: Iterable[str] = ()) -> list[str]:
-    """Act on every book's pending reading request: at startup, on reconnection
-    (review F7). A failure here is never only logged (finishing pass, F8;
-    reading-hardening): a failed act is recorded with a fresh backoff, and a
+    """Act on every book's pending reading request: at startup, on reconnection.
+    A failure here is never only logged: a failed act is recorded with a fresh backoff, and a
     request whose act could not even start (its read failed) stays pending,
     which is due for the reading sweep. Returns the books whose build was
     queued."""
@@ -2133,17 +2129,17 @@ def reconcile_reading_builds(ingest_jobs, *, skip: Iterable[str] = ()) -> list[s
 
 
 def plan_reading_advance(ingest_jobs, source_id: str, extraction_id: str, section_id: str) -> dict[str, Any] | None:
-    """Keep one chapter ahead of ``section_id`` (Q6), or say why not now.
+    """Keep one chapter ahead of ``section_id``, or say why not now.
 
     ``None``: nothing to do (not a book whose questions grow with reading, or
     the next chapter is already covered). ``{"deferred": True}``: the book's
     work is running; the request waits for it. Otherwise the chapters to
     build (``chapter_ids``, ``chapters``). It only reads: the caller queues
     the build and settles the request it acted on, in one transaction
-    (:func:`act_on_reading_request`; reading-hardening verify, F1).
+    (:func:`act_on_reading_request`).
 
-    It runs on the Reader's progress RPC, so it stays cheap (round-2 review
-    F1): the chapter list comes from the unit tree, never the full outline
+    It runs on the Reader's progress RPC, so it stays cheap: the chapter
+    list comes from the unit tree, never the full outline
     (which loads the book's text once per unit), the switch from the config,
     never the whole vault, and the build itself is only queued; its planning
     runs on the ingest worker."""
@@ -2167,8 +2163,8 @@ def plan_reading_advance(ingest_jobs, source_id: str, extraction_id: str, sectio
 
 def act_on_reading_request(ingest_jobs, source_id: str, *, rearm: bool = False,
                            now: datetime | None = None) -> dict[str, Any] | None:
-    """Act on the book's pending reading request, exactly its current revision
-    (finishing pass, F8 and F9). Raises when acting fails, after recording it.
+    """Act on the book's pending reading request, exactly its current revision.
+    Raises when acting fails, after recording it.
 
     One lock serialises the acting (the Reader's RPC, the reading sweep, the
     start and a cancel), so a request is never acted on twice at once.
@@ -2178,7 +2174,7 @@ def act_on_reading_request(ingest_jobs, source_id: str, *, rearm: bool = False,
 
     * queued, or nothing to do: the request is settled. A build is queued in
       the settle's own transaction, and only while the request is still
-      pending at the revision read (reading-hardening verify, F1): a cancel
+      pending at the revision read: a cancel
       that settled it first (in this process the lock rules that out; the
       CLI's cancel does not hold it) or a newer request leaves nothing queued
       and the outcome says ``superseded``. A newer request is acted on next;
@@ -2300,12 +2296,12 @@ def _extraction_source(repo, extraction_id: str) -> str | None:
 
 
 def advance_reading_build(ingest_jobs, extraction_id: str, section_id: str) -> dict[str, Any] | None:
-    """The Reader reached ``section_id``: keep one chapter ahead (Q6).
+    """The Reader reached ``section_id``: keep one chapter ahead.
 
     Only for sources added through Add whose questions were built and not
     undone. The position becomes the book's reading request (the newest wins)
     and is acted on now; while a build for the book is running it waits for
-    that work to finish (review F7). Raises when acting fails; the request is
+    that work to finish. Raises when acting fails; the request is
     kept and retried (see :func:`act_on_reading_request`)."""
 
     repo = ingest_jobs.repository
@@ -2322,8 +2318,8 @@ def keep_ahead_for_reader(ingest_jobs, extraction_id: str, section_id: str) -> d
     ``reader.mark_section_progress`` recorded ``section_id`` as the book's
     reading request in the same transaction as the progress itself, so a
     saved report never loses its ask. This acts on that request now. A failure
-    is kept (finishing pass, F8): the request is marked failed, the reading
-    sweep retries it off the RPC path (reading-hardening), the next start asks
+    is kept: the request is marked failed, the reading
+    sweep retries it off the RPC path, the next start asks
     again, and until it settles the Reader's next report asks again instead of
     being coalesced."""
 
@@ -2347,8 +2343,8 @@ def keep_ahead_for_reader(ingest_jobs, extraction_id: str, section_id: str) -> d
 
 def _record_undo_judgment(repo, source_id: str, proposal_id: str, item_ids: Sequence[str],
                           generation: int, *, clock: Clock | None = None) -> str | None:
-    """The learner's Undo is an owner verdict on automatically applied content
-    (review F12): one ``judgment_ledger`` row per proposal, idempotent."""
+    """The learner's Undo is an owner verdict on automatically applied content:
+    one ``judgment_ledger`` row per proposal, idempotent."""
 
     import json
     import sqlite3
@@ -2384,13 +2380,13 @@ def _record_undo_judgment(repo, source_id: str, proposal_id: str, item_ids: Sequ
 
 
 def undo_source_questions(ingest_jobs, source_id: str, *, clock: Clock | None = None) -> int:
-    """Take a book's automatic questions back out (one-tap undo, Q3).
+    """Take a book's automatic questions back out (one-tap undo).
 
-    First a new generation is recorded (review F5): a build already running
+    First a new generation is recorded: a build already running
     can no longer apply, queued work for the book is cancelled, and reading
     stops growing the book's questions until the learner builds them again.
     Then every applied proposal of the book is reverted, and the verdict is
-    recorded in ``judgment_ledger`` (review F12).
+    recorded in ``judgment_ledger``.
 
     Refused (:class:`OutstandingApplyIntentError`) before any of that while an
     earlier apply is pending or conflicted: the revert would be refused after
@@ -2455,7 +2451,7 @@ def _import_waiting_for_upload_ok(repo, source_id: str) -> dict[str, Any] | None
 
 
 # ---------------------------------------------------------------------------
-# The book card's one status line (§6.3, §6.7)
+# The book card's one status line
 # ---------------------------------------------------------------------------
 
 
@@ -2508,21 +2504,21 @@ def _import_failure_line(job: Mapping[str, Any], category: str | None, *, config
         return _line("Its original file changed or is missing, so it can't be read again", "problem", None,
                      message or None)
     if code == "kept_local":
-        # Refused under the retired "Keep this book on this computer" (owner,
-        # 2026-10-13): nothing refuses it now, so trying again reads it.
+        # Refused under the retired "Keep this book on this computer": nothing
+        # refuses it any more, so trying again reads it.
         return _line(f"This {kind_noun(category)} isn't ready yet", "quiet", ("retry", "Get it ready"))
     if code == "pdf_extractor_unavailable":
         return _line("Text recognition isn't set up", "problem", ("open_settings", "Set it up"), message or None)
     if category == "youtube" and ("caption" in lowered or "transcript" in lowered):
         return _line("This video has no captions", "problem", retry, message or None)
     if _is_scan_failure(lowered):
-        # A scan reads the same way on every try (usability round 1, U7): the
+        # A scan reads the same way on every try: the
         # one action that can help, or one plain line when nothing can.
         if text_recognition_available(config=config):
             return _line("This PDF is a scan", "quiet", ("text_recognition", "Read it with text recognition"),
                          message or None)
         # The extractor's own words ("install marker-pdf for OCR support") are
-        # not for the learner: the details say how to get it (usability round 2),
+        # not for the learner: the details say how to get it,
         # and Settings, where the z.ai key goes, is one tap away.
         return _scan_unreadable("This PDF is a scan — LearnLoop can show its pages but can't read them yet")
     if category in {"web", "arxiv", "youtube"} or any(
@@ -2534,9 +2530,9 @@ def _import_failure_line(job: Mapping[str, Any], category: str | None, *, config
     return _line(f"Couldn't get this {kind_noun(category)} ready", "problem", retry, message or None)
 
 
-# A build that stopped: the job's own message is an internal sentence (UX-1:
-# "inventory output exceeded its configured token budget" reached the card's
-# details). It stays with the job, which Imports & builds shows on demand.
+# A build that stopped: the job's own message is an internal sentence
+# ("inventory output exceeded its configured token budget"), not for the card's
+# details. It stays with the job, which Imports & builds shows on demand.
 BUILD_STOPPED_DETAILS = (
     "LearnLoop stopped before these questions were written. Retry tries again; "
     "“See how it was added and built” shows what went wrong."
@@ -2573,7 +2569,7 @@ def glm_estimate_phrase(details: Mapping[str, Any]) -> str:
 def _reread_refused(repo, source_id: str) -> dict[str, Any] | None:
     """A book that has a reading whose latest import (a re-read) refused
     because its original file changed: one plain line, no action that
-    cannot help (re-read safety E1)."""
+    cannot help."""
 
     imports = import_jobs(repo, source_id)
     latest = imports[0] if imports else None
@@ -2587,7 +2583,7 @@ def _reread_refused(repo, source_id: str) -> dict[str, Any] | None:
 
 
 def text_recognition_available(*, config=None) -> bool:
-    """Whether an extractor that really recognises text can run (review F9):
+    """Whether an extractor that really recognises text can run:
     GLM-OCR (hosted with a z.ai key, or a self-hosted server), local Marker,
     or the hosted Marker runtime the owner configured."""
 
@@ -2625,7 +2621,7 @@ def _health_line(repo, source_id: str, *, config=None, vault_root=None) -> dict[
     if scanned:
         if text_recognition_available(config=config):
             return _line("Some pages look scanned", "quiet", ("text_recognition", "Read them with text recognition"))
-        # Say so, no dead end (usability round 1, U7): Settings takes the key.
+        # Say so, no dead end: Settings takes the key.
         return _scan_unreadable("Some pages look scanned — their words can't be read here yet")
     glm_failed = sorted(flag for flag in flags if flag.startswith("glm_ocr_failed_"))
     if glm_failed:
@@ -2636,7 +2632,7 @@ def _health_line(repo, source_id: str, *, config=None, vault_root=None) -> dict[
             if text_recognition_available(config=config)
             else None
         )
-        # Plain details, never the health flag (third review F14).
+        # Plain details, never the health flag.
         return _line("Text recognition didn't work this time, so this is a plainer reading", "quiet",
                      action, _GLM_FAILED_DETAILS)
     if "glm_ocr_needs_upload_ok" in flags and text_recognition_available(config=config):
@@ -2668,8 +2664,8 @@ def _scope_size(outcome: Mapping[str, Any]) -> int:
 def build_minutes_phrase(repo, *, section_count: int, sample: int = 5) -> str | None:
     """How long questions for ``section_count`` sections take, from this
     library's own finished automatic builds ("in about 4 min", "in under a
-    minute"), or ``None`` when it has none to go on (usability round 2: "in
-    about 13 min" was a made-up formula for a build that took seconds)."""
+    minute"), or ``None`` when it has none to go on (never a made-up formula:
+    one said "in about 13 min" for a build that took seconds)."""
 
     minutes = build_minutes(repo, section_count=section_count, sample=sample)
     if minutes is None:
@@ -3219,7 +3215,7 @@ def _source_status_line(repo, vault, source_id: str | None, *, batch_id: str | N
     from learnloop.content.pipeline.reread import unread_current_revision
 
     if unread_current_revision(repo, source_id) is not None:
-        # Re-read safety E1: a revision with no reading was made current (an
+        # A revision with no reading was made current (an
         # older re-read read a changed file). One tap opens the reading the
         # learner had; nothing was lost.
         return _line(f"This {noun}'s file changed after it was read", "problem",
@@ -3229,7 +3225,7 @@ def _source_status_line(repo, vault, source_id: str | None, *, batch_id: str | N
         from learnloop.content.pipeline import reread
 
         if reread.carry_owed(repo, source_id) is not None:
-            # A re-read whose carry-over did not finish (Codex review F7): one
+            # A re-read whose carry-over did not finish: one
             # tap finishes it; nothing was lost.
             return _line(reread.CARRY_INCOMPLETE_LINE, "problem", ("retry", reread.CARRY_INCOMPLETE_ACTION),
                          reread.CARRY_INCOMPLETE_DETAILS)
@@ -3241,9 +3237,8 @@ def _source_status_line(repo, vault, source_id: str | None, *, batch_id: str | N
 
             if exam_marking.held_back_reading(vault, repo, source_id) is not None:
                 # Exam material marked on another reading of this book never
-                # carries to this one (protection redesign), and a mark made
-                # before marks named their reading places nothing (extraction
-                # identity): it is held back, whole, until the owner marks it here.
+                # carries to this one, and a legacy mark that names no reading
+                # places nothing: it is held back, whole, until the owner marks it here.
                 return _line(exam_marking.HELD_BACK_LINE, "problem",
                              (exam_marking.MARK_ACTION, exam_marking.MARK_LABEL),
                              exam_marking.held_back_details(vault, repo, source_id))
@@ -3269,9 +3264,8 @@ def _source_status_line(repo, vault, source_id: str | None, *, batch_id: str | N
         if health is not None or vault is None:
             return health
         # A book added another way (the Ingest screen) whose questions were
-        # never applied: one line and the one action, never silence
-        # (usability round 2: its card had no line at all). Filing it in a
-        # collection builds nothing (round-2 review F6).
+        # never applied: one line and the one action, never silence. Filing it
+        # in a collection builds nothing.
         if not artifact.get("reader_enabled", 1):
             return None
         built = _study_map_questions(repo, source_id)
@@ -3284,7 +3278,7 @@ def _source_status_line(repo, vault, source_id: str | None, *, batch_id: str | N
         # them" built one chapter while details said "the whole book").
         return _line(f"No questions for this {noun} yet", "quiet", ("retry", "Build them as you read"))
     if outcome is None and _active(latest):
-        # The text is ready; LearnLoop is choosing what to build (§6.3 states).
+        # The text is ready; LearnLoop is choosing what to build.
         return _line("Chapters found", "working")
     if outcome is None:
         # Retry plans again; it is not the learner's "Build them" (no approval).
@@ -3304,12 +3298,12 @@ def _source_status_line(repo, vault, source_id: str | None, *, batch_id: str | N
             return _line("Questions need an AI connection", "quiet", ("connect_ai", "Connect"), outcome.get("message"))
         if reason == "needs_consent":
             # The provider is named on the connect sheet, not on the surface
-            # (glossary §9: provider names live in Settings and details).
+            # (provider names live in Settings and details).
             return _line("Questions wait for your OK", "quiet", ("connect_ai", "Review"),
                          consent_label(str(outcome.get("consent_key") or "")))
         if reason == "kept_local":
             # A plan that waited under the retired "Keep this book on this
-            # computer" (owner, 2026-10-13): the learner's one tap plans again.
+            # computer": the learner's one tap plans again.
             return _line(f"No questions for this {noun} yet", "quiet", ("retry", "Build them as you read"))
         return None
     if kind == "paused":
@@ -3343,8 +3337,8 @@ def _source_status_line(repo, vault, source_id: str | None, *, batch_id: str | N
             return _health_line(repo, source_id, config=vault.config if vault else None,
                                 vault_root=vault.root if vault else None)
         line = _line(f"Questions for {phrase} need another try", "problem", ("retry", "Retry"), BUILD_STOPPED_DETAILS)
-        # Whether the build already tried a failed step once more on its own
-        # (UX-13), so the screen need not offer a retry as if none was made.
+        # Whether the build already tried a failed step once more on its own,
+        # so the screen need not offer a retry as if none was made.
         from learnloop.content.pipeline.runner import retried_on_its_own
 
         jobs = repo.ingest_jobs_for_batch(str(state["batch"]["id"])) if state["batch"] else []
@@ -3371,9 +3365,9 @@ def _source_status_line(repo, vault, source_id: str | None, *, batch_id: str | N
             line["questions"] = questions
         return line
     # A section's questions are written when the learner finishes it, so the
-    # line says when they come; Undo lives in details (usability round 1, U8:
-    # "Questions ready · Undo" sent learners looking for questions and
-    # wondering what Undo would undo).
+    # line says when they come; Undo lives in details ("Questions ready ·
+    # Undo" would send learners looking for questions and wondering what Undo
+    # would undo).
     built = _built_phrase(repo, source_id, outcome, noun) or phrase
     questions = reading_questions(repo, vault, source_id)
     written = (questions or {}).get("count") or 0
@@ -3412,7 +3406,7 @@ def _building_line(repo, batch: Mapping[str, Any], outcome: Mapping[str, Any], p
 
 
 def _study_map_questions(repo, source_id: str) -> str | None:
-    """What study-map builds that read this book left (round-2 review F6):
+    """What study-map builds that read this book left:
     ``"applied"`` when a finished build's questions were applied and are still
     in, ``"pending"`` when a finished build's questions still wait for a look,
     else ``None``. The applied proposal items are the receipt; collection
@@ -3445,7 +3439,7 @@ def _study_map_questions(repo, source_id: str) -> str | None:
 
 def _built_phrase(repo, source_id: str, outcome: Mapping[str, Any], noun: str) -> str | None:
     """Every chapter the book's questions cover so far (``Ch. 1–3``), not
-    only the newest build's (usability round 1)."""
+    only the newest build's."""
 
     if outcome.get("whole_source"):
         return None
@@ -3464,7 +3458,7 @@ def _unit_tree(repo, extraction_id: str) -> Any:
     ``outline_chapters``' chapter list and labels: the card's line is read on
     every library poll and keeping a chapter ahead on every reading-progress
     report, and the full outline loads the book's text once per unit
-    (usability round 2: 6-8 s per read for a 630-page book; review F1)."""
+    (6-8 s per read for a 630-page book)."""
 
     from types import SimpleNamespace
 
@@ -3488,7 +3482,7 @@ def _category_of(source: Any) -> str | None:
 
 def pending_adds(repo, *, limit: int = 30) -> list[dict[str, Any]]:
     """Adds whose link is still being fetched (no library card yet): every
-    unfinished Add, not a window over the queue (review F10)."""
+    unfinished Add, not a window over the queue."""
 
     entries: list[dict[str, Any]] = []
     for batch in repo.ingest_batches_by_workflow(ADD_SOURCE_WORKFLOW, exclude_statuses=("completed", "cancelled")):
@@ -3514,8 +3508,7 @@ def pending_adds(repo, *, limit: int = 30) -> list[dict[str, Any]]:
 
 
 def pending_title(source: str, category: str | None) -> str:
-    """A readable name for a link still being fetched (usability round 1: the
-    video's card was titled with its raw URL)."""
+    """A readable name for a link still being fetched (never the raw URL)."""
 
     from urllib.parse import urlparse
 
@@ -3605,7 +3598,7 @@ def latest_build_batch(repo, source_id: str) -> str | None:
 
 
 def retry_build(ingest_jobs, source_id: str) -> str:
-    """The card's Retry for a failed automatic build (§6.7, review F11): the
+    """The card's Retry for a failed automatic build: the
     zero-model repair and revalidation of a preserved candidate first; a fresh
     model run only when there is none, or repairing it already failed, and
     then under a new admission (a new attempt of each paid job). Its Try again

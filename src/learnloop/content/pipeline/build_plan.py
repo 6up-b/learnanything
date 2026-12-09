@@ -1,16 +1,16 @@
-"""Deterministic build plan (spec_source_ingestion_v2 §8.6.2).
+"""Deterministic build plan.
 
 Given imported extractions plus the learner's unit selection, project the cost of
 turning them into a study map *before* any pedagogical LLM call: exact revision /
-asset / extraction hashes, the selected units and their cached-inventory markers
-(M4 seam), per-stage input / cached / max-output token estimates and call counts
+asset / extraction hashes, the selected units and their cached-inventory markers,
+per-stage input / cached / max-output token estimates and call counts
 derived from ``[ingest.budgets]`` and ``[ingest.providers.<name>]``, cache savings,
 the configured ceilings / provider, extraction warnings, Create-vs-Update routing,
 and a what-will-be-created summary.
 
 Zero LLM calls. Token sizing uses the single :func:`approx_token_count` estimator
 so it never disagrees with the outline. When a batch is started from a plan, the
-per-stage estimate is snapshotted into the batch/job payload (§6.2/§8.6.2).
+per-stage estimate is snapshotted into the batch/job payload.
 """
 
 from __future__ import annotations
@@ -143,7 +143,7 @@ class BuildPlan:
 def subject_has_study_map(vault, subject_id: str | None) -> bool:
     """True when the subject already has an applied study map (any learning object).
 
-    The Create-vs-Update seam (§8.6.2): a subject with no applied map routes to
+    The Create-vs-Update seam: a subject with no applied map routes to
     *create*; one with a map routes to *update*. This is the single routing rule."""
 
     if subject_id is None:
@@ -216,7 +216,7 @@ def build_build_plan(
         )
         for unit in units:
             append_units.append(unit.approx_tokens)
-            # Cached inventories don't re-consume input tokens (M4 seam: all False).
+            # Cached inventories don't re-consume input tokens.
             if bool(unit.inventory.get("inventoried")):
                 cached_token_pool += unit.approx_tokens
             else:
