@@ -782,7 +782,7 @@ PROBE_BLOCK_REFUSALS: dict[str, tuple[str, str]] = {
                       "This check has another question. Its grades are shown together when it ends."),
     BLOCK_UNCERTAIN: ("probe_block_uncertain",
                       "LearnLoop couldn’t tell whether this check has another question. Try again."),
-    BLOCK_NOT_OPEN: ("probe_block_not_open", "This answer’s check isn’t open any more, so there is nothing to end."),
+    BLOCK_NOT_OPEN: ("probe_block_not_open", "This answer isn’t part of a check that is still open."),
 }
 
 
@@ -792,7 +792,8 @@ def end_probe_block_for_answer(ctx: SidecarContext, params: ProbeBlockAnswerInpu
 
     The desktop asks after an answer whose grade the check holds when no next question came: without this, nothing
     would ever end that block and the grade would never be shown. The server decides from its own records (a standing
-    or undecided question, or any instrument left, refuses) and runs the block end an answer closing its block runs."""
+    or undecided question, a dialogue, or any instrument left, refuses) and runs the block end an answer closing its
+    block runs. Asked again after the block ended (a lost response), it returns that block's review, settling nothing."""
 
     vault, repository = ctx.require_vault()
     if repository.fetch_practice_attempt(params.attempt_id) is None:
@@ -801,7 +802,7 @@ def end_probe_block_for_answer(ctx: SidecarContext, params: ProbeBlockAnswerInpu
     if ended.block_end is None:
         code, message = PROBE_BLOCK_REFUSALS[ended.refusal or BLOCK_UNCERTAIN]
         raise SidecarError(code, message, retryable=ended.refusal != BLOCK_NOT_OPEN)
-    payload = versioned(ended.block_end)
+    payload = versioned({**ended.block_end, "recovered": ended.recovered})
     # Marked as every block end's released answers are, so a held grade's provisional score is never shown.
     mark_released_held({"probeBlockEnd": payload}, repository)
     return payload

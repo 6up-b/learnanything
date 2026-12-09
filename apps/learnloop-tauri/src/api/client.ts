@@ -637,9 +637,11 @@ export const api = {
   stopProbeDiagnosing: (practiceItemId: string) =>
     mutating(ATTEMPT_TAGS, call<StopProbeResultDto>("stop_probe_diagnosing", { practiceItemId })),
   /** Ends the check an answer belongs to when the server finds no next question in it; its block end opens the
-   *  check's review. Refused (retryable) while a next question exists or is still being decided. */
+   *  check's review. Refused (retryable) while a next question exists or is still being decided. Asked again after
+   *  the block ended, it returns that block's review read back (`recovered`), settling nothing. */
   endProbeBlockForAnswer: (attemptId: string) =>
-    mutating(ATTEMPT_TAGS, call<ProbeBlockEndDto & { version: number }>("end_probe_block_for_answer", { attemptId })),
+    mutating(ATTEMPT_TAGS, call<ProbeBlockEndDto & { version: number; recovered?: boolean }>(
+      "end_probe_block_for_answer", { attemptId })),
   getNextProbeItem: (learningObjectId: string, episodeId?: string | null) =>
     call<GetNextProbeItemDto>("get_next_probe_item", episodeId ? { learningObjectId, episodeId } : { learningObjectId }),
   savePracticeDraft: (input: {

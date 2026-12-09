@@ -322,6 +322,76 @@ def first_error_from_block(rows: list[dict[str, Any]]) -> str | None:
     return None
 
 
+def _withheld_feedback(vault: LoadedVault, repository: Repository, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The block's answers' feedback as persisted at grading time (the client withholds it until the block ends)."""
+
+    entries: list[dict[str, Any]] = []
+    for row in rows:
+        attempt_id = str(row["attempt_id"])
+        metadata = repository.fetch_attempt_feedback_metadata(attempt_id) or {}
+        item = vault.practice_items.get(str(row.get("practice_item_id") or ""))
+        rubric = vault.rubric_for_item(item) if item is not None else None
+        entries.append(
+            {
+                "attempt_id": attempt_id,
+                "practice_item_id": row.get("practice_item_id"),
+                "rubric_score": row.get("rubric_score"),
+                "max_points": rubric.max_points if rubric is not None else 4,
+                "feedback_md": metadata.get("feedback_md"),
+                "fatal_errors": metadata.get("fatal_errors") or [],
+            }
+        )
+    return entries
+
+
+def segment_observation_rows(repository: Repository, episode: ProbeEpisodeRecord, segment_id: str) -> list[dict[str, Any]]:
+    """The observations an episode recorded in one state segment: a block that has ended, as it was."""
+
+    return [row for row in repository.probe_observations_for_episode(episode.id)
+            if row.get("state_segment_id") == segment_id]
+
+
+def ended_block_review(
+    vault: LoadedVault, repository: Repository, episode: ProbeEpisodeRecord, segment_id: str,
+) -> dict[str, Any]:
+    """The review of a block that already ended, read back without settling anything again.
+
+    A client whose block-end response was lost asks again; running the block end a second time would settle and
+    segment the episode twice, so the answers' feedback is rebuilt from what grading persisted and what the block end
+    recorded (the claim-checked feedback reads its receipts). Nothing is written: the repair offer, which marks a
+    belief as shown when it is computed, is left to the first showing. The route is read from where the episode
+    stands now, the same three a block end reports."""
+
+    from learnloop.diagnosis.causal_attribution import claim_checked_feedback
+    from learnloop.diagnosis.guided_redo import guided_redo_available
+
+    rows = segment_observation_rows(repository, episode, segment_id)
+    released = _withheld_feedback(vault, repository, rows)
+    for entry in released:
+        attempt_id = str(entry["attempt_id"])
+        causal = claim_checked_feedback(vault, repository, attempt_id)
+        entry["causal_feedback"] = causal
+        entry["guided_redo_available"] = guided_redo_available(repository, attempt_id)
+    decision = episode.target_decision if isinstance(episode.target_decision, dict) else None
+    if episode.status in ("in_progress", "pending_items"):
+        route = "next_block" if episode.status == "in_progress" else "ordinary_practice"
+    elif decision and decision.get("diagnosed_gap") not in (None, "", "robust_initial_grasp"):
+        route = "tutoring"
+    else:
+        route = "ordinary_practice"
+    return {
+        "episode_id": episode.id,
+        "status": episode.status,
+        "released_feedback": released,
+        "normalized_misconception_ids": [],
+        "open_set": None,
+        "completion_reason": episode.completion_reason,
+        "first_error_step_or_claim": first_error_from_block(rows),
+        "route": route,
+        "decision": decision if route == "tutoring" else None,
+    }
+
+
 def settle_block_answers(
     vault: LoadedVault,
     repository: Repository,
@@ -347,22 +417,7 @@ def settle_block_answers(
 
     # 1. Release withheld feedback: feedback is persisted at grading time and
     # withheld by the client contract (§5.6); the hook returns it for reveal.
-    released_feedback: list[dict[str, Any]] = []
-    for row in rows:
-        attempt_id = str(row["attempt_id"])
-        metadata = repository.fetch_attempt_feedback_metadata(attempt_id) or {}
-        item = vault.practice_items.get(str(row.get("practice_item_id") or ""))
-        rubric = vault.rubric_for_item(item) if item is not None else None
-        released_feedback.append(
-            {
-                "attempt_id": attempt_id,
-                "practice_item_id": row.get("practice_item_id"),
-                "rubric_score": row.get("rubric_score"),
-                "max_points": rubric.max_points if rubric is not None else 4,
-                "feedback_md": metadata.get("feedback_md"),
-                "fatal_errors": metadata.get("fatal_errors") or [],
-            }
-        )
+    released_feedback = _withheld_feedback(vault, repository, rows)
 
     # 2. Misconception normalization over the block's attempts — deferred from
     # the per-attempt path (§5.7), idempotent per error event.

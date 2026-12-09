@@ -443,6 +443,25 @@ it("UX-142: when the server finds a question after all, nothing is revealed and 
   expect(callbacks.onFeedback).not.toHaveBeenCalled();
 });
 
+it("UX-142: a block end whose response was lost is opened by Try again, from the server's read-back review", async () => {
+  deferredProbe();
+  api.getNextProbeItem.mockResolvedValue({ active: false });
+  const review = {
+    version: 1, episodeId: "ep-1", status: "complete", route: "ordinary_practice", decision: null, recovered: true,
+    releasedFeedback: [{ attemptId: "att-probe", practiceItemId: "old-item", rubricScore: 3, maxPoints: 4,
+                         feedbackMd: null, fatalErrors: [] }],
+    normalizedMisconceptionIds: [], openSet: null, completionReason: "decision_stable", firstErrorStepOrClaim: null,
+  };
+  api.endProbeBlockForAnswer.mockRejectedValueOnce(new Error("the sidecar stopped answering"));
+  const callbacks = props();
+  const line = await submitDeferred(callbacks);
+  expect(line.textContent).toBe(DEFERRED_COPY.couldNotRead);
+  api.endProbeBlockForAnswer.mockResolvedValueOnce(review);
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Try again" })); });
+  await waitFor(() => expect(callbacks.onBlockEnd).toHaveBeenCalledWith(review, "lo", "Topic"));
+  expect(callbacks.onFeedback).not.toHaveBeenCalled();
+});
+
 it("UX-142: a check that is no longer open has nothing to end: the screen says so and offers Today", async () => {
   deferredProbe();
   api.getNextProbeItem.mockResolvedValue({ active: false });
