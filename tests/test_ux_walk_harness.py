@@ -392,6 +392,49 @@ def test_a_walk_without_files_gets_every_sample_document(start_module):
     assert "mit-18.06-spring-2010-quiz1-solutions.pdf" in names
 
 
+def test_a_walk_from_a_copy_takes_only_a_prepared_vault_and_copies_it_again(start_module, tmp_path, monkeypatch,
+                                                                         capsys):
+    import sqlite3
+
+    monkeypatch.setattr(start_module, "ROOT", tmp_path)
+    prepared = tmp_path / "fixtures-local" / "copies" / "v1"
+    prepared.mkdir(parents=True)
+    (prepared / "learnloop.toml").write_text("[ai]\n", encoding="utf-8")
+    (prepared / "notes").mkdir()
+    (prepared / "notes" / "a.md").write_text("kept", encoding="utf-8")
+    database = sqlite3.connect(prepared / "state.sqlite")
+    database.execute("PRAGMA journal_mode=WAL")
+    database.execute("CREATE TABLE t (x)")
+    database.execute("INSERT INTO t VALUES (1)")
+    database.commit()
+
+    # A vault anywhere else (a person's own library) is refused before anything is made.
+    outside = tmp_path / "elsewhere"
+    outside.mkdir()
+    assert "under fixtures-local/" in start_module.copy_refusal(outside)
+    empty = tmp_path / "fixtures-local" / "copies" / "empty"
+    empty.mkdir()
+    assert "not a vault" in start_module.copy_refusal(empty)
+    assert start_module.copy_refusal(prepared) is None
+    with pytest.raises(SystemExit) as refused:
+        start_module.main(["c1", "--from", "copy", "--vault-copy", str(outside), "--walks-dir", str(tmp_path / "w")])
+    assert "under fixtures-local/" in str(refused.value) and not (tmp_path / "w").exists()
+    with pytest.raises(SystemExit) as refused:
+        start_module.main(["c1", "--from", "copy", "--walks-dir", str(tmp_path / "w")])
+    assert refused.value.code == 2 and "--vault-copy" in capsys.readouterr().err
+
+    # While the prepared copy is open in WAL mode, the walk's vault gets a whole database and no companions.
+    destination = tmp_path / "walk" / "vault"
+    start_module.copy_vault(prepared, destination)
+    database.close()
+    assert (destination / "notes" / "a.md").read_text(encoding="utf-8") == "kept"
+    assert not any(destination.glob("state.sqlite-*"))
+    copied = sqlite3.connect(destination / "state.sqlite")
+    assert copied.execute("SELECT x FROM t").fetchall() == [(1,)]
+    copied.close()
+    assert (prepared / "state.sqlite").is_file()
+
+
 def test_the_decider_choice_needs_a_live_walk(start_module, tmp_path, capsys):
     with pytest.raises(SystemExit) as refused:
         start_module.main(["d1", "--from", "fresh", "--decider", "perplexity", "--walks-dir", str(tmp_path)])
