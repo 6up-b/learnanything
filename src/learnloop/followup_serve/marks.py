@@ -1,4 +1,4 @@
-"""The learner's marks on possible causes: the pure parts and the receipts (spec §7).
+"""The learner's marks on possible causes: the pure parts and the receipts.
 
 The learner reads the possible causes and marks them. It is an imperfect sensor, kept for later
 measurement. It reaches two places, as the learner's attributed opinion and nothing more: the learner
@@ -76,7 +76,7 @@ def opinion_entries(rows: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
 
 
 def opinion_block(rows: Iterable[Mapping[str, Any]]) -> dict[str, Any] | None:
-    """The attributed block a context carries for one attempt, or None (it renders as before)."""
+    """The attributed block a context carries for one attempt, or None (it renders without one)."""
 
     entries = opinion_entries(rows)
     return {"attribution": ATTRIBUTION, "marks": entries} if entries else None
@@ -84,7 +84,7 @@ def opinion_block(rows: Iterable[Mapping[str, Any]]) -> dict[str, Any] | None:
 
 def marked_causes(rows: Iterable[Mapping[str, Any]]) -> tuple[tuple[str, str], ...]:
     """(hypothesis version, statement) of each cause the opinion shows: model-written text, so what reads
-    the opinion read it, and it folds into that writer's provenance record (Codex review F1)."""
+    the opinion read it, and it folds into that writer's provenance record."""
 
     return tuple(
         (str(row["hypothesis_version_id"]), str(row["hypothesis_statement"]))

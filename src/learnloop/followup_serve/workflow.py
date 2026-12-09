@@ -1,7 +1,7 @@
-"""The durable workflow that owns one follow-up intervention (spec §5 item 1, §3.1).
+"""The durable workflow that owns one follow-up intervention.
 
 A stable id exists before routing, keyed to the source attempt and the effective
-grade revision. While it is open, predecessor insertion is withheld, and every Next and
+grade revision. While it is open, the ordinary follow-up insertion is withheld, and every Next and
 serve door reads it. Each move is a compare-and-set, so a late diagnosis or generator
 adds nothing after a fallback, a skip, factor closure or a newer diagnosis, and retry
 and crash recovery reuse the identity. Nothing recovers a terminal workflow, so
@@ -50,7 +50,7 @@ OPEN_STATES = store.OPEN_STATES
 LANE_PROBE = "probe"
 LANE_PRACTICE = "practice"
 
-#: Why held feedback was released (§6.0).
+#: Why held feedback was released.
 RELEASE_PROBE_ANSWERED = "probe_answered"
 RELEASE_NO_INTERVENTION = "no_intervention"
 RELEASE_PRACTICE_LANE = "practice_lane"
@@ -61,15 +61,16 @@ RELEASE_SHOW_ANYWAY = "show_anyway"
 RELEASE_REFUSED = "refused"
 RELEASE_FALLBACK = "fallback"
 RELEASE_SWITCH_OFF = "switch_off"
-#: IH2 (spec_instruct_handoff_v1 §5): a lesson offer beat the follow-up: released at once, nobody waits on a probe.
+#: A lesson offer beat the follow-up: released at once, nobody waits on a probe.
 RELEASE_LESSON_OFFER = "lesson_offer_won"
 #: The move's reason, and the event whose detail names the offer's decision (:func:`lost_offer_decision`).
 LESSON_OFFER_WON = "lesson_offer_won"
 LESSON_REF_PREFIX = LESSON_OFFER_PREFIX
-#: Why a probe's answer is not independent, beyond FG1's two flags (spec §7; R1 of the landing).
+#: Why a probe's answer is not independent, beyond the workflow's two flags (*Show anyway*, feedback released before
+#: the probe).
 CAUSES_SHOWN_BEFORE_PROBE = "followup_causes_shown_before_probe"
 CAUSE_EXPOSURES_UNREADABLE = "followup_cause_exposures_unreadable"
-#: How a factor opened for this lane closes when its question won't be asked (R9).
+#: How a factor opened for this lane closes when its question won't be asked.
 FACTOR_DECLINED = "followup_declined"
 
 
@@ -98,8 +99,8 @@ def open_for_attempt(
 ) -> dict[str, Any] | None:
     """Open (or find) the attempt's workflow on the caller's transaction, or None.
 
-    None leaves the attempt on the predecessor's path: the switch is off, the door has
-    no pending and skip UI (§3.1), it is not a miss, or it answered a generated probe.
+    None leaves the attempt on the ordinary follow-up path: the switch is off, the door has
+    no pending and skip UI, it is not a miss, or it answered a generated probe.
     ``grade`` is (a miss, its grade revision), which the caller reads with the one
     ``needs_diagnosis`` rule, or None when the attempt has no readable grade.
     """
@@ -270,7 +271,7 @@ def noted(repository: Repository, workflow_id: str, *, reason: str) -> dict[str,
 
 def release_feedback(repository: Repository, workflow_id: str, *, reason: str, exposed: bool = False,
                      clock: Clock | None = None) -> bool:
-    """Release what is held; ``exposed`` labels a later probe's answer (§6.0). Once only."""
+    """Release what is held; ``exposed`` labels a later probe's answer. Once only."""
 
     now = _now(clock)
     with repository.atomic(), repository.connection() as connection:
@@ -310,7 +311,7 @@ def _instant(value: Any) -> Any:
 def _causes_shown_before(
     repository: Repository, row: Mapping[str, Any], answered_at: str | None, *, same_second: bool = False,
 ) -> str | None:
-    """A recorded display of the workflow's causes before the answer, from any surface, held or not (R1).
+    """A recorded display of the workflow's causes before the answer, from any surface, held or not.
     ``same_second``: a display stamped in the answer's own second counts too (the stamps have no finer order).
 
     A display whose time can't be placed against the answer counts: nothing shows it came after. An
@@ -339,9 +340,9 @@ def probe_answer_exposed(
 ) -> str | None:
     """Why a generated probe's answer is not independent, or None.
 
-    ``Show anyway`` marks it, a wait labels the later probe exposed (spec §6.0), and so does any
-    recorded display of the causes before ``answered_at`` (§7): hypotheses read before the probe mark
-    its answer, the owner's rule of Nov 3. With marks off, no display is recorded and the flags stand.
+    ``Show anyway`` marks it, a wait labels the later probe exposed, and so does any
+    recorded display of the causes before ``answered_at``: hypotheses read before the probe mark
+    its answer. With marks off, no display is recorded and the flags stand.
     """
 
     if not presentation_id:
@@ -370,7 +371,7 @@ def session_rows(repository: Repository, session_id: str) -> list[dict[str, Any]
 
 
 def desktop_waiting_count(repository: Repository) -> int:
-    """Generated probes the desktop will serve: what a phone says is waiting there (§10)."""
+    """Generated probes the desktop will serve: what a phone says is waiting there."""
 
     with repository.connection() as connection:
         if not store.present(connection):
@@ -379,7 +380,7 @@ def desktop_waiting_count(repository: Repository) -> int:
 
 
 def lost_to_lesson(row: Mapping[str, Any]) -> bool:
-    """IH2 §5: this open workflow's follow-up lost to a lesson offer and waits on the answer to it. Its feedback is
+    """This open workflow's follow-up lost to a lesson offer and waits on the answer to it. Its feedback is
     released; if nothing was generated, nothing is until a later decision asks."""
 
     return row["state"] == WAITING and str(row.get("chosen_ref") or "").startswith(LESSON_REF_PREFIX)
@@ -407,7 +408,7 @@ def lost_to(repository: Repository, decision_id: str | None) -> list[dict[str, A
 
 def lose_to_lesson(repository: Repository, row: Mapping[str, Any], *, offer_ref: str, offer_decision_id: str | None,
                    clock: Clock | None = None) -> bool:
-    """IH2 §5: the follow-up lost to a lesson offer. What was held is released now, as for a wait, so no learner waits on
+    """The follow-up lost to a lesson offer. What was held is released now, as for a wait, so no learner waits on
     a probe nobody will serve, and a probe served later is labelled exposed. It stays open: a later decision has it once
     the offer is answered or has passed. False when the move lost the race."""
 
@@ -418,14 +419,14 @@ def lose_to_lesson(repository: Repository, row: Mapping[str, Any], *, offer_ref:
 
 
 def lesson_taken(repository: Repository, row: Mapping[str, Any], *, clock: Clock | None = None) -> bool:
-    """IH2 §5: the learner took the lesson that beat this follow-up: it settles, and a probe already written retires."""
+    """The learner took the lesson that beat this follow-up: it settles, and a probe already written retires."""
 
     return finish(repository, str(row["id"]), to_state=SETTLED, reason="lesson_taken", release=RELEASE_LESSON_OFFER,
                   from_states=(WAITING,), clock=clock)
 
 
 def reopen_after_lesson(repository: Repository, row: Mapping[str, Any], *, clock: Clock | None = None) -> bool:
-    """IH2 §5: the offer passed with nothing generated: the workflow goes back to its decision on the generation slot,
+    """The lesson offer passed with nothing generated: the workflow goes back to its decision on the generation slot,
     which draws again and writes a new receipt (``router_decisions.parent_decision_id`` names the one it lost). What was
     held stays released and the later probe stays labelled exposed."""
 
@@ -440,7 +441,7 @@ def reopen_after_lesson(repository: Repository, row: Mapping[str, Any], *, clock
 
 
 def waiting_still_valid(repository: Repository, row: Mapping[str, Any]) -> bool:
-    """§5 item 3, before serving: the factor is still open and the pin's hypotheses current."""
+    """Before serving: the factor is still open and the pin's hypotheses current."""
 
     factor_id = row.get("factor_id")
     if not factor_id:
@@ -485,9 +486,9 @@ def close_probe(repository: Repository, row: Mapping[str, Any], *, reason: str, 
 
 
 def _close_declined_factor(repository: Repository, row: Mapping[str, Any], *, reason: str, clock: Clock | None) -> None:
-    """R9: the factor this lane opened for its question goes when the question won't be asked:
+    """The factor this lane opened for its question goes when the question won't be asked:
     left open, it would hold the topic in the plan's repair lane with no repair to serve. A failed
-    workflow keeps it, since its need stays open for background generation (§6.2)."""
+    workflow keeps it, since its need stays open for background generation."""
 
     for factor in repository.unresolved_cause_factors_for_attempt(str(row["source_attempt_id"]), status="open"):
         if factor.get("algorithm_version") == RIVAL_CAUSES_FACTOR_VERSION:
@@ -519,11 +520,11 @@ def retire_waiting(repository: Repository, row: Mapping[str, Any], *, reason: st
 
 def probe_answered(repository: Repository, practice_item_id: str, *, attempt_id: str, clock: Clock | None = None,
                    link_exposures: bool = False) -> bool:
-    """The probe's answer settles the workflow, and §6.0's hold ends, by the item whichever
+    """The probe's answer settles the workflow, and the feedback hold ends, by the item whichever
     way it was answered: a contract that could not stand (no grading route at the serve) must
     not strand what was held. Runs on the live path only.
 
-    ``link_exposures`` (FG1c, the caller reads ``followup.hypothesis_marks``): each earlier display
+    ``link_exposures`` (the caller reads ``followup.hypothesis_marks``): each earlier display
     of the miss's list of causes gets its later linked receipt. The display's row never changes,
     and a refused link rolls back alone, so it never blocks the answer."""
 
@@ -553,7 +554,7 @@ def probe_answered(repository: Repository, practice_item_id: str, *, attempt_id:
 
 
 def settle_open_when_off(vault: Any, repository: Repository, *, clock: Clock | None = None) -> int:
-    """§10: with the switch off, open workflows settle as skipped and burns persist. What they
+    """With the switch off, open workflows settle as skipped and burns persist. What they
     prepared closes with them: an unserved probe and its presentation, an empty episode. A
     standing plan displaces the retired item at its next reconcile, whatever the switch says."""
 

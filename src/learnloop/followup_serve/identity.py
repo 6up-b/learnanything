@@ -1,4 +1,4 @@
-"""The one durable single-use identity of a generated probe (spec §4.2).
+"""The one durable single-use identity of a generated probe.
 
 A generated probe is served once and never again, and it never becomes a practice
 item. One identity and retirement rule governs every door: not a naming convention, and
@@ -38,9 +38,9 @@ GENERATED_PROBE_RESERVED = "generated_probe_reserved"
 
 SERVED = "served"
 RETIRED = "retired"
-#: Teacher TE2 (migration 248): a lesson's probe, reserved for its lesson until served (no workflow owns it).
+#: Migration 248: a lesson's probe, reserved for its lesson until served (no workflow owns it).
 LESSON_SOURCE = "lesson"
-#: Teacher TE6 (migration 279): a lesson's generated delayed retention check, given this identity when its serve
+#: Migration 279: a lesson's generated delayed retention check, given this identity when its serve
 #: publishes it (until then it is sealed and no item exists). No door opens it but its own Check once, on or after its
 #: date (``scheduling.lesson_delayed.serve_refusal``), which burns it at first open.
 LESSON_DELAYED_SOURCE = delayed_access.SOURCE
@@ -284,7 +284,7 @@ def door_refusal(repository: Repository, practice_item_id: str, *, workflow_id: 
     if owner is not None and workflow_id != owner:
         return GENERATED_PROBE_RESERVED
     if identity.get("source") in LESSON_OWNED_SOURCES:
-        # Teacher TE2: reserved for its lesson, which serves it through its own ledger (never a door's). Teacher TE6:
+        # A lesson probe is reserved for its lesson, which serves it through its own ledger (never a door's);
         # a delayed check is reserved for its own Check once, which asks ``teacher.delayed_generated`` first.
         return GENERATED_PROBE_RESERVED
     return None
@@ -292,7 +292,7 @@ def door_refusal(repository: Repository, practice_item_id: str, *, workflow_id: 
 
 def served_surface(repository: Repository, practice_item_id: str) -> str | None:
     """The surface whose door burned this generated probe at its first serve, or None (unserved, or no identity).
-    Mobile v2 V3: a probe served on one device is refused on the other (the claim keys the surface), so a door, a
+    A probe served on one device is refused on the other (the claim keys the surface), so a door, a
     plan step or a list on the other device leaves it alone. Reads only."""
 
     with repository.connection() as connection:
@@ -312,8 +312,8 @@ def served_elsewhere(repository: Repository, practice_item_id: str, surface: str
 def door_sets(repository: Repository) -> tuple[frozenset[str], frozenset[str]]:
     """(closed, reserved): what every selector leaves out, read once.
 
-    Reserved: unserved and owned by a workflow, which alone may open it, or a lesson's (teacher TE2), which only its
-    lesson serves, or a lesson's delayed check (teacher TE6), which only its own due Check once serves.
+    Reserved: unserved and owned by a workflow, which alone may open it, or a lesson's probe, which only its
+    lesson serves, or a lesson's delayed check, which only its own due Check once serves.
     """
 
     with repository.connection() as connection:
