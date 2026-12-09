@@ -4,9 +4,11 @@ history.replaceState(null, "", "/pair");
 
 // The phone app keeps its device token in this origin's IndexedDB (apps/learnloop-mobile/src/store/db.ts and
 // credential.ts: database "learnloop-phone", store "credential", key "device"). A phone that comes back here (the
-// browser's Back, a bookmark, a new-tab tile) is often still paired, and this page's one-time link is spent by then:
-// it says so and leads back into the app instead of only failing to pair again. The database is opened without a
-// version, so this never creates or upgrades it, and closed at once, so it never blocks the app's own upgrade.
+// browser's Back, a bookmark, a new-tab tile) usually has one, and this page's one-time link is spent by then: it
+// offers the app instead of only failing to pair again. A saved token is not proof the pairing still holds (the
+// device may have been revoked), so the words say only that one is saved; a revoked one is refused by the host, the
+// app forgets it and shows its own pairing screen. The database is opened without a version, so this never creates or
+// upgrades it, and closed at once, so it never blocks the app's own upgrade.
 function readPaired() {
   return new Promise((resolve) => {
     let request;
@@ -50,7 +52,7 @@ openLink.addEventListener("click", (event) => {
 if (!secret) {
   readPaired().then((paired) => {
     if (!paired || !document.getElementById("token-label").hidden) return;
-    document.getElementById("message").textContent = "This phone is already paired.";
+    document.getElementById("message").textContent = "This phone has a saved pairing.";
     openLink.href = "/app/";
     document.getElementById("open-app").hidden = false;
   });
