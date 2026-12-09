@@ -284,3 +284,22 @@ def test_the_export_carries_the_cold_submission_receipts_without_words_and_never
                 "cold_submission_admissions", "cold_submission_dispositions", "lesson_boundary_debts")]
         assert counts == [1, 1, 1], database.name
     assert len(admissions(env.repository)) == 1
+
+
+@pytest.mark.parametrize("action", ["answer_check", "answer_probe"])
+def test_a_lessons_own_answer_from_a_second_window_while_a_step_runs_is_lesson_busy(tmp_path, monkeypatch, action):
+    """A lesson's own answers stay lesson steps: beside a running step they are refused, nothing written (a stale one
+    is returned by its binding check: ``test_lesson_steps_ls3_table``'s ``answer_check-refusal`` and
+    ``answer_probe-refusal`` cells)."""
+
+    from learnloop.teacher import service as S
+    from tests.lesson_steps_ls6a_helpers import step_held
+    from tests.teacher_fakes import TeacherFake, clients
+    from tests.teacher_te8a_helpers import open_lesson
+
+    lesson = open_lesson(tmp_path, monkeypatch)
+    with step_held(lesson.repository):
+        with pytest.raises(S.LessonError) as refused:
+            S.take_turn(lesson.vault(), lesson.repository, lesson_id=lesson.lesson_id, action=action,
+                        payload={"text": "My answer."}, clients=clients(TeacherFake([])), clock=lesson.clock())
+    assert refused.value.code == "lesson_busy"

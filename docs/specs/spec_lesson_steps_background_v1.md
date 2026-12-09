@@ -13,7 +13,10 @@ corrected Option B"); revision 8 (2026-12-09, **a draft**) answers that review: 
 corrected to its real shape, Option A corrected as the fallback. The stages are built in order (§14), with
 an adversarial review after each stage.
 
-**Status:** revision 5 (revision 4 for everything but LS5); revision 8, a draft, for LS6 (LS6a buildable; LS6b awaiting the owner's choice). LS0 and LS1 landed at `d1725e2642` on 2026-12-08 (record:
+**Status:** revision 5 (revision 4 for everything but LS5); revision 8, a draft, for LS6 (LS6a built on branch
+`lessons/ls6`, not landed, record `docs/reviews/lessons-ls6.md` "LS6a: built": migration 284, no tag, no eligibility
+decision changed, the exam-Finish defect pinned and ledgered as UX-186 for Q23, the read-it-first prompt and the
+practice line not built; LS6b awaiting the owner's choice). LS0 and LS1 landed at `d1725e2642` on 2026-12-08 (record:
 `docs/reviews/lessons-ls0-ls1.md`). LS1b and LS2 landed at `30e6dec45c` on 2026-12-08 (record:
 `docs/reviews/lessons-ls1b-ls2.md`). LS3 landed at `65837ad0f5` on 2026-12-08 (migration 283; record:
 `docs/reviews/lessons-ls3.md`). LS4 landed at `59f22d8715` on 2026-12-08 (no migration, no tag; record:
@@ -25,7 +28,7 @@ flows §6.1 says are not held; a vault open that can neither wait nor keep a sna
 a decision. Revision 5 is the decision drafted from it (below), reviewed "build after these changes" and amended; LS5 as
 amended landed at `e286f8248b` on 2026-12-08 (no migration, no tag). LS6's step 0 (the analysis of what the hold protects)
 is on branch `lessons/ls6` (record: `docs/reviews/lessons-ls6.md`); revision 6 was drafted from it and reviewed, and
-revisions 7 and 8 answer its two design reviews; revision 8 is not reviewed. LS6
+revisions 7 and 8 answer its two design reviews; revision 8 is not reviewed. LS6a is built (above); LS6b
 onwards are not built. The text below is the design as written; line references
 are at its base, `origin/main` `253a0f832a` (head tag `mvp-0.87`, migration head 282). The owner chose this direction ("Lesson steps:
 option A", 2026-12-07) after two designs were rejected in adversarial review. Revision 1 was itself reviewed "rework"

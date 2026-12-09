@@ -1,4 +1,4 @@
-# Lesson steps in the background, LS6: step 0 (what the hold protects), spec revisions 6, 7 and 8 drafted
+# Lesson steps in the background, LS6: step 0 (what the hold protects), spec revisions 6, 7 and 8 drafted; LS6a built
 
 Branch `lessons/ls6`, from `origin/main` at `80f0f511cd` (LS0 to LS5 landed). The design is
 [spec_lesson_steps_background_v1.md](../specs/spec_lesson_steps_background_v1.md) (revision 5): §6 (the hold,
@@ -20,6 +20,225 @@ complete options for the owner (spec §6.1A and §6.1B), with a recommendation (
 contract, step order and invariants), respecifies Option B to its real shape (two landings, the largest stage of the
 spec) and corrects Option A briefly. The spec now carries **revision 8 (draft)**; revision 7's replaced text is in
 appendix D.
+
+**LS6a built (same day).** "LS6a: built" below is the build record: the census, migration 284, the boundary debts, the
+drain of due generated checks, the measurement protocol, the eliciting answer in one transaction, the exam-Finish
+defect pinned (UX-186) and the copy and counters LS6a produces; no eligibility decision changed and no tag.
+
+## LS6a: built (2026-12-09)
+
+Built on this branch on top of the revision 8 analysis below, after merging `origin/main` (comment-only commits).
+**One migration (284), no algorithm tag, no config key, no kill switch.** No eligibility decision changes: a late
+refusal stays a refusal. No identity pin moved (`tests/test_identity_pins.py`: 376 passed), the structure ratchets
+are unchanged (`tests/test_structure_ratchets.py` passes without `--write`), the dataset export's collection version
+does not move, no import cycle was added. LS6b (either option) and LS7 are not built. Not landed.
+
+### Step 0: the census
+
+**Evidence doors against 6.1.3.** Every function under `src/` that calls into the one application step is listed with
+its class in `tests/test_lesson_steps_ls6a_census.py` (`DOORS`); an unclassified caller fails. The table holds: the
+grading doors (`submit_attempt_on`, which practice, Check once, cold and delayed checks, the phone host, diagnostic
+probes and placement reach through the practice RPC; `check_submit_inline`; pads' `_hand_to_attempt`;
+`workbench_submit`; the TUI's `FeedbackScreen._submit` and `PracticeScreen.submit_stuck_empty`; the CLI's `attempt`;
+and inside `attempts.attempts` the agent doors, the self-graded, empty-stuck and graded doors), exam Finish
+(`_apply_and_complete`), teach-back grading (`_grade_and_apply_transcript`), a lesson's own check and probe answers
+(`checks.record_answered_check`, `probes.record_answer`), and the historical writers (exam seeding, observation
+imports, rung-variant self-report, recall calibration, the two sims, replay). Every new attempt row is written by
+`stores/attempts.record_attempt_outcome`, called only by `_persist_attempt_application`, called only by
+`_apply_attempt_in_transaction` (only from `apply_attempt`), whose exposure reads (`auto_primed_draft`,
+`delayed_check_exposure.primed_if_exposed`, and the eligibility decision inside `compute_attempt_application`) precede
+the write; `insert_practice_attempt` has no production caller.
+
+**Callers of `_resolve_attempt_target`.** Door: `_complete_attempt_with_agent_fallback`,
+`_complete_attempt_with_agent_required`, `complete_self_graded_attempt`, `complete_empty_stuck_attempt` (through its
+callers) and `complete_codex_graded_attempt`. Preflight (never a submission): `validate_attempt_draft` and
+`plan_grading_calls`, both the CLI's, before the answer is typed. Application: `_compute_resolved_grade_application`
+(through `compute_attempt_application`). Replay: the same call with `replay=True`, which takes no decision.
+**Found:** the agent doors' graded path decides a second time after grading, in `complete_codex_graded_attempt`
+before it applies (outside the application's transaction); a display committed during grading is refused there first,
+and only one committed between that check and the application's `BEGIN IMMEDIATE` is refused inside the application.
+Both are "refusals after the door admitted", and LS6a records both as `refused_at_application` (deviation 3).
+
+**Doors that reach a cold measurement and where their decision before grading runs.** The grading doors, in
+`_resolve_attempt_target` at the door, after the draft's priming is forced from the ledger. Exam Next stages an
+immutable answer and decides nothing; Finish decides at application only. Teach-back decides at application only (no
+decision before grading: deviation 2). A lesson's own answers decide inside the step after grading.
+
+**Each surface's handling of a refusal** (does the typed text stay):
+
+| Surface | After a refusal |
+|---|---|
+| Practice, Check once, cold and delayed checks (`PracticeScreen.tsx` `submit`) | stays: the draft is flushed before the submit and the field is not cleared; the message is shown (`onError`) |
+| Diagnostic probe dialogue (`DialogueProbe.tsx`) | stays (`setPhase("asking")`, the field untouched) |
+| Inline check (`desks/checks/controller.ts` `submit`) | stays: *couldn't send your answer · … · it is kept here* |
+| Pad block (`desks/pads/PadOverlays.tsx`) | stays: the block is saved before it is submitted; the failure is shown on the block |
+| Workbench (`useWorkbenchSession.ts` `submit`) | stays: the session's steps are persisted before the submit |
+| Phone (`learnloop-mobile` `QuestionScreen.tsx`) | stays: the draft is saved before the submit; `setFailure` |
+| TUI (`tui/screens/feedback.py`) | stays on the practice screen beneath, but the feedback screen calls it a grading failure and offers a self-grade its door refuses again: UX-187 (ledgered, pre-existing) |
+| CLI (`learnloop attempt`) | the preflight decides before the answer is typed; a refusal after grading prints the refusal, and the typed answer is gone with the prompt (pre-existing; not changed) |
+
+**No hold exists.** No `step_running` and no lesson-lock acquire on any answer path, in `src/` or the desktop app.
+`tests/test_lesson_steps_ls6a_census.py::test_no_module_on_an_answers_way_takes_the_lesson_lock` pins it statically
+for the answer modules, and the behavioural tests below pin it at runtime.
+
+**The export.** `substrate/dataset._export_snapshot` exports `RAW_LEDGER` and `RECEIPT` tables, `WORKFLOW` ones only
+when listed as captured, minus `CAPTURE_EXCLUDED_TABLES`. So the two receipts are exported as two new JSONL files and
+`lesson_boundary_debts` is not (it is also in the exclusion registry as a second guard). The collection version
+(`outcome_contract.COLLECTION_VERSION`, `learnloop-events-v1`) does not move: it names the events contract, and adding
+receipt files is additive; migration 282 added two RECEIPT tables the same way with the version unchanged.
+
+**The exam-Finish defect is real** (reproduced; see step 6).
+
+### What was built, by step
+
+1. **The migration** (`migrations/284_lesson_boundary_debts_and_cold_outcomes.sql`): `lesson_boundary_debts`
+   (WORKFLOW; `id, boundary, origin, recorded_at, drained_at, drained_by`, one CHECK, one index), and the append-only
+   RECEIPT tables `cold_submission_admissions` (unique on submission, payload hash and measurement key; a refusal names
+   its reason) and `cold_submission_dispositions` (unique per admission; a recorded attempt names its id, a refusal its
+   reason), each with no-update and no-delete triggers; no writer fence (no tag decides what they record). Roles in
+   `db/table_roles.py`, the debts also in `CAPTURE_EXCLUDED_TABLES`. The head fixture upgraded in place by CLAUDE.md's
+   procedure: a backup-API copy of the tracked 283 file in the scratchpad, `apply_migrations` under
+   `upgrade_allowance(UPGRADE_SCRATCH_COPY)` applied `[284]` only, `wal_checkpoint(TRUNCATE)` (0, 0, 0),
+   `journal_mode=DELETE`, `integrity_check` ok, `foreign_key_check` empty, fifteen objects added and none removed or
+   changed, the tracked file replaced through `backup_database`, header bytes 1/1, no companion files, 8,200,192 bytes;
+   the README's section. The twenty earlier migration tests whose upgrade diffs run to the head subtract
+   `DEBTS_AND_OUTCOMES_ADDED_OBJECTS` (`tests/boundary_debts_migration_helpers.py`). No AD-classified table gained a
+   column. The database references are regenerated with the vault's notes after these commits.
+2. **Boundary debts** (`teacher/boundary_debts.py`, the store `db/stores/lesson_boundary_debts.py`,
+   `step_lock.admission` and `step_lock.acquire_admitted`, `service._repay_debts`, `service.partial_receipt_in_transaction`
+   split out of `write_partial_receipt`, `service.PARTIAL_RECEIPTS`). A boundary (`at_boundary`, reached from
+   `service.partial_receipts_at`) takes `lesson-admission.lock`, tries the lesson lock shared without waiting, and on
+   contention commits a debt before letting the admission lock go, then starts its waiter (the sidecar's: a background
+   job of its context, `lesson_boundaries._waiter_spawner`; else a daemon thread under the vault's writer-fence scope).
+   Free, it repays outstanding debts first (`drain`) or writes as before (`open_lessons.write_at_boundary`). Every
+   exclusive admission takes the lesson lock inside the admission lock (`acquire_admitted`, in `_step` and in
+   `view_lesson`) and repays outstanding debts after its item inventory and before its first write. A drain reads the
+   items before its transaction, then in one `BEGIN IMMEDIATE` claims the outstanding rows
+   (`UPDATE … SET drained_at = ?, drained_by = ? WHERE id = ? AND drained_at IS NULL`) and writes every open lesson's
+   receipt, each in a savepoint; a drain that claims no row writes nothing.
+3. **The drain of due generated checks** (`teacher/delayed_drain.py` `drain_due`, `screen_due_now`;
+   `lesson_delayed_serve.publish_check`; `delayed_generated.closed_exposure` and `closed_entry`, moved from
+   `followup_run.lesson_delayed`). At every step admission (take_turn, open_lesson), after the debts, on the step's own
+   item snapshot (each publication added to it with `inventory.add_item`): each due generated check whose question is
+   written is attempted once, isolated: screened if it needs one (never screened, or screened before its lesson's latest
+   turn), then published through the serving build's own publisher; rejected by its screen it is recorded `exposed`;
+   an operational failure is logged by id and kind, counted in the outcome, and leaves the check in its state. **The
+   screen job's skip:** `followup_run.lesson_delayed._screen_at_serve` takes the lesson lock shared without waiting and
+   beside a step is `Parked` (`STEP_RUNNING`, its run given back) for the job's existing retry wait.
+4. **The measurement protocol** (`attempts/cold_outcomes.py`, the store `db/stores/cold_submissions.py`,
+   `attempts/errors.py`). The grading doors run inside `cold_outcomes.track` (`@cold_outcomes.tracked` on the five
+   completion functions; a nested door is tracked by the outer one). In `_resolve_attempt_target`
+   (`submit_decision_and_inputs` now returns the inputs with the decision): the first decision of a tracked submission
+   writes its admission (`at_door`) when it names a cold measurement (`measurement_key`: the due cold task the decision
+   answers, else a ready generated delayed check on the item); every later decision (the graded door's own check, the
+   application, a fallback door) is compared with it (`at_application`): the reveal rows its exposure counted that the
+   admission had not seen, and whether the pure decision on the seen rows alone (with the door's own priming) differs.
+   A refusal raises `EligibilityRefused` (an `AttemptValidationError` carrying the decision and its stage). The success
+   disposition is written beside `record_attempt_knowledge` in the attempt's transaction (`record_applied`); a refusal
+   after admission is written by `track` once the exception has left every transaction. `INSERT OR IGNORE` keeps the
+   first admission and the first disposition. `cold_outcomes.report` gives the counters.
+5. **The eliciting answer** (`diagnosis/causal_attribution.record_eliciting_response`): the suggestions are read first;
+   the independence read (`production_admissibility`) and the report's insert are one write transaction.
+6. **The exam-Finish defect**: reproduced, not changed (the owner has not decided Q23).
+   `tests/test_lesson_steps_ls6a_exam_finish.py::test_today_finish_raises_on_such_an_answer_every_time` pins today's
+   refusal; `…::test_finish_applies_such_an_answer_primed_claims_no_task_and_completes_the_sitting` is a strict xfail
+   (raises `AttemptValidationError`). Ledger **UX-186**. **Proposed fix** (spec 6.1.7): in `serve_eligibility._decide_submit`,
+   the cold-task refusal does not apply when `inputs.attempt_type` is `exam_attempt` or `exam_evidence`: such an answer
+   is admitted, primed as the ledger says, and claims no task (`task_ids` empty), so Finish completes and the cold task
+   stays for its own serve. It changes which answers are admitted, so it lands with the owner's recorded defect
+   exception in `docs/algorithm-change-playbook.md` (no history changes: no sitting with such an answer could complete
+   before) or under LS6b's tag; the xfail then passes and the pin is removed.
+7. **The copy and the counters.** A late refusal decided by a lesson's display reads *Your lesson covered this answer
+   while it was being checked, so it can't count as your check on your own, and it wasn't recorded.* in place of
+   today's *a cold retry must be unassisted and unprimed: its answer was shown (…)*, also when the agent door's
+   self-grade fallback meets the same refusal; every surface shows the refusal's words (step 0's table). The counters are
+   in `learnloop teacher report` (`teacher/report.lesson_report`: `cold_submissions` and its lines).
+8. **The gate**: the orchestrator's. Runs below.
+
+### Invariants and their tests
+
+| Invariant | Test | Kind |
+|---|---|---|
+| LS6-1 no lesson hold on answers | `tests/test_lesson_steps_ls6a_census.py::test_answers_complete_beside_a_step_held_in_another_process_without_the_lesson_lock` (two child processes hold the lesson lock of two vaults; a cold practice submission, an empty stuck answer, an eliciting answer, an exam's Next and Finish complete with no lesson-lock or admission-lock call), `::test_a_step_is_admitted_at_once_while_an_answer_is_being_graded`, `::test_no_module_on_an_answers_way_takes_the_lesson_lock` (static, the sidecar's practice, inline, pad, workbench, exam, teach-back and feedback handlers, the TUI, the attempts package) | subprocess + default + static |
+| LS6-2 a lesson's own answers stay lesson steps | `::test_a_lessons_own_answer_from_a_second_window_while_a_step_runs_is_lesson_busy[answer_check, answer_probe]`; stale ones: `tests/test_lesson_steps_ls3_table.py` (`answer_check-refusal`, `answer_probe-refusal`) | default (regression pin) |
+| LS6-3 the evidence-door census | `::test_every_evidence_door_is_classified`, `::test_every_new_attempt_is_written_by_the_one_application_step_with_its_exposure_read_before_the_write` | static |
+| LS6-4 the eliciting answer in one transaction | `::test_the_eliciting_answer_reads_its_independence_and_inserts_its_report_in_one_transaction` (both inside one pinned transaction) | default |
+| LS6-5 boundary debts | `tests/test_lesson_steps_ls6a_debts.py`: `…_records_a_debt_its_waiter_repays_when_the_step_lets_go`, `…_without_a_step_a_boundary_writes_as_before_and_records_no_debt`, `…_a_later_admission_in_another_process_repays_the_debt_before_its_first_write` (subprocess; the child's first write sees no outstanding debt), `…_an_admission_waits_for_a_boundary_caught_between_its_failed_attempt_and_its_debt` (the boundary paused between its failed attempt and its insert; the admission is seen polling, never reaching its first write, until the debt commits; its first write finds the debt repaid), `…_two_waiters_released_together_write_the_receipts_once`, `…_a_drain_whose_marks_change_no_row_writes_nothing`, `…_a_debt_outlives_the_process_that_recorded_it` (SIGKILL), `…_a_waiter_stopped_with_its_context_leaves_the_debt_for_the_next_vault_opening` (the vault switch), `…_a_rebuild_repays_no_debt`, `…_a_boundary_inside_the_vault_lock_leaves_its_receipts_to_a_waiter`, `…_every_partial_receipt_is_written_while_the_lesson_lock_is_held[boundary, waiter, admission]` | subprocess + default |
+| LS6-6 the drain of due generated checks | `tests/test_lesson_steps_ls6a_drain.py`: written check screened and published before the step's first write; rejected recorded exposed and the step goes on; failing file write leaves it claimed and the step goes on (then the claimed-check rule); crash between claim and file repaired before the next turn; unfinished left to its job; lesson moved after its screen screened again; another lesson's admission drains it; the screen job waits beside a running step | default |
+| LS6-7 the measurement protocol | `tests/test_lesson_steps_ls6a_measurement.py`: (a) `…_is_admitted_before_grading_with_the_rows_its_decision_saw`, `…_a_refusal_before_grading_writes_a_refused_admission_and_no_disposition`; (b) `…_a_fault_that_rolls_the_attempt_back_leaves_no_disposition`; (c) `…_a_lesson_display_committed_while_the_answer_is_graded_is_a_refusal_at_application_recorded_after_the_rollback` (the display by a child process); the agent door: `…_the_agent_doors_fallback_meets_the_same_refusal_and_writes_no_second_disposition`; (d) `…_a_resend_adds_no_admission_and_changed_words_are_a_new_one`; (e) `…_a_process_killed_between_admission_and_decision_leaves_an_unresolved_admission_a_resend_resolves` (SIGKILL); (f) `…_the_preflight_replay_and_a_rebuild_write_nothing`, `…_a_door_outside_the_record_…_write_nothing`; (g) `…_the_report_counts_each_disposition_over_admitted_cold_submissions`, `…_the_teacher_report_carries_the_counters` | default + subprocess |
+| LS6-8 old lessons | regression pins kept: `tests/test_teacher_te8a_open_lessons.py::test_below_the_tag_an_open_lesson_writes_nothing_and_is_only_left_out`, `…::test_a_lesson_opened_below_the_tag_keeps_its_predecessors_record_after_the_upgrade`, `tests/test_teacher_te8a_serve_screen.py::test_below_the_tag_a_served_question_writes_no_reveal_and_freezes_only_its_own_item` | default |
+| LS6-9 preservation and export | `tests/test_lesson_steps_ls6a_census.py::test_the_export_carries_the_cold_submission_receipts_without_words_and_never_a_boundary_debt` (the JSONL, a backup and the export's snapshot); rebuild: LS6-5's and LS6-7(f)'s | default |
+| LS6-10 the exam-Finish defect | without the owner's exception: the pin and the strict xfail above; ledger UX-186 | default |
+| LS6-11 the copy | `…_measurement.py` (c) and the agent door's case (the words, never "shown"), `…_a_late_refusal_by_a_display_that_is_not_a_lesson_keeps_todays_words`; each surface keeps the text: step 0's table (read, unchanged code; no frontend test added) | default |
+
+Mutation checks, applied by hand and reverted: with the admission drain of due checks disabled, six of the eight drain
+tests fail; with `acquire_admitted` not holding the admission lock, the handshake test fails (the admission reaches its
+first write while the debt is uncommitted).
+
+### Deviations from the spec, with reasons
+
+1. **`door`** is the draft's `entry_surface` (`desktop_practice`, the inline check's, the workbench's, …) rather than a
+   new enumeration: it is the surface name every door already records on the attempt.
+2. **Teach-back** is not tracked: it takes no decision before grading, so it has no cold submission under 6.1.4's own
+   scope; its refusals at application are not recorded. Recording them would need a decision before grading that
+   teach-back does not take today.
+3. **Refusals after admission** come from the graded door's own check before it applies (step 0's finding) or from the
+   application; both are `refused_at_application`, and `EligibilityRefused.stage` says `application` for both.
+4. **The overlap facts.** The late rows are the rows the later decision's exposure counted (`submit_exposure.counted`)
+   that the admission had not seen. For a cold task, `late_decisive` compares the later decision's verdict and reason
+   with the pure decision on the seen rows with the door's priming. For a delayed check (no refusal exists), it is true
+   when the answer's own transaction found the check exposed and the door's read had not.
+5. **The late refusal's words** name a lesson, so they are used only when the late rows include a lesson's row and were
+   decisive; any other late refusal keeps today's words.
+6. **`drained_by`** was added to the debt row (waiter, admission, boundary), for the audit and the tests.
+7. **A writing view** repays debts under its exclusive lock but runs no due-check drain: it is not a step's admission
+   and holds no step snapshot.
+8. **A boundary called inside the vault mutation lock** (a workbench submit starts its session there) cannot take the
+   lesson lock in order: it records a debt and leaves it to its waiter.
+9. **The debt drain** claims its rows first and writes the receipts after, in the same transaction (equivalent to
+   "receipts, then the update, rolled back on no row", and it writes nothing when it claims nothing).
+10. **The static lesson-writer census** classifies `write_partial_receipt` as handed in (`HANDLE`): the debts take the
+    writers as a value so they never import the service (an import cycle otherwise); a behavioural test checks each
+    receipt is written under the lock.
+11. **A TE8a test changed by design:** a claimed check whose file was lost is now repaired at the next step's admission
+    before its turn (§6.3); `test_a_claimed_check_whose_file_was_not_written_is_never_published_after_its_lesson_went_on`
+    keeps the old rule's coverage with the admission drain off (a journal moved by a writing view's recovery).
+12. **Refactors to stay inside the ratchets:** `AttemptValidationError` moved to `attempts/errors.py` (re-exported
+    unchanged from `attempts.attempts`; its module name is now `learnloop.attempts.errors`); `submit_decision` returns
+    `submit_decision_and_inputs(...)[1]`.
+
+### Not covered (stated)
+
+- **The read-it-first prompt** (§6.4: Today, practice entry points and the phone's queue) and the practice line on an
+  attempt primed by an unopened lesson row (6.1.8) are **not built**: both are new frontend surfaces (desktop and phone)
+  with their own derived "not opened" read, larger than the rest of this stage's copy; proposed as the next small step
+  before LS6b.
+- **Two of §6.4's separate counters** are not built: attempts primed by a lesson row of a teacher turn with no later
+  foreground interval (no attempt-to-row link exists to read), and checks withdrawn or recorded exposed on such a row
+  before any attempt. "Refused before grading on a `lesson:` row" is approximated as a lesson row among the rows the
+  refused decision saw.
+- **LS6-1's behavioural run** covers the library doors (practice, empty stuck, eliciting, exam Next and Finish); the
+  inline check, pad, workbench, phone, TUI, CLI, teach-back and self-grade freeze are covered statically (no lesson-lock
+  import on their way) and by their shared doors, not each run beside a held step.
+- A refusal at a door called inside a caller's transaction would write its admission or disposition into that
+  transaction (none of the census's grading doors is called inside one).
+
+### Defects found
+
+- **UX-186** (the exam-Finish defect): real, pinned, for the owner (Q23).
+- **UX-187** (new, pre-existing): the TUI calls an eligibility refusal a grading failure and offers a self-grade that is
+  refused again.
+
+### Test runs (each inside a 5G scope, `-n 2`, at most 25 files)
+
+Migration and roles: 196 + 3 passed; export, rebuild, AD tables, public tip, LS3: 128 passed, 2 skipped. The
+lesson-steps and teacher suites: 439 passed, 1 xfailed (LS1 to LS6a, TE0, TE1b); 252 passed (TE1, TE2, TE2-log, TE5);
+263 passed, 2 skipped (TE6, TE8a, collection, migrations, table roles, tracked fixtures, rebuild); attempts and
+eligibility: 913 + 808 passed; surfaces: 363 passed (CLI, exam, pads, teach-back, TUI, inline, workbench, mobile).
+Alone: `tests/test_architecture.py` 18 passed; `tests/test_identity_pins.py` 376 passed;
+`tests/test_lesson_steps_ls2_census.py` 9 passed; `tests/test_structure_ratchets.py` 3 passed. `ruff check`,
+`lint-imports --no-cache` (56 kept) and `check_gate_partition.py` (37,137: landing 37,070 + arc-close 67) clean.
+`scripts/affected_tests.py` names the full suite (a migration); the landing gate is the orchestrator's.
 
 ## Revision 8: the second design review, verified; LS6a made buildable; Option B corrected
 
