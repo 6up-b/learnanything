@@ -1,7 +1,7 @@
-"""Embeddings shortlist candidate pairs; they never decide (Slice 2 R1, R4).
+"""Embeddings shortlist candidate pairs; they never decide.
 
 For each query subject, rank the pool subjects that pass the kind's structured
-filter (applied BEFORE ranking, as Slice 1 §9.4 requires) by mean-centred
+filter (applied BEFORE ranking, so the top k are all eligible) by mean-centred
 cosine over the vectors already stored for the kind's embedding identity, keep
 the top ``k`` and, when a benchmark has set one for this model, drop those
 below the blocking cutoff. Pairs the caller says are already settled are
@@ -12,8 +12,8 @@ learner's stated prerequisite against learning objectives) read the pool's
 stored vectors and take the queries' vectors from that identity or, for a
 query embedded once and never stored, from ``query_vectors``. Two prompt
 spaces have different means, so they are compared by plain cosine (each side
-unit-normalized, not centred); symmetric kinds keep Slice 1 §9.2's
-mean-centring over the population.
+unit-normalized, not centred); symmetric kinds keep mean-centring over the
+population.
 
 The score only chooses which pairs a judge sees. Nothing here merges,
 rejects or skips a judge by score, and a model without a benchmark-set
@@ -21,8 +21,8 @@ cutoff is blocked by top-k alone (cutoffs are never hand-set in code). A
 cutoff applies only to vectors of the identity it was measured on (model,
 width, text recipe, task prefix); any other is refused and top-k alone blocks.
 
-**Which model ranks** (Slice 1 §9.6: retrieval switches only once the new
-model's backfill is complete). The configured model ranks once its current
+**Which model ranks** (retrieval switches only once the new model's backfill
+is complete). The configured model ranks once its current
 vectors cover every subject that any other stored model covers. Until then a
 replacement is pending: the previous model with the most current vectors
 keeps ranking (subjects it never embedded, such as new ones, can then be
@@ -89,7 +89,7 @@ class Shortlist:
 
 @dataclass(frozen=True)
 class ModelActivation:
-    """Which stored model ranks a kind's subjects, and why (Slice 1 §9.6)."""
+    """Which stored model ranks a kind's subjects, and why."""
 
     configured: str
     ranking: str | None
@@ -209,7 +209,7 @@ def unit_rows(vectors: Mapping[str, np.ndarray]) -> dict[str, np.ndarray]:
 
 
 def centred_unit(vectors: Mapping[str, np.ndarray]) -> dict[str, np.ndarray]:
-    """Mean-centred, unit-length rows over the given set (Slice 1 §9.2)."""
+    """Mean-centred, unit-length rows over the given set."""
 
     if not vectors:
         return {}

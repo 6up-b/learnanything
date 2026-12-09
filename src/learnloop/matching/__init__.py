@@ -1,6 +1,6 @@
 """Embeddings shortlist, judges decide: the one "same or different?" step.
 
-Slice 2 R4 and §4: every track that asks "is this the same thing?" registers
+Every track that asks "is this the same thing?" registers
 a :class:`~learnloop.matching.kinds.MatchKind`, shortlists with stored
 vectors (top-k plus a benchmark-set cutoff), lets an LLM judge decide every
 shortlisted pair, and appends each verdict to ``judgment_ledger``.

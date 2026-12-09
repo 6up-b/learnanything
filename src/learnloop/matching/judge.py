@@ -1,4 +1,4 @@
-"""The judge decides; every verdict goes to ``judgment_ledger`` (Slice 2 R4, §5.8).
+"""The judge decides; every verdict goes to ``judgment_ledger``.
 
 One isolated structured call per candidate pair. The executor is injected by
 the caller, which owns spend admission (``ai.spend`` caps, a dry run that
@@ -7,11 +7,11 @@ stays free of any domain.
 
 **Judge label.** The ledger's ``judge`` is the executor's (``executor.judge``,
 default ``llm``): a later stage can log a second judge beside the LLM on the
-same pairs, and reuse, claims and supersession are per label. Router R0's
-migration 175 widened ``judgment_ledger``'s CHECK to admit ``decider``; T1's
+same pairs, and reuse, claims and supersession are per label. Migration 175
+widened ``judgment_ledger``'s CHECK to admit ``decider``; the recurrence
 groups read only the labels in their authority map, so a ``decider`` verdict
-is logged beside the others and joins no group until the owner places it in
-the authority order.
+is logged beside the others and joins no group until it is placed in the
+authority order.
 
 **Producer identity.** An executor names the producer it will ask
 (``executor.producer``: the judge model its route resolves to) before any
@@ -277,9 +277,9 @@ def judge_pairs(
             results.append(JudgedPair(left, right, "failed", score=pair.score, error=type(exc).__name__))
             continue
         except BaseException:
-            # A stop that is not an Exception (curriculum C5's ``NoteReadingStopped``:
+            # A stop that is not an Exception (the note gap reading's ``NoteReadingStopped``:
             # consent withdrawn before this pair's request; a KeyboardInterrupt) unwinds
-            # the whole run. Its claim is released first (Codex re-review F6): a lease
+            # the whole run. Its claim is released first: a lease
             # left behind would answer ``claimed_elsewhere`` to every retry until it
             # expired, and a resumed reading would fail on it.
             _release(repository, key, owner, epoch, now)
