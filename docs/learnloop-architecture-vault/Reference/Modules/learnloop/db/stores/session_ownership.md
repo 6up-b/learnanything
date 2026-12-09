@@ -110,6 +110,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_mobile_handoff.py](../../../../../../../tests/test_mobile_handoff.py) — direct import
+  - `test_a_phone_finish_counts_the_answers_since_it_continued_the_session`
 - [tests/test_session_ownership.py](../../../../../../../tests/test_session_ownership.py) — direct import
   - `test_a_retried_replacement_never_ends_the_session_it_created`
   - `test_a_start_from_another_device_never_ends_the_open_session_silently`

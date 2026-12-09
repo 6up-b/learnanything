@@ -90,7 +90,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
   - `record_scheduler_slate(self, explanations: Iterable[dict[str, Any]], *, session_id: str | None, algorithm_version: str, requested_limit: int | None=None, session_context: Mapping[str, Any] | None=None, config_snapshot: Mapping[str, Any] | None=None, selection_policy: str='selection_reward_v1', probe_presentation: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` (line 1480; public)
   - `most_recent_ended_at(self, *, stale_open_before: str | None=None) -> str | None` (line 1662; public) — When the learner was last really active outside an open session, or None.
   - `end_open_sessions_except(self, session_id: str, *, clock: Clock | None=None) -> int` (line 1705; public) — End every other open (stale) session at its own last activity.
-  - `session_attempt_counts(self, session_id: str, *, after: str | None=None) -> dict[str, int] | None` (line 1733; public)
+  - `session_attempt_counts(self, session_id: str, *, since: str | None=None) -> dict[str, int] | None` (line 1733; public)
   - `session_attempt_rows(self, session_id: str) -> list[dict[str, Any]]` (line 1761; public) — The session's attempts, oldest first, with what the session finish reads (the same session window as :meth:`session_attempt_counts`).
   - `review_session_rows(self) -> list[dict[str, Any]]` (line 1787; public) — Reverse-chronological session spine for the Review surface.
   - `consumer_pins_for_versions(self, version_ids: Sequence[str]) -> list[dict[str, Any]]` (line 1819; public) — UNION projection (§1.5) of every consumer pin whose ``target_contract_version_id`` is in ``version_ids``: probe episodes, assessment reservations, and administrations.
