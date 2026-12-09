@@ -52,6 +52,13 @@ def claim(connection: sqlite3.Connection, debt_ids: Iterable[str], *, by: str, a
     return claimed
 
 
+def unclaim(connection: sqlite3.Connection, debt_ids: Iterable[str]) -> None:
+    """Take back this transaction's own marks: a lesson's receipt failed, so the debts stay owed."""
+
+    for debt_id in debt_ids:
+        connection.execute(f"UPDATE {TABLE} SET drained_at = NULL, drained_by = NULL WHERE id = ?", (debt_id,))
+
+
 def get(connection: sqlite3.Connection, debt_id: str) -> dict[str, Any] | None:
     row = connection.execute(
         f"SELECT id, boundary, origin, recorded_at, drained_at, drained_by FROM {TABLE} WHERE id = ?",
@@ -61,4 +68,4 @@ def get(connection: sqlite3.Connection, debt_id: str) -> dict[str, Any] | None:
     return dict(zip(("id", "boundary", "origin", "recorded_at", "drained_at", "drained_by"), row, strict=True))
 
 
-__all__ = ["TABLE", "claim", "get", "insert", "outstanding", "tables_present"]
+__all__ = ["TABLE", "claim", "get", "insert", "outstanding", "tables_present", "unclaim"]

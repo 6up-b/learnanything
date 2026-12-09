@@ -91,7 +91,8 @@ def test_a_resend_refused_at_its_door_resolves_the_admitted_submission(tmp_path,
     shown = _reveal(env, basis="lesson:les_between")  # a display between the crash and the resend
     with pytest.raises(A.EligibilityRefused) as refused:
         submit(env, _draft(env))
-    assert refused.value.stage == "door" and str(refused.value) == CO.LATE_LESSON_REFUSAL
+    # The door's ordinary words: what exposed it came after the crash, not while it was being checked.
+    assert refused.value.stage == "door" and str(refused.value).startswith("a cold retry must be unassisted")
     [admission] = admissions(env.repository)
     assert admission["decision"] == CO.ADMITTED and json.loads(admission["seen_reveal_ids_json"]) == []
     [disposition] = dispositions(env.repository)
@@ -196,8 +197,7 @@ def test_a_receipt_that_fails_after_the_claim_leaves_the_debt_outstanding(lesson
         raise RuntimeError("the receipt could not be written")
 
     failing = BD.Receipts(owed=S.PARTIAL_RECEIPTS.owed, write=S.PARTIAL_RECEIPTS.write, write_in_transaction=broken)
-    with pytest.raises(RuntimeError):
-        BD.drain(lesson.vault(), lesson.repository, by=BD.BY_WAITER, receipts=failing, clock=lesson.clock())
+    assert BD.drain(lesson.vault(), lesson.repository, by=BD.BY_WAITER, receipts=failing, clock=lesson.clock()) == []
     [debt] = debts(lesson.repository)
     assert debt["drained_at"] is None and partial_rows(lesson.repository, lesson.lesson_id) == []
     assert BD.drain(lesson.vault(), lesson.repository, by=BD.BY_BOUNDARY, receipts=S.PARTIAL_RECEIPTS,
@@ -252,16 +252,29 @@ def test_a_view_falls_back_to_the_read_only_view_at_once_while_the_admission_is_
 
 
 def test_a_disposition_that_cannot_be_written_never_replaces_the_refusal(tmp_path, monkeypatch, caplog):
+    """The display commits after the live door admitted and before the fallback door's own check, which refuses; the
+    disposition's write is reached and fails; the refusal is what leaves."""
+
     env = cold_item(tmp_path)
-    _at_grade(monkeypatch, lambda: _reveal(env, basis="lesson:les_late"))
+    real_held = A.held_item
+    pending = [lambda: _reveal(env, basis="lesson:les_late")]
+
+    def before_the_fallbacks_check(*args, **kwargs):
+        if pending:
+            pending.pop()()
+        return real_held(*args, **kwargs)
+
+    reached: list[bool] = []
 
     def busy(*args, **kwargs):
+        reached.append(True)
         raise RuntimeError("database is locked")
 
+    monkeypatch.setattr(A, "held_item", before_the_fallbacks_check)
     monkeypatch.setattr(cold_submissions, "insert_disposition", busy)
     with pytest.raises(A.EligibilityRefused) as refused:
         submit(env, _draft(env, answer="Unmistakable words."))
-    assert str(refused.value) == CO.LATE_LESSON_REFUSAL
+    assert reached == [True] and str(refused.value) == CO.LATE_LESSON_REFUSAL
     assert len(admissions(env.repository)) == 1 and dispositions(env.repository) == []  # unresolved
     assert "Unmistakable words." not in caplog.text
 
@@ -364,52 +377,107 @@ def test_a_regrade_writes_nothing(tmp_path):
     assert (admissions(env.repository), dispositions(env.repository)) == before
 
 
-# -- the two counters of exposure from an unopened lesson reply ---------------------------------------------------------
+# -- one lesson whose receipt keeps failing starves no other ------------------------------------------------------------
 
 
-def _expire_task(env):
-    with env.repository.atomic(), env.repository.connection() as connection:
-        connection.execute("UPDATE followup_tasks SET status = 'expired' WHERE id = ?", (env.task["id"],))
+def test_a_lesson_whose_receipt_keeps_failing_keeps_its_debt_while_the_others_receipts_commit(lesson, monkeypatch):
+    from tests.teacher_fakes import TeacherFake, clients, plan_turn
+
+    other = S.open_lesson(lesson.vault(), lesson.repository, entry="learning_object", learning_object_ids=["lo_det"],
+                          clients=clients(TeacherFake([plan_turn])), clock=lesson.clock())["lesson_id"]
+    S.take_turn(lesson.vault(), lesson.repository, lesson_id=other, action="reply", payload={"text": "Go on."},
+                clients=clients(TeacherFake([landed_turn("n1")])), clock=lesson.clock())
+    BD.record(lesson.repository, boundary=OL.AT_OPEN, origin=OL.DESKTOP, clock=lesson.clock())
+    real = S.partial_receipt_in_transaction
+
+    def failing_for_the_other(vault, loaded, repository, lesson_id, **kwargs):
+        if lesson_id == other:
+            raise RuntimeError("this lesson's receipt cannot be written")
+        return real(vault, loaded, repository, lesson_id, **kwargs)
+
+    monkeypatch.setattr(S, "partial_receipt_in_transaction", failing_for_the_other)
+    for _drain in range(2):
+        BD.drain(lesson.vault(), lesson.repository, by=BD.BY_WAITER, receipts=S.PARTIAL_RECEIPTS,
+                 clock=lesson.clock())
+    # The foreground caller: a step's admission repays what it can and goes on.
+    lesson.act("reply", {"text": "More."}, turns=[{"message": "Here is the next piece."}])
+    assert partial_rows(lesson.repository, lesson.lesson_id) == [OL.AT_OPEN]  # written once, kept
+    assert partial_rows(lesson.repository, other) == []
+    [debt] = debts(lesson.repository)
+    assert debt["drained_at"] is None  # still owed, for the failing lesson
+    monkeypatch.undo()
+    assert BD.drain(lesson.vault(), lesson.repository, by=BD.BY_BOUNDARY, receipts=S.PARTIAL_RECEIPTS,
+                    clock=lesson.clock()) == [other]
+    assert debts(lesson.repository)[0]["drained_by"] == BD.BY_BOUNDARY
 
 
-def test_the_report_counts_an_attempt_primed_by_an_unopened_lesson_reply(tmp_path):
-    env = cold_item(tmp_path)
-    _expire_task(env)
-    _reveal(env, basis="lesson:les_unread")
-    result = submit(env, _draft(env))
-    assert env.repository.fetch_practice_attempt(result.attempt_id)["primed"]
-    [month] = cold_report.report(env.repository)["months"].values()
-    assert month["primed_by_an_unopened_lesson_reply"] == 1 and month["lessons"]["primed"] == ["les_unread"]
+# -- a delayed check's terminal exposure and its re-teaching keep their causes ------------------------------------------
 
 
-def test_an_attempt_primed_by_another_display_is_not_counted_as_a_lesson_replys(tmp_path):
-    env = cold_item(tmp_path)
-    _expire_task(env)
-    _reveal(env, basis="tutor_answer")
-    submit(env, _draft(env))
-    assert all(month["primed_by_an_unopened_lesson_reply"] == 0
-               for month in cold_report.report(env.repository)["months"].values())
+def test_a_terminal_exposure_keeps_its_event_and_the_rows_that_caused_it(tmp_path, monkeypatch):
+    from learnloop.algorithm_versions import LATEST_ALGORITHM_VERSION
+    from learnloop.attempts.delayed_check_exposure import answer_provenance
+    from learnloop.clock import utc_now_iso
+    from learnloop.scheduling import lesson_delayed as LD
+    from types import SimpleNamespace
+
+    lesson, check = _published_delayed_check(tmp_path, monkeypatch)
+    vault = lesson.vault()
+    item = vault.practice_items[check.item_id]
+    sibling = next(other for other in vault.practice_items.values()
+                   if other.learning_object_id == item.learning_object_id and other.id != item.id)
+    env = SimpleNamespace(repository=lesson.repository, item=item.id, lo=item.learning_object_id)
+    row = _reveal(env, item=sibling.id, basis="lesson:les_shown")
+    assert LD.record_exposures(lesson.repository, algorithm_version=LATEST_ALGORITHM_VERSION) == 1
+    exposed = next(event for event in LD.checks(lesson.repository).values()).events[LD.EXPOSED]
+    provenance = answer_provenance(lesson.repository, item.id, at=utc_now_iso())
+    assert provenance["why"] == exposed["reason"]
+    assert f"exposed:{exposed['id']}" in provenance["check_ids"] and row in provenance["reveal_ids"]
 
 
-def test_the_report_counts_a_cold_check_withdrawn_on_an_unopened_lesson_reply_before_any_attempt(tmp_path):
-    from learnloop import serve_eligibility
-    from learnloop.diagnosis.remediation import withdraw_cold_measurement
+def test_another_lessons_check_on_the_learning_object_is_the_re_teaching_it_names(tmp_path, monkeypatch):
+    from learnloop.attempts import cold_outcomes as CO
+    from learnloop.attempts.delayed_check_exposure import RETAUGHT_SINCE, answer_provenance
+    from learnloop.clock import utc_now_iso
+    from learnloop.db.stores import lessons as lesson_store
+    from tests.teacher_fakes import TeacherFake, clients, plan_turn
 
-    env = cold_item(tmp_path)
-    row = _reveal(env, basis="lesson:les_unread")
-    withdraw_cold_measurement(env.vault, env.repository, env.task["id"], reason=serve_eligibility.COLD_CHECK_ANSWER_SHOWN,
-                              reveal_event_ids=[row])
-    [month] = cold_report.report(env.repository)["months"].values()
-    assert month["checks_ended_by_an_unopened_lesson_reply"] == 1
-    assert month["lessons"]["checks_ended"] == ["les_unread"]
+    lesson, check = _published_delayed_check(tmp_path, monkeypatch)
+    other = S.open_lesson(lesson.vault(), lesson.repository, entry="learning_object", learning_object_ids=["lo_eigen"],
+                          clients=clients(TeacherFake([plan_turn])), clock=lesson.clock())["lesson_id"]
+    with lesson.repository.atomic(), lesson.repository.connection() as connection:
+        retaught = lesson_store.insert_check(connection, {
+            "lesson_id": other, "node_id": "n1", "check_ref": "c_retaught", "learning_object_id": "lo_eigen",
+            "minted_item_id": "pi_eig_1", "status": "withdrawn", "created_at": utc_now_iso()})
+    provenance = answer_provenance(lesson.repository, check.item_id, at=utc_now_iso())
+    # The other lesson's opening displayed the topic too (its reveal rows decide ``why`` first); its check is recorded
+    # apart as the re-teaching, and names that lesson.
+    assert provenance["why"] in (RETAUGHT_SINCE, "answer_shown_since") and retaught in provenance["check_ids"]
+    with lesson.repository.connection() as connection:
+        assert CO.lesson_names(connection, (), provenance["check_ids"]) == {other}
 
 
-def test_a_foreground_interval_after_the_reply_and_before_the_moment_means_opened():
-    row = {"basis": "lesson:les_x", "created_at": "2026-12-09T10:00:00Z"}
-    after = {"les_x": [("2026-12-09T10:01:00Z", "2026-12-09T10:05:00+00:00")]}
-    before = {"les_x": [("2026-12-09T09:00:00Z", "2026-12-09T09:59:00Z")]}
-    later = {"les_x": [("2026-12-09T11:00:00Z", "2026-12-09T11:05:00Z")]}
-    assert cold_report._unopened(row, "2026-12-09T10:30:00Z", after) is None
-    assert cold_report._unopened(row, "2026-12-09T10:30:00Z", before) == "les_x"
-    assert cold_report._unopened(row, "2026-12-09T10:30:00Z", later) == "les_x"  # opened only after the moment
-    assert cold_report._unopened({**row, "basis": "tutor_answer"}, "2026-12-09T10:30:00Z", {}) is None
+# -- one deadline across the two locks ----------------------------------------------------------------------------------
+
+
+def test_a_positive_budget_is_shared_by_the_admission_and_the_lesson_lock(tmp_path, monkeypatch):
+    from tests.helpers import create_basic_vault
+    from learnloop.db.repositories import Repository
+
+    paths = create_basic_vault(tmp_path / "vault")
+    repository = Repository(paths.sqlite_path)
+    ticks = iter([0.0, 0.0, 3.0])  # the budget's start, the admission's own start, after the admission
+    real_monotonic = SL.time.monotonic
+    monkeypatch.setattr(SL.time, "monotonic", lambda: next(ticks, real_monotonic()))
+    given: list = []
+    real_acquire = SL.acquire
+
+    def acquire(*args, **kwargs):
+        given.append(kwargs["wait_s"])
+        monkeypatch.setattr(SL.time, "monotonic", real_monotonic)
+        return real_acquire(*args, **kwargs)
+
+    monkeypatch.setattr(SL, "acquire", acquire)
+    token = SL.acquire_admitted(repository, wait_s=5.0, kind="lesson.turn")
+    token.release()
+    assert given == [2.0]  # what the admission left of the one budget

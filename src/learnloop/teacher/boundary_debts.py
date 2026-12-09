@@ -78,9 +78,11 @@ def drain(vault: Any, repository: Any, *, by: str, receipts: Receipts,
     lessons a receipt was written for, or None when there was nothing to repay (none outstanding, or another drain
     marked them first: then this one writes nothing).
 
-    A failure of any lesson's receipt rolls the whole drain back, its marks with it: the debt stays outstanding, so the
-    next drain (a waiter, an admission, a boundary) owes it still. A receipt that keeps failing keeps its debt, and the
-    failure is logged by whoever drained."""
+    Each lesson's receipt is its own savepoint. One that fails is logged by the lesson and the failure's kind, and the
+    drain's marks are taken back in the same transaction: the debt stays outstanding while the other lessons' receipts
+    commit, so the next drain (a waiter, an admission, a boundary) finds only the failed lesson still owed (a written
+    receipt records nothing new again). One lesson that keeps failing never keeps the others from their receipts, and
+    its own debt is never consumed."""
 
     from learnloop.teacher import inventory as IV
     from learnloop.teacher import open_lessons as OL
@@ -100,12 +102,23 @@ def drain(vault: Any, repository: Any, *, by: str, receipts: Receipts,
     loaded = IV.at_boundary(vault) if owed else None
     boundary = str(debts[0]["boundary"])
     written: list[str] = []
+    failed: list[str] = []
     with repository.atomic():
-        if not store.claim(repository.connection(), [debt["id"] for debt in debts], by=by, at=utc_now_iso(clock)):
+        claimed = store.claim(repository.connection(), [debt["id"] for debt in debts], by=by, at=utc_now_iso(clock))
+        if not claimed:
             return None
         for lesson_id in owed:
-            if receipts.write_in_transaction(vault, loaded, repository, lesson_id, boundary=boundary, clock=clock):
-                written.append(lesson_id)
+            try:
+                with repository.atomic():
+                    if receipts.write_in_transaction(vault, loaded, repository, lesson_id, boundary=boundary,
+                                                     clock=clock):
+                        written.append(lesson_id)
+            except Exception as failure:  # noqa: BLE001 - its debt stays owed; the fence's refusal is not caught
+                failed.append(lesson_id)
+                LOG.warning("lesson %s partial receipt not written repaying a boundary debt: %s", lesson_id,
+                            type(failure).__name__)
+        if failed:
+            store.unclaim(repository.connection(), claimed)
     return written
 
 

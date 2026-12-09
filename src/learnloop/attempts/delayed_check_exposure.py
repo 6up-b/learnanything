@@ -15,7 +15,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Any
 
-from learnloop.attempts.reveal_ledger import production_admissibility
+from learnloop.attempts.reveal_ledger import production_admissibility, production_reveal_ids
 from learnloop.clock import Clock, utc_now_iso
 from learnloop.db.stores import lessons as store
 
@@ -126,14 +126,14 @@ def answer_exposure(repository: Any, item_id: str, *, at: str,
 
 def answer_provenance(repository: Any, item_id: str, *, at: str,
                       submission: tuple[str | None, str | None] | None = None,
-                      knowledge: Any = None, as_recorded: bool = True) -> dict[str, Any] | None:
+                      knowledge: Any = None) -> dict[str, Any] | None:
     """:func:`answer_exposure`'s question with its provenance, for the record of a cold submission: the ready generated
     check on the item (None when there is none), whether its topic counts as shown at ``at`` (``why``: the same rule,
     the same reads, the same precedence), and what the rule counted, by identity: ``reveal_ids``, the reveal rows on
     the item or its learning object it counted (the verdict stand-ins too), and ``check_ids``, another lesson's checks
-    on the learning object since the commitment (re-teaching). A recorded ``exposed`` is terminal and named by its
-    event, unless ``as_recorded`` is False (what the rule read at ``at``, for the moment a recorded ``exposed`` was
-    written). Every read is made, whatever decides first, so two readings can be compared row by row."""
+    on the learning object since the commitment (re-teaching). A recorded ``exposed`` is terminal: it decides ``why``
+    and is named by its event in ``check_ids``, and the rows that caused it are read as the rule read them when it was
+    recorded. Every read is made, whatever decides first, so two readings can be compared row by row."""
 
     from learnloop.serve_eligibility import (
         AUTO_PRIME_REVEAL_THRESHOLD,
@@ -154,11 +154,10 @@ def answer_provenance(repository: Any, item_id: str, *, at: str,
             continue
         out: dict[str, Any] = {"lesson_id": lesson_id, "node_id": node_id, "purpose": purpose, "why": None,
                                "reveal_ids": frozenset(), "check_ids": frozenset()}
-        recorded = events.get("exposed") if as_recorded else None
+        recorded = events.get("exposed")
         if recorded is not None:
-            out.update(why=str(recorded.get("reason") or ANSWER_SHOWN_SINCE),
-                       check_ids=frozenset({f"exposed:{recorded.get('id')}"}))
-            return out
+            # What the rule counted when the exposure was recorded: its causes, beside the terminal event itself.
+            at = min(at, str(recorded.get("created_at") or at))
         learning_object_id = str(ready["learning_object_id"])
         since = str((events.get("committed") or ready)["created_at"])
 
@@ -183,16 +182,17 @@ def answer_provenance(repository: Any, item_id: str, *, at: str,
                                    since=since, until=lesson_end,
                                    rule=lambda row, basis=lesson_basis: (row.get("basis") or "") != basis
                                    and not own(row), knowledge=knowledge)
-        verdict = (production_admissibility(repository, practice_item_id=item_id,
+        closed_ids = (production_reveal_ids(repository, practice_item_id=item_id,
                                             learning_object_id=learning_object_id, produced_at=at,
                                             since=max(closed, since), exempt=own, knowledge=knowledge)
-                   if closed is not None and closed < at else None)
+                      if closed is not None and closed < at else ())
         ids = {str(row.get("id") if isinstance(row, dict) else getattr(row, "id", "")) for row in
                (*on_item.rows, *during.rows)}
-        if verdict is not None and not verdict.admissible and verdict.reveal_event_id:
-            ids.add(str(verdict.reveal_event_id))
-        if on_item.any_shown or during.reaches(AUTO_PRIME_REVEAL_THRESHOLD) or (
-                verdict is not None and not verdict.admissible):
+        ids.update(closed_ids)
+        if recorded is not None:
+            out["why"] = str(recorded.get("reason") or ANSWER_SHOWN_SINCE)
+            checks = [*checks, f"exposed:{recorded.get('id')}"]
+        elif on_item.any_shown or during.reaches(AUTO_PRIME_REVEAL_THRESHOLD) or closed_ids:
             out["why"] = ANSWER_SHOWN_SINCE
         elif checks:
             out["why"] = RETAUGHT_SINCE

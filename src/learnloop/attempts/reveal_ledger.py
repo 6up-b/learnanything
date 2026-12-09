@@ -384,8 +384,50 @@ def production_admissibility(
     propagate lookup failures rather than report an unverified cold opportunity.
     """
 
-    if not produced_at or not (practice_item_id or learning_object_id):
+    reveals = _production_reveals(
+        repository, practice_item_id=practice_item_id, learning_object_id=learning_object_id, produced_at=produced_at,
+        since=since, strict=strict, production_id=production_id, clock=clock, read_at=read_at,
+        excluding_attempt_id=excluding_attempt_id, exempt=exempt, knowledge=knowledge)
+    if not reveals:
         return ProductionAdmissibility(True, None)
+    # Oldest first; the FIRST reveal is the one that broke independence, and
+    # naming it makes the finding auditable back to a row instead of a window.
+    first = reveals[0]
+    # Summed in row order as it always was, not the read's correctly rounded
+    # total: the two can differ in the last bit of the amount reported.
+    total = sum(float(row.get("amount") or 0.0) for row in reveals)
+    return ProductionAdmissibility(
+        admissible=False,
+        reason="post_reveal_not_independent",
+        reveal_event_id=str(first.get("id") or "") or None,
+        reveal_amount=total,
+    )
+
+
+def production_reveal_ids(repository: Repository, **kwargs: Any) -> tuple[str, ...]:
+    """Every row :func:`production_admissibility` finds breaking independence, oldest first (it names the first): a
+    record of exposure provenance names all of them. The same arguments, the same read."""
+
+    return tuple(str(row.get("id")) for row in _production_reveals(repository, **kwargs) if row.get("id"))
+
+
+def _production_reveals(
+    repository: Repository,
+    *,
+    practice_item_id: str | None,
+    learning_object_id: str | None = None,
+    produced_at: str | None,
+    since: str | None = None,
+    strict: bool = False,
+    production_id: str | None = None,
+    clock: Clock | None = None,
+    read_at: str | None = None,
+    excluding_attempt_id: str | None = None,
+    exempt: Callable[[Mapping[str, Any]], bool] | None = None,
+    knowledge: serve_eligibility.Knowledge | None = None,
+) -> list[Any]:
+    if not produced_at or not (practice_item_id or learning_object_id):
+        return []
     cutoff = routine_display_lapsed_before(produced_at)
     now_iso = read_at if read_at is not None else utc_now_iso(clock)
     try:
@@ -418,21 +460,8 @@ def production_admissibility(
             practice_item_id,
             exc_info=True,
         )
-        return ProductionAdmissibility(True, None)
-    if not reveals:
-        return ProductionAdmissibility(True, None)
-    # Oldest first; the FIRST reveal is the one that broke independence, and
-    # naming it makes the finding auditable back to a row instead of a window.
-    first = reveals[0]
-    # Summed in row order as it always was, not the read's correctly rounded
-    # total: the two can differ in the last bit of the amount reported.
-    total = sum(float(row.get("amount") or 0.0) for row in reveals)
-    return ProductionAdmissibility(
-        admissible=False,
-        reason="post_reveal_not_independent",
-        reveal_event_id=str(first.get("id") or "") or None,
-        reveal_amount=total,
-    )
+        return []
+    return reveals
 
 
 def _production_trace(

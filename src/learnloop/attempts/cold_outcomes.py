@@ -39,7 +39,7 @@ from __future__ import annotations
 
 import functools
 import logging
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, replace
@@ -251,7 +251,7 @@ def _observe(tracker: _Tracker, repository: Any, draft: Any, inputs: serve_eligi
         # exposed and the admission had not.
         decisive = bool(provenance.get("why")) and not admission.exposed
     with repository.connection() as connection:
-        lesson_late = any(basis.startswith("lesson:") for basis in _reveal_bases(connection, set(late_reveals)).values())
+        lesson_late = bool(lesson_names(connection, late_reveals, late_checks))
     observation = _Observation(late_reveals=late_reveals, late_checks=late_checks, decisive=decisive,
                                lesson_late=lesson_late, refusal=decision.reason if refused else None,
                                disposition=disposition)
@@ -264,10 +264,12 @@ def _observe(tracker: _Tracker, repository: Any, draft: Any, inputs: serve_eligi
 
 
 def late_refusal_words(observation: _Observation | None) -> str | None:
-    """The words for a refusal after admission that exposure committed meanwhile decided, when that exposure was a
-    lesson's display. None keeps the refusal's own words."""
+    """The words for a refusal after admission that exposure committed while the answer was being checked decided,
+    when that exposure was a lesson's. None keeps the refusal's own words, as for a resend refused at its door: what
+    exposed it may have come long after its first sending."""
 
-    if observation is None or observation.refusal is None or not observation.decisive or not observation.lesson_late:
+    if observation is None or observation.refusal is None or not observation.decisive or not observation.lesson_late \
+            or observation.disposition == REFUSED_ON_RESEND:
         return None
     return LATE_LESSON_REFUSAL
 
@@ -298,6 +300,19 @@ def _write_disposition(repository: Any, admission_id: str, disposition: str, *, 
                                  decided_at=utc_now_iso(clock))
 
 
+def lesson_names(connection: Any, reveal_ids: Iterable[str], check_ids: Iterable[str]) -> set[str]:
+    """The lessons provenance names: a reveal row of ``lesson:<id>``, and another lesson's check (its re-teaching)."""
+
+    names = {basis[len("lesson:"):] for basis in _reveal_bases(connection, set(reveal_ids)).values()
+             if basis.startswith("lesson:")}
+    checks = sorted({check for check in check_ids if ":" not in check})
+    for start in range(0, len(checks), 500):
+        chunk = checks[start:start + 500]
+        names |= {str(row[0]) for row in connection.execute(
+            f"SELECT lesson_id FROM lesson_checks WHERE id IN ({','.join('?' * len(chunk))})", chunk)}
+    return names
+
+
 def _reveal_bases(connection: Any, ids: set[str]) -> Mapping[str, str]:
     if not ids:
         return {}
@@ -313,4 +328,5 @@ def _reveal_bases(connection: Any, ids: set[str]) -> Mapping[str, str]:
 
 __all__ = ["ADMISSIONS", "ADMITTED", "ATTEMPT_RECORDED", "DISPOSITIONS", "LATE_LESSON_REFUSAL",
            "REFUSED_AT_APPLICATION", "REFUSED_BEFORE_GRADING", "REFUSED_ON_RESEND", "decide", "late_refusal_words",
+           "lesson_names",
            "measurement_key", "record_applied", "track", "tracked"]

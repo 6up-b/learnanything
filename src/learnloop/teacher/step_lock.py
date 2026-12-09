@@ -320,8 +320,9 @@ def admission_lock_path(sqlite_path: Path | str) -> Path:
 
 
 @contextmanager
-def admission(repository: Any, *, wait_s: float = ADMISSION_WAIT_S) -> Iterator[bool]:
-    """The admission lock, exclusive, for the block: yields True when held, False when ``wait_s`` passed without it.
+def admission(repository: Any, *, wait_s: float | None = ADMISSION_WAIT_S) -> Iterator[bool]:
+    """The admission lock, exclusive, for the block: yields True when held, False when ``wait_s`` passed without it
+    (None: waits until it is free).
 
     A boundary holds it across "try the lesson lock shared; on failure, commit a debt", and an exclusive admission
     across "take the lesson lock exclusively" (both before the lesson lock: the order is the admission lock, then the
@@ -332,10 +333,10 @@ def admission(repository: Any, *, wait_s: float = ADMISSION_WAIT_S) -> Iterator[
 
     check_order(repository)
     path = admission_lock_path(repository.sqlite_path)
-    deadline = time.monotonic() + max(0.0, float(wait_s))
+    deadline = None if wait_s is None else time.monotonic() + max(0.0, float(wait_s))
     if fcntl is None:
         gate = _admission_gate(path)
-        held = gate.acquire(timeout=max(0.0, float(wait_s)))
+        held = gate.acquire(timeout=-1 if wait_s is None else max(0.0, float(wait_s)))
         try:
             yield held
         finally:
@@ -356,7 +357,7 @@ def admission(repository: Any, *, wait_s: float = ADMISSION_WAIT_S) -> Iterator[
             except OSError as exc:
                 if exc.errno not in (errno.EACCES, errno.EAGAIN):
                     break
-            if time.monotonic() >= deadline:
+            if deadline is not None and time.monotonic() >= deadline:
                 break
             time.sleep(_POLL_INTERVAL_S)
         yield held
@@ -382,13 +383,13 @@ def _admission_gate(path: Path) -> threading.Lock:
 
 def acquire_admitted(repository: Any, *, wait_s: float | None, kind: str, lesson_id: str | None = None,
                      request_id: str | None = None) -> StepToken:
-    """:func:`acquire` exclusively for a step's admission, inside :func:`admission`, one deadline (``wait_s``) for the
-    two: every boundary debt committed before this returns is visible to the step's drain, which runs before its first
+    """:func:`acquire` exclusively for a step's admission, inside :func:`admission`, one deadline (``wait_s``; None:
+    none, for either) for the two: every boundary debt committed before this returns is visible to the step's drain, which runs before its first
     write. An admission lock still held when the deadline passes (another admission waiting for a running step, or a
     boundary in its two acts) is :class:`LessonBusy`: a view that may not wait falls back at once."""
 
     deadline = None if wait_s is None else time.monotonic() + max(0.0, float(wait_s))
-    with admission(repository, wait_s=ADMISSION_WAIT_S if wait_s is None else wait_s) as held:
+    with admission(repository, wait_s=wait_s) as held:
         if not held:
             raise LessonBusy("the lesson admission is held", holder=_read_holder_path(lock_path(repository.sqlite_path)))
         remaining = None if deadline is None else max(0.0, deadline - time.monotonic())
