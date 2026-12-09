@@ -4725,8 +4725,10 @@ def _grade_evidence(inputs: GradeInputs, scope: GradeScope, reads: GradeReads) -
     prior_state = reads.prior_state
     prior_mastery = prior_state.mastery
     grade_attributions, repair_suggestions, attribution_audit_events = _kept_attributions(inputs, scope)
-    # The label-free seam (no item term) rules at every supported tag; a recorded curve, which the lesson-weight fit
-    # reads itself, never differs from it here, so replay re-derives each epoch's pair.
+    # Mastery re-derives the item's pair from today's seam on every grade and replay, on purpose: it scores each
+    # answer under the current model. The pair a grade recorded with its epoch is read only by the lesson-weight
+    # fit, which keeps the curve the learner was graded under, so after a change to the discrimination default or
+    # the priming offset the two can differ, and the fit handles that itself.
     item_a, item_b = item_irt_params(config.mastery)
     if draft.primed:
         # Source just re-read: the item is effectively easier. Shifting b (rather
