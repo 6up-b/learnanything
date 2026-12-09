@@ -385,3 +385,29 @@ checkout), not the build's measurement. No ledger row: the residual is UX-116's 
 > worker's other jobs queue behind a waiting one); a foreground save is refused during a step; an admission can be refused
 > while a file is being saved; a vault load per step, measured.
 > 
+
+## Design review of revision 5 (2026-12-08: "build after these changes"), and how each finding was settled
+
+The review endorsed reconciliation over writer exclusion and proposed a simpler form, adopted as written: one step-owned
+inventory, read from the files at admission (never the sidecar context's snapshot, never written into the context or the
+database), each entry holding path, digest, parsed item and status from the same bytes, refreshed once at each display and
+accounting boundary and passed as one fixed view through that boundary's guards and reveal transaction. The spec's §9 and
+§13.7 were rewritten again; §9.4 is the reviewer's boundary table, checked against the code.
+
+| # | Finding | Settled by |
+|---|---|---|
+| 1 | Hashes must stay attached to the parsed revision (A→B→A: a context holding B with A's digest) | the cache is the step's own and starts from disk, so no other map mutation can pair a digest with another revision; parsing (the round-trip fallback included) reads the buffered text, and a settlement re-read returns its own digest with its own item (§9.3); the A→B→A case is a test (LS5-2) |
+| 2 | Mid-save is not detectable by parse failure; admission completeness differed between fresh and copied snapshots | settlement per entry (`current`, `invalid` when two reads agree, `unsettled`), the same at every admission, an entry with no previous revision included; one bound for the whole admission (`admission_wait`); LearnLoop's item writes made atomic (`upsert_practice_item` → `write_yaml_atomic`; `write_yaml`'s other callers, learning objects, concepts, goals, source sets, configuration, are outside the inventory and unchanged); a valid prefix by an outside tool is outside the guarantee, ledgered UX-126 (§9.3, §9.8) |
+| 3 | No inventory model; the duplicate claim was wrong | path-to-id ownership; the item map built in the loader's order so a duplicate id resolves to the last file, as `load_vault` does; retained revisions (deleted, id replaced, invalidated) guard and account but are never candidates; recovery restores them (§9.3); tests in LS5-8 |
+| 4 | A served probe's changed question was redisplayed unaccounted | the smaller fix: `probe_served` records the question it displayed; a served probe shown again and the feed show it (legacy rows fall back to the item); "display" defined as a newly committed display event, redisplay accounts nothing (§9.2, §9.7) |
+| 5 | The reload list was direct only | minting passes the step's vault and adds the minted item; topic creation keeps its writer's reads under the vault lock, returns what it created, and its state sync is scoped to learning objects; `_close_te2` reads the created topic's file; a refresh mutates neither the context nor `practice_item_state` (§9.6; LS5-8, LS5-9) |
+| 6 | Exactness needs a per-file boundary; the mtime shortcut is not exact | exactness stated per file's observed revision, enumeration and read races in the residual, no mtime shortcut, no time bound promised (§9.3, §9.8) |
+| 7 | The admission refusal's outbox outcome | `vault_unsettled`, no model request and no lesson effect; on the synchronous path the read precedes the outbox write, so no row and the same request id may be resent, the screen keeping the words in its not-sent store; in LS7 the row exists and becomes `returned(vault_unsettled)` with its words, resent under a new id (§9.3, LS5-7) |
+| 8 | The harm overstated | §9.1 says the omission can yield false cold evidence where the other protections (the topic-wide reveal check, a probe's comparison with taught text) do not catch it; recorded snapshots are written by presentation, scheduling and the feature audit; `shown_vault_items` matches questions, not answers; LS5 adds no retrospective reveal mechanism |
+
+Owner decisions, with the reviewer's qualified recommendations (spec §17): Q2 yes, phrased as no additional item-writer
+exclusion, lesson-row locking kept; Q6 ledger, with enumeration and read-to-commit races included and no time bound; Q13
+carry on after genuine read uncertainty, never treating a successful partial parse as completion; Q14 refuse an incomplete
+admission, the same for every admission, bounded once, naming the file and keeping words and outbox state.
+
+Added: `docs/reviews/measure-later.md` item 10 (the refresh's cost on a real vault); ledger UX-126.

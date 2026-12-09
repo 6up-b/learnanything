@@ -42,11 +42,13 @@ so refusing them breaks §6.1's "opening a question is not held"; and a vault op
 also showed that exclusion does not close the harm in its likeliest case: a write held back lands after the step, so after
 every display the step makes, which is the same "written after a display" gap that remains anyway. Revision 5 keeps
 revision 4's **intent**, that every guard and reveal row of a step reads a complete, current item inventory, and gets it
-by **reconciliation**: the step refreshes its item inventory exactly (by file content hashes) before each guarded display,
-so every item written before that display is guarded and accounted, whoever wrote it. No item writer is excluded,
-refused or made to wait; no adoption is deferred. Changed: §4 item 4, §6.1 (one table row), §6.3 (first paragraph),
-§6.4 (one cost bullet), §7.2 (the item-writer and publication rows), §9 (rewritten), §13.7 (rewritten), §14, §17 (Q2, Q6
-restated; Q13, Q14 new), §18 (revision 5's rows). Revision 4's §9 text is kept in `docs/reviews/lessons-ls5.md` beside the
+by **reconciliation**: the step owns one item inventory, read from the files at admission and refreshed (by the bytes'
+digests) at each display and accounting boundary, so every item whose file a display's refresh read is guarded and
+accounted, whoever wrote it. No item writer is excluded, refused or made to wait; no adoption is deferred. LearnLoop's own
+item writes become atomic, and a served probe's question is pinned for redisplay. The draft was reviewed "build after these
+changes" (2026-12-08); its findings are settled in §9 as now written and listed in `docs/reviews/lessons-ls5.md`. Changed: §4 item 4, §6.1 (one table row), §6.3 (first paragraph),
+§6.4 (one cost bullet), §7.2 (the item-writer and publication rows), §9 (rewritten), §10.3, §13.7 (rewritten), §14,
+§17 (Q2, Q6 restated; Q13, Q14 new), §18 (revision 5's rows). Revision 4's §9 text is kept in `docs/reviews/lessons-ls5.md` beside the
 inventory that led to the change.
 
 **Built from five reviews.** Design D ("accept, then resume in a job; cancel stops further requests") and design v2
@@ -336,7 +338,7 @@ it; a display made before its publication cannot have shown it as a published qu
 passing screen's turn).
 
 **The drain.** The screen at serve is model-free (`teacher/delayed_generated.py:297-337`, one write transaction). Every
-exclusive admission (any lesson, any process), after its complete admission snapshot (§9.3) and before its step's first write, runs a
+exclusive admission (any lesson, any process), after its complete admission inventory (§9.3) and before its step's first write, runs a
 **priority drain** over **all due generated checks on the vault** whose question is written (`ready`, or written and
 awaiting its screen at serve), using that snapshot, never a reload of its own. Checks whose generation is unfinished are
 left to their job: there is nothing to screen. Each eligible check is **attempted once per drain**, isolated from the
@@ -504,157 +506,198 @@ charge explicit.
 
 ### 9.1 The harm, from the code
 
-A lesson step's guards and reveal accounting read the step's item snapshot (`vault.practice_items`):
+A lesson step's guards and accounting read the step's item map (`vault.practice_items`):
 
 - **The key guard.** `teacher/guards.py` `key_sets` builds the lesson's keys and the vault-wide keys from
-  `learner_context.key_book`: each snapshot item's `expected_answer`, plus the keys recorded in
-  `assessment_contract_versions` and `practice_item_snapshots`, which exist only for items already presented. A turn
-  whose displayed text reproduces a lesson key is withheld (`_call_teacher`).
-- **The reveal rows.** Each display (an accepted turn, a visual, a grader feedback, a served probe's question) writes
-  `tutor_answer` and `source_review` rows for the snapshot's items on the lesson's learning objects
-  (`service._record_reveals` → `display_accounting.record_lesson_display`), in the display's transaction; the close and a
-  partial receipt read the snapshot's items the lesson's text reproduces (`delayed.shown_vault_items`).
+  `learner_context.key_book`: each mapped item's `expected_answer`, plus the keys recorded in
+  `assessment_contract_versions` and `practice_item_snapshots` (written when an item is presented, and also by the
+  scheduler's candidate recording and adaptive difficulty's feature audit). A turn whose displayed text reproduces a lesson
+  key is withheld (`_call_teacher`).
+- **The reveal rows.** Each newly committed display (an accepted turn, a built visual, a grader feedback, a probe's first
+  serve) writes `tutor_answer` and `source_review` rows for the mapped items on the lesson's learning objects
+  (`service._record_reveals` → `display_accounting.record_lesson_display`, which measures each current answer against the
+  text) in the display's transaction.
+- **Shown-item identities.** The close and a partial receipt read which mapped items' *questions* the lesson's text
+  reproduced (`delayed.shown_vault_items`): exclusions and frozen identities for delayed-check selection, not answer
+  accounting.
 
-So an item **missing** from the snapshot, or present in an **older revision**, is (a) not guarded: a turn may state its
-key, and a never-presented item has no key in the database either; and (b) not accounted: no reveal row names it, so when
-it is later served `serve_eligibility` finds no reveal and its answer counts as cold evidence (admissible, credited by AD),
-although the lesson stated its answer. This is UX-116.
+So an item missing from the map, or present in an older revision, can be left unguarded (a turn may state its key, when
+no recorded snapshot holds it) and unaccounted (no reveal row names it). When the item is later served, its answer **can**
+count as cold evidence although the lesson gave the answer, where the other protections do not catch it: the reveal
+ledger's topic-wide check (`production_admissibility` reads sibling reveals on the learning object) and a lesson probe's
+own comparison with the lesson's taught text (`probes.record_answer`) catch some of these cases. This is UX-116. LS5 adds
+no retrospective reveal mechanism; it makes the map each display reads current.
 
 **Where it happens today.** The synchronous `lesson.turn` reads the sidecar context's snapshot (`handlers/lesson.py`,
-`ctx.require_vault()`). That snapshot lacks every item that a background thread of the same process (the follow-up worker,
+`ctx.require_vault()`). That snapshot lacks every item a background thread of the same process (the follow-up worker,
 synthesis and import jobs) or another process (the phone host's worker, a CLI command) wrote since the context last
-adopted the vault's files, because adoption is the watcher's request (`context.refresh_vault_files`, a new item taking the
-full reload), which the serial loop runs only after the step. The step's own mid-step reloads (§9.4) pick up such items
-only when they happen to run.
+adopted the vault's files: adoption is the watcher's request, which the serial loop runs only after the step.
 
 **How likely, one learner, default configuration.** One case is realistic: a practice miss queues a follow-up question
-(generate-and-serve is on by default; generation is a model call of tens of seconds) and the learner then opens a lesson on
-the same learning object (*Learn it with the tutor*, the instruct hand-off). The new question lands during or just before
-the lesson's first step, on the learning object the teacher is teaching, so a turn stating or overlapping its answer is
-plausible; the harm follows if that question is later served and answered. Every other writer (an import appending to the
-lesson's learning object, an edit in another process, the phone host's follow-up) needs a coincidence of seconds and is
-rare. LS7 makes concurrent writes ordinary: the app is usable while a step runs.
+(generate-and-serve is on by default; generation is a model call of tens of seconds) and the learner then opens a lesson
+on the same learning object (*Learn it with the tutor*). The question lands during or just before the lesson's first step,
+on the learning object being taught; the harm follows only if a turn states or overlaps its answer, the question is later
+served and answered, and no other protection catches it. Every other writer needs a coincidence of seconds. LS7 makes
+concurrent writes ordinary: the app is usable while a step runs.
 
-**What exclusion would and would not have bought.** Revision 4's lock made a write that met a step land after the step,
-so after every display the step makes: in the likeliest case above, the follow-up question would still have missed the
-lesson's opening turn. Exclusion made the step's inventory *consistent*; it did not account the item against the display
-that overlapped it. What actually removes the stale-snapshot harm is reading a current inventory at each display.
+**What exclusion would have bought.** Revision 4's lock made a background write that met a step land after the step, so
+after every display the step committed: in the likeliest case the follow-up question would still have missed the
+lesson's opening turn. A refused foreground save might never have been retried at all. Exclusion did give one fixed
+inventory across the whole step and kept an unrecorded old revision's key guarded for the step's length; revision 5
+trades both for current observations at each display (§9.5 states what that costs).
 
-**Which later stages depend on LS5, and on what.** LS6's admission drain screens and publishes due checks with the
-admission snapshot (§6.3), so it needs that snapshot **complete at admission** (R5 M1's concern, unreadable files). LS7
-runs steps while the learner uses the app, so it needs items written **during** a step to reach the step's later displays.
-Neither needs item writers to be excluded: LS6's hold on answers is its own gate (§6.1), and publication during a step is
-covered by the refresh (§6.3).
+**Which later stages depend on LS5.** LS6's admission drain screens and publishes due checks with the admission
+inventory (§6.3), so it needs it **complete at admission**. LS7 runs steps while the learner uses the app, so it needs items
+written **during** a step to reach the step's later displays. Neither needs writers excluded.
 
 ### 9.2 The rule
 
-No item writer is excluded, refused or made to wait. The step keeps its snapshot current instead:
+No new writer gate: no item writer is excluded, refused or made to wait by LS5, and no adoption is deferred. (Existing
+locking stays: the probe worker's shared hold for its lesson rows, §7.5; and the synchronous sidecar's serial loop still
+runs one request at a time.) Instead:
 
-1. **Admission** obtains a complete snapshot (§9.3).
-2. **Before each guarded display** (each teacher call's guards and the accepted turn they admit, a visual, a grader
-   feedback, a served probe's question, a withdrawal's overlap, the close's and a partial receipt's shown items) the step
-   **refreshes its item inventory** (§9.3), and that display's guards and reveal rows use the refreshed snapshot.
-3. **No wholesale reload** inside a step or a writing view (§9.4): refreshes replace them, and each learning object the
-   step itself creates (a topic) is added to the snapshot explicitly.
+1. **One step-owned inventory.** At admission the step reads the vault's item files itself (an item-only read, §9.3).
+   This inventory is never the sidecar context's snapshot, and it is never written into the context or the database.
+2. **A refresh at each boundary.** At each display and accounting boundary of §9.4, the step refreshes the inventory
+   once, then passes one fixed view of it through that boundary's guards and its reveal transaction.
+3. **No wholesale reload** inside a step or a writing view (§9.6).
 
-A writing view (§7.4) holds the exclusive lock and follows the same rule.
+A **display**, here, is a newly committed display event (a row that accounts what it shows). Showing again text a
+committed display already accounted (the feed, a reopened lesson, a served question shown again) is a **redisplay**: it
+reads the committed text, never the live item (§9.7), and accounts nothing.
 
-### 9.3 The inventory refresh
+### 9.3 The inventory
 
-The snapshot records, for each practice-item file (`subjects/*/practice-items/*.yaml`), the SHA-256 of the bytes it was
-parsed from. A refresh lists those files, reads each once, and re-parses only the files that are new or whose hash
-differs, from the bytes it read, through the loader's own item parser (`load_practice_item_file`, whose YAML reader is
-already a parameter), replacing the item in the snapshot:
+**Entries.** One entry per practice-item file under each subject folder the step's vault loaded
+(`subjects/<s>/practice-items/*.yaml`, in the loader's order: subject folders sorted, files sorted): its path, the SHA-256 of
+the bytes read, the item parsed **from those same bytes**, and a status. Parsing goes through the loader's own item parser
+(`load_practice_item_file`, whose YAML reader is a parameter) with a reader over the buffered text, the round-trip
+fallback included, so no second open of the file can disagree with the digest. A re-read for settlement returns its own
+digest with its own item. Because the cache is the step's own and starts from disk, no other code's map mutation can
+leave an entry whose digest belongs to one revision and whose item to another (the A→B→A case: a context that replaced
+its item with B while the file returned to A).
 
-```python
-def refresh(snapshot):
-    for path in practice_item_files(snapshot.root):
-        data = path.read_bytes()
-        digest = sha256(data).digest()
-        # Content, not mtime: an in-place rewrite of the same size within one timestamp tick is still a change,
-        # and a byte-identical rewrite is not one, so nothing is re-parsed for it.
-        if snapshot.item_hashes.get(path) == digest:
-            continue
-        item = parse_settled(path, data, snapshot)  # parses these bytes; re-reads while the file is changing
-        if item is UNREAD:
-            # A file caught mid-save: its previous revision, if the snapshot has one, stays guarded and accounted;
-            # a new item is taken up by the first refresh that reads it whole. Never a reason to refuse the step.
-            continue
-        # A stable but invalid file is served by no loader, so it changes nothing a display can account; recording its
-        # hash stops it being parsed again at every refresh while it stays broken.
-        if item is not INVALID:
-            snapshot.practice_items[item.id] = item
-        snapshot.item_hashes[path] = digest
-```
+**Statuses and settlement (per entry, the same at every admission).**
 
-- **Exactness.** A change is any change of bytes. Every item written before the refresh read its file is in the snapshot
-  after it, whoever wrote it (a LearnLoop thread, another process, an outside editor).
-- **A file not read whole** (its parse fails, and re-reading it within the loader's settle bound, `SETTLE_ATTEMPTS` and
-  `SETTLE_PAUSE_SECONDS`, finds its bytes still changing) keeps its previous revision in the snapshot, and is otherwise
-  treated as not yet written. A file whose bytes are stable but invalid is skipped, as every loader skips it, so no
-  context can serve it. A refresh during a step never refuses the step.
-- **An item whose learning object is not in the snapshot** (created by another process during the step) cannot be on the
-  lesson's learning objects, so it needs no reveal row; its `expected_answer` joins the identifier guard's vault-wide keys,
-  read from its YAML as `key_book` reads keys.
-- **A vanished file** leaves its item in the snapshot for the step (guards over a superset are conservative). LearnLoop
-  itself never deletes an item file. A file whose id duplicates another file's is not servable (the loader's
-  `duplicate_id`) and leaves the snapshot's item as it was.
-- **The step refreshes its own snapshot, never the context's.** On the synchronous path the step works on a copy of the
-  context's item and learning-object maps. The context's snapshot is changed only by its own adoption: the watcher's
-  incremental refresh compares each changed file with the context's item and runs the database's state sync
-  (`reconcile_practice_item_state`) only when they differ, so a step that wrote a newer item into the context's snapshot
-  would make the watcher skip that sync (and a new item would never be activated until a full reload). The step's own
-  writes still reach the context through the existing after-hook reload when the step reports the vault changed
-  (§10.4).
-- **Cost.** One directory listing per subject and one read and hash per item file, plus a parse per changed file. Measured
-  while drafting revision 5 on synthetic files (1.5 to 4 KB, warm cache): about 2 ms for 500 files, 8 ms for 2,000 and
-  44 ms for 10,000; a cold cache costs more, and the build measures both on a synthetic vault of the owner's size. A
-  stat-only fingerprint (path, size, mtime) costs about a fifth of that but is not exact; if a measurement ever demands it,
-  git's racy-clean rule (also re-read every file whose mtime is not older than the previous refresh) is the only allowed
-  refinement, since it keeps the result exact.
+- `current`: the bytes parsed into an item. Settled.
+- `invalid`: the bytes did not parse, and an immediate re-read returned the same bytes. Settled: no loader serves it.
+- `unsettled`: a re-read returned different bytes, within the bound below.
 
-**Admission's complete snapshot.** In LS7, the job's own settled load (§10.3), which records each item file's hash as it
-parses it. On the synchronous path, the context's snapshot refreshed by §9.3 (its hashes recorded by the load; a snapshot
-without them is refreshed whole once, which re-parses every item). A *fresh* load that cannot read some file whole within
-the settle bound is not complete, since it has no previous revision to keep: the admission retries within
-`admission_wait` and, if the file is still unsettled, releases the lock and refuses with nothing written, *A file in your
-vault is being saved; try again in a moment.* Admission comes before any model request, so this refusal costs nothing.
-The drains of §6.2 and §6.3 use the admission snapshot, never a reload of their own.
+LearnLoop's own item writes are atomic: `vault/writer.py` `upsert_practice_item` publishes through `write_yaml_atomic`
+(a temporary beside the file, `os.replace`), as families and proposal materialization already do. A file read while a
+LearnLoop writer replaces it is the old revision or the new one, never a prefix. (`write_yaml` itself still truncates in
+place; its other callers write learning objects, concepts, goals, source-set and configuration files, outside this
+inventory.) A save by an outside tool that pauses after writing a valid prefix (`expected_answer: sodium` of
+`sodium chloride`) parses, and no number of re-reads can tell it from a finished save: that is outside the guarantee and
+ledgered (§9.8).
 
-### 9.4 The step's reloads it replaces
+**The item map** (what `vault.practice_items` holds for the step) is built from the entries in the loader's order: each
+`current` entry assigns its item to its id, so a duplicate id resolves to the last file in that order, exactly as
+`load_vault` resolves it (it records `practice_item:duplicate_id` and assigns). **Path ownership** is the entry's id. An id
+that no `current` entry owns any more, but that the step's inventory held earlier (its file deleted, renamed to another id,
+now invalid), becomes a **retained revision**: it stays in the key guard's keys and in the reveal accounting of later
+displays (a context that loaded it earlier may still serve it), and it is never a candidate (not in the item map, so never
+chosen for a delayed check, a forecast, a check allocation or a publication). An id that a `current` entry owns again
+leaves the retained set (recovery). A renamed file whose id is unchanged is simply the new owner.
 
-`service._open_lesson` after a typed goal created topics; `take_turn` after `_finish_topic_requests`; `_topic_decision`'s
-view after the vault changed; `_answer_check`, `_withdraw`, `_close` and `write_partial_receipt` when an item is missing;
-`_close_te2`; `teacher/topics.py` after creating a topic; `teacher/displays.py` (two); `teacher/probes.py` `serve` and
-`record_answer`. Each becomes a refresh (items) or an explicit addition of the learning object the step created; an item
-absent after a refresh that the step did not add itself is an error, never a reason to reload.
+**Admission's complete inventory.** Admission reads every entry; while any entry is `unsettled` it reads those again after
+the loader's settle pause (`SETTLE_PAUSE_SECONDS`), within **one** bound for the whole admission, `admission_wait` (§16)
+counted from the start of the read. Complete means every entry settled. If the bound passes with an entry still unsettled,
+the admission is refused: code `vault_unsettled`, words *A file in your vault is being saved; try again in a moment.*, no
+model request and no lesson effect. The same rule applies to the synchronous `lesson.turn`, an opening, a writing view
+(which falls back to the read-only view instead) and, later, LS7's job. Continuing churn on the same file (a sync client
+rewriting it) can refuse successive admissions; the words say what to wait for, and the file is named in the refusal's
+details.
 
-### 9.5 What remains (stated, ledgered)
+**Refresh.** At a boundary the step lists the files again and reads each one: an unchanged digest keeps its entry; a new or
+changed one is parsed from its bytes and settled within the loader's own retry allowance (`SETTLE_ATTEMPTS` with
+`SETTLE_PAUSE_SECONDS`), not the admission's. A changed file still unsettled at that bound keeps its previous entry (its
+revision stays current) or, when new, stays out until a refresh reads it whole. A refresh never refuses the step. A file
+read as `invalid` moves its previous item to the retained set. A refresh writes nothing anywhere: not the context's
+snapshot, not `practice_item_state`, not the database.
 
-- **Written after a display.** An item written after a display's refresh read its file is accounted only by later
-  displays, never against that one; this includes a write that lands in the milliseconds between the refresh and the
-  display's commit (file writes are not ordered by SQLite's write lock). It is main's "written after a display" (UX-116's
-  remaining form, Q6), unchanged in kind. No reveal row is ever written later than its display.
-- **A file mid-save at a refresh:** its previous revision stands until the next refresh.
+**Exactness.** Stated per file: every file the refresh's listing found has, after the refresh, the revision of the bytes
+the refresh read from it (or, unsettled, its previous one). A file created after its folder was listed, or changed after it
+was read, is seen by the next refresh: these enumeration and read races are in the residual (§9.8). Exactness is about the
+local filesystem's contents, not a remote synchronization's completion. No mtime shortcut: a tool can restore an older
+mtime after a same-size rewrite, so every file is read at every refresh.
+
+**Cost.** One listing per subject folder and one read and hash per item file, plus a parse per changed file, at admission
+and at each boundary. Measured on synthetic files in the stage record; the real-vault measurement (warm and cold, at
+admission, per step and per writing view) is `docs/reviews/measure-later.md` item 10.
+
+### 9.4 The boundaries
+
+| Boundary | Code | What reads the refreshed view |
+|---|---|---|
+| An accepted teacher answer (requested or restored) | `service._call_teacher`: refresh after the answer returns, before `key_sets` | the displayed fields' guards, the logged identifiers' guard, the reserved checks, `_record_reveals` in the accepted turn's transaction. A restored (captured) answer passes the **current** guards: a key that appeared since may withhold it |
+| A built visual | `service._visual`: refresh after building, before `lesson_keys` | its guards and its accounting |
+| A check's grader feedback | `service._answer_check` (`_display_account`): refresh after grading, before feedback screening | the screening and accounting; the item graded is the check's own, held as the step minted it |
+| A probe's grader feedback | `probes.record_answer`, from an answer and from `finish_recorded`'s recovery | the item graded (the probe's), its feedback's accounting |
+| A probe's first serve | `probes.serve` for a `ready` probe | the question displayed (pinned on `probe_served`, §9.7) and its accounting, own attempt excluded |
+| A withdrawal | `_execute`'s overlap and `_withdraw` | the check's committed solution (no inventory read); the withdrawal belongs to the accepted display, not a second display |
+| Check allocation and forecasts | `_lesson_shown` from `_forecast` and `_answer_check` | candidates only (retained revisions never) |
+| The close | `_close`: `shown_vault_items`, `commit_checks`, the screen's inputs, the receipt | the current item map; frozen identities already on display records keep their revisions |
+| A partial receipt and the generated-check screen | `write_partial_receipt`, `displays.screen_exposure`, `screen_inputs` | inside a step the step's inventory; outside one (a boundary of another caller, a screen job) an item-only read of their own (§9.3's reader, no refusal: an unsettled file is absent, as a loader omits it) instead of a whole-vault load |
+| A writing view | `view_lesson` → `recover`, `view` → `finish_recorded`, `_view_te2` → `serve` | the same rules; an admission that is not complete gives the read-only view |
+
+### 9.5 What reconciliation gives, and what it gives up against exclusion
+
+Every display accounts every item whose file the display's refresh read whole, whoever wrote it. Against revision 4: a write
+during a step reaches the step's later displays instead of landing after all of them; but an existing item edited during a
+step is guarded by its new revision from the next refresh on, and its old key stays guarded only through a recorded
+snapshot (`practice_item_snapshots`, `assessment_contract_versions`) or as a retained revision when its file stopped
+parsing. One step no longer reads one fixed inventory across grading, guards, accounting and selection: each boundary reads
+its own fixed view.
+
+### 9.6 The step's reloads it replaces, and the indirect ones
+
+Direct (13): `service._open_lesson` (after a typed goal created topics), `_take_turn` (after `_finish_topic_requests`),
+`_topic_decision` (the view after the vault changed), `_answer_check`, `_withdraw`, `_close` and `write_partial_receipt`
+(an item missing), `_close_te2` (an added topic's undo state), `teacher/topics.py` `plan_open` (after creating topics),
+`teacher/displays.py` `screen_inputs` and `screen_exposure`, `teacher/probes.py` `serve` and `record_answer`. Items come from
+the inventory; a learning object the step created is read by its own file and added to the step's vault; `_close_te2` reads
+the created topic's learning-object file for its status (a targeted read, not an item refresh).
+
+Indirect: `_pose_check` → `checks.mint_check_item` → `upsert_practice_item` loaded the whole vault to find the item's
+learning object: minting now passes the step's vault (`loaded_vault`) and adds the minted item to the inventory. Topic
+creation (`create_lesson_topic` → `goals/goal_lo.create_goal_lo`) keeps its own consistency reads under the vault mutation
+lock (a writer's read, not the step's inventory), and returns what it created; its whole-vault state sync becomes a sync
+scoped to learning objects (no item is reconciled or deactivated by a topic's creation, so a creation can no longer
+deactivate an item its load caught unreadable).
+
+### 9.7 Redisplay of a served probe
+
+`probes.serve` returned the live item's prompt for an already-served probe, and the feed (`_te2_feed_entry`) rendered the
+live prompt, while accounting was written only at first serve; an edited prompt was thus shown without accounting. The
+smaller fix is chosen: `probe_served` records the question it displayed, and a served probe shown again, and the feed,
+show that recorded question (a row written before this change falls back to the item, as before). Treating a changed
+question as a new accounted display would add a display record and reveal rows at every view that found a change, the
+backfill-shaped mechanism §9 avoids. Grading still reads the item as the answer finds it, as on main.
+
+### 9.8 What remains (stated, ledgered)
+
+- **Written after a display's refresh read it.** Accounted only by later displays that account relevant text, never
+  against that display: this includes a file created after its folder was listed, changed after it was read, or written
+  during the guards and the wait before the display's commit (no time bound is promised). Main's "written after a display"
+  (UX-116's remaining form, Q6), narrowed.
+- **A valid prefix by an outside tool** (a paused external save) is read as the item; ledgered as UX-126.
+- **A file unsettled at a refresh:** its previous revision stands until a refresh reads it whole.
 - **Outside the item inventory:** learning-object and source-set files (exam protection keeps its own check,
-  `protection_changed`); the database's servable state (`practice_item_state`), which no guard or reveal row reads.
-- **A step's first reveal row** can fall in the same second as an attempt committed just before the step took the lock,
-  which historical inclusive-timestamp readers may count (main allows the same).
+  `protection_changed`); the database's servable state. An item refresh is not a fresh-vault guarantee: facet aliases,
+  learning objects, rubrics and subjects come from the vault the step started with.
+- **A step's first reveal row** can fall in the same second as an attempt committed just before the step took the lock
+  (main allows the same).
 
-### 9.6 Not gated
+### 9.9 Not gated
 
-Every item writer of LS5's step-0 inventory (authoring and edits, proposals and families, follow-up and probe generation,
-synthesis, imports and ingestion, delayed-check publication, doctor, the CLI, the TUI), the watcher's adoption, the phone
-host's refresh, vault opens and the MCP runtime behave as on main. The writers step 0 found inside a transaction or under
-the completion lock (only with `followup.generate_and_serve` off) need nothing: their files are read by the next refresh
-like any other. The probe worker keeps LS2's shared hold for its lesson rows (§7.5).
+Every item writer of LS5's step-0 inventory, the watcher's adoption, the phone host's refresh, vault opens and the MCP
+runtime behave as on main (item files are now written atomically). The writers inside a transaction or under the
+completion lock (only with `followup.generate_and_serve` off) need nothing: their files are read by the next refresh.
 
 **What is not needed.** No registry, no lock for item writers, no deferred adopter, no refusal of a foreground save, no
 reveal row later than its display, no migration, no algorithm tag. LS5 changes no rule: the lesson's accounting already
-means "every item on its learning objects"; LS5 makes the inventory that rule reads current at each display.
-
-Cost: one settled load (LS7) or one refresh (synchronous path) at admission, one refresh per guarded display (milliseconds
-at a few thousand items, measured), and an admission refused while a file is being saved on a fresh load.
+means "every item on its learning objects"; LS5 makes the map that rule reads current at each display.
 
 ## 10. Background execution (LS7)
 
@@ -681,7 +724,7 @@ and (6) leaves an orphaned `pending` row and an OS-released lock.
 
 ### 10.3 The job
 
-First, under the exclusive lock, in §9's order: the complete snapshot (§9.3, recording item hashes as it loads), the boundary debts read at admission (§6.2), the
+First, under the exclusive lock, in §9's order: the complete item inventory (§9.3, the step's own item-only read), the boundary debts read at admission (§6.2), the
 priority drain of due generated checks (§6.3), each publication added to the snapshot. Then the handler's body with the intake handle, the token, the lesson annotation, the
 receipts owner `lesson.step:<request_id>`, its writer-fence scope from `background_jobs.spawn`, and **its own vault**
 (that snapshot), loaded off the loop. The job's result is **job state**,
@@ -823,43 +866,50 @@ uncovered capture paths (a correction's re-ask, a schema repair).
 
 ### 13.7 LS5: a complete inventory (revision 5)
 
-Scope: §9 (revision 5): item files' content hashes recorded by the loader as it parses them; the inventory refresh with its
-rules for a file not read whole, an item on an unknown learning object and a vanished file; admission's complete snapshot
-(the settled load in LS7, the context's snapshot refreshed on the synchronous path, a refusal only for a fresh load that
-stays unsettled, with the screen keeping the words through LS2's *not sent* path); a refresh before every guarded display
-of a step and of a writing view; the step's wholesale reloads (§9.4) replaced by refreshes and explicit additions of the
-learning objects it creates. No item writer, adoption path, vault open or host changes. Persisted: nothing; **no migration,
-no tag** (step 0 of the build confirms the recorded hashes enter no identity pin's dump).
+Scope: §9 (revision 5): the step-owned item inventory (entries of path, digest, item and status parsed from the same
+bytes; settlement per entry; path ownership, duplicate ids as the loader resolves them, retained revisions); the
+admission read with one bound and the `vault_unsettled` refusal (synchronous `lesson.turn`, an opening; a writing view
+falls back to read-only); a refresh at each boundary of §9.4 with one fixed view through its guards and reveal
+transaction; the 13 direct reloads and the indirect ones (minting, topic creation's sync) of §9.6; atomic item writes in
+`upsert_practice_item`; the pinned probe question (§9.7). No writer gate, no adoption change. Persisted: a `question` key
+on new `probe_served` rows (display text only, read by redisplay); no migration, **no tag** (the build's step 0 confirms no
+identity pin dumps `probe_served` payloads or the inventory).
 
 Invariants, each with the test kind that proves it:
 
-- **LS5-1** an item written by another process during a step, before a display's refresh, is in that display's guards and
-  reveal rows: a turn stating its key is withheld, a turn overlapping its answer writes its row (subprocess: the other
-  process writes while the teacher double blocks mid-request, then the double answers).
-- **LS5-2** an item written by another process before the step, and not yet adopted by the context, is in the step's
-  guards and reveal rows (subprocess).
-- **LS5-3** a known item edited by another process before or during the step is guarded and accounted by its new revision,
-  its old key still guarded through the recorded snapshots (subprocess).
-- **LS5-4** a writing view's probe serve accounts another process's publication made before it (subprocess).
-- **LS5-5** no item writer waits for or is refused by a step: an item edit through the sidecar, a follow-up publication by
-  the worker and a serving build's delayed-check publication, each made while a step blocks, commit at once (default;
-  pins that revision 4's exclusion is absent, so it has no mechanism to remove).
-- **LS5-6** every guarded display and reveal writer reached from a step or a writing view (the callers of `key_sets`,
-  `lesson_keys`, `_record_reveals`, `record_lesson_display` and `shown_vault_items` under `learnloop.teacher`) reads the
-  snapshot after a refresh, and nothing reached from a step calls `load_vault` (static; backed by LS5-9 at run time).
-- **LS5-7** an item file truncated mid-save: at a fresh admission load the admission retries, then refuses with its words,
-  nothing written, and the screen keeps the words (default + frontend); at a refresh during a step, the item's previous
-  revision stays guarded and accounted, a new item is taken up by the first refresh that reads it whole, and the step is
-  not refused (default, the file rewritten by the test between attempts).
-- **LS5-8** the refresh is exact and incremental: a same-size rewrite with its mtime restored is detected; an unchanged
-  file is not parsed again (default).
-- **LS5-9** a step that completes a topic or mints a check item never reloads the vault wholesale (default: `load_vault`
-  made to fail inside the step).
+- **LS5-1** an item written by another process while the teacher's request is out is in the accepted turn's guards and
+  reveal rows: a turn stating its key is withheld, a turn overlapping its answer writes its row (subprocess: the write is
+  made during the model wait; the refresh happens after the answer returns).
+- **LS5-2** an item written before the step and not adopted by the context is in the step's guards and reveal rows; and a
+  context holding a different revision in memory than the file (A→B→A) does not leak into the step (subprocess for the
+  unadopted file; default for A→B→A).
+- **LS5-3** a known item edited by another process before or during the step is guarded and accounted by its new revision;
+  its old key stays guarded when a recorded snapshot holds it, and is not guarded when none does (both cases, subprocess and
+  default).
+- **LS5-4** a writing view's first serve of a probe accounts another process's publication made before it; a recovered
+  feedback (`finish_recorded`) reads the refreshed inventory; a served probe whose item file changed is shown again with
+  its pinned question, and the feed shows the pinned question (subprocess; default for the redisplay cases).
+- **LS5-5** no item writer depends on the lesson lock: an item write made while another process holds the lesson lock
+  exclusively completes without touching it (default; a regression pin of the absence of revision 4's gate).
+- **LS5-6** static: every caller of `key_sets`, `lesson_keys`, `_record_reveals`, `record_lesson_display` and
+  `shown_vault_items` under `learnloop.teacher` reads its vault through a boundary refresh; behavioural beside it: at each
+  boundary of §9.4 the guards and the reveal rows read one and the same inventory view, refreshed at that boundary (default).
+- **LS5-7** completeness: an item file that keeps changing at admission makes the admission retry within its one bound and
+  refuse `vault_unsettled` with no model request and no lesson effect, the words kept on the screen (default + frontend);
+  a stable invalid file is settled, not a refusal; at a refresh during a step, a changing file keeps its previous revision
+  and does not refuse; an item written by LearnLoop is never read as a prefix (atomic write) (default).
+- **LS5-8** exactness and the inventory model: a same-size rewrite with its mtime restored is detected; a re-read's digest
+  is recorded with its own item; duplicate ids resolve as `load_vault` resolves them; a deleted file, an id replaced in its
+  file and an invalidated file leave a retained revision that guards and accounts and is never a candidate; recovery
+  restores it as current; a refresh mutates neither the context's snapshot nor `practice_item_state` (default).
+- **LS5-9** no wholesale reload inside a step, a writing view or minting: a step that completes a topic, mints a check item,
+  closes and writes its receipt runs with `load_vault` refused for the step's inventory paths (topic creation's own writer
+  reads under the vault lock excepted, and its sync scoped to learning objects) (default).
 
 Revision 4's LS5-1 ("a write during a step commits only after it") and LS5-8 ("deferred adoption") are withdrawn with the
 exclusion; LS5-5's frontend case (a refused foreground save) is withdrawn because nothing is refused; LS5-6's census of
-item writers becomes the static check over guarded displays. Cost: §9.6. Review focus: every guarded display reached by a
-refresh (including a writing view's); the residual's statement (§9.5); the synchronous path's admission refresh.
+item writers becomes the static and behavioural check over boundaries. Cost: §9.3. Review focus: every boundary of §9.4
+(a writing view's included); the inventory model; the residual's statement (§9.8).
 
 ### 13.8 LS6: the hold ("LS6-lite")
 
@@ -1010,20 +1060,19 @@ added. Only LP, if ever built, would take a tag.
 
 1. **Answers during a step:** refused with the control disabled and re-enabled at the step's end (the answer kept), or
    queued and sent automatically after? *Recommended: refused;* a queued answer is judged after the step anyway.
-2. **Item writes during a step** (revision 5): no item writer, foreground or background, waits for or is refused by a
-   step; the step refreshes its item inventory before each display instead (§9)? *Recommended: yes.* Cost: one refresh
-   per guarded display (milliseconds at a few thousand items) and §9.5's residual. Revision 4's answer (writes wait,
-   foreground saves refused) would refuse a teach-back's start, a calibration session or turn, a Reader question and a
-   remint for up to a minute, and still not account a write held back against the display it overlapped.
+2. **Item writes during a step** (revision 5): no additional item-writer exclusion; the step reconciles at each display
+   instead (§9), and existing lesson-row locking stays? *Recommended: yes* (the reviewer's wording). Cost: one inventory
+   refresh per boundary (measured on synthetic files; real vault: measure-later item 10) and §9.8's residual. Revision 4's
+   answer would refuse, while a teacher writes, a teach-back's start, a calibration session or turn, a Reader question
+   and a remint, and still not account a held-back write against the display it overlapped.
 3. **One lesson step per vault** (a second lesson or window waits)? *Recommended: yes.*
 4. **Answering before reading the reply:** accept §6.4's cost with the read-it-first prompt and the counters, and build LP
    only if they grow? *Recommended: yes.*
 5. **The read-it-first prompt** on Today and practice entry points (*Read it* / *Practise anyway*)? *Recommended: yes.*
-6. **Items written or edited after a lesson display's refresh** are accounted only by later displays, never against that
-   one (main's behaviour, now narrowed to writes after the display's own refresh, including the milliseconds before its
-   commit): ledger it? *Recommended: ledger.* Closing it would need reveal rows written later than their display (R4 B2's
-   same-second problem) or a database-ordered item epoch that every writer commits (a migration and a change to every
-   writer, for a window of milliseconds).
+6. **Items written or edited after a display's refresh read them** are accounted only by later displays that account
+   relevant text, never against that display, and nothing is backfilled: ledger it? *Recommended: ledger*, with the
+   enumeration and read-to-commit races included and no time bound promised. Closing it would need reveal rows written
+   later than their display (R4 B2's same-second problem) or a database-ordered item epoch every writer commits.
 7. **Tombstones kept indefinitely** (about a hundred bytes per lesson input)? *Recommended: yes.*
 8. **Exclude `lesson_answer_submission` checkpoints from the dataset JSONL?** *Recommended: yes, a small step beside LS3*
    (the export's collection version moves).
@@ -1032,13 +1081,14 @@ added. Only LP, if ever built, would take a tag.
 11. **Without cross-process locking** (Windows): keep lessons synchronous with the duplicate-call risk stated, or refuse
     lesson mutations there? *Recommended: synchronous, stated;* the app targets POSIX hosts.
 12. **A keyboard shortcut for Stop waiting?** *Recommended: none.*
-13. **A file caught mid-save at a refresh during a step** (revision 5): keep its previous revision (or treat a new one as not
-    yet written) and carry on, or end the step so the learner retries? *Recommended: carry on;* the residual is the same as
-    a save that finishes just after the display, and ending a step after its paid answer arrived costs a Continue (the
-    captured answer is reused, LS4) for no gain in accounting.
-14. **A fresh admission load that stays unsettled** (revision 5): refuse the admission with *A file in your vault is being
-    saved; try again in a moment*, or start the step without that file? *Recommended: refuse;* admission is before any
-    model request, so the refusal costs one press, and a fresh load has no previous revision of the file to keep.
+13. **A file that keeps changing at a refresh during a step** (revision 5): carry on with its previous revision (a new
+    file stays out until read whole), or end the step? *Recommended: carry on* after genuine read uncertainty (bytes that
+    changed between reads). Not a claim about completion: a valid prefix written by an outside tool parses and is taken
+    as the item (UX-126); LearnLoop's own item writes are atomic, so they never produce one.
+14. **An admission whose item read stays incomplete** (revision 5): refuse it (`vault_unsettled`, *A file in your vault is
+    being saved; try again in a moment*), the same for every admission? *Recommended: refuse*, bounded once by
+    `admission_wait`, naming the file, keeping the words and the outbox state (no row on the synchronous path; LS7's row
+    `returned`). Cost: one press normally; a file something keeps rewriting can refuse successive admissions until it stops.
 
 ## 18. Traceability: every blocker and major of all five reviews, and revision 5
 
@@ -1095,6 +1145,7 @@ R1 = design D's review, R2 = design v2's, R3 = this spec's revision 1, R4 = revi
 | R5 M4: no handshake between a failed boundary attempt and an exclusive admission | §6.2 `lesson-admission.lock` and its invariant, never held across model work, LS6-4 |
 | R5 m: "dated from the blocking step's end" | deleted; each lesson keeps TE8a's last-activity dating at drain time (§6.2) |
 | LS5 step 0 (revision 5's trigger): writers inside a transaction or under the completion lock (FG1 off); request-thread writers in flows §6.1 leaves unheld; vault opens; exclusion leaves a held-back write unaccounted against the display it overlapped | §9 revision 5: reconciliation at each display, no writer excluded (§9.2, §9.6); the residual stated (§9.5); Q2, Q6, Q13, Q14 |
+| Design review of revision 5 (2026-12-08, "build after these changes"): (1) hashes detached from the parsed revision; (2) mid-save not detectable by parse failure, completeness unequal between admissions; (3) no inventory model for deletion, ids, duplicates; (4) a served probe's changed question redisplayed unaccounted; (5) transitive loads and state syncs; (6) exactness and the mtime shortcut; (7) the admission refusal's outbox outcome; (8) the harm overstated | (1) the step-owned inventory with entries parsed from their own bytes, §9.3; (2) per-entry settlement, one bound, atomic item writes, UX-126, §9.3, §9.8; (3) path ownership, retained revisions, the loader's duplicate rule, §9.3; (4) the pinned question, §9.7; (5) §9.6; (6) exactness per file, no shortcut, §9.3, §9.8; (7) §9.3 and LS5-7; (8) §9.1 |
 | Pre-existing: restored words; empty saved fields; `lesson.goal` on the loop; close reads before its transaction | LS0; LS0; LS1b; LS1 (c) |
 
 ## 19. Checked, and not checked

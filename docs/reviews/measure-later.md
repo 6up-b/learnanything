@@ -114,3 +114,15 @@ decision after it, by the owner.
 - **Would change it:** a non-negligible rate makes the capture-slot design (a slot per unresolved turn, with
   replacement semantics governing every reuse path) worth building.
 
+## 10. The lesson step's item inventory refresh (lesson steps LS5, 2026-12-08: built with synthetic figures only)
+
+- **Decided:** a lesson step reads every practice-item file at admission and again at each display and accounting
+  boundary (reading and hashing every file, parsing the changed ones), with no mtime shortcut
+  (spec_lesson_steps_background_v1 §9.3). Measured only on synthetic files (`docs/reviews/lessons-ls5.md`).
+- **Risk:** on a large vault, or with a cold page cache or a slow disk, the reads add to every synchronous `lesson.turn`
+  and every writing `lesson.view`, multiplied by the number of boundaries a step crosses.
+- **Measure:** on a real vault, warm and cold: the admission read, the refreshes of one full step (a reply with a check,
+  a close), and a writing view; the number of item files and their total bytes; how often a refresh finds a changed file.
+- **Would change it:** a cost that matters on the synchronous path justifies an incremental scheme that keeps per-file
+  exactness (for example, change notification from the watcher with a full read as the fallback), never an mtime-only
+  test.
