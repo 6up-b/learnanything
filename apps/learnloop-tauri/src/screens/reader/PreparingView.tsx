@@ -13,9 +13,9 @@ import { readableTitle, StatusLine } from "../../components/BookCard";
 import { PdfReaderPane } from "../../components/PdfReaderPane";
 import { COLOR, FONT_MONO } from "../../components/term";
 import { errorMessage } from "../../errors";
+import { READINESS_POLL_MS } from "./bookCardWatch";
 import { readingPositionIn, type ReadingPosition } from "./readingPosition";
 
-const POLL_MS = 3000;
 const NO_SPANS = new Set<string>();
 // The actions a status line can offer that run on the book itself; the ones
 // that open another place (connect, settings, changes) stay on its card.
@@ -79,7 +79,7 @@ export function PreparingView({
         })
         .catch(() => undefined);
     };
-    const timer = window.setInterval(check, POLL_MS);
+    const timer = window.setInterval(check, READINESS_POLL_MS);
     return () => {
       alive = false;
       window.clearInterval(timer);

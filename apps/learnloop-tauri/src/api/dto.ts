@@ -7604,6 +7604,9 @@ export interface ReaderMarkProgressResultDto {
   /** Finished before the book's topics for it were in: its questions are written once they are. */
   waitingForBuild?: boolean;
   batchId: string | null;
+  /** The passages this report observed qualified topics whose first questions were queued (the section unfinished).
+   *  Absent from an older sidecar. */
+  queuedFromReading?: boolean;
 }
 
 export interface ReaderGuideSectionDto {

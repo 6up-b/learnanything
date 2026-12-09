@@ -497,6 +497,29 @@ export function todayCause(input: {
 }
 
 /**
+ * What the Reader says about the open book's questions, from the same card and the same words as Today: while the book
+ * is being got ready for questions or its questions are being written, Today's waiting line and what to do meanwhile;
+ * once some of them can be asked, that they are ready and where they are; otherwise nothing. Today's list is not read
+ * here, so the line never says which are up today, only that they wait on Today.
+ */
+export function bookQuestionsLine(card: SourceLibraryCard | null | undefined, ai: AiConnectionDto | null): { line: string; after: string; waiting: boolean } | null {
+  if (!card || card.readerEnabled === false) return null;
+  const cause = todayCause({ cards: [card], ai, listItems: 0 });
+  const wait = cause ? causeWait(cause) : null;
+  const questions = questionsOf(card);
+  const count = questions ? askableWritten(questions) : 0;
+  // Whether work is under way is its own fact: questions that can be asked never hide it, and it never hides them
+  // (one topic stuck in writing would otherwise keep the ready ones unsaid for good).
+  const waiting = wait !== null;
+  if (count === 0) return wait ? { line: wait.line, after: wait.after, waiting } : null;
+  const title = readableTitle(card.title);
+  const ready = count === 1 ? `1 question on “${title}” is ready.` : `${count} questions on “${title}” are ready.`;
+  const where = count === 1 ? "It's on Today." : "They're on Today.";
+  // The waiting line may end in "…" (no count yet): one full stop closes the sentence either way.
+  return { line: ready, after: wait ? `${where} More are on the way: ${wait.line.replace(/[….]+$/, "")}.` : where, waiting };
+}
+
+/**
  * The question Today's Begin would open now: the first of a book's questions from reading that can be asked now, in
  * today's list order, as its row on the list; null when Today offers none. Feedback's Next goes on to it when the day's
  * plan has nothing next, so Next and Begin never disagree. `answered`: the question just answered, never offered again

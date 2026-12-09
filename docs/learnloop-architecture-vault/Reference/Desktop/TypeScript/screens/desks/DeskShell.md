@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/DeskShell.tsx](../../../../../../../apps/learnloop-tauri/src/screens/desks/DeskShell.tsx) |
-| Source lines | 5405 |
+| Source lines | 5411 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/_area|TypeScript/screens/desks]] |
 | Refactor status | `ACTIVE` |
@@ -54,26 +54,26 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface DeskTransport extends OutboxTransport` — interface, line 181
-- `export const LIVE_DESK_TRANSPORT: DeskTransport =` — const, line 194
-- `export interface PadAskContext` — interface, line 238
-- `export interface AskChip` — interface, line 246
-- `export function groundingFor(ws: Workspace, chip: AskChip | null, focus: DeskWindow | undefined, status: Record<string, SourceStatus>): Grounding` — function, line 254
-- `export function renderedContent(windowId: string, content:` — function, line 292
-- `export interface PadsTransport extends PadsApi` — interface, line 369
-- `export const LIVE_PADS_TRANSPORT: PadsTransport =` — const, line 377
-- `export interface MenuTransport extends MenuApi` — interface, line 398
-- `export const LIVE_MENU_TRANSPORT: MenuTransport =` — const, line 406
-- `export interface CompanionTransport extends CompanionApi, SearchApi` — interface, line 425
-- `export const LIVE_COMPANION_TRANSPORT: CompanionTransport =` — const, line 429
-- `export interface PaneRenderInput` — interface, line 439
-- `export interface DeskDebugHandle` — interface, line 455
-- `export const KIND_GLYPH: Record<string, string> =` — const, line 490
-- `export interface DeskShellProps` — interface, line 543
-- `export interface DeskOpenRequest` — interface, line 615
-- `export function DeskShell(` — function, line 629
-- `export function isVideoCard(card: SourceLibraryCard): boolean` — function, line 5245
-- `export function contentForCard(card: SourceLibraryCard, extractionId: string): ContentRefDto` — function, line 5249
+- `export interface DeskTransport extends OutboxTransport` — interface, line 182
+- `export const LIVE_DESK_TRANSPORT: DeskTransport =` — const, line 195
+- `export interface PadAskContext` — interface, line 239
+- `export interface AskChip` — interface, line 247
+- `export function groundingFor(ws: Workspace, chip: AskChip | null, focus: DeskWindow | undefined, status: Record<string, SourceStatus>): Grounding` — function, line 255
+- `export function renderedContent(windowId: string, content:` — function, line 293
+- `export interface PadsTransport extends PadsApi` — interface, line 370
+- `export const LIVE_PADS_TRANSPORT: PadsTransport =` — const, line 378
+- `export interface MenuTransport extends MenuApi` — interface, line 399
+- `export const LIVE_MENU_TRANSPORT: MenuTransport =` — const, line 407
+- `export interface CompanionTransport extends CompanionApi, SearchApi` — interface, line 426
+- `export const LIVE_COMPANION_TRANSPORT: CompanionTransport =` — const, line 430
+- `export interface PaneRenderInput` — interface, line 440
+- `export interface DeskDebugHandle` — interface, line 456
+- `export const KIND_GLYPH: Record<string, string> =` — const, line 491
+- `export interface DeskShellProps` — interface, line 544
+- `export interface DeskOpenRequest` — interface, line 616
+- `export function DeskShell(` — function, line 630
+- `export function isVideoCard(card: SourceLibraryCard): boolean` — function, line 5251
+- `export function contentForCard(card: SourceLibraryCard, extractionId: string): ContentRefDto` — function, line 5255
 
 ## Internal implementation anchors
 
@@ -87,1024 +87,1024 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `type ZoomSource, } from "./overview/engine"` — type, line 83
 - `type DeskAction, type Timers, } from "./keys/router"` — type, line 96
 - `type Timers, } from "./keys/router"` — type, line 97
-- `const landed = await api.readerSavedPlace(` — const, line 208
-- `const COMPANION_SIZES_HANDOFF_MS = 250` — const, line 214
-- `interface SearchState` — interface, line 218
-- `interface Grounding` — interface, line 226
-- `const padBlockId = chip.pad.blockId ?? undefined` — const, line 256
-- `const deskId = ws.windows[chip.windowId]?.deskId ?? focus?.deskId` — const, line 260
-- `const desk = deskId ? ws.desks.find((each)` — const, line 261
-- `const window = ws.windows[id]` — const, line 263
-- `const content = window?.content` — const, line 264
-- `const span = status[id]?.readingSpan ?? (typeof window.view?.spanId === "string" ? (window.view.spanId as string) : undefined)` — const, line 266
-- `const content = ws.windows[chip.windowId]?.content` — const, line 273
-- `const content = focus?.content` — const, line 279
-- `const span = status[focus.windowId]?.readingSpan ?? (typeof focus.view?.spanId === "string" ? (focus.view.spanId as string) : undefined)` — const, line 283
-- `const host = document.querySelector(`[data-desk-window="$` — const, line 294
-- `const rendered = host?.getAttribute("data-rendered-extraction")` — const, line 295
-- `function shownReading(list: string, windowId: string): string | null` — function, line 300
-- `function compareAnchorOf(view: Record<string, unknown> | undefined):` — function, line 305
-- `const anchor = view?.compareAnchor as Record<string, unknown> | undefined` — const, line 306
-- `function firstVisibleSpan(windowId: string | null): string | null` — function, line 313
-- `const host = document.querySelector(`[$` — const, line 315
-- `const top = host.getBoundingClientRect().top` — const, line 317
-- `const spans = [...host.querySelectorAll<HTMLElement>("[data-span-id], [data-transcript-span]")]` — const, line 318
-- `const visible = spans.find((element)` — const, line 319
-- `const PENDING_FIGURES = new WeakMap<object, PendingFigures>()` — const, line 323
-- `function pendingFiguresFor(store: object): PendingFigures` — function, line 325
-- `let figures = PENDING_FIGURES.get(store)` — let, line 326
-- `function errorText(error: unknown): string` — function, line 334
-- `function MenuSheet(` — function, line 339
-- `const node = useRef<HTMLDivElement | null>(null)` — const, line 341
-- `function keyAfterLast(blocks: Array<` — function, line 357
-- `function threadTitle(thread: CompanionExchange[]): string` — function, line 361
-- `const last = thread[thread.length - 1]` — const, line 362
-- `const view = await cachedSourceRead(extractionId, ["reader_render_view", extractionId], ()` — const, line 415
-- `const UNDO_CLOSE_MS = 9_000` — const, line 446
-- `const TOAST_MS = 2_200` — const, line 448
-- `const VIEW_SAVE_IDLE_MS = 2_000` — const, line 450
-- `const MOVED_NOTICE_MS = 6_000` — const, line 452
-- `function displayedCamera(world: HTMLElement): Camera | null` — function, line 465
-- `const shown = typeof getComputedStyle === "function" ? getComputedStyle(world).transform : ""` — const, line 466
-- `const match = /^matrix\(([^)]+)\)$/.exec(shown ?? "")` — const, line 467
-- `function prefersReducedMotion(): boolean` — function, line 473
-- `function slotKey(deskId: string, slot: string[]): string` — function, line 482
-- `function intersects(rect: Rect, stage: Stage): boolean` — function, line 486
-- `const KIND_WORD: Record<string, string> =` — const, line 502
-- `function defaultMintId(prefix: string): string` — function, line 514
-- `function shortName(title: string): string` — function, line 522
-- `const words = title.split(/\s+/).filter(Boolean)` — const, line 523
-- `function readStored(key: string): string | null` — function, line 527
-- `function writeStored(key: string, value: string): void` — function, line 535
-- `const doneOpenRequests = new Map<string, number>()` — const, line 626
-- `const store = useMemo( ()` — const, line 661
-- `const storeWs = useSyncExternalStore(store.subscribe, store.getSnapshot)` — const, line 665
-- `const lessonOpened = useRef<(opening: Opening, lessonId: string)` — const, line 668
-- `const lessonDesk = useMemo(()` — const, line 669
-- `const videoFollowed = useRef<(bookWindowId: string, spanId: string)` — const, line 674
-- `const videoDesk = useMemo(()` — const, line 675
-- `const followLenses = useMemo(()` — const, line 677
-- `const checkMint = useRef(mintId)` — const, line 681
-- `const checkDesk = useMemo(()` — const, line 683
-- `const checkReads = checkDesk.readEpoch()` — const, line 689
-- `const firstCheckReads = useRef(checkReads)` — const, line 690
-- `const checkLenses = useMemo(()` — const, line 697
-- `const videoKeys = useRef<` — const, line 699
-- `const wb3Ref = useRef<ReturnType<typeof useWb3Desk> | null>(null)` — const, line 701
-- `const activeSourceSnapshotRef = useRef<()` — const, line 702
-- `const ws: Workspace | null = storeReady ? storeWs : null` — const, line 706
-- `const recovery = checkDesk.recovery()` — const, line 707
-- `const desksReady = ws !== null && recovery === "known"` — const, line 708
-- `const wsRef = useMemo(()` — const, line 709
-- `const deskKey = `learnloop.desks.current.$` — const, line 711
-- `const stageRef = useRef<HTMLElement | null>(null)` — const, line 726
-- `const viewport = initialViewport ??` — const, line 728
-- `const shelf = viewport.width < DESK_SIZES.shelfFoldBelow ? DESK_SIZES.shelfRail : DESK_SIZES.shelf` — const, line 729
-- `const companionStage = useMemo(()` — const, line 734
-- `const padHandles = useRef(new Map<string, PadStackHandle>())` — const, line 757
-- `const menuOpenRef = useRef(false)` — const, line 771
-- `const penOnRef = useRef(penOn)` — const, line 776
-- `const drainingRef = useRef(false)` — const, line 778
-- `const companionRef = useRef<CompanionHandle | null>(null)` — const, line 780
-- `const preOverview = useRef<` — const, line 783
-- `const worldRef = useRef<HTMLDivElement | null>(null)` — const, line 784
-- `const boxEls = useRef(new Map<string, HTMLElement>())` — const, line 787
-- `const innerEls = useRef(new Map<string, HTMLElement>())` — const, line 788
-- `const cardEls = useRef(new Map<string, HTMLElement>())` — const, line 789
-- `const ringEls = useRef(new Map<string, HTMLElement>())` — const, line 790
-- `const slotElements = useCallback((): Map<string, SlotElements>` — const, line 791
-- `const out = new Map<string, SlotElements>()` — const, line 792
-- `const lateEls = useRef(new Map<string, HTMLElement>())` — const, line 796
-- `const sliverEls = useRef(new Map<string, HTMLElement>())` — const, line 797
-- `const miniatures = useMemo(()` — const, line 798
-- `const miniHosts = useRef(new Map<string, HTMLDivElement>())` — const, line 799
-- `const onEndRef = useRef<(goal: 0 | 1, base: 0 | 1)` — const, line 800
-- `const controller = useMemo(()` — const, line 801
-- `const jumps = useRef(new Map<string, (spanId: string)` — const, line 802
-- `const inquiries = useRef(new Map<string, WindowInquiry>())` — const, line 805
-- `const media = useRef(new Map<string, ()` — const, line 806
-- `const pendingJump = useRef(new Map<string, string>())` — const, line 807
-- `const toastNow = useCallback((text: string)` — const, line 809
-- `const toastSafe = useCallback((text: string)` — const, line 811
-- `const setSearch = useCallback((next: SearchState | null)` — const, line 813
-- `const held = next ? checkDesk.heldReason() : null` — const, line 814
-- `const handle = timers.set(()` — const, line 823
-- `const setCurrentDeskId = useCallback((deskId: string | null)` — const, line 829
-- `const commit = useCallback((step: Step)` — const, line 834
-- `const total = notice.dropped + notice.lost` — const, line 843
-- `const chain = useCallback((first: Step, next: (ws: Workspace)` — const, line 851
-- `const second = next(first.ws)` — const, line 852
-- `const firstRun = useCallback(async (base: Workspace, cards: SourceLibraryCard[] | null): Promise<Step>` — const, line 856
-- `const card = firstSourceId ? cards?.find((entry)` — const, line 857
-- `const deskId = mintId("desk")` — const, line 858
-- `const created = createDesk(base, deskId, card ? `new desk · $` — const, line 859
-- `const extractionId = await transport.resolveExtraction(card.sourceId).catch(()` — const, line 862
-- `const pendingPaths = useRef(new Set<string>())` — const, line 868
-- `const pendingHandoffs = useRef(new Map<string, ReadingPosition>())` — const, line 870
-- `const retarget = useCallback((deskOfWindow: string, windowId: string, content: ContentRefDto, view: Record<string, unknown> =` — const, line 874
-- `const step = replaceWindow(store.ws, deskOfWindow, windowId, content, ()` — const, line 875
-- `const handoff = pendingHandoffs.current.get(windowId)` — const, line 877
-- `const jump = pendingJump.current.get(windowId)` — const, line 880
-- `const placeOn = useCallback(async (sourceId: string, spanId: string, from: string | null | undefined, to: string): Promise<string | null>` — const, line 890
-- `const retargeting = useRef(new Set<string>())` — const, line 901
-- `const retargetReading = useCallback(async (windowId: string, reading: string, renderedSpan: string | null = null): Promise<string | null>` — const, line 902
-- `const window = store.ws.windows[windowId]` — const, line 903
-- `const content = window?.content` — const, line 904
-- `const saved = typeof window.view?.spanId === "string" ? (window.view.spanId as string) : null` — const, line 909
-- `const spanId = renderedSpan ?? (saved ? await placeOn(content.sourceId, saved, content.extractionId, reading) : null)` — const, line 910
-- `const now = store.ws.windows[windowId]` — const, line 911
-- `const nowContent = now?.content` — const, line 912
-- `const bookWindowFor = useCallback(async ( deskOfWindow: string, windowId: string, sourceId: string, cards: SourceLibraryCard[] | null, handoff: ReadingPosition | null = null, ): Promise<string | null>` — const, line 922
-- `const card = cards?.find((entry)` — const, line 925
-- `const ready = !card || card.readiness === "ready"` — const, line 926
-- `const extractionId = ready ? await transport.resolveExtraction(sourceId).catch(()` — const, line 927
-- `const handingOver = useRef(new Set<string>())` — const, line 937
-- `const readyCards = useRef(new Map<string, SourceLibraryCard>())` — const, line 939
-- `const bookReady = useCallback(async (deskOfWindow: string, windowId: string, card: SourceLibraryCard, position: ReadingPosition | null)` — const, line 940
-- `const opened = await bookWindowFor(deskOfWindow, windowId, card.sourceId, [card], position)` — const, line 945
-- `const restoreSaved = useCallback(async (cards: SourceLibraryCard[] | null)` — const, line 954
-- `const unshown: string[] = []` — const, line 955
-- `const content = window.content` — const, line 960
-- `const restored = restoreContent(window.content)` — const, line 968
-- `const sourceId = restored.sourceId ?? (restored.extractionId && transport.sourceOfExtraction ? await transport.sourceOfExtraction(restored.extractionId).catch(()` — const, line 974
-- `const opened = sourceId ? await bookWindowFor(window.deskId, window.windowId, sourceId, cards) : null` — const, line 976
-- `const inquiry = inquiries.current.get(opened)` — const, line 979
-- `let live = true` — let, line 987
-- `const desk = ws ? deskById(ws, currentDeskId) ?? ws.desks[0] ?? null : null` — const, line 1010
-- `const deskId = desk?.deskId ?? null` — const, line 1011
-- `const focusId = ws && desk ? focusedWindowId(ws, desk) : null` — const, line 1012
-- `const focusSlotIndex = ws && desk ? focusedSlot(ws, desk) : -1` — const, line 1013
-- `const slotCount = desk?.slots.length ?? 0` — const, line 1021
-- `const keepPrevious = useRef(false)` — const, line 1022
-- `const next = ensureVisible(cams[deskId] ?? 0, focusSlotIndex, slotCount, stage, keepPrevious.current)` — const, line 1026
-- `const node = stageRef.current` — const, line 1035
-- `const shell = node.closest<HTMLElement>(".desk-shell")` — const, line 1037
-- `const measure = ()` — const, line 1038
-- `const next =` — const, line 1039
-- `const now = stageNow.current` — const, line 1040
-- `const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure)` — const, line 1051
-- `const cam = deskId ? camX[deskId] ?? 0 : 0` — const, line 1061
-- `const visibility = useMemo(()` — const, line 1062
-- `const deskIndex = ws && desk ? ws.desks.indexOf(desk) : 0` — const, line 1063
-- `const lifecycles = useMemo(()` — const, line 1067
-- `const out: Record<string, WindowLifecycle> =` — const, line 1068
-- `const onCurrent = each.deskId === deskId` — const, line 1071
-- `const activeWindowId = Object.values(lifecycles).find((each)` — const, line 1087
-- `const held = document.activeElement` — const, line 1089
-- `const owner = held && held !== document.body ? windowOfTarget(held) : null` — const, line 1090
-- `const target = activeWindowId ? document.querySelector<HTMLElement>(`[$` — const, line 1092
-- `const lifecyclesRef = useRef(lifecycles)` — const, line 1098
-- `const focusIdRef = useRef(focusId)` — const, line 1100
-- `const skimming = useRef(new Map<string, boolean>())` — const, line 1104
-- `const lastBookOn = useRef(new Map<string, string>())` — const, line 1108
-- `const bookInView = useCallback((current: Workspace, onDeskId: string | null, focused: string | null): string | null` — const, line 1109
-- `const desk = deskById(current, onDeskId)` — const, line 1110
-- `const here = desk.slots.flat()` — const, line 1112
-- `const isBook = (id: string | null | undefined): id is string` — const, line 1113
-- `const content = id && here.includes(id) ? current.windows[id]?.content : null` — const, line 1114
-- `const last = lastBookOn.current.get(desk.deskId)` — const, line 1118
-- `const skimmingReported = useRef<boolean | null>(null)` — const, line 1121
-- `const onSkimmingRef = useRef(onSkimmingChange)` — const, line 1122
-- `const reportSkimming = useCallback(()` — const, line 1124
-- `const book = bookInView(wsRef.current, deskIdRef.current, focusIdRef.current)` — const, line 1125
-- `const muted = Boolean(book && skimming.current.get(book))` — const, line 1126
-- `const skimmingHandlers = useMemo(()` — const, line 1131
-- `const skimmingFor = useCallback((windowId: string)` — const, line 1132
-- `let handler = skimmingHandlers.get(windowId)` — let, line 1133
-- `const readingReported = useRef<string | undefined>(undefined)` — const, line 1147
-- `const onReadingRef = useRef(onReadingChange)` — const, line 1148
-- `const holdingReading = checkDesk.holding()` — const, line 1150
-- `const selected = bookInView(ws, deskId, focusId)` — const, line 1153
-- `const content = selected ? ws.windows[selected]?.content : null` — const, line 1154
-- `const shown = content && (content.kind === "source" || content.kind === "video" || content.kind === "preparing") ? content : null` — const, line 1155
-- `const book = shown ?` — const, line 1156
-- `const key = book ? `$` — const, line 1157
-- `const knownOwners = useRef(new Set<string>())` — const, line 1164
-- `const focusModeRef = useRef(focusMode)` — const, line 1176
-- `const switchDesk = useCallback((direction: -1 | 1): boolean` — const, line 1179
-- `const current = wsRef.current` — const, line 1180
-- `const index = current.desks.findIndex((each)` — const, line 1181
-- `const next = current.desks[index + direction]` — const, line 1182
-- `const deskIdRef = useRef(deskId)` — const, line 1187
-- `const titleOf = useCallback((window: DeskWindow | undefined): string` — const, line 1190
-- `const known = status[window.windowId]?.title` — const, line 1192
-- `const content = window.content` — const, line 1194
-- `const heldTitleOf = useCallback((window: DeskWindow | undefined): string` — const, line 1206
-- `const content = window.content` — const, line 1208
-- `const ovLayout = useMemo(()` — const, line 1216
-- `const ovLayoutRef = useRef(ovLayout)` — const, line 1217
-- `const stageNow = useRef(stage)` — const, line 1219
-- `const camXRef = useRef(camX)` — const, line 1221
-- `const overviewRef = useRef(overview)` — const, line 1223
-- `const ovCamRef = useRef(ovCam)` — const, line 1225
-- `const selectionRef = useRef(selection)` — const, line 1227
-- `const visitedRef = useRef(visited)` — const, line 1229
-- `const showRelationsRef = useRef(showRelations)` — const, line 1231
-- `const reduced = reducedMotion ?? prefersReducedMotion()` — const, line 1233
-- `const transitionGen = useRef(0)` — const, line 1236
-- `const panEaseRef = useRef(panEase)` — const, line 1237
-- `const pendingLeave = useRef<` — const, line 1239
-- `const cardOf = useCallback((windowId: string | null | undefined): Rect | null` — const, line 1242
-- `const layout = ovLayoutRef.current` — const, line 1243
-- `const current = wsRef.current` — const, line 1244
-- `const index = slotIndexOf(each, windowId)` — const, line 1247
-- `const readingRectOf = useCallback((current: Workspace, row: number, index: number, readingRow: number, cams: Record<string, number>, st: Stage): Rect` — const, line 1255
-- `const each = current.desks[row]` — const, line 1256
-- `const rect = slotRects(each.slots.length, st)[index]` — const, line 1257
-- `const relatedTo = useCallback((windowId: string | null | undefined): Relation[]` — const, line 1261
-- `const recedes = useCallback((slot: string[], selected: string | null, related: Relation[], relationsOn: boolean): boolean` — const, line 1264
-- `const planZoom = useCallback((base: 0 | 1, readingDeskId: string, cams: Record<string, number>, selected: string | null, B: Camera, fullWindowId: string | null = null): ZoomPlan | null` — const, line 1269
-- `const current = wsRef.current` — const, line 1270
-- `const layout = ovLayoutRef.current` — const, line 1271
-- `const st = stageNow.current` — const, line 1272
-- `const readingRow = Math.max(0, current.desks.findIndex((each)` — const, line 1274
-- `const related = relatedTo(selected)` — const, line 1275
-- `const items: ZoomPlan["items"] = []` — const, line 1276
-- `const rings: ZoomPlan["rings"] = []` — const, line 1277
-- `const a = readingRectOf(current, row, index, readingRow, cams, st)` — const, line 1279
-- `const b = layout.cards[row][index]` — const, line 1280
-- `const readingPanes = paneRects(a, slot.length)` — const, line 1281
-- `const cardPanes = paneRects(b, slot.length)` — const, line 1282
-- `const live = visitedRef.current.has(each.deskId) && each.deskId === readingDeskId && intersects(a, st)` — const, line 1283
-- `const recede = recedes(slot, selected, related, showRelationsRef.current)` — const, line 1284
-- `const focus = selected !== null && slot.includes(selected)` — const, line 1285
-- `const isRelated = showRelationsRef.current && slot.some((id)` — const, line 1286
-- `const pa = id === fullWindowId && each.deskId === readingDeskId ?` — const, line 1289
-- `const pb = cardPanes[pane]` — const, line 1290
-- `const zoomTargets = useCallback(()` — const, line 1298
-- `const crossfade = useCallback((enter: boolean, to:` — const, line 1310
-- `const world = worldRef.current` — const, line 1312
-- `const id = deskIdRef.current` — const, line 1318
-- `const target = to ?? (preOverview.current ?` — const, line 1327
-- `const beginEnter = useCallback((): boolean` — const, line 1338
-- `const id = deskIdRef.current` — const, line 1340
-- `const selected = focusIdRef.current` — const, line 1348
-- `const B = enteringCamera(cardOf(selected), stageNow.current)` — const, line 1350
-- `const plan = planZoom(0, id, camXRef.current, selected, B)` — const, line 1355
-- `const beginLeave = useCallback((to:` — const, line 1363
-- `const shown = displayedCamera(worldRef.current) ?? ovCamRef.current` — const, line 1373
-- `const target = to ?? preOverview.current ?? (selectionRef.current ?` — const, line 1379
-- `const deskIdTo = target.deskId` — const, line 1381
-- `const windowTo = "windowId" in target ? target.windowId : target.focusId` — const, line 1382
-- `const current = wsRef.current` — const, line 1383
-- `const each = deskById(current, deskIdTo)` — const, line 1384
-- `const fullWindowId = focusAfter && windowTo ? windowTo : null` — const, line 1386
-- `const node = stageRef.current` — const, line 1395
-- `const cams =` — const, line 1399
-- `const index = windowTo ? slotIndexOf(each, windowTo) : -1` — const, line 1400
-- `const plan = planZoom(1, deskIdTo, cams, windowTo, ovCamRef.current, fullWindowId)` — const, line 1402
-- `const plan = controller.plan` — const, line 1418
-- `const leave = pendingLeave.current` — const, line 1436
-- `const generation = transitionGen.current` — const, line 1450
-- `const toggleOverview = useCallback((to:` — const, line 1459
-- `const focusWindow = focusId ? ws.windows[focusId] : null` — const, line 1476
-- `const first = ws.desks.find((each)` — const, line 1481
-- `const windowId = first ? first.slots[0].find((id)` — const, line 1482
-- `const followMoved = useRef(false)` — const, line 1486
-- `const rect = cardOf(selection.windowId)` — const, line 1490
-- `const moveOverviewSelection = useCallback((direction: "left" | "right" | "up" | "down")` — const, line 1497
-- `const layout = ovLayoutRef.current` — const, line 1498
-- `const current = wsRef.current` — const, line 1499
-- `const sel = selectionRef.current` — const, line 1500
-- `let row = sel ? current.desks.findIndex((each)` — let, line 1502
-- `let slot = sel ? slotIndexOf(current.desks[row] ?? current.desks[0], sel.windowId) : 0` — let, line 1503
-- `const next = moveSelection(layout,` — const, line 1508
-- `const each = current.desks[next.row]` — const, line 1509
-- `const windowId = each?.slots[next.slot]?.find((id)` — const, line 1510
-- `const gather = useCallback((toNewDesk: boolean)` — const, line 1518
-- `const current = wsRef.current` — const, line 1519
-- `const id = deskIdRef.current` — const, line 1520
-- `const focus = focusIdRef.current` — const, line 1521
-- `const each = id ? deskById(current, id) : null` — const, line 1522
-- `const related = relationsOf(current, focus).filter((relation)` — const, line 1529
-- `const moving = [focus, ...related.slice(0, DRAWN_RELATIONS).map((relation)` — const, line 1542
-- `const newDeskId = mintId("desk")` — const, line 1543
-- `const title = `gathered · $` — const, line 1544
-- `let step = createDesk(current, newDeskId, title)` — let, line 1545
-- `let after: string | null = null` — let, line 1546
-- `const next = moveToDesk(step.ws, id, windowId, newDeskId, after)` — const, line 1548
-- `const focused = setFocus(step.ws, newDeskId, focus)` — const, line 1552
-- `const newDeskFrom = useCallback((windowId: string)` — const, line 1562
-- `const current = wsRef.current` — const, line 1563
-- `const id = deskIdRef.current` — const, line 1564
-- `const threads = relationsOf(current, windowId) .filter((relation)` — const, line 1566
-- `const newDeskId = mintId("desk")` — const, line 1569
-- `const window = current.windows[windowId]` — const, line 1570
-- `const title = `new desk · $` — const, line 1572
-- `let step = createDesk(current, newDeskId, title)` — let, line 1573
-- `let after: string | null = null` — let, line 1574
-- `const next = moveToDesk(step.ws, id, moving, newDeskId, after)` — const, line 1576
-- `const focused = setFocus(step.ws, newDeskId, windowId)` — const, line 1580
-- `const run = useCallback((action: DeskAction): boolean` — const, line 1586
-- `const current = wsRef.current` — const, line 1587
-- `const id = deskIdRef.current` — const, line 1588
-- `const focus = focusIdRef.current` — const, line 1590
-- `const before = focusedWindowId(current, deskById(current, id) ?? null)` — const, line 1593
-- `const step = focusAlong(current, id, action.direction)` — const, line 1594
-- `const after = focusedWindowId(step.ws, deskById(step.ws, id) ?? null)` — const, line 1596
-- `const stack = focusedStackRef.current()` — const, line 1604
-- `const step = focusPane(current, id, action.direction)` — const, line 1606
-- `const sel = overviewRef.current ? selectionRef.current : null` — const, line 1612
-- `const each = deskById(current, sel.deskId)` — const, line 1614
-- `const index = each ? slotIndexOf(each, sel.windowId) : -1` — const, line 1615
-- `const sel = selectionRef.current` — const, line 1626
-- `const row = current.desks.findIndex((each)` — const, line 1628
-- `const to = current.desks[row + action.direction]` — const, line 1629
-- `const from = current.desks[row]` — const, line 1630
-- `const index = slotIndexOf(from, sel.windowId)` — const, line 1632
-- `const sel = selectionRef.current` — const, line 1645
-- `const title = titleOf(current.windows[focus])` — const, line 1673
-- `const window = current.windows[focus]` — const, line 1688
-- `const zoom = typeof window?.view?.zoom === "number" ? (window.view.zoom as number) : 1` — const, line 1689
-- `const next = stepZoom(zoom, action.direction)` — const, line 1690
-- `const desk = deskById(current, id)` — const, line 1696
-- `const index = slotIndexOf(desk, focus)` — const, line 1698
-- `const shown = visibilityRef.current.filter((slot)` — const, line 1699
-- `const other = shown.find((slot)` — const, line 1700
-- `const toggle = focus ? media.current.get(focus) : undefined` — const, line 1707
-- `const stack = focusedStackRef.current()` — const, line 1713
-- `const stack = focusedStackRef.current()` — const, line 1719
-- `const stack = focusedStackRef.current()` — const, line 1725
-- `const stack = focusedStackRef.current()` — const, line 1731
-- `const stack = focusedStackRef.current()` — const, line 1740
-- `const active = activeSourceSnapshotRef.current()` — const, line 1771
-- `const active = activeSourceSnapshotRef.current()` — const, line 1775
-- `const selected = readWindowSelection(active.windowId, stageRef.current)` — const, line 1780
-- `const quote = selected?.quote || active.quote || ""` — const, line 1781
-- `const spanId = selected?.spanIds[0] ?? active.spanId ?? ""` — const, line 1782
-- `const stack = focusedStackRef.current()` — const, line 1800
-- `const visibilityRef = useRef(visibility)` — const, line 1807
-- `const runRef = useRef(run)` — const, line 1809
-- `const modifiers = useMemo(()` — const, line 1814
-- `const altTracker = useMemo( ()` — const, line 1815
-- `const router = useMemo(()` — const, line 1819
-- `const current = wsRef.current` — const, line 1824
-- `const id = deskIdRef.current` — const, line 1825
-- `const owner = current.windows[windowId]` — const, line 1827
-- `const outcome = altTracker.release(event)` — const, line 1855
-- `const open = claimed.current.get(focusIdRef.current ?? "")` — const, line 1864
-- `const has = (scope: ClaimedScope)` — const, line 1865
-- `const resolution = resolveKey(event,` — const, line 1866
-- `const action = resolution.binding.action` — const, line 1880
-- `const repeatedToggle = event.repeat && (action.kind === "overview" || action.kind === "companion")` — const, line 1882
-- `const claimed = useRef(new Map<string, Map<ClaimedScope, Set<string>>>())` — const, line 1898
-- `const claimsByWindow = useRef(new Map<string, ScopeClaims>())` — const, line 1899
-- `const claimsFor = useCallback((windowId: string): ScopeClaims` — const, line 1900
-- `let claims = claimsByWindow.current.get(windowId)` — let, line 1901
-- `const byScope = claimed.current.get(windowId) ?? new Map<ClaimedScope, Set<string>>()` — const, line 1905
-- `const owners = byScope.get(scope) ?? new Set<string>()` — const, line 1906
-- `const hubs = useRef(new Map<string, ListenerHub>())` — const, line 1917
-- `const hubFor = useCallback((windowId: string): ListenerHub` — const, line 1918
-- `let hub = hubs.current.get(windowId)` — let, line 1919
-- `const world = worldRef.current` — const, line 1931
-- `const mainRef = useRef<HTMLElement | null>(null)` — const, line 1936
-- `const gesture = useRef<` — const, line 1937
-- `const endGesture = useCallback(()` — const, line 1938
-- `const g = gesture.current` — const, line 1939
-- `const current = wsRef.current` — const, line 1949
-- `const id = deskIdRef.current` — const, line 1950
-- `const each = id ? deskById(current, id) : null` — const, line 1951
-- `const st = stageNow.current` — const, line 1953
-- `const rects = slotRects(each.slots.length, st)` — const, line 1954
-- `const cam = camXRef.current[id] ?? 0` — const, line 1955
-- `let best = 0` — let, line 1956
-- `const snapped = ensureVisible(rects[best].x - DESK_SIZES.side, best, each.slots.length, st)` — const, line 1960
-- `const target = each.slots[best].find((windowId)` — const, line 1962
-- `const main = mainRef.current` — const, line 1969
-- `const onWheel = (event: WheelEvent)` — const, line 1971
-- `const target = event.target as Element | null` — const, line 1972
-- `const st = stageNow.current` — const, line 1977
-- `const now = performance.now()` — const, line 1978
-- `let g = gesture.current` — let, line 1979
-- `const kind = classifyWheel(event, modifiers.read(), st.height)` — const, line 1983
-- `const ovPlain = overviewRef.current && kind.kind !== "zoom"` — const, line 1985
-- `const id = deskIdRef.current` — const, line 2011
-- `const each = id ? deskById(wsRef.current, id) : null` — const, line 2012
-- `const travel = Math.abs(dx) > Math.abs(dy) ? dx : dy` — const, line 2014
-- `const max = Math.max(0, slotRects(each.slots.length, st).reduce((end, rect)` — const, line 2015
-- `const result = zoomWheel(g.zoom, dy, now,` — const, line 2025
-- `const stepped = result.step` — const, line 2027
-- `const began = overviewRef.current ? beginLeave(selectionRef.current ?` — const, line 2029
-- `const began = stepped.goal === 1 ? beginEnter() : beginLeave(selectionRef.current ?` — const, line 2035
-- `const how = g.source === "pinch" ? "pinch" : modifiers.read(event).alt ? "alt + scroll" : "ctrl + scroll"` — const, line 2041
-- `const drag = useRef<` — const, line 2055
-- `const onStagePointerDown = useCallback((event: React.PointerEvent<HTMLElement>)` — const, line 2056
-- `const target = event.target as Element` — const, line 2057
-- `const onCard = target.closest("[data-desk-slot]")` — const, line 2058
-- `const onSliver = target.closest(".desk-sliver") !== null` — const, line 2060
-- `const inContent = !onSliver && target.closest(".desk-slot-inner, button, input, textarea") !== null` — const, line 2061
-- `const key = onCard.getAttribute("data-desk-slot-key") ?? undefined` — const, line 2064
-- `const windowId = onCard.getAttribute("data-desk-slot-window") ?? undefined` — const, line 2065
-- `const deskOf = onCard.getAttribute("data-desk-slot-desk") ?? undefined` — const, line 2066
-- `const onStagePointerMove = useCallback((event: React.PointerEvent<HTMLElement>)` — const, line 2080
-- `const d = drag.current` — const, line 2081
-- `const dx = event.clientX - d.x` — const, line 2083
-- `const dy = event.clientY - d.y` — const, line 2084
-- `const element = d.windowId ? boxEls.current.get(d.windowId) : null` — const, line 2103
-- `const cancelDrag = useCallback(()` — const, line 2111
-- `const d = drag.current` — const, line 2112
-- `const element = d.windowId ? boxEls.current.get(d.windowId) : null` — const, line 2120
-- `const cancelDragRef = useRef(cancelDrag)` — const, line 2126
-- `const scrubbedClick = useRef(false)` — const, line 2129
-- `const onStagePointerUp = useCallback((event: React.PointerEvent<HTMLElement>)` — const, line 2130
-- `const d = drag.current` — const, line 2131
-- `const element = d.windowId ? boxEls.current.get(d.windowId) : null` — const, line 2141
-- `const layout = ovLayoutRef.current` — const, line 2152
-- `const stageBox = (event.currentTarget as HTMLElement).getBoundingClientRect()` — const, line 2153
-- `const point =` — const, line 2155
-- `const drop = dropTarget(layout, point)` — const, line 2156
-- `const current = wsRef.current` — const, line 2157
-- `const to = drop ? current.desks[drop.row] : null` — const, line 2158
-- `const from = slotIndexOf(to, d.windowId)` — const, line 2161
-- `const world = worldRef.current` — const, line 2172
-- `const observer = new MutationObserver((records)` — const, line 2174
-- `const node = record.target instanceof Element ? record.target : record.target.parentElement` — const, line 2176
-- `const windowId = windowOfTarget(node)` — const, line 2177
-- `const handle = timers.set(()` — const, line 2190
-- `const body = [...document.querySelectorAll<HTMLElement>("[data-desk-window]")].find((pane)` — const, line 2193
-- `const node = miniatures.get(windowId)` — const, line 2203
-- `const node = host.firstElementChild as HTMLElement | null` — const, line 2206
-- `const stackForLessons = useCallback((id: string): string | null` — const, line 2229
-- `const existing = stackWindowOf(wsRef.current, id)` — const, line 2230
-- `const before = new Set(wsRef.current.runningPadIds ?? [])` — const, line 2232
-- `const step = ensureRunningPad(wsRef.current, id, ()` — const, line 2233
-- `const placeLesson = useCallback((lessonId: string)` — const, line 2241
-- `const id = deskIdRef.current` — const, line 2242
-- `const found = findLesson(wsRef.current, id, lessonId)` — const, line 2244
-- `const stackId = stackForLessons(id)` — const, line 2250
-- `const openLesson = useCallback((entry: LessonEntry)` — const, line 2258
-- `const held = entry.kind === "resume" ? null : checkDesk.heldReason()` — const, line 2260
-- `const id = deskIdRef.current` — const, line 2269
-- `const stackId = stackForLessons(id)` — const, line 2271
-- `const window = wsRef.current.windows[opening.windowId]` — const, line 2279
-- `const lessonRequestSeq = useRef<number | null>(null)` — const, line 2284
-- `const lessonRequest = lessons?.request ?? null` — const, line 2285
-- `const reader = useMemo<ReaderPassThrough | undefined>(()` — const, line 2295
-- `const lessonsOff = !lessons` — const, line 2300
-- `const lessonsHost = useMemo<LessonsHost>(()` — const, line 2301
-- `const placeContent = useCallback((content: ContentRefDto, options:` — const, line 2313
-- `const current = wsRef.current` — const, line 2314
-- `const id = options.deskId && deskById(current, options.deskId) ? options.deskId : deskIdRef.current` — const, line 2316
-- `const step = openBeside(current, id, content, ()` — const, line 2324
-- `const shown = wsRef.current.windows[step.windowId]` — const, line 2331
-- `const shown = wsRef.current.windows[step.windowId]` — const, line 2337
-- `const request = (typeof shown.view?.annotationRequest === "number" ? (shown.view.annotationRequest as number) : 0) + 1` — const, line 2338
-- `const inquiry = options.peek ? inquiries.current.get(step.windowId) : undefined` — const, line 2344
-- `const jump = jumps.current.get(step.windowId)` — const, line 2345
-- `const handle = timers.set(()` — const, line 2352
-- `const next = new Set(now)` — const, line 2355
-- `const openSeq = useRef(0)` — const, line 2371
-- `const openContent = useCallback((content: ContentRefDto, options:` — const, line 2372
-- `const seq = ++openSeq.current` — const, line 2374
-- `const askedOn = rest.deskId ?? deskIdRef.current ?? undefined` — const, line 2379
-- `const current = await transport.resolveExtraction(content.sourceId).catch(()` — const, line 2381
-- `const named = spanReading ?? content.extractionId` — const, line 2382
-- `const spanId = rest.spanId ? await placeOn(content.sourceId, rest.spanId, named, current) : null` — const, line 2383
-- `const openingAt = (windowId: string, windowDeskId: string, content:` — const, line 2392
-- `const desk = deskById(ws, deskId)` — const, line 2397
-- `const first = desk.slots.flat().find((id)` — const, line 2399
-- `const other = ws.windows[id]?.content` — const, line 2400
-- `const libraryReadFor = useRef<number | null>(null)` — const, line 2409
-- `const card = library?.find((entry)` — const, line 2418
-- `const waiting = card.readiness === "ready" ? Object.values(wsRef.current.windows).find((window)` — const, line 2436
-- `const accepted =` — const, line 2448
-- `const openHit = useCallback((hit:` — const, line 2456
-- `const card = library?.find((entry)` — const, line 2458
-- `const kind = card && isVideoCard(card) ? "video" : "source"` — const, line 2459
-- `const asks = useMemo( ()` — const, line 2466
-- `const shownVault = useRef<` — const, line 2476
-- `const before = shownVault.current` — const, line 2478
-- `const statusRef = useRef(status)` — const, line 2482
-- `const companionStateRef = useRef(companionState)` — const, line 2484
-- `const chipRef = useRef(chip)` — const, line 2486
-- `const searchOpenRef = useRef(false)` — const, line 2488
-- `const stripOpenRef = useRef(false)` — const, line 2492
-- `const goalPathRef = useRef<` — const, line 2495
-- `const goalIdRef = useRef<string | null>(null)` — const, line 2497
-- `const anchoredAt = useRef(0)` — const, line 2498
-- `const groundingRef = useRef<Grounding>(` — const, line 2499
-- `const stepCompanion = useCallback((event: CompanionEvent)` — const, line 2502
-- `const before = companionStateRef.current` — const, line 2503
-- `const next = companionStep(before, event)` — const, line 2504
-- `const id = deskIdRef.current` — const, line 2509
-- `const lastPointer = useRef<` — const, line 2514
-- `const stageNode = stageRef.current` — const, line 2517
-- `const onMove = (event: PointerEvent)` — const, line 2519
-- `const box = stageNode.getBoundingClientRect()` — const, line 2520
-- `const companionKey = (atDock: boolean)` — const, line 2529
-- `const id = focusIdRef.current` — const, line 2530
-- `const selected: WindowSelection | null = id ? readWindowSelection(id, stageRef.current) : null` — const, line 2533
-- `let anchor: Rect | null = null` — let, line 2538
-- `const selected: WindowSelection | null = id ? readWindowSelection(id, stageRef.current) : null` — const, line 2540
-- `const viewport = (stageRef.current?.closest(".desk-shell") as HTMLElement | null)?.clientWidth` — const, line 2549
-- `const companionKeyRef = useRef(companionKey)` — const, line 2552
-- `const askRequestSeen = useRef(askRequest)` — const, line 2555
-- `const notebookMessage = (message: BridgeMessage, owner: NotebookOwner)` — const, line 2566
-- `const request = notebookMenuRequest(message, owner)` — const, line 2569
-- `const box = stageRef.current?.getBoundingClientRect()` — const, line 2582
-- `const anchor = message.rect && box ?` — const, line 2583
-- `const notebookMessageRef = useRef(notebookMessage)` — const, line 2589
-- `const notebookBridge = useMemo<NotebookBridgeHost>(()` — const, line 2591
-- `const companionInit = useRef(false)` — const, line 2595
-- `const opening = deskById(ws, deskId)` — const, line 2598
-- `const shown: CompanionState =` — const, line 2603
-- `const snapCompanion = useCallback((dock: CompanionDock)` — const, line 2609
-- `const id = deskIdRef.current` — const, line 2611
-- `const before = companionStateRef.current` — const, line 2613
-- `const next: CompanionState =` — const, line 2614
-- `const viewKey = `$` — const, line 2622
-- `const lastViewKey = useRef(viewKey)` — const, line 2623
-- `const stageNode = stageRef.current` — const, line 2633
-- `const onScroll = (event: Event)` — const, line 2635
-- `const target = event.target instanceof Element ? event.target : null` — const, line 2638
-- `const onSelection = ()` — const, line 2648
-- `const id = focusIdRef.current` — const, line 2649
-- `const panel = companionRef.current?.rect() ?? null` — const, line 2650
-- `const selected = readWindowSelection(id, stageRef.current)` — const, line 2655
-- `const promptContract = useCachedQuery(["reader_prompt_contract"], ()` — const, line 2665
-- `const readerTutor = promptContract.data?.readerTutor ?? null` — const, line 2669
-- `const personalizedOn = personalizedChoice ?? readerTutor?.personalizedDefault ?? true` — const, line 2671
-- `const personalizedRef = useRef<boolean | null>(null)` — const, line 2672
-- `const personalizedInput = ()` — const, line 2674
-- `const askCompanion = useCallback((question: string, extras?:` — const, line 2676
-- `const grounding = groundingRef.current` — const, line 2677
-- `const spanId = grounding.spanId ?? firstVisibleSpan(grounding.spanWindowId ?? grounding.windowId ?? null)` — const, line 2679
-- `const lifecycle = lifecyclesRef.current[grounding.windowId ?? ""]` — const, line 2685
-- `const selected = chipRef.current` — const, line 2687
-- `const padLine = selected?.pad ? selected.quote : null` — const, line 2690
-- `const wb3Ctx = wb3Ref.current?.getCompanionContext(grounding.extractionId)` — const, line 2691
-- `const learnerHunch = extras?.learnerHunch?.trim() || null` — const, line 2692
-- `const askAgain = (exchange: CompanionExchange, question: string, retrievalIntent: "alternative" | "remediate")` — const, line 2716
-- `const parent = exchange.answer ? exchange.answer.readerAnswerEventId || exchange.answer.eventId : null` — const, line 2717
-- `const held = checkDesk.heldReason()` — const, line 2720
-- `const loadHistory = useCallback((query: string, cursor?: string)` — const, line 2733
-- `const deskTitle = useCallback((id: string | null)` — const, line 2735
-- `const openClaim = useCallback((citation: Pick<TutorCitationDto, "extractionId" | "spanId"> &` — const, line 2741
-- `let sourceId = citation.sourceId ?? null` — let, line 2742
-- `let kind: "source" | "video" = "source"` — let, line 2743
-- `const content = window.content` — const, line 2745
-- `const open = (found: string, known: "source" | "video")` — const, line 2752
-- `const card = library?.find((entry)` — const, line 2753
-- `const shown = card && isVideoCard(card) ? "video" : known` — const, line 2754
-- `const ref =` — const, line 2755
-- `const openThread = useCallback((exchange: CompanionExchange)` — const, line 2773
-- `const root = exchange.answer?.readerAnswerEventId || exchange.answer?.eventId` — const, line 2774
-- `const openSearchRow = useCallback((row: SearchRow)` — const, line 2781
-- `const id = deskIdRef.current` — const, line 2782
-- `const ref = row.ref` — const, line 2787
-- `const note = row.raw as` — const, line 2795
-- `const target = row.target ??` — const, line 2797
-- `const passage = (row.raw as` — const, line 2806
-- `const extractionId = passage && (passage.kind === "source" || passage.kind === "video") ? passage.extractionId : null` — const, line 2807
-- `const ensuredDesks = useRef(new Set<string>())` — const, line 2819
-- `const desk = ws && deskId ? deskById(ws, deskId) : undefined` — const, line 2821
-- `const before = new Set(ws.runningPadIds ?? [])` — const, line 2825
-- `const step = ensureRunningPad(ws, deskId, ()` — const, line 2826
-- `const prefetched = useRef(new Set<string>())` — const, line 2833
-- `const migratedStacks = useRef(new Set<string>())` — const, line 2846
-- `let next = ws` — let, line 2849
-- `const ops: Step["ops"] = []` — const, line 2850
-- `const legacy = Array.isArray(window.view?.addedPads) ? (window.view.addedPads as unknown[]).filter((id): id is string` — const, line 2854
-- `const step = addToStack(next, window.deskId, window.windowId, padId)` — const, line 2856
-- `const closedCarried = useRef(new Set<string>())` — const, line 2866
-- `const openOnly = useCallback((list: CarriedQuestionDto[])` — const, line 2867
-- `const refreshCarried = useCallback(()` — const, line 2868
-- `let live = true` — let, line 2881
-- `const markedCarried = useCallback((carriedId: string, event: string)` — const, line 2886
-- `const carriedRelated = useMemo(()` — const, line 2895
-- `const relatedVersion = carriedRelated.getVersion()` — const, line 2902
-- `const openReadings = (desk?.slots.flat() ?? []).flatMap((id)` — const, line 2903
-- `const content = ws?.windows[id]?.content` — const, line 2904
-- `const marksCarried = useMemo(()` — const, line 2907
-- `const all = carriedAll ?? carried.list` — const, line 2908
-- `const carryQuestion = useCallback((text: string, origin:` — const, line 2915
-- `const carried = Promise.resolve().then(()` — const, line 2916
-- `const openPassage = useCallback((extractionId: string, spanId: string | null, t?: number, sourceId?: string | null)` — const, line 2925
-- `const sourcePieces = useCallback((): SourcePiece[]` — const, line 2932
-- `const current = wsRef.current` — const, line 2933
-- `const id = deskIdRef.current` — const, line 2934
-- `const each = id ? deskById(current, id) : null` — const, line 2935
-- `const out: SourcePiece[] = []` — const, line 2937
-- `const window = current.windows[windowId]` — const, line 2939
-- `const content = window?.content` — const, line 2940
-- `const spanId = statusRef.current[windowId]?.readingSpan ?? firstVisibleSpan(windowId)` — const, line 2942
-- `const element = document.querySelector(`[$` — const, line 2944
-- `const text = (element?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 600)` — const, line 2945
-- `const title = titleOf(window)` — const, line 2947
-- `const pendingFigures = useMemo(()` — const, line 2954
-- `const menuPromoted = useMemo<PromotedApi>(()` — const, line 2956
-- `const input =` — const, line 2963
-- `const refused = (error: unknown)` — const, line 2964
-- `const giveUp = ()` — const, line 2965
-- `const stop = poller.register<unknown>(` — const, line 2971
-- `const onPromotedRef = useRef<(row: import("../../api/dto").PromotedRowDto, origin: import("../../api/dto").MenuObjectInput | null)` — const, line 2985
-- `const openMenuByKeyRef = useRef<()` — const, line 2986
-- `const closeOverlays = useRef<()` — const, line 2988
-- `const hoveredKeyRef = useRef<(what: "note" | "promoted")` — const, line 2989
-- `const landFigureBlock = useCallback(async (anchor:` — const, line 2992
-- `const pad = padId ? store.pads[padId] : null` — const, line 2994
-- `const companionFigureHost = useMemo<CompanionFigureHost>(()` — const, line 3003
-- `const shownFigures = useCompanionFigures(vaultKey)` — const, line 3007
-- `const workOnPad = useCallback(async (handoff: ProblemHandoff)` — const, line 3011
-- `const id = deskIdRef.current` — const, line 3013
-- `const sessionId = handoff.session.sessionId` — const, line 3015
-- `const padId = problemPadId(sessionId)` — const, line 3019
-- `const title = problemTitle(handoff.session.stemMd)` — const, line 3022
-- `const refused = store.commitPad(padId, [` — const, line 3023
-- `const holding = Object.values(wsRef.current.windows).find((window)` — const, line 3031
-- `const desk = wsRef.current.desks.find((each)` — const, line 3034
-- `const deskOf = holding?.deskId ?? id` — const, line 3037
-- `const stackWindow = holding ?? Object.values(wsRef.current.windows).find((window)` — const, line 3038
-- `const problemHost = useMemo<ProblemHost>(()` — const, line 3047
-- `const padsHost = useMemo<PadsHost>(()` — const, line 3057
-- `const held = checkDesk.heldReason()` — const, line 3072
-- `let first: Awaited<ReturnType<typeof padsTransport.figureRequest>>` — let, line 3079
-- `const waits = checkOpenRefusal(error)` — const, line 3084
-- `const job = first.state !== "pending" ? first : await new Promise<typeof first>((resolve, reject)` — const, line 3091
-- `let stop: ()` — let, line 3094
-- `const gone =` — const, line 3095
-- `const code = error && typeof error === "object" ? (error as` — const, line 3106
-- `const figure = job.result?.figure` — const, line 3114
-- `const window = wsRef.current.windows[windowId]` — const, line 3129
-- `const window = wsRef.current.windows[windowId]` — const, line 3134
-- `const inkCache = useMemo(()` — const, line 3146
-- `const penHost = useMemo<PenHost>(()` — const, line 3148
-- `const focusedStack = (): PadStackHandle | null` — const, line 3163
-- `const focusedStackRef = useRef(focusedStack)` — const, line 3164
-- `const newPadBeside = useCallback(()` — const, line 3168
-- `const id = deskIdRef.current` — const, line 3169
-- `const padId = mintId("pad")` — const, line 3171
-- `const title = "Pad · new notes"` — const, line 3172
-- `const refused = store.commitPad(padId, [` — const, line 3173
-- `const newPadBesideRef = useRef(newPadBeside)` — const, line 3180
-- `const deskPadIds = useCallback((id: string | null): string[]` — const, line 3184
-- `const runningPadOf = useCallback((id: string | null): string | null` — const, line 3190
-- `const answerProposals = useCallback((exchange: CompanionExchange): ProposedDiff[]` — const, line 3197
-- `const answer = exchange.answer` — const, line 3198
-- `const known = runningPadOf(exchange.deskId)` — const, line 3199
-- `const lines = answer.answerMd.split("\n").map((line)` — const, line 3201
+- `const landed = await api.readerSavedPlace(` — const, line 209
+- `const COMPANION_SIZES_HANDOFF_MS = 250` — const, line 215
+- `interface SearchState` — interface, line 219
+- `interface Grounding` — interface, line 227
+- `const padBlockId = chip.pad.blockId ?? undefined` — const, line 257
+- `const deskId = ws.windows[chip.windowId]?.deskId ?? focus?.deskId` — const, line 261
+- `const desk = deskId ? ws.desks.find((each)` — const, line 262
+- `const window = ws.windows[id]` — const, line 264
+- `const content = window?.content` — const, line 265
+- `const span = status[id]?.readingSpan ?? (typeof window.view?.spanId === "string" ? (window.view.spanId as string) : undefined)` — const, line 267
+- `const content = ws.windows[chip.windowId]?.content` — const, line 274
+- `const content = focus?.content` — const, line 280
+- `const span = status[focus.windowId]?.readingSpan ?? (typeof focus.view?.spanId === "string" ? (focus.view.spanId as string) : undefined)` — const, line 284
+- `const host = document.querySelector(`[data-desk-window="$` — const, line 295
+- `const rendered = host?.getAttribute("data-rendered-extraction")` — const, line 296
+- `function shownReading(list: string, windowId: string): string | null` — function, line 301
+- `function compareAnchorOf(view: Record<string, unknown> | undefined):` — function, line 306
+- `const anchor = view?.compareAnchor as Record<string, unknown> | undefined` — const, line 307
+- `function firstVisibleSpan(windowId: string | null): string | null` — function, line 314
+- `const host = document.querySelector(`[$` — const, line 316
+- `const top = host.getBoundingClientRect().top` — const, line 318
+- `const spans = [...host.querySelectorAll<HTMLElement>("[data-span-id], [data-transcript-span]")]` — const, line 319
+- `const visible = spans.find((element)` — const, line 320
+- `const PENDING_FIGURES = new WeakMap<object, PendingFigures>()` — const, line 324
+- `function pendingFiguresFor(store: object): PendingFigures` — function, line 326
+- `let figures = PENDING_FIGURES.get(store)` — let, line 327
+- `function errorText(error: unknown): string` — function, line 335
+- `function MenuSheet(` — function, line 340
+- `const node = useRef<HTMLDivElement | null>(null)` — const, line 342
+- `function keyAfterLast(blocks: Array<` — function, line 358
+- `function threadTitle(thread: CompanionExchange[]): string` — function, line 362
+- `const last = thread[thread.length - 1]` — const, line 363
+- `const view = await cachedSourceRead(extractionId, ["reader_render_view", extractionId], ()` — const, line 416
+- `const UNDO_CLOSE_MS = 9_000` — const, line 447
+- `const TOAST_MS = 2_200` — const, line 449
+- `const VIEW_SAVE_IDLE_MS = 2_000` — const, line 451
+- `const MOVED_NOTICE_MS = 6_000` — const, line 453
+- `function displayedCamera(world: HTMLElement): Camera | null` — function, line 466
+- `const shown = typeof getComputedStyle === "function" ? getComputedStyle(world).transform : ""` — const, line 467
+- `const match = /^matrix\(([^)]+)\)$/.exec(shown ?? "")` — const, line 468
+- `function prefersReducedMotion(): boolean` — function, line 474
+- `function slotKey(deskId: string, slot: string[]): string` — function, line 483
+- `function intersects(rect: Rect, stage: Stage): boolean` — function, line 487
+- `const KIND_WORD: Record<string, string> =` — const, line 503
+- `function defaultMintId(prefix: string): string` — function, line 515
+- `function shortName(title: string): string` — function, line 523
+- `const words = title.split(/\s+/).filter(Boolean)` — const, line 524
+- `function readStored(key: string): string | null` — function, line 528
+- `function writeStored(key: string, value: string): void` — function, line 536
+- `const doneOpenRequests = new Map<string, number>()` — const, line 627
+- `const store = useMemo( ()` — const, line 662
+- `const storeWs = useSyncExternalStore(store.subscribe, store.getSnapshot)` — const, line 666
+- `const lessonOpened = useRef<(opening: Opening, lessonId: string)` — const, line 669
+- `const lessonDesk = useMemo(()` — const, line 670
+- `const videoFollowed = useRef<(bookWindowId: string, spanId: string)` — const, line 675
+- `const videoDesk = useMemo(()` — const, line 676
+- `const followLenses = useMemo(()` — const, line 678
+- `const checkMint = useRef(mintId)` — const, line 682
+- `const checkDesk = useMemo(()` — const, line 684
+- `const checkReads = checkDesk.readEpoch()` — const, line 690
+- `const firstCheckReads = useRef(checkReads)` — const, line 691
+- `const checkLenses = useMemo(()` — const, line 698
+- `const videoKeys = useRef<` — const, line 700
+- `const wb3Ref = useRef<ReturnType<typeof useWb3Desk> | null>(null)` — const, line 702
+- `const activeSourceSnapshotRef = useRef<()` — const, line 703
+- `const ws: Workspace | null = storeReady ? storeWs : null` — const, line 707
+- `const recovery = checkDesk.recovery()` — const, line 708
+- `const desksReady = ws !== null && recovery === "known"` — const, line 709
+- `const wsRef = useMemo(()` — const, line 710
+- `const deskKey = `learnloop.desks.current.$` — const, line 712
+- `const stageRef = useRef<HTMLElement | null>(null)` — const, line 727
+- `const viewport = initialViewport ??` — const, line 729
+- `const shelf = viewport.width < DESK_SIZES.shelfFoldBelow ? DESK_SIZES.shelfRail : DESK_SIZES.shelf` — const, line 730
+- `const companionStage = useMemo(()` — const, line 735
+- `const padHandles = useRef(new Map<string, PadStackHandle>())` — const, line 758
+- `const menuOpenRef = useRef(false)` — const, line 772
+- `const penOnRef = useRef(penOn)` — const, line 777
+- `const drainingRef = useRef(false)` — const, line 779
+- `const companionRef = useRef<CompanionHandle | null>(null)` — const, line 781
+- `const preOverview = useRef<` — const, line 784
+- `const worldRef = useRef<HTMLDivElement | null>(null)` — const, line 785
+- `const boxEls = useRef(new Map<string, HTMLElement>())` — const, line 788
+- `const innerEls = useRef(new Map<string, HTMLElement>())` — const, line 789
+- `const cardEls = useRef(new Map<string, HTMLElement>())` — const, line 790
+- `const ringEls = useRef(new Map<string, HTMLElement>())` — const, line 791
+- `const slotElements = useCallback((): Map<string, SlotElements>` — const, line 792
+- `const out = new Map<string, SlotElements>()` — const, line 793
+- `const lateEls = useRef(new Map<string, HTMLElement>())` — const, line 797
+- `const sliverEls = useRef(new Map<string, HTMLElement>())` — const, line 798
+- `const miniatures = useMemo(()` — const, line 799
+- `const miniHosts = useRef(new Map<string, HTMLDivElement>())` — const, line 800
+- `const onEndRef = useRef<(goal: 0 | 1, base: 0 | 1)` — const, line 801
+- `const controller = useMemo(()` — const, line 802
+- `const jumps = useRef(new Map<string, (spanId: string)` — const, line 803
+- `const inquiries = useRef(new Map<string, WindowInquiry>())` — const, line 806
+- `const media = useRef(new Map<string, ()` — const, line 807
+- `const pendingJump = useRef(new Map<string, string>())` — const, line 808
+- `const toastNow = useCallback((text: string)` — const, line 810
+- `const toastSafe = useCallback((text: string)` — const, line 812
+- `const setSearch = useCallback((next: SearchState | null)` — const, line 814
+- `const held = next ? checkDesk.heldReason() : null` — const, line 815
+- `const handle = timers.set(()` — const, line 824
+- `const setCurrentDeskId = useCallback((deskId: string | null)` — const, line 830
+- `const commit = useCallback((step: Step)` — const, line 835
+- `const total = notice.dropped + notice.lost` — const, line 844
+- `const chain = useCallback((first: Step, next: (ws: Workspace)` — const, line 852
+- `const second = next(first.ws)` — const, line 853
+- `const firstRun = useCallback(async (base: Workspace, cards: SourceLibraryCard[] | null): Promise<Step>` — const, line 857
+- `const card = firstSourceId ? cards?.find((entry)` — const, line 858
+- `const deskId = mintId("desk")` — const, line 859
+- `const created = createDesk(base, deskId, card ? `new desk · $` — const, line 860
+- `const extractionId = await transport.resolveExtraction(card.sourceId).catch(()` — const, line 863
+- `const pendingPaths = useRef(new Set<string>())` — const, line 869
+- `const pendingHandoffs = useRef(new Map<string, ReadingPosition>())` — const, line 871
+- `const retarget = useCallback((deskOfWindow: string, windowId: string, content: ContentRefDto, view: Record<string, unknown> =` — const, line 875
+- `const step = replaceWindow(store.ws, deskOfWindow, windowId, content, ()` — const, line 876
+- `const handoff = pendingHandoffs.current.get(windowId)` — const, line 878
+- `const jump = pendingJump.current.get(windowId)` — const, line 881
+- `const placeOn = useCallback(async (sourceId: string, spanId: string, from: string | null | undefined, to: string): Promise<string | null>` — const, line 891
+- `const retargeting = useRef(new Set<string>())` — const, line 902
+- `const retargetReading = useCallback(async (windowId: string, reading: string, renderedSpan: string | null = null): Promise<string | null>` — const, line 903
+- `const window = store.ws.windows[windowId]` — const, line 904
+- `const content = window?.content` — const, line 905
+- `const saved = typeof window.view?.spanId === "string" ? (window.view.spanId as string) : null` — const, line 910
+- `const spanId = renderedSpan ?? (saved ? await placeOn(content.sourceId, saved, content.extractionId, reading) : null)` — const, line 911
+- `const now = store.ws.windows[windowId]` — const, line 912
+- `const nowContent = now?.content` — const, line 913
+- `const bookWindowFor = useCallback(async ( deskOfWindow: string, windowId: string, sourceId: string, cards: SourceLibraryCard[] | null, handoff: ReadingPosition | null = null, ): Promise<string | null>` — const, line 923
+- `const card = cards?.find((entry)` — const, line 926
+- `const ready = !card || card.readiness === "ready"` — const, line 927
+- `const extractionId = ready ? await transport.resolveExtraction(sourceId).catch(()` — const, line 928
+- `const handingOver = useRef(new Set<string>())` — const, line 938
+- `const readyCards = useRef(new Map<string, SourceLibraryCard>())` — const, line 940
+- `const bookReady = useCallback(async (deskOfWindow: string, windowId: string, card: SourceLibraryCard, position: ReadingPosition | null)` — const, line 941
+- `const opened = await bookWindowFor(deskOfWindow, windowId, card.sourceId, [card], position)` — const, line 946
+- `const restoreSaved = useCallback(async (cards: SourceLibraryCard[] | null)` — const, line 955
+- `const unshown: string[] = []` — const, line 956
+- `const content = window.content` — const, line 961
+- `const restored = restoreContent(window.content)` — const, line 969
+- `const sourceId = restored.sourceId ?? (restored.extractionId && transport.sourceOfExtraction ? await transport.sourceOfExtraction(restored.extractionId).catch(()` — const, line 975
+- `const opened = sourceId ? await bookWindowFor(window.deskId, window.windowId, sourceId, cards) : null` — const, line 977
+- `const inquiry = inquiries.current.get(opened)` — const, line 980
+- `let live = true` — let, line 988
+- `const desk = ws ? deskById(ws, currentDeskId) ?? ws.desks[0] ?? null : null` — const, line 1011
+- `const deskId = desk?.deskId ?? null` — const, line 1012
+- `const focusId = ws && desk ? focusedWindowId(ws, desk) : null` — const, line 1013
+- `const focusSlotIndex = ws && desk ? focusedSlot(ws, desk) : -1` — const, line 1014
+- `const slotCount = desk?.slots.length ?? 0` — const, line 1022
+- `const keepPrevious = useRef(false)` — const, line 1023
+- `const next = ensureVisible(cams[deskId] ?? 0, focusSlotIndex, slotCount, stage, keepPrevious.current)` — const, line 1027
+- `const node = stageRef.current` — const, line 1036
+- `const shell = node.closest<HTMLElement>(".desk-shell")` — const, line 1038
+- `const measure = ()` — const, line 1039
+- `const next =` — const, line 1040
+- `const now = stageNow.current` — const, line 1041
+- `const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure)` — const, line 1052
+- `const cam = deskId ? camX[deskId] ?? 0 : 0` — const, line 1062
+- `const visibility = useMemo(()` — const, line 1063
+- `const deskIndex = ws && desk ? ws.desks.indexOf(desk) : 0` — const, line 1064
+- `const lifecycles = useMemo(()` — const, line 1068
+- `const out: Record<string, WindowLifecycle> =` — const, line 1069
+- `const onCurrent = each.deskId === deskId` — const, line 1072
+- `const activeWindowId = Object.values(lifecycles).find((each)` — const, line 1088
+- `const held = document.activeElement` — const, line 1090
+- `const owner = held && held !== document.body ? windowOfTarget(held) : null` — const, line 1091
+- `const target = activeWindowId ? document.querySelector<HTMLElement>(`[$` — const, line 1093
+- `const lifecyclesRef = useRef(lifecycles)` — const, line 1099
+- `const focusIdRef = useRef(focusId)` — const, line 1101
+- `const skimming = useRef(new Map<string, boolean>())` — const, line 1105
+- `const lastBookOn = useRef(new Map<string, string>())` — const, line 1109
+- `const bookInView = useCallback((current: Workspace, onDeskId: string | null, focused: string | null): string | null` — const, line 1110
+- `const desk = deskById(current, onDeskId)` — const, line 1111
+- `const here = desk.slots.flat()` — const, line 1113
+- `const isBook = (id: string | null | undefined): id is string` — const, line 1114
+- `const content = id && here.includes(id) ? current.windows[id]?.content : null` — const, line 1115
+- `const last = lastBookOn.current.get(desk.deskId)` — const, line 1119
+- `const skimmingReported = useRef<boolean | null>(null)` — const, line 1122
+- `const onSkimmingRef = useRef(onSkimmingChange)` — const, line 1123
+- `const reportSkimming = useCallback(()` — const, line 1125
+- `const book = bookInView(wsRef.current, deskIdRef.current, focusIdRef.current)` — const, line 1126
+- `const muted = Boolean(book && skimming.current.get(book))` — const, line 1127
+- `const skimmingHandlers = useMemo(()` — const, line 1132
+- `const skimmingFor = useCallback((windowId: string)` — const, line 1133
+- `let handler = skimmingHandlers.get(windowId)` — let, line 1134
+- `const readingReported = useRef<string | undefined>(undefined)` — const, line 1148
+- `const onReadingRef = useRef(onReadingChange)` — const, line 1149
+- `const holdingReading = checkDesk.holding()` — const, line 1151
+- `const selected = bookInView(ws, deskId, focusId)` — const, line 1154
+- `const content = selected ? ws.windows[selected]?.content : null` — const, line 1155
+- `const shown = content && (content.kind === "source" || content.kind === "video" || content.kind === "preparing") ? content : null` — const, line 1156
+- `const book = shown ?` — const, line 1157
+- `const key = book ? `$` — const, line 1158
+- `const knownOwners = useRef(new Set<string>())` — const, line 1165
+- `const focusModeRef = useRef(focusMode)` — const, line 1177
+- `const switchDesk = useCallback((direction: -1 | 1): boolean` — const, line 1180
+- `const current = wsRef.current` — const, line 1181
+- `const index = current.desks.findIndex((each)` — const, line 1182
+- `const next = current.desks[index + direction]` — const, line 1183
+- `const deskIdRef = useRef(deskId)` — const, line 1188
+- `const titleOf = useCallback((window: DeskWindow | undefined): string` — const, line 1191
+- `const known = status[window.windowId]?.title` — const, line 1193
+- `const content = window.content` — const, line 1195
+- `const heldTitleOf = useCallback((window: DeskWindow | undefined): string` — const, line 1207
+- `const content = window.content` — const, line 1209
+- `const ovLayout = useMemo(()` — const, line 1217
+- `const ovLayoutRef = useRef(ovLayout)` — const, line 1218
+- `const stageNow = useRef(stage)` — const, line 1220
+- `const camXRef = useRef(camX)` — const, line 1222
+- `const overviewRef = useRef(overview)` — const, line 1224
+- `const ovCamRef = useRef(ovCam)` — const, line 1226
+- `const selectionRef = useRef(selection)` — const, line 1228
+- `const visitedRef = useRef(visited)` — const, line 1230
+- `const showRelationsRef = useRef(showRelations)` — const, line 1232
+- `const reduced = reducedMotion ?? prefersReducedMotion()` — const, line 1234
+- `const transitionGen = useRef(0)` — const, line 1237
+- `const panEaseRef = useRef(panEase)` — const, line 1238
+- `const pendingLeave = useRef<` — const, line 1240
+- `const cardOf = useCallback((windowId: string | null | undefined): Rect | null` — const, line 1243
+- `const layout = ovLayoutRef.current` — const, line 1244
+- `const current = wsRef.current` — const, line 1245
+- `const index = slotIndexOf(each, windowId)` — const, line 1248
+- `const readingRectOf = useCallback((current: Workspace, row: number, index: number, readingRow: number, cams: Record<string, number>, st: Stage): Rect` — const, line 1256
+- `const each = current.desks[row]` — const, line 1257
+- `const rect = slotRects(each.slots.length, st)[index]` — const, line 1258
+- `const relatedTo = useCallback((windowId: string | null | undefined): Relation[]` — const, line 1262
+- `const recedes = useCallback((slot: string[], selected: string | null, related: Relation[], relationsOn: boolean): boolean` — const, line 1265
+- `const planZoom = useCallback((base: 0 | 1, readingDeskId: string, cams: Record<string, number>, selected: string | null, B: Camera, fullWindowId: string | null = null): ZoomPlan | null` — const, line 1270
+- `const current = wsRef.current` — const, line 1271
+- `const layout = ovLayoutRef.current` — const, line 1272
+- `const st = stageNow.current` — const, line 1273
+- `const readingRow = Math.max(0, current.desks.findIndex((each)` — const, line 1275
+- `const related = relatedTo(selected)` — const, line 1276
+- `const items: ZoomPlan["items"] = []` — const, line 1277
+- `const rings: ZoomPlan["rings"] = []` — const, line 1278
+- `const a = readingRectOf(current, row, index, readingRow, cams, st)` — const, line 1280
+- `const b = layout.cards[row][index]` — const, line 1281
+- `const readingPanes = paneRects(a, slot.length)` — const, line 1282
+- `const cardPanes = paneRects(b, slot.length)` — const, line 1283
+- `const live = visitedRef.current.has(each.deskId) && each.deskId === readingDeskId && intersects(a, st)` — const, line 1284
+- `const recede = recedes(slot, selected, related, showRelationsRef.current)` — const, line 1285
+- `const focus = selected !== null && slot.includes(selected)` — const, line 1286
+- `const isRelated = showRelationsRef.current && slot.some((id)` — const, line 1287
+- `const pa = id === fullWindowId && each.deskId === readingDeskId ?` — const, line 1290
+- `const pb = cardPanes[pane]` — const, line 1291
+- `const zoomTargets = useCallback(()` — const, line 1299
+- `const crossfade = useCallback((enter: boolean, to:` — const, line 1311
+- `const world = worldRef.current` — const, line 1313
+- `const id = deskIdRef.current` — const, line 1319
+- `const target = to ?? (preOverview.current ?` — const, line 1328
+- `const beginEnter = useCallback((): boolean` — const, line 1339
+- `const id = deskIdRef.current` — const, line 1341
+- `const selected = focusIdRef.current` — const, line 1349
+- `const B = enteringCamera(cardOf(selected), stageNow.current)` — const, line 1351
+- `const plan = planZoom(0, id, camXRef.current, selected, B)` — const, line 1356
+- `const beginLeave = useCallback((to:` — const, line 1364
+- `const shown = displayedCamera(worldRef.current) ?? ovCamRef.current` — const, line 1374
+- `const target = to ?? preOverview.current ?? (selectionRef.current ?` — const, line 1380
+- `const deskIdTo = target.deskId` — const, line 1382
+- `const windowTo = "windowId" in target ? target.windowId : target.focusId` — const, line 1383
+- `const current = wsRef.current` — const, line 1384
+- `const each = deskById(current, deskIdTo)` — const, line 1385
+- `const fullWindowId = focusAfter && windowTo ? windowTo : null` — const, line 1387
+- `const node = stageRef.current` — const, line 1396
+- `const cams =` — const, line 1400
+- `const index = windowTo ? slotIndexOf(each, windowTo) : -1` — const, line 1401
+- `const plan = planZoom(1, deskIdTo, cams, windowTo, ovCamRef.current, fullWindowId)` — const, line 1403
+- `const plan = controller.plan` — const, line 1419
+- `const leave = pendingLeave.current` — const, line 1437
+- `const generation = transitionGen.current` — const, line 1451
+- `const toggleOverview = useCallback((to:` — const, line 1460
+- `const focusWindow = focusId ? ws.windows[focusId] : null` — const, line 1477
+- `const first = ws.desks.find((each)` — const, line 1482
+- `const windowId = first ? first.slots[0].find((id)` — const, line 1483
+- `const followMoved = useRef(false)` — const, line 1487
+- `const rect = cardOf(selection.windowId)` — const, line 1491
+- `const moveOverviewSelection = useCallback((direction: "left" | "right" | "up" | "down")` — const, line 1498
+- `const layout = ovLayoutRef.current` — const, line 1499
+- `const current = wsRef.current` — const, line 1500
+- `const sel = selectionRef.current` — const, line 1501
+- `let row = sel ? current.desks.findIndex((each)` — let, line 1503
+- `let slot = sel ? slotIndexOf(current.desks[row] ?? current.desks[0], sel.windowId) : 0` — let, line 1504
+- `const next = moveSelection(layout,` — const, line 1509
+- `const each = current.desks[next.row]` — const, line 1510
+- `const windowId = each?.slots[next.slot]?.find((id)` — const, line 1511
+- `const gather = useCallback((toNewDesk: boolean)` — const, line 1519
+- `const current = wsRef.current` — const, line 1520
+- `const id = deskIdRef.current` — const, line 1521
+- `const focus = focusIdRef.current` — const, line 1522
+- `const each = id ? deskById(current, id) : null` — const, line 1523
+- `const related = relationsOf(current, focus).filter((relation)` — const, line 1530
+- `const moving = [focus, ...related.slice(0, DRAWN_RELATIONS).map((relation)` — const, line 1543
+- `const newDeskId = mintId("desk")` — const, line 1544
+- `const title = `gathered · $` — const, line 1545
+- `let step = createDesk(current, newDeskId, title)` — let, line 1546
+- `let after: string | null = null` — let, line 1547
+- `const next = moveToDesk(step.ws, id, windowId, newDeskId, after)` — const, line 1549
+- `const focused = setFocus(step.ws, newDeskId, focus)` — const, line 1553
+- `const newDeskFrom = useCallback((windowId: string)` — const, line 1563
+- `const current = wsRef.current` — const, line 1564
+- `const id = deskIdRef.current` — const, line 1565
+- `const threads = relationsOf(current, windowId) .filter((relation)` — const, line 1567
+- `const newDeskId = mintId("desk")` — const, line 1570
+- `const window = current.windows[windowId]` — const, line 1571
+- `const title = `new desk · $` — const, line 1573
+- `let step = createDesk(current, newDeskId, title)` — let, line 1574
+- `let after: string | null = null` — let, line 1575
+- `const next = moveToDesk(step.ws, id, moving, newDeskId, after)` — const, line 1577
+- `const focused = setFocus(step.ws, newDeskId, windowId)` — const, line 1581
+- `const run = useCallback((action: DeskAction): boolean` — const, line 1587
+- `const current = wsRef.current` — const, line 1588
+- `const id = deskIdRef.current` — const, line 1589
+- `const focus = focusIdRef.current` — const, line 1591
+- `const before = focusedWindowId(current, deskById(current, id) ?? null)` — const, line 1594
+- `const step = focusAlong(current, id, action.direction)` — const, line 1595
+- `const after = focusedWindowId(step.ws, deskById(step.ws, id) ?? null)` — const, line 1597
+- `const stack = focusedStackRef.current()` — const, line 1605
+- `const step = focusPane(current, id, action.direction)` — const, line 1607
+- `const sel = overviewRef.current ? selectionRef.current : null` — const, line 1613
+- `const each = deskById(current, sel.deskId)` — const, line 1615
+- `const index = each ? slotIndexOf(each, sel.windowId) : -1` — const, line 1616
+- `const sel = selectionRef.current` — const, line 1627
+- `const row = current.desks.findIndex((each)` — const, line 1629
+- `const to = current.desks[row + action.direction]` — const, line 1630
+- `const from = current.desks[row]` — const, line 1631
+- `const index = slotIndexOf(from, sel.windowId)` — const, line 1633
+- `const sel = selectionRef.current` — const, line 1646
+- `const title = titleOf(current.windows[focus])` — const, line 1674
+- `const window = current.windows[focus]` — const, line 1689
+- `const zoom = typeof window?.view?.zoom === "number" ? (window.view.zoom as number) : 1` — const, line 1690
+- `const next = stepZoom(zoom, action.direction)` — const, line 1691
+- `const desk = deskById(current, id)` — const, line 1697
+- `const index = slotIndexOf(desk, focus)` — const, line 1699
+- `const shown = visibilityRef.current.filter((slot)` — const, line 1700
+- `const other = shown.find((slot)` — const, line 1701
+- `const toggle = focus ? media.current.get(focus) : undefined` — const, line 1708
+- `const stack = focusedStackRef.current()` — const, line 1714
+- `const stack = focusedStackRef.current()` — const, line 1720
+- `const stack = focusedStackRef.current()` — const, line 1726
+- `const stack = focusedStackRef.current()` — const, line 1732
+- `const stack = focusedStackRef.current()` — const, line 1741
+- `const active = activeSourceSnapshotRef.current()` — const, line 1772
+- `const active = activeSourceSnapshotRef.current()` — const, line 1776
+- `const selected = readWindowSelection(active.windowId, stageRef.current)` — const, line 1781
+- `const quote = selected?.quote || active.quote || ""` — const, line 1782
+- `const spanId = selected?.spanIds[0] ?? active.spanId ?? ""` — const, line 1783
+- `const stack = focusedStackRef.current()` — const, line 1801
+- `const visibilityRef = useRef(visibility)` — const, line 1808
+- `const runRef = useRef(run)` — const, line 1810
+- `const modifiers = useMemo(()` — const, line 1815
+- `const altTracker = useMemo( ()` — const, line 1816
+- `const router = useMemo(()` — const, line 1820
+- `const current = wsRef.current` — const, line 1825
+- `const id = deskIdRef.current` — const, line 1826
+- `const owner = current.windows[windowId]` — const, line 1828
+- `const outcome = altTracker.release(event)` — const, line 1856
+- `const open = claimed.current.get(focusIdRef.current ?? "")` — const, line 1865
+- `const has = (scope: ClaimedScope)` — const, line 1866
+- `const resolution = resolveKey(event,` — const, line 1867
+- `const action = resolution.binding.action` — const, line 1881
+- `const repeatedToggle = event.repeat && (action.kind === "overview" || action.kind === "companion")` — const, line 1883
+- `const claimed = useRef(new Map<string, Map<ClaimedScope, Set<string>>>())` — const, line 1899
+- `const claimsByWindow = useRef(new Map<string, ScopeClaims>())` — const, line 1900
+- `const claimsFor = useCallback((windowId: string): ScopeClaims` — const, line 1901
+- `let claims = claimsByWindow.current.get(windowId)` — let, line 1902
+- `const byScope = claimed.current.get(windowId) ?? new Map<ClaimedScope, Set<string>>()` — const, line 1906
+- `const owners = byScope.get(scope) ?? new Set<string>()` — const, line 1907
+- `const hubs = useRef(new Map<string, ListenerHub>())` — const, line 1918
+- `const hubFor = useCallback((windowId: string): ListenerHub` — const, line 1919
+- `let hub = hubs.current.get(windowId)` — let, line 1920
+- `const world = worldRef.current` — const, line 1932
+- `const mainRef = useRef<HTMLElement | null>(null)` — const, line 1937
+- `const gesture = useRef<` — const, line 1938
+- `const endGesture = useCallback(()` — const, line 1939
+- `const g = gesture.current` — const, line 1940
+- `const current = wsRef.current` — const, line 1950
+- `const id = deskIdRef.current` — const, line 1951
+- `const each = id ? deskById(current, id) : null` — const, line 1952
+- `const st = stageNow.current` — const, line 1954
+- `const rects = slotRects(each.slots.length, st)` — const, line 1955
+- `const cam = camXRef.current[id] ?? 0` — const, line 1956
+- `let best = 0` — let, line 1957
+- `const snapped = ensureVisible(rects[best].x - DESK_SIZES.side, best, each.slots.length, st)` — const, line 1961
+- `const target = each.slots[best].find((windowId)` — const, line 1963
+- `const main = mainRef.current` — const, line 1970
+- `const onWheel = (event: WheelEvent)` — const, line 1972
+- `const target = event.target as Element | null` — const, line 1973
+- `const st = stageNow.current` — const, line 1978
+- `const now = performance.now()` — const, line 1979
+- `let g = gesture.current` — let, line 1980
+- `const kind = classifyWheel(event, modifiers.read(), st.height)` — const, line 1984
+- `const ovPlain = overviewRef.current && kind.kind !== "zoom"` — const, line 1986
+- `const id = deskIdRef.current` — const, line 2012
+- `const each = id ? deskById(wsRef.current, id) : null` — const, line 2013
+- `const travel = Math.abs(dx) > Math.abs(dy) ? dx : dy` — const, line 2015
+- `const max = Math.max(0, slotRects(each.slots.length, st).reduce((end, rect)` — const, line 2016
+- `const result = zoomWheel(g.zoom, dy, now,` — const, line 2026
+- `const stepped = result.step` — const, line 2028
+- `const began = overviewRef.current ? beginLeave(selectionRef.current ?` — const, line 2030
+- `const began = stepped.goal === 1 ? beginEnter() : beginLeave(selectionRef.current ?` — const, line 2036
+- `const how = g.source === "pinch" ? "pinch" : modifiers.read(event).alt ? "alt + scroll" : "ctrl + scroll"` — const, line 2042
+- `const drag = useRef<` — const, line 2056
+- `const onStagePointerDown = useCallback((event: React.PointerEvent<HTMLElement>)` — const, line 2057
+- `const target = event.target as Element` — const, line 2058
+- `const onCard = target.closest("[data-desk-slot]")` — const, line 2059
+- `const onSliver = target.closest(".desk-sliver") !== null` — const, line 2061
+- `const inContent = !onSliver && target.closest(".desk-slot-inner, button, input, textarea") !== null` — const, line 2062
+- `const key = onCard.getAttribute("data-desk-slot-key") ?? undefined` — const, line 2065
+- `const windowId = onCard.getAttribute("data-desk-slot-window") ?? undefined` — const, line 2066
+- `const deskOf = onCard.getAttribute("data-desk-slot-desk") ?? undefined` — const, line 2067
+- `const onStagePointerMove = useCallback((event: React.PointerEvent<HTMLElement>)` — const, line 2081
+- `const d = drag.current` — const, line 2082
+- `const dx = event.clientX - d.x` — const, line 2084
+- `const dy = event.clientY - d.y` — const, line 2085
+- `const element = d.windowId ? boxEls.current.get(d.windowId) : null` — const, line 2104
+- `const cancelDrag = useCallback(()` — const, line 2112
+- `const d = drag.current` — const, line 2113
+- `const element = d.windowId ? boxEls.current.get(d.windowId) : null` — const, line 2121
+- `const cancelDragRef = useRef(cancelDrag)` — const, line 2127
+- `const scrubbedClick = useRef(false)` — const, line 2130
+- `const onStagePointerUp = useCallback((event: React.PointerEvent<HTMLElement>)` — const, line 2131
+- `const d = drag.current` — const, line 2132
+- `const element = d.windowId ? boxEls.current.get(d.windowId) : null` — const, line 2142
+- `const layout = ovLayoutRef.current` — const, line 2153
+- `const stageBox = (event.currentTarget as HTMLElement).getBoundingClientRect()` — const, line 2154
+- `const point =` — const, line 2156
+- `const drop = dropTarget(layout, point)` — const, line 2157
+- `const current = wsRef.current` — const, line 2158
+- `const to = drop ? current.desks[drop.row] : null` — const, line 2159
+- `const from = slotIndexOf(to, d.windowId)` — const, line 2162
+- `const world = worldRef.current` — const, line 2173
+- `const observer = new MutationObserver((records)` — const, line 2175
+- `const node = record.target instanceof Element ? record.target : record.target.parentElement` — const, line 2177
+- `const windowId = windowOfTarget(node)` — const, line 2178
+- `const handle = timers.set(()` — const, line 2191
+- `const body = [...document.querySelectorAll<HTMLElement>("[data-desk-window]")].find((pane)` — const, line 2194
+- `const node = miniatures.get(windowId)` — const, line 2204
+- `const node = host.firstElementChild as HTMLElement | null` — const, line 2207
+- `const stackForLessons = useCallback((id: string): string | null` — const, line 2230
+- `const existing = stackWindowOf(wsRef.current, id)` — const, line 2231
+- `const before = new Set(wsRef.current.runningPadIds ?? [])` — const, line 2233
+- `const step = ensureRunningPad(wsRef.current, id, ()` — const, line 2234
+- `const placeLesson = useCallback((lessonId: string)` — const, line 2242
+- `const id = deskIdRef.current` — const, line 2243
+- `const found = findLesson(wsRef.current, id, lessonId)` — const, line 2245
+- `const stackId = stackForLessons(id)` — const, line 2251
+- `const openLesson = useCallback((entry: LessonEntry)` — const, line 2259
+- `const held = entry.kind === "resume" ? null : checkDesk.heldReason()` — const, line 2261
+- `const id = deskIdRef.current` — const, line 2270
+- `const stackId = stackForLessons(id)` — const, line 2272
+- `const window = wsRef.current.windows[opening.windowId]` — const, line 2280
+- `const lessonRequestSeq = useRef<number | null>(null)` — const, line 2285
+- `const lessonRequest = lessons?.request ?? null` — const, line 2286
+- `const reader = useMemo<ReaderPassThrough | undefined>(()` — const, line 2296
+- `const lessonsOff = !lessons` — const, line 2301
+- `const lessonsHost = useMemo<LessonsHost>(()` — const, line 2302
+- `const placeContent = useCallback((content: ContentRefDto, options:` — const, line 2314
+- `const current = wsRef.current` — const, line 2315
+- `const id = options.deskId && deskById(current, options.deskId) ? options.deskId : deskIdRef.current` — const, line 2317
+- `const step = openBeside(current, id, content, ()` — const, line 2325
+- `const shown = wsRef.current.windows[step.windowId]` — const, line 2332
+- `const shown = wsRef.current.windows[step.windowId]` — const, line 2338
+- `const request = (typeof shown.view?.annotationRequest === "number" ? (shown.view.annotationRequest as number) : 0) + 1` — const, line 2339
+- `const inquiry = options.peek ? inquiries.current.get(step.windowId) : undefined` — const, line 2345
+- `const jump = jumps.current.get(step.windowId)` — const, line 2346
+- `const handle = timers.set(()` — const, line 2353
+- `const next = new Set(now)` — const, line 2356
+- `const openSeq = useRef(0)` — const, line 2372
+- `const openContent = useCallback((content: ContentRefDto, options:` — const, line 2373
+- `const seq = ++openSeq.current` — const, line 2375
+- `const askedOn = rest.deskId ?? deskIdRef.current ?? undefined` — const, line 2380
+- `const current = await transport.resolveExtraction(content.sourceId).catch(()` — const, line 2382
+- `const named = spanReading ?? content.extractionId` — const, line 2383
+- `const spanId = rest.spanId ? await placeOn(content.sourceId, rest.spanId, named, current) : null` — const, line 2384
+- `const openingAt = (windowId: string, windowDeskId: string, content:` — const, line 2393
+- `const desk = deskById(ws, deskId)` — const, line 2398
+- `const first = desk.slots.flat().find((id)` — const, line 2400
+- `const other = ws.windows[id]?.content` — const, line 2401
+- `const libraryReadFor = useRef<number | null>(null)` — const, line 2410
+- `const card = library?.find((entry)` — const, line 2419
+- `const waiting = card.readiness === "ready" ? Object.values(wsRef.current.windows).find((window)` — const, line 2437
+- `const accepted =` — const, line 2449
+- `const openHit = useCallback((hit:` — const, line 2457
+- `const card = library?.find((entry)` — const, line 2459
+- `const kind = card && isVideoCard(card) ? "video" : "source"` — const, line 2460
+- `const asks = useMemo( ()` — const, line 2467
+- `const shownVault = useRef<` — const, line 2477
+- `const before = shownVault.current` — const, line 2479
+- `const statusRef = useRef(status)` — const, line 2483
+- `const companionStateRef = useRef(companionState)` — const, line 2485
+- `const chipRef = useRef(chip)` — const, line 2487
+- `const searchOpenRef = useRef(false)` — const, line 2489
+- `const stripOpenRef = useRef(false)` — const, line 2493
+- `const goalPathRef = useRef<` — const, line 2496
+- `const goalIdRef = useRef<string | null>(null)` — const, line 2498
+- `const anchoredAt = useRef(0)` — const, line 2499
+- `const groundingRef = useRef<Grounding>(` — const, line 2500
+- `const stepCompanion = useCallback((event: CompanionEvent)` — const, line 2503
+- `const before = companionStateRef.current` — const, line 2504
+- `const next = companionStep(before, event)` — const, line 2505
+- `const id = deskIdRef.current` — const, line 2510
+- `const lastPointer = useRef<` — const, line 2515
+- `const stageNode = stageRef.current` — const, line 2518
+- `const onMove = (event: PointerEvent)` — const, line 2520
+- `const box = stageNode.getBoundingClientRect()` — const, line 2521
+- `const companionKey = (atDock: boolean)` — const, line 2530
+- `const id = focusIdRef.current` — const, line 2531
+- `const selected: WindowSelection | null = id ? readWindowSelection(id, stageRef.current) : null` — const, line 2534
+- `let anchor: Rect | null = null` — let, line 2539
+- `const selected: WindowSelection | null = id ? readWindowSelection(id, stageRef.current) : null` — const, line 2541
+- `const viewport = (stageRef.current?.closest(".desk-shell") as HTMLElement | null)?.clientWidth` — const, line 2550
+- `const companionKeyRef = useRef(companionKey)` — const, line 2553
+- `const askRequestSeen = useRef(askRequest)` — const, line 2556
+- `const notebookMessage = (message: BridgeMessage, owner: NotebookOwner)` — const, line 2567
+- `const request = notebookMenuRequest(message, owner)` — const, line 2570
+- `const box = stageRef.current?.getBoundingClientRect()` — const, line 2583
+- `const anchor = message.rect && box ?` — const, line 2584
+- `const notebookMessageRef = useRef(notebookMessage)` — const, line 2590
+- `const notebookBridge = useMemo<NotebookBridgeHost>(()` — const, line 2592
+- `const companionInit = useRef(false)` — const, line 2596
+- `const opening = deskById(ws, deskId)` — const, line 2599
+- `const shown: CompanionState =` — const, line 2604
+- `const snapCompanion = useCallback((dock: CompanionDock)` — const, line 2610
+- `const id = deskIdRef.current` — const, line 2612
+- `const before = companionStateRef.current` — const, line 2614
+- `const next: CompanionState =` — const, line 2615
+- `const viewKey = `$` — const, line 2623
+- `const lastViewKey = useRef(viewKey)` — const, line 2624
+- `const stageNode = stageRef.current` — const, line 2634
+- `const onScroll = (event: Event)` — const, line 2636
+- `const target = event.target instanceof Element ? event.target : null` — const, line 2639
+- `const onSelection = ()` — const, line 2649
+- `const id = focusIdRef.current` — const, line 2650
+- `const panel = companionRef.current?.rect() ?? null` — const, line 2651
+- `const selected = readWindowSelection(id, stageRef.current)` — const, line 2656
+- `const promptContract = useCachedQuery(["reader_prompt_contract"], ()` — const, line 2666
+- `const readerTutor = promptContract.data?.readerTutor ?? null` — const, line 2670
+- `const personalizedOn = personalizedChoice ?? readerTutor?.personalizedDefault ?? true` — const, line 2672
+- `const personalizedRef = useRef<boolean | null>(null)` — const, line 2673
+- `const personalizedInput = ()` — const, line 2675
+- `const askCompanion = useCallback((question: string, extras?:` — const, line 2677
+- `const grounding = groundingRef.current` — const, line 2678
+- `const spanId = grounding.spanId ?? firstVisibleSpan(grounding.spanWindowId ?? grounding.windowId ?? null)` — const, line 2680
+- `const lifecycle = lifecyclesRef.current[grounding.windowId ?? ""]` — const, line 2686
+- `const selected = chipRef.current` — const, line 2688
+- `const padLine = selected?.pad ? selected.quote : null` — const, line 2691
+- `const wb3Ctx = wb3Ref.current?.getCompanionContext(grounding.extractionId)` — const, line 2692
+- `const learnerHunch = extras?.learnerHunch?.trim() || null` — const, line 2693
+- `const askAgain = (exchange: CompanionExchange, question: string, retrievalIntent: "alternative" | "remediate")` — const, line 2717
+- `const parent = exchange.answer ? exchange.answer.readerAnswerEventId || exchange.answer.eventId : null` — const, line 2718
+- `const held = checkDesk.heldReason()` — const, line 2721
+- `const loadHistory = useCallback((query: string, cursor?: string)` — const, line 2734
+- `const deskTitle = useCallback((id: string | null)` — const, line 2736
+- `const openClaim = useCallback((citation: Pick<TutorCitationDto, "extractionId" | "spanId"> &` — const, line 2742
+- `let sourceId = citation.sourceId ?? null` — let, line 2743
+- `let kind: "source" | "video" = "source"` — let, line 2744
+- `const content = window.content` — const, line 2746
+- `const open = (found: string, known: "source" | "video")` — const, line 2753
+- `const card = library?.find((entry)` — const, line 2754
+- `const shown = card && isVideoCard(card) ? "video" : known` — const, line 2755
+- `const ref =` — const, line 2756
+- `const openThread = useCallback((exchange: CompanionExchange)` — const, line 2774
+- `const root = exchange.answer?.readerAnswerEventId || exchange.answer?.eventId` — const, line 2775
+- `const openSearchRow = useCallback((row: SearchRow)` — const, line 2782
+- `const id = deskIdRef.current` — const, line 2783
+- `const ref = row.ref` — const, line 2788
+- `const note = row.raw as` — const, line 2796
+- `const target = row.target ??` — const, line 2798
+- `const passage = (row.raw as` — const, line 2807
+- `const extractionId = passage && (passage.kind === "source" || passage.kind === "video") ? passage.extractionId : null` — const, line 2808
+- `const ensuredDesks = useRef(new Set<string>())` — const, line 2820
+- `const desk = ws && deskId ? deskById(ws, deskId) : undefined` — const, line 2822
+- `const before = new Set(ws.runningPadIds ?? [])` — const, line 2826
+- `const step = ensureRunningPad(ws, deskId, ()` — const, line 2827
+- `const prefetched = useRef(new Set<string>())` — const, line 2834
+- `const migratedStacks = useRef(new Set<string>())` — const, line 2847
+- `let next = ws` — let, line 2850
+- `const ops: Step["ops"] = []` — const, line 2851
+- `const legacy = Array.isArray(window.view?.addedPads) ? (window.view.addedPads as unknown[]).filter((id): id is string` — const, line 2855
+- `const step = addToStack(next, window.deskId, window.windowId, padId)` — const, line 2857
+- `const closedCarried = useRef(new Set<string>())` — const, line 2867
+- `const openOnly = useCallback((list: CarriedQuestionDto[])` — const, line 2868
+- `const refreshCarried = useCallback(()` — const, line 2869
+- `let live = true` — let, line 2882
+- `const markedCarried = useCallback((carriedId: string, event: string)` — const, line 2887
+- `const carriedRelated = useMemo(()` — const, line 2896
+- `const relatedVersion = carriedRelated.getVersion()` — const, line 2903
+- `const openReadings = (desk?.slots.flat() ?? []).flatMap((id)` — const, line 2904
+- `const content = ws?.windows[id]?.content` — const, line 2905
+- `const marksCarried = useMemo(()` — const, line 2908
+- `const all = carriedAll ?? carried.list` — const, line 2909
+- `const carryQuestion = useCallback((text: string, origin:` — const, line 2916
+- `const carried = Promise.resolve().then(()` — const, line 2917
+- `const openPassage = useCallback((extractionId: string, spanId: string | null, t?: number, sourceId?: string | null)` — const, line 2926
+- `const sourcePieces = useCallback((): SourcePiece[]` — const, line 2933
+- `const current = wsRef.current` — const, line 2934
+- `const id = deskIdRef.current` — const, line 2935
+- `const each = id ? deskById(current, id) : null` — const, line 2936
+- `const out: SourcePiece[] = []` — const, line 2938
+- `const window = current.windows[windowId]` — const, line 2940
+- `const content = window?.content` — const, line 2941
+- `const spanId = statusRef.current[windowId]?.readingSpan ?? firstVisibleSpan(windowId)` — const, line 2943
+- `const element = document.querySelector(`[$` — const, line 2945
+- `const text = (element?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 600)` — const, line 2946
+- `const title = titleOf(window)` — const, line 2948
+- `const pendingFigures = useMemo(()` — const, line 2955
+- `const menuPromoted = useMemo<PromotedApi>(()` — const, line 2957
+- `const input =` — const, line 2964
+- `const refused = (error: unknown)` — const, line 2965
+- `const giveUp = ()` — const, line 2966
+- `const stop = poller.register<unknown>(` — const, line 2972
+- `const onPromotedRef = useRef<(row: import("../../api/dto").PromotedRowDto, origin: import("../../api/dto").MenuObjectInput | null)` — const, line 2986
+- `const openMenuByKeyRef = useRef<()` — const, line 2987
+- `const closeOverlays = useRef<()` — const, line 2989
+- `const hoveredKeyRef = useRef<(what: "note" | "promoted")` — const, line 2990
+- `const landFigureBlock = useCallback(async (anchor:` — const, line 2993
+- `const pad = padId ? store.pads[padId] : null` — const, line 2995
+- `const companionFigureHost = useMemo<CompanionFigureHost>(()` — const, line 3004
+- `const shownFigures = useCompanionFigures(vaultKey)` — const, line 3008
+- `const workOnPad = useCallback(async (handoff: ProblemHandoff)` — const, line 3012
+- `const id = deskIdRef.current` — const, line 3014
+- `const sessionId = handoff.session.sessionId` — const, line 3016
+- `const padId = problemPadId(sessionId)` — const, line 3020
+- `const title = problemTitle(handoff.session.stemMd)` — const, line 3023
+- `const refused = store.commitPad(padId, [` — const, line 3024
+- `const holding = Object.values(wsRef.current.windows).find((window)` — const, line 3032
+- `const desk = wsRef.current.desks.find((each)` — const, line 3035
+- `const deskOf = holding?.deskId ?? id` — const, line 3038
+- `const stackWindow = holding ?? Object.values(wsRef.current.windows).find((window)` — const, line 3039
+- `const problemHost = useMemo<ProblemHost>(()` — const, line 3048
+- `const padsHost = useMemo<PadsHost>(()` — const, line 3058
+- `const held = checkDesk.heldReason()` — const, line 3073
+- `let first: Awaited<ReturnType<typeof padsTransport.figureRequest>>` — let, line 3080
+- `const waits = checkOpenRefusal(error)` — const, line 3085
+- `const job = first.state !== "pending" ? first : await new Promise<typeof first>((resolve, reject)` — const, line 3092
+- `let stop: ()` — let, line 3095
+- `const gone =` — const, line 3096
+- `const code = error && typeof error === "object" ? (error as` — const, line 3107
+- `const figure = job.result?.figure` — const, line 3115
+- `const window = wsRef.current.windows[windowId]` — const, line 3130
+- `const window = wsRef.current.windows[windowId]` — const, line 3135
+- `const inkCache = useMemo(()` — const, line 3147
+- `const penHost = useMemo<PenHost>(()` — const, line 3149
+- `const focusedStack = (): PadStackHandle | null` — const, line 3164
+- `const focusedStackRef = useRef(focusedStack)` — const, line 3165
+- `const newPadBeside = useCallback(()` — const, line 3169
+- `const id = deskIdRef.current` — const, line 3170
+- `const padId = mintId("pad")` — const, line 3172
+- `const title = "Pad · new notes"` — const, line 3173
+- `const refused = store.commitPad(padId, [` — const, line 3174
+- `const newPadBesideRef = useRef(newPadBeside)` — const, line 3181
+- `const deskPadIds = useCallback((id: string | null): string[]` — const, line 3185
+- `const runningPadOf = useCallback((id: string | null): string | null` — const, line 3191
+- `const answerProposals = useCallback((exchange: CompanionExchange): ProposedDiff[]` — const, line 3198
+- `const answer = exchange.answer` — const, line 3199
+- `const known = runningPadOf(exchange.deskId)` — const, line 3200
 - `const padId = runningPadOf(exchange.deskId)` — const, line 3211
 - `const now = padId ? store.pads[padId] : null` — const, line 3212
-- `const refused = store.commitPad(padId, [` — const, line 3214
-- `const drainWrite = useCallback(async (padId: string, op: "keep" | "unkeep", version: number): Promise<void>` — const, line 3225
-- `const refused = store.commitPad(padId, [` — const, line 3228
-- `const unionKey = useRef<Record<string, string>>(` — const, line 3237
-- `const padVersionNow = store.getPadVersion()` — const, line 3238
-- `const stage = stageRef.current` — const, line 3240
-- `let live = true` — let, line 3242
-- `const read = ()` — const, line 3243
-- `const desk = deskById(wsRef.current, deskId)` — const, line 3244
-- `const content = wsRef.current.windows[id]?.content` — const, line 3246
-- `const lifecycle = lifecyclesRef.current[id]` — const, line 3247
-- `const range = visibleSpanRange(stage, id)` — const, line 3249
-- `const key = `$` — const, line 3251
-- `const extractionId = content.extractionId` — const, line 3254
-- `const links = union.spans.flatMap((span)` — const, line 3257
-- `let frame: ReturnType<typeof setTimeout> | null = null` — let, line 3263
-- `const onScroll = ()` — const, line 3264
-- `const settle = setTimeout(read, 800)` — const, line 3270
-- `const padLinks = useMemo<PadLink[]>(()` — const, line 3280
-- `const seen = new Set<string>()` — const, line 3281
-- `const out: PadLink[] = []` — const, line 3282
-- `const key = `$` — const, line 3285
-- `const goalPadAnchors = useMemo(()` — const, line 3296
-- `const live = new Set<string>()` — const, line 3297
-- `const goalReadings = useMemo<GoalReading[]>(()` — const, line 3309
-- `const out: GoalReading[] = []` — const, line 3311
-- `const content = window.content` — const, line 3313
-- `const card = library?.find((each)` — const, line 3315
-- `const goalFocused = useMemo(()` — const, line 3321
-- `const window = focusId && ws ? ws.windows[focusId] : null` — const, line 3322
-- `const content = window.content` — const, line 3324
-- `const extractionId = content && (content.kind === "source" || content.kind === "video") ? content.extractionId : null` — const, line 3325
-- `const openGoalSection = useCallback((section:` — const, line 3329
-- `const prevId = focusIdRef.current` — const, line 3330
-- `const prevWin = prevId ? wsRef.current.windows[prevId] : null` — const, line 3331
-- `const onDesk = Object.values(wsRef.current.windows).some((window)` — const, line 3345
-- `const visibleForCheck = useCallback(()` — const, line 3357
-- `const windows = Object.values(wsRef.current.windows).map((window)` — const, line 3360
-- `const companionTab = typeof document === "undefined" ? null : document.querySelector("[data-companion-body]")?.getAttribute("data-check-content") ?? null` — const, line 3364
-- `const exchanges = companionTab?.startsWith("history:") ? [] : asks.thread(deskIdRef.current).flatMap((exchange)` — const, line 3365
-- `const checkNow = useCallback(()` — const, line 3374
-- `const session = opened ? checkDesk.open()?.card.practiceSession : null` — const, line 3382
-- `const card = document.querySelector<HTMLElement>('[data-check-card="inline"], [data-check-card="overlay"]')` — const, line 3390
-- `const protectCheckView = useCallback(()` — const, line 3403
-- `const checkHolding = checkDesk.holding()` — const, line 3406
-- `const handle = requestAnimationFrame(()` — const, line 3409
-- `const openCheck = checkDesk.open()` — const, line 3412
-- `const protectionKey = checkHolding && openCheck ? `$` — const, line 3416
-- `const lastProtection = useRef(protectionKey)` — const, line 3417
-- `const checkInlineHere = Boolean(openCheck?.host && (desk?.slots.flat() ?? []).some((id)` — const, line 3425
-- `const content = ws?.windows[id]?.content` — const, line 3426
-- `const missing = Boolean(openCheck && checkInlineHere && typeof document !== "undefined" && !document.querySelector('[data-check-card="inline"]'))` — const, line 3433
-- `const checkInline = checkInlineHere && !inlineMissing` — const, line 3436
-- `const shownReadings = Object.entries(status).map(([id, each])` — const, line 3437
-- `const holdWindows = useMemo(()` — const, line 3439
-- `const handoffSource = reader?.workbench?.checkMe?.sourceId ?? reader?.workbench?.exercise?.sourceId ?? null` — const, line 3447
-- `const handoffWindow = useMemo(()` — const, line 3448
-- `const ofBook = (id: string)` — const, line 3450
-- `const content = ws.windows[id]?.content` — const, line 3451
-- `const here = (desk?.slots.flat() ?? []).find(ofBook)` — const, line 3455
-- `const readerElsewhere = useMemo<ReaderPassThrough | undefined>(()` — const, line 3458
-- `const readerFor = (windowId: string): ReaderPassThrough | undefined` — const, line 3461
-- `const ensureRunningPadForWb3 = useCallback(async ()` — const, line 3463
-- `const id = deskIdRef.current` — const, line 3464
-- `let padId = runningPadOf(id)` — let, line 3466
-- `const before = new Set(wsRef.current.runningPadIds ?? [])` — const, line 3472
-- `const step = ensureRunningPad(wsRef.current, id, ()` — const, line 3473
-- `const pad = padId ? store.pads[padId] : null` — const, line 3480
-- `const virtualBlocks: Array<` — const, line 3482
-- `const key = keyAfterLast(virtualBlocks)` — const, line 3489
-- `const activeSourceSnapshot = useCallback((): ActiveSourceSnapshot | null` — const, line 3496
-- `const id = focusIdRef.current` — const, line 3497
-- `const win = wsRef.current.windows[id]` — const, line 3499
-- `const content = win?.content` — const, line 3500
-- `const st = statusRef.current[id]` — const, line 3502
-- `const selected = readWindowSelection(id, stageRef.current)` — const, line 3503
-- `const spanId = selected?.spanIds[0] ?? st?.readingSpan ?? firstVisibleSpan(id)` — const, line 3504
-- `const clock = content.kind === "video" ? videoDesk.clockOf(id) : null` — const, line 3505
-- `const wb3 = useWb3Desk(` — const, line 3519
-- `const id = deskIdRef.current` — const, line 3538
-- `const goalDesk = useGoalDesk(` — const, line 3548
-- `const deskSlotWindowIds = (desk?.slots.flat() ?? []).join("\u0000")` — const, line 3590
-- `const ids = desk?.slots.flat() ?? []` — const, line 3602
-- `const videos: Array<` — const, line 3603
-- `const books: Array<` — const, line 3604
-- `const content = ws?.windows[id]?.content` — const, line 3606
-- `const focus = focusIdRef.current` — const, line 3615
-- `const books = (deskById(wsRef.current, deskIdRef.current)?.slots.flat() ?? []).filter((id)` — const, line 3620
-- `const id = deskIdRef.current` — const, line 3631
-- `const focus = focusIdRef.current` — const, line 3633
-- `const focused = focus ? wsRef.current.windows[focus] : null` — const, line 3634
-- `const driver = videoDesk.driver()` — const, line 3635
-- `const windowId = focused?.content?.kind === "video" ? focused.windowId : driver?.windowId ?? null` — const, line 3636
-- `const content = windowId ? wsRef.current.windows[windowId]?.content : null` — const, line 3637
-- `const clock = videoDesk.clockOf(windowId)` — const, line 3642
-- `const title = titleOf(wsRef.current.windows[windowId])` — const, line 3647
-- `const line = timestampLine(title, clock.t)` — const, line 3648
-- `let padId = runningPadOf(id)` — let, line 3650
-- `const before = new Set(wsRef.current.runningPadIds ?? [])` — const, line 3656
-- `const step = ensureRunningPad(wsRef.current, id, ()` — const, line 3657
-- `const pad = padId ? store.pads[padId] : null` — const, line 3662
-- `const blockId = mintId("blk")` — const, line 3667
-- `const refused = store.commitPad(padId, [` — const, line 3668
-- `const surfacedCarried = useRef(new Set<string>())` — const, line 3683
-- `const onCarriedSurfaced = useCallback((question: CarriedQuestionDto)` — const, line 3684
-- `const rememberAppendTarget = useCallback((id: string, padId: string)` — const, line 3700
-- `const next =` — const, line 3702
-- `const deskPads = useCallback((id: string | null): Array<` — const, line 3712
-- `const desk = deskById(wsRef.current, id)` — const, line 3714
-- `const ids = (desk?.slots.flat() ?? []).flatMap((windowId)` — const, line 3715
-- `const state = store.pads[padId]` — const, line 3717
-- `const appendTargetOf = useCallback((id: string | null): string | null` — const, line 3721
-- `const pads = deskPads(id)` — const, line 3723
-- `const remembered = appendTargets[id]` — const, line 3724
-- `const appendTo = useCallback(async (object: MenuObject, choice: string | "+" | null)` — const, line 3731
-- `const id = deskIdRef.current` — const, line 3732
-- `let target = choice === null ? appendTargetOf(id) : choice` — let, line 3734
-- `const padId = mintId("pad")` — const, line 3736
-- `const title = "Pad"` — const, line 3737
-- `const refused = store.commitPad(padId, [` — const, line 3738
-- `const stackWindow = Object.values(wsRef.current.windows).find((window)` — const, line 3743
-- `const pad = store.pads[target]` — const, line 3753
-- `let annotationId = object.annotationId ?? null` — let, line 3759
-- `const who = await menuTransport.readingIdentity(object.extractionId)` — const, line 3762
-- `const receipt = await menuTransport.readerCapture(` — const, line 3763
-- `const words = (object.selection || object.text).replace(/\s+/g, " ").trim()` — const, line 3776
-- `const body = words.length > 600 ? `$` — const, line 3777
-- `const window = object.windowId ? wsRef.current.windows[object.windowId] : undefined` — const, line 3778
-- `const blockId = mintId("blk")` — const, line 3779
-- `const refused = store.commitPad(target, [` — const, line 3780
-- `const menuPromotedRows = useRef<import("../../api/dto").PromotedRowDto[]>([])` — const, line 3793
-- `const liveMenu = useRef<MenuObject | null>(null)` — const, line 3794
-- `const closeSourceMenu = ()` — const, line 3801
-- `const menuOpening = useRef(0)` — const, line 3807
-- `const menuWithheldAnswer = useRef<` — const, line 3808
-- `const menuContext = useMemo<MenuContext>(()` — const, line 3809
-- `const receipt = await menuTransport.readerCapture(input)` — const, line 3814
-- `const content = wsRef.current.windows[windowId]?.content` — const, line 3816
-- `const quote = clipQuote(object.selection || object.text, 400)` — const, line 3826
-- `const box = stageRef.current?.getBoundingClientRect()` — const, line 3828
-- `const anchor = box ?` — const, line 3829
-- `const windowId = object.windowId && inquiries.current.has(object.windowId) ? object.windowId : null` — const, line 3841
-- `const inquiry = windowId ? inquiries.current.get(windowId) : undefined` — const, line 3842
-- `const id = deskIdRef.current` — const, line 3858
-- `const id = deskIdRef.current` — const, line 3882
-- `const shows = (window: DeskWindow)` — const, line 3883
-- `const lessonId = request.lessonId` — const, line 3885
-- `const target = Object.values(wsRef.current.windows).find((window)` — const, line 3893
-- `const openPadBlock = (padId: string, blockId: string | null)` — const, line 3905
-- `const id = deskIdRef.current` — const, line 3906
-- `const stackWindow = Object.values(wsRef.current.windows).find((window)` — const, line 3908
-- `const place = promotedRef(row)` — const, line 3922
-- `const named = row.action as` — const, line 3939
-- `const extractionId = named.extractionId ?? origin?.extractionId` — const, line 3940
-- `const spanId = named.target?.spanId ?? origin?.spanId` — const, line 3941
-- `const onStageContextMenu = (event: React.MouseEvent)` — const, line 3956
-- `const target = event.target as Element` — const, line 3958
-- `const object = objectAt(target, (windowId)` — const, line 3959
-- `const content = wsRef.current.windows[windowId]?.content` — const, line 3960
-- `const openMenuOn = (object: MenuObject)` — const, line 3968
-- `const held = checkDesk.heldReason()` — const, line 3971
-- `const handle = object.windowId ? padHandles.current.get(object.windowId) : undefined` — const, line 3978
-- `let resolve: (verdict: MenuVerdict | null)` — let, line 3988
-- `const openMenuContext: MenuContext =` — const, line 3994
-- `const hoverTarget = useRef<Element | null>(null)` — const, line 4001
-- `const hovered = hoverTarget.current` — const, line 4007
-- `const object = objectAt(hovered, (windowId)` — const, line 4009
-- `const content = wsRef.current.windows[windowId]?.content` — const, line 4010
-- `const box = hovered.getBoundingClientRect()` — const, line 4013
-- `const input = objectInput(object, deskIdRef.current)` — const, line 4018
-- `const first = found.rows[0]` — const, line 4025
-- `const stage = stageRef.current` — const, line 4035
-- `const focusWindow = focusIdRef.current` — const, line 4036
-- `const kindOf = (windowId: string)` — const, line 4037
-- `const sourceOf = (windowId: string)` — const, line 4038
-- `const content = wsRef.current.windows[windowId]?.content` — const, line 4039
-- `const atOf = (element: Element)` — const, line 4042
-- `const box = element.getBoundingClientRect()` — const, line 4043
-- `const hovered = hoverTarget.current` — const, line 4046
-- `const object = objectAt(hovered, kindOf, sourceOf, atOf(hovered), firstVisibleSpan)` — const, line 4048
-- `const spanId = firstVisibleSpan(focusWindow)` — const, line 4055
-- `const host = stage.querySelector(`[$` — const, line 4056
-- `const first = spanId ? host?.querySelector(`[data-span-id="$` — const, line 4057
-- `const object = objectAt(first, kindOf, sourceOf, atOf(first), firstVisibleSpan)` — const, line 4059
-- `const shelfToday = (()` — const, line 4066
-- `const padId = runningPadOf(deskId)` — const, line 4067
-- `const pad = padId ? store.pads[padId] : null` — const, line 4068
-- `const today = localDay()` — const, line 4070
-- `const lines = pad.blocks.filter((block)` — const, line 4071
-- `const words = block.bodyMd.replace(/\s+/g, " ").trim()` — const, line 4072
-- `const id = deskIdRef.current` — const, line 4082
-- `const stackWindow = Object.values(wsRef.current.windows).find((window)` — const, line 4083
-- `const viewTimers = useRef(new Map<string,` — const, line 4093
-- `const shellTimers = useRef(new Set<unknown>())` — const, line 4094
-- `const statusFor = useMemo(()` — const, line 4109
-- `const onStatusFor = useCallback((windowId: string)` — const, line 4110
-- `let handler = statusFor.get(windowId)` — let, line 4111
-- `const shown = store.ws.windows[windowId]?.content` — const, line 4118
-- `const previous = viewTimers.current.get(windowId)` — const, line 4128
-- `const save = ()` — const, line 4130
-- `const current = store.ws` — const, line 4131
-- `const window = current.windows[windowId]` — const, line 4132
-- `const jumpReadyFor = useMemo(()` — const, line 4150
-- `const onJumpReadyFor = useCallback((windowId: string)` — const, line 4151
-- `let handler = jumpReadyFor.get(windowId)` — let, line 4152
-- `const pending = pendingJump.current.get(windowId)` — const, line 4160
-- `const inquiryReadyFor = useMemo(()` — const, line 4171
-- `const onInquiryReadyFor = useCallback((windowId: string)` — const, line 4172
-- `let handler = inquiryReadyFor.get(windowId)` — let, line 4173
-- `const windowAsk = (windowId: string, ask: WindowAsk)` — const, line 4191
-- `const content = wsRef.current.windows[windowId]?.content` — const, line 4192
-- `const windowAskRef = useRef(windowAsk)` — const, line 4207
-- `const askFor = useMemo(()` — const, line 4209
-- `const onAskFor = useCallback((windowId: string)` — const, line 4210
-- `let handler = askFor.get(windowId)` — let, line 4211
-- `const windowOpenPath = (windowId: string)` — const, line 4221
-- `const content = wsRef.current.windows[windowId]?.content` — const, line 4222
-- `const windowOpenPathRef = useRef(windowOpenPath)` — const, line 4230
-- `const openPathFor = useMemo(()` — const, line 4232
-- `const onOpenPathFor = useCallback((windowId: string)` — const, line 4233
-- `let handler = openPathFor.get(windowId)` — let, line 4234
-- `const pairs = useMemo(()` — const, line 4244
-- `const content = wsRef.current.windows[id]?.content` — const, line 4247
-- `const jump = jumps.current.get(id)` — const, line 4252
-- `const windowOpenPair = (windowId: string, target: PaneTarget)` — const, line 4260
-- `const id = deskIdRef.current` — const, line 4261
-- `const current = wsRef.current` — const, line 4262
-- `const card = library?.find((entry)` — const, line 4264
-- `const kind = card && isVideoCard(card) ? "video" : "source"` — const, line 4265
-- `const step = openPaired(current, id, windowId,` — const, line 4266
-- `const jump = jumps.current.get(step.windowId)` — const, line 4271
-- `const windowOpenPairRef = useRef(windowOpenPair)` — const, line 4276
-- `const pairHandlers = useMemo(()` — const, line 4278
-- `const pairHandlersFor = useCallback((windowId: string)` — const, line 4279
-- `let handlers = pairHandlers.get(windowId)` — let, line 4280
-- `const partner = pairs.partnerOf(windowId)` — const, line 4291
-- `const id = deskIdRef.current` — const, line 4292
-- `const toldAnswers = useRef<Set<string> | null>(null)` — const, line 4305
-- `const companionVersion = asks.getVersion()` — const, line 4306
-- `const answerId = (exchange: CompanionExchange)` — const, line 4308
-- `const thread = asks.thread(deskId)` — const, line 4309
-- `const told = toldAnswers.current` — const, line 4314
-- `const asExchange = (exchange: CompanionExchange, id: string): WindowExchange` — const, line 4315
-- `const id = answerId(exchange)` — const, line 4320
-- `const current = wsRef.current` — const, line 4323
-- `const shows = (windowId: string | null)` — const, line 4324
-- `const content = windowId ? current.windows[windowId]?.content : null` — const, line 4325
-- `const desk = deskId ? deskById(current, deskId) : null` — const, line 4328
-- `const windowId = shows(exchange.windowId) ? exchange.windowId : (desk?.slots.flat().find((each)` — const, line 4329
-- `const inquiry = windowId ? inquiries.current.get(windowId) : undefined` — const, line 4330
-- `const me = asExchange(exchange, id)` — const, line 4332
-- `const parent = me.parentExchangeId ? thread.find((each)` — const, line 4333
-- `const mediaReadyFor = useMemo(()` — const, line 4338
-- `const onMediaReadyFor = useCallback((windowId: string)` — const, line 4339
-- `let handler = mediaReadyFor.get(windowId)` — let, line 4340
-- `const railNodeFor = useMemo(()` — const, line 4351
-- `const onRailNode = useCallback((windowId: string)` — const, line 4352
-- `let handler = railNodeFor.get(windowId)` — let, line 4353
-- `const railPanelOf = useCallback((deskOf: string, extractionId: string): string | null` — const, line 4362
-- `const desk = deskById(ws, deskOf)` — const, line 4364
-- `const panels = desk.slots.flat().filter((id)` — const, line 4366
-- `const content = ws.windows[id]?.content` — const, line 4367
-- `const claimed = railClaims[`$` — const, line 4370
-- `const sourceWindowOf = useCallback((deskOf: string, extractionId: string): string | null` — const, line 4374
-- `const desk = deskById(ws, deskOf)` — const, line 4376
-- `const content = ws.windows[id]?.content` — const, line 4379
-- `const undoShown = undo && undo.deskId === deskId && undo.until > timers.now() && (ws?.closed[undo.deskId] ?? []).some((entry)` — const, line 4387
-- `const handle = timers.set(()` — const, line 4391
-- `const paneBody = (window: DeskWindow, lifecycle: WindowLifecycle): ReactNode` — const, line 4411
-- `const content = window.content` — const, line 4412
-- `const listed = content && (content.kind === "source" || content.kind === "video") ? library?.find((entry)` — const, line 4413
-- `const card = listed && listed.readiness !== "ready" ? readyCards.current.get(listed.sourceId) ?? listed : listed` — const, line 4414
-- `const stack = window.stack ?? (content?.kind === "pad" ? [` — const, line 4418
-- `const railPanel = railPanelOf(window.deskId, content.extractionId)` — const, line 4425
-- `const railNode = railPanel ? railHosts[railPanel] ?? null : null` — const, line 4426
-- `const railContent = railPanel ? ws.windows[railPanel]?.content : null` — const, line 4427
-- `const railTab = railContent?.kind === "panel" && railContent.panel === "notes" ? "notes" : "guide"` — const, line 4428
-- `const props: ComponentProps<typeof SourceWindow> =` — const, line 4429
-- `const extractionId = content.extractionId ?? ""` — const, line 4475
-- `const owner = railPanelOf(window.deskId, extractionId)` — const, line 4476
-- `const unknownPanel = restoreContent(content)` — const, line 4496
-- `const preparing = library?.find((entry)` — const, line 4500
-- `const restored = restoreContent(content)` — const, line 4522
-- `const linkedFrom = overview || zooming ? selection?.windowId ?? focusId : null` — const, line 4529
-- `const selectedRelations = relatedTo(linkedFrom)` — const, line 4530
-- `const linkRects = new Map<string, Rect>()` — const, line 4531
-- `const rect = ovLayout?.cards[row]?.[index]` — const, line 4533
-- `const fromCard = linkedFrom ? linkRects.get(linkedFrom) ?? null : null` — const, line 4536
-- `const links = fromCard ? curvedLinks(fromCard, selectedRelations.filter((relation)` — const, line 4537
-- `const ghosts: Array<` — const, line 4540
-- `const row = ws.desks.findIndex((each)` — const, line 4542
-- `const each = ws.desks[row]` — const, line 4543
-- `const sameDesk = selectedRelations.filter((relation)` — const, line 4545
-- `const linked = slot.some((id)` — const, line 4549
-- `const movedShown = movedNotice && movedNotice.deskId === deskId && movedNotice.until > timers.now() ? movedNotice : null` — const, line 4554
-- `const focusWindow = focusId ? ws.windows[focusId] : undefined` — const, line 4555
-- `const thread = asks.thread(deskId)` — const, line 4557
-- `const grounding: Grounding = groundingFor(ws, chip, focusWindow, status)` — const, line 4558
-- `const focusZoom = typeof focusWindow?.view?.zoom === "number" ? (focusWindow.view.zoom as number) : 1` — const, line 4560
-- `const windowPlaces = ws.desks.flatMap((each, rowIndex)` — const, line 4563
-- `const eachCam = camX[each.deskId] ?? 0` — const, line 4564
-- `const rects = slotRects(each.slots.length, stage)` — const, line 4565
-- `const top = rowTop(rowIndex, stage) - rowTop(deskIndex, stage)` — const, line 4566
-- `const slotReading =` — const, line 4568
-- `const slotCard = ovLayout?.cards[rowIndex]?.[index] ?? slotReading` — const, line 4569
-- `const readingPanes = paneRects(slotReading, slot.length)` — const, line 4570
-- `const cardPanes = paneRects(slotCard, slot.length)` — const, line 4571
-- `const window = ws.windows[id]` — const, line 4573
-- `const sliverDesk = leaveTarget ? deskById(ws, leaveTarget.deskId) : desk` — const, line 4580
-- `const sliverCam = leaveTarget && sliverDesk ? leaveTarget.cams[sliverDesk.deskId] ?? 0 : cam` — const, line 4581
-- `const slivers = sliverDesk && !focusMode ? sliverSlots(sliverCam, sliverDesk.slots.length, stage) :` — const, line 4582
-- `const shelfRows: ShelfRow[] = desk ? desk.slots.flatMap((slot, index)` — const, line 4583
-- `const window = ws.windows[id]` — const, line 4585
-- `const kind = window?.kind ?? "source"` — const, line 4586
-- `const hints = overview ? [["h j k l", "select"], ["↵ / click", "open"], ["alt+↵", "open in focus"], ["alt+[ ]", "move"], ["alt+shift+j/k", "to a desk"], ["drag", "move a card"], ["b", "relations"], ["g", "hold: gather"], ["o / esc", "back"]] : focusMode ? [["…` — const, line 4604
-- `const title = (event.target as HTMLInputElement).value.trim()` — const, line 4631
-- `const id = mintId("desk")` — const, line 4657
-- `const id = window.windowId` — const, line 4744
-- `const onCurrent = each.deskId === deskId` — const, line 4745
-- `const opened = visited.has(each.deskId) || onCurrent` — const, line 4746
-- `const full = (!overview && onCurrent && focusMode && id === focusId) || (leaveTarget?.focusWindowId === id && leaveTarget.deskId === each.deskId)` — const, line 4747
-- `const hiddenInFocus = !overview && onCurrent && focusMode && !full` — const, line 4748
-- `const reading = full ?` — const, line 4749
-- `const card = place.card` — const, line 4750
-- `const box = overview ? card : reading` — const, line 4751
-- `const leavingTo = leaveTarget?.deskId === each.deskId` — const, line 4752
-- `const slotCut = leavingTo ? slotVisibility(leaveTarget.cams[each.deskId] ?? 0, each.slots.length, stage)[index] : onCurrent ? visibility[index] : null` — const, line 4753
-- `const mask = full || focusMode || !slotCut ? null : leavingTo || (!overview && !zooming && onCurrent) ? softCropMask(slotCut, reading.w) : null` — const, line 4756
-- `const lifecycle = lifecycles[id] ??` — const, line 4757
-- `const paused = isPaused(lifecycle.state)` — const, line 4758
-- `const paired = slot.length > 1` — const, line 4759
-- `const selected = overview && selection !== null && slot.includes(selection.windowId)` — const, line 4760
-- `const receding = overview && recedes(slot, selection?.windowId ?? null, selectedRelations, showRelations)` — const, line 4761
-- `const measure = FOCUS_MEASURE[window.kind] ?? FOCUS_MEASURE.source` — const, line 4762
-- `const title = titleOf(window)` — const, line 4825
-- `const ringId = linkedFrom` — const, line 4909
-- `const isSel = ringId !== null && slot.includes(ringId)` — const, line 4910
-- `const isRel = !isSel && showRelations && slot.some((id)` — const, line 4911
-- `const rect = ovLayout?.cards[rowIndex]?.[index]` — const, line 4912
-- `const key = slotKey(each.deskId, slot)` — const, line 4914
-- `const content = ws.windows[id]?.content` — const, line 4956
-- `const stackWindow = Object.values(wsRef.current.windows).find((window)` — const, line 4962
-- `const held = checkDesk.heldReason()` — const, line 5000
-- `const target = appendTargetOf(deskId)` — const, line 5145
-- `const shown: MenuVerdict =` — const, line 5157
-- `const verdict = failed ? null : shown` — const, line 5158
-- `const stackWindow = Object.values(wsRef.current.windows).find((window)` — const, line 5180
-- `const ids = captureNodes(exerciseSheet.object).map((node)` — const, line 5191
-- `const who = await menuTransport.readingIdentity(anchor.extractionId)` — const, line 5196
-- `const PreparingView = lazy(()` — const, line 5256
-- `function PreparingWindow(` — function, line 5261
-- `const ready = card?.readiness === "ready"` — const, line 5272
-- `function Sliver(` — function, line 5288
-- `function WhichKey()` — function, line 5298
-- `const groups: Array<` — const, line 5299
-- `const rows = DESK_BINDINGS.filter((binding)` — const, line 5310
-- `function OpenBeside(` — function, line 5328
-- `const words = filter.trim().toLowerCase()` — const, line 5346
-- `const sources = (library ?? []).filter((card)` — const, line 5347
-- `const book = focus?.content && (focus.content.kind === "source" || focus.content.kind === "video") ? focus.content : null` — const, line 5348
+- `const blockId = mintId("blk")` — const, line 3214
+- `const refused = store.commitPad(padId, [` — const, line 3215
+- `const drainWrite = useCallback(async (padId: string, op: "keep" | "unkeep", version: number): Promise<void>` — const, line 3231
+- `const refused = store.commitPad(padId, [` — const, line 3234
+- `const unionKey = useRef<Record<string, string>>(` — const, line 3243
+- `const padVersionNow = store.getPadVersion()` — const, line 3244
+- `const stage = stageRef.current` — const, line 3246
+- `let live = true` — let, line 3248
+- `const read = ()` — const, line 3249
+- `const desk = deskById(wsRef.current, deskId)` — const, line 3250
+- `const content = wsRef.current.windows[id]?.content` — const, line 3252
+- `const lifecycle = lifecyclesRef.current[id]` — const, line 3253
+- `const range = visibleSpanRange(stage, id)` — const, line 3255
+- `const key = `$` — const, line 3257
+- `const extractionId = content.extractionId` — const, line 3260
+- `const links = union.spans.flatMap((span)` — const, line 3263
+- `let frame: ReturnType<typeof setTimeout> | null = null` — let, line 3269
+- `const onScroll = ()` — const, line 3270
+- `const settle = setTimeout(read, 800)` — const, line 3276
+- `const padLinks = useMemo<PadLink[]>(()` — const, line 3286
+- `const seen = new Set<string>()` — const, line 3287
+- `const out: PadLink[] = []` — const, line 3288
+- `const key = `$` — const, line 3291
+- `const goalPadAnchors = useMemo(()` — const, line 3302
+- `const live = new Set<string>()` — const, line 3303
+- `const goalReadings = useMemo<GoalReading[]>(()` — const, line 3315
+- `const out: GoalReading[] = []` — const, line 3317
+- `const content = window.content` — const, line 3319
+- `const card = library?.find((each)` — const, line 3321
+- `const goalFocused = useMemo(()` — const, line 3327
+- `const window = focusId && ws ? ws.windows[focusId] : null` — const, line 3328
+- `const content = window.content` — const, line 3330
+- `const extractionId = content && (content.kind === "source" || content.kind === "video") ? content.extractionId : null` — const, line 3331
+- `const openGoalSection = useCallback((section:` — const, line 3335
+- `const prevId = focusIdRef.current` — const, line 3336
+- `const prevWin = prevId ? wsRef.current.windows[prevId] : null` — const, line 3337
+- `const onDesk = Object.values(wsRef.current.windows).some((window)` — const, line 3351
+- `const visibleForCheck = useCallback(()` — const, line 3363
+- `const windows = Object.values(wsRef.current.windows).map((window)` — const, line 3366
+- `const companionTab = typeof document === "undefined" ? null : document.querySelector("[data-companion-body]")?.getAttribute("data-check-content") ?? null` — const, line 3370
+- `const exchanges = companionTab?.startsWith("history:") ? [] : asks.thread(deskIdRef.current).flatMap((exchange)` — const, line 3371
+- `const checkNow = useCallback(()` — const, line 3380
+- `const session = opened ? checkDesk.open()?.card.practiceSession : null` — const, line 3388
+- `const card = document.querySelector<HTMLElement>('[data-check-card="inline"], [data-check-card="overlay"]')` — const, line 3396
+- `const protectCheckView = useCallback(()` — const, line 3409
+- `const checkHolding = checkDesk.holding()` — const, line 3412
+- `const handle = requestAnimationFrame(()` — const, line 3415
+- `const openCheck = checkDesk.open()` — const, line 3418
+- `const protectionKey = checkHolding && openCheck ? `$` — const, line 3422
+- `const lastProtection = useRef(protectionKey)` — const, line 3423
+- `const checkInlineHere = Boolean(openCheck?.host && (desk?.slots.flat() ?? []).some((id)` — const, line 3431
+- `const content = ws?.windows[id]?.content` — const, line 3432
+- `const missing = Boolean(openCheck && checkInlineHere && typeof document !== "undefined" && !document.querySelector('[data-check-card="inline"]'))` — const, line 3439
+- `const checkInline = checkInlineHere && !inlineMissing` — const, line 3442
+- `const shownReadings = Object.entries(status).map(([id, each])` — const, line 3443
+- `const holdWindows = useMemo(()` — const, line 3445
+- `const handoffSource = reader?.workbench?.checkMe?.sourceId ?? reader?.workbench?.exercise?.sourceId ?? null` — const, line 3453
+- `const handoffWindow = useMemo(()` — const, line 3454
+- `const ofBook = (id: string)` — const, line 3456
+- `const content = ws.windows[id]?.content` — const, line 3457
+- `const here = (desk?.slots.flat() ?? []).find(ofBook)` — const, line 3461
+- `const readerElsewhere = useMemo<ReaderPassThrough | undefined>(()` — const, line 3464
+- `const readerFor = (windowId: string): ReaderPassThrough | undefined` — const, line 3467
+- `const ensureRunningPadForWb3 = useCallback(async ()` — const, line 3469
+- `const id = deskIdRef.current` — const, line 3470
+- `let padId = runningPadOf(id)` — let, line 3472
+- `const before = new Set(wsRef.current.runningPadIds ?? [])` — const, line 3478
+- `const step = ensureRunningPad(wsRef.current, id, ()` — const, line 3479
+- `const pad = padId ? store.pads[padId] : null` — const, line 3486
+- `const virtualBlocks: Array<` — const, line 3488
+- `const key = keyAfterLast(virtualBlocks)` — const, line 3495
+- `const activeSourceSnapshot = useCallback((): ActiveSourceSnapshot | null` — const, line 3502
+- `const id = focusIdRef.current` — const, line 3503
+- `const win = wsRef.current.windows[id]` — const, line 3505
+- `const content = win?.content` — const, line 3506
+- `const st = statusRef.current[id]` — const, line 3508
+- `const selected = readWindowSelection(id, stageRef.current)` — const, line 3509
+- `const spanId = selected?.spanIds[0] ?? st?.readingSpan ?? firstVisibleSpan(id)` — const, line 3510
+- `const clock = content.kind === "video" ? videoDesk.clockOf(id) : null` — const, line 3511
+- `const wb3 = useWb3Desk(` — const, line 3525
+- `const id = deskIdRef.current` — const, line 3544
+- `const goalDesk = useGoalDesk(` — const, line 3554
+- `const deskSlotWindowIds = (desk?.slots.flat() ?? []).join("\u0000")` — const, line 3596
+- `const ids = desk?.slots.flat() ?? []` — const, line 3608
+- `const videos: Array<` — const, line 3609
+- `const books: Array<` — const, line 3610
+- `const content = ws?.windows[id]?.content` — const, line 3612
+- `const focus = focusIdRef.current` — const, line 3621
+- `const books = (deskById(wsRef.current, deskIdRef.current)?.slots.flat() ?? []).filter((id)` — const, line 3626
+- `const id = deskIdRef.current` — const, line 3637
+- `const focus = focusIdRef.current` — const, line 3639
+- `const focused = focus ? wsRef.current.windows[focus] : null` — const, line 3640
+- `const driver = videoDesk.driver()` — const, line 3641
+- `const windowId = focused?.content?.kind === "video" ? focused.windowId : driver?.windowId ?? null` — const, line 3642
+- `const content = windowId ? wsRef.current.windows[windowId]?.content : null` — const, line 3643
+- `const clock = videoDesk.clockOf(windowId)` — const, line 3648
+- `const title = titleOf(wsRef.current.windows[windowId])` — const, line 3653
+- `const line = timestampLine(title, clock.t)` — const, line 3654
+- `let padId = runningPadOf(id)` — let, line 3656
+- `const before = new Set(wsRef.current.runningPadIds ?? [])` — const, line 3662
+- `const step = ensureRunningPad(wsRef.current, id, ()` — const, line 3663
+- `const pad = padId ? store.pads[padId] : null` — const, line 3668
+- `const blockId = mintId("blk")` — const, line 3673
+- `const refused = store.commitPad(padId, [` — const, line 3674
+- `const surfacedCarried = useRef(new Set<string>())` — const, line 3689
+- `const onCarriedSurfaced = useCallback((question: CarriedQuestionDto)` — const, line 3690
+- `const rememberAppendTarget = useCallback((id: string, padId: string)` — const, line 3706
+- `const next =` — const, line 3708
+- `const deskPads = useCallback((id: string | null): Array<` — const, line 3718
+- `const desk = deskById(wsRef.current, id)` — const, line 3720
+- `const ids = (desk?.slots.flat() ?? []).flatMap((windowId)` — const, line 3721
+- `const state = store.pads[padId]` — const, line 3723
+- `const appendTargetOf = useCallback((id: string | null): string | null` — const, line 3727
+- `const pads = deskPads(id)` — const, line 3729
+- `const remembered = appendTargets[id]` — const, line 3730
+- `const appendTo = useCallback(async (object: MenuObject, choice: string | "+" | null)` — const, line 3737
+- `const id = deskIdRef.current` — const, line 3738
+- `let target = choice === null ? appendTargetOf(id) : choice` — let, line 3740
+- `const padId = mintId("pad")` — const, line 3742
+- `const title = "Pad"` — const, line 3743
+- `const refused = store.commitPad(padId, [` — const, line 3744
+- `const stackWindow = Object.values(wsRef.current.windows).find((window)` — const, line 3749
+- `const pad = store.pads[target]` — const, line 3759
+- `let annotationId = object.annotationId ?? null` — let, line 3765
+- `const who = await menuTransport.readingIdentity(object.extractionId)` — const, line 3768
+- `const receipt = await menuTransport.readerCapture(` — const, line 3769
+- `const words = (object.selection || object.text).replace(/\s+/g, " ").trim()` — const, line 3782
+- `const body = words.length > 600 ? `$` — const, line 3783
+- `const window = object.windowId ? wsRef.current.windows[object.windowId] : undefined` — const, line 3784
+- `const blockId = mintId("blk")` — const, line 3785
+- `const refused = store.commitPad(target, [` — const, line 3786
+- `const menuPromotedRows = useRef<import("../../api/dto").PromotedRowDto[]>([])` — const, line 3799
+- `const liveMenu = useRef<MenuObject | null>(null)` — const, line 3800
+- `const closeSourceMenu = ()` — const, line 3807
+- `const menuOpening = useRef(0)` — const, line 3813
+- `const menuWithheldAnswer = useRef<` — const, line 3814
+- `const menuContext = useMemo<MenuContext>(()` — const, line 3815
+- `const receipt = await menuTransport.readerCapture(input)` — const, line 3820
+- `const content = wsRef.current.windows[windowId]?.content` — const, line 3822
+- `const quote = clipQuote(object.selection || object.text, 400)` — const, line 3832
+- `const box = stageRef.current?.getBoundingClientRect()` — const, line 3834
+- `const anchor = box ?` — const, line 3835
+- `const windowId = object.windowId && inquiries.current.has(object.windowId) ? object.windowId : null` — const, line 3847
+- `const inquiry = windowId ? inquiries.current.get(windowId) : undefined` — const, line 3848
+- `const id = deskIdRef.current` — const, line 3864
+- `const id = deskIdRef.current` — const, line 3888
+- `const shows = (window: DeskWindow)` — const, line 3889
+- `const lessonId = request.lessonId` — const, line 3891
+- `const target = Object.values(wsRef.current.windows).find((window)` — const, line 3899
+- `const openPadBlock = (padId: string, blockId: string | null)` — const, line 3911
+- `const id = deskIdRef.current` — const, line 3912
+- `const stackWindow = Object.values(wsRef.current.windows).find((window)` — const, line 3914
+- `const place = promotedRef(row)` — const, line 3928
+- `const named = row.action as` — const, line 3945
+- `const extractionId = named.extractionId ?? origin?.extractionId` — const, line 3946
+- `const spanId = named.target?.spanId ?? origin?.spanId` — const, line 3947
+- `const onStageContextMenu = (event: React.MouseEvent)` — const, line 3962
+- `const target = event.target as Element` — const, line 3964
+- `const object = objectAt(target, (windowId)` — const, line 3965
+- `const content = wsRef.current.windows[windowId]?.content` — const, line 3966
+- `const openMenuOn = (object: MenuObject)` — const, line 3974
+- `const held = checkDesk.heldReason()` — const, line 3977
+- `const handle = object.windowId ? padHandles.current.get(object.windowId) : undefined` — const, line 3984
+- `let resolve: (verdict: MenuVerdict | null)` — let, line 3994
+- `const openMenuContext: MenuContext =` — const, line 4000
+- `const hoverTarget = useRef<Element | null>(null)` — const, line 4007
+- `const hovered = hoverTarget.current` — const, line 4013
+- `const object = objectAt(hovered, (windowId)` — const, line 4015
+- `const content = wsRef.current.windows[windowId]?.content` — const, line 4016
+- `const box = hovered.getBoundingClientRect()` — const, line 4019
+- `const input = objectInput(object, deskIdRef.current)` — const, line 4024
+- `const first = found.rows[0]` — const, line 4031
+- `const stage = stageRef.current` — const, line 4041
+- `const focusWindow = focusIdRef.current` — const, line 4042
+- `const kindOf = (windowId: string)` — const, line 4043
+- `const sourceOf = (windowId: string)` — const, line 4044
+- `const content = wsRef.current.windows[windowId]?.content` — const, line 4045
+- `const atOf = (element: Element)` — const, line 4048
+- `const box = element.getBoundingClientRect()` — const, line 4049
+- `const hovered = hoverTarget.current` — const, line 4052
+- `const object = objectAt(hovered, kindOf, sourceOf, atOf(hovered), firstVisibleSpan)` — const, line 4054
+- `const spanId = firstVisibleSpan(focusWindow)` — const, line 4061
+- `const host = stage.querySelector(`[$` — const, line 4062
+- `const first = spanId ? host?.querySelector(`[data-span-id="$` — const, line 4063
+- `const object = objectAt(first, kindOf, sourceOf, atOf(first), firstVisibleSpan)` — const, line 4065
+- `const shelfToday = (()` — const, line 4072
+- `const padId = runningPadOf(deskId)` — const, line 4073
+- `const pad = padId ? store.pads[padId] : null` — const, line 4074
+- `const today = localDay()` — const, line 4076
+- `const lines = pad.blocks.filter((block)` — const, line 4077
+- `const words = block.bodyMd.replace(/\s+/g, " ").trim()` — const, line 4078
+- `const id = deskIdRef.current` — const, line 4088
+- `const stackWindow = Object.values(wsRef.current.windows).find((window)` — const, line 4089
+- `const viewTimers = useRef(new Map<string,` — const, line 4099
+- `const shellTimers = useRef(new Set<unknown>())` — const, line 4100
+- `const statusFor = useMemo(()` — const, line 4115
+- `const onStatusFor = useCallback((windowId: string)` — const, line 4116
+- `let handler = statusFor.get(windowId)` — let, line 4117
+- `const shown = store.ws.windows[windowId]?.content` — const, line 4124
+- `const previous = viewTimers.current.get(windowId)` — const, line 4134
+- `const save = ()` — const, line 4136
+- `const current = store.ws` — const, line 4137
+- `const window = current.windows[windowId]` — const, line 4138
+- `const jumpReadyFor = useMemo(()` — const, line 4156
+- `const onJumpReadyFor = useCallback((windowId: string)` — const, line 4157
+- `let handler = jumpReadyFor.get(windowId)` — let, line 4158
+- `const pending = pendingJump.current.get(windowId)` — const, line 4166
+- `const inquiryReadyFor = useMemo(()` — const, line 4177
+- `const onInquiryReadyFor = useCallback((windowId: string)` — const, line 4178
+- `let handler = inquiryReadyFor.get(windowId)` — let, line 4179
+- `const windowAsk = (windowId: string, ask: WindowAsk)` — const, line 4197
+- `const content = wsRef.current.windows[windowId]?.content` — const, line 4198
+- `const windowAskRef = useRef(windowAsk)` — const, line 4213
+- `const askFor = useMemo(()` — const, line 4215
+- `const onAskFor = useCallback((windowId: string)` — const, line 4216
+- `let handler = askFor.get(windowId)` — let, line 4217
+- `const windowOpenPath = (windowId: string)` — const, line 4227
+- `const content = wsRef.current.windows[windowId]?.content` — const, line 4228
+- `const windowOpenPathRef = useRef(windowOpenPath)` — const, line 4236
+- `const openPathFor = useMemo(()` — const, line 4238
+- `const onOpenPathFor = useCallback((windowId: string)` — const, line 4239
+- `let handler = openPathFor.get(windowId)` — let, line 4240
+- `const pairs = useMemo(()` — const, line 4250
+- `const content = wsRef.current.windows[id]?.content` — const, line 4253
+- `const jump = jumps.current.get(id)` — const, line 4258
+- `const windowOpenPair = (windowId: string, target: PaneTarget)` — const, line 4266
+- `const id = deskIdRef.current` — const, line 4267
+- `const current = wsRef.current` — const, line 4268
+- `const card = library?.find((entry)` — const, line 4270
+- `const kind = card && isVideoCard(card) ? "video" : "source"` — const, line 4271
+- `const step = openPaired(current, id, windowId,` — const, line 4272
+- `const jump = jumps.current.get(step.windowId)` — const, line 4277
+- `const windowOpenPairRef = useRef(windowOpenPair)` — const, line 4282
+- `const pairHandlers = useMemo(()` — const, line 4284
+- `const pairHandlersFor = useCallback((windowId: string)` — const, line 4285
+- `let handlers = pairHandlers.get(windowId)` — let, line 4286
+- `const partner = pairs.partnerOf(windowId)` — const, line 4297
+- `const id = deskIdRef.current` — const, line 4298
+- `const toldAnswers = useRef<Set<string> | null>(null)` — const, line 4311
+- `const companionVersion = asks.getVersion()` — const, line 4312
+- `const answerId = (exchange: CompanionExchange)` — const, line 4314
+- `const thread = asks.thread(deskId)` — const, line 4315
+- `const told = toldAnswers.current` — const, line 4320
+- `const asExchange = (exchange: CompanionExchange, id: string): WindowExchange` — const, line 4321
+- `const id = answerId(exchange)` — const, line 4326
+- `const current = wsRef.current` — const, line 4329
+- `const shows = (windowId: string | null)` — const, line 4330
+- `const content = windowId ? current.windows[windowId]?.content : null` — const, line 4331
+- `const desk = deskId ? deskById(current, deskId) : null` — const, line 4334
+- `const windowId = shows(exchange.windowId) ? exchange.windowId : (desk?.slots.flat().find((each)` — const, line 4335
+- `const inquiry = windowId ? inquiries.current.get(windowId) : undefined` — const, line 4336
+- `const me = asExchange(exchange, id)` — const, line 4338
+- `const parent = me.parentExchangeId ? thread.find((each)` — const, line 4339
+- `const mediaReadyFor = useMemo(()` — const, line 4344
+- `const onMediaReadyFor = useCallback((windowId: string)` — const, line 4345
+- `let handler = mediaReadyFor.get(windowId)` — let, line 4346
+- `const railNodeFor = useMemo(()` — const, line 4357
+- `const onRailNode = useCallback((windowId: string)` — const, line 4358
+- `let handler = railNodeFor.get(windowId)` — let, line 4359
+- `const railPanelOf = useCallback((deskOf: string, extractionId: string): string | null` — const, line 4368
+- `const desk = deskById(ws, deskOf)` — const, line 4370
+- `const panels = desk.slots.flat().filter((id)` — const, line 4372
+- `const content = ws.windows[id]?.content` — const, line 4373
+- `const claimed = railClaims[`$` — const, line 4376
+- `const sourceWindowOf = useCallback((deskOf: string, extractionId: string): string | null` — const, line 4380
+- `const desk = deskById(ws, deskOf)` — const, line 4382
+- `const content = ws.windows[id]?.content` — const, line 4385
+- `const undoShown = undo && undo.deskId === deskId && undo.until > timers.now() && (ws?.closed[undo.deskId] ?? []).some((entry)` — const, line 4393
+- `const handle = timers.set(()` — const, line 4397
+- `const paneBody = (window: DeskWindow, lifecycle: WindowLifecycle): ReactNode` — const, line 4417
+- `const content = window.content` — const, line 4418
+- `const listed = content && (content.kind === "source" || content.kind === "video") ? library?.find((entry)` — const, line 4419
+- `const card = listed && listed.readiness !== "ready" ? readyCards.current.get(listed.sourceId) ?? listed : listed` — const, line 4420
+- `const stack = window.stack ?? (content?.kind === "pad" ? [` — const, line 4424
+- `const railPanel = railPanelOf(window.deskId, content.extractionId)` — const, line 4431
+- `const railNode = railPanel ? railHosts[railPanel] ?? null : null` — const, line 4432
+- `const railContent = railPanel ? ws.windows[railPanel]?.content : null` — const, line 4433
+- `const railTab = railContent?.kind === "panel" && railContent.panel === "notes" ? "notes" : "guide"` — const, line 4434
+- `const props: ComponentProps<typeof SourceWindow> =` — const, line 4435
+- `const extractionId = content.extractionId ?? ""` — const, line 4481
+- `const owner = railPanelOf(window.deskId, extractionId)` — const, line 4482
+- `const unknownPanel = restoreContent(content)` — const, line 4502
+- `const preparing = library?.find((entry)` — const, line 4506
+- `const restored = restoreContent(content)` — const, line 4528
+- `const linkedFrom = overview || zooming ? selection?.windowId ?? focusId : null` — const, line 4535
+- `const selectedRelations = relatedTo(linkedFrom)` — const, line 4536
+- `const linkRects = new Map<string, Rect>()` — const, line 4537
+- `const rect = ovLayout?.cards[row]?.[index]` — const, line 4539
+- `const fromCard = linkedFrom ? linkRects.get(linkedFrom) ?? null : null` — const, line 4542
+- `const links = fromCard ? curvedLinks(fromCard, selectedRelations.filter((relation)` — const, line 4543
+- `const ghosts: Array<` — const, line 4546
+- `const row = ws.desks.findIndex((each)` — const, line 4548
+- `const each = ws.desks[row]` — const, line 4549
+- `const sameDesk = selectedRelations.filter((relation)` — const, line 4551
+- `const linked = slot.some((id)` — const, line 4555
+- `const movedShown = movedNotice && movedNotice.deskId === deskId && movedNotice.until > timers.now() ? movedNotice : null` — const, line 4560
+- `const focusWindow = focusId ? ws.windows[focusId] : undefined` — const, line 4561
+- `const thread = asks.thread(deskId)` — const, line 4563
+- `const grounding: Grounding = groundingFor(ws, chip, focusWindow, status)` — const, line 4564
+- `const focusZoom = typeof focusWindow?.view?.zoom === "number" ? (focusWindow.view.zoom as number) : 1` — const, line 4566
+- `const windowPlaces = ws.desks.flatMap((each, rowIndex)` — const, line 4569
+- `const eachCam = camX[each.deskId] ?? 0` — const, line 4570
+- `const rects = slotRects(each.slots.length, stage)` — const, line 4571
+- `const top = rowTop(rowIndex, stage) - rowTop(deskIndex, stage)` — const, line 4572
+- `const slotReading =` — const, line 4574
+- `const slotCard = ovLayout?.cards[rowIndex]?.[index] ?? slotReading` — const, line 4575
+- `const readingPanes = paneRects(slotReading, slot.length)` — const, line 4576
+- `const cardPanes = paneRects(slotCard, slot.length)` — const, line 4577
+- `const window = ws.windows[id]` — const, line 4579
+- `const sliverDesk = leaveTarget ? deskById(ws, leaveTarget.deskId) : desk` — const, line 4586
+- `const sliverCam = leaveTarget && sliverDesk ? leaveTarget.cams[sliverDesk.deskId] ?? 0 : cam` — const, line 4587
+- `const slivers = sliverDesk && !focusMode ? sliverSlots(sliverCam, sliverDesk.slots.length, stage) :` — const, line 4588
+- `const shelfRows: ShelfRow[] = desk ? desk.slots.flatMap((slot, index)` — const, line 4589
+- `const window = ws.windows[id]` — const, line 4591
+- `const kind = window?.kind ?? "source"` — const, line 4592
+- `const hints = overview ? [["h j k l", "select"], ["↵ / click", "open"], ["alt+↵", "open in focus"], ["alt+[ ]", "move"], ["alt+shift+j/k", "to a desk"], ["drag", "move a card"], ["b", "relations"], ["g", "hold: gather"], ["o / esc", "back"]] : focusMode ? [["…` — const, line 4610
+- `const title = (event.target as HTMLInputElement).value.trim()` — const, line 4637
+- `const id = mintId("desk")` — const, line 4663
+- `const id = window.windowId` — const, line 4750
+- `const onCurrent = each.deskId === deskId` — const, line 4751
+- `const opened = visited.has(each.deskId) || onCurrent` — const, line 4752
+- `const full = (!overview && onCurrent && focusMode && id === focusId) || (leaveTarget?.focusWindowId === id && leaveTarget.deskId === each.deskId)` — const, line 4753
+- `const hiddenInFocus = !overview && onCurrent && focusMode && !full` — const, line 4754
+- `const reading = full ?` — const, line 4755
+- `const card = place.card` — const, line 4756
+- `const box = overview ? card : reading` — const, line 4757
+- `const leavingTo = leaveTarget?.deskId === each.deskId` — const, line 4758
+- `const slotCut = leavingTo ? slotVisibility(leaveTarget.cams[each.deskId] ?? 0, each.slots.length, stage)[index] : onCurrent ? visibility[index] : null` — const, line 4759
+- `const mask = full || focusMode || !slotCut ? null : leavingTo || (!overview && !zooming && onCurrent) ? softCropMask(slotCut, reading.w) : null` — const, line 4762
+- `const lifecycle = lifecycles[id] ??` — const, line 4763
+- `const paused = isPaused(lifecycle.state)` — const, line 4764
+- `const paired = slot.length > 1` — const, line 4765
+- `const selected = overview && selection !== null && slot.includes(selection.windowId)` — const, line 4766
+- `const receding = overview && recedes(slot, selection?.windowId ?? null, selectedRelations, showRelations)` — const, line 4767
+- `const measure = FOCUS_MEASURE[window.kind] ?? FOCUS_MEASURE.source` — const, line 4768
+- `const title = titleOf(window)` — const, line 4831
+- `const ringId = linkedFrom` — const, line 4915
+- `const isSel = ringId !== null && slot.includes(ringId)` — const, line 4916
+- `const isRel = !isSel && showRelations && slot.some((id)` — const, line 4917
+- `const rect = ovLayout?.cards[rowIndex]?.[index]` — const, line 4918
+- `const key = slotKey(each.deskId, slot)` — const, line 4920
+- `const content = ws.windows[id]?.content` — const, line 4962
+- `const stackWindow = Object.values(wsRef.current.windows).find((window)` — const, line 4968
+- `const held = checkDesk.heldReason()` — const, line 5006
+- `const target = appendTargetOf(deskId)` — const, line 5151
+- `const shown: MenuVerdict =` — const, line 5163
+- `const verdict = failed ? null : shown` — const, line 5164
+- `const stackWindow = Object.values(wsRef.current.windows).find((window)` — const, line 5186
+- `const ids = captureNodes(exerciseSheet.object).map((node)` — const, line 5197
+- `const who = await menuTransport.readingIdentity(anchor.extractionId)` — const, line 5202
+- `const PreparingView = lazy(()` — const, line 5262
+- `function PreparingWindow(` — function, line 5267
+- `const ready = card?.readiness === "ready"` — const, line 5278
+- `function Sliver(` — function, line 5294
+- `function WhichKey()` — function, line 5304
+- `const groups: Array<` — const, line 5305
+- `const rows = DESK_BINDINGS.filter((binding)` — const, line 5316
+- `function OpenBeside(` — function, line 5334
+- `const words = filter.trim().toLowerCase()` — const, line 5352
+- `const sources = (library ?? []).filter((card)` — const, line 5353
+- `const book = focus?.content && (focus.content.kind === "source" || focus.content.kind === "video") ? focus.content : null` — const, line 5354
 
 ## Who imports or calls it
 
@@ -1139,6 +1139,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/desks/checks/model|src/screens/desks/checks/model.ts]] — import-or-re-export; imports `visibleNow`, `windowKind`
 - [[Reference/Desktop/TypeScript/screens/desks/companion/Companion|src/screens/desks/companion/Companion.tsx]] — import-or-re-export; imports `Companion`, `CompanionHandle`
 - [[Reference/Desktop/TypeScript/screens/desks/companion/DiffProposal|src/screens/desks/companion/DiffProposal.tsx]] — import-or-re-export; imports `ProposedDiff`
+- [[Reference/Desktop/TypeScript/screens/desks/companion/answerPreview|src/screens/desks/companion/answerPreview.ts]] — import-or-re-export; imports `answerPreview`
 - [[Reference/Desktop/TypeScript/screens/desks/companion/asks|src/screens/desks/companion/asks.ts]] — import-or-re-export; imports `CompanionApi`, `CompanionAsks`, `CompanionExchange`, `companionAsksFor`, `forgetCompanionAsks`
 - [[Reference/Desktop/TypeScript/screens/desks/companion/companionFigures|src/screens/desks/companion/companionFigures.tsx]] — import-or-re-export; imports `CompanionFigureHost`, `CompanionFigures`, `showInCompanion`, `useCompanionFigures`
 - [[Reference/Desktop/TypeScript/screens/desks/companion/model|src/screens/desks/companion/model.ts]] — import-or-re-export; imports `CompanionEvent`, `CompanionState`, `HIDDEN`, `avoidOffset`, `companionStep`

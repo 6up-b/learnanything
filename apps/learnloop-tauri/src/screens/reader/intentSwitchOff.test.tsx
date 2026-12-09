@@ -96,3 +96,30 @@ it("with Ask open, a selection keeps Ask (today's rule) while reader_intent is o
   select(block);
   expect(markup(view_.container)).toMatchSnapshot("ask rail after a selection");
 });
+
+// The line about the open book's questions (its card's build or writing, or questions ready) belongs to the source
+// windows on the desks, where every Reader in the app is mounted: the scoped source alone, as these switched-off
+// tests mount it, stays today's byte for byte even with a card whose questions are on their way or ready.
+it.each(OFF_CONTRACTS)("with %s, a book whose questions are on their way or ready changes nothing here", async (_label, value) => {
+  contract.value = value;
+  const plain = source.card;
+  try {
+    const first = render(<ScopedSource initialSource={source} onError={vi.fn()} />);
+    await screen.findByText(view.blocks[1].markdown);
+    const before = markup(first.container);
+    cleanup();
+    const working = { text: "Getting it ready", tone: "working" as const, action: null, details: null, progress: { done: 9, total: 10 }, minutes: null };
+    const ready = { text: "3 ready", tone: "quiet" as const, action: null, details: null,
+      questions: { count: 3, itemIds: ["a", "b", "c"], sections: ["6.1"], writing: [], failed: [], toLookAt: 0, sectionCount: 2 } };
+    for (const statusLine of [working, ready]) {
+      source.card = { ...plain, statusLine };
+      const again = render(<ScopedSource initialSource={source} onError={vi.fn()} />);
+      await screen.findByText(view.blocks[1].markdown);
+      expect(again.container.querySelector("[data-book-questions]")).toBeNull();
+      expect(markup(again.container)).toBe(before);
+      cleanup();
+    }
+  } finally {
+    source.card = plain;
+  }
+});

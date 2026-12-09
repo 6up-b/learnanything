@@ -8,8 +8,9 @@ import type { CompanionExchange } from "./asks";
 import { Companion, type CompanionProps } from "./Companion";
 import { DiffProposal } from "./DiffProposal";
 import { threadExchanges } from "../windows/ThreadWindow";
+import { findJargon } from "../../../copy/denyList";
 
-vi.mock("../../../render/MarkdownMath", () => ({ MarkdownMath: ({ value }: { value: string }) => <div>{value}</div> }));
+vi.mock("../../../render/MarkdownMath", () => ({ MarkdownMath: ({ value }: { value: string }) => <div data-markdown="">{value}</div> }));
 
 afterEach(cleanup);
 
@@ -128,24 +129,71 @@ describe("the history", () => {
 });
 
 describe("a proposed diff (pads arrive next)", () => {
-  it("shows the inserted lines; without a pad to write to it says where it will land; not this declines", () => {
-    render(<DiffProposal proposal={{ id: "p1", target: "running", label: "Put a check in your scratchpad", lines: ["check: grad = p - onehot"] }} />);
-    expect(screen.getByText("+ check: grad = p - onehot")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "accept" })).toBeNull();
+  it("previews the reply's first lines rendered as the reply is, with no diff marks; without a pad to write to it says so; don't copy declines", () => {
+    render(<DiffProposal proposal={{ id: "p1", target: "running", label: "Copy the reply", preview: "Using the example:\n- **A:** It rains." }} />);
+    // The preview goes through the same Markdown and maths rendering as the reply above it, as one piece.
+    const preview = document.querySelector("[data-diff] [data-markdown]")!;
+    expect(preview.textContent).toBe("Using the example:\n- **A:** It rains.");
+    expect(document.querySelector("[data-diff]")!.textContent).not.toMatch(/(^|\s)\+ /);
+    expect(screen.getByText("◇ Copy the reply into your pad “running”? It starts:")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "copy it into the pad" })).toBeNull();
     expect(screen.getByText(/Copying to this pad is unavailable/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "not this" }));
-    expect(screen.getByText(/nothing was written/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "don't copy" }));
+    expect(screen.getByText("Not copied. Nothing was written.")).toBeTruthy();
   });
 
-  it("with a pad, accept writes and says so", async () => {
-    const onAccept = vi.fn(async () => undefined);
-    render(<DiffProposal proposal={{ id: "p1", target: "running", label: "Add this", lines: ["a line"], onAccept }} />);
-    fireEvent.click(screen.getByRole("button", { name: "accept" }));
+  it("with a pad, copying says it is under way until the pad has the reply, then where it went (UX-154)", async () => {
+    let settle: () => void = () => undefined;
+    const onAccept = vi.fn(() => new Promise<void>((resolve) => { settle = resolve; }));
+    render(<DiffProposal proposal={{ id: "p1", target: "running", label: "Copy the reply", preview: "a line", onAccept }} />);
+    fireEvent.click(screen.getByRole("button", { name: "copy it into the pad" }));
     await act(async () => {
       await Promise.resolve();
     });
     expect(onAccept).toHaveBeenCalled();
-    expect(screen.getByText(/Reply queued for/)).toBeTruthy();
+    const diff = document.querySelector<HTMLElement>("[data-diff]")!;
+    // The write is not acknowledged yet: nothing claims it is done.
+    expect(diff.textContent).toContain("Copying the reply into “running”…");
+    expect(diff.textContent).not.toContain("was copied");
+    await act(async () => {
+      settle();
+      await Promise.resolve();
+    });
+    expect(diff.textContent).toContain("The whole reply was copied into “running”.");
+  });
+
+  it("a copy the pad refused says so and offers it again", async () => {
+    const onAccept = vi.fn(async () => {
+      throw new Error("refused");
+    });
+    render(<DiffProposal proposal={{ id: "p1", target: "running", label: "Copy the reply", preview: "a line", onAccept }} />);
+    fireEvent.click(screen.getByRole("button", { name: "copy it into the pad" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const diff = document.querySelector<HTMLElement>("[data-diff]")!;
+    expect(diff.textContent).toContain("Couldn’t add the reply.");
+    expect(diff.textContent).not.toContain("was copied");
+    expect(screen.getByRole("button", { name: "copy it into the pad" })).toBeTruthy();
+  });
+
+  it("its words, as the learner reads them in each state, are plain", async () => {
+    const read: string[] = [];
+    const states: Array<{ onAccept?: () => Promise<void>; press?: string }> = [
+      {}, { press: "don't copy" }, { onAccept: () => new Promise<void>(() => undefined), press: "copy it into the pad" },
+      { onAccept: async () => undefined, press: "copy it into the pad" }, { onAccept: async () => { throw new Error("no"); }, press: "copy it into the pad" },
+    ];
+    for (const state of states) {
+      render(<DiffProposal proposal={{ id: "p1", target: "running pad", label: "Copy the reply", preview: "a line", ...(state.onAccept ? { onAccept: state.onAccept } : {}) }} />);
+      if (state.press) fireEvent.click(screen.getByRole("button", { name: state.press }));
+      await act(async () => {
+        await Promise.resolve();
+      });
+      read.push(document.querySelector<HTMLElement>("[data-diff]")!.textContent ?? "");
+      cleanup();
+    }
+    expect(read.join(" ")).toContain("Copying the reply into “running pad”…");
+    for (const text of read) expect(findJargon(text), text).toEqual([]);
   });
 });
 

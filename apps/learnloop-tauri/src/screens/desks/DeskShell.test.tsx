@@ -1912,14 +1912,49 @@ describe("RD4b: pads in the desks", () => {
       expect(found).not.toBeNull();
       return found as HTMLElement;
     });
-    expect(diff.textContent).toContain("Copy the reply to “running pad”");
-    expect(diff.textContent).toContain("+ Because the factor cancels.");
-    fireEvent.click(screen.getByRole("button", { name: "accept" }));
-    await waitFor(() => expect(diff.textContent).toContain("Reply queued"));
+    expect(diff.textContent).toContain("Copy the reply into your pad “running pad”? It starts:");
+    expect(diff.textContent).toContain("Because the factor cancels.");
+    expect(diff.textContent).not.toContain("+ Because");
+    fireEvent.click(screen.getByRole("button", { name: "copy it into the pad" }));
+    await waitFor(() => expect(diff.textContent).toContain("The whole reply was copied into “running pad”."));
     await flush();
     const inserted = server.padBatches.flatMap((batch) => batch.ops).find((op) => op.op === "insert_block");
     expect(inserted).toMatchObject({ op: "insert_block", kind: "tutor_quote", provenance: "tutor", bodyMd: "Because the factor cancels." });
     expect(server.padBatches[0].padId).toBe("fx_pad_running");
+  });
+  it("the copy says it is under way until the pad has it, and says so when the pad refuses it", async () => {
+    const server = new FixtureDeskServer();
+    const fakes = padsTransport(server);
+    const real = server.applyPad.bind(server);
+    // The sidecar refuses the reply's block (a pad changed under it, a block it will not keep).
+    server.applyPad = (input) => (input.ops.some((op) => op.op === "insert_block")
+      ? { ...real({ ...input, ops: [] }), results: input.ops.map(() => ({ status: "refused" as const, code: "refused", message: "not kept" })) }
+      : real(input));
+    const { poller, answer } = mountCompanion({ transport: fakes.deskTransport, padsTransport: fakes.transport });
+    await screen.findByTestId("pane-fx_w_book");
+    selectIn("fx_w_book", 1);
+    press("c", "KeyC");
+    const input = screen.getByLabelText("ask about this") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "why does it cancel?" } });
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    answer();
+    await act(async () => {
+      await poller.tick();
+    });
+    const diff = await waitFor(() => {
+      const found = document.querySelector("[data-diff]") as HTMLElement | null;
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+    fireEvent.click(screen.getByRole("button", { name: "copy it into the pad" }));
+    expect(diff.textContent).toContain("Copying the reply into “running pad”…");
+    await flush();
+    await flush();
+    await waitFor(() => expect(diff.textContent).toContain("Couldn’t add the reply."));
+    expect(diff.textContent).not.toContain("was copied");
   });
 });
 

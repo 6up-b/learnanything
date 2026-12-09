@@ -58,7 +58,6 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Internal implementation anchors
 
-- `const POLL_MS = 3000` — const, line 18
 - `const NO_SPANS = new Set<string>()` — const, line 19
 - `const BOOK_ACTIONS: ReadonlySet<SourceActionKind> = new Set<SourceActionKind>([ "retry", "text_recognition", "allow_upload", "build_now", "restore_reading", "mark_exam_material" ])` — const, line 22
 - `const readyRef = useRef(onReady)` — const, line 43
@@ -68,7 +67,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `let alive = true` — let, line 69
 - `const check = ()` — const, line 70
 - `const next = library.sources.find((entry)` — const, line 75
-- `const timer = window.setInterval(check, POLL_MS)` — const, line 82
+- `const timer = window.setInterval(check, READINESS_POLL_MS)` — const, line 82
 - `const noun = current.kindNoun ?? card.kindNoun ?? "book"` — const, line 89
 - `const line = current.statusLine?.text ?? `Getting this $` — const, line 90
 - `const working = !current.statusLine || current.statusLine.tone === "working"` — const, line 93
@@ -97,6 +96,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`
 - [[Reference/Desktop/TypeScript/errors|src/errors.ts]] — import-or-re-export; imports `errorMessage`
 - [[Reference/Desktop/TypeScript/screens/desks/lifecycle|src/screens/desks/lifecycle.tsx]] — import-or-re-export; imports `useWindowPaused`
+- [[Reference/Desktop/TypeScript/screens/reader/bookCardWatch|src/screens/reader/bookCardWatch.ts]] — import-or-re-export; imports `READINESS_POLL_MS`
 - [[Reference/Desktop/TypeScript/screens/reader/readingPosition|src/screens/reader/readingPosition.ts]] — import-or-re-export; imports `ReadingPosition`, `readingPositionIn`
 
 ### Assets, platform, and third-party dependencies

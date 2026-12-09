@@ -640,6 +640,8 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
   // "Not this" and "dismiss" are labels (wrong, and not now); the marker goes either way.
   const labelProposal = (proposal: PadProposalDto, label: "opened" | "not_this" | "dismiss" | "ignored") => {
     if (shownProposal.current?.proposal.proposalId === proposal.proposalId) shownProposal.current.labelled = true;
+    // Chosen with the pointer on the card: its pending hover would open it again over the line, now empty.
+    if (cardTimer.current) clearTimeout(cardTimer.current);
     void host.api.proposalLabel({ labelId: host.mintId("lbl"), proposalId: proposal.proposalId, label }).catch(() => undefined);
     if (label !== "not_this" && label !== "dismiss") return;
     setProposals((now) => Object.fromEntries(Object.entries(now).map(([padId, list]) => [padId, list.map((each) => (each.proposalId === proposal.proposalId ? { ...each, shown: false } : each))])));
@@ -1247,7 +1249,9 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
             className={padViewMode === "working" ? "active" : undefined}
             onClick={() => changeViewMode("working")}
           >
-            all notes
+            {/* These pads in full, against their summary: the learner's highlights and passage notes are the book's,
+                kept beside their passages, so "all notes" promised what this view never lists. */}
+            whole pads
           </button>
           <button
             type="button"
@@ -1263,6 +1267,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
       {info ? (
         <div className="pinfo-pop" role="dialog" aria-label="where your words go">
           <b>where your words go.</b> LearnLoop can use text you type or text converted from your handwriting in pads to suggest help. Quotes can help LearnLoop identify your own words. Your writing counts as an attempt or a teach-back when you submit it, as shown by <span className="submitted">submitted</span>.
+          {" "}Your highlights and notes on a passage stay beside that passage in the book, not in these pads.
           {learnerWords ? null : <div className="none">These pads have no writing that counts as your own words yet.</div>}
         </div>
       ) : null}
@@ -1290,7 +1295,8 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
           ))}
         </div>
       )}
-      {card && cardBlock ? (
+      {/* A suggestion's card shows only while the suggestion does: once dismissed or not this, it has nothing to say. */}
+      {card && cardBlock && (card.kind !== "proposal" || cardProposal) ? (
         <div className={`pcard${card.above ? " above" : ""}`} data-pad-card={card.kind} style={{ top: card.top, left: card.left }} onMouseEnter={() => scheduleCard(card)} onMouseLeave={() => scheduleCard(null)}>
           {card.kind === "source" ? (
             <>
@@ -1316,7 +1322,9 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
           ) : cardProposal ? (
             <>
               <div className="head">◇ {cardProposal.reasonMd}</div>
-              <FitMath><MarkdownMath value={`“${cardProposal.quote}”`} /></FitMath>
+              {/* Only a passage tied by a link carries a quote; one found by search or a book's section has none,
+                  and empty quote marks would read as a suggestion with nothing in it. */}
+              {cardProposal.quote.trim() ? <FitMath><MarkdownMath value={`“${cardProposal.quote}”`} /></FitMath> : null}
               <div className="acts">
                 <button type="button" onClick={() => {
                   labelProposal(cardProposal, "opened");

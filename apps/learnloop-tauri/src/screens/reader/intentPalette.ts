@@ -55,6 +55,36 @@ export function onlyNamesAnAction(words: string, groups: ReaderIntentGroupDto[])
   return bare !== said && names.includes(bare);
 }
 
+/** The words of a name or of what the learner typed, for matching one against the other. */
+function nameWords(text: string): string[] {
+  return text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+}
+
+/** The list narrowed to the actions the typed words name: every word typed is the start of a word of the action's
+ *  name ("remember" finds "help me remember" and "not worth remembering"), or the words start its group's name.
+ *  Words that name no action are a question or a note, which any action may take, so the whole list stays. */
+export function filterPalette(groups: ReaderIntentGroupDto[], words: string): ReaderIntentGroupDto[] {
+  const typed = nameWords(words);
+  if (!typed.length) return groups;
+  const names = (label: string) => {
+    const own = nameWords(label);
+    return typed.every((word) => own.some((part) => part.startsWith(word)));
+  };
+  const narrowed = groups
+    .map((group) => (names(group.label) ? group : { ...group, actions: group.actions.filter((action) => names(action.label)) }))
+    .filter((group) => group.actions.length > 0);
+  return narrowed.length ? narrowed : groups;
+}
+
+/** The choices the box shows first, before any list: keeping the passage (a highlight) and writing about it (a
+ *  note), the two things a reader does most and the two a long list buried. Absent where the list lacks them. */
+export function firstChoices(groups: ReaderIntentGroupDto[]): ReaderIntentActionDto[] {
+  const actions = paletteActions(groups).filter((action) => action.effect.kind === "highlight");
+  const highlight = actions.find((action) => action.effect.kind === "highlight" && !action.effect.note);
+  const note = actions.find((action) => action.effect.kind === "highlight" && action.effect.note);
+  return [highlight, note].filter((action): action is ReaderIntentActionDto => Boolean(action));
+}
+
 export function paletteActions(groups: ReaderIntentGroupDto[]): ReaderIntentActionDto[] {
   return groups.flatMap((group) => group.actions);
 }

@@ -4,6 +4,7 @@ import { READER_PREFIX, TAG } from "./queryTags";
 import { noteFallbackOffer } from "../app/planFallback";
 import { noteSessionMovedError } from "../app/sessionMoved";
 import { isWaitingForOk, waitForAiOk } from "../app/aiOk";
+import { notifyBookCardsStale } from "../queueEvents";
 import type {
   ChecksDueDto,
   CheckCardDto,
@@ -518,6 +519,23 @@ const REVISION_TAGS: readonly QueryTag[] = [TAG.sources, TAG.graph, TAG.proposal
  * the reads it touches are refreshed either way — a spurious refetch is cheap,
  * a stale screen after a half-landed write is not.
  */
+/** A reading report that set a book's questions going (a finish that queued them or waits for the build, passages
+ *  that qualified a topic): the windows saying how that book's questions come along read its card again. */
+function afterReadingReport<T extends { enqueuedGeneration?: boolean; waitingForBuild?: boolean; queuedFromReading?: boolean }>(promise: Promise<T>): Promise<T> {
+  return promise.then((result) => {
+    if (result.enqueuedGeneration || result.waitingForBuild || result.queuedFromReading) notifyBookCardsStale();
+    return result;
+  });
+}
+
+/** An answer recorded: a book's count of questions that can be asked now may have changed. */
+function afterAnswer<T>(promise: Promise<T>): Promise<T> {
+  return promise.then((result) => {
+    notifyBookCardsStale();
+    return result;
+  });
+}
+
 function settled<T>(promise: Promise<T>, onSettled: () => void): Promise<T> {
   return promise.then(
     (result) => {
@@ -709,7 +727,7 @@ export const api = {
     practiceItemId: string;
     submissionId: string;
   }) => call<PracticeSubmissionAcknowledgementDto>("acknowledge_practice_submission", { input }),
-  submitAttempt: (input: SubmitAttemptInput) => mutating(ATTEMPT_TAGS, call<AttemptResultDto>("submit_attempt", { input })),
+  submitAttempt: (input: SubmitAttemptInput) => afterAnswer(mutating(ATTEMPT_TAGS, call<AttemptResultDto>("submit_attempt", { input }))),
   skipPracticeItem: (input: { sessionId: string; practiceItemId: string }) =>
     mutating([TAG.queue], call<QueueSnapshot>("skip_practice_item", { input })),
   getFeedback: (attemptId: string) => call<FeedbackBundle>("get_feedback", { attemptId }),
@@ -1489,7 +1507,7 @@ export const api = {
     /** What sent the completion: absent for the learner's "I've read this section"; a quick check's close or the
      *  choice of what to do with its idea finish the section only below algorithm tag mvp-0.63 (the backend decides). */
     completedBy?: "check_closed" | "idea_chosen";
-  }) => mutatingReader(call<ReaderMarkProgressResultDto>("reader_mark_section_progress", { input })),
+  }) => afterReadingReport(mutatingReader(call<ReaderMarkProgressResultDto>("reader_mark_section_progress", { input }))),
   /** How far into a section the learner has read (usability round 1, U3):
    *  only the progress read is stale afterwards, so following the learner
    *  never makes the Reader re-read its other per-source state. */
@@ -1498,9 +1516,9 @@ export const api = {
     /** The passages the learner's own reading observed (by id), and whether the section's last one was among them. */
     seenSpanIds?: string[]; reachedEnd?: boolean;
   }) =>
-    settled(call<ReaderMarkProgressResultDto>("reader_mark_section_progress", { input }), () =>
+    afterReadingReport(settled(call<ReaderMarkProgressResultDto>("reader_mark_section_progress", { input }), () =>
       invalidate({ key: ["reader_get_progress", input.extractionId] })
-    ),
+    )),
   /** Reader CA1: the multi-block form, a problem's own blocks (one crop per
    *  page in reading order, never a neighbouring block). A read. */
   readerProblemCrops: (input: { extractionId: string; spanIds: string[]; render?: boolean; region?: PrintRegionDto | null }) =>

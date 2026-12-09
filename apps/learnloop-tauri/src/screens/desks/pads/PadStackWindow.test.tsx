@@ -40,6 +40,8 @@ const PROPOSAL: PadProposalDto = {
   reasonMd: "a passage takes this further", quote: "a project-authored line", judgmentRef: null,
   createdAt: "2026-11-23T09:00:00Z", current: true, labels: [], shown: true,
 } as PadProposalDto;
+/** The running pad's proposal the fake server answers with (a test may swap it). */
+const proposalNow = { value: PROPOSAL };
 
 function fakeApi(): PadsApi & { calls: Array<[string, unknown]> } {
   const calls: Array<[string, unknown]> = [];
@@ -51,7 +53,7 @@ function fakeApi(): PadsApi & { calls: Array<[string, unknown]> } {
     calls,
     padProposals: async (input) => {
       calls.push(["padProposals", input]);
-      return { version: 1, padId: input.padId, proposals: input.padId === "fx_pad_running" ? [PROPOSAL] : [] } as never;
+      return { version: 1, padId: input.padId, proposals: input.padId === "fx_pad_running" ? [proposalNow.value] : [] } as never;
     },
     proposalLabel: log("proposalLabel", {}),
     padSubmitBlock: async (input) => {
@@ -166,6 +168,7 @@ const textarea = () => document.querySelector<HTMLTextAreaElement>("[data-pad-ed
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  proposalNow.value = PROPOSAL;
 });
 
 describe("a pad stack window", () => {
@@ -480,6 +483,58 @@ describe("a pad stack window", () => {
     fireEvent.click(screen.getByRole("button", { name: "not this" }));
     expect(api.calls.filter(([name]) => name === "proposalLabel").map(([, input]) => (input as { label: string }).label)).toEqual(["ignored", "not_this"]);
     expect(within(block("fx_b_r1")).queryByRole("button", { name: "Show suggestion" })).toBeNull();
+  });
+});
+
+describe("a suggestion's card after the beginner's re-walk (UX-153)", () => {
+  const openCard = async () => {
+    await waitFor(() => expect(block("fx_b_r1")).toBeTruthy());
+    const mark = await waitFor(() => within(block("fx_b_r1")).getByRole("button", { name: "Show suggestion" }));
+    fireEvent.click(mark);
+    return document.querySelector<HTMLElement>('[data-pad-card="proposal"]')!;
+  };
+
+  it("a passage found by search has no quote, and its card shows no empty quote marks", async () => {
+    // As the sidecar stores one: a search or another book's section carries no quote, only a passage link does.
+    proposalNow.value = { ...PROPOSAL, foundBy: "search", reasonMd: "found by search, not checked", quote: "" };
+    mount();
+    const card = await openCard();
+    expect(card.textContent).toContain("◇ found by search, not checked");
+    expect(card.textContent).not.toContain("“”");
+    expect(within(card).getByRole("button", { name: "open beside" })).toBeTruthy();
+  });
+
+  it("a quote, where there is one, is still shown", async () => {
+    mount();
+    const card = await openCard();
+    expect(card.textContent).toContain("“a project-authored line”");
+  });
+
+  it("dismissed with the pointer on the card, the card leaves nothing behind", async () => {
+    const { api } = mount();
+    const card = await openCard();
+    vi.useFakeTimers();
+    fireEvent.mouseEnter(card);
+    fireEvent.click(within(card).getByRole("button", { name: "dismiss" }));
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(document.querySelector("[data-pad-card]")).toBeNull();
+    expect(api.calls.filter(([name]) => name === "proposalLabel").map(([, input]) => (input as { label: string }).label)).toEqual(["dismiss"]);
+  });
+});
+
+describe("what the pads' view toggle names (UX-150, the beginner's re-walk)", () => {
+  it("says it shows these pads whole or in summary, and the pads say where highlights and passage notes are kept", async () => {
+    mount();
+    const toggle = await screen.findByRole("group", { name: "what the pads show" });
+    // Highlights and notes on a passage are the book's annotations, kept beside the passage: "all notes" promised them here.
+    expect(within(toggle).queryByRole("button", { name: "all notes" })).toBeNull();
+    expect(within(toggle).getByRole("button", { name: "whole pads" }).getAttribute("aria-pressed")).toBe("true");
+    expect(within(toggle).getByRole("button", { name: "summary" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "where your words go" }));
+    expect(screen.getByRole("dialog", { name: "where your words go" }).textContent)
+      .toContain("Your highlights and notes on a passage stay beside that passage in the book, not in these pads.");
   });
 });
 

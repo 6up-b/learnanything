@@ -2216,7 +2216,7 @@ def reader_mark_section_progress(
         observed_by="phone" if ctx.request_origin is not None else "desktop",
     )
 
-    enqueued = False
+    enqueued = queued_from_reading = False
     batch_id: str | None = None
     stamp = row.get("generation_batch_id")
     # A section whose part read already claimed topics is ``topic_managed`` before it is finished: its first finish
@@ -2237,9 +2237,7 @@ def reader_mark_section_progress(
         else:
             batch_id = start_section_questions(ctx, vault, repository, resolved, params.section_id, from_stamp=stamp)
             enqueued = batch_id is not None
-        row = repository.upsert_reader_section_progress(
-            extraction_id=resolved, section_id=params.section_id
-        )
+        row = repository.upsert_reader_section_progress(extraction_id=resolved, section_id=params.section_id)
     elif seen.seen_span_ids and not getattr(ctx, "secondary", False):
         # New passage evidence: a topic whose every cited passage is now seen gets its first set, the section
         # unfinished. The reply stays a progress report's (the Reader's finish is unchanged).
@@ -2250,7 +2248,7 @@ def reader_mark_section_progress(
             # them, as the books' reads do (once per applied job).
             _reload_applied_batches(ctx, ctx.ingest_jobs.list_batches(limit=10))
             vault, repository = _require_reader(ctx)
-            reconcile_part_read(ctx, vault, repository, extraction_id=resolved)
+            queued_from_reading = bool(reconcile_part_read(ctx, vault, repository, extraction_id=resolved))
         except Exception:  # noqa: BLE001 - claiming never fails the report; the next read claims it
             import logging
 
@@ -2317,6 +2315,8 @@ def reader_mark_section_progress(
             # Finished before the book's topics for it were in: its questions are written once they are.
             "waiting_for_build": completed and row.get("generation_batch_id") == WAITING_FOR_BUILD,
             "batch_id": batch_id,
+            # Passages that queued first questions: the Reader reads the book's card again, so its line can start.
+            "queued_from_reading": queued_from_reading,
         }
     )
 

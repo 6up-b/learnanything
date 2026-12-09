@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/useIntentBox.ts](../../../../../../../apps/learnloop-tauri/src/screens/reader/useIntentBox.ts) |
-| Source lines | 468 |
+| Source lines | 553 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -55,96 +55,120 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ## Public API
 
 - `export const SHOW_AFTER_MS = 150` — const, line 30
-- `export type IntentRunHow =` — type, line 36
-- `export interface IntentRunHandle` — interface, line 39
-- `export interface IntentCancel` — interface, line 45
-- `export interface IntentBoxPosition` — interface, line 51
-- `export const FALLBACK_ASK: ReaderIntentActionDto =` — const, line 58
-- `export interface UseIntentBoxArgs` — interface, line 69
-- `export function useIntentBox(args: UseIntentBoxArgs)` — function, line 90
-- `export type IntentBoxController = ReturnType<typeof useIntentBox>` — type, line 468
+- `export type IntentRunHow =` — type, line 39
+- `export interface IntentRunHandle` — interface, line 42
+- `export interface IntentCancel` — interface, line 48
+- `export interface IntentBoxPosition` — interface, line 54
+- `export const FALLBACK_ASK: ReaderIntentActionDto =` — const, line 65
+- `export interface UseIntentBoxArgs` — interface, line 76
+- `export function useIntentBox(args: UseIntentBoxArgs)` — function, line 97
+- `export type IntentBoxController = ReturnType<typeof useIntentBox>` — type, line 553
 
 ## Internal implementation anchors
 
 - `const POLL_WAIT_MS = 250` — const, line 32
 - `const BOX_WIDTH = 360` — const, line 33
 - `const BOX_HEIGHT = 86` — const, line 34
-- `interface Speculation` — interface, line 62
-- `function isEditable(target: EventTarget | null): boolean` — function, line 86
-- `const enabled = contract !== null && extractionId !== null` — const, line 92
-- `const inputRef = useRef<HTMLInputElement | null>(null)` — const, line 101
-- `const boxRef = useRef<HTMLDivElement | null>(null)` — const, line 102
-- `const showTimer = useRef<number | null>(null)` — const, line 103
-- `const specTimer = useRef<number | null>(null)` — const, line 104
-- `const speculation = useRef<Speculation | null>(null)` — const, line 105
-- `const lastRun = useRef<Promise<IntentRunHandle | null>>(Promise.resolve(null))` — const, line 106
-- `const focusPalette = useRef(false)` — const, line 107
-- `const epoch = useRef(0)` — const, line 108
-- `const latest = useRef(` — const, line 109
-- `const groups = contract ? visiblePalette(contract,` — const, line 112
-- `const actionsRef = useRef<ReaderIntentActionDto[]>([])` — const, line 113
-- `const clearTimers = useCallback(()` — const, line 116
-- `const discard = useCallback((spec: Speculation | null)` — const, line 126
-- `const discardSpeculation = useCallback(()` — const, line 132
-- `const spec = speculation.current` — const, line 133
-- `const reset = useCallback(()` — const, line 138
-- `const close = useCallback(()` — const, line 150
-- `const place = useCallback(()` — const, line 159
-- `const host = hostRef.current` — const, line 160
-- `const hostRect = host.getBoundingClientRect()` — const, line 162
-- `let rect: DOMRect | null = null` — let, line 163
-- `const sel = window.getSelection()` — const, line 164
-- `const range = sel.getRangeAt(0)` — const, line 166
-- `const last = latest.current.spanIds[latest.current.spanIds.length - 1]` — const, line 170
-- `const element = last // Reader CA6b: the second pane marks its passages data-sbs-span. ? Array.from(host.querySelectorAll<HTMLElement>("[data-span-id], [data-sbs-span]")).find((node)` — const, line 171
-- `const above = rect.bottom + BOX_HEIGHT + 8 > hostRect.bottom && rect.top - BOX_HEIGHT - 8 > hostRect.top` — const, line 178
-- `const top = (above ? rect.top - BOX_HEIGHT - 6 : rect.bottom + 6) - hostRect.top + host.scrollTop` — const, line 179
-- `const maxLeft = Math.max(8, host.clientWidth - BOX_WIDTH - 8)` — const, line 180
-- `const left = Math.min(Math.max(8, rect.left - hostRect.left + host.scrollLeft), maxLeft)` — const, line 181
-- `const show = useCallback(()` — const, line 185
-- `const noteSelection = useCallback(()` — const, line 192
-- `const noteSelectionCleared = useCallback(()` — const, line 204
-- `const settle = useCallback(async (first: ReaderIntentRoutingDto): Promise<ReaderIntentRoutingDto | null>` — const, line 210
-- `const deadline = Date.now() + ((contract?.timeoutSeconds ?? 4) + 1) * 1000` — const, line 211
-- `let current = first` — let, line 212
-- `const speculate = useCallback((words: string)` — const, line 219
-- `const where = latest.current` — const, line 220
-- `const first = api .readerRouteIntent(` — const, line 222
-- `const started = first.then((answer)` — const, line 227
-- `const result = first.then((answer)` — const, line 228
-- `const setText = useCallback((value: string)` — const, line 232
-- `const words = value.trim()` — const, line 236
-- `const actionFor = useCallback((routing: ReaderIntentRoutingDto | null):` — const, line 247
-- `const offered = actionsRef.current.find((action)` — const, line 249
-- `const submit = useCallback(async ()` — const, line 253
-- `const words = text.trim()` — const, line 254
-- `const ask = actionsRef.current.find((action)` — const, line 258
-- `const mine = ++epoch.current` — const, line 266
-- `let routing: ReaderIntentRoutingDto | null = null` — let, line 269
-- `const spec = speculation.current` — const, line 271
-- `const where = latest.current` — const, line 280
-- `const first = await api.readerRouteIntent(` — const, line 281
-- `const ran = substituted ? null : routing` — const, line 302
-- `const openPalette = useCallback(()` — const, line 308
-- `const change = useCallback(()` — const, line 322
-- `const pick = useCallback((action: ReaderIntentActionDto)` — const, line 331
-- `const words = text.trim()` — const, line 335
-- `const hub = useListenerHub()` — const, line 346
-- `const onKey = (event: KeyboardEvent)` — const, line 352
-- `const input = inputRef.current` — const, line 354
-- `const inBox = input !== null && event.target === input` — const, line 355
-- `const onPaletteButton = event.target instanceof HTMLButtonElement && (boxRef.current?.contains(event.target) ?? false)` — const, line 358
-- `const buttons = Array.from(boxRef.current?.querySelectorAll<HTMLButtonElement>("[data-intent-action]") ?? [])` — const, line 360
-- `const at = onPaletteButton ? buttons.indexOf(event.target as HTMLButtonElement) : -1` — const, line 364
-- `const forward = event.key === "ArrowDown" || event.key === "ArrowRight"` — const, line 365
-- `let next = (at + (forward ? 1 : -1) + buttons.length) % buttons.length` — let, line 366
-- `const groupOf = (button: HTMLButtonElement)` — const, line 369
-- `const here = groupOf(buttons[at])` — const, line 370
-- `const firsts = buttons.filter((button, index)` — const, line 371
-- `const mine = firsts.findIndex((button)` — const, line 372
-- `const target = event.target` — const, line 383
-- `const onReading = !(target instanceof Element) || target === document.body || (hostRef.current?.contains(target) ?? false)` — const, line 384
-- `const onDown = (event: MouseEvent)` — const, line 447
+- `const GAP = 6` — const, line 36
+- `const EDGE = 8` — const, line 37
+- `interface Speculation` — interface, line 69
+- `function isEditable(target: EventTarget | null): boolean` — function, line 93
+- `const enabled = contract !== null && extractionId !== null` — const, line 99
+- `const inputRef = useRef<HTMLInputElement | null>(null)` — const, line 108
+- `const boxRef = useRef<HTMLDivElement | null>(null)` — const, line 109
+- `const showTimer = useRef<number | null>(null)` — const, line 110
+- `const specTimer = useRef<number | null>(null)` — const, line 111
+- `const speculation = useRef<Speculation | null>(null)` — const, line 112
+- `const lastRun = useRef<Promise<IntentRunHandle | null>>(Promise.resolve(null))` — const, line 113
+- `const focusPalette = useRef(false)` — const, line 114
+- `const epoch = useRef(0)` — const, line 115
+- `const latest = useRef(` — const, line 116
+- `const groups = contract ? visiblePalette(contract,` — const, line 119
+- `const actionsRef = useRef<ReaderIntentActionDto[]>([])` — const, line 120
+- `const clearTimers = useCallback(()` — const, line 123
+- `const discard = useCallback((spec: Speculation | null)` — const, line 133
+- `const discardSpeculation = useCallback(()` — const, line 139
+- `const spec = speculation.current` — const, line 140
+- `const reset = useCallback(()` — const, line 145
+- `const close = useCallback(()` — const, line 157
+- `const place = useCallback(()` — const, line 166
+- `const host = hostRef.current` — const, line 167
+- `const hostRect = host.getBoundingClientRect()` — const, line 169
+- `let rect: DOMRect | null = null` — let, line 170
+- `const sel = window.getSelection()` — const, line 171
+- `const range = sel.getRangeAt(0)` — const, line 173
+- `const last = latest.current.spanIds[latest.current.spanIds.length - 1]` — const, line 177
+- `const element = last // Reader CA6b: the second pane marks its passages data-sbs-span. ? Array.from(host.querySelectorAll<HTMLElement>("[data-span-id], [data-sbs-span]")).find((node)` — const, line 178
+- `const above = rect.bottom + BOX_HEIGHT + EDGE > hostRect.bottom && rect.top - BOX_HEIGHT - EDGE > hostRect.top` — const, line 185
+- `const top = (above ? rect.top - BOX_HEIGHT - GAP : rect.bottom + GAP) - hostRect.top + host.scrollTop` — const, line 186
+- `const maxLeft = Math.max(EDGE, host.clientWidth - BOX_WIDTH - EDGE)` — const, line 187
+- `const left = Math.min(Math.max(EDGE, rect.left - hostRect.left + host.scrollLeft), maxLeft)` — const, line 188
+- `const selection =` — const, line 189
+- `const show = useCallback(()` — const, line 193
+- `const noteSelection = useCallback(()` — const, line 200
+- `const noteSelectionCleared = useCallback(()` — const, line 212
+- `const settle = useCallback(async (first: ReaderIntentRoutingDto): Promise<ReaderIntentRoutingDto | null>` — const, line 218
+- `const deadline = Date.now() + ((contract?.timeoutSeconds ?? 4) + 1) * 1000` — const, line 219
+- `let current = first` — let, line 220
+- `const speculate = useCallback((words: string)` — const, line 227
+- `const where = latest.current` — const, line 228
+- `const first = api .readerRouteIntent(` — const, line 230
+- `const started = first.then((answer)` — const, line 235
+- `const result = first.then((answer)` — const, line 236
+- `const setText = useCallback((value: string)` — const, line 240
+- `const words = value.trim()` — const, line 244
+- `const actionFor = useCallback((routing: ReaderIntentRoutingDto | null):` — const, line 255
+- `const offered = actionsRef.current.find((action)` — const, line 257
+- `const submit = useCallback(async ()` — const, line 261
+- `const words = text.trim()` — const, line 262
+- `const ask = actionsRef.current.find((action)` — const, line 266
+- `const mine = ++epoch.current` — const, line 274
+- `let routing: ReaderIntentRoutingDto | null = null` — let, line 277
+- `const spec = speculation.current` — const, line 279
+- `const where = latest.current` — const, line 288
+- `const first = await api.readerRouteIntent(` — const, line 289
+- `const ran = substituted ? null : routing` — const, line 310
+- `const openPalette = useCallback(()` — const, line 316
+- `const change = useCallback(()` — const, line 330
+- `const pick = useCallback((action: ReaderIntentActionDto)` — const, line 339
+- `const words = text.trim()` — const, line 343
+- `const hub = useListenerHub()` — const, line 354
+- `const onKey = (event: KeyboardEvent)` — const, line 360
+- `const input = inputRef.current` — const, line 362
+- `const inBox = input !== null && event.target === input` — const, line 363
+- `const onPaletteButton = event.target instanceof HTMLButtonElement && (boxRef.current?.contains(event.target) ?? false)` — const, line 366
+- `const buttons = Array.from(boxRef.current?.querySelectorAll<HTMLButtonElement>("[data-intent-action]") ?? [])` — const, line 368
+- `const at = onPaletteButton ? buttons.indexOf(event.target as HTMLButtonElement) : -1` — const, line 372
+- `const forward = event.key === "ArrowDown" || event.key === "ArrowRight"` — const, line 373
+- `let next = (at + (forward ? 1 : -1) + buttons.length) % buttons.length` — let, line 374
+- `const groupOf = (button: HTMLButtonElement)` — const, line 377
+- `const here = groupOf(buttons[at])` — const, line 378
+- `const firsts = buttons.filter((button, index)` — const, line 379
+- `const mine = firsts.findIndex((button)` — const, line 380
+- `const target = event.target` — const, line 391
+- `const onReading = !(target instanceof Element) || target === document.body || (hostRef.current?.contains(target) ?? false)` — const, line 392
+- `const neededRef = useRef<` — const, line 458
+- `const host = hostRef.current` — const, line 461
+- `const box = boxRef.current` — const, line 462
+- `const viewTop = host.scrollTop + EDGE` — const, line 464
+- `const viewBottom = host.scrollTop + host.clientHeight - EDGE` — const, line 465
+- `const room = viewBottom - viewTop` — const, line 466
+- `const held = position.maxHeight ?? null` — const, line 468
+- `const rows = box.querySelector<HTMLElement>(".ll-intent-menu-rows")` — const, line 471
+- `const sel = position.selection` — const, line 476
+- `const selInView = sel !== null && sel !== undefined && sel.bottom + GAP >= viewTop && sel.top - GAP <= viewBottom` — const, line 477
+- `let top: number` — let, line 478
+- `let above = false` — let, line 479
+- `let maxHeight: number | null = null` — let, line 480
+- `const spaceBelow = viewBottom - (sel.bottom + GAP)` — const, line 482
+- `const spaceAbove = sel.top - GAP - viewTop` — const, line 483
+- `const boxShown = open && position !== null` — const, line 512
+- `const box = boxRef.current` — const, line 514
+- `const onWheel = (event: WheelEvent)` — const, line 516
+- `const rows = event.target instanceof Element ? event.target.closest<HTMLElement>(".ll-intent-menu-rows") : null` — const, line 517
+- `const down = event.deltaY > 0` — const, line 519
+- `const canMove = down ? rows.scrollTop + rows.clientHeight < rows.scrollHeight - 1 : rows.scrollTop > 0` — const, line 520
+- `const onDown = (event: MouseEvent)` — const, line 532
 
 ## Who imports or calls it
 

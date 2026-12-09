@@ -37,6 +37,7 @@ import { readGuidePlan } from "../../reader/guidePlan";
 import { cachedSourceRead } from "../../reader/readerCache";
 import { useCheckBookReads } from "../checks/holdContext";
 import { PreparingView } from "../../reader/PreparingView";
+import { useBookCardWatch } from "../../reader/bookCardWatch";
 import type { ReadingPosition } from "../../reader/readingPosition";
 import { useBareAltClear } from "../../reader/bareAlt";
 import { WindowScope, isPaused, useListenerHub, useScopeClaim, useWindowLifecycle, useWindowPaused } from "../lifecycle";
@@ -84,6 +85,7 @@ import { ScopeFromPassage } from "../../reader/ScopeFromPassage";
 import { NotesContext } from "../../reader/notesContext";
 import type { ExplorableOutcome, LibraryExercisesProps } from "../../reader/LibraryAnswer";
 import { algoConfig } from "../../../app/algoConfig";
+import { bookQuestionsLine } from "../../../app/todayCause";
 import { STYLE_ANSWER_MODE, StoredHelpStyle, useStoredHelpStyle } from "../../../components/askPanel";
 import { type ReaderWorkbenchProps, useReaderWorkbench } from "../../reader/useReaderWorkbench";
 import { type ExerciseCandidate, exerciseOpenRequest } from "../../reader/exerciseCandidates";
@@ -254,6 +256,9 @@ export interface SourceFlowProps {
   onSkipCheckpoint?: (sectionId: string) => void;
 }
 
+/** Said in place of the line about a book's questions while the cards cannot be read: the last read may be stale. */
+const BOOK_CARD_READ_FAILED = "Couldn't check on this book's questions just now. Trying again.";
+
 export function ScopedSource({
   onError,
   initialSource = null,
@@ -314,6 +319,15 @@ export function ScopedSource({
   const libraryQuery = useCachedQuery(["get_source_library"], () => api.getSourceLibrary(), { tags: [TAG.sources] });
   const sidecarDown = libraryQuery.data === undefined && libraryQuery.error !== null;
   const library: SourceLibraryCard[] | null = libraryQuery.data?.sources ?? (sidecarDown ? [] : null);
+  // The open book's questions, said as Today says them, from the card Today reads: being got ready, being written, or
+  // ready and waiting on Today. The card is kept current by the watch every window on screen shares (one poll while
+  // some book's work is under way, one read after the learner's reading or answers change a card); a failed read is
+  // said, never a waiting line the last read can no longer vouch for.
+  // Said in a source window on a desk, where the app mounts every Reader; the scoped source alone (the switched-off
+  // Reader as its tests mount it) stays as it was.
+  const bookCard = render && windowed ? library?.find((card) => card.sourceId === render.sourceId) ?? null : null;
+  const bookQuestions = useMemo(() => bookQuestionsLine(bookCard, null), [bookCard]);
+  const bookCardWatch = useBookCardWatch(Boolean(render && windowed) && !offline && !windowPaused, bookQuestions?.waiting === true);
   const [sourceTitle, setSourceTitle] = useState<string | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
   // The book being opened, named while its text loads (usability round 2: the
@@ -1379,6 +1393,16 @@ export function ScopedSource({
   // The window's margin card of the learner's annotations on one passage (a desk with no Notes panel on screen).
   const [windowNotesSpan, setWindowNotesSpan] = useState<string | null>(null);
   const windowNotesOnRef = useRef(false);
+  // A note asked for from the selection box: its highlight was just kept, so its note opens empty, being written:
+  // in the window's margin card under the passage on a desk with no Notes panel, else in the Notes panel. Offline
+  // the highlight has no id yet, and the Notes panel's box is where its words go.
+  const openNewNote = useCallback((annotationId: string | null, spanId: string | null) => {
+    setRailTab("notes");
+    if (!annotationId) return;
+    if (windowNotesOnRef.current) setWindowNotesSpan(spanId);
+    setEditingAnnotationId(annotationId);
+    setEditingAnnotationText("");
+  }, []);
   // A note the window was opened for opens once it is listed (again when the window is opened for another).
   const windowOpenNote = windowed?.openNote ?? null;
   const windowOpenNoteRequest = windowed?.openNoteRequest ?? 0;
@@ -3281,12 +3305,27 @@ export function ScopedSource({
           return target ? invokePreset(effect.preset, noteText, meta, target).then((annotationId) => ({ annotationId })) : undefined;
         }
         return invokePreset(effect.preset, noteText, meta).then((annotationId) => ({ annotationId }));
-      case "highlight":
+      case "highlight": {
+        // "note" with nothing written yet means "I want to write about this": the note opens to be written. With
+        // words, they are the note.
+        const writeNote = effect.note === true && !noteText.trim();
         if (pane.side) {
+          if (writeNote) {
+            // The second pane has its own note editor on its selection, which saves to that pane's book when the
+            // learner writes the note; opened here, nothing is saved until then.
+            sbs.setDraft((current) => (current && current.selection ? { ...current, noting: "" } : current));
+            return;
+          }
           const target = pane.side.target;
           return target ? captureHighlight(noteText, meta, target).then((annotationId) => ({ annotationId })) : undefined;
         }
-        return captureHighlight(noteText, meta).then((annotationId) => ({ annotationId }));
+        // In the main pane the passage is kept as a highlight, as before, and its note opens where notes are edited.
+        const noteSpan = selection ? selectionNodes(selection)[0]?.spanId ?? selection.spanId : null;
+        return captureHighlight(noteText, meta).then((annotationId) => {
+          if (writeNote) openNewNote(annotationId, noteSpan);
+          return { annotationId };
+        });
+      }
       case "import_exercise":
         if (pane.side) {
           const target = pane.side.target;
@@ -4000,6 +4039,17 @@ export function ScopedSource({
               <TermSelect value={mode} options={READER_MODE_OPTIONS} onChange={changeMode} width={150} ariaLabel="how I read this book" />
             </span>
           </span>
+        </div>
+      ) : null}
+      {render && !offline && bookQuestions && bookCardWatch.failed ? (
+        <div data-book-questions="" role="status" style={{ flexShrink: 0, padding: "3px 22px", borderBottom: `1px solid ${COLOR.border}`, fontFamily: FONT_MONO, fontSize: 11, color: COLOR.textDim }}>
+          {BOOK_CARD_READ_FAILED}
+        </div>
+      ) : render && !offline && bookQuestions ? (
+        <div data-book-questions="" role="status" style={{ flexShrink: 0, padding: "3px 22px", borderBottom: `1px solid ${COLOR.border}`, display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap", fontFamily: FONT_MONO, fontSize: 11, color: COLOR.textDim }}>
+          <span aria-hidden="true" style={{ color: bookQuestions.waiting ? COLOR.amber : COLOR.green }}>{bookQuestions.waiting ? "◐" : "✓"}</span>{" "}
+          <span style={{ color: COLOR.text }}>{bookQuestions.line}</span>{" "}
+          <span>{bookQuestions.after}</span>
         </div>
       ) : null}
 

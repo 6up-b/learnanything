@@ -17,7 +17,7 @@
 // action focused, so the arrows and Enter work at once (F8). The box closes on
 // Esc or a click elsewhere, recording nothing. Nothing here moves focus on its
 // own, animates or opens a modal (W12): focus moves only on the learner's key.
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { api } from "../../api/client";
 import type { ReaderIntentActionDto, ReaderIntentContractDto, ReaderIntentRoutingDto } from "../../api/dto";
 import { paletteActions, visiblePalette } from "./intentPalette";
@@ -32,6 +32,9 @@ export const SHOW_AFTER_MS = 150;
 const POLL_WAIT_MS = 250;
 const BOX_WIDTH = 360;
 const BOX_HEIGHT = 86;
+/** The box's distance from the selection, and from the visible text's edges. */
+const GAP = 6;
+const EDGE = 8;
 
 export type IntentRunHow = { entry: "box" | "palette"; routingId?: string | null };
 
@@ -52,6 +55,10 @@ export interface IntentBoxPosition {
   top: number;
   left: number;
   above: boolean;
+  /** The selection's top and bottom in the host's content (null: no selection on screen to keep clear of). */
+  selection?: { top: number; bottom: number } | null;
+  /** Set when the box is taller than the visible text: the box keeps to it and its list scrolls. */
+  maxHeight?: number | null;
 }
 
 /** The fallback when the Decider gives no action: Ask, in the learner's own answer mode. */
@@ -174,12 +181,13 @@ export function useIntentBox(args: UseIntentBoxArgs) {
         : null;
       rect = element instanceof HTMLElement ? element.getBoundingClientRect() : null;
     }
-    if (!rect) return setPosition({ top: host.scrollTop + 8, left: 8, above: false });
-    const above = rect.bottom + BOX_HEIGHT + 8 > hostRect.bottom && rect.top - BOX_HEIGHT - 8 > hostRect.top;
-    const top = (above ? rect.top - BOX_HEIGHT - 6 : rect.bottom + 6) - hostRect.top + host.scrollTop;
-    const maxLeft = Math.max(8, host.clientWidth - BOX_WIDTH - 8);
-    const left = Math.min(Math.max(8, rect.left - hostRect.left + host.scrollLeft), maxLeft);
-    setPosition({ top, left, above });
+    if (!rect) return setPosition({ top: host.scrollTop + EDGE, left: EDGE, above: false, selection: null });
+    const above = rect.bottom + BOX_HEIGHT + EDGE > hostRect.bottom && rect.top - BOX_HEIGHT - EDGE > hostRect.top;
+    const top = (above ? rect.top - BOX_HEIGHT - GAP : rect.bottom + GAP) - hostRect.top + host.scrollTop;
+    const maxLeft = Math.max(EDGE, host.clientWidth - BOX_WIDTH - EDGE);
+    const left = Math.min(Math.max(EDGE, rect.left - hostRect.left + host.scrollLeft), maxLeft);
+    const selection = { top: rect.top - hostRect.top + host.scrollTop, bottom: rect.bottom - hostRect.top + host.scrollTop };
+    setPosition({ top, left, above, selection });
   }, [hostRef]);
 
   const show = useCallback(() => {
@@ -440,6 +448,83 @@ export function useIntentBox(args: UseIntentBoxArgs) {
     };
     return hub.listen("window", "keydown", onKey, true);
   }, [enabled, open, armed, paletteOpen, correcting, text, show, close, submit, setText, hostRef, hub]);
+
+  // The whole box stays inside the text the window shows, at its real height (its list makes it far taller than
+  // the first placement assumed), and off the selection while there is any room for it: under the selection if it
+  // fits there, else above it; if neither side holds it whole, its list shrinks (and scrolls) on the larger side;
+  // only when not even the box without its list fits on either side does it cover the selection, kept in view.
+  // Measured after each change of what it shows. The height it needs is read while it is not held to a limit (held,
+  // it measures only that limit), so a limit it set never makes it look short enough to drop the limit again.
+  const neededRef = useRef<{ box: number; fixed: number }>({ box: 0, fixed: 0 });
+  useLayoutEffect(() => {
+    if (!open || !position) return;
+    const host = hostRef.current;
+    const box = boxRef.current;
+    if (!host || !box) return;
+    const viewTop = host.scrollTop + EDGE;
+    const viewBottom = host.scrollTop + host.clientHeight - EDGE;
+    const room = viewBottom - viewTop;
+    if (room <= 0) return;
+    const held = position.maxHeight ?? null;
+    if (held === null || box.offsetHeight < held - 1) {
+      // Everything but the list cannot shrink: that is the least room the box needs.
+      const rows = box.querySelector<HTMLElement>(".ll-intent-menu-rows");
+      neededRef.current = { box: box.offsetHeight, fixed: box.offsetHeight - (rows?.offsetHeight ?? 0) };
+    }
+    const { box: needed, fixed } = neededRef.current;
+    if (!needed) return;
+    const sel = position.selection;
+    const selInView = sel !== null && sel !== undefined && sel.bottom + GAP >= viewTop && sel.top - GAP <= viewBottom;
+    let top: number;
+    let above = false;
+    let maxHeight: number | null = null;
+    if (sel && selInView) {
+      const spaceBelow = viewBottom - (sel.bottom + GAP);
+      const spaceAbove = sel.top - GAP - viewTop;
+      if (needed <= spaceBelow) top = sel.bottom + GAP;
+      else if (needed <= spaceAbove) {
+        top = sel.top - GAP - needed;
+        above = true;
+      } else if (Math.max(spaceBelow, spaceAbove) >= fixed) {
+        if (spaceBelow >= spaceAbove) {
+          top = sel.bottom + GAP;
+          maxHeight = spaceBelow;
+        } else {
+          top = viewTop;
+          maxHeight = spaceAbove;
+          above = true;
+        }
+      } else {
+        maxHeight = needed > room ? room : null;
+        top = Math.min(Math.max(sel.bottom + GAP, viewTop), viewBottom - Math.min(needed, room));
+      }
+    } else {
+      maxHeight = needed > room ? room : null;
+      top = Math.min(Math.max(position.top, viewTop), viewBottom - Math.min(needed, room));
+    }
+    if (top !== position.top || above !== position.above || maxHeight !== held) {
+      setPosition({ ...position, top, above, maxHeight });
+    }
+  });
+
+  // A wheel over the box moves its own list, never the book behind it: the learner keeps sight of the passage, and
+  // of a highlight landing on it. Where the list can still scroll that way, the list takes the wheel.
+  const boxShown = open && position !== null;
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!boxShown || !box) return;
+    const onWheel = (event: WheelEvent) => {
+      const rows = event.target instanceof Element ? event.target.closest<HTMLElement>(".ll-intent-menu-rows") : null;
+      if (rows && box.contains(rows)) {
+        const down = event.deltaY > 0;
+        const canMove = down ? rows.scrollTop + rows.clientHeight < rows.scrollHeight - 1 : rows.scrollTop > 0;
+        if (canMove) return;
+      }
+      event.preventDefault();
+    };
+    box.addEventListener("wheel", onWheel, { passive: false });
+    return () => box.removeEventListener("wheel", onWheel);
+  }, [boxShown]);
 
   // A click elsewhere closes it, recording nothing.
   useEffect(() => {
