@@ -75,6 +75,18 @@ describe("CalmDailyRings", () => {
     fireEvent.click(screen.getByTestId("pause-day-toggle"));
     expect(onTogglePauseDay).toHaveBeenCalledWith("2026-11-25", "pause", "travel");
   });
+
+  it("UX-165: no pause reason reads as chosen before the learner picks one", () => {
+    // UX journey audit part 4 (exam-r4 #3 and three more walks): "rest" looked switched on, read as a rest day.
+    const onTogglePauseDay = vi.fn();
+    render(<CalmDailyRings rings={SAMPLE_RINGS} streak={SAMPLE_STREAK} trends28d={SAMPLE_TRENDS}
+                           onTogglePauseDay={onTogglePauseDay} />);
+    for (const value of ["rest", "travel", "crunch", "other"]) {
+      expect(screen.getByTestId(`pause-reason-${value}`).getAttribute("aria-pressed"), value).toBe("false");
+    }
+    fireEvent.click(screen.getByTestId("pause-day-toggle"));
+    expect(onTogglePauseDay).toHaveBeenCalledWith("2026-11-25", "pause", "rest");
+  });
 });
 
 describe("IgnitionLaunchCard", () => {

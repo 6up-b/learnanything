@@ -215,7 +215,9 @@ export function CalmDailyRings({
   onOpenReading,
   busy = false
 }: CalmDailyRingsProps) {
-  const [reason, setReason] = useState<PauseReason>("rest");
+  // No reason is chosen until the learner picks one: a reason shown pressed before any pause reads as being on a rest
+  // day already. A pause taken without one is recorded as rest, the plain kind.
+  const [reason, setReason] = useState<PauseReason | null>(null);
   const { showUp, activeRecall, readingSynthesis } = rings.rings;
   const { motion, phase } = useRingMotion(rings.day || streak.today, {
     showUp: showUp.progress,
@@ -335,7 +337,7 @@ export function CalmDailyRings({
               aria-pressed={streak.todayPaused}
               disabled={busy}
               onClick={() =>
-                void onTogglePauseDay(streak.today, streak.todayPaused ? "cancel" : "pause", reason)
+                void onTogglePauseDay(streak.today, streak.todayPaused ? "cancel" : "pause", reason ?? "rest")
               }
               style={{
                 border: `1px solid ${streak.todayPaused ? COLOR.amber : COLOR.borderStrong}`,
