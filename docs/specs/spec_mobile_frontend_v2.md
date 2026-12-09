@@ -309,18 +309,20 @@ It never refreshes a screen under an answer being typed (the desktop's R2 rule).
 
 ### 4.6 Visual direction
 
-**Paper and ink, quiet by default.** The phone's job is mostly reading and answering, so the text is the design. It uses the existing CSS variables in `apps/learnloop-mobile/src/styles.css`, extended, with no new design system or component library.
+**The desktop's design language, at phone size** (owner, 2026-12-08; this replaces the earlier "paper and ink" direction). The phone's job is mostly reading and answering, so the text is still the design, but it now looks like the desktop: a quiet terminal-style frame, amber for the one thing to do, square 1px boxes. The styles live in `apps/learnloop-mobile/src/styles.css`, with no component library.
 
-- **Two themes, following the system** (`prefers-color-scheme`), with a manual override in a small *Display* sheet:
-  - **Dark:** today's palette (`--bg #14161a`, `--panel #1c1f25`, `--text #e8e6e1`, amber `--accent #e0a458`).
-  - **Light:** warm paper (about `#f7f4ee` background, `#1f1d1a` text, a deeper amber for contrast). KaTeX inherits `currentColor` in both.
+- **Tokens.** The phone uses the desktop's token names (`--bg`, `--elev`, `--input`, `--border`, `--border-strong`, `--text`, `--dim`, `--faint`, `--amber`, `--wash-amber`, `--red`, …), so a rule reads the same in both apps. `src/shell/theme.test.ts` checks that the base colours still equal the desktop's stylesheets, and that every text colour passes WCAG AA on its surface.
+- **Two themes, following the system** (`prefers-color-scheme`), with a manual override in the *Display* sheet:
+  - **Dark (default):** the desktop's default palette (`app.css :root`: `--bg #0e0e0e`, `--elev #181818`, `--text #d8d8e0`, `--amber #e3a063`).
+  - **Light:** the paper the desktop's Reader windows use (`desk.css`: `--bg #f7f5f0`, `--text #1f1e1c`, `--amber #9a5a17`).
+  - The desktop's alternative palettes (Dracula, Gruvbox, Nord, Catppuccin) are not offered on the phone.
 - **Type.**
-  - The UI uses the system face (`-apple-system`), at 17 px base and scaled with iOS Dynamic Type (`font: -apple-system-body` on the root, rem everywhere).
-  - Book text uses `ui-serif` (New York on iOS) at a measure of 60-70 characters, line-height 1.55.
-  - The learner's and the model's text stay in the UI face. With the § ◇ › markers, that keeps the three voices visually distinct.
-- **Evidence glyphs** `○ ◌ ●` and the voice markers are the only ornaments. There are no badges, streak flames or progress rings, which the UX spec refuses.
+  - The UI uses the desktop's JetBrains Mono, bundled through Fontsource (nothing is fetched). Its base is a step under the iOS body size, and rem everywhere keeps Dynamic Type working (`font: -apple-system-body` on the root).
+  - Book text is in Literata, on a paper sheet in both themes, as in the desktop's Reader, at a measure of about 60-70 characters.
+  - The model's words are in the desktop's lavender (`--purple-text`). With the § ◇ › markers, that keeps the three voices visually distinct.
+- **Desktop idioms carried over:** a `❯ learnloop` title strip; underlined amber section heads; primary buttons in amber on an amber wash, the rest as bordered boxes; rubric lines as raised blocks with a rule down the left; the current tab raised with an amber rule.
+- **Evidence glyphs** `○ ◌ ●` and the voice markers are the only ornaments, apart from the Today strip's rings, which take the theme's cyan, green and amber.
 - **Motion.** Only sheet and stack transitions, 200 ms, and none under `prefers-reduced-motion`.
-- **Desktop palette.** If the desktop's design tokens are already exported as CSS variables, the phone imports the colour values rather than copying them. Otherwise the phone keeps its own small set; no shared token pipeline is built for this.
 
 ### 4.7 Accessibility
 
