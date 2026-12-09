@@ -13,7 +13,11 @@ desktop's own operations, after that operation's response is built (``learnloop_
 At each, every open lesson opened at the tag with a landed node no partial receipt has recorded yet gets one (no
 inference of which sitting ended: a boundary receipts what landed). Never a request that reads (Today's open lessons,
 the lesson screen's intervals), never a phone or other remote request, and never the step that advances the lesson
-(``lesson.turn`` writes none, at midnight or otherwise).
+(``lesson.turn`` writes none of its own, at midnight or otherwise).
+
+A boundary that finds a lesson step running writes nothing then and records a debt instead
+(``teacher.boundary_debts``): the receipts it owed are written, with their meaning unchanged, by whichever comes first
+of the step's waiter, the next step's admission (before that step writes anything) and the next boundary.
 
 A receipt written while the learner is still in the lesson is harmless: a later receipt and the close commit only the
 nodes landed since, and a check's exposure is judged by its answer when it is served

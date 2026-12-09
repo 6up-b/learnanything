@@ -245,6 +245,15 @@ def _publish(vault: Any, repository: Any, check: LD.DelayedCheck, *, now: str, s
     return True
 
 
+def publish_check(vault: Any, repository: Any, check: LD.DelayedCheck, *, now: str, clock: Clock | None,
+                  at_serve: bool) -> bool:
+    """One ready check published now, as the serving build publishes it (claim, then file; or the file a crash lost,
+    repaired from its seal), outside any serving session: a lesson step's admission drain (``teacher.delayed_drain``).
+    True when its file was written here."""
+
+    return _publish(vault, repository, check, now=now, session_id=None, clock=clock, at_serve=at_serve)
+
+
 #: Loader issues that say a vault file could not be read as it stands (an editor mid-save, a sync mid-copy): a
 #: snapshot carrying one cannot say that a learning object or subject is gone.
 _UNREADABLE_SUFFIXES = (":invalid", ":invalid_frontmatter", ":missing_metadata", ":missing_graph", ":duplicate_id")
@@ -289,4 +298,4 @@ def _record_content_gone(vault: Any, repository: Any, check: LD.DelayedCheck, pa
                          detail={"at": "serve", "problem": problem}, clock=clock)
 
 
-__all__ = ["publish_due", "unpublishable"]
+__all__ = ["publish_check", "publish_due", "unpublishable"]

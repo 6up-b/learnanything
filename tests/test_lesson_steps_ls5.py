@@ -257,8 +257,12 @@ VIEWED = {
     "service._record_reveals": {"service._call_teacher", "service._visual", "service._display_account"},
     "guards.lesson_keys": {"service._visual"},
     "service._lesson_shown": {"service._forecast", "service._answer_check"},
-    # The generated-check screen at serve: its job reads the items before its write transaction and hands them in.
-    "displays.screen_exposure": {"followup_run.lesson_delayed._screen_at_serve"},
+    # The generated-check screen at serve: its callers (the worker's screen job, a step's admission drain) read the
+    # items before its write transaction and hand them in.
+    "displays.screen_exposure": {"followup_run.lesson_delayed._screen_at_serve", "delayed_generated.screen_due_now"},
+    # A partial receipt's writes inside a transaction: its writer, and a boundary debt's drain, each read the items at
+    # their own boundary (``inventory.at_boundary``) before the transaction and hand them in.
+    "service.partial_receipt_in_transaction": {"service.write_partial_receipt", "boundary_debts.drain"},
     # The accounting of a feedback or a served question: each caller hands it the view of its own boundary.
     "service._display_account": {"service._answer_check", "service._answer_probe", "service.view",
                                  "service._view_te2"},

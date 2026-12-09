@@ -143,12 +143,15 @@ def test_a_turn_after_the_second_passing_screen_holds_publication_and_screens_ag
 
 def test_a_claimed_check_whose_file_was_not_written_is_never_published_after_its_lesson_went_on(tmp_path,
                                                                                                monkeypatch):
-    """The serving build claims the check and fails before its file is written; the learner goes on with the lesson.
-    The next build does not publish the claimed check: it records it exposed (the lesson may have shown its answer
-    after its screen, and only publication brings the item's own accounting)."""
+    """The serving build claims the check and fails before its file is written; the lesson goes on without a step's
+    admission repairing it first (a writing view's recovery appends to the journal and drains no check). The next
+    build does not publish the claimed check: it records it exposed (the lesson may have shown its answer after its
+    screen, and only publication brings the item's own accounting). A step's admission repairs it before its turn
+    instead: ``test_lesson_steps_ls6a_drain``."""
 
     from learnloop.followup_serve import publish
     from learnloop.scheduling import lesson_delayed_serve as LDS
+    from learnloop.teacher import delayed_drain
 
     lesson = _written(tmp_path, monkeypatch)
     serve_on_its_date(lesson)
@@ -162,7 +165,9 @@ def test_a_claimed_check_whose_file_was_not_written_is_never_published_after_its
         serve_on_its_date(lesson, hours=2)
     check = lesson.check("n1")
     assert LD.SERVED in check.events and check.item_id not in lesson.vault().practice_items
-    lesson.act("reply", {"text": "Mm."}, turns=[{"message": "A picture of a stretch, nothing more."}])
+    with monkeypatch.context() as patch:
+        patch.setattr(delayed_drain, "drain_due", lambda *args, **kwargs: delayed_drain.DrainOutcome())
+        lesson.act("reply", {"text": "Mm."}, turns=[{"message": "A picture of a stretch, nothing more."}])
     serve_on_its_date(lesson, hours=3)
     check = lesson.check("n1")
     assert LD.EXPOSED in check.events and check.events[LD.EXPOSED]["reason"] == LDS.SHOWN_BEFORE_PUBLICATION

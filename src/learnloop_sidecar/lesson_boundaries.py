@@ -29,11 +29,27 @@ def at_boundary(ctx: Any, vault: Any, repository: Any, boundary: str, *, clock: 
         from learnloop.teacher import open_lessons as OL
         from learnloop.teacher import service as LS
 
-        LS.partial_receipts_at(vault, repository, boundary=boundary, origin=OL.DESKTOP, clock=clock)
+        LS.partial_receipts_at(vault, repository, boundary=boundary, origin=OL.DESKTOP, clock=clock,
+                               spawn=_waiter_spawner(ctx))
     except writer_fence.WriterFenceRefusal:
         LOG.warning("lesson partial receipts stopped at the %s boundary: the vault was upgraded", boundary)
     except Exception as failure:  # noqa: BLE001 - maintenance after the operation never fails it
         LOG.warning("lesson partial receipts not written at the %s boundary: %s", boundary, type(failure).__name__)
+
+
+def _waiter_spawner(ctx: Any) -> Any:
+    """How a boundary that met a running lesson step starts its debt's waiter: a job of this context, so closing the
+    context stops the wait (the debt stays in the database for the next admission or boundary)."""
+
+    from learnloop_sidecar.background_jobs import background_jobs
+
+    jobs = background_jobs(ctx)
+
+    def spawn(target: Any, *, name: str) -> Any:
+        epoch = jobs.epoch()
+        return jobs.spawn(lambda: target(lambda: jobs.closed_since(epoch)), name=name, epoch=epoch)
+
+    return spawn
 
 
 __all__ = ["at_boundary"]

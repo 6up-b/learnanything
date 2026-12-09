@@ -16,8 +16,9 @@ and fails if any call on the way sits lexically inside ``atomic()``, the vault m
 caller holds what the lesson lock must come before. The runtime assertion (``step_lock.check_order``) covers what a
 static walk cannot see.
 
-The census of answer writers (§6.1) is LS6's; they extend this file's classes when that stage lands. Item writers are
-not in it: a lesson step reads the items from their files at each display instead of excluding their writers. ``EXEMPT`` lists the writers of lesson-related rows that are not lesson writers here,
+Answer writers outside a lesson are not in it: they never take the lesson lock (no answer waits for a step), and the
+evidence-door census (``tests/test_lesson_steps_ls6a_census.py``) covers them. Item writers are not in it either: a
+lesson step reads the items from their files at each display instead of excluding their writers. ``EXEMPT`` lists the writers of lesson-related rows that are not lesson writers here,
 each with its reason.
 
 **Limits (review fix 8).** A static walk cannot follow dynamic dispatch: a function stored in a registry or a dict and
@@ -54,6 +55,9 @@ TAKERS = {
     "learnloop.followup_run.lesson_probe.run": "shared, waiting (the probe worker's report, §7.5)",
     "learnloop.followup_run.lesson_probe.refuse": "shared, waiting (the probe worker's refusal, §7.5)",
     "learnloop.teacher.intake.release": "shared, bounded by the admission wait (the learner's discard of an input, §5.4)",
+    "learnloop.teacher.boundary_debts.at_boundary": (
+        "shared, non-blocking (a desktop boundary's partial receipts; beside a step, a durable debt and its waiter)"),
+    "learnloop.teacher.boundary_debts.wait_and_drain": "shared, waiting (a boundary debt's waiter, holding nothing else)",
 }
 #: LS3: the outbox handle (``intake.Intake``) a step creates under its lock (``intake.admit``, called by a taker) and
 #: passes down to the sites that write the input's terminal state. Its methods are called only on that instance, which
@@ -63,10 +67,7 @@ HANDLE = {
     "learnloop.teacher.intake.Intake.acknowledge": "the input's terminal state, in the caller's transaction",
 }
 #: Lesson writers whose hold a later stage of the spec adds (the stage, and what it adds).
-LATER = {
-    "learnloop.teacher.service.write_partial_receipt": (
-        "LS6", "a TE8a boundary takes the lock shared, non-blocking, and records a durable debt during a step (§6.2)"),
-}
+LATER: dict[str, tuple[str, str]] = {}
 #: Writers of lesson-related rows outside the five primitives, deliberately not in this census (review fix 8), each with
 #: why: they write no lesson turn, lesson or receipt, so a step's state never depends on them mid-step.
 EXEMPT = {
@@ -74,19 +75,27 @@ EXEMPT = {
         "lesson.activity's screen intervals (lesson_activity_intervals): logging only, never evidence or a decision"),
     "learnloop.teacher.delayed_generated.screen_at_serve": (
         "a generated delayed check's screen at serve (lesson_checks / its lifecycle): an item publication, read by a "
-        "running step at its next display; its place under the lock comes with the admission drain of due checks"),
+        "running step at its next display; made under a step's exclusive lock by its admission drain, or by the worker "
+        "under the shared lock it takes without waiting"),
     "learnloop.teacher.delayed_generated.at_close": (
         "the close's generated checks, written inside the close's own step (under its lock), lifecycle rows only"),
     "learnloop.scheduling.lesson_delayed.record_exposures": (
         "the worker's exposure records for ready delayed checks: lifecycle rows, LS6's census"),
     "learnloop.scheduling.lesson_delayed_serve.publish_due": (
         "a serving build's publication of due generated checks: an item write, read by a running step at its next "
-        "display; its place under the lock comes with the admission drain of due checks"),
+        "display; every step's admission publishes the due ones first, under its exclusive lock"),
     "learnloop.teacher.delayed.commit_checks": (
         "a lesson's committed delayed checks, written by the close (in its step) and by the partial receipt (LATER)"),
 }
 #: Locks and transactions the lesson lock is taken before, never inside (§7.3).
 INNER_LOCKS = frozenset({"atomic", "vault_mutation_lock", "attempt_completion_lock"})
+#: Calls made inside an inner lock on a path to a taker that never takes the lock there, each with why.
+ORDER_EXEMPT = {
+    ("learnloop_sidecar.handlers.workbench._admit", "learnloop_sidecar.handlers.workbench._practice_session"): (
+        "a workbench submit may start its practice session under the vault mutation lock, and the session start is a "
+        "boundary; ``boundary_debts.at_boundary`` checks the order first and, inside the vault lock, records a debt "
+        "and leaves the lock to its waiter's own thread (``test_lesson_steps_ls6a_debts``)"),
+}
 
 
 def _module_name(path: Path) -> str:
@@ -244,7 +253,7 @@ def test_ls2_8_the_census_sees_the_writers_it_names():
     callers = _callers()
     direct = {caller for primitive in PRIMITIVES for caller, _inside in callers.get(primitive, [])}
     assert {"learnloop.teacher.service._append", "learnloop.teacher.service._open_lesson",
-            "learnloop.teacher.service._close", "learnloop.teacher.service.write_partial_receipt",
+            "learnloop.teacher.service._close", "learnloop.teacher.service.partial_receipt_in_transaction",
             "learnloop.teacher.probes.record_ready", "learnloop.teacher.probes.record_refused",
             "learnloop.teacher.probes.serve", "learnloop.teacher.probes.retire",
             "learnloop.teacher.probes.record_answer"} <= direct
@@ -268,7 +277,7 @@ def test_ls2_8_the_takers_take_the_lock_around_what_writes():
         assert calls_inside_step, f"{taker} must run {body} inside _step"
     view_lesson = ast.get_source_segment(source, next(node for node in tree.body if isinstance(node, ast.FunctionDef)
                                                       and node.name == "view_lesson"))
-    assert view_lesson.index("SL.acquire(") < view_lesson.index("recover(")
+    assert view_lesson.index("SL.acquire") < view_lesson.index("recover(")
     _path, probe_tree = _index().trees["learnloop.followup_run.lesson_probe"]
     reports = 0
     for function in ast.walk(probe_tree):
@@ -308,7 +317,7 @@ def test_ls2_8_no_caller_of_a_taker_holds_a_transaction_or_an_inner_lock():
                 continue
             seen.add(name)
             for caller, inside in callers.get(name, []):
-                if inside:
+                if inside and (caller, name) not in ORDER_EXEMPT:
                     offending.append((caller, name))
                 frontier.append(caller)
     assert not offending, f"a caller takes the lesson lock inside a transaction or an inner lock: {offending}"

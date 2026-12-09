@@ -8,8 +8,10 @@ One advisory ``flock`` on ``lesson-step.lock`` beside the database, one per data
   ``lesson.view`` that would write (recovery, a recorded answer's result, a quick question's serve), non-blocking, which
   falls back to the read-only view (§7.4).
 * **Shared** for short holders that must not overlap a step but may overlap each other. In LS2 that is the probe worker
-  (§7.5), which waits for it after generation, holding nothing else, before its transaction. LS5's item writers, LS6's
-  held answers and boundaries take the same lock through :func:`acquire`.
+  (§7.5), which waits for it after generation, holding nothing else, before its transaction. A desktop boundary tries
+  it shared without waiting and, when a step holds it, records a debt instead (``teacher.boundary_debts``). No answer
+  outside a lesson takes it, in either mode: an answer never waits for a step, and a step's admission never waits for
+  an answer.
 
 Holding it is a :class:`StepToken`. ``flock`` excludes every other open of the file, in this process too, so a job and
 the loop exclude each other as two processes do: re-entrancy is by the explicit token (``token=``), never by thread. A
@@ -56,6 +58,9 @@ except ImportError:  # pragma: no cover - non-POSIX degradation (§7.6)
     fcntl = None  # type: ignore[assignment]
 
 LOCK_NAME = "lesson-step.lock"
+#: The short lock a boundary and an exclusive admission each take first (:func:`admission`), so a boundary's failed
+#: shared attempt and its debt's commit are one act as an admission sees them.
+ADMISSION_LOCK_NAME = "lesson-admission.lock"
 EXCLUSIVE = "exclusive"
 SHARED = "shared"
 #: §16 ``admission_wait``: the connection's ``busy_timeout`` (other holders hold the lock briefly: one transaction, or
@@ -306,6 +311,87 @@ def hold(repository: Any, *, mode: str, wait_s: float | None, kind: str, lesson_
             held.release()
 
 
+# -- the admission handshake ----------------------------------------------------------------------------------------
+
+
+def admission_lock_path(sqlite_path: Path | str) -> Path:
+    return Path(sqlite_path).resolve().parent / ADMISSION_LOCK_NAME
+
+
+@contextmanager
+def admission(repository: Any, *, wait_s: float = ADMISSION_WAIT_S) -> Iterator[bool]:
+    """The admission lock, exclusive, for the block: yields True when held, False when ``wait_s`` passed without it.
+
+    A boundary holds it across "try the lesson lock shared; on failure, commit a debt", and an exclusive admission
+    across "take the lesson lock exclusively" (both before the lesson lock: the order is the admission lock, then the
+    lesson lock, then the rest). So a debt whose boundary found a step running is committed before the next step's
+    admission gets the lesson lock, and that step repays it before its first write. Held for those acts only, never
+    across model work or a drain. Only a stuck holder keeps it past the wait; the caller then goes on without it (a
+    boundary still records its debt and starts its waiter, so no debt is lost). Released on close, exit and process
+    death, like the lesson lock. A file that cannot be opened is a lock nobody holds (yields False at once): the
+    lesson lock itself refuses lesson writers then."""
+
+    check_order(repository)
+    path = admission_lock_path(repository.sqlite_path)
+    deadline = time.monotonic() + max(0.0, float(wait_s))
+    if fcntl is None:
+        gate = _admission_gate(path)
+        held = gate.acquire(timeout=max(0.0, float(wait_s)))
+        try:
+            yield held
+        finally:
+            if held:
+                gate.release()
+        return
+    try:
+        descriptor = os.open(path, os.O_RDWR | os.O_CREAT, 0o644)
+    except OSError:
+        yield False
+        return
+    held = False
+    try:
+        while True:
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                held = True
+                break
+            except OSError as exc:
+                if exc.errno not in (errno.EACCES, errno.EAGAIN):
+                    break
+            if time.monotonic() >= deadline:
+                break
+            time.sleep(_POLL_INTERVAL_S)
+        yield held
+    finally:
+        try:
+            if held:
+                fcntl.flock(descriptor, fcntl.LOCK_UN)
+        except OSError:
+            pass
+        os.close(descriptor)
+
+
+_ADMISSION_GATES: dict[Path, threading.Lock] = {}
+
+
+def _admission_gate(path: Path) -> threading.Lock:
+    with _MEMORY_GUARD:
+        found = _ADMISSION_GATES.get(path)
+        if found is None:
+            found = _ADMISSION_GATES[path] = threading.Lock()
+        return found
+
+
+def acquire_admitted(repository: Any, *, wait_s: float | None, kind: str, lesson_id: str | None = None,
+                     request_id: str | None = None) -> StepToken:
+    """:func:`acquire` exclusively for a step's admission, inside :func:`admission`: every boundary debt committed
+    before this returns is visible to the step's drain, which runs before its first write."""
+
+    with admission(repository):
+        return acquire(repository, mode=EXCLUSIVE, wait_s=wait_s, kind=kind, lesson_id=lesson_id,
+                       request_id=request_id)
+
+
 def _flock(descriptor: int, path: Path, mode: str, *, deadline: float | None,
            cancelled: Callable[[], bool] | None) -> None:
     operation = (fcntl.LOCK_EX if mode == EXCLUSIVE else fcntl.LOCK_SH) | fcntl.LOCK_NB
@@ -448,6 +534,7 @@ def _memory_lock(path: Path) -> _MemoryLock:
         return found
 
 
-__all__ = ["ADMISSION_WAIT_S", "EXCLUSIVE", "LOCK_NAME", "SHARED", "UNAVAILABLE_MESSAGE", "Holder", "LessonBusy",
-           "LockOrderViolation", "StepLockError", "StepLockUnavailable", "StepToken", "StepWaitCancelled", "acquire",
-           "background_capable", "check_order", "held_here", "hold", "lock_path", "running_step"]
+__all__ = ["ADMISSION_LOCK_NAME", "ADMISSION_WAIT_S", "EXCLUSIVE", "LOCK_NAME", "SHARED", "UNAVAILABLE_MESSAGE",
+           "Holder", "LessonBusy", "LockOrderViolation", "StepLockError", "StepLockUnavailable", "StepToken",
+           "StepWaitCancelled", "acquire", "acquire_admitted", "admission", "admission_lock_path", "background_capable",
+           "check_order", "held_here", "hold", "lock_path", "running_step"]

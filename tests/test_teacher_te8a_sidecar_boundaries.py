@@ -38,7 +38,7 @@ def refused(monkeypatch):
 
     seen: list[tuple[str, str | None]] = []
 
-    def refuse(vault, repository, *, boundary, origin, clock=None):
+    def refuse(vault, repository, *, boundary, origin, clock=None, spawn=None):
         seen.append((boundary, origin))
         raise writer_fence.WriterFenceRefusal("upgraded while open")
 

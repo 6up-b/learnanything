@@ -162,8 +162,14 @@ def _step(repository: Any, *, kind: str, lesson_id: str | None, token: SL.StepTo
     state, its spend (``_spent_usd``) included, is read under it. ``token``: the lock already held by the caller."""
 
     try:
-        held = SL.acquire(repository, mode=SL.EXCLUSIVE, wait_s=SL.ADMISSION_WAIT_S, kind=kind, lesson_id=lesson_id,
-                          request_id=request_id, token=token)
+        if token is not None:
+            held = SL.acquire(repository, mode=SL.EXCLUSIVE, wait_s=SL.ADMISSION_WAIT_S, kind=kind,
+                              lesson_id=lesson_id, request_id=request_id, token=token)
+        else:
+            # Inside the admission lock, so every boundary debt committed by now is repaid before this step's first
+            # write (``_repay_at_admission``).
+            held = SL.acquire_admitted(repository, wait_s=SL.ADMISSION_WAIT_S, kind=kind, lesson_id=lesson_id,
+                                       request_id=request_id)
     except SL.LessonBusy as busy:
         raise LessonError("lesson_busy", BUSY_MESSAGE, details=_busy_details(busy.holder)) from busy
     except SL.StepLockUnavailable as unavailable:
@@ -173,6 +179,33 @@ def _step(repository: Any, *, kind: str, lesson_id: str | None, token: SL.StepTo
     finally:
         if held is not token:
             held.release()
+
+
+def _repay_at_admission(vault: Any, repository: Any, clock: Clock | None) -> None:
+    """Under the exclusive lock, after the step's item inventory and before its first write, what is owed to work that
+    a step may not overlap: the boundary debts still outstanding are repaid (so no step overtakes a boundary that met
+    an earlier one), then every due generated delayed check on the vault is screened and published on the step's own
+    item snapshot (no lesson's journal can move meanwhile, so a check never waits behind a lesson the learner keeps
+    working in). Neither ever refuses the step: a failed repayment rolled back whole and its debt stays for the waiter
+    or the next boundary; a check that could not be published stays in its state for the next attempt."""
+
+    from learnloop.teacher import delayed_drain as DD
+
+    _repay_debts(vault, repository, clock)
+    if DG.on(vault):
+        DD.drain_due(vault, repository, clock=clock)
+
+
+def _repay_debts(vault: Any, repository: Any, clock: Clock | None) -> None:
+    """The outstanding boundary debts, repaid under the lock this caller holds exclusively (a step's admission, or a
+    writing view's: its recovery may append to a journal too)."""
+
+    from learnloop.teacher import boundary_debts as BD
+
+    try:
+        BD.drain(vault, repository, by=BD.BY_ADMISSION, clock=clock)
+    except Exception as failure:  # noqa: BLE001 - the fence's refusal is a BaseException and is not caught
+        LOG.warning("boundary debts not repaid under a lesson's exclusive lock: %s", type(failure).__name__)
 
 
 def _step_vault(vault: Any) -> IV.StepVault:
@@ -1125,6 +1158,7 @@ def open_lesson(vault: Any, repository: Any, *, entry: str, learning_object_ids:
         with _step(repository, kind="lesson.turn", lesson_id=lesson_id, token=token, request_id=request_id):
             # Before the input is written: a refused inventory leaves no outbox row, so the same id may be sent again.
             vault = _step_vault(vault)
+            _repay_at_admission(vault, repository, clock)
             intake = None
             minted = lesson_id if origin == "router" and lesson_id else f"les_{new_ulid().lower()}"
             if request_id:
@@ -1548,7 +1582,7 @@ def view_lesson(vault: Any, repository: Any, lesson_id: str, *, clock: Clock | N
     takes the lesson lock exclusively without waiting, and without it shows the read-only view, which writes nothing."""
 
     try:
-        held = SL.acquire(repository, mode=SL.EXCLUSIVE, wait_s=0, kind="lesson.view", lesson_id=lesson_id)
+        held = SL.acquire_admitted(repository, wait_s=0, kind="lesson.view", lesson_id=lesson_id)
     except SL.LessonBusy as busy:
         # LS2 (§7.4): a step runs (here or in another process): the read-only view. No recovery, no recorded answer's
         # result, no quick question served; it says a step runs, and on which lesson.
@@ -1559,6 +1593,9 @@ def view_lesson(vault: Any, repository: Any, lesson_id: str, *, clock: Clock | N
         return view(vault, repository, lesson_id, clock=clock, writes=False,
                     step={"running": False, "lesson_id": None, "kind": None, "unavailable": True})
     try:
+        # A writing view holds the lock as a step does, so outstanding boundary debts are repaid before its writes. The
+        # due-check drain is a step's (it reads the step's item snapshot); a view takes none.
+        _repay_debts(vault, repository, clock)
         state = load_state(repository, lesson_id)
         if not state.closed and PR.reconcile_lock_failures(vault, repository, lesson_id, state.turns, clock=clock):
             state = load_state(repository, lesson_id)
@@ -1639,6 +1676,7 @@ def take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, paylo
         with _step(repository, kind="lesson.turn", lesson_id=lesson_id, token=token, request_id=request_id):
             # Before the input is written: a refused inventory leaves no outbox row, so the same id may be sent again.
             vault = _step_vault(vault)
+            _repay_at_admission(vault, repository, clock)
             intake = None
             if after_refusal is not None and not _may_go_on_after(repository, lesson_id, after_refusal, request_id):
                 return view(vault, repository, lesson_id)
@@ -4525,74 +4563,95 @@ def write_partial_receipt(vault: Any, repository: Any, lesson_id: str, *, bounda
     (``followup_run.lesson_delayed``). Authority is checked here, whoever calls (``open_lessons.may_write``). True when
     it was written here."""
 
-    from learnloop.teacher import delayed as D
     from learnloop.teacher import open_lessons as OL
 
     if not OL.may_write(vault, repository, origin):
         return False
-    now = utc_now_iso(clock)
     # The items are read before the write transaction, and only when there is something to write: parsing every item
     # file must not hold SQLite's writer. What decides the receipt is read again inside the transaction.
     if not _partial_owed(repository, lesson_id):
         return False
     loaded = IV.at_boundary(vault)
     with repository.atomic():
-        connection = repository.connection()
-        if not OL.lesson_on(store.lesson(connection, lesson_id)):
-            return False
-        activity = OL.last_activity(connection, lesson_id)
-        if activity is None:
-            return False
-        seq, ended_at = activity
-        state = load_state(repository, lesson_id)
-        rows = store.checks(connection, lesson_id)
-        recorded = set(state.partial_nodes())
-        landed = landed_nodes(state, rows)
-        new = [node for node in landed if str(node["id"]) not in recorded]
-        if not new:
-            return False
-        shown = D.shown_vault_items(loaded, displayed_texts(state))
-        lesson_items_by_lo, forecast_items = _check_items(rows)
-        entries, warnings = D.commit_checks(
-            loaded, repository, lesson_id=lesson_id, landed=landed,
-            goal_learning_object_ids=(state.brief.get("goal") or {}).get("learning_object_ids") or [],
-            lesson_items_by_lo=lesson_items_by_lo, shown_items=[*state.minted.values(), *shown],
-            taught_learning_objects=[node["lo_id"] for node in landed if node.get("lo_id")],
-            forecast_items=forecast_items, draw_for=_draw_for(loaded, repository, state), clock=clock,
-            fixed=state.partial_checks(), dated_from=ended_at, with_transfer=False)
-        if DG.on(loaded):
-            warnings = [*warnings, *DG.at_close(loaded, repository, lesson_id=lesson_id, entries=entries,
-                                                exposure=None, clock=clock)]
-        new_ids = {str(node["id"]) for node in new}
-        nodes = [{"id": str(node["id"]), "lo_id": node.get("lo_id"), "status": "landed"} for node in new]
-        receipt = {
-            "version": OL.PARTIAL_RECEIPT_VERSION,
-            "lesson_id": lesson_id,
-            "seq": seq,
-            "boundary": boundary,
-            "ended_at": ended_at,
-            "nodes": nodes,
-            "nodes_summary": nodes,
-            "delayed_checks": entries,
-            "forecasts": sorted(key for key, data in state.forecasts.items()
-                                if data.get("kind") == "lesson_step_retained" and str(data.get("node")) in new_ids),
-            "exposure": _receipt_exposure(loaded, state, _lesson_reveals(repository, state), shown),
-            "warnings": list(warnings),
-        }
-        return store.insert_partial_receipt(
-            connection, lesson_id=lesson_id, seq=seq, version=OL.PARTIAL_RECEIPT_VERSION, session_ended_at=ended_at,
-            receipt=receipt, algorithm_version=vault.config.algorithms.algorithm_version, created_at=now)
+        return partial_receipt_in_transaction(vault, loaded, repository, lesson_id, boundary=boundary, clock=clock)
+
+
+def partial_receipt_in_transaction(vault: Any, loaded: Any, repository: Any, lesson_id: str, *, boundary: str,
+                                   clock: Clock | None = None) -> bool:
+    """:func:`write_partial_receipt`'s writes, inside the caller's transaction, on ``loaded`` (the items read before
+    it): what decides the receipt is read here, under the write lock. A boundary debt's drain writes every open
+    lesson's receipt this way in the one transaction that marks the debt repaid. The caller has checked the writer's
+    authority."""
+
+    from learnloop.teacher import delayed as D
+    from learnloop.teacher import open_lessons as OL
+
+    now = utc_now_iso(clock)
+    connection = repository.connection()
+    if not OL.lesson_on(store.lesson(connection, lesson_id)):
+        return False
+    activity = OL.last_activity(connection, lesson_id)
+    if activity is None:
+        return False
+    seq, ended_at = activity
+    state = load_state(repository, lesson_id)
+    rows = store.checks(connection, lesson_id)
+    recorded = set(state.partial_nodes())
+    landed = landed_nodes(state, rows)
+    new = [node for node in landed if str(node["id"]) not in recorded]
+    if not new:
+        return False
+    shown = D.shown_vault_items(loaded, displayed_texts(state))
+    lesson_items_by_lo, forecast_items = _check_items(rows)
+    entries, warnings = D.commit_checks(
+        loaded, repository, lesson_id=lesson_id, landed=landed,
+        goal_learning_object_ids=(state.brief.get("goal") or {}).get("learning_object_ids") or [],
+        lesson_items_by_lo=lesson_items_by_lo, shown_items=[*state.minted.values(), *shown],
+        taught_learning_objects=[node["lo_id"] for node in landed if node.get("lo_id")],
+        forecast_items=forecast_items, draw_for=_draw_for(loaded, repository, state), clock=clock,
+        fixed=state.partial_checks(), dated_from=ended_at, with_transfer=False)
+    if DG.on(loaded):
+        warnings = [*warnings, *DG.at_close(loaded, repository, lesson_id=lesson_id, entries=entries,
+                                            exposure=None, clock=clock)]
+    new_ids = {str(node["id"]) for node in new}
+    nodes = [{"id": str(node["id"]), "lo_id": node.get("lo_id"), "status": "landed"} for node in new]
+    receipt = {
+        "version": OL.PARTIAL_RECEIPT_VERSION,
+        "lesson_id": lesson_id,
+        "seq": seq,
+        "boundary": boundary,
+        "ended_at": ended_at,
+        "nodes": nodes,
+        "nodes_summary": nodes,
+        "delayed_checks": entries,
+        "forecasts": sorted(key for key, data in state.forecasts.items()
+                            if data.get("kind") == "lesson_step_retained" and str(data.get("node")) in new_ids),
+        "exposure": _receipt_exposure(loaded, state, _lesson_reveals(repository, state), shown),
+        "warnings": list(warnings),
+    }
+    return store.insert_partial_receipt(
+        connection, lesson_id=lesson_id, seq=seq, version=OL.PARTIAL_RECEIPT_VERSION, session_ended_at=ended_at,
+        receipt=receipt, algorithm_version=vault.config.algorithms.algorithm_version, created_at=now)
+
+
+def partial_owed(repository: Any, lesson_id: str) -> bool:
+    """Whether a partial receipt would record something for the lesson now (read without a write transaction)."""
+
+    return _partial_owed(repository, lesson_id)
 
 
 def partial_receipts_at(vault: Any, repository: Any, *, boundary: str, origin: str | None,
-                        clock: Clock | None = None) -> list[str]:
+                        clock: Clock | None = None, spawn: Callable[..., Any] | None = None) -> list[str]:
     """TE8a: a desktop boundary (``open_lessons.BOUNDARIES``): every open lesson opened at the tag that landed a node no
-    partial receipt recorded writes one (``open_lessons.write_at_boundary``). Nothing without the writer's authority."""
+    partial receipt recorded writes one (``open_lessons.write_at_boundary``). Nothing without the writer's authority.
 
-    from learnloop.teacher import open_lessons as OL
+    Beside a running lesson step the boundary writes nothing and leaves a durable debt instead, repaid before any later
+    step's first write or by a waiter when the step lets go (``teacher.boundary_debts``; ``spawn`` starts that waiter,
+    a plain daemon thread by default)."""
 
-    return OL.write_at_boundary(vault, repository, origin=origin, boundary=boundary, writer=write_partial_receipt,
-                                clock=clock)
+    from learnloop.teacher import boundary_debts as BD
+
+    return BD.at_boundary(vault, repository, boundary=boundary, origin=origin, clock=clock, spawn=spawn)
 
 
 def open_lessons(vault: Any, repository: Any) -> list[dict[str, Any]]:
