@@ -83,3 +83,34 @@ decision after it, by the owner.
   flags, so it is the owner's call, not a tuning step.
 - **Would change it:** flags in real vaults rarely reaching a verdict within the attempts a learner makes on a
   subject, or the owner wanting earlier warnings at the cost of the "helping" side.
+
+## 8. The capture window of a lesson's paid answer (lesson steps LS4, 2026-12-08: "for now")
+
+- **Decided:** a teacher's or grader's paid answer is retried while the database is busy for
+  `max(busy_timeout, the request's provider timeout)` (180 s by default), each SQLite wait capped by what remains,
+  then reported unsaved (`result_unsaved`); nothing is resent. This is not a measurement: spec_lesson_steps_background_v1
+  §16 asks for a bound from the longest legitimate writer, and only synthetic vaults were measured (an activation
+  0.09 to 0.15 s, a backup of an 8 MB database 0.03 s; `docs/reviews/lessons-ls4.md`).
+- **Risk:** under persistent contention the step waits that long after the provider answered, holding the lesson
+  lock; a bound much tighter than real writers tells the learner a paid answer was not saved when a moment more
+  would have saved it.
+- **Measure:** on a real vault, how long legitimate writers hold SQLite's write lock: `learnloop upgrade`'s activation,
+  a backup through `learnloop.db.copies`, a rebuild, the post-attempt worker's longest transaction, a WAL checkpoint;
+  and, from receipts, how often a capture met a busy database and for how long (`result_unsaved` steps, the gap
+  between a request's end and its capture).
+- **Would change it:** a storage-specific bound chosen from those durations replaces the provider timeout.
+
+## 9. Reusing an interrupted lesson turn's paid answer (lesson steps LS4, 2026-12-08: shrunk for the landing)
+
+- **Decided:** a lesson turn's captured answer is reused only under its request's own turn checkpoint key (the lesson,
+  the model's name, the exact first prompt). The attempt to restore it by its unresolved turn, whatever the next prompt
+  would hash to, was withdrawn after two review rounds (`docs/reviews/lessons-ls4.md`, "Third review: shrunk").
+- **Cost:** after a death between the capture and the turn's publication, Continue asks (and may pay) again when a
+  correction's refusal entered the transcript (UX-123) or the answer's own token counts moved the compaction boundary
+  (UX-124).
+- **Measure:** from receipts, how often a completed teacher receipt's capture (`budget_json.capture_key`) is never
+  published and its work is answered by a later request instead; split by whether a correction (`structured_recovery`)
+  or a compaction decision (`teacher_lesson_id` with a changed `transcript_prefix`) stood between them.
+- **Would change it:** a non-negligible rate makes the capture-slot design (a slot per unresolved turn, with
+  replacement semantics governing every reuse path) worth building.
+

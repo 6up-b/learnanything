@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/ai/transport.py](../../../../../../src/learnloop/ai/transport.py) |
-| Source lines | 368 |
+| Source lines | 380 |
 | Owning package | [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -71,9 +71,9 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
   - `supports(self, capability: str) -> bool` (line 157; public)
 - `interrupt_callback(transport: object) -> Callable[[], Any] | None` ([source](../../../../../../src/learnloop/ai/transport.py), line 161) — Return the typed interrupt hook when the transport declares support.
 - `generation_settings(transport: Any, *, allowance: int | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ai/transport.py), line 169) — The generation settings a structured request in this context is sent under: the transport's own profile (endpoint, reasoning effort, thinking, response format, its output cap ``max_tokens``) and the request's (output budget and ceiling, the requested reasoning effort).
-- `execute_structured_operation(transport: OperationClient, *, purpose: str, prompt: str, result_model: type[WireResult], timeout_seconds: float | None=None, legacy_capability: str | None=None, legacy_context: object | None=None, workspace: Path | None=None, isolated: bool=False, images: tuple[tuple[str, bytes], ...]=(), check: Callable[[WireResult], WireResult] | None=None, receipt_checkpoint: tuple[str, int] | None=None) -> WireResult` ([source](../../../../../../src/learnloop/ai/transport.py), line 185) — Execute one feature-owned structured operation.
-- `prompt_safe(value: Any) -> Any` ([source](../../../../../../src/learnloop/ai/transport.py), line 306) — Convert an operation context value into bounded JSON prompt data.
-- `render_structured_prompt(title: str, prompt_version: str, payload: Mapping[str, Any], *, context_tail_fields: tuple[str, ...]=()) -> str` ([source](../../../../../../src/learnloop/ai/transport.py), line 322) — Render the byte-stable envelope shared by feature-owned operations.
+- `execute_structured_operation(transport: OperationClient, *, purpose: str, prompt: str, result_model: type[WireResult], timeout_seconds: float | None=None, legacy_capability: str | None=None, legacy_context: object | None=None, workspace: Path | None=None, isolated: bool=False, images: tuple[tuple[str, bytes], ...]=(), check: Callable[[WireResult], WireResult] | None=None, receipt_checkpoint: tuple[str, int] | None=None, capture: PaidAnswerCapture | None=None) -> WireResult` ([source](../../../../../../src/learnloop/ai/transport.py), line 185) — Execute one feature-owned structured operation.
+- `prompt_safe(value: Any) -> Any` ([source](../../../../../../src/learnloop/ai/transport.py), line 318) — Convert an operation context value into bounded JSON prompt data.
+- `render_structured_prompt(title: str, prompt_version: str, payload: Mapping[str, Any], *, context_tail_fields: tuple[str, ...]=()) -> str` ([source](../../../../../../src/learnloop/ai/transport.py), line 334) — Render the byte-stable envelope shared by feature-owned operations.
 
 ### Module constants
 
@@ -116,7 +116,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 
 ## Internal implementation anchors
 
-- `_execute_request(transport, request, legacy_context, legacy_capability)` ([source](../../../../../../src/learnloop/ai/transport.py), line 275)
+- `_execute_request(transport, request, legacy_context, legacy_capability)` ([source](../../../../../../src/learnloop/ai/transport.py), line 287)
 
 ## Who imports or calls it
 
@@ -251,7 +251,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/ai/errors|learnloop.ai.errors]] — imports `AIProviderUnavailable`; calls `AIProviderUnavailable`
-- [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]] — imports `background_model_work_active`, `generation_ceiling`, `limits_under`, `model_call`, `model_settings`, `output_limit`, `reasoning_effort_request`; calls `background_model_work_active`, `generation_ceiling`, `limits_under`, `model_call`, `model_settings`, `output_limit`, `reasoning_effort_request`
+- [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]] — imports `PaidAnswerCapture`, `background_model_work_active`, `generation_ceiling`, `limits_under`, `model_call`, `model_settings`, `output_limit`, `reasoning_effort_request`; calls `background_model_work_active`, `generation_ceiling`, `limits_under`, `model_call`, `model_settings`, `output_limit`, `reasoning_effort_request`
 - [[Reference/Modules/learnloop/ai/schemas|learnloop.ai.schemas]] — imports `WireModel`
 - [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `correction_in_flight`; calls `correction_in_flight`
 - [[Reference/Modules/learnloop/ai/usage|learnloop.ai.usage]] — imports `TokenUsage`

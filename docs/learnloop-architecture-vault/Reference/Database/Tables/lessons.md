@@ -129,6 +129,7 @@ None found by exact static reference scan.
 - `tests/check_credit_report_helpers.py`
 - `tests/conftest.py`
 - `tests/lesson_steps_ls3_helpers.py`
+- `tests/lesson_steps_ls4_helpers.py`
 - `tests/protection_matrix_helpers.py`
 - `tests/te3b_value_helpers.py`
 - `tests/teacher_te1_migration_helpers.py`

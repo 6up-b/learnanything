@@ -185,6 +185,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/lesson_steps_ls3_helpers.py](../../../../../../../tests/lesson_steps_ls3_helpers.py) — direct import
+- [tests/lesson_steps_ls4_helpers.py](../../../../../../../tests/lesson_steps_ls4_helpers.py) — direct import
 - [tests/protection_matrix_helpers.py](../../../../../../../tests/protection_matrix_helpers.py) — direct import
 - [tests/teacher_te2_probes_helpers.py](../../../../../../../tests/teacher_te2_probes_helpers.py) — direct import
 - [tests/teacher_te2log_receipt_helpers.py](../../../../../../../tests/teacher_te2log_receipt_helpers.py) — direct import
@@ -216,6 +217,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_probe_answer_with_another_confidence_is_returned`
   - `test_a_protection_close_keeps_a_saved_probe_answer_with_no_attempt_grade_or_evidence`
 - [tests/test_lesson_steps_ls3_table.py](../../../../../../../tests/test_lesson_steps_ls3_table.py) — direct import
+- [tests/test_lesson_steps_ls4_faults.py](../../../../../../../tests/test_lesson_steps_ls4_faults.py) — direct import
 - [tests/test_reveal_verdict_knowledge.py](../../../../../../../tests/test_reveal_verdict_knowledge.py) — direct import
 - [tests/test_te3a_lesson_opportunity.py](../../../../../../../tests/test_te3a_lesson_opportunity.py) — direct import
   - `test_landing_r1_a_probe_lesson_freezes_every_display_and_its_receipt_is_judged_not_failed_closed`

@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/blind_grading.py](../../../../../../src/learnloop/attempts/blind_grading.py) |
-| Source lines | 769 |
+| Source lines | 774 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -68,13 +68,13 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `blind_grading_context_hash(context: BlindGradingContext) -> str` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 303) — Content address of exactly what the blind grader was shown.
 - `blind_prompt_version(context: BlindGradingContext) -> str` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 409) — mvp-2.0 without a reference policy; mvp-2.1 (PF-c) with one, plus ``+own-route-v1`` when the policy carries the own-route rules (mvp-0.20) or ``+own-route-v2`` when it carries the method-explicit successor's; any of them with the ``+stuck-v1`` suffix when the answer came from "I…
 - `blind_grading_prompt(context: BlindGradingContext) -> str` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 433) — Render the blind grading request (§4.3; PF-c rules when a policy is set, and the own-route rules when it carries them; the stuck-prompt rules when the answer came from "I'm stuck").
-- `request_blind_grading_proposal(client: OperationClient, context: BlindGradingContext, *, captured_prompt: str | None=None) -> BlindGradingProposal` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 455) — Run the blind grading operation on a structured provider.
-- `taxonomy_misconception_prior(vault: LoadedVault, error_type: str) -> bool` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 505) — O2: at grade time ``is_misconception`` is the taxonomy prior only.
-- `to_grading_proposal(proposal: BlindGradingProposal, *, vault: LoadedVault | None=None) -> GradingProposal` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 512) — The §4.2 mapping onto the joint shape, with every causal field empty.
-- `class ValidatedBlindGrade` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 588) — A validated blind grade plus the blind-only fields the joint shape lacks.
-  - `attributions(self) -> list[dict[str, Any]]` (line 603; public) — Grader-owned attribution fields only; no causal field exists here.
-  - `as_record(self) -> dict[str, Any]` (line 638; public) — The persisted blind-grade record the diagnosis context reads.
-- `validate_blind_grading_proposal(proposal: BlindGradingProposal, *, attempt_id: str, item: PracticeItem, vault: LoadedVault, learner_answer_md: str | None=None, rubric: Rubric | None=None) -> ValidatedBlindGrade` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 673) — Validate through the joint validator, minus causal fields (§3).
+- `request_blind_grading_proposal(client: OperationClient, context: BlindGradingContext, *, captured_prompt: str | None=None, capture: Any=None) -> BlindGradingProposal` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 455) — Run the blind grading operation on a structured provider.
+- `taxonomy_misconception_prior(vault: LoadedVault, error_type: str) -> bool` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 510) — O2: at grade time ``is_misconception`` is the taxonomy prior only.
+- `to_grading_proposal(proposal: BlindGradingProposal, *, vault: LoadedVault | None=None) -> GradingProposal` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 517) — The §4.2 mapping onto the joint shape, with every causal field empty.
+- `class ValidatedBlindGrade` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 593) — A validated blind grade plus the blind-only fields the joint shape lacks.
+  - `attributions(self) -> list[dict[str, Any]]` (line 608; public) — Grader-owned attribution fields only; no causal field exists here.
+  - `as_record(self) -> dict[str, Any]` (line 643; public) — The persisted blind-grade record the diagnosis context reads.
+- `validate_blind_grading_proposal(proposal: BlindGradingProposal, *, attempt_id: str, item: PracticeItem, vault: LoadedVault, learner_answer_md: str | None=None, rubric: Rubric | None=None) -> ValidatedBlindGrade` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 678) — Validate through the joint validator, minus causal fields (§3).
 
 ### Module constants
 
@@ -115,7 +115,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_cause_scope_for(validity_scope: str) -> str` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 501)
+- `_cause_scope_for(validity_scope: str) -> str` ([source](../../../../../../src/learnloop/attempts/blind_grading.py), line 506)
 
 ## Who imports or calls it
 

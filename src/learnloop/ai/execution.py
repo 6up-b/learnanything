@@ -20,6 +20,7 @@ from uuid import uuid4
 
 from learnloop.ai import model_use
 from learnloop.ai.errors import AIInterrupted, AIOutputTruncated
+from learnloop.db.paid_capture import finishing
 from learnloop.provenance import current_trace
 
 logger = logging.getLogger(__name__)
@@ -42,6 +43,21 @@ _request_gate: ContextVar["RequestGate | None"] = ContextVar("model_request_gate
 _background: ContextVar[bool] = ContextVar("model_background", default=False)
 _output_observer: ContextVar[Callable[[str | None, int], Any] | None] = ContextVar("model_output_observer", default=None)
 _input_capture: ContextVar[Callable[..., None] | None] = ContextVar("model_input_capture", default=None)
+
+
+class PaidAnswerCapture(Protocol):
+    """A paid answer's restorable envelope (lesson steps spec §8.1), written in the transaction that finishes the
+    operation's receipt. The storage side is ``learnloop.db.stores.model_calls.PaidCapture``; this layer only binds
+    the answer, hands the capture to the receipt store's finish (``learnloop.db.paid_capture``), and has it committed
+    on its own when no receipt store took it (``committed`` still false)."""
+
+    committed: bool
+
+    def bind(self, answer: Any) -> None:
+        ...
+
+    def commit_alone(self) -> None:
+        ...
 
 
 @contextmanager
@@ -666,7 +682,9 @@ def _observed_call(
     finally:
         _parent.reset(token)
         _metadata.reset(metadata_token)
-        _record_finish(observer, call_id, {**metadata, "output_text": None} if withhold_output else metadata)
+        capture = metadata.pop("capture", None)
+        _record_finish(observer, call_id, {**metadata, "output_text": None} if withhold_output else metadata,
+                       capture=capture if metadata.get("status") == "completed" else None)
 
 
 def _failure_status(exc: BaseException) -> str:
@@ -677,15 +695,22 @@ def _failure_status(exc: BaseException) -> str:
     return "failed"
 
 
-def _record_finish(observer: Callable[[str, dict[str, Any]], Any], call_id: str, metadata: dict[str, Any]) -> None:
+def _record_finish(observer: Callable[[str, dict[str, Any]], Any], call_id: str, metadata: dict[str, Any], *,
+                   capture: "PaidAnswerCapture | None" = None) -> None:
     """Best-effort: the durable start is the safety guarantee, the finish is telemetry.
 
     Raising here would discard a response that was already paid for, or replace
     the call's own exception with a storage error. The receipt stays
     ``started`` with unknown usage, which is the honest record of a lost finish.
+
+    ``capture`` (a completed call's paid answer, lesson steps spec §8.1): the receipt store's finish commits it in
+    the receipt's own transaction (``learnloop.db.paid_capture``). Its failures are not telemetry: a capture that
+    cannot commit raises ``ResultNotSaved`` and the fence's refusal raises as it is (both ``BaseException``, so they
+    pass the handler below); a capture no store took is committed alone by the operation (``ai.transport``).
     """
 
     try:
-        observer("finish", {"id": call_id, "finished_at": datetime.now(timezone.utc).isoformat(), **metadata})
+        with finishing(capture):
+            observer("finish", {"id": call_id, "finished_at": datetime.now(timezone.utc).isoformat(), **metadata})
     except Exception:
         logger.exception("Could not record the outcome of model call %s; its receipt stays 'started'", call_id)

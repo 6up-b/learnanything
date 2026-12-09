@@ -205,6 +205,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_anchor_reproduces_every_stored_due_at_on_fixture_copies`
 - [tests/test_learner_notes_migration.py](../../../../../../tests/test_learner_notes_migration.py) — direct import
   - `test_229_on_the_durability_lane`
+- [tests/test_lesson_steps_ls4_faults.py](../../../../../../tests/test_lesson_steps_ls4_faults.py) — direct import
+  - `test_ls4_3_no_teacher_or_grader_receipt_completes_without_its_envelope_under_a_fault_at_every_write`
 - [tests/test_lp_claim_fixes.py](../../../../../../tests/test_lp_claim_fixes.py) — direct import
   - `test_owner_copies_off_is_the_predecessor_and_on_reports_the_mastery_deltas`
 - [tests/test_mobile_jobs_migration.py](../../../../../../tests/test_mobile_jobs_migration.py) — direct import

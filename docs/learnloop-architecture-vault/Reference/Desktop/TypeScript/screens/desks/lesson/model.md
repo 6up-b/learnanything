@@ -122,6 +122,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 ## Tests that define behavior
 
 - [apps/learnloop-tauri/src/screens/desks/lesson/model.test.ts](../../../../../../../../apps/learnloop-tauri/src/screens/desks/lesson/model.test.ts) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [tests/test_lesson_steps_ls4.py](../../../../../../../../tests/test_lesson_steps_ls4.py) — cross-boundary name contract: references uniquely owned exported name `LESSON_KEY`; it does **not** directly execute this source module.
 
 ## Modification guidance
 

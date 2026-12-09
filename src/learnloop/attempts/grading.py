@@ -97,6 +97,7 @@ def request_vault_grading_proposal(
     context: GradingContext,
     *,
     captured_prompt: str | None = None,
+    capture: Any = None,
 ) -> GradingProposal:
     """The grading call of every grader outside the practice door (Slice 1 §4.1).
 
@@ -108,6 +109,9 @@ def request_vault_grading_proposal(
     mapping onto the joint shape with every causal field empty and no repair
     suggestion (instructional repairs come from the diagnoser, which does not
     run for these graders).
+
+    ``capture`` (a paid answer's capture, ``learnloop.db.stores.model_calls.PaidCapture``, lesson steps spec §8.1):
+    bound to the proposal this returns, it is written in the transaction that finishes the call's receipt.
     """
 
     from learnloop.attempts.blind_grading import (
@@ -116,9 +120,13 @@ def request_vault_grading_proposal(
         to_grading_proposal,
     )
 
+    def mapped(proposal: Any) -> GradingProposal:
+        return to_grading_proposal(proposal, vault=vault).model_copy(update={"repair_suggestions": []})
+
     proposal = request_blind_grading_proposal(client, blind_context_from_grading_context(context),
-                                             **({"captured_prompt": captured_prompt} if captured_prompt is not None else {}))
-    return to_grading_proposal(proposal, vault=vault).model_copy(update={"repair_suggestions": []})
+                                             **({"captured_prompt": captured_prompt} if captured_prompt is not None else {}),
+                                             **({"capture": capture.mapped(mapped)} if capture is not None else {}))
+    return mapped(proposal)
 
 
 def vault_request_context(context: GradingContext) -> Any:

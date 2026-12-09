@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/ai/structured_contracts.py](../../../../../../src/learnloop/ai/structured_contracts.py) |
-| Source lines | 596 |
+| Source lines | 602 |
 | Owning package | [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -76,10 +76,10 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - `claim_schema_repair() -> bool` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 323) — Whether a provider may send its schema repair now.
 - `recovery_remaining_seconds() -> float | None` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 341) — What remains of the checked call's one deadline, or None (no checked call, or no deadline).
 - `correction_in_flight() -> bool` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 352) — Whether the request being made is a checked call's correction.
-- `checked_structured_call(*, first_prompt: str, contract: Iterable[Predicate[T]], send: Callable[[Attempt, Callable[[T], T]], T], recovery: RecoveryAllowance, checkpoint: ModelCheckpoint[T] | None, failure: Callable[[ContractFailure], BaseException], request_key: str | None=None, usage: Callable[[T], dict[str, Any]] | None=None) -> T` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 373) — The accepted answer of one structured call with a contract (:func:`checked_structured_answer`).
-- `checked_structured_answer(*, first_prompt: str, contract: Iterable[Predicate[T]], send: Callable[[Attempt, Callable[[T], T]], T], recovery: RecoveryAllowance, checkpoint: ModelCheckpoint[T] | None, failure: Callable[[ContractFailure], BaseException], request_key: str | None=None, usage: Callable[[T], dict[str, Any]] | None=None) -> CheckedAnswer[T]` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 392) — Check, and at most once correct, one structured call's answer.
-- `recovery_note(budget_json: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 519) — A root receipt's :data:`RECOVERY_NOTE` (its ``budget_json``), or None.
-- `recover_from_receipts(receipts: Iterable[Mapping[str, Any]], *, first_prompt: str, request_key: str | None, contract: Iterable[Predicate[T]], read: Callable[[str], T]) -> tuple[T, Mapping[str, Any]] | None` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 529) — The newest receipt answer a checked call may reuse, and its receipt, or None.
+- `checked_structured_call(*, first_prompt: str, contract: Iterable[Predicate[T]], send: Callable[[Attempt, Callable[[T], T]], T], recovery: RecoveryAllowance, checkpoint: ModelCheckpoint[T] | None, failure: Callable[[ContractFailure], BaseException], request_key: str | None=None, usage: Callable[[T], dict[str, Any]] | None=None, captured: bool=False) -> T` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 373) — The accepted answer of one structured call with a contract (:func:`checked_structured_answer`).
+- `checked_structured_answer(*, first_prompt: str, contract: Iterable[Predicate[T]], send: Callable[[Attempt, Callable[[T], T]], T], recovery: RecoveryAllowance, checkpoint: ModelCheckpoint[T] | None, failure: Callable[[ContractFailure], BaseException], request_key: str | None=None, usage: Callable[[T], dict[str, Any]] | None=None, captured: bool=False) -> CheckedAnswer[T]` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 393) — Check, and at most once correct, one structured call's answer.
+- `recovery_note(budget_json: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 525) — A root receipt's :data:`RECOVERY_NOTE` (its ``budget_json``), or None.
+- `recover_from_receipts(receipts: Iterable[Mapping[str, Any]], *, first_prompt: str, request_key: str | None, contract: Iterable[Predicate[T]], read: Callable[[str], T]) -> tuple[T, Mapping[str, Any]] | None` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 535) — The newest receipt answer a checked call may reuse, and its receipt, or None.
 
 ### Module constants
 
@@ -122,7 +122,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - `class _Ledger` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 270) — The one recovery of the checked call in flight, as the hooks below see it.
 - `_checker(contract: tuple[Predicate[T], ...]) -> Callable[[T], T]` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 359)
 - `_named(contract: tuple[Predicate[T], ...], name: Any) -> Predicate[T] | None` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 369)
-- `_run(ledger: _Ledger, send: Callable[[Attempt, Callable[[T], T]], T], contract: tuple[Predicate[T], ...], attempt: Attempt, key: str | None, failure: Callable[[ContractFailure], BaseException], sends: int, in_hand: Any=None) -> tuple[Any, Predicate[T] | None, BaseException | None]` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 470) — One send under the ledger: (answer, None, None) accepted, or (None, failed predicate, cause).
+- `_run(ledger: _Ledger, send: Callable[[Attempt, Callable[[T], T]], T], contract: tuple[Predicate[T], ...], attempt: Attempt, key: str | None, failure: Callable[[ContractFailure], BaseException], sends: int, in_hand: Any=None) -> tuple[Any, Predicate[T] | None, BaseException | None]` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 476) — One send under the ledger: (answer, None, None) accepted, or (None, failed predicate, cause).
 
 ## Who imports or calls it
 
@@ -208,6 +208,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_named_predicates_preserve_the_interleaved_pipeline`
 - [tests/test_generated_content_contracts.py](../../../../../../tests/test_generated_content_contracts.py) — direct import
   - `test_recovery_has_exact_safe_suffix_and_separate_persisted_receipts`
+- [tests/test_lesson_steps_ls4.py](../../../../../../tests/test_lesson_steps_ls4.py) — direct import
+  - `test_ls4_characterization_a_corrections_captured_answer_is_bought_again_by_continue`
 - [tests/test_model_work_checkpoints.py](../../../../../../tests/test_model_work_checkpoints.py) — direct import
 - [tests/test_paid_guard_contracts.py](../../../../../../tests/test_paid_guard_contracts.py) — direct import
   - `test_existing_guard_corrects_inside_receipt`

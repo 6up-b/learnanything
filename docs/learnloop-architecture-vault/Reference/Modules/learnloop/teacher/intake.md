@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/intake.py](../../../../../../src/learnloop/teacher/intake.py) |
-| Source lines | 370 |
+| Source lines | 386 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -76,7 +76,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `admit(repository: Any, *, request_id: str, lesson_id: str, hash_lesson_id: str | None, action: str, ref: Mapping[str, Any], based_on_seq: int | None, replaces: str | None, payload: Mapping[str, Any], clock: Clock | None, run: str=RUN_ID) -> Intake | dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/intake.py), line 242) — Under the lesson lock: the input's row, written before any work (§5.2).
 - `reused_or_terminal(repository: Any, *, request_id: str, hash_lesson_id: str | None, action: str, ref: Mapping[str, Any], based_on_seq: int | None, payload: Mapping[str, Any], replaces: str | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/intake.py), line 273) — Before the lock: a terminal row of the same input (answered from at once, whatever step runs), or None.
 - `pending_inputs(repository: Any, *, lesson_id: str | None=None, request_ids: Sequence[str]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/intake.py), line 289) — ``lesson.pending_inputs`` (§5.5), model-free and read-only: every input whose words are still the learner's to act on (``pending``, or ``returned`` with its words), one lesson's or the vault's, each with whether its lesson exists (an opening that died before its lesson row) and…
-- `release(repository: Any, request_id: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/intake.py), line 341) — ``lesson.input_release`` (§5.4): the learner discards an input's words.
+- `release(repository: Any, request_id: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/intake.py), line 357) — ``lesson.input_release`` (§5.4): the learner discards an input's words.
 
 ### Module constants
 
@@ -123,8 +123,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_unknown(request_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/intake.py), line 316) — A request id the outbox never received (``state`` None): nothing of it reached the lesson.
-- `_drop_own_submission(connection: Any, row: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/teacher/intake.py), line 322) — A discarded pending answer's saved submission goes with it, in the discard's transaction, only while the saved one is still this request's (a newer submission under the same question is kept).
+- `_outcome(repository: Any, row: Mapping[str, Any], *, exists: bool, working: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/intake.py), line 317) — LS4 (§8.3): what resending a pending input would meet, from the receipts its own work started: a typed command's retrieval or resolution (``input:<id>``) and an opening's plan before its lesson row (``opening:<lesson>``, under the lesson id minted for it).
+- `_unknown(request_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/intake.py), line 332) — A request id the outbox never received (``state`` None): nothing of it reached the lesson.
+- `_drop_own_submission(connection: Any, row: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/teacher/intake.py), line 338) — A discarded pending answer's saved submission goes with it, in the discard's transaction, only while the saved one is still this request's (a newer submission under the same question is kept).
 
 ## Who imports or calls it
 
@@ -143,6 +144,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]] — imports `module`; calls `lesson`
 - [[Reference/Modules/learnloop/db/stores/model_calls|learnloop.db.stores.model_calls]] — imports `delete_checkpoint`; calls `delete_checkpoint`
 - [[Reference/Modules/learnloop/ids|learnloop.ids]] — imports `new_ulid`; calls `new_ulid`
+- [[Reference/Modules/learnloop/teacher/paid_work|learnloop.teacher.paid_work]] — imports `module`; calls `continue_note`, `input_work`, `opening_work`
 - [[Reference/Modules/learnloop/teacher/step_lock|learnloop.teacher.step_lock]] — imports `module`; calls `hold`, `running_step`
 
 ### Platform and third-party dependencies
@@ -175,6 +177,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_replacement_releases_only_its_own_lessons_predecessor_even_unchecked`
   - `test_an_input_under_a_request_id_without_its_binding_is_refused_and_nothing_is_written`
   - `test_discarding_a_pending_answer_drops_its_saved_submission_only_while_it_is_still_that_requests`
+- [tests/test_lesson_steps_ls4.py](../../../../../../tests/test_lesson_steps_ls4.py) — direct import
+  - `test_ls4_8_an_opening_killed_in_its_first_request_has_its_receipt_linked_to_the_minted_lesson`
+  - `test_ls4_a_command_interrupted_in_its_resolution_is_settled_by_the_same_decision_under_another_id`
+  - `test_ls4_a_fence_refusal_whose_input_cannot_be_read_says_its_outcome_is_unknown`
+  - `test_ls4_a_pending_commands_started_work_reads_unknown_until_the_input_is_discarded`
 
 ## Modification guidance
 

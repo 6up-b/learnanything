@@ -13,8 +13,8 @@ from learnloop.ai.errors import AIProviderUnavailable
 from learnloop.ai.schemas import WireModel
 from learnloop.ai.usage import TokenUsage
 from learnloop.ai.execution import (
-    background_model_work_active, generation_ceiling, limits_under, model_call, model_settings, output_limit,
-    reasoning_effort_request,
+    PaidAnswerCapture, background_model_work_active, generation_ceiling, limits_under, model_call, model_settings,
+    output_limit, reasoning_effort_request,
 )
 from learnloop.ai.structured_contracts import correction_in_flight
 
@@ -196,6 +196,7 @@ def execute_structured_operation(
     images: tuple[tuple[str, bytes], ...] = (),
     check: Callable[[WireResult], WireResult] | None = None,
     receipt_checkpoint: tuple[str, int] | None = None,
+    capture: PaidAnswerCapture | None = None,
 ) -> WireResult:
     """Execute one feature-owned structured operation.
 
@@ -219,6 +220,11 @@ def execute_structured_operation(
     run on the parsed answer inside this operation's receipt: a rejected answer
     finishes the receipt as failed, with the answer kept on it. Without one,
     nothing changes.
+
+    ``capture`` (lesson steps spec §8.1): the answer that passed ``check`` is
+    stored restorably in the same transaction that finishes this operation's
+    receipt, fenced; with no receipt store it is committed alone before the
+    answer is returned. A capture that cannot commit raises ``ResultNotSaved``.
     """
 
     if workspace is not None and not transport.supports(READ_ONLY_WORKSPACE):
@@ -269,7 +275,13 @@ def execute_structured_operation(
         if receipt_checkpoint is not None:
             metadata["receipt_checkpoint"] = receipt_checkpoint
             metadata["output_text"] = result.model_dump_json()
-        return result
+        if capture is not None:
+            capture.bind(result)
+            metadata["capture"] = capture
+    if capture is not None and not capture.committed:
+        # No receipt store finished this operation (no observer, or another database's): the capture commits alone.
+        capture.commit_alone()
+    return result
 
 
 def _execute_request(transport, request, legacy_context, legacy_capability):

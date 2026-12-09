@@ -3,9 +3,15 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import json
-from typing import Any
+from pathlib import Path
+import sqlite3
+import time
+from typing import Any, Callable
 from contextlib import closing
 
+from learnloop.db import writer_fence
+from learnloop.db.paid_capture import ResultNotSaved, capture_in_finish
+from learnloop.db import connection as db_connection
 from learnloop.db.connection import connect
 from learnloop.db.scopes import allow_late_model_records
 from learnloop.db.stores.source_service import ReservationReleased, released_reservations
@@ -40,8 +46,9 @@ def annotate_started_receipt(connection: Any, call_id: str, notes: dict[str, Any
     connection.execute("UPDATE model_call_receipts SET budget_json=? WHERE id=?", (json.dumps(budget), call_id))
 
 
-def finish_receipt(connection: Any, event: dict[str, Any], *, owner_kind: str, owner_id: str) -> None:
-    """Finalize a started receipt on the caller's connection (the caller owns the transaction)."""
+def finish_receipt(connection: Any, event: dict[str, Any], *, owner_kind: str, owner_id: str) -> bool:
+    """Finalize a started receipt on the caller's connection (the caller owns the transaction); whether it was this
+    owner's started receipt."""
 
     finished = connection.execute(
         f"UPDATE model_call_receipts SET {','.join(f'{field}=?' for field in _FINISH_FIELDS)} WHERE id=? AND status='started' AND owner_kind=? AND owner_id=? RETURNING purpose",
@@ -57,6 +64,141 @@ def finish_receipt(connection: Any, event: dict[str, Any], *, owner_kind: str, o
                                  "output_tokens_estimate": max(1, len(json.dumps(result, ensure_ascii=False)) // 4)})
         connection.execute("UPDATE model_call_receipts SET budget_json=json_set(COALESCE(budget_json,'{}'), "
                            "'$.checkpoint_key', ?) WHERE id=?", (key, event["id"]))
+    return finished is not None
+
+
+def capture_window(request_seconds: float | None) -> float:
+    """Lesson steps spec §16 ``capture_window``: how long a capture's transaction is retried while the database is
+    busy, holding the paid answer in memory. It decides only when the learner is told (nothing is resent): the request's
+    own allowance (the provider timeout it was sent under), never less than one ``busy_timeout``. This is not a
+    measurement: §16 asks for a bound measured from the longest legitimate writer on a real vault, still owed
+    (``docs/reviews/measure-later.md``). An activation that holds the write lock ends with the fence's refusal at its
+    commit whatever the window (§8.1)."""
+
+    return max(db_connection.BUSY_TIMEOUT_MS / 1000.0, float(request_seconds or 0.0))
+
+
+def _busy(error: sqlite3.OperationalError) -> bool:
+    text = str(error).lower()
+    return "locked" in text or "busy" in text
+
+
+class PaidCapture:
+    """A paid answer's restorable envelope (lesson steps spec §8.1): one ``model_work_checkpoints`` row, written in the
+    transaction that finishes the operation's receipt, with an explicit writer-fence check in that transaction, so a
+    stale writer's capture and receipt roll back together and a receipt is never ``completed`` without its envelope.
+
+    ``envelope(answer)`` gives ``(cache_key, purpose, stored)``; it runs when the answer is bound, outside every
+    transaction. A busy database is retried, the answer held in memory, for ``window_s`` (:func:`capture_window`); at the
+    bound, or on any other storage failure, :class:`~learnloop.db.paid_capture.ResultNotSaved` is raised and the receipt stays
+    ``started``. The fence's refusal is raised as it is."""
+
+    def __init__(self, sqlite_path: Path | str, *, envelope: Callable[[Any], tuple[str, str, dict[str, Any]]],
+                 window_s: float) -> None:
+        self.sqlite_path = Path(sqlite_path)
+        self._envelope = envelope
+        self.window_s = float(window_s)
+        self.row: tuple[str, str, dict[str, Any]] | None = None
+        self.committed = False
+
+    @property
+    def key(self) -> str | None:
+        return None if self.row is None else self.row[0]
+
+    def bind(self, answer: Any) -> None:
+        self.row = self._envelope(answer)
+
+    def mapped(self, convert: Callable[[Any], Any]) -> "PaidCapture":
+        """This capture for an answer that arrives in another shape (``convert`` turns it into the one the envelope
+        reads): binding or committing the returned view binds and commits this one."""
+
+        return _MappedCapture(self, convert)
+
+    def covers(self, sqlite_path: Path | str) -> bool:
+        return Path(sqlite_path).resolve() == self.sqlite_path.resolve()
+
+    def commit_alone(self) -> None:
+        self.commit(None)
+
+    def commit(self, receipt: Callable[[Any, str], None] | None) -> None:
+        """Write the envelope (and, with ``receipt``, finish its receipt, naming the envelope's key on it) in one fenced
+        transaction, retried while busy within the window. Once committed, a later receipt store only finishes its
+        receipt."""
+
+        if self.row is None:
+            raise ResultNotSaved("a paid answer was finished without being bound to its capture")
+        deadline = time.monotonic() + self.window_s
+        while True:
+            # Each attempt's SQLite wait is capped by what remains of the window, so the total cannot pass it.
+            remaining_ms = int((deadline - time.monotonic()) * 1000)
+            try:
+                self._transaction(receipt, busy_ms=max(1, min(db_connection.BUSY_TIMEOUT_MS, remaining_ms)))
+                return
+            except sqlite3.OperationalError as error:
+                if _busy(error) and time.monotonic() < deadline:
+                    continue
+                raise ResultNotSaved(f"the paid answer could not be saved ({error}); its receipt stays started") \
+                    from error
+            except (sqlite3.Error, OSError) as error:
+                raise ResultNotSaved(f"the paid answer could not be saved ({error}); its receipt stays started") \
+                    from error
+
+    def _transaction(self, receipt: Callable[[Any, str], None] | None, *, busy_ms: int) -> None:
+        assert self.row is not None
+        key, purpose, stored = self.row
+        with allow_late_model_records(), closing(connect(self.sqlite_path)) as connection:
+            connection.execute(f"PRAGMA busy_timeout = {int(busy_ms)}")
+            connection.execute("BEGIN IMMEDIATE")
+            try:
+                if receipt is not None:
+                    receipt(connection, key)
+                if not self.committed:
+                    insert_checkpoint(connection, key, purpose=purpose, result=stored)
+                # The capture's own fence check: receipts and checkpoints carry no trigger.
+                writer_fence.require_current(connection)
+                connection.commit()
+            except BaseException:
+                connection.rollback()
+                raise
+        self.committed = True
+
+
+class _MappedCapture:
+    def __init__(self, inner: PaidCapture, convert: Callable[[Any], Any]) -> None:
+        self._inner = inner
+        self._convert = convert
+
+    @property
+    def committed(self) -> bool:
+        return self._inner.committed
+
+    def bind(self, answer: Any) -> None:
+        self._inner.bind(self._convert(answer))
+
+    def mapped(self, convert: Callable[[Any], Any]) -> "_MappedCapture":
+        return _MappedCapture(self._inner, lambda answer: self._convert(convert(answer)))
+
+    def covers(self, sqlite_path: Path | str) -> bool:
+        return self._inner.covers(sqlite_path)
+
+    def commit(self, receipt: Callable[[Any, str], None] | None) -> None:
+        self._inner.commit(receipt)
+
+    def commit_alone(self) -> None:
+        self._inner.commit_alone()
+
+
+class _ReceiptFinish:
+    """The receipt half of a capture's transaction: :func:`finish_receipt` for one event and owner."""
+
+    def __init__(self, event: dict[str, Any], owner_kind: str, owner_id: str) -> None:
+        self._event = event
+        self._owner = (owner_kind, owner_id)
+
+    def __call__(self, connection: Any, key: str) -> None:
+        if finish_receipt(connection, self._event, owner_kind=self._owner[0], owner_id=self._owner[1]):
+            connection.execute("UPDATE model_call_receipts SET budget_json=json_set(COALESCE(budget_json,'{}'), "
+                               "'$.capture_key', ?) WHERE id=?", (key, self._event["id"]))
 
 
 def insert_checkpoint(connection: Any, cache_key: str, *, purpose: str, result: dict[str, Any], usage: dict[str, Any] | None = None) -> None:
@@ -107,6 +249,11 @@ def delete_checkpoint(connection: Any, cache_key: str, *, result: Any = None) ->
 class ModelCallStoreMixin:
     def record_model_event(self, action: str, event: dict[str, Any], *, owner_kind: str, owner_id: str) -> None:
         if action == "finish":
+            capture = capture_in_finish()
+            if capture is not None and capture.covers(self.sqlite_path):
+                # Lesson steps §8.1: the paid answer's envelope commits in the transaction that finishes its receipt.
+                capture.commit(_ReceiptFinish(event, owner_kind, owner_id))
+                return
             # This call already owns a durable start. A late response may
             # finalize only that receipt, never a canonical row. Use a separate
             # short connection so a borrowed job fence cannot drop known usage

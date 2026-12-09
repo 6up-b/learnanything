@@ -432,8 +432,13 @@ def joint_vault_door(patch) -> Iterator[None]:
     from learnloop.attempts.grading import request_grading_proposal
     from learnloop.tutor import teach_back
 
-    def joint_proposal(_vault, client, context):
-        return request_grading_proposal(client, context)
+    def joint_proposal(_vault, client, context, *, capture=None):
+        proposal = request_grading_proposal(client, context)
+        if capture is not None:
+            # A lesson grade's capture (lesson steps LS4): kept, as the door it stands in for keeps it.
+            capture.bind(proposal)
+            capture.commit_alone()
+        return proposal
 
     def joint_run_identity(*args):
         context = args[-1]

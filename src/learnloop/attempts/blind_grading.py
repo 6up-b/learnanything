@@ -455,7 +455,7 @@ def blind_grading_prompt(context: BlindGradingContext) -> str:
 def request_blind_grading_proposal(
     client: OperationClient,
     context: BlindGradingContext,
-    *, captured_prompt: str | None = None,
+    *, captured_prompt: str | None = None, capture: Any = None,
 ) -> BlindGradingProposal:
     """Run the blind grading operation on a structured provider.
 
@@ -465,6 +465,8 @@ def request_blind_grading_proposal(
     reference policy the wire model adds the solve-first answer, the route
     check and the unverified criteria; :func:`request_blind_grading_run`
     keeps them, this returns the shared blind shape.
+
+    ``capture`` reads the shared blind shape (lesson steps spec §8.1): it is bound to what this returns.
     """
 
     prompt = captured_prompt if captured_prompt is not None else blind_grading_prompt(context)
@@ -479,6 +481,7 @@ def request_blind_grading_proposal(
             prompt=prompt,
             result_model=blind_result_model(context),
             isolated=True,
+            capture=capture.mapped(lambda wire: wire.as_blind_proposal()) if capture is not None else None,
         )
         return result.as_blind_proposal()
     if context.answer_prompt is not None:
@@ -488,6 +491,7 @@ def request_blind_grading_proposal(
             prompt=prompt,
             result_model=StuckBlindGradingProposal,
             isolated=True,
+            capture=capture.mapped(lambda wire: wire.as_blind_proposal()) if capture is not None else None,
         ).as_blind_proposal()
     return execute_structured_operation(
         client,
@@ -495,6 +499,7 @@ def request_blind_grading_proposal(
         prompt=prompt,
         result_model=BlindGradingProposal,
         isolated=True,
+        capture=capture,
     )
 
 

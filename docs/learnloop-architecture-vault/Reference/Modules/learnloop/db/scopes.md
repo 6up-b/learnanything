@@ -156,6 +156,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_replaced_ingest_cannot_publish_its_source_note_or_goal_linkage`
   - `test_late_usage_is_retained_after_takeover_without_restoring_publication_authority`
   - `test_stale_worker_cannot_finish_or_publish_after_replacement`
+- [tests/test_lesson_steps_ls4_faults.py](../../../../../../tests/test_lesson_steps_ls4_faults.py) — direct import
 - [tests/test_openai_chat_client.py](../../../../../../tests/test_openai_chat_client.py) — direct import
   - `test_observer_control_exceptions_propagate_unchanged`
 - [tests/test_rebuild_orchestrator.py](../../../../../../tests/test_rebuild_orchestrator.py) — direct import

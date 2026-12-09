@@ -48,73 +48,76 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/ai/execution.py](../../../../../../src/learnloop/ai/execution.py) |
-| Source lines | 691 |
+| Source lines | 716 |
 | Owning package | [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `capture_model_inputs(capture: Callable[..., None])` ([source](../../../../../../src/learnloop/ai/execution.py), line 48) — Require durable input evidence before operation and physical dispatch.
-- `background_model_work()` ([source](../../../../../../src/learnloop/ai/execution.py), line 58) — The ingest host owns these calls; no learner request is waiting for them.
-- `background_model_work_active() -> bool` ([source](../../../../../../src/learnloop/ai/execution.py), line 68)
-- `withhold_receipt_input()` ([source](../../../../../../src/learnloop/ai/execution.py), line 79) — Calls started in this context keep no prompt text on their receipts.
-- `withhold_receipt_text()` ([source](../../../../../../src/learnloop/ai/execution.py), line 98) — Calls started in this context keep neither prompt nor answer text on their receipts.
-- `call_labels(**labels: str | None)` ([source](../../../../../../src/learnloop/ai/execution.py), line 116) — Label every model call started in this context on its receipt.
-- `single_request()` ([source](../../../../../../src/learnloop/ai/execution.py), line 138) — Disable hidden paid retries/repairs for a caller-budgeted transport call.
-- `single_request_active() -> bool` ([source](../../../../../../src/learnloop/ai/execution.py), line 154)
-- `annotate_calls(**notes: Any)` ([source](../../../../../../src/learnloop/ai/execution.py), line 159) — Add ``notes`` to the ``budget_json`` of every root receipt started here.
-- `requested_reasoning_effort(effort: str | None)` ([source](../../../../../../src/learnloop/ai/execution.py), line 175) — Ask every request started here for ``effort`` (None keeps the profile's).
-- `reasoning_effort_request() -> str | None` ([source](../../../../../../src/learnloop/ai/execution.py), line 190)
-- `truncation_retry_allowed()` ([source](../../../../../../src/learnloop/ai/execution.py), line 195) — Let the transport retry a truncated answer once at double the budget.
-- `truncation_retry_permitted() -> bool` ([source](../../../../../../src/learnloop/ai/execution.py), line 212)
-- `report_call_usage(values: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/ai/execution.py), line 216)
-- `observe_model_output(observer: Callable[[str | None, int], Any])` ([source](../../../../../../src/learnloop/ai/execution.py), line 227) — Tell ``observer`` as a streamed model request in this context produces output: with the request's receipt id (None where no receipt is kept) and how many non-empty output pieces it has streamed so far.
-- `report_model_output(pieces: int) -> None` ([source](../../../../../../src/learnloop/ai/execution.py), line 239) — The request in flight in this context has streamed ``pieces`` non-empty output pieces so far.
-- `content_key(payload: Any) -> str` ([source](../../../../../../src/learnloop/ai/execution.py), line 252)
-- `model_settings(client: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ai/execution.py), line 256) — The client settings that change what a request produces.
-- `class CheckpointStore(Protocol)` ([source](../../../../../../src/learnloop/ai/execution.py), line 276) — Where paid answers are kept (``model_work_checkpoints``; a ``Repository``).
-  - `model_checkpoint(self, cache_key: str) -> dict[str, Any] | None` (line 279; public)
-  - `save_model_checkpoint(self, cache_key: str, *, purpose: str, result: dict[str, Any], usage: dict[str, Any] | None=None) -> None` (line 282; public)
-  - `discard_model_checkpoint(self, cache_key: str, *, result: Any=None) -> None` (line 287; public)
-- `request_key(*, purpose: str, prompt: Any, schema: Any=None, settings: dict[str, Any] | None=None, identity_extra: dict[str, Any] | None=None) -> str` ([source](../../../../../../src/learnloop/ai/execution.py), line 291) — Checkpoint identity of one paid structured request: what it sends.
-- `class ModelCheckpoint(Generic[T])` ([source](../../../../../../src/learnloop/ai/execution.py), line 316) — One paid answer's slot: load, validate, discard, save.
-  - `fetch(self) -> tuple[T, Any] | None` (line 331; public) — The saved answer and the stored result it was read from (what :meth:`discard` names).
-  - `load(self) -> T | None` (line 343; public)
-  - `save(self, result: Any, usage: dict[str, Any] | None=None) -> Any` (line 347; public) — Save ``result`` and return the stored form :meth:`discard` names (kept only if nothing was saved under the key first: checkpoints are write-once).
-  - `discard(self, stored: Any) -> None` (line 355; public) — Drop the saved answer ``stored`` (from :meth:`fetch` or :meth:`save`), and only it: dropped by key alone, a rejection could delete a fresh answer another run saved since.
-  - `answer(self, call: Callable[[], T], *, usage: Callable[[T], dict[str, Any]] | None=None) -> tuple[T, bool]` (line 361; public) — The saved answer, or ``call()``'s saved before it is returned, and whether it was reused.
-  - `answer_stored(self, call: Callable[[], T], *, usage: Callable[[T], dict[str, Any]] | None=None) -> tuple[T, bool, Any]` (line 372; public) — :meth:`answer`, with the stored form of the answer served (what :meth:`discard` names).
-- `checkpointed(store: CheckpointStore, *, purpose: str, prompt: Any, schema: Any, settings: dict[str, Any] | None, result_model: type[T], identity_extra: dict[str, Any] | None=None, validate: Callable[[T], Any] | None=None) -> ModelCheckpoint[T]` ([source](../../../../../../src/learnloop/ai/execution.py), line 384) — The checkpoint of one paid structured call keyed on what it sends (:func:`request_key`), reading its answer back as ``result_model`` and, when given, ``validate`` (which raises on an answer that no longer holds).
-- `observe_model_calls(observer: Callable[[str, dict[str, Any]], Any])` ([source](../../../../../../src/learnloop/ai/execution.py), line 404)
-- `tee_model_calls(observer: Callable[[str, dict[str, Any]], Any], *, require_start: bool=False)` ([source](../../../../../../src/learnloop/ai/execution.py), line 413) — Also observe model calls with ``observer``, keeping the context's own observer.
-- `class RequestGate(Protocol)` ([source](../../../../../../src/learnloop/ai/execution.py), line 441) — Admission for each physical model request made in a context.
-  - `admit(self, client: Any, *, purpose: str, prompt: Any, budget: int | None) -> Any` (line 453; public)
-  - `settle(self, admission: Any, usage: dict[str, Any]) -> None` (line 456; public)
-- `gate_model_requests(gate: RequestGate)` ([source](../../../../../../src/learnloop/ai/execution.py), line 461) — Admit every physical model request started in this context through ``gate``.
-- `active_request_gate() -> RequestGate | None` ([source](../../../../../../src/learnloop/ai/execution.py), line 471) — The request gate installed in this context, if any: a caller adding a check of its own composes with it instead of replacing it.
-- `class ModelEventStore(Protocol)` ([source](../../../../../../src/learnloop/ai/execution.py), line 478)
-  - `record_model_event(self, action: str, event: dict[str, Any], *, owner_kind: str, owner_id: str) -> None` (line 479; public)
-- `record_model_calls(store: ModelEventStore, *, owner_kind: str, owner_id: str)` ([source](../../../../../../src/learnloop/ai/execution.py), line 483) — Observe every model call in this context into ``store`` under one owner.
-- `declared_budgets(budgets: dict[str, Any])` ([source](../../../../../../src/learnloop/ai/execution.py), line 496) — Record the token budgets an operation runs under on its root receipts.
-- `limits_under(output_tokens: int | None, *, ceiling: int | None=None) -> tuple[int | None, int | None]` ([source](../../../../../../src/learnloop/ai/execution.py), line 510) — The output limit and ceiling :func:`generation_limit` (``output_tokens``, ``ceiling``) would hold calls in this context to, without entering it: an inner context never loosens an outer one.
-- `generation_limit(output_tokens: int | None, *, ceiling: int | None=None)` ([source](../../../../../../src/learnloop/ai/execution.py), line 525) — Hold the calls in this context to ``output_tokens``, the size an answer is asked to aim for (a route that takes no output cap states it in the prompt).
-- `output_limit() -> int | None` ([source](../../../../../../src/learnloop/ai/execution.py), line 548)
-- `generation_ceiling() -> int | None` ([source](../../../../../../src/learnloop/ai/execution.py), line 552) — The most a complete answer in this context may be (at least :func:`output_limit`), or None when nothing holds it.
-- `observed_sdk_turn(function)` ([source](../../../../../../src/learnloop/ai/execution.py), line 559)
-- `model_call(client: Any, *, purpose: str, prompt: Any=None, schema: Any=None, budget: int | None=None, wrapper: bool=False, capture_payload: Any=None)` ([source](../../../../../../src/learnloop/ai/execution.py), line 570) — One model call: a receipt for the observer and, unless ``wrapper`` (an operation around the physical requests a provider makes), admission through the context's request gate before anything is sent.
+- `class PaidAnswerCapture(Protocol)` ([source](../../../../../../src/learnloop/ai/execution.py), line 48) — A paid answer's restorable envelope (lesson steps spec §8.1), written in the transaction that finishes the operation's receipt.
+  - `bind(self, answer: Any) -> None` (line 56; public)
+  - `commit_alone(self) -> None` (line 59; public)
+- `capture_model_inputs(capture: Callable[..., None])` ([source](../../../../../../src/learnloop/ai/execution.py), line 64) — Require durable input evidence before operation and physical dispatch.
+- `background_model_work()` ([source](../../../../../../src/learnloop/ai/execution.py), line 74) — The ingest host owns these calls; no learner request is waiting for them.
+- `background_model_work_active() -> bool` ([source](../../../../../../src/learnloop/ai/execution.py), line 84)
+- `withhold_receipt_input()` ([source](../../../../../../src/learnloop/ai/execution.py), line 95) — Calls started in this context keep no prompt text on their receipts.
+- `withhold_receipt_text()` ([source](../../../../../../src/learnloop/ai/execution.py), line 114) — Calls started in this context keep neither prompt nor answer text on their receipts.
+- `call_labels(**labels: str | None)` ([source](../../../../../../src/learnloop/ai/execution.py), line 132) — Label every model call started in this context on its receipt.
+- `single_request()` ([source](../../../../../../src/learnloop/ai/execution.py), line 154) — Disable hidden paid retries/repairs for a caller-budgeted transport call.
+- `single_request_active() -> bool` ([source](../../../../../../src/learnloop/ai/execution.py), line 170)
+- `annotate_calls(**notes: Any)` ([source](../../../../../../src/learnloop/ai/execution.py), line 175) — Add ``notes`` to the ``budget_json`` of every root receipt started here.
+- `requested_reasoning_effort(effort: str | None)` ([source](../../../../../../src/learnloop/ai/execution.py), line 191) — Ask every request started here for ``effort`` (None keeps the profile's).
+- `reasoning_effort_request() -> str | None` ([source](../../../../../../src/learnloop/ai/execution.py), line 206)
+- `truncation_retry_allowed()` ([source](../../../../../../src/learnloop/ai/execution.py), line 211) — Let the transport retry a truncated answer once at double the budget.
+- `truncation_retry_permitted() -> bool` ([source](../../../../../../src/learnloop/ai/execution.py), line 228)
+- `report_call_usage(values: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/ai/execution.py), line 232)
+- `observe_model_output(observer: Callable[[str | None, int], Any])` ([source](../../../../../../src/learnloop/ai/execution.py), line 243) — Tell ``observer`` as a streamed model request in this context produces output: with the request's receipt id (None where no receipt is kept) and how many non-empty output pieces it has streamed so far.
+- `report_model_output(pieces: int) -> None` ([source](../../../../../../src/learnloop/ai/execution.py), line 255) — The request in flight in this context has streamed ``pieces`` non-empty output pieces so far.
+- `content_key(payload: Any) -> str` ([source](../../../../../../src/learnloop/ai/execution.py), line 268)
+- `model_settings(client: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/ai/execution.py), line 272) — The client settings that change what a request produces.
+- `class CheckpointStore(Protocol)` ([source](../../../../../../src/learnloop/ai/execution.py), line 292) — Where paid answers are kept (``model_work_checkpoints``; a ``Repository``).
+  - `model_checkpoint(self, cache_key: str) -> dict[str, Any] | None` (line 295; public)
+  - `save_model_checkpoint(self, cache_key: str, *, purpose: str, result: dict[str, Any], usage: dict[str, Any] | None=None) -> None` (line 298; public)
+  - `discard_model_checkpoint(self, cache_key: str, *, result: Any=None) -> None` (line 303; public)
+- `request_key(*, purpose: str, prompt: Any, schema: Any=None, settings: dict[str, Any] | None=None, identity_extra: dict[str, Any] | None=None) -> str` ([source](../../../../../../src/learnloop/ai/execution.py), line 307) — Checkpoint identity of one paid structured request: what it sends.
+- `class ModelCheckpoint(Generic[T])` ([source](../../../../../../src/learnloop/ai/execution.py), line 332) — One paid answer's slot: load, validate, discard, save.
+  - `fetch(self) -> tuple[T, Any] | None` (line 347; public) — The saved answer and the stored result it was read from (what :meth:`discard` names).
+  - `load(self) -> T | None` (line 359; public)
+  - `save(self, result: Any, usage: dict[str, Any] | None=None) -> Any` (line 363; public) — Save ``result`` and return the stored form :meth:`discard` names (kept only if nothing was saved under the key first: checkpoints are write-once).
+  - `discard(self, stored: Any) -> None` (line 371; public) — Drop the saved answer ``stored`` (from :meth:`fetch` or :meth:`save`), and only it: dropped by key alone, a rejection could delete a fresh answer another run saved since.
+  - `answer(self, call: Callable[[], T], *, usage: Callable[[T], dict[str, Any]] | None=None) -> tuple[T, bool]` (line 377; public) — The saved answer, or ``call()``'s saved before it is returned, and whether it was reused.
+  - `answer_stored(self, call: Callable[[], T], *, usage: Callable[[T], dict[str, Any]] | None=None) -> tuple[T, bool, Any]` (line 388; public) — :meth:`answer`, with the stored form of the answer served (what :meth:`discard` names).
+- `checkpointed(store: CheckpointStore, *, purpose: str, prompt: Any, schema: Any, settings: dict[str, Any] | None, result_model: type[T], identity_extra: dict[str, Any] | None=None, validate: Callable[[T], Any] | None=None) -> ModelCheckpoint[T]` ([source](../../../../../../src/learnloop/ai/execution.py), line 400) — The checkpoint of one paid structured call keyed on what it sends (:func:`request_key`), reading its answer back as ``result_model`` and, when given, ``validate`` (which raises on an answer that no longer holds).
+- `observe_model_calls(observer: Callable[[str, dict[str, Any]], Any])` ([source](../../../../../../src/learnloop/ai/execution.py), line 420)
+- `tee_model_calls(observer: Callable[[str, dict[str, Any]], Any], *, require_start: bool=False)` ([source](../../../../../../src/learnloop/ai/execution.py), line 429) — Also observe model calls with ``observer``, keeping the context's own observer.
+- `class RequestGate(Protocol)` ([source](../../../../../../src/learnloop/ai/execution.py), line 457) — Admission for each physical model request made in a context.
+  - `admit(self, client: Any, *, purpose: str, prompt: Any, budget: int | None) -> Any` (line 469; public)
+  - `settle(self, admission: Any, usage: dict[str, Any]) -> None` (line 472; public)
+- `gate_model_requests(gate: RequestGate)` ([source](../../../../../../src/learnloop/ai/execution.py), line 477) — Admit every physical model request started in this context through ``gate``.
+- `active_request_gate() -> RequestGate | None` ([source](../../../../../../src/learnloop/ai/execution.py), line 487) — The request gate installed in this context, if any: a caller adding a check of its own composes with it instead of replacing it.
+- `class ModelEventStore(Protocol)` ([source](../../../../../../src/learnloop/ai/execution.py), line 494)
+  - `record_model_event(self, action: str, event: dict[str, Any], *, owner_kind: str, owner_id: str) -> None` (line 495; public)
+- `record_model_calls(store: ModelEventStore, *, owner_kind: str, owner_id: str)` ([source](../../../../../../src/learnloop/ai/execution.py), line 499) — Observe every model call in this context into ``store`` under one owner.
+- `declared_budgets(budgets: dict[str, Any])` ([source](../../../../../../src/learnloop/ai/execution.py), line 512) — Record the token budgets an operation runs under on its root receipts.
+- `limits_under(output_tokens: int | None, *, ceiling: int | None=None) -> tuple[int | None, int | None]` ([source](../../../../../../src/learnloop/ai/execution.py), line 526) — The output limit and ceiling :func:`generation_limit` (``output_tokens``, ``ceiling``) would hold calls in this context to, without entering it: an inner context never loosens an outer one.
+- `generation_limit(output_tokens: int | None, *, ceiling: int | None=None)` ([source](../../../../../../src/learnloop/ai/execution.py), line 541) — Hold the calls in this context to ``output_tokens``, the size an answer is asked to aim for (a route that takes no output cap states it in the prompt).
+- `output_limit() -> int | None` ([source](../../../../../../src/learnloop/ai/execution.py), line 564)
+- `generation_ceiling() -> int | None` ([source](../../../../../../src/learnloop/ai/execution.py), line 568) — The most a complete answer in this context may be (at least :func:`output_limit`), or None when nothing holds it.
+- `observed_sdk_turn(function)` ([source](../../../../../../src/learnloop/ai/execution.py), line 575)
+- `model_call(client: Any, *, purpose: str, prompt: Any=None, schema: Any=None, budget: int | None=None, wrapper: bool=False, capture_payload: Any=None)` ([source](../../../../../../src/learnloop/ai/execution.py), line 586) — One model call: a receipt for the observer and, unless ``wrapper`` (an operation around the physical requests a provider makes), admission through the context's request gate before anything is sent.
 
 ### Module constants
 
-- `T` ([src/learnloop/ai/execution.py](../../../../../../src/learnloop/ai/execution.py), line 26)
-- `CALL_LABELS` ([src/learnloop/ai/execution.py](../../../../../../src/learnloop/ai/execution.py), line 74)
-- `JUDGE_LABELS` ([src/learnloop/ai/execution.py](../../../../../../src/learnloop/ai/execution.py), line 75)
+- `T` ([src/learnloop/ai/execution.py](../../../../../../src/learnloop/ai/execution.py), line 27)
+- `CALL_LABELS` ([src/learnloop/ai/execution.py](../../../../../../src/learnloop/ai/execution.py), line 90)
+- `JUDGE_LABELS` ([src/learnloop/ai/execution.py](../../../../../../src/learnloop/ai/execution.py), line 91)
 
 ## Internal implementation anchors
 
-- `_observed_call(client: Any, *, purpose: str, prompt: Any, schema: Any, budget: int | None, collect_usage: bool=False, reservation_ref: str | None=None)` ([source](../../../../../../src/learnloop/ai/execution.py), line 614)
-- `_failure_status(exc: BaseException) -> str` ([source](../../../../../../src/learnloop/ai/execution.py), line 672)
-- `_record_finish(observer: Callable[[str, dict[str, Any]], Any], call_id: str, metadata: dict[str, Any]) -> None` ([source](../../../../../../src/learnloop/ai/execution.py), line 680) — Best-effort: the durable start is the safety guarantee, the finish is telemetry.
+- `_observed_call(client: Any, *, purpose: str, prompt: Any, schema: Any, budget: int | None, collect_usage: bool=False, reservation_ref: str | None=None)` ([source](../../../../../../src/learnloop/ai/execution.py), line 630)
+- `_failure_status(exc: BaseException) -> str` ([source](../../../../../../src/learnloop/ai/execution.py), line 690)
+- `_record_finish(observer: Callable[[str, dict[str, Any]], Any], call_id: str, metadata: dict[str, Any], *, capture: 'PaidAnswerCapture | None'=None) -> None` ([source](../../../../../../src/learnloop/ai/execution.py), line 698) — Best-effort: the durable start is the safety guarantee, the finish is telemetry.
 
 ## Who imports or calls it
 
@@ -136,7 +139,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - [[Reference/Modules/learnloop/ai/review_spend|learnloop.ai.review_spend]] — imports `generation_limit`, `observe_model_calls`, `truncation_retry_allowed`; statically calls `generation_limit`, `observe_model_calls`, `truncation_retry_allowed`
 - [[Reference/Modules/learnloop/ai/spend|learnloop.ai.spend]] — imports `declared_budgets`; statically calls `declared_budgets`
 - [[Reference/Modules/learnloop/ai/structured_contracts|learnloop.ai.structured_contracts]] — imports `ModelCheckpoint`, `annotate_calls`, `content_key`; statically calls `annotate_calls`, `content_key`
-- [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `background_model_work_active`, `generation_ceiling`, `limits_under`, `model_call`, `model_settings`, `output_limit`, `reasoning_effort_request`; statically calls `background_model_work_active`, `generation_ceiling`, `limits_under`, `model_call`, `model_settings`, `output_limit`, `reasoning_effort_request`
+- [[Reference/Modules/learnloop/ai/transport|learnloop.ai.transport]] — imports `PaidAnswerCapture`, `background_model_work_active`, `generation_ceiling`, `limits_under`, `model_call`, `model_settings`, `output_limit`, `reasoning_effort_request`; statically calls `background_model_work_active`, `generation_ceiling`, `limits_under`, `model_call`, `model_settings`, `output_limit`, `reasoning_effort_request`
 - [[Reference/Modules/learnloop/attempts/reveal_judgment|learnloop.attempts.reveal_judgment]] — imports `content_key`; statically calls `content_key`
 - [[Reference/Modules/learnloop/attempts/reveal_verdict_job|learnloop.attempts.reveal_verdict_job]] — imports `content_key`; statically calls `content_key`
 - [[Reference/Modules/learnloop/cli/ai|learnloop.cli.ai]] — imports `generation_limit`, `single_request`; statically calls `generation_limit`, `single_request`
@@ -250,6 +253,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - [[Reference/Modules/learnloop/substrate/families|learnloop.substrate.families]] — imports `content_key`; statically calls `content_key`
 - [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `content_key`; statically calls `content_key`
 - [[Reference/Modules/learnloop/teacher/compaction|learnloop.teacher.compaction]] — imports `tee_model_calls`; statically calls `tee_model_calls`
+- [[Reference/Modules/learnloop/teacher/paid_work|learnloop.teacher.paid_work]] — imports `annotate_calls`; statically calls `annotate_calls`
 - [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `ModelCheckpoint`, `active_request_gate`, `content_key`, `gate_model_requests`, `generation_ceiling`; statically calls `ModelCheckpoint`, `active_request_gate`, `content_key`, `gate_model_requests`, `generation_ceiling`
 - [[Reference/Modules/learnloop/tui/state|learnloop.tui.state]] — imports `record_model_calls`; statically calls `record_model_calls`
 - [[Reference/Modules/learnloop/tutor/tutor_qa|learnloop.tutor.tutor_qa]] — imports `content_key`; statically calls `content_key`
@@ -276,6 +280,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 
 - [[Reference/Modules/learnloop/ai/errors|learnloop.ai.errors]] — imports `AIInterrupted`, `AIOutputTruncated`
 - [[Reference/Modules/learnloop/ai/model_use|learnloop.ai.model_use]] — imports `module`; calls `admit`
+- [[Reference/Modules/learnloop/db/paid_capture|learnloop.db.paid_capture]] — imports `finishing`; calls `finishing`
 - [[Reference/Modules/learnloop/provenance|learnloop.provenance]] — imports `current_trace`; calls `current_trace`
 
 ### Platform and third-party dependencies
@@ -290,7 +295,7 @@ Use this module in context through:
 - [[Configure AI Providers]]
 - [[Process Model Output]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/history_audit|learnloop.adaptive_difficulty.history_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/history_forecast|learnloop.adaptive_difficulty.history_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/outside|learnloop.adaptive_difficulty.outside]], [[Reference/Modules/learnloop/adaptive_difficulty/sending|learnloop.adaptive_difficulty.sending]] and 139 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/feature_audit|learnloop.adaptive_difficulty.feature_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/history_audit|learnloop.adaptive_difficulty.history_audit]], [[Reference/Modules/learnloop/adaptive_difficulty/history_forecast|learnloop.adaptive_difficulty.history_forecast]], [[Reference/Modules/learnloop/adaptive_difficulty/outside|learnloop.adaptive_difficulty.outside]], [[Reference/Modules/learnloop/adaptive_difficulty/sending|learnloop.adaptive_difficulty.sending]] and 140 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -316,6 +321,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/hint_outcome_helpers.py](../../../../../../tests/hint_outcome_helpers.py) — direct import
 - [tests/http_provider_double.py](../../../../../../tests/http_provider_double.py) — direct import
 - [tests/identity_pins_helpers.py](../../../../../../tests/identity_pins_helpers.py) — direct import
+- [tests/lesson_steps_ls4_helpers.py](../../../../../../tests/lesson_steps_ls4_helpers.py) — direct import
 - [tests/library_ask_fixtures.py](../../../../../../tests/library_ask_fixtures.py) — direct import
 - [tests/live_dialogue_contract_helpers.py](../../../../../../tests/live_dialogue_contract_helpers.py) — direct import
 - [tests/local_embeddings_fakes.py](../../../../../../tests/local_embeddings_fakes.py) — direct import
@@ -463,6 +469,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_knowledge_map_text_neighbors.py](../../../../../../tests/test_knowledge_map_text_neighbors.py) — direct import
   - `test_render_never_calls_a_model_or_writes`
 - [tests/test_label_roles_cli.py](../../../../../../tests/test_label_roles_cli.py) — direct import
+- [tests/test_lesson_steps_ls4.py](../../../../../../tests/test_lesson_steps_ls4.py) — direct import
+- [tests/test_lesson_steps_ls4_faults.py](../../../../../../tests/test_lesson_steps_ls4_faults.py) — direct import
 - [tests/test_model_call_receipt_owners.py](../../../../../../tests/test_model_call_receipt_owners.py) — direct import
   - `test_a_database_below_the_receipt_schema_lets_the_model_call_run_unrecorded`
 - [tests/test_model_usage_report.py](../../../../../../tests/test_model_usage_report.py) — direct import

@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/grading_support.py](../../../../../../src/learnloop/attempts/grading_support.py) |
-| Source lines | 1362 |
+| Source lines | 1363 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -82,11 +82,11 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `request_blind_grading_run(client: OperationClient, context: BlindGradingContext, *, rubric: Rubric, sample_count: int=1, captured_prompt: str | None=None) -> BlindGradingRun` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1075) — k isolated blind grading calls (k=1 by default), modal choice, PF-c gate.
 - `capture_prompt(context)` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1265)
 - `grading_request(context: Any, *, sample_count: int, client: Any, revisions: Mapping[str, Any], prompt: str | None=None) -> str` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1279) — The hash of the complete request a grading context sends (``prompt``: the rendered request when it is in hand, else rendered here exactly as the capture renders it), with the generation settings it is sent under.
-- `find_paid(repository: Any, op: paid_results.Operation | None, context_for: Callable[[Mapping[str, Any]], Any], *, sample_count: int, client: Any, revisions: Mapping[str, Any]) -> paid_results.Paid | None` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1294) — The operation's restorable result for the request the door would send now (``context_for`` renders the door's context for a row's binding).
-- `restored_run(paid: paid_results.Paid) -> Any` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1305)
-- `practice_start(vault: Any, repository: Any, draft: Any, client: Any, *, plan: Callable[[str], Any], new_id: Callable[[], str], sample_count: int) -> tuple[paid_results.Paid | None, str, Any]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1318) — The submission's restorable grade, the attempt id it publishes under, and the blind plan for that id.
-- `practice_run(vault: Any, repository: Any, draft: Any, context: Any, client: Any, *, paid, request_id: str, rubric: Any, sample_count: int, request_run: Callable[..., Any], clock: Any=None)` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1329) — ``(run, captured, kept)``: the restored grade's run, or a newly paid one retained before validation.
-- `keep_paid(repository: Any, op: paid_results.Operation | None, *, context: Any, client: Any, revisions: Mapping[str, Any], binding: Mapping[str, Any], result: Mapping[str, Any], sample_count: int=1, prompt: str | None=None) -> paid_results.Paid | None` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1353) — Keep a result the door validated as it returned, awaiting publication.
+- `find_paid(repository: Any, op: paid_results.Operation | None, context_for: Callable[[Mapping[str, Any]], Any], *, sample_count: int, client: Any, revisions: Mapping[str, Any], retained: bool=False) -> paid_results.Paid | None` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1294) — The operation's restorable result for the request the door would send now (``context_for`` renders the door's context for a row's binding; ``retained``: :func:`paid_results.restorable`'s).
+- `restored_run(paid: paid_results.Paid) -> Any` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1306)
+- `practice_start(vault: Any, repository: Any, draft: Any, client: Any, *, plan: Callable[[str], Any], new_id: Callable[[], str], sample_count: int) -> tuple[paid_results.Paid | None, str, Any]` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1319) — The submission's restorable grade, the attempt id it publishes under, and the blind plan for that id.
+- `practice_run(vault: Any, repository: Any, draft: Any, context: Any, client: Any, *, paid, request_id: str, rubric: Any, sample_count: int, request_run: Callable[..., Any], clock: Any=None)` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1330) — ``(run, captured, kept)``: the restored grade's run, or a newly paid one retained before validation.
+- `keep_paid(repository: Any, op: paid_results.Operation | None, *, context: Any, client: Any, revisions: Mapping[str, Any], binding: Mapping[str, Any], result: Mapping[str, Any], sample_count: int=1, prompt: str | None=None) -> paid_results.Paid | None` ([source](../../../../../../src/learnloop/attempts/grading_support.py), line 1354) — Keep a result the door validated as it returned, awaiting publication.
 
 ### Module constants
 
@@ -192,7 +192,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/diagnosis/grading_hardcases|learnloop.diagnosis.grading_hardcases]] — imports `METHOD_ROUTE_RULES_VERSION`, `apply_route_rule`, `apply_valid_alternative_gate`, `blind_result_model`, `policy_method_criteria`, `reference_policy`; statically calls `apply_route_rule`, `apply_valid_alternative_gate`, `blind_result_model`, `policy_method_criteria`, `reference_policy`
 - [[Reference/Modules/learnloop/diagnosis/offline_review/runner|learnloop.diagnosis.offline_review.runner]] — imports `capture_prompt`, `module`; statically calls `find_paid`, `keep_paid`
 - [[Reference/Modules/learnloop/diagnosis/split/pfc_report|learnloop.diagnosis.split.pfc_report]] — imports `REFERENCE_POLICY_PROMPT_VERSION`, `reference_policy`, `request_blind_grading_run`; statically calls `reference_policy`, `request_blind_grading_run`
-- [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `module`; statically calls `find_paid`, `keep_paid`
+- [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `module`; statically calls `find_paid`, `grading_request`
 - [[Reference/Modules/learnloop/tui/screens/feedback|learnloop.tui.screens.feedback]] — imports `UNASSESSED_CRITERION_LABEL`
 - [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]] — imports `UNASSESSED_CRITERION_LABEL`
 

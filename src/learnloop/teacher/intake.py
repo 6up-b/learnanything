@@ -306,11 +306,27 @@ def pending_inputs(repository: Any, *, lesson_id: str | None = None,
     inputs = [{**answer(row), "action": row["action"], "ref": row["ref"], "based_on_seq": row["based_on_seq"],
                "replaces": row.get("replaces"), "payload": row["payload"], "created_at": row["created_at"],
                "lesson_exists": row["lesson_id"] in existing,
-               "running": row["state"] == PENDING and working is not None and working == row["request_id"]}
+               "running": row["state"] == PENDING and working is not None and working == row["request_id"],
+               "outcome": _outcome(repository, row, exists=row["lesson_id"] in existing, working=working)}
               for row in rows]
     return {"inputs": inputs,
             "known": [answer(known[request_id]) if request_id in known else _unknown(request_id)
                       for request_id in request_ids]}
+
+
+def _outcome(repository: Any, row: Mapping[str, Any], *, exists: bool, working: str | None) -> dict[str, Any] | None:
+    """LS4 (§8.3): what resending a pending input would meet, from the receipts its own work started: a typed command's
+    retrieval or resolution (``input:<id>``) and an opening's plan before its lesson row (``opening:<lesson>``, under the
+    lesson id minted for it). None while a step works on it, once it is not pending, or when no receipt names it."""
+
+    from learnloop.teacher import paid_work as PW
+
+    if row["state"] != PENDING or working == row["request_id"]:
+        return None
+    works = [PW.input_work(row["request_id"])]
+    if row["action"] == "open" and not exists:
+        works.append(PW.opening_work(row["lesson_id"]))
+    return PW.continue_note(repository, str(row["lesson_id"]), [], optional=works)
 
 
 def _unknown(request_id: str) -> dict[str, Any]:

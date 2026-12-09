@@ -92,22 +92,26 @@ def _rows(rows: list[dict[str, Any]], operation: Operation) -> list[Paid]:
     return [Paid(row["key"], row["result"]) for row in rows if operation.owns(row["result"])]
 
 
-def restorable(repository: Any, operation: Operation, request_now: Callable[[Mapping[str, Any]], str]) -> Paid | None:
+def restorable(repository: Any, operation: Operation, request_now: Callable[[Mapping[str, Any]], str], *,
+               retained: bool = False) -> Paid | None:
     """The operation's validated result whose request is the one the door would send now, oldest first, if any.
 
     ``request_now`` renders, for a row's binding (the ids its request was rendered with), the hash of the request
     the door would send now. A validated or retained row whose request no longer matches is marked superseded: the
     retry pays for the new request, and the old row is never restored. A retained row of the unchanged request
-    stays as it is (a crash before validation, or a call still in flight): it is not restorable."""
+    stays as it is (a crash before validation, or a call still in flight): it is not restorable, unless the door
+    says ``retained``: a door whose call cannot be in flight elsewhere (a lesson's grade, under the lesson lock) and
+    whose validation is pure validates such a row again and never asks again (lesson steps spec §8.1)."""
 
     found = None
+    wanted = (RETAINED, VALIDATED) if retained else (VALIDATED,)
     for paid in _rows(repository.model_checkpoints_under(operation.prefix), operation):
         if paid.state not in (RETAINED, VALIDATED):
             continue
         current = paid.stored["request_hash"] == request_now(paid.binding)
         if not current:
             _move(repository, paid, SUPERSEDED, reason="request_changed")
-        elif paid.state == VALIDATED and found is None:
+        elif paid.state in wanted and found is None:
             found = paid
     return found
 
@@ -180,14 +184,27 @@ def published(connection: Any, operation: Operation | None) -> None:
             update_checkpoint(connection, paid.key, expected=paid.stored, result={**paid.stored, "state": PUBLISHED})
 
 
-def _insert(repository: Any, operation: Operation, state: str, *, request: str, binding: Mapping[str, Any],
-            result: Mapping[str, Any]) -> Paid:
+def retained_row(operation: Operation, *, request: str, binding: Mapping[str, Any], result: Mapping[str, Any]) -> Paid:
+    """A ``retained`` row as it would be stored, not yet written: what a capture writes in the transaction that finishes
+    the paid call's receipt (``learnloop.db.stores.model_calls.PaidCapture``)."""
+
+    return _row(operation, RETAINED, request=request, binding=binding, result=result)
+
+
+def _row(operation: Operation, state: str, *, request: str, binding: Mapping[str, Any],
+         result: Mapping[str, Any]) -> Paid:
     paid_id = new_ulid()
     key = f"{operation.prefix}{request}:{paid_id}"
     stored = {"state": state, "door": operation.door, "operation": operation.operation, "request_hash": request,
               "paid_id": paid_id, "binding": dict(binding), "result": dict(result)}
-    repository.save_model_checkpoint(key, purpose=PURPOSE, result=stored)
     return Paid(key, stored)
+
+
+def _insert(repository: Any, operation: Operation, state: str, *, request: str, binding: Mapping[str, Any],
+            result: Mapping[str, Any]) -> Paid:
+    paid = _row(operation, state, request=request, binding=binding, result=result)
+    repository.save_model_checkpoint(paid.key, purpose=PURPOSE, result=paid.stored)
+    return paid
 
 
 def _move(repository: Any, paid: Paid, state: str, **fields: Any) -> Paid:
@@ -199,5 +216,5 @@ def _move(repository: Any, paid: Paid, state: str, **fields: Any) -> Paid:
 
 __all__ = [
     "AlreadyPublished", "Operation", "PUBLISHED", "awaiting", "claim", "PURPOSE", "Paid", "REJECTED", "RETAINED", "SUPERSEDED", "VALIDATED", "keep_validated",
-    "published", "reject", "request_hash", "restorable", "retain", "validated",
+    "published", "reject", "request_hash", "restorable", "retain", "retained_row", "validated",
 ]

@@ -48,22 +48,22 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/ai/errors.py](../../../../../../src/learnloop/ai/errors.py) |
-| Source lines | 66 |
+| Source lines | 69 |
 | Owning package | [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class AIProviderUnavailable(RuntimeError)` ([source](../../../../../../src/learnloop/ai/errors.py), line 4) — The selected provider could not produce a usable completion.
-- `class AIInvalidOutput(AIProviderUnavailable)` ([source](../../../../../../src/learnloop/ai/errors.py), line 8) — A provider response failed its declared wire contract after repair.
-- `class AIInterrupted(AIProviderUnavailable)` ([source](../../../../../../src/learnloop/ai/errors.py), line 12) — A LearnLoop-owned provider turn was explicitly interrupted.
-- `class AIOutputTruncated(AIInvalidOutput)` ([source](../../../../../../src/learnloop/ai/errors.py), line 16) — Generation exhausted its output budget; JSON repair cannot recover it.
-- `class AITurnTimeout(AIProviderUnavailable, TimeoutError)` ([source](../../../../../../src/learnloop/ai/errors.py), line 20) — A provider turn exceeded its wall-clock deadline.
-  - `__init__(self, message: str, *, reason: str='deadline') -> None` (line 23; internal)
-- `class VideoGenerationFailed(AIProviderUnavailable)` ([source](../../../../../../src/learnloop/ai/errors.py), line 28) — A video-generation job ended in a terminal non-success state.
-  - `__init__(self, message: str, *, status: str='failed', job_id: str | None=None, shot_index: int | None=None) -> None` (line 31; internal)
-- `class VideoGenerationTimeout(AITurnTimeout)` ([source](../../../../../../src/learnloop/ai/errors.py), line 45) — A storyboard did not finish within its wall-clock budget.
+- `class AIProviderUnavailable(RuntimeError)` ([source](../../../../../../src/learnloop/ai/errors.py), line 6) — The selected provider could not produce a usable completion.
+- `class AIInvalidOutput(AIProviderUnavailable)` ([source](../../../../../../src/learnloop/ai/errors.py), line 10) — A provider response failed its declared wire contract after repair.
+- `class AIInterrupted(AIProviderUnavailable)` ([source](../../../../../../src/learnloop/ai/errors.py), line 14) — A LearnLoop-owned provider turn was explicitly interrupted.
+- `class AIOutputTruncated(AIInvalidOutput)` ([source](../../../../../../src/learnloop/ai/errors.py), line 18) — Generation exhausted its output budget; JSON repair cannot recover it.
+- `class AITurnTimeout(AIProviderUnavailable, TimeoutError)` ([source](../../../../../../src/learnloop/ai/errors.py), line 22) — A provider turn exceeded its wall-clock deadline.
+  - `__init__(self, message: str, *, reason: str='deadline') -> None` (line 25; internal)
+- `class VideoGenerationFailed(AIProviderUnavailable)` ([source](../../../../../../src/learnloop/ai/errors.py), line 30) — A video-generation job ended in a terminal non-success state.
+  - `__init__(self, message: str, *, status: str='failed', job_id: str | None=None, shot_index: int | None=None) -> None` (line 33; internal)
+- `class VideoGenerationTimeout(AITurnTimeout)` ([source](../../../../../../src/learnloop/ai/errors.py), line 47) — A storyboard did not finish within its wall-clock budget.
 
 ### Explicit exports
 
@@ -73,6 +73,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - `AIInvalidOutput`
 - `AIProviderUnavailable`
 - `AITurnTimeout`
+- `ResultNotSaved`
 - `VideoGenerationFailed`
 - `VideoGenerationTimeout`
 - `CodexInterrupted`
@@ -198,7 +199,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/source_retrieval/student_data|learnloop.source_retrieval.student_data]] — imports `AIInterrupted`, `AIInvalidOutput`, `AIProviderUnavailable`; statically calls `AIInterrupted`
 - [[Reference/Modules/learnloop/source_retrieval/verify|learnloop.source_retrieval.verify]] — imports `AIInvalidOutput`; statically calls `AIInvalidOutput`
 - [[Reference/Modules/learnloop/source_retrieval/video_chapters|learnloop.source_retrieval.video_chapters]] — imports `AIInterrupted`, `AIInvalidOutput`; statically calls `AIInterrupted`, `AIInvalidOutput`
-- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `AIInterrupted`, `AIInvalidOutput`, `AIOutputTruncated`, `AIProviderUnavailable`, `AITurnTimeout`; statically calls `AIInterrupted`, `AIInvalidOutput`, `AITurnTimeout`
+- [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `AIInterrupted`, `AIInvalidOutput`, `AIOutputTruncated`, `AIProviderUnavailable`, `AITurnTimeout`, `ResultNotSaved`; statically calls `AIInterrupted`, `AIInvalidOutput`, `AITurnTimeout`
 - [[Reference/Modules/learnloop/teacher/visuals|learnloop.teacher.visuals]] — imports `AIProviderUnavailable`
 - [[Reference/Modules/learnloop/tutor/promotions|learnloop.tutor.promotions]] — imports `CodexUnavailable`
 - [[Reference/Modules/learnloop/workbench/check|learnloop.workbench.check]] — imports `AIInterrupted`
@@ -220,7 +221,7 @@ No private top-level function or class definition is declared in this file.
 
 ### LearnLoop dependencies
 
-No internal Python dependency was found by static analysis.
+- [[Reference/Modules/learnloop/db/paid_capture|learnloop.db.paid_capture]] — imports `ResultNotSaved`
 
 ### Platform and third-party dependencies
 

@@ -141,6 +141,16 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_steps_ls3.py](../../../../../../../tests/test_lesson_steps_ls3.py) — direct import
 - [tests/test_lesson_steps_ls3_bindings.py](../../../../../../../tests/test_lesson_steps_ls3_bindings.py) — direct import
   - `test_a_replacement_releases_only_its_own_lessons_predecessor_even_unchecked`
+- [tests/test_lesson_steps_ls4.py](../../../../../../../tests/test_lesson_steps_ls4.py) — direct import
+  - `test_ls4_1_a_busy_capture_is_retried_within_its_window_and_only_then_reported_unsaved`
+  - `test_ls4_5_a_grade_whose_capture_fails_is_not_reported_as_grading_unavailable`
+  - `test_ls4_8_an_opening_killed_in_its_first_request_has_its_receipt_linked_to_the_minted_lesson`
+  - `test_ls4_a_command_interrupted_in_its_resolution_is_settled_by_the_same_decision_under_another_id`
+  - `test_ls4_a_command_written_before_its_offer_existed_is_not_settled_by_the_same_words_later`
+  - `test_ls4_a_fence_refusal_names_an_input_that_never_journaled`
+  - `test_ls4_a_fence_refusal_of_a_journaled_step_names_its_lesson_and_input_through_the_sidecar`
+  - `test_ls4_a_fence_refusal_whose_retry_advice_cannot_be_read_keeps_its_input_state`
+  - `test_ls4_a_pending_commands_started_work_reads_unknown_until_the_input_is_discarded`
 
 ## Modification guidance
 

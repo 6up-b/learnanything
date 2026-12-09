@@ -172,10 +172,13 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls2_7_a_probe_stranded_while_the_lock_was_unavailable_is_refused_once_the_lock_is_back`
   - `test_ls2_7_an_unopenable_lock_file_refuses_writers_and_held_requests`
 - [tests/test_lesson_steps_ls2_census.py](../../../../../../tests/test_lesson_steps_ls2_census.py) — direct import
+  - `test_ls2_8_every_capture_of_a_lesson_paid_answer_happens_while_the_lesson_lock_is_held`
   - `test_ls2_8_every_lesson_write_happens_while_the_lesson_lock_is_held`
   - `test_ls2_8_every_outbox_write_happens_while_the_lesson_lock_is_held`
 - [tests/test_lesson_steps_ls3.py](../../../../../../tests/test_lesson_steps_ls3.py) — direct import
   - `test_ls3_7_a_discard_waits_out_no_step_it_cannot_overlap`
+- [tests/test_lesson_steps_ls4.py](../../../../../../tests/test_lesson_steps_ls4.py) — direct import
+  - `test_ls4_6_the_note_is_read_only_and_absent_while_a_step_holds_the_lock`
 
 ## Modification guidance
 

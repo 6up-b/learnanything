@@ -174,7 +174,7 @@ def _handle_request(ctx: SidecarContext, request: Any) -> dict[str, Any] | None:
     except (sqlite3.IntegrityError, writer_fence.WriterFenceRefusal) as exc:
         if not writer_fence.is_refusal(exc):
             return _internal_error(request_id, method_name, started, offer=offer)
-        refusal = _fenced_write_error(ctx)
+        refusal = _fenced_write_error(ctx, details=getattr(exc, "details", None))
         log_event("rpc.error", method=method_name, id=request_id, code=refusal.code,
                   message=refusal.message, duration_ms=_elapsed_ms(started))
         return {"jsonrpc": "2.0", "id": request_id, "error": sidecar_error(refusal)}
@@ -286,9 +286,12 @@ def _observed_model_calls(ctx: SidecarContext, method_name: str, params: Any):
     return record_model_calls(repository, owner_kind=owner_kind, owner_id=owner_id)
 
 
-def _fenced_write_error(ctx: SidecarContext) -> SidecarError:
+def _fenced_write_error(ctx: SidecarContext, *, details: dict[str, Any] | None = None) -> SidecarError:
     """The writer fence refused a write (``learnloop.db.writer_fence``): the vault was upgraded after this process
-    loaded it. Nothing of the write was saved; the context reloads the vault, so a retry runs under the new tag."""
+    loaded it. Nothing of the write was saved; the context reloads the vault, so a retry runs under the new tag.
+
+    ``details``: what the refused unit of work said about itself (a lesson step, LS4: its lesson, its input's outbox
+    state and what *Try again* does), passed on to the screen."""
 
     reloaded = True
     try:
@@ -296,7 +299,7 @@ def _fenced_write_error(ctx: SidecarContext) -> SidecarError:
         ctx.reload(maintenance=False)
     except ConfigBehindDatabase as behind:
         # the config itself disagrees with the database; reloading it again would refuse again.
-        return SidecarError("vault_upgraded_while_open", str(behind), retryable=False)
+        return SidecarError("vault_upgraded_while_open", str(behind), retryable=False, details=dict(details or {}))
     except (Exception, writer_fence.WriterFenceRefusal):  # noqa: BLE001 - the refusal is the answer; the next
         # request's own load reports what failed
         LOG.warning("reload after a fenced write failed", exc_info=True)
@@ -304,12 +307,12 @@ def _fenced_write_error(ctx: SidecarContext) -> SidecarError:
     behind = _config_behind(ctx) if reloaded else None
     if behind is not None:
         # the config itself disagrees with the database; reloading it again would refuse again.
-        return SidecarError("vault_upgraded_while_open", behind, retryable=False)
+        return SidecarError("vault_upgraded_while_open", behind, retryable=False, details=dict(details or {}))
     message = (
         "LearnLoop was upgraded while this vault was open, so that change was not saved. "
         + ("The vault has been reloaded: try again." if reloaded else "Restart LearnLoop, then try again.")
     )
-    return SidecarError("vault_upgraded_while_open", message, retryable=reloaded)
+    return SidecarError("vault_upgraded_while_open", message, retryable=reloaded, details=dict(details or {}))
 
 
 def _config_behind(ctx: SidecarContext) -> str | None:
