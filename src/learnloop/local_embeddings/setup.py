@@ -1,4 +1,4 @@
-"""The owner-run setup of the local space (spec §10 P1a, §11, Q11).
+"""The owner-run setup of the local space.
 
 ``learnloop embeddings local setup`` creates the SEPARATE environment (Python
 3.12 with E1's exact pins: the app's transformers 4.57.6 cannot load the
@@ -10,7 +10,7 @@ production paths under ``~/.local/share/learnloop/`` (``pins.data_root``).
 ``--adopt-model-dir`` / ``--adopt-env-python`` record existing artefacts
 (for example E1's, which must not be moved or deleted) after the same
 verification, with no download. Every process this runs goes through the
-injectable ``run`` (the tests pass fakes; the stage runs no setup).
+injectable ``run`` (the tests pass fakes).
 """
 from __future__ import annotations
 
@@ -84,7 +84,7 @@ def _pinned_requirements() -> dict[str, str]:
 def requirement_problems(run: Runner, env_python: Path, env: dict[str, str]) -> list[str]:
     """What the environment lacks against the pins, asked of its own
     interpreter (a path that exists is not an installed environment: an
-    interrupted install leaves the interpreter behind; Codex review F16).
+    interrupted install leaves the interpreter behind).
     A local version label (``2.14.0+cu130``) satisfies ``==2.14.0`` (PEP 440)."""
 
     pinned = _pinned_requirements()
@@ -121,7 +121,7 @@ def run_setup(*, root: Path | None = None, run: Runner = subprocess.run, adopt_m
               disk_free: Callable[[Path], int] | None = None) -> dict[str, Any]:
     """Create (or adopt) the environment and the model, verify them, write the manifest.
 
-    Resumable (Codex review F16): completion is judged by what is verified,
+    Resumable: completion is judged by what is verified,
     never by a path existing. An environment whose packages do not match the
     pins is installed into again (``uv pip install`` is idempotent); a model
     directory with missing or wrong-sized files is downloaded again (the

@@ -1,4 +1,4 @@
-"""The GPU-hours meter, moved from E1 (spec_local_contextual_retrieval_v1 §7.2).
+"""The GPU-hours meter.
 
 Every worker process is charged its wall time from spawn to exit (loads,
 failed loads, smoke, canaries, profiling and indexing all count). One
@@ -6,7 +6,7 @@ file-locked JSON per meter directory, cumulative across processes:
 
 * ``open`` refuses a new worker when another worker's entry is still open
   and its heartbeat is fresh (never two big GPU jobs at once), and, for a
-  CAPPED meter (a phase budget such as P2's 6 GPU-hours, ``keep``), when the
+  CAPPED meter (a budget such as the query student's 6 GPU-hours, ``keep``), when the
   allowance left is below the minimum slot. Production indexing is metered
   without a cap (``cap_hours=None``) and reported per book.
 * ``supervise`` spawns the worker (the caller's OWN child, the only process
@@ -77,7 +77,7 @@ class GpuMeter:
             return max(0.0, float(entry["ended_at"]) - started)
         last = float(entry.get("heartbeat_at") or started)
         # Open: everything up to now while the heartbeat is fresh, else up to the
-        # last heartbeat plus the grace (a crashed orchestrator still pays).
+        # last heartbeat plus the grace (a crashed caller still pays).
         return max(0.0, min(now, last + self.grace_s) - started)
 
     def _fresh(self, entry: dict[str, Any], now: float) -> bool:

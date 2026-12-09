@@ -1,4 +1,4 @@
-"""Launching the local worker: its own capped scope, the locks, the meter (spec §7.2).
+"""Launching the local worker: its own capped scope, the locks, the meter.
 
 * **Scopes, always.** The worker runs as ``systemd-run --user --scope -p
   MemoryMax=12G -p MemorySwapMax=0 -- <env>/bin/python -I worker.py ...``
@@ -64,7 +64,7 @@ def gpu_locks(paths: tuple[Path, ...] | None = None) -> Iterator[None]:
 
 def scope_command(env_python: Path, job: Path, out: Path, heartbeat: Path, *, unit: str,
                   script: Path | None = None, memory_max: str = pins.SCOPE_MEMORY_MAX) -> list[str]:
-    """The worker (or P2's trainer, ``script``) inside its own transient scope with the memory caps (keep)."""
+    """The worker (or the student trainer, ``script``) inside its own transient scope with the memory caps (keep)."""
 
     return ["systemd-run", "--user", "--scope", "--quiet", f"--unit={unit}",
             "-p", f"MemoryMax={memory_max}", "-p", f"MemorySwapMax={pins.SCOPE_SWAP_MAX}", "--",

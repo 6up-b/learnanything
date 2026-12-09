@@ -1,4 +1,4 @@
-"""The query process: the adopted student, serving query vectors over a Unix socket (spec_local_contextual_retrieval_v1 §7.1 "Serving", §7.2; P2).
+"""The query process: the adopted student, serving query vectors over a Unix socket.
 
 Started lazily by the app on the first local query (``source_retrieval.student_encoder``), in
 its own ``systemd-run --user --scope -p MemoryMax=4G -p MemorySwapMax=0`` with the SEPARATE
@@ -8,25 +8,25 @@ environment's interpreter::
 
 * **No network.** Every inet connection is refused (the worker's guard); the only socket is a
   Unix socket in ``$XDG_RUNTIME_DIR`` (mode 0600), JSON lines in and out.
-* **Start checks (keep, §9.6).** Inside a scope whose ``memory.max`` is at most 4 GiB with
+* **Start checks (keep).** Inside a scope whose ``memory.max`` is at most 4 GiB with
   swap 0; host MemAvailable at least 6 GiB. **Device:** the GPU when at least 4 GiB of VRAM is
   free and no exclusive GPU job holds the lock (it never takes the lock itself; it is counted
   by the big jobs' VRAM checks), else the CPU. BF16 on either.
 * **Health.** The checkpoint's files are checked against their SHA-256 pins and the
   checkpoint's own digest, and the BASE's files against theirs (sizes always; the remote code
-  and every small file by SHA-256; an unreviewed Python file refused: Codex review F6), before
+  and every small file by SHA-256; an unreviewed Python file refused), before
   anything loads, so a changed ``modeling.py`` never runs; the canary queries are encoded at start and
   must match the checkpoint's stored vectors for this device class (cos >= 0.999, an identity
   check), else the process exits ``canary_failed`` and the app reports the student unavailable.
 * **Idle exit** after ``idle_minutes`` without a request, or at once when host MemAvailable falls
   below the 9B worker's runtime floor.
-* **Yields the GPU** (Codex review F11): every exclusive GPU job (9B indexing, teacher targets,
+* **Yields the GPU**: every exclusive GPU job (9B indexing, teacher targets,
   training) first sends a GPU-resident query process a ``shutdown`` request and waits for it to
   exit (``source_retrieval.student_encoder.yield_gpu_students``), so the job's start checks never
   see it; the next query starts it again (on the CPU while the job holds the lock). The process
   itself never probes the lock while serving: a probe would hold it for an instant, and the big
   jobs take it non-blocking.
-* **One request's failure is that request's** (Codex review F12): a client that times out and
+* **One request's failure is that request's**: a client that times out and
   closes its socket, a reset or a read timeout ends that connection only; the process keeps serving.
 
 The status file (``ready``, the device, the pid, the measured start) is written atomically next
@@ -158,7 +158,7 @@ def checkpoint_problems(job: Mapping[str, Any]) -> list[str]:
 
 def base_check(job: Mapping[str, Any]) -> list[str]:
     """The adopted base's pinned files, checked before ``load_base`` runs any of its code
-    (``trust_remote_code``): Codex review F6."""
+    (``trust_remote_code``)."""
 
     return [f"base {problem}" for problem in _trainer().base_problems(Path(job["base_dir"]), job["base"])]
 
@@ -253,7 +253,7 @@ def serve_forever(service: Any, socket_path: Path, *, idle_s: float, timeout_s: 
                     reply, stop = _answer(service, _read_line(connection))
                     connection.sendall((json.dumps(reply) + "\n").encode("utf-8"))
             except OSError:
-                # Codex review F12: the client gave up (its time box ran out and it closed the
+                # The client gave up (its time box ran out and it closed the
                 # socket), reset, or stalled past the read timeout. That request is lost; the
                 # process and every later request are not.
                 pass

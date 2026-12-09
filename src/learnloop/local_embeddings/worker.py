@@ -1,15 +1,15 @@
 """The local index worker: one batch process that loads pplx v2 BF16, runs the
 smoke checks and the canaries, profiles, encodes every owed window, unloads
-and exits (spec_local_contextual_retrieval_v1 §4.1, §7.2).
+and exits.
 
-Moved from E1's worker (``experiments/contextual_embeddings/e1/worker.py``,
-which stays as E1's frozen record): the same probes, start refusals, sampler,
-aborts, smoke and unload, plus
+It has E1's worker's probes, start refusals, sampler, aborts, smoke and
+unload (``experiments/contextual_embeddings/e1/worker.py``, which stays as
+E1's frozen record), plus
 
 * **the fixed public canary set** (``job["canaries"]``): every batch encodes
   it, and the app compares it with the space's stored canaries before it
   stores anything (cos >= 0.999, an identity check);
-* **true-token profiling** (P0): a profile entry given as ``{"pool": [...],
+* **true-token profiling**: a profile entry given as ``{"pool": [...],
   "target": N}`` is fitted by the MODEL'S OWN token count to the largest
   prefix of the pool (the last chunk trimmed by words) that fits ``N``, so
   the 8,192-token profile really is 8,192 tokens (E1's windows were built
@@ -163,7 +163,7 @@ def disk_free_bytes(path: Path) -> int:
 def start_problems(limits: Mapping[str, Any], *, meminfo: Mapping[str, int], scope: Mapping[str, Any],
                    gpu: Mapping[str, Any] | None, own_pids: Sequence[int] = (), require_scope: bool = True) -> list[str]:
     """Why this process must not start (empty: it may). Shared by the
-    orchestrator's preflight (``require_scope=False``: it is not the scope)
+    app's preflight (``require_scope=False``: it is not the scope)
     and the worker itself (``require_scope=True``)."""
 
     problems = []
@@ -215,7 +215,7 @@ def other_processes(gpu: Mapping[str, Any], own_pids: Sequence[int] = ()) -> lis
 
 
 def workload_problems(gpu: Mapping[str, Any], limits: Mapping[str, Any], *, own_pids: Sequence[int] = ()) -> list[str]:
-    """No concurrent SUBSTANTIAL GPU workload (spec §8, D2). The owner's
+    """No concurrent SUBSTANTIAL GPU workload. The owner's
     desktop (a streamer, a viewer, editors, a browser: tens to hundreds of
     MiB each) is not one. Refused: another process above the per-process
     limit, all others together above the total limit, or any other process
@@ -599,7 +599,7 @@ def check_vector(vector: np.ndarray, dims: int) -> str | None:
 
 
 def smoke(model: LoadedModel, job: Mapping[str, Any]) -> dict[str, Any]:
-    """Spec §8's smoke checks on PUBLIC text (each recorded with its values)."""
+    """The smoke checks on PUBLIC text (each recorded with its values)."""
 
     dims = int(job["dimensions"])
     context = job["smoke"]["context"]
@@ -657,7 +657,7 @@ def over_limit(tokens: int, job: Mapping[str, Any]) -> str | None:
 
 def fit_window(model: LoadedModel, pool: Sequence[str], target: int) -> tuple[list[str], int]:
     """The longest prefix of ``pool`` whose MODEL token count fits ``target``,
-    its last chunk trimmed by whole words to fill the remainder (P0's true
+    its last chunk trimmed by whole words to fill the remainder (the true
     8,192-token profile). Returns ``(chunks, tokens)``; ``tokens <= target``.
 
     Binary searches use the model's own ``count_tokens``: no estimate decides
@@ -792,7 +792,7 @@ def encode_all(model: LoadedModel, job: Mapping[str, Any], output: dict[str, Any
 
 def encode_query_shards(model: LoadedModel, job: Mapping[str, Any], output: dict[str, Any], sampler: Sampler | None,
                         lock: threading.Lock) -> None:
-    """P2's teacher targets: large query sets written as int8 ``.npy`` shards, never as JSON.
+    """The query student's teacher targets: large query sets written as int8 ``.npy`` shards, never as JSON.
 
     ``job["query_shards"]`` is a list of ``{"name", "path", "queries": [{"id", "text"}]}``. Each
     shard is encoded in order into ``<path>.partial`` (a memory-mapped int8 array, one row per

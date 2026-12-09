@@ -1,6 +1,6 @@
-"""The query student's pins (spec_local_contextual_retrieval_v1 §7.1, §7.2, §9.3, §9.6; P2).
+"""The query student's pins.
 
-Owner decision 2026-10-26 (amending Q9): the student is **0.6B**. The primary
+The student is **0.6B**. The primary
 base is ``perplexity-ai/pplx-embed-v1-0.6b`` (Perplexity's v1 lineage,
 bidirectional, mean pooling, MIT); ``Qwen/Qwen3-Embedding-0.6B`` is the only
 second screen arm; ``Qwen3.5-0.8B-Base`` is dropped. ``pplx-embed-v2-late-0.6b``
@@ -9,7 +9,7 @@ is not a candidate (its space is the v2-late ColBERT multi-vector space).
 What is fixed here is either an **identity** (a base's repository, revision,
 files and reviewed code; the student's output width and query method: a
 change is a new student, never an edit) or a **guardrail** labelled ``keep``
-with its reason (memory floors and scopes, the P2 GPU-hours budget, the money
+with its reason (memory floors and scopes, the GPU-hours budget, the money
 cap, the leakage guards that protect the evaluation, the data budgets of the
 learning curve). No quality margin or ranking weight lives here: adoption,
 the screen's choice and whether training continues are expected-utility
@@ -90,7 +90,7 @@ STUDENT_BASES: dict[str, dict] = {
     },
 }
 PRIMARY_BASE = "pplx-embed-v1-0.6b"
-#: Dropped by the owner 2026-10-26 (never screened, never downloaded).
+#: Not candidates (never screened, never downloaded).
 DROPPED_BASES = ("Qwen/Qwen3.5-0.8B-Base",)
 #: The screen's arms, in order (the projection-only rung runs on the primary base).
 SCREEN_BASES = ("pplx-embed-v1-0.6b", "qwen3-embedding-0.6b")
@@ -102,29 +102,29 @@ STUDENT_QUERY_METHOD = "student: base pooling + Linear(hidden->2048), L2-normali
 TRAINER_VERSION = "query-student-trainer-v1"
 SERVER_VERSION = "query-student-server-v1"
 CHECKPOINT_FORMAT = "query-student-checkpoint-v1"
-#: The recipes, in the order spec §7.1 sets (the screen runs the first two; the
+#: The recipes, in order (the screen runs the first two; the
 #: recipe stage adds the next two; the choice among them is expected utility).
 RECIPES = ("projection_only", "align", "align_kd", "align_kd_mp")
-#: keep (identity of the data the curve reads): the nested learning-curve budgets (spec §7.1).
+#: keep (identity of the data the curve reads): the nested learning-curve budgets.
 BUDGETS = (2_000, 10_000, 50_000)
-#: keep (spec §7.1): questions asked of the generator per passage.
+#: keep: questions asked of the generator per passage.
 QUERIES_PER_PASSAGE_MIN = 8
 QUERIES_PER_PASSAGE_MAX = 12
 #: keep (prompt size, operational): passages per generator call.
 PASSAGES_PER_CALL = 4
 #: keep (prompt size): estimated tokens of permitted text one passage carries at most.
 PASSAGE_TOKENS = 600
-#: keep (spec §7.1): the teacher's top-k kept per training query for the ranking losses.
+#: keep: the teacher's top-k kept per training query for the ranking losses.
 TEACHER_TOP_K = 50
-#: keep (spec §7.1, §9.6): the longest training or serving query, in the base's tokens.
+#: keep: the longest training or serving query, in the base's tokens.
 MAX_QUERY_TOKENS = 512
-#: keep (spec §9.6: protecting the evaluation is a rule, not a trade-off; may only tighten).
+#: keep (protecting the evaluation is a rule, not a trade-off; may only tighten).
 LEAKAGE_MAX_TEACHER_COS = 0.90
 LEAKAGE_MAX_5GRAM_OVERLAP = 0.5
 LEAKAGE_NGRAM = 5
-#: keep (spec §7.1): epochs per run.
+#: keep: epochs per run.
 EPOCHS = 3
-#: keep (spec §7.1): the chosen recipe runs on at least this many seeds.
+#: keep: the chosen recipe runs on at least this many seeds.
 FINAL_SEEDS = 3
 #: numerical (optimizer, not a decision): AdamW rates. Basis: published fine-tuning practice for
 #: BERT-scale encoders (Devlin et al. 2019: 2e-5 to 5e-5) for the full model; a linear map alone
@@ -135,17 +135,17 @@ WEIGHT_DECAY = 0.01
 WARMUP_FRACTION = 0.05
 GRAD_CLIP_NORM = 1.0
 #: numerical (throughput): queries per optimizer step. Batches are tokenized in-process (no loader
-#: worker at all, inside spec §7.1's "at most two").
+#: worker at all).
 TRAIN_BATCH_SIZE = 64
-#: keep (spec §9.3 diagnostics): the depth of the teacher-agreement measure (top-10 recall).
+#: keep (a diagnostic): the depth of the teacher-agreement measure (top-10 recall).
 AGREEMENT_K = 10
 #: keep (measurement): queries timed for the latency diagnostic on each device.
 LATENCY_PROBES = 64
 
-# -- GPU, memory and money guardrails (keep, spec §7.2, §9.6) --------------------------------
-#: P2's whole GPU budget: teacher targets, the screen, recipes, seeds and failed runs.
+# -- GPU, memory and money guardrails (keep) -------------------------------------------------
+#: The query student's whole GPU budget: teacher targets, the screen, recipes, seeds and failed runs.
 P2_GPU_HOURS_CAP = 6.0
-#: Training runs in the same 12G scope and floors as the 9B worker (spec §7.1 "Host side").
+#: Training runs in the same 12G scope and floors as the 9B worker.
 TRAIN_SCOPE_MEMORY_MAX = "12G"
 #: The query process: its own 4G scope, swap 0.
 SERVE_SCOPE_MEMORY_MAX = "4G"
@@ -153,10 +153,10 @@ SERVE_SCOPE_MEMORY_MAX_BYTES = 4 * 1024 ** 3
 SERVE_SCOPE_SWAP_MAX = "0"
 SERVE_MIN_HOST_AVAILABLE_GIB = 6.0
 SERVE_MIN_FREE_VRAM_GIB = 4.0
-#: keep (GPU budget, §9.3): logged queries one nightly batch re-encodes with the teacher at most
+#: keep (GPU budget): logged queries one nightly batch re-encodes with the teacher at most
 #: (2,000 at E1's 18 ms per query is about 36 s of an already loaded model).
 REPLAY_MAX_QUERIES = 2_000
-#: keep (operational, §9.2 "nightly"): a replay-only batch may load the 9B once a day at most.
+#: keep (operational: the replay is nightly): a replay-only batch may load the 9B once a day at most.
 REPLAY_EVERY_HOURS = 24.0
 #: keep (operational): the most recent cold starts the start-time distribution keeps.
 START_TIMES_KEPT = 50
@@ -166,17 +166,17 @@ STUDENT_CANARY_QUERIES = ("When is a matrix invertible?", "What does the power r
                           "Explain the law of total probability with an example.")
 #: keep (operational): the query process's socket accept and read timeout.
 SOCKET_TIMEOUT_S = 30.0
-#: keep (operational, Codex review F11): how long an exclusive GPU job waits for a GPU-resident
+#: keep (operational): how long an exclusive GPU job waits for a GPU-resident
 #: query process to exit after asking it to (its shutdown is immediate; this bounds a stuck one,
 #: which the job's own start checks then refuse as a concurrent workload).
 YIELD_WAIT_S = 10.0
 
 #: The query-process idle exit is ``embedding.local.student_idle_minutes`` and the generator's money cap
-#: ``embedding.local.student_generator_max_cost_usd`` (config, keep, §9.6).
+#: ``embedding.local.student_generator_max_cost_usd`` (config, keep).
 
 
 def students_root(data_root: Path) -> Path:
-    """Everything P2 makes lives under the data root (never in a vault or the repository, §11)."""
+    """Everything the query student makes lives under the data root (never in a vault or the repository)."""
 
     return Path(data_root) / "students"
 
