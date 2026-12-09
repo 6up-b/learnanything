@@ -1,15 +1,14 @@
-"""Source render views + display<->source-block crosswalk (spec §3.1-3.3, design
-B step 1).
+"""Source render views + display<->source-block crosswalk.
 
 A render view is a REPLACEABLE marker-markdown/KaTeX presentation over the
 immutable source bytes and the versioned extraction IR. It is created lazily (one
-per actively opened extraction, §13.1.1) and is idempotent on a canonical
-``request_hash`` so repeating the render reuses the standing view (§15.10).
+per actively opened extraction) and is idempotent on a canonical
+``request_hash`` so repeating the render reuses the standing view.
 
-For slice 1 the render is derived deterministically from the extraction IR: each
+The render is derived deterministically from the extraction IR: each
 ``DocumentBlock`` becomes one display node whose markdown is the block text, with a
 1:1 crosswalk carrying disposable highlight-only display offsets. Source text is
-treated as UNTRUSTED data (§3.3): it is sanitized for display (no script/embed/
+treated as UNTRUSTED data: it is sanitized for display (no script/embed/
 local-file refs) and delimited as data, never executed.
 """
 
@@ -28,7 +27,7 @@ from learnloop.db.repositories import Repository
 RENDER_SCHEMA_VERSION = "render-view-v1"
 RENDERER = "marker_markdown"
 
-# Authority layers stated on every response (§3.1).
+# Authority layers stated on every response.
 AUTHORITY_LAYERS = {
     "source_bytes": "authoritative immutable artifact",
     "source_revision": "immutable identity/version of those bytes",
@@ -75,7 +74,7 @@ def page_renders_source(canonical_uri: str | None) -> bool:
 
 def sanitize_source_text(text: str) -> tuple[str, bool]:
     """Neutralize script execution / external embeds / local-file refs in untrusted
-    source text (§3.3). Returns ``(safe_text, was_modified)``. Never blanks the
+    source text. Returns ``(safe_text, was_modified)``. Never blanks the
     content -- unsafe fragments become visible inert text."""
 
     modified = False
@@ -184,7 +183,7 @@ def resolve_or_create_render_view(
 
 def render_payload(repository: Repository, render_view_id: str) -> dict[str, Any]:
     """The reader render payload: sanitized display nodes + per-block health + the
-    six authority layers (§3.1)."""
+    six authority layers."""
 
     view = repository.get_render_view(render_view_id)
     if view is None:

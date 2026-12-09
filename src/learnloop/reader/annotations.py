@@ -1,12 +1,12 @@
-"""Annotation service (spec_p3_reader_integration §4, design B step 3).
+"""Annotation service.
 
 Selection -> sub-block anchor translation, append-only annotation CRUD, and
 cross-extraction sub-block reanchoring. All persistence is append-only: an edit or
 reanchor appends a new version/anchor + event; deletion is a tombstone disposition
-event (invariant 1.1.11). Anchors are sub-block: ordered segments pinning block
+event. Anchors are sub-block: ordered segments pinning block
 span id + block content hash + Unicode code-point offsets against SOURCE-BLOCK text
 plus the exact quote and bounded prefix/suffix. Ambiguous translation saves the raw
-selection + ``needs_reanchor`` and never discards learner text (§3.2, §13.3).
+selection + ``needs_reanchor`` and never discards learner text.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from learnloop.content.sources.span_aliases import SpanTranslator
 ALGO_VERSION = "anchor-v1"
 _context_chars = 32
 
-# Decision parameters (registered in parameter_registry §E).
+# Decision parameters (registered in parameter_registry).
 SUBBLOCK_CONFIDENCE_MIN = 0.6
 MANUAL_REVIEW_BATCH = 25
 
@@ -96,7 +96,7 @@ def _fuzzy_locate(text: str, quote: str) -> tuple[int, int] | None:
 
 # Context disambiguation: with client-supplied glyph context (the text around
 # an atomic-unit capture), an occurrence may be chosen among several — but only
-# when it wins clearly; a murky contest stays needs_reanchor (§3.2).
+# when it wins clearly; a murky contest stays needs_reanchor.
 CONTEXT_SCORE_MIN = 0.4
 CONTEXT_MARGIN_MIN = 0.1
 
@@ -127,7 +127,7 @@ def _disambiguate(
     suffix: str | None,
 ) -> tuple[int, int] | None:
     """Pick among several occurrences of the same quote using surrounding
-    context — only on a clear win; otherwise refuse (§3.2)."""
+    context — only on a clear win; otherwise refuse."""
 
     if not (prefix or suffix):
         return None
@@ -226,7 +226,7 @@ def translate_selection(
     ordered source-block anchor segments. Returns ``{"status", "segments",
     "confidence", "raw_selection"}``. ``status`` is ``exact`` or ``needs_reanchor``;
     on ``needs_reanchor`` the raw selection is preserved and learner text is never
-    discarded (§3.2)."""
+    discarded."""
 
     ir = repository.load_document_ir(extraction_id)
     if ir is None:
@@ -244,7 +244,7 @@ def translate_selection(
     status = "exact"
     for raw_node in nodes:
         # The raw selection dict rides the wire opaquely, so accept camelCase and
-        # snake_case keys from the TS display-coordinate capture (design §A.2).
+        # snake_case keys from the TS display-coordinate capture.
         node = {
             "span_id": raw_node.get("span_id", raw_node.get("spanId")),
             "display_node_id": raw_node.get("display_node_id", raw_node.get("displayNodeId")),
@@ -415,7 +415,7 @@ def edit_annotation(
 def delete_intent_annotation(
     repository: Repository, *, annotation_id: str, reason: str | None = None, clock: Clock | None = None
 ) -> str:
-    """Deletion is a tombstone disposition event -- never a hard delete (§4.1)."""
+    """Deletion is a tombstone disposition event -- never a hard delete."""
 
     return repository.append_annotation_event(
         annotation_id=annotation_id, event_type="delete_intent",
@@ -426,13 +426,13 @@ def delete_intent_annotation(
 def restore_annotation(
     repository: Repository, *, annotation_id: str, delete_event_id: str, clock: Clock | None = None
 ) -> dict[str, Any]:
-    """Undo a delete (reader-pdf-selection): a disposition event that
+    """Undo a delete: a disposition event that
     withdraws the one delete intent ``delete_event_id`` names (the event id
     the delete returned), so the annotation is listed again with its anchor,
     versions and history untouched, unless another delete of it stands (one
     written meanwhile, by another window or a retry): an undo never withdraws
-    a delete it does not name (Codex review F3). Deletion stays a tombstone
-    event, never a hard delete (§4.1), and so does its undo. Undoing a delete
+    a delete it does not name. Deletion stays a tombstone
+    event, never a hard delete, and so does its undo. Undoing a delete
     already undone changes nothing; naming anything but a delete of this
     annotation is an error. ``listed`` says whether it is listed now."""
 
@@ -551,7 +551,7 @@ def reanchor_annotations_for_source(
     clock: Clock | None = None,
 ) -> dict[str, Any]:
     """Re-anchor every annotation on a source onto a new extraction, honoring the
-    review-volume budget (§A.3.5). The re-extraction always proceeds; the budget is
+    review-volume budget. The re-extraction always proceeds; the budget is
     only a SURFACE CAP on the review queue: at most ``review_batch`` needs_reanchor
     annotations are surfaced (``surfaced_for_review``), and ``parked_for_review`` is
     flagged when more than that many landed in ``needs_reanchor`` (so the overflow is
@@ -586,7 +586,7 @@ def manual_anchor(
     segments: list[Mapping[str, Any]],
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Append a learner-supplied manual anchor successor (§4.4 step 6). Preserves
+    """Append a learner-supplied manual anchor successor. Preserves
     every prior anchor version."""
 
     head = repository.annotation_head(annotation_id)
@@ -620,8 +620,8 @@ def manual_anchor(
 # --- where an annotation lands on the reading the Reader has open ------------------------
 #
 # The original-PDF view draws a highlight from its anchor (block + code-point
-# offsets) on the reading it has open, never from stored screen geometry
-# (reader-pdf-selection, 2026-10-15). An anchor names the reading it was made
+# offsets) on the reading it has open, never from stored screen geometry.
+# An anchor names the reading it was made
 # on; on another reading of the book it is resolved through the one alias
 # authority (``content.sources.span_aliases``) and nowhere else.
 

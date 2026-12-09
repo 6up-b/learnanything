@@ -1,15 +1,15 @@
-"""Demand-paged synthesis: reader background requests (spec §6, design B step 6).
+"""Demand-paged synthesis: reader background requests.
 
 The reading hot path NEVER calls a model. ``enqueue_request`` resolves the smallest
-sufficient neighborhood (§6.3), computes the durable idempotency key over the exact
-revision + model contract (§6.2), and writes ONE ``queued`` row. A separate worker
-(``drain_requests``) claims rows under a fenced lease (migration-080 precedent),
+sufficient neighborhood, computes the durable idempotency key over the exact
+revision + model contract, and writes ONE ``queued`` row. A separate worker
+(``drain_requests``) claims rows under a fenced lease,
 synthesizes within owner-reviewed bounds, and lands results as REVIEWABLE proposals
 (proposed source objects + canonical mapping proposals) that are NEVER auto-admitted
-into pools or evidence (§6.4). Cancelling a request never cancels the local capture.
+into pools or evidence. Cancelling a request never cancels the local capture.
 
 Same contract reuses a standing/completed result; a material version change (model,
-schema, revision) mints a successor request (§15.3). Reader requests take an
+schema, revision) mints a successor request. Reader requests take an
 interactive priority band above bulk but bounded so scrolling cannot starve a batch.
 """
 
@@ -33,15 +33,15 @@ from learnloop.db.repositories import Repository
 from learnloop.reader import source_objects as SO
 
 # ---------------------------------------------------------------------------
-# Decision parameters (registered at birth in parameter_registry §E). Numeric
+# Decision parameters (registered in parameter_registry). Numeric
 # module constants -> AST-audited: keep the numeric set to exactly these three.
 # ---------------------------------------------------------------------------
 
-# §6.3 interactive priority above bulk jobs, starvation-bounded.
+# Interactive priority above bulk jobs, starvation-bounded.
 PRIORITY_BAND = 10
-# §6.3 smallest-sufficient-window: max adjacent blocks on EACH side of the target.
+# Smallest-sufficient window: max adjacent blocks on EACH side of the target.
 MAX_ADJACENT_BLOCKS = 2
-# §6.3 per-request token cap (visible); exceeding keeps the capture + offers manual.
+# Per-request token cap (visible); exceeding keeps the capture + offers manual.
 TOKEN_CAP = 6000
 
 # Non-numeric contract versions (not decision params).
@@ -66,7 +66,7 @@ _PRESET_OBJECT_TYPE: dict[str, str] = {
 def normalized_instructions(text: Any) -> str:
     """The learner's instructions for a capture (its ``learner_text``, what
     the model is told to do with the passage), whitespace collapsed: part of
-    a capture's synthesis request identity (Codex final verify of RW1b, F16)."""
+    a capture's synthesis request identity."""
 
     return " ".join(str(text or "").split())
 
@@ -80,7 +80,7 @@ REVERTED_CAPTURE_REASON = "intent_changed"
 class LandingDiscarded(Exception):
     """A request a revert cancelled while it ran reached its landing: the
     result is discarded and the request resolves ``cancelled``, as a cancelled
-    queued request never runs (Codex verify of RW1b fix round 3, F16)."""
+    queued request never runs."""
 
 
 def annotation_instructions(repository: Repository, annotation_id: Any) -> str:
@@ -94,7 +94,7 @@ def annotation_instructions(repository: Repository, annotation_id: Any) -> str:
 
 
 def _revivable(row: Mapping[str, Any]) -> bool:
-    """The rows a capture's conversion revives (Codex re-review of RW1b, F15)."""
+    """The rows a capture's conversion revives."""
 
     return row["status"] == "cancelled" or bool(
         row["cancel_requested"] and row["status"] in ("queued", "running"))
@@ -124,7 +124,7 @@ def neighborhood(
     span_id: str,
     selected_span_ids: Sequence[str] = (),
 ) -> dict[str, Any]:
-    """Resolve the bounded union around every selected source block (§6.3).
+    """Resolve the bounded union around every selected source block.
 
     ``span_id`` remains the primary/backward-compatible focus. A multi-block
     reader capture also supplies ``selected_span_ids``; each selected block gets
@@ -194,13 +194,13 @@ def request_key(
     instructions: str = "",
 ) -> str:
     """Canonical idempotency key over {revision, window, preset, inventory schema +
-    profile, synthesis/output schema, prompt+provider+model, config/policy} (§6.2).
+    profile, synthesis/output schema, prompt+provider+model, config/policy}.
     Keyed on the REVISION -- not a mutable 'current source'.
 
     ``instructions``: a capture's learner instructions. Two captures of one
     passage and preset that ask for different things never share (or revive)
-    one request, so the model always sees the live capture's instructions
-    (Codex final verify of RW1b, F16). Folded in only when there are some, so
+    one request, so the model always sees the live capture's instructions.
+    Folded in only when there are some, so
     every key without instructions -- every existing row's -- is unchanged."""
 
     instructions = normalized_instructions(instructions)
@@ -257,14 +257,14 @@ def enqueue_request(
     instructions: str = "",
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Enqueue a demand-paged synthesis request (§6). Idempotent on the canonical
-    request key; returns visible scope + token/cap metadata (§6.3). The reading path
+    """Enqueue a demand-paged synthesis request. Idempotent on the canonical
+    request key; returns visible scope + token/cap metadata. The reading path
     never blocks on this -- it only writes a durable ``queued`` row.
     ``revive_cancelled``: a capture's conversion makes a cancelled standing
-    row runnable again rather than reusing it dead (Codex re-review of RW1b, F15),
+    row runnable again rather than reusing it dead,
     bound to the reviving capture's annotation and commitment.
     ``instructions``: the capture's learner instructions, part of the request
-    key (F16; see :func:`request_key`)."""
+    key (see :func:`request_key`)."""
 
     window = neighborhood(
         repository,
@@ -289,7 +289,7 @@ def enqueue_request(
         # Key equality does not establish instruction equality for a row
         # keyed before instructions were part of the key (a legacy row), so
         # a revival also compares what the row's synthesis was or will be
-        # given (Codex verify of RW1b fix round 3, F16). A row asking
+        # given. A row asking
         # something else is not revived: it moves to the key its own
         # instructions give it, keeping its status and cancel flag (a running
         # one discards its result on landing), and this capture gets a fresh
@@ -396,7 +396,7 @@ def _land_proposals(
     model_provenance: Mapping[str, Any],
     usage: Mapping[str, int] | None = None,
 ) -> list[dict[str, Any]]:
-    """Land one synthesis result as the reviewable §6.4 artifact pair: a PROPOSED
+    """Land one synthesis result as the reviewable artifact pair: a PROPOSED
     source object + canonical mapping proposal (+ commitment mapping for
     commit-class presets). Never auto-admitted.
 
@@ -407,8 +407,8 @@ def _land_proposals(
     a request the drain claimed (``lease_epoch`` and ``usage``), marks it
     complete. A revert, rebind or revival is a write transaction too, so it
     lands wholly before the landing or wholly after it, when it finds the
-    request complete and reconciles its mapping (:func:`rebind_completed`;
-    Codex verify of RW1b fix round 3, F16). A request a revert cancelled while
+    request complete and reconciles its mapping (:func:`rebind_completed`).
+    A request a revert cancelled while
     it ran resolves ``cancelled`` with nothing landed and raises
     :class:`LandingDiscarded`."""
 
@@ -424,7 +424,7 @@ def _land_proposals(
         # The capture the request serves now, read inside the transaction
         # that writes its mappings: a revival or a revert's rebind after the
         # claim is honoured, and none can slip between this read and the
-        # writes (F16). Without a row it is the request as given.
+        # writes. Without a row it is the request as given.
         current = repository.get_reader_request(request_id) if request_id else None
         binding = current or request
         annotation_id = binding.get("annotation_id")
@@ -492,9 +492,8 @@ def _land_proposals(
 def _revert_cancelled(repository: Repository, row: Mapping[str, Any]) -> bool:
     """A running request a revert flagged for cancellation: its bound capture
     was reverted and no other capture holds it (a holder would have been
-    rebound to, and a revival clears the flag). Its result is discarded
-    (Codex verify of RW1b fix round 3, F16). An explicit cancel of a running
-    request, with no revert, lands as before."""
+    rebound to, and a revival clears the flag). Its result is discarded. An
+    explicit cancel of a running request, with no revert, still lands its result."""
 
     return bool(
         row.get("status") == "running" and row.get("cancel_requested") and row.get("annotation_id")
@@ -504,7 +503,7 @@ def _revert_cancelled(repository: Repository, row: Mapping[str, Any]) -> bool:
 
 def _stopped(repository: Repository, commitment_id: str) -> bool:
     """A stopped commitment (a reverted capture's, retired) never receives a
-    mapping (Codex final verify of RW1b, F16)."""
+    mapping."""
 
     try:
         return C.resolve_disposition(repository, commitment_id) == "stopped"
@@ -518,7 +517,7 @@ def rebind_completed(
 ) -> None:
     """Rebind a COMPLETED request to the capture that still holds it after
     the capture it served was reverted, and move its commitment mapping with
-    it (Codex verify of RW1b fix round 3, F16). The caller (the revert) runs
+    it. The caller (the revert) runs
     this inside its write transaction, which serializes with landing.
 
     The undecided mapping onto the reverted capture's commitment is repointed
@@ -563,20 +562,20 @@ def model_synthesis(
 
     The model output is candidate-only: span citations are validated against
     the request's own window and the content lands as a PROPOSED source object
-    (§6.4). A provider lacking structured completion raises so the
+    A provider lacking structured completion raises so the
     request resolves ``failed`` (retryable) — stub content is never presented
     as synthesized.
 
     ``source_sets`` is the vault's source sets (or the vault), or a callable
     returning them when a request is sent: the held-out partition reads them
-    (exam units' held-out assessment signals; Codex review F3), so the Reader
+    (exam units' held-out assessment signals), so the Reader
     refuses exactly what the leakage gate fingerprints."""
 
     def synthesize(
         repository: Repository, request: Mapping[str, Any], clock: Clock | None
     ) -> dict[str, Any]:
         window = json.loads(request.get("window_json") or "{}")
-        # Exam protection (2026-10-13): held-out material (the one held-out
+        # Exam protection: held-out material (the one held-out
         # partition) is never shown to a model as explanation. Checked here,
         # when the request is sent (a mark may postdate the capture): a
         # request on a held-out passage fails with the reason, before any call;
@@ -681,7 +680,7 @@ def _deterministic_synthesis(
     repository: Repository, request: Mapping[str, Any], clock: Clock | None
 ) -> dict[str, Any]:
     """Deterministic, no-LLM synthesis producing a PROPOSED source object + canonical
-    mapping proposal (the reviewable artifact, §6.4). Used as the default seam and as
+    mapping proposal (the reviewable artifact). Used as the default seam and as
     the test stub; a real client is injected via ``synthesize``."""
 
     window = json.loads(request.get("window_json") or "{}")
@@ -727,8 +726,8 @@ def drain_requests(
     clock: Clock | None = None,
 ) -> dict[str, Any]:
     """Drain queued requests under a fenced lease. Results land as reviewable
-    proposals; NEVER auto-admitted (§6.4). A capped request resolves ``partial`` with
-    the visible reason and produces no synthesis (§6.3, no silent scope expansion)."""
+    proposals; NEVER auto-admitted. A capped request resolves ``partial`` with
+    the visible reason and produces no synthesis (no silent scope expansion)."""
 
     synth = synthesize or _deterministic_synthesis
     completed: list[str] = []
@@ -758,8 +757,8 @@ def drain_requests(
             continue
         try:
             # The landing completes the request in the transaction that
-            # writes its mappings (F16); this write then matches nothing.
-            # A seam that lands some other way is completed here, as before.
+            # writes its mappings; this write then matches nothing.
+            # A seam that lands some other way is completed here.
             result = synth(repository, request, clock)
             repository.resolve_reader_request(
                 request_id=request["id"], status="complete", result=result,

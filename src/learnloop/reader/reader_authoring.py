@@ -1,18 +1,17 @@
-"""P3 slice 3, step 8 -- learner Q+A authoring, formulation coach, and in-review
-maintenance (spec_p3_reader_integration §9, design B step 8).
+"""Learner Q+A authoring, formulation coach, and in-review maintenance.
 
-The Q+A flow (§9.1): from an optional annotation/span the learner writes the
+The Q+A flow: from an optional annotation/span the learner writes the
 question AND the answer. This content PERSISTS BEFORE any AI assistance. One
-confirmation creates a learner-authored P1 card + pinned surface under an explicit
-commitment, composing the LANDED P1 substrate (commitments + activity card versions
+confirmation creates a learner-authored card + pinned surface under an explicit
+commitment, composing the existing substrate (commitments + activity card versions
 + card lineage) -- never a parallel authoring path. The learner's exact surface
 (verbatim question/answer) is preserved on the card contract.
 
-The formulation coach (§9.2) is a NON-BLOCKING scale (novice/middle/expert). Its
+The formulation coach is a NON-BLOCKING scale (novice/middle/expert). Its
 lint NEVER prevents acceptance; it records the learner's accept/edit/dismiss for
 future corpus analysis, not a live learned policy. It runs AFTER the Q+A is durable.
 
-Adoption into practice (daily-loop audit 2026-10-11): writing the question IS the
+Adoption into practice: writing the question IS the
 learner adopting it into practice, so the same call also files it as a
 learner-authored Practice Item -- the store the scheduler actually reads --
 under the Learning Object whose provenance cites the passage being read, and
@@ -23,9 +22,9 @@ reader never promises practice that will not happen. Such a reference is adopted
 later, with no learner step, once an active Learning Object cites its passage
 (:func:`adopt_reference_questions`, run on every sidecar vault load).
 
-Fluid maintenance (§9.3) dispatches to P1 lineage classification: already-administered
+Fluid maintenance dispatches to card lineage classification: already-administered
 versions stay immutable; split/merge never blindly transfers scheduling/certification;
-a cosmetic edit retains card state ONLY through the P1 classifier. An AI sibling never
+a cosmetic edit retains card state ONLY through the lineage classifier. An AI sibling never
 impersonates learner/source authorship.
 """
 
@@ -60,7 +59,7 @@ def _learner_card_contract(
     *, question: str, answer: str, target_ref: str | None, authorship: str,
     source_id: str | None, revision_id: str | None, annotation_id: str | None,
 ) -> dict[str, Any]:
-    """The card contract preserving the learner's EXACT surface (§9.1). The verbatim
+    """The card contract preserving the learner's EXACT surface. The verbatim
     question/answer are stored on the contract; authorship provenance is explicit."""
 
     return {
@@ -97,7 +96,7 @@ def author_qa(
     clock: Clock | None = None,
 ) -> dict[str, Any]:
     """Persist a learner-authored Q+A card + pinned surface under an explicit
-    commitment, in ONE confirmation (§9.1).
+    commitment, in ONE confirmation.
 
     The Q+A is written to the durable card contract and the commitment BEFORE any
     coach/model work runs -- the caller may lint afterwards without risking the
@@ -126,7 +125,7 @@ def author_qa(
         clock=clock,
     )
 
-    # 2. Learner-authored P1 card version + genesis lineage (verbatim surface, §9.1).
+    # 2. Learner-authored card version + genesis lineage (verbatim surface).
     contract = _learner_card_contract(
         question=question, answer=answer, target_ref=target_ref, authorship="learner",
         source_id=source_id, revision_id=revision_id, annotation_id=annotation_id,
@@ -240,7 +239,7 @@ def _adopt_into_practice(
     # Crash-safe idempotency bound to THIS commitment: its card has an id derived
     # from the commitment, so a card written before the link below landed is
     # reused, while an identical question's card or an independently written
-    # matching card is never captured (review F2).
+    # matching card is never captured.
     item_id = reader_practice_item_id(commitment_id)
     existing = vault.practice_items.get(item_id)
     if existing is not None:
@@ -372,7 +371,7 @@ def _retire_adopted_items(
             continue
         if _requested_by_another_commitment(repository, item.id, commitment_id=commitment_id):
             # Still another active commitment's practice: it is not this
-            # question's alone to retire (review F2).
+            # question's alone to retire.
             continue
         retire_item(
             root, repository, practice_item_id=item.id, reason="no_longer_relevant",
@@ -422,15 +421,15 @@ def mint_ai_sibling(
     scheduler_algorithm_version: str = "fsrs6",
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Mint a NON-learner-authored sibling for transfer (§9.1 last line). It carries
+    """Mint a NON-learner-authored sibling for transfer. It carries
     ``authorship='ai'`` and NEVER impersonates learner/source authorship; it forks a
-    NEW lineage + fresh scheduling state (no FSRS/certification inheritance, §3.7)."""
+    NEW lineage + fresh scheduling state (no FSRS/certification inheritance)."""
 
     contract = _learner_card_contract(
         question=question, answer=answer, target_ref=None, authorship="ai",
         source_id=None, revision_id=None, annotation_id=None,
     )
-    # One card per family (P0.1); a sibling is a new VERSION on that card, forked into
+    # One card per family; a sibling is a new VERSION on that card, forked into
     # its own lineage with fresh scheduling state.
     card_id = repository.ensure_activity_card(family_id=family_id, clock=clock)
     with repository.connection() as connection:
@@ -455,13 +454,13 @@ def mint_ai_sibling(
 
 
 # ---------------------------------------------------------------------------
-# Formulation coach (§9.2) -- non-blocking, deterministic (no live AI)
+# Formulation coach -- non-blocking, deterministic (no live AI)
 # ---------------------------------------------------------------------------
 
 def coach_lint(
     *, question: str, answer: str, level: str = "expert"
 ) -> dict[str, Any]:
-    """Non-blocking formulation lint (§9.2). Deterministic (test stub): returns
+    """Non-blocking formulation lint. Deterministic (test stub): returns
     suggestions but NEVER blocks acceptance. Novice = scaffolding questions; middle =
     a starter template; expert = post-hoc lint for ambiguity/duplicate/granularity/
     missing context/rubric mismatch."""
@@ -491,7 +490,7 @@ def coach_lint(
     return {
         "level": level,
         "suggestions": suggestions,
-        "blocking": False,  # §9.2: lint never prevents acceptance.
+        "blocking": False,  # lint never prevents acceptance.
     }
 
 
@@ -504,7 +503,7 @@ def record_coach_response(
     clock: Clock | None = None,
 ) -> dict[str, Any]:
     """Record the learner's accept/edit/dismiss of a coach suggestion for corpus
-    analysis (§9.2) -- NOT a live learned policy. Stored as a salience-only interaction
+    analysis -- NOT a live learned policy. Stored as a salience-only interaction
     event so it can never enter evidence."""
 
     from learnloop.substrate.activities import log_interaction_event
@@ -525,7 +524,7 @@ def record_coach_response(
 
 
 # ---------------------------------------------------------------------------
-# Fluid maintenance (§9.3) -- dispatch to P1 lineage / commitment machinery
+# Fluid maintenance -- dispatch to card lineage / commitment machinery
 # ---------------------------------------------------------------------------
 
 MAINTENANCE_ACTIONS = ("edit", "split", "merge", "spawn", "retire", "change_depth")
@@ -552,7 +551,7 @@ def maintain(
     root: Path | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """In-review maintenance verbs (§9.3), each routed through the LANDED P1 lineage
+    """In-review maintenance verbs, each routed through the existing card lineage
     classifier / commitment machinery. Already-administered versions stay immutable;
     a cosmetic edit retains card state only when the classifier proves it
     surface-preserving; a material edit/split/merge/spawn forks NEW lineage with no
@@ -618,7 +617,7 @@ def maintain(
     if action == "retire":
         if commitment_id is None:
             raise AuthoringError("retire requires commitment_id")
-        # Retirement preserves commitment/evidence + provenance (§9.3): a disposition
+        # Retirement preserves commitment/evidence + provenance: a disposition
         # event only, never a delete.
         disposition = C.retire(repository, commitment_id=commitment_id, clock=clock)
         # A reader question adopted into practice takes its card with it (with the

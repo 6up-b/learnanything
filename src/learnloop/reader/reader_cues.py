@@ -1,22 +1,22 @@
-"""Reader workbench RW3a: margin cues from the Guide (spec_reader_workbench_v1 §6).
+"""Margin cues from the Guide.
 
 The Guide already computes, per section, the passages cited by items whose
 Learning Object carries an active error (``reader_guidance._passages_by_section``
 with ``learner_signal = 'recent_misunderstanding'``), and it reads the
-misconception statement through the diagnoser's overlay. RW3a shows those
+misconception statement through the diagnoser's overlay. This module shows those
 same passages as quiet margin marks in the text:
 
 * **The margin and the rail agree.** A cue is one of the plan's own passages
   (same span, same Learning Object, the same overlaid error), in the rail's
   order; a section shows at most the learner's density budget of them.
-* **Wording is fixed** (G16): a note that says what connects, never what the
+* **Wording is fixed**: a note that says what connects, never what the
   learner lacks, and a "because" line that says where the link came from
   ("from the Guide's citations"). The Guide's "Revisit this to resolve: …"
   stays in the rail.
 * **Never on held-out or exam material**: a section with held-out material
   (``reader_guidance.held_out_sections``) and any span the exam predicate
   covers (``content.sources.exam_material``) carry no cue.
-* **Display only** (G13): computing cues reads; a tap writes one
+* **Display only**: computing cues reads; a tap writes one
   salience-only ``reader_action_invoked`` event and one ``learner_card``
   verdict on the ``passage_cue`` task (``same`` for open and check me,
   ``different`` for not relevant, ``undone`` for its undo). Nothing reaches
@@ -29,7 +29,7 @@ same passages as quiet margin marks in the text:
   passage, never while skimming, never animated).
 
 No table: cues are computed from the Guide plan; taps are events and ledger
-rows (spec §6.3).
+rows.
 """
 
 from __future__ import annotations
@@ -49,16 +49,16 @@ from learnloop.substrate.activities import log_interaction_event
 from learnloop.vault.required_method import answered_question, fit_presented_prompt
 
 CUES_VERSION = "rw3a-guide-cues-v1"
-#: The judgment_ledger task every cue verdict lands on (spec §6.2, §11).
+#: The judgment_ledger task every cue verdict lands on.
 CUE_TASK = "passage_cue"
 CUE_LEFT_KIND = "reader_span"
 CUE_RIGHT_KIND = "error_event"
-#: RW3a's one cue kind: the Guide's passage on something the learner worked on
-#: (``◌┆``). RW3b adds "new application" and "try this step first".
+#: The Guide's cue kind: the Guide's passage on something the learner worked on
+#: (``◌┆``). Discovered cues add "new application" and "try this step first".
 CUE_KIND_REVISIT = "revisit"
 
 DENSITIES: tuple[str, ...] = ("off", "fewer", "normal", "more")
-#: Marks per section at each density: a display limit the learner owns (D10).
+#: Marks per section at each density: a display limit the learner owns.
 DENSITY_BUDGET: Mapping[str, int] = {"off": 0, "fewer": 1, "normal": 2, "more": 4}
 
 #: A tap on a cue -> its payload event and its learner_card verdict.
@@ -68,28 +68,28 @@ CUE_TAP_ACTIONS: Mapping[str, tuple[str, str]] = {
     "not_relevant": ("cue_not_relevant", "different"),
     "not_relevant_undone": ("cue_not_relevant_undone", "undone"),
 }
-#: Reader workbench RW3b: a tap a discovered cue also offers ("try this step
-#: first" opens RW1b's next-step question; a learner pick, never a gate).
+#: A tap a discovered cue also offers ("try this step first" opens the
+#: active-reading next-step question; a learner pick, never a gate).
 DISCOVERED_TAP_ACTIONS: Mapping[str, tuple[str, str]] = {
     **CUE_TAP_ACTIONS,
     "try_first": ("cue_try_first", "same"),
 }
 #: Preference changes, written by the sidecar with the config write.
 CUE_PREFERENCE_EVENTS: tuple[str, ...] = ("cue_density_changed", "cue_source_off", "cue_source_on")
-#: Every ``event`` value RW3a's server writes on ``reader_action_invoked``.
+#: Every ``event`` value the Guide cues' server side writes on ``reader_action_invoked``.
 SERVER_CUE_EVENTS: tuple[str, ...] = tuple(event for event, _verdict in CUE_TAP_ACTIONS.values()) + CUE_PREFERENCE_EVENTS
-#: The events RW3b adds (salience only; the UI cannot record them either).
+#: The events discovered cues add (salience only; the UI cannot record them either).
 RW3B_SERVER_CUE_EVENTS: tuple[str, ...] = ("cue_try_first",)
 #: Where a preference change was made (the funnel's denominators).
 PREFERENCE_VIA: tuple[str, ...] = ("footer", "fewer", "popover", "settings", "undo")
 
-# -- fixed templates (G16) ----------------------------------------------------------------
+# -- fixed templates ----------------------------------------------------------------------
 #: What connects. Never what the learner lacks, never a trait, never "error".
 NOTE_TEMPLATE = "Connects to something you worked on: {topic}."
-#: Why it is there and how the link was found (spec §6.1).
+#: Why it is there and how the link was found.
 BECAUSE_TEMPLATE = "Because: your answer on {day} · from the Guide's citations"
 BECAUSE_UNDATED = "Because: an answer you gave · from the Guide's citations"
-#: The screen reader's full sentence for the mark (UX §7.2).
+#: The screen reader's full sentence for the mark.
 LABEL_TEMPLATE = "Note on this paragraph: {note} {because}"
 CUE_TEMPLATES: tuple[str, ...] = (NOTE_TEMPLATE, BECAUSE_TEMPLATE, BECAUSE_UNDATED, LABEL_TEMPLATE)
 
@@ -108,7 +108,7 @@ class CueError(ValueError):
 # ---------------------------------------------------------------------------
 
 def cues_enabled(vault: Any) -> bool:
-    """RW3a's kill switch (``cues.enabled``, default on)."""
+    """The cues' kill switch (``cues.enabled``, default on)."""
 
     section = getattr(vault.config, "cues", None)
     return bool(getattr(section, "enabled", True))
@@ -215,7 +215,7 @@ def _strongest_error(repository: Repository, learning_object_id: str) -> Any | N
 
 
 def _earlier_work(vault: Any, repository: Repository, error: Any, pending: set[str]) -> dict[str, Any]:
-    """What "Open" shows (spec §6.1, "the cited attempt, its diagnosis"): when
+    """What "Open" shows (the cited attempt and its diagnosis): when
     the learner answered, on which question, the answer itself in their own
     words, and LearnLoop's model's reading of that answer once it has one.
 
@@ -223,7 +223,7 @@ def _earlier_work(vault: Any, repository: Repository, error: Any, pending: set[s
     ``answered_question``): for a method-explicit answer its graded
     contract's statement and frozen required method, the instruction kept
     whole when the popover's clip shortens the statement; otherwise the item
-    as it is now, exactly as before."""
+    as it is now."""
 
     return earlier_work(vault, repository, attempt_id=error.attempt_id, fallback_at=error.created_at,
                         statement=error.misconception_statement or None,
@@ -234,8 +234,8 @@ def earlier_work(vault: Any, repository: Repository, *, attempt_id: str | None, 
                  statement: str | None = None, pending: bool = False) -> dict[str, Any]:
     """"Open · what you worked on" for one cited attempt: the question as it
     was answered, the answer in the learner's words, and ``statement`` in
-    LearnLoop's model's voice (RW3a's Guide cues; RW3b's discovered cues name
-    their target's own statement, Codex review F12)."""
+    LearnLoop's model's voice (a Guide cue's overlaid error; a discovered cue
+    names its target's own statement)."""
 
     attempt = repository.fetch_practice_attempt(attempt_id) if attempt_id else None
     item_id = str((attempt or {}).get("practice_item_id") or "") or None
@@ -276,7 +276,7 @@ def _current_verdicts(repository: Repository, extraction_id: str) -> dict[tuple[
     return current
 
 
-#: RW3b reads the learner's verdicts through the same function.
+#: Discovered cues read the learner's verdicts through the same function.
 current_verdicts = _current_verdicts
 
 
@@ -348,7 +348,7 @@ def cue_candidates(vault: Any, repository: Repository, *, extraction_id: str,
 
 def guide_cues(vault: Any, repository: Repository, *, extraction_id: str,
                plan: Mapping[str, Any]) -> dict[str, Any]:
-    """The plan's margin cues within the learner's choices (spec §6.1-6.2).
+    """The plan's margin cues within the learner's choices.
 
     Per section, the rail's ``recent_misunderstanding`` passages in the rail's
     order, minus held-out material and cues the learner called not relevant,
@@ -561,7 +561,7 @@ def preferences(vault: Any, *, source_id: str | None = None) -> dict[str, Any]:
 
 
 def check_me_request(vault: Any, cue: Mapping[str, Any]) -> dict[str, Any]:
-    """What "Check me" asks ``find_practice`` for (spec §6.1): one short item
+    """What "Check me" asks ``find_practice`` for: one short item
     on the cue's Learning Object, as an ordinary attempt on your own. The
     question the learner answered is left out (its answer was shown in
     feedback), and so are families whose answer was revealed lately."""

@@ -1,16 +1,16 @@
-"""P2 step B.11 -- minimal bidirectional reader dialogue (U-033, spec §7.6).
+"""Minimal bidirectional reader dialogue.
 
-Reading the chapter is part of the golden path, not a prelude to it. This slice
+Reading the chapter is part of the golden path, not a prelude to it. This module
 runs on block-level ``span_view`` + the existing tutor Q&A persistence -- it does
-NOT require the P3 annotation layer, and the golden path must complete with it
-DISABLED (``tutor_qa.reader_enabled=False`` default, spec §12.3.2).
+NOT require the annotation layer, and the golden path must complete with it
+DISABLED (``tutor_qa.reader_enabled=False`` default).
 
-Two directions (§7.6):
+Two directions:
 
 * **Learner -> AI (Ask).** :func:`ask` answers a span-grounded question in the new
   ``reader`` tutor context (added to ``tutor_qa``). Per-ask answer mode
   (``answer_directly`` / ``help_me_reason`` / ``ask_me_first``, default direct).
-  A learner question is NEVER ability evidence (P0 invariant 10) -- the reader
+  A learner question is NEVER ability evidence -- the reader
   context attaches no facets. On answer commit the revealed cues warm related
   surfaces via ``familiarity.propagate_tutor_exposure``; a cue that reveals a
   reserved surface invalidates that reserve exactly as any other exposure.
@@ -21,15 +21,15 @@ Two directions (§7.6):
   certification (the ``InstructionalAdapter`` mints no unassisted certification).
   Always skippable; a skip is an interaction-policy signal, never low ability.
 
-Every reader signal lands as a NEW KIND on the P0 ``interaction_events`` envelope
+Every reader signal lands as a NEW KIND on the ``interaction_events`` envelope
 (migration 086) -- there is no reader_exchanges table: the exact per-exchange
 record (question, manifest, answer + validated citations, provider/model
 provenance, chosen mode) rides the ``reader_answer_submitted`` payload.
 
-**Evidence semantics (invariant 10).** A formative reading answer mints AT MOST a
+**Evidence semantics.** A formative reading answer mints AT MOST a
 replay-derived routing prior (:func:`routing_prior_projection_v1`) -- a projection,
 no stored table -- that may only reorder tier-two triage candidates inside the
-U-027 decision-aid channel (registered ``heuristic``) and is superseded
+decision-aid channel (registered ``heuristic``) and is superseded
 structurally by the first cold observation on the same target. It NEVER touches a
 posterior, FSRS state, or certification.
 """
@@ -61,11 +61,11 @@ from learnloop.substrate.passage_spans import exchange_places, write_through_que
 from learnloop.reader.span_view import SpanViewError, build_span_view
 from learnloop.vault.models import LoadedVault
 
-# P3 slice 2 reading modes (§5.1). Modes gate owner-placed questions + influence
+# Reading modes. Modes gate owner-placed questions + influence
 # proposal priority only; they NEVER alter evidence eligibility (salience-only).
 READER_MODES = ("skim", "anchor", "incremental")
 
-# P3 slice 2 per-question controls (§5.1) beyond the P2 skip. All interaction-policy
+# Per-question controls beyond the skip. All interaction-policy
 # signals, never ability evidence. ``i_dont_understand`` routes to source
 # restoration/instruction, never to a lapse.
 READER_QUESTION_CONTROLS = (
@@ -78,10 +78,10 @@ READER_QUESTION_CONTROLS = (
 # both are dormant (bind-log, no coverage certificate) -- see parameter_registry.
 ROUTING_PRIOR_HALFLIFE_DAYS = 7.0
 ROUTING_PRIOR_MAX_WEIGHT = 0.25
-# Owner-tuning guideline, never auto-inserted (no ask_now planner / density policy
-# in this cut, U-017@v3): ~1 owner-placed reading question per major section.
+# Owner-tuning guideline, never auto-inserted (there is no ask_now planner or
+# density policy): ~1 owner-placed reading question per major section.
 READER_QUESTION_DENSITY_TARGET = 1
-# Verbatim-overlap threshold (L3): the minimum share of a reserved surface's statement
+# Verbatim-overlap threshold: the minimum share of a reserved surface's statement
 # word-bigrams an answer must reproduce for server-side reveal detection to treat the
 # answer as quoting that reserved surface (and burn its reserve). Cheap, no LLM. Ships
 # dormant with the dark reader; a heuristic decision knob (parameter_registry).
@@ -90,7 +90,7 @@ READER_REVEAL_OVERLAP_THRESHOLD = 0.5
 READER_ANSWER_MODES = tutor_qa.READER_ANSWER_MODES
 READER_ANSWER_MODE_DEFAULT = tutor_qa.READER_ANSWER_MODE_DEFAULT
 
-# The four reading dispositions (§7.6 umbrella U-033). Each maps to exactly one
+# The four reading dispositions. Each maps to exactly one
 # mechanism; walking past the picker is comprehension_only, never an obligation.
 READER_DISPOSITIONS = (
     "comprehension_only",
@@ -99,7 +99,7 @@ READER_DISPOSITIONS = (
     "reference_only",
 )
 
-# Reader event kinds on the P0 interaction_events envelope (§7.6, migration 086).
+# Reader event kinds on the interaction_events envelope (migration 086).
 READER_EVENT_KINDS = (
     "reader_question_presented",
     "reader_question_skipped",
@@ -114,16 +114,15 @@ READER_EVENT_KINDS = (
 READING_PHASES = ("before_section", "during_section", "after_section")
 
 READER_PROMPT_CONTRACT_VERSION = "p2-reader-v1"
-# RW1a (spec_reader_workbench_v1 §4.1): branching Ask. A follow-up names its
+# Branching Ask. A follow-up names its
 # parent exchange and only its ancestors enter the prompt. Used only while
 # ``reader_inquiry.enabled`` (the kill switch restores the flat contract above).
 READER_BRANCHES_CONTRACT_VERSION = "p3-reader-branches-v1"
 # The most recent ancestors that enter a follow-up's prompt; every link stays
 # durable on the event log, the manifest records the omitted count.
 READER_BRANCH_PROMPT_ANCESTORS = 12
-#: Learner-blindness relax (``reader_tutor.learner_state_enabled``; owner
-#: direction 2026-11-01): the suffix of the contract and manifest version
-#: when the tutor's context carries the learner state.
+#: The suffix of the contract and manifest version when the tutor's context
+#: carries the learner state (``reader_tutor.learner_state_enabled``).
 READER_LEARNER_STATE_CONTRACT_SUFFIX = "+learner-state-v1"
 #: What a manifest never carries, with and without the learner state: the
 #: ability estimate is excluded only while the state is off.
@@ -148,17 +147,17 @@ class ReaderDialogueError(ValueError):
 
 
 def inquiry_enabled(vault: LoadedVault) -> bool:
-    """RW1a's kill switch (``reader_inquiry.enabled``, default on).
+    """Branching Ask's kill switch (``reader_inquiry.enabled``, default on).
 
-    Off: the flat Ask history and per-span tutor thread of before, and every
-    reader RPC RW1a touches answers exactly as it did."""
+    Off: the flat Ask history and per-span tutor thread, and every reader RPC
+    that branching touches answers exactly as it does without it."""
 
     section = getattr(vault.config, "reader_inquiry", None)
     return bool(getattr(section, "enabled", True))
 
 
 def reader_enabled(vault: LoadedVault) -> bool:
-    """Launch default OFF (§12.3.2): the golden path completes without the reader.
+    """Launch default OFF: the golden path completes without the reader.
 
     The reader module is never imported on the canonical golden-path walk; this
     flag is the owner opt-in for the reader surfaces themselves."""
@@ -167,25 +166,25 @@ def reader_enabled(vault: LoadedVault) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# Owner-reviewable prompt contract (U-034 artifact; deterministic).
+# Owner-reviewable prompt contract (deterministic).
 # ---------------------------------------------------------------------------
 
 def reader_prompt_contract(*, branches: bool = False, learner_state: bool = False) -> dict[str, Any]:
-    """The owner-reviewable ``reader`` prompt/manifest contract (design A.2).
+    """The owner-reviewable ``reader`` prompt/manifest contract.
 
     Deterministic (no live AI) so it can be diffed + reviewed like any other
-    U-034 artifact and asserted in tests. Declares exactly what the reader answer
+    prompt contract and asserted in tests. Declares exactly what the reader answer
     MAY reveal, what the context manifest carries, and -- load-bearing for
-    invariant 10 -- what it must NEVER receive.
+    "a learner question is never ability evidence" -- what it must NEVER receive.
 
-    ``branches`` (RW1a, ``reader_inquiry.enabled``): a follow-up carries only
+    ``branches`` (``reader_inquiry.enabled``): a follow-up carries only
     its branch's ancestors instead of every earlier exchange on the span.
 
-    ``learner_state`` (learner-blindness relax, ``reader_tutor.
-    learner_state_enabled``): the manifest also carries the learner's state
-    on the passage's learning objects, and the ability reading leaves the
-    never-list (the reserved-surface and cold in-flight exclusions stay).
-    False: the contract of before, byte for byte."""
+    ``learner_state`` (``reader_tutor.learner_state_enabled``): the manifest
+    also carries the learner's state on the passage's learning objects, and
+    the ability reading leaves the never-list (the reserved-surface and cold
+    in-flight exclusions stay). False: the contract without learner state,
+    byte for byte."""
 
     contract = _base_prompt_contract(branches=branches)
     if learner_state:
@@ -258,14 +257,14 @@ def build_reader_manifest(
     resolve_references: bool = True,
     expanded_delivery: bool = True,
 ) -> dict[str, Any]:
-    """The exact bounded context handed to the reader tutor (design A.2).
+    """The exact bounded context handed to the reader tutor.
 
     Carries the learner's selection (exact quote + every covered block) with the
     primary span's surrounding blocks, the question, the chosen mode, the
     read-only goal-contract invariants, and the prior same-span exchanges. It
     deliberately carries NO ability estimate and NO assessment-reserved content.
 
-    ``prior_exchanges`` (RW1a branches) replaces the same-span history with a
+    ``prior_exchanges`` (branching Ask) replaces the same-span history with a
     follow-up's resolved ancestors; an empty sequence is a new root.
 
     ``withheld``, ``budget_tokens``, ``resolve_references`` and
@@ -307,7 +306,7 @@ def build_reader_manifest(
         # to the connection fields only; never the learner posterior.
         "goal_invariants": dict(goal_invariants) if goal_invariants is not None else None,
         "prior_exchanges": [
-            # Orchestrator fix F12: what the learner was shown (a withheld
+            # What the learner was shown (a withheld
             # worked answer is its take step), never a stored raw answer. The
             # same-span thread is recorded as the tutor reads it: an answer
             # drawing on material withheld now is its placeholder.
@@ -336,14 +335,14 @@ def _with_learner_state(manifest: dict[str, Any], learner_state: Any) -> None:
 # Learner -> AI (Ask).
 # ---------------------------------------------------------------------------
 
-#: K6-4: what the tutor reads in place of an earlier answer of the branch that
+#: What the tutor reads in place of an earlier answer of the branch that
 #: drew on material now held out (the learner's own question stays); the same
 #: words stand in for an answer of the same-span thread.
 ANCESTOR_ANSWER_WITHHELD = tutor_qa.READER_ANSWER_WITHHELD
 
 
 def _sendable_exchanges(repository: Repository, extraction_id: str, withheld: Any) -> set[str]:
-    """The completed exchanges of ``extraction_id`` none of whose passages ``withheld`` covers (K6-4).
+    """The completed exchanges of ``extraction_id`` none of whose passages ``withheld`` covers.
 
     An earlier answer's prose quotes what it was given and cited, so a mark made
     since it was answered withholds the answer too before it is sent to a model
@@ -419,9 +418,9 @@ def set_mode(
     session_id: str | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Set the reading mode (skim/anchor/incremental, §5.1). Appends a salience-only
+    """Set the reading mode (skim/anchor/incremental). Appends a salience-only
     ``reader_mode_changed`` event: it gates owner-placed questions and reorders
-    proposal priority only -- it never alters evidence eligibility (§5.1, §C)."""
+    proposal priority only -- it never alters evidence eligibility."""
 
     if mode not in READER_MODES:
         raise ReaderDialogueError(f"unknown reader mode: {mode!r}")
@@ -434,7 +433,7 @@ def set_mode(
         payload=salience_payload({"mode": mode, "extraction_id": extraction_id, "session_id": session_id}),
         clock=clock,
     )
-    # §5.1: skim never presents owner-placed questions; anchor presents at placed
+    # Skim never presents owner-placed questions; anchor presents at placed
     # boundaries; incremental presents at most the pretest prime on revisit.
     presents_questions = {"skim": "never", "anchor": "at_boundaries", "incremental": "pretest_prime_only"}[mode]
     return {"event_id": event_id, "mode": mode, "presents_owner_questions": presents_questions}
@@ -449,8 +448,8 @@ def question_control(
     subject_type: str = "reader_span",
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Record a per-question control (§5.1). All are interaction-policy signals on the
-    envelope, never ability evidence (salience-only, §C). ``i_dont_understand`` routes
+    """Record a per-question control. All are interaction-policy signals on the
+    envelope, never ability evidence (salience-only). ``i_dont_understand`` routes
     to source restoration/instruction, never to a lapse."""
 
     if control not in READER_QUESTION_CONTROLS:
@@ -479,7 +478,7 @@ def _bigrams(tokens: Sequence[str]) -> set[tuple[str, str]]:
 
 def _verbatim_overlap(answer_md: str, statement: str) -> float:
     """Cheap word-bigram overlap: the share of a reserved statement's bigrams that
-    appear in the answer (no LLM, L3). ~1.0 when the answer quotes the statement."""
+    appear in the answer (no LLM). ~1.0 when the answer quotes the statement."""
 
     statement_bigrams = _bigrams(_normalize_tokens(statement))
     if not statement_bigrams:
@@ -515,7 +514,7 @@ def lexical_reserve_reveal(
     A hit is the answer or a citation label echoing the surface hash or
     fingerprint, or a word-bigram overlap at or above
     ``READER_REVEAL_OVERLAP_THRESHOLD``. This is the single definition the live
-    burn path uses; shadow detectors (Slice 2 T4) compare against it."""
+    burn path uses; shadow detectors compare against it."""
 
     haystack = " ".join([answer_md, *[str(c.get("label") or "") for c in citations]])
     surface_hash = surface_row.get("surface_hash")
@@ -529,7 +528,7 @@ def lexical_reserve_reveal(
 
 def _shown_reserve_fields(view: Mapping[str, Any] | None,
                           citations: Sequence[Mapping[str, Any]]) -> dict[str, str]:
-    """The answer's other visible text fields, by name (K6-6): the verified
+    """The answer's other visible text fields, by name: the verified
     excerpt's quote, the bridge, and a citation's excerpt where one is sent.
     The explanation and the citation labels are read by
     :func:`lexical_reserve_reveal` itself."""
@@ -551,13 +550,13 @@ def _detect_revealed_reserves(
     caller_supplied: Sequence[str],
     shown: Mapping[str, str] | None = None,
 ) -> dict[str, str]:
-    """Server-side reveal detection (L3): map the answer's text + validated citations
+    """Server-side reveal detection: map the answer's text + validated citations
     against every LIVE assessment reserve by surface_hash / fingerprint / verbatim
     overlap (>= ``READER_REVEAL_OVERLAP_THRESHOLD``). Returns the reserved surface ids
     the answer leaked that the caller did NOT already declare, each with the field
     that matched -- so the caller-supplied ids are UNIONed with these before burning.
 
-    K6-6: ``shown`` is every other text field the answer displays (the
+    ``shown`` is every other text field the answer displays (the
     verified excerpt, the bridge), each held to the same floor: a reserve the
     learner read in the excerpt alone is as seen as one the explanation quotes."""
 
@@ -612,7 +611,7 @@ def ask(
     goal_in_view: Mapping[str, Any] | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Answer a span-grounded reader question (§7.6).
+    """Answer a span-grounded reader question.
 
     ``goal_in_view`` (the workbench companion's: ``{goal_id, sentence, depth, depth_means}``, checked against the
     goal lens's protection by the adapter) joins the tutor's context (``tutor_qa.ask_question``'s ``reader_goal``).
@@ -620,7 +619,7 @@ def ask(
     ``on_question_recorded`` (``tutor_qa.ask_question``'s) is called with the question's id once the
     question is recorded, before its answer is asked for.
 
-    ``context_withheld`` (K6-4: a ``content.sources.exam_material.Material``
+    ``context_withheld`` (a ``content.sources.exam_material.Material``
     the adapter derives for its destination, the phone's exam material) joins
     the held-out material for everything this question assembles: the
     selection's neighbours and the blocks they cite, retrieved passages, the
@@ -628,8 +627,7 @@ def ask(
     its stored exchange names. None (the desktop) changes nothing but the
     last, which the held-out material alone decides.
 
-    ``learner_state`` (learner-blindness relax, ``reader_tutor.
-    learner_state_enabled``: a ``learnloop.reader_learner_state.
+    ``learner_state`` (``reader_tutor.learner_state_enabled``: a ``learnloop.reader_learner_state.
     ReaderLearnerState`` the adapter builds): the tutor's context also
     carries the learner's state on the passage's learning objects, the
     manifest's version takes :data:`READER_LEARNER_STATE_CONTRACT_SUFFIX`,
@@ -637,42 +635,41 @@ def ask(
     exclusions only, and it records what was given (``learner_state``).
     None (the switch off) changes nothing.
 
-    ``reader_binding`` (RW1c fix round 5, R1: a ``tutor.reader_modes.BoundAsk``
+    ``reader_binding`` (a ``tutor.reader_modes.BoundAsk``
     the adapter builds whatever the retrieval switch): the workbench item the
     question is bound to. The tutor stores the question on it and guards the
     complete delivered context and the thread with it (``tutor_qa``); the
     manifest records what the tutor was given, and the exchange's
     ``hint_equivalent`` is the stored row's flag. None changes nothing.
 
-    ``reader_caller`` (RW1c, Codex re-review F2): the restriction the adapter
+    ``reader_caller``: the restriction the adapter
     derived on the server (cold, a bound item), stored with the question
     (``tutor_qa.ask_question``); None stores nothing.
 
-    ``reader_tutor`` (reader workbench RW1c, a
-    ``tutor.reader_modes.ReaderTutorRequest`` the adapter builds): the tutor
+    ``reader_tutor`` (a ``tutor.reader_modes.ReaderTutorRequest`` the adapter builds): the tutor
     looks things up. Its retrieved passages join the selection and its
     neighbours, the answer comes in the three modes with abstention, the
     manifest records the spans the tutor was given and the retrieval's
     receipt, and the exchange keeps the answer's modes (``tutor``) for its
     history. None (the switch off) changes nothing.
 
-    ``source_span_provider`` (reader workbench RW4a, "ask the tutor about
-    these"): the passages the learner pinned replace the selection's
+    ``source_span_provider`` ("ask the tutor about these"): the passages the
+    learner pinned replace the selection's
     delivery as the tutor's context and citation allowlist (``span_id`` is
     the first pin, the exchange's anchor); the answer is finalized exactly as
     any Reader answer (reveal detection, warming and burning, the
     ``reader_answer_submitted`` exchange), and the manifest records the spans
     the tutor was actually given. None (every other Ask) changes nothing.
 
-    RW1a branches (``reader_inquiry.enabled``): ``parent_exchange_id`` names a
+    Branches (``reader_inquiry.enabled``): ``parent_exchange_id`` names a
     completed reader-answer event in this vault on this extraction and span.
     A follow-up inherits its parent's saved selection, and only its latest
     ``READER_BRANCH_PROMPT_ANCESTORS`` ancestors enter the tutor context; no
     parent starts a new root with no prior conversation. All links stay
     durable even when the prompt history is bounded. With the switch off the
-    flat same-span thread of before is used and a parent is refused.
+    flat same-span thread is used and a parent is refused.
 
-    ``learning_object_suggester`` (Slice 2 T6, injected by the adapter) records
+    ``learning_object_suggester`` (injected by the adapter) records
     a labelled nearest-LO suggestion when the span has no provenance-linked LO.
 
     ``selection_span_ids``/``selection_quote_md`` carry the learner's full
@@ -680,11 +677,11 @@ def ask(
     block, the extra spans and the exact quote widen the tutor's citable
     context to everything that was actually selected.
 
-    ``selection_source_quote_md`` (RW1a, branches only): when the learner
+    ``selection_source_quote_md`` (branches only): when the learner
     edited the captured text, ``selection_quote_md`` is their wording and this
     is the source's own; both are kept on the exchange (and inherited by its
     follow-ups) so history never presents the learner's words as the book's.
-    The tutor still reads ``selection_quote_md``, as before.
+    The tutor reads ``selection_quote_md``.
 
     The learner question is elicitation about the source, never ability evidence
     (the reader context attaches no facets). On answer commit the revealed cues
@@ -694,9 +691,9 @@ def ask(
     ``reader_answer_submitted`` event.
 
     ``cold_active`` marks that a cold administration is open: the answer is then
-    hint-equivalent and the touched surfaces lose cold eligibility (§7.4). Callers
-    surface this rather than concealing it. When ``cold_attempt_id`` is supplied
-    (L6), the exchange is ALSO linked into the practice hint accounting: a
+    hint-equivalent and the touched surfaces lose cold eligibility. Callers
+    surface this rather than concealing it. When ``cold_attempt_id`` is supplied,
+    the exchange is ALSO linked into the practice hint accounting: a
     hint-equivalent practice ``question_event`` is recorded for that attempt's
     (item, session) so the landed practice evidence path dampens the cold attempt
     exactly as an in-attempt tutor hint would -- not just telemetry."""
@@ -763,7 +760,7 @@ def ask(
         ]
         manifest["omitted_ancestor_count"] = max(0, len(ancestors) - len(thread or []))
 
-    # Exam protection (2026-10-13): a question about held-out material is
+    # Exam protection: a question about held-out material is
     # refused before any signal lands (the tutor refuses it too, before any
     # call: ``tutor_qa.HeldOutMaterialRefused``).
     if held_out_among(held_out, extraction_id, [span_id, *selection_span_ids]):
@@ -817,7 +814,7 @@ def ask(
     if source_span_provider is not None or "reader_tutor" in result or reader_binding is not None:
         # The manifest's spans are exactly the ones the tutor was given: the
         # pins as delivered (after the context budget), not the anchor's
-        # neighbours; bound, after the item's guard (fix round 5, R1).
+        # neighbours; bound, after the item's guard.
         delivered = (repository.question_event(result["event_id"]) or {}).get("source_context") or {}
         manifest["source_spans"] = list(delivered.get("source_spans") or [])
         if source_span_provider is not None or "reader_tutor" in result:
@@ -825,24 +822,24 @@ def ask(
         if delivered.get("delivery"):
             manifest["delivery"] = delivered["delivery"]
     if reader_binding is not None and "bound_thread" in result:
-        # The earlier exchanges exactly as the tutor read them (fix round 7,
-        # R1: the one plan's thread), so the manifest records the delivered
+        # The earlier exchanges exactly as the tutor read them (the bound
+        # item's one thread), so the manifest records the delivered
         # set, never an answer the prompt left out.
         manifest["prior_exchanges"] = [
             {"question_md": turn.get("question_md"), "answer_md": turn.get("answer_md")}
             for turn in result["bound_thread"]
         ]
-    # One source of truth (R1): bound, the exchange's and the response's
+    # One source of truth: bound, the exchange's and the response's
     # flag is the question row's stored flag; unbound, the base's (the
     # client's cold flag, which the cold path's practice row carries).
-    # Reader CA2 (K10): an unbound cold Ask counts only when the tutor read it
+    # An unbound cold Ask counts only when the tutor read it
     # as substantive (``tutor_qa.HINT_EQUIVALENT_TYPES``), as a practice Ask
     # does.
     substantive = str(result.get("question_type") or "") in tutor_qa.HINT_EQUIVALENT_TYPES
     hint_equivalent = (bool(result["hint_equivalent"]) if reader_binding is not None
                        else bool(cold_active) and substantive)
 
-    # L3 server-side reveal detection: an answer can leak a reserved surface even when
+    # Server-side reveal detection: an answer can leak a reserved surface even when
     # the caller forgets to declare it. Derive candidate revealed reserves from the
     # answer text + validated citations (surface_hash / fingerprint / verbatim overlap),
     # and UNION them with the caller-supplied ids BEFORE burning -- so a quoted reserve
@@ -856,7 +853,7 @@ def ask(
     )
     all_revealed: list[str] = list(dict.fromkeys([*revealed_surface_ids, *detected]))
 
-    # Exposure (§7.6 / P1 §4.1): revealed cues warm related surfaces. An explicitly
+    # Exposure: revealed cues warm related surfaces. An explicitly
     # revealed reserved surface is ALSO burned on the ledger so eligibility flips.
     warmed: list[str] = []
     burned: list[str] = []
@@ -884,7 +881,7 @@ def ask(
             purpose="instructional",
             consumes_unseen=False,
             detail={"reader_span": span_key, "reason": "reader_answer_revealed_cue",
-                    # K6-6: which shown field the detector matched (absent when declared).
+                    # Which shown field the detector matched (absent when declared).
                     **({"matched_field": detected[surface_id]} if surface_id in detected else {})},
             clock=clock,
         )
@@ -892,7 +889,7 @@ def ask(
 
     submitted_payload: dict[str, Any] = {"question_event_id": result["event_id"]}
     if "reader_tutor" in result:
-        # RW1c: the answer's modes, kept with the exchange for its history.
+        # The answer's modes, kept with the exchange for its history.
         submitted_payload["tutor"] = result["reader_tutor"]
     if branches:
         submitted_payload["parent_exchange_id"] = parent_exchange_id
@@ -926,7 +923,7 @@ def ask(
         clock=clock,
     )
 
-    # L6: a cold-active Ask is hint-equivalent under the existing practice rules -- link
+    # A cold-active Ask is hint-equivalent under the existing practice rules -- link
     # it into the ATTEMPT's hint accounting, not just telemetry. Record a practice-context
     # hint-equivalent question_event for the cold attempt's (item, session) so the landed
     # practice evidence path (tutor_qa.hint_equivalents_for_submission /_for_attempt)
@@ -969,7 +966,7 @@ def ask(
         "remaining": result["remaining"],
     })
     if result.get("suggested_learning_objects"):
-        # Slice 2 T6: labelled nearest-LO suggestions (absent when there are none).
+        # Labelled nearest-LO suggestions (absent when there are none).
         response["suggested_learning_objects"] = result["suggested_learning_objects"]
     if "tool_requests" in result:
         response["tool_requests"] = result["tool_requests"]
@@ -988,18 +985,17 @@ def ask_history(
     UI without creating a second persistence path.  Failed/pending provider calls
     are intentionally absent because they have no answer to reopen.
 
-    ``branches`` (RW1a): each exchange also carries its parent (pre-branching
+    ``branches``: each exchange also carries its parent (pre-branching
     events project a null parent and so read as roots), its saved selection,
     and its tutor question's id and learner-owned ``resolution`` -- a root's
     resolution is its inquiry's status. The RPC passes False while
-    ``reader_inquiry.enabled`` is off, which returns the flat projection of
-    before.
+    ``reader_inquiry.enabled`` is off, which returns the flat projection.
 
-    ``tutor_views`` (RW1c fix round 5, R4): each exchange also carries the
-    answer's RW1c presentation (``tutor``: the excerpt, the bridge, the
-    modes). The RPC passes it only while either RW1c switch is on, so with
-    both off a saved RW1c answer projects exactly as the base projects it;
-    the durable event keeps everything.
+    ``tutor_views``: each exchange also carries the answer's looked-up-tutor
+    presentation (``tutor``: the excerpt, the bridge, the modes). The RPC
+    passes it only while either Reader tutor switch is on, so with both off
+    such an answer projects exactly as the base projects it; the durable
+    event keeps everything.
     """
 
     prefix = f"span:{extraction_id}/"
@@ -1029,10 +1025,10 @@ def ask_history(
             "created_at": event.get("created_at"),
         }
         if tutor_views and payload.get("tutor"):
-            # RW1c: the answer's modes (absent on every exchange before RW1c,
-            # and while both RW1c switches are off). RW5b's ``explorable`` is
-            # never projected (Codex review): offers are this visit's only, so
-            # history is RW1c's whether figure offers are on or off.
+            # The answer's modes (absent on exchanges from a tutor that did not
+            # look things up, and while both Reader tutor switches are off).
+            # ``explorable`` is never projected: figure offers are this visit's
+            # only, so history is the same whether figure offers are on or off.
             exchange["tutor"] = {key: value for key, value in dict(payload["tutor"]).items() if key != "explorable"}
         if branches:
             selection = manifest.get("selection") or {}
@@ -1059,7 +1055,7 @@ def ask_provenance(repository: Repository, *, extraction_id: str) -> dict[str, l
     projection, whose presentation switches (``branches``, ``tutor_views``) leave fields out: the
     anchor, every span the selection named, every citation, the tutor's excerpt, the passages it
     retrieved and judged explorable. A protection filter judges this, then lets the projection
-    through (mobile v2 V4 landing, ruling R1: Codex re-review F4)."""
+    through."""
 
     prefix = f"span:{extraction_id}/"
     found: dict[str, list[tuple[str, str]]] = {}
@@ -1070,7 +1066,7 @@ def ask_provenance(repository: Repository, *, extraction_id: str) -> dict[str, l
         payload = event.get("payload") or {}
         if str(payload.get("extraction_id") or "") != extraction_id:
             continue
-        # K6-4: every passage the tutor was given (the manifest's spans: neighbours, the blocks
+        # Every passage the tutor was given (the manifest's spans: neighbours, the blocks
         # they cite, retrieved ones) is named too, since the stored answer may quote any of them.
         found[str(event["id"])] = [(reading, span) for reading, span, _role in
                                    exchange_places(payload, subject_id=subject_id, extraction_id=extraction_id)]
@@ -1090,16 +1086,16 @@ def _record_cold_hint_equivalent(
     question_type: str | None,
 ) -> str | None:
     """Record the cold reader Ask as a hint-equivalent PRACTICE question_event tied to
-    the cold attempt's (item, session), so the practice evidence path counts it (L6).
+    the cold attempt's (item, session), so the practice evidence path counts it.
     No-op when the attempt cannot be resolved.
 
-    RW1c (fix round 4, F1): when the Reader question itself already counts as
+    When the Reader question itself already counts as
     a hint on the same item (a workbench session bound it: its row carries
     the hint in the item's window, whatever the practice session), this row
     is still written, as the link to the cold attempt, with its flag off, so
     the hint counts once and is not lost when the session changes.
 
-    Reader CA2 (K10): ``counts`` False (the tutor read the question as a
+    ``counts`` False (the tutor read the question as a
     clarification, verification or other) writes the link with its flag off,
     and ``question_type`` carries the tutor's reading."""
 
@@ -1142,10 +1138,10 @@ def administer_reading_question(
     clock: Clock | None = None,
 ) -> dict[str, Any]:
     """Render an owner-placed reading question as an instructional administration
-    (§7.6): ``source_visible=true`` + a ``reading_phase``, no new activity kind.
+    ``source_visible=true`` + a ``reading_phase``, no new activity kind.
 
     Instructional purpose is categorically ineligible for certification -- the
-    ``InstructionalAdapter`` mints no unassisted certification (invariant 9). This
+    ``InstructionalAdapter`` mints no unassisted certification. This
     primes/scaffolds; it is never cold evidence."""
 
     if reading_phase not in READING_PHASES:
@@ -1207,7 +1203,7 @@ def skip_reading_question(
     administration_id: str,
     clock: Clock | None = None,
 ) -> str:
-    """A skip is an interaction-policy signal, NEVER low-ability evidence (§7.6)."""
+    """A skip is an interaction-policy signal, NEVER low-ability evidence."""
 
     return log_interaction_event(
         repository,
@@ -1252,7 +1248,7 @@ def submit_reading_question(
 
 
 # ---------------------------------------------------------------------------
-# Disposition picker (four dispositions, §7.6).
+# Disposition picker (four dispositions).
 # ---------------------------------------------------------------------------
 
 def choose_disposition(
@@ -1267,7 +1263,7 @@ def choose_disposition(
     client_idempotency_key: str | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Apply one of the four reading dispositions -- and nothing else (§7.6).
+    """Apply one of the four reading dispositions -- and nothing else.
 
     ``keep_developing`` is the ONLY commit-class path (creates/extends the
     commitment). ``comprehension_only`` / ``reference_only`` log the exchange
@@ -1280,7 +1276,7 @@ def choose_disposition(
     outcome: dict[str, Any] = {"disposition": disposition}
 
     if disposition == "keep_developing":
-        # The single commit-class action (§3.1 commit-class; invariant 4).
+        # The single commit-class action: no reading interaction creates a commitment silently.
         target = dict(commitment_target) if commitment_target is not None else {
             "target_kind": "source_locator",
             "target_ref": subject_id,
@@ -1321,7 +1317,7 @@ def choose_disposition(
 
 
 # ---------------------------------------------------------------------------
-# Source restoration during reading (§7.4 / §7.6).
+# Source restoration during reading.
 # ---------------------------------------------------------------------------
 
 def restore_source(
@@ -1393,10 +1389,10 @@ def routing_prior_projection_v1(
     clock: Clock | None = None,
 ) -> dict[str, Any]:
     """Fold ``reader_answer_submitted`` events for ``target_key`` into a bounded,
-    replay-derived routing prior (design A.1 / spec §7.6 evidence semantics).
+    replay-derived routing prior (the module docstring's evidence semantics).
 
     Pure projection -- NO stored prior table. It contributes only to tier-two
-    triage inside the U-027 decision-aid channel (labeled ``heuristic``) and is
+    triage inside the decision-aid channel (labeled ``heuristic``) and is
     superseded structurally by the first cold observation on the same target: once
     a cold observation exists at/after the first reading answer, every reading
     answer contributes ZERO and only survives in the trace as a labeled,
@@ -1431,7 +1427,7 @@ def routing_prior_projection_v1(
 
     if cold_observation_at is None:
         cold_observation_at = repository.first_cold_observation_for_target(target_key)
-    # L9: ANY cold observation on the target supersedes the formative routing prior --
+    # ANY cold observation on the target supersedes the formative routing prior --
     # regardless of ordering. A cold observation is real ability evidence; once one
     # exists the reading-answer prior contributes zero (even a cold observation recorded
     # BEFORE the reading answer supersedes it -- the prior never revives).
@@ -1485,7 +1481,7 @@ def _days_between(start_iso: str, end_iso: str) -> float:
 # ---------------------------------------------------------------------------
 
 class StubReaderClient:
-    """A deterministic ``reader`` tutor client (U-034 stub). Echoes a bounded,
+    """A deterministic ``reader`` tutor client (a stub). Echoes a bounded,
     citation-carrying answer so offline fixtures + tests render without live AI."""
 
     provider_name = "stub_reader"
@@ -1503,7 +1499,7 @@ class StubReaderClient:
         if request.purpose != "tutor_qa":
             raise ValueError(f"unsupported stub reader operation {request.purpose!r}")
         payload = json.loads(request.prompt.rsplit("\n\n", 1)[-1])
-        # RW1c: a Reader tutor that looks things up carries ``reader_tutor``.
+        # A Reader tutor that looks things up carries ``reader_tutor``.
         context_type = ReaderTutorQAContext if "reader_tutor" in payload["context"] else TutorQAContext
         context = context_type(**payload["context"])
         self.contexts.append(context)

@@ -95,6 +95,7 @@ Scope: Python under `src/learnloop/` in packages with no work in flight. Exclude
 |---|---|---|---|---|---|---|
 | figures | 36 (34 edited; `source_check_harness.py` and `display_format.py` left whole) | 550 | 471 | 1 | 78 | 0 |
 | ingest | 23 (13 edited) | 69 | 46 | 0 | 23 | 0 |
+| reader | 36 (27 edited) | 471 | 417 | 0 | 54 | 4 stale claims |
 
 ### figures
 
@@ -131,3 +132,32 @@ Left alone because the program reads them: the class docstrings of the IR's pyda
 `§2.x` references.
 
 A comment that only cited a policy ("No money cap of its own (owner policy)") now says the absence is deliberate.
+
+### reader
+
+Keeps: `section_end.py` whole (its `mvp-0.63` references state which rule applies at which vault tag, and its
+`docs/reviews/algorithm-mvp-0.63.md` pointer is the algorithm-change record); `# noqa` directives, including two
+`# noqa: B905` lines that still cite `refactor-a5.md`; the domain words that match the patterns ("owner-placed"
+questions, "owner-reviewed" placements, a request's "landing", a "follow-up" question, review inboxes); a pointer to
+`docs/reviews/astra-batch1-fixes.md`, where the as-printed view's one open question is recorded.
+
+Many reader comments used stage ids as names of features ("RW1b's active reading", "RW3b's discovered cues", "DL2's
+Check once", "RW7a's reading paths", "C0a's coverage"); they now name the feature. The comments that said a key, view
+or report "is as before" or "is P2's" now say what it lacks (for example "with the switch off the report has no such
+block").
+
+Stale claims fixed:
+
+- `reader_intent.py`, module docstring: said the reading-path action ("what matters here?") was absent because its phase
+  had not landed; it exists, gated on `reading_paths.enabled`, and "how do my other books treat this?" (gated on
+  `reader_compare.scope_enabled`) was not mentioned. The docstring now lists every gate.
+- `reader_observations.py`, module docstring: said the reconnect's *still unclear* was "the only tier-2 row on main" and
+  that the active-reading and figure-prediction reads "read nothing until the phases write rows"; both phases write
+  rows. It also implied the `check_questionable`, `hint_taken`, `doesnt_connect` and `discriminate_answer` kinds are
+  produced from `help_assists`; nothing in the module produces them. Both now say what is read and what is only
+  declared.
+- `active_reading.py`: "the daily loop's Check once (DL2, when it lands)"; Check once exists.
+- `recap.py`, `session_summary`: the comment on `"highest_help_level": None` said the ladder's levels "arrive with
+  RW2b"; they exist (`help_assists`), but the summary still always writes None. The comment now says so. This looks
+  like a gap in the code rather than only in the comment: `daily_plan/router_reader.py` and `router/card.py` read
+  `highest_help_level` from these summaries and will only ever see None.

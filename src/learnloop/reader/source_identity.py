@@ -1,5 +1,4 @@
-"""One guard for every persisting Reader request that names passages
-(Reader CA6b fix round 5, structural).
+"""One guard for every persisting Reader request that names passages.
 
 A request that writes something about passages names them twice: by their
 ids (span ids, a raw selection's nodes, a region's span, an exchange) and by
@@ -67,7 +66,7 @@ def selection_span_ids(raw_selection: Mapping[str, Any] | None) -> list[str]:
 
 
 def selection_readings(raw_selection: Mapping[str, Any] | None) -> list[str]:
-    """Reader CA6b fix round 6: the readings a raw selection says its nodes
+    """The readings a raw selection says its nodes
     are passages of (each node's ``extractionId``, and the selection's own).
     Span ids repeat across books (an extractor numbers every book ``s1``,
     ``s2``, ...), so membership alone is not identity: a node that names its
@@ -96,7 +95,7 @@ def require_selection_provenance(
     repository: Any, *, extraction_id: str, raw_selection: Mapping[str, Any] | None,
     render_view_id: str | None,
 ) -> None:
-    """Reader CA6b fix round 6 (verify finding 1): a selection's provenance is
+    """A selection's provenance is
     the request's reading. Its render view (whose crosswalk resolves its
     display nodes) must be a view of that reading, and every node or region
     that names its reading must name that one. Span-id membership is checked
@@ -119,7 +118,7 @@ def require_selection_provenance(
 
 
 def require_annotation_source(repository: Any, *, annotation_id: str | None, extraction_id: str) -> None:
-    """Reader CA6b fix round 6 (verify finding 2): an annotation is re-anchored
+    """An annotation is re-anchored
     only onto a reading of its own source (an earlier or later reading, or
     another revision, of the same book), never onto another book's. An
     annotation that does not exist is left to the handler."""
@@ -226,12 +225,12 @@ def require_span_keys(repository: Any, keys: Iterable[str]) -> None:
 
 def require_reading_span_keys(repository: Any, *, extraction_id: str, span_keys: Iterable[str] | None,
                               span_ids: Iterable[str | None] = ()) -> None:
-    """Reader follow-ups Nov 1 (CA6b open item 1): the reading-only RPCs'
-    passages, extraction-qualified. Where the request's reading id was the only
-    provenance on the wire, a span id another book also has (extractors number
-    every book ``s1``, ``s2``, ...) passed the membership check. The Reader now
-    sends each passage as ``extraction:span``, formed where the passage was
-    taken, so the guard can tell. With keys sent (``span_keys`` not None):
+    """The reading-only RPCs' passages, extraction-qualified. With the
+    request's reading id as the only provenance on the wire, a span id another
+    book also has (extractors number every book ``s1``, ``s2``, ...) would pass
+    the membership check, so the Reader sends each passage as
+    ``extraction:span``, formed where the passage was taken, and the guard can
+    tell. With keys sent (``span_keys`` not None):
 
     * each key names its reading: one naming another reading than the
       request's is a mismatch (``span_key_reading``), so another book's
@@ -241,7 +240,7 @@ def require_reading_span_keys(repository: Any, *, extraction_id: str, span_keys:
     * each keyed span must be a block of the reading (``span``).
 
     ``None``: the request sent no keys (a caller that predates them); its bare
-    ids are checked by membership alone, as before."""
+    ids are checked by membership alone."""
 
     if span_keys is None:
         return

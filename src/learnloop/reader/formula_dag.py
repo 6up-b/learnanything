@@ -1,10 +1,10 @@
-"""ScholarPhi symbol glosses & wigglystuff-compatible FormulaDAG (WB3 FI1).
+"""ScholarPhi symbol glosses & wigglystuff-compatible FormulaDAG.
 
 Extracts, validates, caches, and cold-check-veils per-section symbol definitions
 (``source_symbol_defs``) and equation dependency DAGs (``source_formula_dags``).
 
-Key invariants (spec_reader_workbench_v3_and_daily_adherence.md §1, §3.1, §8):
-- Replay determinism (L5): extracted defs & DAGs are persisted ``RECEIPT`` rows
+Key invariants:
+- Replay determinism: extracted defs & DAGs are persisted ``RECEIPT`` rows
   keyed by ``(extraction_id, section_id, content_hash)``; append-only.
 - Offline-capable: deterministic LaTeX/KaTeX extractor runs with zero model
   calls; an optional LLM enricher hook can refine glosses/DAGs under spend
