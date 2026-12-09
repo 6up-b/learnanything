@@ -506,14 +506,17 @@ export function bookQuestionsLine(card: SourceLibraryCard | null | undefined, ai
   if (!card || card.readerEnabled === false) return null;
   const cause = todayCause({ cards: [card], ai, listItems: 0 });
   const wait = cause ? causeWait(cause) : null;
-  if (wait) return { line: wait.line, after: wait.after, waiting: true };
   const questions = questionsOf(card);
   const count = questions ? askableWritten(questions) : 0;
-  if (count === 0) return null;
+  // Whether work is under way is its own fact: questions that can be asked never hide it, and it never hides them
+  // (one topic stuck in writing would otherwise keep the ready ones unsaid for good).
+  const waiting = wait !== null;
+  if (count === 0) return wait ? { line: wait.line, after: wait.after, waiting } : null;
   const title = readableTitle(card.title);
-  return count === 1
-    ? { line: `1 question on “${title}” is ready.`, after: "It's on Today.", waiting: false }
-    : { line: `${count} questions on “${title}” are ready.`, after: "They're on Today.", waiting: false };
+  const ready = count === 1 ? `1 question on “${title}” is ready.` : `${count} questions on “${title}” are ready.`;
+  const where = count === 1 ? "It's on Today." : "They're on Today.";
+  // The waiting line may end in "…" (no count yet): one full stop closes the sentence either way.
+  return { line: ready, after: wait ? `${where} More are on the way: ${wait.line.replace(/[….]+$/, "")}.` : where, waiting };
 }
 
 /**

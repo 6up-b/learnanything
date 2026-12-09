@@ -3,7 +3,7 @@ import type { ReadingQuestionsDto, SourceLibraryCard, SourceStatusLineDto } from
 import { findJargon } from "../copy/denyList";
 import { WAITING_COPY } from "../copy/waiting";
 import {
-  allReadWords, causeWait, KEEP_OPEN, KEEP_OPEN_ON_DESKTOP, NOTHING_TO_DO, ON_TODAY, ONE_BOOK_AT_A_TIME, OPEN_THE_BOOK,
+  allReadWords, bookQuestionsLine, causeWait, KEEP_OPEN, KEEP_OPEN_ON_DESKTOP, NOTHING_TO_DO, ON_TODAY, ONE_BOOK_AT_A_TIME, OPEN_THE_BOOK,
   causeActionLabel, causeSentence, causeUnderway, goalCauseSentence, heldLine, MORE_AS_YOU_READ, NO_QUESTIONS_YET, notAskableOnList,
   QUESTIONS_FROM_READING, READING_SAVED, readingItemIds, todayCause, type TodayCause
 } from "./todayCause";
@@ -307,5 +307,27 @@ describe("a book read to its end while it is got ready or its questions are writ
     expect(wait.after).toBe(`Your questions from what you read will be written as soon as “${BOOK}” is ready. Keep reading meanwhile.`);
     expect(wait.later).toBe(WAITING_COPY.firstBuildLater);
     expect(causeActionLabel(cause!)).toBe("Continue reading");
+  });
+});
+
+describe("the Reader's line about the open book's questions", () => {
+  it("says the questions ready alongside more still being written, and keeps watching while they are", () => {
+    // Three can be asked and another section's are still being written: the ready ones are not hidden behind the work.
+    const said = bookQuestionsLine(card(facts({ count: 3, itemIds: ["i1", "i2", "i3"], sections: [PART], writing: ["2 Bayes"] })), null);
+    expect(said?.line).toBe("3 questions on “Probability” are ready.");
+    expect(said?.after).toContain("They're on Today.");
+    expect(said?.after).toContain("More are on the way: Writing questions from");
+    expect(said?.waiting).toBe(true);
+  });
+
+  it("with nothing being written, the ready count alone, and nothing to watch", () => {
+    const said = bookQuestionsLine(card(facts({ count: 1, itemIds: ["i1"], sections: [PART] })), null);
+    expect(said).toEqual({ line: "1 question on “Probability” is ready.", after: "It's on Today.", waiting: false });
+  });
+
+  it("only writing: Today's waiting line", () => {
+    const said = bookQuestionsLine(card(facts({ writing: [PART] })), null);
+    expect(said?.line).toContain(`Writing questions from “${PART}”`);
+    expect(said?.waiting).toBe(true);
   });
 });
