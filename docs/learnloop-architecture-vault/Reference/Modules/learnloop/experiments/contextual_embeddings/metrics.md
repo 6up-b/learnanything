@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|lea
 
 ## Why this module exists
 
-`learnloop.experiments.contextual_embeddings.metrics` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: E0 metrics (spec §5.2): evidence sets, rankings, agreement, paired intervals.
+`learnloop.experiments.contextual_embeddings.metrics` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: E0 metrics: evidence sets, rankings, agreement, paired intervals.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

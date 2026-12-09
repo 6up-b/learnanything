@@ -56,8 +56,8 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 ## Public API
 
 - `offer_profile(config: LearnLoopConfig) -> str | None` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 57) — The OpenRouter profile LearnLoop may offer, or ``None`` (no profile, wrong type, no key).
-- `priced_by(*settings: str) -> Iterator[None]` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 116) — Resolve routes in this block for a feature held to its own price (re-review F2).
-- `offer_blocker(config: LearnLoopConfig, task: str) -> str | None` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 142) — Why OpenRouter could not do ``task`` if the learner chose it, or ``None`` (review F2).
+- `priced_by(*settings: str) -> Iterator[None]` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 116) — Resolve routes in this block for a feature held to its own price.
+- `offer_blocker(config: LearnLoopConfig, task: str) -> str | None` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 142) — Why OpenRouter could not do ``task`` if the learner chose it, or ``None``.
 - `offer_sentence() -> str` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 165)
 - `class OfferCollector` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 176)
   - `hint(self) -> dict[str, Any] | None` (line 199; public) — The typed hint for the adapter, or ``None`` when nothing was offered.
@@ -65,7 +65,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - `offers_suppressed() -> bool` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 256) — True inside :func:`quiet` (either kind): routes resolved here make no offer.
 - `collecting(origin: str | None=None, stamp: tuple[str, tuple[int, int]] | None=None) -> Iterator[OfferCollector]` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 267) — Collect the offers made while the block runs (one RPC, or one unit's work), as action ``origin``.
 - `relay_hint(hint: dict[str, Any] | None, restore: Any=None) -> bool` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 313) — Offer again, in the current request, what a unit (a job, a batch) offered.
-- `relay_job_offer(job: Any) -> None` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 332) — Relay a finished job's offer on the first read that finds it, then forget it (review F8).
+- `relay_job_offer(job: Any) -> None` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 332) — Relay a finished job's offer on the first read that finds it, then forget it.
 - `take_offer(collector: OfferCollector, current_vault: Any) -> tuple[dict[str, Any] | None, str | None]` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 345) — What one response may show: (the hint, its vault key), or (None, None).
 - `start_collecting() -> OfferCollector` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 375) — Collect for the rest of this context (one CLI process).
 - `current_hint() -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 383) — The hint of this context's collector (the CLI's JSON), without its unit list.
@@ -80,7 +80,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - `unit_token(vault_root: Any) -> GrantToken | None` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 549) — The token a unit created now carries (or the time-boxed check runs under).
 - `note_unit(kind: str, unit_id: str) -> None` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 575) — Record a unit created in this request, so its offer lists it (answering tokens it).
 - `job_grant(token: GrantToken | None, origin: str | None=None, *, keep_collector: bool=False) -> Iterator[None]` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 584) — Run a unit's work on this thread under its token (``None``: none), as action ``origin``.
-- `unit_stamp(vault_root: Any) -> tuple[str, tuple[int, int]] | None` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 604) — The vault and epoch a unit is created in (taken at its creation; round 5, Medium 1).
+- `unit_stamp(vault_root: Any) -> tuple[str, tuple[int, int]] | None` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 604) — The vault and epoch a unit is created in (taken at its creation).
 - `unit(token: GrantToken | None, origin: str | None, stamp: tuple[str, tuple[int, int]] | None) -> Iterator[OfferCollector]` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 615) — A unit's work (a sidecar job, a batch's job): :func:`job_grant`, and its own collector.
 - `status_as(origin: str) -> Iterator[None]` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 635) — A status read of what action ``origin`` would use: no offer, and its grant counts (in a request).
 - `remember_batch_grant(batch_id: str, token: GrantToken | None, origin: str | None=None, vault_root: Any=None) -> None` ([source](../../../../../../src/learnloop/ai/plan_fallback.py), line 647) — Keep a new batch's token, origin and creation stamp.

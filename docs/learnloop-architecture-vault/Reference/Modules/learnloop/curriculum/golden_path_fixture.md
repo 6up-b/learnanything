@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] · 
 
 ## Why this module exists
 
-`learnloop.curriculum.golden_path_fixture` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: P2 -- deterministic golden-path fixture bootstrap (spec_p2_narrow_golden_path §C, §12.7, §12.8).
+`learnloop.curriculum.golden_path_fixture` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: Deterministic golden-path fixture bootstrap.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -53,13 +53,13 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `stub_blueprint(*, family_key: str=FAMILY_KEY, source_rev: str=SOURCE_REV, unit_id: str=UNIT_ID, exemplar_refs: tuple[str, ...]=(EXEMPLAR_A, EXEMPLAR_B), held_out_ref: str=HELD_OUT) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/golden_path_fixture.py), line 61) — Deterministic TaskBlueprintVersion spec (§3.2 shape).
-- `stub_depth_edge() -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/golden_path_fixture.py), line 118) — One reviewed inside-envelope depth edge (§7.5).
-- `stub_diagnostic_pack() -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/golden_path_fixture.py), line 137) — Deterministic diagnostic-pack stub (§5.1, §C).
+- `stub_blueprint(*, family_key: str=FAMILY_KEY, source_rev: str=SOURCE_REV, unit_id: str=UNIT_ID, exemplar_refs: tuple[str, ...]=(EXEMPLAR_A, EXEMPLAR_B), held_out_ref: str=HELD_OUT) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/golden_path_fixture.py), line 61) — Deterministic TaskBlueprintVersion spec.
+- `stub_depth_edge() -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/golden_path_fixture.py), line 118) — One reviewed inside-envelope depth edge.
+- `stub_diagnostic_pack() -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/golden_path_fixture.py), line 137) — Deterministic diagnostic-pack stub.
 - `class GoldenPathFixture` ([source](../../../../../../src/learnloop/curriculum/golden_path_fixture.py), line 152)
-  - `content_hashes(self) -> dict[str, str]` (line 163; public) — The timestamp/id-independent content identity of the fixture (§12.8).
+  - `content_hashes(self) -> dict[str, str]` (line 163; public) — The timestamp/id-independent content identity of the fixture.
   - `as_dict(self) -> dict[str, Any]` (line 171; public)
-- `build_golden_path_fixture(root: Path, *, clock: Clock | None=None) -> GoldenPathFixture` ([source](../../../../../../src/learnloop/curriculum/golden_path_fixture.py), line 327) — Deterministically build the P2 golden-path fixture vault and confirm the run.
+- `build_golden_path_fixture(root: Path, *, clock: Clock | None=None) -> GoldenPathFixture` ([source](../../../../../../src/learnloop/curriculum/golden_path_fixture.py), line 327) — Deterministically build the golden-path fixture vault and confirm the run.
 
 ### Module constants
 

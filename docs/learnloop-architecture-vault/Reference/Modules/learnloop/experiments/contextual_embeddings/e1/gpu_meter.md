@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/experiments/contextual_embeddings/e1/_package|
 
 ## Why this module exists
 
-`learnloop.experiments.contextual_embeddings.e1.gpu_meter` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/e1/_package|learnloop.experiments.contextual_embeddings.e1]] to own the behavior summarized by its module contract: The E1 GPU-hours meter: <= 4 GPU-hours for ALL of E1 (spec §8, D2).
+`learnloop.experiments.contextual_embeddings.e1.gpu_meter` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/e1/_package|learnloop.experiments.contextual_embeddings.e1]] to own the behavior summarized by its module contract: The E1 GPU-hours meter: <= 4 GPU-hours for ALL of E1.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

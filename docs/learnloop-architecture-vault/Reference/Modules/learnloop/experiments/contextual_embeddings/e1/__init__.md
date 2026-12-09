@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/experiments/contextual_embeddings/e1/_package|
 
 ## Why this module exists
 
-`learnloop.experiments.contextual_embeddings.e1` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/e1/_package|learnloop.experiments.contextual_embeddings.e1]] to own the behavior summarized by its module contract: Experiment E1: local pplx v2-context-9b (preview) batch pilot (spec §8).
+`learnloop.experiments.contextual_embeddings.e1` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/e1/_package|learnloop.experiments.contextual_embeddings.e1]] to own the behavior summarized by its module contract: Experiment E1: local pplx v2-context-9b (preview) batch pilot.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

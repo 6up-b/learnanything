@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|lea
 
 ## Why this module exists
 
-`learnloop.experiments.contextual_embeddings.budget` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: The one E0 spend admission: $25 across every paid call (spec §6).
+`learnloop.experiments.contextual_embeddings.budget` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: The one E0 spend admission: one cap (``pins.E0_CAP_USD``) across every paid call.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/experiments/contextual_embeddings/budget.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py) |
-| Source lines | 772 |
+| Source lines | 771 |
 | Owning package | [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,54 +55,54 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `class E0Stop(Exception)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 81) — A step of the paid run cannot continue; nothing more is sent for it.
-- `class E0BudgetExceeded(SpendLimitExceeded, E0Stop)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 89) — The next request cannot be admitted under the E0 cap; nothing was sent.
-- `class E0DeadlineExceeded(E0BudgetExceeded)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 95) — The run's wall-time bound (``pins.MAX_WALL_S``) has passed; nothing was sent.
-- `class E0PriceUnverified(E0BudgetExceeded)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 101) — A metered request priced by an unverified pin; nothing was sent.
-- `class E0RunHalted(E0BudgetExceeded)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 107) — A settlement exceeded its reservation: the whole run stops at once.
-- `class E0ProviderFailure(E0Stop)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 113) — A provider or contract failure, normalized at the E0 boundary (fix round 4, High 8 and Medium 12).
-  - `__init__(self, classification: str, *, status_code: int | None=None, request_id: str | None=None, reason: str | None=None, details: dict[str, Any] | None=None) -> None` (line 121; internal)
-- `class E0RequestBlocked(E0Stop)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 141) — A request whose earlier attempt may have been charged without its result recorded: blocked pending reconciliation, never re-sent automatically (fix round 4, Medium 11).
-- `class Request` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 158) — What one physical request is admitted as.
-- `class E0Ledger` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 175) — The persistent, lock-protected E0 ledger.
-  - `__init__(self, directory: Path | str | None=None, *, file: Path | str | None=None, cap_usd: float=pins.E0_CAP_USD, allocation: Mapping[str, float] | None=None, max_requests: int=pins.MAX_PAID_REQUESTS, max_subscription_requests: int=pins.MAX_SUBSCRIPTION_REQUESTS) -> None` (line 181; internal)
-  - `start_clock(self, max_wall_s: float=pins.MAX_WALL_S, *, clock: Any=None, wall: Callable[[], float]=time.time) -> float` (line 207; public) — Bound the run to ``max_wall_s`` of wall time from the FIRST start recorded in this ledger (a resumed process keeps the elapsed time: fix round 4, Medium 10): every later admission (each retry included) is refused once it has passed (Codex review F14).
-  - `time_left(self) -> float | None` (line 223; public)
-  - `_locked(self) -> Iterator[dict[str, Any]]` (line 230; internal)
-  - `_read(self) -> dict[str, Any]` (line 241; internal)
-  - `_write(self, state: Mapping[str, Any]) -> None` (line 256; internal)
-  - `bind_authorization(self, plan_id: str, reason: str | None, carried: Mapping[str, Mapping[str, Any]] | None=None) -> dict[str, Any]` (line 270; public) — Record (once) which plan this ledger's budget belongs to; refuse another plan's id.
-  - `_committed(entry: Mapping[str, Any]) -> Decimal` (line 301; internal) — A reconciled entry's actual charge, else its whole reservation.
-  - `_totals(self, state: Mapping[str, Any]) -> tuple[Decimal, dict[str, Decimal], int]` (line 308; internal) — Committed money, per category, and the METERED requests.
-  - `_carried(state: Mapping[str, Any]) -> tuple[Decimal, dict[str, Decimal]]` (line 323; internal) — What earlier authorizations committed, carried into this one.
-  - `_subscription_count(state: Mapping[str, Any]) -> int` (line 331; internal)
-  - `reserve(self, request: Request) -> str` (line 334; public) — Admit one physical request; returns its reservation id.
-  - `settle(self, reservation: str, *, actual_usd: float | None, usage: Mapping[str, Any] | None=None, status: str='settled', request_id: str | None=None, latency_s: float | None=None) -> None` (line 384; public) — Reconcile a finished request.
-  - `admit(self, request: Request) -> Iterator[Charge]` (line 429; public) — Reserve, run the body (the physical request), settle.
-  - `halted(self) -> dict[str, Any] | None` (line 444; public)
-  - `entries_for(self, request_key: str) -> list[dict[str, Any]]` (line 448; public) — Every entry admitted under one complete request identity, the carried (sealed) ledgers' included.
-  - `_sealed_entries(self, name: str) -> dict[str, Any]` (line 461; internal) — A carried ledger's entries (sealed: read once, kept).
-  - `remaining(self) -> float` (line 471; public)
-  - `report(self) -> dict[str, Any]` (line 477; public)
-- `canonical_ledger_dir(copies: Sequence[Path]) -> Path` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 539) — ``<fixtures-local>/contextual-embeddings/ledger`` for the copies: every copy must lie under the SAME fixtures-local root (independent of any run directory or working directory).
-- `authorized_ledger(copies: Sequence[Path], plan_id: str, *, new_authorization: str | None=None) -> E0Ledger` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 556) — The ONE ledger of a frozen plan's authorization.
-- `ledger_spend(path: Path) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 584) — One ledger file's OWN committed spend (reconciled charges plus outstanding reservations), per category, read-only.
-- `prior_spend(copies: Sequence[Path], *, exclude: str | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 600) — Every authorization ledger's own committed spend under the copies' canonical ledger directory (read-only; ``exclude``: a plan id), with the total and per category: what a new authorization would carry.
-- `seal_ledger(path: Path, *, superseded_by: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 619) — Seal an earlier authorization's ledger under its own lock: mark it ``superseded`` and ``halted`` (every later request on it is refused, by this code and by any older checkout's), and return its own committed spend for the new authorization to carry.
-- `known_tokens(value: Any) -> int | None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 654) — A reported token count (a nonnegative int, never a bool), else None.
-- `explicit_cost(value: Any) -> float | None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 662) — A provider's explicit, finite, nonnegative cost, else None.
-- `reconciled_usd(usage: Mapping[str, Any], price: Callable[[int, int], float], *, output_bound: int=0) -> float | None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 671) — What a finished METERED request may be reconciled to; None keeps the whole reservation (``unknown_billing``), counted against the cap.
-- `class Charge` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 695) — One admitted request; settle it once with what the provider reported.
-  - `__init__(self, ledger: E0Ledger, reservation: str) -> None` (line 698; internal)
-  - `settle(self, *, actual_usd: float | None, usage: Mapping[str, Any] | None=None, request_id: str | None=None, latency_s: float | None=None, status: str='settled') -> None` (line 703; public)
-- `class LedgerEnvelope(SpendEnvelope)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 713) — The E0 ledger as a ``SpendEnvelope`` for reused production paths.
-  - `__init__(self, ledger: E0Ledger, *, category: str, provider: str, route: str, arm: str | None=None) -> None` (line 731; internal)
-  - `reserve(self, usd: Decimal) -> object` (line 739; public)
-  - `reservation_ref(self, handle: object) -> str | None` (line 743; public)
-  - `unreserve(self, handle: object) -> None` (line 746; public)
-  - `charge(self, usd: Decimal, handle: object=None) -> None` (line 750; public)
-  - `settle(self, handle: object, actual: Decimal | None=None) -> None` (line 754; public) — Reconcile with the production path's own reconciled figure.
-  - `remaining(self) -> float` (line 768; public)
-  - `report(self) -> dict[str, object]` (line 771; public)
+- `class E0BudgetExceeded(SpendLimitExceeded, E0Stop)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 88) — The next request cannot be admitted under the E0 cap; nothing was sent.
+- `class E0DeadlineExceeded(E0BudgetExceeded)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 94) — The run's wall-time bound (``pins.MAX_WALL_S``) has passed; nothing was sent.
+- `class E0PriceUnverified(E0BudgetExceeded)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 100) — A metered request priced by an unverified pin; nothing was sent.
+- `class E0RunHalted(E0BudgetExceeded)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 106) — A settlement exceeded its reservation: the whole run stops at once.
+- `class E0ProviderFailure(E0Stop)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 112) — A provider or contract failure, normalized at the E0 boundary.
+  - `__init__(self, classification: str, *, status_code: int | None=None, request_id: str | None=None, reason: str | None=None, details: dict[str, Any] | None=None) -> None` (line 120; internal)
+- `class E0RequestBlocked(E0Stop)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 140) — A request whose earlier attempt may have been charged without its result recorded: blocked pending reconciliation, never re-sent automatically.
+- `class Request` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 157) — What one physical request is admitted as.
+- `class E0Ledger` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 174) — The persistent, lock-protected E0 ledger.
+  - `__init__(self, directory: Path | str | None=None, *, file: Path | str | None=None, cap_usd: float=pins.E0_CAP_USD, allocation: Mapping[str, float] | None=None, max_requests: int=pins.MAX_PAID_REQUESTS, max_subscription_requests: int=pins.MAX_SUBSCRIPTION_REQUESTS) -> None` (line 180; internal)
+  - `start_clock(self, max_wall_s: float=pins.MAX_WALL_S, *, clock: Any=None, wall: Callable[[], float]=time.time) -> float` (line 206; public) — Bound the run to ``max_wall_s`` of wall time from the FIRST start recorded in this ledger (a resumed process keeps the elapsed time): every later admission (each retry included) is refused once it has passed.
+  - `time_left(self) -> float | None` (line 222; public)
+  - `_locked(self) -> Iterator[dict[str, Any]]` (line 229; internal)
+  - `_read(self) -> dict[str, Any]` (line 240; internal)
+  - `_write(self, state: Mapping[str, Any]) -> None` (line 255; internal)
+  - `bind_authorization(self, plan_id: str, reason: str | None, carried: Mapping[str, Mapping[str, Any]] | None=None) -> dict[str, Any]` (line 269; public) — Record (once) which plan this ledger's budget belongs to; refuse another plan's id.
+  - `_committed(entry: Mapping[str, Any]) -> Decimal` (line 300; internal) — A reconciled entry's actual charge, else its whole reservation.
+  - `_totals(self, state: Mapping[str, Any]) -> tuple[Decimal, dict[str, Decimal], int]` (line 307; internal) — Committed money, per category, and the METERED requests.
+  - `_carried(state: Mapping[str, Any]) -> tuple[Decimal, dict[str, Decimal]]` (line 322; internal) — What earlier authorizations committed, carried into this one.
+  - `_subscription_count(state: Mapping[str, Any]) -> int` (line 330; internal)
+  - `reserve(self, request: Request) -> str` (line 333; public) — Admit one physical request; returns its reservation id.
+  - `settle(self, reservation: str, *, actual_usd: float | None, usage: Mapping[str, Any] | None=None, status: str='settled', request_id: str | None=None, latency_s: float | None=None) -> None` (line 383; public) — Reconcile a finished request.
+  - `admit(self, request: Request) -> Iterator[Charge]` (line 428; public) — Reserve, run the body (the physical request), settle.
+  - `halted(self) -> dict[str, Any] | None` (line 443; public)
+  - `entries_for(self, request_key: str) -> list[dict[str, Any]]` (line 447; public) — Every entry admitted under one complete request identity, the carried (sealed) ledgers' included.
+  - `_sealed_entries(self, name: str) -> dict[str, Any]` (line 460; internal) — A carried ledger's entries (sealed: read once, kept).
+  - `remaining(self) -> float` (line 470; public)
+  - `report(self) -> dict[str, Any]` (line 476; public)
+- `canonical_ledger_dir(copies: Sequence[Path]) -> Path` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 538) — ``<fixtures-local>/contextual-embeddings/ledger`` for the copies: every copy must lie under the SAME fixtures-local root (independent of any run directory or working directory).
+- `authorized_ledger(copies: Sequence[Path], plan_id: str, *, new_authorization: str | None=None) -> E0Ledger` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 555) — The ONE ledger of a frozen plan's authorization.
+- `ledger_spend(path: Path) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 583) — One ledger file's OWN committed spend (reconciled charges plus outstanding reservations), per category, read-only.
+- `prior_spend(copies: Sequence[Path], *, exclude: str | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 599) — Every authorization ledger's own committed spend under the copies' canonical ledger directory (read-only; ``exclude``: a plan id), with the total and per category: what a new authorization would carry.
+- `seal_ledger(path: Path, *, superseded_by: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 618) — Seal an earlier authorization's ledger under its own lock: mark it ``superseded`` and ``halted`` (every later request on it is refused, by this code and by any older checkout's), and return its own committed spend for the new authorization to carry.
+- `known_tokens(value: Any) -> int | None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 653) — A reported token count (a nonnegative int, never a bool), else None.
+- `explicit_cost(value: Any) -> float | None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 661) — A provider's explicit, finite, nonnegative cost, else None.
+- `reconciled_usd(usage: Mapping[str, Any], price: Callable[[int, int], float], *, output_bound: int=0) -> float | None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 670) — What a finished METERED request may be reconciled to; None keeps the whole reservation (``unknown_billing``), counted against the cap.
+- `class Charge` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 694) — One admitted request; settle it once with what the provider reported.
+  - `__init__(self, ledger: E0Ledger, reservation: str) -> None` (line 697; internal)
+  - `settle(self, *, actual_usd: float | None, usage: Mapping[str, Any] | None=None, request_id: str | None=None, latency_s: float | None=None, status: str='settled') -> None` (line 702; public)
+- `class LedgerEnvelope(SpendEnvelope)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 712) — The E0 ledger as a ``SpendEnvelope`` for reused production paths.
+  - `__init__(self, ledger: E0Ledger, *, category: str, provider: str, route: str, arm: str | None=None) -> None` (line 730; internal)
+  - `reserve(self, usd: Decimal) -> object` (line 738; public)
+  - `reservation_ref(self, handle: object) -> str | None` (line 742; public)
+  - `unreserve(self, handle: object) -> None` (line 745; public)
+  - `charge(self, usd: Decimal, handle: object=None) -> None` (line 749; public)
+  - `settle(self, handle: object, actual: Decimal | None=None) -> None` (line 753; public) — Reconcile with the production path's own reconciled figure.
+  - `remaining(self) -> float` (line 767; public)
+  - `report(self) -> dict[str, object]` (line 770; public)
 
 ### Module constants
 
@@ -110,12 +110,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `LOCK_NAME` ([src/learnloop/experiments/contextual_embeddings/budget.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 75)
 - `LEDGER_DIR` ([src/learnloop/experiments/contextual_embeddings/budget.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 77)
 - `_PROCESS_LOCK` ([src/learnloop/experiments/contextual_embeddings/budget.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 78)
-- `_PLAN_ID` ([src/learnloop/experiments/contextual_embeddings/budget.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 536)
+- `_PLAN_ID` ([src/learnloop/experiments/contextual_embeddings/budget.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 535)
 
 ## Internal implementation anchors
 
-- `_now() -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 149)
-- `_d(value: Any) -> Decimal` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 153)
+- `_now() -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 148)
+- `_d(value: Any) -> Decimal` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/budget.py), line 152)
 
 ## Who imports or calls it
 

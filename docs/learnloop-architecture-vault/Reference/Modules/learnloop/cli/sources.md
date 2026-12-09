@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.cli.sources` exists within [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] to own the behavior summarized by its module contract: `learnloop sources`: Slice 2 T6 source retrieval from the command line.
+`learnloop.cli.sources` exists within [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] to own the behavior summarized by its module contract: `learnloop sources`: source retrieval from the command line.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

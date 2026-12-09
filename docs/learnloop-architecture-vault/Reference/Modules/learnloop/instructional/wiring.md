@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional
 
 ## Why this module exists
 
-`learnloop.instructional.wiring` exists within [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] to own the behavior summarized by its module contract: What the adapters inject into ``find_practice`` and the tutor (SC12).
+`learnloop.instructional.wiring` exists within [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] to own the behavior summarized by its module contract: What the adapters inject into ``find_practice`` and the tutor.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

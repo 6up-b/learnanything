@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] · 
 
 ## Why this module exists
 
-`learnloop.curriculum.integration_backfill` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: D3's integration gate applied to blueprints already persisted (plan item 5.2).
+`learnloop.curriculum.integration_backfill` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: The integration admission criterion applied to blueprints already persisted.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,47 +46,47 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/curriculum/integration_backfill.py](../../../../../../src/learnloop/curriculum/integration_backfill.py) |
-| Source lines | 623 |
+| Source lines | 619 |
 | Owning package | [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class IntegrationDisposition(StrEnum)` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 104) — What to do with one persisted integration component.
-- `class IntegrationReason(StrEnum)` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 126) — Typed reason per disposition — closed, and never a free-text rationale.
-- `class IntegrationVerdict` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 156) — One persisted integration component, judged under D3, with its evidence.
-  - `changes_content(self) -> bool` (line 177; public)
-  - `as_dict(self) -> dict[str, Any]` (line 180; public)
-- `class IntegrationBackfillReport` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 198)
-  - `changed(self) -> tuple[IntegrationVerdict, ...]` (line 205; public)
-  - `owed_capstones(self) -> tuple[IntegrationVerdict, ...]` (line 209; public)
-  - `counts(self) -> dict[str, int]` (line 212; public)
-  - `reason_counts(self) -> dict[str, int]` (line 218; public)
-  - `by_learning_object(self) -> dict[str, list[IntegrationVerdict]]` (line 224; public)
-  - `summary(self) -> dict[str, Any]` (line 230; public)
-  - `as_dict(self) -> dict[str, Any]` (line 240; public)
-- `coordination_is_observable(vault: LoadedVault) -> bool` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 248) — Does any active instrument observe some facet at ``coordination``?
-- `plan_integration_backfill(vault: LoadedVault, *, learning_object_ids: Iterable[str] | None=None, capabilities: Iterable[str] | None=None) -> IntegrationBackfillReport` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 364) — Judge every persisted integration component under D3.
-- `class BackfillFileEdit` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 412) — One learning-object file's rewrite, with a unified diff for review.
-  - `as_dict(self) -> dict[str, Any]` (line 420; public)
-- `apply_integration_backfill(vault: LoadedVault, verdicts: Sequence[IntegrationVerdict], *, dry_run: bool=True, clock: Clock | None=None) -> tuple[BackfillFileEdit, ...]` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 444) — Rewrite the authored blueprints for ``verdicts``, or just diff them.
-- `class BackfillApplyResult` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 524) — A landed backfill: the file edits plus the single recalibration boundary.
-  - `as_dict(self) -> dict[str, Any]` (line 532; public)
-- `apply_integration_backfill_and_recalibrate(vault: LoadedVault, repository: Repository, verdicts: Sequence[IntegrationVerdict], *, dry_run: bool=True, clock: Clock | None=None) -> BackfillApplyResult` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 541) — Land the backfill and narrate the mastery move it causes (§5.2 / A6).
+- `class IntegrationDisposition(StrEnum)` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 101) — What to do with one persisted integration component.
+- `class IntegrationReason(StrEnum)` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 123) — Typed reason per disposition — closed, and never a free-text rationale.
+- `class IntegrationVerdict` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 152) — One persisted integration component, judged under the admission criterion, with its evidence.
+  - `changes_content(self) -> bool` (line 173; public)
+  - `as_dict(self) -> dict[str, Any]` (line 176; public)
+- `class IntegrationBackfillReport` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 194)
+  - `changed(self) -> tuple[IntegrationVerdict, ...]` (line 201; public)
+  - `owed_capstones(self) -> tuple[IntegrationVerdict, ...]` (line 205; public)
+  - `counts(self) -> dict[str, int]` (line 208; public)
+  - `reason_counts(self) -> dict[str, int]` (line 214; public)
+  - `by_learning_object(self) -> dict[str, list[IntegrationVerdict]]` (line 220; public)
+  - `summary(self) -> dict[str, Any]` (line 226; public)
+  - `as_dict(self) -> dict[str, Any]` (line 236; public)
+- `coordination_is_observable(vault: LoadedVault) -> bool` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 244) — Does any active instrument observe some facet at ``coordination``?
+- `plan_integration_backfill(vault: LoadedVault, *, learning_object_ids: Iterable[str] | None=None, capabilities: Iterable[str] | None=None) -> IntegrationBackfillReport` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 360) — Judge every persisted integration component under the admission criterion.
+- `class BackfillFileEdit` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 408) — One learning-object file's rewrite, with a unified diff for review.
+  - `as_dict(self) -> dict[str, Any]` (line 416; public)
+- `apply_integration_backfill(vault: LoadedVault, verdicts: Sequence[IntegrationVerdict], *, dry_run: bool=True, clock: Clock | None=None) -> tuple[BackfillFileEdit, ...]` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 440) — Rewrite the authored blueprints for ``verdicts``, or just diff them.
+- `class BackfillApplyResult` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 520) — A landed backfill: the file edits plus the single recalibration boundary.
+  - `as_dict(self) -> dict[str, Any]` (line 528; public)
+- `apply_integration_backfill_and_recalibrate(vault: LoadedVault, repository: Repository, verdicts: Sequence[IntegrationVerdict], *, dry_run: bool=True, clock: Clock | None=None) -> BackfillApplyResult` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 537) — Land the backfill and narrate the mastery move it causes.
 
 ### Module constants
 
-- `DEEPEST_AUTHORABLE_CAPABILITY` ([src/learnloop/curriculum/integration_backfill.py](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 94)
-- `COORDINATION` ([src/learnloop/curriculum/integration_backfill.py](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 98)
-- `_CAPABILITY_BY_RANK` ([src/learnloop/curriculum/integration_backfill.py](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 101)
+- `DEEPEST_AUTHORABLE_CAPABILITY` ([src/learnloop/curriculum/integration_backfill.py](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 91)
+- `COORDINATION` ([src/learnloop/curriculum/integration_backfill.py](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 95)
+- `_CAPABILITY_BY_RANK` ([src/learnloop/curriculum/integration_backfill.py](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 98)
 
 ## Internal implementation anchors
 
-- `_binding(components: Iterable[Any]) -> list[Any]` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 262) — Components that actually gate — ``hard`` / ``path_specific`` only (§8.2).
-- `_judge(vault: LoadedVault, *, learning_object_id: str, blueprint_id: str, recipe, coordination_observed: bool) -> IntegrationVerdict` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 272)
-- `_learning_object_path(vault: LoadedVault, learning_object_id: str) -> Path` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 429) — Resolve the authored YAML for an LO.
-- `_find_recipe(data: dict[str, Any], verdict: IntegrationVerdict) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 614) — The raw recipe mapping this verdict judged, matched by blueprint+recipe id.
+- `_binding(components: Iterable[Any]) -> list[Any]` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 258) — Components that actually gate — ``hard`` / ``path_specific`` only.
+- `_judge(vault: LoadedVault, *, learning_object_id: str, blueprint_id: str, recipe, coordination_observed: bool) -> IntegrationVerdict` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 268)
+- `_learning_object_path(vault: LoadedVault, learning_object_id: str) -> Path` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 425) — Resolve the authored YAML for an LO.
+- `_find_recipe(data: dict[str, Any], verdict: IntegrationVerdict) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/curriculum/integration_backfill.py), line 610) — The raw recipe mapping this verdict judged, matched by blueprint+recipe id.
 
 ## Who imports or calls it
 

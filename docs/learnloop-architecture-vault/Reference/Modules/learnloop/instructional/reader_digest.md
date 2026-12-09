@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional
 
 ## Why this module exists
 
-`learnloop.instructional.reader_digest` exists within [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] to own the behavior summarized by its module contract: Reader workbench RW6b part 2: the session narrative (spec_reader_workbench_v1 §9.2, §9.5, §9.6; UX §4.8, W14).
+`learnloop.instructional.reader_digest` exists within [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] to own the behavior summarized by its module contract: The Reader's session narrative.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,73 +46,73 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py) |
-| Source lines | 821 |
+| Source lines | 817 |
 | Owning package | [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ReaderDigestNarrativeV1(WireModel)` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 134) — The narrative and the summary ids it cites (strict).
-- `class NarrativeResult` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 142) — What one narration did.
-  - `as_dict(self) -> dict[str, Any]` (line 154; public)
-- `class NarrativeUnavailable(Exception)` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 158) — Refused before any call (the reason lasts only while it holds).
-  - `__init__(self, reason: str, message: str) -> None` (line 161; internal)
-- `digest_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 175) — RW6b part 2 as a whole (``digest.enabled``): the narrative and the router card's reader section.
-- `narrative_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 182) — ``digest.enabled`` and ``digest.narrative_enabled``: off, no route call and no narrative anywhere.
-- `quotes_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 189) — ``digest.narrative_quotes_inquiry`` (learner-blindness relax; default on).
-- `prompt_version(vault: Any) -> str` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 195) — The narrative prompt's version: the quotes' while their switch is on.
-- `models_off() -> bool` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 201)
-- `citable_ids(summary: Mapping[str, Any]) -> set[str]` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 213) — Every event id the typed summary carries (``ReaderSessionSummaryV1``): the inquiries' root exchanges and question events, every Ask exchange of the session, the workbench sessions and their attempts, the formative records' source events (and their inquiry roots), the gaps named…
-- `count_words(text: str) -> int` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 240)
-- `validate_narrative(answer: ReaderDigestNarrativeV1, summary: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 244) — Why the narrative cannot stand, or [] (code's check, spec §9.2 / G25): the text is non-empty, at most :data:`MAX_WORDS` words and free of the well's evidence markers, and it cites at least one id, every one of them in the summary.
-- `inquiry_quotes(repository: Repository, summary: Mapping[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 298) — The learner's own words of each inquiry root question the summary names (opened, resolved, still open; at most :data:`QUOTE_COUNT`, each at most :data:`QUOTE_CHARS` characters), keyed by the root exchange the narrative cites.
-- `build_prompt(vault: Any, repository: Repository, summary: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 327)
-- `exam_withheld(vault: Any, repository: Repository, summary: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 357) — Whether the session touched a passage the one exam predicate withholds (unreadable predicate: withheld, fail closed).
-- `daily_envelope(vault: Any, repository: Repository, *, clock: Clock | None=None) -> Any` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 376)
-- `capped_message(vault: Any) -> str` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 385)
-- `request_timeout_seconds(vault: Any, route: PaidRoute) -> float` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 390) — The route's configured per-request timeout: its provider profile's ``timeout_seconds``, else ``ai.timeout_seconds`` (``ai.client``'s own resolution).
-- `narration_lease_seconds(timeout_seconds: float) -> int` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 402) — The session claim's lease (final verify F3): it outlives the route's request, so a successor can take the claim over only once the holder has stopped renewing it for longer than its request can last, which in practice means the holder died or froze.
-- `class NarrativeRoute` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 425) — The narrative's pinned route for one session.
-  - `__init__(self, vault: Any, repository: Repository, *, client: Any | None, envelope: Any, live: Callable[[], None] | None=None) -> None` (line 428; internal)
-  - `subscription(self) -> bool` (line 445; public)
-  - `price(self) -> float | None` (line 449; public)
-  - `problem(self) -> NarrativeUnavailable | None` (line 452; public) — Checked before any call: the env switch, the route, the price and today's cap.
-  - `ask(self, prompt: str, *, owner_id: str) -> ReaderDigestNarrativeV1` (line 466; public)
-  - `model(self) -> str` (line 488; public)
-- `claim_key(digest_id: str) -> str` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 498)
-- `admission_problem(vault: Any, repository: Repository, *, client: Any | None=None, clock: Clock | None=None) -> NarrativeUnavailable | None` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 506) — Whether a narration would be refused now, before any call.
-- `narrate_digest(vault: Any, repository: Repository, digest_id: str, *, client: Any | None=None, now: datetime, clock: Clock | None=None) -> NarrativeResult` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 578) — Write one session's narrative (§9.2), once.
-- `digests_waiting(vault: Any, repository: Repository, *, now: datetime, client: Any | None=None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 705) — Digest rows whose ended session has no narrative yet, oldest first, or [] when narration is switched off or would be refused before any call now (so a Today build starts no job that can do nothing).
-- `narrate_waiting(vault: Any, repository: Repository, *, now: datetime, client: Any | None=None, clock: Clock | None=None) -> list[NarrativeResult]` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 724) — Narrate every waiting session (the background job).
-- `narrative_view(vault: Any, repository: Repository, *, extraction_id: str, session_key: str | None, now: datetime, client: Any | None=None, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 748) — The session's narrative for "Last time here" and Wrap up, or None (switched off, no digest row for the session yet, or the session still running).
+- `class ReaderDigestNarrativeV1(WireModel)` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 132) — The narrative and the summary ids it cites (strict).
+- `class NarrativeResult` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 140) — What one narration did.
+  - `as_dict(self) -> dict[str, Any]` (line 152; public)
+- `class NarrativeUnavailable(Exception)` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 156) — Refused before any call (the reason lasts only while it holds).
+  - `__init__(self, reason: str, message: str) -> None` (line 159; internal)
+- `digest_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 173) — The session digest as a whole (``digest.enabled``): the narrative and the router card's reader section.
+- `narrative_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 180) — ``digest.enabled`` and ``digest.narrative_enabled``: off, no route call and no narrative anywhere.
+- `quotes_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 187) — ``digest.narrative_quotes_inquiry`` (learner-blindness relax; default on).
+- `prompt_version(vault: Any) -> str` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 193) — The narrative prompt's version: the quotes' while their switch is on.
+- `models_off() -> bool` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 199)
+- `citable_ids(summary: Mapping[str, Any]) -> set[str]` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 211) — Every event id the typed summary carries (``ReaderSessionSummaryV1``): the inquiries' root exchanges and question events, every Ask exchange of the session, the workbench sessions and their attempts, the formative records' source events (and their inquiry roots), the gaps named…
+- `count_words(text: str) -> int` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 238)
+- `validate_narrative(answer: ReaderDigestNarrativeV1, summary: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 242) — Why the narrative cannot stand, or [] (code's check): the text is non-empty, at most :data:`MAX_WORDS` words and free of the well's evidence markers, and it cites at least one id, every one of them in the summary.
+- `inquiry_quotes(repository: Repository, summary: Mapping[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 296) — The learner's own words of each inquiry root question the summary names (opened, resolved, still open; at most :data:`QUOTE_COUNT`, each at most :data:`QUOTE_CHARS` characters), keyed by the root exchange the narrative cites.
+- `build_prompt(vault: Any, repository: Repository, summary: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 325)
+- `exam_withheld(vault: Any, repository: Repository, summary: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 355) — Whether the session touched a passage the one exam predicate withholds (unreadable predicate: withheld, fail closed).
+- `daily_envelope(vault: Any, repository: Repository, *, clock: Clock | None=None) -> Any` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 374)
+- `capped_message(vault: Any) -> str` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 383)
+- `request_timeout_seconds(vault: Any, route: PaidRoute) -> float` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 388) — The route's configured per-request timeout: its provider profile's ``timeout_seconds``, else ``ai.timeout_seconds`` (``ai.client``'s own resolution).
+- `narration_lease_seconds(timeout_seconds: float) -> int` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 400) — The session claim's lease: it outlives the route's request, so a successor can take the claim over only once the holder has stopped renewing it for longer than its request can last, which in practice means the holder died or froze.
+- `class NarrativeRoute` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 422) — The narrative's pinned route for one session.
+  - `__init__(self, vault: Any, repository: Repository, *, client: Any | None, envelope: Any, live: Callable[[], None] | None=None) -> None` (line 425; internal)
+  - `subscription(self) -> bool` (line 442; public)
+  - `price(self) -> float | None` (line 446; public)
+  - `problem(self) -> NarrativeUnavailable | None` (line 449; public) — Checked before any call: the env switch, the route, the price and today's cap.
+  - `ask(self, prompt: str, *, owner_id: str) -> ReaderDigestNarrativeV1` (line 463; public)
+  - `model(self) -> str` (line 485; public)
+- `claim_key(digest_id: str) -> str` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 495)
+- `admission_problem(vault: Any, repository: Repository, *, client: Any | None=None, clock: Clock | None=None) -> NarrativeUnavailable | None` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 503) — Whether a narration would be refused now, before any call.
+- `narrate_digest(vault: Any, repository: Repository, digest_id: str, *, client: Any | None=None, now: datetime, clock: Clock | None=None) -> NarrativeResult` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 575) — Write one session's narrative, once.
+- `digests_waiting(vault: Any, repository: Repository, *, now: datetime, client: Any | None=None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 701) — Digest rows whose ended session has no narrative yet, oldest first, or [] when narration is switched off or would be refused before any call now (so a Today build starts no job that can do nothing).
+- `narrate_waiting(vault: Any, repository: Repository, *, now: datetime, client: Any | None=None, clock: Clock | None=None) -> list[NarrativeResult]` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 720) — Narrate every waiting session (the background job).
+- `narrative_view(vault: Any, repository: Repository, *, extraction_id: str, session_key: str | None, now: datetime, client: Any | None=None, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 744) — The session's narrative for "Last time here" and Wrap up, or None (switched off, no digest row for the session yet, or the session still running).
 
 ### Module constants
 
-- `ROUTE_TASK` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 80)
-- `PURPOSE` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 81)
-- `OWNER_KIND` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 82)
-- `PROMPT_VERSION` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 83)
-- `QUOTES_PROMPT_VERSION` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 88)
-- `QUOTE_COUNT` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 91)
-- `QUOTE_CHARS` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 92)
-- `LEDGER_TASK` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 94)
-- `LEDGER_LEFT` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 95)
-- `ENVELOPE` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 96)
-- `MODELS_ENV` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 97)
-- `NARRATIVE_VERSION` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 98)
-- `MAX_WORDS` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 100)
-- `LABEL` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 103)
-- `AUTHORITY` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 104)
-- `_CAPS` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 107)
-- `_INSTRUCTIONS` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 109)
-- `_QUOTES_INSTRUCTIONS` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 121)
-- `EVIDENCE_MARKERS` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 128)
-- `STATES` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 131)
-- `CLAIM_TASK` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 495)
-- `ADMISSION_REASONS` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 503)
-- `_TRANSIENT` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 521)
-- `_TRANSIENT_GUARD` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 522)
+- `ROUTE_TASK` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 79)
+- `PURPOSE` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 80)
+- `OWNER_KIND` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 81)
+- `PROMPT_VERSION` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 82)
+- `QUOTES_PROMPT_VERSION` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 86)
+- `QUOTE_COUNT` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 89)
+- `QUOTE_CHARS` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 90)
+- `LEDGER_TASK` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 92)
+- `LEDGER_LEFT` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 93)
+- `ENVELOPE` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 94)
+- `MODELS_ENV` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 95)
+- `NARRATIVE_VERSION` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 96)
+- `MAX_WORDS` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 98)
+- `LABEL` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 101)
+- `AUTHORITY` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 102)
+- `_CAPS` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 105)
+- `_INSTRUCTIONS` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 107)
+- `_QUOTES_INSTRUCTIONS` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 119)
+- `EVIDENCE_MARKERS` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 126)
+- `STATES` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 129)
+- `CLAIM_TASK` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 492)
+- `ADMISSION_REASONS` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 500)
+- `_TRANSIENT` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 518)
+- `_TRANSIENT_GUARD` ([src/learnloop/instructional/reader_digest.py](../../../../../../src/learnloop/instructional/reader_digest.py), line 519)
 
 ### Explicit exports
 
@@ -148,18 +148,18 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_config(vault: Any) -> Any` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 171)
-- `_ids(values: Iterable[Any]) -> list[str]` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 209)
-- `_dedupe(values: Sequence[str]) -> list[str]` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 270)
-- `_titles(vault: Any, repository: Repository, summary: Mapping[str, Any]) -> dict[str, dict[str, str]]` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 283)
-- `_anchor_keys(summary: Mapping[str, Any]) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 344)
-- `_vault_key(vault: Any) -> str` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 525)
-- `_note(vault: Any, digest_id: str, status: str | None, reason: str | None=None) -> None` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 529)
-- `_transient(vault: Any, digest_id: str) -> tuple[str, str | None] | None` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 537)
-- `_session_ended(row: Mapping[str, Any], now: datetime) -> bool` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 542)
-- `_record(repository: Repository, row: Mapping[str, Any], *, narrative: str | None, cited: Sequence[str], model: str, prompt: str, reasons: Sequence[str], words: int | None, clock: Clock | None, claim: Any | None=None, version: str=PROMPT_VERSION) -> bool` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 547) — The narrative (or the drop) and its verdict, in one transaction.
-- `_narrate_claimed(vault: Any, repository: Repository, row: Mapping[str, Any], summary: Mapping[str, Any], result: NarrativeResult, claim: Any, route: NarrativeRoute, *, clock: Clock | None) -> NarrativeResult` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 649) — The narration itself, under the session's claim (Codex re-review F3).
-- `_landed(row: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 742)
+- `_config(vault: Any) -> Any` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 169)
+- `_ids(values: Iterable[Any]) -> list[str]` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 207)
+- `_dedupe(values: Sequence[str]) -> list[str]` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 268)
+- `_titles(vault: Any, repository: Repository, summary: Mapping[str, Any]) -> dict[str, dict[str, str]]` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 281)
+- `_anchor_keys(summary: Mapping[str, Any]) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 342)
+- `_vault_key(vault: Any) -> str` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 522)
+- `_note(vault: Any, digest_id: str, status: str | None, reason: str | None=None) -> None` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 526)
+- `_transient(vault: Any, digest_id: str) -> tuple[str, str | None] | None` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 534)
+- `_session_ended(row: Mapping[str, Any], now: datetime) -> bool` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 539)
+- `_record(repository: Repository, row: Mapping[str, Any], *, narrative: str | None, cited: Sequence[str], model: str, prompt: str, reasons: Sequence[str], words: int | None, clock: Clock | None, claim: Any | None=None, version: str=PROMPT_VERSION) -> bool` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 544) — The narrative (or the drop) and its verdict, in one transaction.
+- `_narrate_claimed(vault: Any, repository: Repository, row: Mapping[str, Any], summary: Mapping[str, Any], result: NarrativeResult, claim: Any, route: NarrativeRoute, *, clock: Clock | None) -> NarrativeResult` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 645) — The narration itself, under the session's claim.
+- `_landed(row: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/reader_digest.py), line 738)
 
 ## Who imports or calls it
 

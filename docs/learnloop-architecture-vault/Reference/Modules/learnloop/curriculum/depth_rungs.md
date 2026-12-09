@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] · 
 
 ## Why this module exists
 
-`learnloop.curriculum.depth_rungs` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: Depth rungs: waypoint targeting for practice-item generation (spec v2 §4).
+`learnloop.curriculum.depth_rungs` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: Depth rungs: waypoint targeting for practice-item generation.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/curriculum/depth_rungs.py](../../../../../../src/learnloop/curriculum/depth_rungs.py) |
-| Source lines | 664 |
+| Source lines | 663 |
 | Owning package | [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -61,11 +61,11 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `adjacent_slug(slug: str, direction: str) -> str | None` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 149) — The waypoint one step easier/harder on the default trajectory, or None at the trajectory bounds (deeper than select_method needs an envelope).
 - `waypoint_rung(repository: Repository, slug: str) -> RungTarget` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 163) — A RungTarget for one default-trajectory waypoint (public seam for rung_variants and other callers; keeps them off module-private names).
 - `waypoint_slug_for_capability(capability: str) -> str | None` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 173) — The default-trajectory waypoint that authors AT ``capability``, or ``None``.
-- `capability_rung(repository: Repository, capability: str) -> RungTarget | None` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 188) — A RungTarget authoring AT ``capability``, or ``None`` when none exists.
-- `select_rung(vault, repository: Repository, *, learning_object_id: str, mastery_mean: float | None, evidence_count: int=0, claimed_level: float | None=None, commitment_id: str | None=None, episode_hypotheses: bool=True) -> RungTarget` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 228) — Pick the generation waypoint for one learning object.
-- `project_task_contract(repository: Repository, contract: Mapping[str, Any], schema_version_id: str) -> tuple[str, dict[str, Any], dict[str, dict[str, Any]]] | None` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 442) — Project a milestone ``task_contract_json`` into (capability, point vector, bounds), or None when any piece is malformed (no partial rungs).
-- `rung_float_proxies(rung: RungTarget) -> dict[str, tuple[float, float]]` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 503) — Legacy float bands consistent with the rung, so the two vocabularies (task features vs retrieval_demand/transfer_distance/scaffold_level) cannot silently drift.
-- `validate_item_against_rung(repository: Repository, *, payload: Mapping[str, Any], rung: RungTarget) -> list[GateDiagnostic]` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 544) — Deterministic admission check of one generated-item payload against its rung.
+- `capability_rung(repository: Repository, capability: str) -> RungTarget | None` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 187) — A RungTarget authoring AT ``capability``, or ``None`` when none exists.
+- `select_rung(vault, repository: Repository, *, learning_object_id: str, mastery_mean: float | None, evidence_count: int=0, claimed_level: float | None=None, commitment_id: str | None=None, episode_hypotheses: bool=True) -> RungTarget` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 227) — Pick the generation waypoint for one learning object.
+- `project_task_contract(repository: Repository, contract: Mapping[str, Any], schema_version_id: str) -> tuple[str, dict[str, Any], dict[str, dict[str, Any]]] | None` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 441) — Project a milestone ``task_contract_json`` into (capability, point vector, bounds), or None when any piece is malformed (no partial rungs).
+- `rung_float_proxies(rung: RungTarget) -> dict[str, tuple[float, float]]` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 502) — Legacy float bands consistent with the rung, so the two vocabularies (task features vs retrieval_demand/transfer_distance/scaffold_level) cannot silently drift.
+- `validate_item_against_rung(repository: Repository, *, payload: Mapping[str, Any], rung: RungTarget) -> list[GateDiagnostic]` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 543) — Deterministic admission check of one generated-item payload against its rung.
 
 ### Module constants
 
@@ -78,19 +78,19 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_WAYPOINT_BY_SLUG` ([src/learnloop/curriculum/depth_rungs.py](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 124)
 - `_WAYPOINT_SLUG_BY_CAPABILITY` ([src/learnloop/curriculum/depth_rungs.py](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 130)
 - `_RETIRED_WAYPOINT_SLUGS` ([src/learnloop/curriculum/depth_rungs.py](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 134)
-- `UNCERTAIN_EVIDENCE_COUNT` ([src/learnloop/curriculum/depth_rungs.py](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 319)
-- `UNCERTAIN_OPTIMISM_STEPS` ([src/learnloop/curriculum/depth_rungs.py](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 320)
-- `_RUNG_BY_HYPOTHESIS` ([src/learnloop/curriculum/depth_rungs.py](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 332)
-- `_HYPOTHESIS_COMPLETION_REASONS` ([src/learnloop/curriculum/depth_rungs.py](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 341)
+- `UNCERTAIN_EVIDENCE_COUNT` ([src/learnloop/curriculum/depth_rungs.py](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 318)
+- `UNCERTAIN_OPTIMISM_STEPS` ([src/learnloop/curriculum/depth_rungs.py](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 319)
+- `_RUNG_BY_HYPOTHESIS` ([src/learnloop/curriculum/depth_rungs.py](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 331)
+- `_HYPOTHESIS_COMPLETION_REASONS` ([src/learnloop/curriculum/depth_rungs.py](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 340)
 
 ## Internal implementation anchors
 
-- `_default_bounds(features: Mapping[str, Any]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 204) — Point-target bounds: max equals the target on every declared dimension — the generated item may not exceed the waypoint's hardness anywhere.
-- `_waypoint_target(waypoint: Waypoint, schema_version_id: str, *, fallback_reason: str | None=None) -> RungTarget` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 211)
-- `_uncertainty_optimism(evidence_count: int) -> int` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 323) — Waypoints to climb past the point estimate when evidence is thin.
-- `_rung_from_episode_hypothesis(repository: Repository, learning_object_id: str) -> str | None` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 344) — Entry slug from the LO's latest trusted completed probe episode, or None.
-- `_milestone_rung(repository: Repository, commitment_id: str, schema_version_id: str) -> RungTarget | None` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 359) — Project the commitment's NEXT milestone into a RungTarget, or None.
-- `_reached_milestones(repository: Repository, commitment_id: str) -> list[str]` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 420)
+- `_default_bounds(features: Mapping[str, Any]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 203) — Point-target bounds: max equals the target on every declared dimension — the generated item may not exceed the waypoint's hardness anywhere.
+- `_waypoint_target(waypoint: Waypoint, schema_version_id: str, *, fallback_reason: str | None=None) -> RungTarget` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 210)
+- `_uncertainty_optimism(evidence_count: int) -> int` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 322) — Waypoints to climb past the point estimate when evidence is thin.
+- `_rung_from_episode_hypothesis(repository: Repository, learning_object_id: str) -> str | None` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 343) — Entry slug from the LO's latest trusted completed probe episode, or None.
+- `_milestone_rung(repository: Repository, commitment_id: str, schema_version_id: str) -> RungTarget | None` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 358) — Project the commitment's NEXT milestone into a RungTarget, or None.
+- `_reached_milestones(repository: Repository, commitment_id: str) -> list[str]` ([source](../../../../../../src/learnloop/curriculum/depth_rungs.py), line 419)
 
 ## Who imports or calls it
 

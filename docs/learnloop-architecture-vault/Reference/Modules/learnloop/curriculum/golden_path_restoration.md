@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] · 
 
 ## Why this module exists
 
-`learnloop.curriculum.golden_path_restoration` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: P2 steps B.9 + B.10 -- post-attempt restoration + boundary diff, and the milestone + one-edge ``suggest_next`` depth invitation (spec_p2_narrow_golden_path §8.4, §7.5; §12.5, §12.3.1; migration 087 artifacts).
+`learnloop.curriculum.golden_path_restoration` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: Post-attempt restoration + boundary diff, and the milestone + one-edge ``suggest_next`` depth invitation (artifacts from migration 087).
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,30 +46,30 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/curriculum/golden_path_restoration.py](../../../../../../src/learnloop/curriculum/golden_path_restoration.py) |
-| Source lines | 444 |
+| Source lines | 443 |
 | Owning package | [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class RestorationReceipt` ([source](../../../../../../src/learnloop/curriculum/golden_path_restoration.py), line 47)
-  - `as_dict(self) -> dict[str, Any]` (line 59; public)
-- `boundary_diff(repository: Repository, *, run_id: str, result: Mapping[str, Any], vault: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/golden_path_restoration.py), line 103) — Diff the demonstrated boundary before/after the cold assessment (§8.4).
-- `record_milestone_and_invite(repository: Repository, *, run_id: str, idempotency_key: str, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/curriculum/golden_path_restoration.py), line 166) — On a passed cold assessment, append the milestone fact and evaluate ONE reviewed edge as a ``suggest_next`` invitation (§7.5).
-- `restore(repository: Repository, *, run_id: str, idempotency_key: str, clock: Clock | None=None, vault: Any=None) -> RestorationReceipt` ([source](../../../../../../src/learnloop/curriculum/golden_path_restoration.py), line 242) — Restore source context + boundary diff after the grade is committed (§8.4).
-- `accept_depth_invitation(repository: Repository, *, run_id: str, idempotency_key: str, live_activation_enabled: bool | None=None, fork_edit: Mapping[str, Any] | None=None, goal_id: str | None=None, proposed_contract_body: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/golden_path_restoration.py), line 339) — Record the learner's EXPLICIT acceptance of the reviewed depth edge (§7.5).
-- `decline_depth_invitation(repository: Repository, *, run_id: str, idempotency_key: str, reason: str | None=None, to_state: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/golden_path_restoration.py), line 413) — Log the learner's explicit decline of the depth invitation (§7.5).
+- `class RestorationReceipt` ([source](../../../../../../src/learnloop/curriculum/golden_path_restoration.py), line 46)
+  - `as_dict(self) -> dict[str, Any]` (line 58; public)
+- `boundary_diff(repository: Repository, *, run_id: str, result: Mapping[str, Any], vault: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/golden_path_restoration.py), line 102) — Diff the demonstrated boundary before/after the cold assessment.
+- `record_milestone_and_invite(repository: Repository, *, run_id: str, idempotency_key: str, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/curriculum/golden_path_restoration.py), line 165) — On a passed cold assessment, append the milestone fact and evaluate ONE reviewed edge as a ``suggest_next`` invitation.
+- `restore(repository: Repository, *, run_id: str, idempotency_key: str, clock: Clock | None=None, vault: Any=None) -> RestorationReceipt` ([source](../../../../../../src/learnloop/curriculum/golden_path_restoration.py), line 241) — Restore source context + boundary diff after the grade is committed.
+- `accept_depth_invitation(repository: Repository, *, run_id: str, idempotency_key: str, live_activation_enabled: bool | None=None, fork_edit: Mapping[str, Any] | None=None, goal_id: str | None=None, proposed_contract_body: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/golden_path_restoration.py), line 338) — Record the learner's EXPLICIT acceptance of the reviewed depth edge.
+- `decline_depth_invitation(repository: Repository, *, run_id: str, idempotency_key: str, reason: str | None=None, to_state: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/golden_path_restoration.py), line 412) — Log the learner's explicit decline of the depth invitation.
 
 ### Module constants
 
-- `RESTORATION_SCHEMA_VERSION` ([src/learnloop/curriculum/golden_path_restoration.py](../../../../../../src/learnloop/curriculum/golden_path_restoration.py), line 43)
+- `RESTORATION_SCHEMA_VERSION` ([src/learnloop/curriculum/golden_path_restoration.py](../../../../../../src/learnloop/curriculum/golden_path_restoration.py), line 42)
 
 ## Internal implementation anchors
 
-- `_reviewed_envelope_edges(repository: Repository, envelope_version_id: str | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/golden_path_restoration.py), line 67) — Only the edges on the envelope version that a reviewer approved.
-- `_invited_edge_for_milestone(repository: Repository, run: Mapping[str, Any], milestone: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/curriculum/golden_path_restoration.py), line 73) — The one reviewed edge to invite at the ACHIEVED milestone (C6): the edge whose ``predecessor_milestone`` equals the achieved milestone.
-- `_blueprint_spec(repository: Repository, run: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/golden_path_restoration.py), line 94)
+- `_reviewed_envelope_edges(repository: Repository, envelope_version_id: str | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/golden_path_restoration.py), line 66) — Only the edges on the envelope version that a reviewer approved.
+- `_invited_edge_for_milestone(repository: Repository, run: Mapping[str, Any], milestone: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/curriculum/golden_path_restoration.py), line 72) — The one reviewed edge to invite at the ACHIEVED milestone: the edge whose ``predecessor_milestone`` equals the achieved milestone.
+- `_blueprint_spec(repository: Repository, run: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/golden_path_restoration.py), line 93)
 
 ## Who imports or calls it
 

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|lea
 
 ## Why this module exists
 
-`learnloop.experiments.contextual_embeddings.retrieval` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: E0 retrieval arms R0-R5 (spec §5.4) over the common candidate units.
+`learnloop.experiments.contextual_embeddings.retrieval` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: E0 retrieval arms R0-R5 over the common candidate units.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `preceding_text(snapshot: CorpusSnapshot, unit: CandidateUnit) -> tuple[str | None, str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/retrieval.py), line 67) — The preceding numbered label and up to ``PRECEDING_CHARS`` of the preceding unit, within the same extraction, section and policy segment.
 - `recipe_text(snapshot: CorpusSnapshot, unit: CandidateUnit, recipe: str, headers: Mapping[str, str] | None=None) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/retrieval.py), line 87)
-- `document_vector_key(space_id: str, snapshot: CorpusSnapshot, units: Sequence[CandidateUnit], texts: Sequence[str]) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/retrieval.py), line 113) — The spec's ``document_vector_key`` (§4.3): the space, the extraction revision, every context span and offset, the targets, the policy, and the exact texts (which carry any generated-context dependency).
+- `document_vector_key(space_id: str, snapshot: CorpusSnapshot, units: Sequence[CandidateUnit], texts: Sequence[str]) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/retrieval.py), line 113) — The ``document_vector_key``: the space, the extraction revision, every context span and offset, the targets, the policy, and the exact texts (which carry any generated-context dependency).
 - `documents_for(snapshot: CorpusSnapshot, encoding: str, recipe: str, space_id: str, headers: Mapping[str, str] | None=None) -> tuple[list[Document], dict[str, str]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/retrieval.py), line 125) — The documents an arm encodes, and ``{chunk_id: unit_id}``.
 - `exact_search(index: SpaceVectors, query: Sequence[float], *, query_encoder: str, top_k: int=pins.POOL_DEPTH, allowed: set[str] | None=None) -> list[tuple[str, float]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/retrieval.py), line 152) — Ordinary cosine over normalized vectors, best first, ties by id.
 - `class BM25` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/retrieval.py), line 176) — Okapi BM25 (k1 1.2, b 0.75) over unit texts; ties by id.

@@ -48,47 +48,47 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/ai/review_spend.py](../../../../../../src/learnloop/ai/review_spend.py) |
-| Source lines | 453 |
+| Source lines | 452 |
 | Owning package | [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `is_subscription_client(client: Any) -> bool` ([source](../../../../../../src/learnloop/ai/review_spend.py), line 59)
-- `admitted_output_limit(route: str, profile_max_tokens: Any, config: Any | None=None) -> int` ([source](../../../../../../src/learnloop/ai/review_spend.py), line 63) — The route's output budget under the shared policy (0 for an embedding).
-- `class RouteInfo` ([source](../../../../../../src/learnloop/ai/review_spend.py), line 85)
-  - `as_dict(self) -> dict[str, Any]` (line 96; public)
-- `class CallUsage` ([source](../../../../../../src/learnloop/ai/review_spend.py), line 110)
-  - `add(self, event: dict[str, Any]) -> None` (line 118; public)
-- `class UsageCollector` ([source](../../../../../../src/learnloop/ai/review_spend.py), line 142) — Observes model calls: admits physical requests, forwards receipts, meters.
-  - `__call__(self, action: str, event: dict[str, Any]) -> None` (line 154; internal)
-  - `unit(self, *, admit: Callable[[dict[str, Any]], None] | None=None) -> Iterator[_Unit]` (line 186; public)
-  - `observing(self) -> Iterator['UsageCollector']` (line 196; public)
-- `class AdmittedCall` ([source](../../../../../../src/learnloop/ai/review_spend.py), line 202)
-- `class ReviewSpend` ([source](../../../../../../src/learnloop/ai/review_spend.py), line 213) — One budget for the whole run; per-route billing decides what counts.
-  - `__init__(self, caps: SpendCaps, *, cancelled: Callable[[], bool] | None=None, price_per_million: float | None=None, config: Any | None=None) -> None` (line 216; internal)
-  - `_output_limit(self, route: str, profile_max_tokens: Any) -> int` (line 235; internal)
-  - `register(self, route: str, client: Any, *, model_id: str | None=None) -> RouteInfo` (line 238; public)
-  - `register_profile(self, route: str, *, provider: str | None, model: str | None, subscription: bool, max_tokens: int | None=None) -> RouteInfo` (line 256; public) — Classify a route from configuration alone (a dry run builds no client).
-  - `generation_allowance(self, route: str, *, output_tokens: int | None=None) -> int | None` (line 278; public) — The output limit :meth:`request` holds a call on ``route`` to (metered routes only), or None.
-  - `output_limit(self, route: str) -> int` (line 285; public)
-  - `_usd(self, info: RouteInfo, tokens: int) -> float | None` (line 289; internal)
-  - `estimate(self, route: str, *, calls: int, input_tokens: int, output_tokens: int, candidates: int=0, pairs: int=0) -> SpendEstimate` (line 294; public)
-  - `check(self, estimate: SpendEstimate) -> SpendEstimate` (line 307; public)
-  - `request(self, route: str, purpose: str, *, input_tokens: int, output_tokens: int | None=None, retry: bool=False, retry_truncation: bool=True, candidates: int=0, pairs: int=0) -> Iterator[AdmittedCall]` (line 311; public) — Admit one unit of paid work on ``route``, then meter what it used.
-  - `_accumulate(self, route: str, info: RouteInfo, usage: CallUsage, input_estimate: int, output_estimate: int) -> None` (line 399; internal)
-  - `call_cost(self, route: str, usage: CallUsage, input_estimate: int, output_estimate: int) -> float | None` (line 412; public)
-  - `summary(self) -> dict[str, Any]` (line 418; public)
+- `is_subscription_client(client: Any) -> bool` ([source](../../../../../../src/learnloop/ai/review_spend.py), line 58)
+- `admitted_output_limit(route: str, profile_max_tokens: Any, config: Any | None=None) -> int` ([source](../../../../../../src/learnloop/ai/review_spend.py), line 62) — The route's output budget under the shared policy (0 for an embedding).
+- `class RouteInfo` ([source](../../../../../../src/learnloop/ai/review_spend.py), line 84)
+  - `as_dict(self) -> dict[str, Any]` (line 95; public)
+- `class CallUsage` ([source](../../../../../../src/learnloop/ai/review_spend.py), line 109)
+  - `add(self, event: dict[str, Any]) -> None` (line 117; public)
+- `class UsageCollector` ([source](../../../../../../src/learnloop/ai/review_spend.py), line 141) — Observes model calls: admits physical requests, forwards receipts, meters.
+  - `__call__(self, action: str, event: dict[str, Any]) -> None` (line 153; internal)
+  - `unit(self, *, admit: Callable[[dict[str, Any]], None] | None=None) -> Iterator[_Unit]` (line 185; public)
+  - `observing(self) -> Iterator['UsageCollector']` (line 195; public)
+- `class AdmittedCall` ([source](../../../../../../src/learnloop/ai/review_spend.py), line 201)
+- `class ReviewSpend` ([source](../../../../../../src/learnloop/ai/review_spend.py), line 212) — One budget for the whole run; per-route billing decides what counts.
+  - `__init__(self, caps: SpendCaps, *, cancelled: Callable[[], bool] | None=None, price_per_million: float | None=None, config: Any | None=None) -> None` (line 215; internal)
+  - `_output_limit(self, route: str, profile_max_tokens: Any) -> int` (line 234; internal)
+  - `register(self, route: str, client: Any, *, model_id: str | None=None) -> RouteInfo` (line 237; public)
+  - `register_profile(self, route: str, *, provider: str | None, model: str | None, subscription: bool, max_tokens: int | None=None) -> RouteInfo` (line 255; public) — Classify a route from configuration alone (a dry run builds no client).
+  - `generation_allowance(self, route: str, *, output_tokens: int | None=None) -> int | None` (line 277; public) — The output limit :meth:`request` holds a call on ``route`` to (metered routes only), or None.
+  - `output_limit(self, route: str) -> int` (line 284; public)
+  - `_usd(self, info: RouteInfo, tokens: int) -> float | None` (line 288; internal)
+  - `estimate(self, route: str, *, calls: int, input_tokens: int, output_tokens: int, candidates: int=0, pairs: int=0) -> SpendEstimate` (line 293; public)
+  - `check(self, estimate: SpendEstimate) -> SpendEstimate` (line 306; public)
+  - `request(self, route: str, purpose: str, *, input_tokens: int, output_tokens: int | None=None, retry: bool=False, retry_truncation: bool=True, candidates: int=0, pairs: int=0) -> Iterator[AdmittedCall]` (line 310; public) — Admit one unit of paid work on ``route``, then meter what it used.
+  - `_accumulate(self, route: str, info: RouteInfo, usage: CallUsage, input_estimate: int, output_estimate: int) -> None` (line 398; internal)
+  - `call_cost(self, route: str, usage: CallUsage, input_estimate: int, output_estimate: int) -> float | None` (line 411; public)
+  - `summary(self) -> dict[str, Any]` (line 417; public)
 
 ### Module constants
 
-- `SUBSCRIPTION_CLIENT_TYPES` ([src/learnloop/ai/review_spend.py](../../../../../../src/learnloop/ai/review_spend.py), line 37)
-- `ESTIMATED_ONLY` ([src/learnloop/ai/review_spend.py](../../../../../../src/learnloop/ai/review_spend.py), line 38)
-- `REPORTED` ([src/learnloop/ai/review_spend.py](../../../../../../src/learnloop/ai/review_spend.py), line 39)
-- `KNOWN_PRICES_PER_MILLION` ([src/learnloop/ai/review_spend.py](../../../../../../src/learnloop/ai/review_spend.py), line 41)
-- `NO_OUTPUT_ROUTES` ([src/learnloop/ai/review_spend.py](../../../../../../src/learnloop/ai/review_spend.py), line 43)
-- `OUTPUT_ALLOWANCE` ([src/learnloop/ai/review_spend.py](../../../../../../src/learnloop/ai/review_spend.py), line 50)
+- `SUBSCRIPTION_CLIENT_TYPES` ([src/learnloop/ai/review_spend.py](../../../../../../src/learnloop/ai/review_spend.py), line 36)
+- `ESTIMATED_ONLY` ([src/learnloop/ai/review_spend.py](../../../../../../src/learnloop/ai/review_spend.py), line 37)
+- `REPORTED` ([src/learnloop/ai/review_spend.py](../../../../../../src/learnloop/ai/review_spend.py), line 38)
+- `KNOWN_PRICES_PER_MILLION` ([src/learnloop/ai/review_spend.py](../../../../../../src/learnloop/ai/review_spend.py), line 40)
+- `NO_OUTPUT_ROUTES` ([src/learnloop/ai/review_spend.py](../../../../../../src/learnloop/ai/review_spend.py), line 42)
+- `OUTPUT_ALLOWANCE` ([src/learnloop/ai/review_spend.py](../../../../../../src/learnloop/ai/review_spend.py), line 49)
 
 ### Explicit exports
 
@@ -107,7 +107,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 
 ## Internal implementation anchors
 
-- `class _Unit` ([source](../../../../../../src/learnloop/ai/review_spend.py), line 129) — One admitted unit of work and the physical requests seen inside it.
+- `class _Unit` ([source](../../../../../../src/learnloop/ai/review_spend.py), line 128) — One admitted unit of work and the physical requests seen inside it.
 
 ## Who imports or calls it
 

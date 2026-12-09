@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional
 
 ## Why this module exists
 
-`learnloop.instructional.tools` exists within [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] to own the behavior summarized by its module contract: The typed tool interface (spec_source_practice_and_probes_v1 §10; S4).
+`learnloop.instructional.tools` exists within [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] to own the behavior summarized by its module contract: The typed tool interface.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -69,7 +69,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `execute_tool(vault: LoadedVault, repository: Repository, name: str, args: _Args, *, caller: CallerContext, injections: Mapping[str, Any] | None=None, clients: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/tools.py), line 410) — Run one validated tool under ``caller``; the model-reader view plus refs.
 - `request_tool(vault: LoadedVault, repository: Repository, name: str, arguments: Mapping[str, Any], *, caller: CallerContext, model: str | None=None, prompt_version: str | None=None, refusal: tuple[str, str] | None=None, extra_dropped: Sequence[Mapping[str, Any]]=(), clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/tools.py), line 506) — Validate a request and write its ``request`` row (``refused`` when it may not run).
 - `run_requested_tool(vault: LoadedVault, repository: Repository, request_id: str, *, injections: Mapping[str, Any] | None=None, clients: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/tools.py), line 558) — Run a stored request under its stored caller context; writes the ``run`` row.
-- `run_tool(vault: LoadedVault, repository: Repository, name: str, arguments: Mapping[str, Any], *, caller: CallerContext, injections: Mapping[str, Any] | None=None, clients: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/tools.py), line 605) — The dispatcher (§10.1): request row, then the run under the same caller.
+- `run_tool(vault: LoadedVault, repository: Repository, name: str, arguments: Mapping[str, Any], *, caller: CallerContext, injections: Mapping[str, Any] | None=None, clients: Mapping[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/tools.py), line 605) — The dispatcher: request row, then the run under the same caller.
 - `tutor_tools_active(vault: LoadedVault) -> bool` ([source](../../../../../../src/learnloop/instructional/tools.py), line 625)
 - `tutor_tool_requests(vault: LoadedVault, repository: Repository, *, event_id: str, requests: Sequence[Any], model: str | None, prompt_version: str | None, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/instructional/tools.py), line 630) — Validate a tutor answer's requests before anything is shown.
 - `offered_tool_requests(repository: Repository, event_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/instructional/tools.py), line 667) — The offers a tutor answer carried, re-read from their request rows (a recovered response says what the original said).
@@ -112,10 +112,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `class _Args(BaseModel)` ([source](../../../../../../src/learnloop/instructional/tools.py), line 77)
 - `_clip(text: Any, limit: int) -> str` ([source](../../../../../../src/learnloop/instructional/tools.py), line 230)
-- `class _Withhold` ([source](../../../../../../src/learnloop/instructional/tools.py), line 235) — Drops any record whose text reproduces the bound item's answer (G3).
+- `class _Withhold` ([source](../../../../../../src/learnloop/instructional/tools.py), line 235) — Drops any record whose text reproduces the bound item's answer.
 - `_practice_view(vault: LoadedVault, result: Mapping[str, Any], withhold: _Withhold) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/tools.py), line 254)
 - `_passage(hit: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/tools.py), line 309)
-- `_model_withheld(vault: LoadedVault, repository: Repository, keys: Sequence[tuple[str, str]], withhold: _Withhold) -> dict[tuple[str, str], str]` ([source](../../../../../../src/learnloop/instructional/tools.py), line 315) — Solution regions and assessment-lane spans, for every caller (§5.3, SC3): a bound item's answer filter is not the only thing a model must not read.
+- `_model_withheld(vault: LoadedVault, repository: Repository, keys: Sequence[tuple[str, str]], withhold: _Withhold) -> dict[tuple[str, str], str]` ([source](../../../../../../src/learnloop/instructional/tools.py), line 315) — Solution regions and assessment-lane spans, for every caller: a bound item's answer filter is not the only thing a model must not read.
 - `_lane_rule(vault: LoadedVault, repository: Repository, withhold: _Withhold) -> Callable[[Sequence[Any]], dict[tuple[str, str], str]]` ([source](../../../../../../src/learnloop/instructional/tools.py), line 326) — The retrieval's ``withhold`` rule for this tool: the spans a model may not read (solutions, assessment lane), so the search's verification and comparison models never read them.
 - `_sources_view(vault: LoadedVault, repository: Repository, hits: Any, withhold: _Withhold) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/tools.py), line 338)
 - `_comparison_view(vault: LoadedVault, repository: Repository, comparison: Any, withhold: _Withhold) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/tools.py), line 347)

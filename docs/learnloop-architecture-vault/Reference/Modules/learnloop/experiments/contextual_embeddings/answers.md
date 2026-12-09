@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|lea
 
 ## Why this module exists
 
-`learnloop.experiments.contextual_embeddings.answers` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: Blind answer evaluation for the E0 finalists (spec §5.2, §5.3).
+`learnloop.experiments.contextual_embeddings.answers` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: Blind answer evaluation for the E0 finalists.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -61,7 +61,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `tutor_prompt(question: BankQuestion, delivered: Delivered) -> tuple[str, dict[str, tuple[str, str]]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/answers.py), line 82)
 - `judge_prompt(question: BankQuestion, delivered: Delivered, answer: TutorAnswer, *, order_salt: int) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/answers.py), line 92)
 - `answer_and_judge(question: BankQuestion, arm: str, delivered: Delivered, caller: Any, *, retrieval_latency_s: float | None=None) -> ScoredAnswer` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/answers.py), line 117) — Answer and judge one delivery.
-- `summarize_answers(scored: Sequence[ScoredAnswer], planned: Mapping[str, int] | None=None) -> dict[str, dict[str, Any]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/answers.py), line 158) — Per delivered arm: the pass share and components over the answers made, with the PLANNED denominator beside them (``planned``: answers the frozen plan owes each planned arm; a fallback counts under its own name and as missing for the arm it stood in for: Codex review F17).
+- `summarize_answers(scored: Sequence[ScoredAnswer], planned: Mapping[str, int] | None=None) -> dict[str, dict[str, Any]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/answers.py), line 158) — Per delivered arm: the pass share and components over the answers made, with the PLANNED denominator beside them (``planned``: answers the frozen plan owes each planned arm; a fallback counts under its own name and as missing for the arm it stood in for).
 
 ### Module constants
 

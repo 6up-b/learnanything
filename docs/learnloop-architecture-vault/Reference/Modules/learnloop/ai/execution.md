@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 
 ## Public API
 
-- `class PaidAnswerCapture(Protocol)` ([source](../../../../../../src/learnloop/ai/execution.py), line 48) — A paid answer's restorable envelope (lesson steps spec §8.1), written in the transaction that finishes the operation's receipt.
+- `class PaidAnswerCapture(Protocol)` ([source](../../../../../../src/learnloop/ai/execution.py), line 48) — A paid answer's restorable envelope, written in the transaction that finishes the operation's receipt.
   - `bind(self, answer: Any) -> None` (line 56; public)
   - `commit_alone(self) -> None` (line 59; public)
 - `capture_model_inputs(capture: Callable[..., None])` ([source](../../../../../../src/learnloop/ai/execution.py), line 64) — Require durable input evidence before operation and physical dispatch.

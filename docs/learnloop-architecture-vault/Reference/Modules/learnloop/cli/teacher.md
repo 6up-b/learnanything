@@ -38,7 +38,7 @@ Up: [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.cli.teacher` exists within [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] to own the behavior summarized by its module contract: `learnloop teacher report`: the learned lesson-check weight's report lines (teacher TE1, spec_teacher_v1 §12.1 "Kill switch and monitoring"; TE2 adds the lesson rows).
+`learnloop.cli.teacher` exists within [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] to own the behavior summarized by its module contract: `learnloop teacher report`: the learned lesson-check weight's monitoring lines.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -49,14 +49,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/cli/teacher.py](../../../../../../src/learnloop/cli/teacher.py) |
-| Source lines | 48 |
+| Source lines | 47 |
 | Owning package | [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `teacher_report(vault: Annotated[Path, typer.Option('--vault', help='Vault root.')], json_output: Annotated[bool, typer.Option('--json')]=False) -> None` ([source](../../../../../../src/learnloop/cli/teacher.py), line 25) — How far the lesson-check weight, the forecast pool and the tap/hedge recalibration have moved off their seeded priors (read-only; no model call).
+- `teacher_report(vault: Annotated[Path, typer.Option('--vault', help='Vault root.')], json_output: Annotated[bool, typer.Option('--json')]=False) -> None` ([source](../../../../../../src/learnloop/cli/teacher.py), line 24) — How far the lesson-check weight, the forecast pool and the tap/hedge recalibration have moved off their seeded priors (read-only; no model call).
 
 ## Internal implementation anchors
 

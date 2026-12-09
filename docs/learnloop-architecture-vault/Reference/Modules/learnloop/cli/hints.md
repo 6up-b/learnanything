@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.cli.hints` exists within [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] to own the behavior summarized by its module contract: `learnloop hints`: the hint-use report (adaptive hints H0; spec §6.3) and approach maps (H1; spec §4.3.1).
+`learnloop.cli.hints` exists within [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] to own the behavior summarized by its module contract: `learnloop hints`: the hint-use report and the approach maps.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,24 +46,24 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/cli/hints.py](../../../../../../src/learnloop/cli/hints.py) |
-| Source lines | 128 |
+| Source lines | 127 |
 | Owning package | [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `hints_report(vault: Annotated[Path, typer.Option('--vault', help='Vault root (read-only).')], since: Annotated[str | None, typer.Option('--since', help='Only hints shown at or after this ISO time, or a span such as 7d or 24h.')]=None, surface: Annotated[str | None, typer.Option('--surface', help='Only one surface: practice, workbench, guided_redo, tutor or phone_practice.')]=None, json_output: Annotated[bool, typer.Option('--json')]=False) -> None` ([source](../../../../../../src/learnloop/cli/hints.py), line 46) — Hints by surface, kind and level (authored hints are the baseline): shown, items, sessions, timing, more help, the attempt's outcome and later independent success; "doesn't connect" by shortcut, outcome placements, the expertise-reversal split, help abuse and avoidance counts, a…
-- `maps_build(vault: Annotated[Path, typer.Option('--vault', help='Vault root.')], item: Annotated[str | None, typer.Option('--item', help='Only this practice item.')]=None, family: Annotated[str | None, typer.Option('--family', help='Only the items of this practice family.')]=None, lo: Annotated[str | None, typer.Option('--lo', help='Only the items of this learning object.')]=None, limit: Annotated[int | None, typer.Option('--limit', min=1, help='Build at most this many maps in this run.')]=None, dry_run: Annotated[bool, typer.Option('--dry-run', help='Print the plan and the estimate; retrieve, call and write nothing.')]=False, json_output: Annotated[bool, typer.Option('--json')]=False) -> None` ([source](../../../../../../src/learnloop/cli/hints.py), line 99) — Build approach maps for active items that have none for their current revision (all items, or one --item, --family or --lo).
+- `hints_report(vault: Annotated[Path, typer.Option('--vault', help='Vault root (read-only).')], since: Annotated[str | None, typer.Option('--since', help='Only hints shown at or after this ISO time, or a span such as 7d or 24h.')]=None, surface: Annotated[str | None, typer.Option('--surface', help='Only one surface: practice, workbench, guided_redo, tutor or phone_practice.')]=None, json_output: Annotated[bool, typer.Option('--json')]=False) -> None` ([source](../../../../../../src/learnloop/cli/hints.py), line 45) — Hints by surface, kind and level (authored hints are the baseline): shown, items, sessions, timing, more help, the attempt's outcome and later independent success; "doesn't connect" by shortcut, outcome placements, the expertise-reversal split, help abuse and avoidance counts, a…
+- `maps_build(vault: Annotated[Path, typer.Option('--vault', help='Vault root.')], item: Annotated[str | None, typer.Option('--item', help='Only this practice item.')]=None, family: Annotated[str | None, typer.Option('--family', help='Only the items of this practice family.')]=None, lo: Annotated[str | None, typer.Option('--lo', help='Only the items of this learning object.')]=None, limit: Annotated[int | None, typer.Option('--limit', min=1, help='Build at most this many maps in this run.')]=None, dry_run: Annotated[bool, typer.Option('--dry-run', help='Print the plan and the estimate; retrieve, call and write nothing.')]=False, json_output: Annotated[bool, typer.Option('--json')]=False) -> None` ([source](../../../../../../src/learnloop/cli/hints.py), line 98) — Build approach maps for active items that have none for their current revision (all items, or one --item, --family or --lo).
 
 ### Module constants
 
-- `_RELATIVE` ([src/learnloop/cli/hints.py](../../../../../../src/learnloop/cli/hints.py), line 31)
-- `_SURFACES` ([src/learnloop/cli/hints.py](../../../../../../src/learnloop/cli/hints.py), line 32)
+- `_RELATIVE` ([src/learnloop/cli/hints.py](../../../../../../src/learnloop/cli/hints.py), line 30)
+- `_SURFACES` ([src/learnloop/cli/hints.py](../../../../../../src/learnloop/cli/hints.py), line 31)
 
 ## Internal implementation anchors
 
-- `_since(value: str | None, now: datetime) -> str | None` ([source](../../../../../../src/learnloop/cli/hints.py), line 35)
+- `_since(value: str | None, now: datetime) -> str | None` ([source](../../../../../../src/learnloop/cli/hints.py), line 34)
 
 ## Who imports or calls it
 

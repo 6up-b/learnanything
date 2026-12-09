@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.cli.reader` exists within [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] to own the behavior summarized by its module contract: `learnloop reader report`: the Reader's workflow funnel (reader workbench RW1a).
+`learnloop.cli.reader` exists within [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] to own the behavior summarized by its module contract: `learnloop reader report`: the Reader's workflow funnel.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -65,7 +65,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Internal implementation anchors
 
 - `_since(value: str | None, now: datetime) -> str | None` ([source](../../../../../../src/learnloop/cli/reader.py), line 27)
-- `_plan_providers(loaded: object) -> list[str]` ([source](../../../../../../src/learnloop/cli/reader.py), line 137) — RW5d P5: the vault's plan profiles (the prefetch block reads the plan's load from their receipts).
+- `_plan_providers(loaded: object) -> list[str]` ([source](../../../../../../src/learnloop/cli/reader.py), line 137) — The vault's plan profiles (the prefetch block reads the plan's load from their receipts).
 
 ## Who imports or calls it
 

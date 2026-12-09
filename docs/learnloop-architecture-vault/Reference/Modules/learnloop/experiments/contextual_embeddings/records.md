@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|lea
 
 ## Why this module exists
 
-`learnloop.experiments.contextual_embeddings.records` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: E0's experiment-owned repository: receipts and verdicts (spec §4.3, §6).
+`learnloop.experiments.contextual_embeddings.records` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: E0's experiment-owned repository: receipts and verdicts.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/experiments/contextual_embeddings/records.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/records.py) |
-| Source lines | 109 |
+| Source lines | 108 |
 | Owning package | [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -59,8 +59,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `receipts(self, owner_id: str) -> Iterator[None]` (line 55; public) — Observe every model call in this context into this repository.
   - `judgment(self, *, task: str, left_id: str, right_kind: str | None, right_id: str | None, verdict: str, score: float | None, details: Mapping[str, Any], call: Any) -> str` (line 63; public)
   - `judgments(self, task: str | None=None) -> list[dict[str, Any]]` (line 82; public)
-  - `completed_outputs(self, prompt: Any) -> list[str]` (line 91; public) — The output texts of this repository's COMPLETED receipts whose input is exactly ``prompt`` (by text or prompt hash), newest first: what a resume can recover a settled response from (fix round 4, Medium 11).
-  - `receipt_count(self) -> int` (line 106; public)
+  - `completed_outputs(self, prompt: Any) -> list[str]` (line 91; public) — The output texts of this repository's COMPLETED receipts whose input is exactly ``prompt`` (by text or prompt hash), newest first: what a resume can recover a settled response from.
+  - `receipt_count(self) -> int` (line 105; public)
 
 ### Module constants
 

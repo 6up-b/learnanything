@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|lea
 
 ## Why this module exists
 
-`learnloop.experiments.contextual_embeddings.live` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: The paid E0 run's live wiring (never executed in the harness stage).
+`learnloop.experiments.contextual_embeddings.live` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: The paid E0 run's live wiring.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -64,7 +64,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_failure_outcome(plan: Mapping[str, Any], handle: Any, ledger: E0Ledger, exc: BaseException, preparation: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/live.py), line 109) — The aggregate failure report of a copy whose run stopped on an unexpected failure (fix round 4, Medium 12): its classification only (never the exception's text), the ledger, and every planned item as missing.
+- `_failure_outcome(plan: Mapping[str, Any], handle: Any, ledger: E0Ledger, exc: BaseException, preparation: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/live.py), line 109) — The aggregate failure report of a copy whose run stopped on an unexpected failure: its classification only (never the exception's text), the ledger, and every planned item as missing.
 - `_write_outcome(vault_dir: Path, outcome: Mapping[str, Any]) -> None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/live.py), line 126)
 
 ## Who imports or calls it

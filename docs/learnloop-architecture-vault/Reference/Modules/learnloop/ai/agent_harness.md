@@ -48,19 +48,19 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/ai/agent_harness.py](../../../../../../src/learnloop/ai/agent_harness.py) |
-| Source lines | 65 |
+| Source lines | 64 |
 | Owning package | [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class AgentHarnessRefused(AIProviderUnavailable)` ([source](../../../../../../src/learnloop/ai/agent_harness.py), line 22) — A Codex (agent-harness) profile was selected; it serves nothing.
-- `is_agent_harness_type(profile_type: str | None) -> bool` ([source](../../../../../../src/learnloop/ai/agent_harness.py), line 26)
-- `is_agent_harness_profile(profile: Any) -> bool` ([source](../../../../../../src/learnloop/ai/agent_harness.py), line 30)
-- `refusal_message(provider_name: str) -> str` ([source](../../../../../../src/learnloop/ai/agent_harness.py), line 34)
-- `harness_refusal(provider_name: str, profile: Any) -> str | None` ([source](../../../../../../src/learnloop/ai/agent_harness.py), line 42) — Why ``profile`` may not serve, or ``None`` when it is not a Codex profile.
-- `refuse_agent_harness(provider_name: str, profile: Any) -> None` ([source](../../../../../../src/learnloop/ai/agent_harness.py), line 50) — Raise :class:`AgentHarnessRefused` for a Codex profile.
+- `class AgentHarnessRefused(AIProviderUnavailable)` ([source](../../../../../../src/learnloop/ai/agent_harness.py), line 21) — A Codex (agent-harness) profile was selected; it serves nothing.
+- `is_agent_harness_type(profile_type: str | None) -> bool` ([source](../../../../../../src/learnloop/ai/agent_harness.py), line 25)
+- `is_agent_harness_profile(profile: Any) -> bool` ([source](../../../../../../src/learnloop/ai/agent_harness.py), line 29)
+- `refusal_message(provider_name: str) -> str` ([source](../../../../../../src/learnloop/ai/agent_harness.py), line 33)
+- `harness_refusal(provider_name: str, profile: Any) -> str | None` ([source](../../../../../../src/learnloop/ai/agent_harness.py), line 41) — Why ``profile`` may not serve, or ``None`` when it is not a Codex profile.
+- `refuse_agent_harness(provider_name: str, profile: Any) -> None` ([source](../../../../../../src/learnloop/ai/agent_harness.py), line 49) — Raise :class:`AgentHarnessRefused` for a Codex profile.
 
 ### Explicit exports
 

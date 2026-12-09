@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] · 
 
 ## Why this module exists
 
-`learnloop.curriculum.golden_path_assessment` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: P2 step B.8 -- the fresh held-out cold assessment + burn (spec_p2_narrow_golden_path §8.1, §8.2, §8.3; §12.5; migration 087 for the result artifact only -- the assessment substrate itself is landed P0).
+`learnloop.curriculum.golden_path_assessment` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: The golden path's fresh held-out cold assessment + burn (migration 087 holds the result artifact; the assessment substrate is shared).
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,36 +46,36 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/curriculum/golden_path_assessment.py](../../../../../../src/learnloop/curriculum/golden_path_assessment.py) |
-| Source lines | 436 |
+| Source lines | 435 |
 | Owning package | [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class PracticeOnlyNoAssessment(Exception)` ([source](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 66) — A ``practice_only`` run has no reserved fresh assessment and never certifies (§1.1).
-  - `__init__(self, run_id: str)` (line 71; internal)
-- `class ReserveStatus` ([source](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 77) — Result of the atomic reserve revalidation before render (§8.1).
-  - `as_dict(self) -> dict[str, Any]` (line 86; public)
-- `class AssessmentResult` ([source](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 91) — The reliability-aware cold-assessment result DTO (§8.2 / P0 read-DTO rule).
-  - `as_dict(self) -> dict[str, Any]` (line 116; public)
-- `validate_reserve(repository: Repository, *, run_id: str, clock: Clock | None=None) -> ReserveStatus` ([source](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 141) — Atomically recheck the reserved assessment surface against the global exposure ledger before render (§8.1).
-- `open_assessment(repository: Repository, *, run_id: str, idempotency_key: str, feedback_condition: str | None=None, clock: Clock | None=None) -> Administration` ([source](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 173) — Enter the assessment stage and open the cold administration at the burn boundary (§8.2).
-- `class ReserveInvalid(Exception)` ([source](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 232) — The reserved assessment surface collided before render; a fresh replacement is required (§8.1).
-  - `__init__(self, run_id: str, status: ReserveStatus)` (line 236; internal)
-- `submit_assessment(vault: Any, repository: Repository, *, run_id: str, administration_id: str, item: Any, surface_id: str, rubric_score: int, max_points: int, attempt_id: str, response_text: str | None=None, grader_confidence: float | None=None, has_fatal: bool=False, grading_source: str='human', feedback_condition: str | None=None, reveal_feedback: bool=True, idempotency_key: str | None=None, clock: Clock | None=None) -> AssessmentResult` ([source](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 246) — Submit the cold response, grade it through the live P0.2/P0.3 pipeline, cite the pinned target version, and record the reliability-aware result artifact (§8.2).
-- `assessment_result(repository: Repository, *, run_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 428) — The latest persisted cold-assessment result artifact for the run (§8.2).
+- `class PracticeOnlyNoAssessment(Exception)` ([source](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 65) — A ``practice_only`` run has no reserved fresh assessment and never certifies Raised by :func:`open_assessment` so the run holds without a terminal claim rather than fabricating one.
+  - `__init__(self, run_id: str)` (line 70; internal)
+- `class ReserveStatus` ([source](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 76) — Result of the atomic reserve revalidation before render.
+  - `as_dict(self) -> dict[str, Any]` (line 85; public)
+- `class AssessmentResult` ([source](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 90) — The reliability-aware cold-assessment result DTO (a read DTO carries its reliability status).
+  - `as_dict(self) -> dict[str, Any]` (line 115; public)
+- `validate_reserve(repository: Repository, *, run_id: str, clock: Clock | None=None) -> ReserveStatus` ([source](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 140) — Atomically recheck the reserved assessment surface against the global exposure ledger before render.
+- `open_assessment(repository: Repository, *, run_id: str, idempotency_key: str, feedback_condition: str | None=None, clock: Clock | None=None) -> Administration` ([source](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 172) — Enter the assessment stage and open the cold administration at the burn boundary.
+- `class ReserveInvalid(Exception)` ([source](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 231) — The reserved assessment surface collided before render; a fresh replacement is required.
+  - `__init__(self, run_id: str, status: ReserveStatus)` (line 235; internal)
+- `submit_assessment(vault: Any, repository: Repository, *, run_id: str, administration_id: str, item: Any, surface_id: str, rubric_score: int, max_points: int, attempt_id: str, response_text: str | None=None, grader_confidence: float | None=None, has_fatal: bool=False, grading_source: str='human', feedback_condition: str | None=None, reveal_feedback: bool=True, idempotency_key: str | None=None, clock: Clock | None=None) -> AssessmentResult` ([source](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 245) — Submit the cold response, grade it through the live grading pipeline, cite the pinned target version, and record the reliability-aware result artifact.
+- `assessment_result(repository: Repository, *, run_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 427) — The latest persisted cold-assessment result artifact for the run.
 
 ### Module constants
 
-- `ASSESSMENT_SNAPSHOT_SCHEMA_VERSION` ([src/learnloop/curriculum/golden_path_assessment.py](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 51)
-- `DEMONSTRATED_CLAIM_CERTAINTY` ([src/learnloop/curriculum/golden_path_assessment.py](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 60)
-- `SUCCESS_CLASSES` ([src/learnloop/curriculum/golden_path_assessment.py](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 63)
+- `ASSESSMENT_SNAPSHOT_SCHEMA_VERSION` ([src/learnloop/curriculum/golden_path_assessment.py](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 50)
+- `DEMONSTRATED_CLAIM_CERTAINTY` ([src/learnloop/curriculum/golden_path_assessment.py](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 59)
+- `SUCCESS_CLASSES` ([src/learnloop/curriculum/golden_path_assessment.py](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 62)
 
 ## Internal implementation anchors
 
-- `_resolved_reserved_surface(repository: Repository, surface_id: str) -> ResolvedActivity` ([source](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 124)
-- `_coverage_from_blueprint(repository: Repository, run: Mapping[str, Any] | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 399) — The blueprint recipe facet x capability cells the cold assessment covers (§8.2 coverage field).
+- `_resolved_reserved_surface(repository: Repository, surface_id: str) -> ResolvedActivity` ([source](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 123)
+- `_coverage_from_blueprint(repository: Repository, run: Mapping[str, Any] | None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/golden_path_assessment.py), line 398) — The blueprint recipe facet x capability cells the cold assessment covers (the result's coverage field).
 
 ## Who imports or calls it
 

@@ -38,7 +38,7 @@ Up: [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.cli.diagnose` exists within [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] to own the behavior summarized by its module contract: `learnloop diagnose`: the Slice 1 M1 offline review of blind grading and diagnosis.
+`learnloop.cli.diagnose` exists within [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] to own the behavior summarized by its module contract: `learnloop diagnose`: the offline review of blind grading and diagnosis.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -90,7 +90,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_load(vault: Path)` ([source](../../../../../../src/learnloop/cli/diagnose.py), line 49) — Load the vault; validation issues are reported, not fatal.
 - `_echo(payload: object, json_output: bool) -> None` ([source](../../../../../../src/learnloop/cli/diagnose.py), line 71)
 - `_explicit_options(ctx: typer.Context) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/cli/diagnose.py), line 117) — The ReviewOptions fields the command line set on purpose (not defaults).
-- `_live_repository(vault: Path)` ([source](../../../../../../src/learnloop/cli/diagnose.py), line 434) — The vault and its migration-applied repository (M2 commands write).
+- `_live_repository(vault: Path)` ([source](../../../../../../src/learnloop/cli/diagnose.py), line 434) — The vault and its migration-applied repository (the live split's commands write).
 - `_drain_caps(max_calls: int, max_retries: int, max_tokens: int, max_cost_usd: float) -> SpendCaps` ([source](../../../../../../src/learnloop/cli/diagnose.py), line 443)
 - `_plan_repository(vault: Path, dry_run: bool)` ([source](../../../../../../src/learnloop/cli/diagnose.py), line 454) — A dry run only reads; a real run opens the vault for writing.
 - `_outcome_rows(outcomes) -> list[dict]` ([source](../../../../../../src/learnloop/cli/diagnose.py), line 465)

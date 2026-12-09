@@ -67,8 +67,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `_emit(payload: dict, json_output: bool) -> None` ([source](../../../../../../src/learnloop/cli/router.py), line 42)
 - `_summary(row: dict[str, Any], outcome: dict[str, Any] | None, *, candidates: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/router.py), line 46)
-- `_objective_forecasts(connection: Any, loaded: Any, path: Path, now: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/cli/router.py), line 313) — RO4 §8.9's forecast evaluation (the LLM policy's forecasts through RO2's resolver); None when it cannot be read here (the report says so), never a failed report.
-- `_objective_weight(loaded: Any, path: Path, now: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/cli/router.py), line 331) — RO4's open item 2 (landing ruling R5): the weight the next decision would serve and its posterior, read by the chooser's own ``current_weight`` over a read-only repository; None when it cannot be read (the report then prints none), never a failed report.
+- `_objective_forecasts(connection: Any, loaded: Any, path: Path, now: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/cli/router.py), line 313) — The objective's forecast evaluation (the LLM policy's forecasts through adaptive difficulty's history resolver); None when it cannot be read here (the report says so), never a failed report.
+- `_objective_weight(loaded: Any, path: Path, now: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/cli/router.py), line 331) — The two-policy mix weight the next decision would serve and its posterior, read by the chooser's own ``current_weight`` over a read-only repository; None when it cannot be read (the report then prints none), never a failed report.
 
 ## Who imports or calls it
 

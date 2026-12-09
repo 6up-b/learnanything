@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] · 
 
 ## Why this module exists
 
-`learnloop.curriculum.curriculum_locks` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: The curriculum-layer legality check for destructive operations (knowledge-model §12.1).
+`learnloop.curriculum.curriculum_locks` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: The curriculum-layer legality check for destructive operations.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class Operation` ([source](../../../../../../src/learnloop/curriculum/curriculum_locks.py), line 60) — A proposed curriculum mutation to be checked.
 - `class LockReason` ([source](../../../../../../src/learnloop/curriculum/curriculum_locks.py), line 72)
 - `class CanApplyResult` ([source](../../../../../../src/learnloop/curriculum/curriculum_locks.py), line 80)
-- `can_apply(vault: LoadedVault, repository: Repository, operation: Operation) -> CanApplyResult` ([source](../../../../../../src/learnloop/curriculum/curriculum_locks.py), line 97) — Legality of a destructive curriculum operation (§12.1).
+- `can_apply(vault: LoadedVault, repository: Repository, operation: Operation) -> CanApplyResult` ([source](../../../../../../src/learnloop/curriculum/curriculum_locks.py), line 97) — Legality of a destructive curriculum operation.
 
 ### Module constants
 
