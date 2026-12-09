@@ -100,11 +100,20 @@ function visibleBox(el) {
   }
   return box.right - box.left >= 4 && box.bottom - box.top >= 4 ? box : null;
 }
+// A wheel over a point scrolls the innermost container there that can still move that way (scroll chaining), so a
+// point counts for a region only when that container is the region itself: a point over a scrollable panel nested
+// inside the region would move the panel instead.
+function firstScroller(node) {
+  for (let el = node; el && el !== document.documentElement && el !== document.body; el = el.parentElement) {
+    if (canScroll(el)) return el;
+  }
+  return null;
+}
 function hitPoint(el, box) {
   for (const fy of [0.5, 0.3, 0.7, 0.15, 0.85]) for (const fx of [0.5, 0.3, 0.7]) {
     const x = box.left + (box.right - box.left) * fx, y = box.top + (box.bottom - box.top) * fy;
     const hit = document.elementFromPoint(x, y);
-    if (hit && el.contains(hit)) return [Math.round(x), Math.round(y)];
+    if (hit && firstScroller(hit) === el) return [Math.round(x), Math.round(y)];
   }
   return null;
 }
@@ -133,6 +142,45 @@ for (const el of document.querySelectorAll("*")) {
 }
 return { regions };
 """
+
+
+#: Before a wheel turn: every scroll position on the page, kept in the page for SCROLL_MOVED_JS.
+SCROLL_MARK_JS = r"""
+const marks = [];
+const page = document.scrollingElement;
+for (const el of [page, ...document.querySelectorAll("*")]) {
+  if (!el) continue;
+  const s = getComputedStyle(el);
+  if (el !== page && !/(auto|scroll)/.test(s.overflowY + " " + s.overflowX)) continue;
+  marks.push([el, el.scrollTop, el.scrollLeft]);
+}
+window.__walkScrollMarks = marks;
+return marks.length;
+"""
+#: After it: the container whose scroll position moved most since SCROLL_MARK_JS (its name, or the page), or null
+#: when nothing moved. This is what the step reports, whatever was aimed at.
+SCROLL_MOVED_JS = r"""
+const marks = window.__walkScrollMarks || [];
+let best = null;
+for (const [el, top, left] of marks) {
+  const moved = Math.abs(el.scrollTop - top) + Math.abs(el.scrollLeft - left);
+  if (moved > 0 && (!best || moved > best.moved)) {
+    const page = el === document.scrollingElement;
+    best = { moved, page, name: page ? "" : (el.getAttribute("aria-label") || "").trim() };
+  }
+}
+return best;
+"""
+
+
+def moved_words(moved: Any) -> str:
+    """How a step names what its wheel actually moved."""
+
+    if not moved:
+        return " (nothing moved: nothing there scrolls that way)"
+    if moved.get("page"):
+        return ""
+    return f' in "{moved["name"]}"' if moved.get("name") else " in the scrolling part under that place"
 
 
 def scroll_target(found: Any, size: dict) -> tuple[int, int, dict | None]:
@@ -1013,14 +1061,24 @@ class Driver:
         if label is not None and (found or {}).get("unknownLabel"):
             raise StepFailed(f'Nothing on the screen is labelled "{label}".')
         x, y, region = scroll_target(found, size)
-        if region is not None:
-            # Name what moved: the walker may have pointed at a control beside it.
-            where = f' in "{region["name"]}"' if region["name"] else (where or " in the scrolling part under that place")
-        elif within:
-            where += " (nothing there scrolls that way, so the page was scrolled)"
+        self.webdriver.execute(SCROLL_MARK_JS)
         self.webdriver.actions([{"type": "wheel", "id": "wheel", "actions": [
             {"type": "scroll", "x": x, "y": y, "deltaX": dx, "deltaY": dy, "origin": "viewport"}]}])
-        return f"scroll {direction}{where}", {"region": region["name"] if region else None}
+        # The step names what actually moved (read back from scroll positions), never only what was aimed at: the
+        # walker may have pointed at a control beside the text, and a smooth scroll can take a moment to start.
+        moved = self.scroll_moved()
+        deadline = time.monotonic() + self.settle_limit
+        while not moved and time.monotonic() < deadline:
+            time.sleep(0.1)
+            moved = self.scroll_moved()
+        return f"scroll {direction}{moved_words(moved)}", {
+            "aimed_at": region["name"] if region else None,
+            "moved": (("the page" if moved.get("page") else moved.get("name") or "unnamed") if moved else None)}
+
+    def scroll_moved(self) -> dict | None:
+        assert self.webdriver is not None
+        moved = self.webdriver.execute(SCROLL_MOVED_JS)
+        return moved if isinstance(moved, dict) else None
 
     def swipe(self, size: dict, dx: int, dy: int, ref: str | None) -> dict:
         """A one-finger drag that scrolls by about (dx, dy). It starts inside the region to scroll
