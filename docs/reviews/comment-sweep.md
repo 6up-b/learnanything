@@ -7,7 +7,7 @@ stale as soon as the code moves. This sweep rewrites such comments to say why in
 the code or its docstring already says it. Provenance stays where it belongs: in commit messages and in the review
 records under `docs/reviews/`, this file included.
 
-The sweep runs in waves (A to F so far). Each wave is comment-only and is proved so, package by package, one commit per package and a
+The sweep runs in waves (A to G so far). Each wave is comment-only and is proved so, package by package, one commit per package and a
 separate commit for the regenerated vault notes (line numbers move).
 
 ## What counts as leakage, and what is kept
@@ -964,3 +964,168 @@ lists, and `notes.txt`.
   revision) went with its provenance; only "on purpose (revision 2 pairing)" remains.
 - `projects/probes.py`, two comments: "fails with the stage's own error, as before contracts" became "..., not a
   contract error".
+
+## Wave G
+
+Scope: `src/learnloop/content/` (six subpackages), then `src/learnloop/data_capture/gates.py`, at base `120eeae7bb`.
+The method, regexes and proofs are wave F's (tooling copied to `~/.cache/learnloop-csweep/g/`), with these changes:
+
+- the schema base was dumped again at `120eeae7bb` (2,186 schemas) and every commit's dump compared byte for byte;
+- `blocks.py` prints every flagged block whole (scan regex or wave F's `phrases2.py` regex), and marks a class
+  docstring with its bases, so a `WireModel`, `BaseModel` or `StrEnum` docstring is seen as possibly schema text
+  before it is judged;
+- `content` holds model prompts and structured-output schemas. Before each package: no file in it reads a
+  `__doc__` or its own source, nothing hashes its text, and `tests/identity_pins_helpers.py` pins function outputs,
+  prompt versions and dumped models, not docstrings. The parameter registry reads the source of
+  `block_health.py`, `laddered_stems.py`, `conjunctive_items.py`, `concept_animation.py` and `practice_leakage.py`
+  for numeric constants and `# decision parameter` breadcrumbs; every changed file keeps its breadcrumb count and
+  every code line (the proof), and `tests/test_registry_audit.py` passes;
+- independent packages shared a test run (`facet_identity` with `pipeline`, `synthesis` with `authoring`), each
+  proved and committed on its own; the test list per run was the core and broad scanner set of earlier waves plus
+  every test file that imports a changed module directly or names its path (`affected_tests.py` returns nearly the
+  whole suite for these modules: `exam_material` and the pipeline are imported everywhere), at most 25 files per
+  pytest run, `-n 2`, in a 5 GB scope; `test_identity_pins.py`, `test_lesson_steps_ls2_census.py` and
+  `test_architecture.py` ran alone after each.
+
+| Package | Files scanned | Flagged blocks | Rewritten | Deleted | Kept | Stale claims |
+|---|---|---|---|---|---|---|
+| content/sources | 16 (14 edited) | 83 | 66 | 0 | 17 | 3 |
+| content/proposals | 11 (9 edited) | 136 | 97 | 0 | 39 | 0 |
+| content/facet_identity | 9 (8 edited) | 133 | 79 | 0 | 54 | 0 |
+| content/pipeline | 17 (14 edited) | 259 | 200 | 0 | 59 | 1 |
+| content/synthesis | 24 (20 edited) | 242 | 185 | 0 | 57 | 2 |
+| content/authoring | 21 (19 edited) | 300 | 252 | 0 | 48 | 3 |
+| data_capture (`gates.py`) | 1 (1 edited) | 3 | 3 | 0 | 0 | 0 |
+| **total** | 99 (85 edited) | 1,156 | 882 | 0 | 274 | 9 |
+
+Blocks, not lines (wave F's "about 1,800 flagged lines" for `content` are lines). As in wave F no block was deleted
+outright. Most kept blocks are `# noqa` reasons; "owner" as the vault's owner (`SourceMarks.owner`, `judge = owner`,
+"the owner's mark", `OwnerEdit`); the provider wire models' class docstrings (below); migration numbers that state a
+schema fact (065, 175, 196-198, 204, 218); algorithm and prompt version tags (`mvp-0.11`, `mvp-0.36`, `mvp-0.61`,
+`mvp-0.63`, the prompt versions' `-v2`/`mvp-0.x` histories); Codex as a provider and billing route; the Tier-1
+Decider (a config key); measurements with their data (43 attempts on `fixtures/linear_algebra`, 72 % / 28 %, 6 of 55
+items, 18 of 19 integration components, the GLM-OCR check's 7/7 and 13/13, the Haiku 5.5 token counts); pointers to
+`docs/reviews/exam-protection.md`, `docs/reviews/reread-safety.md` and `docs/reviews/refactor-bug-ledger.md`; and
+domain words the patterns catch ("review" of a proposal or a source object, a "later stage" of the pipeline).
+
+### content/sources
+
+`exam_material.py` (31 blocks) lost its stage name and dates ("exam-protection stage, 2026-10-13", "protection
+redesign, 2026-10-15; extraction identity, the same day's fourth round"), "Owner rule", "Codex review F1"-"F6",
+"identity review F2", "DL1's order", "the predecessor's" (the kill switch's off arm now says no selection applies the
+rules), and "PF's parent quotes" (a problem-family context's). `exercise_statements.py`'s "S1" is the exercise
+import. `role_authority.py`'s `§4.2`, "Curriculum C3" and "Codex verification of F6" went. The "owner's mark" stays:
+it is the vault owner's action and the code's own vocabulary.
+
+Stale claims fixed: `role_authority`'s docstring said the synthesis span protocol and append policy would read it "in
+later milestones"; they do, and it now lists its readers. `source_outline` called the inventory markers "an M4 seam,
+empty/false for now"; they are read from the cached inventories. Its authors helper said "M4/M6 populate it";
+nothing does, and it now says the list is always empty.
+
+### content/proposals
+
+`method_phrasing.py` carried eleven review findings (F3-F7, F11, F14) and an "owner rule 2026-10-13"; the measured
+token under-run keeps its numbers and loses its date and finding id. `apply_protocol.py`'s `K3.5`, `D-11` and
+`§10.2`, `patches.py`'s `K3.5`, `D-10`, crash windows `W2-W6`, "facet locks removed (owner, 2026-10-12)" (now: a facet
+carries no identity lock) and the "Meas §3.A1/A3-A5" channel comments (now named: criterion targets, error hunts,
+contrast pairs, discrimination profiles) went. `proposals.py` lost the diagnostic spec's section numbers, "fix
+rounds 10-12" and "sends exactly as before" (now: sends the request unguarded).
+
+### content/facet_identity
+
+`actions.py` and `authority.py` held most of the 133 blocks: "Codex review F1"-"F12", "Codex re-review 2, F7",
+"owner, 2026-10-12/13", "handoff §4" and "ingestion §4.2". The kill switch's `EXPLANATORY_ONLY` rule was "the
+predecessor rule"; it is now "the stricter rule" throughout. `judge.py`'s "Slice 2 T1", "router R0", "router spec
+§6" and "Slice A" became the module or concept they named (`learnloop.matching`, the router's judgment labels, the
+shared spend controls); `plan.py`'s `T5` and `D2` are the embedding nomination and the mint gate. Kept: the dates on
+`KNOWN_PRICES_PER_MILLION` ("listings checked 2026-10-12", "2026-11-09"): they date a price, not a decision.
+
+### content/pipeline
+
+`add_source.py` (89 blocks) lost "UX Phase 1", the UX spec's `Q3`-`Q7`, "usability round 1/2" and "U4/U7/U8",
+"finishing pass, F8/F9", "reading-hardening verify", "T1 redesign D" and the money section's "owner's 2026-10-13
+caps direction"; where a usability finding was the reason, the reason stays in present tense ("so a paper is never
+'Getting this book ready'"). `reread.py`'s module docstring narrated the incident ("broke a studied book today",
+`E1`/`E2`); it now states the two failure modes it guards against, and its section headers name them.
+`import_jobs.py` lost "GLM-OCR second/third review F2-F14"; `runner.py` and `jobs.py` "§6.2", "mobile PR-3",
+"RW1a/RW1b", "round 5, Medium 2" and "Codex verify F11".
+
+Stale claim fixed: `build_plan` called the cached-inventory markers an "M4 seam: all False"; they are read.
+
+### content/synthesis
+
+`facet_mint_gate.py`'s module docstring quoted "D2" of the measurement spec verbatim ("WHAT D2 SAYS, VERBATIM",
+"THE ONE PLACE THIS DEPARTS FROM A LITERAL READING"); it now states the criterion, why the persona harness is the
+test, and why an untested candidate is minted `proposed` rather than aliased, with no spec ids. `graph_nomination.py`
+and the files that call it lost "Slice 2 T5", "R1", "R4" and "Phase 1"; the data keys `d2` and `d2_cosines` stay
+(they are names the record stores). `source_append.py`'s "§10.3's lane" is the routine-link lane, "owner, KX4" and
+"refactor bug K2-6" went. "Pre-T5 request" and "pre-change scope" became the invariant they meant (a switched-off
+nomination or facet identity leaves the request or scope without its entry, byte-identical).
+
+Stale claims fixed: `synthesis_gates` said the identifiability hook awaited "KM5's doctor ... until then" the
+degenerate check runs; bootstrap synthesis fills the hook. `source_coverage` said curriculum linkage "becomes
+available when `entity_source_links` lands in M5/M6"; the table exists, the preview does not read it.
+
+### content/authoring
+
+`persona_gate.py` (44 blocks) and `practice_generation.py` (62) carried the measurement spec's ids (`§3.0`,
+`A1`-`A5`, `B1`-`B3`, `§5.8.2`, "Stage 5.1/5.3/6/7", "plan item 5.3/6.1/6.4") and adaptive difficulty's "A8", "fix
+round 9-12", "Codex verify F21/F37"; the instruments are now named (error hunts, contrast pairs, discrimination
+profiles, laddered stems, the blinded realism matcher, the generator-family identity). The persona gate's "WHY THE
+LIVE PATH BYPASSED IT" became "WHY IT RUNS AS A ROW TRANSFORM" (the same facts in present tense, checked:
+`proposals.generate_diagnostic_proposal` still has no production caller). `laddered_stems.py` and
+`contract_commissioning.py` keep their hypotheses, revert criteria and measured numbers without the spec's section
+numbers and "Step 0". `concept_animation.py`'s "Reader RW5d P2b" and "Codex review F1/F3/F12" went; its `keep:`
+markers stay (the constant-audit convention).
+
+Stale claims fixed: `persona_gate.InstrumentClass` said error hunts, contrast pairs and discrimination profiles were
+"not authorable yet"; the proposal schema has `error_hunt`, `contrast_of`/`differing_component` and
+`discrimination_profiles`. `PERSONA_GATE_VERSION`'s comment expected the semantics to change "when B2 lands"; the
+realism-licensed promotion is in (`v2`). `gate_precision` called the realism matcher a "future producer"; it exists
+(`persona_realism`), and the docstring now says what each producer would supply.
+
+### data_capture/gates.py
+
+The file wave F skipped for `refactor/d6-part2-wip-orig` (unmerged, last commit 2026-11-14) was done, as the
+orchestrator asked: "RO0's receipts" is the router objective's, "(A4)" went, and "its kill switch went once every
+vault was past the tag" now says every supported vault (`OLDEST_SUPPORTED`, `mvp-0.84`) is past `mvp-0.44`. The
+branch's three-line change to this file will conflict on rebase.
+
+### Program-read text left alone in wave G
+
+- Every `WireModel` class docstring in `content/proposals/ai_contracts.py` and `content/synthesis/ai_contracts.py`
+  (provider schema descriptions, some dumped into identity pins): they keep `§3.A1`, `§3.A5`, `A1`-`A4`,
+  `knowledge-model §3.2/§7.2`, `§8.5`, `§10.2`, `T5`, "owner rule 2026-10-13", "Codex review of the reword confirm,
+  F5", "Codex re-review F6", "owner, 2026-10-12". `AppendFacetWording` and `AppendRestructure` also narrate the
+  removed facet locks. `StrEnum` docstrings were edited only where the schema dump stayed identical (it did).
+- Field `description=` texts in `content/proposals/ai_contracts.py` ("Meas A2"-"Meas A5"), and the model prompts in
+  `content/synthesis/ai_contracts.py` ("spec §7", "spec §8", "spec §8.5", "spec §10"): prompt and schema bytes.
+- Messages and persisted strings: `persona_gate.py`'s precision remedy ("B2's realism matcher and B1's planted side"),
+  `facet_identity/actions.py`'s `UNDO_LIMITS` ("A5 notes": the missing-vocabulary notes) and manual-authority
+  rationale ("ingestion §4.2", twice), `patches.py`'s refusal ("§4.2"), `facet_candidates.py`'s report note
+  ("knowledge-model §3.3"), `source_append.py`'s diagnostics ("§4.2", twice).
+- `source_coverage.CURRICULUM_LINKAGE_SEAM = "entity_source_links_m5_m6"`: a value two tests assert.
+
+### Follow-ups
+
+- A non-comment change for the strings above: the stage ids in prompts, schema descriptions and learner- or
+  reviewer-facing messages (a prompt or schema change bumps its version and the identity pins, under the algorithm
+  change playbook); `UNDO_LIMITS`' "A5 notes" is the one a learner can read.
+- `source_coverage` never reads `entity_source_links`, so its curriculum-linkage axis is always `unlinked`.
+- `source_outline._derive_authors` always returns `[]`.
+
+### Where a rewrite may have lost nuance
+
+- `facet_mint_gate.py`, `laddered_stems.py`, `contract_commissioning.py` and `persona_gate.py` no longer quote the
+  measurement spec; a reader who wants the original wording of a hypothesis or revert criterion finds it in
+  `spec_measurement_efficiency_v1.md` by searching the instrument's name.
+- `reread.py`'s docstring no longer says the failure modes were found on the owner's books with the GLM-OCR live
+  check; `docs/reviews/reread-safety.md` is still named as where they are recorded.
+- `source_append.normalize_facet_restructure`: "It used to be dropped because exam units never reach the model as
+  text" became "An uncited reword may be exam-driven (exam units never reach the model as text)", the reason the
+  confirm shows that it cites nothing.
+
+### Where wave G stopped
+
+`content` is done (all six subpackages) and `data_capture/gates.py`. Next: the previously excluded packages,
+smallest first, as wave E listed them.
