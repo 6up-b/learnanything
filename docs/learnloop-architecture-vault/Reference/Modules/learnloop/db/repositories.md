@@ -1989,6 +1989,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_probe_posterior_none_when_not_probing`
   - `test_realized_information_gain_is_positive_for_informative_attempt`
   - `test_scheduler_eig_uses_live_posterior`
+- [tests/test_probe_block_end_for_answer.py](../../../../../../tests/test_probe_block_end_for_answer.py) — direct import
 - [tests/test_probe_coverage.py](../../../../../../tests/test_probe_coverage.py) — direct import
 - [tests/test_probe_dialogue.py](../../../../../../tests/test_probe_dialogue.py) — direct import
 - [tests/test_probe_eig.py](../../../../../../tests/test_probe_eig.py) — direct import
@@ -2095,6 +2096,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_requested_practice_item_ids_orders_oldest_first_and_excludes_attempted`
   - `test_update_question_promotion_missing_row_returns_false`
 - [tests/test_question_queue.py](../../../../../../tests/test_question_queue.py) — direct import
+  - `test_a_passage_named_by_its_file_address_is_named_by_the_file`
+  - `test_a_passage_named_by_its_source_id_is_named_by_the_source`
   - `test_captured_questions_start_open_and_list_newest_first`
   - `test_invalid_operations_raise`
   - `test_reader_question_exposes_exact_dialogue_and_source_context`

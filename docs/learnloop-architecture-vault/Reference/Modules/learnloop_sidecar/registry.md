@@ -367,6 +367,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_pr4_superseded_claims_landing.py](../../../../../tests/test_pr4_superseded_claims_landing.py) — direct import
 - [tests/test_practice_index_adapters.py](../../../../../tests/test_practice_index_adapters.py) — direct import
   - `test_sidecar_rpcs`
+- [tests/test_probe_block_end_for_answer.py](../../../../../tests/test_probe_block_end_for_answer.py) — direct import
 - [tests/test_protection_surface_matrix.py](../../../../../tests/test_protection_surface_matrix.py) — direct import
 - [tests/test_provenance.py](../../../../../tests/test_provenance.py) — direct import
 - [tests/test_re0_capture.py](../../../../../tests/test_re0_capture.py) — direct import

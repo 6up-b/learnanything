@@ -75,7 +75,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const day = dayWords(lesson.lastActiveAt ?? lesson.openedAt, now)` — const, line 51
 - `const head = day ? `$` — const, line 52
 - `const checks: LessonLaterCheckDto[] = lesson.laterChecks ?? []` — const, line 53
-- `const later = checks.length ? checks.map((check)` — const, line 55
+- `const later = checks.length ? delayedCheckLines(checks, now?.getTime()).join(" ") : NO_LATER_CHECK` — const, line 55
 - `type Row = LessonSummaryDto &` — type, line 59
 - `function fromOpenLesson(lesson: OpenLessonDto): Row` — function, line 61
 - `let cancelled = false` — let, line 83
@@ -105,7 +105,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `LessonLaterCheckDto`, `LessonSummaryDto`, `OpenLessonDto`
 - [[Reference/Desktop/TypeScript/components/PlainParts|src/components/PlainParts.tsx]] — import-or-re-export; imports `quietLink`
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`
-- [[Reference/Desktop/TypeScript/screens/LessonView|src/screens/LessonView.tsx]] — import-or-re-export; imports `LessonEntry`, `NO_LATER_CHECK`, `delayedCheckWords`
+- [[Reference/Desktop/TypeScript/screens/LessonView|src/screens/LessonView.tsx]] — import-or-re-export; imports `LessonEntry`, `NO_LATER_CHECK`, `delayedCheckLines`
 - [[Reference/Desktop/TypeScript/screens/lessons/lessonWords|src/screens/lessons/lessonWords.ts]] — import-or-re-export; imports `dayWords`, `stepWords`
 
 ### Assets, platform, and third-party dependencies

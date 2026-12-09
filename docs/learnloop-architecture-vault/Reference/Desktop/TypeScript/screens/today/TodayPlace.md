@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/TodayPlace.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/TodayPlace.tsx) |
-| Source lines | 1542 |
+| Source lines | 1545 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -217,22 +217,23 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const tag = (event.target as HTMLElement | null)?.tagName?.toLowerCase()` — const, line 1028
 - `const next = stepChoice(choices, minutes, event.key === "ArrowLeft" ? -1 : 1)` — const, line 1050
 - `const streak = data?.streak ?? snapshotStreak` — const, line 1058
-- `const streakText = streakLine(streak)` — const, line 1059
-- `const nextLines = planOn && data && !list && !finishCardShown && (done || emptyDay) ? nextPracticeLines(nextPractice,` — const, line 1062
-- `let body: ReactNode` — let, line 1067
-- `const head = queue?.sections.flatMap((section)` — const, line 1111
-- `const empty = planWasEmpty(data)` — const, line 1125
-- `const sentence = plan.kind === "reentry" ? reentrySentence(plan) : planSentence(plan)` — const, line 1184
-- `function CauseLine(` — function, line 1373
-- `const label = causeActionLabel(cause)` — const, line 1399
-- `const second = causeSecondActionLabel(cause)` — const, line 1400
-- `const wait = sentence === undefined ? causeWait(cause) : null` — const, line 1401
-- `const detail = useWaitWords(wait ? waitDetailOf(cause) : null, "ago")` — const, line 1403
-- `const failed = causeTopicsFailed(cause)` — const, line 1410
-- `const failed = causeTopicsFailed(cause)` — const, line 1442
-- `function OpenLessons(` — function, line 1506
-- `let cancelled = false` — let, line 1510
-- `function KeepGoingNothing(` — function, line 1536
+- `const ringsShown = !list && adherenceOn && Boolean(adherence.surface)` — const, line 1061
+- `const streakText = ringsShown ? null : streakLine(streak)` — const, line 1062
+- `const nextLines = planOn && data && !list && !finishCardShown && (done || emptyDay) ? nextPracticeLines(nextPractice,` — const, line 1065
+- `let body: ReactNode` — let, line 1070
+- `const head = queue?.sections.flatMap((section)` — const, line 1114
+- `const empty = planWasEmpty(data)` — const, line 1128
+- `const sentence = plan.kind === "reentry" ? reentrySentence(plan) : planSentence(plan)` — const, line 1187
+- `function CauseLine(` — function, line 1376
+- `const label = causeActionLabel(cause)` — const, line 1402
+- `const second = causeSecondActionLabel(cause)` — const, line 1403
+- `const wait = sentence === undefined ? causeWait(cause) : null` — const, line 1404
+- `const detail = useWaitWords(wait ? waitDetailOf(cause) : null, "ago")` — const, line 1406
+- `const failed = causeTopicsFailed(cause)` — const, line 1413
+- `const failed = causeTopicsFailed(cause)` — const, line 1445
+- `function OpenLessons(` — function, line 1509
+- `let cancelled = false` — let, line 1513
+- `function KeepGoingNothing(` — function, line 1539
 
 ## Who imports or calls it
 

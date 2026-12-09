@@ -2193,6 +2193,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_lesson_before_its_plan_has_no_step`
   - `test_a_lesson_on_a_topic_a_begun_check_covers_names_nothing_on_the_phone_or_the_lessons_off_list`
   - `test_the_phone_gets_only_the_title_of_a_lesson_nothing_holds`
+  - `test_the_teachers_source_markers_are_not_shown_on_the_screen`
 - [tests/test_lesson_outcome_assessed.py](../../../../../../tests/test_lesson_outcome_assessed.py) — direct import
   - `test_a_malformed_application_record_is_a_labelled_gap`
   - `test_an_unapplied_answer_resolves_no_lesson_check_from_the_tag`
@@ -2647,6 +2648,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_scheduler_eig_uses_live_posterior`
 - [tests/test_probe_block_end.py](../../../../../../tests/test_probe_block_end.py) — direct import
   - `test_block_end_releases_feedback_and_routes_ordinary_practice`
+- [tests/test_probe_block_end_for_answer.py](../../../../../../tests/test_probe_block_end_for_answer.py) — direct import
 - [tests/test_probe_coverage.py](../../../../../../tests/test_probe_coverage.py) — direct import
 - [tests/test_probe_dialogue.py](../../../../../../tests/test_probe_dialogue.py) — direct import
   - `test_adaptive_llm_turn_conditions_on_prior_answers`

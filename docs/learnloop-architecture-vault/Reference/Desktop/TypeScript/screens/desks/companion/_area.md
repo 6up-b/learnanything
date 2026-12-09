@@ -34,7 +34,7 @@ No nested ownership area.
 
 | Module | Status | Purpose | Imports | Imported by |
 |---|---|---|---:|---:|
-| [[Reference/Desktop/TypeScript/screens/desks/companion/Companion|Companion.tsx]] | `ACTIVE` | Implements the `Companion` routed desktop screen and coordinates its learner-facing workflow state. | 10 | 1 |
+| [[Reference/Desktop/TypeScript/screens/desks/companion/Companion|Companion.tsx]] | `ACTIVE` | Implements the `Companion` routed desktop screen and coordinates its learner-facing workflow state. | 11 | 1 |
 | [[Reference/Desktop/TypeScript/screens/desks/companion/DiffProposal|DiffProposal.tsx]] | `ACTIVE` | Implements the `DiffProposal` routed desktop screen and coordinates its learner-facing workflow state. | 0 | 2 |
 | [[Reference/Desktop/TypeScript/screens/desks/companion/PreRevealHunchBox|PreRevealHunchBox.tsx]] | `ACTIVE` | Implements the `PreRevealHunchBox` routed desktop screen and coordinates its learner-facing workflow state. | 1 | 1 |
 | [[Reference/Desktop/TypeScript/screens/desks/companion/asks|asks.ts]] | `ACTIVE` | Provides `CompanionApi`, `ExchangeStatus`, `CompanionExchange`, `DeskWritesSettled` and related exports within the desktop's TypeScript/screens/desks/companion ownership area. | 2 | 2 |

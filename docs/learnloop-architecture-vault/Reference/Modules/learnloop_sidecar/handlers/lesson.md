@@ -182,6 +182,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_lesson_on_a_topic_a_begun_check_covers_names_nothing_on_the_phone_or_the_lessons_off_list`
   - `test_an_open_lesson_says_its_step_and_last_use`
   - `test_the_phone_gets_only_the_title_of_a_lesson_nothing_holds`
+  - `test_the_teachers_source_markers_are_not_shown_on_the_screen`
 - [tests/test_lesson_steps_ls1b.py](../../../../../../tests/test_lesson_steps_ls1b.py) — direct import
   - `test_ls1b_a_refusal_before_any_call_is_the_jobs_failure_with_its_words`
   - `test_ls1b_the_same_request_id_answers_the_same_job_and_other_words_are_refused`

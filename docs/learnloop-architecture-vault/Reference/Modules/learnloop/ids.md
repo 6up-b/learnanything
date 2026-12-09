@@ -421,6 +421,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_probe_audit.py](../../../../../tests/test_probe_audit.py) — direct import
 - [tests/test_probe_block_end.py](../../../../../tests/test_probe_block_end.py) — direct import
   - `test_ordinary_attempt_outside_block_still_normalizes`
+- [tests/test_probe_block_end_for_answer.py](../../../../../tests/test_probe_block_end_for_answer.py) — direct import
+  - `test_an_answer_outside_any_check_refuses`
 - [tests/test_probe_dialogue.py](../../../../../tests/test_probe_dialogue.py) — direct import
 - [tests/test_probe_episodes.py](../../../../../tests/test_probe_episodes.py) — direct import
   - `test_presentation_activity_disqualification_precedes_live_projection`

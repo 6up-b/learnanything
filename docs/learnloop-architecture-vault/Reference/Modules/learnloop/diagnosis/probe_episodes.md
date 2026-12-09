@@ -309,6 +309,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_in_block_failure_gets_decision_receipt_at_block_end_not_before`
   - `test_open_set_trigger_fires_at_threshold_with_dedup`
   - `test_ordinary_attempt_outside_block_still_normalizes`
+- [tests/test_probe_block_end_for_answer.py](../../../../../../tests/test_probe_block_end_for_answer.py) — direct import
 - [tests/test_probe_dialogue.py](../../../../../../tests/test_probe_dialogue.py) — direct import
   - `test_dialogue_observation_replays_to_its_persisted_weighted_posterior`
   - `test_dialogue_turns_persist_presentation_attempt_observation`

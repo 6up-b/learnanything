@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/daily_plan/view.py](../../../../../../src/learnloop/daily_plan/view.py) |
-| Source lines | 386 |
+| Source lines | 385 |
 | Owning package | [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,10 +55,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `project_blocks(record: PlanRecord, context: PoolContext | None, policy: PlanPolicy, *, max_blocks: int=MAX_PROJECTED_BLOCKS) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 39) — The blocks after the chosen ones, if nothing changes: a projection only.
-- `minute_choices(presets: list[int], remembered: int) -> list[int]` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 233)
-- `device_current(record: PlanRecord, next_step: dict[str, Any] | None) -> PlannedBlock | None` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 237) — Mobile v2 §2.2: a device's current block is its step's, not the plan's first open block (which may be one it left for the desktop).
-- `plan_view(env: PlanEnv, record: PlanRecord, *, context: PoolContext | None, next_step: dict[str, Any] | None, reentry_panel: dict[str, Any] | None=None, streak: dict[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 245)
-- `disabled_view(vault: Any, *, reason: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 377)
+- `minute_choices(presets: list[int], remembered: int) -> list[int]` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 232)
+- `device_current(record: PlanRecord, next_step: dict[str, Any] | None) -> PlannedBlock | None` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 236) — Mobile v2 §2.2: a device's current block is its step's, not the plan's first open block (which may be one it left for the desktop).
+- `plan_view(env: PlanEnv, record: PlanRecord, *, context: PoolContext | None, next_step: dict[str, Any] | None, reentry_panel: dict[str, Any] | None=None, streak: dict[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 244)
+- `disabled_view(vault: Any, *, reason: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 376)
 
 ### Module constants
 
@@ -79,13 +79,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `_item_row(env: PlanEnv, item: PlannedItem) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 66)
 - `_why_details(block: PlannedBlock) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 91) — The plain words behind a block's why (shown under why?'s details).
-- `_why_workings(block: PlannedBlock) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 106) — The workings one step further than the details: the pick's chance, answers cited by reference, the receipt.
-- `_block_row(env: PlanEnv, record: PlanRecord, block: PlannedBlock, current_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 119)
-- `_offer_card_shown(env: PlanEnv, block: PlannedBlock) -> bool` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 160) — An offer block's card is on its row once it has ended (what was answered), and while it waits only with offers serving (Codex review F2): off, the next step takes it back, and no card is answerable meanwhile.
-- `_lesson_offer_row(block: PlannedBlock) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 173)
-- `_actual_minutes(records: list[PlanRecord]) -> float` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 179)
-- `_totals(records: list[PlanRecord]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 195)
-- `_reentry_numbers(record: PlanRecord, panel: dict[str, Any] | None, projected: list[dict[str, Any]]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 218) — "Today: a short re-entry, about 12 min, 7 items": the chosen blocks plus the projected ones, the same figures the plan view shows (G3).
+- `_why_workings(block: PlannedBlock) -> str | None` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 106) — The workings one step further than the details: the pick's chance, in words.
+- `_block_row(env: PlanEnv, record: PlanRecord, block: PlannedBlock, current_id: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 118)
+- `_offer_card_shown(env: PlanEnv, block: PlannedBlock) -> bool` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 159) — An offer block's card is on its row once it has ended (what was answered), and while it waits only with offers serving (Codex review F2): off, the next step takes it back, and no card is answerable meanwhile.
+- `_lesson_offer_row(block: PlannedBlock) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 172)
+- `_actual_minutes(records: list[PlanRecord]) -> float` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 178)
+- `_totals(records: list[PlanRecord]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 194)
+- `_reentry_numbers(record: PlanRecord, panel: dict[str, Any] | None, projected: list[dict[str, Any]]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/daily_plan/view.py), line 217) — "Today: a short re-entry, about 12 min, 7 items": the chosen blocks plus the projected ones, the same figures the plan view shows (G3).
 
 ## Who imports or calls it
 

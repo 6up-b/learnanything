@@ -80,7 +80,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/daily_plan/probe_continuation|learnloop.daily_plan.probe_continuation]] — imports `stop_on_router_decision`; statically calls `stop_on_router_decision`
-- [[Reference/Modules/learnloop/diagnosis/probe_controls|learnloop.diagnosis.probe_controls]] — imports `block_observation_rows`, `build_typed_transition_decision`, `first_error_from_block`, `settle_block_answers`; statically calls `block_observation_rows`, `build_typed_transition_decision`, `first_error_from_block`, `settle_block_answers`
+- [[Reference/Modules/learnloop/diagnosis/probe_controls|learnloop.diagnosis.probe_controls]] — imports `block_observation_rows`, `build_typed_transition_decision`, `end_diagnostic_block`, `first_error_from_block`, `settle_block_answers`; statically calls `block_observation_rows`, `build_typed_transition_decision`, `end_diagnostic_block`, `first_error_from_block`, `settle_block_answers`
 - [[Reference/Modules/learnloop/diagnosis/probe_dialogue|learnloop.diagnosis.probe_dialogue]] — imports `end_diagnostic_block`; statically calls `end_diagnostic_block`
 - [[Reference/Modules/learnloop/diagnosis/probe_evidence|learnloop.diagnosis.probe_evidence]] — imports `block_complete`, `end_diagnostic_block`; statically calls `block_complete`, `end_diagnostic_block`
 - [[Reference/Modules/learnloop/tui/screens/feedback|learnloop.tui.screens.feedback]] — imports `end_diagnostic_block`; statically calls `end_diagnostic_block`
@@ -128,6 +128,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_block_end_repair_consultation_is_idempotent`
   - `test_end_diagnostic_block_noop_on_terminal_episode`
   - `test_open_set_trigger_fires_at_threshold_with_dedup`
+- [tests/test_probe_block_end_for_answer.py](../../../../../../tests/test_probe_block_end_for_answer.py) — direct import
+  - `test_with_no_next_question_the_block_ends_with_the_rows_the_existing_block_end_writes`
 - [tests/test_probe_router_authority.py](../../../../../../tests/test_probe_router_authority.py) — direct import
   - `test_j_a_generated_followups_block_ends_at_its_one_question_and_value_ends_any_other`
 
