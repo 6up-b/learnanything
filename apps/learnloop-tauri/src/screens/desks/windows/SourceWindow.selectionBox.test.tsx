@@ -148,17 +148,38 @@ it("with no room for the whole box on either side, the list shrinks to the large
   expect(top + maxHeight).toBeLessThanOrEqual(400);
 });
 
-it("a wheel over the box never scrolls the book behind it", async () => {
+it("a wheel over the box never scrolls the book behind it; its list, while it can scroll that way, takes the wheel", async () => {
   const input = await openAndSelect();
   fireEvent.keyDown(input, { key: "Tab" });
   await within(winEl()).findByRole("group", { name: INTENT_COPY.paletteLabel });
-  for (const target of [input, boxEl().querySelector<HTMLElement>("[data-intent-action]")!]) {
-    const wheel = new WheelEvent("wheel", { deltaY: 120, bubbles: true, cancelable: true });
-    target.dispatchEvent(wheel);
-    expect(wheel.defaultPrevented).toBe(true);
-  }
+  const rows = boxEl().querySelector<HTMLElement>(".ll-intent-menu-rows")!;
+  // The list holds 600 px of rows in 200 px.
+  vi.spyOn(rows, "scrollHeight", "get").mockReturnValue(600);
+  vi.spyOn(rows, "clientHeight", "get").mockReturnValue(200);
+  const row = rows.querySelector<HTMLElement>("[data-intent-action]")!;
+  const wheel = (target: HTMLElement, deltaY: number) => {
+    const event = new WheelEvent("wheel", { deltaY, bubbles: true, cancelable: true });
+    target.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  // Over the words: the book behind never moves.
+  expect(wheel(input, 120)).toBe(true);
+  // At the list's top: down scrolls the list (left to the browser); up would go on to the book, so it stops here.
+  rows.scrollTop = 0;
+  expect(wheel(row, 120)).toBe(false);
+  expect(wheel(row, -120)).toBe(true);
+  // At the list's foot: down would go on to the book; up scrolls the list.
+  rows.scrollTop = 400;
+  expect(wheel(row, 120)).toBe(true);
+  expect(wheel(row, -120)).toBe(false);
 });
 
-it("its words are plain", () => {
-  for (const line of ["highlight", "note"]) expect(findJargon(line)).toEqual([]);
+it("its words, as the box shows them, are plain", async () => {
+  const input = await openAndSelect();
+  fireEvent.keyDown(input, { key: "Tab" });
+  await within(winEl()).findByRole("group", { name: INTENT_COPY.paletteLabel });
+  const shown = boxEl().querySelector<HTMLElement>("[data-intent-first]")!.textContent ?? "";
+  expect(shown).toBe("highlightnote");
+  // Everything the open box says, its first choices and its list included.
+  expect(findJargon(boxEl().textContent ?? "")).toEqual([]);
 });

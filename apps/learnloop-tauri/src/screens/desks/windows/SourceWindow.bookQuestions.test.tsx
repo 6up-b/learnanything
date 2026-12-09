@@ -14,6 +14,7 @@ import { getOrFetch } from "../../../api/queryCache";
 import { answers, inputsOf, memoryStorage, mountRealDesk, oneDesk, resetSidecar, settleDesk } from "../../../fixtures/desks/realDesk";
 import { FIXTURE_LIBRARY, FIXTURE_SOURCES } from "../../../fixtures/desks/sources";
 import { READINESS_POLL_MS } from "../../reader/bookCardWatch";
+import { findJargon } from "../../../copy/denyList";
 
 vi.mock("@tauri-apps/api/core", () => ({
   invoke: async (command: string, args?: unknown) => (await import("../../../fixtures/desks/realDesk")).core.invoke(command, args as never),
@@ -73,12 +74,14 @@ it("says the book is being got ready for questions, then that they are ready and
   await waitFor(() => expect(said()).not.toBeNull());
   expect(within(said()!).getByText("Getting “Softmax, a short book” ready for questions · 9 of 10 steps done")).toBeTruthy();
   expect(said()!.textContent).toContain("Questions are written from the parts you read. Keep reading meanwhile.");
+  expect(findJargon(said()!.textContent ?? "")).toEqual([]);
   // The build ends: the next read of the card, at the Reader's readiness cadence, says the questions are ready.
   lines.set(book.sourceId, READY);
   const before = reads();
   await pass(READINESS_POLL_MS);
   expect(reads()).toBeGreaterThan(before);
   await waitFor(() => expect(said()!.textContent).toContain("3 questions on “Softmax, a short book” are ready. They're on Today."));
+  expect(findJargon(said()!.textContent ?? "")).toEqual([]);
   // Ready is not a wait: the card is not read again.
   const after = reads();
   await pass(READINESS_POLL_MS * 3);
@@ -131,6 +134,7 @@ it("a read that fails says so instead of a waiting line, tries again more slowly
   await pass(READINESS_POLL_MS);
   await waitFor(() => expect(said()!.textContent).toContain("Couldn't check on this book's questions just now. Trying again."));
   expect(said()!.textContent).not.toContain("ready for questions");
+  expect(findJargon(said()!.textContent ?? "")).toEqual([]);
   const before = reads();
   await pass(READINESS_POLL_MS * 6);
   // Backing off: fewer reads than intervals.
