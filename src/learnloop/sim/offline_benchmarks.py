@@ -1,8 +1,8 @@
-"""Offline forgetting-model benchmark (spec_probe_eig_redesign.md Checkpoint 5.6).
+"""Offline forgetting-model benchmark.
 
 Benchmarks a DAS3H-style time-window logistic model against frequency
 baselines on the vault's own attempt history, with a strict temporal split.
-Report-only: per the spec this harness MUST NOT automatically replace durable
+Report-only: this harness MUST NOT automatically replace durable
 learner state or facet mappings — it exists to tell us whether a
 forgetting-curve feature family predicts next-attempt success better than
 what the current pipeline effectively encodes, before any adoption decision.

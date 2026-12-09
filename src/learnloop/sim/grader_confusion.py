@@ -1,16 +1,16 @@
-"""Planted grader-confusion injection for the sim harness (spec §9.7.1, §4.2).
+"""Planted grader-confusion injection for the sim harness.
 
 Orthogonal to the planted-*learner* machinery in ``profiles.py``: the learner's
 true state is planted by the profile; the grader's asymmetric confusion is planted
 here and corrupts the *observed* grade before it becomes a ``ResolvedGrade``. The
-acceptance contract (§9.7.1) is that a planted confusion that would flip the
-current *point-estimate* diagnosis instead produces, under the P0.3 robust path,
+acceptance contract is that a planted confusion that would flip the
+current *point-estimate* diagnosis instead produces, under the robust path,
 either an **invariant consequential action** or an **explicit abstention** -- never
 a silent flip (``silent_flip_count == 0``).
 
 Determinism: stdlib ``random.Random`` only (bit-for-bit replay, matching
 ``robust_composition``/``student``). With no ``GraderConfusion`` configured the sim
-is byte-identical to today (the injection is a no-op).
+is byte-identical to a run without it (the injection is a no-op).
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ class GraderConfusion:
 
     ``confusion`` keys are ``"true->observed"`` with the probability of that
     misclassification, e.g. ``{"partial_success->success": 0.6}`` over-calls partial
-    as success (the §9.1 asymmetric planted channel). Unspecified mass stays on the
+    as success (the asymmetric planted channel). Unspecified mass stays on the
     true class."""
 
     confusion: dict[str, float] = field(default_factory=dict)
@@ -61,7 +61,7 @@ class GraderConfusion:
 
 
 # Preset pairing: the "partial success overcalled as success" asymmetric channel
-# (§9.1). Confusion lives on the run spec, not on the StudentProfile (grader is not
+# Confusion lives on the run spec, not on the StudentProfile (grader is not
 # the learner); pair it with the `intermediate_with_misconception` learner profile.
 MISGRADED_PARTIAL_OVERCALL = GraderConfusion(
     confusion={"partial_success->success": 0.6, "other->partial_success": 0.3},
@@ -128,7 +128,7 @@ def apply_confusion(
 
 
 # ---------------------------------------------------------------------------
-# §9.7.1 acceptance: silent-flip invariance + abstention budget.
+# Acceptance: silent-flip invariance + abstention budget.
 # ---------------------------------------------------------------------------
 
 @dataclass
@@ -168,7 +168,7 @@ def _instrument_rows() -> dict[str, dict[str, float]]:
 
 def _heuristic_channel(prior_concentration: float) -> dict[str, dict[str, float]]:
     """The WIDE HEURISTIC calibration channel P(E | Z) the robust path actually
-    uses. Crucially it does NOT know the planted overcall (U-014 weak priors): it
+    uses. Crucially it does NOT know the planted overcall (weak priors): it
     admits real cross-talk, so an observed ``success`` is genuinely consistent with
     a truly-mastered learner AND a partial answer the grader over-called. Higher
     ``prior_concentration`` sharpens the Dirichlet (less ensemble disagreement, less
@@ -205,7 +205,7 @@ def run_planted_misgrade_acceptance(
     seed: int = 20260718,
     agreement_threshold: float = rc.ENSEMBLE_ACTION_AGREEMENT_THRESHOLD,
 ) -> PlantedMisgradeResult:
-    """Drive the planted-misgrade acceptance (§9.7.1). For each trial a true
+    """Drive the planted-misgrade acceptance. For each trial a true
     hypothesis produces a clean coarse class; the confusion corrupts it. We compare
     the point-estimate diagnosis (from the corrupted class) against the clean
     diagnosis, and the robust action (an ensemble ``observed_update`` + a >=90%
@@ -300,7 +300,7 @@ def choose_prior_concentration_for_budget(
     trials: int = 200,
     seed: int = 20260718,
 ) -> dict[str, object]:
-    """The §4.2 abstention-budget loop: sweep prior concentration and choose the
+    """The abstention-budget loop: sweep prior concentration and choose the
     lowest (widest-interval) value whose abstention rate stays <= the budget while
     ``silent_flip_count`` stays 0. Over-budget across all candidates -> alarm."""
 
@@ -311,7 +311,7 @@ def choose_prior_concentration_for_budget(
         confused_result = run_planted_misgrade_acceptance(
             confusion=confusion, prior_concentration=concentration, trials=trials, seed=seed
         )
-        # The budget is measured on the CLEAN (honest-grade) scenario (design §6.3);
+        # The budget is measured on the CLEAN (honest-grade) scenario;
         # silent-flip safety is measured on the confusion scenario.
         clean_result = run_planted_misgrade_acceptance(
             confusion=clean, prior_concentration=concentration, trials=trials, seed=seed

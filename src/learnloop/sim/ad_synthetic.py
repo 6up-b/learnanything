@@ -1,6 +1,6 @@
-"""Synthetic learners, vaults with known structure and synthetic readers (spec_adaptive_difficulty_v1 §14).
+"""Synthetic learners, vaults with known structure and synthetic readers.
 
-The simulation gates of AD2+AD3 (G-AD2-7, 8, 14, 18; G-AD3-6, 7, 8, 11, 15)
+Adaptive difficulty's simulation gates (G-AD2-7, 8, 14, 18; G-AD3-6, 7, 8, 11, 15)
 drive the real model (:mod:`learnloop.adaptive_difficulty.model` and
 :mod:`~learnloop.adaptive_difficulty.state`) and the real selection rule
 (:mod:`~learnloop.adaptive_difficulty.selection`) on simulated learners whose
@@ -24,7 +24,7 @@ the same item residuals (by point and index) and the same outcome uniforms (by
 answer index), so arms differ only in what they choose.
 
 Pure numerics: no vault, repository, connection or model client, and nothing
-is written (A1, A2).
+is written.
 """
 
 from __future__ import annotations
@@ -84,7 +84,7 @@ def waypoint_points() -> list[dict[str, Any]]:
 
 
 def pool_points(capability: str, *, waypoints: bool = False) -> list[dict[str, Any]]:
-    """``X_c`` of the capability's default ladder (§6.1), with the incumbent's waypoints when asked
+    """``X_c`` of the capability's default ladder, with the incumbent's waypoints when asked
     (amendment A4: the incumbent comparator serves its waypoints' items)."""
 
     points = {S.point_key(p): p for p in S.commission_candidates(capability)}
@@ -101,7 +101,7 @@ def true_success(eta_e: np.ndarray) -> np.ndarray:
 
 
 def sample_category(eta: np.ndarray, u: np.ndarray) -> np.ndarray:
-    """§5.4's graded response at the realized ``η`` (residual included), from uniforms ``u``."""
+    """The model's graded response at the realized ``η`` (residual included), from uniforms ``u``."""
 
     p2 = (1.0 - P.LAPSE) * M.sigmoid(eta)
     p1 = (1.0 - P.LAPSE) * M.sigmoid(eta + P.KAPPA)
@@ -219,7 +219,7 @@ class Arm:
 
     def score(self, spec: ItemSpec, codings: np.ndarray, *, information: bool = False,
               weights: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
-        """``(P_band, p̄, I_c)`` of each learner at each point, ``(n, K)`` (mixtures, §5.7)."""
+        """``(P_band, p̄, I_c)`` of each learner at each point, ``(n, K)`` (mixtures)."""
 
         self.ensure(spec)
         m, v = self.view.point_moments(spec, codings, BETA)
@@ -253,7 +253,7 @@ class Arm:
                               for i in range(self.n)])
         info = None
         if calibrate.any():
-            # The calibrate rule reads I_c only on the overlap set (§6.2): compute it there.
+            # The calibrate rule reads I_c only on the overlap set: compute it there.
             low, high = self.constants.overlap
             columns = np.flatnonzero(((p_bar >= low) & (p_bar <= high) & available)[calibrate].any(axis=0))
             info = np.zeros_like(band)
@@ -419,7 +419,7 @@ def copy_truth(truth: Truth) -> Truth:
                  {k: list(v) for k, v in truth.transfer.items()})
 
 
-# -- G-AD2-18: time to usable (§5.9; pre-registration §1.5) ---------------------------------------------
+# -- G-AD2-18: time to usable (pre-registration §1.5) --------------------------------------------------
 
 @dataclass
 class UsableResult:
@@ -519,10 +519,10 @@ def own_answers_before_band(logs: Sequence[StepLog], cell: tuple[str, str]) -> n
     return first if first is not None else np.array([])
 
 
-# -- G-AD2-7 / G-AD2-8: confound and recovery (§5.8) -------------------------------------------------
+# -- G-AD2-7 / G-AD2-8: confound and recovery ------------------------------------------------------
 
 def feature_time_correlation(points: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
-    """§5.8's first diagnostic on a served sequence (the report's own function)."""
+    """The first confound diagnostic on a served sequence (the report's own function)."""
 
     from learnloop.adaptive_difficulty.report import feature_time_correlation as diagnostic
 
@@ -559,7 +559,7 @@ def recovery(*, policy: str, n: int = 200, answers: int = 60, seed: str = "g-ad2
     for t in range(answers):
         if policy == "monotone":
             # The default ladder's rungs in order, equal time on each: every dimension the walk
-            # raises rises with time (§5.8's confound by design).
+            # raises rises with time (the confound by design).
             position = min(int(t * len(rungs) / answers), len(rungs) - 1)
             chosen = np.full(n, rungs[position])
         else:
@@ -586,7 +586,7 @@ def recovery(*, policy: str, n: int = 200, answers: int = 60, seed: str = "g-ad2
     return RecoveryResult(truth.beta, mean, sd, dependent, served)
 
 
-# -- G-AD2-14: help and reveal censored, not dropped (§5.3) ---------------------------------------------
+# -- G-AD2-14: help and reveal censored, not dropped ---------------------------------------------------
 
 @dataclass
 class CensoringResult:
@@ -622,7 +622,7 @@ def censoring(*, n: int = 200, answers: int = 60, seed: str = "g-ad2-14") -> Cen
         helped = u_help < M.sigmoid(-margin - 1.0)
         revealed = ~helped & (u_reveal < M.sigmoid(-margin - 2.0))
         category = sample_category(margin, u_answer)
-        # Help with unknown timing: a success is censored {0, 1}, anything less a fail (§5.3);
+        # Help with unknown timing: a success is censored {0, 1}, anything less a fail;
         # an answer revealed during the presentation is censored whatever its correctness.
         observed = np.where(revealed, M.CENSORED, np.where(helped, np.where(category == 2, M.CENSORED, 0), category))
         ad.observe(spec, rows, observed, t / 1440)

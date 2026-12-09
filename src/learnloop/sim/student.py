@@ -59,7 +59,7 @@ class Misconception:
     error_type: str
     strength: float = 0.85
     severity: float = 0.7
-    # spec §6: optional link to a content-bearing registry belief so the sim
+    # Optional link to a content-bearing registry belief so the sim
     # discrimination gate can plant *this* misconception and answer an item with
     # its consistent answer. Absent on legacy facet-only planted misconceptions.
     misconception_id: str | None = None

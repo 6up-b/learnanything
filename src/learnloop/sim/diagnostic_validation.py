@@ -1,15 +1,14 @@
-"""Checkpoint-3 sim validation: planted latent hypothesis types end to end.
+"""Sim validation: planted latent hypothesis types end to end.
 
 Extends the sim harness with planted students whose latent state IS one of the
 episode hypothesis templates — ``surface_only``, ``confuses_with:<neighbor>``,
 ``schema_without_transfer``, ``unfamiliar``, ``robust_initial_grasp`` — and
 drives the REAL episode policy against them: entry through state sync,
-parameterized instance generation (§10), predictive-EIG selection (§7.4),
+parameterized instance generation, predictive-EIG selection,
 committed presentations, the live attempt pipeline, contamination rules, and
-the §11 completion policy. Instrument gates alone cannot validate the policy;
+the completion policy. Instrument gates alone cannot validate the policy;
 this measures whether the *episode* recovers the planted state within its
-observation budget and selects the matching instructional action
-(spec_probe_eig_redesign.md Checkpoint 3.9 / Checkpoint 4 entry gate).
+observation budget and selects the matching instructional action.
 
 The planted responder is behavioral, not sampled from the card conditionals:
 each planted type reacts to what an instrument actually elicits (a shifted
@@ -232,7 +231,7 @@ class SimulationRefusal:
 
     It drives the opening diagnostic episode state sync opens for a new learning
     object, served from parametric instances. Placement opens no such episode,
-    and FG1 has a model write the probes instead of minting parametric ones; the
+    and generated follow-ups have a model write the probes instead of minting parametric ones; the
     simulation calls no model. Both are limits of the simulation, not faults of
     a vault that serves with them on.
     """
@@ -416,7 +415,7 @@ def run_probe_validation(
 
     Each (planted, seed) pair gets a fresh vault copy with reset derived state,
     a covering learner claim (so surface/transfer hypotheses are instantiable
-    at cold start, §6.2), trusted builtin families, and generated instrument
+    at cold start), trusted builtin families, and generated instrument
     instances; the run then drives the real selection → presentation → attempt
     → observation → completion loop.
 
@@ -474,7 +473,7 @@ def _run_one_episode(
     clock = FrozenClock(VALIDATION_START)
     rng = random.Random(seed)
 
-    # Cold-start context (§6.2): a covering claim makes surface-only and
+    # Cold-start context: a covering claim makes surface-only and
     # schema-without-transfer hypotheses plausible before any evidence.
     repository.insert_learner_claim(
         {
@@ -489,7 +488,7 @@ def _run_one_episode(
         },
         clock=clock,
     )
-    # Trusted families: generated instances auto-admit provisionally (§10) so
+    # Trusted families: generated instances auto-admit provisionally so
     # the episode can actually serve instruments.
     for template in builtin_family_templates():
         repository.upsert_probe_family_template(
@@ -536,7 +535,7 @@ def _run_one_episode(
         presentation = None
         for top in entries:
             try:
-                # candidates= logs §13.3 shadow-policy rankings so the pilot
+                # candidates= logs the shadow-policy rankings so an
                 # audit has policy-comparison data.
                 presentation = commit_presentation(
                     vault, repository, episode, top, candidates=entries, clock=step_clock
@@ -544,7 +543,7 @@ def _run_one_episode(
                 serve_presentation(repository, presentation.id, vault=vault, clock=step_clock)
                 break
             except RoutineDisplayCovered:
-                # UX Phase 4 round 7: its answer was shown on a routine
+                # Its answer was shown on a routine
                 # display. With this run's frozen clock any display stamped
                 # later counts as covering (a kept-state copy has them); skip
                 # the instrument, as production callers do.
