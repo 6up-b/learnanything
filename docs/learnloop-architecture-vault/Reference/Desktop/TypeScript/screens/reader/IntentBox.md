@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/reader/IntentBox.tsx](../../../../../../../apps/learnloop-tauri/src/screens/reader/IntentBox.tsx) |
-| Source lines | 120 |
+| Source lines | 147 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/reader/_area|TypeScript/screens/reader]] |
 | Refactor status | `ACTIVE` |
@@ -54,14 +54,17 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function IntentBox(` — function, line 26
+- `export function IntentBox(` — function, line 28
 
 ## Internal implementation anchors
 
-- `const linkStyle =` — const, line 14
-- `const words = box.text.trim()` — const, line 29
-- `function IntentPalette(` — function, line 94
-- `const words = box.text.trim()` — const, line 95
+- `const linkStyle =` — const, line 16
+- `const words = box.text.trim()` — const, line 31
+- `function FirstChoices(` — function, line 101
+- `const choices = firstChoices(box.groups)` — const, line 102
+- `function IntentPalette(` — function, line 120
+- `const words = box.text.trim()` — const, line 121
+- `const groups = filterPalette(box.groups, words)` — const, line 122
 
 ## Who imports or calls it
 
@@ -78,7 +81,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `ReaderIntentActionDto`
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`
 - [[Reference/Desktop/TypeScript/screens/reader/ModelActionState|src/screens/reader/ModelActionState.tsx]] — import-or-re-export; imports `ModelActionState`
-- [[Reference/Desktop/TypeScript/screens/reader/intentPalette|src/screens/reader/intentPalette.ts]] — import-or-re-export; imports `INTENT_COPY`, `onlyNamesAnAction`, `routedLine`
+- [[Reference/Desktop/TypeScript/screens/reader/intentPalette|src/screens/reader/intentPalette.ts]] — import-or-re-export; imports `INTENT_COPY`, `filterPalette`, `firstChoices`, `onlyNamesAnAction`, `routedLine`
 - [[Reference/Desktop/TypeScript/screens/reader/useIntentBox|src/screens/reader/useIntentBox.ts]] — import-or-re-export; imports `IntentBoxController`
 - [[Reference/Desktop/TypeScript/screens/reader/voices|src/screens/reader/voices.tsx]] — import-or-re-export; imports `LearnerQuote`, `MeaningLabel`
 

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/source/ScopedSource.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/source/ScopedSource.tsx) |
-| Source lines | 5085 |
+| Source lines | 5123 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/source/_area|TypeScript/screens/desks/source]] |
 | Refactor status | `ACTIVE` |
@@ -54,606 +54,614 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export const READER_MODE_OPTIONS = [` — const, line 118
-- `export const CHECK_REFRESH_FAILED_WORDS = "couldn't read this book again after your check"` — const, line 144
-- `export const SIDE_PATH_COPY =` — const, line 206
-- `export interface SourceFlowProps` — interface, line 228
-- `export function ScopedSource(` — function, line 257
+- `export const READER_MODE_OPTIONS = [` — const, line 119
+- `export const CHECK_REFRESH_FAILED_WORDS = "couldn't read this book again after your check"` — const, line 145
+- `export const SIDE_PATH_COPY =` — const, line 207
+- `export interface SourceFlowProps` — interface, line 229
+- `export function ScopedSource(` — function, line 258
 
 ## Internal implementation anchors
 
-- `function sameBlocks(a: ReaderRenderViewDto, b: ReaderRenderViewDto): boolean` — function, line 113
-- `const NO_SECTIONS: never[] = []` — const, line 117
-- `const TAG_ACTIONS: Array<` — const, line 127
-- `const WHOLE_BLOCK_QUOTE = "(whole block)"` — const, line 134
-- `type ReaderRailTab = "guide" | "ask" | "notes"` — type, line 135
-- `const HEALTH_COLOR: Record<string, "green" | "amber" | "pink" | "slate"> =` — const, line 136
-- `const FIGURE_PAGE_NOT_OPENED = "That page couldn't be opened."` — const, line 145
-- `type OpenOutcome = "opened" | "preparing" | "not_opened"` — type, line 147
-- `interface OfferedPress` — interface, line 150
-- `const OFFER_OUTCOME: Record<FigureRequestOutcome, ExplorableOutcome> =` — const, line 160
-- `const BADGED_HEALTH = new Set(["suspect", "failed"])` — const, line 165
-- `interface RemovedAnnotation` — interface, line 168
-- `const UNDO_REMOVE_MS = 10_000` — const, line 177
-- `interface SelectionHighlight` — interface, line 179
-- `function newKey(): string` — function, line 185
-- `function identityOf(view: Pick<ReaderRenderViewDto, "sourceId" | "revisionId" | "extractionId">): SourceIdentity` — function, line 193
-- `function sectionIdentity(section:` — function, line 197
-- `function RailScope(` — function, line 201
-- `const lifecycle = useWindowLifecycle()` — const, line 202
-- `const mainPaneOwnsCueKey = (event: KeyboardEvent): boolean` — const, line 212
-- `interface IntentPane` — interface, line 216
-- `const hub = useListenerHub()` — const, line 293
-- `const windowPaused = useWindowPaused()` — const, line 295
-- `const contractQuery = useCachedQuery(["reader_prompt_contract"], ()` — const, line 299
-- `const contract: ReaderPromptContractDto | null = contractQuery.data ?? null` — const, line 303
-- `const offline = false` — const, line 309
-- `const libraryQuery = useCachedQuery(["get_source_library"], ()` — const, line 314
-- `const sidecarDown = libraryQuery.data === undefined && libraryQuery.error !== null` — const, line 315
-- `const library: SourceLibraryCard[] | null = libraryQuery.data?.sources ?? (sidecarDown ? [] : null)` — const, line 316
-- `const openingRef = useRef<string | null>(null)` — const, line 322
-- `const savingHighlightNote = useRef(false)` — const, line 334
-- `const hostedRailTab = useRef<"guide" | "notes" | null>(windowed?.railHost?.tab ?? null)` — const, line 341
-- `const askPanelOn = algoConfig().ask !== null` — const, line 352
-- `const storedStyle = useStoredHelpStyle()` — const, line 353
-- `const answerMode: ReaderAnswerMode = askPanelOn ? STYLE_ANSWER_MODE[storedStyle] : answerModeChosen` — const, line 354
-- `const pdfViewRequestRef = useRef(0)` — const, line 376
-- `const pdfCheckPanelId = useId()` — const, line 379
-- `const sourceEpochRef = useRef(0)` — const, line 402
-- `const railCollapsed = false` — const, line 409
-- `const bodyRef = useRef<HTMLDivElement | null>(null)` — const, line 410
-- `const railRef = useRef<HTMLDivElement | null>(null)` — const, line 411
-- `const paneRef = useRef<PdfReaderPaneHandle | null>(null)` — const, line 412
-- `const watchRef = useRef<WatchPanelHandle | null>(null)` — const, line 413
-- `const askComposerRef = useRef<HTMLTextAreaElement | null>(null)` — const, line 414
-- `const modeSaveVersionRef = useRef(0)` — const, line 415
-- `const answerModeSaveVersionRef = useRef(0)` — const, line 416
-- `const enabled = contract?.readerEnabled ?? true` — const, line 432
-- `const inquiry = contract?.inquiryEnabled === true` — const, line 435
-- `const muted = inquiry && mode === "skim"` — const, line 438
-- `const intentContract = inquiry && !offline ? contract?.intent ?? null : null` — const, line 441
-- `const activeReadingOn = inquiry && !offline && Boolean(contract?.activeReading)` — const, line 442
-- `const openFigureSource = useRef<((extractionId: string, spanId: string)` — const, line 446
-- `const figureOpenSource = useCallback((extractionId: string, spanId: string)` — const, line 447
-- `const figuresCtl = useFigures(` — const, line 448
-- `const figureOffersOn = Boolean(contract?.figures?.offers) && !offline` — const, line 454
-- `const showMeOn = Boolean(contract?.figures?.showMe) && !offline` — const, line 458
-- `const waitingOfferRef = useRef<OfferedPress | null>(null)` — const, line 464
-- `const lapseOffered = useCallback((press: OfferedPress, outcome: ExplorableOutcome)` — const, line 469
-- `const press = offeredFigure` — const, line 476
-- `const open = render?.extractionId ?? null` — const, line 478
-- `const readerTutor = contract?.readerTutor ?? null` — const, line 501
-- `const askWorkbenchSessionRef = useRef<string | null>(null)` — const, line 503
-- `const askPersonalizedOn = askPersonalized ?? readerTutor?.personalizedDefault ?? true` — const, line 508
-- `const askPersonalizedRef = useRef<boolean | null>(null)` — const, line 509
-- `const askComposerAnchorRef = useRef<AskAnchor | null>(null)` — const, line 514
-- `const blocks: ReaderRenderBlockDto[] = useMemo( ()` — const, line 520
-- `const renderBlocksBySpan = useMemo( ()` — const, line 524
-- `const visit = useReaderVisit(` — const, line 530
-- `const showGuideRail = useCallback(()` — const, line 536
-- `const progress = useReadingProgress(` — const, line 539
-- `const doseVisitId = useCallback(()` — const, line 556
-- `const annotationSourceId = render?.sourceId ?? null` — const, line 561
-- `const annotationExtractionId = render?.extractionId ?? null` — const, line 562
-- `const refreshAnnotations = useCallback(async ()` — const, line 563
-- `const render =` — const, line 565
-- `const epoch = sourceEpochRef.current` — const, line 566
-- `const result = await cachedSourceRead( render.sourceId, ["reader_source_annotations", render.sourceId, render.extractionId], ()` — const, line 570
-- `const rows = (result.annotations as Array<Record<string, unknown>>) ?? []` — const, line 577
-- `const version = (r.version as Record<string, unknown>) ??` — const, line 580
-- `const segments = (r.segments as Array<Record<string, unknown>>) ?? []` — const, line 581
-- `const anchor = (r.anchor as Record<string, unknown>) ??` — const, line 582
-- `const annotation = (r.annotation as Record<string, unknown>) ??` — const, line 583
-- `const placement = r.placement as ReaderAnnotationPlacementDto | undefined` — const, line 584
-- `let page: number | null = null` — let, line 594
-- `let bbox: number[] | null = null` — let, line 595
-- `const geometry = s.geometryJson ? (JSON.parse(String(s.geometryJson)) as` — const, line 597
-- `const openSourceRef = useRef<((card: SourceLibraryCard, jumpSpan?: string, options?:` — const, line 617
-- `const openCardRef = useRef<SourceLibraryCard | null>(null)` — const, line 643
-- `const openExtractionRef = useRef<string | null>(null)` — const, line 645
-- `const reloadGuidePlan = useCallback(async ()` — const, line 647
-- `const extractionId = render.extractionId` — const, line 649
-- `const plan = await readGuidePlan(render.sourceId, extractionId,` — const, line 651
-- `const spanOrder = useMemo( ()` — const, line 664
-- `const cueSurface = watch ? "watch" : pdfView && surface === "pdf" && !offline ? "pdf" : render && !watchLoading ? "text" : "none"` — const, line 668
-- `const checkMeFromCue = useCallback((request: CueCheckMeRequest, origin: CueRequestOrigin)` — const, line 671
-- `const card = openCardRef.current` — const, line 672
-- `const wbProps = useMemo<ReaderWorkbenchProps | undefined>(()` — const, line 682
-- `const submitted = workbench?.onSubmitted` — const, line 683
-- `const trail = besideTrail(returnStackRef.current)` — const, line 688
-- `const wbCtl = useReaderWorkbench(` — const, line 693
-- `const workOnPad = windowed?.onWorkOnPad ?? null` — const, line 702
-- `const active = wbCtl.active` — const, line 704
-- `const working = wbCtl.active !== null && !workOnPad` — const, line 713
-- `const alsoOn = Boolean(contract?.correspondence?.alsoInBooks) && !offline` — const, line 717
-- `const alsoHidden = alsoPrefs ? alsoPrefs.everywhere || Boolean(render && alsoPrefs.sources.includes(render.sourceId)) : Boolean(contract?.correspondence?.hiddenEverywhere) || Boolean(render && (contract?.correspondence?.hiddenSources ?? []).includes(render.so…` — const, line 722
-- `const peekCrumbShown = alsoPeek ?? findPeek` — const, line 732
-- `const pathRefreshKey = readingPathRefreshKey(` — const, line 747
-- `const tryFirstRef = useRef<((spanId: string)` — const, line 761
-- `const cueCtl = useReaderCues(` — const, line 762
-- `const recapCtl = useReaderRecap(` — const, line 777
-- `const sourceLifecycleState = useWindowLifecycle().state` — const, line 793
-- `const railOnScreen = windowed ? Boolean(windowed.railHost) && !isPaused(windowed.railHost?.lifecycle.state ?? "hidden") : !isPaused(sourceLifecycleState)` — const, line 794
-- `const guideOnScreen = railOnScreen && railTab === "guide"` — const, line 798
-- `const recapInWindow = Boolean(windowed) && !guideOnScreen` — const, line 799
-- `const recapShown = Boolean(railOnScreen && recapCtl.recap && !recapCtl.collapsed && !muted && railTab === "guide" && !(inquiry && railCollapsed) && !working) || Boolean(recapInWindow && recapCtl.recap && !recapCtl.collapsed && !muted && !working && !isPaused(…` — const, line 800
-- `const drainHost = windowed?.drainHost ?? null` — const, line 808
-- `const wrapUpForDrain = useRef(false)` — const, line 809
-- `const recapSetStatus = useCallback(async (rootId: string, resolution: "open" | "resolved", trigger: "chip" | "undo" = "chip")` — const, line 825
-- `const root = history.find((entry)` — const, line 826
-- `const recapRevisited = useCallback((rootId: string)` — const, line 839
-- `const root = history.find((entry)` — const, line 840
-- `const recapRevisit = useCallback(async (rootId: string)` — const, line 843
-- `const root = history.find((entry)` — const, line 844
-- `const recapOpenInquiry = useCallback((rootId: string, spanId: string)` — const, line 850
-- `const renderMark = (cue: ReaderCueDto, markSurface: "text" | "pdf" | "watch")` — const, line 853
-- `const cueMarksFor = (markSurface: "pdf" | "watch")` — const, line 873
-- `let cancelled = false` — let, line 882
-- `const scroller = railRef.current` — const, line 915
-- `const clamp = ()` — const, line 917
-- `const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight)` — const, line 918
-- `const observer = new ResizeObserver(clamp)` — const, line 921
-- `const resetSourceState = useCallback(()` — const, line 930
-- `const openSource = useCallback( async ( card: SourceLibraryCard, jumpSpan?: string, // jumpReading: the reading jumpSpan was found on (a search hit, a // return)` — const, line 981
-- `const handoff = options.handoff ?? null` — const, line 991
-- `const view = options.view ?? await cachedSourceRead(card.sourceId, ["reader_render_view", card.sourceId], ()` — const, line 1008
-- `const pdfRequest = ++pdfViewRequestRef.current` — const, line 1053
-- `const current = ()` — const, line 1054
-- `const checkReads = useCheckBookReads()` — const, line 1093
-- `const checkReadsSeen = useRef(checkReads)` — const, line 1094
-- `const checkRefreshRun = useRef(0)` — const, line 1097
-- `const refreshVeiledReads = useCallback(()` — const, line 1098
-- `const shown = render` — const, line 1099
-- `const run = ++checkRefreshRun.current` — const, line 1101
-- `const live = ()` — const, line 1102
-- `const reads: Array<Promise<unknown>> = [ cachedSourceRead(shown.sourceId, ["reader_render_view", shown.extractionId], ()` — const, line 1103
-- `const original = pdfView` — const, line 1111
-- `const resumedRef = useRef(false)` — const, line 1138
-- `const trail = initialSource.besideTrail ?? null` — const, line 1142
-- `const activeBlock = useMemo(()` — const, line 1159
-- `const pdfHighlights: PdfHighlight[] = useMemo(()` — const, line 1168
-- `const list: PdfHighlight[] = []` — const, line 1169
-- `const base =` — const, line 1172
-- `const placed = highlightFromPlacement(base, a.placement)` — const, line 1174
-- `const segments = a.segments.flatMap((s)` — const, line 1179
-- `const annotatedSpans = useMemo( ()` — const, line 1186
-- `const annotationBySpan = useMemo(()` — const, line 1191
-- `const map = new Map<string, MarginAnnotation>()` — const, line 1192
-- `const before = map.get(spanId)` — const, line 1196
-- `const boundaryBlock = useMemo(()` — const, line 1202
-- `const revealedPassages = useMemo(()` — const, line 1204
-- `const revealed = new Set(revealedSections)` — const, line 1205
-- `const map = new Map<string,` — const, line 1206
-- `const revealedGuidanceSpans = useMemo(()` — const, line 1215
-- `const protection = (pdfView && pdfView.extractionId === render?.extractionId ? pdfView.protection : null) ?? render?.protection ?? null` — const, line 1220
-- `const protectedSelection = selectionProtected(protection, selection)` — const, line 1221
-- `const protectionMessage = protectedSelection ? protection?.message ?? "This passage is held out of LearnLoop's models." : null` — const, line 1222
-- `const askProtected = groundingProtected(protection, askGroundingSpans(inquiry ? parentExchange : null, selection, activeSpan))` — const, line 1226
-- `const askProtectionMessage = askProtected ? protection?.message ?? "This passage is held out of LearnLoop's models." : null` — const, line 1227
-- `const editCaptureText = useCallback((text: string)` — const, line 1232
-- `const resetCaptureText = useCallback(()` — const, line 1235
-- `const saveAnnotationEdit = useCallback(async ()` — const, line 1247
-- `const reanchorAnnotation = useCallback(async (annotationId: string)` — const, line 1269
-- `const result = await api.readerReanchor(` — const, line 1273
-- `const manualAnchorToSelection = useCallback(async (annotationId: string)` — const, line 1290
-- `const deleteAnnotation = useCallback(async (annotationId: string)` — const, line 1313
-- `const target = annotations.find((a)` — const, line 1314
-- `const reading = render ?` — const, line 1315
-- `const epoch = sourceEpochRef.current` — const, line 1316
-- `const undoRemove = useCallback(async ()` — const, line 1331
-- `const last = removed` — const, line 1332
-- `const epoch = sourceEpochRef.current` — const, line 1338
-- `const result = await api.readerRestoreAnnotation(` — const, line 1340
-- `const timer = window.setTimeout(()` — const, line 1353
-- `const onKey = (event: KeyboardEvent)` — const, line 1359
-- `const target = event.target` — const, line 1362
-- `const openAnnotationNote = useCallback((annotationId: string)` — const, line 1370
-- `const target = annotations.find((a)` — const, line 1371
-- `const windowNotesOnRef = useRef(false)` — const, line 1381
-- `const windowOpenNote = windowed?.openNote ?? null` — const, line 1383
-- `const windowOpenNoteRequest = windowed?.openNoteRequest ?? 0` — const, line 1384
-- `const openedNote = useRef<string | null>(null)` — const, line 1385
-- `const asked = windowOpenNote ? `$` — const, line 1387
-- `const renderBlocksBySpanRef = useRef(renderBlocksBySpan)` — const, line 1401
-- `const nodesForRange = useCallback((range: Range): Array<` — const, line 1403
-- `const container = bodyRef.current` — const, line 1404
-- `const nodes: Array<` — const, line 1406
-- `const seen = new Set<string>()` — const, line 1407
-- `const spanId = el.dataset.spanId` — const, line 1409
-- `let intersects = false` — let, line 1411
-- `const sub = document.createRange()` — const, line 1418
-- `const quote = sub.toString().replace(/\s+/g, " ").trim()` — const, line 1426
-- `const block = renderBlocksBySpanRef.current.get(spanId)` — const, line 1431
-- `const collectSelectionNodes = useCallback((): Array<` — const, line 1437
-- `const sel = window.getSelection()` — const, line 1438
-- `const runIntentRef = useRef<(action: ReaderIntentActionDto, text: string, how: IntentRunHow)` — const, line 1446
-- `const cancelIntentRunRef = useRef<(cancel: IntentCancel)` — const, line 1447
-- `const selectionSpanIds = useMemo( ()` — const, line 1448
-- `const intentBox = useIntentBox(` — const, line 1452
-- `const openActiveRail = useCallback(()` — const, line 1466
-- `const activeCtl = useActiveReading(` — const, line 1469
-- `const libraryCtl = useLibraryAsk(` — const, line 1478
-- `const keptCtl = useKeptComparisons(` — const, line 1480
-- `const notesCtl = useNoteMarks(` — const, line 1482
-- `const windowActive = useWindowLifecycle().state === "active"` — const, line 1488
-- `const pdfMarks = (): ReadonlyMap<string, ReactNode> | null` — const, line 1497
-- `const cues = cueMarksFor("pdf")` — const, line 1498
-- `const merged = new Map<string, ReactNode>(cues ?? [])` — const, line 1500
-- `const cue = merged.get(spanId)` — const, line 1502
-- `const before = merged.get(spanId)` — const, line 1507
-- `const comparing = Boolean(render) && !offline && !working && (libraryCtl.open || libraryCompose !== null)` — const, line 1513
-- `const sbsRowRef = useRef<HTMLDivElement | null>(null)` — const, line 1516
-- `const comparingRowWidth = useRowWidth(sbsRowRef, comparing)` — const, line 1517
-- `const comparingStacked = useComparingStacked(comparing, comparingRowWidth, libraryCtl.byPoint)` — const, line 1518
-- `const sbs = useSideBySide(` — const, line 1520
-- `const node = bodyRef.current?.querySelector(`[data-span-id="$` — const, line 1528
-- `const sectionInView = render && currentGuideSection ? `$` — const, line 1540
-- `const onSectionRef = useRef(windowed?.onSection)` — const, line 1541
-- `const sbsPanes = sbs.panes && !comparing` — const, line 1551
-- `const sbsPanesRef = useRef(false)` — const, line 1552
-- `const sbsShownRef = useRef(false)` — const, line 1557
-- `const sbsRef = useRef(sbs)` — const, line 1559
-- `const sbsEscBusyRef = useRef(false)` — const, line 1562
-- `const sbsPaneRef = useRef<HTMLDivElement | null>(null)` — const, line 1564
-- `const runSideIntentRef = useRef<(action: ReaderIntentActionDto, text: string, how: IntentRunHow)` — const, line 1569
-- `const cancelSideIntentRunRef = useRef<(cancel: IntentCancel)` — const, line 1570
-- `const sbsSection = sbs.section && sbs.target && sbs.section.sectionId === sbs.target.sectionId ? sbs.section : null` — const, line 1571
-- `type BesideRun = |` — type, line 1586
-- `const besideSeq = useRef(0)` — const, line 1595
-- `const besideRunRef = useRef<(run: BesideRun)` — const, line 1598
-- `const besideDroppedRef = useRef<(run: BesideRun)` — const, line 1599
-- `const openBesideRef = useRef<(hit:` — const, line 1600
-- `const snapshotBesideRef = useRef<(spanId: string)` — const, line 1607
-- `const shown = sbsRef.current.target` — const, line 1609
-- `const takeBesideBook = useCallback((book: SourceIdentity, spanId: string, run: BesideRun)` — const, line 1613
-- `const id = ++besideSeq.current` — const, line 1615
-- `const sideExtractionRef = useRef<string | null>(null)` — const, line 1627
-- `const checkMeFromSideCue = useCallback((request: CueCheckMeRequest, origin: CueRequestOrigin)` — const, line 1628
-- `const side = useSidePane(` — const, line 1633
-- `const besideRanRef = useRef(0)` — const, line 1662
-- `const handoff = besideHandoff` — const, line 1664
-- `const card = openCardRef.current` — const, line 1679
-- `const trail = besideTrail(returnStackRef.current)` — const, line 1681
-- `const work = handoff.run` — const, line 1690
-- `const openComposer = useCallback((anchor: AskAnchor | null)` — const, line 1704
-- `const startSbsResize = (event: ReactPointerEvent<HTMLDivElement>)` — const, line 1722
-- `const row = sbsRowRef.current` — const, line 1723
-- `const rect = row.getBoundingClientRect()` — const, line 1726
-- `const move = (moved: PointerEvent)` — const, line 1727
-- `const offs: Array<()` — const, line 1730
-- `const up = ()` — const, line 1731
-- `const touchMain = ()` — const, line 1741
-- `const touchedRef = useRef(windowed?.onTouched)` — const, line 1746
-- `const pairKeyRef = useRef(windowed?.onPairKey)` — const, line 1748
-- `const onKey = (event: KeyboardEvent)` — const, line 1756
-- `const target = event.target` — const, line 1758
-- `const ctl = sbsRef.current` — const, line 1760
-- `const open = ctl.panes || ctl.sheet` — const, line 1761
-- `const shown = sbsShownRef.current` — const, line 1762
-- `const mod = event.ctrlKey || event.metaKey` — const, line 1763
-- `const side = sbsPaneRef.current` — const, line 1780
-- `const inSide = target instanceof Element && Boolean(target.closest("[data-side-by-side-pane]"))` — const, line 1781
-- `const inMain = target instanceof Node && Boolean(bodyRef.current?.contains(target))` — const, line 1787
-- `const askLibraryHere = useCallback((query: string, entry: LibraryAskEntry, spanIds: string[], box = false, anchor?: SourceIdentity)` — const, line 1796
-- `const identity = anchor ?? identityOf(render)` — const, line 1803
-- `const request =` — const, line 1804
-- `const closeLibrary = useCallback(()` — const, line 1809
-- `const onKey = (event: KeyboardEvent)` — const, line 1816
-- `const onMouseUp = useCallback(()` — const, line 1826
-- `const sel = window.getSelection()` — const, line 1827
-- `const quote = selectionQuote(sel.getRangeAt(0), sel.toString()).replace(/\s+/g, " ").trim()` — const, line 1831
-- `const nodes = collectSelectionNodes()` — const, line 1833
-- `const domBoxesRef = useRef<number[][]>([])` — const, line 1862
-- `const domDragRef = useRef<` — const, line 1863
-- `const domPointFromClient = useCallback((clientX: number, clientY: number): [number, number] | null` — const, line 1865
-- `const host = bodyRef.current` — const, line 1866
-- `const rect = host.getBoundingClientRect()` — const, line 1868
-- `const onBodyMouseDown = useCallback( (event: React.MouseEvent)` — const, line 1872
-- `const target = event.target as Node` — const, line 1876
-- `const point = domPointFromClient(event.clientX, event.clientY)` — const, line 1878
-- `const domDrafting = domDraft !== null` — const, line 1890
-- `const rectFrom = (drag:` — const, line 1893
-- `const onMove = (event: MouseEvent)` — const, line 1899
-- `const drag = domDragRef.current` — const, line 1900
-- `const point = domPointFromClient(event.clientX, event.clientY)` — const, line 1902
-- `const onUp = (event: MouseEvent)` — const, line 1905
-- `const drag = domDragRef.current` — const, line 1906
-- `const point = domPointFromClient(event.clientX, event.clientY)` — const, line 1910
-- `const rect = rectFrom(drag, point)` — const, line 1912
-- `const next = [...domBoxesRef.current, rect]` — const, line 1915
-- `const offs = [hub.listen("window", "mousemove", onMove), hub.listen("window", "mouseup", onUp)]` — const, line 1921
-- `const resolveDomBoxes = useCallback((boxes: number[][]): Array<` — const, line 1928
-- `const host = bodyRef.current` — const, line 1929
-- `const hostRect = host.getBoundingClientRect()` — const, line 1931
-- `const clientBoxes = boxes.map((b)` — const, line 1932
-- `const nodes: Array<` — const, line 1938
-- `const seen = new Set<string>()` — const, line 1939
-- `const spanId = el.dataset.spanId` — const, line 1941
-- `const elRect = el.getBoundingClientRect()` — const, line 1943
-- `const touches = clientBoxes.some( (b)` — const, line 1944
-- `const words: string[] = []` — const, line 1948
-- `const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)` — const, line 1949
-- `const text = node as Text` — const, line 1951
-- `const wordPattern = /\S+/g` — const, line 1952
-- `let match: RegExpExecArray | null` — let, line 1953
-- `const range = document.createRange()` — const, line 1955
-- `const rects = Array.from(range.getClientRects()).filter((r)` — const, line 1958
-- `const cx = (Math.min(...rects.map((r)` — const, line 1960
-- `const cy = (Math.min(...rects.map((r)` — const, line 1961
-- `const quote = words.join(" ").replace(/\s+/g, " ").trim()` — const, line 1965
-- `const commitDomBoxes = useCallback(()` — const, line 1974
-- `const boxes = domBoxesRef.current` — const, line 1975
-- `const nodes = resolveDomBoxes(boxes)` — const, line 1977
-- `const quote = nodes.map((n)` — const, line 1983
-- `const commitDomBoxesRef = useRef(commitDomBoxes)` — const, line 1992
-- `const clearDomBoxes = ()` — const, line 2000
-- `const onKeyDown = (event: KeyboardEvent)` — const, line 2006
-- `const onKeyUp = (event: KeyboardEvent)` — const, line 2011
-- `const onBlur = ()` — const, line 2017
-- `const offs = [ hub.listen("window", "keydown", onKeyDown), hub.listen("window", "keyup", onKeyUp), hub.listen("window", "blur", onBlur), ]` — const, line 2018
-- `const openDomTagMenu = useCallback( (request: TagMenuRequest)` — const, line 2037
-- `const point = domPointFromClient(request.x, request.y)` — const, line 2039
-- `const insideCommittedBox = point !== null && domBoxesRef.current.some( (box)` — const, line 2040
-- `const decideProposal = useCallback(async (proposalId: string, decision: "accept" | "reject")` — const, line 2061
-- `const retryRequest = useCallback(async (requestId: string)` — const, line 2074
-- `const optimisticSegments = useCallback( (nodes: string | Array<string |` — const, line 2088
-- `const list = Array.isArray(nodes) ? nodes : [nodes]` — const, line 2090
-- `const spanId = typeof node === "string" ? node : node.spanId` — const, line 2092
-- `const geometry = pdfView?.blocks.find((b)` — const, line 2093
-- `const offsets = typeof node === "string" || typeof node.start !== "number" || typeof node.end !== "number" ?` — const, line 2094
-- `const tagCapture = useCallback( async (action: string, target: TagMenuRequest)` — const, line 2106
-- `const displayQuote = target.quote ?? WHOLE_BLOCK_QUOTE` — const, line 2110
-- `const quotedNodes = (()` — const, line 2115
-- `const multi = collectSelectionNodes()` — const, line 2118
-- `const optimisticIds = quotedNodes ?? [target.spanId]` — const, line 2121
-- `const nodes = quotedNodes ?? [` — const, line 2131
-- `const receipt = await api.readerCapture(` — const, line 2132
-- `const handler = (event: KeyboardEvent)` — const, line 2159
-- `const clearSelection = useCallback(()` — const, line 2170
-- `const railHostTab = windowed?.railHost?.tab ?? null` — const, line 2182
-- `const windowExtraction = render?.extractionId ?? null` — const, line 2183
-- `const onWindowTitle = windowed?.onTitle` — const, line 2188
-- `const onWindowStatus = windowed?.onStatus` — const, line 2192
-- `const windowWhere = currentGuideSection ? sectionWords(currentGuideSection.label) : null` — const, line 2193
-- `const onWindowMediaReady = windowed?.onMediaReady` — const, line 2197
-- `const onWindowJumpReady = windowed?.onJumpReady` — const, line 2203
-- `const checkHeld = useCheckHeld()` — const, line 2213
-- `const readingPathsOn = (Boolean(contract?.readingPaths) || Boolean(guidePlan?.sections.length)) && !offline` — const, line 2215
-- `const onKey = (event: KeyboardEvent)` — const, line 2225
-- `const onWindowInquiryReady = windowed?.onInquiryReady` — const, line 2234
-- `const onWindowPenSurface = windowed?.onPenSurface` — const, line 2257
-- `const penTextShown = Boolean(render) && !(pdfView && surface === "pdf")` — const, line 2258
-- `const penSourceId = render?.sourceId ?? null` — const, line 2262
-- `const penRevisionId = render?.revisionId ?? null` — const, line 2263
-- `const penExtractionId = render?.extractionId ?? null` — const, line 2264
-- `const penRenderViewId = render?.renderViewId ?? null` — const, line 2265
-- `const body = bodyRef.current` — const, line 2267
-- `const jumpToAnnotation = useCallback( (a: MarginAnnotation)` — const, line 2283
-- `const segment = a.segments.find((s)` — const, line 2285
-- `const el = bodyRef.current?.querySelector(`[data-span-id="$` — const, line 2292
-- `const alsoKeyRef = useRef<()` — const, line 2302
-- `const onKey = (event: KeyboardEvent)` — const, line 2310
-- `const target = event.target` — const, line 2313
-- `const tabs: ReaderRailTab[] = ["guide", "ask", "notes"]` — const, line 2315
-- `const startCompareRef = useRef<(request: CompareRequest)` — const, line 2341
-- `const sideAnchor = Boolean(side.extractionId) && side.extractionId === request.extractionId` — const, line 2344
-- `const request = compareWaitsForWork` — const, line 2351
-- `const sideMarksChanged = side.marksChanged` — const, line 2361
-- `const captureIn = useCallback(async (target: PaneCaptureTarget, what:` — const, line 2362
-- `const common =` — const, line 2367
-- `const receipt: ReaderPresetReceiptDto = "preset" in what ? await api.readerInvokePreset(` — const, line 2372
-- `const drained = await api.readerDrainOutbox()` — const, line 2383
-- `const invokePreset = useCallback( // RW1b: the intent box passes its own words as the annotation's learner // text, and names the intention and entry in the funnel event. // Reader CA6b: `target` is side by side's second pane (its book, revision, // reading a…` — const, line 2404
-- `const note_ = learnerTextOverride ?? note` — const, line 2412
-- `const nodes = selectionNodes(selection)` — const, line 2413
-- `const editedText = selection.editedText?.trim()` — const, line 2414
-- `const receipt = await api.readerInvokePreset(` — const, line 2426
-- `const drained = await api.readerDrainOutbox()` — const, line 2450
-- `const captureHighlight = useCallback(async (learnerTextOverride?: string, meta?: Record<string, unknown>, target?: PaneCaptureTarget): Promise<string | null>` — const, line 2473
-- `const note_ = learnerTextOverride ?? note` — const, line 2477
-- `const nodes = selectionNodes(selection)` — const, line 2478
-- `const receipt = await api.readerCapture(` — const, line 2491
-- `const currentHighlight = selection && selectionHighlight && selectionActions.includes("highlight") && selectionHighlight.spanId === selection.spanId && selectionHighlight.quote === selection.quote ? selectionHighlight : null` — const, line 2521
-- `const saveHighlightNote = useCallback(async ()` — const, line 2526
-- `const target = currentHighlight` — const, line 2527
-- `const words = note.trim()` — const, line 2528
-- `const learnerText = target.saved.trim() ? `$` — const, line 2530
-- `const typed = note` — const, line 2531
-- `const kept = ()` — const, line 2532
-- `const annotationId = target.annotationId` — const, line 2543
-- `const pauseArc = useCallback(async ()` — const, line 2560
-- `const next = await api.readerArc(` — const, line 2564
-- `const setArcPolicy = useCallback( async (policy: string)` — const, line 2571
-- `const next = await api.readerArc(` — const, line 2576
-- `const importJobRef = useRef<` — const, line 2588
-- `const importExercise = useCallback(async (target?: PaneCaptureTarget): Promise<string | null>` — const, line 2591
-- `const nodes = target ? target.nodes : selectionNodes(selection!)` — const, line 2593
-- `const editedText = target ? undefined : selection!.editedText?.trim()` — const, line 2594
-- `const receipt = await api.readerImportExercise(target ?` — const, line 2597
-- `const exerciseImportBatchId = exerciseImport?.batchId ?? null` — const, line 2645
-- `const exerciseImportActive = exerciseImport != null && ["queued", "running", "blocked"].includes(exerciseImport.status)` — const, line 2646
-- `const timer = setInterval(async ()` — const, line 2650
-- `const status = await api.readerExerciseImportStatus(` — const, line 2652
-- `const job = importJobRef.current` — const, line 2653
-- `const waited = Date.now() - job.startedAt` — const, line 2656
-- `const saveOwnQuestion = useCallback(async ()` — const, line 2683
-- `const saved = await api.readerAuthorQA(` — const, line 2691
-- `const runCoach = useCallback(async ()` — const, line 2712
-- `const lint = await api.readerCoachLint(` — const, line 2715
-- `const changeMode = useCallback( async (next: string)` — const, line 2726
-- `const previous = mode` — const, line 2728
-- `const version = ++modeSaveVersionRef.current` — const, line 2731
-- `const changeAnswerMode = useCallback( async (next: string)` — const, line 2742
-- `const answerModeNext = next as ReaderAnswerMode` — const, line 2744
-- `const previous = answerMode` — const, line 2745
-- `const version = ++answerModeSaveVersionRef.current` — const, line 2748
-- `const sendQuestionControl = useCallback( async (control: string)` — const, line 2764
-- `const renderInquiryTop = useCallback((root: ReaderExchange)` — const, line 2779
-- `const line = reconnect && reconnect.rootId === root.id && !muted ? ( <ReconnectLine placement="rail" question=` — const, line 2782
-- `const check = inquiryChecks[root.id]` — const, line 2792
-- `const inlineCheckSpans = useRef(new Map<string, string>())` — const, line 2822
-- `const inlineReconnect = reconnect && reconnect.inline && !muted ? ( <ReconnectLine placement="inline" question=` — const, line 2823
-- `const inlineCheckRoot = windowed && !windowed.railHost ? [...inlineCheckSpans.current.keys()].find((rootId)` — const, line 2836
-- `const inlineCheck = inlineCheckRoot ? (()` — const, line 2839
-- `const check = inquiryChecks[inlineCheckRoot]` — const, line 2840
-- `const inlineInquiry = inlineReconnect && reconnect ?` — const, line 2865
-- `const chooseDisposition = useCallback( async (d: ReaderDisposition)` — const, line 2867
-- `const openLibraryHit = (hit: Pick<LibraryHitDto, "sourceId" | "extractionId" | "spanId">, pinned?: ReaderRenderViewDto): Promise<OpenOutcome>` — const, line 2886
-- `const card = (library ?? []).find((candidate)` — const, line 2896
-- `const spanId = readingSpan ?? activeSpan` — const, line 2899
-- `const onOriginal = pdfView && surface === "pdf" && !offline` — const, line 2925
-- `const epoch = sourceEpochRef.current` — const, line 2938
-- `const sameBook = Boolean(render && sourceId === render.sourceId)` — const, line 2941
-- `const card = (library ?? []).find((candidate)` — const, line 2942
-- `const landed = await api.readerSavedPlace(` — const, line 2947
-- `const landing = await api.readerRenderView(` — const, line 2961
-- `const openFollowedFigure = (figure: CorrespondentFigureDto, hit: CorrespondentSectionDto)` — const, line 2971
-- `const here = readingSpan && currentGuideSection.spanIds.includes(readingSpan) ? readingSpan : currentGuideSection.startSpanId` — const, line 2973
-- `const compareFoundSection = (hit: CorrespondentSectionDto)` — const, line 2988
-- `const here = readingSpan && currentGuideSection.spanIds.includes(readingSpan) ? readingSpan : currentGuideSection.startSpanId` — const, line 2990
-- `const hideAlsoInBooks = (scope: "book" | "everywhere")` — const, line 3013
-- `const before = alsoPrefs ??` — const, line 3015
-- `const base = contract` — const, line 3022
-- `const makeExplorable = (target: Pick<LibraryHitDto, "sourceId" | "extractionId" | "spanId">, origin: "library" | "tutor", offerRef: string): Promise<ExplorableOutcome>` — const, line 3039
-- `let settle: (outcome: ExplorableOutcome)` — let, line 3046
-- `const settled = new Promise<ExplorableOutcome>((resolve)` — const, line 3047
-- `const press: OfferedPress =` — const, line 3048
-- `const peekWorkbenchPassage = (spanId: string, target?: PassageTarget)` — const, line 3067
-- `const exerciseSettings = libraryCtl.enabled ? contract?.libraryExercises ?? null : null` — const, line 3078
-- `const exerciseCard = (sourceId: string | null)` — const, line 3079
-- `const useExercise = (candidate: ExerciseCandidate)` — const, line 3083
-- `const card = exerciseCard(candidate.sourceId ?? render?.sourceId ?? null)` — const, line 3084
-- `const openExerciseInBook = (candidate: ExerciseCandidate)` — const, line 3093
-- `const sourceId = candidate.sourceId ?? render?.sourceId ?? null` — const, line 3094
-- `const exerciseProps: LibraryExercisesProps | null = exerciseSettings ?` — const, line 3097
-- `const wbActive = wbCtl.active` — const, line 3134
-- `const wbStacked = working && wbCtl.narrow` — const, line 3135
-- `const wbBookHidden = Boolean(wbActive && !wbActive.session.sourceVisible)` — const, line 3138
-- `const wbSourceShown = !wbStacked || wbCtl.sheetOpen` — const, line 3139
-- `const wbOpenSessions = wbCtl.enabled ? wbCtl.sessions.filter((entry)` — const, line 3140
-- `const wbResumeBySpan = new Map<string, (typeof wbOpenSessions)[number]>()` — const, line 3141
-- `const first = entry.spanIds[0]` — const, line 3143
-- `const wbLabel = (stem: string)` — const, line 3146
-- `const title = problemTitle(stem)` — const, line 3147
-- `const tryPathExercise = (exercise: ReadingPathExerciseDto)` — const, line 3152
-- `const workThroughSelection = ()` — const, line 3160
-- `const nodes = selectionNodes(selection)` — const, line 3162
-- `const editedText = selection.editedText?.trim()` — const, line 3163
-- `const foldBlocks = contract?.activeReading?.foldBlocks ?? 3` — const, line 3180
-- `const localFold = (spanIds: string[]): string[]` — const, line 3181
-- `const positions = spanIds.map((spanId)` — const, line 3182
-- `const last = Math.max(...positions)` — const, line 3184
-- `const mainPane: IntentPane =` — const, line 3193
-- `const sidePane: IntentPane | null = side.extractionId ?` — const, line 3202
-- `const sideMeta = (pane: IntentPane): Record<string, string>` — const, line 3212
-- `const runIntentIn = (pane: IntentPane, action: ReaderIntentActionDto, text: string, how: IntentRunHow): Promise<IntentRunHandle | null> | void` — const, line 3214
-- `const meta =` — const, line 3215
-- `const effect = action.effect` — const, line 3216
-- `const noteText = !action.model && intentContract && onlyNamesAnAction(text, [...intentContract.palette, ...intentContract.notesPalette]) ? "" : text` — const, line 3220
-- `const sideSection = pane.side?.section ?? null` — const, line 3222
-- `const anchor: AskAnchor =` — const, line 3228
-- `const spanId = pane.spanIds[0] ?? activeSpan ?? readingSpan` — const, line 3256
-- `const target = pane.side.target` — const, line 3280
-- `const target = pane.side.target` — const, line 3286
-- `const target = pane.side.target` — const, line 3292
-- `const target = pane.side.target` — const, line 3302
-- `const bound = wbCtl.active?.session.practiceItemId ? wbCtl.active.session.sessionId : null` — const, line 3347
-- `const request: CompareRequest =` — const, line 3348
-- `const region = pane.region` — const, line 3384
-- `const words = text?.trim()` — const, line 3385
-- `const sideShows = (extractionId: string, spanId: string): boolean` — const, line 3406
-- `const checkBeside = (book: SourceIdentity, spanId: string, practiceItemId: string, proposalId: string | null)` — const, line 3409
-- `const workThroughImported = (item:` — const, line 3414
-- `const imported = exerciseImport` — const, line 3415
-- `const spanIds = imported?.spanIds ?? (activeSpan ? [activeSpan] : [])` — const, line 3416
-- `const settleShowMeLine = (key: string, patch: Partial<ShowMeLine>)` — const, line 3424
-- `const requestShowMe = (ctl: FiguresCtl, run: Extract<BesideRun,` — const, line 3427
-- `const key = run.lineKey` — const, line 3428
-- `const runOnBook = (about: AskAbout, run: Extract<BesideRun,` — const, line 3440
-- `const showMeFromAsk = ()` — const, line 3465
-- `const goal = question.trim()` — const, line 3466
-- `const about = parentExchange ? parentExchange.about ?? null : askComposerAnchor?.about ?? null` — const, line 3467
-- `const home = parentExchange?.spanId ?? (about ? askComposerAnchor?.spanId : undefined) ?? selectionSpanIds[selectionSpanIds.length - 1] ?? readingSpan ?? activeSpan` — const, line 3468
-- `const key = `show_me:$` — const, line 3471
-- `const run =` — const, line 3474
-- `const cancelIntentIn = (pane: IntentPane, cancel: IntentCancel)` — const, line 3483
-- `const kind = cancel.action.effect.kind` — const, line 3484
-- `const annotationId = handle.annotationId` — const, line 3491
-- `const batchId = handle.importBatchId` — const, line 3508
-- `const leaveWorkbench = (session: Parameters<typeof wbCtl.close>[0], abandonedNow = false, generation?: number)` — const, line 3522
-- `const spanId = wbCtl.close(session,` — const, line 3524
-- `const pickLibraryPractice = (item: ProposedItemDto, proposalId: string | null)` — const, line 3530
-- `const card = openCardRef.current` — const, line 3531
-- `const asked = libraryCtl.state?.request` — const, line 3535
-- `const resumeMark = (spanId: string | null | undefined)` — const, line 3543
-- `const entry = spanId ? wbResumeBySpan.get(spanId) : undefined` — const, line 3544
-- `const verb = entry.status === "abandoned" ? "Reopen" : "Resume"` — const, line 3546
-- `const placeRail = (rail: ReactNode): ReactNode` — const, line 3565
-- `const host = windowed.railHost` — const, line 3567
-- `const overDesk = (menu: ReactNode): ReactNode` — const, line 3576
-- `const doseOfferNode = render ? ( <DoseOffer extractionId=` — const, line 3579
-- `const wrapUpNode = recapCtl.wrapUpOpen ? ( <WrapUpPanel wrapUp=` — const, line 3598
-- `const params = (action.params ??` — const, line 3610
-- `const recapCardNode = recapCtl.recap ? ( <RecapCard recap=` — const, line 3619
-- `const windowNotesOn = Boolean(windowed) && !(railOnScreen && railTab === "notes") && !offline` — const, line 3644
-- `const annotationsBySpan = new Map<string, MarginAnnotation[]>()` — const, line 3646
-- `const spanId = annotation.annotationId ? placedSpanIds(annotation)[0] : undefined` — const, line 3649
-- `const windowNotesList = windowNotesSpan ? annotationsBySpan.get(windowNotesSpan) ?? [] : []` — const, line 3653
-- `const windowNotesCard = windowNotesOn && windowNotesSpan && windowNotesList.length ? ( <div role="group" aria-label="your notes on this passage" data-window-notes="" style=` — const, line 3654
-- `const windowNoteMark = (spanId: string | null | undefined): ReactNode` — const, line 3680
-- `const windowActiveCard = windowed && activeReadingOn && (activeCtl.active || activeCtl.another) && !(railOnScreen && railTab === "notes") ? ( <div data-window-active-reading="" style=` — const, line 3699
-- `const windowActiveSpans = activeCtl.another ? activeCtl.another.spanIds : activeCtl.active?.anchorSpanIds ?? []` — const, line 3704
-- `const windowActiveSpan = windowActiveCard ? windowActiveSpans[windowActiveSpans.length - 1] ?? null : null` — const, line 3705
-- `const windowChecksOn = Boolean(windowed) && !guideOnScreen && !windowGuideOpen && boundaryChecksAvailable && !working` — const, line 3711
-- `const pdfChecksInWindow = windowChecksOn && Boolean(pdfView) && surface === "pdf" && !offline` — const, line 3712
-- `const focusedPdfCheck = openQuestionSections.find((section)` — const, line 3713
-- `const pdfCheck = pdfChecksInWindow ? focusedPdfCheck ?? pdfOfferSection : null` — const, line 3714
-- `const pdfCheckExpanded = pdfCheck !== null && focusedPdfCheck?.id === pdfCheck.id && expandedPdfCheck === pdfCheck.id` — const, line 3715
-- `const openCheckIds = new Set(openQuestionSections.map((section)` — const, line 3716
-- `const windowCheckAt = new Map<string, ReaderGuideSectionDto>()` — const, line 3717
-- `const windowChecks = (spanId: string | null | undefined): ReactNode` — const, line 3724
-- `const section = spanId ? windowCheckAt.get(spanId) : undefined` — const, line 3725
-- `const windowAuthoringCard = Boolean(windowed) && authoringOpen && authoringSpanId && !(railOnScreen && railTab === "notes") && !offline ? ( <div role="group" aria-label="your own question" data-window-authoring="" style=` — const, line 3745
-- `const windowPathShown = Boolean(windowed && windowPathOpen && readingPathsOn && render && !working && !checkHeld && !isPaused(sourceLifecycleState))` — const, line 3767
-- `const windowGuideShown = windowGuideOpen && !guideOnScreen && !checkHeld && !working` — const, line 3768
-- `const windowTopShown = windowGuideShown || Boolean(recapInWindow && !working && ((recapCtl.wrapUpOpen && !drainHost) || (recapCtl.recap && !muted)))` — const, line 3769
-- `const windowInlineNotes = [ ...(windowActiveCard && windowActiveSpan ? [` — const, line 3770
-- `const windowPath = windowPathShown && render ? ( <ReadingPathCard extractionId=` — const, line 3776
-- `const pages = pdfView?.pageSpans ?? pdfView?.blocks` — const, line 3791
-- `const first = pages?.find((entry)` — const, line 3792
-- `const last = pages?.find((entry)` — const, line 3793
-- `const cue = blocks.find((block)` — const, line 3795
-- `const start = cue?.match(/^t=(\d+(?:\.\d+)?)-/)?.[1]` — const, line 3796
-- `const seconds = Math.floor(Number(start))` — const, line 3798
-- `const windowPathHost = windowPath ? bodyRef.current?.closest(".desk-shell") : null` — const, line 3825
-- `const guideHeader = (!windowed || guideOnScreen) && ((recapCtl.wrapUpOpen && !drainHost) || (recapCtl.recap && !muted)) ? ( <>` — const, line 3830
-- `const guideFooter = cueCtl.cues ? ( <CueFooter density=` — const, line 3836
-- `const guideRail = (visible: boolean, inWindow: boolean): ReactNode` — const, line 3846
-- `const target = event.target` — const, line 4052
-- `const isSection = (block.blockType ?? "") === "Section"` — const, line 4314
-- `const active = activeSpan === block.spanId` — const, line 4315
-- `const guidePassage = block.spanId ? revealedPassages.get(block.spanId) : undefined` — const, line 4316
-- `const cueMark = block.spanId ? cueCtl.markOn(block.spanId) : null` — const, line 4317
-- `const endSection = block.spanId ? guideSectionByEnd.get(block.spanId) : undefined` — const, line 4318
-- `const skimStyle = flow?.skimEnabled && flow.skimFacets && flow.activeSkimFacets ? skimStyleForSpan(block.spanId, flow.skimFacets, flow.activeSkimFacets, true) : undefined` — const, line 4319
-- `const spanFormulaDag = block.spanId && flow?.openFormulaDags ? flow.openFormulaDags[block.spanId] : undefined` — const, line 4322
-- `const spanSymbolGloss = block.spanId && flow?.activeSymbolGloss?.spanId === block.spanId ? flow.activeSymbolGloss.entry : null` — const, line 4323
-- `const spanFluidPeek = block.spanId && flow?.activeFluidPeek?.anchorSpanId === block.spanId ? flow.activeFluidPeek.peek : null` — const, line 4324
-- `const spanCheckpoint = block.spanId && flow?.checkpointSection?.endSpanId === block.spanId ? flow.checkpointSection : null` — const, line 4325
-- `const endQuestionAvailable = Boolean(endSection && endSection.question?.readingPhase === "after_section" && offeredCheckSections.has(endSection.id))` — const, line 4327
-- `const folded = Boolean(block.spanId && activeCtl.folded.has(block.spanId))` — const, line 4331
-- `const firstFolded = folded && !(i > 0 && blocks[i - 1].spanId && activeCtl.folded.has(blocks[i - 1].spanId ?? ""))` — const, line 4332
-- `const offerSection = endSection && !muted && !dismissedSections.includes(endSection.id) && !completedSections.includes(endSection.id) && ((endQuestionAvailable && endSection.question !== null) || endSection.suggestedPassages.length > 0)` — const, line 4333
-- `const sel = window.getSelection()` — const, line 4358
-- `const quote = sel && !sel.isCollapsed ? sel.toString().replace(/\s+/g, " ").trim() : ""` — const, line 4359
-- `const cue = side.cues.markOn(spanId)` — const, line 4524
-- `const node = sbsPaneRef.current?.querySelector(`[data-sbs-span="$` — const, line 4552
-- `const node = sbsPaneRef.current?.querySelector(`[data-sbs-span="$` — const, line 4575
-- `const active = railTab === tab` — const, line 4679
-- `const waiting = tab === "guide" && pendingQuickCheckCount > 0` — const, line 4683
-- `const marked = tab === "ask" && askTabMarked && !active` — const, line 4684
-- `const run =` — const, line 4935
-- `const book = exchange?.about ?? render` — const, line 4944
+- `function sameBlocks(a: ReaderRenderViewDto, b: ReaderRenderViewDto): boolean` — function, line 114
+- `const NO_SECTIONS: never[] = []` — const, line 118
+- `const TAG_ACTIONS: Array<` — const, line 128
+- `const WHOLE_BLOCK_QUOTE = "(whole block)"` — const, line 135
+- `type ReaderRailTab = "guide" | "ask" | "notes"` — type, line 136
+- `const HEALTH_COLOR: Record<string, "green" | "amber" | "pink" | "slate"> =` — const, line 137
+- `const FIGURE_PAGE_NOT_OPENED = "That page couldn't be opened."` — const, line 146
+- `type OpenOutcome = "opened" | "preparing" | "not_opened"` — type, line 148
+- `interface OfferedPress` — interface, line 151
+- `const OFFER_OUTCOME: Record<FigureRequestOutcome, ExplorableOutcome> =` — const, line 161
+- `const BADGED_HEALTH = new Set(["suspect", "failed"])` — const, line 166
+- `interface RemovedAnnotation` — interface, line 169
+- `const UNDO_REMOVE_MS = 10_000` — const, line 178
+- `interface SelectionHighlight` — interface, line 180
+- `function newKey(): string` — function, line 186
+- `function identityOf(view: Pick<ReaderRenderViewDto, "sourceId" | "revisionId" | "extractionId">): SourceIdentity` — function, line 194
+- `function sectionIdentity(section:` — function, line 198
+- `function RailScope(` — function, line 202
+- `const lifecycle = useWindowLifecycle()` — const, line 203
+- `const mainPaneOwnsCueKey = (event: KeyboardEvent): boolean` — const, line 213
+- `interface IntentPane` — interface, line 217
+- `const hub = useListenerHub()` — const, line 294
+- `const windowPaused = useWindowPaused()` — const, line 296
+- `const contractQuery = useCachedQuery(["reader_prompt_contract"], ()` — const, line 300
+- `const contract: ReaderPromptContractDto | null = contractQuery.data ?? null` — const, line 304
+- `const offline = false` — const, line 310
+- `const libraryQuery = useCachedQuery(["get_source_library"], ()` — const, line 315
+- `const sidecarDown = libraryQuery.data === undefined && libraryQuery.error !== null` — const, line 316
+- `const library: SourceLibraryCard[] | null = libraryQuery.data?.sources ?? (sidecarDown ? [] : null)` — const, line 317
+- `const bookCard = render ? library?.find((card)` — const, line 321
+- `const bookQuestions = useMemo(()` — const, line 322
+- `const bookQuestionsWaiting = bookQuestions?.waiting === true` — const, line 323
+- `const refetchLibrary = libraryQuery.refetch` — const, line 324
+- `const timer = window.setInterval(()` — const, line 327
+- `const openingRef = useRef<string | null>(null)` — const, line 335
+- `const savingHighlightNote = useRef(false)` — const, line 347
+- `const hostedRailTab = useRef<"guide" | "notes" | null>(windowed?.railHost?.tab ?? null)` — const, line 354
+- `const askPanelOn = algoConfig().ask !== null` — const, line 365
+- `const storedStyle = useStoredHelpStyle()` — const, line 366
+- `const answerMode: ReaderAnswerMode = askPanelOn ? STYLE_ANSWER_MODE[storedStyle] : answerModeChosen` — const, line 367
+- `const pdfViewRequestRef = useRef(0)` — const, line 389
+- `const pdfCheckPanelId = useId()` — const, line 392
+- `const sourceEpochRef = useRef(0)` — const, line 415
+- `const railCollapsed = false` — const, line 422
+- `const bodyRef = useRef<HTMLDivElement | null>(null)` — const, line 423
+- `const railRef = useRef<HTMLDivElement | null>(null)` — const, line 424
+- `const paneRef = useRef<PdfReaderPaneHandle | null>(null)` — const, line 425
+- `const watchRef = useRef<WatchPanelHandle | null>(null)` — const, line 426
+- `const askComposerRef = useRef<HTMLTextAreaElement | null>(null)` — const, line 427
+- `const modeSaveVersionRef = useRef(0)` — const, line 428
+- `const answerModeSaveVersionRef = useRef(0)` — const, line 429
+- `const enabled = contract?.readerEnabled ?? true` — const, line 445
+- `const inquiry = contract?.inquiryEnabled === true` — const, line 448
+- `const muted = inquiry && mode === "skim"` — const, line 451
+- `const intentContract = inquiry && !offline ? contract?.intent ?? null : null` — const, line 454
+- `const activeReadingOn = inquiry && !offline && Boolean(contract?.activeReading)` — const, line 455
+- `const openFigureSource = useRef<((extractionId: string, spanId: string)` — const, line 459
+- `const figureOpenSource = useCallback((extractionId: string, spanId: string)` — const, line 460
+- `const figuresCtl = useFigures(` — const, line 461
+- `const figureOffersOn = Boolean(contract?.figures?.offers) && !offline` — const, line 467
+- `const showMeOn = Boolean(contract?.figures?.showMe) && !offline` — const, line 471
+- `const waitingOfferRef = useRef<OfferedPress | null>(null)` — const, line 477
+- `const lapseOffered = useCallback((press: OfferedPress, outcome: ExplorableOutcome)` — const, line 482
+- `const press = offeredFigure` — const, line 489
+- `const open = render?.extractionId ?? null` — const, line 491
+- `const readerTutor = contract?.readerTutor ?? null` — const, line 514
+- `const askWorkbenchSessionRef = useRef<string | null>(null)` — const, line 516
+- `const askPersonalizedOn = askPersonalized ?? readerTutor?.personalizedDefault ?? true` — const, line 521
+- `const askPersonalizedRef = useRef<boolean | null>(null)` — const, line 522
+- `const askComposerAnchorRef = useRef<AskAnchor | null>(null)` — const, line 527
+- `const blocks: ReaderRenderBlockDto[] = useMemo( ()` — const, line 533
+- `const renderBlocksBySpan = useMemo( ()` — const, line 537
+- `const visit = useReaderVisit(` — const, line 543
+- `const showGuideRail = useCallback(()` — const, line 549
+- `const progress = useReadingProgress(` — const, line 552
+- `const doseVisitId = useCallback(()` — const, line 569
+- `const annotationSourceId = render?.sourceId ?? null` — const, line 574
+- `const annotationExtractionId = render?.extractionId ?? null` — const, line 575
+- `const refreshAnnotations = useCallback(async ()` — const, line 576
+- `const render =` — const, line 578
+- `const epoch = sourceEpochRef.current` — const, line 579
+- `const result = await cachedSourceRead( render.sourceId, ["reader_source_annotations", render.sourceId, render.extractionId], ()` — const, line 583
+- `const rows = (result.annotations as Array<Record<string, unknown>>) ?? []` — const, line 590
+- `const version = (r.version as Record<string, unknown>) ??` — const, line 593
+- `const segments = (r.segments as Array<Record<string, unknown>>) ?? []` — const, line 594
+- `const anchor = (r.anchor as Record<string, unknown>) ??` — const, line 595
+- `const annotation = (r.annotation as Record<string, unknown>) ??` — const, line 596
+- `const placement = r.placement as ReaderAnnotationPlacementDto | undefined` — const, line 597
+- `let page: number | null = null` — let, line 607
+- `let bbox: number[] | null = null` — let, line 608
+- `const geometry = s.geometryJson ? (JSON.parse(String(s.geometryJson)) as` — const, line 610
+- `const openSourceRef = useRef<((card: SourceLibraryCard, jumpSpan?: string, options?:` — const, line 630
+- `const openCardRef = useRef<SourceLibraryCard | null>(null)` — const, line 656
+- `const openExtractionRef = useRef<string | null>(null)` — const, line 658
+- `const reloadGuidePlan = useCallback(async ()` — const, line 660
+- `const extractionId = render.extractionId` — const, line 662
+- `const plan = await readGuidePlan(render.sourceId, extractionId,` — const, line 664
+- `const spanOrder = useMemo( ()` — const, line 677
+- `const cueSurface = watch ? "watch" : pdfView && surface === "pdf" && !offline ? "pdf" : render && !watchLoading ? "text" : "none"` — const, line 681
+- `const checkMeFromCue = useCallback((request: CueCheckMeRequest, origin: CueRequestOrigin)` — const, line 684
+- `const card = openCardRef.current` — const, line 685
+- `const wbProps = useMemo<ReaderWorkbenchProps | undefined>(()` — const, line 695
+- `const submitted = workbench?.onSubmitted` — const, line 696
+- `const trail = besideTrail(returnStackRef.current)` — const, line 701
+- `const wbCtl = useReaderWorkbench(` — const, line 706
+- `const workOnPad = windowed?.onWorkOnPad ?? null` — const, line 715
+- `const active = wbCtl.active` — const, line 717
+- `const working = wbCtl.active !== null && !workOnPad` — const, line 726
+- `const alsoOn = Boolean(contract?.correspondence?.alsoInBooks) && !offline` — const, line 730
+- `const alsoHidden = alsoPrefs ? alsoPrefs.everywhere || Boolean(render && alsoPrefs.sources.includes(render.sourceId)) : Boolean(contract?.correspondence?.hiddenEverywhere) || Boolean(render && (contract?.correspondence?.hiddenSources ?? []).includes(render.so…` — const, line 735
+- `const peekCrumbShown = alsoPeek ?? findPeek` — const, line 745
+- `const pathRefreshKey = readingPathRefreshKey(` — const, line 760
+- `const tryFirstRef = useRef<((spanId: string)` — const, line 774
+- `const cueCtl = useReaderCues(` — const, line 775
+- `const recapCtl = useReaderRecap(` — const, line 790
+- `const sourceLifecycleState = useWindowLifecycle().state` — const, line 806
+- `const railOnScreen = windowed ? Boolean(windowed.railHost) && !isPaused(windowed.railHost?.lifecycle.state ?? "hidden") : !isPaused(sourceLifecycleState)` — const, line 807
+- `const guideOnScreen = railOnScreen && railTab === "guide"` — const, line 811
+- `const recapInWindow = Boolean(windowed) && !guideOnScreen` — const, line 812
+- `const recapShown = Boolean(railOnScreen && recapCtl.recap && !recapCtl.collapsed && !muted && railTab === "guide" && !(inquiry && railCollapsed) && !working) || Boolean(recapInWindow && recapCtl.recap && !recapCtl.collapsed && !muted && !working && !isPaused(…` — const, line 813
+- `const drainHost = windowed?.drainHost ?? null` — const, line 821
+- `const wrapUpForDrain = useRef(false)` — const, line 822
+- `const recapSetStatus = useCallback(async (rootId: string, resolution: "open" | "resolved", trigger: "chip" | "undo" = "chip")` — const, line 838
+- `const root = history.find((entry)` — const, line 839
+- `const recapRevisited = useCallback((rootId: string)` — const, line 852
+- `const root = history.find((entry)` — const, line 853
+- `const recapRevisit = useCallback(async (rootId: string)` — const, line 856
+- `const root = history.find((entry)` — const, line 857
+- `const recapOpenInquiry = useCallback((rootId: string, spanId: string)` — const, line 863
+- `const renderMark = (cue: ReaderCueDto, markSurface: "text" | "pdf" | "watch")` — const, line 866
+- `const cueMarksFor = (markSurface: "pdf" | "watch")` — const, line 886
+- `let cancelled = false` — let, line 895
+- `const scroller = railRef.current` — const, line 928
+- `const clamp = ()` — const, line 930
+- `const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight)` — const, line 931
+- `const observer = new ResizeObserver(clamp)` — const, line 934
+- `const resetSourceState = useCallback(()` — const, line 943
+- `const openSource = useCallback( async ( card: SourceLibraryCard, jumpSpan?: string, // jumpReading: the reading jumpSpan was found on (a search hit, a // return)` — const, line 994
+- `const handoff = options.handoff ?? null` — const, line 1004
+- `const view = options.view ?? await cachedSourceRead(card.sourceId, ["reader_render_view", card.sourceId], ()` — const, line 1021
+- `const pdfRequest = ++pdfViewRequestRef.current` — const, line 1066
+- `const current = ()` — const, line 1067
+- `const checkReads = useCheckBookReads()` — const, line 1106
+- `const checkReadsSeen = useRef(checkReads)` — const, line 1107
+- `const checkRefreshRun = useRef(0)` — const, line 1110
+- `const refreshVeiledReads = useCallback(()` — const, line 1111
+- `const shown = render` — const, line 1112
+- `const run = ++checkRefreshRun.current` — const, line 1114
+- `const live = ()` — const, line 1115
+- `const reads: Array<Promise<unknown>> = [ cachedSourceRead(shown.sourceId, ["reader_render_view", shown.extractionId], ()` — const, line 1116
+- `const original = pdfView` — const, line 1124
+- `const resumedRef = useRef(false)` — const, line 1151
+- `const trail = initialSource.besideTrail ?? null` — const, line 1155
+- `const activeBlock = useMemo(()` — const, line 1172
+- `const pdfHighlights: PdfHighlight[] = useMemo(()` — const, line 1181
+- `const list: PdfHighlight[] = []` — const, line 1182
+- `const base =` — const, line 1185
+- `const placed = highlightFromPlacement(base, a.placement)` — const, line 1187
+- `const segments = a.segments.flatMap((s)` — const, line 1192
+- `const annotatedSpans = useMemo( ()` — const, line 1199
+- `const annotationBySpan = useMemo(()` — const, line 1204
+- `const map = new Map<string, MarginAnnotation>()` — const, line 1205
+- `const before = map.get(spanId)` — const, line 1209
+- `const boundaryBlock = useMemo(()` — const, line 1215
+- `const revealedPassages = useMemo(()` — const, line 1217
+- `const revealed = new Set(revealedSections)` — const, line 1218
+- `const map = new Map<string,` — const, line 1219
+- `const revealedGuidanceSpans = useMemo(()` — const, line 1228
+- `const protection = (pdfView && pdfView.extractionId === render?.extractionId ? pdfView.protection : null) ?? render?.protection ?? null` — const, line 1233
+- `const protectedSelection = selectionProtected(protection, selection)` — const, line 1234
+- `const protectionMessage = protectedSelection ? protection?.message ?? "This passage is held out of LearnLoop's models." : null` — const, line 1235
+- `const askProtected = groundingProtected(protection, askGroundingSpans(inquiry ? parentExchange : null, selection, activeSpan))` — const, line 1239
+- `const askProtectionMessage = askProtected ? protection?.message ?? "This passage is held out of LearnLoop's models." : null` — const, line 1240
+- `const editCaptureText = useCallback((text: string)` — const, line 1245
+- `const resetCaptureText = useCallback(()` — const, line 1248
+- `const saveAnnotationEdit = useCallback(async ()` — const, line 1260
+- `const reanchorAnnotation = useCallback(async (annotationId: string)` — const, line 1282
+- `const result = await api.readerReanchor(` — const, line 1286
+- `const manualAnchorToSelection = useCallback(async (annotationId: string)` — const, line 1303
+- `const deleteAnnotation = useCallback(async (annotationId: string)` — const, line 1326
+- `const target = annotations.find((a)` — const, line 1327
+- `const reading = render ?` — const, line 1328
+- `const epoch = sourceEpochRef.current` — const, line 1329
+- `const undoRemove = useCallback(async ()` — const, line 1344
+- `const last = removed` — const, line 1345
+- `const epoch = sourceEpochRef.current` — const, line 1351
+- `const result = await api.readerRestoreAnnotation(` — const, line 1353
+- `const timer = window.setTimeout(()` — const, line 1366
+- `const onKey = (event: KeyboardEvent)` — const, line 1372
+- `const target = event.target` — const, line 1375
+- `const openAnnotationNote = useCallback((annotationId: string)` — const, line 1383
+- `const target = annotations.find((a)` — const, line 1384
+- `const windowNotesOnRef = useRef(false)` — const, line 1394
+- `const openNewNote = useCallback((annotationId: string | null, spanId: string | null)` — const, line 1398
+- `const windowOpenNote = windowed?.openNote ?? null` — const, line 1406
+- `const windowOpenNoteRequest = windowed?.openNoteRequest ?? 0` — const, line 1407
+- `const openedNote = useRef<string | null>(null)` — const, line 1408
+- `const asked = windowOpenNote ? `$` — const, line 1410
+- `const renderBlocksBySpanRef = useRef(renderBlocksBySpan)` — const, line 1424
+- `const nodesForRange = useCallback((range: Range): Array<` — const, line 1426
+- `const container = bodyRef.current` — const, line 1427
+- `const nodes: Array<` — const, line 1429
+- `const seen = new Set<string>()` — const, line 1430
+- `const spanId = el.dataset.spanId` — const, line 1432
+- `let intersects = false` — let, line 1434
+- `const sub = document.createRange()` — const, line 1441
+- `const quote = sub.toString().replace(/\s+/g, " ").trim()` — const, line 1449
+- `const block = renderBlocksBySpanRef.current.get(spanId)` — const, line 1454
+- `const collectSelectionNodes = useCallback((): Array<` — const, line 1460
+- `const sel = window.getSelection()` — const, line 1461
+- `const runIntentRef = useRef<(action: ReaderIntentActionDto, text: string, how: IntentRunHow)` — const, line 1469
+- `const cancelIntentRunRef = useRef<(cancel: IntentCancel)` — const, line 1470
+- `const selectionSpanIds = useMemo( ()` — const, line 1471
+- `const intentBox = useIntentBox(` — const, line 1475
+- `const openActiveRail = useCallback(()` — const, line 1489
+- `const activeCtl = useActiveReading(` — const, line 1492
+- `const libraryCtl = useLibraryAsk(` — const, line 1501
+- `const keptCtl = useKeptComparisons(` — const, line 1503
+- `const notesCtl = useNoteMarks(` — const, line 1505
+- `const windowActive = useWindowLifecycle().state === "active"` — const, line 1511
+- `const pdfMarks = (): ReadonlyMap<string, ReactNode> | null` — const, line 1520
+- `const cues = cueMarksFor("pdf")` — const, line 1521
+- `const merged = new Map<string, ReactNode>(cues ?? [])` — const, line 1523
+- `const cue = merged.get(spanId)` — const, line 1525
+- `const before = merged.get(spanId)` — const, line 1530
+- `const comparing = Boolean(render) && !offline && !working && (libraryCtl.open || libraryCompose !== null)` — const, line 1536
+- `const sbsRowRef = useRef<HTMLDivElement | null>(null)` — const, line 1539
+- `const comparingRowWidth = useRowWidth(sbsRowRef, comparing)` — const, line 1540
+- `const comparingStacked = useComparingStacked(comparing, comparingRowWidth, libraryCtl.byPoint)` — const, line 1541
+- `const sbs = useSideBySide(` — const, line 1543
+- `const node = bodyRef.current?.querySelector(`[data-span-id="$` — const, line 1551
+- `const sectionInView = render && currentGuideSection ? `$` — const, line 1563
+- `const onSectionRef = useRef(windowed?.onSection)` — const, line 1564
+- `const sbsPanes = sbs.panes && !comparing` — const, line 1574
+- `const sbsPanesRef = useRef(false)` — const, line 1575
+- `const sbsShownRef = useRef(false)` — const, line 1580
+- `const sbsRef = useRef(sbs)` — const, line 1582
+- `const sbsEscBusyRef = useRef(false)` — const, line 1585
+- `const sbsPaneRef = useRef<HTMLDivElement | null>(null)` — const, line 1587
+- `const runSideIntentRef = useRef<(action: ReaderIntentActionDto, text: string, how: IntentRunHow)` — const, line 1592
+- `const cancelSideIntentRunRef = useRef<(cancel: IntentCancel)` — const, line 1593
+- `const sbsSection = sbs.section && sbs.target && sbs.section.sectionId === sbs.target.sectionId ? sbs.section : null` — const, line 1594
+- `type BesideRun = |` — type, line 1609
+- `const besideSeq = useRef(0)` — const, line 1618
+- `const besideRunRef = useRef<(run: BesideRun)` — const, line 1621
+- `const besideDroppedRef = useRef<(run: BesideRun)` — const, line 1622
+- `const openBesideRef = useRef<(hit:` — const, line 1623
+- `const snapshotBesideRef = useRef<(spanId: string)` — const, line 1630
+- `const shown = sbsRef.current.target` — const, line 1632
+- `const takeBesideBook = useCallback((book: SourceIdentity, spanId: string, run: BesideRun)` — const, line 1636
+- `const id = ++besideSeq.current` — const, line 1638
+- `const sideExtractionRef = useRef<string | null>(null)` — const, line 1650
+- `const checkMeFromSideCue = useCallback((request: CueCheckMeRequest, origin: CueRequestOrigin)` — const, line 1651
+- `const side = useSidePane(` — const, line 1656
+- `const besideRanRef = useRef(0)` — const, line 1685
+- `const handoff = besideHandoff` — const, line 1687
+- `const card = openCardRef.current` — const, line 1702
+- `const trail = besideTrail(returnStackRef.current)` — const, line 1704
+- `const work = handoff.run` — const, line 1713
+- `const openComposer = useCallback((anchor: AskAnchor | null)` — const, line 1727
+- `const startSbsResize = (event: ReactPointerEvent<HTMLDivElement>)` — const, line 1745
+- `const row = sbsRowRef.current` — const, line 1746
+- `const rect = row.getBoundingClientRect()` — const, line 1749
+- `const move = (moved: PointerEvent)` — const, line 1750
+- `const offs: Array<()` — const, line 1753
+- `const up = ()` — const, line 1754
+- `const touchMain = ()` — const, line 1764
+- `const touchedRef = useRef(windowed?.onTouched)` — const, line 1769
+- `const pairKeyRef = useRef(windowed?.onPairKey)` — const, line 1771
+- `const onKey = (event: KeyboardEvent)` — const, line 1779
+- `const target = event.target` — const, line 1781
+- `const ctl = sbsRef.current` — const, line 1783
+- `const open = ctl.panes || ctl.sheet` — const, line 1784
+- `const shown = sbsShownRef.current` — const, line 1785
+- `const mod = event.ctrlKey || event.metaKey` — const, line 1786
+- `const side = sbsPaneRef.current` — const, line 1803
+- `const inSide = target instanceof Element && Boolean(target.closest("[data-side-by-side-pane]"))` — const, line 1804
+- `const inMain = target instanceof Node && Boolean(bodyRef.current?.contains(target))` — const, line 1810
+- `const askLibraryHere = useCallback((query: string, entry: LibraryAskEntry, spanIds: string[], box = false, anchor?: SourceIdentity)` — const, line 1819
+- `const identity = anchor ?? identityOf(render)` — const, line 1826
+- `const request =` — const, line 1827
+- `const closeLibrary = useCallback(()` — const, line 1832
+- `const onKey = (event: KeyboardEvent)` — const, line 1839
+- `const onMouseUp = useCallback(()` — const, line 1849
+- `const sel = window.getSelection()` — const, line 1850
+- `const quote = selectionQuote(sel.getRangeAt(0), sel.toString()).replace(/\s+/g, " ").trim()` — const, line 1854
+- `const nodes = collectSelectionNodes()` — const, line 1856
+- `const domBoxesRef = useRef<number[][]>([])` — const, line 1885
+- `const domDragRef = useRef<` — const, line 1886
+- `const domPointFromClient = useCallback((clientX: number, clientY: number): [number, number] | null` — const, line 1888
+- `const host = bodyRef.current` — const, line 1889
+- `const rect = host.getBoundingClientRect()` — const, line 1891
+- `const onBodyMouseDown = useCallback( (event: React.MouseEvent)` — const, line 1895
+- `const target = event.target as Node` — const, line 1899
+- `const point = domPointFromClient(event.clientX, event.clientY)` — const, line 1901
+- `const domDrafting = domDraft !== null` — const, line 1913
+- `const rectFrom = (drag:` — const, line 1916
+- `const onMove = (event: MouseEvent)` — const, line 1922
+- `const drag = domDragRef.current` — const, line 1923
+- `const point = domPointFromClient(event.clientX, event.clientY)` — const, line 1925
+- `const onUp = (event: MouseEvent)` — const, line 1928
+- `const drag = domDragRef.current` — const, line 1929
+- `const point = domPointFromClient(event.clientX, event.clientY)` — const, line 1933
+- `const rect = rectFrom(drag, point)` — const, line 1935
+- `const next = [...domBoxesRef.current, rect]` — const, line 1938
+- `const offs = [hub.listen("window", "mousemove", onMove), hub.listen("window", "mouseup", onUp)]` — const, line 1944
+- `const resolveDomBoxes = useCallback((boxes: number[][]): Array<` — const, line 1951
+- `const host = bodyRef.current` — const, line 1952
+- `const hostRect = host.getBoundingClientRect()` — const, line 1954
+- `const clientBoxes = boxes.map((b)` — const, line 1955
+- `const nodes: Array<` — const, line 1961
+- `const seen = new Set<string>()` — const, line 1962
+- `const spanId = el.dataset.spanId` — const, line 1964
+- `const elRect = el.getBoundingClientRect()` — const, line 1966
+- `const touches = clientBoxes.some( (b)` — const, line 1967
+- `const words: string[] = []` — const, line 1971
+- `const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)` — const, line 1972
+- `const text = node as Text` — const, line 1974
+- `const wordPattern = /\S+/g` — const, line 1975
+- `let match: RegExpExecArray | null` — let, line 1976
+- `const range = document.createRange()` — const, line 1978
+- `const rects = Array.from(range.getClientRects()).filter((r)` — const, line 1981
+- `const cx = (Math.min(...rects.map((r)` — const, line 1983
+- `const cy = (Math.min(...rects.map((r)` — const, line 1984
+- `const quote = words.join(" ").replace(/\s+/g, " ").trim()` — const, line 1988
+- `const commitDomBoxes = useCallback(()` — const, line 1997
+- `const boxes = domBoxesRef.current` — const, line 1998
+- `const nodes = resolveDomBoxes(boxes)` — const, line 2000
+- `const quote = nodes.map((n)` — const, line 2006
+- `const commitDomBoxesRef = useRef(commitDomBoxes)` — const, line 2015
+- `const clearDomBoxes = ()` — const, line 2023
+- `const onKeyDown = (event: KeyboardEvent)` — const, line 2029
+- `const onKeyUp = (event: KeyboardEvent)` — const, line 2034
+- `const onBlur = ()` — const, line 2040
+- `const offs = [ hub.listen("window", "keydown", onKeyDown), hub.listen("window", "keyup", onKeyUp), hub.listen("window", "blur", onBlur), ]` — const, line 2041
+- `const openDomTagMenu = useCallback( (request: TagMenuRequest)` — const, line 2060
+- `const point = domPointFromClient(request.x, request.y)` — const, line 2062
+- `const insideCommittedBox = point !== null && domBoxesRef.current.some( (box)` — const, line 2063
+- `const decideProposal = useCallback(async (proposalId: string, decision: "accept" | "reject")` — const, line 2084
+- `const retryRequest = useCallback(async (requestId: string)` — const, line 2097
+- `const optimisticSegments = useCallback( (nodes: string | Array<string |` — const, line 2111
+- `const list = Array.isArray(nodes) ? nodes : [nodes]` — const, line 2113
+- `const spanId = typeof node === "string" ? node : node.spanId` — const, line 2115
+- `const geometry = pdfView?.blocks.find((b)` — const, line 2116
+- `const offsets = typeof node === "string" || typeof node.start !== "number" || typeof node.end !== "number" ?` — const, line 2117
+- `const tagCapture = useCallback( async (action: string, target: TagMenuRequest)` — const, line 2129
+- `const displayQuote = target.quote ?? WHOLE_BLOCK_QUOTE` — const, line 2133
+- `const quotedNodes = (()` — const, line 2138
+- `const multi = collectSelectionNodes()` — const, line 2141
+- `const optimisticIds = quotedNodes ?? [target.spanId]` — const, line 2144
+- `const nodes = quotedNodes ?? [` — const, line 2154
+- `const receipt = await api.readerCapture(` — const, line 2155
+- `const handler = (event: KeyboardEvent)` — const, line 2182
+- `const clearSelection = useCallback(()` — const, line 2193
+- `const railHostTab = windowed?.railHost?.tab ?? null` — const, line 2205
+- `const windowExtraction = render?.extractionId ?? null` — const, line 2206
+- `const onWindowTitle = windowed?.onTitle` — const, line 2211
+- `const onWindowStatus = windowed?.onStatus` — const, line 2215
+- `const windowWhere = currentGuideSection ? sectionWords(currentGuideSection.label) : null` — const, line 2216
+- `const onWindowMediaReady = windowed?.onMediaReady` — const, line 2220
+- `const onWindowJumpReady = windowed?.onJumpReady` — const, line 2226
+- `const checkHeld = useCheckHeld()` — const, line 2236
+- `const readingPathsOn = (Boolean(contract?.readingPaths) || Boolean(guidePlan?.sections.length)) && !offline` — const, line 2238
+- `const onKey = (event: KeyboardEvent)` — const, line 2248
+- `const onWindowInquiryReady = windowed?.onInquiryReady` — const, line 2257
+- `const onWindowPenSurface = windowed?.onPenSurface` — const, line 2280
+- `const penTextShown = Boolean(render) && !(pdfView && surface === "pdf")` — const, line 2281
+- `const penSourceId = render?.sourceId ?? null` — const, line 2285
+- `const penRevisionId = render?.revisionId ?? null` — const, line 2286
+- `const penExtractionId = render?.extractionId ?? null` — const, line 2287
+- `const penRenderViewId = render?.renderViewId ?? null` — const, line 2288
+- `const body = bodyRef.current` — const, line 2290
+- `const jumpToAnnotation = useCallback( (a: MarginAnnotation)` — const, line 2306
+- `const segment = a.segments.find((s)` — const, line 2308
+- `const el = bodyRef.current?.querySelector(`[data-span-id="$` — const, line 2315
+- `const alsoKeyRef = useRef<()` — const, line 2325
+- `const onKey = (event: KeyboardEvent)` — const, line 2333
+- `const target = event.target` — const, line 2336
+- `const tabs: ReaderRailTab[] = ["guide", "ask", "notes"]` — const, line 2338
+- `const startCompareRef = useRef<(request: CompareRequest)` — const, line 2364
+- `const sideAnchor = Boolean(side.extractionId) && side.extractionId === request.extractionId` — const, line 2367
+- `const request = compareWaitsForWork` — const, line 2374
+- `const sideMarksChanged = side.marksChanged` — const, line 2384
+- `const captureIn = useCallback(async (target: PaneCaptureTarget, what:` — const, line 2385
+- `const common =` — const, line 2390
+- `const receipt: ReaderPresetReceiptDto = "preset" in what ? await api.readerInvokePreset(` — const, line 2395
+- `const drained = await api.readerDrainOutbox()` — const, line 2406
+- `const invokePreset = useCallback( // RW1b: the intent box passes its own words as the annotation's learner // text, and names the intention and entry in the funnel event. // Reader CA6b: `target` is side by side's second pane (its book, revision, // reading a…` — const, line 2427
+- `const note_ = learnerTextOverride ?? note` — const, line 2435
+- `const nodes = selectionNodes(selection)` — const, line 2436
+- `const editedText = selection.editedText?.trim()` — const, line 2437
+- `const receipt = await api.readerInvokePreset(` — const, line 2449
+- `const drained = await api.readerDrainOutbox()` — const, line 2473
+- `const captureHighlight = useCallback(async (learnerTextOverride?: string, meta?: Record<string, unknown>, target?: PaneCaptureTarget): Promise<string | null>` — const, line 2496
+- `const note_ = learnerTextOverride ?? note` — const, line 2500
+- `const nodes = selectionNodes(selection)` — const, line 2501
+- `const receipt = await api.readerCapture(` — const, line 2514
+- `const currentHighlight = selection && selectionHighlight && selectionActions.includes("highlight") && selectionHighlight.spanId === selection.spanId && selectionHighlight.quote === selection.quote ? selectionHighlight : null` — const, line 2544
+- `const saveHighlightNote = useCallback(async ()` — const, line 2549
+- `const target = currentHighlight` — const, line 2550
+- `const words = note.trim()` — const, line 2551
+- `const learnerText = target.saved.trim() ? `$` — const, line 2553
+- `const typed = note` — const, line 2554
+- `const kept = ()` — const, line 2555
+- `const annotationId = target.annotationId` — const, line 2566
+- `const pauseArc = useCallback(async ()` — const, line 2583
+- `const next = await api.readerArc(` — const, line 2587
+- `const setArcPolicy = useCallback( async (policy: string)` — const, line 2594
+- `const next = await api.readerArc(` — const, line 2599
+- `const importJobRef = useRef<` — const, line 2611
+- `const importExercise = useCallback(async (target?: PaneCaptureTarget): Promise<string | null>` — const, line 2614
+- `const nodes = target ? target.nodes : selectionNodes(selection!)` — const, line 2616
+- `const editedText = target ? undefined : selection!.editedText?.trim()` — const, line 2617
+- `const receipt = await api.readerImportExercise(target ?` — const, line 2620
+- `const exerciseImportBatchId = exerciseImport?.batchId ?? null` — const, line 2668
+- `const exerciseImportActive = exerciseImport != null && ["queued", "running", "blocked"].includes(exerciseImport.status)` — const, line 2669
+- `const timer = setInterval(async ()` — const, line 2673
+- `const status = await api.readerExerciseImportStatus(` — const, line 2675
+- `const job = importJobRef.current` — const, line 2676
+- `const waited = Date.now() - job.startedAt` — const, line 2679
+- `const saveOwnQuestion = useCallback(async ()` — const, line 2706
+- `const saved = await api.readerAuthorQA(` — const, line 2714
+- `const runCoach = useCallback(async ()` — const, line 2735
+- `const lint = await api.readerCoachLint(` — const, line 2738
+- `const changeMode = useCallback( async (next: string)` — const, line 2749
+- `const previous = mode` — const, line 2751
+- `const version = ++modeSaveVersionRef.current` — const, line 2754
+- `const changeAnswerMode = useCallback( async (next: string)` — const, line 2765
+- `const answerModeNext = next as ReaderAnswerMode` — const, line 2767
+- `const previous = answerMode` — const, line 2768
+- `const version = ++answerModeSaveVersionRef.current` — const, line 2771
+- `const sendQuestionControl = useCallback( async (control: string)` — const, line 2787
+- `const renderInquiryTop = useCallback((root: ReaderExchange)` — const, line 2802
+- `const line = reconnect && reconnect.rootId === root.id && !muted ? ( <ReconnectLine placement="rail" question=` — const, line 2805
+- `const check = inquiryChecks[root.id]` — const, line 2815
+- `const inlineCheckSpans = useRef(new Map<string, string>())` — const, line 2845
+- `const inlineReconnect = reconnect && reconnect.inline && !muted ? ( <ReconnectLine placement="inline" question=` — const, line 2846
+- `const inlineCheckRoot = windowed && !windowed.railHost ? [...inlineCheckSpans.current.keys()].find((rootId)` — const, line 2859
+- `const inlineCheck = inlineCheckRoot ? (()` — const, line 2862
+- `const check = inquiryChecks[inlineCheckRoot]` — const, line 2863
+- `const inlineInquiry = inlineReconnect && reconnect ?` — const, line 2888
+- `const chooseDisposition = useCallback( async (d: ReaderDisposition)` — const, line 2890
+- `const openLibraryHit = (hit: Pick<LibraryHitDto, "sourceId" | "extractionId" | "spanId">, pinned?: ReaderRenderViewDto): Promise<OpenOutcome>` — const, line 2909
+- `const card = (library ?? []).find((candidate)` — const, line 2919
+- `const spanId = readingSpan ?? activeSpan` — const, line 2922
+- `const onOriginal = pdfView && surface === "pdf" && !offline` — const, line 2948
+- `const epoch = sourceEpochRef.current` — const, line 2961
+- `const sameBook = Boolean(render && sourceId === render.sourceId)` — const, line 2964
+- `const card = (library ?? []).find((candidate)` — const, line 2965
+- `const landed = await api.readerSavedPlace(` — const, line 2970
+- `const landing = await api.readerRenderView(` — const, line 2984
+- `const openFollowedFigure = (figure: CorrespondentFigureDto, hit: CorrespondentSectionDto)` — const, line 2994
+- `const here = readingSpan && currentGuideSection.spanIds.includes(readingSpan) ? readingSpan : currentGuideSection.startSpanId` — const, line 2996
+- `const compareFoundSection = (hit: CorrespondentSectionDto)` — const, line 3011
+- `const here = readingSpan && currentGuideSection.spanIds.includes(readingSpan) ? readingSpan : currentGuideSection.startSpanId` — const, line 3013
+- `const hideAlsoInBooks = (scope: "book" | "everywhere")` — const, line 3036
+- `const before = alsoPrefs ??` — const, line 3038
+- `const base = contract` — const, line 3045
+- `const makeExplorable = (target: Pick<LibraryHitDto, "sourceId" | "extractionId" | "spanId">, origin: "library" | "tutor", offerRef: string): Promise<ExplorableOutcome>` — const, line 3062
+- `let settle: (outcome: ExplorableOutcome)` — let, line 3069
+- `const settled = new Promise<ExplorableOutcome>((resolve)` — const, line 3070
+- `const press: OfferedPress =` — const, line 3071
+- `const peekWorkbenchPassage = (spanId: string, target?: PassageTarget)` — const, line 3090
+- `const exerciseSettings = libraryCtl.enabled ? contract?.libraryExercises ?? null : null` — const, line 3101
+- `const exerciseCard = (sourceId: string | null)` — const, line 3102
+- `const useExercise = (candidate: ExerciseCandidate)` — const, line 3106
+- `const card = exerciseCard(candidate.sourceId ?? render?.sourceId ?? null)` — const, line 3107
+- `const openExerciseInBook = (candidate: ExerciseCandidate)` — const, line 3116
+- `const sourceId = candidate.sourceId ?? render?.sourceId ?? null` — const, line 3117
+- `const exerciseProps: LibraryExercisesProps | null = exerciseSettings ?` — const, line 3120
+- `const wbActive = wbCtl.active` — const, line 3157
+- `const wbStacked = working && wbCtl.narrow` — const, line 3158
+- `const wbBookHidden = Boolean(wbActive && !wbActive.session.sourceVisible)` — const, line 3161
+- `const wbSourceShown = !wbStacked || wbCtl.sheetOpen` — const, line 3162
+- `const wbOpenSessions = wbCtl.enabled ? wbCtl.sessions.filter((entry)` — const, line 3163
+- `const wbResumeBySpan = new Map<string, (typeof wbOpenSessions)[number]>()` — const, line 3164
+- `const first = entry.spanIds[0]` — const, line 3166
+- `const wbLabel = (stem: string)` — const, line 3169
+- `const title = problemTitle(stem)` — const, line 3170
+- `const tryPathExercise = (exercise: ReadingPathExerciseDto)` — const, line 3175
+- `const workThroughSelection = ()` — const, line 3183
+- `const nodes = selectionNodes(selection)` — const, line 3185
+- `const editedText = selection.editedText?.trim()` — const, line 3186
+- `const foldBlocks = contract?.activeReading?.foldBlocks ?? 3` — const, line 3203
+- `const localFold = (spanIds: string[]): string[]` — const, line 3204
+- `const positions = spanIds.map((spanId)` — const, line 3205
+- `const last = Math.max(...positions)` — const, line 3207
+- `const mainPane: IntentPane =` — const, line 3216
+- `const sidePane: IntentPane | null = side.extractionId ?` — const, line 3225
+- `const sideMeta = (pane: IntentPane): Record<string, string>` — const, line 3235
+- `const runIntentIn = (pane: IntentPane, action: ReaderIntentActionDto, text: string, how: IntentRunHow): Promise<IntentRunHandle | null> | void` — const, line 3237
+- `const meta =` — const, line 3238
+- `const effect = action.effect` — const, line 3239
+- `const noteText = !action.model && intentContract && onlyNamesAnAction(text, [...intentContract.palette, ...intentContract.notesPalette]) ? "" : text` — const, line 3243
+- `const sideSection = pane.side?.section ?? null` — const, line 3245
+- `const anchor: AskAnchor =` — const, line 3251
+- `const spanId = pane.spanIds[0] ?? activeSpan ?? readingSpan` — const, line 3279
+- `const target = pane.side.target` — const, line 3303
+- `const target = pane.side.target` — const, line 3309
+- `const writeNote = effect.note === true && !noteText.trim()` — const, line 3314
+- `const noteSpan = selection ? selectionNodes(selection)[0]?.spanId ?? selection.spanId : null` — const, line 3315
+- `const target = pane.side.target` — const, line 3323
+- `const target = pane.side.target` — const, line 3333
+- `const bound = wbCtl.active?.session.practiceItemId ? wbCtl.active.session.sessionId : null` — const, line 3378
+- `const request: CompareRequest =` — const, line 3379
+- `const region = pane.region` — const, line 3415
+- `const words = text?.trim()` — const, line 3416
+- `const sideShows = (extractionId: string, spanId: string): boolean` — const, line 3437
+- `const checkBeside = (book: SourceIdentity, spanId: string, practiceItemId: string, proposalId: string | null)` — const, line 3440
+- `const workThroughImported = (item:` — const, line 3445
+- `const imported = exerciseImport` — const, line 3446
+- `const spanIds = imported?.spanIds ?? (activeSpan ? [activeSpan] : [])` — const, line 3447
+- `const settleShowMeLine = (key: string, patch: Partial<ShowMeLine>)` — const, line 3455
+- `const requestShowMe = (ctl: FiguresCtl, run: Extract<BesideRun,` — const, line 3458
+- `const key = run.lineKey` — const, line 3459
+- `const runOnBook = (about: AskAbout, run: Extract<BesideRun,` — const, line 3471
+- `const showMeFromAsk = ()` — const, line 3496
+- `const goal = question.trim()` — const, line 3497
+- `const about = parentExchange ? parentExchange.about ?? null : askComposerAnchor?.about ?? null` — const, line 3498
+- `const home = parentExchange?.spanId ?? (about ? askComposerAnchor?.spanId : undefined) ?? selectionSpanIds[selectionSpanIds.length - 1] ?? readingSpan ?? activeSpan` — const, line 3499
+- `const key = `show_me:$` — const, line 3502
+- `const run =` — const, line 3505
+- `const cancelIntentIn = (pane: IntentPane, cancel: IntentCancel)` — const, line 3514
+- `const kind = cancel.action.effect.kind` — const, line 3515
+- `const annotationId = handle.annotationId` — const, line 3522
+- `const batchId = handle.importBatchId` — const, line 3539
+- `const leaveWorkbench = (session: Parameters<typeof wbCtl.close>[0], abandonedNow = false, generation?: number)` — const, line 3553
+- `const spanId = wbCtl.close(session,` — const, line 3555
+- `const pickLibraryPractice = (item: ProposedItemDto, proposalId: string | null)` — const, line 3561
+- `const card = openCardRef.current` — const, line 3562
+- `const asked = libraryCtl.state?.request` — const, line 3566
+- `const resumeMark = (spanId: string | null | undefined)` — const, line 3574
+- `const entry = spanId ? wbResumeBySpan.get(spanId) : undefined` — const, line 3575
+- `const verb = entry.status === "abandoned" ? "Reopen" : "Resume"` — const, line 3577
+- `const placeRail = (rail: ReactNode): ReactNode` — const, line 3596
+- `const host = windowed.railHost` — const, line 3598
+- `const overDesk = (menu: ReactNode): ReactNode` — const, line 3607
+- `const doseOfferNode = render ? ( <DoseOffer extractionId=` — const, line 3610
+- `const wrapUpNode = recapCtl.wrapUpOpen ? ( <WrapUpPanel wrapUp=` — const, line 3629
+- `const params = (action.params ??` — const, line 3641
+- `const recapCardNode = recapCtl.recap ? ( <RecapCard recap=` — const, line 3650
+- `const windowNotesOn = Boolean(windowed) && !(railOnScreen && railTab === "notes") && !offline` — const, line 3675
+- `const annotationsBySpan = new Map<string, MarginAnnotation[]>()` — const, line 3677
+- `const spanId = annotation.annotationId ? placedSpanIds(annotation)[0] : undefined` — const, line 3680
+- `const windowNotesList = windowNotesSpan ? annotationsBySpan.get(windowNotesSpan) ?? [] : []` — const, line 3684
+- `const windowNotesCard = windowNotesOn && windowNotesSpan && windowNotesList.length ? ( <div role="group" aria-label="your notes on this passage" data-window-notes="" style=` — const, line 3685
+- `const windowNoteMark = (spanId: string | null | undefined): ReactNode` — const, line 3711
+- `const windowActiveCard = windowed && activeReadingOn && (activeCtl.active || activeCtl.another) && !(railOnScreen && railTab === "notes") ? ( <div data-window-active-reading="" style=` — const, line 3730
+- `const windowActiveSpans = activeCtl.another ? activeCtl.another.spanIds : activeCtl.active?.anchorSpanIds ?? []` — const, line 3735
+- `const windowActiveSpan = windowActiveCard ? windowActiveSpans[windowActiveSpans.length - 1] ?? null : null` — const, line 3736
+- `const windowChecksOn = Boolean(windowed) && !guideOnScreen && !windowGuideOpen && boundaryChecksAvailable && !working` — const, line 3742
+- `const pdfChecksInWindow = windowChecksOn && Boolean(pdfView) && surface === "pdf" && !offline` — const, line 3743
+- `const focusedPdfCheck = openQuestionSections.find((section)` — const, line 3744
+- `const pdfCheck = pdfChecksInWindow ? focusedPdfCheck ?? pdfOfferSection : null` — const, line 3745
+- `const pdfCheckExpanded = pdfCheck !== null && focusedPdfCheck?.id === pdfCheck.id && expandedPdfCheck === pdfCheck.id` — const, line 3746
+- `const openCheckIds = new Set(openQuestionSections.map((section)` — const, line 3747
+- `const windowCheckAt = new Map<string, ReaderGuideSectionDto>()` — const, line 3748
+- `const windowChecks = (spanId: string | null | undefined): ReactNode` — const, line 3755
+- `const section = spanId ? windowCheckAt.get(spanId) : undefined` — const, line 3756
+- `const windowAuthoringCard = Boolean(windowed) && authoringOpen && authoringSpanId && !(railOnScreen && railTab === "notes") && !offline ? ( <div role="group" aria-label="your own question" data-window-authoring="" style=` — const, line 3776
+- `const windowPathShown = Boolean(windowed && windowPathOpen && readingPathsOn && render && !working && !checkHeld && !isPaused(sourceLifecycleState))` — const, line 3798
+- `const windowGuideShown = windowGuideOpen && !guideOnScreen && !checkHeld && !working` — const, line 3799
+- `const windowTopShown = windowGuideShown || Boolean(recapInWindow && !working && ((recapCtl.wrapUpOpen && !drainHost) || (recapCtl.recap && !muted)))` — const, line 3800
+- `const windowInlineNotes = [ ...(windowActiveCard && windowActiveSpan ? [` — const, line 3801
+- `const windowPath = windowPathShown && render ? ( <ReadingPathCard extractionId=` — const, line 3807
+- `const pages = pdfView?.pageSpans ?? pdfView?.blocks` — const, line 3822
+- `const first = pages?.find((entry)` — const, line 3823
+- `const last = pages?.find((entry)` — const, line 3824
+- `const cue = blocks.find((block)` — const, line 3826
+- `const start = cue?.match(/^t=(\d+(?:\.\d+)?)-/)?.[1]` — const, line 3827
+- `const seconds = Math.floor(Number(start))` — const, line 3829
+- `const windowPathHost = windowPath ? bodyRef.current?.closest(".desk-shell") : null` — const, line 3856
+- `const guideHeader = (!windowed || guideOnScreen) && ((recapCtl.wrapUpOpen && !drainHost) || (recapCtl.recap && !muted)) ? ( <>` — const, line 3861
+- `const guideFooter = cueCtl.cues ? ( <CueFooter density=` — const, line 3867
+- `const guideRail = (visible: boolean, inWindow: boolean): ReactNode` — const, line 3877
+- `const target = event.target` — const, line 4090
+- `const isSection = (block.blockType ?? "") === "Section"` — const, line 4352
+- `const active = activeSpan === block.spanId` — const, line 4353
+- `const guidePassage = block.spanId ? revealedPassages.get(block.spanId) : undefined` — const, line 4354
+- `const cueMark = block.spanId ? cueCtl.markOn(block.spanId) : null` — const, line 4355
+- `const endSection = block.spanId ? guideSectionByEnd.get(block.spanId) : undefined` — const, line 4356
+- `const skimStyle = flow?.skimEnabled && flow.skimFacets && flow.activeSkimFacets ? skimStyleForSpan(block.spanId, flow.skimFacets, flow.activeSkimFacets, true) : undefined` — const, line 4357
+- `const spanFormulaDag = block.spanId && flow?.openFormulaDags ? flow.openFormulaDags[block.spanId] : undefined` — const, line 4360
+- `const spanSymbolGloss = block.spanId && flow?.activeSymbolGloss?.spanId === block.spanId ? flow.activeSymbolGloss.entry : null` — const, line 4361
+- `const spanFluidPeek = block.spanId && flow?.activeFluidPeek?.anchorSpanId === block.spanId ? flow.activeFluidPeek.peek : null` — const, line 4362
+- `const spanCheckpoint = block.spanId && flow?.checkpointSection?.endSpanId === block.spanId ? flow.checkpointSection : null` — const, line 4363
+- `const endQuestionAvailable = Boolean(endSection && endSection.question?.readingPhase === "after_section" && offeredCheckSections.has(endSection.id))` — const, line 4365
+- `const folded = Boolean(block.spanId && activeCtl.folded.has(block.spanId))` — const, line 4369
+- `const firstFolded = folded && !(i > 0 && blocks[i - 1].spanId && activeCtl.folded.has(blocks[i - 1].spanId ?? ""))` — const, line 4370
+- `const offerSection = endSection && !muted && !dismissedSections.includes(endSection.id) && !completedSections.includes(endSection.id) && ((endQuestionAvailable && endSection.question !== null) || endSection.suggestedPassages.length > 0)` — const, line 4371
+- `const sel = window.getSelection()` — const, line 4396
+- `const quote = sel && !sel.isCollapsed ? sel.toString().replace(/\s+/g, " ").trim() : ""` — const, line 4397
+- `const cue = side.cues.markOn(spanId)` — const, line 4562
+- `const node = sbsPaneRef.current?.querySelector(`[data-sbs-span="$` — const, line 4590
+- `const node = sbsPaneRef.current?.querySelector(`[data-sbs-span="$` — const, line 4613
+- `const active = railTab === tab` — const, line 4717
+- `const waiting = tab === "guide" && pendingQuickCheckCount > 0` — const, line 4721
+- `const marked = tab === "ask" && askTabMarked && !active` — const, line 4722
+- `const run =` — const, line 4973
+- `const book = exchange?.about ?? render` — const, line 4982
 
 ## Who imports or calls it
 
@@ -674,6 +682,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/api/useCachedQuery|src/api/useCachedQuery.ts]] — import-or-re-export; imports `useCachedQuery`
 - [[Reference/Desktop/TypeScript/app/algoConfig|src/app/algoConfig.ts]] — import-or-re-export; imports `algoConfig`
 - [[Reference/Desktop/TypeScript/app/keymap|src/app/keymap.ts]] — import-or-re-export; imports `screenLeavesKey`
+- [[Reference/Desktop/TypeScript/app/todayCause|src/app/todayCause.ts]] — import-or-re-export; imports `bookQuestionsLine`
 - [[Reference/Desktop/TypeScript/components/PdfReaderPane|src/components/PdfReaderPane.tsx]] — import-or-re-export; imports `PdfReaderPane`, `PdfReaderPaneHandle`, `TagMenuRequest`
 - [[Reference/Desktop/TypeScript/components/RectUnionOverlay|src/components/RectUnionOverlay.tsx]] — import-or-re-export; imports `RectUnionOverlay`
 - [[Reference/Desktop/TypeScript/components/askPanel|src/components/askPanel.tsx]] — import-or-re-export; imports `STYLE_ANSWER_MODE`, `StoredHelpStyle`, `useStoredHelpStyle`
@@ -713,7 +722,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/screens/reader/LibraryPane|src/screens/reader/LibraryPane.tsx]] — import-or-re-export; imports `LibraryPane`, `useComparingStacked`, `useRowWidth`
 - [[Reference/Desktop/TypeScript/screens/reader/MarginMark|src/screens/reader/MarginMark.tsx]] — import-or-re-export; imports `CueFooter`, `CueReceipts`, `MarginMark`
 - [[Reference/Desktop/TypeScript/screens/reader/NotesRail|src/screens/reader/NotesRail.tsx]] — import-or-re-export; imports `AnnotationCard`, `AuthoringCard`, `ExerciseImportState`, `NotesRail`
-- [[Reference/Desktop/TypeScript/screens/reader/PreparingView|src/screens/reader/PreparingView.tsx]] — import-or-re-export; imports `PreparingView`
+- [[Reference/Desktop/TypeScript/screens/reader/PreparingView|src/screens/reader/PreparingView.tsx]] — import-or-re-export; imports `PreparingView`, `READINESS_POLL_MS`
 - [[Reference/Desktop/TypeScript/screens/reader/ReaderAskBranches|src/screens/reader/ReaderAskBranches.tsx]] — import-or-re-export; imports `AskAbout`, `ReaderExchange`
 - [[Reference/Desktop/TypeScript/screens/reader/ReaderNotes|src/screens/reader/ReaderNotes.tsx]] — import-or-re-export; imports `NOTES_COPY`, `NoteLinkPicker`, `NoteMarkButton`, `useNoteMarks`
 - [[Reference/Desktop/TypeScript/screens/reader/ReaderWorkingPosture|src/screens/reader/ReaderWorkingPosture.tsx]] — import-or-re-export; imports `ReaderWorkingPosture`

@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/companion/DiffProposal.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/companion/DiffProposal.tsx) |
-| Source lines | 48 |
+| Source lines | 61 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/companion/_area|TypeScript/screens/desks/companion]] |
 | Refactor status | `ACTIVE` |
@@ -54,8 +54,9 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface ProposedDiff` — interface, line 7
-- `export function DiffProposal(` — function, line 19
+- `export interface ProposedDiff` — interface, line 10
+- `export const DIFF_COPY =` — const, line 22
+- `export function DiffProposal(` — function, line 32
 
 ## Internal implementation anchors
 
@@ -73,7 +74,8 @@ No non-exported declaration anchor was detected by the static extractor.
 
 ### Desktop source modules
 
-No local TypeScript/TSX or Rust module dependency was detected.
+- [[Reference/Desktop/TypeScript/render/MarkdownMath|src/render/MarkdownMath.tsx]] — import-or-re-export; imports `MarkdownMath`
+- [[Reference/Desktop/TypeScript/screens/desks/fitMath|src/screens/desks/fitMath.tsx]] — import-or-re-export; imports `FitMath`
 
 ### Assets, platform, and third-party dependencies
 

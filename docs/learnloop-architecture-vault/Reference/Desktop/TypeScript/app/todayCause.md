@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/app/todayCause.ts](../../../../../../apps/learnloop-tauri/src/app/todayCause.ts) |
-| Source lines | 834 |
+| Source lines | 854 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/app/_area|TypeScript/app]] |
 | Refactor status | `ACTIVE` |
@@ -65,36 +65,37 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export function partName(labels: readonly string[], sectionCount: number): string | null` — function, line 219
 - `export function readingItemIds(cards: readonly SourceLibraryCard[] | null | undefined): string[]` — function, line 284
 - `export function todayCause(input:` — function, line 321
-- `export function askableReadingQuestion( cards: readonly SourceLibraryCard[] | null | undefined, queue: QueueSnapshot | null | undefined, answered: string | null = null, now: number = Date.now() ): ScheduledItemDto | null` — function, line 505
-- `export function causeUnderway(cause: TodayCause | null | undefined): boolean` — function, line 526
-- `export function heldLine(cards: readonly SourceLibraryCard[] | null | undefined): string | null` — function, line 533
-- `export function notAskableOnList(cards: readonly SourceLibraryCard[] | null | undefined, listItemIds: readonly string[], listWaiting: readonly string[]): string[]` — function, line 543
-- `export const ONE_BOOK_AT_A_TIME = "LearnLoop gets one book ready at a time."` — const, line 575
-- `export function topicCountWords(topics: TopicCount): string` — function, line 587
-- `export function allReadWords(title: string): string` — function, line 594
-- `export const ON_TODAY = "They'll be on Today."` — const, line 599
-- `export const NOTHING_TO_DO = "You don’t need to do anything for them."` — const, line 602
-- `export const KEEP_OPEN = "Leave LearnLoop open meanwhile: closing it stops the work until you try again."` — const, line 607
-- `export const KEEP_OPEN_ON_DESKTOP = "Leave LearnLoop open on your desktop meanwhile: closing it there stops the work until you try again."` — const, line 609
-- `export const OPEN_THE_BOOK = "Open the book"` — const, line 612
-- `export function causeWait(cause: TodayCause):` — function, line 623
-- `export const READING_SAVED = "Your reading is saved. Questions will be written when the desktop is running."` — const, line 682
-- `export const TOPICS_NOT_WRITTEN = "Not every topic's questions could be written."` — const, line 686
-- `export function readyWithWorkSentence(cause: Extract<TodayCause,` — function, line 689
-- `export function causeTopicsFailed(cause: TodayCause): string | null` — function, line 704
-- `export function causeSentence(cause: TodayCause): string` — function, line 709
-- `export const GOAL_NOTHING_LEAD = "Nothing for this goal is ready to practise yet:"` — const, line 763
-- `export const GOAL_NOT_UP_TODAY = "Nothing for this goal is up today. Its questions come back on the days they're due."` — const, line 764
-- `export function goalCauseSentence(cause: TodayCause): string` — function, line 766
-- `export const PLAN_FINISHED = "Nothing else is needed today."` — const, line 775
-- `export const PLAN_STOPPED_WITH_MORE = "The plan stopped here, but there's more for today if you'd like it."` — const, line 778
-- `export const KEEP_GOING_NOTHING_LEAD = "Nothing more to plan today."` — const, line 781
-- `export function continueLessonLine(title: string): string` — function, line 784
-- `export const LESSON_KEPT = "Your lesson is kept. It's on Today when you want it."` — const, line 789
-- `export function causeActionLabel(cause: TodayCause): string | null` — function, line 792
-- `export function causeSecondActionLabel(cause: TodayCause): string | null` — function, line 825
-- `export function causeSendsPassages(cause: TodayCause): boolean` — function, line 830
-- `export const WHATS_SENT = "what's sent"` — const, line 834
+- `export function bookQuestionsLine(card: SourceLibraryCard | null | undefined, ai: AiConnectionDto | null):` — function, line 505
+- `export function askableReadingQuestion( cards: readonly SourceLibraryCard[] | null | undefined, queue: QueueSnapshot | null | undefined, answered: string | null = null, now: number = Date.now() ): ScheduledItemDto | null` — function, line 525
+- `export function causeUnderway(cause: TodayCause | null | undefined): boolean` — function, line 546
+- `export function heldLine(cards: readonly SourceLibraryCard[] | null | undefined): string | null` — function, line 553
+- `export function notAskableOnList(cards: readonly SourceLibraryCard[] | null | undefined, listItemIds: readonly string[], listWaiting: readonly string[]): string[]` — function, line 563
+- `export const ONE_BOOK_AT_A_TIME = "LearnLoop gets one book ready at a time."` — const, line 595
+- `export function topicCountWords(topics: TopicCount): string` — function, line 607
+- `export function allReadWords(title: string): string` — function, line 614
+- `export const ON_TODAY = "They'll be on Today."` — const, line 619
+- `export const NOTHING_TO_DO = "You don’t need to do anything for them."` — const, line 622
+- `export const KEEP_OPEN = "Leave LearnLoop open meanwhile: closing it stops the work until you try again."` — const, line 627
+- `export const KEEP_OPEN_ON_DESKTOP = "Leave LearnLoop open on your desktop meanwhile: closing it there stops the work until you try again."` — const, line 629
+- `export const OPEN_THE_BOOK = "Open the book"` — const, line 632
+- `export function causeWait(cause: TodayCause):` — function, line 643
+- `export const READING_SAVED = "Your reading is saved. Questions will be written when the desktop is running."` — const, line 702
+- `export const TOPICS_NOT_WRITTEN = "Not every topic's questions could be written."` — const, line 706
+- `export function readyWithWorkSentence(cause: Extract<TodayCause,` — function, line 709
+- `export function causeTopicsFailed(cause: TodayCause): string | null` — function, line 724
+- `export function causeSentence(cause: TodayCause): string` — function, line 729
+- `export const GOAL_NOTHING_LEAD = "Nothing for this goal is ready to practise yet:"` — const, line 783
+- `export const GOAL_NOT_UP_TODAY = "Nothing for this goal is up today. Its questions come back on the days they're due."` — const, line 784
+- `export function goalCauseSentence(cause: TodayCause): string` — function, line 786
+- `export const PLAN_FINISHED = "Nothing else is needed today."` — const, line 795
+- `export const PLAN_STOPPED_WITH_MORE = "The plan stopped here, but there's more for today if you'd like it."` — const, line 798
+- `export const KEEP_GOING_NOTHING_LEAD = "Nothing more to plan today."` — const, line 801
+- `export function continueLessonLine(title: string): string` — function, line 804
+- `export const LESSON_KEPT = "Your lesson is kept. It's on Today when you want it."` — const, line 809
+- `export function causeActionLabel(cause: TodayCause): string | null` — function, line 812
+- `export function causeSecondActionLabel(cause: TodayCause): string | null` — function, line 845
+- `export function causeSendsPassages(cause: TodayCause): boolean` — function, line 850
+- `export const WHATS_SENT = "what's sent"` — const, line 854
 
 ## Internal implementation anchors
 
@@ -174,39 +175,44 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const to = questions.readTo ?? null` — const, line 488
 - `const unfinished = readable.find((card)` — const, line 492
 - `const finished = withQuestions ?? readable.find(finishedNone)` — const, line 494
-- `const rows = queue.sections.flatMap((section)` — const, line 512
-- `const cause = todayCause(` — const, line 513
-- `function questionsWord(count: number): string` — function, line 520
-- `const readable = (cards ?? []).filter((card)` — const, line 534
-- `const held = readable.reduce((sum, card)` — const, line 535
-- `const more = readable.some((card)` — const, line 537
-- `const later = new Set((cards ?? []).flatMap((card)` — const, line 545
-- `const waiting = new Set(listWaiting)` — const, line 546
-- `function readToSentence(cause: Extract<TodayCause,` — function, line 551
-- `const place = cause.place` — const, line 552
-- `const book = `“$` — const, line 553
-- `function waitingWords(title: string, part: string | null, fromReading = false): string` — function, line 563
-- `function minutesWords(minutes: number): string` — function, line 570
-- `function topicsDone(progress: Progress): string` — function, line 577
-- `function topicsWord(n: number): string` — function, line 581
-- `function allReadBlock(cause:` — function, line 616
-- `const amount = cause.progress && cause.progress.total > 0 ? ` · $` — const, line 630
-- `const usually = cause.minutes !== null ? ` · $` — const, line 631
-- `const queued = cause.queued?.length ? `$` — const, line 632
-- `const promise = cause.waiting ? waitingWords(cause.title, cause.waiting.part, cause.waiting.fromReading === true) : null` — const, line 633
-- `const amount = cause.topics ? ` · $` — const, line 646
-- `const after = cause.allRead ? allReadBlock(cause,` — const, line 648
-- `function fromWhatYouRead(cause:` — function, line 668
-- `function readySentence(cause:` — function, line 672
-- `const progress = cause.writing.progress` — const, line 691
-- `const more = cause.writing.topics ? `$` — const, line 692
-- `const verb = cause.count === 1 ? "is" : "are"` — const, line 695
-- `const failed = causeTopicsFailed(cause)` — const, line 716
-- `const wait = causeWait(cause) as` — const, line 744
-- `const failed = causeTopicsFailed(cause)` — const, line 745
-- `const after = failed ? `$` — const, line 746
-- `const sentence = causeSentence(cause)` — const, line 767
-- `const joined = sentence.startsWith("LearnLoop") ? sentence : `$` — const, line 769
+- `const cause = todayCause(` — const, line 507
+- `const wait = cause ? causeWait(cause) : null` — const, line 508
+- `const questions = questionsOf(card)` — const, line 510
+- `const count = questions ? askableWritten(questions) : 0` — const, line 511
+- `const title = readableTitle(card.title)` — const, line 513
+- `const rows = queue.sections.flatMap((section)` — const, line 532
+- `const cause = todayCause(` — const, line 533
+- `function questionsWord(count: number): string` — function, line 540
+- `const readable = (cards ?? []).filter((card)` — const, line 554
+- `const held = readable.reduce((sum, card)` — const, line 555
+- `const more = readable.some((card)` — const, line 557
+- `const later = new Set((cards ?? []).flatMap((card)` — const, line 565
+- `const waiting = new Set(listWaiting)` — const, line 566
+- `function readToSentence(cause: Extract<TodayCause,` — function, line 571
+- `const place = cause.place` — const, line 572
+- `const book = `“$` — const, line 573
+- `function waitingWords(title: string, part: string | null, fromReading = false): string` — function, line 583
+- `function minutesWords(minutes: number): string` — function, line 590
+- `function topicsDone(progress: Progress): string` — function, line 597
+- `function topicsWord(n: number): string` — function, line 601
+- `function allReadBlock(cause:` — function, line 636
+- `const amount = cause.progress && cause.progress.total > 0 ? ` · $` — const, line 650
+- `const usually = cause.minutes !== null ? ` · $` — const, line 651
+- `const queued = cause.queued?.length ? `$` — const, line 652
+- `const promise = cause.waiting ? waitingWords(cause.title, cause.waiting.part, cause.waiting.fromReading === true) : null` — const, line 653
+- `const amount = cause.topics ? ` · $` — const, line 666
+- `const after = cause.allRead ? allReadBlock(cause,` — const, line 668
+- `function fromWhatYouRead(cause:` — function, line 688
+- `function readySentence(cause:` — function, line 692
+- `const progress = cause.writing.progress` — const, line 711
+- `const more = cause.writing.topics ? `$` — const, line 712
+- `const verb = cause.count === 1 ? "is" : "are"` — const, line 715
+- `const failed = causeTopicsFailed(cause)` — const, line 736
+- `const wait = causeWait(cause) as` — const, line 764
+- `const failed = causeTopicsFailed(cause)` — const, line 765
+- `const after = failed ? `$` — const, line 766
+- `const sentence = causeSentence(cause)` — const, line 787
+- `const joined = sentence.startsWith("LearnLoop") ? sentence : `$` — const, line 789
 
 ## Who imports or calls it
 
@@ -219,6 +225,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - [[Reference/Desktop/TypeScript/components/BookCard|src/components/BookCard.tsx]] — import-or-re-export: `CONSENT_ACTION`, `QUESTIONS_FROM_READING`, `SIDECAR_CONSENT_LABEL`, `readableTitle`; references `CONSENT_ACTION`, `QUESTIONS_FROM_READING`, `SIDECAR_CONSENT_LABEL`, `readableTitle`
 - [[Reference/Desktop/TypeScript/components/SessionFinishHud|src/components/SessionFinishHud.tsx]] — import-or-re-export: `readingItemIds`; references `readingItemIds`
 - [[Reference/Desktop/TypeScript/screens/FeedbackScreen|src/screens/FeedbackScreen.tsx]] — import-or-re-export: `readingItemIds`; references `readingItemIds`
+- [[Reference/Desktop/TypeScript/screens/desks/source/ScopedSource|src/screens/desks/source/ScopedSource.tsx]] — import-or-re-export: `bookQuestionsLine`; references `bookQuestionsLine`
 - [[Reference/Desktop/TypeScript/screens/reader/GuideRail|src/screens/reader/GuideRail.tsx]] — import-or-re-export: `ON_TODAY`, `QUESTIONS_FROM_READING`, `readableTitle`; references `ON_TODAY`, `QUESTIONS_FROM_READING`, `readableTitle`
 - [[Reference/Desktop/TypeScript/screens/reader/LibraryAnswer|src/screens/reader/LibraryAnswer.tsx]] — import-or-re-export: `readableTitle`; references `readableTitle`
 - [[Reference/Desktop/TypeScript/screens/reader/voices|src/screens/reader/voices.tsx]] — import-or-re-export: `readableTitle`; references `readableTitle`
