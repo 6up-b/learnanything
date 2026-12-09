@@ -70,5 +70,8 @@ describe("the selection sheet (§3.5)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByRole("button", { name: "Saved" })).toBeTruthy();
     expect(called("reader.capture")[0].params).toMatchObject({ action: "highlight", extractionId: "ext1", sourceId: "src1", revisionId: "rev1" });
+    // UX audit part 4, the phone re-walk (phone-r4b #59, #93): "Saved" said nothing of where it went, and the phone has
+    // no place that lists saved passages. The desktop's reader shows it beside the passage.
+    expect(screen.getByText("Saved. It shows beside this passage when you open this book on your desktop.")).toBeTruthy();
   });
 });
