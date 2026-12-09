@@ -1,4 +1,4 @@
-"""The router's decision, in one plain line (spec §6.4). Display only: nothing reads it back.
+"""The router's decision, in one plain line. Display only: nothing reads it back.
 
 > Router: ask now · drawn by LLM · ask now 62%, wait 38% · floor 5%
 
@@ -39,7 +39,7 @@ def _parsed(value: Any) -> Any:
 
 def _label(ref: str) -> str:
     if ref.startswith(LESSON_OFFER_PREFIX):
-        return "lesson"  # IH2: a lesson offer among the arms
+        return "lesson"  # a lesson offer among the arms
     return _ARMS.get(ref, ref.replace("_", " "))
 
 
@@ -50,7 +50,7 @@ def _percent(value: float) -> str:
 def decision_view(repository: Repository, decision_id: str | None) -> dict[str, Any] | None:
     """The line and its *details*, or None for a decision the ledger doesn't hold.
 
-    §6.0: the card lists open problems, so it and the rationale name the causes. While any
+    The card lists open problems, so it and the rationale name the causes. While any
     miss's causes are held, *details* leaves out what can say them, on the server, so opening
     it isn't a disclosure the probe's independence never hears of. The line and the models'
     numbers stay.

@@ -1,4 +1,4 @@
-"""From an authored question to a pinned offer, with no human in the loop (spec §4.1, §5.1).
+"""From an authored question to a pinned offer, with no human in the loop.
 
 The review lifecycle stays and automation drives it: serving accepts only ``active``
 candidates, so a machine admission receipt moves the candidate and updates its family link
@@ -6,12 +6,12 @@ and item state. These checks stay, and a failure means the question isn't served
 structural instance gate and the never-before-seen check, the manipulation audit, the
 blind prediction bundles, and exam-material protection.
 
-**What the orchestrator keeps** (§5.1): it locks the hypothesis set, pins the prediction
+**What the orchestrator keeps**: it locks the hypothesis set, pins the prediction
 bundles, classifies the answer against them, writes the discriminating-observation receipt
 and starts the repair. Only ``accept_probe_offer``'s click is replaced, by the router's
 decision.
 
-**A defined presentation binding** (§4.1): generic family rows are not the causal
+**A defined presentation binding**: generic family rows are not the causal
 measurement. Bundles predict over the criterion features the deterministic sensor reads
 (``deterministic_probe_features``), so a graded answer classifies with no model and no click.
 """
@@ -52,7 +52,7 @@ OUTCOME_SCHEMA = "deterministic_criterion_features_v1"
 
 
 class AdmissionFailed(RuntimeError):
-    """No question passed the checks (§6.2). ``reason`` is the typed outcome."""
+    """No question passed the checks. ``reason`` is the typed outcome."""
 
     def __init__(self, reason: str, *, detail: Mapping[str, Any] | None = None) -> None:
         super().__init__(reason)
@@ -158,7 +158,7 @@ def _template_and_card(vault: Any, repository: Repository, learning_object_id: s
 
 def _restore_open_set_arm(repository: Repository, factor: Mapping[str, Any]) -> None:
     """A factor written before the tag lost its ``H_OTHER`` arm when its episode was materialized
-    a second time; every open factor on the owner's copies has. It gets the arm back here."""
+    a second time (every open factor in a vault that old did). It gets the arm back here."""
 
     from learnloop.diagnosis.causal_attribution import with_open_set_arm
 
@@ -267,11 +267,11 @@ def gated_item(
     practice_mode: str = "diagnostic_probe",
     attempt_types: Sequence[str] = ("diagnostic_probe", "dont_know"),
 ) -> GatedItem:
-    """The mint's payload and checks (§4.1), nothing written: reserved questions (a sealed delayed check's by its
+    """The mint's payload and checks, nothing written: reserved questions (a sealed delayed check's by its
     hashes), the structural instance gate, never-before-seen, and no repeat of a sealed delayed check's id, surface
     family or prompt (which no vault item holds until it is served).
 
-    ``practice_mode`` and ``attempt_types``: a probe's by default. Teacher TE6's delayed check is answered as a
+    ``practice_mode`` and ``attempt_types``: a probe's by default. A lesson's delayed check is answered as a
     Check once (an ordinary cold attempt on your own), so it is an ordinary mode; its single use is the identity's."""
 
     from learnloop.diagnosis.probe_episodes import administered_surface_exclusions
@@ -308,7 +308,7 @@ def gated_item(
         },
     }
     # First, since the structural gate would also call an exact echo a duplicate: a reserved
-    # question's echo is §8's to refuse, nothing has been written, and the miss takes the practice lane.
+    # question's echo is exam protection's to refuse, nothing has been written, and the miss takes the practice lane.
     findings = reserved_payload_findings(payload, _reserved(vault, repository))
     if findings:
         raise AdmissionFailed(QUESTION_MATCHES_RESERVED,
@@ -340,8 +340,8 @@ def gated_item(
 
 
 def _sealed_repeats(repository: Repository, payload: Mapping[str, Any]) -> list[str]:
-    """The instance gate's duplication rule against the questions sealed for delayed checks on the same LO (teacher
-    TE6): the same id, surface family or prompt, compared by the sealed store's index and the prompt's hash, never
+    """The instance gate's duplication rule against the questions sealed for lesson delayed checks on the same LO:
+    the same id, surface family or prompt, compared by the sealed store's index and the prompt's hash, never
     by reading a sealed question."""
 
     from learnloop.content.authoring.practice_leakage import text_digest
@@ -374,7 +374,7 @@ def persist_item(
     client: Any = None,
     clock: Clock | None = None,
 ) -> str:
-    """The mint's persistence and single-use handling, reused (§4.1). Inactive until admitted."""
+    """The mint's persistence and single-use handling, reused. Inactive until admitted."""
 
     from learnloop.followup_serve.publish import publish_parked
 
@@ -408,7 +408,7 @@ def commission_only(
     clock: Clock | None = None,
 ) -> str:
     """An entry or a failed lane's later generation: an active candidate, pinned by no
-    one yet. The offer's *Take the quick check* or a later block serves it (§5.1)."""
+    one yet. The offer's *Take the quick check* or a later block serves it."""
 
     from learnloop.diagnosis.causal_probe_commissioning import commission_probe_instrument
 

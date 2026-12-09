@@ -1,6 +1,6 @@
-"""What the learner's screen and Next read from a workflow (spec §6).
+"""What the learner's screen and Next read from a workflow.
 
-§6.0's hold, §6.1's wait, §6.2's failure line, §6.3's visible wait and §6.4's decision
+The feedback hold, Next's wait, the failure line, the visible wait and the decision
 line are all one read here, so what is on screen is what the workflow says.
 """
 
@@ -22,12 +22,12 @@ PREPARING = "Preparing a question on this…"
 FAILED_LINE = "Couldn't prepare a question on this. It's noted for later."
 NO_PLAN_LINE = "This question comes first."
 READY_LINE = "Your next question is ready."
-#: FG1 §10, mobile v2 V2: the phone reads the workflow, and its question is the desktop's to serve
-#: while the phone serves no probe (below V3's tag, or ``phone_probes`` off), so a ready or waiting one
+#: The phone reads the workflow, and its question is the desktop's to serve
+#: while the phone serves no probe (below its tag, or ``phone_probes`` off), so a ready or waiting one
 #: says where it is.
 PHONE_HANDOFF_LINE = "Your next question on this is waiting for the desktop."
 
-#: Exactly what §6.0 holds in the feedback bundle: the worked answer, the diagnosis
+#: Exactly what the hold keeps out of the feedback bundle: the worked answer, the diagnosis
 #: summary and possible causes, repairs, the prerequisite explanation and escalation, and
 #: what tutor help was judged to show (its quotes are the answer's words) with what made the
 #: answer practice with help. The verdict and the criteria stay. A key the bundle lacks
@@ -70,7 +70,7 @@ def held_bundle(bundle: dict[str, Any]) -> dict[str, Any]:
 def _line(vault: Any, row: Mapping[str, Any]) -> str | None:
     state = row["state"]
     if wf.lost_to_lesson(row):
-        return None  # IH2: nobody waits on it: the lesson offer comes next, and a later decision has the question
+        return None  # Nobody waits on it: the lesson offer comes next, and a later decision has the question
     if state == wf.PENDING:
         return PREPARING
     if state == wf.WAITING:
@@ -87,8 +87,8 @@ def _line(vault: Any, row: Mapping[str, Any]) -> str | None:
 def view(vault: Any, repository: Repository, attempt_id: str, *, phone: bool = False) -> dict[str, Any] | None:
     """The screen's read of the attempt's workflow, or None (the bundle stays as it was).
 
-    ``phone``: the reader is the phone, which serves no generated question until V3 (FG1 §10), so
-    a question ready or waiting for a block says it waits for the desktop."""
+    ``phone``: the reader is a phone that serves no generated question (``phone_probes`` off or below its
+    tag; the sidecar decides), so a question ready or waiting for a block says it waits for the desktop."""
 
     row = wf.attempt_workflow(repository, attempt_id)
     if row is None:
@@ -138,7 +138,7 @@ def router_wait() -> str:
 
 
 def plan_will_place(vault: Any, repository: Repository, attempt_id: str, *, clock: Clock | None = None) -> bool:
-    """R12, R13: a plan serves a workflow's probe only if the miss came from the plan, which the
+    """A plan serves a workflow's probe only if the miss came from the plan, which the
     attempt's own validated ``plan_presentation_id`` records, and placement itself says this probe
     has a live placement or gets one at the next step. Otherwise Next opens it: nothing else would,
     and the answer would stay held."""
@@ -157,9 +157,9 @@ def next_action(
     vault: Any, repository: Repository, attempt_id: str, *, plan_serves: bool, clock: Clock | None = None,
     surface: str = SERVING_SURFACE,
 ) -> NextAction:
-    """§6.1: what Next does. It waits only while a question may still come, and it says so.
+    """What Next does. It waits only while a question may still come, and it says so.
 
-    ``surface``: the asking device's (mobile v2 V3). A question already served on the other device is that
+    ``surface``: the asking device's. A question already served on the other device is that
     device's one administration: Next goes on here, and writes nothing about it."""
 
     row = wf.attempt_workflow(repository, attempt_id)
@@ -169,7 +169,7 @@ def next_action(
                                                              surface):
         return NextAction("continue")
     if row["state"] == wf.READY and not _served(repository, row) and not wf.waiting_still_valid(repository, row):
-        # §4.2: retired while unused, if its hypotheses closed first.
+        # Retired while unused, if its hypotheses closed first.
         wf.retire_waiting(repository, row, reason="hypotheses_closed", clock=clock)
         return NextAction("continue")
     if row["state"] == wf.READY and _administration_over(repository, row):
@@ -177,16 +177,16 @@ def next_action(
         wf.retire_waiting(repository, row, reason="presentation_ended", clock=clock)
         return NextAction("continue")
     if row["state"] == wf.PENDING and row.get("chosen_ref") == router_wait() and not is_holding(row):
-        # §6.0: the router let it wait, and what was held is released, so nothing here waits for the
+        # The router let it wait, and what was held is released, so nothing here waits for the
         # question being written. Whatever its job comes to, Next goes on.
         return NextAction("continue")
     if row["state"] == wf.PENDING and not is_holding(row) and wf.lost_offer_decision(repository, str(row["id"])):
-        # IH2: a lesson beat it and passed, and its new decision is out on the generation slot: as for a wait.
+        # A lesson offer beat it and passed, and its new decision is out on the generation slot: as for a wait.
         return NextAction("continue")
     if row["state"] == wf.PENDING:
         from learnloop.followup_run.jobs import recover_workflow
 
-        # §6.1: Next never strands the learner on a handoff a crash lost.
+        # Next never strands the learner on a handoff a crash lost.
         recover_workflow(vault, repository, row, clock=clock)
         row = wf.get(repository, str(row["id"])) or row
         if row["state"] != wf.PENDING:
@@ -196,7 +196,7 @@ def next_action(
             wf.set_fields(repository, str(row["id"]), next_requested_at=now, clock=clock)
             row = {**row, "next_requested_at": now}
         if _diagnosis_timed_out(vault, repository, row, now):
-            # §6.2: the timeout reuses diagnosis.next_item_wait_seconds; one fallback.
+            # The timeout reuses diagnosis.next_item_wait_seconds; one fallback.
             lanes.settle_practice_lane(vault, repository, row, reason="diagnosis_timeout",
                                        release=wf.RELEASE_FALLBACK, clock=clock)
             return NextAction("continue")
@@ -230,7 +230,7 @@ def _diagnosis_timed_out(vault: Any, repository: Repository, row: Mapping[str, A
 
 
 def continue_without(repository: Repository, attempt_id: str, *, clock: Clock | None = None) -> bool:
-    """§6.1: logged, it retires the probe, and §5.1 records today's *Teach me now* authorisation."""
+    """Logged, it retires the probe, and records the learner's *Teach me now* preference on the factor."""
 
     from learnloop.diagnosis.probe_hard_stops import record_learner_preference
     from learnloop.followup_run import router
@@ -253,7 +253,7 @@ def continue_without(repository: Repository, attempt_id: str, *, clock: Clock | 
 
 
 def show_anyway(repository: Repository, attempt_id: str, *, clock: Clock | None = None) -> bool:
-    """§6.0: releases what's held and marks the probe's answer not independent. No cancel."""
+    """Releases what's held and marks the probe's answer not independent. No cancel."""
 
     row = wf.attempt_workflow(repository, attempt_id)
     if row is None or not is_holding(row):

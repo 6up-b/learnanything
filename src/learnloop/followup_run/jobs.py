@@ -1,4 +1,4 @@
-"""The follow-up generation worker (spec §5 item 1, §8).
+"""The follow-up generation worker.
 
 Its own slot, apart from the strictly ordered diagnosis worker, so later diagnoses are
 never delayed. One job per deduplicated key: a workflow, an entered episode, a recorded
@@ -36,7 +36,7 @@ RECEIPT_OWNER = FOLLOWUP_GENERATION_OWNER
 #: A job's lease: a generation is one structured model call with its checks.
 LEASE_SECONDS = 900.0
 #: One generation per workflow or need, and at most this many physical runs of it:
-#: the first, and one retry after a transient failure. A structural bound (spec §8).
+#: the first, and one retry after a transient failure. A structural bound.
 MAX_GENERATION_ATTEMPTS = 2
 #: The pause before that retry: long enough for a transient provider failure to pass,
 #: short against the learner's wait.
@@ -52,7 +52,7 @@ class GenerationDeferred(RuntimeError):
 
 
 class QuestionEcho(RuntimeError):
-    """R10: a draft reproduced a reserved question and the job has its one retry left. Nothing
+    """A draft reproduced a reserved question and the job has its one retry left. Nothing
     was written, the phrases are noted, and the retry runs at once: no provider failed."""
 
 
@@ -100,12 +100,12 @@ def process_next_job(
     try:
         return _process_leased(vault, repository, job, clients=clients, cancelled=cancelled, clock=clock)
     except SL.StepWaitCancelled:
-        # Lesson steps LS2 §7.5: the worker was stopped while a lesson's report waited for the lesson lock. The job
+        # The worker was stopped while a lesson's report waited for the lesson lock. The job
         # stays leased and non-terminal; its lease expires and it runs again (nothing is owed elsewhere).
         return JobOutcome(job_id=str(job["id"]), kind=str(job["kind"]), state="interrupted",
                           error="stopped_waiting_for_lesson_lock", workflow_id=job.get("workflow_id"))
     except SL.StepLockUnavailable:
-        # §7.6: the lesson lock file cannot be opened, so nothing may be written into the lesson; the job ends failed
+        # The lesson lock file cannot be opened, so nothing may be written into the lesson; the job ends failed
         # (a job-table write only) rather than generating again on every lease.
         # The lesson's next step or writing view records the probe's refusal (``probes.reconcile_lock_failures``).
         from learnloop.teacher.probes import LOCK_UNAVAILABLE_ERROR
@@ -126,24 +126,24 @@ def _process_leased(vault: Any, repository: Repository, job: Mapping[str, Any], 
     outcome = JobOutcome(job_id=str(job["id"]), kind=str(job["kind"]), state="done",
                          workflow_id=job.get("workflow_id"))
     try:
-        # Teacher TE2: a lesson's probe is the teacher's (lessons on), not FG1's switch.
+        # A lesson's probe is the teacher's (lessons on), not the follow-up generation switch.
         from learnloop.followup_run import lesson_probe
         from learnloop.teacher import delayed_generated
 
         lesson_job = job["kind"] == "lesson"
-        # Teacher TE6: a lesson's delayed check is the lesson's record, gated by its tag alone (no switch).
+        # A lesson's delayed check is the lesson's record, gated by its tag alone (no switch).
         delayed_job = job["kind"] == LESSON_DELAYED_KIND
         enabled = (lesson_probe.enabled(vault) if lesson_job else delayed_generated.on(vault) if delayed_job
                    else generate_and_serve_on(vault.config))
         if not enabled:
-            # LS2 §7.5: a lesson's refusal and the job's terminal state commit together, under the shared lesson lock.
+            # A lesson's refusal and the job's terminal state commit together, under the shared lesson lock.
             if not (lesson_job and lesson_probe.refuse(vault, repository, job, "switch_off", clock=clock,
                                                        finish=("skipped", "switch_off"), cancelled=cancelled)):
                 _finish(repository, job, "skipped", "switch_off", clock)
             outcome.state, outcome.error = "skipped", "switch_off"
             return outcome
         if job["kind"] != "workflow" and int(job.get("attempt_count") or 0) > MAX_GENERATION_ATTEMPTS:
-            # F20: no learner waits on an entry or a need, so its job just ends. A workflow's ends in
+            # No learner waits on an entry or a need, so its job just ends. A workflow's ends in
             # ``_run_probe_lane``, where other ways out cost nothing and it has feedback to release.
             finished = lesson_job and lesson_probe.refuse(vault, repository, job, "generation_failed", clock=clock,
                                                           finish=("failed", ATTEMPTS_EXHAUSTED), cancelled=cancelled)
@@ -157,7 +157,7 @@ def _process_leased(vault: Any, repository: Repository, job: Mapping[str, Any], 
             _finish(repository, job, "done", None, clock)
         return outcome
     except Parked as parked:
-        # Teacher TE6: the plan route is down and nothing was sent; the check waits for it (until its date).
+        # The plan route is down and nothing was sent; the delayed check waits for it (until its date).
         with repository.atomic(), repository.connection() as connection:
             store.park_generation_job(connection, job, at=utc_now_iso(clock), not_before=parked.not_before,
                                       error=parked.reason)
@@ -170,7 +170,7 @@ def _process_leased(vault: Any, repository: Repository, job: Mapping[str, Any], 
     except GenerationDeferred as deferred:
         return _retry_or_fail(vault, repository, job, outcome, str(deferred), clock, cancelled=cancelled)
     except (SL.StepWaitCancelled, SL.StepLockUnavailable):
-        raise  # LS2: answered by process_next_job (the job left leased, or ended failed), never retried here
+        raise  # Answered by process_next_job (the job left leased, or ended failed), never retried here
     except Exception as exc:  # noqa: BLE001 - a job's failure is a typed outcome, never the worker's
         LOG.warning("follow-up generation job %s failed", job["id"], exc_info=True)
         # A failure that carries only its kind (``lesson_delayed.AuthorFailed``) is recorded as that kind.
@@ -179,7 +179,7 @@ def _process_leased(vault: Any, repository: Repository, job: Mapping[str, Any], 
 
 
 def _record_delayed_exposures(vault: Any, repository: Repository, clock: Clock | None) -> None:
-    """Teacher TE6: this worker writes the delayed checks' lifecycle, so each pass records the exposures of ready
+    """This worker writes the lesson delayed checks' lifecycle, so each pass records the exposures of ready
     questions no door has reached (every queue leaves an exposed one out, so no door would)."""
 
     from learnloop.teacher import delayed_generated
@@ -208,7 +208,7 @@ def _retry_or_fail(vault: Any, repository: Repository, job: Mapping[str, Any], o
         return outcome
     finished = False
     if job.get("kind") == "lesson":
-        # Teacher TE2: its two runs failed; the lesson is told "couldn't prepare that question" (LS2 §7.5: with the
+        # A lesson probe's two runs failed; the lesson is told "couldn't prepare that question" (with the
         # job's terminal state, under the shared lesson lock).
         from learnloop.followup_run import lesson_probe
 
@@ -220,7 +220,7 @@ def _retry_or_fail(vault: Any, repository: Repository, job: Mapping[str, Any], o
     if job.get("workflow_id"):
         fail_workflow(vault, repository, str(job["workflow_id"]), reason=error, clock=clock)
     if job.get("kind") == LESSON_DELAYED_KIND:
-        # Teacher TE6: its two runs failed; the check is missing, with the last error as its reason.
+        # A delayed check's two runs failed; the check is missing, with the last error as its reason.
         from learnloop.teacher import delayed_generated
 
         delayed_generated.refuse(vault, repository, job, lesson_probe_failure(error), clock=clock)
@@ -234,7 +234,7 @@ def lesson_probe_failure(error: str) -> str:
 
 
 def fail_workflow(vault: Any, repository: Repository, workflow_id: str, *, reason: str, clock: Clock | None) -> None:
-    """§6.2: nothing passed. Next continues the plan, feedback is released, and the need
+    """Nothing passed. Next continues the plan, feedback is released, and the need
     stays open for background generation, deduplicated, cancelled if the hypotheses close."""
 
     row = wf.get(repository, workflow_id)
@@ -252,7 +252,7 @@ def fail_workflow(vault: Any, repository: Repository, workflow_id: str, *, reaso
 
 
 def recover_workflow(vault: Any, repository: Repository, row: Mapping[str, Any], *, clock: Clock | None = None) -> bool:
-    """§6.2's "Next never strands": a pending workflow whose diagnosis ended and whose job a
+    """Next never strands: a pending workflow whose diagnosis ended and whose job a
     crash lost gets that job; one whose job ended with the workflow still pending fails, with
     its failure line. Idempotent, and nothing happens while the diagnosis is still out."""
 
@@ -287,14 +287,14 @@ def recover_pending_workflows(vault: Any, repository: Repository, *, clock: Cloc
 
 def _run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients: Any, clock: Clock | None,
          cancelled: Callable[[], bool] | None = None) -> bool:
-    """Run the job's work; True when the work itself wrote the job's terminal state (a lesson probe's report, LS2)."""
+    """Run the job's work; True when the work itself wrote the job's terminal state (a lesson probe's report)."""
 
     from learnloop.daily_plan.router_runtime import default_runtime
 
     kind = str(job["kind"])
     # Every physical call of this job, retries and optional review included, is admitted
     # and recorded through the existing envelope: subscription requests are recorded and
-    # never refused, a metered one needs the budget (spec §8).
+    # never refused, a metered one needs the budget.
     runtime = getattr(clients, "runtime", None) or default_runtime()
     with runtime.spend.metered(repository, vault.config, owner_kind=RECEIPT_OWNER, owner_id=str(job["id"])):
         if kind == "workflow":
@@ -303,12 +303,12 @@ def _run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients:
         elif kind == "entry_episode":
             _run_entry(vault, repository, str(job["probe_episode_id"]), clients=clients, clock=clock)
         elif kind == "lesson":
-            # Teacher TE2 (spec_teacher_v1 §11.3): a lesson's probe, through FG1's authoring and admission.
+            # A lesson's probe, through the follow-up authoring and admission.
             from learnloop.followup_run import lesson_probe
 
             return lesson_probe.run(vault, repository, job, clients=clients, clock=clock, cancelled=cancelled)
         elif kind == LESSON_DELAYED_KIND:
-            # Teacher TE6 (spec_teacher_v2 §7.2): a lesson's generated delayed check, through FG1's authoring.
+            # A lesson's generated delayed check, through the follow-up authoring.
             from learnloop.followup_run import lesson_delayed
 
             lesson_delayed.run(vault, repository, job, author_client=_author_client(vault, clients),
@@ -321,8 +321,9 @@ def _run(vault: Any, repository: Repository, job: Mapping[str, Any], *, clients:
 
 
 def _run_entry(vault: Any, repository: Repository, episode_id: str, *, clients: Any, clock: Clock | None) -> None:
-    """§4.3: the worker chooses the contract. With concrete rival causes it is §4.1;
-    otherwise the family's question pattern, written by the model. Single use either way."""
+    """The worker chooses the contract. With concrete rival causes it is the rival-cause probe's
+    (:func:`_author_for_factor`); otherwise the family's question pattern, written by the model.
+    Single use either way."""
 
     from learnloop.diagnosis.probe_instance_generation import mint_single_use_probe_surface
     from learnloop.followup_run.lanes import concrete_rivals
@@ -352,7 +353,7 @@ def _causal_factor_of(episode: Any) -> str | None:
 
 def _author_for_factor(vault: Any, repository: Repository, *, factor_id: str, learning_object_id: str, attempt_id: str,
                        episode_id: str | None, clients: Any, clock: Clock | None) -> str | None:
-    """§4.1's contract with no workflow: an active candidate on the factor, unreserved."""
+    """The rival-cause probe's contract with no workflow: an active candidate on the factor, unreserved."""
 
     from learnloop.followup_run import admission
 
@@ -372,7 +373,7 @@ def _author_for_factor(vault: Any, repository: Repository, *, factor_id: str, le
 
 
 def _run_factor_need(vault: Any, repository: Repository, factor_id: str, *, clients: Any, clock: Clock | None) -> None:
-    """§6.2: a failed probe lane's need, deduplicated by factor and cancelled if it closed."""
+    """A failed probe lane's need, deduplicated by factor and cancelled if it closed."""
 
     factor = repository.unresolved_cause_factor(factor_id)
     if factor is None or factor.get("status") != "open":
@@ -384,7 +385,7 @@ def _run_factor_need(vault: Any, repository: Repository, factor_id: str, *, clie
 
 
 def _run_need(vault: Any, repository: Repository, need_id: str, *, clients: Any, clock: Clock | None) -> None:
-    """§4: a recorded need fills in the background, S2b's order kept: an existing item was
+    """A recorded need fills in the background, in this order: an existing item was
     the chooser's, then a textbook exercise, then a generated practice item."""
 
     from learnloop.ai.routing import ready_client_for_task
@@ -412,7 +413,7 @@ def _run_need(vault: Any, repository: Repository, need_id: str, *, clients: Any,
     result = generate_diagnostic_practice_proposal(
         vault.root, client, learning_object_id=str(need["learning_object_id"]), max_needs=1,
     )
-    # Practice items, not probes: filled without a click or a CLI command (§4).
+    # Practice items, not probes: filled without a click or a CLI command.
     accept_items(vault.root, result.patch_id)
 
 
@@ -430,7 +431,7 @@ def _run_workflow(vault: Any, repository: Repository, workflow_id: str, *, clien
     attempt_id = str(row["source_attempt_id"])
     blind = repository.latest_blind_grade_record(attempt_id) is not None
     if blind and diagnosis_status(repository, attempt_id)["status"] != DONE:
-        # §6.2: failed, skipped or released for readiness: one fallback, from the grade alone.
+        # Diagnosis failed, skipped or released for readiness: one fallback, from the grade alone.
         settle_practice_lane(vault, repository, row, reason="diagnosis_unavailable", release=wf.RELEASE_FALLBACK,
                                 clock=clock)
         return
@@ -439,7 +440,7 @@ def _run_workflow(vault: Any, repository: Repository, workflow_id: str, *, clien
     if choice.lane != wf.LANE_PROBE:
         settle_practice_lane(vault, repository, row, reason=choice.reason, clock=clock)
         return
-    # §4.1, §8: a cause reproducing a reserved question sends its words to neither the router
+    # A cause reproducing a reserved question sends its words to neither the router
     # nor the author, so this miss takes the practice lane. Before anything is spent.
     from learnloop.followup_run import authoring
 
@@ -469,7 +470,7 @@ def _author_client(vault: Any, clients: Any) -> Any:
 def _run_probe_lane(vault: Any, repository: Repository, row: Mapping[str, Any], *, choice: Any, clients: Any,
                     clock: Clock | None, attempt: int = MAX_GENERATION_ATTEMPTS,
                     cancelled: Callable[[], bool] | None = None) -> None:
-    """§5: the decision first and the item after it. One physical authoring call, on a plan route."""
+    """The decision first and the item after it. One physical authoring call, on a plan route."""
 
     from learnloop.followup_run import admission, router
     from learnloop.followup_run.authoring import QUESTION_MATCHES_RESERVED, RESERVED_MATCHES
@@ -479,7 +480,7 @@ def _run_probe_lane(vault: Any, repository: Repository, row: Mapping[str, Any], 
     workflow_id = str(row["id"])
     factor_id = str(choice.factor_id)
     if attempt > MAX_GENERATION_ATTEMPTS and not has_saved_correction(repository, workflow_id):
-        # F20, R11: the limit holds across crashes, before anything is paid. It settles like any
+        # The limit holds across crashes, before anything is paid. It settles like any
         # other exit: what the crashed runs prepared closes, feedback is released, Next goes on.
         with repository.atomic():
             settle_practice_lane(vault, repository, row, reason=ATTEMPTS_EXHAUSTED, clock=clock)
@@ -487,7 +488,7 @@ def _run_probe_lane(vault: Any, repository: Repository, row: Mapping[str, Any], 
                 router.append_outcome(repository, str(row["decision_id"]), workflow_id, outcome="generation_failed",
                                       clock=clock)
         return
-    # §4.2: what an interrupted run published and never bound is never served, whatever this run decides.
+    # What an interrupted run published and never bound is never served, whatever this run decides.
     identity.retire_unbound(repository, workflow_id, clock=clock)
     # Retry and lease recovery run under the decision already drawn, never a fresh draw.
     decision = router.decide_once(vault, repository, row, choice=choice, clients=clients, clock=clock)
@@ -498,14 +499,14 @@ def _run_probe_lane(vault: Any, repository: Repository, row: Mapping[str, Any], 
             router.record_outcome(repository, row, decision, outcome="refused", clock=clock)
         return
     if decision.no_intervention:
-        # §5 item 4: nothing is generated, the screen shows the decision, and what was held is released.
+        # Nothing is generated, the screen shows the decision, and what was held is released.
         with repository.atomic():
             wf.finish(repository, workflow_id, to_state=wf.SETTLED, reason="no_intervention",
                       release=wf.RELEASE_NO_INTERVENTION, lane=wf.LANE_PROBE, clock=clock)
             router.record_outcome(repository, row, decision, outcome="no_intervention", clock=clock)
         return
     if decision.lesson_offer:
-        # IH2 (spec_instruct_handoff_v1 §5 item 3): a lesson won before anything was generated, so nothing is. What was
+        # A lesson offer won before anything was generated, so nothing is. What was
         # held is released now, so nobody waits on a question nobody will serve; a later decision has the follow-up once
         # the offer is answered or passed (``daily_plan.engine._settle_lost_followups``).
         with repository.atomic():
@@ -515,7 +516,7 @@ def _run_probe_lane(vault: Any, repository: Repository, row: Mapping[str, Any], 
             router.record_outcome(repository, row, decision, outcome="lesson_offer", clock=clock)
         return
     if decision.wait:
-        # §6.0: released now, and the later probe is labelled exposed, so it can't resolve the cause.
+        # Released now, and the later probe is labelled exposed, so it can't resolve the cause.
         wf.release_feedback(repository, workflow_id, reason=wf.RELEASE_WAIT, exposed=True, clock=clock)
     client = _author_client(vault, clients)
     if client is None:
@@ -555,12 +556,12 @@ def _run_probe_lane(vault: Any, repository: Repository, row: Mapping[str, Any], 
         return
     except admission.AdmissionFailed as failed:
         if failed.reason == QUESTION_MATCHES_RESERVED and attempt < MAX_GENERATION_ATTEMPTS:
-            # R10: the job's one retry, told only the draft's own words. Nothing was written.
+            # The job's one retry, told only the draft's own words. Nothing was written.
             wf.note(repository, workflow_id, reason=failed.reason, detail={"phrases": failed.detail.get("phrases") or []},
                     clock=clock)
             raise QuestionEcho(failed.reason) from failed
         if failed.reason in RESERVED_MATCHES:
-            # §8, the owner's ruling: the miss takes the practice lane, and nothing was served.
+            # The miss takes the practice lane, and nothing was served.
             with repository.atomic():
                 _withdraw(repository, item_id, reason=failed.reason, workflow_id=workflow_id, clock=clock)
                 settle_practice_lane(vault, repository, row, reason=failed.reason, clock=clock)
