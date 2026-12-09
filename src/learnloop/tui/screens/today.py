@@ -76,7 +76,7 @@ class TodayScreen(Screen):
         # Flat, priority-ordered list of items parallel to the rendered cards.
         self._items: list[ScheduledItem] = []
         self._cards: list[PracticeCard] = []
-        # Set by feedback's Next (daily-loop P2): on return, the rebuilt queue's
+        # Set by feedback's Next: on return, the rebuilt queue's
         # head opens directly instead of the list.
         self.open_head_on_resume = False
 
@@ -321,8 +321,8 @@ class TodayScreen(Screen):
         title_row.append("  ")
         title_row.append(pill(mode, mode_pill_color(mode)))
 
-        # The preview keeps a required method's instruction whole (method-
-        # explicit-3 review F5): only the statement is shortened.
+        # The preview keeps a required method's instruction whole: only the
+        # statement is shortened.
         prompt_preview = fit_presented_prompt(practice_item.prompt, practice_item.required_method, 200, _clip)
         return Content.assemble(
             Content.assemble(*title_row),
@@ -362,8 +362,8 @@ class TodayScreen(Screen):
         return None
 
     def _budget(self) -> int | None:
-        # The minutes chosen on Start (daily-loop §6.6), not a number derived
-        # from the logged readiness factor (L1: shown minutes are the real ones).
+        # The minutes chosen on Start, not a number derived
+        # from the logged readiness factor (shown minutes are the real ones).
         return self.state.available_minutes
 
     def _subject(self, practice_item) -> str:

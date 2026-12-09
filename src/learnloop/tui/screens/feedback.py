@@ -68,7 +68,7 @@ class FeedbackScreen(Screen):
         self.state = state
         self.item = item
         self.draft = draft
-        # mvp-0.13 (review F4): an attempt already recorded with nothing to
+        # mvp-0.13: an attempt already recorded with nothing to
         # grade (an empty "I'm stuck" answer, scored 0). The screen shows it
         # with the worked answer at once: no grader, no self-grade form.
         self.committed = committed
@@ -343,7 +343,7 @@ class FeedbackScreen(Screen):
         return "Codex" if provider_name in CODEX_PROVIDER_NAMES else f"AI provider {provider_name}"
 
     def _run_inline_diagnosis(self, result: AttemptResult) -> None:
-        """Slice 1 §11: the TUI has no daemon; a queued diagnosis runs inline
+        """The TUI has no daemon; a queued diagnosis runs inline
         after the grade is shown, and its summary is shown when it finishes."""
 
         from learnloop.diagnosis.split.jobs import DIAGNOSE_KIND, DONE, NOT_NEEDED, diagnosis_status, drain
@@ -407,7 +407,7 @@ class FeedbackScreen(Screen):
         self._run_inline_diagnosis(result)
         self.has_errors = bool(result.error_event_ids)
         self.graded = True
-        # §5.6 opt-out accounting: the TUI reveals feedback per attempt, and
+        # Opt-out accounting: the TUI reveals feedback per attempt, and
         # each reveal is an intervention boundary — if this diagnostic attempt
         # did not already close its block, run the block-end hook now so the
         # state segment closes and later evidence measures the post-reveal
@@ -437,7 +437,7 @@ class FeedbackScreen(Screen):
         self.query_one("#next-schedule", TextStatic).update(self._schedule_content(result))
 
     def _record_worked_answer_reveal(self, result: AttemptResult) -> None:
-        """The worked answer is now visible: debit the reveal ledger (re-review F8).
+        """The worked answer is now visible: debit the reveal ledger.
 
         The full expected answer (amount 1.0), linked to this item and the
         committed attempt, so a retry taken with it in view is recorded as
@@ -507,7 +507,7 @@ class FeedbackScreen(Screen):
                 parts.append("\n")
             record = evidence_map.get(criterion.id)
             if record is not None and unassessed_evidence_row(record.attribution_json):
-                # PF-c: a different route to a verified answer; the grade
+                # A different route to a verified answer; the grade
                 # excludes this criterion, so it shows no points at all.
                 parts.append(("– ", "$text-muted bold"))
                 parts.append((criterion.id, "$text"))
@@ -552,7 +552,7 @@ class FeedbackScreen(Screen):
         for i, event in enumerate(events):
             if i:
                 parts.append("\n")
-            # spec §7: prefer the normalized belief statement over the coarse
+            # Prefer the normalized belief statement over the coarse
             # error-type label when the event carries a registry misconception.
             label = getattr(event, "misconception_statement", None) or event.error_type
             parts.append((label, "$text-error bold"))
@@ -669,7 +669,7 @@ class FeedbackScreen(Screen):
             self.submit()
 
     def action_next(self) -> None:
-        # Daily-loop P2 (spec_daily_loop_v1.md §6.5): Next opens the head of the
+        # Next opens the head of the
         # live queue directly; Esc and "Back to today" still open the list. An
         # ungraded attempt has nothing to advance from, so it returns to the list.
         if self.graded:

@@ -93,14 +93,14 @@ class PracticeScreen(Screen):
         # attempt for it. Opening the item again builds a new screen and so
         # starts a new attempt.
         self.submission_id = new_ulid()
-        # Opening the item is the TUI's serve (UX Phase 4 round 6; the one
+        # Opening the item is the TUI's serve (the one
         # eligibility decision). A cold check that cannot be taken now (a
         # routine display covers it, a reveal since it was scheduled, or
         # submit would prime it) is deferred or re-timed here, so the answer
         # is an ordinary one, accepted, and no cold check is administered.
         cold_check_serve_hold(state.vault, state.repository, item.practice_item_id)
-        # Probe redesign §12: the same measurement contract the Tauri surface
-        # enforces. Committing the presentation is the serve event (§5.1).
+        # The same measurement contract the Tauri surface
+        # enforces. Committing the presentation is the serve event.
         self.probe_contract: dict | None = None
         self.probe_presentation_id: str | None = None
         self._resolve_probe_contract()
@@ -114,15 +114,15 @@ class PracticeScreen(Screen):
         from learnloop.placement.state import episode_ignored
 
         if episode_ignored(vault, repository, episode):
-            # Placement ignores an unanswered opening episode (owner decision
-            # 2026-10-12): the item runs as ordinary new material.
+            # Placement ignores an unanswered opening episode:
+            # the item runs as ordinary new material.
             return
-        # §5.9 orchestration gate (shared with the sidecar): the fresh-vault
+        # The orchestration gate (shared with the sidecar): the fresh-vault
         # onboarding ceiling applies here too. The TUI has no session concept,
         # so the per-session cap arm is inert (session_id=None).
         if probe_serving_block_reason(vault, repository) is not None:
             return
-        # §5.8 parity with the sidecar: the SAME grading-task routing (with
+        # Parity with the sidecar: the SAME grading-task routing (with
         # fallback provider) decides whether an approved diagnostic grading
         # provider exists — without one no qualifying observation may be
         # served; the episode parks and the item runs as belief-only practice.
@@ -158,7 +158,7 @@ class PracticeScreen(Screen):
         if value_reason is not None:
             return
         # Shared slate-preferring commit: the presentation carries the same
-        # §7.3 selection components and §13.3 shadow rankings as the sidecar.
+        # selection components and shadow rankings as the sidecar.
         presentation = commit_item_presentation(
             vault, repository, episode, self.practice_item, hypothesis_set,
             extra_selection_components=(
@@ -185,7 +185,7 @@ class PracticeScreen(Screen):
                     yield TextStatic(self._card_pills_content(), id="card-pills")
                 yield Rule()
                 # The statement, then the instruction rendered from its
-                # required method (round 3), as every answering surface shows it.
+                # required method, as every answering surface shows it.
                 yield TextStatic(presented_prompt(self.practice_item.prompt,
                                                   self.practice_item.required_method), id="practice-prompt")
                 yield TextStatic(self._probe_content(), id="probe-panel")
@@ -241,7 +241,7 @@ class PracticeScreen(Screen):
 
     def reveal_hint(self) -> None:
         if self.probe_presentation_id is not None:
-            # §5.5: authored hints are disabled during a diagnostic block.
+            # Authored hints are disabled during a diagnostic block.
             self.notify(
                 "Hints are disabled during a diagnostic check — answer with what you know, "
                 "or press ^t to stop the check (lessons are in the desktop app).",
@@ -272,7 +272,7 @@ class PracticeScreen(Screen):
     async def submit_stuck_empty(self):
         """Record an empty stuck answer: an ordinary attempt scored 0, no model.
 
-        Then show it (review F4): the feedback screen opens on the committed
+        Then show it: the feedback screen opens on the committed
         result with the worked answer, and asks for no grade. Inside a
         diagnostic check, feedback stays deferred as it was for "I don't
         know": the screen returns to Today without revealing the answer.
@@ -300,7 +300,7 @@ class PracticeScreen(Screen):
         return result
 
     def _draft(self) -> AttemptDraft:
-        # §12: an active diagnostic block forces the recording attempt type.
+        # An active diagnostic block forces the recording attempt type.
         resolved_type = self.attempt_type
         if self.probe_presentation_id is not None:
             resolved_type = "diagnostic_probe"
@@ -328,7 +328,7 @@ class PracticeScreen(Screen):
         self.reveal_hint()
 
     def action_stop_diagnosing(self) -> None:
-        """`Stop diagnosing and teach me` (§3): end measurement. The terminal app has no tutor and no lesson, so the
+        """`Stop diagnosing and teach me`: end measurement. The terminal app has no tutor and no lesson, so the
         notice says where the lesson is (the desktop app's lesson reads the check's finding) and the question goes on
         as practice."""
 
