@@ -83,6 +83,24 @@ class RejectedThenValid(ProvenanceFake):
         return proposal.model_copy(update={"criterion_evidence": twice})
 
 
+class MiscopiedIdFake(ProvenanceFake):
+    """The first ``slips`` blind grades echo the question's id with one character changed (a string that occurs
+    nowhere in the request); later ones are the ordinary fake's."""
+
+    def __init__(self, *, slips: int = 1, **kwargs) -> None:
+        super().__init__(**kwargs)
+        self.slips = slips
+        self.blind_grades = 0
+
+    def _blind_grading(self, request, context):
+        self.blind_grades += 1
+        proposal = super()._blind_grading(request, context)
+        if self.blind_grades > self.slips:
+            return proposal
+        item = proposal.practice_item_id
+        return proposal.model_copy(update={"practice_item_id": item[:-1] + ("x" if item[-1] != "x" else "y")})
+
+
 class MeteredFake(ProvenanceFake):
     """The ordinary fake, reporting 100 input and 10 output tokens per model call it made, and with a provider
     profile whose output cap a test may change (``profile.max_tokens``)."""

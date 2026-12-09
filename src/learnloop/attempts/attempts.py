@@ -57,6 +57,7 @@ from learnloop.attempts.fact_predicates import fsrs_cap_value
 from learnloop.attempts.hint_fold import ServerHintFold, attach_held, attach_keyed, attach_keyless, refolded_draft
 from learnloop.diagnosis.causal_activity_policy import classify_attempt_activity
 from learnloop.attempts.grading import (
+    GradingEchoMismatch,
     GradingValidationError,
     ValidatedCodexGrade,
     build_grading_context,
@@ -719,49 +720,72 @@ def _complete_attempt_with_agent_fallback(
             vault, repository, draft, fallback_grade, fallback_reason=reason, clock=clock,
         )
 
-    attempt_id, blind, agent_run_id, paid = _start_blind_grading(
-        vault, repository, draft, item, rubric, contract, ai_client=ai_client, runtime=runtime, clock=clock)
-    # A restored grade's run recorded its tokens when it was paid for: finishing it reports none, never zeros.
-    meter = None if paid else ai_client
-    try:
-        result = _complete_blind_graded_attempt(
-            vault,
-            repository,
-            draft,
-            blind,
-            rubric=rubric,
-            ai_client=ai_client,
-            attempt_id=attempt_id,
-            agent_run_id=agent_run_id,
-            grading_source=grading_source,
-            clock=clock,
-            paid=paid,
-        )
-    except sqlite3.IntegrityError as exc:
-        _finish_superseded_grading_run(repository, agent_run_id, meter, exc, clock=clock)
-        raise
-    except SpendLimitExceeded as exc:
-        # A command's caps refused a retry or a later sample (re-review F7).
-        # That is the command's over-budget answer, never a grading failure to
-        # cover with the self-grade: close the run (its tokens are recorded)
-        # and let the command report it. It subclasses ValueError, so it is
-        # caught before the fallback below.
-        _finish_run_after_grading_error(repository, agent_run_id, meter, attempt_id, exc, clock=clock)
-        raise
-    except (CodexUnavailable, TimeoutError, GradingValidationError, AttemptValidationError, ValueError) as exc:
-        if _finish_run_after_grading_error(repository, agent_run_id, meter, attempt_id, exc, clock=clock):
-            # A receipt/annotation failure after the model grade committed
-            # cannot turn that grade into a second, self-graded attempt. The
-            # caller resumes the committed attempt's saved completion.
+    asked_again = False
+    while True:
+        attempt_id, blind, agent_run_id, paid = _start_blind_grading(
+            vault, repository, draft, item, rubric, contract, ai_client=ai_client, runtime=runtime, clock=clock)
+        # A restored grade's run recorded its tokens when it was paid for: finishing it reports none, never zeros.
+        meter = None if paid else ai_client
+        try:
+            result = _complete_blind_graded_attempt(
+                vault,
+                repository,
+                draft,
+                blind,
+                rubric=rubric,
+                ai_client=ai_client,
+                attempt_id=attempt_id,
+                agent_run_id=agent_run_id,
+                grading_source=grading_source,
+                clock=clock,
+                paid=paid,
+            )
+        except sqlite3.IntegrityError as exc:
+            _finish_superseded_grading_run(repository, agent_run_id, meter, exc, clock=clock)
             raise
-        return complete_self_graded_attempt(
-            vault, repository, draft, fallback_grade,
-            fallback_reason=f"{failure_prefix}:{type(exc).__name__}",
-            fallback_agent_run_id=agent_run_id,
-            clock=clock,
-        )
-    finish_agent_run(repository, agent_run_id, meter, clock=clock)
-    return result
+        except SpendLimitExceeded as exc:
+            # A command's caps refused a retry or a later sample (re-review F7).
+            # That is the command's over-budget answer, never a grading failure to
+            # cover with the self-grade: close the run (its tokens are recorded)
+            # and let the command report it. It subclasses ValueError, so it is
+            # caught before the fallback below.
+            _finish_run_after_grading_error(repository, agent_run_id, meter, attempt_id, exc, clock=clock)
+            raise
+        except (CodexUnavailable, TimeoutError, GradingValidationError, AttemptValidationError, ValueError) as exc:
+            if _finish_run_after_grading_error(repository, agent_run_id, meter, attempt_id, exc, clock=clock):
+                # A receipt/annotation failure after the model grade committed
+                # cannot turn that grade into a second, self-graded attempt. The
+                # caller resumes the committed attempt's saved completion.
+                raise
+            if not asked_again and misechoed(exc):
+                asked_again = True
+                continue
+            return complete_self_graded_attempt(
+                vault, repository, draft, fallback_grade,
+                fallback_reason=f"{failure_prefix}:{type(exc).__name__}",
+                fallback_agent_run_id=agent_run_id,
+                clock=clock,
+            )
+        finish_agent_run(repository, agent_run_id, meter, clock=clock)
+        return result
+
+
+def misechoed(error: BaseException) -> bool:
+    """Whether a grade was refused only because it named another attempt or question than the one asked about.
+
+    Such a grade is asked for once more, as a new request (a fresh attempt id, run and paid record, exactly as the
+    learner's own second Submit would be): the refusal keeps a grade that may describe something else from being
+    applied, while the usual cause, a slip in copying a long identifier, is not repeated by a second answer.
+    """
+
+    return isinstance(error, GradingEchoMismatch) or isinstance(error.__cause__, GradingEchoMismatch)
+
+
+def grade_output_refused(error: BaseException) -> bool:
+    """Whether a submit failed because the grader's answer could not be used (not because of the learner's input):
+    nothing was recorded, the answer can be sent again as it is."""
+
+    return isinstance(error, GradingValidationError) or isinstance(error.__cause__, GradingValidationError)
 
 
 def _finish_superseded_grading_run(
@@ -1008,32 +1032,37 @@ def _complete_attempt_with_agent_required(
         raise CodexUnavailable(reason)
 
     contract = _assessment_contract(repository, draft)
-    attempt_id, blind, agent_run_id, paid = _start_blind_grading(
-        vault, repository, draft, item, rubric, contract, ai_client=ai_client, runtime=runtime, clock=clock)
-    # A restored grade's run recorded its tokens when it was paid for: finishing it reports none, never zeros.
-    meter = None if paid else ai_client
-    try:
-        result = _complete_blind_graded_attempt(
-            vault,
-            repository,
-            draft,
-            blind,
-            rubric=rubric,
-            ai_client=ai_client,
-            attempt_id=attempt_id,
-            agent_run_id=agent_run_id,
-            grading_source=grading_source,
-            clock=clock,
-            paid=paid,
-        )
-    except sqlite3.IntegrityError as exc:
-        _finish_superseded_grading_run(repository, agent_run_id, meter, exc, clock=clock)
-        raise
-    except (CodexUnavailable, TimeoutError, GradingValidationError, AttemptValidationError, ValueError) as exc:
-        _finish_run_after_grading_error(repository, agent_run_id, meter, attempt_id, exc, clock=clock)
-        raise
-    finish_agent_run(repository, agent_run_id, meter, clock=clock)
-    return result
+    asked_again = False
+    while True:
+        attempt_id, blind, agent_run_id, paid = _start_blind_grading(
+            vault, repository, draft, item, rubric, contract, ai_client=ai_client, runtime=runtime, clock=clock)
+        # A restored grade's run recorded its tokens when it was paid for: finishing it reports none, never zeros.
+        meter = None if paid else ai_client
+        try:
+            result = _complete_blind_graded_attempt(
+                vault,
+                repository,
+                draft,
+                blind,
+                rubric=rubric,
+                ai_client=ai_client,
+                attempt_id=attempt_id,
+                agent_run_id=agent_run_id,
+                grading_source=grading_source,
+                clock=clock,
+                paid=paid,
+            )
+        except sqlite3.IntegrityError as exc:
+            _finish_superseded_grading_run(repository, agent_run_id, meter, exc, clock=clock)
+            raise
+        except (CodexUnavailable, TimeoutError, GradingValidationError, AttemptValidationError, ValueError) as exc:
+            committed = _finish_run_after_grading_error(repository, agent_run_id, meter, attempt_id, exc, clock=clock)
+            if not committed and not asked_again and misechoed(exc):
+                asked_again = True
+                continue
+            raise
+        finish_agent_run(repository, agent_run_id, meter, clock=clock)
+        return result
 
 
 def complete_self_graded_attempt(

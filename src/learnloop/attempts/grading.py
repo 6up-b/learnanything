@@ -47,6 +47,14 @@ from learnloop.vault.models import (
 from learnloop.vault.required_method import presented_prompt
 
 
+class GradingEchoMismatch(GradingValidationError):
+    """The grader's answer names an attempt or a question other than the one it was asked to grade.
+
+    The grade is refused, since it may describe something else. Its caller may ask the grader once more:
+    the usual cause is a slip in copying a long identifier, which a second answer does not repeat.
+    """
+
+
 # Closed vocabulary for how a quote anchor's offsets were resolved. The quote is
 # the authority; char offsets are model-reported hints that we recompute
 # server-side (deterministic outranks model-reported, applied to anchors).
@@ -848,9 +856,9 @@ def validate_codex_grading_proposal(
 ) -> ValidatedCodexGrade:
     rubric = rubric or resolved_rubric(vault, item)
     if proposal.attempt_id != attempt_id:
-        raise GradingValidationError(f"Grading attempt_id {proposal.attempt_id} does not match {attempt_id}")
+        raise GradingEchoMismatch(f"Grading attempt_id {proposal.attempt_id} does not match {attempt_id}")
     if proposal.practice_item_id != item.id:
-        raise GradingValidationError(f"Grading practice_item_id {proposal.practice_item_id} does not match {item.id}")
+        raise GradingEchoMismatch(f"Grading practice_item_id {proposal.practice_item_id} does not match {item.id}")
 
     criteria = {criterion.id: criterion for criterion in rubric.criteria}
     seen: set[str] = set()
