@@ -2216,9 +2216,8 @@ def reader_mark_section_progress(
         observed_by="phone" if ctx.request_origin is not None else "desktop",
     )
 
-    enqueued = False
+    enqueued = queued_from_reading = False
     batch_id: str | None = None
-    queued_from_reading = False
     stamp = row.get("generation_batch_id")
     # A section whose part read already claimed topics is ``topic_managed`` before it is finished: its first finish
     # claims what is left through the same claims (a claimed topic is never written again).
@@ -2238,9 +2237,7 @@ def reader_mark_section_progress(
         else:
             batch_id = start_section_questions(ctx, vault, repository, resolved, params.section_id, from_stamp=stamp)
             enqueued = batch_id is not None
-        row = repository.upsert_reader_section_progress(
-            extraction_id=resolved, section_id=params.section_id
-        )
+        row = repository.upsert_reader_section_progress(extraction_id=resolved, section_id=params.section_id)
     elif seen.seen_span_ids and not getattr(ctx, "secondary", False):
         # New passage evidence: a topic whose every cited passage is now seen gets its first set, the section
         # unfinished. The reply stays a progress report's (the Reader's finish is unchanged).
@@ -2318,8 +2315,7 @@ def reader_mark_section_progress(
             # Finished before the book's topics for it were in: its questions are written once they are.
             "waiting_for_build": completed and row.get("generation_batch_id") == WAITING_FOR_BUILD,
             "batch_id": batch_id,
-            # The passages of this report qualified topics whose first questions were queued: the Reader's line
-            # about the book's questions reads its card again, so it can start while the section is unfinished.
+            # Passages that queued first questions: the Reader reads the book's card again, so its line can start.
             "queued_from_reading": queued_from_reading,
         }
     )
