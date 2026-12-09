@@ -2354,7 +2354,8 @@ export function App() {
             keysSuspended={repairMisconceptionId !== null}
             // The overlays that cover feedback hide its full answer; its
             // return is a new exposure (UX Phase 4, final verification F1).
-            answerCovered={repairMisconceptionId !== null || inspectorId !== null || (askTarget !== null && feedbackDock === null)}
+            answerCovered={repairMisconceptionId !== null || inspectorId !== null || goalWizardOpen
+              || (askTarget !== null && feedbackDock === null)}
           />
           </DockedAsk>
         );

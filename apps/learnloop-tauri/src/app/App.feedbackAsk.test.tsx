@@ -62,8 +62,8 @@ vi.mock("../screens/PracticeScreen", () => ({
   )
 }));
 vi.mock("../screens/FeedbackScreen", () => ({
-  FeedbackScreen: (props: { attemptId: string; onAsk: (target: AskTarget) => void; onNext: () => void; onBack: () => void }) => (
-    <div data-testid="feedback-stub">
+  FeedbackScreen: (props: { attemptId: string; onAsk: (target: AskTarget) => void; onNext: () => void; onBack: () => void; answerCovered?: boolean }) => (
+    <div data-testid="feedback-stub" data-answer-covered={String(Boolean(props.answerCovered))}>
       <button onClick={() => props.onAsk({ context: "feedback", attemptId: props.attemptId })}>ask tutor</button>
       <button onClick={() => props.onNext()}>Next</button>
       <button onClick={() => props.onBack()}>Back</button>
@@ -82,6 +82,9 @@ vi.mock("../screens/MaintenanceScreen", () => ({ MaintenanceScreen: stub("mainta
 vi.mock("../screens/ReviewScreen", () => ({ ReviewScreen: stub("review-stub") }));
 vi.mock("../screens/SettingsScreen", () => ({ SettingsOverlay: stub("settings-stub") }));
 vi.mock("../screens/reader/WrapUpOffer", () => ({ WrapUpOffer: () => null }));
+vi.mock("../components/GoalWizard", () => ({
+  GoalWizard: (props: { onClose: () => void }) => <div data-testid="goal-wizard"><button onClick={props.onClose}>close wizard</button></div>
+}));
 
 import { App } from "./App";
 
@@ -190,4 +193,23 @@ it("a feedback question continued from Today's question line still opens the Ask
   await click("Next");
   await click("continue question");
   expect(modalAsk()).toBeTruthy();
+});
+
+// The palette's "Set a goal" covers feedback like the other overlays: the full answer is hidden while it is open, and
+// its return afterwards is a new exposure.
+it("the goal wizard opened from the palette over feedback covers its answer", async () => {
+  render(<App />);
+  await click("open item");
+  await click("submit");
+  expect(screen.getByTestId("feedback-stub").getAttribute("data-answer-covered")).toBe("false");
+  await act(async () => {
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true }));
+  });
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "set a goal" } });
+  await act(async () => { fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" }); });
+  await flush();
+  expect(screen.getByTestId("goal-wizard")).toBeTruthy();
+  expect(screen.getByTestId("feedback-stub").getAttribute("data-answer-covered")).toBe("true");
+  await click("close wizard");
+  expect(screen.getByTestId("feedback-stub").getAttribute("data-answer-covered")).toBe("false");
 });
