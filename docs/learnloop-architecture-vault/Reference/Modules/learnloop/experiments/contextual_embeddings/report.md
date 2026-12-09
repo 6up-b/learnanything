@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|lea
 
 ## Why this module exists
 
-`learnloop.experiments.contextual_embeddings.report` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: The E0 report template (spec §11 "E0 report"): aggregates only.
+`learnloop.experiments.contextual_embeddings.report` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: The E0 report template: aggregates only.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

@@ -1,4 +1,4 @@
-"""Isolated embedding adapters for E0 (spec §4.3): Qwen, Perplexity, Voyage.
+"""Isolated embedding adapters for E0: Qwen, Perplexity, Voyage.
 
 The contract every adapter keeps:
 
@@ -13,8 +13,8 @@ The contract every adapter keeps:
   truncation: an input over the pin's per-document or per-request bound is
   refused before sending, and the Voyage independent endpoint is sent
   ``truncation: false``.
-* Spaces: ``document_space_id`` and ``query_encoder_id`` follow the spec's
-  identity formula. ``assert_compatible`` refuses a query vector from another
+* Spaces: ``document_space_id`` and ``query_encoder_id`` hash everything
+  that changes a vector. ``assert_compatible`` refuses a query vector from another
   encoder and an index mixing spaces (``MixedSpace``); equal dimensions never
   imply compatibility.
 * Admission: each physical request (each retry too) is admitted by the E0
@@ -30,7 +30,7 @@ The contract every adapter keeps:
   within a tolerance (``CanaryDrift`` opens a new epoch).
 
 The Perplexity request and response shapes follow the published API
-reference (read 2026-10-23; the Perplexity canary round in
+reference (read 2026-10-23; the canary results are recorded in
 docs/reviews/experiments-e0-harness-codex-review.md). Every contract is still
 validated by the canary before any bulk work of a paid run. A failed attempt's
 receipt carries ``http_status`` and a safe ``contract_reason``.
@@ -255,7 +255,9 @@ def _hash(payload: Any) -> str:
 
 def document_space_id(pin: EmbeddingPin, *, encoding: str, recipe: str, extraction_revisions: Sequence[str],
                       epoch: int = 0, serving_provider: str | None = None) -> str:
-    """The spec's ``document_space_id`` (§4.3)."""
+    """A document space: endpoint, model, epoch, serving provider, precision,
+    extraction revisions, recipe, dimensions, output format, decoding and
+    encoding (grouped or not); any change is another space."""
 
     return "ds_" + _hash({
         "endpoint": pin.document_endpoint, "model": pin.model, "alias_epoch": epoch,
@@ -267,8 +269,9 @@ def document_space_id(pin: EmbeddingPin, *, encoding: str, recipe: str, extracti
 
 
 def query_encoder_id(pin: EmbeddingPin, *, epoch: int = 0, serving_provider: str | None = None) -> str:
-    """The spec's ``query_encoder_id`` (§4.3); ``serving_provider``: the
-    validated client identity's digest where one exists (Qwen, fix round 4)."""
+    """A query encoder: model, epoch, query method, precision, dimensions and
+    output transform; ``serving_provider``: the validated client identity's
+    digest where one exists (Qwen)."""
 
     payload = {"model": pin.model, "alias_epoch": epoch, "query_mode": pin.query_method,
                "precision": pin.output_format, "projection": None, "dimensions": pin.dimensions,
@@ -280,7 +283,7 @@ def query_encoder_id(pin: EmbeddingPin, *, epoch: int = 0, serving_provider: str
 
 def qwen_identity(client: Any, pin: EmbeddingPin) -> dict[str, Any]:
     """The Qwen client's resolved identity, checked against its pin BEFORE
-    its first request (fix round 4, High 4): the transport (the production
+    its first request: the transport (the production
     OpenRouter embedding client), the model, the endpoint, the dimensions and
     the billing class. Any difference is a contract failure: nothing is sent,
     and another model's vectors can never be cached or reported as Qwen."""
@@ -391,7 +394,7 @@ class Receipts:
 
 
 def query_vector_key(encoder_id: str, query_text: str) -> str:
-    """The spec's ``query_vector_key``: the encoder and the complete effective query."""
+    """The ``query_vector_key``: the encoder and the complete effective query."""
 
     return "qv_" + _hash([encoder_id, query_text])[:32]
 
@@ -406,7 +409,7 @@ class VectorStore:
     (outside production ``embedding_vectors``). Idempotent: a key is written
     once; ``get`` returns the first successful output.
 
-    **Durable (Codex review F18).** Each line is one complete record: the
+    **Durable.** Each line is one complete record: the
     key, the decoded scoring vectors, the provider's RAW output rows (so the
     decoding can be reproduced from what was paid for) and a checksum. An
     append runs under an exclusive ``fcntl`` lock on the space's lock file
@@ -562,7 +565,7 @@ class EmbeddingAdapter:
         return tokens, tokens * self.pin.price_per_million_upper_bound / 1_000_000
 
     def _require_price(self) -> None:
-        """No request is admitted on an unverified price (fix round 4, High 2)."""
+        """No request is admitted on an unverified price."""
 
         problem = pins.price_problem(self.pin)
         if problem is not None:
@@ -613,7 +616,7 @@ class EmbeddingAdapter:
                 if response is not None and 200 <= response.status < 300 and isinstance(response.body, Mapping):
                     usage = dict(response.body.get("usage") or {})
                     # The larger reported positive count (an embedding has no
-                    # output); none, or only zeros, is unknown billing (F21).
+                    # output); none, or only zeros, is unknown billing.
                     counts = [count for key in ("total_tokens", "prompt_tokens")
                               if (count := known_tokens(usage.get(key)))]
                     reported_tokens = max(counts) if counts else None
@@ -743,7 +746,7 @@ class EmbeddingAdapter:
     def encode_queries(self, queries: Sequence[PreparedQuery], *, fresh: bool = False) -> list[Vector]:
         """Query vectors, each cached under its ``query_vector_key`` (the
         encoder and the complete query text): a resumed run re-sends none it
-        already paid for (Codex review F18). ``fresh`` sends every query anew
+        already paid for. ``fresh`` sends every query anew
         (the online latency measurement), never reading the cache."""
 
         for query in queries:
@@ -824,8 +827,8 @@ class EmbeddingAdapter:
                                kind="contract")
 
     def canary(self) -> dict[str, Any]:
-        """The route's public contract check, before ANY bulk work (fix round
-        4, Medium 9): the canary document through the document method AND the
+        """The route's public contract check, before ANY bulk work: the
+        canary document through the document method AND the
         canary query through the query method; both must decode at the pinned
         dimensions, the query must score against the documents in the same
         paired space (finite similarities), the responses must name the
@@ -1089,7 +1092,7 @@ class QwenAdapter(EmbeddingAdapter):
         return [results[document.document_id] for document in documents]
 
     def encode_queries(self, queries: Sequence[PreparedQuery], *, fresh: bool = False) -> list[Vector]:
-        """Cached per ``query_vector_key`` like every adapter (Codex review F18);
+        """Cached per ``query_vector_key`` like every adapter;
         ``fresh`` sends every query anew."""
 
         found: dict[str, Vector] = {}

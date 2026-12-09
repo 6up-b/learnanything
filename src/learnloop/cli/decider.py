@@ -1,9 +1,9 @@
-"""`learnloop decider`: evidence on the Decider's Tier-1 judgments (owner decision 2026-10-13).
+"""`learnloop decider`: evidence on the Decider's Tier-1 judgments.
 
 * ``agreement``: per ``judgment_ledger`` task, the real pairs where both the
   Decider and an LLM judged the same input, their agreement and confusion
   counts, the Decider's fallbacks, and its calibration where owner or
-  verifier labels exist. Router R2b adds the router's own decisions through
+  verifier labels exist. The router's own decisions join through
   an adapter (``learnloop.router.agreement``: block choices, sensors and the
   restraint, as ``router_*`` tasks), read from ``router_decisions`` rather than
   duplicated into the ledger. Read-only: no model call, no migration, no write.
@@ -63,7 +63,7 @@ def agreement(
         with closing(connect(path, read_only=True)) as connection:
             rows += ledger_rows(connection)
             if index == 0:
-                # Router R2b: the router's block choices, sensors and restraint
+                # The router's block choices, sensors and restraint
                 # decisions, from the vault's own decision ledger.
                 rows += router_agreement_rows(router_decision_rows_for_agreement(connection))
     report = {**agreement_report(rows), "ledgers": [str(path) for path in paths]}

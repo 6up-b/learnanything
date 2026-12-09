@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] · 
 
 ## Why this module exists
 
-`learnloop.curriculum.commitment_arcs` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: P3 slice 3, step 9 -- commitment arcs (spec_p3_reader_integration §10.1/§10.2, design B step 9).
+`learnloop.curriculum.commitment_arcs` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: Commitment arcs.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,34 +46,34 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/curriculum/commitment_arcs.py](../../../../../../src/learnloop/curriculum/commitment_arcs.py) |
-| Source lines | 425 |
+| Source lines | 422 |
 | Owning package | [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ArcError(ValueError)` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 49) — Domain error for the commitment-arc service.
-- `create_arc(repository: Repository, *, commitment_id: str, source_id: str | None=None, stages: Sequence[str] | None=None, pattern_refs: Sequence[str] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 79) — Create an arc bound to a commitment.
-- `project_arc(repository: Repository, *, arc_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 127) — Rebuildable arc-state head: a projection over memory time + arc time (§10.1).
-- `preview_for_capture(*, action: str, depth_preset: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 184) — The provisional arc shown immediately after a commit (§10.2): the declared stage ladder + the default policy for the action.
-- `advance_arc(repository: Repository, *, arc_id: str, stage: str, evidence_receipt: Mapping[str, Any], selected_edge_id: str | None=None, goal_id: str | None=None, proposed_contract_body: Mapping[str, Any] | None=None, fork_edit: Mapping[str, Any] | None=None, live_activation_enabled: bool | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 199) — Record an achieved stage and request EXACTLY ONE P1 automatic transition (§10.1/§10.2).
-- `pause_arc(repository: Repository, *, arc_id: str, reason: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 291) — Pause the arc before the next administration: prevents an uncommitted transition and leaves the capture/arc intact (§15.6.1).
-- `set_depth_policy(repository: Repository, *, arc_id: str, policy: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 308) — Change the commitment's depth policy and re-pin the arc to the new policy version (§10.2).
-- `shrink_envelope(repository: Repository, *, arc_id: str, bounds: Mapping[str, Any], reviewed_edges: Sequence[Mapping[str, Any]]=(), clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 325) — Shrink (reduce) the active envelope before the next administration.
-- `offer_prime(repository: Repository, *, arc_id: str, question_ref: str, section: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 389) — Offer a learner question from section N as an opt-in prime before section N+1 (§10.3).
-- `answer_prime(repository: Repository, *, arc_id: str, question_ref: str, gave_up: bool=False, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 409) — Record a prime answer (§10.3): heavily tempered / no cold credit; it may adjust a low-authority prior only, and can never satisfy delayed certification.
+- `class ArcError(ValueError)` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 48) — Domain error for the commitment-arc service.
+- `create_arc(repository: Repository, *, commitment_id: str, source_id: str | None=None, stages: Sequence[str] | None=None, pattern_refs: Sequence[str] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 78) — Create an arc bound to a commitment.
+- `project_arc(repository: Repository, *, arc_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 126) — Rebuildable arc-state head: a projection over memory time + arc time.
+- `preview_for_capture(*, action: str, depth_preset: str | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 183) — The provisional arc shown immediately after a commit: the declared stage ladder + the default policy for the action.
+- `advance_arc(repository: Repository, *, arc_id: str, stage: str, evidence_receipt: Mapping[str, Any], selected_edge_id: str | None=None, goal_id: str | None=None, proposed_contract_body: Mapping[str, Any] | None=None, fork_edit: Mapping[str, Any] | None=None, live_activation_enabled: bool | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 198) — Record an achieved stage and request EXACTLY ONE automatic transition.
+- `pause_arc(repository: Repository, *, arc_id: str, reason: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 288) — Pause the arc before the next administration: prevents an uncommitted transition and leaves the capture/arc intact.
+- `set_depth_policy(repository: Repository, *, arc_id: str, policy: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 305) — Change the commitment's depth policy and re-pin the arc to the new policy version.
+- `shrink_envelope(repository: Repository, *, arc_id: str, bounds: Mapping[str, Any], reviewed_edges: Sequence[Mapping[str, Any]]=(), clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 322) — Shrink (reduce) the active envelope before the next administration.
+- `offer_prime(repository: Repository, *, arc_id: str, question_ref: str, section: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 386) — Offer a learner question from section N as an opt-in prime before section N+1 Source + annotation remain hidden until response/give-up; the prime is salience-only and carries NO cold credit.
+- `answer_prime(repository: Repository, *, arc_id: str, question_ref: str, gave_up: bool=False, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 406) — Record a prime answer: heavily tempered / no cold credit; it may adjust a low-authority prior only, and can never satisfy delayed certification.
 
 ### Module constants
 
-- `DEFAULT_STAGES` ([src/learnloop/curriculum/commitment_arcs.py](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 41)
-- `ARC_SCHEMA_VERSION` ([src/learnloop/curriculum/commitment_arcs.py](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 46)
-- `_ARC_EVENT_KINDS` ([src/learnloop/curriculum/commitment_arcs.py](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 382)
+- `DEFAULT_STAGES` ([src/learnloop/curriculum/commitment_arcs.py](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 40)
+- `ARC_SCHEMA_VERSION` ([src/learnloop/curriculum/commitment_arcs.py](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 45)
+- `_ARC_EVENT_KINDS` ([src/learnloop/curriculum/commitment_arcs.py](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 379)
 
 ## Internal implementation anchors
 
-- `_stage_milestone_map(stages: Sequence[str], candidate_edges: Sequence[Mapping[str, Any]]) -> dict[str, str]` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 53) — Map each arc stage to the reviewed depth-milestone edge whose ``predecessor_milestone`` names that stage, else fall back to positional order.
-- `_repin(repository: Repository, arc_id: str, head: C.CommitmentVersion, *, event: str, detail: Mapping[str, Any], clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 349)
+- `_stage_milestone_map(stages: Sequence[str], candidate_edges: Sequence[Mapping[str, Any]]) -> dict[str, str]` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 52) — Map each arc stage to the reviewed depth-milestone edge whose ``predecessor_milestone`` names that stage, else fall back to positional order.
+- `_repin(repository: Repository, arc_id: str, head: C.CommitmentVersion, *, event: str, detail: Mapping[str, Any], clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/curriculum/commitment_arcs.py), line 346)
 
 ## Who imports or calls it
 

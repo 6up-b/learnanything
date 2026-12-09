@@ -1,6 +1,6 @@
-"""The E0 paid run's steps (orchestrator-authorized, after review; never in this stage).
+"""The E0 paid run's steps (run only under an explicit authorization).
 
-Order (spec §5, §6, §11): freeze -> contracts (one canary per hosted
+Order: freeze -> contracts (one canary per hosted
 adapter) -> bank (writer) -> each question's ONE frozen context -> R3
 contexts -> encode and rank every arm -> system arms on redacted service
 copies -> labels and adjudication -> score; finalists on the development
@@ -9,31 +9,31 @@ schedule, with online latency -> judges -> S1-S4 -> report.
 
 Every request is admitted by the one E0 ledger before it is sent. A refusal
 (``E0BudgetExceeded``, the wall-time bound and an unverified price included),
-a normalized provider failure (``E0ProviderFailure``, fix round 4) or an
+a normalized provider failure (``E0ProviderFailure``) or an
 endpoint/contract failure stops the affected step; an overage halts the
 whole run (``E0RunHalted``): its arm is recorded as blocked with its
 original denominator and the report is marked incomplete; no other model or
 recipe stands in for it.
 
-**Planned denominators (Codex review F17).** The bank's seeds, the labels
+**Planned denominators.** The bank's seeds, the labels
 every question needs, the mandatory audits and the answers the frozen
 schedule owes are counted before they run; whatever a stop, an omitted
 writer answer or a failure leaves undone is reported as missing beside its
 planned count, makes the run ``incomplete`` and stops verdicts (S1).
 
-**Slices (Codex review F16).** Finalists are chosen on the prespecified
+**Slices.** Finalists are chosen on the prespecified
 primary slice only: development questions outside the ``direct_lookup`` and
-``no_support`` strata (the context-dependent/support questions of spec
-§5.2). Logged questions, direct lookups, no-support controls, every stratum
+``no_support`` strata (the context-dependent/support questions).
+Logged questions, direct lookups, no-support controls, every stratum
 and every intent are reported separately with their own denominators and
 paired intervals.
 
-**Fallbacks (Codex review F8).** A D2/D3 delivery that does not fit keeps its
+**Fallbacks.** A D2/D3 delivery that does not fit keeps its
 fallback's name (``D3_fallback_d2``) and receipt through scoring; the
 whole-context comparisons pair only real D2/D3 answers, and ``does_not_fit``
 cases are counted apart.
 
-**Latency (Codex review F9).** A finalist's Reader latency is measured
+**Latency.** A finalist's Reader latency is measured
 online per question: a fresh query embedding, the exact search and the D1
 delivery, plus the tutor call, each recorded once (a resumed run reuses the
 original measurement and marks the cache condition). S4 compares the hosted
@@ -103,12 +103,12 @@ from learnloop.tutor.context_delivery import BlockSource
 
 QWEN_ARMS = ("R1", "R2", "R3")
 #: A role answer that is unusable for ONE item (after its one repair): that
-#: item fails, counted; the step goes on (paid-run round 2). Every other
+#: item fails, counted; the step goes on. Every other
 #: failure (auth, budget, a transient failure past its retries) stops the step.
 QUESTION_FAILURES = frozenset({"invalid_output", "refusal", "truncated"})
 HOSTED_FAMILIES = {"R4": ("R4_grouped", "R4_singleton", "R4_independent"),
                    "R5": ("R5_grouped", "R5_singleton", "R5_independent")}
-#: Strata outside the primary representation endpoint (spec §5.2).
+#: Strata outside the primary representation endpoint.
 NON_PRIMARY_STRATA = frozenset({"direct_lookup", "no_support"})
 DELIVERY_ARMS = ("D0", "D1", "D2", "D3")
 
@@ -121,7 +121,7 @@ class PaidState:
     contracts: dict[str, Any] = field(default_factory=dict)
     blocked_arms: set[str] = field(default_factory=set)
     stopped: str | None = None
-    #: Planned work not done: ``{kind: count}`` (Codex review F17).
+    #: Planned work not done: ``{kind: count}``.
     incomplete: dict[str, int] = field(default_factory=dict)
 
     def fail(self, item: str, kind: str, reason: str, denominator: Any = None) -> None:
@@ -137,8 +137,8 @@ class PaidState:
 
 
 def _time_up(state: PaidState, ledger: E0Ledger, step: str) -> bool:
-    """Stop cleanly at the run's wall-time bound (Codex review F14), and at
-    once when the ledger is halted by an overage (fix round 4, High 2)."""
+    """Stop cleanly at the run's wall-time bound, and at
+    once when the ledger is halted by an overage."""
 
     halted = ledger.halted()
     if halted and (state.stopped is None or not state.stopped.startswith("halted")):
@@ -190,7 +190,7 @@ def make_adapter(arm: str, snapshot: CorpusSnapshot, *, ledger: E0Ledger, transp
 
 def run_contracts(snapshot: CorpusSnapshot, state: PaidState, **adapter_kwargs: Any) -> dict[str, Any]:
     """One public canary per embedding route, Qwen included, BEFORE any bulk
-    work (the service backfill included: fix round 4, Medium 9): the
+    work (the service backfill included): the
     document AND query contracts, their compatibility and the returned
     identity. A failing one blocks its arms (a failed Qwen canary blocks
     every Qwen arm, the service arms too)."""
@@ -285,7 +285,7 @@ def label_all(snapshot: CorpusSnapshot, questions: Sequence[BankQuestion],
                 break
             # One question's unusable answer (after its one repair) leaves THAT
             # question unlabelled, counted, instead of stopping every label and
-            # answer after it (paid-run round 2).
+            # answer after it.
             state.fail(question.query_id, f"labels_{exc.classification}", str(exc))
             state.missing("labels_failed", 1)
             continue
@@ -541,7 +541,7 @@ def run_paid(snapshot: CorpusSnapshot, *, ledger: E0Ledger, caller: Any, run_dir
     planned_pairs = [(question, arm) for question in questions if question.selection is not None
                      for arm in DELIVERY_ARMS]
     planned_pairs += [(question, f"{finalist}:D1") for question in questions for finalist in finalist_arms]
-    # A fixed interleaved schedule (spec §6): paired arms alternate, not in blocks.
+    # A fixed interleaved schedule: paired arms alternate, not in blocks.
     schedule = stable_order(planned_pairs, "answer-schedule", key=lambda pair: (pair[0].query_id, pair[1]))
     planned_counts: dict[str, int] = {}
     for _question, arm in planned_pairs:
@@ -603,8 +603,8 @@ def run_paid(snapshot: CorpusSnapshot, *, ledger: E0Ledger, caller: Any, run_dir
                "finalist_vs_incumbent": latency_check(answers, f"{best_hosted}:D1" if best_hosted else None,
                                                       f"{one_model}:D1" if one_model else None, latency_budget_s)}
     completion_by_arm = completion(primary, arms) | {arm: 0.0 for arm in state.blocked_arms}
-    # Coverage of every REQUIRED slice, not only the one that selects finalists
-    # (fix round 4, Medium 13): an arm that ranked its development questions but
+    # Coverage of every REQUIRED slice, not only the one that selects finalists:
+    # an arm that ranked its development questions but
     # failed every logged one is materially incomplete there, and S1 sees it.
     slice_rows = {"development_all": [row for row in rows if row["split"] == "development"],
                   "logged": [row for row in rows if row["split"] == "logged"]}
@@ -616,7 +616,7 @@ def run_paid(snapshot: CorpusSnapshot, *, ledger: E0Ledger, caller: Any, run_dir
             completion_by_arm |= {f"{arm}@{name}": share for arm, share in shares.items()}
     s4_evidence = [result for result in (vs, answer_gain) if result]
     # S4's independent families are those of its complete-case PAIRED evidence,
-    # and its own exploratory flag holds (fix round 4, Medium 14).
+    # and its own exploratory flag holds.
     s4_families = min((int(result.get("families", 0)) for result in s4_evidence), default=0)
     s4_exploratory = not s4_evidence or any(result.get("exploratory", True) for result in s4_evidence)
     decisions = decide(

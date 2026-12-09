@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] · Root: [[Module C
 
 ## Why this module exists
 
-`learnloop.ai.usage` exists within [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] to own the behavior summarized by its module contract: Provider-reported token accounting (spec_diagnostic_augmentation_v1.md §2 A7).
+`learnloop.ai.usage` exists within [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] to own the behavior summarized by its module contract: Provider-reported token accounting.
 
 The authoritative system-level explanation remains in [[AI Architecture]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

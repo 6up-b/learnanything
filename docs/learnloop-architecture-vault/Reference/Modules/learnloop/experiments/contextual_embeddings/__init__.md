@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|lea
 
 ## Why this module exists
 
-`learnloop.experiments.contextual_embeddings` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: Experiment E0: hosted contextual source embeddings, no GPU (``docs/specs/spec_contextual_source_embeddings_experiments_v1.md`` §5).
+`learnloop.experiments.contextual_embeddings` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: Experiment E0: hosted contextual source embeddings, no GPU.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/experiments/contextual_embeddings/__init__.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/__init__.py) |
-| Source lines | 29 |
+| Source lines | 31 |
 | Owning package | [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |

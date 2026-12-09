@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|lea
 
 ## Why this module exists
 
-`learnloop.experiments.contextual_embeddings.boundary` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: The E0 provider boundary: no provider message leaves an E0 path (fix round 4, High 8).
+`learnloop.experiments.contextual_embeddings.boundary` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: The E0 provider boundary: no provider message leaves an E0 path.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -61,7 +61,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `safe_message(exc: BaseException) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/boundary.py), line 107) — What an E0 command may print for a failure: an E0 stop's own message (built from allowlisted parts), else the exception's type name only.
 - `quiet_provider_logs() -> Iterator[None]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/boundary.py), line 150) — Sanitize provider log records at every handler while active (reentrant).
 - `class CodexRoleRemaining(PermissionError)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/boundary.py), line 179) — An E0 role still bills a subscription (Codex) route: no paid run starts.
-- `require_no_codex_roles(role_pins: Any=None) -> None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/boundary.py), line 183) — Re-plan 2026-10-22: E0 makes NO Codex call.
+- `require_no_codex_roles(role_pins: Any=None) -> None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/boundary.py), line 183) — E0 makes NO Codex call.
 
 ### Module constants
 

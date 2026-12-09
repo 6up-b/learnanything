@@ -1,7 +1,7 @@
-"""Labels for the v2 arms' NEW candidates (spec §5.2 rules, E1's $5 plan).
+"""Labels for the v2 arms' NEW candidates (E0's labelling rules, E1's $5 plan).
 
 E0 labelled every unit in its pool (each arm's top 20 and more). A v2 arm
-can rank units E0 never judged; unjudged material stays unknown (§5.2), so
+can rank units E0 never judged; unjudged material stays unknown, so
 E1 labels only the new units in each v2 arm's top ``SUPPLEMENT_DEPTH`` (every
 E1 endpoint is @10), with the same protocol:
 

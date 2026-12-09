@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/ai/providers/_package|learnloop.ai.providers]]
 
 ## Why this module exists
 
-`learnloop.ai.providers.voyage_contextual` exists within [[Reference/Modules/learnloop/ai/providers/_package|learnloop.ai.providers]] to own the behavior summarized by its module contract: The Voyage contextualized-chunk client (spec_local_contextual_retrieval_v1 §8; P1b).
+`learnloop.ai.providers.voyage_contextual` exists within [[Reference/Modules/learnloop/ai/providers/_package|learnloop.ai.providers]] to own the behavior summarized by its module contract: The Voyage contextualized-chunk client.
 
 The authoritative system-level explanation remains in [[AI Architecture]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

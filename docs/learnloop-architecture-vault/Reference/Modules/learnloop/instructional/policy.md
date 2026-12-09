@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional
 
 ## Why this module exists
 
-`learnloop.instructional.policy` exists within [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] to own the behavior summarized by its module contract: Server-side caller contexts (spec_source_practice_and_probes_v1 §5.2).
+`learnloop.instructional.policy` exists within [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] to own the behavior summarized by its module contract: Server-side caller contexts.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -61,7 +61,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `caller_for_question_event(vault: LoadedVault, repository: Repository, event_id: str, *, post_attempt: bool=False) -> CallerContext` ([source](../../../../../../src/learnloop/instructional/policy.py), line 106) — The tutor's caller context, rebuilt from the stored question event.
 - `caller_for(repository: Repository, kind: str, ref: str | None=None, *, item_id: str | None=None, attempt_id: str | None=None, learning_object_ids: Sequence[str]=(), post_attempt: bool=False, context: str | None=None) -> CallerContext` ([source](../../../../../../src/learnloop/instructional/policy.py), line 142) — A server-side caller with no question event (plan, Reader UI, need, agent).
 - `policy_for(caller: CallerContext) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/policy.py), line 157)
-- `check_named_ids(caller: CallerContext, *, item_id: str | None=None, attempt_id: str | None=None) -> None` ([source](../../../../../../src/learnloop/instructional/policy.py), line 162) — A request naming an item or attempt it was not called about is refused (G2).
+- `check_named_ids(caller: CallerContext, *, item_id: str | None=None, attempt_id: str | None=None) -> None` ([source](../../../../../../src/learnloop/instructional/policy.py), line 162) — A request naming an item or attempt it was not called about is refused.
 
 ### Module constants
 

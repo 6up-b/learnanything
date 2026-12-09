@@ -38,7 +38,7 @@ Up: [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.cli.success_head` exists within [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] to own the behavior summarized by its module contract: `learnloop eval success-head`: the T8 replay report (offline research only).
+`learnloop.cli.success_head` exists within [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] to own the behavior summarized by its module contract: `learnloop eval success-head`: the success head's pre-registered replay report (offline research only).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

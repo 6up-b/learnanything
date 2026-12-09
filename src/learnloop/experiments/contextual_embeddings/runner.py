@@ -1,4 +1,4 @@
-"""E0 execution: the dry run (this stage) and the paid run's frozen steps.
+"""E0 execution: the dry run and the paid run's frozen steps.
 
 **The dry run** (``learnloop experiments e0 run --dry-run``) makes zero
 network calls and writes nothing to the copies:
@@ -12,12 +12,12 @@ network calls and writes nothing to the copies:
   attached read-only and never migrated.
 
 It reports the frozen plan: arms, units, question counts, token estimates per
-provider and route, the estimate per arm and in total against the $25 cap,
+provider and route, the estimate per arm and in total against the E0 cap,
 the baseline handoff (delivery-fixes commit and policy, extraction engines,
 the redacted effective-config allowlist, dense coverage) and which keys are
 present (names only).
 
-**The paid run** is a separate, orchestrator-authorized step: ``freeze``
+**The paid run** is a separate, explicitly authorized step: ``freeze``
 writes the private frozen manifests (environment, corpus, splits, plan,
 prompt hashes) into the run directory; the contract canaries come first;
 every request is admitted by the E0 ledger; a refusal or an endpoint failure
@@ -110,7 +110,7 @@ def _route(config: Any, task: str) -> dict[str, Any]:
 
 
 def config_allowlist(config: Any) -> dict[str, Any]:
-    """The redacted effective-config allowlist (spec §5.1.2): embedding
+    """The redacted effective-config allowlist: embedding
     switches, model, route, dimensions, rewrite, pool, policy and caps. Never
     a raw config or environment dump; prices only as set/unset."""
 
@@ -192,7 +192,7 @@ def plan_identity(handles: Sequence[CopyHandle], snapshots: Sequence[CorpusSnaps
                   strata: Mapping[str, Mapping[str, int]]) -> dict[str, Any]:
     """What a frozen plan is: the run id (pins, policy, units, the bank's
     smoke, logged and seed ids) and the family splits. The paid run rebuilds
-    this and refuses any difference (Codex review F5)."""
+    this and refuses any difference."""
 
     bank_ids: list[str] = []
     for handle, snapshot in zip(handles, snapshots, strict=True):
@@ -306,7 +306,7 @@ def dry_run(copies: Sequence[Path], *, key_envs: Mapping[str, str] | None = None
             role: pin.prompt_version for role, pin in sorted(pins.ROLE_PINS.items())}}
         plan = {
             "status": "dry_run", "run_id": run_id(snapshots, bank_ids), "harness": pins.HARNESS_VERSION,
-            # The frozen split the paid run must execute exactly (Codex review F5).
+            # The frozen split the paid run must execute exactly.
             "reserve_share": float(reserve_share),
             "splits": {snapshot.vault_label: dict(sorted(snapshot.family_status.items())) for snapshot in snapshots},
             "pins_fingerprint": pins.pins_fingerprint(), "seed": pins.SEED,
@@ -330,8 +330,8 @@ def dry_run(copies: Sequence[Path], *, key_envs: Mapping[str, str] | None = None
                        "d1_evidence_tokens": pins.D1_EVIDENCE_TOKENS, "pool_depth": pins.POOL_DEPTH,
                        "top_k": pins.TOP_K, "bootstrap_resamples": pins.BOOTSTRAP_RESAMPLES},
             "keys": keys,
-            # The Codex request count against its allowance (Medium 10) and every
-            # metered pin whose price is unverified (High 2: admission refuses them).
+            # The Codex request count against its allowance and every
+            # metered pin whose price is unverified (admission refuses them).
             "subscription_requests": codex,
             "prices": {"unverified": pins.unverified_prices(),
                        "verified": {name: pin.price_verified.as_dict() for name, pin in
@@ -362,8 +362,8 @@ def dry_run(copies: Sequence[Path], *, key_envs: Mapping[str, str] | None = None
 
 def authorization_budget(roots: Sequence[Path], plan: Mapping[str, Any], *,
                          reuse_run: str | None = None) -> dict[str, Any]:
-    """The plan's estimate against what is left of the cumulative E0 cap
-    (relabel round): every other authorization's committed spend is carried
+    """The plan's estimate against what is left of the cumulative E0 cap:
+    every other authorization's committed spend is carried
     (``budget.prior_spend``, read-only). ``reuse_run``: the earlier run whose
     stores this plan reuses; its ledger prices the relabel
     (``plan.reuse_estimate``). A missing ledger fails closed (``fits`` false)."""
@@ -513,7 +513,7 @@ def render_markdown(plan: Mapping[str, Any]) -> str:
 
 
 def freeze(run_dir: Path, plan: Mapping[str, Any], snapshots: Sequence[CorpusSnapshot]) -> dict[str, str]:
-    """The paid run's private frozen manifests (spec §6), written before any
+    """The paid run's private frozen manifests, written before any
     call; returns their hashes. Private: under fixtures-local only."""
 
     from learnloop.experiments.contextual_embeddings.corpus import _inside_local_root
@@ -541,10 +541,10 @@ def freeze(run_dir: Path, plan: Mapping[str, Any], snapshots: Sequence[CorpusSna
 
 def require_paid_authorization(*, authorized: bool, dry_run_ok: bool,
                                unverified_prices: Mapping[str, Sequence[str]] | None = None) -> None:
-    """A paid run needs the orchestrator's explicit flag, a passing dry run
-    and, for every metered pin, a verified price (fix round 4, High 2: the
-    orchestrator fills ``price_verified`` from the providers' price pages
-    before authorizing; admission refuses an unverified price anyway)."""
+    """A paid run needs the explicit authorization flag, a passing dry run
+    and, for every metered pin, a verified price (``price_verified`` is
+    filled from the providers' price pages before authorizing; admission
+    refuses an unverified price anyway)."""
 
     if not authorized:
         raise PermissionError("a paid E0 run needs --i-am-authorized-to-spend (orchestrator step after review)")
@@ -562,7 +562,7 @@ def preflight(copies: Sequence[Path], *, key_envs: Mapping[str, str] | None = No
               env_file: Path | Sequence[Path] | None = None, reserve_share: float = 0.0,
               reuse_run: str | None = None) -> dict[str, Any]:
     """``--preflight-only``: everything the paid run checks before it spends,
-    with ZERO network calls and no value printed (owner, 2026-10-22).
+    with ZERO network calls and no value printed.
 
     It loads the env files (by name only), builds the frozen plan exactly as
     the dry run does (the socket guard counts every attempted connection),

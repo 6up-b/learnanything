@@ -1,7 +1,6 @@
 """A Codex (agent-harness) profile is refused for every task.
 
-LearnLoop serves through its own tool-free ChatGPT-plan client and OpenRouter
-(owner decisions 2026-10-21: plan-first transport, then retire the Codex code).
+LearnLoop serves through its own tool-free ChatGPT-plan client and OpenRouter.
 The Codex provider is gone, but an old ``learnloop.toml`` may still name a
 ``codex_sdk`` profile (the Codex app-server) or a legacy ``http`` adapter in
 front of it. Such a config must still load and read as a clear refusal rather

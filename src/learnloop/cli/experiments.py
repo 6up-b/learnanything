@@ -3,9 +3,9 @@
 `experiments e0 prepare` makes backup-API copies of vaults under a
 `fixtures-local` directory (never `arxiv_v2`). `experiments e0 run --dry-run`
 plans E0 on those copies with zero network calls and no writes to them: the
-frozen plan, the estimate against the $25 cap, and which keys are present
+frozen plan, the estimate against the E0 cap, and which keys are present
 (names only). A run without `--dry-run` is the paid run: it needs
-`--i-am-authorized-to-spend` (an orchestrator step after review) and a dry
+`--i-am-authorized-to-spend` (set only once the spend is authorized) and a dry
 run that fits. `experiments e0 report` renders the aggregate report.
 
 The experiment package is imported only inside these commands.
@@ -28,7 +28,7 @@ _DEFAULT_ROOT = Path("fixtures-local") / "contextual-embeddings"
 
 def _fail(exc: Exception) -> None:
     """Print a failure's SAFE message only (never a provider's text, which can
-    echo a credential: fix round 4, High 8) and exit 1, unchained."""
+    echo a credential) and exit 1, unchained."""
 
     from learnloop.experiments.contextual_embeddings.boundary import safe_message
 
@@ -125,7 +125,7 @@ def e0_run(
             require_paid_authorization(authorized=authorized, dry_run_ok=bool(budget["fits"]),
                                        unverified_prices=plan.get("prices", {}).get("unverified"))
             # Receipts go to each copy's experiment repository, never to a vault
-            # found from the working directory (Codex review F4).
+            # found from the working directory.
             result = run_live(copy, plan=plan, run_dir=run_dir, key_envs=key_envs,
                               reader_latency_budget_s=reader_latency_budget_s,
                               bind_receipts=bind_command_repository, new_authorization=new_authorization,
@@ -160,7 +160,7 @@ def e0_report(
     typer.echo(text)
 
 
-# -- E1: local pplx v2-context-9b (spec §8) -------------------------------------------------
+# -- E1: local pplx v2-context-9b -----------------------------------------------------------
 e1_app = typer.Typer(no_args_is_help=True, help="E1: local pplx v2-context-9b batch pilot (spec §8).")
 experiments_app.add_typer(e1_app, name="e1")
 _E1_ROOT = _DEFAULT_ROOT / "e1"

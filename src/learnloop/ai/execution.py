@@ -46,7 +46,7 @@ _input_capture: ContextVar[Callable[..., None] | None] = ContextVar("model_input
 
 
 class PaidAnswerCapture(Protocol):
-    """A paid answer's restorable envelope (lesson steps spec §8.1), written in the transaction that finishes the
+    """A paid answer's restorable envelope, written in the transaction that finishes the
     operation's receipt. The storage side is ``learnloop.db.stores.model_calls.PaidCapture``; this layer only binds
     the answer, hands the capture to the receipt store's finish (``learnloop.db.paid_capture``), and has it committed
     on its own when no receipt store took it (``committed`` still false)."""
@@ -84,8 +84,8 @@ def background_model_work():
 def background_model_work_active() -> bool:
     return _background.get()
 
-#: Receipt labels a caller may attach to the calls in its context (router
-#: spec §6.2): which judge answered, the versioned question set, and the hash
+#: Receipt labels a caller may attach to the calls in its context:
+#: which judge answered, the versioned question set, and the hash
 #: of the state it was given. Unknown labels are refused, never stored.
 CALL_LABELS = frozenset({"judge", "question_set_version", "state_hash"})
 JUDGE_LABELS = frozenset({"decider", "llm"})
@@ -96,7 +96,7 @@ def withhold_receipt_input():
     """Calls started in this context keep no prompt text on their receipts.
 
     For a route whose prompt carries text that must not stay on a receipt (no caller
-    since curriculum C2b: note text is learner text, owner 2026-11-01). The receipt
+    uses it now). The receipt
     keeps everything else: the prompt and schema
     hashes, the request identity it declared (so a paid answer is still recovered
     from its receipt), the usage and the answer (the verdicts). Nested contexts
@@ -114,7 +114,7 @@ def withhold_receipt_input():
 def withhold_receipt_text():
     """Calls started in this context keep neither prompt nor answer text on their receipts.
 
-    For a call whose answer must exist in one store only: a lesson's generated delayed check (teacher TE6), sealed
+    For a call whose answer must exist in one store only: a lesson's generated delayed check, sealed
     until it is served, would otherwise sit word for word in ``model_call_receipts``, which exports, receipts views and
     every receipt reader show. The receipt keeps its hashes, usage, status and budget, so the call is accounted and
     audited; a crash after the answer cannot be recovered from the receipt, and the job's next run writes it again.
@@ -211,8 +211,8 @@ def reasoning_effort_request() -> str | None:
 def truncation_retry_allowed():
     """Let the transport retry a truncated answer once at double the budget.
 
-    For callers that admit every physical request as it starts (Slice 1's
-    ``ReviewSpend``, the project probes) and so can pay for a retry the
+    For callers that admit every physical request as it starts
+    (``ReviewSpend``, the project probes) and so can pay for a retry the
     transport makes. Callers that own the retry (``single_request``) and
     owner-set budgets (``[ingest.budgets]``) never set it: there a truncation
     is raised, logged, and never answered past the budget.
@@ -703,7 +703,7 @@ def _record_finish(observer: Callable[[str, dict[str, Any]], Any], call_id: str,
     the call's own exception with a storage error. The receipt stays
     ``started`` with unknown usage, which is the honest record of a lost finish.
 
-    ``capture`` (a completed call's paid answer, lesson steps spec §8.1): the receipt store's finish commits it in
+    ``capture`` (a completed call's paid answer): the receipt store's finish commits it in
     the receipt's own transaction (``learnloop.db.paid_capture``). Its failures are not telemetry: a capture that
     cannot commit raises ``ResultNotSaved`` and the fence's refusal raises as it is (both ``BaseException``, so they
     pass the handler below); a capture no store took is committed alone by the operation (``ai.transport``).

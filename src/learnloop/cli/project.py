@@ -1,4 +1,4 @@
-"""`learnloop project`: delayed questions on agent-written code (project understanding M1).
+"""`learnloop project`: delayed questions on agent-written code.
 
 Capture is automatic once a repo is enrolled (app start, plan build, `sweep`).
 Paid work (probe generation, grading) runs under spend caps with `--dry-run`

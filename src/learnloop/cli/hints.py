@@ -1,9 +1,8 @@
-"""`learnloop hints`: the hint-use report (adaptive hints H0; spec §6.3) and
-approach maps (H1; spec §4.3.1).
+"""`learnloop hints`: the hint-use report and the approach maps.
 
 `hints report` is read-only: the database is opened read-only, never migrated,
 and no model is called. The report carries ids, counts, shares and timings,
-never learner text; H1 adds its `maps` section.
+never learner text; the approach maps add its `maps` section.
 
 `hints maps build` is the owner's backfill: `--dry-run` opens the database
 read-only, retrieves nothing, calls nothing, writes nothing and prints the
@@ -76,7 +75,7 @@ def hints_report(
         )
         report["hints"] = loaded.config.hints.model_dump(mode="json")
         if surface in (None, "workbench"):
-            # Reader workbench RW2b: the checkpoint's workbench rows (absent
+            # The Reader workbench's checks: the checkpoint's workbench rows (absent
             # when the vault has none).
             from learnloop.hints.report_workbench import build_workbench_report
 

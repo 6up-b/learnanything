@@ -1,8 +1,8 @@
-"""User-authored graph/knowledge-map edits (graph editor, spec §8/§12).
+"""User-authored graph/knowledge-map edits (the graph editor).
 
 Every learner edit to the three graphs compiles to proposal items in the
-EXISTING proposals machinery — no handler writes vault YAML directly (design
-non-negotiable 1). Representable edits (concept / concept_edge / learning_object)
+EXISTING proposals machinery — no handler writes vault YAML directly.
+Representable edits (concept / concept_edge / learning_object)
 run through the identical Codex-authoring validation/persistence seam
 (``proposals.proposal_item_row``); ``task_blueprint`` — which has no
 ``AuthoringProposalItem`` payload model — is persisted the same way synthesis
@@ -10,7 +10,7 @@ persists it, as a directly-built row. Items land pending in the inbox; the
 review/apply flow is unchanged.
 
 Also owns two review surfaces layered on the same seam: ``queue_restructure_request``
-(a durable split or merge request for any facet; there is no split endpoint yet,
+(a durable split or merge request for any facet; there is no split endpoint,
 and merges apply directly through ``propose_facet_merge``) and
 ``resolve_edge_direction`` (compiles a ``concept_edge`` proposal via the same
 service and resolves the ``ambiguous_edge_direction`` maintenance notice).
@@ -259,7 +259,7 @@ def _raw_row(edit: dict[str, Any], index: int, now: str) -> dict[str, Any]:
 
 
 def _stamp_expected_target_hash(row: dict[str, Any], vault: LoadedVault) -> None:
-    """Stamp the §8.2 accept-time staleness hash on update/deactivate rows.
+    """Stamp the accept-time staleness hash on update/deactivate rows.
 
     Mirrors the synthesis/append flow so an edit whose target changed after the
     edit was filed is refused at accept time. ``compute_target_hash`` returns
@@ -306,11 +306,9 @@ def queue_restructure_request(
     """Queue a durable restructure request (split or merge) for any facets.
 
     It records intent only, reusing the generation-needs queue with kind
-    ``restructure_request`` and surfacing it in the maintenance feed. It used
-    to be the only path for LOCKED facets; facet identity locks were removed
-    (owner, 2026-10-12), so a merge now applies directly
-    (``propose_facet_merge``, with an undo) and this stays as the place to
-    record a split, which has no endpoint yet.
+    ``restructure_request`` and surfacing it in the maintenance feed. A merge
+    applies directly (``propose_facet_merge``, with an undo); this is the
+    place to record a split, which has no endpoint.
     """
 
     if requested_operation not in {"merge", "split"}:

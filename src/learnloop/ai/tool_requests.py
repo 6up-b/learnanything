@@ -1,14 +1,14 @@
-"""Tool requests as structured output (spec_source_practice_and_probes_v1 §10.2; S4).
+"""Tool requests as structured output.
 
 No provider path here calls tools natively, so a model asks for a source tool
 by writing a request into its structured output. These are plain wire models
-with no behaviour: the tutor (and, later, the router) import them without
+with no behaviour: callers such as the tutor import them without
 importing the service. The executing side is always code under the caller's
 server-derived context; a model never sees another model's raw request and no
 loop runs inside a provider, so each request is one bounded operation.
 
 Every field is required, as strict schemas need; an empty string or list means
-"none". The policy is never a field: it comes from the caller (SC2).
+"none". The policy is never a field: it comes from the caller.
 """
 from __future__ import annotations
 

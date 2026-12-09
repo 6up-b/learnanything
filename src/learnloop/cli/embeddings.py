@@ -95,7 +95,7 @@ def embeddings_backfill(
                              "run the other recipes in a separate backfill.")
         with _cancellation() as stop:
             if source_selected:
-                # Slice 2 T6: the source library is never in the default
+                # The source library is never in the default
                 # backfill; it is embedded only when named.
                 report = backfill_embeddings(
                     loaded, caps=caps, dry_run=dry_run, recipes=selectors,
@@ -226,8 +226,8 @@ def embeddings_compare(
     from learnloop.source_retrieval.suites import register_suites as register_source_retrieval_suites
 
     # This command is the shared harness's composition root: every consumer
-    # suite (Phase 5a's b2 and valid_alternative; Slice 2 T1's B1/B3; T6's
-    # source_retrieval report and B4) joins `embedding_compare.SUITES`, and any
+    # suite (the problem families' b2 and valid_alternative; recurrence's B1/B3;
+    # source retrieval's report and B4) joins `embedding_compare.SUITES`, and any
     # extra LLM role joins
     # `pf_calls.ROLE_TASKS`, here before run_compare, through the consumer's
     # `register_suites(SUITES, role_tasks=ROLE_TASKS)`. Registration lives here,
@@ -331,7 +331,7 @@ def embeddings_adjudicate(
         raise typer.Exit(code=1)
 
 
-# -- Local contextual retrieval P0/P1a/P1b (spec_local_contextual_retrieval_v1) -----------
+# -- Local contextual retrieval: the local pplx v2 9B source space -------------------------
 local_app = typer.Typer(no_args_is_help=True, help="The local pplx v2 9B source space (owner-run, off by default).")
 embeddings_app.add_typer(local_app, name="local")
 fallback_app = typer.Typer(no_args_is_help=True, help="The hosted Voyage fallback source space (opt-in, capped).")
@@ -465,7 +465,7 @@ def local_status(
     _emit(report, json_output, frozenset({"ok"}))
 
 
-# -- Local retrieval P2: the query student (owner-run; nothing here runs by itself) ---------
+# -- Local retrieval: the query student (a CLI batch; nothing here runs by itself) ----------
 student_app = typer.Typer(no_args_is_help=True, help="P2: the 0.6B query student (owner-run, dry run first).")
 local_app.add_typer(student_app, name="student")
 _BANK_HELP = "The frozen E0/E1 bank (private JSON/JSONL): the leakage guard; never in a prompt or a loss."

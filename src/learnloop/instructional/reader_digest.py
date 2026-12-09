@@ -1,13 +1,12 @@
-"""Reader workbench RW6b part 2: the session narrative (spec_reader_workbench_v1
-§9.2, §9.5, §9.6; UX §4.8, W14).
+"""The Reader's session narrative.
 
-After a reader session RW6b part 1 planned (its ``reader_session_digests``
+After a reader session whose digest was planned (its ``reader_session_digests``
 row), one background call on route ``reader_digest`` writes **at most 120
 words** about what the learner did, from the session's **typed summary
 only** (the summary stored on the digest row: ids, kinds, statuses and
 verdicts, never the learner's words) plus the titles of the topics and
-sections it names; with ``digest.narrative_quotes_inquiry`` on (learner-blindness
-relax, owner direction 2026-11-01) also the learner's own words of each inquiry
+sections it names; with ``digest.narrative_quotes_inquiry`` on
+also the learner's own words of each inquiry
 root question the summary names, bounded (:func:`inquiry_quotes`), which the
 narrative may quote. The model cites the summary's event ids; code checks
 them (:func:`validate_narrative`): every cited id must be in the summary
@@ -17,10 +16,10 @@ the word bound. A narrative that fails is **dropped** and why is recorded
 with its reasons; a kept one is recorded ``kept``).
 
 * **Once per session.** Before anything is asked, the session's durable
-  claim is taken (``judgment_work_claims``, task :data:`CLAIM_TASK`; Codex
-  review F3), so two processes never pay for one narrative; its liveness is
+  claim is taken (``judgment_work_claims``, task :data:`CLAIM_TASK`),
+  so two processes never pay for one narrative; its liveness is
   re-checked before every request and, under the write lock, at
-  publication (re-review F3), so a worker whose lease lapsed or was taken
+  publication, so a worker whose lease lapsed or was taken
   over neither sends nor publishes (its paid answer is checkpointed for the
   next holder). The narrative
   is written to the digest row's narrative columns (``narrative_md``, ``cited_event_ids_json``, ``model``,
@@ -29,16 +28,16 @@ with its reasons; a kept one is recorded ``kept``).
   kept or dropped, so a dropped one is never paid for again. Conditions that
   last only while they hold (the plan is unavailable, today's metered cap is
   spent, no price for a metered route) write nothing and are retried at the
-  next Today build; :func:`narrative_view` shows them in W14's words.
+  next Today build; :func:`narrative_view` reports them as its :data:`STATES`.
 * **Routed, capped, receipted.** :class:`NarrativeRoute` plans the route
-  (``ai.routing.reader_digest``, unset: the active provider, the ChatGPT plan
-  under T1) and sends through ``PaidCalls`` (receipts, the per-call caps). A
+  (``ai.routing.reader_digest``, unset: the active provider, by default the
+  ChatGPT plan) and sends through ``PaidCalls`` (receipts, the per-call caps). A
   metered call needs ``digest.price_per_million`` and is held to
   ``digest.max_daily_cost_usd``; subscription calls are ``estimated_only``.
   The work runs in the background (never on a request path), where no
   OpenRouter grant exists: a plan that is down means no narrative, and no
   offer is made.
-* **Never evidence** (W1 tier 1, ``salience_only``). Nothing in scoring,
+* **Never evidence** (``salience_only``). Nothing in scoring,
   scheduling, projection, grading, serving or replay reads the narrative, it
   is never a source of a filled mark, and it is shown collapsed, labelled
   "summary written by LearnLoop's model". An import-linter contract keeps
@@ -48,7 +47,7 @@ with its reasons; a kept one is recorded ``kept``).
   recorded as dropped (``exam_material``).
 
 Switches: ``digest.enabled`` and ``digest.narrative_enabled`` (off: no route
-call and no narrative anywhere, RW6b part 1 exactly). Without an injected
+call and no narrative anywhere, only the digest rows). Without an injected
 client, ``LEARNLOOP_DIGEST_MODELS=off`` (set by the test suite) reaches no
 model.
 """
@@ -81,8 +80,7 @@ ROUTE_TASK = "reader_digest"
 PURPOSE = "reader_digest"
 OWNER_KIND = "reader_digest"
 PROMPT_VERSION = "reader_digest.v1"
-#: Learner-blindness relax (``digest.narrative_quotes_inquiry``; owner
-#: direction 2026-11-01): the same prompt plus the learner's own words of each
+#: With ``digest.narrative_quotes_inquiry``: the same prompt plus the learner's own words of each
 #: inquiry root question the summary names (bounded excerpts), which the
 #: narrative may quote. Off: :data:`PROMPT_VERSION`'s prompt exactly.
 QUOTES_PROMPT_VERSION = "reader_digest.v2-inquiry-quotes"
@@ -96,10 +94,10 @@ LEDGER_LEFT = "reader_session_digest"
 ENVELOPE = "digest.max_daily_cost_usd"
 MODELS_ENV = "LEARNLOOP_DIGEST_MODELS"
 NARRATIVE_VERSION = "rw6b-narrative-v1"
-#: Spec §9.2: "at most 120 words" (a structural bound of the design, not a parameter).
+#: At most 120 words (a structural bound of the design, not a parameter).
 MAX_WORDS = 120
-#: The label every surface shows with the narrative (spec §9.2, UX §4.8), and
-#: its authority (W1 tier 1: salience only; never evidence, never a filled mark).
+#: The label every surface shows with the narrative, and
+#: its authority (salience only; never evidence, never a filled mark).
 LABEL = RDG.NARRATIVE_LABEL
 AUTHORITY = RDG.NARRATIVE_AUTHORITY
 #: One narrative's paid-call bounds (the call and a retry of a malformed
@@ -124,10 +122,10 @@ _QUOTES_INSTRUCTIONS = _INSTRUCTIONS + (
     "root_exchange_id when you do. Never quote anything else as theirs."
 )
 
-#: The knowledge well's markers (UX §3.4): evidence's vocabulary, never a narrative's.
+#: The knowledge well's markers: evidence's vocabulary, never a narrative's.
 EVIDENCE_MARKERS = ("●", "◌", "○")
 
-#: The W14 states :func:`narrative_view` reports (``off`` is no view at all).
+#: The states :func:`narrative_view` reports (``off`` is no view at all).
 STATES = ("pending", "landed", "failed", "unreachable", "capped")
 
 
@@ -173,7 +171,7 @@ def _config(vault: Any) -> Any:
 
 
 def digest_enabled(vault: Any) -> bool:
-    """RW6b part 2 as a whole (``digest.enabled``): the narrative and the
+    """The session digest as a whole (``digest.enabled``): the narrative and the
     router card's reader section."""
 
     return bool(getattr(_config(vault), "enabled", True))
@@ -242,7 +240,7 @@ def count_words(text: str) -> int:
 
 
 def validate_narrative(answer: ReaderDigestNarrativeV1, summary: Mapping[str, Any]) -> list[str]:
-    """Why the narrative cannot stand, or [] (code's check, spec §9.2 / G25):
+    """Why the narrative cannot stand, or [] (code's check):
     the text is non-empty, at most :data:`MAX_WORDS` words and free of the
     well's evidence markers, and it cites at least one id, every one of them
     in the summary."""
@@ -252,7 +250,7 @@ def validate_narrative(answer: ReaderDigestNarrativeV1, summary: Mapping[str, An
     if not text:
         reasons.append("empty")
     if any(marker in text for marker in EVIDENCE_MARKERS):
-        # Never a source of a filled mark (round 2 §1): the well's markers are
+        # Never a source of a filled mark: the well's markers are
         # evidence's alone, never in model text about the session.
         reasons.append("evidence_marker")
     words = count_words(text)
@@ -334,8 +332,8 @@ def build_prompt(vault: Any, repository: Repository, summary: Mapping[str, Any])
         "citable_event_ids": sorted(citable_ids(summary)),
     }
     if quotes:
-        # Learner-blindness relax: the learner's own inquiry words (off: the
-        # typed summary only, today's prompt exactly). The session's exam
+        # With the inquiry quotes: the learner's own inquiry words (off: the
+        # typed summary only, the v1 prompt exactly). The session's exam
         # check (``exam_withheld``) has already passed when this is built.
         payload["inquiry_quotes"] = inquiry_quotes(repository, summary)
     return render_structured_prompt("learnloop reader session narrative", prompt_version(vault), payload)
@@ -391,7 +389,7 @@ def request_timeout_seconds(vault: Any, route: PaidRoute) -> float:
     """The route's configured per-request timeout: its provider profile's
     ``timeout_seconds``, else ``ai.timeout_seconds`` (``ai.client``'s own
     resolution). Every narrative request carries it explicitly, so when it
-    is over is known here, not left to a transport default (final verify F3)."""
+    is over is known here, not left to a transport default."""
 
     ai = vault.config.ai
     profile = ai.providers.get(route.provider or "")
@@ -400,7 +398,7 @@ def request_timeout_seconds(vault: Any, route: PaidRoute) -> float:
 
 
 def narration_lease_seconds(timeout_seconds: float) -> int:
-    """The session claim's lease (final verify F3): it outlives the route's
+    """The session claim's lease: it outlives the route's
     request, so a successor can take the claim over only once the holder has
     stopped renewing it for longer than its request can last, which in
     practice means the holder died or froze.
@@ -408,10 +406,9 @@ def narration_lease_seconds(timeout_seconds: float) -> int:
     It is the request's ENFORCED bound plus a margin. The OpenAI-compatible
     chat adapter (``openai_chat`` / ``openrouter``, the metered routes)
     aborts a physical request at its total transport deadline, the timeout
-    the narration sends (``openai_chat.enforced_total_seconds``; Reader
-    follow-ups Nov 1, closing ruling R3's open item: before, the timeout was
-    per network operation, so a dribbling response could outlast it). keep:
-    the margin is the claims' ordinary liveness lease
+    the narration sends (``openai_chat.enforced_total_seconds``; a timeout
+    per network operation would let a dribbling response outlast it).
+    The margin is the claims' ordinary liveness lease
     (``hints.map_builder.CLAIM_LEASE_SECONDS``), reused, not a new number:
     it covers the time between the renewal and the send, and it stays longer
     than the heartbeat interval, so every beat keeps the lease ahead."""
@@ -431,8 +428,8 @@ class NarrativeRoute:
         self.repository = repository
         self.injected = client
         self.envelope = envelope
-        #: Raises when the session's claim is no longer this worker's (Codex
-        #: re-review F3); renews its full lease otherwise (final verify F3).
+        #: Raises when the session's claim is no longer this worker's;
+        #: renews its full lease otherwise.
         #: Run just before every attempt's request.
         self.live = live
         self.route: PaidRoute = plan_route(vault, ROUTE_TASK, client)  # type: ignore[arg-type]
@@ -491,7 +488,7 @@ class NarrativeRoute:
         return str(getattr(self.client, "model", None) or self.route.model or "unknown")
 
 
-#: ``judgment_work_claims.task`` of a session's narration (Codex review F3).
+#: ``judgment_work_claims.task`` of a session's narration.
 CLAIM_TASK = "reader_digest_narrative"
 
 
@@ -549,7 +546,7 @@ def _record(repository: Repository, row: Mapping[str, Any], *, narrative: str | 
             claim: Any | None = None, version: str = PROMPT_VERSION) -> bool:
     """The narrative (or the drop) and its verdict, in one transaction. With
     ``claim``, only while it is still this worker's live lease (checked under
-    the write lock; Codex re-review F3): otherwise nothing is written and the
+    the write lock): otherwise nothing is written and the
     lease loss is raised. The paid answer stays checkpointed, so the next
     holder lands it without asking again."""
 
@@ -577,7 +574,7 @@ def _record(repository: Repository, row: Mapping[str, Any], *, narrative: str | 
 
 def narrate_digest(vault: Any, repository: Repository, digest_id: str, *, client: Any | None = None,
                    now: datetime, clock: Clock | None = None) -> NarrativeResult:
-    """Write one session's narrative (§9.2), once. Never raises for a model,
+    """Write one session's narrative, once. Never raises for a model,
     route or spend failure; returns what it did."""
 
     result = NarrativeResult(status="disabled", digest_id=digest_id)
@@ -601,13 +598,13 @@ def narrate_digest(vault: Any, repository: Repository, digest_id: str, *, client
         _note(vault, digest_id, None)
         result.status, result.reasons = "dropped", ["exam_material"]
         return result
-    # One durable claim per session before anything is asked (Codex review
-    # F3): two sidecars (or a sidecar and a CLI) never pay for the same
+    # One durable claim per session before anything is asked:
+    # two sidecars (or a sidecar and a CLI) never pay for the same
     # narrative. The claim is ``judgment_work_claims``' lease and heartbeat
     # (the approach-map builds' and AD's); whoever holds it re-reads the row
     # first.
     #
-    # Its lease outlives the request (final verify F3): it is the request's
+    # Its lease outlives the request: it is the request's
     # enforced bound plus a margin (:func:`narration_lease_seconds`), every
     # request carries the route's timeout, the lease is renewed in full just
     # before each send, and the heartbeat renews it while the call is in
@@ -616,13 +613,12 @@ def narrate_digest(vault: Any, repository: Repository, digest_id: str, *, client
     # while the holder lives, no takeover sends. A dead holder's lease lapses
     # and the next Today build retries. (No transport offers an idempotency
     # key, so the claim is the only guard.) On the metered OpenAI-compatible
-    # routes the timeout is a TOTAL transport deadline (Reader follow-ups
-    # Nov 1, closing ruling R3's open item): a live holder's request is
-    # aborted at it, so a dribbling response can no longer hold the claim or
+    # routes the timeout is a TOTAL transport deadline: a live holder's request is
+    # aborted at it, so a dribbling response cannot hold the claim or
     # run past the lease. A process that is itself frozen or dead cannot
     # abort anything; it can never publish (fenced), and the worst case stays
     # one duplicate charge on a metered route, within
-    # digest.max_daily_cost_usd (ruling R3).
+    # digest.max_daily_cost_usd.
     from learnloop.hints import map_builder as claims
 
     route = NarrativeRoute(vault, repository, client=client, envelope=daily_envelope(vault, repository, clock=clock))
@@ -640,7 +636,7 @@ def narrate_digest(vault: Any, repository: Repository, digest_id: str, *, client
         try:
             return _narrate_claimed(vault, repository, row, summary, result, claim, route, clock=clock)
         except claims._LeaseLost as exc:
-            # Taken over or lapsed (Codex re-review F3): this worker neither
+            # Taken over or lapsed: this worker neither
             # sends nor publishes any more; the claim's holder narrates.
             result.status, result.reason = "claimed", str(exc)
             return result
@@ -649,9 +645,9 @@ def narrate_digest(vault: Any, repository: Repository, digest_id: str, *, client
 def _narrate_claimed(vault: Any, repository: Repository, row: Mapping[str, Any], summary: Mapping[str, Any],
                      result: NarrativeResult, claim: Any, route: NarrativeRoute, *,
                      clock: Clock | None) -> NarrativeResult:
-    """The narration itself, under the session's claim (Codex re-review F3).
+    """The narration itself, under the session's claim.
     Just before every attempt's request the claim's liveness (owner, epoch,
-    unexpired lease) is checked and its full lease renewed (final verify F3);
+    unexpired lease) is checked and its full lease renewed;
     at publication it is checked again under the write lock. A lost claim
     raises ``_LeaseLost`` and nothing more is sent or written. A paid
     answer is checkpointed before it returns, so whoever holds the claim next
@@ -736,7 +732,7 @@ def narrate_waiting(vault: Any, repository: Repository, *, now: datetime, client
 
 
 # ---------------------------------------------------------------------------
-# What the card and Wrap up show (a pure read; W14's states)
+# What the card and Wrap up show (a pure read; :data:`STATES`)
 # ---------------------------------------------------------------------------
 
 def _landed(row: Mapping[str, Any]) -> dict[str, Any]:

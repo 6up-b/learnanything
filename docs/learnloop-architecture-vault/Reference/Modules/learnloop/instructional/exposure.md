@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional
 
 ## Why this module exists
 
-`learnloop.instructional.exposure` exists within [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] to own the behavior summarized by its module contract: Independent-check eligibility: the exposure rule (spec_source_practice_and_probes_v1 §5.4).
+`learnloop.instructional.exposure` exists within [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] to own the behavior summarized by its module contract: Independent-check eligibility: the exposure rule.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,10 +56,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `class EquivalenceJudgment(WireModel)` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 63)
 - `class EquivalenceVerdicts(WireModel)` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 69)
-- `studied_worked_examples(repository: Repository, extraction_ids: Sequence[str], *, since: str) -> list[tuple[str, str, str, str]]` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 96) — Worked-example blocks shown to the learner, or in sections they read, since ``since``: ``(extraction_id, span_id, text, studied_at)``, where ``studied_at`` is the latest exposure or reading-progress stamp (S5's time since the related exposure, router §15.2's covariate).
+- `studied_worked_examples(repository: Repository, extraction_ids: Sequence[str], *, since: str) -> list[tuple[str, str, str, str]]` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 96) — Worked-example blocks shown to the learner, or in sections they read, since ``since``: ``(extraction_id, span_id, text, studied_at)``, where ``studied_at`` is the latest exposure or reading-progress stamp (the intervention outcomes' time since the related exposure, a router cova…
 - `independent_check_eligibility(vault: LoadedVault, repository: Repository, candidate: Mapping[str, Any], *, intent: str, at: Any | None=None, picked_proposal_id: str | None=None, judge_client: Any | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 134) — Whether ``candidate`` may stand as an independent check now, and why not.
 - `practice_label(reasons: Sequence[str]) -> str` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 236) — The label for a candidate served as practice, not as an independent check.
-- `apply_dominance(entries: list[dict[str, Any]], eligibility: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 356) — A ``related``-labelled candidate never goes ahead of an unlabelled one whose robust value interval overlaps its own (a documented tie-break, decision-value §6.4).
+- `apply_dominance(entries: list[dict[str, Any]], eligibility: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/instructional/exposure.py), line 356) — A ``related``-labelled candidate never goes ahead of an unlabelled one whose robust value interval overlaps its own (a documented tie-break).
 
 ### Module constants
 

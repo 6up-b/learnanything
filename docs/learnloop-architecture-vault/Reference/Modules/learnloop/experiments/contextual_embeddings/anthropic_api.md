@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|lea
 
 ## Why this module exists
 
-`learnloop.experiments.contextual_embeddings.anthropic_api` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: E0's experiment-only Anthropic Messages API transport (re-plan 2026-10-22).
+`learnloop.experiments.contextual_embeddings.anthropic_api` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: E0's experiment-only Anthropic Messages API transport.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,8 +59,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `json_instructions(result_model: type[BaseModel]) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/anthropic_api.py), line 109) — The system prompt: answer with one JSON object of the result schema (no ``output_config``: the body grammar has no structured-output key).
 - `schema_fields(result_model: type[BaseModel]) -> frozenset[str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/anthropic_api.py), line 122) — Every field name of the result schema, nested models included: the names a safe validation reason may print (anything else is ``?``).
 - `validation_reason(error: Any, fields: frozenset[str]) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/anthropic_api.py), line 145) — A pydantic ``ValidationError`` as ``loc:type`` codes (no input, no message).
-- `parse_answer(text: str, result_model: type[BaseModel]) -> BaseModel` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/anthropic_api.py), line 159) — The ONE result object in a text answer (paid-run round 2).
-- `repair_prompt(text: str, reason: str) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/anthropic_api.py), line 203) — The one repair request (paid-run round 2): the model's own answer back with the SAFE reason it failed, asking for exactly one valid object.
+- `parse_answer(text: str, result_model: type[BaseModel]) -> BaseModel` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/anthropic_api.py), line 159) — The ONE result object in a text answer.
+- `repair_prompt(text: str, reason: str) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/anthropic_api.py), line 203) — The one repair request: the model's own answer back with the SAFE reason it failed, asking for exactly one valid object.
 - `class AnthropicMessagesClient` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/anthropic_api.py), line 213) — One role's client: its pin's model, the Messages API, one POST per admitted request.
   - `__init__(self, pin: RolePin, *, key_env: str | None=None, environ: Mapping[str, str] | None=None, transport: Any=None, url: str=pins.ANTHROPIC_MESSAGES_URL, sleep: Callable[[float], None]=time.sleep) -> None` (line 220; internal)
   - `supports(self, capability: str) -> bool` (line 238; public)

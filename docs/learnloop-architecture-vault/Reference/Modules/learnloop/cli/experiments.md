@@ -72,7 +72,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_fail(exc: Exception) -> None` ([source](../../../../../../src/learnloop/cli/experiments.py), line 29) — Print a failure's SAFE message only (never a provider's text, which can echo a credential: fix round 4, High 8) and exit 1, unchained.
+- `_fail(exc: Exception) -> None` ([source](../../../../../../src/learnloop/cli/experiments.py), line 29) — Print a failure's SAFE message only (never a provider's text, which can echo a credential) and exit 1, unchained.
 - `_e1_plan(path: Path) -> dict` ([source](../../../../../../src/learnloop/cli/experiments.py), line 169)
 
 ## Who imports or calls it

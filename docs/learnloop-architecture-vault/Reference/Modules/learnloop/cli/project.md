@@ -38,7 +38,7 @@ Up: [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.cli.project` exists within [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] to own the behavior summarized by its module contract: `learnloop project`: delayed questions on agent-written code (project understanding M1).
+`learnloop.cli.project` exists within [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] to own the behavior summarized by its module contract: `learnloop project`: delayed questions on agent-written code.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

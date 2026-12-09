@@ -1,4 +1,4 @@
-"""E0 retrieval arms R0-R5 (spec §5.4) over the common candidate units.
+"""E0 retrieval arms R0-R5 over the common candidate units.
 
 **Representation screen** (R1-R5): exact search, ordinary cosine on the
 L2-normalized scoring copies, the same units, scope and query text for every
@@ -10,7 +10,7 @@ document space only; a query from another encoder is refused
 is, with its native scoring, rewrite default, pool and policy. Its block hits
 map to the unit holding each block (first occurrence), withheld blocks
 dropped and counted; its top 10 is reported apart from the matched-unit
-top 10 (spec §4.1: not directly interchangeable).
+top 10 (the two are not directly interchangeable).
 
 Recipes (what each arm encodes for a unit):
 
@@ -112,7 +112,7 @@ def recipe_text(snapshot: CorpusSnapshot, unit: CandidateUnit, recipe: str,
 
 def document_vector_key(space_id: str, snapshot: CorpusSnapshot, units: Sequence[CandidateUnit],
                         texts: Sequence[str]) -> str:
-    """The spec's ``document_vector_key`` (§4.3): the space, the extraction
+    """The ``document_vector_key``: the space, the extraction
     revision, every context span and offset, the targets, the policy, and the
     exact texts (which carry any generated-context dependency)."""
 
@@ -224,7 +224,7 @@ class GeneratedContexts(WireModel):
     contexts: list[GeneratedContext]
 
 
-#: Added when a request asks for a subset of a window's refs (paid-run round 2).
+#: Added when a request asks for a subset of a window's refs.
 CONTEXT_SUBSET_INSTRUCTIONS = ("This request covers only some passages: return one context for each ref listed "
                                "in only_refs, and none for the others (they are shown as context).")
 
@@ -233,8 +233,8 @@ def context_prompt(snapshot: CorpusSnapshot, window: Window,
                    targets: Sequence[str] | None = None) -> tuple[str, dict[str, str]]:
     """One prompt per window: its permitted units as the excerpt, one ref per
     unit. ``targets`` (a subset of the refs) asks for those contexts only,
-    with the whole excerpt still shown; None is the window's original prompt,
-    byte for byte (its checkpoint is reused)."""
+    with the whole excerpt still shown; None renders the whole-window prompt,
+    byte for byte the same with or without this option (its checkpoint is reused)."""
 
     refs = {f"p{index}": unit_id for index, unit_id in enumerate(window.unit_ids, start=1)}
     excerpt = [{"ref": ref, "passage": snapshot.unit(unit_id).text} for ref, unit_id in refs.items()]

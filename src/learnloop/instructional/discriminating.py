@@ -1,14 +1,14 @@
-"""The valuer ``find_practice`` is given for the value intents (spec §8.3; S2a).
+"""The valuer ``find_practice`` is given for the value intents.
 
-``find_practice`` never imports the service (SC12): the adapters inject
+``find_practice`` never imports the service: the adapters inject
 :func:`make_valuer`'s callable. For one request it reads the rival-hypothesis
 spaces (one problem each), builds every kept candidate's tables per problem
 (items through the item-EIG adapters, unimported exercises through the
 discrimination screen, retention checks on the pinned grader channel), applies
 the exposure rule for the independent intents, and returns the valuation
 receipt: per problem, the valued, bounded and unvalued groups, the checks that
-clear the stop (no count cap) and the verdict translated as the decision-value
-spec's §6.5 translates it.
+clear the stop (no count cap) and the verdict translated for the caller
+(:data:`TRANSLATION`).
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ from learnloop.instructional.valuation import (
 )
 from learnloop.vault.models import LoadedVault
 
-#: What a system-initiated caller gets for each verdict (decision-value §6.5).
+#: What a system-initiated caller gets for each verdict.
 TRANSLATION = {
     "act": "the checks, in order",
     "measure": "the checks, in order",
@@ -71,16 +71,15 @@ def value_request(vault: LoadedVault, repository: Repository, constraints: Any, 
                   already_chosen: Sequence[str] = ()) -> dict[str, Any]:
     """One request's valuation receipt.
 
-    ``familiarity`` (Reader RW6b, spec_reader_workbench_v1 §9.3 item 3, G35;
-    Codex review F12): each item's information is discounted by its
+    ``familiarity``: each item's information is discounted by its
     attempt-familiarity discount (``recall_coverage.familiarity_discount``,
     composed by :func:`valuation.discount_members`) and the discount is on
     the receipt. ``eligibility`` replaces the exposure rule's
     ``independent_check_eligibility`` (whose worked-example judge is a model
-    call) for a caller that applied the rule itself with no model call (RW6b's
-    daily re-valuation, Codex review F5).
+    call) for a caller that applied the rule itself with no model call (the
+    reader follow-ups' daily re-valuation).
 
-    ``already_chosen`` (RW6b, Codex re-review round 3): the caller's live
+    ``already_chosen``: the caller's live
     checks for this question. Each is valued with the request's items (the
     exposure rule applied to it again: one no longer independent is not
     conditioned on) and the greedy selection starts from those kept
@@ -108,7 +107,7 @@ def value_request(vault: LoadedVault, repository: Repository, constraints: Any, 
             if status != "not_applicable":
                 verdict["key_status"] = status
                 if status not in VERIFIED_STATUSES:
-                    # G6: only a verified key, bound to the item's current
+                    # Only a verified key, bound to the item's current
                     # content, qualifies for the value intents; ordinary
                     # practice keeps it, labelled.
                     verdict["reasons"] = [*verdict["reasons"], "unverified_key"]
@@ -157,7 +156,7 @@ def value_request(vault: LoadedVault, repository: Repository, constraints: Any, 
     receipt["intent"] = intent
     receipt["eligibility"] = eligibility
     # Hard exclusions, kept apart from the unvalued: final assembly never
-    # restores them, on either arm (F7).
+    # restores them, on either arm.
     receipt["excluded"] = {ref: list(verdict["reasons"]) for ref, verdict in eligibility.items()
                            if not verdict["eligible"]}
     receipt["order"] = presentation_order(receipt, eligibility)
@@ -171,7 +170,7 @@ def value_request(vault: LoadedVault, repository: Repository, constraints: Any, 
 
 def _discount_familiar(vault: LoadedVault, repository: Repository, problem: Any, entry: Any,
                        cache: dict[str, Any]) -> None:
-    """Compose the item's attempt-familiarity discount into its members (G35)."""
+    """Compose the item's attempt-familiarity discount into its members."""
 
     from learnloop.learner.recall_coverage import familiarity_discount
 
@@ -192,7 +191,7 @@ def _discount_familiar(vault: LoadedVault, repository: Repository, problem: Any,
 
 
 def _key_statuses(vault: LoadedVault, repository: Repository, item_ids: Sequence[str]) -> dict[str, str]:
-    """Each imported item's effective key status for its CURRENT content (§7.3a)."""
+    """Each imported item's effective key status for its CURRENT content."""
 
     items = [vault.practice_items[item_id] for item_id in item_ids if item_id in vault.practice_items]
     if not items:
@@ -204,7 +203,7 @@ def _key_statuses(vault: LoadedVault, repository: Repository, item_ids: Sequence
 
 def presentation_order(receipt: Mapping[str, Any], eligibility: Mapping[str, Mapping[str, Any]]) -> list[str]:
     """Checks that clear the stop (check order), then each problem's valued group
-    in value order under the reading-exposure dominance rule (§5.4), then the
+    in value order under the reading-exposure dominance rule, then the
     bounded and the unvalued. Nothing is ordered by entropy."""
 
     order: list[str] = []

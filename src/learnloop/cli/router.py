@@ -1,17 +1,17 @@
 """`learnloop router log`, `card`, `report`, `trace`, `objective-report` and `embed-decisions`: the router's logged decisions.
 
-``log`` lists router R1's logged decisions and their outcomes; ``card`` prints
-the learner-state card a decision stored (router R2a). Both are read-only: the
+``log`` lists the router's logged decisions and their outcomes; ``card`` prints
+the learner-state card a decision stored. Both are read-only: the
 database is opened read-only, never migrated, and no model is called.
 Outcomes are derived on the fly from the ledgers (the same derivation the
 ``router_outcomes`` replayer caches), so the listing is current even when the
-cache was last rebuilt days ago. ``embed-decisions`` (router R2c) backfills
+cache was last rebuilt days ago. ``embed-decisions`` backfills
 the ``decision/context`` vectors of logged decisions that have none: paid,
 metered embedding calls through the shared embedding backfill, under its
 enforced caps (``--max-cost-usd`` and the rest) and both embedding switches,
-with a priced ``--dry-run`` first. ``report`` (follow-ups batch 6, teacher TE1b) prints the lesson
-suggestion decisions' intention-to-treat split by arm, read-only like ``log``. ``trace`` (router objective
-RO4) prints one decision's objective trace, and ``objective-report`` the objective's report, both read-only.
+with a priced ``--dry-run`` first. ``report`` prints the lesson
+suggestion decisions' intention-to-treat split by arm, read-only like ``log``. ``trace``
+prints one decision's objective trace, and ``objective-report`` the objective's report, both read-only.
 """
 from __future__ import annotations
 
@@ -64,7 +64,7 @@ def _summary(row: dict[str, Any], outcome: dict[str, Any] | None, *, candidates:
         "learner_pick": bool(row["learner_pick"]),
         "candidate_count": row["candidate_count"],
         "card_hash": row.get("card_hash"),
-        # Router R2b: the mixture's draw (which component drew, a model's fallback).
+        # The mixture's draw (which component drew, a model's fallback).
         "fallback": row.get("fallback"),
         "question_set_version": row.get("question_set_version"),
         "drawn_component": (detail.get("mixture") or {}).get("drawn_component"),
@@ -153,7 +153,7 @@ def router_log(
             outcomes = outcomes_now(connection, loaded, path)
             total = connection.execute("SELECT COUNT(*) FROM router_decisions").fetchone()[0]
         if decision is not None:
-            # Router R2b: one decision's receipt in full.
+            # One decision's receipt in full.
             row = rows[0]
             full = _summary(row, outcomes.get(row["id"]), candidates=True)
             for column in ("mixture_weights_json", "model_distributions_json", "sensor_answers_json",
@@ -311,8 +311,8 @@ def router_trace(
 
 
 def _objective_forecasts(connection: Any, loaded: Any, path: Path, now: str) -> dict[str, Any] | None:
-    """RO4 §8.9's forecast evaluation (the LLM policy's forecasts through RO2's resolver); None when it cannot be
-    read here (the report says so), never a failed report."""
+    """The objective's forecast evaluation (the LLM policy's forecasts through adaptive difficulty's history
+    resolver); None when it cannot be read here (the report says so), never a failed report."""
 
     from learnloop.adaptive_difficulty.history_resolve import resolve_curves
     from learnloop.db.repositories import Repository
@@ -329,7 +329,7 @@ def _objective_forecasts(connection: Any, loaded: Any, path: Path, now: str) -> 
 
 
 def _objective_weight(loaded: Any, path: Path, now: str) -> dict[str, Any] | None:
-    """RO4's open item 2 (landing ruling R5): the weight the next decision would serve and its posterior, read by the
+    """The two-policy mix weight the next decision would serve and its posterior, read by the
     chooser's own ``current_weight`` over a read-only repository; None when it cannot be read (the report then
     prints none), never a failed report."""
 
@@ -374,13 +374,13 @@ def router_objective_report(
             if report.get("status") != "no_traces_table":
                 from learnloop.router_objective import calibration_report, offer_report, tail_report
 
-                # Router objective RO5 (spec §9): each arm per day and its minutes, the price, the return model, the
+                # The calibration arms: each arm per day and its minutes, the price, the return model, the
                 # weight's scores, the goal-date read and the no_intervention floor.
                 report["calibration"] = calibration_report.build(connection, loaded, now=now)
-                # Router objective RO6 (spec §10): the narrow claim, the fits by version and their change points,
+                # The learned tail: the narrow claim, the fits by version and their change points,
                 # w^'s history, the residual's share and the partial-history cross-check.
                 report["learned_tail"] = tail_report.build(connection, loaded, now=now)
-                # Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): offers shown, mu and P(accept), the responses, the
+                # The lesson offers: offers shown, mu and P(accept), the responses, the
                 # lessons they opened and the lesson curve's posterior.
                 report["lesson_offers"] = offer_report.build(connection)
         if json_output:

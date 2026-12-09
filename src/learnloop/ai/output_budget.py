@@ -1,17 +1,17 @@
-"""One output-budget policy for every LLM role (owner, 2026-10-12).
+"""One output-budget policy for every LLM role.
 
-Before this, each role carried its own hand-set output cap (a 1,200-token
-rewrite, a 1,500-token question writer, a 600-token judge...). Reasoning models
-spend their thinking from the same budget, so those caps cut answers off: on
-the T6 rerun Claude Haiku 5.5 was truncated on 28 of 36 question-writer calls
-and 6 of 68 rewrites. The policy:
+Reasoning models spend their thinking from the same budget as their answer, so
+small hand-set caps per role (a 1,200-token rewrite, a 1,500-token question
+writer, a 600-token judge...) cut answers off: in one measured retrieval run
+Claude Haiku 5.5 was truncated on 28 of 36 question-writer calls and 6 of 68
+rewrites under such caps. The policy:
 
 * **One generous default.** ``ai.output_tokens`` (16,384), large enough for a
   reasoning model's thinking and its answer. ``ai.route_output_tokens.<route>``
   replaces it for one route. A profile's own ``max_tokens`` (the provider or
   profile maximum) is a ceiling: it replaces the default for that profile, and a
   route override above it is held to it, because the chat transport never
-  sends more (review F6). The budget is what a request sends as ``max_tokens``
+  sends more. The budget is what a request sends as ``max_tokens``
   and what spend admission reserves.
 * **A truncation is never accepted.** A response that stops for length
   (``finish_reason = "length"``, or the provider's equivalent) raises
@@ -27,7 +27,7 @@ and 6 of 68 rewrites. The policy:
   sent with.
 * **Reasoning effort per route.** ``ai.route_reasoning_effort.<route>`` asks
   for an effort where the provider supports one (OpenRouter's
-  ``reasoning.effort``, Codex's turn effort); T6's rewrite and verification
+  ``reasoning.effort``, Codex's turn effort); source retrieval's rewrite and verification
   default to ``low``. Empty keeps the profile's own setting.
 
 Exempt: the Decider's typed answers (a 16-token decision API, not a chat
@@ -100,7 +100,7 @@ def output_ceiling(client: Any) -> int | None:
     """The most output tokens ``client``'s transport will ever send, or None.
 
     The chat transport clamps every request to its profile's ``max_tokens``, so
-    a truncation retry above it would re-send the same limit (review F6). Codex
+    a truncation retry above it would re-send the same limit. Codex
     and other transports without a hard output cap have no ceiling.
     """
 
@@ -166,7 +166,7 @@ class TruncationRetry:
     ``after_truncation`` logs the event and returns True at most once: the
     retry asks for double the budget, held to ``ceiling`` (the transport's
     maximum, :func:`output_ceiling`), and a call already at its ceiling fails
-    at once, since another request could not have more room (review F6).
+    at once, since another request could not have more room.
     ``budget`` is then what the retry sends, reserves and records.
     """
 

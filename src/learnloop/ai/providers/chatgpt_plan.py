@@ -14,7 +14,7 @@ Every file served is recorded as the call runs, so
 :meth:`ChatGPTPlanProviderClient.workspace_activity` names exactly what the
 model was given. Each round is its own physical request and receipt.
 
-Billing is ``subscription`` (Slice A plan §5 rule 6): there is no marginal
+Billing is ``subscription``: there is no marginal
 dollar cost, so callers estimate cost from the usage reported here and keep
 their call caps. Every physical request is its own child receipt naming the
 provider, the profile's model and the model that answered.
@@ -23,7 +23,7 @@ A caller's output budget (``generation_limit``) goes with every physical
 request of a call: the plan route takes no ``max_output_tokens``, so each
 prompt states it once and each request's receipt records it as that
 request's ``output_budget_tokens``. The JSON repair is sent with the budget
-of the request it repairs, never without one (final verification F9).
+of the request it repairs, never without one.
 
 Under ``single_request()`` one ``complete()`` sends at most one request: no
 retry, no token-refresh retry and no JSON repair. An interrupt or the deadline
@@ -105,7 +105,7 @@ DEFAULT_TIMEOUT_SECONDS = 180.0
 # while allowing over twice the observed unfinished 410s call and 480s cuts.
 BACKGROUND_CEILING_SECONDS = 20 * 60
 #: A tools-mode workspace turn's input in all (every round resends the
-#: history), as a multiple of the profile's ``max_workspace_chars`` (review F7).
+#: history), as a multiple of the profile's ``max_workspace_chars``.
 TURN_INPUT_FACTOR = 4
 _MAX_ATTEMPTS = 3
 _BACKOFF_SECONDS = (1.0, 2.0)
@@ -194,10 +194,10 @@ class ChatGPTPlanProviderClient(TokenUsageAccounting):
         self.default_base_url = self.base_url
         self.response_format = getattr(profile, "response_format", None) or "json_schema"
         self.pause_minutes = int(getattr(profile, "usage_limit_pause_minutes", None) or 15)
-        # Plan-first transport T1: inline by default (one request); an export
+        # Inline by default (one request); an export
         # over max_workspace_chars is served in tools mode instead.
         self.workspace_mode = getattr(profile, "workspace_mode", None) or "inline"
-        # Review F7: a workspace_mode the owner wrote is honoured as written.
+        # A workspace_mode the owner wrote is honoured as written.
         # Only the default inline mode serves an oversized export in tools
         # mode; an explicit "inline" refuses it (no tools key is ever sent).
         self.inline_explicit = "workspace_mode" in (getattr(profile, "model_fields_set", None) or set())
@@ -282,7 +282,7 @@ class ChatGPTPlanProviderClient(TokenUsageAccounting):
                 text = self._respond(self._instructions(model_type), prompt, model_type, deadline=deadline,
                                      effort=effort, budget=budget)
         except _PLAN_UNAVAILABLE as failure:
-            # Plan-first transport T1: the request's hint may offer OpenRouter
+            # The request's hint may offer OpenRouter
             # for this route (asked, never automatic).
             note_plan_failure(signed_out=isinstance(failure, (ChatGPTSignInRequired, ChatGPTPlanNotEnabled)))
             raise
@@ -297,7 +297,7 @@ class ChatGPTPlanProviderClient(TokenUsageAccounting):
             # The repair is tool-free: it sees the output to repair, never the
             # workspace. It is sent with the budget of the request it repairs
             # (the same sentence, the same recorded allowance): the repaired
-            # answer is the same complete JSON response (final verification F9).
+            # answer is the same complete JSON response.
             try:
                 repaired = self._respond(_JSON_ONLY, _with_budget(_repair_prompt(text, model_type, first), budget),
                                          model_type, deadline=deadline, effort=effort, budget=budget)
@@ -357,10 +357,10 @@ class ChatGPTPlanProviderClient(TokenUsageAccounting):
                 block = workspace.inline_block()
             except WorkspaceTooLarge as exc:
                 if self.inline_explicit:
-                    # The owner chose inline: no function tools are ever sent
-                    # (review F7), so an oversized export is refused.
+                    # The owner chose inline: no function tools are ever sent,
+                    # so an oversized export is refused.
                     raise AIProviderUnavailable(f"{self.provider_name}: {exc}") from None
-                # Plan-first transport T1 (orchestrator decision): an export
+                # An export
                 # too large to inline is served in tools mode, every round its
                 # own admitted request, rather than refused.
                 logger.info("ChatGPT plan %s: %s; serving the workspace in tools mode.", self.provider_name, exc)
@@ -390,7 +390,7 @@ class ChatGPTPlanProviderClient(TokenUsageAccounting):
         text_format = self._text_format(model_type)
         reasoning = effort or self.profile.reasoning_effort or None
         carried = 0
-        # Review F7: ``store: false`` resends the whole history every round,
+        # ``store: false`` resends the whole history every round,
         # so the turn's input is capped in all (TURN_INPUT_FACTOR times
         # max_workspace_chars); past it the model is asked to answer now.
         input_cap = TURN_INPUT_FACTOR * self.max_workspace_chars
@@ -568,7 +568,7 @@ class ChatGPTPlanProviderClient(TokenUsageAccounting):
         """Record usage on the receipt and the run before anything inspects the body.
 
         ``usage_json.chatgpt_plan`` names the request id and the billing class
-        (``subscription``: Slice A plan §5 rule 6) and, on a workspace turn,
+        (``subscription``) and, on a workspace turn,
         the round and the files the request carried.
         """
 

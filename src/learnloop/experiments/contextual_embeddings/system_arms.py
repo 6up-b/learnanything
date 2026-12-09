@@ -1,11 +1,11 @@
-"""E0's named system arms on separate service copies (spec §5.4: R0, R1, R1').
+"""E0's named system arms on separate service copies (R0, R1, R1').
 
 The frozen corpus copy is never written. System arms run on *service copies*
 made from it through the backup API: production search writes its own
 receipts there, and the Qwen arms need Qwen enabled and backfilled, which
 changes only that copy's ``learnloop.toml`` and database.
 
-**Policy before encoding (Codex review F1).** Before any production path
+**Policy before encoding.** Before any production path
 runs on a service copy, the copy is REDACTED: the text of every block the
 experiment's policy withholds (exam and held-out material, solutions, the
 assessment lane; section headers included) is blanked in the copy's own
@@ -16,9 +16,9 @@ protected text, and dense coverage is still complete over what remains. The
 backfill client is wrapped in ``ProtectedTextGuard`` as a second line: a
 batch containing any protected passage is refused before it is sent.
 
-**The specified production interfaces (Codex review F12).**
+**The production interfaces.**
 
-* ``R0``: today's effective path, ``find_sources`` on the copy as
+* ``R0``: the effective path, ``find_sources`` on the copy as
   configured (policy ``reading``, the question's intent, library scope, the
   intent-specific candidate lists, the mandatory verification of a
   non-explain intent and the ``compare`` delegation), two pages of ten.
@@ -28,7 +28,7 @@ batch containing any protected passage is refused before it is sent.
 * ``R1_pool_verify``: the production ``pool_verify`` control (R1): the
   tutor's own ``tutor_pool`` with ``dense_plus_bm25`` and the production
   ``verify_spans`` verification; its ranking is the picks, then the rest of
-  the pool (as the T6 report scores it).
+  the pool (as the tutor-span retrieval report scores it).
 
 Per question each arm records its pages, cross-page duplicates, the
 verification status, the pool mode and whether dense ranking was used. A
@@ -38,30 +38,30 @@ against the arm's completion (S1) instead of being scored as if covered. A
 delegated comparison (``intent="compare"``) is a ranking only when it
 completed (``ok``, or an honest ``too_few_sources``) after its verification
 ran and, for a Qwen arm, after its query was embedded AND every per-source
-production search it ran actually ranked by meaning over a complete index
-(Codex re-review and final verify F20). Dense use is never inferred from a
+production search it ran actually ranked by meaning over a complete index.
+Dense use is never inferred from a
 successful query embedding: on every interface it is the search's own
 ``meaning`` list plus dense status ``ready``, so a keyword fallback
 (``source_retrieval.dense = false``, missing or partial coverage) is no
 ranking for a Qwen arm.
 
 Every paid step is admitted by the E0 ledger exactly once per physical
-request (Codex re-review F19). On the system arms ``SystemRequestGate`` (the
+request. On the system arms ``SystemRequestGate`` (the
 transport's per-request gate) admits both kinds, billed by the resolved
 client: an embedding in ``embeddings`` at the Qwen pin's upper-bound price,
 an LLM request (rewrite, verification, comparison) in
 ``answers_verification``, a subscription one at $0. A metered reservation is
 reconciled only on an explicit cost or a reported input-token count; anything
 less (a usage-less embedding response included) keeps it whole as unknown
-billing (Codex final verify F21). No ``LedgerEnvelope`` is
+billing. No ``LedgerEnvelope`` is
 active there: the production ``SpendBudget`` reserves every request, LLM
 ones included, in each active envelope, so it would bill an LLM request a
 second time as an embedding (and a subscription request's sentinel could not
-be settled). The backfill is admitted the same way (fix round 4): one
+be settled). The backfill is admitted the same way: one
 reservation per physical embedding request at its hard maximum, priced by
 the Qwen pin's verified price.
 
-**Resume (Codex review F11).** ``prepare_service_copies`` keeps a state file
+**Resume.** ``prepare_service_copies`` keeps a state file
 per service directory: a copy whose preparation completed for the same
 frozen copy, policy and harness is reopened; an incomplete or incompatible
 one is moved aside and prepared again; the backfill itself is idempotent
@@ -124,7 +124,7 @@ def make_service_copy(frozen_root: Path, destination: Path) -> Path:
     return Path(destination)
 
 
-#: The orchestrator's switches that enable embeddings on a copy (the copies predate Phase 1).
+#: The settings that enable embeddings on a copy (a copy may have them off).
 ENABLE_EMBEDDINGS = {
     "routing": {"embedding": "openrouter_embedding"},
     "profile": {"type": "openai_embedding", "base_url": "https://openrouter.ai/api/v1",
@@ -166,7 +166,7 @@ def route_source_llm_on_copy(root: Path) -> dict[str, str]:
     """Route a SERVICE copy's production source routes
     (``pins.SYSTEM_ARM_ROUTES``: source_rerank, source_query_rewrite,
     source_compare) to the experiment's OpenRouter profile for Claude Haiku
-    5.5 (re-plan 2026-10-22: E0 makes no Codex call), in the copy's
+    5.5 (E0 makes no Codex call), in the copy's
     ``learnloop.toml`` only (never a tracked vault: the path must be under
     fixtures-local). The production price settings those metered routes need
     are set to the pin's output price for the copy's own caps; the E0 ledger
@@ -240,7 +240,7 @@ class ProtectedTextGuard:
         self._short = [probe for probe in self._probes if len(probe) != GUARD_PROBE_CHARS]
         self.refused = 0
         #: The production client's own contract errors, by their fixed message
-        #: (allowlisted; paid-run round 2): the backfill reports only the class.
+        #: (allowlisted): the backfill reports only the class.
         self.invalid: dict[str, int] = {}
 
     def __getattr__(self, name: str) -> Any:
@@ -306,16 +306,16 @@ GUARD_MIN_CHARS = 16
 
 
 def probe_plan(snapshot: CorpusSnapshot) -> tuple[list[str], dict[str, int]]:
-    """The guard's probes and their counts (relabel round, 2026-10-23).
+    """The guard's probes and their counts.
 
     A probe is a piece of a withheld block's normalized text that NO
     permitted block contains: every window of :data:`GUARD_PROBE_CHARS`
     characters, :data:`GUARD_PROBE_STEP` apart plus the last one (a block
     shorter than a window is one probe, whole). A window that permitted text
     also contains is not protected text: the permitted block is sent anyway,
-    by policy. Paid run 3's probability backfill was refused because the
-    old probe (the first 48 characters only) of one withheld 19-character
-    assessment-lane heading was text that seven permitted blocks contained.
+    by policy. A probe of a block's head alone fails both ways: a short
+    withheld heading whose text permitted blocks also contain refuses a whole
+    backfill, and a leaked tail goes unprobed.
     Every distinctive window is probed, so a leaked tail is refused as well
     as a leaked head. A withheld block whose whole text lies inside permitted
     text has no probe and is counted (``withheld_inside_permitted``); the
@@ -378,9 +378,9 @@ class SystemRequestGate:
     subscription transport at $0 (counted against the Codex allowance); a
     metered one only at a metered role pin's VERIFIED price for its model
     and its output bound (no verified pin, or unbounded output: refused
-    before sending; fix round 4, High 2).
+    before sending).
 
-    Settling (Codex re-review F21): a metered reservation is reconciled only
+    Settling: a metered reservation is reconciled only
     on an explicit cost or a reported input-token count
     (``budget.reconciled_usd``). An embedding response without usage (the
     production wrapper then reports only its constant ``output_tokens=0``)
@@ -486,7 +486,7 @@ def _dense_ran(search: Mapping[str, Any]) -> bool:
     (``SpanSearch.describe()``'s ``lists`` and ``dense``). A successful query
     embedding is not enough: ``source_retrieval.dense = false``, missing or
     partial coverage, or a query vector of another width each leave the
-    search keyword-only (Codex final verify F20)."""
+    search keyword-only."""
 
     lists = list(search.get("lists") or [])
     dense = search.get("dense") or {}
@@ -556,12 +556,12 @@ def observe_compare_searches() -> Iterator[list[dict[str, Any]]]:
 def _comparison_outcome(result: Any, searches: Sequence[Mapping[str, Any]] | None = None,
                         ) -> tuple[str, str | None, bool]:
     """``(verification label, missing reason or None, dense used)`` for a
-    delegated comparison (Codex re-review F20). Accepted only when it
+    delegated comparison. Accepted only when it
     completed (:data:`COMPARISON_DONE`) and its verification ran (or had no
     candidate to verify); an unavailable, failed, cancelled, over-budget or
     skipped comparison, or one whose verification stopped, is no ranking.
 
-    Dense use (Codex final verify F20) is what the comparison's per-source
+    Dense use is what the comparison's per-source
     production searches actually did (``searches``, from
     :func:`observe_compare_searches`): its query was embedded (``embedded``
     or ``cached``), at least one source search ran, and EVERY source search
@@ -602,7 +602,7 @@ def rank_system(handle: Any, snapshot: CorpusSnapshot, questions: Sequence[BankQ
 
     clients = dict(clients or {})
     interface = SYSTEM_ARMS[arm][1]
-    # One admission per physical request, embeddings included (no envelope: F19).
+    # One admission per physical request, embeddings included (no envelope: it would bill an LLM request twice).
     gate = SystemRequestGate(ledger, handle.vault.config, arm=arm)
     scope = library_scope(handle.repository)
     ranked: dict[str, list[str]] = {}
@@ -625,7 +625,7 @@ def rank_system(handle: Any, snapshot: CorpusSnapshot, questions: Sequence[BankQ
                               embedder=clients.get("embedder"), rewrite_client=clients.get("rewrite_client"),
                               rerank_client=clients.get("rerank_client"),
                               compare_client=clients.get("compare_client"))
-                # A delegated comparison's per-source searches are observed (F20).
+                # A delegated comparison's per-source searches are observed.
                 with observe_compare_searches() as compare_searches:
                     first = find_sources(handle.vault, handle.repository, text, **kwargs)
                 pages = [first]
@@ -652,7 +652,7 @@ def rank_system(handle: Any, snapshot: CorpusSnapshot, questions: Sequence[BankQ
                 else:
                     verification = str((first.manifest.get("verification") or {}).get("status"))
                     search = first.manifest.get("search") or {}
-                    # Every page ranked by meaning over a complete index (F20).
+                    # Every page ranked by meaning over a complete index.
                     dense = all(_dense_ran(page.manifest.get("search") or {}) for page in pages)
                     _bump(report["pool_modes"], str((search.get("pool") or {}).get("mode")))
                     if intent != "explain" and verification not in ("verified", "cached"):
@@ -728,10 +728,10 @@ def backfill_service_copy(handle: Any, ledger: E0Ledger, *, client_factory: Any 
     Every physical embedding request is admitted by ``SystemRequestGate``
     (the transport's per-request gate) at its hard maximum: the input token
     upper bound of the exact texts sent, at the Qwen pin's VERIFIED price,
-    from a client whose model is the pin's (fix round 4, High 2 and 4). The
+    from a client whose model is the pin's. The
     production ``SpendBudget`` keeps its own copy-local caps.
 
-    With ``policy`` (relabel round): before anything is sent, every
+    With ``policy``: before anything is sent, every
     extraction's planned records are checked by identity; when any of them is
     a withheld block (the copy was not redacted), the whole backfill is
     refused before any request (``refused_unredacted``), whatever the text. The coverage
@@ -768,7 +768,7 @@ def backfill_service_copy(handle: Any, ledger: E0Ledger, *, client_factory: Any 
                 guards.clear()
                 report = backfill_source_vectors(handle.vault, extraction_id,
                                                  client_factory=factory if client_factory is not None else None)
-                # Paid-run round 2: the safe reason of a refused or invalid batch
+                # The safe reason of a refused or invalid batch
                 # (the production report names only the exception class).
                 invalid: dict[str, int] = {}
                 for guard in guards:
@@ -816,10 +816,10 @@ def open_service(root: Path) -> Any:
     if not _inside_local_root(root):
         raise ValueError("a service copy must be under fixtures-local")
     # The root AND its database are contained in the service copy before the
-    # repository opens (and may migrate) anything (fix round 4, High 1).
+    # repository opens (and may migrate) anything.
     contained_root(root, local=True)
     # No dotenv, no ~/.config/learnloop/settings.env, no global overrides: keys come only from the
-    # shell or --env-file, and nothing re-routes the copy mid-run (pre-paid verify M1, 2026-10-22).
+    # shell or --env-file, and nothing re-routes the copy mid-run.
     vault = load_vault(root, load_environment=False)
     database = contained_database(vault.root, vault.config)
     paths = VaultPaths(vault.root, vault.config)
@@ -864,7 +864,7 @@ def _prepare_one(frozen_root: Path, root: Path, name: str, snapshot: CorpusSnaps
     make_service_copy(frozen_root, root)
     if enable:
         enable_embeddings_on_copy(root)
-    # No Codex: the production source routes go to OpenRouter's Haiku (re-plan 2026-10-22).
+    # No Codex: the production source routes go to OpenRouter's Haiku.
     route_source_llm_on_copy(root)
     handle = open_service(root)
     redaction = redact_service_copy(handle, snapshot.policy)
@@ -880,7 +880,7 @@ def prepare_service_copies(frozen_root: Path, service_root: Path, ledger: E0Ledg
     """``{"R0": handle, "R1_service": handle}`` and the preparation report
     (per copy: prepared or reopened, the redaction, the backfill reports and
     the dense coverage). Resumable; see the module docstring. ``backfill``
-    False (the Qwen route canary failed: fix round 4, Medium 9): no Qwen
+    False (the Qwen route canary failed): no Qwen
     service copy is prepared and nothing is embedded."""
 
     service_root = Path(service_root)

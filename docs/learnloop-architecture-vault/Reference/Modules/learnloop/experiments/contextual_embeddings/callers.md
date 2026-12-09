@@ -70,8 +70,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class Checkpoints` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/callers.py), line 234) — Validated results by content key (private run directory), each with the original measurement (latency, receipts) of the call that paid for it.
   - `__init__(self, directory: Path | None) -> None` (line 238; internal)
   - `get(self, key: str, *, refresh: bool=False) -> dict[str, Any] | None` (line 243; public)
-  - `put(self, key: str, value: Mapping[str, Any]) -> None` (line 256; public) — Durable: the file and its directory are fsynced before returning (fix round 4, Medium 11), so a recorded result survives a crash.
-  - `mark_failed(self, key: str, reservations: Sequence[str], *, failure: Mapping[str, Any] | None=None) -> None` (line 275; public) — Record, durably, that these admissions of ``key`` ended in a failure (nothing to recover: a later run may send the request again), with the failure's SAFE record (paid-run round 2): its classification, reason, status and details (stop_reason, token counts, max_tokens), never pro…
+  - `put(self, key: str, value: Mapping[str, Any]) -> None` (line 256; public) — Durable: the file and its directory are fsynced before returning so a recorded result survives a crash.
+  - `mark_failed(self, key: str, reservations: Sequence[str], *, failure: Mapping[str, Any] | None=None) -> None` (line 275; public) — Record, durably, that these admissions of ``key`` ended in a failure (nothing to recover: a later run may send the request again), with the failure's SAFE record: its classification, reason, status and details (stop_reason, token counts, max_tokens), never provider or model text.
   - `_failed_record(self, key: str) -> dict[str, Any]` (line 288; internal)
   - `failed_reservations(self, key: str) -> list[str]` (line 298; public)
   - `failure(self, key: str) -> dict[str, Any] | None` (line 301; public) — The safe record of this key's last failure (None: none recorded).
@@ -85,12 +85,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `call(self, role: str, *, prompt: str, result_model: type[BaseModel], arm: str | None=None) -> Any` (line 434; public)
   - `_from_checkpoint(self, role: str, pin: RolePin, key: str, identity: Mapping[str, Any], saved: Mapping[str, Any], result_model: type[BaseModel]) -> Any` (line 522; internal)
   - `_recover(self, prompt: Any, result_model: type[BaseModel]) -> Any | None` (line 529; internal) — A settled response of this exact prompt from the experiment's own receipts (a completed receipt whose input is the prompt and whose output validates), or None.
-- `failure_record(role: str, exc: BaseException) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/callers.py), line 548) — The SAFE record of a failed role call (paid-run round 2): the role, the allowlisted classification, the harness-built reason, the HTTP status and the response's safe details; an exception that is not an E0 provider failure is named by its type only.
+- `failure_record(role: str, exc: BaseException) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/callers.py), line 548) — The SAFE record of a failed role call: the role, the allowlisted classification, the harness-built reason, the HTTP status and the response's safe details; an exception that is not an E0 provider failure is named by its type only.
 - `with_experiment_profiles(config: Any) -> Any` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/callers.py), line 561) — A copy of ``config`` with E0's metered profiles added (in memory only).
 - `class FakeRoleCaller(_Recording)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/callers.py), line 580) — Test double: answers from ``respond(role, prompt, result_model)`` and still admits every call through the ledger at the pin's estimate.
   - `__init__(self, respond: Callable[[str, str, type[BaseModel]], Any], ledger: E0Ledger | None=None, *, role_pins: Mapping[str, RolePin] | None=None, records: Any=None, latency: Callable[[str, str], float] | None=None) -> None` (line 585; internal)
   - `call(self, role: str, *, prompt: str, result_model: type[BaseModel], arm: str | None=None) -> Any` (line 596; public)
-- `canary_models(caller: LiveRoleCaller) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/callers.py), line 610) — Each pinned Anthropic model id checked before any bulk work (re-plan 2026-10-22): one tiny admitted request per distinct model, answered as a Messages API ``message`` by exactly that model.
+- `canary_models(caller: LiveRoleCaller) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/callers.py), line 610) — Each pinned Anthropic model id checked before any bulk work: one tiny admitted request per distinct model, answered as a Messages API ``message`` by exactly that model.
 
 ### Module constants
 

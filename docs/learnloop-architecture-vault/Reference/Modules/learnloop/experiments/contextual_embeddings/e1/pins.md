@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/experiments/contextual_embeddings/e1/_package|
 
 ## Why this module exists
 
-`learnloop.experiments.contextual_embeddings.e1.pins` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/e1/_package|learnloop.experiments.contextual_embeddings.e1]] to own the behavior summarized by its module contract: E1's frozen constants (spec §8, §9, D2): the local model, its files, the separate environment, the GPU and memory bounds, the $5 plan and the smoke.
+`learnloop.experiments.contextual_embeddings.e1.pins` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/e1/_package|learnloop.experiments.contextual_embeddings.e1]] to own the behavior summarized by its module contract: E1's frozen constants: the local model, its files, the separate environment, the GPU and memory bounds, the $5 plan and the smoke.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

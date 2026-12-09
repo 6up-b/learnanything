@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] · 
 
 ## Why this module exists
 
-`learnloop.curriculum.subject_registry` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: Registry review (spec_source_ingestion_v2 §5.7; spec_knowledge_model §3.4, §12.2).
+`learnloop.curriculum.subject_registry` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: Registry review.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/curriculum/subject_registry.py](../../../../../../src/learnloop/curriculum/subject_registry.py) |
-| Source lines | 218 |
+| Source lines | 216 |
 | Owning package | [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,14 +55,14 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - `class RegistryReviewError(ValueError)` ([source](../../../../../../src/learnloop/curriculum/subject_registry.py), line 37)
   - `__init__(self, code: str, message: str) -> None` (line 38; internal)
-- `build_subject_registry(vault, repository, subject_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/subject_registry.py), line 79) — Facet-contract cards + identifiability warnings (§5.7).
+- `build_subject_registry(vault, repository, subject_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/subject_registry.py), line 79) — Facet-contract cards + identifiability warnings.
 - `propose_facet_merge(vault, repository, *, subject_id: str, retired_facet_id: str, surviving_facet_id: str, rationale: str | None=None, need_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/subject_registry.py), line 141) — Merge ``retired_facet_id`` into ``surviving_facet_id`` now, with a one-tap undo.
 
 ## Internal implementation anchors
 
 - `_facet_ids_for_subject(vault, subject_id: str) -> list[str]` ([source](../../../../../../src/learnloop/curriculum/subject_registry.py), line 43) — Canonical facet ids exercised by the subject's practice items, plus any facet whose provenance/contract lists the subject — deterministic, sorted.
 - `_facet_card(facet) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/subject_registry.py), line 55)
-- `_reword_confirms(vault, repository, subject_id: str, facet_ids: list[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/subject_registry.py), line 125) — Rewords waiting for the owner's confirm (owner, 2026-10-13) that this subject's review shows.
+- `_reword_confirms(vault, repository, subject_id: str, facet_ids: list[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/subject_registry.py), line 125) — Rewords waiting for the owner's confirm that this subject's review shows.
 
 ## Who imports or calls it
 

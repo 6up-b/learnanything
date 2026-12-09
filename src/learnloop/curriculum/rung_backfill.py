@@ -110,7 +110,7 @@ def backfill_item_rungs(
                     "practice_item_id": item.id,
                     "practice_mode": item.practice_mode,
                     # The question as presented, its required method's
-                    # instruction whole (method-explicit-3 review F4/F5).
+                    # instruction whole.
                     "prompt_excerpt": fit_presented_prompt(item.prompt, item.required_method, 400, _excerpt),
                     "expected_answer_excerpt": _excerpt(item.expected_answer, 250),
                     "retrieval_demand": item.retrieval_demand,

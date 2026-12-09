@@ -17,7 +17,7 @@ from learnloop.config import AIProviderConfig
 DEFAULT_MODEL = "qwen/qwen3-embedding-8b"
 DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
 #: Models that also embed images through OpenRouter's multimodal input
-#: (``{"content": [{"type": "image_url", ...}]}``); Slice 2 T6's B4 page images.
+#: (``{"content": [{"type": "image_url", ...}]}``); source retrieval's B4 page images.
 IMAGE_EMBEDDING_MODELS = ("google/gemini-embedding-2",)
 IMAGE_MEDIA_TYPES = frozenset({"image/png", "image/jpeg", "image/webp"})
 #: A rendered page is a few hundred kilobytes; anything far larger is refused.

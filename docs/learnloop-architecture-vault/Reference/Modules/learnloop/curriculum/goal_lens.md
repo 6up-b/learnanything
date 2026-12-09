@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] · 
 
 ## Why this module exists
 
-`learnloop.curriculum.goal_lens` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: The goal lens (Reader workbench v2 §12.2-§12.5): how critical each section is for one goal, and the goal band's summary.
+`learnloop.curriculum.goal_lens` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: The goal lens: how critical each section is for one goal, and the goal band's summary.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -63,9 +63,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class SectionLevel` ([source](../../../../../../src/learnloop/curriculum/goal_lens.py), line 163)
 - `lo_level(lo: GoalLo, place: PathPlace | None, row: Coverage, ref: str) -> LoLevel` ([source](../../../../../../src/learnloop/curriculum/goal_lens.py), line 178) — One goal LO's level at the section ``ref``, which covers it with ``row``'s treatment.
 - `section_level(section: SectionReads, goal: GoalReads) -> SectionLevel` ([source](../../../../../../src/learnloop/curriculum/goal_lens.py), line 214) — The section's level for the goal (the rules in this module's docstring).
-- `reason_text(level: SectionLevel, section: SectionReads, goal: GoalReads) -> str` ([source](../../../../../../src/learnloop/curriculum/goal_lens.py), line 271) — The why card's "For <goal>: <why>" line (§12.3 point 6): the path's per-section reason for a section it places, assembled from the labels otherwise.
+- `reason_text(level: SectionLevel, section: SectionReads, goal: GoalReads) -> str` ([source](../../../../../../src/learnloop/curriculum/goal_lens.py), line 271) — The why card's "For <goal>: <why>" line: the path's per-section reason for a section it places, assembled from the labels otherwise.
 - `learner_line(level: SectionLevel, section: SectionReads, goal: GoalReads) -> str | None` ([source](../../../../../../src/learnloop/curriculum/goal_lens.py), line 314) — The learner's own part in the level: their choice here or on the path, or today's answer.
-- `coverage_line(level: SectionLevel, section: SectionReads, goal: GoalReads) -> str | None` ([source](../../../../../../src/learnloop/curriculum/goal_lens.py), line 335) — "coverage: introduces “<LO>” · a goal LO · its primary section · core" (§12.3).
+- `coverage_line(level: SectionLevel, section: SectionReads, goal: GoalReads) -> str | None` ([source](../../../../../../src/learnloop/curriculum/goal_lens.py), line 335) — "coverage: introduces “<LO>” · a goal LO · its primary section · core".
 - `level_view(level: SectionLevel, section: SectionReads, goal: GoalReads) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/goal_lens.py), line 358) — One section's level as ``goal.lens`` returns it (the frontend's marks, dimming and why card).
 - `class BandLo` ([source](../../../../../../src/learnloop/curriculum/goal_lens.py), line 391)
 - `band_learning_objects(los: Sequence[BandLo]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/goal_lens.py), line 405) — One dot per LO in path order.

@@ -1,4 +1,4 @@
-"""E1's own hard-cap ledger: <= $5 across every E1 authorization (spec §8).
+"""E1's own hard-cap ledger: <= $5 across every E1 authorization.
 
 E0's ``E0Ledger`` class does the admission (reserve before send, hard
 maximum, unknown billing kept, overage halts), opened on a file under

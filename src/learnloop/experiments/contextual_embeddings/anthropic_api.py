@@ -1,7 +1,7 @@
-"""E0's experiment-only Anthropic Messages API transport (re-plan 2026-10-22).
+"""E0's experiment-only Anthropic Messages API transport.
 
-Orchestrator ruling: E0's LLM roles move off Codex to the Anthropic Messages
-API DIRECTLY: one HTTPS POST to ``https://api.anthropic.com/v1/messages``
+E0's LLM roles call the Anthropic Messages API DIRECTLY, not Codex: one
+HTTPS POST to ``https://api.anthropic.com/v1/messages``
 per admitted request, never ``claude -p`` (an agent harness, even bare). A
 direct call is tool-free by construction, and this module keeps it so:
 
@@ -21,13 +21,13 @@ direct call is tool-free by construction, and this module keeps it so:
   it). A retry of a transient failure is another admitted POST.
 * **Usage.** Only the response's ``usage`` (``input_tokens``,
   ``output_tokens``) is reported for settlement; a response without it keeps
-  the whole reservation (``budget.reconciled_usd``, Codex re-review F21).
+  the whole reservation (``budget.reconciled_usd``).
 * **The key.** ``ANTHROPIC_API_KEY`` (configurable) is read from the process
   environment, which only ``--env-file`` loads (``credentials``): it is sent in
   the ``x-api-key`` header and nowhere else. No header, key or body ever
   reaches a log, a receipt or an exception: a failure is an
   :class:`~budget.E0ProviderFailure` with an allowlisted classification, the
-  HTTP status and a safe request id (fix round 4, High 8); the HTTP transport
+  HTTP status and a safe request id; the HTTP transport
   never reads an error body.
 * **Isolation.** Production never imports this module (the import-linter
   contract ``experiments-stay-outside-production`` forbids
@@ -49,7 +49,7 @@ from learnloop.experiments.contextual_embeddings import credentials, pins
 from learnloop.experiments.contextual_embeddings.budget import E0BudgetExceeded, E0ProviderFailure
 from learnloop.experiments.contextual_embeddings.pins import RolePin
 
-#: The only keys a request body may carry (the ruling's grammar).
+#: The only keys a request body may carry.
 ALLOWED_BODY_KEYS = frozenset({"model", "max_tokens", "system", "messages", "temperature", "stop_sequences"})
 #: What E0 actually sends.
 SENT_BODY_KEYS = ("model", "max_tokens", "system", "messages")
@@ -157,10 +157,10 @@ def validation_reason(error: Any, fields: frozenset[str]) -> str:
 
 
 def parse_answer(text: str, result_model: type[BaseModel]) -> BaseModel:
-    """The ONE result object in a text answer (paid-run round 2).
+    """The ONE result object in a text answer.
 
     Every top-level JSON object in the text is decoded in turn (prose, a
-    code fence or a second object around it no longer breaks the parse).
+    code fence or a second object around it does not break the parse).
     Exactly one object that validates is the answer; several that validate
     are accepted only when they are equal. Otherwise ``invalid_output`` with
     a SAFE reason: ``no JSON object``, the decoder's fixed message and
@@ -201,7 +201,7 @@ def parse_answer(text: str, result_model: type[BaseModel]) -> BaseModel:
 
 
 def repair_prompt(text: str, reason: str) -> str:
-    """The one repair request (paid-run round 2): the model's own answer back
+    """The one repair request: the model's own answer back
     with the SAFE reason it failed, asking for exactly one valid object. As
     the production providers' JSON repair does, it carries no other text."""
 
@@ -265,7 +265,7 @@ class AnthropicMessagesClient:
 
         check_body(body)
         if active_request_gate() is None:
-            # Fail closed (pre-paid verify L4): a POST nobody admits is never sent.
+            # Fail closed: a POST nobody admits is never sent.
             raise E0BudgetExceeded("no E0 request gate is active; the Messages API request was not sent")
         headers = self._headers()
         with model_call(self, purpose=purpose, prompt=prompt_identity, budget=int(body["max_tokens"])):
@@ -308,7 +308,7 @@ class AnthropicMessagesClient:
             if failure.classification != "invalid_output":
                 raise
             first = failure
-        # ONE admitted repair (paid-run round 2): the production providers'
+        # ONE admitted repair: the production providers'
         # JSON repair, under the same request gate, at the same max_tokens.
         repair = repair_prompt(text, first.reason or "it did not validate")
         payload = self._post_with_retries(self.body(system, repair, max_tokens), purpose=f"{purpose}_repair",

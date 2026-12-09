@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional
 
 ## Why this module exists
 
-`learnloop.instructional.sources` exists within [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] to own the behavior summarized by its module contract: Passages and comparisons for real callers (spec_source_practice_and_probes_v1 §9.5).
+`learnloop.instructional.sources` exists within [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] to own the behavior summarized by its module contract: Passages and comparisons for real callers.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -62,8 +62,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `remediation_passage_provider(vault: LoadedVault, repository: Repository, *, misconception: Any, episode: Mapping[str, Any]) -> list[dict[str, Any]] | None` ([source](../../../../../../src/learnloop/instructional/sources.py), line 83) — At most one ranked, verified passage per role the overlay shows.
 - `propose_sources(vault: LoadedVault, repository: Repository, query: str, *, caller: CallerContext, intent: str='explain', **kwargs: Any) -> SourceHits` ([source](../../../../../../src/learnloop/instructional/sources.py), line 115)
 - `propose_comparison(vault: LoadedVault, repository: Repository, query: str, *, caller: CallerContext, **kwargs: Any) -> Comparison` ([source](../../../../../../src/learnloop/instructional/sources.py), line 135)
-- `current_contributors(caller: CallerContext | None, current: Comparison | Mapping[str, Any] | None) -> tuple[list[str], list[Any]]` ([source](../../../../../../src/learnloop/instructional/sources.py), line 150) — What the call acting now brings to a comparison, beyond what is stored (Codex review F1): the tutor question it was asked for, and its anchor, dropped pins and unverified sources.
-- `refuse_withheld_comparison(vault: LoadedVault, repository: Repository, comparison_id: str | None, *, caller: CallerContext | None=None, current: Comparison | Mapping[str, Any] | None=None) -> None` ([source](../../../../../../src/learnloop/instructional/sources.py), line 167) — RW4d's whole-comparison rule on the direct ``compare_sources`` RPC and the tutor's tool run (Reader follow-ups Nov 1; RW4d's queued follow-up).
+- `current_contributors(caller: CallerContext | None, current: Comparison | Mapping[str, Any] | None) -> tuple[list[str], list[Any]]` ([source](../../../../../../src/learnloop/instructional/sources.py), line 150) — What the call acting now brings to a comparison, beyond what is stored: the tutor question it was asked for, and its anchor, dropped pins and unverified sources.
+- `refuse_withheld_comparison(vault: LoadedVault, repository: Repository, comparison_id: str | None, *, caller: CallerContext | None=None, current: Comparison | Mapping[str, Any] | None=None) -> None` ([source](../../../../../../src/learnloop/instructional/sources.py), line 167) — The kept comparisons' whole-comparison rule on the direct ``compare_sources`` RPC and the tutor's tool run.
 
 ### Module constants
 

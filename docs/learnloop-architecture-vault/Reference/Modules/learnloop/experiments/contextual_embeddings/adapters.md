@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|lea
 
 ## Why this module exists
 
-`learnloop.experiments.contextual_embeddings.adapters` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: Isolated embedding adapters for E0 (spec §4.3): Qwen, Perplexity, Voyage.
+`learnloop.experiments.contextual_embeddings.adapters` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: Isolated embedding adapters for E0: Qwen, Perplexity, Voyage.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/experiments/contextual_embeddings/adapters.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py) |
-| Source lines | 1151 |
+| Source lines | 1154 |
 | Owning package | [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -73,73 +73,73 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `redirect_request(self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> None` (line 219; public)
 - `class UrllibTransport` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 227) — The real HTTPS transport.
   - `post(self, url: str, *, headers: Mapping[str, str], body: Mapping[str, Any], timeout: float) -> HttpResponse` (line 236; public)
-- `document_space_id(pin: EmbeddingPin, *, encoding: str, recipe: str, extraction_revisions: Sequence[str], epoch: int=0, serving_provider: str | None=None) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 256) — The spec's ``document_space_id`` (§4.3).
-- `query_encoder_id(pin: EmbeddingPin, *, epoch: int=0, serving_provider: str | None=None) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 269) — The spec's ``query_encoder_id`` (§4.3); ``serving_provider``: the validated client identity's digest where one exists (Qwen, fix round 4).
-- `qwen_identity(client: Any, pin: EmbeddingPin) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 281) — The Qwen client's resolved identity, checked against its pin BEFORE its first request (fix round 4, High 4): the transport (the production OpenRouter embedding client), the model, the endpoint, the dimensions and the billing class.
-- `decode(values: Any, pin: EmbeddingPin, *, where: str='embedding') -> np.ndarray` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 334) — A raw output row as the FP32 scoring copy (validated, L2-normalized).
-- `class Receipts` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 372) — Append-only JSON lines (one per physical attempt), private to the run.
-  - `__init__(self, path: Path | None) -> None` (line 379; internal)
-  - `write(self, **row: Any) -> None` (line 383; public)
-- `query_vector_key(encoder_id: str, query_text: str) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 393) — The spec's ``query_vector_key``: the encoder and the complete effective query.
-- `class StoreCorrupt(AdapterError)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 399)
-  - `__init__(self, message: str) -> None` (line 400; internal)
-- `class VectorStore` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 404) — Research vectors keyed by vector key, one JSON-lines file per space (outside production ``embedding_vectors``).
-  - `__init__(self, directory: Path | None) -> None` (line 420; internal)
-  - `_path(self, space: str) -> Path | None` (line 427; internal)
-  - `_checksum(key: str, vectors: Any, raw: Any) -> str` (line 431; internal)
-  - `_parse(self, space: str, data: bytes) -> tuple[dict[str, dict[str, Any]], int]` (line 434; internal) — The records and the byte offset after the last complete line.
-  - `_load(self, space: str) -> dict[str, dict[str, Any]]` (line 456; internal)
-  - `get(self, space: str, key: str) -> list[list[float]] | None` (line 468; public)
-  - `get_raw(self, space: str, key: str) -> Any` (line 472; public)
-  - `put(self, space: str, key: str, vectors: Sequence[Sequence[float]], *, raw: Any=None) -> None` (line 476; public)
-  - `count(self, space: str) -> int` (line 506; public)
-- `class EmbeddingAdapter` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 510) — Shared batching, admission, retries, validation and receipts.
-  - `__init__(self, pin: EmbeddingPin, *, encoding: str, recipe: str, ledger: E0Ledger, arm: str, extraction_revisions: Sequence[str]=(), transport: Transport | None=None, receipts: Receipts | None=None, store: VectorStore | None=None, epoch: int=0, key_env: str | None=None, environ: Mapping[str, str] | None=None, sleep: Callable[[float], None]=time.sleep) -> None` (line 513; internal)
-  - `_document_body(self, documents: Sequence[Document]) -> dict[str, Any]` (line 541; internal)
-  - `_query_body(self, queries: Sequence[PreparedQuery]) -> dict[str, Any]` (line 544; internal)
-  - `_document_rows(self, body: Any, documents: Sequence[Document]) -> list[list[Any]]` (line 547; internal)
-  - `_query_rows(self, body: Any, count: int) -> list[Any]` (line 550; internal)
-  - `_headers(self) -> dict[str, str]` (line 553; internal)
-  - `_estimate(self, texts: Sequence[str]) -> tuple[int, float]` (line 560; internal)
-  - `_require_price(self) -> None` (line 564; internal) — No request is admitted on an unverified price (fix round 4, High 2).
-  - `_billed(cost: Any) -> float | None` (line 572; internal) — The provider's explicit cost: a number, or Perplexity's documented ``usage.cost`` object (``{"input_cost", "total_cost", "currency": "USD"}``, docs.perplexity.ai/api-reference/embeddings-post), whose ``total_cost`` in USD is the bill.
-  - `_send(self, url: str, body: Mapping[str, Any], *, method: str, texts: Sequence[str], items: int, parse: Callable[[Any], Any] | None=None) -> Any` (line 584; internal) — One admitted request (and its transient retries); returns ``parse(response_body)`` (the body when ``parse`` is None).
-  - `_failure_reason(response: HttpResponse | None, error: AdapterError | None) -> str` (line 657; internal) — A failed attempt's safe reason: ``HTTP 422: body.encoding_format:enum`` (allowlisted codes only), or the transport's own safe message.
-  - `_kind(response: HttpResponse | None) -> str` (line 669; internal)
-  - `_check_document(self, document: Document) -> None` (line 681; internal)
-  - `_batches(self, documents: Sequence[Document]) -> list[list[Document]]` (line 692; internal)
-  - `encode_documents(self, documents: Sequence[Document]) -> list[list[Vector]]` (line 714; public)
-  - `query_space(self) -> str` (line 740; public)
-  - `encode_queries(self, queries: Sequence[PreparedQuery], *, fresh: bool=False) -> list[Vector]` (line 743; public) — Query vectors, each cached under its ``query_vector_key`` (the encoder and the complete query text): a resumed run re-sends none it already paid for (Codex review F18).
-  - `_canary_document(self) -> Document` (line 775; internal)
-  - `_canary_vectors(self) -> tuple[list[Vector], Vector]` (line 779; internal) — The canary document's vectors and the canary query's vector, each through its own method (document and query contracts).
-  - `_parse_documents(self, body: Any, documents: Sequence[Document], *, check_model: bool=False) -> list[tuple[list[Any], list[Vector]]]` (line 793; internal) — Each document's raw rows and decoded vectors (inside ``_send``, so a parse failure is on the attempt's receipt).
-  - `_parse_queries(self, body: Any, count: int, *, check_model: bool=False) -> list[tuple[Any, Vector]]` (line 807; internal)
-  - `_row_path(self, document: int, chunk: int) -> str` (line 813; internal) — A row's field path in the response (sorted by index).
-  - `_check_returned_model(self, body: Any) -> None` (line 818; internal) — A response that names its model must name the pinned one.
-  - `canary(self) -> dict[str, Any]` (line 826; public) — The route's public contract check, before ANY bulk work (fix round 4, Medium 9): the canary document through the document method AND the canary query through the query method; both must decode at the pinned dimensions, the query must score against the documents in the same paire…
-- `class PerplexityContextualAdapter(_GroupedAdapter)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 934) — ``pplx-embed-context-v1-4b``: grouped windows and the singleton control.
-  - `_document_body(self, documents: Sequence[Document]) -> dict[str, Any]` (line 947; internal)
-  - `_query_body(self, queries: Sequence[PreparedQuery]) -> dict[str, Any]` (line 951; internal)
-- `class PerplexityIndependentAdapter(_IndependentAdapter)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 956) — ``pplx-embed-v1-4b``: the independent family baseline.
-  - `_document_body(self, documents: Sequence[Document]) -> dict[str, Any]` (line 966; internal)
-  - `_query_body(self, queries: Sequence[PreparedQuery]) -> dict[str, Any]` (line 970; internal)
-- `class VoyageContextualAdapter(_GroupedAdapter)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 975) — ``voyage-context-4``: grouped windows and the singleton control.
-  - `_document_body(self, documents: Sequence[Document]) -> dict[str, Any]` (line 978; internal)
-  - `_query_body(self, queries: Sequence[PreparedQuery]) -> dict[str, Any]` (line 982; internal)
-- `class VoyageIndependentAdapter(_IndependentAdapter)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 987) — ``voyage-4-large`` through the Voyage API (never truncated).
-  - `_document_body(self, documents: Sequence[Document]) -> dict[str, Any]` (line 990; internal)
-  - `_query_body(self, queries: Sequence[PreparedQuery]) -> dict[str, Any]` (line 995; internal)
-- `class QwenAdapter(EmbeddingAdapter)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 1000) — Qwen through the production OpenRouter client (``data_collection=deny``), one admitted request per batch; the production prefixes for each method.
-  - `__init__(self, pin: EmbeddingPin, *, client_factory: Callable[[], Any], **kwargs: Any) -> None` (line 1004; internal)
-  - `_client_now(self) -> Any` (line 1021; internal)
-  - `_canary_vectors(self) -> tuple[list[Vector], Vector]` (line 1024; internal)
-  - `_embed(self, texts: list[str], task: str, method: str) -> list[list[float]]` (line 1030; internal)
-  - `encode_documents(self, documents: Sequence[Document]) -> list[list[Vector]]` (line 1070; public)
-  - `encode_queries(self, queries: Sequence[PreparedQuery], *, fresh: bool=False) -> list[Vector]` (line 1091; public) — Cached per ``query_vector_key`` like every adapter (Codex review F18); ``fresh`` sends every query anew.
-- `class SpaceVectors` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 1123) — An index's vectors, all from one document space.
-- `assert_compatible(index: SpaceVectors, query_encoder: str) -> None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 1132) — Refuse a query vector from another encoder (equal widths prove nothing).
-- `build_index(entries: Sequence[tuple[str, str, str, Sequence[float]]]) -> SpaceVectors` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 1139) — ``entries``: (id, document_space_id, paired query encoder, vector).
+- `document_space_id(pin: EmbeddingPin, *, encoding: str, recipe: str, extraction_revisions: Sequence[str], epoch: int=0, serving_provider: str | None=None) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 256) — A document space: endpoint, model, epoch, serving provider, precision, extraction revisions, recipe, dimensions, output format, decoding and encoding (grouped or not); any change is another space.
+- `query_encoder_id(pin: EmbeddingPin, *, epoch: int=0, serving_provider: str | None=None) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 271) — A query encoder: model, epoch, query method, precision, dimensions and output transform; ``serving_provider``: the validated client identity's digest where one exists (Qwen).
+- `qwen_identity(client: Any, pin: EmbeddingPin) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 284) — The Qwen client's resolved identity, checked against its pin BEFORE its first request: the transport (the production OpenRouter embedding client), the model, the endpoint, the dimensions and the billing class.
+- `decode(values: Any, pin: EmbeddingPin, *, where: str='embedding') -> np.ndarray` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 337) — A raw output row as the FP32 scoring copy (validated, L2-normalized).
+- `class Receipts` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 375) — Append-only JSON lines (one per physical attempt), private to the run.
+  - `__init__(self, path: Path | None) -> None` (line 382; internal)
+  - `write(self, **row: Any) -> None` (line 386; public)
+- `query_vector_key(encoder_id: str, query_text: str) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 396) — The ``query_vector_key``: the encoder and the complete effective query.
+- `class StoreCorrupt(AdapterError)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 402)
+  - `__init__(self, message: str) -> None` (line 403; internal)
+- `class VectorStore` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 407) — Research vectors keyed by vector key, one JSON-lines file per space (outside production ``embedding_vectors``).
+  - `__init__(self, directory: Path | None) -> None` (line 423; internal)
+  - `_path(self, space: str) -> Path | None` (line 430; internal)
+  - `_checksum(key: str, vectors: Any, raw: Any) -> str` (line 434; internal)
+  - `_parse(self, space: str, data: bytes) -> tuple[dict[str, dict[str, Any]], int]` (line 437; internal) — The records and the byte offset after the last complete line.
+  - `_load(self, space: str) -> dict[str, dict[str, Any]]` (line 459; internal)
+  - `get(self, space: str, key: str) -> list[list[float]] | None` (line 471; public)
+  - `get_raw(self, space: str, key: str) -> Any` (line 475; public)
+  - `put(self, space: str, key: str, vectors: Sequence[Sequence[float]], *, raw: Any=None) -> None` (line 479; public)
+  - `count(self, space: str) -> int` (line 509; public)
+- `class EmbeddingAdapter` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 513) — Shared batching, admission, retries, validation and receipts.
+  - `__init__(self, pin: EmbeddingPin, *, encoding: str, recipe: str, ledger: E0Ledger, arm: str, extraction_revisions: Sequence[str]=(), transport: Transport | None=None, receipts: Receipts | None=None, store: VectorStore | None=None, epoch: int=0, key_env: str | None=None, environ: Mapping[str, str] | None=None, sleep: Callable[[float], None]=time.sleep) -> None` (line 516; internal)
+  - `_document_body(self, documents: Sequence[Document]) -> dict[str, Any]` (line 544; internal)
+  - `_query_body(self, queries: Sequence[PreparedQuery]) -> dict[str, Any]` (line 547; internal)
+  - `_document_rows(self, body: Any, documents: Sequence[Document]) -> list[list[Any]]` (line 550; internal)
+  - `_query_rows(self, body: Any, count: int) -> list[Any]` (line 553; internal)
+  - `_headers(self) -> dict[str, str]` (line 556; internal)
+  - `_estimate(self, texts: Sequence[str]) -> tuple[int, float]` (line 563; internal)
+  - `_require_price(self) -> None` (line 567; internal) — No request is admitted on an unverified price.
+  - `_billed(cost: Any) -> float | None` (line 575; internal) — The provider's explicit cost: a number, or Perplexity's documented ``usage.cost`` object (``{"input_cost", "total_cost", "currency": "USD"}``, docs.perplexity.ai/api-reference/embeddings-post), whose ``total_cost`` in USD is the bill.
+  - `_send(self, url: str, body: Mapping[str, Any], *, method: str, texts: Sequence[str], items: int, parse: Callable[[Any], Any] | None=None) -> Any` (line 587; internal) — One admitted request (and its transient retries); returns ``parse(response_body)`` (the body when ``parse`` is None).
+  - `_failure_reason(response: HttpResponse | None, error: AdapterError | None) -> str` (line 660; internal) — A failed attempt's safe reason: ``HTTP 422: body.encoding_format:enum`` (allowlisted codes only), or the transport's own safe message.
+  - `_kind(response: HttpResponse | None) -> str` (line 672; internal)
+  - `_check_document(self, document: Document) -> None` (line 684; internal)
+  - `_batches(self, documents: Sequence[Document]) -> list[list[Document]]` (line 695; internal)
+  - `encode_documents(self, documents: Sequence[Document]) -> list[list[Vector]]` (line 717; public)
+  - `query_space(self) -> str` (line 743; public)
+  - `encode_queries(self, queries: Sequence[PreparedQuery], *, fresh: bool=False) -> list[Vector]` (line 746; public) — Query vectors, each cached under its ``query_vector_key`` (the encoder and the complete query text): a resumed run re-sends none it already paid for.
+  - `_canary_document(self) -> Document` (line 778; internal)
+  - `_canary_vectors(self) -> tuple[list[Vector], Vector]` (line 782; internal) — The canary document's vectors and the canary query's vector, each through its own method (document and query contracts).
+  - `_parse_documents(self, body: Any, documents: Sequence[Document], *, check_model: bool=False) -> list[tuple[list[Any], list[Vector]]]` (line 796; internal) — Each document's raw rows and decoded vectors (inside ``_send``, so a parse failure is on the attempt's receipt).
+  - `_parse_queries(self, body: Any, count: int, *, check_model: bool=False) -> list[tuple[Any, Vector]]` (line 810; internal)
+  - `_row_path(self, document: int, chunk: int) -> str` (line 816; internal) — A row's field path in the response (sorted by index).
+  - `_check_returned_model(self, body: Any) -> None` (line 821; internal) — A response that names its model must name the pinned one.
+  - `canary(self) -> dict[str, Any]` (line 829; public) — The route's public contract check, before ANY bulk work: the canary document through the document method AND the canary query through the query method; both must decode at the pinned dimensions, the query must score against the documents in the same paired space (finite similari…
+- `class PerplexityContextualAdapter(_GroupedAdapter)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 937) — ``pplx-embed-context-v1-4b``: grouped windows and the singleton control.
+  - `_document_body(self, documents: Sequence[Document]) -> dict[str, Any]` (line 950; internal)
+  - `_query_body(self, queries: Sequence[PreparedQuery]) -> dict[str, Any]` (line 954; internal)
+- `class PerplexityIndependentAdapter(_IndependentAdapter)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 959) — ``pplx-embed-v1-4b``: the independent family baseline.
+  - `_document_body(self, documents: Sequence[Document]) -> dict[str, Any]` (line 969; internal)
+  - `_query_body(self, queries: Sequence[PreparedQuery]) -> dict[str, Any]` (line 973; internal)
+- `class VoyageContextualAdapter(_GroupedAdapter)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 978) — ``voyage-context-4``: grouped windows and the singleton control.
+  - `_document_body(self, documents: Sequence[Document]) -> dict[str, Any]` (line 981; internal)
+  - `_query_body(self, queries: Sequence[PreparedQuery]) -> dict[str, Any]` (line 985; internal)
+- `class VoyageIndependentAdapter(_IndependentAdapter)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 990) — ``voyage-4-large`` through the Voyage API (never truncated).
+  - `_document_body(self, documents: Sequence[Document]) -> dict[str, Any]` (line 993; internal)
+  - `_query_body(self, queries: Sequence[PreparedQuery]) -> dict[str, Any]` (line 998; internal)
+- `class QwenAdapter(EmbeddingAdapter)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 1003) — Qwen through the production OpenRouter client (``data_collection=deny``), one admitted request per batch; the production prefixes for each method.
+  - `__init__(self, pin: EmbeddingPin, *, client_factory: Callable[[], Any], **kwargs: Any) -> None` (line 1007; internal)
+  - `_client_now(self) -> Any` (line 1024; internal)
+  - `_canary_vectors(self) -> tuple[list[Vector], Vector]` (line 1027; internal)
+  - `_embed(self, texts: list[str], task: str, method: str) -> list[list[float]]` (line 1033; internal)
+  - `encode_documents(self, documents: Sequence[Document]) -> list[list[Vector]]` (line 1073; public)
+  - `encode_queries(self, queries: Sequence[PreparedQuery], *, fresh: bool=False) -> list[Vector]` (line 1094; public) — Cached per ``query_vector_key`` like every adapter; ``fresh`` sends every query anew.
+- `class SpaceVectors` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 1126) — An index's vectors, all from one document space.
+- `assert_compatible(index: SpaceVectors, query_encoder: str) -> None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 1135) — Refuse a query vector from another encoder (equal widths prove nothing).
+- `build_index(entries: Sequence[tuple[str, str, str, Sequence[float]]]) -> SpaceVectors` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 1142) — ``entries``: (id, document_space_id, paired query encoder, vector).
 
 ### Module constants
 
@@ -151,19 +151,19 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `MAX_ERROR_CODES` ([src/learnloop/experiments/contextual_embeddings/adapters.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 159)
 - `MAX_ERROR_BODY_BYTES` ([src/learnloop/experiments/contextual_embeddings/adapters.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 160)
 - `OPENER` ([src/learnloop/experiments/contextual_embeddings/adapters.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 224)
-- `PERPLEXITY_ENCODING` ([src/learnloop/experiments/contextual_embeddings/adapters.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 931)
-- `ADAPTERS` ([src/learnloop/experiments/contextual_embeddings/adapters.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 1114)
+- `PERPLEXITY_ENCODING` ([src/learnloop/experiments/contextual_embeddings/adapters.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 934)
+- `ADAPTERS` ([src/learnloop/experiments/contextual_embeddings/adapters.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 1117)
 
 ## Internal implementation anchors
 
 - `_error_codes(exc: urllib.error.HTTPError) -> tuple[str, ...]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 199) — The allowlisted codes of an HTTP error body, read bounded and dropped.
 - `_hash(payload: Any) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 252)
-- `_type_name(value: Any) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 316) — A JSON type name (safe to record: never the value).
-- `_ordered(rows: Any, count: int, where: str) -> list[Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 855) — Rows matched to inputs by their ``index``, never by position.
-- `_embedding(row: Mapping[str, Any], where: str) -> Any` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 885)
-- `_json_object(body: Any) -> Mapping[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 891)
-- `class _GroupedAdapter(EmbeddingAdapter)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 898) — Contextualized endpoints: nested documents, nested ordered responses.
-- `class _IndependentAdapter(EmbeddingAdapter)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 918)
+- `_type_name(value: Any) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 319) — A JSON type name (safe to record: never the value).
+- `_ordered(rows: Any, count: int, where: str) -> list[Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 858) — Rows matched to inputs by their ``index``, never by position.
+- `_embedding(row: Mapping[str, Any], where: str) -> Any` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 888)
+- `_json_object(body: Any) -> Mapping[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 894)
+- `class _GroupedAdapter(EmbeddingAdapter)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 901) — Contextualized endpoints: nested documents, nested ordered responses.
+- `class _IndependentAdapter(EmbeddingAdapter)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/adapters.py), line 921)
 
 ## Who imports or calls it
 

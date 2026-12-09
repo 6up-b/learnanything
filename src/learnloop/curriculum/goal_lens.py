@@ -1,9 +1,9 @@
-"""The goal lens (Reader workbench v2 §12.2-§12.5): how critical each section is for one goal, and the
+"""The goal lens: how critical each section is for one goal, and the
 goal band's summary. The functional core: pure functions over reads gathered from the real model
 (``source_retrieval.goal_lens_reads`` gathers them; the sidecar adds due checks and pace).
 
 **Display only.** Nothing here is evidence, a plan input or a model call: a level is a deterministic
-function of the deliverable's path (``deliverable_path_sections`` as the path shows it today), its
+function of the deliverable's path (``deliverable_path_sections`` as the path shows it now), its
 coverage (``section_coverage``'s standing rows), the LOs' certification and the learner's own choices.
 No weight or threshold: every rule is an ordering or a set membership the model already defines.
 
@@ -43,8 +43,8 @@ TREATMENT_VERBS: dict[str, str] = {"introduces": "introduces", "develops": "deve
 #: A learner's *also about…* where no judge row says how the section treats the LO (coverage's standing
 #: row then has no treatment).
 LEARNER_ABOUT = "learner"
-#: A video chapter the learner accepted, where no judge row says how the section treats the LO (owner decision
-#: 2026-11-23: accepted chapters feed coverage). A place the topic is taught: never more than supporting.
+#: A video chapter the learner accepted, where no judge row says how the section treats the LO (accepted
+#: chapters feed coverage). A place the topic is taught: never more than supporting.
 CHAPTER_ABOUT = "chapter"
 ABOUT: tuple[str, ...] = (*TREATMENTS[:4], LEARNER_ABOUT, CHAPTER_ABOUT)
 
@@ -54,7 +54,7 @@ LO_LEVELS: tuple[str, ...] = (*NEED_ORDER, "out")
 #: A section's level: a need level, or skippable, or one of the two mapping states that draw no level.
 SECTION_LEVELS: tuple[str, ...] = (*NEED_ORDER, "skippable", "partial", "unmapped")
 MAPPINGS: tuple[str, ...] = ("mapped", "partial", "unmapped")
-#: The levels a reader dims while dimming is on (§12.3, decision D5). Dimmed is never hidden.
+#: The levels a reader dims while dimming is on. Dimmed is never hidden.
 DIMMED: frozenset[str] = frozenset({"skippable", "later"})
 
 #: How a goal LO belongs to the goal: needed by its scope, background at the chosen depth, or
@@ -85,7 +85,7 @@ class GoalLo:
     ordinal: int
     demonstrated: bool = False
     assumed: bool = False
-    #: A cold check is due on it: its purpose text is hidden until answered (§12.6.1, decision D15).
+    #: A cold check is due on it: its purpose text is hidden until answered.
     held: bool = False
     #: A cold check on it was answered on the learner's own today.
     answered_today: bool = False
@@ -269,8 +269,8 @@ def _quoted(title: str) -> str:
 
 
 def reason_text(level: SectionLevel, section: SectionReads, goal: GoalReads) -> str:
-    """The why card's "For <goal>: <why>" line (§12.3 point 6): the path's per-section reason for a
-    section it places, assembled from the labels otherwise. Hidden while a check is due (D15)."""
+    """The why card's "For <goal>: <why>" line: the path's per-section reason for a
+    section it places, assembled from the labels otherwise. Hidden while a check is due."""
 
     if level.held:
         return HELD_REASON
@@ -333,7 +333,7 @@ def learner_line(level: SectionLevel, section: SectionReads, goal: GoalReads) ->
 
 
 def coverage_line(level: SectionLevel, section: SectionReads, goal: GoalReads) -> str | None:
-    """"coverage: introduces “<LO>” · a goal LO · its primary section · core" (§12.3)."""
+    """"coverage: introduces “<LO>” · a goal LO · its primary section · core"."""
 
     if level.held or level.determining is None:
         return None
@@ -375,13 +375,13 @@ def level_view(level: SectionLevel, section: SectionReads, goal: GoalReads) -> d
         "determining_lo_id": None if level.held else level.determining,
         "learner_line": learner_line(level, section, goal), "coverage_line": coverage_line(level, section, goal),
         "held": level.held, "dim": level.dim, "choice": section.choice,
-        # Decision D1: passages inherit their section's level; the card says so.
+        # Passages inherit their section's level; the card says so.
         "judged_per": "section",
     }
 
 
 # ---------------------------------------------------------------------------
-# The band (§12.2)
+# The band
 # ---------------------------------------------------------------------------
 
 READINESS: tuple[str, ...] = ("demonstrated", "likely", "untested")
@@ -403,7 +403,7 @@ class BandLo:
 
 
 def band_learning_objects(los: Sequence[BandLo]) -> list[dict[str, Any]]:
-    """One dot per LO in path order. While a check is due on an LO its name is not shown (D15)."""
+    """One dot per LO in path order. While a check is due on an LO its name is not shown."""
 
     out = []
     for lo in sorted(los, key=lambda entry: (entry.ordinal, entry.learning_object_id)):
@@ -454,7 +454,7 @@ def next_for_goal(checks_due: int, first_check: Mapping[str, Any] | None,
 
 
 # ---------------------------------------------------------------------------
-# Protection (spec §12.6.1, decision D15): what the replies may say while a cold check is due
+# Protection: what the replies may say while a cold check is due
 # ---------------------------------------------------------------------------
 #
 # The one place the replies of ``goal.band`` and ``goal.lens`` (and the band's path) are masked, so no client can

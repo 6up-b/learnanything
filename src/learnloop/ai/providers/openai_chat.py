@@ -76,7 +76,7 @@ _request_options: ContextVar[tuple[float | None, int | None, str | None]] = Cont
 _purpose_label: ContextVar[str | None] = ContextVar("chat_request_purpose", default=None)
 
 
-# -- the total transport deadline (Reader follow-ups Nov 1; RW6b part 2's F3) --------------
+# -- the total transport deadline ----------------------------------------------------------
 #
 # ``timeout`` on an SDK request is httpx's per network operation: a server that
 # dribbles bytes keeps every read under it and holds the request open for as
@@ -88,9 +88,9 @@ _purpose_label: ContextVar[str | None] = ContextVar("chat_request_purpose", defa
 # start one once the deadline has passed. The request is therefore over when
 # the adapter raises (``TotalDeadlineExceeded``): nothing is left running, so
 # a retry or a successor never sends beside it, and a lease that must outlive
-# it (reader_digest's narration claim) can rely on the bound (Codex review F2:
-# the earlier worker-thread wait abandoned a request whose response headers
-# had not arrived). Name resolution is the system resolver's; a deadline that
+# it (reader_digest's narration claim) can rely on the bound (a worker-thread
+# wait would abandon a request whose response headers had not arrived). Name
+# resolution is the system resolver's; a deadline that
 # passed during it closes the new connection before anything is sent.
 
 #: The deadline's clock: real time, unlike the retry loop's replaceable
@@ -159,8 +159,8 @@ class _DeadlineNetworkStream(httpcore.NetworkStream):
 
     def write(self, buffer: bytes, timeout: float | None = None) -> None:
         # One httpcore write loops over partial sends and gives each the same
-        # timeout, so bounding the write once let a slow peer stretch it far
-        # past the deadline (Codex re-review F2). The deadline's remaining
+        # timeout, so bounding the write once would let a slow peer stretch it far
+        # past the deadline. The deadline's remaining
         # time is recomputed before every partial send instead.
         if _active_deadline.get() is None:
             self._inner.write(buffer, timeout)
@@ -301,7 +301,7 @@ class OpenAIChatProviderClient(TokenUsageAccounting):
         # backend. Without the real SDK (an offline stand-in module) the
         # deadline is not armed.
         #
-        # No environment proxy (Reader follow-ups Nov 1b, ruling R1): the
+        # No environment proxy: the
         # client does not trust the environment (``trust_env=False``), so
         # HTTPS_PROXY, HTTP_PROXY, ALL_PROXY and .netrc never route or
         # authenticate a metered call. Through an HTTPS proxy a request's TLS
@@ -311,7 +311,7 @@ class OpenAIChatProviderClient(TokenUsageAccounting):
         # configured is lost; if one is ever added, it must be passed here
         # explicitly and nested TLS reads bounded per ``recv`` first. The
         # certificate store stays the environment's (SSL_CERT_FILE or
-        # SSL_CERT_DIR, else certifi, as before): only the proxy is dropped.
+        # SSL_CERT_DIR, else certifi): only the proxy is dropped.
         http_client_factory = getattr(openai, "DefaultHttpxClient", None)
         self._enforce_deadline = False
         if http_client_factory is not None:
@@ -336,7 +336,7 @@ class OpenAIChatProviderClient(TokenUsageAccounting):
         try:
             user: Any = request.prompt
             if request.images:
-                # Reader RW5a: a figure's crop as image parts beside the prompt
+                # A figure's crop as image parts beside the prompt
                 # (only for a profile that lists "image" in input_modalities).
                 import base64
 
@@ -451,12 +451,12 @@ class OpenAIChatProviderClient(TokenUsageAccounting):
         """The system turn for a first structured attempt.
 
         Feature prompts end with "match the provided output schema", but only
-        two routes actually provide one: Codex's Responses API and the
+        two routes actually provide one: a Responses API route and the
         ``json_schema`` response_format. A ``json_object`` profile (the
-        OpenRouter/DeepSeek default) left the model guessing field names from
-        prose; every field it did not guess defaulted at validation, so a
-        provenance ``span`` arrived as empty strings and the synthesis gates
-        rejected it as a citation to nowhere. Carry the same strict schema in
+        OpenRouter/DeepSeek default) leaves the model guessing field names from
+        prose; every field it does not guess defaults at validation, so a
+        provenance ``span`` can arrive as empty strings, which the synthesis gates
+        reject as a citation to nowhere. Carry the same strict schema in
         the prompt whenever the wire does not.
         """
 
@@ -506,7 +506,7 @@ class OpenAIChatProviderClient(TokenUsageAccounting):
             if retry_tokens is None:
                 raise
             # A caller that admits each physical request lets the transport
-            # retry once at double the budget (owner policy): never a silently
+            # retry once at double the budget: never a silently
             # cut answer.
             kwargs["max_tokens"] = retry_tokens
             timeout, _budget, effort = _request_options.get()

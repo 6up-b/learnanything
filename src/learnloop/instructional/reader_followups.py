@@ -1,40 +1,38 @@
-"""Reader workbench RW6b part 1: cold follow-ups, the owner's "short unfamiliar
-problem" (spec_reader_workbench_v1 §9.3-§9.6; UX §4.8-§4.9, S15; gates G26,
-G27, G35, G49).
+"""The Reader's cold follow-ups: a "short unfamiliar problem" after a reading session.
 
-RW6b builds no valuation of its own (W13). For one reader session it
+It builds no valuation of its own. For one reader session it
 
-1. **lists the open questions** (:func:`open_questions`) from RW6a's typed
+1. **lists the open questions** (:func:`open_questions`) from the session recap's typed
    summary: the claims needing an independent check (retention: "holds
    unaided" or not), the rival explanations still open on the session's
    learning objects (open probe episodes, the facets' hypothesis marginals,
    gaps learner-text gaps named from the session), and, with
    ``followups.formative_questions_enabled``, the facets the session's
    formative records touched. Records change which questions are asked,
-   never a prior's number (W1, tier 2);
+   never a prior's number;
 2. **asks** ``find_practice`` for each, with the exact filters
    (``unattempted_only``, ``exclude_family_ids`` = the families of every item
    whose answer the session revealed, ``exclude_revealed_families``), the
    value intent (``retention`` or ``discriminate``) and
-   ``system_initiated=True``. Inside it the sources spec's relevance judge
+   ``system_initiated=True``. Inside it the canonical sources' relevance judge
    (``practice_rerank``: the only model call, routed and capped as every
    caller's), its exposure rule (``independent_check_eligibility``) and
    ``valuation.value_candidates`` (``robust_composition`` /
    ``evsi.rank_feasible``, greedy conditional selection, the stop rule, no
    count cap) run exactly as they do for any caller. A system-initiated
-   check is created only from a licensing regime (``pinned_channel``; the
-   sources spec's §20 request): an ``item_point`` value can be shown, never
+   check is created only from a licensing regime (``pinned_channel``):
+   an ``item_point`` value can be shown, never
    dated;
 3. **dates each chosen check by its purpose** (:func:`date_for`): a
    discriminating check for the next day's plan; a retention check at the
-   practiced item's effective due (DL2 §5.3), or, with no FSRS state yet,
+   practiced item's effective due, or, with no FSRS state yet,
    the scheduler's own first interval for that attempt's rating. Never
-   later than ``followups.max_wait_days`` (keep: a time cap) and never today
-   (DL1 never grows today's plan);
+   later than ``followups.max_wait_days`` (a time cap) and never today
+   (the daily plan never grows today's plan);
 4. **schedules each as content**: a ``test_me_later`` commitment
    (``one_check_pending``) on its item, ``due_hint`` = the date, provenance
    ``{"via": "reader_followup", "summary_id", "purpose", "novelty",
-   "valuation_ref", "inquiry_root_event_ids", "anchor_span_ids", ...}``. DL2's
+   "valuation_ref", "inquiry_root_event_ids", "anchor_span_ids", ...}``.
    "Check once" serves it (cold, its independence re-checked at serve,
    restoration after);
 5. **stores the receipt** on the session's ``reader_session_digests`` row.
@@ -48,19 +46,18 @@ optional reason, a ``learner_card`` verdict) and undo all retire the
 commitments too. Interaction with mvp-0.38: a claim whose repair cold retry
 is pending gets no retention follow-up as well.
 
-A resumed or re-asked search never retires a live check (Codex re-review
-round 3): the question's live checks are passed as ``already_chosen``, so the
+A resumed or re-asked search never retires a live check:
+the question's live checks are passed as ``already_chosen``, so the
 greedy conditional selection starts from them and adds a check only if it
-still clears the stop given them (§9.3 item 3). Rescheduling reads the live
+still clears the stop given them. Rescheduling reads the live
 checks, not every ref ever chosen: an item whose check was retired or
 satisfied may be scheduled again as a fresh generation (one the learner undid
 stays out). A check several questions select is created once, records every
 licensing question, and stays live while any of them needs it.
 
-**The successor** ``mvp-0.39`` (§9.3 "Why no successor", whose fallback
-the Codex review invoked, F4): automatic dated requests change what the
-maintain lane holds and serves (its kill switch went once every vault was past
-the tag). Nothing here writes evidence.
+**The successor** ``mvp-0.39``: automatic dated requests change what the
+maintain lane holds and serves, so they start at that tag (with no kill switch:
+every supported vault is past it). Nothing here writes evidence.
 """
 
 from __future__ import annotations
@@ -101,7 +98,7 @@ OWNER_KIND = "reader_followups"
 UNDO_TASK = "reader_followup_undo"
 #: Learner text kept with an undo verdict (calibration data, never learner-text gaps).
 UNDO_REASON_CHARS = 500
-#: D36: the card shows the next three by date, then "later ▸" (a display limit).
+#: The card shows the next three by date, then "later ▸" (a display limit).
 NEXT_SHOWN = 3
 
 PURPOSE_DISCRIMINATING = "discriminating"
@@ -113,29 +110,29 @@ NOVELTY_NEW_PROBLEM = "new_problem"
 NOVELTY_LABELS = {NOVELTY_SAME_SURFACE: "same idea, new numbers", NOVELTY_NEW_PROBLEM: "a new problem"}
 
 #: Retirement reasons (commitment event detail ``reason``). Only an answered
-#: question reads as "no longer needed" on RW6a's "Since last time".
+#: question reads as "no longer needed" on the session recap's "Since last time".
 RETIRE_ANSWERED = "no_longer_needed"
 RETIRE_BELOW_STOP = "below_stop"
 RETIRE_UNDONE = "undone"
-#: Exposed since its valuation (the full exposure rule at serve; Codex review
-#: F1): no longer a check on your own; the question is asked again.
+#: Exposed since its valuation (the full exposure rule at serve):
+#: no longer a check on your own; the question is asked again.
 RETIRE_EXPOSED = "exposed_since_valuation"
-#: A repair cold retry now measures the same claim (Codex review F11).
+#: A repair cold retry now measures the same claim.
 RETIRE_REPAIR_OWNS = "repair_retry_owns"
 #: Its licensing questions cannot be read consistently from the digest (no
 #: ``chosen`` line, or a licensing question without its receipt entry): the
 #: serve-time gate holds it, and re-valuation retires it and re-asks what it
-#: can name (round 5, F17: fail closed).
+#: can name (fail closed).
 RETIRE_UNREADABLE = "licensing_unreadable"
 #: Re-valuation keeps a check whose only exposure is a studied worked example
-#: nobody judged yet; the background job asks the judge (Codex review F5).
+#: nobody judged yet; the background job asks the judge.
 KEPT_REFRESH = "exposure_refresh_needed"
 #: How a question was answered since (re-valuation): an unaided success on
 #: the claim, or every probe episode it named closed.
 ANSWERED_SOLVED = "solved_on_your_own"
 ANSWERED_RIVALS = "rivals_resolved"
 
-#: Verdicts whose checks are created (decision-value §6.5's translation).
+#: Verdicts whose checks are created (the valuation's translation, ``discriminating.TRANSLATION``).
 CHECK_VERDICTS = ("act", "measure")
 
 
@@ -160,7 +157,7 @@ def max_wait_days(vault: Any) -> int:
 
 
 # ---------------------------------------------------------------------------
-# 1. The open questions (§9.3 item 1): pure reads
+# 1. The open questions: pure reads
 # ---------------------------------------------------------------------------
 
 @dataclass
@@ -175,7 +172,7 @@ class Question:
     raised_by: list[dict[str, Any]] = field(default_factory=list)
     #: The session's assisted attempts behind a retention question (dating, novelty).
     attempt_ids: list[str] = field(default_factory=list)
-    #: A repair decision the rivals bear on (Codex review F7):
+    #: A repair decision the rivals bear on:
     #: ``{"hypothesis_set_id", "action_by_slot"}``, passed to the valuation.
     pending_decision: dict[str, Any] | None = None
 
@@ -214,9 +211,9 @@ def pending_cold_retry(vault: Any, repository: Repository, *, facet_id: str, att
                        learning_object_ids: Sequence[str], now: datetime) -> dict[str, Any] | None:
     """mvp-0.38's interaction: a repair ``cold_retry`` still pending (or served)
     that owns the claim: the item it measures assesses the claim's facet, on
-    one of the claim's attempts or on the claim's learning objects (Codex
-    review F11: ownership is by the assessed facets, never the source attempt
-    alone). Its cold measurement answers the claim; a retention follow-up would
+    one of the claim's attempts or on the claim's learning objects (ownership
+    is by the assessed facets, never the source attempt alone). Its cold
+    measurement answers the claim; a retention follow-up would
     ask it twice. The one rule creation, re-valuation and serving use
     (``scheduling.intent.followup_gate.owning_retry``)."""
 
@@ -299,10 +296,10 @@ def open_questions(vault: LoadedVault, repository: Repository, summary: Mapping[
             q.target_hypotheses.append(ref)
             q.raised_by.append({"kind": "rival", "source": "named_gap", "gap_id": gap_id})
 
-    # The session's formative records (restored RS3): each adds the facets it
+    # The session's formative records: each adds the facets it
     # touched as a question, and a gap named from it as a rival. Never a prior.
-    # Open causal factors with competing repairs on the session's attempts
-    # (Codex review F7): each locked hypothesis set is its own decision
+    # Open causal factors with competing repairs on the session's attempts:
+    # each locked hypothesis set is its own decision
     # question (spaces never merged), its pending decision passed through.
     from learnloop.instructional import needs as N
 
@@ -357,7 +354,7 @@ def open_questions(vault: LoadedVault, repository: Repository, summary: Mapping[
                 q.raised_by.append(raised)
     # A retention question only formative records raised names itself (a
     # ``retention`` ref): the valuation poses it on an item anchor with the
-    # active predictor's prior (Codex review F9), never a record's number.
+    # active predictor's prior, never a record's number.
     for q in questions.values():
         if q.purpose == PURPOSE_RETENTION and not any(r.get("kind") == "claim" for r in q.raised_by):
             for facet in q.facet_ids:
@@ -368,7 +365,7 @@ def open_questions(vault: LoadedVault, repository: Repository, summary: Mapping[
 
 
 # ---------------------------------------------------------------------------
-# 2. Candidates (§9.3 item 2): the exact filters, the injected search
+# 2. Candidates: the exact filters, the injected search
 # ---------------------------------------------------------------------------
 
 def revealed_families(vault: Any, repository: Repository, session: RS.ReaderSession) -> list[str]:
@@ -392,9 +389,9 @@ def revealed_families(vault: Any, repository: Repository, session: RS.ReaderSess
 
 def constraints_for(question: Question, *, exclude_family_ids: Sequence[str],
                     exclude_item_ids: Sequence[str] = ()) -> dict[str, Any]:
-    """The ``PracticeConstraints`` mapping for one question (§9.3 item 2,
-    exactly), plus ``exclude_item_ids``: the items an explicit learner choice
-    decides (Codex review F2), never valued as an automatic check."""
+    """The ``PracticeConstraints`` mapping for one question (exactly), plus
+    ``exclude_item_ids``: the items an explicit learner choice
+    decides, never valued as an automatic check."""
 
     return {
         "intent": question.intent,
@@ -409,10 +406,10 @@ def constraints_for(question: Question, *, exclude_family_ids: Sequence[str],
 
 
 def committed_items(vault: Any, connection: Any, *, own: Iterable[str] = ()) -> set[str]:
-    """Items some commitment other than ``own`` decides (DL2 §5.3's resolution):
+    """Items some commitment other than ``own`` decides (the intent view's resolution):
     a learner's Pause, Master, Learn, Keep, reference-only or their own
     "Check once", or another session's follow-up. An automatic follow-up never
-    lands there, so it never overrides an explicit choice (Codex review F2)."""
+    lands there, so it never overrides an explicit choice."""
 
     from learnloop.scheduling.intent.resolution import Resolution, load_snapshots
 
@@ -457,7 +454,7 @@ def default_search(vault: LoadedVault, repository: Repository, *, injections: Ma
     injected = dict(injections)
     base = injected.get("valuer")
     if base is not None:
-        # G35 (Codex review F12): the follow-ups' valuation composes the
+        # The follow-ups' valuation composes the
         # attempt-familiarity discount into every item's information.
         def valuer(*args: Any, **kwargs: Any) -> Any:
             return base(*args, familiarity=True, **kwargs)
@@ -475,13 +472,13 @@ def default_search(vault: LoadedVault, repository: Repository, *, injections: Ma
         if pending_decision:
             extra["pending_decision"] = dict(pending_decision)
         if already_chosen:
-            # Round 3: the question's live checks seed the greedy conditional
-            # selection (§9.3 item 3); a re-ask adds a check only if it still
+            # The question's live checks seed the greedy conditional
+            # selection; a re-ask adds a check only if it still
             # clears the stop given them, and never retires one.
             extra["already_chosen"] = list(already_chosen)
         cursor = None
         if continue_from:
-            # Codex review F6: an interrupted search resumes where it stopped,
+            # An interrupted search resumes where it stopped,
             # its relevant candidates (the checks it chose among them) carried.
             try:
                 cursor = continuation_cursor(repository, continue_from, caller=context, query=query,
@@ -514,7 +511,7 @@ def _followups_envelope(vault: Any, repository: Repository, clock: Clock | None)
 def followup_spend(vault: Any, repository: Repository, clock: Clock | None = None) -> Iterator[None]:
     """``followups.max_daily_cost_usd`` and ``source_service.max_daily_cost_usd``
     together: a metered relevance call reserves in both, so whichever is
-    reached first stops it (§9.3 item 6). Subscription calls reserve nothing."""
+    reached first stops it. Subscription calls reserve nothing."""
 
     from learnloop.source_retrieval.service_spend import daily_envelope
 
@@ -523,7 +520,7 @@ def followup_spend(vault: Any, repository: Repository, clock: Clock | None = Non
 
 
 # ---------------------------------------------------------------------------
-# 3. Dating by purpose (§9.3 item 4)
+# 3. Dating by purpose
 # ---------------------------------------------------------------------------
 
 def _local_day(moment: datetime) -> date:
@@ -538,7 +535,7 @@ def retention_due(vault: LoadedVault, repository: Repository, *, practice_item_i
                   attempt: Mapping[str, Any] | None, now: datetime) -> tuple[datetime | None, str]:
     """When forgetting is expected for the practiced item, from FSRS.
 
-    The item's effective due (DL2 §5.3: the stored due at the item's recall
+    The item's effective due (the stored due at the item's recall
     target, through the intent view when intent is live), else, with no FSRS
     state yet, the scheduler's own first interval for that attempt's rating
     (``fsrs.initial_stability`` at the target retention). No date of its own."""
@@ -574,7 +571,7 @@ def retention_due(vault: LoadedVault, repository: Repository, *, practice_item_i
                                      int(attempt.get("hints_used") or 0))
     weights = tuple(resolve_fsrs_weights(repository))
     # The scheduler's own target: the intent view's, else the retention the
-    # attempt path stores ``due_at`` at (no number of RW6b's).
+    # attempt path stores ``due_at`` at (no number of the follow-ups' own).
     target = view.target_for(practice_item_id) if view is not None else STORED_RETENTION
     days = F.interval_for_retention(F.initial_stability(rating, weights), target, weights)
     anchor = parse_utc(str(attempt.get("created_at") or "")) or now
@@ -644,7 +641,7 @@ def _section_spans(repository: Repository, extraction_id: str, sections: Sequenc
 
 def _session_spans(vault: Any, repository: Repository, summary: Mapping[str, Any], learning_object_ids: Sequence[str],
                    extraction_id: str) -> tuple[list[str], list[str]]:
-    """The way back (§9.3 item 9; Codex review F10): the session's inquiry
+    """The way back: the session's inquiry
     roots and anchor spans on these learning objects; the spans of the
     workbench sessions that worked an item of them and of the formative
     records that touched them; with none of those, the workbench and formative
@@ -725,7 +722,7 @@ def _chosen_checks(result: Mapping[str, Any]) -> list[tuple[dict[str, Any], dict
 
 def _marginal(section: Mapping[str, Any], check: Mapping[str, Any]) -> dict[str, float] | None:
     """P(E) under the problem's prior for a later pick, whose receipt values it
-    conditionally (S5 records P(E) for every chosen check, §11.4 item 1):
+    conditionally (the intervention outcomes record P(E) for every chosen check):
     the sum the valuation's own ``_predicted`` takes, over the persisted
     point table. A record of the receipt's numbers, never a value."""
 
@@ -764,7 +761,7 @@ def _incomplete(result: Mapping[str, Any]) -> bool:
 
 
 def purpose_text(vault: Any, purpose: str, learning_object_ids: Sequence[str], novelty: str | None) -> str:
-    """Learner-facing purpose wording (G16: never "error" or "mistake" about the learner's work)."""
+    """Learner-facing purpose wording (never "error" or "mistake" about the learner's work)."""
 
     title = next((vault.learning_objects[lo].title for lo in learning_object_ids if lo in vault.learning_objects),
                  "this")
@@ -790,7 +787,7 @@ def _exposure_scope(vault: Any, repository: Repository, learning_object_ids: Seq
                     extraction_id: str) -> list[str]:
     """The extractions the exposure rule's worked-example shortlist is drawn
     from for these learning objects (``teaching_scope``), plus the session's:
-    the serve-time gate reads studied examples in this scope (F1)."""
+    the serve-time gate reads studied examples in this scope."""
 
     from learnloop.source_retrieval.corpus import teaching_scope
 
@@ -809,14 +806,14 @@ def plan_session(vault: LoadedVault, repository: Repository, *, extraction_id: s
     ``incomplete`` one (a budget or the judge stopped a search, or a check was
     exposed since its valuation) re-asks only the questions that did not
     finish, resuming an interrupted search from its continuation and keeping
-    the commitments it made (Codex review F6). ``None`` when follow-ups are
+    the commitments it made. ``None`` when follow-ups are
     off or the session had no activity.
 
     Every (paid) search runs first; then ONE transaction re-reads the digest
     (another process may have planned the session meanwhile: its row stands),
     re-checks the learner's intent on each item, and publishes the
     commitments, the digest receipt and the queue revision together, so no
-    live check exists outside the digest and re-valuation (Codex review F3)."""
+    live check exists outside the digest and re-valuation."""
 
     digest_id = digest_id_for(extraction_id, session.session_id)
     with repository.connection() as connection:
@@ -832,7 +829,7 @@ def plan_session(vault: LoadedVault, repository: Repository, *, extraction_id: s
     previous_entries = {q["key"]: q for q in previous.get("questions") or []}
     done = {key for key, q in previous_entries.items() if not q.get("incomplete")}
     receipt_questions = [q for q in previous.get("questions") or [] if q["key"] in done]
-    # Copies: the stored row is compared whole at publication (F3), so a
+    # Copies: the stored row is compared whole at publication, so a
     # licensing question added to a line must never touch ``existing``.
     chosen: list[dict[str, Any]] = [dict(line) for line in previous.get("chosen") or []]
     commitment_ids: list[str] = list((existing or {}).get("followup_commitment_ids") or [])
@@ -872,7 +869,7 @@ def plan_session(vault: LoadedVault, repository: Repository, *, extraction_id: s
             kwargs["continue_from"] = resume
         if question.pending_decision:
             kwargs["pending_decision"] = dict(question.pending_decision)
-        # §9.3 item 3: checks are added greedily, each valued conditionally on
+        # Checks are added greedily, each valued conditionally on
         # those already chosen; the question's live checks are already chosen.
         already = [ref for ref, index in live.items() if question.key in _licensing(chosen[index])]
         if already:
@@ -899,7 +896,7 @@ def plan_session(vault: LoadedVault, repository: Repository, *, extraction_id: s
         entry.update(proposal_id=result.get("proposal_id"), rerank_status=result.get("rerank_status"),
                      valuation=result.get("valuation"))
         if _incomplete(result):
-            # Stopped early, with checks or without (F6): the question stays
+            # Stopped early, with checks or without: the question stays
             # open and the next plan resumes from this search's continuation.
             entry["incomplete"] = True
             incomplete = True
@@ -925,7 +922,7 @@ def plan_session(vault: LoadedVault, repository: Repository, *, extraction_id: s
                 continue
             # A check another question (or problem) already licenses is
             # proposed once; this question is recorded as licensing it too,
-            # and it stays live while any of them needs it (round 3).
+            # and it stays live while any of them needs it.
             shared = chosen[live[ref]] if ref in live else planned_now.get(ref)
             if shared is not None:
                 if question.key not in _licensing(shared):
@@ -979,7 +976,7 @@ def plan_session(vault: LoadedVault, repository: Repository, *, extraction_id: s
                 "problem": valuation_ref["problem"], "order": check.get("order"), "purpose": question.purpose,
                 "mode": mode, "novelty": novelty, "due_hint": dated["due_hint"], "date_basis": dated["basis"],
                 "date_capped": dated["capped"], "regime": check.get("regime"),
-                # R1's names (router R3's replay reads both).
+                # The decision log's names for these values (the router's replay reads both).
                 "probe_eig": check.get("robust_eig_nats"), "evsi_assignment": check.get("evsi"),
                 "point_eig_nats": check.get("point_eig_nats"), "value_minutes_lcb": check.get("value_minutes_lcb"),
                 "expected_minutes": check.get("expected_minutes"),
@@ -998,7 +995,7 @@ def plan_session(vault: LoadedVault, repository: Repository, *, extraction_id: s
 
 
 def licensing_entry(question: Question) -> dict[str, Any]:
-    """One licensing question as a chosen line carries it (round 6): the key
+    """One licensing question as a chosen line carries it: the key
     and everything the serve-time gate and re-valuation read, written at
     publication, so neither looks into the receipt's question entries."""
 
@@ -1019,7 +1016,7 @@ def _licensing_entries(line: Mapping[str, Any]) -> list[dict[str, Any]]:
 def _licensing(line: Mapping[str, Any]) -> list[str]:
     """The keys of the questions that license a chosen check (its
     ``licensing`` list; a line without one is malformed and licenses
-    nothing: round 7, F20)."""
+    nothing)."""
 
     return [str(entry.get("question")) for entry in _licensing_entries(line) if entry.get("question")]
 
@@ -1061,8 +1058,8 @@ def _publish(vault: Any, repository: Repository, *, digest_id: str, existing: Ma
              chosen: list[dict[str, Any]], commitment_ids: list[str],
              planned: Sequence[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]], incomplete: bool,
              intent_excluded: set[str], now: datetime, clock: Clock | None) -> dict[str, Any] | None:
-    """F3: the commitments, the digest receipt and the queue revision in one
-    transaction. Nothing here retires a check (round 3): a re-asked search
+    """The commitments, the digest receipt and the queue revision in one
+    transaction. Nothing here retires a check: a re-asked search
     only adds what clears the stop given the question's live checks."""
 
     stamp = utc_now_iso(clock)
@@ -1071,13 +1068,13 @@ def _publish(vault: Any, repository: Repository, *, digest_id: str, existing: Ma
         connection = repository.connection()
         current = RDG.digest_for_session(connection, extraction_id, session.session_id)
         # The whole row as this plan read it, not its second-resolution
-        # ``updated_at``: two resumptions can publish within one second
-        # (Codex re-review F3). Any change since (another plan, a
+        # ``updated_at``: two resumptions can publish within one second.
+        # Any change since (another plan, a
         # re-valuation) supersedes this one; the digest stays incomplete
         # or planned as the other writer left it.
         superseded = (current is not None and (
             existing is None or current["status"] == "planned"
-            # RW6b part 2: a narrative written meanwhile never supersedes a plan.
+            # A session narrative written meanwhile never supersedes a plan.
             or RDG.without_narrative(current) != RDG.without_narrative(existing)))
         if not superseded:
             # The learner's intent as it stands now, inside the publication.
@@ -1156,7 +1153,7 @@ def plan_ended_sessions(vault: LoadedVault, repository: Repository, *, search: S
 
 
 # ---------------------------------------------------------------------------
-# 7. Daily re-valuation (§9.3 item 7): no model call
+# 7. Daily re-valuation: no model call
 # ---------------------------------------------------------------------------
 
 def _first_version(repository: Repository, commitment_id: str) -> dict[str, Any]:
@@ -1222,7 +1219,7 @@ def _gate_verdict(vault: Any, repository: Repository, *, item_id: str, provenanc
                   valued_at: str, now: datetime, questions: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """The serve-time gate's verdict now (exposure since valuation, repair
     ownership; ``scheduling.intent.followup_gate``), with no model call, by
-    the strictest rule across the open licensing ``questions`` (F16)."""
+    the strictest rule across the open licensing ``questions``."""
 
     from learnloop.scheduling.intent.followup_gate import followup_gate
 
@@ -1234,19 +1231,19 @@ def revalue_pending(vault: LoadedVault, repository: Repository, *, now: datetime
                     valuer: Callable[..., Mapping[str, Any]] | None = None, clock: Clock | None = None,
                     force: bool = False) -> dict[str, Any]:
     """Re-value every pending follow-up once a local day, before the plan is
-    built, with no model call (Codex review F5). ``valuer(question, item_id)
+    built, with no model call. ``valuer(question, item_id)
     -> receipt`` is ``discriminating.value_request`` for one item with the
     exposure rule applied here instead of its judge (:func:`default_valuer`).
 
     For each pending check, in order: an answered question retires it (good
     news); the serve-time gate's exposure since valuation retires it and
-    re-asks the question (F1), a repair cold retry that now owns the claim
-    retires it (F11), and a studied worked example nobody judged yet keeps it
+    re-asks the question, a repair cold retry that now owns the claim
+    retires it, and a studied worked example nobody judged yet keeps it
     for the background refresh (:func:`refresh_exposure`); then the valuation
     retires one below the stop. With ``source_service.discriminating_search``
     (or the service) off, nothing is valued and the checks stay.
 
-    Round 8: one digest's decisions are computed from one snapshot of its row
+    One digest's decisions are computed from one snapshot of its row
     and committed only if the row is unchanged inside the commit transaction
     (the freshness guard publication has); otherwise all of them are
     discarded and recomputed, up to ``REVALUATION_ATTEMPTS``, then the digest
@@ -1285,7 +1282,7 @@ def revalue_pending(vault: LoadedVault, repository: Repository, *, now: datetime
 
 
 #: How many times re-valuation recomputes one digest whose row changed under
-#: it before leaving it for the next pass (round 8; a retry bound, not a
+#: it before leaving it for the next pass (a retry bound, not a
 #: model parameter).
 REVALUATION_ATTEMPTS = 3
 
@@ -1339,18 +1336,18 @@ def _revaluation_decisions(vault: Any, repository: Repository, snapshot: Mapping
 def _commit_revaluation(repository: Repository, snapshot: Mapping[str, Any], lines: list[dict[str, Any]], *,
                         now: datetime, today: str, clock: Clock | None) -> list[dict[str, Any]] | None:
     """Commit one digest's decisions, or None (nothing written) when the row
-    is no longer the snapshot they were computed from (round 8).
+    is no longer the snapshot they were computed from.
 
-    In one transaction (F13): every retirement, the re-ask markers of an
+    In one transaction: every retirement, the re-ask markers of an
     exposed or unreadable check's licensing questions, the licensing pruning
-    (from this same row, F19), the re-valuation receipt and the queue
+    (from this same row), the re-valuation receipt and the queue
     revision. A check the learner undid, restored or answered meanwhile is
     kept (``changed_meanwhile``)."""
 
     with repository.atomic():
         connection = repository.connection()
         fresh = RDG.digest(connection, snapshot["id"])
-        # RW6b part 2: a narrative written meanwhile never supersedes a re-valuation.
+        # A session narrative written meanwhile never supersedes a re-valuation.
         if RDG.without_narrative(fresh) != RDG.without_narrative(snapshot):
             return None
         requery: list[str] = []
@@ -1387,9 +1384,9 @@ def _commit_revaluation(repository: Repository, snapshot: Mapping[str, Any], lin
                 kept_licensing = [entry for entry in licensing
                                   if isinstance(entry, Mapping) and str(entry.get("question")) in fresh_keys]
                 if kept_licensing and len(kept_licensing) < len(licensing):
-                    # Round 6: a licensing question no longer in the receipt
+                    # A licensing question no longer in the receipt
                     # stops licensing its check, in the line itself; never
-                    # down to an empty list (malformed; round 7, F20).
+                    # down to an empty list (malformed).
                     line_ = {**line_, "licensing": kept_licensing}
                     pruned_any = True
             chosen.append(line_)
@@ -1397,7 +1394,7 @@ def _commit_revaluation(repository: Repository, snapshot: Mapping[str, Any], lin
             valuation["chosen"] = chosen
             columns.update(valuation_json=valuation)
         if reopen:
-            # F1: the exposed check's questions are asked again (a fresh
+            # The exposed check's questions are asked again (a fresh
             # search; the exposed item is out of its exact filters now).
             questions = []
             for entry in valuation.get("questions") or []:
@@ -1426,7 +1423,7 @@ def exposure_refresh_waiting(repository: Repository) -> bool:
 
 def refresh_exposure(vault: LoadedVault, repository: Repository, *, now: datetime, clock: Clock | None = None,
                      judge_client: Any | None = None) -> list[dict[str, Any]]:
-    """The background half of re-valuation (Codex review F5): for each pending
+    """The background half of re-valuation: for each pending
     check the last re-valuation kept only because a worked example studied
     since was never judged against it, ask the exposure rule's judge (route
     ``worked_example_equivalence``) under BOTH daily envelopes
@@ -1514,15 +1511,15 @@ def _own_question(provenance: Mapping[str, Any]) -> dict[str, Any]:
 
 def _revaluation_licensing(provenance: Mapping[str, Any], line: Mapping[str, Any] | None, item_id: str,
                            receipt_keys: set[str]) -> tuple[list[dict[str, Any]], list[str], bool]:
-    """``(licensing, pruned, unreadable)`` for one check (round 6).
+    """``(licensing, pruned, unreadable)`` for one check.
 
     The licensing questions are the check's own ``chosen`` line's list (never
     the receipt's entries). A question no longer in the receipt (normal
     re-planning drops a question that stopped being asked) is not damage: it
-    is pruned (persisted from the fresh row in the transaction, F19). With
+    is pruned (persisted from the fresh row in the transaction). With
     none left, the whole list is decided on. Unreadable when the line is
     missing, names another item, or its list is missing, empty or malformed
-    (round 7, F20: no fallback to a single question)."""
+    (no fallback to a single question)."""
 
     if line is None or str(line.get("ref") or "") != str(item_id):
         return [], [], True
@@ -1549,10 +1546,10 @@ def _revaluation_line(vault: Any, repository: Repository, *, commitment_id: str,
                       extraction_id: str, now: datetime, clock: Clock | None,
                       licensing: Sequence[Mapping[str, Any]] = ()) -> dict[str, Any]:
     """One pending check's re-valuation. A check several questions license
-    (round 3) stays live while ANY of them still needs it: it is retired as
+    stays live while ANY of them still needs it: it is retired as
     answered only when every one is answered, as owned by a repair only when
     a repair owns every open one, and below the stop only when it is below
-    the stop for every open one. Answered state lives only here (round 6).
+    the stop for every open one. Answered state lives only here.
     Exposure and repair ownership are the serve-time gate's, over ALL the
     licensing questions, answered or not, exactly as it judges them at serve
     (a ``related`` worked example excludes the check when any licensing
@@ -1573,11 +1570,11 @@ def _revaluation_line(vault: Any, repository: Repository, *, commitment_id: str,
         answered = answers[0][1] or {}
         detail = {"reason": RETIRE_ANSWERED, **answered, "extraction_id": extraction_id,
                   "followups_version": FOLLOWUPS_VERSION}
-        line.update(retire=True, reason=RETIRE_ANSWERED, detail=detail)  # applied at commit (round 8)
+        line.update(retire=True, reason=RETIRE_ANSWERED, detail=detail)  # applied at commit
         return line
     if len(open_questions_) < len(licensing):
         line["answered_for"] = [str(q["key"]) for q, answered in answers if answered is not None]
-    # The gate the serve path applies, on the same input (round 6): the
+    # The gate the serve path applies, on the same input: the
     # strictest rule across ALL licensing questions, answered or not, so a
     # check the gate holds at serve is retired here, never kept held forever.
     gate = _gate_verdict(vault, repository, item_id=item_id, provenance=provenance, valued_at=created, now=now,
@@ -1591,7 +1588,7 @@ def _revaluation_line(vault: Any, repository: Repository, *, commitment_id: str,
         detail = {"reason": RETIRE_REPAIR_OWNS, "extraction_id": extraction_id,
                   "followup_task_id": gate.get("followup_task_id"),
                   "followups_version": FOLLOWUPS_VERSION}
-        line.update(retire=True, reason=RETIRE_REPAIR_OWNS, detail=detail)  # applied at commit (round 8)
+        line.update(retire=True, reason=RETIRE_REPAIR_OWNS, detail=detail)  # applied at commit
         return line
     reasons = [reason for reason in reasons if reason != REPAIR_RETRY_OWNS]
     if reasons and set(reasons) <= {"worked_example_unjudged"}:
@@ -1599,7 +1596,7 @@ def _revaluation_line(vault: Any, repository: Repository, *, commitment_id: str,
         return line
     if reasons:
         # Retired at commit, in one transaction with the questions' re-ask
-        # markers (Codex re-review F13; round 8).
+        # markers.
         detail = {"reason": RETIRE_EXPOSED, "reasons": reasons, "extraction_id": extraction_id,
                   "followups_version": FOLLOWUPS_VERSION}
         line.update(retire=True, reason=RETIRE_EXPOSED, detail=detail,
@@ -1640,7 +1637,7 @@ def _revaluation_line(vault: Any, repository: Repository, *, commitment_id: str,
     if every_stop:
         detail = {"reason": RETIRE_BELOW_STOP, "extraction_id": extraction_id,
                   "stop_reasons": sorted(stop_reasons), "followups_version": FOLLOWUPS_VERSION}
-        line.update(retire=True, reason=RETIRE_BELOW_STOP, detail=detail)  # applied at commit (round 8)
+        line.update(retire=True, reason=RETIRE_BELOW_STOP, detail=detail)  # applied at commit
         return line
     line["kept_because"] = list(dict.fromkeys(kept)) or ["abstain"]
     return line
@@ -1648,7 +1645,7 @@ def _revaluation_line(vault: Any, repository: Repository, *, commitment_id: str,
 
 def _applied_exposure(*_args: Any, **_kwargs: Any) -> dict[str, Any]:
     """Re-valuation's exposure verdict inside ``value_request``: the rule was
-    applied by :func:`_gate_verdict` with no model call (F5)."""
+    applied by :func:`_gate_verdict` with no model call."""
 
     return {"eligible": True, "reasons": [], "checked": "revaluation_gate"}
 
@@ -1656,9 +1653,9 @@ def _applied_exposure(*_args: Any, **_kwargs: Any) -> dict[str, Any]:
 def default_valuer(vault: LoadedVault, repository: Repository, *, estimator: Any | None = None
                    ) -> Callable[[Mapping[str, Any], str], Mapping[str, Any]]:
     """``discriminating.value_request`` for one committed item, system-initiated,
-    with the follow-ups' familiarity discount (G35, F12) and the question's
-    pending repair decision (F7). No model call: the exposure rule is applied
-    by the re-valuation itself from persisted judgments (F5), and the
+    with the follow-ups' familiarity discount and the question's
+    pending repair decision. No model call: the exposure rule is applied
+    by the re-valuation itself from persisted judgments, and the
     unimported-exercise screen never runs (no exercises)."""
 
     from learnloop.diagnosis.probe_robust import resolve_episode_channel
@@ -1682,7 +1679,7 @@ def default_valuer(vault: LoadedVault, repository: Repository, *, estimator: Any
 
 
 # ---------------------------------------------------------------------------
-# Undo (UX §4.8, S15; W5)
+# Undo
 # ---------------------------------------------------------------------------
 
 def _require_followup(repository: Repository, commitment_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -1703,7 +1700,7 @@ def undo_followup(repository: Repository, *, commitment_id: str, reason: str | N
 
     The reason is stored on the ``learner_card`` verdict undo appends (task
     ``reader_followup_undo``): direct evidence about λ and the burden for the
-    calibration track (§15), never sent to learner-text gaps (it is about the
+    calibration track, never sent to learner-text gaps (it is about the
     check, not the subject). Only a pending check is undone: an already
     retired one is returned as it is (idempotent), and one its attempt
     already answered (``satisfied``) stays answered, with no verdict."""
@@ -1766,7 +1763,7 @@ def restore_followup(repository: Repository, *, commitment_id: str, clock: Clock
 
 
 # ---------------------------------------------------------------------------
-# "Coming up" (UX §4.8, S15, D36): a dated timeline, never a count
+# "Coming up": a dated timeline, never a count
 # ---------------------------------------------------------------------------
 
 def _retirement(repository: Repository, commitment_id: str) -> dict[str, Any] | None:

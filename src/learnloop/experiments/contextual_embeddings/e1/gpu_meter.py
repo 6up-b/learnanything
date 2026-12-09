@@ -1,4 +1,4 @@
-"""The E1 GPU-hours meter: <= 4 GPU-hours for ALL of E1 (spec §8, D2).
+"""The E1 GPU-hours meter: <= 4 GPU-hours for ALL of E1.
 
 Every worker process is charged its wall time from spawn to exit (model
 loads, failed loads, smoke, profiling and indexing all count; a GPU held is
@@ -8,11 +8,11 @@ directory, cumulative across every E1 plan and process:
 * ``open`` refuses a new worker when the allowance left is below the
   minimum slot, or when another worker's entry is still open and its
   heartbeat is fresh (no two E1 workers at once).
-* ``supervise`` spawns the worker (the orchestrator's OWN child, the only
+* ``supervise`` spawns the worker (the app process's OWN child, the only
   process it ever signals), copies the worker's heartbeat into the entry,
   and at the cap sends SIGTERM, then SIGKILL after the grace. The worker
   also carries the deadline itself and exits at it.
-* An entry left open by a crashed orchestrator is charged up to its last
+* An entry left open by a crashed app process is charged up to its last
   heartbeat plus ``HEARTBEAT_GRACE_S``, never less than its elapsed time
   while that heartbeat stays fresh.
 """
@@ -77,7 +77,7 @@ class GpuMeter:
             return max(0.0, float(entry["ended_at"]) - started)
         last = float(entry.get("heartbeat_at") or started)
         # Open: everything up to now while the heartbeat is fresh, else up to the
-        # last heartbeat plus the grace (a crashed orchestrator still pays).
+        # last heartbeat plus the grace (a crashed app process still pays).
         return max(0.0, min(now, last + self.grace_s) - started)
 
     def _fresh(self, entry: dict[str, Any], now: float) -> bool:

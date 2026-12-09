@@ -1,4 +1,4 @@
-"""Knowledge Map Transparency projections (spec §5 KM, WB3-6).
+"""Knowledge Map Transparency projections.
 
 Pure deterministic SQL / replay queries over existing mastery, attempt, certification,
 check, and pad tables. Zero model calls, zero evidence/mastery/FSRS writes, safe fallbacks
@@ -590,7 +590,7 @@ def capability_receipts(
     vault: Any = None,
     certified_since: CertifiedSince | None = None,
 ) -> dict[str, Any]:
-    """Ordered capability receipt timeline for a facet or learning object (spec §5 KM).
+    """Ordered capability receipt timeline for a facet or learning object.
 
     Shows progression such as ``worked with help`` -> ``demonstrated cold``, plus
     ``teach_back``, ``spoken`` explain-back, and originating pad block deep links. "Demonstrated cold" is a receipt

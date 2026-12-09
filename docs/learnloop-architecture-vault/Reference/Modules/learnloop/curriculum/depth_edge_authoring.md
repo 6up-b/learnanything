@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] · 
 
 ## Why this module exists
 
-`learnloop.curriculum.depth_edge_authoring` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: Depth-edge authoring: the P1 curated-edge half (spec v2 §depth, spec_p1 §3.1.1).
+`learnloop.curriculum.depth_edge_authoring` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: Depth-edge authoring: curated edges.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,7 +59,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `create_edge_template(repository: Repository, *, template_slug: str, body: Mapping[str, Any], domain_scope: Mapping[str, Any] | None=None, clock: Clock | None=None) -> tuple[str, str]` ([source](../../../../../../src/learnloop/curriculum/depth_edge_authoring.py), line 73) — Create a template with its version 1 (status ``draft``).
 - `review_edge_template(repository: Repository, *, version_id: str, status: str, reviewed_by: str='owner', clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/curriculum/depth_edge_authoring.py), line 99)
 - `author_edge_instances(repository: Repository, client: Any, *, commitment_id: str, template_version_ids: list[str], count: int=1, author: str='codex', clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/depth_edge_authoring.py), line 132) — LLM-author edge instances from reviewed templates; each is immediately gated and stored ``admitted`` or ``rejected`` with its full admission report.
-- `admit_edge_instance(repository: Repository, *, instance: Mapping[str, Any], template_version: Mapping[str, Any], envelope_row: Mapping[str, Any]) -> list[GateDiagnostic]` ([source](../../../../../../src/learnloop/curriculum/depth_edge_authoring.py), line 229) — The six §5.7-adjacent admission gates over one candidate edge instance.
+- `admit_edge_instance(repository: Repository, *, instance: Mapping[str, Any], template_version: Mapping[str, Any], envelope_row: Mapping[str, Any]) -> list[GateDiagnostic]` ([source](../../../../../../src/learnloop/curriculum/depth_edge_authoring.py), line 229) — The six admission gates over one candidate edge instance.
 - `pin_admitted_edges(repository: Repository, *, commitment_id: str, instance_ids: list[str], confirmed_by: str='learner', receipt_key: str | None=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/curriculum/depth_edge_authoring.py), line 378) — Append confirmed admitted instances into a NEW envelope version (bounds unchanged — no widening) plus matching ``depth_milestone_versions`` rows.
 
 ### Module constants

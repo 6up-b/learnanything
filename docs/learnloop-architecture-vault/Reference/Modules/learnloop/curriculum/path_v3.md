@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] · 
 
 ## Why this module exists
 
-`learnloop.curriculum.path_v3` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: Reading Path v3 helpers: Marimo asymmetric dependency tracing (RP3) and Timeful multi-pass state (RP4).
+`learnloop.curriculum.path_v3` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: Reading Path v3 helpers: Marimo-style asymmetric dependency tracing and Timeful-style multi-pass state.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -53,7 +53,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `dependency_trace(connection: sqlite3.Connection, goal_id: str, target_lo_id: str, *, vault: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 264) — Compute asymmetric upstream blockers and downstream unlocks for ``target_lo_id`` in ``goal_id`` (RP3).
+- `dependency_trace(connection: sqlite3.Connection, goal_id: str, target_lo_id: str, *, vault: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 264) — Compute asymmetric upstream blockers and downstream unlocks for ``target_lo_id`` in ``goal_id``.
 - `compute_pass2_eligibility(connection: sqlite3.Connection, extraction_id: str, section_id: str, *, goal_id: str | None=None, now: str | None=None, min_days: int=PASS2_MIN_DAYS) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 482) — Check whether Pass 2 (Contrast & Transfer) is unlocked for ``(extraction_id, section_id)``.
 - `get_pass_state(connection: sqlite3.Connection, extraction_id: str, section_id: str, *, goal_id: str | None=None, now: str | None=None, min_days: int=PASS2_MIN_DAYS) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 559) — Read current Timeful pass state (Pass 1 pre-questions + Pass 2 eligibility) for a section.
 - `record_pass1_complete(connection: sqlite3.Connection, extraction_id: str, section_id: str, *, goal_id: str | None=None, pre_questions: list[Any] | None=None, completed_at: str | None=None, min_days: int=PASS2_MIN_DAYS) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/path_v3.py), line 611) — Record Pass 1 completion (and optional pre-questions) in ``reading_path_section_passes``.

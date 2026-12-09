@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/experiments/contextual_embeddings/e1/_package|
 
 ## Why this module exists
 
-`learnloop.experiments.contextual_embeddings.e1.ledger` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/e1/_package|learnloop.experiments.contextual_embeddings.e1]] to own the behavior summarized by its module contract: E1's own hard-cap ledger: <= $5 across every E1 authorization (spec §8).
+`learnloop.experiments.contextual_embeddings.e1.ledger` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/e1/_package|learnloop.experiments.contextual_embeddings.e1]] to own the behavior summarized by its module contract: E1's own hard-cap ledger: <= $5 across every E1 authorization.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

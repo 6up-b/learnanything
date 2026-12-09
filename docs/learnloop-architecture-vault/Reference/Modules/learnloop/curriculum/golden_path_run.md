@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] · 
 
 ## Why this module exists
 
-`learnloop.curriculum.golden_path_run` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: P2 step 3 -- the golden-path run state machine + resume (spec_p2_narrow_golden_path §4.1, §4.2, §4.3, §12.6; migration 082).
+`learnloop.curriculum.golden_path_run` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: The golden-path run state machine + resume (migration 082).
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,40 +46,40 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/curriculum/golden_path_run.py](../../../../../../src/learnloop/curriculum/golden_path_run.py) |
-| Source lines | 369 |
+| Source lines | 367 |
 | Owning package | [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class IllegalTransition(Exception)` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 100) — A requested transition is not in the run's feasible set (§4.1 adjacency).
-  - `__init__(self, run_id: str, *, from_state: str, to_state: str)` (line 103; internal)
-- `class StaleRunHead(Exception)` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 110) — The expected head event no longer matches the run's head (§4.3 optimistic fence).
-  - `__init__(self, run_id: str, *, expected: str | None, actual: str | None)` (line 113; internal)
-- `class NextAction` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 121)
-  - `as_dict(self) -> dict[str, Any]` (line 126; public)
-- `class RunState` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 131) — A projection of the append-only event log (§4.1).
-  - `as_dict(self) -> dict[str, Any]` (line 145; public)
-- `class AdvanceResult` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 150)
-  - `as_dict(self) -> dict[str, Any]` (line 158; public)
-- `project_run(repository: Repository, run_id: str) -> RunState` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 174) — Fold the event log into the current run state (§4.1).
-- `advance(repository: Repository, run_id: str, *, to_state: str, reason: str, idempotency_key: str, expected_head_event_id: str | None=None, evidence_ids: Sequence[str] | None=None, selected_activity: Mapping[str, Any] | None=None, feasible_alternatives: Sequence[str] | None=None, predecessor_milestone: str | None=None, successor_milestone: str | None=None, policy_calibration: Mapping[str, Any] | None=None, burden: Mapping[str, Any] | None=None, clock: Clock | None=None, vault: Any=None) -> AdvanceResult` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 224) — Append exactly one transition (§4.1).
-- `advance_canonical(repository: Repository, run_id: str, *, idempotency_key: str, clock: Clock | None=None, **extra: Any) -> AdvanceResult` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 345) — Convenience: advance along the canonical happy-path successor (§4.2).
+- `class IllegalTransition(Exception)` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 98) — A requested transition is not in the run's feasible set (its adjacency).
+  - `__init__(self, run_id: str, *, from_state: str, to_state: str)` (line 101; internal)
+- `class StaleRunHead(Exception)` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 108) — The expected head event no longer matches the run's head (the optimistic fence).
+  - `__init__(self, run_id: str, *, expected: str | None, actual: str | None)` (line 111; internal)
+- `class NextAction` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 119)
+  - `as_dict(self) -> dict[str, Any]` (line 124; public)
+- `class RunState` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 129) — A projection of the append-only event log.
+  - `as_dict(self) -> dict[str, Any]` (line 143; public)
+- `class AdvanceResult` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 148)
+  - `as_dict(self) -> dict[str, Any]` (line 156; public)
+- `project_run(repository: Repository, run_id: str) -> RunState` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 172) — Fold the event log into the current run state.
+- `advance(repository: Repository, run_id: str, *, to_state: str, reason: str, idempotency_key: str, expected_head_event_id: str | None=None, evidence_ids: Sequence[str] | None=None, selected_activity: Mapping[str, Any] | None=None, feasible_alternatives: Sequence[str] | None=None, predecessor_milestone: str | None=None, successor_milestone: str | None=None, policy_calibration: Mapping[str, Any] | None=None, burden: Mapping[str, Any] | None=None, clock: Clock | None=None, vault: Any=None) -> AdvanceResult` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 222) — Append exactly one transition.
+- `advance_canonical(repository: Repository, run_id: str, *, idempotency_key: str, clock: Clock | None=None, **extra: Any) -> AdvanceResult` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 343) — Convenience: advance along the canonical happy-path successor.
 
 ### Module constants
 
-- `STATES` ([src/learnloop/curriculum/golden_path_run.py](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 29)
-- `TERMINAL_STATES` ([src/learnloop/curriculum/golden_path_run.py](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 38)
-- `INSTRUCTION_STATES` ([src/learnloop/curriculum/golden_path_run.py](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 45)
-- `ALLOWED_TRANSITIONS` ([src/learnloop/curriculum/golden_path_run.py](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 54)
-- `_CANONICAL_NEXT` ([src/learnloop/curriculum/golden_path_run.py](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 82)
+- `STATES` ([src/learnloop/curriculum/golden_path_run.py](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 27)
+- `TERMINAL_STATES` ([src/learnloop/curriculum/golden_path_run.py](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 36)
+- `INSTRUCTION_STATES` ([src/learnloop/curriculum/golden_path_run.py](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 43)
+- `ALLOWED_TRANSITIONS` ([src/learnloop/curriculum/golden_path_run.py](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 52)
+- `_CANONICAL_NEXT` ([src/learnloop/curriculum/golden_path_run.py](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 80)
 
 ## Internal implementation anchors
 
-- `_next_action_for(current_state: str, mode: str) -> NextAction` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 162)
-- `_close_diagnostic_segment_on_instruction(repository: Repository, run_id: str, *, clock: Clock | None, vault: Any=None) -> None` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 313) — Close the run's pinned baseline episode + snapshot its boundary view when instruction begins (invariant 7 / §5.3 / §8.4).
-- `_existing_event(repository: Repository, run_id: str, idempotency_key: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 365)
+- `_next_action_for(current_state: str, mode: str) -> NextAction` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 160)
+- `_close_diagnostic_segment_on_instruction(repository: Repository, run_id: str, *, clock: Clock | None, vault: Any=None) -> None` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 311) — Close the run's pinned baseline episode + snapshot its boundary view when instruction begins.
+- `_existing_event(repository: Repository, run_id: str, idempotency_key: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/curriculum/golden_path_run.py), line 363)
 
 ## Who imports or calls it
 

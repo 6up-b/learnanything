@@ -1,4 +1,4 @@
-"""The Voyage contextualized-chunk client (spec_local_contextual_retrieval_v1 §8; P1b).
+"""The Voyage contextualized-chunk client.
 
 ``voyage-context-4`` through ``POST <base_url>/contextualizedembeddings``,
 moved from E0's ``VoyageContextualAdapter`` (which stays E0's record): nested

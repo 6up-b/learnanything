@@ -1,4 +1,4 @@
-"""Screening unimported textbook exercises against rival hypotheses (spec §8.4).
+"""Screening unimported textbook exercises against rival hypotheses.
 
 An exercise that has not been imported has no rubric and no profiles. For the
 ``discriminate`` intent, the arm's judged exercises go through one screening
@@ -124,7 +124,7 @@ def screen_exercises(vault: LoadedVault, repository: Repository, problem: Any,
 
     # One screen per exercise and hypothesis space, whichever batch read it:
     # a value search that pages on re-values the candidates of earlier pages
-    # and must not pay to screen them again (Codex re-review F5).
+    # and must not pay to screen them again.
     ids = {str(x["key"]): "sxd_" + content_key([SCREEN_PROMPT_VERSION, problem.key, hypotheses, x["key"],
                                                statement(x)])[:40] for x in exercises}
     screens: dict[str, Any] = {}
@@ -167,7 +167,7 @@ def screen_exercises(vault: LoadedVault, repository: Repository, problem: Any,
         return value
 
     try:
-        # The service's daily cap is shared by every S-phase (F2).
+        # The service's daily cap is shared by every phase of the service.
         with service_spend(vault, repository):
             result: ExerciseScreens = calls.call(
                 client, purpose="exercise_discrimination", prompt=prompt, result_model=ExerciseScreens,

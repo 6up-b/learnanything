@@ -1,4 +1,4 @@
-"""Valuing candidates by value of information (spec_source_practice_and_probes_v1 §8.2-§8.3).
+"""Valuing candidates by value of information.
 
 The adapter computes no value of its own. It reads the learner's rival
 hypotheses where they already live (:func:`open_hypotheses`), converts each
@@ -10,7 +10,7 @@ candidate into the representation the existing selectors take
 * **One problem per hypothesis space.** Producers' hypotheses can coexist, and
   no producer states a joint distribution, so two spaces are two problems,
   each valued, stopped and verdicted on its own; nothing is summed across them.
-* **Likelihood regimes say what a verdict may license** (§8.3.3): a
+* **Likelihood regimes say what a verdict may license**: a
   ``pinned_channel`` verdict can license a system-initiated check; an
   ``item_point`` table or an ``arm_b_noiseless`` bound cannot (it can still
   license a skip); a ``structural`` candidate gets no value at all.
@@ -56,7 +56,7 @@ from learnloop.scheduling import evsi as EV
 from learnloop.vault.models import LoadedVault, PracticeItem
 
 VALUATION_VERSION = "source_valuation.v1"
-#: The one hypothesis-reference contract (Codex review F13): the tool schemas
+#: The one hypothesis-reference contract: the tool schemas
 #: publish exactly these kinds (plus the aliases) and every adapter reads them.
 HYPOTHESIS_KINDS = ("misconception", "causal_hypothesis", "episode_label", "unresolved_cause", "facet_state",
                     "learning_object", "named_gap", "retention")
@@ -64,7 +64,7 @@ HYPOTHESIS_KINDS = ("misconception", "causal_hypothesis", "episode_label", "unre
 HYPOTHESIS_ALIASES = {"facet": "facet_state", "lo": "learning_object"}
 #: Every kind a published schema accepts.
 REFERENCE_KINDS = (*HYPOTHESIS_KINDS, *HYPOTHESIS_ALIASES)
-#: Regimes, and what each may license (§8.3.3).
+#: Regimes, and what each may license.
 LICENSES_SYSTEM_CHECK = frozenset({"pinned_channel"})
 VALUED_REGIMES = frozenset({"pinned_channel", "item_point"})
 SCALE_LABEL = "LearnLoop's estimate; its scale is not yet calibrated"
@@ -137,13 +137,13 @@ class CandidateInput:
     missing: list[str] = field(default_factory=list)
     ensemble_hash: str | None = None
     #: How the credible set was built; candidates pair members by index only
-    #: when their constructions (and member counts) match (§8.3.4).
+    #: when their constructions (and member counts) match.
     construction: str = ""
     #: An unimported exercise's persisted screen (its ``judgment_ledger`` row),
-    #: which becomes its profiles and rubric links if it is imported (§8.4).
+    #: which becomes its profiles and rubric links if it is imported.
     screen_judgment_id: str | None = None
     #: The attempt-familiarity discount composed into ``members``
-    #: (:func:`discount_members`; spec_reader_workbench_v1 §9.3 item 3, G35):
+    #: (:func:`discount_members`):
     #: ``{"independent_evidence_discount", "trace"}``, or None when not applied.
     familiarity: dict[str, Any] | None = None
 
@@ -152,7 +152,7 @@ class CandidateInput:
         return bool(self.members) and not self.missing and self.regime != "structural"
 
 
-# -- reading the hypotheses (§8.2) --------------------------------------------------
+# -- reading the hypotheses ---------------------------------------------------------
 
 
 def _hash(value: Any) -> str:
@@ -265,12 +265,12 @@ def recent_assisted_success(vault: LoadedVault, repository: Repository, lo_id: s
     """The LO's (or the facet's) most recent successful attempt, when it was
     assisted and no unaided success has followed it; None otherwise.
 
-    "Assisted" is S5's reading of an attempt (not an independent attempt, a
+    "Assisted" is the intervention outcomes' reading of an attempt (not an independent attempt, a
     hint used, or primed) and "successful" its report threshold, so the
     retention question and the outcome that answers it use one definition.
     The most recent success decides: no window is set by hand. A grade held
     for review (THE predicate, ``held_grades``) is neither a success nor a
-    failure here: it is skipped, as main's readers skip it."""
+    failure here: it is skipped, as every other reader skips it."""
 
     from contextlib import closing
 
@@ -308,8 +308,7 @@ def recent_assisted_success(vault: LoadedVault, repository: Repository, lo_id: s
 
 def formative_anchor(vault: LoadedVault, repository: Repository, lo_id: str,
                      facet_id: str | None = None) -> dict[str, Any] | None:
-    """The item a formative-only retention question's prior is read on
-    (spec_reader_workbench_v1 §9.3 item 1, restored RS3; Codex review F9):
+    """The item a formative-only retention question's prior is read on:
     the LO's (facet's) most recently attempted item, else its first active
     item carrying the facet, by id. ``basis`` says which."""
 
@@ -337,15 +336,15 @@ def retention_problem(vault: LoadedVault, repository: Repository, lo_id: str, fa
                       *, predictor: Any | None = None,
                       formative: bool = False) -> tuple[ValuationProblem | None, list[dict[str, Any]]]:
     """Does a recently assisted success hold unaided? Two slots, posed only when
-    the LO's (facet's) most recent success was assisted only (§8.3.2). The
+    the LO's (facet's) most recent success was assisted only. The
     prior is the active predictor's P(success) on the item of that success,
     with the predictor's name and version as its basis.
 
     ``formative`` (a question a formative record raised, named explicitly by
-    a ``retention`` ref; Codex review F9): with no assisted success, the same
+    a ``retention`` ref): with no assisted success, the same
     two slots are posed with the active predictor's P(success) on the
     :func:`formative_anchor` item. The record changes which question is asked,
-    never the prior's number (W1, tier 2)."""
+    never the prior's number."""
 
     ref = {"kind": "retention", "id": facet_id or lo_id}
     success = recent_assisted_success(vault, repository, lo_id, facet_id)
@@ -401,7 +400,7 @@ def _named_gaps_reader() -> Callable[..., Any] | None:
 
 
 def named_gaps_available(repository: Repository) -> bool:
-    """The learner-text gaps branch, feature-detected: its card reader and its table (§8.2)."""
+    """The learner-text gaps branch, feature-detected: its card reader and its table."""
 
     if _named_gaps_reader() is None:
         return False
@@ -501,7 +500,7 @@ def open_hypotheses(vault: LoadedVault, repository: Repository, *, facet_ids: Se
 
     if intent == "retention":
         # A ``retention`` ref names the question explicitly (a formative
-        # record raised it, Codex review F9): it is posed on an item anchor
+        # record raised it): it is posed on an item anchor
         # when no assisted success exists.
         formative = any(ref.kind == "retention" for ref in parsed)
         los = list(learning_object_ids) or sorted({lo for facet in facet_ids for lo in _facet_los(vault, facet)})
@@ -534,7 +533,7 @@ def open_hypotheses(vault: LoadedVault, repository: Repository, *, facet_ids: Se
     for lo_id, lo_refs in by_lo.items():
         add(lo_problem(vault, repository, lo_id, lo_refs))
     for note in named:
-        # A named gap joins the space of the target it maps to (§8.3.1).
+        # A named gap joins the space of the target it maps to.
         target = HypothesisRef(**note["mapped_to"])
         for problem in problems.values():
             if target in problem.refs:
@@ -550,7 +549,7 @@ def open_hypotheses(vault: LoadedVault, repository: Repository, *, facet_ids: Se
     return list(problems.values()), unavailable
 
 
-# -- candidate tables (§8.3.2) --------------------------------------------------------
+# -- candidate tables -----------------------------------------------------------------
 
 
 def _outcome_key(outcome: Any) -> str:
@@ -571,7 +570,7 @@ def _normalize_rows(table: Mapping[str, Mapping[Any, float]]) -> dict[str, dict[
 
 
 def check_tables(problem: ValuationProblem, members: Sequence[Mapping[str, Mapping[str, float]]]) -> None:
-    """Each row sums to 1 over the alphabet and every prior slot has a row (§8.3.1)."""
+    """Each row sums to 1 over the alphabet and every prior slot has a row."""
 
     for member in members:
         missing = [slot for slot in problem.slots if slot not in member]
@@ -606,7 +605,7 @@ def episode_instruments(vault: LoadedVault, repository: Repository, problem: Val
     the live posterior, the channel ``load_pinned_channel`` rehydrates from
     the episode's ``calibration_model_hash``). With no pinned channel (an
     episode opened before the robust cutover), ``reason`` says why and instruments are valued as
-    ordinary items (§8.3.2)."""
+    ordinary items."""
 
     cached = problem.context.get("_instruments")
     if cached is not None:
@@ -640,8 +639,8 @@ def _instrument_input(problem: ValuationProblem, item: PracticeItem, channel: An
     """A compiled probe instrument valued as ``probe_robust.robust_selection``
     values it: ``instrument_ensemble`` on the episode's pinned channel, seeded
     from the decision context of the posterior this selection values under
-    (the problem's prior: concrete slots, ``H_OTHER`` excluded and recorded,
-    §8.3.1), the instrument's own expected seconds, ``pinned_channel`` regime.
+    (the problem's prior: concrete slots, ``H_OTHER`` excluded and recorded),
+    the instrument's own expected seconds, ``pinned_channel`` regime.
     Given the same channel, instruments and posterior, the selection is
     ``robust_selection``'s (the parity test)."""
 
@@ -808,7 +807,7 @@ def discount_members(members: Sequence[Mapping[str, Mapping[str, float]]], prior
 def exercise_input(problem: ValuationProblem, exercise: Mapping[str, Any], screen: Mapping[str, Any] | None, *,
                    estimator: Callable[..., Any] | None = None) -> CandidateInput:
     """An unimported exercise: a complete screen is a noiseless partition (a bound);
-    anything else is structural (§8.4)."""
+    anything else is structural."""
 
     mode = (exercise.get("provisional") or {}).get("practice_mode")
     minutes, provenance = _minutes(estimator, str(exercise["key"]), mode, None)
@@ -833,7 +832,7 @@ def exercise_input(problem: ValuationProblem, exercise: Mapping[str, Any], scree
     return candidate
 
 
-# -- valuing one problem (§8.3.4) ---------------------------------------------------------
+# -- valuing one problem ------------------------------------------------------------------
 
 
 def _ensemble(candidate: CandidateInput, problem: ValuationProblem) -> RC.Ensemble:
@@ -877,14 +876,14 @@ def value_problem(problem: ValuationProblem, inputs: Sequence[CandidateInput], *
                   distinct_instruments: bool = False) -> dict[str, Any]:
     """Groups, verdicts and stops for one hypothesis space.
 
-    ``already_chosen`` (Reader RW6b, Codex re-review round 3): refs of checks
+    ``already_chosen``: refs of checks
     the caller already has live for this question. Checks are added greedily,
-    each valued conditionally on those already chosen (spec_reader_workbench_v1
-    §9.3 item 3), so the greedy selection starts from these: a candidate is
+    each valued conditionally on those already chosen,
+    so the greedy selection starts from these: a candidate is
     added only if it still clears the stop given them, and they are never
     listed among the new ``checks``. Only refs among this problem's competing
     candidates can be conditioned on (the others are listed as not valued).
-    Empty (the default): the selection exactly as before.
+    Empty (the default): the plain greedy selection.
 
     ``distinct_instruments`` (the robust gate fixes, mvp-0.59, read by the
     caller with ``probe_robust.robust_gate_fixes_on``): candidates with identical
@@ -1027,8 +1026,8 @@ def value_problem(problem: ValuationProblem, inputs: Sequence[CandidateInput], *
 
 
 def _member0(candidate: CandidateInput) -> dict[str, dict[str, float]] | None:
-    """The point-estimate ``P(E|H)`` table, persisted so S5 can replay the
-    posterior movement an observation implies (§11.4 item 2; re-review F11)."""
+    """The point-estimate ``P(E|H)`` table, persisted so the intervention
+    outcomes can replay the posterior movement an observation implies."""
 
     if not candidate.members:
         return None
@@ -1037,7 +1036,7 @@ def _member0(candidate: CandidateInput) -> dict[str, dict[str, float]] | None:
 
 
 def _predicted(candidate: CandidateInput, prior: Mapping[str, float] | None) -> dict[str, float] | None:
-    """P(E) = sum_H P(H) P(E|H) on member 0 (S5 logs it beside the observed bucket)."""
+    """P(E) = sum_H P(H) P(E|H) on member 0 (the intervention outcomes log it beside the observed bucket)."""
 
     if prior is None:
         return None
@@ -1117,7 +1116,7 @@ def _decision_mode(problem: ValuationProblem, inputs: Sequence[CandidateInput], 
                    "predicted_outcomes": _predicted(chosen, problem.prior),
                    "likelihood": _member0(chosen),
                    # The decision before the observation and after each outcome
-                   # (member 0), so S5 records whether it flipped (§11.4 item 3).
+                   # (member 0), so the intervention outcomes record whether it flipped.
                    **_decision_actions(chosen, problem, decision.loss_table)}]
     else:
         verdict = result.verdict
@@ -1151,7 +1150,7 @@ def value_candidates(problems: Sequence[ValuationProblem], inputs_by_problem: Ma
 
     ``already_chosen``: the caller's live checks for this question, which
     each problem's greedy selection starts from (:func:`value_problem`).
-    Empty (the default), the receipt is exactly as before.
+    Empty (the default), nothing is pre-chosen.
     ``distinct_instruments``: :func:`value_problem`'s."""
 
     extra = {"already_chosen": list(already_chosen)} if already_chosen else {}

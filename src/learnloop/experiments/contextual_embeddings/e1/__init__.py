@@ -1,4 +1,4 @@
-"""Experiment E1: local pplx v2-context-9b (preview) batch pilot (spec §8).
+"""Experiment E1: local pplx v2-context-9b (preview) batch pilot.
 
 E1 reuses E0's bank, labels and frozen finalists (by path, after E0's run
 finishes) and adds two local arms, ``V2_grouped`` and ``V2_singleton``, from

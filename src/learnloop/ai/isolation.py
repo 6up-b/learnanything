@@ -34,7 +34,7 @@ agent's process runs under bubblewrap with a deny-by-default filesystem view.
 
 A host file is bound back only in a mode the agent can open it with. Codex
 opens ``installation_id`` read-write at startup, even when the file exists, so
-a read-only bind stopped the app-server with ``Read-only file system (os error
+a read-only bind stops the app-server with ``Read-only file system (os error
 30)``. A writable bind would let the sandbox write a host file that the
 owner's own Codex reads and sends with its requests. So the file is not bound:
 each isolated launch creates a fresh id in its private home.
@@ -44,7 +44,7 @@ package are bound after the in-memory home, so either one containing the home
 would put the host's home (its history, transcripts and ``installation_id``)
 back on top of it. Such a layout is refused. The working directory must not
 lie inside the home either: bound from the host on top of it, it would receive
-whatever the agent keeps under that part of its home (Codex 0.161 installed its
+whatever the agent keeps under that part of its home (Codex 0.161 installs its
 system skills into a working directory at ``<home>/skills``, and its databases
 into one named by ``sqlite_home``). An executable inside the home is a
 read-only bind of the host's files, and stays allowed.

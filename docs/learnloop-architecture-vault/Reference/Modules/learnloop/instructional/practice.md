@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional
 
 ## Why this module exists
 
-`learnloop.instructional.practice` exists within [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] to own the behavior summarized by its module contract: ``find_practice`` for real callers (spec_source_practice_and_probes_v1 §6).
+`learnloop.instructional.practice` exists within [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] to own the behavior summarized by its module contract: ``find_practice`` for real callers.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,33 +47,33 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/instructional/practice.py](../../../../../../src/learnloop/instructional/practice.py) |
-| Source lines | 485 |
+| Source lines | 486 |
 | Owning package | [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `service_enabled(vault: LoadedVault) -> bool` ([source](../../../../../../src/learnloop/instructional/practice.py), line 54)
-- `constrain_for_caller(constraints: PracticeConstraints, caller: CallerContext | None) -> PracticeConstraints` ([source](../../../../../../src/learnloop/instructional/practice.py), line 58) — What the caller's context forbids, applied on top of the request.
-- `propose_practice(vault: LoadedVault, repository: Repository, query: str, constraints: PracticeConstraints | Mapping[str, Any] | None, *, caller: CallerContext | None, origin: str='rpc', embedder: Any | None=None, rerank_client: Any | None=None, clock: Clock | None=None, **injected: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/practice.py), line 78) — ``find_practice`` under a server-derived caller context.
-- `continuation_cursor(repository: Repository, proposal_id: str, *, caller: CallerContext | None, query: str, intent: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/practice.py), line 116) — The stored cursor that resumes an earlier search (Codex re-review F5).
-- `record_proposal_impressions(vault: LoadedVault, repository: Repository, *, proposal_id: str, keys: Sequence[Mapping[str, Any]], surface: str, session_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/practice.py), line 162) — Record the proposals a surface rendered.
-- `refuse_protected_pick(repository: Repository, practice_item_id: str, *, vault: LoadedVault | None=None) -> None` ([source](../../../../../../src/learnloop/instructional/practice.py), line 226) — A pick of an item reserved for a goal's held-out exam, or (with the vault) of an item made from held-out material, is refused before anything is recorded or served (ValueError), however old the proposal: the reservation or the mark may postdate it (exam protection, 2026-10-13, a…
-- `record_proposal_selection(repository: Repository, *, proposal_id: str, practice_item_id: str, clock: Clock | None=None, vault: LoadedVault | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/practice.py), line 244) — The learner's selection of a proposed item: the ``practised`` usage signal (idempotent), recorded before serving so a bad proposal is refused before anything is served.
-- `record_proposal_delivery(vault: LoadedVault, repository: Repository, selection: Mapping[str, Any], *, session_id: str | None=None, router_decision_id: str | None=None, exercise: Mapping[str, Any] | None=None, import_id: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/instructional/practice.py), line 276) — S5: the picked proposal was delivered (shown and served), after the serving path succeeded.
-- `record_proposal_pick(repository: Repository, *, proposal_id: str, practice_item_id: str, clock: Clock | None=None, vault: LoadedVault | None=None, session_id: str | None=None, router_decision_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/practice.py), line 294) — Selection and delivery together, for a caller that has already served the item (the sidecar's pick records them on either side of serving).
-- `proposed_exercise(repository: Repository, proposal_id: str, extraction_id: str, span_ids: Sequence[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/practice.py), line 308) — The source-exercise entry a proposal proposed, or ValueError.
-- `duration_response(estimator: Any, item_id: str, mode: str) -> dict[str, float] | None` ([source](../../../../../../src/learnloop/instructional/practice.py), line 328) — The injected minutes estimator's evidence for a not-yet-authored item of ``mode``, as plain data the import job evaluates the AUTHORED draft against (Codex third pass F7: minutes computed with ``expected_minutes=None`` let a 20-minute draft pass a five-minute bound as 3.5).
-- `interactive_import_request(vault: LoadedVault, repository: Repository, proposal_id: str, entry: Mapping[str, Any], *, estimator: Any | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/practice.py), line 358) — What a learner's pick of a textbook exercise was proposed for, as plain data the import job validates the authored draft against (Codex re-review F7).
-- `record_exercise_pick(repository: Repository, *, proposal_id: str, entry: Mapping[str, Any], clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/instructional/practice.py), line 400) — The ``practised`` usage verdict for a picked textbook exercise (idempotent).
-- `imported_exercise_selection(repository: Repository, *, proposal_id: str, import_id: str, practice_item_id: str, vault: LoadedVault | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/practice.py), line 423) — The selection behind serving an imported textbook exercise: its import must have come from this proposal and written this item (ValueError).
+- `service_enabled(vault: LoadedVault) -> bool` ([source](../../../../../../src/learnloop/instructional/practice.py), line 55)
+- `constrain_for_caller(constraints: PracticeConstraints, caller: CallerContext | None) -> PracticeConstraints` ([source](../../../../../../src/learnloop/instructional/practice.py), line 59) — What the caller's context forbids, applied on top of the request.
+- `propose_practice(vault: LoadedVault, repository: Repository, query: str, constraints: PracticeConstraints | Mapping[str, Any] | None, *, caller: CallerContext | None, origin: str='rpc', embedder: Any | None=None, rerank_client: Any | None=None, clock: Clock | None=None, **injected: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/practice.py), line 79) — ``find_practice`` under a server-derived caller context.
+- `continuation_cursor(repository: Repository, proposal_id: str, *, caller: CallerContext | None, query: str, intent: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/practice.py), line 117) — The stored cursor that resumes an earlier search.
+- `record_proposal_impressions(vault: LoadedVault, repository: Repository, *, proposal_id: str, keys: Sequence[Mapping[str, Any]], surface: str, session_id: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/practice.py), line 163) — Record the proposals a surface rendered.
+- `refuse_protected_pick(repository: Repository, practice_item_id: str, *, vault: LoadedVault | None=None) -> None` ([source](../../../../../../src/learnloop/instructional/practice.py), line 227) — A pick of an item reserved for a goal's held-out exam, or (with the vault) of an item made from held-out material, is refused before anything is recorded or served (ValueError), however old the proposal: the reservation or the mark may postdate it (the one exam predicate, ``cont…
+- `record_proposal_selection(repository: Repository, *, proposal_id: str, practice_item_id: str, clock: Clock | None=None, vault: LoadedVault | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/practice.py), line 245) — The learner's selection of a proposed item: the ``practised`` usage signal (idempotent), recorded before serving so a bad proposal is refused before anything is served.
+- `record_proposal_delivery(vault: LoadedVault, repository: Repository, selection: Mapping[str, Any], *, session_id: str | None=None, router_decision_id: str | None=None, exercise: Mapping[str, Any] | None=None, import_id: str | None=None, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/instructional/practice.py), line 277) — The picked proposal was delivered (shown and served), after the serving path succeeded.
+- `record_proposal_pick(repository: Repository, *, proposal_id: str, practice_item_id: str, clock: Clock | None=None, vault: LoadedVault | None=None, session_id: str | None=None, router_decision_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/practice.py), line 295) — Selection and delivery together, for a caller that has already served the item (the sidecar's pick records them on either side of serving).
+- `proposed_exercise(repository: Repository, proposal_id: str, extraction_id: str, span_ids: Sequence[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/practice.py), line 309) — The source-exercise entry a proposal proposed, or ValueError.
+- `duration_response(estimator: Any, item_id: str, mode: str) -> dict[str, float] | None` ([source](../../../../../../src/learnloop/instructional/practice.py), line 329) — The injected minutes estimator's evidence for a not-yet-authored item of ``mode``, as plain data the import job evaluates the AUTHORED draft against (minutes computed with ``expected_minutes=None`` would let a 20-minute draft pass a five-minute bound as 3.5).
+- `interactive_import_request(vault: LoadedVault, repository: Repository, proposal_id: str, entry: Mapping[str, Any], *, estimator: Any | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/practice.py), line 359) — What a learner's pick of a textbook exercise was proposed for, as plain data the import job validates the authored draft against.
+- `record_exercise_pick(repository: Repository, *, proposal_id: str, entry: Mapping[str, Any], clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/instructional/practice.py), line 401) — The ``practised`` usage verdict for a picked textbook exercise (idempotent).
+- `imported_exercise_selection(repository: Repository, *, proposal_id: str, import_id: str, practice_item_id: str, vault: LoadedVault | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/instructional/practice.py), line 424) — The selection behind serving an imported textbook exercise: its import must have come from this proposal and written this item (ValueError).
 
 ### Module constants
 
-- `SHOWN_PROMPT_CHARS` ([src/learnloop/instructional/practice.py](../../../../../../src/learnloop/instructional/practice.py), line 47)
-- `EXAM_RESERVED_PICK` ([src/learnloop/instructional/practice.py](../../../../../../src/learnloop/instructional/practice.py), line 222)
-- `_DURATION_SAMPLES` ([src/learnloop/instructional/practice.py](../../../../../../src/learnloop/instructional/practice.py), line 325)
+- `SHOWN_PROMPT_CHARS` ([src/learnloop/instructional/practice.py](../../../../../../src/learnloop/instructional/practice.py), line 48)
+- `EXAM_RESERVED_PICK` ([src/learnloop/instructional/practice.py](../../../../../../src/learnloop/instructional/practice.py), line 223)
+- `_DURATION_SAMPLES` ([src/learnloop/instructional/practice.py](../../../../../../src/learnloop/instructional/practice.py), line 326)
 
 ### Explicit exports
 
@@ -98,9 +98,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_shown(text: str, limit: int) -> str` ([source](../../../../../../src/learnloop/instructional/practice.py), line 50)
-- `_proposed_key(entry: Mapping[str, Any]) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/instructional/practice.py), line 146)
-- `_requested_key(key: Mapping[str, Any]) -> tuple[str, ...] | None` ([source](../../../../../../src/learnloop/instructional/practice.py), line 153)
+- `_shown(text: str, limit: int) -> str` ([source](../../../../../../src/learnloop/instructional/practice.py), line 51)
+- `_proposed_key(entry: Mapping[str, Any]) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/instructional/practice.py), line 147)
+- `_requested_key(key: Mapping[str, Any]) -> tuple[str, ...] | None` ([source](../../../../../../src/learnloop/instructional/practice.py), line 154)
 
 ## Who imports or calls it
 

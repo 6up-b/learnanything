@@ -1,4 +1,4 @@
-"""Finite, per-command admission for paid work (Slice A §5.6).
+"""Finite, per-command admission for paid work.
 
 Use ``check`` on the whole planned estimate for a no-call dry run, and put
 ``request`` immediately around EACH physical attempt, including retries.
@@ -16,7 +16,7 @@ but does not discard an already-paid response. This is a serial, in-memory
 command budget, not a concurrent or cross-process quota. Resume skips finished
 work through existing model_work_checkpoints; a resumed command gets fresh caps.
 
-Subscription transports (Slice A §5 rule 6, owner 2026-10-12): Codex and the
+Subscription transports: Codex and the
 ``chatgpt_plan`` provider are billed to the owner's ChatGPT subscription, so a
 ``subscription`` budget has no marginal dollar cost. Its token and dollar caps
 are not enforced and an unknown price does not refuse the run. Tokens and cost are still estimated, from
@@ -25,7 +25,7 @@ them as ``estimated_only``. The candidate, pair, call and retry caps still stop
 a runaway loop. Metered routes (OpenRouter, OpenAI API keys, embeddings) keep
 the full cap set and the physical-request bound.
 
-Shared envelopes (canonical sources, Codex review F2): a ``SpendBudget`` caps
+Shared envelopes: a ``SpendBudget`` caps
 one operation, but a batch command, one import's several operations and a
 service's daily cap must bound the SUM of many budgets, across threads.
 ``spend_envelopes(...)`` activates ``SpendEnvelope`` objects for a context;
@@ -241,9 +241,8 @@ class SpendBudget:
         caps (``PaidCalls`` keeps one budget per route and prices a
         subscription attempt at $0). Shared envelopes then treat it as the
         subscription it is: no reservation, never refused for money, its
-        usage tallied ``estimated_only`` (the sources merge: a $0 reservation
-        in the service's daily ledger was refusable once the day's total
-        passed its cap).
+        usage tallied ``estimated_only`` (a $0 reservation in the service's
+        daily ledger would be refusable once the day's total passed its cap).
         """
         if estimate.calls != 1 or estimate.retries not in (0, 1):
             raise ValueError("A request must declare calls=1 and retries=0 or 1")
@@ -550,7 +549,7 @@ class MeteredRequestGate:
     provider honours its output ceiling; one that overspends stops the next.
 
     Thread-safe (parallel inventory workers share one gate). Subscription
-    routes are never limited here (Slice A §5 rule 6); unknown prices fail
+    routes are never limited here; unknown prices fail
     closed. A refusal raises :class:`SpendLimitExceeded` before the request
     and is kept in :attr:`refusal` for the caller's report.
 

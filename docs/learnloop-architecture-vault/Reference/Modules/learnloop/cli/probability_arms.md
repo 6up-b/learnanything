@@ -93,7 +93,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_decider_client(loaded, task: str, name: str)` ([source](../../../../../../src/learnloop/cli/probability_arms.py), line 115)
 - `_llm_client(loaded, task: str, name: str, subscription: bool)` ([source](../../../../../../src/learnloop/cli/probability_arms.py), line 123)
 - `_total_estimate(judge_reports) -> dict[str, Any]` ([source](../../../../../../src/learnloop/cli/probability_arms.py), line 218)
-- `_consumer_status(config, consumer: str, *, field_on: bool) -> str` ([source](../../../../../../src/learnloop/cli/probability_arms.py), line 299) — Whether the route's consumer sends anything now (review F5: the Tier-1 routes are live).
+- `_consumer_status(config, consumer: str, *, field_on: bool) -> str` ([source](../../../../../../src/learnloop/cli/probability_arms.py), line 299) — Whether the route's consumer sends anything now (the Tier-1 routes are live).
 - `_readiness_request(loaded, task: str)` ([source](../../../../../../src/learnloop/cli/probability_arms.py), line 330) — The readiness call fully resolved without credentials, a client or a write.
 
 ## Who imports or calls it

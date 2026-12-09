@@ -1,4 +1,4 @@
-"""Reading Path v3 helpers: Marimo asymmetric dependency tracing (RP3) and Timeful multi-pass state (RP4).
+"""Reading Path v3 helpers: Marimo-style asymmetric dependency tracing and Timeful-style multi-pass state.
 
 Strictly workflow/display helpers: zero model calls, zero mastery/FSRS/evidence writes.
 Works directly over a SQLite connection with optional vault enrichment and safe fallbacks
@@ -16,7 +16,7 @@ import uuid
 from learnloop.clock import parse_utc, utc_now_iso
 from learnloop.curriculum.knowledge_map_transparency import demonstrated_learning_objects
 
-#: Minimum cooldown (days) between Pass 1 completion and Pass 2 unlock (spec §2.4 RP4).
+#: Minimum cooldown (days) between Pass 1 completion and Pass 2 unlock.
 PASS2_MIN_DAYS = 3
 
 
@@ -268,7 +268,7 @@ def dependency_trace(
     *,
     vault: Any = None,
 ) -> dict[str, Any]:
-    """Compute asymmetric upstream blockers and downstream unlocks for ``target_lo_id`` in ``goal_id`` (RP3).
+    """Compute asymmetric upstream blockers and downstream unlocks for ``target_lo_id`` in ``goal_id``.
 
     - ``upstream_blockers``: undemonstrated prerequisite LOs (with their primary sections and read flags).
     - ``upstream_satisfied``: demonstrated prerequisite LO IDs (for Quest "already demonstrated, skip" cues).
@@ -373,7 +373,7 @@ def dependency_trace(
     }
 
 
-# -- Timeful multi-pass reading paths (spec §2.4 RP4) ------------------------------------------------
+# -- Timeful-style multi-pass reading paths ----------------------------------------------------------
 
 
 def _fetch_section_passes(

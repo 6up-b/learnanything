@@ -149,7 +149,7 @@ _ANSWER_IN_HAND = frozenset({"contract_failed", "recovery_refused", "deadline", 
 
 def last_answer_or(failure: Callable[["ContractFailure"], BaseException]) -> Callable[["ContractFailure"], BaseException]:
     """``failure``, except that a call ending with a rejected answer in hand returns :class:`LastAnswer`, so the
-    caller's own handling takes that answer exactly as it took every answer before contracts."""
+    caller's own handling takes that answer exactly as it takes an answer from an unchecked call."""
 
     def decide(info: "ContractFailure") -> BaseException:
         if info.reason in _ANSWER_IN_HAND and info.answer is not None:
@@ -239,7 +239,7 @@ class ContractFailure:
     sends: int
     #: The last rejected answer this run received, on ``contract_failed``, on a correction that was not sent
     #: (``recovery_refused``, ``deadline``) and on one that failed (``schema_failed``,
-    #: ``correction_failed``): the caller's own handling of an incomplete answer, as before contracts, decides with it
+    #: ``correction_failed``): the caller's own handling of an incomplete answer, as without a contract, decides with it
     #: (:func:`last_answer_or`).
     answer: Any = None
 
@@ -422,7 +422,7 @@ def checked_structured_answer(
 
     ``captured``: each ``send`` stores its accepted answer under the checkpoint's
     key in the transaction that finishes its receipt (``execute_structured_operation``'s
-    ``capture``, lesson steps spec §8.1), so nothing is saved again here.
+    ``capture``), so nothing is saved again here.
     """
 
     contract = contract_of(*contract)
@@ -480,9 +480,10 @@ def _run(
 ) -> tuple[Any, Predicate[T] | None, BaseException | None]:
     """One send under the ledger: (answer, None, None) accepted, or (None, failed predicate, cause).
 
-    A correction that fails (unparsed, cut off, unavailable or over budget) leaves the rejected answer ``in_hand`` as the
-    call's last answer: a caller whose ``failure`` takes it back (:func:`last_answer_or`) handles it as before
-    contracts, since the correction was the only new request. An interruption is the caller's own stop and propagates.
+    A correction that fails (unparsed, cut off, unavailable or over budget) leaves the rejected answer ``in_hand`` as
+    the call's last answer: a caller whose ``failure`` takes it back (:func:`last_answer_or`) handles it as it would
+    without a contract, since the correction was the only new request. An interruption is the caller's own stop and
+    propagates.
     """
 
     ledger.ordinal = attempt.ordinal

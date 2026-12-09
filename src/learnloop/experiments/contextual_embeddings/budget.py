@@ -1,43 +1,43 @@
-"""The one E0 spend admission: $25 across every paid call (spec §6).
+"""The one E0 spend admission: one cap (``pins.E0_CAP_USD``) across every paid call.
 
 A file-backed ledger shared by every thread, process, vault copy and stage of
 E0. Each physical request is admitted BEFORE it is sent: its hard maximum
 charge (input token upper bound plus the output bound it is sent with, at
 the pin's VERIFIED price) is reserved under an exclusive file lock only when
 the reconciled charges, plus every outstanding reservation, plus this request
-still fit the global cap and the request's category sub-cap (§6's
+still fit the global cap and the request's category sub-cap (the pinned
 allocation). Unknown billing stays reserved until reconciled; a request that
 failed without reporting usage keeps its whole reservation. A refusal raises
 :class:`E0BudgetExceeded` before the request; the runner then stops the
 affected work cleanly and the report says so (never a silent substitution).
 
-**One budget per authorization (fix round 4, High 3).** The paid run's
+**One budget per authorization.** The paid run's
 ledger lives at ONE canonical path tied to the frozen plan's id,
 ``fixtures-local/contextual-embeddings/ledger/<plan_id>.ledger``
 (:func:`authorized_ledger`), never under a caller-chosen run directory: a
 second run of the same plan shares it, so another ``--run-dir`` cannot get a
-fresh $25. A ledger for a different plan id, while another authorization's
+fresh cap. A ledger for a different plan id, while another authorization's
 ledger exists, needs an explicit ``--new-authorization <reason>``.
 
-**One cumulative cap across authorizations (relabel round, 2026-10-23).**
+**One cumulative cap across authorizations.**
 The owner's cap is E0-wide: a new authorization's ledger CARRIES every
 earlier ledger's own committed spend (reconciled charges plus outstanding
 reservations, per category) into its admission, and SEALS those ledgers
 (``superseded`` and ``halted``, so even an older checkout's code refuses any
 further request on them). Admission then holds carried plus own plus this
-request under the $40 and under each category's E0-wide allocation: a new
-plan's hard cap is $40 minus everything already committed. The earlier
+request under the cap and under each category's E0-wide allocation: a new
+plan's hard cap is the cap minus everything already committed. The earlier
 ledgers' entries stay readable through the new one (``entries_for``), so a
 request known to have truncated, or admitted without a recorded result,
 under an earlier plan is still never re-sent blindly.
 
-**A hard cap (fix round 4, High 2).** A settlement above its reservation
+**A hard cap.** A settlement above its reservation
 means the reservation was not a hard maximum: the ledger records the
 overage, marks itself HALTED and refuses every later request in every
 process (:class:`E0RunHalted`); the run stops at once with an incomplete
 report.
 
-**Codex requests stay bounded (fix round 4, Medium 10).** Subscription
+**Codex requests stay bounded.** Subscription
 routes (Codex) have no marginal bill and are admitted at $0, but every
 physical subscription request (retries and repairs included) counts against
 the persisted ``subscription_allowance`` (``pins.MAX_SUBSCRIPTION_REQUESTS``)
@@ -80,8 +80,7 @@ _PROCESS_LOCK = threading.Lock()
 
 class E0Stop(Exception):
     """A step of the paid run cannot continue; nothing more is sent for it.
-    The runner records the incomplete work and keeps the report (fix round 4,
-    Medium 12)."""
+    The runner records the incomplete work and keeps the report."""
 
     kind = "stopped"
 
@@ -111,8 +110,8 @@ class E0RunHalted(E0BudgetExceeded):
 
 
 class E0ProviderFailure(E0Stop):
-    """A provider or contract failure, normalized at the E0 boundary (fix
-    round 4, High 8 and Medium 12). Carries only an allowlisted
+    """A provider or contract failure, normalized at the E0 boundary.
+    Carries only an allowlisted
     classification, an HTTP status code and a safe request id: never the
     provider's message, whose body can echo a credential or request text."""
 
@@ -125,7 +124,7 @@ class E0ProviderFailure(E0Stop):
         self.status_code = status_code
         self.request_id = request_id
         #: A SAFE reason built by the harness (schema field paths, error types,
-        #: counts, a stop_reason), never provider or model text (paid-run round 2).
+        #: counts, a stop_reason), never provider or model text.
         self.reason = reason
         #: Safe numbers and identifiers: ``stop_reason``, ``output_tokens``,
         #: ``input_tokens``, ``max_tokens``, ``repaired``.
@@ -141,7 +140,7 @@ class E0ProviderFailure(E0Stop):
 class E0RequestBlocked(E0Stop):
     """A request whose earlier attempt may have been charged without its
     result recorded: blocked pending reconciliation, never re-sent
-    automatically (fix round 4, Medium 11)."""
+    automatically."""
 
     kind = "blocked"
 
@@ -207,9 +206,9 @@ class E0Ledger:
     def start_clock(self, max_wall_s: float = pins.MAX_WALL_S, *, clock: Any = None,
                     wall: Callable[[], float] = time.time) -> float:
         """Bound the run to ``max_wall_s`` of wall time from the FIRST start
-        recorded in this ledger (a resumed process keeps the elapsed time:
-        fix round 4, Medium 10): every later admission (each retry included)
-        is refused once it has passed (Codex review F14). Returns the
+        recorded in this ledger (a resumed process keeps the elapsed time):
+        every later admission (each retry included)
+        is refused once it has passed. Returns the
         monotonic deadline."""
 
         self._clock = clock or time.monotonic
@@ -531,7 +530,7 @@ class E0Ledger:
         }
 
 
-# -- the canonical ledger (fix round 4, High 3) ----------------------------------------
+# -- the canonical ledger --------------------------------------------------------------
 
 _PLAN_ID = re.compile(r"e0_[0-9a-f]{16}")
 
@@ -558,7 +557,7 @@ def authorized_ledger(copies: Sequence[Path], plan_id: str, *, new_authorization
 
     The same plan always reopens ``<plan_id>.ledger``. A plan without one,
     while a ledger of another plan exists, needs ``new_authorization`` (the
-    orchestrator's reason), recorded in the new ledger."""
+    reason for a new authorization), recorded in the new ledger."""
 
     if not _PLAN_ID.fullmatch(str(plan_id)):
         raise ValueError("not an E0 plan id")
@@ -575,7 +574,7 @@ def authorized_ledger(copies: Sequence[Path], plan_id: str, *, new_authorization
         # and its own committed spend carried into this authorization.
         for other in others:
             carried[other.name[: -len(".ledger")]] = seal_ledger(other, superseded_by=plan_id)
-    # The paid run makes no Codex call: its ledger's Codex allowance is zero (re-plan 2026-10-22).
+    # The paid run makes no Codex call: its ledger's Codex allowance is zero.
     ledger = E0Ledger(file=path, max_subscription_requests=pins.PAID_RUN_SUBSCRIPTION_ALLOWANCE)
     ledger.bind_authorization(plan_id, new_authorization.strip() if new_authorization else None, carried=carried)
     return ledger
@@ -673,7 +672,7 @@ def reconciled_usd(usage: Mapping[str, Any], price: Callable[[int, int], float],
     """What a finished METERED request may be reconciled to; None keeps the
     whole reservation (``unknown_billing``), counted against the cap.
 
-    Codex re-review F21: one known zero is not a bill. A reservation moves
+    One known zero is not a bill. A reservation moves
     (down or up) only on an explicit provider cost, or on a reported, positive
     input-token count; a request that sent text and reports no input tokens
     (or zero) is unknown billing whatever else it reports. The production
@@ -720,7 +719,7 @@ class LedgerEnvelope(SpendEnvelope):
     Only a handle ``reserve`` returned (a ledger id, a string) is a ledger
     entry. A subscription request's place (``learnloop.ai.spend.NO_RESERVATION``,
     whose text is ``"0"``) reserved nothing, so it is never settled, charged
-    or released here (Codex re-review F19: settling it raised ``KeyError('0')``).
+    or released here (settling it would raise ``KeyError('0')``).
 
     Use it only around a path whose every admitted request is an embedding
     (the backfill): the production ``SpendBudget`` reserves EVERY request in
@@ -756,7 +755,7 @@ class LedgerEnvelope(SpendEnvelope):
         figure cannot say whether it came from an explicit cost or from a
         reported zero (the production backfill prices ``input_tokens=0`` at
         $0), so a $0 figure for a paid request keeps the whole reservation as
-        unknown billing (Codex re-review F21: one known zero is not a bill)."""
+        unknown billing (one known zero is not a bill)."""
 
         if not isinstance(handle, str):
             return

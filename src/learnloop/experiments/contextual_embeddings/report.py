@@ -1,4 +1,4 @@
-"""The E0 report template (spec §11 "E0 report"): aggregates only.
+"""The E0 report template: aggregates only.
 
 Sections, in order: status and denominators; the baseline handoff; the
 corpus; the bank and labels (κ, confusion table, audit counts); paired

@@ -1,14 +1,14 @@
 """E0's corpus: copies, the read-only inventory, policy, candidate units, windows.
 
-**Copies** (spec §5.1.1). Vault copies are made only through
+**Copies**. Vault copies are made only through
 ``learnloop.db.copies.copy_tree_with_databases`` (SQLite's backup API, WAL
 state included) into a ``fixtures-local`` directory. ``arxiv_v2`` is never
-copied (orchestrator rule). A copy is then opened read-only: the vault with
+copied. A copy is then opened read-only: the vault with
 ``load_environment=False`` (no settings file, no dotenv), the database
 attached read-only and never migrated, so preparing and planning write
 nothing to it.
 
-**Policy before encoding** (spec §4.2, D12). A block a model may never read is
+**Policy before encoding**. A block a model may never read is
 withheld from every unit, window, header, label and prompt: exam and
 learner-held-out material by the one predicate
 (``content.sources.exam_material``), and solutions and the assessment lane by
@@ -19,7 +19,7 @@ fingerprint and each artifact's dependency keys are persisted; an artifact is
 stale when a dependency key is now withheld (a new ``held_out_evaluation``
 mark) or its extraction changed (re-extraction).
 
-**Candidate units** (spec §4.1). One common map for every arm: a permitted
+**Candidate units**. One common map for every arm: a permitted
 content block is one unit; a block over ``UNIT_MAX_TOKENS`` is split at
 sentence or whitespace boundaries with its original character offsets; a bare
 equation is attached to the explanatory text before it (else the text after
@@ -70,7 +70,7 @@ from learnloop.experiments.contextual_embeddings.pins import token_estimate, tok
 #: Copies and artifacts live only under a directory of this name (gitignored).
 LOCAL_ROOT_NAME = "fixtures-local"
 EXPERIMENT_DIR = "contextual-embeddings"
-#: Never copied, planned or run against (orchestrator rule).
+#: Never copied, planned or run against.
 FORBIDDEN_SOURCE_NAMES = frozenset({"arxiv_v2"})
 _EQUATION_TYPES = frozenset({"equation", "equationnumber", "math"})
 _CAPTION_TYPES = frozenset({"caption"})
@@ -96,7 +96,7 @@ def _inside_local_root(path: Path) -> bool:
 
 class CopyContainment(ValueError):
     """A copy's root or database is not contained in the designated copy;
-    nothing was opened (fix round 4, High 1)."""
+    nothing was opened."""
 
 
 def contained_root(root: Path, *, local: bool = False) -> Path:
@@ -179,7 +179,7 @@ def prepare_copies(sources: Sequence[Path], destination_root: Path, *, label: st
 
     ``destination_root`` must lie under a ``fixtures-local`` directory; a
     source named ``arxiv_v2`` is refused. A relocated database (outside the
-    source's tree) is rebased into the copy (fix round 4, High 1). Returns
+    source's tree) is rebased into the copy. Returns
     one record per copy (its path and the databases copied), aggregate only."""
 
     destination_root = Path(destination_root)
@@ -338,7 +338,7 @@ class PolicySnapshot:
 
 
 def policy_snapshot(handle: CopyHandle, infos: Mapping[str, ExtractionInfo]) -> PolicySnapshot:
-    """Exam/held-out (D12) and solution/assessment-lane material, fail closed."""
+    """Exam/held-out and solution/assessment-lane material, fail closed."""
 
     try:
         keys: list[SpanKey] = []
@@ -429,8 +429,7 @@ class CandidateUnit:
     lead: str | None = None
     tags: tuple[str, ...] = ()
     #: The section headers whose (permitted) text the unit's ``section`` carries:
-    #: dependencies of the unit and of every prompt and vector built from it
-    #: (fix round 4, High 5).
+    #: dependencies of the unit and of every prompt and vector built from it.
     heading_keys: tuple[SpanKey, ...] = ()
 
     @property
@@ -519,7 +518,7 @@ def permitted_titles(extraction_id: str, blocks: Sequence[BlockRow], titles: Map
     """``titles`` (``{extractor block id: header text}``) with every header
     the policy withholds, or that no current block anchors, replaced by
     ``WITHHELD_HEADING``: a protected heading never reaches a permitted
-    descendant's section path (fix round 4, High 5)."""
+    descendant's section path."""
 
     span_of = {str(block.extractor_block_id): block.span_id for block in blocks if block.extractor_block_id}
     permitted: dict[str, str] = {}
@@ -546,7 +545,7 @@ def build_units(extraction: ExtractionInfo, blocks: Sequence[BlockRow], titles: 
 
     Section paths read only PERMITTED heading text (:func:`permitted_titles`;
     a withheld heading reads as ``WITHHELD_HEADING``), and each unit records
-    the heading spans its path names as dependencies (fix round 4, High 5)."""
+    the heading spans its path names as dependencies."""
 
     titles = permitted_titles(extraction.extraction_id, blocks, titles, policy)
     heading_span = {str(block.extractor_block_id): block.span_id for block in blocks
@@ -722,8 +721,7 @@ def whole_segment_windows(units: Sequence[CandidateUnit], *, limit_tokens: int) 
     """One window per permitted segment that fits ``limit_tokens`` whole (the
     secondary whole-source arm); a segment that does not fit gets none. The
     fit is judged by the guaranteed upper bound (``token_upper_bound``), never
-    the estimate, so a whole window can never pass the provider's limit
-    (Codex review F15)."""
+    the estimate, so a whole window can never pass the provider's limit."""
 
     found: list[Window] = []
     by_segment: dict[tuple[str, int], list[CandidateUnit]] = {}
@@ -840,7 +838,7 @@ def families(infos: Mapping[str, ExtractionInfo], *, vault_label: str) -> dict[s
 
 def reserve_families(family_ids: Iterable[str], *, share: float, seed: int = pins.SEED) -> dict[str, str]:
     """``{family: "development" | "reserved"}``, fixed before any question is
-    written. ``share`` 0 (the E0 default: no sealed bank by assumption, §5.1.4)
+    written. ``share`` 0 (the E0 default: no sealed bank by assumption)
     reserves nothing; leave-family-out checks then run on development only."""
 
     ordered = sorted(set(family_ids), key=lambda family: _sha(seed, family))

@@ -31,7 +31,7 @@ from learnloop.field.probability_prep import (
 from learnloop.field.probability_states import StateRenderer
 from learnloop.vault.paths import VaultPaths
 
-#: The two routes' task names (router spec §6.2).
+#: The two routes' task names.
 ROUTE_TASKS = {"decider": "llm_probability_decider", "llm": "llm_probability_llm"}
 ROUTER_TASKS = {"decider": "router_decider", "llm": "router_llm"}
 METERED_LLM_TYPES = frozenset({"openai_chat", "openrouter"})
@@ -64,7 +64,7 @@ def resolve_route(loaded, judge: str, *, price_per_million: float | None, output
     # The offline harness follows the vault's configuration only: an unset
     # LLM route is the active provider, never a shell or settings.env
     # LEARNLOOP_AI_PROVIDER that the dry run and the paid run could see
-    # differently (Phase 2's offline rule).
+    # differently.
     selection = provider_for_task(config, task, allow_env=False)
     name = selection.provider_name
     profile = config.ai.providers.get(name) if name else None
@@ -88,7 +88,7 @@ def resolve_route(loaded, judge: str, *, price_per_million: float | None, output
     if not profile.model or not profile.model.strip():
         raise ValueError(f"ai.routing.{task} resolves to {name!r}, which names no model")
     if output_tokens is None:
-        # The shared output-budget policy (owner 2026-10-12): no hand-set cap.
+        # The shared output-budget policy: no hand-set cap.
         output_tokens = output_budget(config, task, provider=name)
     subscription = is_subscription_transport(profile=profile)
     if profile.type not in METERED_LLM_TYPES and not subscription:
@@ -142,7 +142,7 @@ def prepare_or_load_probability_arms(
 ) -> tuple[list[Any], dict[str, Any]]:
     """Return ``(arms, aggregate report)``; arms is empty unless complete.
 
-    Requires ``field.enabled`` and ``field.llm_probability_enabled`` (D8).
+    Requires ``field.enabled`` and ``field.llm_probability_enabled``.
     The report holds counts, estimates and model ids, never learner text.
     """
 
@@ -174,7 +174,7 @@ def prepare_or_load_probability_arms(
         connection.execute("BEGIN")
         renderer = StateRenderer(loaded, connection, rows=inputs["attempts"])
         # The incumbent's numbers are fitted on what preceded each attempt's
-        # start, the same cutoff the states use (review F2).
+        # start, the same cutoff the states use.
         points = prediction_points(
             (*inputs["attempts"], *inputs["signals"]), incumbent=incumbent, start_of=renderer.cutoff,
         )
@@ -297,7 +297,7 @@ def judge_readiness(loaded, *, probe: bool = False, http=None) -> dict[str, Any]
 
 
 def _consumer_status(config, consumer: str, *, field_on: bool) -> str:
-    """Whether the route's consumer sends anything now (review F5: the Tier-1 routes are live)."""
+    """Whether the route's consumer sends anything now (the Tier-1 routes are live)."""
 
     if consumer == "llm_probability":
         return "on" if field_on else "off (field.enabled and field.llm_probability_enabled)"

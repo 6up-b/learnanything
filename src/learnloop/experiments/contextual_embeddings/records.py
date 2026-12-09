@@ -1,19 +1,19 @@
-"""E0's experiment-owned repository: receipts and verdicts (spec §4.3, §6).
+"""E0's experiment-owned repository: receipts and verdicts.
 
-Spec §4.3: "Reuse ``model_call_receipts``, ``judgment_ledger`` and
-``source_tool_calls`` for their existing roles." The frozen copies are
+The production ``model_call_receipts``, ``judgment_ledger`` and
+``source_tool_calls`` tables keep their existing roles. The frozen copies are
 read-only and the service copies belong to the system arms, so each copy's
 paid run gets its own writable repository: a fresh vault initialized under
 the private run directory (``fixtures-local`` only), at this code's
 migration head.
 
-* **Receipts (Codex review F4).** Every model call of a copy's run is
+* **Receipts.** Every model call of a copy's run is
   observed into this repository's ``model_call_receipts``
   (``owner_kind = "experiment_e0"``), installed explicitly around the run, so
   the receipts never depend on the working directory: the CLI's own observer
   would otherwise search upward from it for a vault (and fail, or write into
   an unrelated one).
-* **Verdicts (Codex review F10).** Every label pass, adjudication and answer
+* **Verdicts.** Every label pass, adjudication and answer
   judgement is appended to ``judgment_ledger``, task-keyed (``e0_label``,
   ``e0_label_sets``, ``e0_label_adjudication``, ``e0_answer_judgement``),
   with the complete input identity (the role call's checkpoint key) as
@@ -91,8 +91,7 @@ class ExperimentRecords:
     def completed_outputs(self, prompt: Any) -> list[str]:
         """The output texts of this repository's COMPLETED receipts whose
         input is exactly ``prompt`` (by text or prompt hash), newest first:
-        what a resume can recover a settled response from (fix round 4,
-        Medium 11)."""
+        what a resume can recover a settled response from."""
 
         from learnloop.ai.execution import content_key
 

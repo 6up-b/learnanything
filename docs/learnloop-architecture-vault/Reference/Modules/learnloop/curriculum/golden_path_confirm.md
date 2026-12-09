@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] · 
 
 ## Why this module exists
 
-`learnloop.curriculum.golden_path_confirm` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: P2 step 2 -- the ONE atomic exemplar confirmation (spec_p2_narrow_golden_path §3.1, §1.2 invariant 2, §12.1, §12.6; migration 082).
+`learnloop.curriculum.golden_path_confirm` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: The ONE atomic exemplar confirmation (migration 082).
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -53,18 +53,18 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `class NotConfirmable(Exception)` ([source](../../../../../../src/learnloop/curriculum/golden_path_confirm.py), line 38) — The proposed contract body is not a confirmable v1 (missing exemplar, reviewed blueprint scope, or baseline milestone) -- spec_p2 §3.1 / §1.1 entry gate.
+- `class NotConfirmable(Exception)` ([source](../../../../../../src/learnloop/curriculum/golden_path_confirm.py), line 38) — The proposed contract body is not a confirmable v1 (missing exemplar, reviewed blueprint scope, or baseline milestone): the entry gate.
   - `__init__(self, reason: str)` (line 42; internal)
 - `class ConfirmationMismatch(Exception)` ([source](../../../../../../src/learnloop/curriculum/golden_path_confirm.py), line 47) — A re-confirm of an already-confirmed goal differs only in a run-shaping param (e.g.
   - `__init__(self, goal_id: str, *, existing_run_id: str, detail: str)` (line 54; internal)
-- `class RunReceipt` ([source](../../../../../../src/learnloop/curriculum/golden_path_confirm.py), line 65) — The result of one atomic confirmation (§3.1).
+- `class RunReceipt` ([source](../../../../../../src/learnloop/curriculum/golden_path_confirm.py), line 65) — The result of one atomic confirmation.
   - `as_dict(self) -> dict[str, Any]` (line 80; public)
 - `confirm_exemplar_and_start(repository: Repository, *, goal_id: str, blueprint_version_id: str, contract_body: Mapping[str, Any], depth_preset: str, source_rev: str, unit_id: str, action: str='select_exemplar', assessment_surface_id: str | None=None, assessment_support_hash: str | None=None, assessment_eligibility: Mapping[str, Any] | None=None, intent_text: str | None=None, interpretation_text: str | None=None, orchestration_policy: Mapping[str, Any] | None=None, decision_param_manifest: Mapping[str, Any] | None=None, visible_caps: Mapping[str, Any] | None=None, author: str='learner', learner_id: str='local', fault_hook: Callable[[str], None] | None=None, clock: Clock | None=None) -> RunReceipt` ([source](../../../../../../src/learnloop/curriculum/golden_path_confirm.py), line 158) — Atomically confirm an exemplar interpretation and start a golden-path run.
 
 ## Internal implementation anchors
 
 - `_confirmation_receipt_key(*, goal_id: str, blueprint_version_id: str, contract_content_hash: str, reserved_surface_id: str | None, depth_preset: str, action: str, source_rev: str, unit_id: str) -> str` ([source](../../../../../../src/learnloop/curriculum/golden_path_confirm.py), line 84) — Content identity of the whole confirmation.
-- `_assert_reviewed_edges_match_blueprint(repository: Repository, blueprint_version_id: str, reviewed_edges: Sequence[Mapping[str, Any]]) -> None` ([source](../../../../../../src/learnloop/curriculum/golden_path_confirm.py), line 117) — C5: every reviewed edge the contract pins must be a REVIEWED depth_milestone the blueprint version declares (matched by ``edge_id`` and reviewed there).
+- `_assert_reviewed_edges_match_blueprint(repository: Repository, blueprint_version_id: str, reviewed_edges: Sequence[Mapping[str, Any]]) -> None` ([source](../../../../../../src/learnloop/curriculum/golden_path_confirm.py), line 117) — Every reviewed edge the contract pins must be a REVIEWED depth_milestone the blueprint version declares (matched by ``edge_id`` and reviewed there).
 - `_commitment_targets(contract_body: Mapping[str, Any]) -> list[C.CommitmentTarget]` ([source](../../../../../../src/learnloop/curriculum/golden_path_confirm.py), line 144)
 - `_receipt_from_existing(repository: Repository, run_row: Mapping[str, Any], *, minted: bool) -> RunReceipt` ([source](../../../../../../src/learnloop/curriculum/golden_path_confirm.py), line 355)
 

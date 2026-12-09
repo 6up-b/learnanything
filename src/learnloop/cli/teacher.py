@@ -1,5 +1,4 @@
-"""`learnloop teacher report`: the learned lesson-check weight's report lines (teacher TE1,
-spec_teacher_v1 §12.1 "Kill switch and monitoring"; TE2 adds the lesson rows).
+"""`learnloop teacher report`: the learned lesson-check weight's monitoring lines.
 
 Read-only, no model call: prior-to-posterior contraction, prior sensitivity, the prequential
 log loss of the learned mass beside the fixed 0.5, the pool weight per forecaster and the

@@ -1,4 +1,4 @@
-"""`learnloop gaps`: learner-text gaps (implementation_handoffs §4).
+"""`learnloop gaps`: learner-text gaps.
 
 * ``run``: drain the gap queue (tutor questions, diagnoses and stuck answers
   read for a named gap), ``--backlog`` first queues unread stuck answers
@@ -102,7 +102,7 @@ def gaps_run(
         return
     price = price_per_million if price_per_million is not None else loaded.config.learner_text_gaps.metered_price_per_million
     # Its calls are receipted as the command's, not the live path's: the
-    # live daily cap never counts them (re-review F5).
+    # live daily cap never counts them.
     shared = TextBudget.for_command(ReviewSpend(caps, price_per_million=price, config=loaded.config))
     outcomes = run_pending(loaded.root, repository, owner=f"cli:{new_ulid()}", max_jobs=max_texts,
                            budget_factory=lambda _vault: shared)

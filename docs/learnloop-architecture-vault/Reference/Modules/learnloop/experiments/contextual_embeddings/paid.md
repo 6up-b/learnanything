@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|lea
 
 ## Why this module exists
 
-`learnloop.experiments.contextual_embeddings.paid` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: The E0 paid run's steps (orchestrator-authorized, after review; never in this stage).
+`learnloop.experiments.contextual_embeddings.paid` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: The E0 paid run's steps (run only under an explicit authorization).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -61,7 +61,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `effective_query(question: BankQuestion, snapshot: CorpusSnapshot) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/paid.py), line 158) — The complete query every arm encodes: the question's frozen context (``bank.freeze_context``), never an oracle location for a library question.
 - `allowed_units(question: BankQuestion, snapshot: CorpusSnapshot) -> set[str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/paid.py), line 165)
 - `make_adapter(arm: str, snapshot: CorpusSnapshot, *, ledger: E0Ledger, transport: Transport | None, receipts: Receipts, store: VectorStore, qwen_client_factory: Callable[[], Any] | None, key_envs: Mapping[str, str] | None=None, environ: Mapping[str, str] | None=None) -> EmbeddingAdapter` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/paid.py), line 172)
-- `run_contracts(snapshot: CorpusSnapshot, state: PaidState, **adapter_kwargs: Any) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/paid.py), line 191) — One public canary per embedding route, Qwen included, BEFORE any bulk work (the service backfill included: fix round 4, Medium 9): the document AND query contracts, their compatibility and the returned identity.
+- `run_contracts(snapshot: CorpusSnapshot, state: PaidState, **adapter_kwargs: Any) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/paid.py), line 191) — One public canary per embedding route, Qwen included, BEFORE any bulk work (the service backfill included): the document AND query contracts, their compatibility and the returned identity.
 - `contracts_state(contracts: Mapping[str, Any]) -> PaidState` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/paid.py), line 218) — A state carrying contracts already run (``run_live`` runs them before the service backfill), with their blocked arms.
 - `rank_arm(arm: str, snapshot: CorpusSnapshot, questions: Sequence[BankQuestion], adapter: EmbeddingAdapter, *, headers: Mapping[str, str] | None=None, top: int=pins.POOL_DEPTH, indexes: dict[str, tuple[EmbeddingAdapter, SpaceVectors]] | None=None) -> dict[str, list[str]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/paid.py), line 231)
 - `rank_bm25(snapshot: CorpusSnapshot, questions: Sequence[BankQuestion], headers: Mapping[str, str]) -> dict[str, list[str]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/paid.py), line 254)
@@ -85,7 +85,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_time_up(state: PaidState, ledger: E0Ledger, step: str) -> bool` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/paid.py), line 139) — Stop cleanly at the run's wall-time bound (Codex review F14), and at once when the ledger is halted by an overage (fix round 4, High 2).
+- `_time_up(state: PaidState, ledger: E0Ledger, step: str) -> bool` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/paid.py), line 139) — Stop cleanly at the run's wall-time bound, and at once when the ledger is halted by an overage.
 - `_online_retrieval(arm: str, question: BankQuestion, snapshot: CorpusSnapshot, source: BlockSource, indexes: Mapping[str, tuple[EmbeddingAdapter, SpaceVectors]], measured: Checkpoints) -> float | None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/paid.py), line 366) — One question's online retrieval-through-delivery time for a retrieval arm: a FRESH query embedding (never the cache), the exact search and the D1 delivery.
 - `_answer_rows(answers: Sequence[ScoredAnswer], questions: Sequence[BankQuestion]) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/paid.py), line 675)
 - `_paired_answers(rows: Sequence[Mapping[str, Any]], a: str, b: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/paid.py), line 684)

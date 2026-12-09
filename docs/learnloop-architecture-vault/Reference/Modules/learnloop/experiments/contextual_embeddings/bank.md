@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|lea
 
 ## Why this module exists
 
-`learnloop.experiments.contextual_embeddings.bank` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: E0's question bank, labels and adjudication (spec §5.1, §5.2).
+`learnloop.experiments.contextual_embeddings.bank` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: E0's question bank, labels and adjudication.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/experiments/contextual_embeddings/bank.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py) |
-| Source lines | 1072 |
+| Source lines | 1071 |
 | Owning package | [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -60,7 +60,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class BankQuestion` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 81)
   - `effective_query(self) -> str` (line 104; public) — The learner's question text alone (whitespace-normalized).
   - `retrieval_query(self) -> str` (line 110; public) — The complete query every arm encodes (no rewrite in the screen): the question and, for a known selection, the frozen selected passage.
-  - `context(self) -> dict[str, Any]` (line 120; public) — The ONE question context every role reads (Codex review F6): the question, the frozen selected passage (a deictic question's referent) and the permitted history.
+  - `context(self) -> dict[str, Any]` (line 120; public) — The ONE question context every role reads: the question, the frozen selected passage (a deictic question's referent) and the permitted history.
   - `known_location(self) -> bool` (line 132; public)
   - `public(self) -> dict[str, Any]` (line 135; public) — Aggregate-safe: no question text, no selection text, aliased ids.
   - `private(self) -> dict[str, Any]` (line 143; public)
@@ -79,23 +79,23 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `plan_seeds(snapshot: CorpusSnapshot, *, strata: Mapping[str, int] | None=None) -> tuple[list[Seed], dict[str, int]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 514) — Development seeds per stratum, from development families only, deterministic; each seed carries same-source distractors.
 - `writer_prompt(snapshot: CorpusSnapshot, seeds: Sequence[Seed]) -> tuple[str, dict[str, Seed], dict[str, str]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 612) — One writer prompt for a batch of seeds; returns the ref maps.
 - `write_questions(snapshot: CorpusSnapshot, seeds: Sequence[Seed], caller: Any, *, batch: int=6) -> tuple[list[BankQuestion], dict[str, int]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 633) — Development questions from the writer (one call per batch of seeds).
-- `check_rubric_frozen(rubric: str=RELEVANCE_RUBRIC) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 726) — The rubric's SHA-256, or ``RuntimeError`` when it is not the frozen one (``pins.LABEL_RUBRIC_SHA256``).
-- `class CandidateLabel(WireModel)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 748)
-- `class LabelPass(WireModel)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 753)
-- `class AdjudicatedLabels(WireModel)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 759)
-- `class SufficiencyPass(WireModel)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 781)
-- `label_context(snapshot: CorpusSnapshot, unit: CandidateUnit) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 786) — What a labeller reads of a candidate: its complete text, section and the preceding numbered label (no arm, no rank, no score).
-- `pool_for(question: BankQuestion, rankings: Mapping[str, Sequence[str]], snapshot: CorpusSnapshot, *, depth: int=pins.POOL_DEPTH, non_hits: int=4) -> list[str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 796) — The labelled pool: each arm's top ``depth``, the writer's proposals, the units of any reference evidence, and a seeded sample of non-hits.
-- `label_prompt(question: BankQuestion, candidates: Mapping[str, Mapping[str, Any]], pass_index: int, *, relevance_only: bool=False) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 814)
-- `sufficiency_prompt(question: BankQuestion, candidates: Mapping[str, Mapping[str, Any]], pass_index: int) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 823)
-- `class QuestionLabels` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 832)
-- `label_question(question: BankQuestion, pool: Sequence[str], snapshot: CorpusSnapshot, caller: Any, *, batch: int=40) -> QuestionLabels` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 869) — Two blinded passes in different orders (refs are reassigned per pass).
-- `needs_audit(labels: QuestionLabels) -> str | None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 931) — Why the adjudicator must see this question, else None (it may still be sampled).
-- `adjudication_problems(result: AdjudicatedLabels, refs: Mapping[str, str], labels: QuestionLabels) -> list[str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 945) — Why an adjudicator verdict cannot be accepted (empty: well formed).
-- `adjudicate(question: BankQuestion, labels: QuestionLabels, snapshot: CorpusSnapshot, caller: Any) -> QuestionLabels` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 992) — The named adjudicator decides labels and sets, seeing both passes blinded to model; an unresolved or malformed verdict leaves sufficiency unresolved and blocks the question (S1).
-- `accept_agreed(labels: QuestionLabels) -> QuestionLabels` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 1041) — An unaudited agreement: model-only labels (reported as such).
-- `audit_plan(all_labels: Sequence[QuestionLabels], *, share: float=pins.AUDIT_SAMPLE_SHARE) -> dict[str, str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 1050) — ``{query_id: reason}`` the adjudicator audits: every mandatory case and a seeded ``share`` of the rest (agreements, negatives, unanswerable).
-- `evidence_sets_from_labels(labels: QuestionLabels, snapshot: CorpusSnapshot) -> list[EvidenceSet]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 1067)
+- `check_rubric_frozen(rubric: str=RELEVANCE_RUBRIC) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 725) — The rubric's SHA-256, or ``RuntimeError`` when it is not the frozen one (``pins.LABEL_RUBRIC_SHA256``).
+- `class CandidateLabel(WireModel)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 747)
+- `class LabelPass(WireModel)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 752)
+- `class AdjudicatedLabels(WireModel)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 758)
+- `class SufficiencyPass(WireModel)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 780)
+- `label_context(snapshot: CorpusSnapshot, unit: CandidateUnit) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 785) — What a labeller reads of a candidate: its complete text, section and the preceding numbered label (no arm, no rank, no score).
+- `pool_for(question: BankQuestion, rankings: Mapping[str, Sequence[str]], snapshot: CorpusSnapshot, *, depth: int=pins.POOL_DEPTH, non_hits: int=4) -> list[str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 795) — The labelled pool: each arm's top ``depth``, the writer's proposals, the units of any reference evidence, and a seeded sample of non-hits.
+- `label_prompt(question: BankQuestion, candidates: Mapping[str, Mapping[str, Any]], pass_index: int, *, relevance_only: bool=False) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 813)
+- `sufficiency_prompt(question: BankQuestion, candidates: Mapping[str, Mapping[str, Any]], pass_index: int) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 822)
+- `class QuestionLabels` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 831)
+- `label_question(question: BankQuestion, pool: Sequence[str], snapshot: CorpusSnapshot, caller: Any, *, batch: int=40) -> QuestionLabels` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 868) — Two blinded passes in different orders (refs are reassigned per pass).
+- `needs_audit(labels: QuestionLabels) -> str | None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 930) — Why the adjudicator must see this question, else None (it may still be sampled).
+- `adjudication_problems(result: AdjudicatedLabels, refs: Mapping[str, str], labels: QuestionLabels) -> list[str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 944) — Why an adjudicator verdict cannot be accepted (empty: well formed).
+- `adjudicate(question: BankQuestion, labels: QuestionLabels, snapshot: CorpusSnapshot, caller: Any) -> QuestionLabels` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 991) — The named adjudicator decides labels and sets, seeing both passes blinded to model; an unresolved or malformed verdict leaves sufficiency unresolved and blocks the question (S1).
+- `accept_agreed(labels: QuestionLabels) -> QuestionLabels` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 1040) — An unaudited agreement: model-only labels (reported as such).
+- `audit_plan(all_labels: Sequence[QuestionLabels], *, share: float=pins.AUDIT_SAMPLE_SHARE) -> dict[str, str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 1049) — ``{query_id: reason}`` the adjudicator audits: every mandatory case and a seeded ``share`` of the rest (agreements, negatives, unanswerable).
+- `evidence_sets_from_labels(labels: QuestionLabels, snapshot: CorpusSnapshot) -> list[EvidenceSet]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 1066)
 
 ### Module constants
 
@@ -111,12 +111,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_TERM` ([src/learnloop/experiments/contextual_embeddings/bank.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 456)
 - `_STOP` ([src/learnloop/experiments/contextual_embeddings/bank.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 457)
 - `MIN_UNIT_GAP` ([src/learnloop/experiments/contextual_embeddings/bank.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 463)
-- `RELEVANCE_RUBRIC` ([src/learnloop/experiments/contextual_embeddings/bank.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 705)
-- `LABEL_RUBRIC_VERSION` ([src/learnloop/experiments/contextual_embeddings/bank.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 723)
-- `SETS_RULE` ([src/learnloop/experiments/contextual_embeddings/bank.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 739)
-- `LABEL_INSTRUCTIONS` ([src/learnloop/experiments/contextual_embeddings/bank.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 745)
-- `RELEVANCE_ONLY_INSTRUCTIONS` ([src/learnloop/experiments/contextual_embeddings/bank.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 766)
-- `SUFFICIENCY_INSTRUCTIONS` ([src/learnloop/experiments/contextual_embeddings/bank.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 771)
+- `RELEVANCE_RUBRIC` ([src/learnloop/experiments/contextual_embeddings/bank.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 704)
+- `LABEL_RUBRIC_VERSION` ([src/learnloop/experiments/contextual_embeddings/bank.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 722)
+- `SETS_RULE` ([src/learnloop/experiments/contextual_embeddings/bank.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 738)
+- `LABEL_INSTRUCTIONS` ([src/learnloop/experiments/contextual_embeddings/bank.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 744)
+- `RELEVANCE_ONLY_INSTRUCTIONS` ([src/learnloop/experiments/contextual_embeddings/bank.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 765)
+- `SUFFICIENCY_INSTRUCTIONS` ([src/learnloop/experiments/contextual_embeddings/bank.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 770)
 
 ## Internal implementation anchors
 
@@ -124,8 +124,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_query_id(*parts: Any) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 153)
 - `_unresolved_reasons() -> frozenset[str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 312)
 - `_intent(stratum: str) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 510)
-- `_sets_from(chosen_sets: Sequence[Sequence[str]], refs: Mapping[str, str]) -> tuple[list[frozenset[str]], int]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 850) — Well-formed sets (every ref known, none repeated) and the malformed count.
-- `_judge(caller: Any, **kwargs: Any) -> None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 863)
+- `_sets_from(chosen_sets: Sequence[Sequence[str]], refs: Mapping[str, str]) -> tuple[list[frozenset[str]], int]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 849) — Well-formed sets (every ref known, none repeated) and the malformed count.
+- `_judge(caller: Any, **kwargs: Any) -> None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/bank.py), line 862)
 
 ## Who imports or calls it
 

@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/experiments/contextual_embeddings/corpus.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py) |
-| Source lines | 975 |
+| Source lines | 973 |
 | Owning package | [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `class PolicyUnavailable(RuntimeError)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 82) — The material policy could not be computed: nothing is built (fail closed).
-- `class CopyContainment(ValueError)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 97) — A copy's root or database is not contained in the designated copy; nothing was opened (fix round 4, High 1).
+- `class CopyContainment(ValueError)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 97) — A copy's root or database is not contained in the designated copy; nothing was opened.
 - `contained_root(root: Path, *, local: bool=False) -> Path` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 102) — The copy root, resolved, refused unless it is a real directory (not a symbolic link; with ``local``, under a ``fixtures-local`` directory with no symbolic link on its path below it) with a regular ``learnloop.toml``.
 - `contained_database(root: Path, config: Any) -> Path` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 126) — The copy's database path, BEFORE anything opens it: the configured ``storage.sqlite_path`` must be relative, must not escape the copy, must not pass through a symbolic link and must resolve inside the copy root (an absolute path kept by copying could name the owner's database, w…
 - `prepare_copies(sources: Sequence[Path], destination_root: Path, *, label: str) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 177) — Back up each source vault into ``destination_root/<name>-<label>``.
@@ -72,7 +72,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `verdict(self, extraction_id: str, span_id: str) -> str | None` (line 325; public)
   - `permitted(self, extraction_id: str, span_id: str) -> bool` (line 330; public)
   - `counts(self) -> dict[str, int]` (line 333; public)
-- `policy_snapshot(handle: CopyHandle, infos: Mapping[str, ExtractionInfo]) -> PolicySnapshot` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 340) — Exam/held-out (D12) and solution/assessment-lane material, fail closed.
+- `policy_snapshot(handle: CopyHandle, infos: Mapping[str, ExtractionInfo]) -> PolicySnapshot` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 340) — Exam/held-out and solution/assessment-lane material, fail closed.
 - `class ArtifactDependency` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 364) — What an artifact (window, vector, header, label, packet) was built from.
   - `as_dict(self) -> dict[str, Any]` (line 372; public)
   - `from_dict(cls, value: Mapping[str, Any]) -> ArtifactDependency` (line 377; public)
@@ -80,26 +80,26 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `invalidate(artifacts: Mapping[str, ArtifactDependency], snapshot: PolicySnapshot) -> dict[str, list[str]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 396) — Every stale artifact id with its reasons (fresh ones are absent).
 - `class Member` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 411)
 - `class CandidateUnit` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 418)
-  - `keys(self) -> tuple[SpanKey, ...]` (line 437; public)
-  - `public(self) -> dict[str, Any]` (line 440; public)
-- `split_offsets(text: str, max_tokens: int) -> list[tuple[int, int]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 461) — Deterministic ``[start, end)`` pieces of ``text`` within ``max_tokens``: cut at the last sentence or line boundary that fits, else the last space, else a hard cut.
-- `permitted_titles(extraction_id: str, blocks: Sequence[BlockRow], titles: Mapping[str, str], policy: PolicySnapshot) -> dict[str, str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 517) — ``titles`` (``{extractor block id: header text}``) with every header the policy withholds, or that no current block anchors, replaced by ``WITHHELD_HEADING``: a protected heading never reaches a permitted descendant's section path (fix round 4, High 5).
-- `build_units(extraction: ExtractionInfo, blocks: Sequence[BlockRow], titles: Mapping[str, str], policy: PolicySnapshot) -> list[CandidateUnit]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 543) — The common candidate map of one extraction (deterministic).
-- `class Window` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 661)
-- `build_windows(units: Sequence[CandidateUnit], *, window_tokens: int=pins.WINDOW_TOKENS) -> list[Window]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 674) — Section-first packing within one extraction's policy segment; no overlap; every unit in exactly one window.
-- `whole_segment_windows(units: Sequence[CandidateUnit], *, limit_tokens: int) -> list[Window]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 721) — One window per permitted segment that fits ``limit_tokens`` whole (the secondary whole-source arm); a segment that does not fit gets none.
-- `assert_partition(units: Sequence[CandidateUnit], windows: Sequence[Window]) -> None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 742) — Every unit in exactly one (non-whole-segment) window.
-- `dependency_map(units: Sequence[CandidateUnit], text: ExtractionText, policy: PolicySnapshot) -> dict[str, dict[str, Any]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 759) — Each unit's numbered references resolved to the units holding them (same extraction only; a withheld target is recorded, never followed).
-- `support_outside_windows(dependencies: Mapping[str, Mapping[str, Any]], windows: Sequence[Window]) -> dict[str, int]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 795) — How many resolved dependencies fall outside their unit's grouped window.
-- `families(infos: Mapping[str, ExtractionInfo], *, vault_label: str) -> dict[str, str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 822) — ``{source_id: family_id}``: alternate editions and overlapping copies (same source bytes or the same title stem) share a family.
-- `reserve_families(family_ids: Iterable[str], *, share: float, seed: int=pins.SEED) -> dict[str, str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 841) — ``{family: "development" | "reserved"}``, fixed before any question is written.
-- `class CorpusSnapshot` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 855)
-  - `unit(self, unit_id: str) -> CandidateUnit` (line 870; public)
-  - `_units_by_id(self) -> dict[str, CandidateUnit]` (line 873; internal)
-  - `unit_dependency(self, unit: CandidateUnit) -> ArtifactDependency` (line 880; public)
-  - `window_dependency(self, window: Window) -> ArtifactDependency` (line 885; public)
-  - `inventory(self) -> dict[str, Any]` (line 893; public) — Aggregate inventory: counts and token sizes, no text, ids aliased.
-- `build_snapshot(handle: CopyHandle, *, reserve_share: float=0.0, whole_limits: Mapping[str, int] | None=None) -> CorpusSnapshot` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 944) — The frozen corpus of one copy (read-only; deterministic).
+  - `keys(self) -> tuple[SpanKey, ...]` (line 436; public)
+  - `public(self) -> dict[str, Any]` (line 439; public)
+- `split_offsets(text: str, max_tokens: int) -> list[tuple[int, int]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 460) — Deterministic ``[start, end)`` pieces of ``text`` within ``max_tokens``: cut at the last sentence or line boundary that fits, else the last space, else a hard cut.
+- `permitted_titles(extraction_id: str, blocks: Sequence[BlockRow], titles: Mapping[str, str], policy: PolicySnapshot) -> dict[str, str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 516) — ``titles`` (``{extractor block id: header text}``) with every header the policy withholds, or that no current block anchors, replaced by ``WITHHELD_HEADING``: a protected heading never reaches a permitted descendant's section path.
+- `build_units(extraction: ExtractionInfo, blocks: Sequence[BlockRow], titles: Mapping[str, str], policy: PolicySnapshot) -> list[CandidateUnit]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 542) — The common candidate map of one extraction (deterministic).
+- `class Window` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 660)
+- `build_windows(units: Sequence[CandidateUnit], *, window_tokens: int=pins.WINDOW_TOKENS) -> list[Window]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 673) — Section-first packing within one extraction's policy segment; no overlap; every unit in exactly one window.
+- `whole_segment_windows(units: Sequence[CandidateUnit], *, limit_tokens: int) -> list[Window]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 720) — One window per permitted segment that fits ``limit_tokens`` whole (the secondary whole-source arm); a segment that does not fit gets none.
+- `assert_partition(units: Sequence[CandidateUnit], windows: Sequence[Window]) -> None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 740) — Every unit in exactly one (non-whole-segment) window.
+- `dependency_map(units: Sequence[CandidateUnit], text: ExtractionText, policy: PolicySnapshot) -> dict[str, dict[str, Any]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 757) — Each unit's numbered references resolved to the units holding them (same extraction only; a withheld target is recorded, never followed).
+- `support_outside_windows(dependencies: Mapping[str, Mapping[str, Any]], windows: Sequence[Window]) -> dict[str, int]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 793) — How many resolved dependencies fall outside their unit's grouped window.
+- `families(infos: Mapping[str, ExtractionInfo], *, vault_label: str) -> dict[str, str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 820) — ``{source_id: family_id}``: alternate editions and overlapping copies (same source bytes or the same title stem) share a family.
+- `reserve_families(family_ids: Iterable[str], *, share: float, seed: int=pins.SEED) -> dict[str, str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 839) — ``{family: "development" | "reserved"}``, fixed before any question is written.
+- `class CorpusSnapshot` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 853)
+  - `unit(self, unit_id: str) -> CandidateUnit` (line 868; public)
+  - `_units_by_id(self) -> dict[str, CandidateUnit]` (line 871; internal)
+  - `unit_dependency(self, unit: CandidateUnit) -> ArtifactDependency` (line 878; public)
+  - `window_dependency(self, window: Window) -> ArtifactDependency` (line 883; public)
+  - `inventory(self) -> dict[str, Any]` (line 891; public) — Aggregate inventory: counts and token sizes, no text, ids aliased.
+- `build_snapshot(handle: CopyHandle, *, reserve_share: float=0.0, whole_limits: Mapping[str, int] | None=None) -> CorpusSnapshot` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 942) — The frozen corpus of one copy (read-only; deterministic).
 
 ### Module constants
 
@@ -109,22 +109,22 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_EQUATION_TYPES` ([src/learnloop/experiments/contextual_embeddings/corpus.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 75)
 - `_CAPTION_TYPES` ([src/learnloop/experiments/contextual_embeddings/corpus.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 76)
 - `_SPLIT_AT` ([src/learnloop/experiments/contextual_embeddings/corpus.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 77)
-- `_EQ_IN` ([src/learnloop/experiments/contextual_embeddings/corpus.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 511)
-- `WITHHELD_HEADING` ([src/learnloop/experiments/contextual_embeddings/corpus.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 514)
+- `_EQ_IN` ([src/learnloop/experiments/contextual_embeddings/corpus.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 510)
+- `WITHHELD_HEADING` ([src/learnloop/experiments/contextual_embeddings/corpus.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 513)
 
 ## Internal implementation anchors
 
 - `_sha(*parts: Any) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 86)
 - `_inside_local_root(path: Path) -> bool` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 93)
 - `_rebase_database(source: Path, target: Path) -> Path | None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 149) — A source whose database lives outside its own tree (an absolute or escaping ``storage.sqlite_path``) is backed up INTO the copy and the copy's toml is rewritten to the relative path, so the copy never points at the source's database.
-- `_kind(block: BlockRow) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 445)
-- `_is_content(block: BlockRow) -> bool` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 449)
-- `_bare_equation(block: BlockRow) -> bool` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 453)
-- `_unit(extraction: ExtractionInfo, section: tuple[str, ...], segment: int, members: list[Member], texts: list[str], kind: str, label: str | None, lead: str | None) -> CandidateUnit` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 496)
-- `_path_elements(block: BlockRow | None) -> list[str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 533)
-- `_chunk_tokens(unit: CandidateUnit) -> int` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 670)
-- `_title_stem(title: str) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 816)
-- `_count(values: Iterable[str]) -> dict[str, int]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 937)
+- `_kind(block: BlockRow) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 444)
+- `_is_content(block: BlockRow) -> bool` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 448)
+- `_bare_equation(block: BlockRow) -> bool` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 452)
+- `_unit(extraction: ExtractionInfo, section: tuple[str, ...], segment: int, members: list[Member], texts: list[str], kind: str, label: str | None, lead: str | None) -> CandidateUnit` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 495)
+- `_path_elements(block: BlockRow | None) -> list[str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 532)
+- `_chunk_tokens(unit: CandidateUnit) -> int` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 669)
+- `_title_stem(title: str) -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 814)
+- `_count(values: Iterable[str]) -> dict[str, int]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/corpus.py), line 935)
 
 ## Who imports or calls it
 

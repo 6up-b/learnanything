@@ -1,13 +1,13 @@
-"""Registry review (spec_source_ingestion_v2 §5.7; spec_knowledge_model §3.4, §12.2).
+"""Registry review.
 
 The facet-contract registry for one subject, as review cards: claim, kind,
 conditions, examples, non-goals, error signatures, repairs, a status chip and
 the facet's version. Plus the identifiability warnings raised at synthesis
 (``coarsen_distinction`` / ``generate_discriminator`` generation-needs).
 
-Facet identity locks were removed (owner, 2026-10-12), so every card can be
+There are no facet identity locks, so every card can be
 merged. Rewords waiting for the owner's one-tap confirm (a change with no
-explanatory source behind it; owner, 2026-10-13) are listed with their
+explanatory source behind it) are listed with their
 wording before and after and their sources (``reword_confirms``). ``propose_facet_merge`` applies the owner's merge live through the
 facet-identity merge (``merge_registered_facets``), with the same one-tap
 undo a judge's merge has; coarsening accepts a ``coarsen_distinction``
@@ -77,7 +77,7 @@ def _facet_card(facet) -> dict[str, Any]:
 
 
 def build_subject_registry(vault, repository, subject_id: str) -> dict[str, Any]:
-    """Facet-contract cards + identifiability warnings (§5.7)."""
+    """Facet-contract cards + identifiability warnings."""
 
     if subject_id not in vault.subjects:
         raise RegistryReviewError("unknown_subject", f"Subject '{subject_id}' does not exist.")
@@ -103,11 +103,11 @@ def build_subject_registry(vault, repository, subject_id: str) -> dict[str, Any]
         for need in needs
     ]
 
-    # Meas §D1 (plan 3.4): publish measurement_rank on the surface where the
+    # Publish measurement_rank on the surface where the
     # identifiability findings already land, so a reviewer sees what the pool can
     # actually resolve next to the merge proposals. Read-only analysis — it
     # neither creates a need nor proposes a merge; ``propose_facet_merge`` stays
-    # the only path, and it still goes through review (§12.2).
+    # the only path, and it still goes through review.
     from learnloop.learner.identifiability import build_registry_view, measurement_rank
 
     rank = measurement_rank(build_registry_view(vault, subject_id))
@@ -123,7 +123,7 @@ def build_subject_registry(vault, repository, subject_id: str) -> dict[str, Any]
 
 
 def _reword_confirms(vault, repository, subject_id: str, facet_ids: list[str]) -> list[dict[str, Any]]:
-    """Rewords waiting for the owner's confirm (owner, 2026-10-13) that this subject's review shows.
+    """Rewords waiting for the owner's confirm that this subject's review shows.
 
     Those of the subject's facets, plus those of a facet no subject's
     practice uses yet (it belongs to no other review, so it is never hidden).
@@ -155,9 +155,7 @@ def propose_facet_merge(
     a coarsening warning), so it applies live through the facet-identity merge,
     exactly like a judge's merge: the retired id becomes the survivor's alias,
     evidence re-keys through ``facet_merges``, and ``learnloop facets undo``
-    (or the desktop undo) restores both. Until 2026-10-12 this filed a facet
-    ``deactivate`` review item that proposal apply could not compile, and
-    refused a locked facet; facet locks were removed (owner decision). A graded
+    (or the desktop undo) restores both. A graded
     criterion that names both facets at one capability still holds the merge
     back (it would count one facet twice). The owner's verdict is appended to
     ``judgment_ledger`` (task ``same_facet``, judge ``owner``). When

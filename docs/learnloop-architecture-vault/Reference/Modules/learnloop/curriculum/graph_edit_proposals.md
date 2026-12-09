@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] · 
 
 ## Why this module exists
 
-`learnloop.curriculum.graph_edit_proposals` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: User-authored graph/knowledge-map edits (graph editor, spec §8/§12).
+`learnloop.curriculum.graph_edit_proposals` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: User-authored graph/knowledge-map edits (the graph editor).
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/curriculum/graph_edit_proposals.py](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py) |
-| Source lines | 675 |
+| Source lines | 673 |
 | Owning package | [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -58,9 +58,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `__init__(self, code: str, message: str) -> None` (line 60; internal)
 - `propose_graph_edits(root: Path, rationale: str, edits: list[dict[str, Any]], *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 68) — Compile a batch of user graph edits into ONE pending proposal batch.
 - `queue_restructure_request(root: Path, facet_ids: list[str], requested_operation: str, rationale: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 298) — Queue a durable restructure request (split or merge) for any facets.
-- `resolve_edge_direction(root: Path, edge_id: str, resolution: str, rationale: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 363) — Resolve an ``ambiguous_edge_direction`` notice into a concept_edge edit.
-- `ambiguous_edge_direction_notices(vault: LoadedVault, repository: Repository) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 450) — Deterministic ambiguous-direction notices (design "Write path" heuristics).
-- `restructure_request_notices(vault: LoadedVault, repository: Repository) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 646) — Surface queued restructure requests in the maintenance feed.
+- `resolve_edge_direction(root: Path, edge_id: str, resolution: str, rationale: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 361) — Resolve an ``ambiguous_edge_direction`` notice into a concept_edge edit.
+- `ambiguous_edge_direction_notices(vault: LoadedVault, repository: Repository) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 448) — Deterministic ambiguous-direction notices (design "Write path" heuristics).
+- `restructure_request_notices(vault: LoadedVault, repository: Repository) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 644) — Surface queued restructure requests in the maintenance feed.
 
 ### Module constants
 
@@ -81,18 +81,18 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_authoring_item(edit: dict[str, Any], index: int, vault: LoadedVault) -> AuthoringProposalItem` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 171)
 - `_snapshot_edge_for_deactivate(payload: dict[str, Any], target_entity_id: Any, vault: LoadedVault) -> None` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 212) — Fill a concept_edge deactivate payload from the live edge.
 - `_raw_row(edit: dict[str, Any], index: int, now: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 234) — A directly-built proposal row for a learnable-map type with no authoring payload model (``task_blueprint``) — persisted the way synthesis persists it.
-- `_stamp_expected_target_hash(row: dict[str, Any], vault: LoadedVault) -> None` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 261) — Stamp the §8.2 accept-time staleness hash on update/deactivate rows.
+- `_stamp_expected_target_hash(row: dict[str, Any], vault: LoadedVault) -> None` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 261) — Stamp the accept-time staleness hash on update/deactivate rows.
 - `_item_dto(row: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 282)
-- `_subject_for_facets(vault: LoadedVault, facet_ids: list[str]) -> str` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 350)
-- `_edge_resolution_edit(edge: Any, resolution: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 407)
-- `_resolve_edge_direction_notices(repository: Repository, edge_id: str, *, clock: Clock | None) -> list[str]` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 431)
-- `_edge_notice(vault: LoadedVault, repository: Repository, *, dedup_key: str, entity_id: str | None, edge_id: str | None, source: str, target: str, relation_type: str, rationale: str | None, reason: str, proposal_item_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 514)
-- `_direction_evidence(vault: LoadedVault, repository: Repository, source_concept: str, target_concept: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 556) — Success on the target's items before vs after the first correct attempt on any source item.
-- `_items_for_concept(vault: LoadedVault, concept_id: str) -> list[str]` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 595)
-- `_is_correct(outcome: dict[str, Any]) -> bool` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 604)
-- `_concept_title(vault: LoadedVault, concept_id: str) -> str` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 612)
-- `_reachable(adjacency: dict[str, set[str]], start: str, goal: str) -> bool` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 617)
-- `_pending_prerequisite_edge_items(repository: Repository) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 631)
+- `_subject_for_facets(vault: LoadedVault, facet_ids: list[str]) -> str` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 348)
+- `_edge_resolution_edit(edge: Any, resolution: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 405)
+- `_resolve_edge_direction_notices(repository: Repository, edge_id: str, *, clock: Clock | None) -> list[str]` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 429)
+- `_edge_notice(vault: LoadedVault, repository: Repository, *, dedup_key: str, entity_id: str | None, edge_id: str | None, source: str, target: str, relation_type: str, rationale: str | None, reason: str, proposal_item_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 512)
+- `_direction_evidence(vault: LoadedVault, repository: Repository, source_concept: str, target_concept: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 554) — Success on the target's items before vs after the first correct attempt on any source item.
+- `_items_for_concept(vault: LoadedVault, concept_id: str) -> list[str]` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 593)
+- `_is_correct(outcome: dict[str, Any]) -> bool` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 602)
+- `_concept_title(vault: LoadedVault, concept_id: str) -> str` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 610)
+- `_reachable(adjacency: dict[str, set[str]], start: str, goal: str) -> bool` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 615)
+- `_pending_prerequisite_edge_items(repository: Repository) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/curriculum/graph_edit_proposals.py), line 629)
 
 ## Who imports or calls it
 

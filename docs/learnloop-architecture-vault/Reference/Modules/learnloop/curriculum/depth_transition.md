@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] · 
 
 ## Why this module exists
 
-`learnloop.curriculum.depth_transition` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: P1 step 8 -- the deterministic one-edge depth-transition service (spec_p1_shared_substrate §5.7, §3.1.1, §10; invariant 12).
+`learnloop.curriculum.depth_transition` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: The deterministic one-edge depth-transition service.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,24 +46,24 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/curriculum/depth_transition.py](../../../../../../src/learnloop/curriculum/depth_transition.py) |
-| Source lines | 289 |
+| Source lines | 288 |
 | Owning package | [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class TransitionProposal` ([source](../../../../../../src/learnloop/curriculum/depth_transition.py), line 41) — A non-activating outcome: the transition was refused, deferred to suggest_next, or requires authoring.
-  - `committed(self) -> bool` (line 52; public)
-  - `as_dict(self) -> dict[str, Any]` (line 55; public)
-- `class TransitionReceipt` ([source](../../../../../../src/learnloop/curriculum/depth_transition.py), line 67) — A committed one-edge transition (§5.7 step 7).
-  - `committed(self) -> bool` (line 80; public)
-  - `as_dict(self) -> dict[str, Any]` (line 83; public)
-- `commit_one_edge(repository: Repository, *, commitment_id: str, milestone: str, selected_edge_id: str, evidence_receipt: Mapping[str, Any], goal_id: str | None=None, proposed_contract_body: Mapping[str, Any] | None=None, progression_decision: Mapping[str, Any] | None=None, fork_edit: Mapping[str, Any] | None=None, scheduler_algorithm_version: str='fsrs6', live_activation_enabled: bool | None=None, author: str='controller', clock: Clock | None=None) -> TransitionReceipt | TransitionProposal` ([source](../../../../../../src/learnloop/curriculum/depth_transition.py), line 97) — Commit at most one reviewed inside-envelope depth edge (§5.7).
+- `class TransitionProposal` ([source](../../../../../../src/learnloop/curriculum/depth_transition.py), line 40) — A non-activating outcome: the transition was refused, deferred to suggest_next, or requires authoring.
+  - `committed(self) -> bool` (line 51; public)
+  - `as_dict(self) -> dict[str, Any]` (line 54; public)
+- `class TransitionReceipt` ([source](../../../../../../src/learnloop/curriculum/depth_transition.py), line 66) — A committed one-edge transition.
+  - `committed(self) -> bool` (line 79; public)
+  - `as_dict(self) -> dict[str, Any]` (line 82; public)
+- `commit_one_edge(repository: Repository, *, commitment_id: str, milestone: str, selected_edge_id: str, evidence_receipt: Mapping[str, Any], goal_id: str | None=None, proposed_contract_body: Mapping[str, Any] | None=None, progression_decision: Mapping[str, Any] | None=None, fork_edit: Mapping[str, Any] | None=None, scheduler_algorithm_version: str='fsrs6', live_activation_enabled: bool | None=None, author: str='controller', clock: Clock | None=None) -> TransitionReceipt | TransitionProposal` ([source](../../../../../../src/learnloop/curriculum/depth_transition.py), line 96) — Commit at most one reviewed inside-envelope depth edge.
 
 ### Module constants
 
-- `LIVE_ACTIVATION_ENABLED` ([src/learnloop/curriculum/depth_transition.py](../../../../../../src/learnloop/curriculum/depth_transition.py), line 37)
+- `LIVE_ACTIVATION_ENABLED` ([src/learnloop/curriculum/depth_transition.py](../../../../../../src/learnloop/curriculum/depth_transition.py), line 36)
 
 ## Internal implementation anchors
 

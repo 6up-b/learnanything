@@ -1,10 +1,10 @@
-"""Server-side caller contexts (spec_source_practice_and_probes_v1 §5.2).
+"""Server-side caller contexts.
 
 Every call's retrieval policy is derived on the server from where the call
 comes from: the tutor's question event, the item and attempt it is bound to,
 whether a cold administration of that item is open, and whether its attempt
 window has closed. A model's arguments, or a frontend's, can narrow a request;
-they can never widen its policy (SC2). The pure mapping from a context to a
+they can never widen its policy. The pure mapping from a context to a
 policy is ``source_retrieval.policy.derive_policy``.
 """
 from __future__ import annotations
@@ -114,13 +114,13 @@ def caller_for_question_event(vault: LoadedVault, repository: Repository, event_
     item_id = event.get("practice_item_id") if context in ITEM_BOUND_CONTEXTS else None
     stored_cold = False
     if context == "reader":
-        # Reader workbench RW1c (Codex review F2, re-review F2): a Reader
+        # A Reader
         # question asked inside a workbench session bound to an item is stored
         # on that item, and one asked during a cold administration carries the
         # restriction it was asked under (``reader_caller``, or the lookup's
         # own ``cold_attempt`` policy). Anything later rebuilt from it reads as
         # that item's practice, or cold, never wider than it was asked under:
-        # a stored cold stays cold, whatever today's status.
+        # a stored cold stays cold, whatever its status now.
         source_context = event.get("source_context") or {}
         restriction = source_context.get("reader_caller") or {}
         retrieval = (source_context.get("reader_tutor") or {}).get("retrieval") or {}
@@ -161,7 +161,7 @@ def policy_for(caller: CallerContext) -> dict[str, Any]:
 
 def check_named_ids(caller: CallerContext, *, item_id: str | None = None,
                     attempt_id: str | None = None) -> None:
-    """A request naming an item or attempt it was not called about is refused (G2)."""
+    """A request naming an item or attempt it was not called about is refused."""
 
     if item_id is not None and caller.item_id is not None and item_id != caller.item_id:
         raise PolicyRefused("caller_mismatch", "the request names an item this caller was not called about")

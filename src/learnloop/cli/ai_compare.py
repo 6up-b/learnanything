@@ -1,16 +1,15 @@
 """`learnloop ai compare`: the same real work on several subscription profiles, side by side.
 
-Owner direction (2026-10-15, the ChatGPT plan as a peer of Codex): before a
-route moves from Codex to the ChatGPT plan, the owner runs one batch of real
-work through both and reads the differences. The command is owner-run (the
-plan's sign-in is interactive and the owner's) on a backup-API copy of a
-vault, never a working vault.
+The ChatGPT plan is a peer of Codex: before a route moves from Codex to the
+ChatGPT plan, the owner runs one batch of real work through both and reads the
+differences. The owner runs the command (the plan's sign-in is interactive and
+the owner's) on a backup-API copy of a vault, never a working vault.
 
 The work, identical for every profile:
 
 * **grading**: a few attempts blind-graded with the learner-blind grader's
   context and wire model (:func:`~learnloop.attempts.blind_grading.blind_grading_context`
-  without the C2 verifier observations, so every profile reads the same
+  without the verifier observations, so every profile reads the same
   prompt), then validated. The rubric and statement are the ones production
   regrading reads for that answer (:func:`_grading_contract`: a
   method-explicit answer's frozen assessment contract, else the item as it
@@ -39,8 +38,8 @@ behaviour (the ChatGPT plan's pause state before and after, usage-limit
 errors); per pair of profiles their agreement (grading scores and criteria,
 diagnosis causal classes and cited attempts, generation validity).
 
-Spend (handoffs §0 rule 6): only subscription profiles run (Codex, the
-ChatGPT plan: billing ``subscription``, Slice A plan §5 rule 6). Each profile
+Spend: only subscription profiles run (Codex, the
+ChatGPT plan: billing ``subscription``). Each profile
 has a :class:`~learnloop.ai.spend.SpendBudget` (``subscription=True``) whose
 call cap is the plan; every call is admitted by it before it is sent (so its
 root receipt records the caps, ``cost_basis = estimated_only`` and no
@@ -132,7 +131,7 @@ from learnloop.vault.working_vault import working_vault_marker_reason
 #: 2: failures as codes (no provider prose), spend per call and profile,
 #: judgment ids, the database-relocating copy. 3: each request is sent with
 #: its route's output budget (``spend.output_budget_tokens``). 4: a ChatGPT-plan
-#: JSON repair is too (in 3 it went without one; final verification F9).
+#: JSON repair is too (in 3 it went without one).
 COMPARE_VERSION = 4
 DEFAULT_GRADING_ATTEMPTS = 3
 DIAGNOSIS_MODES = ("snapshot", "full", "exact")
@@ -215,13 +214,12 @@ def database_location_reason(vault: LoadedVault) -> str | None:
 def tracked_database_reason(vault: LoadedVault, *, fresh_copy: bool = False) -> str | None:
     """Why this vault must not be compared on, or None.
 
-    A vault whose database git tracks is a working vault (the owner's
-    ``fixtures/linear_algebra``, ``probability`` and ``arxiv_v2`` were, until
-    storage S0): the comparison writes receipts and judgments and runs
-    migrations, so it runs on a backup-API copy instead (``--copy-from``).
-    S0 moves those vaults out of git to ``~/learnloop-vaults/``; its landing
-    marks each one (:mod:`learnloop.vault.working_vault`), and a marked vault
-    is refused the same way, also after a rename, while a copy of it is not.
+    A vault whose database git tracks is a working vault: the comparison
+    writes receipts and judgments and runs migrations, so it runs on a
+    backup-API copy instead (``--copy-from``). A working vault kept outside
+    git (in ``~/learnloop-vaults/``) carries a marker
+    (:mod:`learnloop.vault.working_vault`), and a marked vault is refused the
+    same way, also after a rename, while a copy of it is not.
 
     The check fails closed: only git's own "untracked" (exit 1) or "not a git
     repository" lets the vault through. A check that cannot finish (a timeout,
@@ -290,7 +288,7 @@ def _opened_database(root: Path, configured: str) -> Path:
     Every directory on the way is resolved where the kernel resolves it: a
     symlinked directory followed by ``..`` lands beside the link's target, not
     beside the link, so ``os.path.normpath`` (which drops the pair) can name
-    another database (Codex re-review F7). The file name is kept as written,
+    another database. The file name is kept as written,
     and so is the lexical path when it reaches the same directory: a database
     the tree holds through a symlink (the file itself, or a directory) is the
     tree's, and the tree copy backs it up through that link at that path.
@@ -308,7 +306,7 @@ def copy_vault(source: Path, destination: Path) -> list[Path]:
     """A backup-API copy of ``source`` at ``destination`` (which must not exist yet).
 
     The source's configured database is resolved first, to the file the
-    vault opens (Codex review F1, re-review F7: symlinks before ``..``): a
+    vault opens (symlinks before ``..``): a
     database named other than ``*.sqlite`` is copied through the backup API
     too (never byte-copied with its ``-wal``), and one outside the source tree
     (an absolute or ``..`` path, or one through a symlinked directory) is
@@ -504,7 +502,7 @@ def _tokens(text: str) -> int:
 
 def _grading_contract(vault: LoadedVault, repository: Any, item: PracticeItem,
                       attempt_id: str) -> tuple[Rubric, dict[str, Any] | None]:
-    """The rubric and assessment contract production regrading reads for this answer (Codex review F4).
+    """The rubric and assessment contract production regrading reads for this answer.
 
     :func:`~learnloop.attempts.attempts.regrade_reads_contract` decides, as in
     :func:`~learnloop.attempts.regrade.regrade_attempt`: a method-explicit
@@ -652,7 +650,7 @@ def _error_class(exc: BaseException) -> str:
 
 #: Locally written explanations, by failure class. The provider's own message
 #: is never copied into a report: it may quote the request, the learner's
-#: answer included (Codex review F3).
+#: answer included.
 _HINTS = {
     "ChatGPTPlanUsageExhausted": ("The ChatGPT plan reported its usage limit; LearnLoop pauses plan requests "
                                   f"for a while. Manage usage: {MANAGE_USAGE_URL}"),
@@ -779,7 +777,7 @@ def _generate(vault: LoadedVault, client: Any, item_id: str) -> dict[str, Any]:
     draft = request_teach_back_authoring(client, context)
     result: dict[str, Any] = {"parsed": True, "core_criteria": len(draft.core_criteria)}
     try:
-        # The tutor's own validator (Codex review F2): what it rejects, the
+        # The tutor's own validator: what it rejects, the
         # tutor discards for its deterministic fallback.
         validate_teach_back_authoring(draft, source_criteria=source_criteria, source_item=item,
                                       learning_object=lo, quest_sentence=context.quest_sentence)
@@ -1037,9 +1035,8 @@ def run_compare(
                 # Admitted before anything is sent: the root receipt records the
                 # caps in force (subscription, estimated_only, no physical-request
                 # bound) and what this call is. Every request is sent with the
-                # route's output budget the estimate reserved (Codex re-review
-                # F8), a JSON repair included (final verification F9; Codex
-                # sends a repair what its first turn left); the plan and Codex
+                # route's output budget the estimate reserved, a JSON repair
+                # included (Codex sends a repair what its first turn left); the plan and Codex
                 # state it in the prompt, as neither takes a hard cap.
                 # No physical-request bound (single_request) is set: a
                 # workspace turn's rounds and a repair all run.

@@ -38,7 +38,7 @@ Up: [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.cli.curriculum` exists within [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] to own the behavior summarized by its module contract: `learnloop curriculum cover`: section coverage for a whole book now (deliverable curriculum C0a; spec_deliverable_curriculum_v1 §6.2).
+`learnloop.cli.curriculum` exists within [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] to own the behavior summarized by its module contract: `learnloop curriculum cover`: the standing section coverage for a whole book now.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -49,15 +49,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/cli/curriculum.py](../../../../../../src/learnloop/cli/curriculum.py) |
-| Source lines | 101 |
+| Source lines | 100 |
 | Owning package | [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `curriculum_cover(vault: Annotated[Path, typer.Option('--vault', help='Vault root.')], source: Annotated[str, typer.Option('--source', help='The source (or extraction) whose sections to judge.')], dry_run: Annotated[bool, typer.Option('--dry-run', help="List the learning objects, their candidates and each call's estimated tokens and dollars against the cap; call and write nothing.")]=False, json_output: Annotated[bool, typer.Option('--json')]=False) -> None` ([source](../../../../../../src/learnloop/cli/curriculum.py), line 23) — Judge where your books treat the topics a book's sections suggest (C0a).
-- `curriculum_report(vault: Annotated[Path, typer.Option('--vault', help='Vault root.')], json_output: Annotated[bool, typer.Option('--json')]=False) -> None` ([source](../../../../../../src/learnloop/cli/curriculum.py), line 67) — Aggregates for the deliverable curriculum (C0b): coverage, choice and time rows.
+- `curriculum_cover(vault: Annotated[Path, typer.Option('--vault', help='Vault root.')], source: Annotated[str, typer.Option('--source', help='The source (or extraction) whose sections to judge.')], dry_run: Annotated[bool, typer.Option('--dry-run', help="List the learning objects, their candidates and each call's estimated tokens and dollars against the cap; call and write nothing.")]=False, json_output: Annotated[bool, typer.Option('--json')]=False) -> None` ([source](../../../../../../src/learnloop/cli/curriculum.py), line 22) — Judge where your books treat the topics a book's sections suggest (C0a).
+- `curriculum_report(vault: Annotated[Path, typer.Option('--vault', help='Vault root.')], json_output: Annotated[bool, typer.Option('--json')]=False) -> None` ([source](../../../../../../src/learnloop/cli/curriculum.py), line 66) — Aggregates for the deliverable curriculum (C0b): coverage, choice and time rows.
 
 ## Internal implementation anchors
 

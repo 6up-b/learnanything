@@ -1,4 +1,4 @@
-"""E1's frozen constants (spec §8, §9, D2): the local model, its files, the
+"""E1's frozen constants: the local model, its files, the
 separate environment, the GPU and memory bounds, the $5 plan and the smoke.
 
 Everything here is hashed into the E1 plan id (``e1_pins_fingerprint``), so a
@@ -72,7 +72,7 @@ MODEL_DISK_BYTES = sum(size for size, _digest in MODEL_FILES.values())
 #: Free space the download needs (the files plus Hugging Face's partial copies).
 DOWNLOAD_FREE_DISK_GIB = 45.0
 
-# -- the separate environment (spec §6: never upgrade the app environment) ---------------
+# -- the separate environment (the app environment is never upgraded for it) -------------
 #: The app pins transformers 4.57.6; the model card needs >= 5.4.0. The worker
 #: runs in its own virtual environment with these exact pins (both releases
 #: are over two weeks old; 5.18.0 is contemporaneous with the model's code).
@@ -81,7 +81,7 @@ LOCAL_REQUIREMENTS = ("torch==2.14.0", "transformers==5.18.0", "accelerate==1.15
                       "numpy==2.5.3", "tqdm==4.70.1")
 LOCAL_MIN_TRANSFORMERS = (5, 4, 0)
 
-# -- precision (spec §8: BF16 first; FP8 only if measured pressure warrants; LLM.int8 deferred)
+# -- precision (BF16 first; FP8 only if measured pressure warrants; LLM.int8 deferred)
 PRECISION = "bf16"
 DEFERRED_PRECISIONS = {"fp8": "only if measured BF16 memory/latency pressure warrants it (new plan)",
                        "llm_int8": "deferred behind an FP8 failure (spec §9)"}
@@ -89,14 +89,14 @@ ATTENTION_IMPLEMENTATION = "sdpa"
 #: Modules that must stay fp32 under BF16 loading (the card's ``_keep_in_fp32_modules``).
 FP32_MODULES = ("contextual_projection",)
 
-# -- GPU and memory bounds (spec §8, D2) -------------------------------------------------
+# -- GPU and memory bounds ---------------------------------------------------------------
 #: Total GPU-hours for ALL of E1 (failed loads, profiling, indexing included):
 #: every worker process's wall time from spawn to exit counts.
 GPU_HOURS_CAP = 4.0
 #: The process peak target on the device (GiB): exceeded = recorded and the run stops.
 DEVICE_PEAK_TARGET_GIB = 20.0
-#: The worker's own systemd scope (the owner's terminal was OOM-killed three
-#: times this week: a runaway load dies inside this scope, never outside it).
+#: The worker's own systemd scope: a runaway load dies inside this scope, never
+#: outside it, where the out-of-memory killer can take the owner's terminal.
 SCOPE_MEMORY_MAX = "12G"
 SCOPE_SWAP_MAX = "0"
 SCOPE_MEMORY_MAX_BYTES = 12 * 1024 ** 3
@@ -119,14 +119,14 @@ MAX_GPU_UTILIZATION_PCT = 15
 HOST_FLOOR_GIB = 3.0
 SAMPLE_INTERVAL_S = 1.0
 #: A worker that has not written a heartbeat for this long is charged up to
-#: its last heartbeat plus this (a crash of the orchestrator still counts).
+#: its last heartbeat plus this (a crash of the app process still counts).
 HEARTBEAT_GRACE_S = 60.0
 #: SIGTERM grace before SIGKILL when the GPU-hours cap is reached (own child only).
 KILL_GRACE_S = 30.0
 
-# -- what one worker process does (spec §8 smoke and profiling) ----------------------------
+# -- what one worker process does (smoke and profiling) ------------------------------------
 #: Serialized indexing sizes, smallest first; a failure (OOM included) at one
-#: size stops the larger ones. Longer windows are a later plan.
+#: size stops the larger ones. Longer windows would need another plan.
 PROFILE_TOKENS = (2048, 4096, 8192)
 PROFILE_REPEATS = 3
 #: The longest document E1 encodes (tokens, measured by the model's own tokenizer).
@@ -152,7 +152,7 @@ SMOKE_CONTEXT = {
 SMOKE_QUERY = "Can an independent list always be extended to a basis?"
 SMOKE_PADDING_DOCUMENT = ["A much longer passage pads the batch. " * 40, "and a second chunk follows. " * 20]
 
-# -- money (spec §8: <= $5 additional under a NEW frozen plan with its own hard-cap ledger)
+# -- money (<= $5 additional under a NEW frozen plan with its own hard-cap ledger)
 E1_CAP_USD = 5.0
 #: Labels for the v2 arms' new candidates and their audits; any voyage-context-4
 #: vector the E0 store lacks. Cumulative across every E1 authorization.
@@ -167,7 +167,7 @@ E1_PLAN_PREFIX = "e1_"
 SUPPLEMENT_DEPTH = 10
 SUPPLEMENT_PROMPT_VERSION = "e1-supplement-v1"
 SUPPLEMENT_ADJUDICATE_VERSION = "e1-supplement-adjudicate-v1"
-#: Arms whose missing hosted vectors E1 may buy (the brief: voyage-context-4).
+#: Arms whose missing hosted vectors E1 may buy (voyage-context-4 only).
 FILLABLE_ARMS = ("R5_grouped", "R5_singleton")
 
 # -- arms and decisions --------------------------------------------------------------------
@@ -181,7 +181,7 @@ V2_ARMS = {
 E0_REPRESENTATION_ARMS = ("R1", "R2", "R3", "R4_grouped", "R4_singleton", "R4_independent",
                           "R5_grouped", "R5_singleton", "R5_independent")
 #: Prespecified (before any v2 result): retain local work only for measured
-#: additional evidence (spec §8) at the S4 size, else a non-inferior result
+#: additional evidence at the S4 size, else a non-inferior result
 #: is kept only for a cost/latency benefit the owner names; otherwise stop.
 RETAIN_GAIN_MIN = 0.05
 NONINFERIORITY_MARGIN = 0.02

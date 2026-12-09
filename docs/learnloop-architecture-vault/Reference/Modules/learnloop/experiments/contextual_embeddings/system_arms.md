@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|lea
 
 ## Why this module exists
 
-`learnloop.experiments.contextual_embeddings.system_arms` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: E0's named system arms on separate service copies (spec §5.4: R0, R1, R1').
+`learnloop.experiments.contextual_embeddings.system_arms` exists within [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] to own the behavior summarized by its module contract: E0's named system arms on separate service copies (R0, R1, R1').
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,14 +57,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class ProtectedTextRefused(E0BudgetExceeded)` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/system_arms.py), line 114) — A request would have carried protected text; nothing was sent.
 - `make_service_copy(frozen_root: Path, destination: Path) -> Path` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/system_arms.py), line 118) — A backup-API copy of a frozen copy, for the system arms.
 - `enable_embeddings_on_copy(root: Path) -> None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/system_arms.py), line 136) — Set ``ai.routing.embedding``, the ``[ai.providers.openrouter_embedding]`` profile and ``[embedding] enabled/backfill_enabled`` in a service copy's ``learnloop.toml`` (never a tracked vault: the path must be under fixtures-local).
-- `route_source_llm_on_copy(root: Path) -> dict[str, str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/system_arms.py), line 165) — Route a SERVICE copy's production source routes (``pins.SYSTEM_ARM_ROUTES``: source_rerank, source_query_rewrite, source_compare) to the experiment's OpenRouter profile for Claude Haiku 5.5 (re-plan 2026-10-22: E0 makes no Codex call), in the copy's ``learnloop.toml`` only (neve…
+- `route_source_llm_on_copy(root: Path) -> dict[str, str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/system_arms.py), line 165) — Route a SERVICE copy's production source routes (``pins.SYSTEM_ARM_ROUTES``: source_rerank, source_query_rewrite, source_compare) to the experiment's OpenRouter profile for Claude Haiku 5.5 (E0 makes no Codex call), in the copy's ``learnloop.toml`` only (never a tracked vault: t…
 - `redact_service_copy(handle: Any, policy: PolicySnapshot) -> dict[str, int]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/system_arms.py), line 203) — Blank every withheld block's text in a SERVICE copy's database (never the frozen copy: the path must be under fixtures-local).
 - `class ProtectedTextGuard` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/system_arms.py), line 229) — An embedding client wrapper that refuses any batch carrying protected text.
   - `__init__(self, client: Any, probes: Sequence[str]) -> None` (line 236; internal)
   - `__getattr__(self, name: str) -> Any` (line 246; internal)
   - `carries_protected(self, text: str) -> bool` (line 249; public)
   - `embed(self, inputs: list[Any], task_prefix: str) -> Any` (line 257; public)
-- `probe_plan(snapshot: CorpusSnapshot) -> tuple[list[str], dict[str, int]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/system_arms.py), line 308) — The guard's probes and their counts (relabel round, 2026-10-23).
+- `probe_plan(snapshot: CorpusSnapshot) -> tuple[list[str], dict[str, int]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/system_arms.py), line 308) — The guard's probes and their counts.
 - `protected_probes(snapshot: CorpusSnapshot) -> list[str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/system_arms.py), line 355) — The guard's probes (:func:`probe_plan`).
 - `guarded_factory(factory: Callable[[], Any], snapshot: CorpusSnapshot) -> Callable[[], Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/system_arms.py), line 361)
 - `class SystemRequestGate` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/system_arms.py), line 369) — Admits every physical request a production path makes on a service copy through the E0 ledger, once, billed by the RESOLVED client.
@@ -105,7 +105,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_bump(counter: dict[str, int], key: str, amount: int=1) -> None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/system_arms.py), line 475)
 - `_dense_ran(search: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/system_arms.py), line 483) — Whether one production search actually ranked by meaning over a complete dense index: a ``meaning`` list AND dense status ``ready`` (``SpanSearch.describe()``'s ``lists`` and ``dense``).
 - `_search_record(search: Any) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/system_arms.py), line 496) — What a per-source comparison search did (no text): lists, dense status and coverage, query vectors, hits.
-- `_comparison_outcome(result: Any, searches: Sequence[Mapping[str, Any]] | None=None) -> tuple[str, str | None, bool]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/system_arms.py), line 556) — ``(verification label, missing reason or None, dense used)`` for a delegated comparison (Codex re-review F20).
+- `_comparison_outcome(result: Any, searches: Sequence[Mapping[str, Any]] | None=None) -> tuple[str, str | None, bool]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/system_arms.py), line 556) — ``(verification label, missing reason or None, dense used)`` for a delegated comparison.
 - `_current(handle: Any) -> list[str]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/system_arms.py), line 788)
 - `_write_state(path: Path, state: Mapping[str, Any]) -> None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/system_arms.py), line 831)
 - `_read_state(path: Path) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/system_arms.py), line 837)

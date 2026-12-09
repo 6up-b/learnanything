@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] · 
 
 ## Why this module exists
 
-`learnloop.curriculum.knowledge_map_transparency` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: Knowledge Map Transparency projections (spec §5 KM, WB3-6).
+`learnloop.curriculum.knowledge_map_transparency` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: Knowledge Map Transparency projections.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,7 +57,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `lo_facets(vault: Any=None) -> dict[str, set[str]]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 107) — Each LO's facets from its blueprints (empty without a vault).
 - `progress_summary(connection: sqlite3.Connection, days: int=7, *, vault: Any=None, now: str | None=None, limit: int=4, certified_since: CertifiedSince | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 150) — Compute the calm top strip ``Recently Moved to ●`` items + pending cold check count.
 - `delta_snapshot(connection: sqlite3.Connection, window_days: int=7, *, vault: Any=None, now: str | None=None, certified_since: CertifiedSince | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 309) — Compute before-depth at ``now - window_days`` vs.
-- `capability_receipts(connection: sqlite3.Connection, facet_or_lo_id: str, *, vault: Any=None, certified_since: CertifiedSince | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 586) — Ordered capability receipt timeline for a facet or learning object (spec §5 KM).
+- `capability_receipts(connection: sqlite3.Connection, facet_or_lo_id: str, *, vault: Any=None, certified_since: CertifiedSince | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 586) — Ordered capability receipt timeline for a facet or learning object.
 - `dependency_cone(connection: sqlite3.Connection, lo_id: str, *, vault: Any=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/curriculum/knowledge_map_transparency.py), line 697) — Compute upstream prerequisite cone and downstream unlock cone IDs for ``lo_id`` (or a facet ID).
 
 ### Module constants

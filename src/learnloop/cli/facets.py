@@ -1,4 +1,4 @@
-"""Facet identity (handoff §4): dedupe an existing vault, list actions, undo one, decide a held reword."""
+"""Facet identity: dedupe an existing vault, list actions, undo one, decide a held reword."""
 from __future__ import annotations
 
 import json

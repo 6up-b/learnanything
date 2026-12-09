@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/ai/structured_contracts.py](../../../../../../src/learnloop/ai/structured_contracts.py) |
-| Source lines | 602 |
+| Source lines | 603 |
 | Owning package | [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -64,7 +64,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
   - `__init__(self, predicate: Predicate[Any], answer: Any=None) -> None` (line 129; internal)
 - `class LastAnswer(Exception)` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 135) — The correction is spent and the answer still fails its contract: handed back, by a caller's ``failure``, to a caller whose own validation then decides as it did before contracts (defaults it, or fails with its own error).
   - `__init__(self, answer: Any) -> None` (line 139; internal)
-- `last_answer_or(failure: Callable[['ContractFailure'], BaseException]) -> Callable[['ContractFailure'], BaseException]` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 150) — ``failure``, except that a call ending with a rejected answer in hand returns :class:`LastAnswer`, so the caller's own handling takes that answer exactly as it took every answer before contracts.
+- `last_answer_or(failure: Callable[['ContractFailure'], BaseException]) -> Callable[['ContractFailure'], BaseException]` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 150) — ``failure``, except that a call ending with a rejected answer in hand returns :class:`LastAnswer`, so the caller's own handling takes that answer exactly as it takes an answer from an unchecked call.
 - `class RecoveryState` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 164) — What one logical call has spent, in the form a durable job stores and restores.
   - `__post_init__(self) -> None` (line 176; internal)
   - `as_dict(self) -> dict[str, Any]` (line 180; public)
@@ -78,8 +78,8 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - `correction_in_flight() -> bool` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 352) — Whether the request being made is a checked call's correction.
 - `checked_structured_call(*, first_prompt: str, contract: Iterable[Predicate[T]], send: Callable[[Attempt, Callable[[T], T]], T], recovery: RecoveryAllowance, checkpoint: ModelCheckpoint[T] | None, failure: Callable[[ContractFailure], BaseException], request_key: str | None=None, usage: Callable[[T], dict[str, Any]] | None=None, captured: bool=False) -> T` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 373) — The accepted answer of one structured call with a contract (:func:`checked_structured_answer`).
 - `checked_structured_answer(*, first_prompt: str, contract: Iterable[Predicate[T]], send: Callable[[Attempt, Callable[[T], T]], T], recovery: RecoveryAllowance, checkpoint: ModelCheckpoint[T] | None, failure: Callable[[ContractFailure], BaseException], request_key: str | None=None, usage: Callable[[T], dict[str, Any]] | None=None, captured: bool=False) -> CheckedAnswer[T]` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 393) — Check, and at most once correct, one structured call's answer.
-- `recovery_note(budget_json: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 525) — A root receipt's :data:`RECOVERY_NOTE` (its ``budget_json``), or None.
-- `recover_from_receipts(receipts: Iterable[Mapping[str, Any]], *, first_prompt: str, request_key: str | None, contract: Iterable[Predicate[T]], read: Callable[[str], T]) -> tuple[T, Mapping[str, Any]] | None` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 535) — The newest receipt answer a checked call may reuse, and its receipt, or None.
+- `recovery_note(budget_json: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 526) — A root receipt's :data:`RECOVERY_NOTE` (its ``budget_json``), or None.
+- `recover_from_receipts(receipts: Iterable[Mapping[str, Any]], *, first_prompt: str, request_key: str | None, contract: Iterable[Predicate[T]], read: Callable[[str], T]) -> tuple[T, Mapping[str, Any]] | None` ([source](../../../../../../src/learnloop/ai/structured_contracts.py), line 536) — The newest receipt answer a checked call may reuse, and its receipt, or None.
 
 ### Module constants
 

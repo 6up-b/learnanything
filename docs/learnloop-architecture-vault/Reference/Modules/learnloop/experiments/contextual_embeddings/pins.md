@@ -47,28 +47,28 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py) |
-| Source lines | 575 |
+| Source lines | 572 |
 | Owning package | [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class PriceVerification` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 103) — Where and when a metered price was checked against the provider's published price page.
-  - `verified(self) -> bool` (line 116; public)
-  - `as_dict(self) -> dict[str, str]` (line 122; public)
-- `token_estimate(text: str | None) -> int` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 192) — A token ESTIMATE (UTF-8 bytes / 3, rounded up): typical for English and LaTeX under common subword tokenizers, but not a bound (dense notation, punctuation or poorly compressible text tokenize above it; Codex review F15).
-- `token_upper_bound(text: str | None) -> int` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 203) — A guaranteed token UPPER BOUND: UTF-8 bytes plus the special-token allowance.
-- `class EmbeddingPin` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 216) — One embedding model's frozen contract (unverified until its canary).
-  - `as_dict(self) -> dict[str, Any]` (line 245; public)
-- `class RolePin` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 333) — One paid LLM role: its exact route, model, transport and price bound.
-  - `prices_for(self, input_tokens: float) -> tuple[float, float]` (line 362; public) — ``(input, output)`` dollars per million tokens for a request of ``input_tokens`` (the long tier past its threshold).
-  - `as_dict(self) -> dict[str, Any]` (line 371; public)
-- `class ArmPin` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 474) — A named arm: what it encodes, with which model, how it searches.
-- `pins_fingerprint() -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 521) — One hash of every pin above (part of the run id).
-- `price_problem(pin: EmbeddingPin | RolePin) -> str | None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 544) — Why a METERED pin's price cannot admit a request (None: it can).
-- `unverified_prices() -> dict[str, list[str]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 561) — Every metered pin whose price is unverified (the dry run reports them).
-- `verified_role_for_model(model: str | None) -> RolePin | None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 568) — A metered role pin with a verified price for ``model`` (a production route on a service copy is priced only through one).
+- `class PriceVerification` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 100) — Where and when a metered price was checked against the provider's published price page.
+  - `verified(self) -> bool` (line 113; public)
+  - `as_dict(self) -> dict[str, str]` (line 119; public)
+- `token_estimate(text: str | None) -> int` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 189) — A token ESTIMATE (UTF-8 bytes / 3, rounded up): typical for English and LaTeX under common subword tokenizers, but not a bound (dense notation, punctuation or poorly compressible text tokenize above it).
+- `token_upper_bound(text: str | None) -> int` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 200) — A guaranteed token UPPER BOUND: UTF-8 bytes plus the special-token allowance.
+- `class EmbeddingPin` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 213) — One embedding model's frozen contract (unverified until its canary).
+  - `as_dict(self) -> dict[str, Any]` (line 242; public)
+- `class RolePin` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 330) — One paid LLM role: its exact route, model, transport and price bound.
+  - `prices_for(self, input_tokens: float) -> tuple[float, float]` (line 359; public) — ``(input, output)`` dollars per million tokens for a request of ``input_tokens`` (the long tier past its threshold).
+  - `as_dict(self) -> dict[str, Any]` (line 368; public)
+- `class ArmPin` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 471) — A named arm: what it encodes, with which model, how it searches.
+- `pins_fingerprint() -> str` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 518) — One hash of every pin above (part of the run id).
+- `price_problem(pin: EmbeddingPin | RolePin) -> str | None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 541) — Why a METERED pin's price cannot admit a request (None: it can).
+- `unverified_prices() -> dict[str, list[str]]` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 558) — Every metered pin whose price is unverified (the dry run reports them).
+- `verified_role_for_model(model: str | None) -> RolePin | None` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 565) — A metered role pin with a verified price for ``model`` (a production route on a service copy is priced only through one).
 
 ### Module constants
 
@@ -78,62 +78,62 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `GENERATOR_CONTEXT_TOKENS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 54)
 - `GENERATOR_RESERVES` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 56)
 - `E0_CAP_USD` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 62)
-- `ALLOCATION_USD` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 78)
-- `TRANSIENT_RETRIES` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 85)
-- `REQUEST_TIMEOUT_S` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 86)
-- `MAX_WALL_S` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 88)
-- `MAX_PAID_REQUESTS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 90)
-- `MAX_SUBSCRIPTION_REQUESTS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 95)
-- `PAID_RUN_SUBSCRIPTION_ALLOWANCE` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 99)
-- `UNVERIFIED` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 129)
-- `SEED` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 132)
-- `BOOTSTRAP_RESAMPLES` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 133)
-- `AUDIT_SAMPLE_SHARE` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 135)
-- `WINDOW_TOKENS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 139)
-- `CHUNK_MARKER_TOKENS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 141)
-- `UNIT_MAX_TOKENS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 143)
-- `CAPTION_TARGET_TOKENS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 145)
-- `TOP_K` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 146)
-- `POOL_DEPTH` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 148)
-- `LABEL_RUBRIC_SHA256` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 155)
-- `KAPPA_MIN` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 156)
-- `ARM_COMPLETION_MIN` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 158)
-- `MIN_INDEPENDENT_FAMILIES` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 160)
-- `S2_NONINFERIORITY_MARGIN` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 161)
-- `S3_CONTEXT_GAIN_MIN` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 162)
-- `S3_QWEN_WITHIN` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 163)
-- `S4_GAIN_MIN` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 164)
-- `LATENCY_REGRESSION_TOLERANCE` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 168)
-- `SMOKE_CASES` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 171)
-- `DEV_QUESTIONS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 172)
-- `DEV_QUESTION_TARGET` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 173)
-- `DEV_STRATA` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 175)
-- `TOKEN_BOUND_SPECIAL` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 189)
-- `PRICES_CHECKED_ON` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 250)
-- `VOYAGE_FREE_TIER_NOTE` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 252)
-- `EMBEDDING_PINS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 261)
-- `ANTHROPIC_MESSAGES_URL` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 378)
-- `ANTHROPIC_VERSION` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 380)
-- `ANTHROPIC_KEY_ENV` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 381)
-- `ANTHROPIC_TIMEOUT_S` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 383)
-- `ANTHROPIC_MODELS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 388)
-- `ANTHROPIC_PROFILES` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 390)
-- `ANTHROPIC_PRICE` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 395)
-- `_HAIKU` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 396)
-- `_SONNET` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 399)
-- `_OPUS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 401)
-- `_FAMILY_PRICES` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 403)
-- `ROLE_PINS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 418)
-- `EXPERIMENT_PROFILES` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 459)
-- `SYSTEM_ARM_ROUTES` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 466)
-- `DEFAULT_KEY_ENVS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 469)
-- `DELIVERY_ARMS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 486)
-- `RETRIEVAL_ARMS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 493)
+- `ALLOCATION_USD` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 75)
+- `TRANSIENT_RETRIES` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 82)
+- `REQUEST_TIMEOUT_S` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 83)
+- `MAX_WALL_S` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 85)
+- `MAX_PAID_REQUESTS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 87)
+- `MAX_SUBSCRIPTION_REQUESTS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 92)
+- `PAID_RUN_SUBSCRIPTION_ALLOWANCE` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 96)
+- `UNVERIFIED` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 126)
+- `SEED` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 129)
+- `BOOTSTRAP_RESAMPLES` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 130)
+- `AUDIT_SAMPLE_SHARE` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 132)
+- `WINDOW_TOKENS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 136)
+- `CHUNK_MARKER_TOKENS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 138)
+- `UNIT_MAX_TOKENS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 140)
+- `CAPTION_TARGET_TOKENS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 142)
+- `TOP_K` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 143)
+- `POOL_DEPTH` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 145)
+- `LABEL_RUBRIC_SHA256` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 152)
+- `KAPPA_MIN` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 153)
+- `ARM_COMPLETION_MIN` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 155)
+- `MIN_INDEPENDENT_FAMILIES` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 157)
+- `S2_NONINFERIORITY_MARGIN` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 158)
+- `S3_CONTEXT_GAIN_MIN` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 159)
+- `S3_QWEN_WITHIN` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 160)
+- `S4_GAIN_MIN` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 161)
+- `LATENCY_REGRESSION_TOLERANCE` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 165)
+- `SMOKE_CASES` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 168)
+- `DEV_QUESTIONS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 169)
+- `DEV_QUESTION_TARGET` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 170)
+- `DEV_STRATA` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 172)
+- `TOKEN_BOUND_SPECIAL` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 186)
+- `PRICES_CHECKED_ON` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 247)
+- `VOYAGE_FREE_TIER_NOTE` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 249)
+- `EMBEDDING_PINS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 258)
+- `ANTHROPIC_MESSAGES_URL` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 375)
+- `ANTHROPIC_VERSION` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 377)
+- `ANTHROPIC_KEY_ENV` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 378)
+- `ANTHROPIC_TIMEOUT_S` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 380)
+- `ANTHROPIC_MODELS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 385)
+- `ANTHROPIC_PROFILES` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 387)
+- `ANTHROPIC_PRICE` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 392)
+- `_HAIKU` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 393)
+- `_SONNET` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 396)
+- `_OPUS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 398)
+- `_FAMILY_PRICES` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 400)
+- `ROLE_PINS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 415)
+- `EXPERIMENT_PROFILES` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 456)
+- `SYSTEM_ARM_ROUTES` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 463)
+- `DEFAULT_KEY_ENVS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 466)
+- `DELIVERY_ARMS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 483)
+- `RETRIEVAL_ARMS` ([src/learnloop/experiments/contextual_embeddings/pins.py](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 490)
 
 ## Internal implementation anchors
 
-- `_verified(source_url: str, *, note: str='') -> PriceVerification` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 256)
-- `_anthropic(role: str, family: str, category: str, expected_output: int, max_output: int, prompt_version: str) -> RolePin` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 406)
+- `_verified(source_url: str, *, note: str='') -> PriceVerification` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 253)
+- `_anthropic(role: str, family: str, category: str, expected_output: int, max_output: int, prompt_version: str) -> RolePin` ([source](../../../../../../../src/learnloop/experiments/contextual_embeddings/pins.py), line 403)
 
 ## Who imports or calls it
 

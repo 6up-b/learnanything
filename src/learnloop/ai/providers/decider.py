@@ -242,7 +242,7 @@ class DeciderProviderClient:
         timeout_seconds: float | None = None,
     ) -> DecisionResult:
         """One physical request. ``timeout_seconds`` replaces the profile's
-        timeout for this call (router R2b: the decision's remaining budget)."""
+        timeout for this call (the router passes the decision's remaining budget)."""
 
         checked = validate_questions(questions)
         body = request_body(self.model, state, checked)

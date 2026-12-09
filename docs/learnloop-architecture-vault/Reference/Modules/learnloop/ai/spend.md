@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] · Root: [[Module C
 
 ## Why this module exists
 
-`learnloop.ai.spend` exists within [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] to own the behavior summarized by its module contract: Finite, per-command admission for paid work (Slice A §5.6).
+`learnloop.ai.spend` exists within [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] to own the behavior summarized by its module contract: Finite, per-command admission for paid work.
 
 The authoritative system-level explanation remains in [[AI Architecture]], [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/ai/spend.py](../../../../../../src/learnloop/ai/spend.py) |
-| Source lines | 700 |
+| Source lines | 699 |
 | Owning package | [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -73,33 +73,33 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
   - `declared(self) -> dict[str, object]` (line 193; public) — The caps in force, as recorded on receipts' ``budget_json``.
   - `check(self, estimate: SpendEstimate) -> SpendEstimate` (line 204; public) — Check additional work without reserving it or making any calls.
   - `request(self, estimate: SpendEstimate, *, subscription_route: bool=False) -> Iterator[SpendCharge]` (line 232; public) — Reserve one physical attempt before entering the paid-call body.
-- `class SpendCharge` ([source](../../../../../../src/learnloop/ai/spend.py), line 281) — An admitted attempt; reconciliation is monotonic and idempotent.
-  - `__init__(self, budget: SpendBudget, estimate: SpendEstimate, *, envelopes: tuple[tuple[SpendEnvelope, object], ...]=(), subscription: bool | None=None) -> None` (line 284; internal)
-  - `note_estimated_only(self, *, total_tokens: int, estimated_usd: float | None) -> None` (line 300; public) — A subscription attempt's estimated usage (cumulative, ``estimated_only``) for the active envelopes' reports.
-  - `reconcile(self, *, total_tokens: int | None=None, estimated_usd: float | None=None) -> None` (line 314; public) — Supply cumulative actual usage for this attempt, not usage deltas.
-- `class SpendEnvelope` ([source](../../../../../../src/learnloop/ai/spend.py), line 351) — A money bound shared by every ``SpendBudget`` admitted while it is active.
-  - `__init__(self, name: str, max_usd: float, *, observed: Callable[[], float] | None=None) -> None` (line 364; internal)
-  - `_total(self) -> Decimal` (line 376; internal)
-  - `remaining(self) -> float` (line 381; public)
-  - `reserve(self, usd: Decimal) -> object` (line 385; public) — Reserve ``usd`` before a request is sent; returns the reservation's handle (passed back to ``unreserve``, ``charge`` and ``settle``).
-  - `reservation_ref(self, handle: object) -> str | None` (line 401; public) — A durable name for the reservation, recorded on the request's root receipt (``budget_json.envelope_reservations``) so a ledger that counts the reservation never counts the receipt again.
-  - `unreserve(self, handle: object) -> None` (line 408; public) — Undo a reservation whose request was never sent (another envelope refused it).
-  - `charge(self, usd: Decimal, handle: object=None) -> None` (line 417; public) — Usage above the reservation (reconciliation; never a refund).
-  - `settle(self, handle: object, actual: Decimal | None=None) -> None` (line 426; public) — The request finished and its receipt is written (``actual``: its reconciled cost, when the provider reported one).
-  - `note_estimated_only(self, tokens: int, usd: Decimal | None) -> None` (line 434; public)
-  - `report(self) -> dict[str, object]` (line 442; public)
-- `spend_envelopes(*envelopes: SpendEnvelope | None) -> Iterator[tuple[SpendEnvelope, ...]]` ([source](../../../../../../src/learnloop/ai/spend.py), line 461) — Activate envelopes for this context (added to any already active).
-- `active_envelopes() -> tuple[SpendEnvelope, ...]` ([source](../../../../../../src/learnloop/ai/spend.py), line 476)
-- `class RequestAdmission` ([source](../../../../../../src/learnloop/ai/spend.py), line 519) — One admitted physical request: what it reserved, priced at its route.
-  - `reservation_ref(self) -> str | None` (line 531; public)
-- `class MeteredRequestGate` ([source](../../../../../../src/learnloop/ai/spend.py), line 535) — Per-request admission for one unit of paid work (a job attempt).
-  - `__init__(self, *, limit_usd: float | None, price_per_token: Callable[[str | None], float | None], is_subscription: Callable[[Any], bool], default_output_tokens: int=0, spent_before_usd: float=0.0, daily_envelope: Callable[[], SpendEnvelope] | None=None, cancelled: Callable[[], bool] | None=None) -> None` (line 564; internal)
-  - `spent_usd(self) -> float` (line 594; public)
-  - `limit_usd(self) -> float | None` (line 599; public)
-  - `estimate_tokens(self, client: Any, *, prompt: Any, budget: int | None) -> int` (line 602; public) — Input (from the request's text) plus the output ceiling.
-  - `estimate_usd(self, client: Any, *, prompt: Any, budget: int | None) -> float` (line 620; public)
-  - `admit(self, client: Any, *, purpose: str, prompt: Any, budget: int | None) -> RequestAdmission | None` (line 627; public)
-  - `settle(self, admission: RequestAdmission | None, usage: Mapping[str, Any]) -> None` (line 673; public)
+- `class SpendCharge` ([source](../../../../../../src/learnloop/ai/spend.py), line 280) — An admitted attempt; reconciliation is monotonic and idempotent.
+  - `__init__(self, budget: SpendBudget, estimate: SpendEstimate, *, envelopes: tuple[tuple[SpendEnvelope, object], ...]=(), subscription: bool | None=None) -> None` (line 283; internal)
+  - `note_estimated_only(self, *, total_tokens: int, estimated_usd: float | None) -> None` (line 299; public) — A subscription attempt's estimated usage (cumulative, ``estimated_only``) for the active envelopes' reports.
+  - `reconcile(self, *, total_tokens: int | None=None, estimated_usd: float | None=None) -> None` (line 313; public) — Supply cumulative actual usage for this attempt, not usage deltas.
+- `class SpendEnvelope` ([source](../../../../../../src/learnloop/ai/spend.py), line 350) — A money bound shared by every ``SpendBudget`` admitted while it is active.
+  - `__init__(self, name: str, max_usd: float, *, observed: Callable[[], float] | None=None) -> None` (line 363; internal)
+  - `_total(self) -> Decimal` (line 375; internal)
+  - `remaining(self) -> float` (line 380; public)
+  - `reserve(self, usd: Decimal) -> object` (line 384; public) — Reserve ``usd`` before a request is sent; returns the reservation's handle (passed back to ``unreserve``, ``charge`` and ``settle``).
+  - `reservation_ref(self, handle: object) -> str | None` (line 400; public) — A durable name for the reservation, recorded on the request's root receipt (``budget_json.envelope_reservations``) so a ledger that counts the reservation never counts the receipt again.
+  - `unreserve(self, handle: object) -> None` (line 407; public) — Undo a reservation whose request was never sent (another envelope refused it).
+  - `charge(self, usd: Decimal, handle: object=None) -> None` (line 416; public) — Usage above the reservation (reconciliation; never a refund).
+  - `settle(self, handle: object, actual: Decimal | None=None) -> None` (line 425; public) — The request finished and its receipt is written (``actual``: its reconciled cost, when the provider reported one).
+  - `note_estimated_only(self, tokens: int, usd: Decimal | None) -> None` (line 433; public)
+  - `report(self) -> dict[str, object]` (line 441; public)
+- `spend_envelopes(*envelopes: SpendEnvelope | None) -> Iterator[tuple[SpendEnvelope, ...]]` ([source](../../../../../../src/learnloop/ai/spend.py), line 460) — Activate envelopes for this context (added to any already active).
+- `active_envelopes() -> tuple[SpendEnvelope, ...]` ([source](../../../../../../src/learnloop/ai/spend.py), line 475)
+- `class RequestAdmission` ([source](../../../../../../src/learnloop/ai/spend.py), line 518) — One admitted physical request: what it reserved, priced at its route.
+  - `reservation_ref(self) -> str | None` (line 530; public)
+- `class MeteredRequestGate` ([source](../../../../../../src/learnloop/ai/spend.py), line 534) — Per-request admission for one unit of paid work (a job attempt).
+  - `__init__(self, *, limit_usd: float | None, price_per_token: Callable[[str | None], float | None], is_subscription: Callable[[Any], bool], default_output_tokens: int=0, spent_before_usd: float=0.0, daily_envelope: Callable[[], SpendEnvelope] | None=None, cancelled: Callable[[], bool] | None=None) -> None` (line 563; internal)
+  - `spent_usd(self) -> float` (line 593; public)
+  - `limit_usd(self) -> float | None` (line 598; public)
+  - `estimate_tokens(self, client: Any, *, prompt: Any, budget: int | None) -> int` (line 601; public) — Input (from the request's text) plus the output ceiling.
+  - `estimate_usd(self, client: Any, *, prompt: Any, budget: int | None) -> float` (line 619; public)
+  - `admit(self, client: Any, *, purpose: str, prompt: Any, budget: int | None) -> RequestAdmission | None` (line 626; public)
+  - `settle(self, admission: RequestAdmission | None, usage: Mapping[str, Any]) -> None` (line 672; public)
 
 ### Module constants
 
@@ -109,16 +109,16 @@ The authoritative system-level explanation remains in [[AI Architecture]], [[Arc
 - `SUBSCRIPTION_UNENFORCED_CAPS` ([src/learnloop/ai/spend.py](../../../../../../src/learnloop/ai/spend.py), line 65)
 - `ESTIMATED_ONLY` ([src/learnloop/ai/spend.py](../../../../../../src/learnloop/ai/spend.py), line 66)
 - `RESERVATIONS_KEY` ([src/learnloop/ai/spend.py](../../../../../../src/learnloop/ai/spend.py), line 68)
-- `NO_RESERVATION` ([src/learnloop/ai/spend.py](../../../../../../src/learnloop/ai/spend.py), line 488)
-- `_CHARS_PER_TOKEN` ([src/learnloop/ai/spend.py](../../../../../../src/learnloop/ai/spend.py), line 515)
+- `NO_RESERVATION` ([src/learnloop/ai/spend.py](../../../../../../src/learnloop/ai/spend.py), line 487)
+- `_CHARS_PER_TOKEN` ([src/learnloop/ai/spend.py](../../../../../../src/learnloop/ai/spend.py), line 514)
 
 ## Internal implementation anchors
 
 - `_count(name: str, value: int) -> None` ([source](../../../../../../src/learnloop/ai/spend.py), line 96)
 - `_money(name: str, value: float) -> None` ([source](../../../../../../src/learnloop/ai/spend.py), line 101)
-- `class _NoReservation` ([source](../../../../../../src/learnloop/ai/spend.py), line 480) — A subscription request's place in an envelope: nothing reserved, so nothing to settle (its usage is tallied ``estimated_only``).
-- `_reserve_in(envelopes: tuple[SpendEnvelope, ...], estimate: SpendEstimate, *, subscription: bool) -> tuple[tuple[SpendEnvelope, object], ...]` ([source](../../../../../../src/learnloop/ai/spend.py), line 491) — Reserve a metered estimate in every envelope, all or none; returns each envelope with its reservation handle.
-- `_reported_usd(usage: Mapping[str, Any], price_per_token: float) -> Decimal | None` ([source](../../../../../../src/learnloop/ai/spend.py), line 684) — What a finished request cost: the provider's cost, else its tokens at the price; ``None`` when it reported nothing (the reservation stands).
+- `class _NoReservation` ([source](../../../../../../src/learnloop/ai/spend.py), line 479) — A subscription request's place in an envelope: nothing reserved, so nothing to settle (its usage is tallied ``estimated_only``).
+- `_reserve_in(envelopes: tuple[SpendEnvelope, ...], estimate: SpendEstimate, *, subscription: bool) -> tuple[tuple[SpendEnvelope, object], ...]` ([source](../../../../../../src/learnloop/ai/spend.py), line 490) — Reserve a metered estimate in every envelope, all or none; returns each envelope with its reservation handle.
+- `_reported_usd(usage: Mapping[str, Any], price_per_token: float) -> Decimal | None` ([source](../../../../../../src/learnloop/ai/spend.py), line 683) — What a finished request cost: the provider's cost, else its tokens at the price; ``None`` when it reported nothing (the reservation stands).
 
 ## Who imports or calls it
 

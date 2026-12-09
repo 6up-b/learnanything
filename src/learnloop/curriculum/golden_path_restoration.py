@@ -1,26 +1,25 @@
-"""P2 steps B.9 + B.10 -- post-attempt restoration + boundary diff, and the
-milestone + one-edge ``suggest_next`` depth invitation
-(spec_p2_narrow_golden_path §8.4, §7.5; §12.5, §12.3.1; migration 087 artifacts).
+"""Post-attempt restoration + boundary diff, and the milestone + one-edge
+``suggest_next`` depth invitation (artifacts from migration 087).
 
-Restoration is an INSTRUCTIONAL EVENT AFTER MEASUREMENT (§8.4): it restores the
+Restoration is an INSTRUCTIONAL EVENT AFTER MEASUREMENT: it restores the
 learner's source context, diffs the demonstrated boundary against the diagnostic
 baseline, and records the achieved milestone + the single reviewed next edge -- but
 it CANNOT modify the assessment observation or continue its measurement segment, so
 it appends nothing to the measurement substrate, only inspectable run artifacts.
 
-The headline P2 acceptance -- NO UNPROMPTED DEPTH ACTIVATION -- lives here. On a
-passed cold assessment we:
+The golden path's headline guarantee -- NO UNPROMPTED DEPTH ACTIVATION -- lives here.
+On a passed cold assessment we:
 
-  1. append ``depth_milestone_reached`` (P1 commitment event only, no version bump,
-     A.3) via ``commitments.record_milestone_reached``;
-  2. evaluate exactly ONE outgoing reviewed edge via the landed P1
-     ``depth_transition.commit_one_edge`` -- which, with U-018 double-gated OFF
+  1. append ``depth_milestone_reached`` (a commitment event only, no version bump)
+     via ``commitments.record_milestone_reached``;
+  2. evaluate exactly ONE outgoing reviewed edge via
+     ``depth_transition.commit_one_edge`` -- which, with live activation double-gated OFF
      (``depth_transition.LIVE_ACTIVATION_ENABLED = False``), returns a
      ``TransitionProposal(kind="suggest_next")`` and ACTIVATES NOTHING.
 
 The invitation is persisted; it activates ONLY on an explicit learner accept, and
-even then not while U-018 is off. ``accept_depth_invitation`` records intent as a
-non-pinnable draft path (P0 §3.4) and MUST NOT auto-append an authorized successor
+even then not while the gate is off. ``accept_depth_invitation`` records intent as a
+non-pinnable draft path and MUST NOT auto-append an authorized successor
 while the gate is off; ``decline_depth_invitation`` logs the decision.
 """
 
@@ -73,11 +72,11 @@ def _reviewed_envelope_edges(repository: Repository, envelope_version_id: str | 
 def _invited_edge_for_milestone(
     repository: Repository, run: Mapping[str, Any], milestone: str | None
 ) -> dict[str, Any] | None:
-    """The one reviewed edge to invite at the ACHIEVED milestone (C6): the edge whose
+    """The one reviewed edge to invite at the ACHIEVED milestone: the edge whose
     ``predecessor_milestone`` equals the achieved milestone. An edge that declares no
     predecessor departs from the run's baseline milestone (the launch stub shape), so it
     is the fallback when no edge names this milestone explicitly. One edge per decision
-    (§7.5) -- never a chained climb."""
+    -- never a chained climb."""
 
     edges = _reviewed_envelope_edges(repository, run["depth_envelope_version_id"])
     if not edges:
@@ -97,20 +96,20 @@ def _blueprint_spec(repository: Repository, run: Mapping[str, Any]) -> dict[str,
 
 
 # ---------------------------------------------------------------------------
-# Boundary diff (§8.4) -- baseline boundary_view vs post-assessment, reliability-aware
+# Boundary diff -- baseline boundary_view vs post-assessment, reliability-aware
 # ---------------------------------------------------------------------------
 
 def boundary_diff(
     repository: Repository, *, run_id: str, result: Mapping[str, Any], vault: Any = None,
 ) -> dict[str, Any]:
-    """Diff the demonstrated boundary before/after the cold assessment (§8.4).
+    """Diff the demonstrated boundary before/after the cold assessment.
 
     ``before`` is the baseline boundary snapshot frozen at diagnostic-segment close
     (``diagnostic_pack.snapshot_baseline_boundary`` -- the real baseline projection, not
     a hardcoded ``untested``); if no segment ever closed (no instruction ran) it falls
     back to the live baseline projection. ``after`` overlays the cold-assessment outcome
     onto the covered cells, reliability-aware: each moved cell carries the result's claim
-    language, interval, and calibration status (P0 DTO rule). One success does not certify
+    language, interval, and calibration status (the read-DTO rule). One success does not certify
     unsupported cells; one failure does not erase earlier component evidence -- so only the
     covered cells move, and a failure moves them to ``weak``/``developing`` rather than
     clearing anything."""
@@ -144,7 +143,7 @@ def boundary_diff(
             "changed": is_covered and status != before_status,
         }
         if is_covered:
-            # Reliability-aware fields per moved cell (§5.3 / P0 read-DTO rule).
+            # Reliability-aware fields per moved cell (the read-DTO rule).
             cell["claim_language"] = claim_language
             cell["interval"] = result.get("interval") or {}
             cell["calibration_status"] = result.get("calibration_status")
@@ -160,7 +159,7 @@ def boundary_diff(
 
 
 # ---------------------------------------------------------------------------
-# Milestone + one-edge suggest_next invitation (§7.5) -- NEVER activates
+# Milestone + one-edge suggest_next invitation -- NEVER activates
 # ---------------------------------------------------------------------------
 
 def record_milestone_and_invite(
@@ -171,23 +170,23 @@ def record_milestone_and_invite(
     clock: Clock | None = None,
 ) -> dict[str, Any] | None:
     """On a passed cold assessment, append the milestone fact and evaluate ONE
-    reviewed edge as a ``suggest_next`` invitation (§7.5). Returns the invitation
+    reviewed edge as a ``suggest_next`` invitation. Returns the invitation
     payload (or None when no reviewed edge exists).
 
     The INVITATION never activates -- it renders the reviewed edge as ``suggest_next``
     and activation happens ONLY on an explicit :func:`accept_depth_invitation`. So the
     edge is evaluated here with activation force-disabled (``live_activation_enabled=
     False``) EVEN under the acceptance harness's flipped gate: a milestone is never an
-    unprompted depth activation (the headline P2 acceptance)."""
+    unprompted depth activation (the golden path's headline guarantee)."""
 
     run = repository.golden_path_run(run_id)
     if run is None:
         raise ValueError(f"unknown golden-path run: {run_id}")
 
-    # C6: record the PROJECTED current milestone (folded from the run event stream), not
+    # Record the PROJECTED current milestone (folded from the run event stream), not
     # the run's initial milestone -- a run that reached a later milestone records THAT one.
     milestone = GPR.project_run(repository, run_id).milestone or run["initial_milestone"]
-    # Milestone-reached: P1 commitment event only, no version bump (A.3). Idempotent
+    # Milestone-reached: a commitment event only, no version bump. Idempotent
     # via the commitment event's own natural key is not guaranteed, so we guard on the
     # persisted milestone artifact instead.
     if repository.latest_golden_path_artifact(run_id, kind="milestone") is None:
@@ -200,7 +199,7 @@ def record_milestone_and_invite(
             idempotency_key=idempotency_key + ":milestone", clock=clock,
         )
 
-    # C6: invite the reviewed edge whose predecessor is the ACHIEVED milestone.
+    # Invite the reviewed edge whose predecessor is the ACHIEVED milestone.
     edge = _invited_edge_for_milestone(repository, run, milestone)
     if edge is None:
         return None
@@ -209,9 +208,9 @@ def record_milestone_and_invite(
     if existing is not None:
         return json.loads(existing["payload_json"])
 
-    # Evaluate exactly one reviewed edge through the landed P1 transition service. With
-    # the U-018 gate OFF this returns TransitionProposal(kind="suggest_next"): it runs
-    # every check but activates nothing (§7.5 / §13). NO successor is appended.
+    # Evaluate exactly one reviewed edge through the transition service. With
+    # the live-activation gate OFF this returns TransitionProposal(kind="suggest_next"): it runs
+    # every check but activates nothing. NO successor is appended.
     outcome = DT.commit_one_edge(
         repository,
         commitment_id=run["commitment_id"],
@@ -236,7 +235,7 @@ def record_milestone_and_invite(
 
 
 # ---------------------------------------------------------------------------
-# Restoration (§8.4)
+# Restoration
 # ---------------------------------------------------------------------------
 
 def restore(
@@ -247,7 +246,7 @@ def restore(
     clock: Clock | None = None,
     vault: Any = None,
 ) -> RestorationReceipt:
-    """Restore source context + boundary diff after the grade is committed (§8.4).
+    """Restore source context + boundary diff after the grade is committed.
 
     Requires a persisted cold-assessment result (measurement complete). Advances the
     run ``assessing -> restoring`` (idempotent) and records the boundary-diff +
@@ -282,7 +281,7 @@ def restore(
 
     spec = _blueprint_spec(repository, run)
     passed = bool(result.get("passed"))
-    # Source neighborhoods tied to missed/strong criteria (§8.4).
+    # Source neighborhoods tied to missed/strong criteria.
     neighborhoods = dict(spec.get("source_neighborhoods") or {})
     source_neighborhoods = {
         "all": neighborhoods,
@@ -301,7 +300,7 @@ def restore(
         )
         milestone_recorded = True
 
-    # C6: the achieved milestone + invited edge follow the PROJECTED current milestone.
+    # The achieved milestone + invited edge follow the PROJECTED current milestone.
     achieved_milestone = GPR.project_run(repository, run_id).milestone or run["initial_milestone"]
     edge = _invited_edge_for_milestone(repository, run, achieved_milestone)
     if passed and invitation is not None:
@@ -333,7 +332,7 @@ def restore(
 
 
 # ---------------------------------------------------------------------------
-# Explicit learner accept / decline of the depth invitation (§7.5)
+# Explicit learner accept / decline of the depth invitation
 # ---------------------------------------------------------------------------
 
 def accept_depth_invitation(
@@ -347,10 +346,10 @@ def accept_depth_invitation(
     proposed_contract_body: Mapping[str, Any] | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Record the learner's EXPLICIT acceptance of the reviewed depth edge (§7.5).
+    """Record the learner's EXPLICIT acceptance of the reviewed depth edge.
 
-    While U-018 is off (default), this records ACCEPT INTENT as a non-pinnable draft
-    path (P0 §3.4) and MUST NOT append an authorized successor or activate the edge --
+    While live activation is off (default), this records ACCEPT INTENT as a non-pinnable draft
+    path and MUST NOT append an authorized successor or activate the edge --
     the run keeps its completed result and its milestone. When the acceptance harness
     flips ``depth_transition.LIVE_ACTIVATION_ENABLED`` on and the policy is
     ``auto_within_envelope``, ``commit_one_edge`` activates EXACTLY ONE edge and the
@@ -380,7 +379,7 @@ def accept_depth_invitation(
     activated = bool(getattr(outcome, "committed", False))
 
     if activated:
-        # Live activation (harness / U-018): commit_one_edge already appended the
+        # Live activation (the harness, or the gate on): commit_one_edge already appended the
         # milestone + depth_transition_committed events atomically (exactly one edge).
         # The run replans into `deepening`.
         state = GPR.project_run(repository, run_id)
@@ -396,8 +395,8 @@ def accept_depth_invitation(
         "edge_id": edge["edge_id"],
         "intent_recorded": True,
         "activated": activated,
-        # A non-pinnable draft path while U-018 is off: intent is preserved but NO
-        # authorized successor is appended (§3.4 / §7.5). The proposal outcome is the
+        # A non-pinnable draft path while live activation is off: intent is preserved but NO
+        # authorized successor is appended. The proposal outcome is the
         # inspectable draft.
         "draft": None if activated else outcome.as_dict(),
         "outcome": outcome.as_dict(),
@@ -419,7 +418,7 @@ def decline_depth_invitation(
     to_state: str | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Log the learner's explicit decline of the depth invitation (§7.5). The reached
+    """Log the learner's explicit decline of the depth invitation. The reached
     milestone stays reached; the envelope is never widened. Optionally maintains/stops
     the run (``to_state``) -- it never downgrades the completed result."""
 

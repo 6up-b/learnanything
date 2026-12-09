@@ -1,24 +1,23 @@
-"""P2 step B.8 -- the fresh held-out cold assessment + burn
-(spec_p2_narrow_golden_path §8.1, §8.2, §8.3; §12.5; migration 087 for the result
-artifact only -- the assessment substrate itself is landed P0).
+"""The golden path's fresh held-out cold assessment + burn (migration 087 holds the
+result artifact; the assessment substrate is shared).
 
-P2 owns ONLY the orchestration here: assessment-stage entry from the run state
+This module owns ONLY the orchestration: assessment-stage entry from the run state
 machine, the atomic reserve revalidation, and the reliability-aware result artifact.
-Every measurement primitive composes a LANDED P0 service and there is NO new
-posterior / FSRS write / certification path (spec §2 ownership ledger):
+Every measurement primitive composes an existing service and there is NO new
+posterior / FSRS write / certification path:
 
-  * reservation + the render/burn boundary  -> ``activities`` (068 burn/pristine);
-  * grading through the live P0.2/P0.3 pipeline -> ``grade_resolution.resolve_grade``;
+  * reservation + the render/burn boundary  -> ``activities`` (migration 068: burn/pristine);
+  * grading through the live grading pipeline -> ``grade_resolution.resolve_grade``;
   * reliability status of that interpretation -> the calibration-model row it pinned;
   * certification citing the EXACT pinned target version, gated on evidence
     eligibility -> ``goal_contracts.certify_from_administration``.
 
-Cold discipline (§8.2): feedback and source restore are hidden until submission and
-grade commitment. Burn (§8.3): render consumes pristine; success permanently
+Cold discipline: feedback and source restore are hidden until submission and
+grade commitment. Burn: render consumes pristine; success permanently
 consumes; failure-before-feedback still records terminal failure; a post-feedback
 practice-family successor may reuse the surface for learning (never terminal credit).
 
-Degraded path (§1.1, A.3.4): a ``practice_only`` run -- minted when no fresh
+Degraded path: a ``practice_only`` run -- minted when no fresh
 assessment could be reserved at confirmation -- NEVER mints a terminal
 certification; :func:`open_assessment` refuses on it and the run holds without a
 terminal claim.
@@ -47,25 +46,25 @@ from learnloop.substrate.activities import (
 )
 from learnloop.attempts.grade_resolution import PROJECTION_ALGORITHM_VERSION, resolve_grade
 
-# Structural version pin for the persisted assessment-result artifact shape (§8.2).
+# Structural version pin for the persisted assessment-result artifact shape.
 ASSESSMENT_SNAPSHOT_SCHEMA_VERSION = 1
 
-# Decision knob (design §E assessment/diff): the calibrated-certainty floor at/above
+# Decision knob: the calibrated-certainty floor at/above
 # which a covered boundary cell claims `demonstrated` with `calibrated` claim
 # language; below it the same success reads as `developing`/`provisional`. It only
 # shapes the boundary-diff CELL LABEL (a decision aid / display), never a posterior,
-# eligibility, evidence mass, or the certification result -- those are the landed P0
-# pipeline's. Registered `heuristic`; the sim band shows the label flips only inside
+# eligibility, evidence mass, or the certification result -- those are the grading
+# and certification pipeline's. Registered `heuristic`; the sim band shows the label flips only inside
 # a plausible range with no knife-edge active value.
 DEMONSTRATED_CLAIM_CERTAINTY = 0.7
 
-# Coarse observed classes that read as a passed cold assessment (§3.1 grade schema).
+# Coarse observed classes that read as a passed cold assessment (the grade schema).
 SUCCESS_CLASSES: frozenset[str] = frozenset({"success", "correct", "full"})
 
 
 class PracticeOnlyNoAssessment(Exception):
     """A ``practice_only`` run has no reserved fresh assessment and never certifies
-    (§1.1). Raised by :func:`open_assessment` so the run holds without a terminal
+    Raised by :func:`open_assessment` so the run holds without a terminal
     claim rather than fabricating one."""
 
     def __init__(self, run_id: str):
@@ -75,7 +74,7 @@ class PracticeOnlyNoAssessment(Exception):
 
 @dataclass(frozen=True)
 class ReserveStatus:
-    """Result of the atomic reserve revalidation before render (§8.1)."""
+    """Result of the atomic reserve revalidation before render."""
 
     run_id: str
     valid: bool
@@ -89,14 +88,14 @@ class ReserveStatus:
 
 @dataclass(frozen=True)
 class AssessmentResult:
-    """The reliability-aware cold-assessment result DTO (§8.2 / P0 read-DTO rule)."""
+    """The reliability-aware cold-assessment result DTO (a read DTO carries its reliability status)."""
 
     run_id: str
     administration_id: str
     passed: bool
     terminal: bool
     observed_class: str
-    # P0 read-DTO required fields (spec_p0 §5).
+    # The fields every read DTO carries.
     calibration_status: str
     calibration_model_version_id: str | None
     projection_algorithm_version: str | None
@@ -118,7 +117,7 @@ class AssessmentResult:
 
 
 # ---------------------------------------------------------------------------
-# Reserve revalidation + render (§8.1, §8.2)
+# Reserve revalidation + render
 # ---------------------------------------------------------------------------
 
 def _resolved_reserved_surface(repository: Repository, surface_id: str) -> ResolvedActivity:
@@ -140,7 +139,7 @@ def _resolved_reserved_surface(repository: Repository, surface_id: str) -> Resol
 
 def validate_reserve(repository: Repository, *, run_id: str, clock: Clock | None = None) -> ReserveStatus:
     """Atomically recheck the reserved assessment surface against the global exposure
-    ledger before render (§8.1). A collision-before-render releases the still-pristine
+    ledger before render. A collision-before-render releases the still-pristine
     reserve (``cancel_reservation`` -> ``released_unseen``) and requires an explicit
     fresh replacement; it never burns a colliding surface."""
 
@@ -157,7 +156,7 @@ def validate_reserve(repository: Repository, *, run_id: str, clock: Clock | None
 
     eligibility = evaluate_held_out_eligibility(repository, surface=surface, purpose="assessment")
     if not eligibility.is_unseen:
-        # Collision BEFORE render: release the unseen reserve, do not burn (§8.1).
+        # Collision BEFORE render: release the unseen reserve, do not burn.
         released = False
         reservation_id = run["reserved_reservation_id"]
         if reservation_id is not None:
@@ -179,7 +178,7 @@ def open_assessment(
     clock: Clock | None = None,
 ) -> Administration:
     """Enter the assessment stage and open the cold administration at the burn
-    boundary (§8.2). Advances the run ``ready_to_assess -> assessing`` (idempotent),
+    boundary. Advances the run ``ready_to_assess -> assessing`` (idempotent),
     revalidates the reserve, then renders. Raises :class:`PracticeOnlyNoAssessment`
     for a degraded run and :class:`ReserveInvalid` on a collision-before-render."""
 
@@ -223,7 +222,7 @@ def open_assessment(
         )
     except ExposureCollisionAtRender as exc:
         # Collision surfaced INSIDE the burn lock: refuse (never burn a colliding
-        # assessment surface); require a fresh replacement (§8.1).
+        # assessment surface); require a fresh replacement.
         raise ReserveInvalid(
             run_id, ReserveStatus(run_id=run_id, valid=False, reason=exc.reason, surface_id=status.surface_id)
         ) from exc
@@ -231,7 +230,7 @@ def open_assessment(
 
 class ReserveInvalid(Exception):
     """The reserved assessment surface collided before render; a fresh replacement is
-    required (§8.1). Carries the :class:`ReserveStatus` so the caller can surface it."""
+    required. Carries the :class:`ReserveStatus` so the caller can surface it."""
 
     def __init__(self, run_id: str, status: ReserveStatus):
         self.run_id = run_id
@@ -240,7 +239,7 @@ class ReserveInvalid(Exception):
 
 
 # ---------------------------------------------------------------------------
-# Submit + grade + certify + burn/follow-up (§8.2, §8.3)
+# Submit + grade + certify + burn/follow-up
 # ---------------------------------------------------------------------------
 
 def submit_assessment(
@@ -263,13 +262,13 @@ def submit_assessment(
     idempotency_key: str | None = None,
     clock: Clock | None = None,
 ) -> AssessmentResult:
-    """Submit the cold response, grade it through the live P0.2/P0.3 pipeline, cite
-    the pinned target version, and record the reliability-aware result artifact (§8.2).
+    """Submit the cold response, grade it through the live grading pipeline, cite
+    the pinned target version, and record the reliability-aware result artifact.
 
     Cold discipline: feedback is revealed ONLY here, after the grade is committed
     (``reveal_feedback``); a failure with feedback seeds a separate practice-family
-    successor and nothing else (§8.3). ``feedback_condition='before_response'`` makes
-    the observation non-terminal -> zero terminal credit (§4.5 / §12.5)."""
+    successor and nothing else. ``feedback_condition='before_response'`` makes
+    the observation non-terminal -> zero terminal credit."""
 
     observation_id = append_observation(
         repository,
@@ -308,7 +307,7 @@ def submit_assessment(
 
     passed = gr.observed_class in SUCCESS_CLASSES and citation.terminal
 
-    # Reliability status of the calibrated interpretation (§8.2 / P0 read-DTO rule):
+    # Reliability status of the calibrated interpretation (the read-DTO rule):
     # the calibration-model row this grade pinned. A fallback/heuristic model reads
     # `provisional`; only a real calibrated model warrants `calibrated` language.
     model_row = (
@@ -325,7 +324,7 @@ def submit_assessment(
     )
     claim_language = "calibrated" if calibrated else "provisional"
 
-    # Surface eligibility / burn reason (§8.2 last field). Render consumed pristine;
+    # Surface eligibility / burn reason. Render consumed pristine;
     # a graded terminal observation permanently consumes the assessment surface.
     surface = repository.fetch_surface(surface_id)
     quarantined = any(
@@ -334,7 +333,7 @@ def submit_assessment(
     surface_eligibility = "consumed"
     burn_reason = "assessment_rendered_and_graded"
 
-    # Burn / follow-up (§8.3): on a failure with feedback revealed, seed a SEPARATE
+    # Burn / follow-up: on a failure with feedback revealed, seed a SEPARATE
     # practice-family successor (never terminal credit, never reuses pristine status).
     practice_successor_event_id: str | None = None
     if reveal_feedback and surface is not None:
@@ -397,9 +396,9 @@ def submit_assessment(
 
 
 def _coverage_from_blueprint(repository: Repository, run: Mapping[str, Any] | None) -> list[dict[str, Any]]:
-    """The blueprint recipe facet x capability cells the cold assessment covers (§8.2
-    coverage field). A whole-task cold assessment samples every declared cell; one
-    success does not certify unsupported cells -- the diff (B.9) reports per-cell."""
+    """The blueprint recipe facet x capability cells the cold assessment covers (the
+    result's coverage field). A whole-task cold assessment samples every declared cell; one
+    success does not certify unsupported cells -- the boundary diff reports per cell."""
 
     if run is None:
         return []
@@ -426,7 +425,7 @@ def _coverage_from_blueprint(repository: Repository, run: Mapping[str, Any] | No
 
 
 def assessment_result(repository: Repository, *, run_id: str) -> dict[str, Any] | None:
-    """The latest persisted cold-assessment result artifact for the run (§8.2)."""
+    """The latest persisted cold-assessment result artifact for the run."""
 
     row = repository.latest_golden_path_artifact(run_id, kind="assessment_result")
     if row is None:

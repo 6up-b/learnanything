@@ -1,4 +1,4 @@
-"""`learnloop reader report`: the Reader's workflow funnel (reader workbench RW1a).
+"""`learnloop reader report`: the Reader's workflow funnel.
 
 Read-only: the database is opened read-only, never migrated, and no model is
 called. The report carries ids, counts, shares and timings, never learner text.
@@ -56,7 +56,7 @@ def reader_report(
         path = VaultPaths(loaded.root, loaded.config).sqlite_path
         skipped_section_los = None
         if loaded.config.reading_paths.enabled:
-            # RW7b (§15's reading-path row): the skipped sections' LOs, read
+            # The reading-path row: the skipped sections' LOs, read
             # through a read-only attach (the report's reader has no vault).
             from learnloop.db.repositories import Repository
             from learnloop.source_retrieval.reading_paths import skipped_section_learning_objects
@@ -72,13 +72,13 @@ def reader_report(
                                                               and loaded.config.figures.rich_tiers_enabled),
                                      skipped_section_los=skipped_section_los)
         if loaded.config.figures.enabled and loaded.config.figures.prefetch_enabled:
-            # RW5d P5 (spec §10b.6): the prefetch block (absent with the switch off).
+            # The figure prefetch block (absent with the switch off).
             from learnloop.figures.prefetch_ledger import add_report_block, pressed_waits_on
 
             add_report_block(report, path, since=_since(since, now), plan_providers=_plan_providers(loaded), now=now,
                              pressed_waits=pressed_waits_on(loaded))
         if loaded.config.figures.enabled:
-            # RW5c (spec §12): the source-check block (absent with figures off).
+            # The source-check block (absent with figures off).
             from learnloop.figures.source_check import add_report_block as add_source_checks
 
             add_source_checks(report, path, since=_since(since, now))
@@ -135,7 +135,7 @@ def figure_checks(
 
 
 def _plan_providers(loaded: object) -> list[str]:
-    """RW5d P5: the vault's plan profiles (the prefetch block reads the plan's load from their receipts)."""
+    """The vault's plan profiles (the prefetch block reads the plan's load from their receipts)."""
 
     from learnloop.figures.prefetch_ledger import plan_providers
 

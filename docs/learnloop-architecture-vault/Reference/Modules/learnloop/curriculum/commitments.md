@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] · 
 
 ## Why this module exists
 
-`learnloop.curriculum.commitments` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: P1 step 1 -- durable learner commitments (spec_p1_shared_substrate §3.1, §3.2).
+`learnloop.curriculum.commitments` exists within [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] to own the behavior summarized by its module contract: Durable learner commitments.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -53,12 +53,12 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `class PassiveActionCannotCommit(Exception)` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 72) — A non-commit-class action tried to create a commitment (invariant 4, §9.1).
+- `class PassiveActionCannotCommit(Exception)` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 72) — A non-commit-class action tried to create a commitment.
   - `__init__(self, action: str)` (line 75; internal)
 - `class InvalidTarget(Exception)` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 83) — A commitment target used an unknown target kind or role.
 - `class UnknownCommitment(Exception)` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 87)
   - `__init__(self, commitment_id: str)` (line 88; internal)
-- `class EnvelopeWideningRejected(Exception)` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 93) — A shrink/change tried to WIDEN the depth envelope (§10.2, F4).
+- `class EnvelopeWideningRejected(Exception)` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 93) — A shrink/change tried to WIDEN the depth envelope.
   - `__init__(self, dimension: str)` (line 101; internal)
 - `envelope_widening_dimension(new_bounds: Mapping[str, Any], current_bounds: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 148) — Return the first bounds dimension on which ``new_bounds`` widens ``current_bounds``, or ``None`` if ``new_bounds`` is a subset (a shrink).
 - `class CommitmentTarget` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 165)
@@ -67,19 +67,19 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `as_dict(self) -> dict[str, Any]` (line 196; public)
 - `class Commitment` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 201)
   - `as_dict(self) -> dict[str, Any]` (line 210; public)
-- `target_set_hash(targets: Sequence[CommitmentTarget]) -> str` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 246) — Order-independent identity of the target set (§3.1 idempotency key).
-- `create_commitment(repository: Repository, *, action: str, intent_text: str, targets: Sequence[Mapping[str, Any] | CommitmentTarget], depth_preset: str, interpretation_text: str | None=None, client_idempotency_key: str | None=None, goal_id: str | None=None, author: str='learner', learner_id: str='local', attention_bounds: Mapping[str, Any] | None=None, due_hint: str | None=None, hiatus_hint: str | None=None, reason: str | None=None, provenance: Mapping[str, Any] | None=None, clock: Clock | None=None) -> Commitment` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 300) — Create a durable commitment from an explicit commit-class action (§3.1).
+- `target_set_hash(targets: Sequence[CommitmentTarget]) -> str` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 246) — Order-independent identity of the target set (the idempotency key).
+- `create_commitment(repository: Repository, *, action: str, intent_text: str, targets: Sequence[Mapping[str, Any] | CommitmentTarget], depth_preset: str, interpretation_text: str | None=None, client_idempotency_key: str | None=None, goal_id: str | None=None, author: str='learner', learner_id: str='local', attention_bounds: Mapping[str, Any] | None=None, due_hint: str | None=None, hiatus_hint: str | None=None, reason: str | None=None, provenance: Mapping[str, Any] | None=None, clock: Clock | None=None) -> Commitment` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 300) — Create a durable commitment from an explicit commit-class action.
 - `append_commitment_version(repository: Repository, *, commitment_id: str, targets: Sequence[Mapping[str, Any] | CommitmentTarget] | None=None, intent_text: str | None=None, interpretation_text: str | None=None, goal_id: str | None=None, depth_preset: str | None=None, change_reason: str, author: str='learner', extra_events: Sequence[Mapping[str, Any]]=(), clock: Clock | None=None) -> CommitmentVersion` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 414) — Append an immutable successor version.
 - `add_target(repository: Repository, *, commitment_id: str, target: Mapping[str, Any] | CommitmentTarget, change_reason: str='target_added', author: str='learner', clock: Clock | None=None) -> CommitmentVersion` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 473)
 - `change_depth_policy(repository: Repository, *, commitment_id: str, policy: str, body: Mapping[str, Any] | None=None, change_reason: str='depth_policy_changed', author: str='learner', clock: Clock | None=None) -> CommitmentVersion` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 500)
 - `change_depth_envelope(repository: Repository, *, commitment_id: str, bounds: Mapping[str, Any], reviewed_edges: Sequence[Mapping[str, Any]]=(), change_reason: str='depth_envelope_changed', author: str='learner', allow_widen: bool=False, clock: Clock | None=None) -> CommitmentVersion` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 540)
-- `change_disposition(repository: Repository, *, commitment_id: str, disposition: str, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 639) — Append a ``disposition_changed`` event only; disposition is a projection over events (§3.1), so no version bump.
+- `change_disposition(repository: Repository, *, commitment_id: str, disposition: str, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 639) — Append a ``disposition_changed`` event only; disposition is a projection over events, so no version bump.
 - `pause(repository: Repository, *, commitment_id: str, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 662)
 - `resume(repository: Repository, *, commitment_id: str, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 671)
 - `retire(repository: Repository, *, commitment_id: str, detail: Mapping[str, Any] | None=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 680) — Append a ``retired`` event.
-- `satisfy_single_check(repository: Repository, *, commitment_id: str, administration_id: str | None=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 699) — One eligible delayed cold administration satisfies a ``test_me_later`` commitment (§3.1): ``one_check_pending`` -> ``satisfied``, never an open-ended review obligation.
+- `satisfy_single_check(repository: Repository, *, commitment_id: str, administration_id: str | None=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 699) — One eligible delayed cold administration satisfies a ``test_me_later`` commitment: ``one_check_pending`` -> ``satisfied``, never an open-ended review obligation.
 - `record_milestone_reached(repository: Repository, *, commitment_id: str, milestone_slug: str, detail: Mapping[str, Any] | None=None, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 720) — Append ``depth_milestone_reached``: an achievement fact over the existing authored envelope.
-- `resolve_disposition(repository: Repository, commitment_id: str, *, before: str | None=None) -> str` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 749) — Fold ``commitment_events`` to one disposition (§3.1).
+- `resolve_disposition(repository: Repository, commitment_id: str, *, before: str | None=None) -> str` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 749) — Fold ``commitment_events`` to one disposition.
 - `resolve_head(repository: Repository, commitment_id: str) -> CommitmentVersion` ([source](../../../../../../src/learnloop/curriculum/commitments.py), line 784)
 
 ### Module constants

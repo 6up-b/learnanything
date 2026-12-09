@@ -2,8 +2,8 @@
 smoke checks, profiles, encodes every document and query, unloads and exits.
 
 Run ONLY by ``e1.local.launch`` inside its own ``systemd-run --user --scope``
-with ``MemoryMax``, with the SEPARATE environment's interpreter (spec §6: the
-app pins transformers 4.57.6, the model needs >= 5.4)::
+with ``MemoryMax``, with the SEPARATE environment's interpreter (the app
+pins transformers 4.57.6, the model needs >= 5.4)::
 
     <env>/bin/python -I worker.py --job JOB.json --out OUT.json --heartbeat HB.json
 
@@ -11,7 +11,7 @@ This module imports only the standard library and numpy at load time (the
 app imports its probes and checks; the tests drive ``run_job`` with a fake
 model). torch and transformers are imported inside ``load_model`` only.
 
-What it guarantees (spec §8, D2):
+What it guarantees:
 
 * **Refuses to start** unless it runs inside a systemd scope whose
   ``memory.max`` is set and within the plan's, measured host MemAvailable and
@@ -169,7 +169,7 @@ def disk_free_bytes(path: Path) -> int:
 def start_problems(limits: Mapping[str, Any], *, meminfo: Mapping[str, int], scope: Mapping[str, Any],
                    gpu: Mapping[str, Any] | None, own_pids: Sequence[int] = (), require_scope: bool = True) -> list[str]:
     """Why this process must not start (empty: it may). Shared by the
-    orchestrator's preflight (``require_scope=False``: it is not the scope)
+    app process's preflight (``require_scope=False``: it is not the scope)
     and the worker itself (``require_scope=True``)."""
 
     problems = []
@@ -221,7 +221,7 @@ def other_processes(gpu: Mapping[str, Any], own_pids: Sequence[int] = ()) -> lis
 
 
 def workload_problems(gpu: Mapping[str, Any], limits: Mapping[str, Any], *, own_pids: Sequence[int] = ()) -> list[str]:
-    """No concurrent SUBSTANTIAL GPU workload (spec §8, D2). The owner's
+    """No concurrent SUBSTANTIAL GPU workload. The owner's
     desktop (a streamer, a viewer, editors, a browser: tens to hundreds of
     MiB each) is not one. Refused: another process above the per-process
     limit, all others together above the total limit, or any other process
@@ -297,7 +297,7 @@ def repair_loaded_model(model: Any, model_dir: Path, *, fp32_modules: Sequence[s
                         read_tensor: Callable[[Path, str], Any],
                         restore_fp32: Callable[[Any, Any], bool]) -> dict[str, Any]:
     """Two post-load repairs for the pinned remote code under transformers 5.18
-    (found on the first GPU run and reproduced on CPU with a tiny random model):
+    (both reproduce on CPU with a tiny random model):
 
     * **The tokenizer.** The remote ``tokenizer`` property calls
       ``AutoTokenizer.from_pretrained(config._name_or_path,
@@ -605,7 +605,7 @@ def check_vector(vector: np.ndarray, dims: int) -> str | None:
 
 
 def smoke(model: LoadedModel, job: Mapping[str, Any]) -> dict[str, Any]:
-    """Spec §8's smoke checks on PUBLIC text (each recorded with its values)."""
+    """The smoke checks on PUBLIC text (each recorded with its values)."""
 
     dims = int(job["dimensions"])
     context = job["smoke"]["context"]

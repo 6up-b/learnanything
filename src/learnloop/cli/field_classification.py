@@ -30,7 +30,7 @@ from learnloop.vault.paths import VaultPaths
 
 
 # Metered routes bound every physical request; a Codex route runs on the
-# owner's subscription with estimated cost only (Slice A §5 rule 6).
+# owner's subscription with estimated cost only.
 METERED_ROUTE_TYPES = frozenset({"openai_chat", "openrouter"})
 
 
@@ -75,7 +75,7 @@ def classify_questions(
             raise ValueError("--vault must contain learnloop.toml")
         if price_per_million is not None and (not math.isfinite(price_per_million) or price_per_million <= 0):
             raise ValueError("--price-per-million must be finite and positive")
-        # As T8's success-head paid steps load (cli.field._load_for_step): a dry
+        # As the success head's paid steps load (cli.field._load_for_step): a dry
         # run reads only the vault TOML, a paid run loads keys like the app.
         loaded = load_vault(vault, load_environment=not dry_run)
         # mvp-0.22 (Tier 1): the Decider classifies; the configured LLM

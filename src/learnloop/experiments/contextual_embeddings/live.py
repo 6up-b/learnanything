@@ -1,23 +1,23 @@
-"""The paid E0 run's live wiring (never executed in the harness stage).
+"""The paid E0 run's live wiring.
 
 ``run_live`` is what ``learnloop experiments e0 run`` (without ``--dry-run``,
 with ``--i-am-authorized-to-spend``) calls after a fresh dry run that fits:
 
-1. **The frozen plan is executed exactly (Codex review F5).** The copies are
+1. **The frozen plan is executed exactly.** The copies are
    rebuilt with the plan's own ``reserve_share`` and per-vault strata, and
    the rebuilt identity (pins fingerprint, run id over policy, units and
    bank ids, and the family splits) must equal the plan's, or nothing is
    spent (``PlanMismatch``).
-2. The run's wall-time bound starts (``pins.MAX_WALL_S``, Codex review F14).
+2. The run's wall-time bound starts (``pins.MAX_WALL_S``).
 3. Per copy, an **experiment-owned repository** (``records.ExperimentRecords``,
    a fresh vault under the private run directory) receives every model-call
-   receipt and every verdict (Codex review F4, F10), bound explicitly, so
+   receipt and every verdict, bound explicitly, so
    nothing depends on the working directory; the CLI's own receipt binding is
    pointed at it as well (``bind_receipts``).
 4. The route canaries run, then the service copies are prepared (redacted,
    resumable; no Qwen copy when its canary failed) and the copy's
    ``paid.run_paid`` runs with the ONE ledger of the plan's authorization
-   (``budget.authorized_ledger``, fix round 4), never one under ``run_dir``.
+   (``budget.authorized_ledger``), never one under ``run_dir``.
 
 Everything paid is admitted by the ledger before it is sent. The real
 clients come from ``default_factories`` (tests substitute fakes there).
@@ -90,7 +90,7 @@ def rebuild_frozen(copies: Sequence[Path], plan: Mapping[str, Any]) -> tuple[lis
         raise PlanMismatch("the plan predates the frozen split; run --dry-run again")
     if plan.get("pins_fingerprint") != pins.pins_fingerprint():
         raise PlanMismatch("the pins changed since the plan was made; run --dry-run again")
-    # Keys come only from the shell or --env-file (re-plan 2026-10-22): no settings file is loaded.
+    # Keys come only from the shell or --env-file: no settings file is loaded.
     handles = [open_copy(Path(copy), load_environment=False) for copy in copies]
     snapshots = [build_snapshot(handle, reserve_share=float(plan["reserve_share"])) for handle in handles]
     vaults = (plan.get("bank") or {}).get("vaults") or {}
@@ -109,7 +109,7 @@ def rebuild_frozen(copies: Sequence[Path], plan: Mapping[str, Any]) -> tuple[lis
 def _failure_outcome(plan: Mapping[str, Any], handle: Any, ledger: E0Ledger, exc: BaseException,
                      preparation: Mapping[str, Any] | None) -> dict[str, Any]:
     """The aggregate failure report of a copy whose run stopped on an
-    unexpected failure (fix round 4, Medium 12): its classification only
+    unexpected failure: its classification only
     (never the exception's text), the ledger, and every planned item as
     missing."""
 
@@ -164,16 +164,16 @@ def run_live(copies: Sequence[Path], *, plan: Mapping[str, Any], run_dir: Path,
              new_authorization: str | None = None, reuse_run: str | None = None) -> dict[str, Any]:
     """The paid run (see the module docstring).
 
-    One budget per authorization (fix round 4, High 3): the ledger is the
+    One budget per authorization: the ledger is the
     plan's canonical ``<fixtures-local>/contextual-embeddings/ledger/<plan_id>.ledger``,
     whatever ``run_dir`` says; a new plan while another plan's ledger exists
     needs ``new_authorization``. Provider log records are sanitized for the
-    whole run (High 8). Each copy's route canaries run BEFORE its service
-    backfill (Medium 9). Any failure still writes that copy's aggregate
-    failure report (Medium 12); a halted ledger (an overage) stops every
-    later copy at once (High 2).
+    whole run. Each copy's route canaries run BEFORE its service
+    backfill. Any failure still writes that copy's aggregate
+    failure report; a halted ledger (an overage) stops every
+    later copy at once.
 
-    ``reuse_run`` (relabel round, 2026-10-23): the earlier run whose
+    ``reuse_run`` (a relabelling run): the earlier run whose
     content-keyed stores this plan reads and extends (:func:`reused_store`);
     this plan's frozen manifests and results go to its own directory, and
     the earlier run's results stay as they were. Its ledger is carried and
@@ -187,10 +187,10 @@ def run_live(copies: Sequence[Path], *, plan: Mapping[str, Any], run_dir: Path,
 
     from learnloop.experiments.contextual_embeddings.corpus import _inside_local_root
 
-    # Private run state stays under fixtures-local (pre-paid verify L7): refused before anything.
+    # Private run state stays under fixtures-local: refused before anything.
     if not _inside_local_root(Path(run_dir)):
         raise ValueError("the run directory must be under a fixtures-local directory")
-    # None of its roles is a Codex route (re-plan 2026-10-22).
+    # None of its roles is a Codex route.
     require_no_codex_roles()
     from learnloop.experiments.contextual_embeddings.paid import PaidState, run_contracts
     from learnloop.experiments.contextual_embeddings.adapters import Receipts, VectorStore
@@ -229,7 +229,7 @@ def run_live(copies: Sequence[Path], *, plan: Mapping[str, Any], run_dir: Path,
                                             client_factory=factories.role_clients, records=records,
                                             key_envs=provider_keys, environ=factories.environ,
                                             anthropic_transport=factories.anthropic_transport)
-                    # Each pinned model id is checked before any bulk work (re-plan 2026-10-22).
+                    # Each pinned model id is checked before any bulk work.
                     model_canaries = canary_models(caller)
                     logged, _counts = logged_questions(handle, snapshot)
                     qwen_factory_for_copy = factories.qwen(handle.vault.config)

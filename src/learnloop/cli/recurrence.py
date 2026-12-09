@@ -1,12 +1,12 @@
-"""`learnloop recurrence`: Slice 2 T1 (M3) recurrence groups with authority.
+"""`learnloop recurrence`: recurrence groups with authority.
 
 * ``guard``: the same-answer/different-cause suite through the same-cause
   judge (paid; ``--dry-run`` first). Any false merge blocks ``learnloop
   upgrade --to mvp-0.12``.
 * ``groups``: the current recurrence groups and review cases (no call).
-* ``report``: the M3 signals report after 2-4 weeks (no call).
+* ``report``: the recurrence signals report after 2-4 weeks (no call).
 * ``bench``: an alias for ``learnloop embeddings compare --suite b1|b3``:
-  B1 (Eedi) and B3 (vault replay) on Phase 5a's shared harness.
+  B1 (Eedi) and B3 (vault replay) on the shared comparison harness.
 
 The backlog judge is ``learnloop embeddings adjudicate --task same_cause
 --backlog``.

@@ -1,4 +1,4 @@
-"""Privacy disclosures for the judgment routes (router spec §6.2, D6).
+"""Privacy disclosures for the judgment routes.
 
 Settings and ``learnloop eval judges`` show one disclosure per route whose
 provider would receive learner text, naming who receives it, what is sent,
@@ -13,8 +13,7 @@ from learnloop.config import LearnLoopConfig
 
 #: (route task, judge, consumer) for the judgment routes. The Decider's
 #: Tier-1 route and the learner-text gaps' Decider route send learner text in
-#: the ordinary course at mvp-0.22 (owner decision 2026-10-13, D6; review F5);
-#: the router's two routes do at mvp-0.24 (router R2b, D6 recorded 2026-10-13).
+#: the ordinary course from mvp-0.22; the router's two routes do from mvp-0.24.
 JUDGE_ROUTES: tuple[tuple[str, str, str], ...] = (
     ("llm_probability_decider", "decider", "llm_probability"),
     ("llm_probability_llm", "llm", "llm_probability"),
