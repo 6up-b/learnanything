@@ -142,22 +142,58 @@ describe("a proposed diff (pads arrive next)", () => {
     expect(screen.getByText("Not copied. Nothing was written.")).toBeTruthy();
   });
 
-  it("with a pad, copying writes and says where it went (UX-154)", async () => {
-    const onAccept = vi.fn(async () => undefined);
+  it("with a pad, copying says it is under way until the pad has the reply, then where it went (UX-154)", async () => {
+    let settle: () => void = () => undefined;
+    const onAccept = vi.fn(() => new Promise<void>((resolve) => { settle = resolve; }));
     render(<DiffProposal proposal={{ id: "p1", target: "running", label: "Copy the reply", preview: "a line", onAccept }} />);
     fireEvent.click(screen.getByRole("button", { name: "copy it into the pad" }));
     await act(async () => {
       await Promise.resolve();
     });
     expect(onAccept).toHaveBeenCalled();
-    expect(screen.getByText("The whole reply was copied into “running”.")).toBeTruthy();
+    const diff = document.querySelector<HTMLElement>("[data-diff]")!;
+    // The write is not acknowledged yet: nothing claims it is done.
+    expect(diff.textContent).toContain("Copying the reply into “running”…");
+    expect(diff.textContent).not.toContain("was copied");
+    await act(async () => {
+      settle();
+      await Promise.resolve();
+    });
+    expect(diff.textContent).toContain("The whole reply was copied into “running”.");
   });
 
-  it("its words are plain", () => {
-    for (const line of ["◇ Copy the reply into your pad “running”? It starts:", "copy it into the pad", "don't copy", "Not copied. Nothing was written.",
-      "The whole reply was copied into “running”."]) {
-      expect(findJargon(line)).toEqual([]);
+  it("a copy the pad refused says so and offers it again", async () => {
+    const onAccept = vi.fn(async () => {
+      throw new Error("refused");
+    });
+    render(<DiffProposal proposal={{ id: "p1", target: "running", label: "Copy the reply", preview: "a line", onAccept }} />);
+    fireEvent.click(screen.getByRole("button", { name: "copy it into the pad" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const diff = document.querySelector<HTMLElement>("[data-diff]")!;
+    expect(diff.textContent).toContain("Couldn’t add the reply.");
+    expect(diff.textContent).not.toContain("was copied");
+    expect(screen.getByRole("button", { name: "copy it into the pad" })).toBeTruthy();
+  });
+
+  it("its words, as the learner reads them in each state, are plain", async () => {
+    const read: string[] = [];
+    const states: Array<{ onAccept?: () => Promise<void>; press?: string }> = [
+      {}, { press: "don't copy" }, { onAccept: () => new Promise<void>(() => undefined), press: "copy it into the pad" },
+      { onAccept: async () => undefined, press: "copy it into the pad" }, { onAccept: async () => { throw new Error("no"); }, press: "copy it into the pad" },
+    ];
+    for (const state of states) {
+      render(<DiffProposal proposal={{ id: "p1", target: "running pad", label: "Copy the reply", preview: "a line", ...(state.onAccept ? { onAccept: state.onAccept } : {}) }} />);
+      if (state.press) fireEvent.click(screen.getByRole("button", { name: state.press }));
+      await act(async () => {
+        await Promise.resolve();
+      });
+      read.push(document.querySelector<HTMLElement>("[data-diff]")!.textContent ?? "");
+      cleanup();
     }
+    expect(read.join(" ")).toContain("Copying the reply into “running pad”…");
+    for (const text of read) expect(findJargon(text), text).toEqual([]);
   });
 });
 

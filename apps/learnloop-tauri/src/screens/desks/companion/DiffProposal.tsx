@@ -15,6 +15,8 @@ export interface ProposedDiff {
   label: string;
   /** The start of what it would add, as Markdown. */
   preview: string;
+  /** Settles once the write is acknowledged (rejects when it was refused or could not be sent): the preview says it
+   *  was copied only then. */
   onAccept?: () => Promise<void> | void;
   onDecline?: () => void;
 }
@@ -24,6 +26,8 @@ export const DIFF_COPY = {
   accept: "copy it into the pad",
   decline: "don't copy",
   declined: "Not copied. Nothing was written.",
+  // Until the pad has acknowledged the write: the reply is on the pad's screen copy, not yet kept.
+  accepting: (target: string) => `Copying the reply into “${target}”…`,
   accepted: (target: string) => `The whole reply was copied into “${target}”.`,
   failed: "Couldn’t add the reply. Open the running pad and try again.",
   unavailable: "Copying to this pad is unavailable. Open a pad to write your own note.",
@@ -38,7 +42,8 @@ export function DiffProposal({ proposal }: { proposal: ProposedDiff }) {
       <div className="lines ins">
         <FitMath className="md"><MarkdownMath value={proposal.preview} /></FitMath>
       </div>
-      {state === "accepted" ? <div className="done">{DIFF_COPY.accepted(proposal.target)}</div> : null}
+      {state === "accepting" ? <div className="done" role="status">{DIFF_COPY.accepting(proposal.target)}</div> : null}
+      {state === "accepted" ? <div className="done" role="status">{DIFF_COPY.accepted(proposal.target)}</div> : null}
       {state === "failed" ? <div className="done">{DIFF_COPY.failed}</div> : null}
       {state === "open" || state === "failed" ? (
         <div className="acts">

@@ -3211,11 +3211,17 @@ export function DeskShell({
         const padId = runningPadOf(exchange.deskId);
         const now = padId ? store.pads[padId] : null;
         if (!padId || !now) throw new Error("this desk has no running pad");
+        const blockId = mintId("blk");
         const refused = store.commitPad(padId, [{
-          op: "insert_block", blockId: mintId("blk"), versionId: mintId("ver"), kind: "tutor_quote", provenance: "tutor",
+          op: "insert_block", blockId, versionId: mintId("ver"), kind: "tutor_quote", provenance: "tutor",
           positionKey: keyAfterLast(now.blocks), day: localDay(), bodyMd: answer.answerMd, payload: { asked_on: localDay(), question_md: exchange.question },
         }]);
         if (refused) throw refused;
+        // Applied on the pad's screen copy and queued: kept only once the server has it. A write the server refuses is
+        // dropped and the pad read again, so the block is gone from the copy; one that cannot be sent stays unsaved.
+        if ((await store.settled()) !== "saved" || !store.pads[padId]?.blocks.some((block) => block.blockId === blockId)) {
+          throw new Error("the reply was not kept in the pad");
+        }
       },
     }];
   }, [deskPadIds, mintId, runningPadOf, store]);
