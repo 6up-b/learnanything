@@ -41,8 +41,11 @@ class TableRole(str, Enum):
 # lesson's sealed delayed checks (teacher TE6): their questions travel with the
 # database (a backup or the export's snapshot keeps them) but are never rendered.
 # Likewise the lesson outbox (lesson steps LS3, §5.1): the learner's unsent and
-# returned words travel with the database, never in the JSONL.
-CAPTURE_EXCLUDED_TABLES = frozenset({"hypothesis_sets", "lesson_delayed_sealed", "lesson_inputs"})
+# returned words travel with the database, never in the JSONL. A lesson's
+# boundary debts are workflow state no consumer interprets: listed here as well
+# as WORKFLOW, so no later capture list can export them by accident.
+CAPTURE_EXCLUDED_TABLES = frozenset({"hypothesis_sets", "lesson_boundary_debts", "lesson_delayed_sealed",
+                                     "lesson_inputs"})
 
 
 # Keep this list alphabetical so schema diffs and review are mechanical.  An
@@ -171,6 +174,13 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     ("change_batches", TableRole.WORKFLOW),
     ("cold_measurement_opportunities", TableRole.RECEIPT),
     ("cold_measurement_opportunity_decisions", TableRole.RECEIPT),
+    # Migration 284: each cold submission a grading door decided before grading (admitted or refused, with the reveal
+    # rows its decision saw), and the one terminal disposition of each (the attempt recorded, or the refusal at
+    # application written after its rollback, with the reveal rows committed meanwhile). Append-only audit no rule
+    # reads; written by live doors only, never by replay, so neither has a replayer. Exported: ids, hashes and
+    # reasons, no learner words.
+    ("cold_submission_admissions", TableRole.RECEIPT),
+    ("cold_submission_dispositions", TableRole.RECEIPT),
     ("coldness_receipts", TableRole.RECEIPT),
     ("commitment_arc_events", TableRole.RECEIPT),
     ("commitment_arc_versions", TableRole.RAW_LEDGER),
@@ -471,6 +481,10 @@ _TABLE_ROLE_ITEMS: tuple[tuple[str, TableRole], ...] = (
     # keyed by the client's request id, with its terminal state and text-free tombstones. Transport state: a rebuild
     # never clears it, nothing replays it, and no rule or AD reader reads it.
     ("lesson_inputs", TableRole.WORKFLOW),
+    # Migration 284: a desktop boundary that met a running lesson step owes the open lessons' partial receipts; the
+    # row is that debt until a waiter, the next admission or the next boundary repays it (with the receipts, in one
+    # transaction). Transport state: a rebuild never clears or drains it, nothing replays it, no rule reads it.
+    ("lesson_boundary_debts", TableRole.WORKFLOW),
     # Deliverable curriculum C2 (migration 229): snapshots of the learner's
     # notes taken only when linked, and the link decisions (the model's
     # proposals, the learner's links and hides). Learner-voice records, never

@@ -1,11 +1,26 @@
 # Migration-head fixture
 
-**Holds migration 283 (`283_lesson_inputs.sql`), the head.** The directory's name carries no number (since
+**Holds migration 284 (`284_lesson_boundary_debts_and_cold_outcomes.sql`), the head.** The directory's name carries no number (since
 refactor A2): a new migration upgrades `state.sqlite` here in place, in rollback mode, and adds a section below naming
 the new head; no test or script changes for the number (`CLAUDE.md`, "Adding a migration"). Tests reach it
 through `MIGRATION_HEAD_FIXTURE` in `tests/helpers.py`; `tests/test_migrations.py` checks that it holds the newest
 file in `migrations/` and stays in rollback mode. Older sections below name the numbered directories it was renamed
 from, as they were then.
+
+## Lesson steps LS6a's boundary debts and cold-submission receipts (migration 284), `lessons/ls6`, 2026-12-09
+
+Upgraded in place (no rename) on main's 283 file (LS3's, blob `7a082643d9`, below) by the B1 procedure below:
+`284_lesson_boundary_debts_and_cold_outcomes.sql` (the new WORKFLOW table `lesson_boundary_debts`, with its autoindex and
+its index, no trigger and no writer fence; and two new append-only RECEIPT tables, `cold_submission_admissions` and
+`cold_submission_dispositions`, each with two autoindexes, an index and its no-update and no-delete triggers, no writer
+fence) applied through `learnloop.db.migrate.apply_migrations` on a backup-API copy of the tracked 283 file, outside the
+checkout, under `upgrade_allowance(UPGRADE_SCRATCH_COPY)`, which applied `[284]` only; `wal_checkpoint(TRUNCATE)`
+(0, 0, 0), `journal_mode=DELETE` (header bytes 1/1), `integrity_check` ok, `foreign_key_check` empty; the tracked file
+removed and the copy written into its place with `backup_database`, no companion files. Compared with the 283 file:
+fifteen objects added (the three tables, their five autoindexes, their three indexes and the four append-only triggers),
+none removed, no definition changed; the three new tables are empty (asserted by `tests/test_boundary_debts_migration.py`)
+and the only existing table whose rows changed is `schema_migrations` (gains 284). The file is 8,200,192 bytes (2,002
+pages of 4,096, none on the freelist).
 
 ## Lesson steps LS3's outbox (migration 283), `lessons/ls3`, 2026-12-08
 
