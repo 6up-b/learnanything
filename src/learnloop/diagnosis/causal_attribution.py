@@ -2932,12 +2932,6 @@ def record_eliciting_response(
 
     from learnloop.attempts.reveal_ledger import production_admissibility
 
-    admissibility = production_admissibility(
-        repository,
-        practice_item_id=str(attempt.get("practice_item_id") or "") or None,
-        learning_object_id=str(attempt.get("learning_object_id") or "") or None,
-        produced_at=utc_now_iso(clock),
-    )
     report_id = new_ulid()
     observation_id = f"eliciting_response:{report_id}"
     # The index is into the suggestions the screen SHOWED (an escalated
@@ -2954,24 +2948,34 @@ def record_eliciting_response(
             suggestion_id = shown[int(suggestion_index)].get("id")
     except Exception:  # noqa: BLE001 - the response is recorded either way
         suggestion_id = None
-    repository.insert_causal_attribution_report(
-        report_id=report_id,
-        factor_id=str(factor["id"]),
-        attempt_id=attempt_id,
-        response=ELICITING_RESPONSE_REASON,
-        candidate_index=None,
-        payload={
-            "observation_id": observation_id,
-            "suggestion_index": suggestion_index,
-            "suggestion_id": suggestion_id,
-            "response_md": response_md,
-            "factor_status": factor["status"],
-            "admissible_as_independent": admissibility.admissible,
-            "inadmissibility_reason": admissibility.reason,
-            "contaminating_reveal_event_id": admissibility.reveal_event_id,
-        },
-        clock=clock,
-    )
+    # The independence read and the report's insert are one write transaction: a reveal committed by another writer
+    # (a lesson's display, a tutor's answer) lands either before it, and is read, or after the report, and is not
+    # about it. Read apart, a reveal committed between the two would be missed though it came first.
+    with repository.atomic():
+        admissibility = production_admissibility(
+            repository,
+            practice_item_id=str(attempt.get("practice_item_id") or "") or None,
+            learning_object_id=str(attempt.get("learning_object_id") or "") or None,
+            produced_at=utc_now_iso(clock),
+        )
+        repository.insert_causal_attribution_report(
+            report_id=report_id,
+            factor_id=str(factor["id"]),
+            attempt_id=attempt_id,
+            response=ELICITING_RESPONSE_REASON,
+            candidate_index=None,
+            payload={
+                "observation_id": observation_id,
+                "suggestion_index": suggestion_index,
+                "suggestion_id": suggestion_id,
+                "response_md": response_md,
+                "factor_status": factor["status"],
+                "admissible_as_independent": admissibility.admissible,
+                "inadmissibility_reason": admissibility.reason,
+                "contaminating_reveal_event_id": admissibility.reveal_event_id,
+            },
+            clock=clock,
+        )
     return {
         "report_id": report_id,
         "factor_id": str(factor["id"]),

@@ -194,6 +194,31 @@ def cold_item(tmp_path: Path) -> Any:
                            lo="lo_svd_definition", task=task)
 
 
+def eliciting_attempt(repository: Any, attempt_id: str) -> str:
+    """An attempt on the basic vault's item with an open causal factor, as an eliciting repair answer needs; returns
+    the factor's id."""
+
+    from learnloop.clock import FrozenClock
+    from tests.helpers import NOW, NOW_ISO
+
+    with repository.connection() as connection:
+        connection.execute(
+            "INSERT INTO practice_attempts(id, practice_item_id, learning_object_id, practice_mode, attempt_type, "
+            "learner_answer_md, hints_used, created_at, session_id, primed) VALUES (?, 'pi_svd_define_001', "
+            "'lo_svd_definition', 'short_answer', 'independent_attempt', 'my answer', 0, ?, 'sess_ls6a', 0)",
+            (attempt_id, NOW_ISO))
+        connection.commit()
+    hypothesis = repository.append_causal_hypothesis(
+        episode_key=f"{attempt_id}:seed", attempt_id=attempt_id, learning_object_id="lo_svd_definition",
+        cause_scope="learner_state", statement="The factor order was not available.",
+        statement_normalized="the factor order was not available",
+        applicability={"practice_item_id": "pi_svd_define_001"}, status="candidate", clock=FrozenClock(NOW))
+    return repository.insert_unresolved_cause_factor(
+        attempt_id=attempt_id, candidate_causes=[{"hypothesis_id": hypothesis["id"], "version": hypothesis["version"]},
+                                                 {"hypothesis_id": "H_OTHER", "open_set": True}],
+        algorithm_version="causal_attribution_p2", clock=FrozenClock(NOW))
+
+
 def admissions(repository: Any) -> list[dict[str, Any]]:
     return _rows(repository, "SELECT * FROM cold_submission_admissions ORDER BY admitted_at, id")
 
@@ -210,4 +235,4 @@ def _rows(repository: Any, sql: str) -> list[dict[str, Any]]:
 
 
 __all__ = ["CHILD", "HeldStep", "WAIT", "Waiters", "boundary", "child_result", "debts", "partial_rows", "start_child",
-           "step_held", "admissions", "cold_item", "dispositions"]
+           "step_held", "admissions", "cold_item", "dispositions", "eliciting_attempt"]
