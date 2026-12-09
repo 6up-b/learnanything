@@ -115,6 +115,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [scripts/reveal_adjudication_stored.py](../../../../../../scripts/reveal_adjudication_stored.py); calls `copy_tree_with_databases`
 - [scripts/s0_landing.py](../../../../../../scripts/s0_landing.py); calls `copy_tree_with_databases`
 - [scripts/sanitize_migration_head_fixture.py](../../../../../../scripts/sanitize_migration_head_fixture.py); calls `copy_tree_with_databases`
+- [scripts/ux_walk/start.py](../../../../../../scripts/ux_walk/start.py); calls `copy_tree_with_databases`
 
 ## Dependencies
 
