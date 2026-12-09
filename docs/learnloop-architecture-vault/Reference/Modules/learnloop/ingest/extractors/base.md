@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.ex
 
 ## Why this module exists
 
-`learnloop.ingest.extractors.base` exists within [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.extractors]] to own the behavior summarized by its module contract: The versioned extractor-provider boundary (spec_source_ingestion_v2 §2.9).
+`learnloop.ingest.extractors.base` exists within [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.extractors]] to own the behavior summarized by its module contract: The versioned extractor-provider boundary.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,11 +55,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `class ExtractionContext` ([source](../../../../../../../src/learnloop/ingest/extractors/base.py), line 20) — Everything a run needs beyond the raw bytes (feeds the request hash).
 - `class DocumentExtractor(Protocol)` ([source](../../../../../../../src/learnloop/ingest/extractors/base.py), line 38) — A provider that turns raw bytes into the LearnLoop Document IR.
-  - `version(self) -> str` (line 43; public) — Provider/package version — participates in the request hash (§2.2).
+  - `version(self) -> str` (line 43; public) — Provider/package version — participates in the request hash.
   - `model_versions(self) -> dict[str, str]` (line 46; public) — Best-effort model-artifact versions (may be empty).
   - `extract(self, raw_bytes: bytes, context: ExtractionContext)` (line 49; public) — Return a :class:`DocumentIR` for ``raw_bytes``.
-- `units_from_toc_entries(entries: list[dict[str, Any]], blocks: list[DocumentBlock], *, document_title: str | None=None, locator_scheme: str='toc', drop_empty: bool=False) -> list[DocumentUnit]` ([source](../../../../../../../src/learnloop/ingest/extractors/base.py), line 53) — Hierarchical units from ordered ToC-shaped entries (§2.3).
-- `single_unit_from_blocks(blocks: list[DocumentBlock], *, label: str, unit_id: str='u1', locator: dict | None=None) -> DocumentUnit` ([source](../../../../../../../src/learnloop/ingest/extractors/base.py), line 148) — Build one whole-document unit — the honest trivial case for non-paged or ToC-less sources (§2.3).
+- `units_from_toc_entries(entries: list[dict[str, Any]], blocks: list[DocumentBlock], *, document_title: str | None=None, locator_scheme: str='toc', drop_empty: bool=False) -> list[DocumentUnit]` ([source](../../../../../../../src/learnloop/ingest/extractors/base.py), line 53) — Hierarchical units from ordered ToC-shaped entries.
+- `single_unit_from_blocks(blocks: list[DocumentBlock], *, label: str, unit_id: str='u1', locator: dict | None=None) -> DocumentUnit` ([source](../../../../../../../src/learnloop/ingest/extractors/base.py), line 148) — Build one whole-document unit — the honest trivial case for non-paged or ToC-less sources.
 
 ## Internal implementation anchors
 

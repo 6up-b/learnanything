@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.ex
 
 ## Why this module exists
 
-`learnloop.ingest.extractors.marker_worker` exists within [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.extractors]] to own the behavior summarized by its module contract: Marker, in a worker process of its own (docs/reviews/marker-pdfium-worker.md).
+`learnloop.ingest.extractors.marker_worker` exists within [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.extractors]] to own the behavior summarized by its module contract: Marker, in a worker process of its own.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,33 +46,33 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py) |
-| Source lines | 483 |
+| Source lines | 482 |
 | Owning package | [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.extractors]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class MarkerWorkerError(RuntimeError)` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 85) — Marker's worker could not read the PDF: Marker failed in it, or the worker crashed (``health_flag`` = ``marker_worker_crashed``) or ran out of time (``marker_worker_timed_out``).
-  - `__init__(self, message: str, *, health_flag: str | None=None)` (line 90; internal)
-- `run_marker(task: str, raw: bytes, options: Mapping[str, Any], *, pages: int | None=None, torch_device: str | None=None, extractor_version: str | None=None, interrupt: Callable[[], None] | None=None) -> Any` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 95) — Read the PDF ``raw`` with Marker in a worker process.
+- `class MarkerWorkerError(RuntimeError)` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 84) — Marker's worker could not read the PDF: Marker failed in it, or the worker crashed (``health_flag`` = ``marker_worker_crashed``) or ran out of time (``marker_worker_timed_out``).
+  - `__init__(self, message: str, *, health_flag: str | None=None)` (line 89; internal)
+- `run_marker(task: str, raw: bytes, options: Mapping[str, Any], *, pages: int | None=None, torch_device: str | None=None, extractor_version: str | None=None, interrupt: Callable[[], None] | None=None) -> Any` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 94) — Read the PDF ``raw`` with Marker in a worker process.
 
 ### Module constants
 
-- `LOG` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 60)
-- `WORKER_CRASHED` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 62)
-- `WORKER_TIMED_OUT` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 63)
-- `_WORKER` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 65)
-- `_WORKER_MIN_SECONDS` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 69)
-- `_WORKER_SECONDS_PER_PAGE` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 70)
-- `_WORKER_UNKNOWN_PAGES` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 72)
-- `_POLL_SECONDS` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 74)
-- `_LOG_TAIL` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 75)
-- `_ORPHANED` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 77)
-- `_SOURCE` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 79)
-- `_ANSWER` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 80)
-- `_PARTIAL` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 81)
-- `_LOG` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 82)
+- `LOG` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 59)
+- `WORKER_CRASHED` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 61)
+- `WORKER_TIMED_OUT` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 62)
+- `_WORKER` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 64)
+- `_WORKER_MIN_SECONDS` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 68)
+- `_WORKER_SECONDS_PER_PAGE` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 69)
+- `_WORKER_UNKNOWN_PAGES` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 71)
+- `_POLL_SECONDS` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 73)
+- `_LOG_TAIL` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 74)
+- `_ORPHANED` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 76)
+- `_SOURCE` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 78)
+- `_ANSWER` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 79)
+- `_PARTIAL` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 80)
+- `_LOG` ([src/learnloop/ingest/extractors/marker_worker.py](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 81)
 
 ### Explicit exports
 
@@ -85,22 +85,22 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_own_process_group() -> dict[str, Any]` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 153) — POSIX: the worker leads a new session, so its process group is it and everything it starts.
-- `_send(worker: subprocess.Popen, request: bytes) -> threading.Thread` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 163) — Write the request to the worker's stdin and keep stdin open (its end is how the worker knows this process is alive).
-- `_wait(worker: subprocess.Popen, timeout: float, interrupt: Callable[[], None] | None) -> None` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 182)
-- `_exited(worker: subprocess.Popen, seconds: float) -> bool` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 196) — Whether the worker exits within ``seconds``.
-- `_stop(worker: subprocess.Popen, sender: threading.Thread | None=None) -> int` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 222) — End the reading's processes, the worker and everything it started, whether it answered, crashed, ran out of time or was cancelled; reap the worker and close its stdin.
-- `_page_count(raw: bytes) -> int` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 246) — The PDF's pages, read by pypdf (pure Python: never pdfium here).
-- `_answer(path: Path) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 257)
-- `_tail(path: Path) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 265)
-- `_worker_main() -> None` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 276) — The private directory in ``sys.argv[1]``: the request on stdin (one JSON line), ``source.pdf`` in, ``answer.json`` (``{"result": ...}`` or ``{"error": ...}``) out.
-- `_read_request() -> bytes | None` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 306) — The request's line from stdin (read from the descriptor, as the watcher does), or None when stdin ends first.
-- `_exit_with_parent(directory: Path) -> None` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 322) — Stop when the process that started this one is gone (the sidecar quit or was killed): only it holds the other end of stdin, so stdin ends.
-- `_orphaned(directory: Path) -> NoReturn` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 341) — The process that started this one is gone, and with it the cleanup of the private directory: remove this worker's own files there (only those, and the directory if that empties it), then end this process and every process it started.
-- `_contain_descendants() -> None` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 366) — Windows: put this process in a job object that kills every process in it when its last handle closes.
-- `_job_limit_information() -> Any` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 381) — ``JOBOBJECT_EXTENDED_LIMIT_INFORMATION`` (144 bytes on 64-bit Windows).
-- `_assign_to_kill_on_close_job() -> None` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 421)
-- `_read(request: Mapping[str, Any], path: Path) -> Any` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 449)
+- `_own_process_group() -> dict[str, Any]` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 152) — POSIX: the worker leads a new session, so its process group is it and everything it starts.
+- `_send(worker: subprocess.Popen, request: bytes) -> threading.Thread` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 162) — Write the request to the worker's stdin and keep stdin open (its end is how the worker knows this process is alive).
+- `_wait(worker: subprocess.Popen, timeout: float, interrupt: Callable[[], None] | None) -> None` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 181)
+- `_exited(worker: subprocess.Popen, seconds: float) -> bool` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 195) — Whether the worker exits within ``seconds``.
+- `_stop(worker: subprocess.Popen, sender: threading.Thread | None=None) -> int` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 221) — End the reading's processes, the worker and everything it started, whether it answered, crashed, ran out of time or was cancelled; reap the worker and close its stdin.
+- `_page_count(raw: bytes) -> int` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 245) — The PDF's pages, read by pypdf (pure Python: never pdfium here).
+- `_answer(path: Path) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 256)
+- `_tail(path: Path) -> str` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 264)
+- `_worker_main() -> None` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 275) — The private directory in ``sys.argv[1]``: the request on stdin (one JSON line), ``source.pdf`` in, ``answer.json`` (``{"result": ...}`` or ``{"error": ...}``) out.
+- `_read_request() -> bytes | None` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 305) — The request's line from stdin (read from the descriptor, as the watcher does), or None when stdin ends first.
+- `_exit_with_parent(directory: Path) -> None` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 321) — Stop when the process that started this one is gone (the sidecar quit or was killed): only it holds the other end of stdin, so stdin ends.
+- `_orphaned(directory: Path) -> NoReturn` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 340) — The process that started this one is gone, and with it the cleanup of the private directory: remove this worker's own files there (only those, and the directory if that empties it), then end this process and every process it started.
+- `_contain_descendants() -> None` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 365) — Windows: put this process in a job object that kills every process in it when its last handle closes.
+- `_job_limit_information() -> Any` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 380) — ``JOBOBJECT_EXTENDED_LIMIT_INFORMATION`` (144 bytes on 64-bit Windows).
+- `_assign_to_kill_on_close_job() -> None` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 420)
+- `_read(request: Mapping[str, Any], path: Path) -> Any` ([source](../../../../../../../src/learnloop/ingest/extractors/marker_worker.py), line 448)
 
 ## Who imports or calls it
 

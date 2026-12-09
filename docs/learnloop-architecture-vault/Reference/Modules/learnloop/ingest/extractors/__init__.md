@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.ex
 
 ## Why this module exists
 
-`learnloop.ingest.extractors` exists within [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.extractors]] to own the behavior summarized by its module contract: Document extractor providers returning the LearnLoop IR (§2.9).
+`learnloop.ingest.extractors` exists within [[Reference/Modules/learnloop/ingest/extractors/_package|learnloop.ingest.extractors]] to own the behavior summarized by its module contract: Document extractor providers returning the LearnLoop IR.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -60,7 +60,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `pdf_extractor_for(config: dict | None=None, *, local_only: bool=False, raw_bytes: bytes | None=None, upload_allowed: bool | Callable[[], bool]=False, require_upload_ok: bool=False) -> DocumentExtractor | tuple[DocumentExtractor | None, PdfExtractorConsent | None]` ([source](../../../../../../../src/learnloop/ingest/extractors/__init__.py), line 106) — Choose a reader and, when bytes are supplied, the consent it requires.
 - `local_pdf_extractor(config: dict | None=None) -> DocumentExtractor` ([source](../../../../../../../src/learnloop/ingest/extractors/__init__.py), line 222) — What reads a PDF without it leaving this computer: local Marker when installed, else pypdf (never hosted Marker, which needs its own OK).
 - `fallback_model_versions(extractor_name: str) -> dict[str, str]` ([source](../../../../../../../src/learnloop/ingest/extractors/__init__.py), line 230) — The model versions of the local extractor that stood in for the one chosen (:func:`extract_with_fallback`), for the stored extraction run.
-- `extract_with_fallback(raw_bytes: bytes, extractor: DocumentExtractor, config: dict, context: ExtractionContext)` ([source](../../../../../../../src/learnloop/ingest/extractors/__init__.py), line 241) — Run ``extractor``; under ``engine = "auto"`` a runtime failure degrades to the next local extractor with a health flag naming why (§2.9).
+- `extract_with_fallback(raw_bytes: bytes, extractor: DocumentExtractor, config: dict, context: ExtractionContext)` ([source](../../../../../../../src/learnloop/ingest/extractors/__init__.py), line 241) — Run ``extractor``; under ``engine = "auto"`` a runtime failure degrades to the next local extractor with a health flag naming why.
 
 ### Explicit exports
 
@@ -96,7 +96,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_selected_pdf_extractor(config: dict | None=None, *, local_only: bool=False) -> DocumentExtractor` ([source](../../../../../../../src/learnloop/ingest/extractors/__init__.py), line 160) — Select the document extractor (§2.9) for a PDF, PNG or JPG.
+- `_selected_pdf_extractor(config: dict | None=None, *, local_only: bool=False) -> DocumentExtractor` ([source](../../../../../../../src/learnloop/ingest/extractors/__init__.py), line 160) — Select the document extractor for a PDF, PNG or JPG.
 
 ## Who imports or calls it
 

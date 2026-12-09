@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/ingest/_package|learnloop.ingest]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.ingest.reanchor` exists within [[Reference/Modules/learnloop/ingest/_package|learnloop.ingest]] to own the behavior summarized by its module contract: Deterministic cross-run span re-anchoring (spec_source_ingestion_v2 §2.4).
+`learnloop.ingest.reanchor` exists within [[Reference/Modules/learnloop/ingest/_package|learnloop.ingest]] to own the behavior summarized by its module contract: Deterministic cross-run span re-anchoring.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

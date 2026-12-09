@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/ingest/_package|learnloop.ingest]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.ingest.block_roles` exists within [[Reference/Modules/learnloop/ingest/_package|learnloop.ingest]] to own the behavior summarized by its module contract: Deterministic block-role hints (spec_source_ingestion_v2 §2.6).
+`learnloop.ingest.block_roles` exists within [[Reference/Modules/learnloop/ingest/_package|learnloop.ingest]] to own the behavior summarized by its module contract: Deterministic block-role hints.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `lead_role(text: str) -> str | None` ([source](../../../../../../src/learnloop/ingest/block_roles.py), line 101) — The role a block's own lead text names ("Solution:", "Example 5.2"), or None.
 - `unit_heading_role(heading: str | None) -> str | None` ([source](../../../../../../src/learnloop/ingest/block_roles.py), line 112) — The role of a heading that names a whole exercise, solution or example unit, or None for any other heading (a teaching section's title that only contains such a word).
-- `classify_block_role(block_type: str, section_path: list[str] | None, text: str) -> str` ([source](../../../../../../src/learnloop/ingest/block_roles.py), line 125) — Return the most likely pedagogical role for a block (§2.6).
+- `classify_block_role(block_type: str, section_path: list[str] | None, text: str) -> str` ([source](../../../../../../src/learnloop/ingest/block_roles.py), line 125) — Return the most likely pedagogical role for a block.
 - `class NumberedLabel` ([source](../../../../../../src/learnloop/ingest/block_roles.py), line 231) — A block's own number: ``kind`` (normalized; None for a bare number-first label such as "1.3 properties of complex arithmetic"), ``number``, and whether the number leads the block (``number_first``: the books that refer to results by bare number, "by 1.32").
   - `text(self) -> str` (line 242; public)
 - `class NumberedReference` ([source](../../../../../../src/learnloop/ingest/block_roles.py), line 247) — One numbered environment a passage refers to, as written (``text``).
