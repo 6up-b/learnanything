@@ -357,6 +357,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_facet_only_scope_that_resolves_to_nothing_is_refused`
   - `test_create_goal_refuses_a_concept_with_no_learning_objects`
   - `test_one_unmeasurable_concept_rejects_the_whole_selection`
+- [tests/test_grading_echo.py](../../../../../tests/test_grading_echo.py) — direct import
+  - `test_the_learner_sees_a_plain_retryable_refusal_with_no_ids`
 - [tests/test_graph_editor_reads.py](../../../../../tests/test_graph_editor_reads.py) — direct import
   - `test_get_facet_detail_unknown_facet_raises`
   - `test_preview_blueprint_readiness_malformed_payload_raises`

@@ -590,6 +590,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_grading_cli.py](../../../../../tests/test_grading_cli.py) — direct import
   - `test_a_confirmation_of_an_adjudicated_grade_stays_the_head`
   - `test_below_the_grade_channel_fixes_adjudicate_does_not_replay`
+- [tests/test_grading_echo.py](../../../../../tests/test_grading_echo.py) — direct import
+  - `test_a_grade_that_miscopies_the_question_s_id_is_asked_for_once_more_and_the_second_is_kept`
+  - `test_a_second_miscopied_id_is_refused_and_no_third_request_is_paid_for`
+  - `test_the_fallback_door_asks_once_more_before_it_falls_back_to_the_self_grade`
 - [tests/test_held_grade_composition.py](../../../../../tests/test_held_grade_composition.py) — direct import
   - `test_a_diagnosis_of_a_held_attempt_is_never_read_as_a_wrong_answer`
   - `test_a_held_attempt_queues_no_gap_reading_as_a_failure`

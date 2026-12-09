@@ -1406,6 +1406,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_adjudicate_replays_before_commit`
   - `test_adjudicate_rolls_back_a_replay_that_fails_after_its_reset`
   - `test_below_the_grade_channel_fixes_adjudicate_does_not_replay`
+- [tests/test_grading_echo.py](../../../../../tests/test_grading_echo.py) — direct import
+  - `test_the_fallback_door_asks_once_more_before_it_falls_back_to_the_self_grade`
 - [tests/test_graph_correction.py](../../../../../tests/test_graph_correction.py) — direct import
   - `test_calibration_ordering_reverts_to_plain_rate`
 - [tests/test_graph_edit_proposals.py](../../../../../tests/test_graph_edit_proposals.py) — direct import

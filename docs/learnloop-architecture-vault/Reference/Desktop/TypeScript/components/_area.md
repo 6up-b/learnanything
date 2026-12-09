@@ -65,7 +65,7 @@ Reusable learner-facing controls and composite interaction surfaces.
 | [[Reference/Desktop/TypeScript/components/GoalCard|GoalCard.tsx]] | `ACTIVE` | Provides the reusable `GoalCard` interaction surface used by one or more desktop workflows. | 5 | 1 |
 | [[Reference/Desktop/TypeScript/components/GoalReviewCard|GoalReviewCard.tsx]] | `ACTIVE` | Provides the reusable `GoalReviewCard` interaction surface used by one or more desktop workflows. | 3 | 1 |
 | [[Reference/Desktop/TypeScript/components/GoalTrajectoryChart|GoalTrajectoryChart.tsx]] | `ACTIVE` | Provides the reusable `GoalTrajectoryChart` interaction surface used by one or more desktop workflows. | 2 | 1 |
-| [[Reference/Desktop/TypeScript/components/GoalWizard|GoalWizard.tsx]] | `ACTIVE` | Provides the reusable `GoalWizard` interaction surface used by one or more desktop workflows. | 4 | 3 |
+| [[Reference/Desktop/TypeScript/components/GoalWizard|GoalWizard.tsx]] | `ACTIVE` | Provides the reusable `GoalWizard` interaction surface used by one or more desktop workflows. | 4 | 5 |
 | [[Reference/Desktop/TypeScript/components/HeldNotice|HeldNotice.tsx]] | `ACTIVE` | Provides the reusable `HeldNotice` interaction surface used by one or more desktop workflows. | 2 | 2 |
 | [[Reference/Desktop/TypeScript/components/InboxStrip|InboxStrip.tsx]] | `ACTIVE` | Provides the reusable `InboxStrip` interaction surface used by one or more desktop workflows. | 8 | 2 |
 | [[Reference/Desktop/TypeScript/components/IngestActivity|IngestActivity.tsx]] | `ACTIVE` | Provides the reusable `IngestActivity` interaction surface used by one or more desktop workflows. | 7 | 1 |

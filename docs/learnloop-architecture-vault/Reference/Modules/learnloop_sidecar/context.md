@@ -465,6 +465,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_followup_rival_factor.py](../../../../../tests/test_followup_rival_factor.py) — direct import
   - `test_an_answered_probe_moves_the_same_measurement_with_or_without_a_mapped_repair`
 - [tests/test_goal_scope_material.py](../../../../../tests/test_goal_scope_material.py) — direct import
+- [tests/test_grading_echo.py](../../../../../tests/test_grading_echo.py) — direct import
+  - `test_the_learner_sees_a_plain_retryable_refusal_with_no_ids`
 - [tests/test_graph_editor_reads.py](../../../../../tests/test_graph_editor_reads.py) — direct import
 - [tests/test_help_assist_work_md_migration.py](../../../../../tests/test_help_assist_work_md_migration.py) — direct import
 - [tests/test_hint_authored_reveal_ruling.py](../../../../../tests/test_hint_authored_reveal_ruling.py) — direct import

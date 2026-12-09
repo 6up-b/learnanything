@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/goal/GoalBand.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/goal/GoalBand.tsx) |
-| Source lines | 209 |
+| Source lines | 223 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/goal/_area|TypeScript/screens/desks/goal]] |
 | Refactor status | `ACTIVE` |
@@ -57,7 +57,8 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export type DeskPosture = "syllabus" | "quest"` — type, line 8
 - `export interface HereView` — interface, line 10
 - `export function GoalBand(` — function, line 31
-- `export function GoalTopChip(` — function, line 194
+- `export const NEW_GOAL_LABEL = "a new goal…"` — const, line 200
+- `export function GoalTopChip(` — function, line 204
 
 ## Internal implementation anchors
 
@@ -67,13 +68,13 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const demonstrated = dots.filter((dot)` — const, line 25
 - `const inProgress = dots.filter((dot)` — const, line 26
 - `const untested = dots.filter((dot)` — const, line 27
-- `const mapped = band.status !== "no_scope" && band.status !== "not_a_deliverable"` — const, line 65
-- `const dots = band.learningObjects ?? []` — const, line 66
-- `const next = nextLine(band)` — const, line 67
-- `const active = (goals ?? []).filter((goal)` — const, line 68
-- `const activePosture: DeskPosture = posture ?? "syllabus"` — const, line 69
-- `const showPostureToggle = posture !== undefined || onPostureChange !== undefined` — const, line 70
-- `const active = (goals ?? []).filter((goal)` — const, line 196
+- `const mapped = band.status !== "no_scope" && band.status !== "not_a_deliverable"` — const, line 68
+- `const dots = band.learningObjects ?? []` — const, line 69
+- `const next = nextLine(band)` — const, line 70
+- `const active = (goals ?? []).filter((goal)` — const, line 71
+- `const activePosture: DeskPosture = posture ?? "syllabus"` — const, line 72
+- `const showPostureToggle = posture !== undefined || onPostureChange !== undefined` — const, line 73
+- `const active = (goals ?? []).filter((goal)` — const, line 206
 
 ## Who imports or calls it
 

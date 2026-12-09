@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/TodayPlace.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/TodayPlace.tsx) |
-| Source lines | 1535 |
+| Source lines | 1542 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -223,16 +223,16 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const head = queue?.sections.flatMap((section)` — const, line 1111
 - `const empty = planWasEmpty(data)` — const, line 1125
 - `const sentence = plan.kind === "reentry" ? reentrySentence(plan) : planSentence(plan)` — const, line 1184
-- `function CauseLine(` — function, line 1366
-- `const label = causeActionLabel(cause)` — const, line 1392
-- `const second = causeSecondActionLabel(cause)` — const, line 1393
-- `const wait = sentence === undefined ? causeWait(cause) : null` — const, line 1394
-- `const detail = useWaitWords(wait ? waitDetailOf(cause) : null, "ago")` — const, line 1396
-- `const failed = causeTopicsFailed(cause)` — const, line 1403
-- `const failed = causeTopicsFailed(cause)` — const, line 1435
-- `function OpenLessons(` — function, line 1499
-- `let cancelled = false` — let, line 1503
-- `function KeepGoingNothing(` — function, line 1529
+- `function CauseLine(` — function, line 1373
+- `const label = causeActionLabel(cause)` — const, line 1399
+- `const second = causeSecondActionLabel(cause)` — const, line 1400
+- `const wait = sentence === undefined ? causeWait(cause) : null` — const, line 1401
+- `const detail = useWaitWords(wait ? waitDetailOf(cause) : null, "ago")` — const, line 1403
+- `const failed = causeTopicsFailed(cause)` — const, line 1410
+- `const failed = causeTopicsFailed(cause)` — const, line 1442
+- `function OpenLessons(` — function, line 1506
+- `let cancelled = false` — let, line 1510
+- `function KeepGoingNothing(` — function, line 1536
 
 ## Who imports or calls it
 
