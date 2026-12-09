@@ -59,7 +59,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `on_mount(self) -> None` (line 40; public)
   - `_tick(self) -> None` (line 44; internal)
   - `_frame(self) -> Content` (line 51; internal)
-- `class MinutesPicker(Static)` ([source](../../../../../../../src/learnloop/tui/screens/start.py), line 113) — Focusable one-tap minute chips; ←/→ cycle (daily-loop §6.6).
+- `class MinutesPicker(Static)` ([source](../../../../../../../src/learnloop/tui/screens/start.py), line 113) — Focusable one-tap minute chips; ←/→ cycle.
   - `__init__(self, minutes: int, **kwargs) -> None` (line 131; internal)
   - `on_mount(self) -> None` (line 136; public)
   - `choices(self) -> tuple[int, ...]` (line 140; public)

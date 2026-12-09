@@ -47,32 +47,32 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/practice_index/evaluation.py](../../../../../../src/learnloop/practice_index/evaluation.py) |
-| Source lines | 897 |
+| Source lines | 896 |
 | Owning package | [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `distinct_queries(query_set: Sequence[Mapping[str, Any]]) -> list[tuple[dict[str, Any], list[dict[str, Any]]]]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 257) — One representative row per normalized request (whitespace and case), with every row that wrote it.
-- `label_id(query: str, item_id: str, item_hash: str, prompt_version: str, model: str) -> str` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 280)
-- `query_metrics(ranked: Sequence[str], gains: Mapping[str, float], relevant: set[str]) -> dict[str, float | None]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 382)
-- `agreement(pairs: Sequence[tuple[str, str]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 400)
-- `paired_bootstrap(differences: Sequence[float], *, samples: int, seed: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 411)
-- `decide(ndcg: Mapping[str, Any], recall: Mapping[str, Any]) -> tuple[str, str]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 422)
-- `run_retrieval_evaluation(vault: LoadedVault, *, caps: SpendCaps, dry_run: bool=False, queries: int=40, logged_queries: int=20, seed: int=0, bootstrap_samples: int=1000, price_per_million: float | None=None, embedding_price_per_million: float | None=None, output_dir: Path | None=None, query_client: Any | None=None, judge_client: Any | None=None, embedder: Any | None=None, cancelled: Callable[[], bool] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 442) — Plan (dry run: no clients, no writes) or run the evaluation end to end.
+- `distinct_queries(query_set: Sequence[Mapping[str, Any]]) -> list[tuple[dict[str, Any], list[dict[str, Any]]]]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 256) — One representative row per normalized request (whitespace and case), with every row that wrote it.
+- `label_id(query: str, item_id: str, item_hash: str, prompt_version: str, model: str) -> str` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 279)
+- `query_metrics(ranked: Sequence[str], gains: Mapping[str, float], relevant: set[str]) -> dict[str, float | None]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 381)
+- `agreement(pairs: Sequence[tuple[str, str]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 399)
+- `paired_bootstrap(differences: Sequence[float], *, samples: int, seed: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 410)
+- `decide(ndcg: Mapping[str, Any], recall: Mapping[str, Any]) -> tuple[str, str]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 421)
+- `run_retrieval_evaluation(vault: LoadedVault, *, caps: SpendCaps, dry_run: bool=False, queries: int=40, logged_queries: int=20, seed: int=0, bootstrap_samples: int=1000, price_per_million: float | None=None, embedding_price_per_million: float | None=None, output_dir: Path | None=None, query_client: Any | None=None, judge_client: Any | None=None, embedder: Any | None=None, cancelled: Callable[[], bool] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 441) — Plan (dry run: no clients, no writes) or run the evaluation end to end.
 
 ### Module constants
 
 - `QUERY_PROMPT_VERSION` ([src/learnloop/practice_index/evaluation.py](../../../../../../src/learnloop/practice_index/evaluation.py), line 91)
 - `LOGGED_PROMPT_VERSION` ([src/learnloop/practice_index/evaluation.py](../../../../../../src/learnloop/practice_index/evaluation.py), line 92)
 - `LABEL_PROMPT_VERSIONS` ([src/learnloop/practice_index/evaluation.py](../../../../../../src/learnloop/practice_index/evaluation.py), line 93)
-- `QUERY_BATCH` ([src/learnloop/practice_index/evaluation.py](../../../../../../src/learnloop/practice_index/evaluation.py), line 97)
-- `TOP_K` ([src/learnloop/practice_index/evaluation.py](../../../../../../src/learnloop/practice_index/evaluation.py), line 98)
-- `MIN_SCORED_QUERIES` ([src/learnloop/practice_index/evaluation.py](../../../../../../src/learnloop/practice_index/evaluation.py), line 99)
-- `LABEL_PROMPT_CHARS` ([src/learnloop/practice_index/evaluation.py](../../../../../../src/learnloop/practice_index/evaluation.py), line 100)
-- `_QUERY_INSTRUCTIONS` ([src/learnloop/practice_index/evaluation.py](../../../../../../src/learnloop/practice_index/evaluation.py), line 102)
-- `_LABEL_INSTRUCTIONS` ([src/learnloop/practice_index/evaluation.py](../../../../../../src/learnloop/practice_index/evaluation.py), line 110)
+- `QUERY_BATCH` ([src/learnloop/practice_index/evaluation.py](../../../../../../src/learnloop/practice_index/evaluation.py), line 96)
+- `TOP_K` ([src/learnloop/practice_index/evaluation.py](../../../../../../src/learnloop/practice_index/evaluation.py), line 97)
+- `MIN_SCORED_QUERIES` ([src/learnloop/practice_index/evaluation.py](../../../../../../src/learnloop/practice_index/evaluation.py), line 98)
+- `LABEL_PROMPT_CHARS` ([src/learnloop/practice_index/evaluation.py](../../../../../../src/learnloop/practice_index/evaluation.py), line 99)
+- `_QUERY_INSTRUCTIONS` ([src/learnloop/practice_index/evaluation.py](../../../../../../src/learnloop/practice_index/evaluation.py), line 101)
+- `_LABEL_INSTRUCTIONS` ([src/learnloop/practice_index/evaluation.py](../../../../../../src/learnloop/practice_index/evaluation.py), line 109)
 
 ### Explicit exports
 
@@ -92,32 +92,32 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_stable(seed: int, *parts: str) -> str` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 124)
-- `_clip(text: str | None, limit: int) -> str` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 128)
-- `_seeds(vault: LoadedVault, corpus: Sequence[str], existing: set[tuple[str, str]], count: int, seed: int) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 136)
-- `_query_batches(seeds: list[dict[str, Any]]) -> list[tuple[list[dict[str, Any]], str]]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 171)
-- `_logged_queries(repository: Repository, existing: set[tuple[str, str]], limit: int) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 185)
-- `_recovered_queries(sqlite_path: Path, existing: set[tuple[str, str]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 200) — Written queries whose paid batch was checkpointed but never committed.
-- `_query_row_id(kind: str, seed_id: str) -> str` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 253)
-- `_candidate(vault: LoadedVault, item_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 271)
-- `_pass_order(query: str, pool: Sequence[str], pass_index: int) -> list[str]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 284)
-- `_label_prompt(request: str, pass_index: int, refs: Mapping[str, dict[str, Any]]) -> str` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 289)
-- `_rankings(snapshot, repository, text: str, vector, corpus) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 298)
-- `_pool(ranked: Mapping[str, Sequence[str]]) -> list[str]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 305)
-- `_pass_work(vault, repository, text: str, pool: Sequence[str], pass_index: int, judge_model: str) -> tuple[dict[str, str], list[str], dict[str, dict[str, Any]], dict[str, dict[str, Any]]]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 309) — Label ids, the unlabelled items in pass order, candidates and saved rows.
-- `_upper_bound_tokens(output_tokens: int) -> int` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 323)
-- `_label_plan(vault, repository, snapshot, corpus, query_set, new_queries: int, judge_model: str, judge_route) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 329) — Exact pending label work for queries that can be ranked now; a full-pool upper bound for queries not yet written or embedded.
-- `_dcg(gains: Sequence[float]) -> float` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 378)
-- `_kappa(pairs: Sequence[tuple[str, str]]) -> float | None` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 391)
-- `_mean(values: Sequence[float]) -> float | None` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 435)
-- `_evaluation_lock(root: Path) -> Iterator[None]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 582) — One paid evaluation per vault at a time, so no label is paid for twice.
-- `_run(vault, repository, snapshot, corpus, batches, recovered, logged, writer, writer_route, judge, judge_route, judge_model, budget, report, *, query_client, judge_client, embedder, embedding_price_per_million, cancelled, seed, bootstrap_samples, run_id, clock) -> None` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 599)
-- `_combined(*estimates: SpendEstimate) -> SpendEstimate` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 653)
-- `class _Stop(Exception)` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 662)
-- `_generate_queries(vault, repository, batches, recovered, logged, writer, route, client, run_id, report, clock) -> None` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 669)
-- `_validate_labels(result: RelevanceLabels, refs: Mapping[str, Any]) -> RelevanceLabels` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 728)
-- `_label_all(vault, repository, query_set, rankings, judge, client, judge_model, report, clock) -> dict[tuple[str, str], list[dict[str, Any] | None]]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 734)
-- `_score(vault, repository, query_set, groups, rankings, labels, snapshot, report, *, bootstrap_samples, seed, run_id, clock) -> None` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 778)
+- `_stable(seed: int, *parts: str) -> str` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 123)
+- `_clip(text: str | None, limit: int) -> str` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 127)
+- `_seeds(vault: LoadedVault, corpus: Sequence[str], existing: set[tuple[str, str]], count: int, seed: int) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 135)
+- `_query_batches(seeds: list[dict[str, Any]]) -> list[tuple[list[dict[str, Any]], str]]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 170)
+- `_logged_queries(repository: Repository, existing: set[tuple[str, str]], limit: int) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 184)
+- `_recovered_queries(sqlite_path: Path, existing: set[tuple[str, str]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 199) — Written queries whose paid batch was checkpointed but never committed.
+- `_query_row_id(kind: str, seed_id: str) -> str` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 252)
+- `_candidate(vault: LoadedVault, item_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 270)
+- `_pass_order(query: str, pool: Sequence[str], pass_index: int) -> list[str]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 283)
+- `_label_prompt(request: str, pass_index: int, refs: Mapping[str, dict[str, Any]]) -> str` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 288)
+- `_rankings(snapshot, repository, text: str, vector, corpus) -> dict[str, list[str]]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 297)
+- `_pool(ranked: Mapping[str, Sequence[str]]) -> list[str]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 304)
+- `_pass_work(vault, repository, text: str, pool: Sequence[str], pass_index: int, judge_model: str) -> tuple[dict[str, str], list[str], dict[str, dict[str, Any]], dict[str, dict[str, Any]]]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 308) — Label ids, the unlabelled items in pass order, candidates and saved rows.
+- `_upper_bound_tokens(output_tokens: int) -> int` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 322)
+- `_label_plan(vault, repository, snapshot, corpus, query_set, new_queries: int, judge_model: str, judge_route) -> dict[str, Any]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 328) — Exact pending label work for queries that can be ranked now; a full-pool upper bound for queries not yet written or embedded.
+- `_dcg(gains: Sequence[float]) -> float` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 377)
+- `_kappa(pairs: Sequence[tuple[str, str]]) -> float | None` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 390)
+- `_mean(values: Sequence[float]) -> float | None` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 434)
+- `_evaluation_lock(root: Path) -> Iterator[None]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 581) — One paid evaluation per vault at a time, so no label is paid for twice.
+- `_run(vault, repository, snapshot, corpus, batches, recovered, logged, writer, writer_route, judge, judge_route, judge_model, budget, report, *, query_client, judge_client, embedder, embedding_price_per_million, cancelled, seed, bootstrap_samples, run_id, clock) -> None` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 598)
+- `_combined(*estimates: SpendEstimate) -> SpendEstimate` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 652)
+- `class _Stop(Exception)` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 661)
+- `_generate_queries(vault, repository, batches, recovered, logged, writer, route, client, run_id, report, clock) -> None` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 668)
+- `_validate_labels(result: RelevanceLabels, refs: Mapping[str, Any]) -> RelevanceLabels` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 727)
+- `_label_all(vault, repository, query_set, rankings, judge, client, judge_model, report, clock) -> dict[tuple[str, str], list[dict[str, Any] | None]]` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 733)
+- `_score(vault, repository, query_set, groups, rankings, labels, snapshot, report, *, bootstrap_samples, seed, run_id, clock) -> None` ([source](../../../../../../src/learnloop/practice_index/evaluation.py), line 777)
 
 ## Who imports or calls it
 

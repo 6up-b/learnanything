@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/tui/_package|learnloop.tui]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.tui.minutes_memory` exists within [[Reference/Modules/learnloop/tui/_package|learnloop.tui]] to own the behavior summarized by its module contract: The TUI's remembered session minutes (daily-loop DL0, ``spec_daily_loop_v1.md`` §6.6).
+`learnloop.tui.minutes_memory` exists within [[Reference/Modules/learnloop/tui/_package|learnloop.tui]] to own the behavior summarized by its module contract: The TUI's remembered session minutes.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

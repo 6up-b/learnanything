@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/field/_package|learnloop.field]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.field.success_head` exists within [[Reference/Modules/learnloop/field/_package|learnloop.field]] to own the behavior summarized by its module contract: T8 learner success head: pure prequential arms and the pre-registered analysis.
+`learnloop.field.success_head` exists within [[Reference/Modules/learnloop/field/_package|learnloop.field]] to own the behavior summarized by its module contract: Learner success head: pure prequential arms and the pre-registered analysis.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,41 +47,41 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/field/success_head.py](../../../../../../src/learnloop/field/success_head.py) |
-| Source lines | 501 |
+| Source lines | 499 |
 | Owning package | [[Reference/Modules/learnloop/field/_package|learnloop.field]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class HeadPriors` ([source](../../../../../../src/learnloop/field/success_head.py), line 43) — Gaussian prior per feature block, fixed before any replay (F5).
+- `class HeadPriors` ([source](../../../../../../src/learnloop/field/success_head.py), line 43) — Gaussian prior per feature block, fixed before any replay.
   - `__post_init__(self) -> None` (line 56; internal)
-- `preregistration_hash() -> str` ([source](../../../../../../src/learnloop/field/success_head.py), line 129)
-- `class AttemptContent` ([source](../../../../../../src/learnloop/field/success_head.py), line 148) — Item-side content of one attempt; never an answer, grade or outcome.
-- `class ContentIndex` ([source](../../../../../../src/learnloop/field/success_head.py), line 162) — Frozen content keyed by attempt identity ``(item_id, observed_at)``.
-  - `__init__(self, entries: Mapping[tuple[str, str], AttemptContent], *, embedding_model: str | None=None, views: Iterable[str]=(STEM_VIEW,), dimensions: int=EMBEDDING_DIMENSIONS)` (line 169; internal)
-  - `get(self, features: ItemFeatures) -> AttemptContent | None` (line 190; public)
-  - `vector(self, features: ItemFeatures, view: str) -> np.ndarray | None` (line 195; public)
-- `class LogisticHead` ([source](../../../../../../src/learnloop/field/success_head.py), line 208) — Prequential Bayesian logistic regression over fixed feature blocks.
-  - `__init__(self, *, name: str, views: Iterable[str]=(), moderated: bool=False, difficulty: bool=False, content: ContentIndex | None=None, config=None, lo_priors: Mapping[str, tuple[float, float]] | None=None, priors: HeadPriors | None=None)` (line 222; internal)
-  - `_reset(self) -> None` (line 250; internal)
-  - `_add_name(self, name: str) -> None` (line 275; internal)
-  - `_prior(self, name: str) -> tuple[float, float]` (line 283; internal)
-  - `_neutral(features: ItemFeatures) -> ItemFeatures` (line 298; internal)
-  - `_explicit(self, f: ItemFeatures) -> dict[str, float]` (line 303; internal)
-  - `_decayed(self, when) -> tuple[float, float]` (line 331; internal)
-  - `_recency(self, when) -> float` (line 335; internal)
-  - `_raw(self, f: ItemFeatures) -> dict[str, np.ndarray | None]` (line 342; internal)
-  - `_centred(self, view: str, vector: np.ndarray | None) -> np.ndarray` (line 345; internal)
-  - `_design_row(self, explicit: Mapping[str, float], raw: Mapping[str, np.ndarray | None])` (line 353; internal) — Dense values over known names, plus (value, prior) for unseen names.
-  - `covers(self, features: ItemFeatures) -> bool` (line 369; public)
-  - `predict(self, features: ItemFeatures) -> float` (line 374; public)
-  - `observe(self, row: ObservationRow) -> None` (line 384; public)
-  - `rebuild(self, rows: Iterable[ObservationRow]) -> None` (line 416; public)
-  - `_design(self) -> np.ndarray` (line 423; internal)
-  - `_fit(self) -> None` (line 440; internal)
-- `newton_map(X, y, s, prior_mean, precision, start, *, tolerance=1e-10, max_iterations=100)` ([source](../../../../../../src/learnloop/field/success_head.py), line 456) — Weighted logistic MAP under independent Gaussian priors; strictly convex.
-- `success_head_arms(content: ContentIndex, *, config=None, lo_priors=None, include_difficulty: bool=False) -> tuple[LogisticHead, ...]` ([source](../../../../../../src/learnloop/field/success_head.py), line 488) — Fresh T8 arms.
+- `preregistration_hash() -> str` ([source](../../../../../../src/learnloop/field/success_head.py), line 127)
+- `class AttemptContent` ([source](../../../../../../src/learnloop/field/success_head.py), line 146) — Item-side content of one attempt; never an answer, grade or outcome.
+- `class ContentIndex` ([source](../../../../../../src/learnloop/field/success_head.py), line 160) — Frozen content keyed by attempt identity ``(item_id, observed_at)``.
+  - `__init__(self, entries: Mapping[tuple[str, str], AttemptContent], *, embedding_model: str | None=None, views: Iterable[str]=(STEM_VIEW,), dimensions: int=EMBEDDING_DIMENSIONS)` (line 167; internal)
+  - `get(self, features: ItemFeatures) -> AttemptContent | None` (line 188; public)
+  - `vector(self, features: ItemFeatures, view: str) -> np.ndarray | None` (line 193; public)
+- `class LogisticHead` ([source](../../../../../../src/learnloop/field/success_head.py), line 206) — Prequential Bayesian logistic regression over fixed feature blocks.
+  - `__init__(self, *, name: str, views: Iterable[str]=(), moderated: bool=False, difficulty: bool=False, content: ContentIndex | None=None, config=None, lo_priors: Mapping[str, tuple[float, float]] | None=None, priors: HeadPriors | None=None)` (line 220; internal)
+  - `_reset(self) -> None` (line 248; internal)
+  - `_add_name(self, name: str) -> None` (line 273; internal)
+  - `_prior(self, name: str) -> tuple[float, float]` (line 281; internal)
+  - `_neutral(features: ItemFeatures) -> ItemFeatures` (line 296; internal)
+  - `_explicit(self, f: ItemFeatures) -> dict[str, float]` (line 301; internal)
+  - `_decayed(self, when) -> tuple[float, float]` (line 329; internal)
+  - `_recency(self, when) -> float` (line 333; internal)
+  - `_raw(self, f: ItemFeatures) -> dict[str, np.ndarray | None]` (line 340; internal)
+  - `_centred(self, view: str, vector: np.ndarray | None) -> np.ndarray` (line 343; internal)
+  - `_design_row(self, explicit: Mapping[str, float], raw: Mapping[str, np.ndarray | None])` (line 351; internal) — Dense values over known names, plus (value, prior) for unseen names.
+  - `covers(self, features: ItemFeatures) -> bool` (line 367; public)
+  - `predict(self, features: ItemFeatures) -> float` (line 372; public)
+  - `observe(self, row: ObservationRow) -> None` (line 382; public)
+  - `rebuild(self, rows: Iterable[ObservationRow]) -> None` (line 414; public)
+  - `_design(self) -> np.ndarray` (line 421; internal)
+  - `_fit(self) -> None` (line 438; internal)
+- `newton_map(X, y, s, prior_mean, precision, start, *, tolerance=1e-10, max_iterations=100)` ([source](../../../../../../src/learnloop/field/success_head.py), line 454) — Weighted logistic MAP under independent Gaussian priors; strictly convex.
+- `success_head_arms(content: ContentIndex, *, config=None, lo_priors=None, include_difficulty: bool=False) -> tuple[LogisticHead, ...]` ([source](../../../../../../src/learnloop/field/success_head.py), line 486) — Fresh success-head arms.
 
 ### Module constants
 
@@ -92,16 +92,16 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `GATED_ARMS` ([src/learnloop/field/success_head.py](../../../../../../src/learnloop/field/success_head.py), line 38)
 - `LLM_ARMS` ([src/learnloop/field/success_head.py](../../../../../../src/learnloop/field/success_head.py), line 39)
 - `PREREGISTRATION` ([src/learnloop/field/success_head.py](../../../../../../src/learnloop/field/success_head.py), line 62)
-- `EMPTY_CONTENT` ([src/learnloop/field/success_head.py](../../../../../../src/learnloop/field/success_head.py), line 201)
+- `EMPTY_CONTENT` ([src/learnloop/field/success_head.py](../../../../../../src/learnloop/field/success_head.py), line 199)
 
 ## Internal implementation anchors
 
-- `_hash(value: object) -> str` ([source](../../../../../../src/learnloop/field/success_head.py), line 133)
-- `_sigmoid(value: float) -> float` ([source](../../../../../../src/learnloop/field/success_head.py), line 138)
-- `_logit(p: float, clip: float=1e-06) -> float` ([source](../../../../../../src/learnloop/field/success_head.py), line 142)
-- `_days(earlier, later) -> float` ([source](../../../../../../src/learnloop/field/success_head.py), line 204)
-- `_objective(X, y, s, prior_mean, precision, w)` ([source](../../../../../../src/learnloop/field/success_head.py), line 451)
-- `_symmetric_inverse(matrix: np.ndarray) -> np.ndarray` ([source](../../../../../../src/learnloop/field/success_head.py), line 481)
+- `_hash(value: object) -> str` ([source](../../../../../../src/learnloop/field/success_head.py), line 131)
+- `_sigmoid(value: float) -> float` ([source](../../../../../../src/learnloop/field/success_head.py), line 136)
+- `_logit(p: float, clip: float=1e-06) -> float` ([source](../../../../../../src/learnloop/field/success_head.py), line 140)
+- `_days(earlier, later) -> float` ([source](../../../../../../src/learnloop/field/success_head.py), line 202)
+- `_objective(X, y, s, prior_mean, precision, w)` ([source](../../../../../../src/learnloop/field/success_head.py), line 449)
+- `_symmetric_inverse(matrix: np.ndarray) -> np.ndarray` ([source](../../../../../../src/learnloop/field/success_head.py), line 479)
 
 ## Who imports or calls it
 

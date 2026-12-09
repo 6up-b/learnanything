@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/field/_package|learnloop.field]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.field.probability_arms` exists within [[Reference/Modules/learnloop/field/_package|learnloop.field]] to own the behavior summarized by its module contract: The six ``llm_probability`` harness arms: V1-V3 x {decider, llm} (field §7.2).
+`learnloop.field.probability_arms` exists within [[Reference/Modules/learnloop/field/_package|learnloop.field]] to own the behavior summarized by its module contract: The six ``llm_probability`` harness arms: V1-V3 x {decider, llm}.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

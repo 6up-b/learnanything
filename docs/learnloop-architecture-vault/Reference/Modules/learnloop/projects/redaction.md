@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] · Root
 
 ## Why this module exists
 
-`learnloop.projects.redaction` exists within [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] to own the behavior summarized by its module contract: Secret filtering before anything is stored or sent (spec §4, gate G2).
+`learnloop.projects.redaction` exists within [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] to own the behavior summarized by its module contract: Secret filtering before anything is stored or sent.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

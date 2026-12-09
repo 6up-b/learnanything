@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/sim/_package|learnloop.sim]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.sim.offline_benchmarks` exists within [[Reference/Modules/learnloop/sim/_package|learnloop.sim]] to own the behavior summarized by its module contract: Offline forgetting-model benchmark (spec_probe_eig_redesign.md Checkpoint 5.6).
+`learnloop.sim.offline_benchmarks` exists within [[Reference/Modules/learnloop/sim/_package|learnloop.sim]] to own the behavior summarized by its module contract: Offline forgetting-model benchmark.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 

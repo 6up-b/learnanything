@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embe
 
 ## Why this module exists
 
-`learnloop.local_embeddings.gpu_meter` exists within [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embeddings]] to own the behavior summarized by its module contract: The GPU-hours meter, moved from E1 (spec_local_contextual_retrieval_v1 §7.2).
+`learnloop.local_embeddings.gpu_meter` exists within [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embeddings]] to own the behavior summarized by its module contract: The GPU-hours meter.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

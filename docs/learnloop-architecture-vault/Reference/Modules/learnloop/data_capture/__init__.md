@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/data_capture/_package|learnloop.data_capture]]
 
 ## Why this module exists
 
-`learnloop.data_capture` exists within [[Reference/Modules/learnloop/data_capture/_package|learnloop.data_capture]] to own the behavior summarized by its module contract: Data capture: what later evaluation needs, recorded now (owner, 2026-11-02).
+`learnloop.data_capture` exists within [[Reference/Modules/learnloop/data_capture/_package|learnloop.data_capture]] to own the behavior summarized by its module contract: Data capture: what later evaluation needs, recorded now.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/data_capture/_package|learnloop.data_capture]]
 
 ## Why this module exists
 
-`learnloop.data_capture.prefilter` exists within [[Reference/Modules/learnloop/data_capture/_package|learnloop.data_capture]] to own the behavior summarized by its module contract: A1: what was decided before the router saw candidates, linked into each committed decision.
+`learnloop.data_capture.prefilter` exists within [[Reference/Modules/learnloop/data_capture/_package|learnloop.data_capture]] to own the behavior summarized by its module contract: What was decided before the router saw candidates, linked into each committed decision.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,7 +59,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `code_revision() -> str` ([source](../../../../../../src/learnloop/data_capture/prefilter.py), line 71) — The running code's revision: the environment's name for it, the checkout's commit, or the installed package's version, labelled.
 - `class Material` ([source](../../../../../../src/learnloop/data_capture/prefilter.py), line 96) — One build's prefilter, its parts already canonical, ready to link into its decisions.
   - `hashes(self) -> dict[str, str]` (line 108; public)
-- `plan_pool_material(trace: Any, pool: Sequence[Any], *, session_present: bool, minutes: float, minutes_left: float | None, lanes_allowed: Sequence[str], reentry: bool, requested: Iterable[str], push: Iterable[str], deadlines: Mapping[str, str], open_problems: Iterable[str] | None, repair_rule: str, probes_planned_today: int, plan_config: Mapping[str, Any], versions: Mapping[str, Any]) -> Material` ([source](../../../../../../src/learnloop/data_capture/prefilter.py), line 194) — The plan's pool: the scheduler's gates, then the lanes (A1's "no OfferTrace today").
+- `plan_pool_material(trace: Any, pool: Sequence[Any], *, session_present: bool, minutes: float, minutes_left: float | None, lanes_allowed: Sequence[str], reentry: bool, requested: Iterable[str], push: Iterable[str], deadlines: Mapping[str, str], open_problems: Iterable[str] | None, repair_rule: str, probes_planned_today: int, plan_config: Mapping[str, Any], versions: Mapping[str, Any]) -> Material` ([source](../../../../../../src/learnloop/data_capture/prefilter.py), line 194) — The plan's pool: the scheduler's gates, then the lanes.
 - `today_offer_material(trace: Any, *, offered: Iterable[str], versions: Mapping[str, Any]) -> Material` ([source](../../../../../../src/learnloop/data_capture/prefilter.py), line 251) — Today's composed offer: the same scheduler parts as the plan's pool.
 - `decision_row_material(row: Mapping[str, Any], *, versions: Mapping[str, Any]) -> Material` ([source](../../../../../../src/learnloop/data_capture/prefilter.py), line 268) — A decision whose path keeps no scheduler build: what its own row says it considered and refused, named as such (``scheduler_trace = 0``), so the report never reads it as a complete trace.
 - `record(connection: Any, *, decision_id: str, decision_kind: str, material: Material | None, config: Any, at: str) -> bool` ([source](../../../../../../src/learnloop/data_capture/prefilter.py), line 287) — Link ``material`` into a committed decision, on the caller's connection and transaction.

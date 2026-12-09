@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] · Root
 
 ## Why this module exists
 
-`learnloop.projects.ai_runtime` exists within [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] to own the behavior summarized by its module contract: Routes, spend admission and receipts for project model calls (spec §4, §7).
+`learnloop.projects.ai_runtime` exists within [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] to own the behavior summarized by its module contract: Routes, spend admission and receipts for project model calls.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

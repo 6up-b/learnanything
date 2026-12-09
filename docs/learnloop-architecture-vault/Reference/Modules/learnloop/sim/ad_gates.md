@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/sim/_package|learnloop.sim]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.sim.ad_gates` exists within [[Reference/Modules/learnloop/sim/_package|learnloop.sim]] to own the behavior summarized by its module contract: AD2+AD3's simulation gates as metrics (spec_adaptive_difficulty_v1 §14; pre-registration §1.5-1.9).
+`learnloop.sim.ad_gates` exists within [[Reference/Modules/learnloop/sim/_package|learnloop.sim]] to own the behavior summarized by its module contract: Adaptive difficulty's simulation gates as metrics.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/sim/ad_gates.py](../../../../../../src/learnloop/sim/ad_gates.py) |
-| Source lines | 391 |
+| Source lines | 392 |
 | Owning package | [[Reference/Modules/learnloop/sim/_package|learnloop.sim]] |
 | Architecture layer | `simulation` |
 | Refactor status | `EVALUATION` |
@@ -56,24 +56,24 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Public API
 
-- `g_ad2_18(scenario: str, *, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 38)
-- `g_ad2_7(*, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 81)
-- `g_ad2_8(*, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 89)
-- `g_ad2_14(*, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 109)
-- `g_ad3_6(point: P.HyperPoint, *, seeds: int=25) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 122)
-- `g_ad3_7(flow: str, proposal_kind: str, *, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 131)
-- `g_ad3_7_shrink(proposal_kind: str, *, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 167)
-- `g_ad3_8(*, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 195)
-- `g_ad3_11(scenario: str, *, floor: float=0.1, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 220)
-- `g_ad3_15(*, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 264)
-- `g_ad3_9(*, seeds: int=200, attempts: int=300) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 281) — Flags on synthetic logs: the worse model 0.15 nats worse per first attempt over 300 first attempts (and the other flags' stated conditions); none fires when nothing is worse.
-- `main(argv: list[str]) -> int` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 375)
+- `g_ad2_18(scenario: str, *, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 39)
+- `g_ad2_7(*, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 82)
+- `g_ad2_8(*, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 90)
+- `g_ad2_14(*, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 110)
+- `g_ad3_6(point: P.HyperPoint, *, seeds: int=25) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 123)
+- `g_ad3_7(flow: str, proposal_kind: str, *, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 132)
+- `g_ad3_7_shrink(proposal_kind: str, *, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 168)
+- `g_ad3_8(*, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 196)
+- `g_ad3_11(scenario: str, *, floor: float=0.1, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 221)
+- `g_ad3_15(*, n: int=200) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 265)
+- `g_ad3_9(*, seeds: int=200, attempts: int=300) -> dict[str, Any]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 282) — Flags on synthetic logs: the worse model 0.15 nats worse per first attempt over 300 first attempts (and the other flags' stated conditions); none fires when nothing is worse.
+- `main(argv: list[str]) -> int` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 376)
 
 ### Module constants
 
-- `SUBJECT` ([src/learnloop/sim/ad_gates.py](../../../../../../src/learnloop/sim/ad_gates.py), line 25)
-- `UNIFORM` ([src/learnloop/sim/ad_gates.py](../../../../../../src/learnloop/sim/ad_gates.py), line 26)
-- `GATES` ([src/learnloop/sim/ad_gates.py](../../../../../../src/learnloop/sim/ad_gates.py), line 351)
+- `SUBJECT` ([src/learnloop/sim/ad_gates.py](../../../../../../src/learnloop/sim/ad_gates.py), line 26)
+- `UNIFORM` ([src/learnloop/sim/ad_gates.py](../../../../../../src/learnloop/sim/ad_gates.py), line 27)
+- `GATES` ([src/learnloop/sim/ad_gates.py](../../../../../../src/learnloop/sim/ad_gates.py), line 352)
 
 ### Explicit exports
 
@@ -95,10 +95,10 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_bootstrap_mean(values: np.ndarray, *, samples: int=2000, seed: str='ad-sim-bootstrap') -> list[float]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 29)
-- `_reading_flag_and_losses(result: A.ReaderResult) -> tuple[np.ndarray, np.ndarray]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 182)
-- `_curve_coverage(result: A.ReaderResult, kind: str) -> np.ndarray` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 210)
-- `_shift_for_excess_loss(target: float) -> float` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 331) — The logit shift whose expected excess log loss over the truth (p ~ U(0.3, 0.9)) is ``target``.
+- `_bootstrap_mean(values: np.ndarray, *, samples: int=2000, seed: str='ad-sim-bootstrap') -> list[float]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 30)
+- `_reading_flag_and_losses(result: A.ReaderResult) -> tuple[np.ndarray, np.ndarray]` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 183)
+- `_curve_coverage(result: A.ReaderResult, kind: str) -> np.ndarray` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 211)
+- `_shift_for_excess_loss(target: float) -> float` ([source](../../../../../../src/learnloop/sim/ad_gates.py), line 332) — The logit shift whose expected excess log loss over the truth (p ~ U(0.3, 0.9)) is ``target``.
 
 ## Who imports or calls it
 

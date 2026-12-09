@@ -47,30 +47,30 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/capture/devices.py](../../../../../../src/learnloop/capture/devices.py) |
-| Source lines | 187 |
+| Source lines | 186 |
 | Owning package | [[Reference/Modules/learnloop/capture/_package|learnloop.capture]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `create_pairing(repo: Repository, *, label: str='Phone', scope: str='capture', now: datetime | None=None) -> dict` ([source](../../../../../../src/learnloop/capture/devices.py), line 38)
-- `exchange_pairing(repo: Repository, *, secret: str | None=None, code: str | None=None, device_label: str | None=None, tailscale_login: str | None=None, now: datetime | None=None) -> dict` ([source](../../../../../../src/learnloop/capture/devices.py), line 65)
-- `authenticate_device(repo: Repository, token: str, *, scope: str='capture', now: datetime | None=None) -> dict` ([source](../../../../../../src/learnloop/capture/devices.py), line 133)
-- `touch_device(repo: Repository, device_id: str, *, now: datetime | None=None) -> None` ([source](../../../../../../src/learnloop/capture/devices.py), line 152) — Persist admitted use at most once per minute, never during credential checks.
-- `list_devices(repo: Repository, *, now: datetime | None=None) -> list[dict]` ([source](../../../../../../src/learnloop/capture/devices.py), line 167)
-- `revoke_device(repo: Repository, device_id: str, *, now: datetime | None=None) -> dict` ([source](../../../../../../src/learnloop/capture/devices.py), line 181)
+- `create_pairing(repo: Repository, *, label: str='Phone', scope: str='capture', now: datetime | None=None) -> dict` ([source](../../../../../../src/learnloop/capture/devices.py), line 37)
+- `exchange_pairing(repo: Repository, *, secret: str | None=None, code: str | None=None, device_label: str | None=None, tailscale_login: str | None=None, now: datetime | None=None) -> dict` ([source](../../../../../../src/learnloop/capture/devices.py), line 64)
+- `authenticate_device(repo: Repository, token: str, *, scope: str='capture', now: datetime | None=None) -> dict` ([source](../../../../../../src/learnloop/capture/devices.py), line 132)
+- `touch_device(repo: Repository, device_id: str, *, now: datetime | None=None) -> None` ([source](../../../../../../src/learnloop/capture/devices.py), line 151) — Persist admitted use at most once per minute, never during credential checks.
+- `list_devices(repo: Repository, *, now: datetime | None=None) -> list[dict]` ([source](../../../../../../src/learnloop/capture/devices.py), line 166)
+- `revoke_device(repo: Repository, device_id: str, *, now: datetime | None=None) -> dict` ([source](../../../../../../src/learnloop/capture/devices.py), line 180)
 
 ### Module constants
 
-- `_ALPHABET` ([src/learnloop/capture/devices.py](../../../../../../src/learnloop/capture/devices.py), line 18)
+- `_ALPHABET` ([src/learnloop/capture/devices.py](../../../../../../src/learnloop/capture/devices.py), line 17)
 
 ## Internal implementation anchors
 
-- `_now(now: datetime | None=None) -> datetime` ([source](../../../../../../src/learnloop/capture/devices.py), line 21)
-- `_hash(value: str) -> str` ([source](../../../../../../src/learnloop/capture/devices.py), line 28)
-- `_label(value: str) -> str` ([source](../../../../../../src/learnloop/capture/devices.py), line 32)
-- `_expire_unclaimed(conn, at: datetime) -> None` ([source](../../../../../../src/learnloop/capture/devices.py), line 125)
+- `_now(now: datetime | None=None) -> datetime` ([source](../../../../../../src/learnloop/capture/devices.py), line 20)
+- `_hash(value: str) -> str` ([source](../../../../../../src/learnloop/capture/devices.py), line 27)
+- `_label(value: str) -> str` ([source](../../../../../../src/learnloop/capture/devices.py), line 31)
+- `_expire_unclaimed(conn, at: datetime) -> None` ([source](../../../../../../src/learnloop/capture/devices.py), line 124)
 
 ## Who imports or calls it
 

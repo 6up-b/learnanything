@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/data_capture/_package|learnloop.data_capture]]
 
 ## Why this module exists
 
-`learnloop.data_capture.reading_exposures` exists within [[Reference/Modules/learnloop/data_capture/_package|learnloop.data_capture]] to own the behavior summarized by its module contract: Reader activity frozen for the delayed-completion definition (data capture; Codex re-review F1).
+`learnloop.data_capture.reading_exposures` exists within [[Reference/Modules/learnloop/data_capture/_package|learnloop.data_capture]] to own the behavior summarized by its module contract: Reader activity frozen for the delayed-completion definition (data capture).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

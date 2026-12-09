@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/field/_package|learnloop.field]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.field.item_content` exists within [[Reference/Modules/learnloop/field/_package|learnloop.field]] to own the behavior summarized by its module contract: Read-only T8 content index: the text each attempt showed, and its stored vectors.
+`learnloop.field.item_content` exists within [[Reference/Modules/learnloop/field/_package|learnloop.field]] to own the behavior summarized by its module contract: Read-only content index for the success head: the text each attempt showed, and its stored vectors.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

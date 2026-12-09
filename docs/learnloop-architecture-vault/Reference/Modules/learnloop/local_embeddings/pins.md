@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embe
 
 ## Why this module exists
 
-`learnloop.local_embeddings.pins` exists within [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embeddings]] to own the behavior summarized by its module contract: The local space's pins (spec_local_contextual_retrieval_v1 §4.1, §4.2, §7.2, §9.6).
+`learnloop.local_embeddings.pins` exists within [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embeddings]] to own the behavior summarized by its module contract: The local space's pins.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `data_root() -> Path` ([source](../../../../../../src/learnloop/local_embeddings/pins.py), line 126) — ``$XDG_DATA_HOME/learnloop`` (default ``~/.local/share/learnloop``; Q11).
+- `data_root() -> Path` ([source](../../../../../../src/learnloop/local_embeddings/pins.py), line 126) — ``$XDG_DATA_HOME/learnloop`` (default ``~/.local/share/learnloop``).
 - `model_dir(root: Path | None=None) -> Path` ([source](../../../../../../src/learnloop/local_embeddings/pins.py), line 133)
 - `env_dir(root: Path | None=None) -> Path` ([source](../../../../../../src/learnloop/local_embeddings/pins.py), line 137)
 - `manifest_path(root: Path | None=None) -> Path` ([source](../../../../../../src/learnloop/local_embeddings/pins.py), line 144) — The setup record (written only by ``learnloop embeddings local setup``).

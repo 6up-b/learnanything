@@ -70,7 +70,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `_draft(self) -> AttemptDraft` (line 302; internal)
   - `async action_submit(self) -> None` (line 320; public)
   - `action_hint(self) -> None` (line 327; public)
-  - `action_stop_diagnosing(self) -> None` (line 330; public) — `Stop diagnosing and teach me` (§3): end measurement.
+  - `action_stop_diagnosing(self) -> None` (line 330; public) — `Stop diagnosing and teach me`: end measurement.
   - `action_stuck(self) -> None` (line 345; public)
   - `action_skip(self) -> None` (line 348; public)
   - `action_back(self) -> None` (line 351; public)

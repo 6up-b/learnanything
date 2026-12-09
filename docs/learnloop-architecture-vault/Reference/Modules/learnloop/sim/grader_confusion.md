@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/sim/_package|learnloop.sim]] · Root: [[Module
 
 ## Why this module exists
 
-`learnloop.sim.grader_confusion` exists within [[Reference/Modules/learnloop/sim/_package|learnloop.sim]] to own the behavior summarized by its module contract: Planted grader-confusion injection for the sim harness (spec §9.7.1, §4.2).
+`learnloop.sim.grader_confusion` exists within [[Reference/Modules/learnloop/sim/_package|learnloop.sim]] to own the behavior summarized by its module contract: Planted grader-confusion injection for the sim harness.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -63,8 +63,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `apply_confusion(*, true_criterion_points: Mapping[str, float], max_points_by_criterion: Mapping[str, float], grader_confidence: float, confusion: GraderConfusion, rng: random.Random) -> dict[str, object]` ([source](../../../../../../src/learnloop/sim/grader_confusion.py), line 92) — Draw an observed coarse class per the asymmetric matrix and remap criterion points to that class, keeping the truth for scoring.
 - `class PlantedMisgradeResult` ([source](../../../../../../src/learnloop/sim/grader_confusion.py), line 135)
   - `as_dict(self) -> dict[str, object]` (line 143; public)
-- `run_planted_misgrade_acceptance(*, confusion: GraderConfusion, prior_concentration: float=2.0, trials: int=200, seed: int=20260718, agreement_threshold: float=rc.ENSEMBLE_ACTION_AGREEMENT_THRESHOLD) -> PlantedMisgradeResult` ([source](../../../../../../src/learnloop/sim/grader_confusion.py), line 200) — Drive the planted-misgrade acceptance (§9.7.1).
-- `choose_prior_concentration_for_budget(*, confusion: GraderConfusion, budget_fraction: float, candidates: Sequence[float]=(1.0, 1.5, 2.0, 3.0, 5.0, 8.0), trials: int=200, seed: int=20260718) -> dict[str, object]` ([source](../../../../../../src/learnloop/sim/grader_confusion.py), line 295) — The §4.2 abstention-budget loop: sweep prior concentration and choose the lowest (widest-interval) value whose abstention rate stays <= the budget while ``silent_flip_count`` stays 0.
+- `run_planted_misgrade_acceptance(*, confusion: GraderConfusion, prior_concentration: float=2.0, trials: int=200, seed: int=20260718, agreement_threshold: float=rc.ENSEMBLE_ACTION_AGREEMENT_THRESHOLD) -> PlantedMisgradeResult` ([source](../../../../../../src/learnloop/sim/grader_confusion.py), line 200) — Drive the planted-misgrade acceptance.
+- `choose_prior_concentration_for_budget(*, confusion: GraderConfusion, budget_fraction: float, candidates: Sequence[float]=(1.0, 1.5, 2.0, 3.0, 5.0, 8.0), trials: int=200, seed: int=20260718) -> dict[str, object]` ([source](../../../../../../src/learnloop/sim/grader_confusion.py), line 295) — The abstention-budget loop: sweep prior concentration and choose the lowest (widest-interval) value whose abstention rate stays <= the budget while ``silent_flip_count`` stays 0.
 
 ### Module constants
 

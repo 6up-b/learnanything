@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/evsi_calibration/_package|learnloop.evsi_calib
 
 ## Why this module exists
 
-`learnloop.evsi_calibration.multifamily` exists within [[Reference/Modules/learnloop/evsi_calibration/_package|learnloop.evsi_calibration]] to own the behavior summarized by its module contract: The multi-family study behind ``learnloop evsi multisim`` (stage ``evsi-multisim``).
+`learnloop.evsi_calibration.multifamily` exists within [[Reference/Modules/learnloop/evsi_calibration/_package|learnloop.evsi_calibration]] to own the behavior summarized by its module contract: The multi-family study behind ``learnloop evsi multisim``.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,30 +47,30 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/evsi_calibration/multifamily.py](../../../../../../src/learnloop/evsi_calibration/multifamily.py) |
-| Source lines | 1300 |
+| Source lines | 1299 |
 | Owning package | [[Reference/Modules/learnloop/evsi_calibration/_package|learnloop.evsi_calibration]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class MultiFamilySettings` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 133)
-  - `as_dict(self) -> dict[str, Any]` (line 154; public)
-- `counted_row(hypothesis: str, question: EediQuestion, counts: Mapping[str, Mapping[str, float]], pseudo_count: float) -> dict[str, float]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 282) — The card's compiled row ``(pseudo * vocabulary + counts) / (pseudo + n)`` (``validate_and_compile_card``), mapped onto the four options.
-- `run_count_stream(world: World, learners: Sequence[FamilyLearner], *, mode: str, pseudo_count: float, repair_minutes: float, seed: int, max_checks: int=4) -> list[dict[str, float]]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 304) — One stream of episodes in learner order with a capped EIG chooser.
-- `study_base(settings: MultiFamilySettings) -> MultiSimSettings` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 425) — Every cell's starting settings.
-- `run_multifamily(bank: EediBank, fits: FamilyFits, settings: MultiFamilySettings, *, progress: Callable[[str], None] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 435)
-- `analyze(report: Mapping[str, Any], *, seed: int | None=None, draws: int | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 975)
+- `class MultiFamilySettings` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 132)
+  - `as_dict(self) -> dict[str, Any]` (line 153; public)
+- `counted_row(hypothesis: str, question: EediQuestion, counts: Mapping[str, Mapping[str, float]], pseudo_count: float) -> dict[str, float]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 281) — The card's compiled row ``(pseudo * vocabulary + counts) / (pseudo + n)`` (``validate_and_compile_card``), mapped onto the four options.
+- `run_count_stream(world: World, learners: Sequence[FamilyLearner], *, mode: str, pseudo_count: float, repair_minutes: float, seed: int, max_checks: int=4) -> list[dict[str, float]]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 303) — One stream of episodes in learner order with a capped EIG chooser.
+- `study_base(settings: MultiFamilySettings) -> MultiSimSettings` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 424) — Every cell's starting settings.
+- `run_multifamily(bank: EediBank, fits: FamilyFits, settings: MultiFamilySettings, *, progress: Callable[[str], None] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 434)
+- `analyze(report: Mapping[str, Any], *, seed: int | None=None, draws: int | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 974)
 
 ### Module constants
 
-- `MULTIFAMILY_VERSION` ([src/learnloop/evsi_calibration/multifamily.py](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 100)
-- `PAIRS` ([src/learnloop/evsi_calibration/multifamily.py](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 103)
-- `_SLOT_OF` ([src/learnloop/evsi_calibration/multifamily.py](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 247)
-- `ROLES` ([src/learnloop/evsi_calibration/multifamily.py](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 248)
-- `MIN_VOTING_FAMILIES` ([src/learnloop/evsi_calibration/multifamily.py](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 664)
-- `INSUFFICIENT` ([src/learnloop/evsi_calibration/multifamily.py](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 665)
-- `NEAR_BEST_MINUTES` ([src/learnloop/evsi_calibration/multifamily.py](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 911)
+- `MULTIFAMILY_VERSION` ([src/learnloop/evsi_calibration/multifamily.py](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 99)
+- `PAIRS` ([src/learnloop/evsi_calibration/multifamily.py](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 102)
+- `_SLOT_OF` ([src/learnloop/evsi_calibration/multifamily.py](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 246)
+- `ROLES` ([src/learnloop/evsi_calibration/multifamily.py](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 247)
+- `MIN_VOTING_FAMILIES` ([src/learnloop/evsi_calibration/multifamily.py](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 663)
+- `INSUFFICIENT` ([src/learnloop/evsi_calibration/multifamily.py](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 664)
+- `NEAR_BEST_MINUTES` ([src/learnloop/evsi_calibration/multifamily.py](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 910)
 
 ### Explicit exports
 
@@ -84,31 +84,31 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_label(strength: float | None) -> str` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 158)
-- `_compact_episodes(run: MultiSimRun) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 162) — Per policy, per learner (in learner order): total minutes, checks, right action.
-- `_paired(compact: Mapping[str, Any], left: str, right: str, *, seed: int, draws: int) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 184)
-- `_policy_table(run: MultiSimRun, *, seed: int, draws: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 203)
-- `_cell(run: MultiSimRun, *, seed: int, draws: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 234)
-- `_vocabulary_role_row(slot: str) -> dict[str, float]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 251)
-- `_slot_and_signature(hypothesis: str, question: EediQuestion) -> tuple[str, tuple[str, ...]]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 263) — The contrast card's slot for a hypothesis on a question, and its signature options (exactly :func:`.world.hand_set_row`'s mapping).
-- `_role_of(option: str, question: EediQuestion, signature: Sequence[str]) -> str` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 276)
-- `_stream_summary(records: Sequence[Mapping[str, float]], block: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 391)
-- `_stream_job(payload: tuple[World, Sequence[FamilyLearner], str, float, float, int, int]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 416)
-- `_starting_belief(world: World, learners: Sequence[FamilyLearner]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 575)
-- `_sensitivity(name: str, settings: MultiFamilySettings, base: MultiSimSettings, simulate, learners_at) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 591)
-- `_part_c(name: str, fits: FamilyFits, settings: MultiFamilySettings, base: MultiSimSettings, simulate, learners_at) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 626)
-- `_has_ci(value: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 668)
-- `_ci_only(values: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 673) — A value certifies only through its 95% CI: one without a CI can hold (its point estimate agrees) but is never certified.
-- `_voting_families(report: Mapping[str, Any], fitted: Sequence[str]) -> tuple[list[str], list[str], list[dict[str, str]]]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 680) — The families that vote, the families every claim must cover, and the exclusions with their reason.
-- `_verdict(values: Sequence[Mapping[str, Any]]) -> str` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 724) — ``supported`` when every family's CI agrees with the claim, ``directional`` when every family's point estimate agrees, ``family-dependent`` otherwise; ``no difference`` when the two arms took identical episodes everywhere (a zero effect with a zero-width CI in every family).
-- `_regime(block: Mapping[str, Any], consistency: str, repair: float) -> Mapping[str, Any] | None` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 745)
-- `_signed(pair: Mapping[str, Any], sign: int, **extra: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 752)
-- `_pair_claim(report: Mapping[str, Any], families: Sequence[str], consistency: str, repair: float, key: str, sign: int, *, seed: int=0, draws: int=400) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 763) — ``key`` = ``right-left``: the paired difference right - left should have sign ``sign`` (+1: right costs more minutes), computed from the stored per-learner episodes of each family's own-system cell.
-- `_rotation_claim(report: Mapping[str, Any], families: Sequence[str], key: str, sign: int, *, seed: int, draws: int, systems: Sequence[str] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 781) — The same paired difference when the system is calibrated to another family (every truth x system pair, every rotation regime, and the main comparison).
-- `_kendall_tau(left: Mapping[str, float], right: Mapping[str, float]) -> float | None` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 806) — Kendall's tau-b between two families' mean minutes over their common policies.
-- `_winners(report: Mapping[str, Any], families: Sequence[str], *, seed: int, draws: int, coverage: Sequence[str] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 829) — Per regime: each family's winner, co-winners (not distinguishable from the best), top-1 agreement and the regret of acting on another family's winner.
-- `_policy_regret(report: Mapping[str, Any], families: Sequence[str], stress: Sequence[str], expected_regimes: Sequence[str] | None=None, coverage: Sequence[str] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 914) — RankCert's robust choice: each policy's regret (its mean minutes minus the best policy's) in every family x regime cell, worst case first.
-- `_per_check_log_loss(arm: Mapping[str, Any], picks: np.ndarray) -> np.ndarray` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 964) — A stream arm's log loss per check under each bootstrap resample of its episodes: a ratio of sums over the arm's OWN checks (two arms stop after different numbers of checks, so one arm's count never divides the other's loss).
+- `_label(strength: float | None) -> str` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 157)
+- `_compact_episodes(run: MultiSimRun) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 161) — Per policy, per learner (in learner order): total minutes, checks, right action.
+- `_paired(compact: Mapping[str, Any], left: str, right: str, *, seed: int, draws: int) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 183)
+- `_policy_table(run: MultiSimRun, *, seed: int, draws: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 202)
+- `_cell(run: MultiSimRun, *, seed: int, draws: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 233)
+- `_vocabulary_role_row(slot: str) -> dict[str, float]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 250)
+- `_slot_and_signature(hypothesis: str, question: EediQuestion) -> tuple[str, tuple[str, ...]]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 262) — The contrast card's slot for a hypothesis on a question, and its signature options (exactly :func:`.world.hand_set_row`'s mapping).
+- `_role_of(option: str, question: EediQuestion, signature: Sequence[str]) -> str` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 275)
+- `_stream_summary(records: Sequence[Mapping[str, float]], block: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 390)
+- `_stream_job(payload: tuple[World, Sequence[FamilyLearner], str, float, float, int, int]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 415)
+- `_starting_belief(world: World, learners: Sequence[FamilyLearner]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 574)
+- `_sensitivity(name: str, settings: MultiFamilySettings, base: MultiSimSettings, simulate, learners_at) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 590)
+- `_part_c(name: str, fits: FamilyFits, settings: MultiFamilySettings, base: MultiSimSettings, simulate, learners_at) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 625)
+- `_has_ci(value: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 667)
+- `_ci_only(values: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 672) — A value certifies only through its 95% CI: one without a CI can hold (its point estimate agrees) but is never certified.
+- `_voting_families(report: Mapping[str, Any], fitted: Sequence[str]) -> tuple[list[str], list[str], list[dict[str, str]]]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 679) — The families that vote, the families every claim must cover, and the exclusions with their reason.
+- `_verdict(values: Sequence[Mapping[str, Any]]) -> str` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 723) — ``supported`` when every family's CI agrees with the claim, ``directional`` when every family's point estimate agrees, ``family-dependent`` otherwise; ``no difference`` when the two arms took identical episodes everywhere (a zero effect with a zero-width CI in every family).
+- `_regime(block: Mapping[str, Any], consistency: str, repair: float) -> Mapping[str, Any] | None` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 744)
+- `_signed(pair: Mapping[str, Any], sign: int, **extra: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 751)
+- `_pair_claim(report: Mapping[str, Any], families: Sequence[str], consistency: str, repair: float, key: str, sign: int, *, seed: int=0, draws: int=400) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 762) — ``key`` = ``right-left``: the paired difference right - left should have sign ``sign`` (+1: right costs more minutes), computed from the stored per-learner episodes of each family's own-system cell.
+- `_rotation_claim(report: Mapping[str, Any], families: Sequence[str], key: str, sign: int, *, seed: int, draws: int, systems: Sequence[str] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 780) — The same paired difference when the system is calibrated to another family (every truth x system pair, every rotation regime, and the main comparison).
+- `_kendall_tau(left: Mapping[str, float], right: Mapping[str, float]) -> float | None` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 805) — Kendall's tau-b between two families' mean minutes over their common policies.
+- `_winners(report: Mapping[str, Any], families: Sequence[str], *, seed: int, draws: int, coverage: Sequence[str] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 828) — Per regime: each family's winner, co-winners (not distinguishable from the best), top-1 agreement and the regret of acting on another family's winner.
+- `_policy_regret(report: Mapping[str, Any], families: Sequence[str], stress: Sequence[str], expected_regimes: Sequence[str] | None=None, coverage: Sequence[str] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 913) — RankCert's robust choice: each policy's regret (its mean minutes minus the best policy's) in every family x regime cell, worst case first.
+- `_per_check_log_loss(arm: Mapping[str, Any], picks: np.ndarray) -> np.ndarray` ([source](../../../../../../src/learnloop/evsi_calibration/multifamily.py), line 963) — A stream arm's log loss per check under each bootstrap resample of its episodes: a ratio of sums over the arm's OWN checks (two arms stop after different numbers of checks, so one arm's count never divides the other's loss).
 
 ## Who imports or calls it
 

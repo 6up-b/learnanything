@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_ind
 
 ## Why this module exists
 
-`learnloop.practice_index.coverage` exists within [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] to own the behavior summarized by its module contract: Coverage: facets with few admissible items become Phase 5a generation targets.
+`learnloop.practice_index.coverage` exists within [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] to own the behavior summarized by its module contract: Coverage: facets with few admissible items become problem-family generation targets.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] · Root
 
 ## Why this module exists
 
-`learnloop.projects` exists within [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] to own the behavior summarized by its module contract: Project understanding M1: delayed comprehension probes on agent-written code.
+`learnloop.projects` exists within [[Reference/Modules/learnloop/projects/_package|learnloop.projects]] to own the behavior summarized by its module contract: Project understanding: delayed comprehension probes on agent-written code.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

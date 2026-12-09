@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embe
 
 ## Why this module exists
 
-`learnloop.local_embeddings.launcher` exists within [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embeddings]] to own the behavior summarized by its module contract: Launching the local worker: its own capped scope, the locks, the meter (spec §7.2).
+`learnloop.local_embeddings.launcher` exists within [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embeddings]] to own the behavior summarized by its module contract: Launching the local worker: its own capped scope, the locks, the meter.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,7 +57,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class LocksBusy(RuntimeError)` ([source](../../../../../../src/learnloop/local_embeddings/launcher.py), line 33) — Another big GPU job (or a full test gate) holds a lock: wait, never break it.
 - `gpu_lock_path() -> Path` ([source](../../../../../../src/learnloop/local_embeddings/launcher.py), line 37)
 - `gpu_locks(paths: tuple[Path, ...] | None=None) -> Iterator[None]` ([source](../../../../../../src/learnloop/local_embeddings/launcher.py), line 43) — Hold every lock non-blocking for the block, or raise :class:`LocksBusy`.
-- `scope_command(env_python: Path, job: Path, out: Path, heartbeat: Path, *, unit: str, script: Path | None=None, memory_max: str=pins.SCOPE_MEMORY_MAX) -> list[str]` ([source](../../../../../../src/learnloop/local_embeddings/launcher.py), line 65) — The worker (or P2's trainer, ``script``) inside its own transient scope with the memory caps (keep).
+- `scope_command(env_python: Path, job: Path, out: Path, heartbeat: Path, *, unit: str, script: Path | None=None, memory_max: str=pins.SCOPE_MEMORY_MAX) -> list[str]` ([source](../../../../../../src/learnloop/local_embeddings/launcher.py), line 65) — The worker (or the student trainer, ``script``) inside its own transient scope with the memory caps (keep).
 - `launch_environment(home: Path) -> dict[str, str]` ([source](../../../../../../src/learnloop/local_embeddings/launcher.py), line 75)
 - `class ScopedLauncher` ([source](../../../../../../src/learnloop/local_embeddings/launcher.py), line 84) — The real launcher: the private job file, the scoped worker under the meter, its output.
   - `__init__(self, env_python: Path, *, popen: Callable[..., Any] | None=None, script: Path | None=None, memory_max: str=pins.SCOPE_MEMORY_MAX, unit_prefix: str='learnloop-local-index') -> None` (line 87; internal)

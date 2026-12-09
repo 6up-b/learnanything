@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embe
 
 ## Why this module exists
 
-`learnloop.local_embeddings.setup` exists within [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embeddings]] to own the behavior summarized by its module contract: The owner-run setup of the local space (spec §10 P1a, §11, Q11).
+`learnloop.local_embeddings.setup` exists within [[Reference/Modules/learnloop/local_embeddings/_package|learnloop.local_embeddings]] to own the behavior summarized by its module contract: The owner-run setup of the local space.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `setup_plan(root: Path | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/local_embeddings/setup.py), line 62) — What setup would do, measured now (no process started, nothing written).
-- `requirement_problems(run: Runner, env_python: Path, env: dict[str, str]) -> list[str]` ([source](../../../../../../src/learnloop/local_embeddings/setup.py), line 84) — What the environment lacks against the pins, asked of its own interpreter (a path that exists is not an installed environment: an interrupted install leaves the interpreter behind; Codex review F16).
+- `requirement_problems(run: Runner, env_python: Path, env: dict[str, str]) -> list[str]` ([source](../../../../../../src/learnloop/local_embeddings/setup.py), line 84) — What the environment lacks against the pins, asked of its own interpreter (a path that exists is not an installed environment: an interrupted install leaves the interpreter behind).
 - `run_setup(*, root: Path | None=None, run: Runner=subprocess.run, adopt_model_dir: Path | None=None, adopt_env_python: Path | None=None, verify_weights: bool=True, disk_free: Callable[[Path], int] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/local_embeddings/setup.py), line 119) — Create (or adopt) the environment and the model, verify them, write the manifest.
 - `load_manifest(root: Path | None=None) -> tuple[dict[str, Any] | None, str | None]` ([source](../../../../../../src/learnloop/local_embeddings/setup.py), line 184) — ``(manifest, None)`` when setup ran and its artefacts exist, else ``(None, why)``.
 

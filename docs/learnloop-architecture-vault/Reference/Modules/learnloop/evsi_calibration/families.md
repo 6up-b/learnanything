@@ -127,7 +127,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `with_strength(self, consistency: float | None) -> 'NrmFamily'` (line 777; public)
 - `lta_response_fit(fits: FamilyFits) -> ResponseFit` ([source](../../../../../../src/learnloop/evsi_calibration/families.py), line 807)
 - `build_families(bank: EediBank, fits: FamilyFits) -> dict[str, FamilyModel]` ([source](../../../../../../src/learnloop/evsi_calibration/families.py), line 813) — Every family (fitted and stress) as a truth world over the bank.
-- `class HandSetSystem` ([source](../../../../../../src/learnloop/evsi_calibration/families.py), line 874) — Today's vocabulary as the system's rows (prior: the truth family's).
+- `class HandSetSystem` ([source](../../../../../../src/learnloop/evsi_calibration/families.py), line 874) — The live vocabulary as the system's rows (prior: the truth family's).
   - `rows(self, scenario: Scenario, question: EediQuestion) -> dict[str, dict[str, float]]` (line 879; public)
 - `implied_quantities(family: FamilyModel, scenarios: Sequence[Scenario]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/evsi_calibration/families.py), line 883) — The family's calibrated system model, summarized in the latent class model's terms over the simulation bank: consistency on targeted questions, false alarm, knower slip, unsure success and the hypothesis prevalences.
 

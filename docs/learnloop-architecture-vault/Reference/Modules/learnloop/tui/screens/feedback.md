@@ -76,10 +76,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `_grading_provider(self)` (line 328; internal)
   - `_ai_ready(self) -> bool` (line 337; internal)
   - `_provider_label(self) -> str` (line 341; internal)
-  - `_run_inline_diagnosis(self, result: AttemptResult) -> None` (line 345; internal) — Slice 1 §11: the TUI has no daemon; a queued diagnosis runs inline after the grade is shown, and its summary is shown when it finishes.
+  - `_run_inline_diagnosis(self, result: AttemptResult) -> None` (line 345; internal) — The TUI has no daemon; a queued diagnosis runs inline after the grade is shown, and its summary is shown when it finishes.
   - `_complete_result(self, result: AttemptResult, *, model: bool=True) -> None` (line 374; internal)
   - `_render_results(self, result: AttemptResult) -> None` (line 429; internal)
-  - `_record_worked_answer_reveal(self, result: AttemptResult) -> None` (line 439; internal) — The worked answer is now visible: debit the reveal ledger (re-review F8).
+  - `_record_worked_answer_reveal(self, result: AttemptResult) -> None` (line 439; internal) — The worked answer is now visible: debit the reveal ledger.
   - `_worked_answer_content(self) -> Content` (line 458; internal) — The item's worked answer, shown after an empty stuck answer.
   - `_result_head_content(self, result: AttemptResult) -> Content` (line 468; internal)
   - `_score_block_content(self, result: AttemptResult) -> Content` (line 477; internal)

@@ -63,7 +63,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `question(self, question_id: str) -> EediQuestion` (line 100; public)
 - `build_scenarios(bank: EediBank, fit: ResponseFit, *, min_questions: int=6, min_misconception_questions: int=2, max_misconceptions: int=5) -> list[Scenario]` ([source](../../../../../../src/learnloop/evsi_calibration/world.py), line 107) — One scenario per subject with enough questions and diagnosable misconceptions.
 - `eedi_row(hypothesis: str, question: EediQuestion, params: Mapping[str, float], *, consistency: float | None=None) -> dict[str, float]` ([source](../../../../../../src/learnloop/evsi_calibration/world.py), line 175) — ``P(option | hypothesis, question)`` under the fitted response model.
-- `hand_set_row(hypothesis: str, question: EediQuestion) -> dict[str, float]` ([source](../../../../../../src/learnloop/evsi_calibration/world.py), line 229) — Today's ordinal-vocabulary contrast-card row mapped onto four options.
+- `hand_set_row(hypothesis: str, question: EediQuestion) -> dict[str, float]` ([source](../../../../../../src/learnloop/evsi_calibration/world.py), line 229) — The live ordinal-vocabulary contrast-card row mapped onto four options.
 - `system_rows(model: str, scenario: Scenario, question: EediQuestion) -> dict[str, dict[str, float]]` ([source](../../../../../../src/learnloop/evsi_calibration/world.py), line 266) — ``{hypothesis: {option: p}}``: the instrument rows the selectors see.
 - `class TrueLearner` ([source](../../../../../../src/learnloop/evsi_calibration/world.py), line 281) — One simulated learner: a true hypothesis and per-question consistency draws.
   - `consistency_for(self, question: EediQuestion) -> float` (line 289; public)

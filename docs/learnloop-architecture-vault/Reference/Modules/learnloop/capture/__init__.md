@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/capture/_package|learnloop.capture]] · Root: 
 
 ## Why this module exists
 
-`learnloop.capture` exists within [[Reference/Modules/learnloop/capture/_package|learnloop.capture]] to own the behavior summarized by its module contract: Shared M1 capture domain.
+`learnloop.capture` exists within [[Reference/Modules/learnloop/capture/_package|learnloop.capture]] to own the behavior summarized by its module contract: Shared capture domain.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

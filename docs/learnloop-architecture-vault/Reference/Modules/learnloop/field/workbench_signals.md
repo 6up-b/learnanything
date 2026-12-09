@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/field/_package|learnloop.field]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.field.workbench_signals` exists within [[Reference/Modules/learnloop/field/_package|learnloop.field]] to own the behavior summarized by its module contract: RW2d: workbench signals in the learner field (spec_reader_workbench_v1 §5.11, G41).
+`learnloop.field.workbench_signals` exists within [[Reference/Modules/learnloop/field/_package|learnloop.field]] to own the behavior summarized by its module contract: Workbench signals in the learner field.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,9 +55,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `workbench_field_signals_live(vault: Any) -> bool` ([source](../../../../../../src/learnloop/field/workbench_signals.py), line 93) — With ``workbench.field_signals_enabled`` on.
-- `is_workbench_signal(signal: SignalRow) -> bool` ([source](../../../../../../src/learnloop/field/workbench_signals.py), line 100) — A row only the successor's derivation produces (the predecessor's are the rest).
+- `is_workbench_signal(signal: SignalRow) -> bool` ([source](../../../../../../src/learnloop/field/workbench_signals.py), line 100) — A row only this module's derivation produces (the rest come from ``field.signals``).
 - `derive_workbench_signals(sessions: Iterable[Mapping[str, Any]], steps: Iterable[Mapping[str, Any]], assists: Iterable[Mapping[str, Any]], *, attempts: Mapping[str, Mapping[str, Any]], contract_targets: Mapping[str, str], diagnostics: dict[str, Any] | None=None) -> tuple[SignalRow, ...]` ([source](../../../../../../src/learnloop/field/workbench_signals.py), line 168) — The two workbench sources as zero-mass signal rows (pure).
-- `load_workbench_signals(connection: Any, vault: Any, *, diagnostics: dict[str, Any] | None=None) -> tuple[SignalRow, ...]` ([source](../../../../../../src/learnloop/field/workbench_signals.py), line 263) — The workbench rows for a live successor (empty otherwise).
+- `load_workbench_signals(connection: Any, vault: Any, *, diagnostics: dict[str, Any] | None=None) -> tuple[SignalRow, ...]` ([source](../../../../../../src/learnloop/field/workbench_signals.py), line 263) — The workbench rows when their algorithm version is live (empty otherwise).
 
 ### Module constants
 
@@ -89,7 +89,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_snapshot_has_work(raw: Any, step_rows: Mapping[str, Mapping[str, Any]] | None=None) -> bool | None` ([source](../../../../../../src/learnloop/field/workbench_signals.py), line 134) — Whether a logged step snapshot holds an ordinary step with text.
 - `_table_present(connection: Any, name: str) -> bool` ([source](../../../../../../src/learnloop/field/workbench_signals.py), line 251)
 - `_rows(connection: Any, sql: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/field/workbench_signals.py), line 257)
-- `_contract_targets(connection: Any, sessions: Iterable[Mapping[str, Any]], attempts: Mapping[str, Any]) -> dict[str, str]` ([source](../../../../../../src/learnloop/field/workbench_signals.py), line 303) — The LO per contract version an unsubmitted session froze (review F3).
+- `_contract_targets(connection: Any, sessions: Iterable[Mapping[str, Any]], attempts: Mapping[str, Any]) -> dict[str, str]` ([source](../../../../../../src/learnloop/field/workbench_signals.py), line 303) — The LO per contract version an unsubmitted session froze.
 
 ## Who imports or calls it
 

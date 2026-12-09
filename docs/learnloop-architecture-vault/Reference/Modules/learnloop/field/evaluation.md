@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/field/evaluation.py](../../../../../../src/learnloop/field/evaluation.py) |
-| Source lines | 836 |
+| Source lines | 837 |
 | Owning package | [[Reference/Modules/learnloop/field/_package|learnloop.field]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,12 +55,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `class ReplayArrays` ([source](../../../../../../src/learnloop/field/evaluation.py), line 62) — In-memory scored rows handed to report analyses; never exported.
-- `family_arms() -> tuple[str, ...]` ([source](../../../../../../src/learnloop/field/evaluation.py), line 82) — The PF-a report's arm set: incumbent, lo_general, idea_hier and memory arms.
-- `report_digest(report: Mapping) -> str` ([source](../../../../../../src/learnloop/field/evaluation.py), line 101) — Content address of an aggregate report (names the families report files).
-- `paired_bootstrap(differences, *, samples=1000, seed=0, clusters=None)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 157) — One difference per attempt: the same sampled attempt indexes pair arms.
-- `cluster_t_interval(differences, clusters)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 212) — Cluster-robust 95% t interval for the mean over attempts (CR1, df = G − 1).
-- `evaluate(rows: Iterable[ObservationRow], *, arms=None, bootstrap_samples=1000, seed=0, config: Mapping | None=None, general_means=None, lo_priors=None, fast_track_q=0.9, fast_track_min_correct=2, switching_margin=0.0, fsrs_weights=None, fsrs_fit_id=None, analyses=None, bootstrap_unit='attempt', pairwise=())` ([source](../../../../../../src/learnloop/field/evaluation.py), line 406) — Return JSON-ready report1/report2/manifest/recommendation aggregates.
-- `write_reports(report, output_dir, *, stem='evaluation', title='Learner-field evaluation', preamble=())` ([source](../../../../../../src/learnloop/field/evaluation.py), line 770) — Write the aggregate report to the caller's explicitly chosen directory.
+- `family_arms() -> tuple[str, ...]` ([source](../../../../../../src/learnloop/field/evaluation.py), line 82) — The families report's arm set: incumbent, lo_general, idea_hier and memory arms.
+- `report_digest(report: Mapping) -> str` ([source](../../../../../../src/learnloop/field/evaluation.py), line 102) — Content address of an aggregate report (names the families report files).
+- `paired_bootstrap(differences, *, samples=1000, seed=0, clusters=None)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 158) — One difference per attempt: the same sampled attempt indexes pair arms.
+- `cluster_t_interval(differences, clusters)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 213) — Cluster-robust 95% t interval for the mean over attempts (CR1, df = G − 1).
+- `evaluate(rows: Iterable[ObservationRow], *, arms=None, bootstrap_samples=1000, seed=0, config: Mapping | None=None, general_means=None, lo_priors=None, fast_track_q=0.9, fast_track_min_correct=2, switching_margin=0.0, fsrs_weights=None, fsrs_fit_id=None, analyses=None, bootstrap_unit='attempt', pairwise=())` ([source](../../../../../../src/learnloop/field/evaluation.py), line 407) — Return JSON-ready report1/report2/manifest/recommendation aggregates.
+- `write_reports(report, output_dir, *, stem='evaluation', title='Learner-field evaluation', preamble=())` ([source](../../../../../../src/learnloop/field/evaluation.py), line 771) — Write the aggregate report to the caller's explicitly chosen directory.
 
 ### Module constants
 
@@ -68,28 +68,28 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `SERVING_ORIGIN_LABELS` ([src/learnloop/field/evaluation.py](../../../../../../src/learnloop/field/evaluation.py), line 37)
 - `MEMORY_LIMITATIONS` ([src/learnloop/field/evaluation.py](../../../../../../src/learnloop/field/evaluation.py), line 41)
 - `ANSWER_SIGNAL_LIMITATIONS` ([src/learnloop/field/evaluation.py](../../../../../../src/learnloop/field/evaluation.py), line 51)
-- `ZERO_SPREAD` ([src/learnloop/field/evaluation.py](../../../../../../src/learnloop/field/evaluation.py), line 143)
-- `BOOTSTRAP_UNITS` ([src/learnloop/field/evaluation.py](../../../../../../src/learnloop/field/evaluation.py), line 145)
-- `CLUSTER_T_METHOD` ([src/learnloop/field/evaluation.py](../../../../../../src/learnloop/field/evaluation.py), line 209)
+- `ZERO_SPREAD` ([src/learnloop/field/evaluation.py](../../../../../../src/learnloop/field/evaluation.py), line 144)
+- `BOOTSTRAP_UNITS` ([src/learnloop/field/evaluation.py](../../../../../../src/learnloop/field/evaluation.py), line 146)
+- `CLUSTER_T_METHOD` ([src/learnloop/field/evaluation.py](../../../../../../src/learnloop/field/evaluation.py), line 210)
 
 ## Internal implementation anchors
 
 - `_hash(value: object) -> str` ([source](../../../../../../src/learnloop/field/evaluation.py), line 87)
 - `_snapshot_row(row) -> dict` ([source](../../../../../../src/learnloop/field/evaluation.py), line 92) — A row as the data snapshot hashes it.
-- `_time(row)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 106)
-- `_uses_memory(arm) -> bool` ([source](../../../../../../src/learnloop/field/evaluation.py), line 113)
-- `_eligible(row)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 117)
-- `_loss(y, p)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 131)
-- `_interval(values)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 135)
-- `_subset(units, *selections)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 148) — ``units`` narrowed by each selection in turn; None (attempt unit) stays None.
-- `_cluster_bootstrap(values, clusters, *, samples, seed)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 174) — Paired percentile bootstrap over clusters (for example items).
-- `_auc(y, p)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 254)
-- `_metrics(y, p, samples, seed, clusters=None)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 276)
-- `_wilson(failures, n)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 297)
-- `_paired_miss_improvement(baseline, challenger, *, samples, seed, clusters=None)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 306) — Paired attempt-cluster resampling with each policy's own denominator.
-- `_known_probability(arm, lo_id)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 335)
-- `_groups(rows)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 350) — Validate a complete attempt+facet stream before any arm is called.
-- `_bootstrap_manifest(unit, samples, seed)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 393)
+- `_time(row)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 107)
+- `_uses_memory(arm) -> bool` ([source](../../../../../../src/learnloop/field/evaluation.py), line 114)
+- `_eligible(row)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 118)
+- `_loss(y, p)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 132)
+- `_interval(values)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 136)
+- `_subset(units, *selections)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 149) — ``units`` narrowed by each selection in turn; None (attempt unit) stays None.
+- `_cluster_bootstrap(values, clusters, *, samples, seed)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 175) — Paired percentile bootstrap over clusters (for example items).
+- `_auc(y, p)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 255)
+- `_metrics(y, p, samples, seed, clusters=None)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 277)
+- `_wilson(failures, n)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 298)
+- `_paired_miss_improvement(baseline, challenger, *, samples, seed, clusters=None)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 307) — Paired attempt-cluster resampling with each policy's own denominator.
+- `_known_probability(arm, lo_id)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 336)
+- `_groups(rows)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 351) — Validate a complete attempt+facet stream before any arm is called.
+- `_bootstrap_manifest(unit, samples, seed)` ([source](../../../../../../src/learnloop/field/evaluation.py), line 394)
 
 ## Who imports or calls it
 

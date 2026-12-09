@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_ind
 
 ## Why this module exists
 
-`learnloop.practice_index` exists within [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] to own the behavior summarized by its module contract: The practice index (Slice 2 §5.9): facet dossiers and ``find_practice``.
+`learnloop.practice_index` exists within [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] to own the behavior summarized by its module contract: The practice index: facet dossiers and ``find_practice``.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
