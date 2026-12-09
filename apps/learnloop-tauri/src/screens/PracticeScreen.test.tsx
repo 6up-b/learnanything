@@ -381,6 +381,29 @@ it("offers I'm stuck inside a diagnostic check, keeping the measurement attempt 
   expect(callbacks.onFeedback).not.toHaveBeenCalled();
 });
 
+// UX audit part 4, UX-142 (retainer-r4 #32-34): "Checking your answer…", then Today, and the grade never shown.
+it("shows a deferred answer's grade when no next question in its diagnostic block comes", async () => {
+  api.getProbeContract.mockResolvedValue({
+    version: 1, active: true, presentationId: "pres-1", forcedAttemptType: "diagnostic_probe",
+    observationNumber: 1, maximumObservations: 3,
+    restrictions: {
+      hintsDisabled: true, askTutorDisabled: true, workedExampleDisabled: true,
+      answerRevealDisabled: true, feedbackDeferred: true
+    }
+  });
+  api.submitAttempt.mockResolvedValue({ attemptId: "att-probe", learningObjectId: "lo", probeEpisode: { feedbackDeferred: true } });
+  api.getNextProbeItem.mockResolvedValue({ active: false });
+  const callbacks = props();
+  render(<PracticeScreen {...callbacks} />);
+  const answer = await screen.findByRole("textbox", { name: "answer" });
+  await waitFor(() => expect(api.getProbeContract).toHaveBeenCalled());
+  fireEvent.change(answer, { target: { value: "(1, 0), stretched by three" } });
+  fireEvent.click(screen.getByRole("button", { name: /Submit/ }));
+  await waitFor(() => expect(callbacks.onFeedback).toHaveBeenCalledWith("att-probe"));
+  expect(callbacks.onBack).not.toHaveBeenCalled();
+  expect(callbacks.onContinueDiagnostic).not.toHaveBeenCalled();
+});
+
 // mvp-0.21 (value-of-information stopping): a check that asks while the next
 // question is worth its minutes never claims "of up to N".
 it("labels a value-stopped diagnostic check without a count ceiling", async () => {

@@ -1377,7 +1377,9 @@ export function PracticeScreen({
         onError(errorMessage(error, "Could not open the next diagnostic item."));
       }
       if (cancelled()) return false;
-      onBack();
+      // Nothing in the block asks a next question now, so no block end will show this answer's grade: show it
+      // here, or the learner leaves an answer whose grade they never see.
+      onFeedback(result.attemptId);
       return true;
     }
     if (cancelled()) return false;
