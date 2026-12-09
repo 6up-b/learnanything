@@ -471,39 +471,11 @@ def closed_entry(repository: Any, lesson_id: str, node_id: str) -> tuple[Any, di
     return receipt, (receipt_entry(repository, lesson_id, node_id) if receipt is not None else None)
 
 
-def screen_due_now(items: Any, repository: Any, check: DelayedCheck, *, clock: Clock | None) -> str | None:
-    """A written generated check whose screen is due, screened now against ``items`` (the caller's item view, read
-    before this call): a partial receipt's check against its lesson's journal as it stands, on or after its date (one
-    write transaction, recorded with the turn it read); a closed lesson's check that no screen could decide, against
-    what its close kept. Returns the check's state after it, or None when no screen applies (not written, not due, or
-    already decided). The worker's screen job and a lesson step's admission drain both screen through here."""
-
-    from learnloop.clock import utc_now_iso
-    from learnloop.teacher.displays import screen_exposure
-
-    partial = partial_commitment(repository, check.lesson_id, check.node_id)
-    if partial is not None:
-        due = str(partial.get("due") or "")
-        if not due or due[:10] > utc_now_iso(clock)[:10]:
-            return None
-        with repository.atomic():
-            exposure, turn = screen_exposure(items, repository, check.lesson_id)
-            return screen_at_serve(items, repository, check, exposure=exposure, turn=turn, due=due,
-                                   dated_by=partial.get("dated_by"), clock=clock)
-    if deferred_commitment(repository, check.lesson_id, check.node_id) is None:
-        return None
-    receipt, entry = closed_entry(repository, check.lesson_id, check.node_id)
-    if entry is None:
-        return None
-    return screen_and_commit(items, repository, check, exposure=closed_exposure(items, receipt),
-                             due=str(entry.get("due") or ""), dated_by=entry.get("dated_by"), clock=clock)
-
-
 __all__ = [
     "ADMISSION_VERSION", "ADMITTED", "ANSWERED", "BEING_WRITTEN", "CHECK_ATTEMPT_TYPES", "CHECK_MODE", "COMMITTED",
     "DECISION", "DRAW_VERSION", "DelayedCheck", "EXPOSED", "Exposure", "GENERATED", "MISSING", "PURPOSE", "READY",
     "REVEAL_JUDGE", "SCREEN_VERSION", "SERVED", "STATES", "VAULT", "VAULT_SHARE", "at_close", "check_of", "checks",
-    "closed_entry", "closed_exposure", "screen_due_now",
+    "closed_entry", "closed_exposure",
     "commit_at_landing", "deferred_commitment", "exposure_of", "lesson_receipt", "on", "parse_key", "partial_commitment", "past",
     "receipt_entry", "refuse", "screen", "screen_and_commit", "screen_at_serve", "source_draw", "state", "write_event",
 ]

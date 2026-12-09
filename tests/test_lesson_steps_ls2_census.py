@@ -55,9 +55,6 @@ TAKERS = {
     "learnloop.followup_run.lesson_probe.run": "shared, waiting (the probe worker's report, §7.5)",
     "learnloop.followup_run.lesson_probe.refuse": "shared, waiting (the probe worker's refusal, §7.5)",
     "learnloop.teacher.intake.release": "shared, bounded by the admission wait (the learner's discard of an input, §5.4)",
-    "learnloop.teacher.boundary_debts.at_boundary": (
-        "shared, non-blocking (a desktop boundary's partial receipts; beside a step, a durable debt and its waiter)"),
-    "learnloop.teacher.boundary_debts.wait_and_drain": "shared, waiting (a boundary debt's waiter, holding nothing else)",
 }
 #: LS3: the outbox handle (``intake.Intake``) a step creates under its lock (``intake.admit``, called by a taker) and
 #: passes down to the sites that write the input's terminal state. Its methods are called only on that instance, which
@@ -65,6 +62,10 @@ TAKERS = {
 HANDLE = {
     # ``journaled``, ``settle``, ``done`` and ``refuse`` call it on ``self``, which adds no static edge either.
     "learnloop.teacher.intake.Intake.acknowledge": "the input's terminal state, in the caller's transaction",
+    # The partial receipt's writers are handed to the boundary debts (``service.PARTIAL_RECEIPTS``, so the debts never
+    # import the service) and called through that value only by its takers: a boundary under the shared lock, its
+    # waiter under it, and a step's admission under the exclusive lock.
+    "learnloop.teacher.service.write_partial_receipt": "a lesson's partial receipt, called through boundary_debts",
 }
 #: Lesson writers whose hold a later stage of the spec adds (the stage, and what it adds).
 LATER: dict[str, tuple[str, str]] = {}
@@ -89,13 +90,6 @@ EXEMPT = {
 }
 #: Locks and transactions the lesson lock is taken before, never inside (§7.3).
 INNER_LOCKS = frozenset({"atomic", "vault_mutation_lock", "attempt_completion_lock"})
-#: Calls made inside an inner lock on a path to a taker that never takes the lock there, each with why.
-ORDER_EXEMPT = {
-    ("learnloop_sidecar.handlers.workbench._admit", "learnloop_sidecar.handlers.workbench._practice_session"): (
-        "a workbench submit may start its practice session under the vault mutation lock, and the session start is a "
-        "boundary; ``boundary_debts.at_boundary`` checks the order first and, inside the vault lock, records a debt "
-        "and leaves the lock to its waiter's own thread (``test_lesson_steps_ls6a_debts``)"),
-}
 
 
 def _module_name(path: Path) -> str:
@@ -317,7 +311,7 @@ def test_ls2_8_no_caller_of_a_taker_holds_a_transaction_or_an_inner_lock():
                 continue
             seen.add(name)
             for caller, inside in callers.get(name, []):
-                if inside and (caller, name) not in ORDER_EXEMPT:
+                if inside:
                     offending.append((caller, name))
                 frontier.append(caller)
     assert not offending, f"a caller takes the lesson lock inside a transaction or an inner lock: {offending}"

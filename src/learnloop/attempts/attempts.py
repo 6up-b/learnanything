@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import functools
 import json
 import logging
 import sqlite3
@@ -102,6 +101,7 @@ from learnloop.attempts.blind_grading import (
 from learnloop.attempts.evidence import attempt_evidence_mass
 from learnloop import serve_eligibility
 from learnloop.attempts import cold_outcomes
+from learnloop.attempts.errors import AttemptValidationError, EligibilityRefused
 from learnloop.attempts.stuck import (
     EMPTY_STUCK_EVIDENCE,
     EMPTY_STUCK_FEEDBACK,
@@ -629,32 +629,6 @@ class AttemptApplication:
     grade_decision: grade_records.GradeDecision | None = None
 
 
-class AttemptValidationError(ValueError):
-    pass
-
-
-class EligibilityRefused(AttemptValidationError):
-    """Submit's eligibility decision refused the draft: at the door before grading (``stage`` ``door``) or again in the
-    application's own transaction (``application``, after grading: a refusal at application). Every handler of
-    :class:`AttemptValidationError` handles it unchanged; it carries the decision so the door's record of a cold
-    submission (``cold_outcomes``) can be written after the application's transaction rolled back."""
-
-    def __init__(self, message: str, *, decision: serve_eligibility.EligibilityDecision, stage: str) -> None:
-        super().__init__(message)
-        self.decision = decision
-        self.stage = stage
-
-
-def _tracked(door):
-    """A grading door inside ``cold_outcomes.track``: what its decisions make of a cold submission is recorded. A door
-    called by another tracked door (the agent's self-grade fallback) is tracked by the outer one."""
-
-    @functools.wraps(door)
-    def run(vault, repository, *args, **kwargs):
-        with cold_outcomes.track(repository):
-            return door(vault, repository, *args, **kwargs)
-
-    return run
 
 
 #: Delayed follow-up lanes whose defining claim is an UNASSISTED attempt: the
@@ -714,7 +688,7 @@ def complete_attempt_with_ai_fallback(
     )
 
 
-@_tracked
+@cold_outcomes.tracked
 def _complete_attempt_with_agent_fallback(
     vault: LoadedVault,
     repository: Repository,
@@ -1044,7 +1018,7 @@ def plan_grading_calls(
     )
 
 
-@_tracked
+@cold_outcomes.tracked
 def _complete_attempt_with_agent_required(
     vault: LoadedVault,
     repository: Repository,
@@ -1107,7 +1081,7 @@ def _complete_attempt_with_agent_required(
         return result
 
 
-@_tracked
+@cold_outcomes.tracked
 def complete_self_graded_attempt(
     vault: LoadedVault,
     repository: Repository,
@@ -1207,7 +1181,7 @@ def complete_self_graded_attempt(
     return result
 
 
-@_tracked
+@cold_outcomes.tracked
 def complete_empty_stuck_attempt(
     vault: LoadedVault,
     repository: Repository,
@@ -1273,7 +1247,7 @@ def complete_empty_stuck_attempt(
     )
 
 
-@_tracked
+@cold_outcomes.tracked
 def complete_codex_graded_attempt(
     vault: LoadedVault,
     repository: Repository,
@@ -2629,57 +2603,31 @@ def auto_primed_draft(
     return replace(draft, primed=True, auto_primed_reveal_total=total), total
 
 
-def submit_decision(
-    repository: Repository,
-    draft: AttemptDraft,
-    *,
-    clock: Clock | None = None,
-    learning_object_id: str | None = None,
-    retimed: Mapping[str, str | None] | None = None,
-    window_bounded: bool = False,
-) -> serve_eligibility.EligibilityDecision:
-    """Submit's admissibility, asked of the one eligibility decision: on a
-    cold check (the first due task on the item is a cold one) help taken makes
-    the attempt practice with help (Reader CA2), which answers no task; an
-    unassisted answer must be unprimed, and ANY primed draft is refused one
-    (Codex review F1: an auto-primed draft is not exempt; its provenance only
-    explains the refusal); anything else is admissible, primed as the ledger
-    says.
-    ``retimed`` (the CLI's validation before it prompts, a dry run) applies
-    the writes a serve would persist (``serve_eligibility.pending_writes``:
-    re-times, and None for a withdrawn task)."""
+def submit_decision(repository: Repository, draft: AttemptDraft, **kwargs: Any) -> serve_eligibility.EligibilityDecision:
+    """:func:`submit_decision_and_inputs`'s decision alone."""
 
-    return submit_decision_and_inputs(repository, draft, clock=clock, learning_object_id=learning_object_id,
-                                      retimed=retimed, window_bounded=window_bounded)[1]
+    return submit_decision_and_inputs(repository, draft, **kwargs)[1]
 
 
-def submit_decision_and_inputs(
-    repository: Repository,
-    draft: AttemptDraft,
-    *,
-    clock: Clock | None = None,
-    learning_object_id: str | None = None,
-    retimed: Mapping[str, str | None] | None = None,
-    window_bounded: bool = False,
-) -> tuple[serve_eligibility.EligibilityInputs, serve_eligibility.EligibilityDecision]:
-    """:func:`submit_decision` with the inputs it decided on (the reveal rows its read returned, the tasks), which the
-    record of a cold submission keeps by row identity."""
+def submit_decision_and_inputs(repository: Repository, draft: AttemptDraft, *, clock: Clock | None = None,
+                               learning_object_id: str | None = None,
+                               retimed: Mapping[str, str | None] | None = None, window_bounded: bool = False,
+                               ) -> tuple[serve_eligibility.EligibilityInputs, serve_eligibility.EligibilityDecision]:
+    """Submit's admissibility, asked of the one eligibility decision: on a cold check (the first due task on the item is
+    a cold one) help taken makes the attempt practice with help (Reader CA2), which answers no task; an unassisted
+    answer must be unprimed, and ANY primed draft is refused one (Codex review F1: an auto-primed draft is not exempt;
+    its provenance only explains the refusal); anything else is admissible, primed as the ledger says. ``retimed``
+    (the CLI's validation before it prompts, a dry run) applies the writes a serve would persist
+    (``serve_eligibility.pending_writes``: re-times, and None for a withdrawn task). The inputs come back with the
+    decision: the record of a cold submission keeps the reveal rows they hold."""
 
     at = utc_now_iso(clock)
     inputs = submit_eligibility_inputs(
-        repository,
-        draft.practice_item_id,
-        at=at,
-        window_until=at if window_bounded else None,
-        learning_object_id=learning_object_id,
-        submission_id=draft.submission_id,
-        learner_answer_md=draft.learner_answer_md,
-        declared_primed=bool(draft.primed),
-        auto_primed=draft.auto_primed_reveal_total is not None,
-        hints_used=draft.hints_used,
-        attempt_type=draft.attempt_type,
-        knowledge=decision_knowledge(repository, draft),
-    )
+        repository, draft.practice_item_id, at=at, window_until=at if window_bounded else None,
+        learning_object_id=learning_object_id, submission_id=draft.submission_id,
+        learner_answer_md=draft.learner_answer_md, declared_primed=bool(draft.primed),
+        auto_primed=draft.auto_primed_reveal_total is not None, hints_used=draft.hints_used,
+        attempt_type=draft.attempt_type, knowledge=decision_knowledge(repository, draft))
     inputs = serve_eligibility.with_pending_writes(inputs, retimed)
     # Codex review F4: worked help taken first (a shown level 4-5 rung, which
     # primes without a hint) is help taken too, read from the persisted fold.
@@ -2810,12 +2758,10 @@ def _resolve_attempt_target(
             repository, draft, clock=clock, learning_object_id=learning_object.id, retimed=retimed_tasks,
             window_bounded=window_bounded,
         )
-        # The record of a cold submission (no decision changes): a tracked door's admission before grading, and what
-        # the application's decision counted that the admission had not seen.
+        # The record of a cold submission (no decision changes): its admission at the door, then what each later
+        # decision (the graded door's own check, the application, a fallback door) counted that it had not seen.
         after_admission = at_application or cold_outcomes.admitted()
         if after_admission:
-            # A decision after the door's (the graded door's own check before it applies, the application, a fallback
-            # door of the same submission): what it counted that the admission had not seen.
             words = cold_outcomes.late_refusal_words(cold_outcomes.at_application(repository, inputs, decision))
         else:
             words = None
@@ -3277,8 +3223,7 @@ def _apply_attempt_in_transaction(
     )
     if not attempt.replace_existing:
         record_attempt_knowledge(repository, application.result.attempt_id, attempt.draft, clock=clock)
-        # A tracked door's cold submission: its disposition, in this transaction, so it exists exactly when the attempt
-        # does.
+        # A tracked cold submission's disposition, in this transaction: it exists exactly when the attempt does.
         cold_outcomes.record_applied(repository, application.result.attempt_id,
                                      delayed_exposed=delayed_exposure is not None, clock=clock)
     _dual_write_grade_channel(vault, repository, attempt, application, clock=clock)

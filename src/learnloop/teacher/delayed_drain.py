@@ -82,7 +82,6 @@ def drain_due(vault: Any, repository: Any, *, clock: Clock | None = None) -> Dra
 
 def _attempt(vault: Any, repository: Any, check: Any, *, at_serve: bool, now: str, clock: Clock | None) -> str | None:
     from learnloop.db.stores import lessons as lesson_store
-    from learnloop.teacher.delayed_generated import screen_due_now
     from learnloop.scheduling import lesson_delayed as LD
     from learnloop.scheduling import lesson_delayed_serve as SERVE
     from learnloop.teacher import inventory as IV
@@ -124,10 +123,38 @@ def _attempt(vault: Any, repository: Any, check: Any, *, at_serve: bool, now: st
     return PUBLISHED
 
 
+def screen_due_now(items: Any, repository: Any, check: Any, *, clock: Clock | None) -> str | None:
+    """A written generated check whose screen is due, screened now against ``items`` (the caller's item view, read
+    before this call): a partial receipt's check against its lesson's journal as it stands, on or after its date (one
+    write transaction, recorded with the turn it read); a closed lesson's check that no screen could decide, against
+    what its close kept. Returns the check's state after it, or None when no screen applies (not written, not due, or
+    already decided). The worker's screen job and a lesson step's admission drain both screen through here."""
+
+    from learnloop.teacher import delayed_generated as DG
+    from learnloop.teacher.displays import screen_exposure
+
+    partial = DG.partial_commitment(repository, check.lesson_id, check.node_id)
+    if partial is not None:
+        due = str(partial.get("due") or "")
+        if not due or due[:10] > utc_now_iso(clock)[:10]:
+            return None
+        with repository.atomic():
+            exposure, turn = screen_exposure(items, repository, check.lesson_id)
+            return DG.screen_at_serve(items, repository, check, exposure=exposure, turn=turn, due=due,
+                                      dated_by=partial.get("dated_by"), clock=clock)
+    if DG.deferred_commitment(repository, check.lesson_id, check.node_id) is None:
+        return None
+    receipt, entry = DG.closed_entry(repository, check.lesson_id, check.node_id)
+    if entry is None:
+        return None
+    return DG.screen_and_commit(items, repository, check, exposure=DG.closed_exposure(items, receipt),
+                                due=str(entry.get("due") or ""), dated_by=entry.get("dated_by"), clock=clock)
+
+
 def _current(repository: Any, check: Any) -> Any:
     from learnloop.scheduling import lesson_delayed as LD
 
     return LD.checks(repository, check.lesson_id).get((check.lesson_id, check.node_id, check.purpose))
 
 
-__all__ = ["DrainOutcome", "PUBLISHED", "REJECTED", "drain_due"]
+__all__ = ["DrainOutcome", "PUBLISHED", "REJECTED", "drain_due", "screen_due_now"]

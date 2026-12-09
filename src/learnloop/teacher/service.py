@@ -76,6 +76,7 @@ from learnloop.ids import new_ulid
 from learnloop.teacher import carried as CQ
 from learnloop.teacher import checks as CK
 from learnloop.teacher import compaction as C
+from learnloop.teacher import boundary_debts as BD
 from learnloop.teacher import delayed_generated as DG
 from learnloop.teacher import displays as DS
 from learnloop.teacher import episodes as E
@@ -200,10 +201,8 @@ def _repay_debts(vault: Any, repository: Any, clock: Clock | None) -> None:
     """The outstanding boundary debts, repaid under the lock this caller holds exclusively (a step's admission, or a
     writing view's: its recovery may append to a journal too)."""
 
-    from learnloop.teacher import boundary_debts as BD
-
     try:
-        BD.drain(vault, repository, by=BD.BY_ADMISSION, clock=clock)
+        BD.drain(vault, repository, by=BD.BY_ADMISSION, receipts=PARTIAL_RECEIPTS, clock=clock)
     except Exception as failure:  # noqa: BLE001 - the fence's refusal is a BaseException and is not caught
         LOG.warning("boundary debts not repaid under a lesson's exclusive lock: %s", type(failure).__name__)
 
@@ -4634,10 +4633,12 @@ def partial_receipt_in_transaction(vault: Any, loaded: Any, repository: Any, les
         receipt=receipt, algorithm_version=vault.config.algorithms.algorithm_version, created_at=now)
 
 
-def partial_owed(repository: Any, lesson_id: str) -> bool:
-    """Whether a partial receipt would record something for the lesson now (read without a write transaction)."""
-
-    return _partial_owed(repository, lesson_id)
+#: The partial receipt's writers, as a boundary debt's drain takes them (``teacher.boundary_debts``), each looked up
+#: when it is called, so what this module holds then is what runs.
+PARTIAL_RECEIPTS = BD.Receipts(
+    owed=lambda *args, **kwargs: _partial_owed(*args, **kwargs),
+    write=lambda *args, **kwargs: write_partial_receipt(*args, **kwargs),
+    write_in_transaction=lambda *args, **kwargs: partial_receipt_in_transaction(*args, **kwargs))
 
 
 def partial_receipts_at(vault: Any, repository: Any, *, boundary: str, origin: str | None,
@@ -4649,9 +4650,8 @@ def partial_receipts_at(vault: Any, repository: Any, *, boundary: str, origin: s
     step's first write or by a waiter when the step lets go (``teacher.boundary_debts``; ``spawn`` starts that waiter,
     a plain daemon thread by default)."""
 
-    from learnloop.teacher import boundary_debts as BD
-
-    return BD.at_boundary(vault, repository, boundary=boundary, origin=origin, clock=clock, spawn=spawn)
+    return BD.at_boundary(vault, repository, boundary=boundary, origin=origin, receipts=PARTIAL_RECEIPTS, clock=clock,
+                          spawn=spawn)
 
 
 def open_lessons(vault: Any, repository: Any) -> list[dict[str, Any]]:

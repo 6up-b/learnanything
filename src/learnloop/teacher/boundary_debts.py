@@ -30,6 +30,7 @@ from __future__ import annotations
 import logging
 import threading
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 
 from learnloop.clock import Clock, utc_now_iso
@@ -46,6 +47,18 @@ BY_BOUNDARY = "boundary"
 HOLDER_KIND = "lesson.boundary"
 
 
+@dataclass(frozen=True)
+class Receipts:
+    """How the lesson service writes partial receipts, handed in by it (``teacher.service.PARTIAL_RECEIPTS``) so this
+    module never imports the service: ``owed(repository, lesson_id)``, read without a write transaction; ``write(vault,
+    repository, lesson_id, boundary=, origin=, clock=)``, one lesson in its own transaction; and
+    ``write_in_transaction(vault, loaded, repository, lesson_id, boundary=, clock=)``, inside the caller's."""
+
+    owed: Callable[..., bool]
+    write: Callable[..., bool]
+    write_in_transaction: Callable[..., bool]
+
+
 def outstanding(repository: Any) -> list[dict[str, Any]]:
     with repository.connection() as connection:
         return store.outstanding(connection)
@@ -58,7 +71,8 @@ def record(repository: Any, *, boundary: str, origin: str | None, clock: Clock |
         return store.insert(repository.connection(), boundary=boundary, origin=origin, recorded_at=utc_now_iso(clock))
 
 
-def drain(vault: Any, repository: Any, *, by: str, clock: Clock | None = None) -> list[str] | None:
+def drain(vault: Any, repository: Any, *, by: str, receipts: Receipts,
+          clock: Clock | None = None) -> list[str] | None:
     """Repay every outstanding debt: each open lesson's partial receipt and the debts' repaid marks, in one transaction.
     The caller holds the lesson lock (shared or exclusive), so no step appends to a journal meanwhile. Returns the
     lessons a receipt was written for, or None when there was nothing to repay (none outstanding, or another drain
@@ -68,9 +82,8 @@ def drain(vault: Any, repository: Any, *, by: str, clock: Clock | None = None) -
     kind and the others are written (the next boundary writes what was missed, as before); the writer fence's refusal
     is not caught and rolls the whole drain back, its debts with it."""
 
-    from learnloop.teacher import open_lessons as OL
     from learnloop.teacher import inventory as IV
-    from learnloop.teacher import service as S
+    from learnloop.teacher import open_lessons as OL
 
     debts = outstanding(repository)
     if not debts:
@@ -82,7 +95,7 @@ def drain(vault: Any, repository: Any, *, by: str, clock: Clock | None = None) -
         lesson_ids = [str(row[0]) for row in connection.execute(
             "SELECT id, algorithm_version FROM lessons WHERE closed_at IS NULL ORDER BY opened_at, id").fetchall()
             if OL.lesson_on({"algorithm_version": row[1]})]
-    owed = [lesson_id for lesson_id in lesson_ids if S.partial_owed(repository, lesson_id)]
+    owed = [lesson_id for lesson_id in lesson_ids if receipts.owed(repository, lesson_id)]
     # The items are read before the write transaction: parsing every item file must not hold SQLite's writer.
     loaded = IV.at_boundary(vault) if owed else None
     boundary = str(debts[0]["boundary"])
@@ -93,8 +106,8 @@ def drain(vault: Any, repository: Any, *, by: str, clock: Clock | None = None) -
         for lesson_id in owed:
             try:
                 with repository.atomic():
-                    if S.partial_receipt_in_transaction(vault, loaded, repository, lesson_id, boundary=boundary,
-                                                        clock=clock):
+                    if receipts.write_in_transaction(vault, loaded, repository, lesson_id, boundary=boundary,
+                                                     clock=clock):
                         written.append(lesson_id)
             except Exception as failure:  # noqa: BLE001 - retried at the next boundary; the fence's refusal is not caught
                 LOG.warning("lesson %s partial receipt not written repaying a boundary debt: %s", lesson_id,
@@ -102,13 +115,12 @@ def drain(vault: Any, repository: Any, *, by: str, clock: Clock | None = None) -
     return written
 
 
-def at_boundary(vault: Any, repository: Any, *, boundary: str, origin: str | None, clock: Clock | None = None,
-                spawn: Callable[..., Any] | None = None) -> list[str]:
+def at_boundary(vault: Any, repository: Any, *, boundary: str, origin: str | None, receipts: Receipts,
+                clock: Clock | None = None, spawn: Callable[..., Any] | None = None) -> list[str]:
     """A desktop boundary's partial receipts (module docstring); the lessons written now. Nothing without the writer's
     authority. Beside a running step: a debt and its waiter, and nothing written now."""
 
     from learnloop.teacher import open_lessons as OL
-    from learnloop.teacher import service as S
 
     if not OL.may_write(vault, repository, origin):
         return []
@@ -119,7 +131,7 @@ def at_boundary(vault: Any, repository: Any, *, boundary: str, origin: str | Non
         # boundary, under the vault mutation lock): it cannot ask whether a step runs, so it leaves its receipts to a
         # waiter, which takes the lesson lock in order on its own thread, holding nothing else.
         record(repository, boundary=boundary, origin=origin, clock=clock)
-        start_waiter(vault, repository, clock=clock, spawn=spawn)
+        start_waiter(vault, repository, receipts=receipts, clock=clock, spawn=spawn)
         return []
     token: SL.StepToken | None = None
     debt: str | None = None
@@ -132,23 +144,23 @@ def at_boundary(vault: Any, repository: Any, *, boundary: str, origin: str | Non
     except SL.StepLockUnavailable:
         # The lock file cannot be opened: every lesson step is refused, so none can be appending a journal now.
         return OL.write_at_boundary(vault, repository, origin=origin, boundary=boundary,
-                                    writer=S.write_partial_receipt, clock=clock)
+                                    writer=receipts.write, clock=clock)
     if debt is not None:
-        start_waiter(vault, repository, clock=clock, spawn=spawn)
+        start_waiter(vault, repository, receipts=receipts, clock=clock, spawn=spawn)
         return []
     assert token is not None
     try:
-        repaid = drain(vault, repository, by=BY_BOUNDARY, clock=clock)
+        repaid = drain(vault, repository, by=BY_BOUNDARY, receipts=receipts, clock=clock)
         if repaid is not None:
             # The drain wrote every lesson owed a receipt now; one more pass would find nothing new.
             return repaid
         return OL.write_at_boundary(vault, repository, origin=origin, boundary=boundary,
-                                    writer=S.write_partial_receipt, clock=clock)
+                                    writer=receipts.write, clock=clock)
     finally:
         token.release()
 
 
-def wait_and_drain(vault: Any, repository: Any, *, clock: Clock | None = None,
+def wait_and_drain(vault: Any, repository: Any, *, receipts: Receipts, clock: Clock | None = None,
                    cancelled: Callable[[], bool] | None = None) -> list[str] | None:
     """The waiter's work: block on the lesson lock held shared, holding nothing else, until the step that kept the
     boundary out lets go, then repay what is still outstanding (an admission or a boundary may have repaid it first).
@@ -159,12 +171,12 @@ def wait_and_drain(vault: Any, repository: Any, *, clock: Clock | None = None,
     except (SL.StepWaitCancelled, SL.StepLockUnavailable):
         return None
     try:
-        return drain(vault, repository, by=BY_WAITER, clock=clock)
+        return drain(vault, repository, by=BY_WAITER, receipts=receipts, clock=clock)
     finally:
         token.release()
 
 
-def start_waiter(vault: Any, repository: Any, *, clock: Clock | None = None,
+def start_waiter(vault: Any, repository: Any, *, receipts: Receipts, clock: Clock | None = None,
                  spawn: Callable[..., Any] | None = None) -> Any:
     """Start :func:`wait_and_drain` in the background. ``spawn(target, name=...)`` is the recording context's job
     starter (the sidecar's, which cancels it when the context closes); without one, a daemon thread that writes under
@@ -172,7 +184,7 @@ def start_waiter(vault: Any, repository: Any, *, clock: Clock | None = None,
 
     def run(cancelled: Callable[[], bool] | None = None) -> None:
         try:
-            wait_and_drain(vault, repository, clock=clock, cancelled=cancelled)
+            wait_and_drain(vault, repository, receipts=receipts, clock=clock, cancelled=cancelled)
         except Exception as failure:  # noqa: BLE001 - the debt stays outstanding for the next drain
             LOG.warning("a boundary debt's waiter stopped: %s", type(failure).__name__)
 
@@ -191,5 +203,5 @@ def start_waiter(vault: Any, repository: Any, *, clock: Clock | None = None,
     return thread
 
 
-__all__ = ["BY_ADMISSION", "BY_BOUNDARY", "BY_WAITER", "HOLDER_KIND", "at_boundary", "drain", "outstanding", "record",
+__all__ = ["BY_ADMISSION", "BY_BOUNDARY", "BY_WAITER", "HOLDER_KIND", "Receipts", "at_boundary", "drain", "outstanding", "record",
            "start_waiter", "wait_and_drain"]

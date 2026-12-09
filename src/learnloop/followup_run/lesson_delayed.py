@@ -268,6 +268,7 @@ def _screen_at_serve(vault: Any, repository: Any, check: Any, entry: Mapping[str
 
     from learnloop.teacher import inventory as IV
     from learnloop.teacher import step_lock as SL
+    from learnloop.teacher.delayed_drain import screen_due_now
 
     due = str(entry.get("due") or "")
     if not due or due[:10] > utc_now_iso(clock)[:10]:
@@ -281,7 +282,7 @@ def _screen_at_serve(vault: Any, repository: Any, check: Any, entry: Mapping[str
     try:
         # The items are read before the write transaction: parsing every item file must not hold SQLite's writer. The
         # journal, which decides the verdict with them, is read inside it.
-        DG.screen_due_now(IV.at_boundary(vault), repository, check, clock=clock)
+        screen_due_now(IV.at_boundary(vault), repository, check, clock=clock)
     finally:
         if token is not None:
             token.release()

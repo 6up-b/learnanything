@@ -13,6 +13,7 @@ import pytest
 
 from learnloop.teacher import boundary_debts as BD
 from learnloop.teacher import open_lessons as OL
+from learnloop.teacher import service as S
 from learnloop.teacher import step_lock as SL
 from tests.lesson_steps_ls2_helpers import wait_for_file
 from tests.lesson_steps_ls6a_helpers import (
@@ -68,11 +69,13 @@ def test_a_drain_whose_marks_change_no_row_writes_nothing(lesson):
     BD.record(lesson.repository, boundary=OL.AT_OPEN, origin=OL.DESKTOP, clock=lesson.clock())
     real_outstanding = BD.outstanding
     stale = real_outstanding(lesson.repository)
-    assert BD.drain(lesson.vault(), lesson.repository, by=BD.BY_BOUNDARY, clock=lesson.clock()) == [lesson.lesson_id]
+    assert BD.drain(lesson.vault(), lesson.repository, by=BD.BY_BOUNDARY, receipts=S.PARTIAL_RECEIPTS,
+                    clock=lesson.clock()) == [lesson.lesson_id]
     lesson.act("reply", {"text": "And then?"}, turns=[landed_turn("n2")])  # something a second receipt could record
     BD.outstanding = lambda repository: stale  # the second drain read the debt before the first committed
     try:
-        assert BD.drain(lesson.vault(), lesson.repository, by=BD.BY_WAITER, clock=lesson.clock()) is None
+        assert BD.drain(lesson.vault(), lesson.repository, by=BD.BY_WAITER, receipts=S.PARTIAL_RECEIPTS,
+                        clock=lesson.clock()) is None
     finally:
         BD.outstanding = real_outstanding
     assert [debt["drained_by"] for debt in debts(lesson.repository)] == [BD.BY_BOUNDARY]
@@ -134,7 +137,8 @@ def test_an_admission_waits_for_a_boundary_caught_between_its_failed_attempt_and
     vault, clock = lesson.vault(), lesson.clock()
     with step_held(lesson.repository):
         recorder = threading.Thread(target=lambda: BD.at_boundary(vault, lesson.repository, boundary=OL.AT_OPEN,
-                                                                  origin=OL.DESKTOP, clock=clock, spawn=waiters))
+                                                                  origin=OL.DESKTOP, receipts=S.PARTIAL_RECEIPTS,
+                                                                  clock=clock, spawn=waiters))
         recorder.start()
         assert paused.wait(WAIT)
     # The step has let go; the boundary still holds the admission lock with its debt uncommitted.
@@ -142,7 +146,6 @@ def test_an_admission_waits_for_a_boundary_caught_between_its_failed_attempt_and
 
     def admit_close() -> None:
         from tests.teacher_fakes import TeacherFake, clients
-        from learnloop.teacher import service as S
 
         closing["view"] = S.take_turn(lesson.vault(), lesson.repository, lesson_id=lesson.lesson_id, action="close",
                                       payload={}, clients=clients(TeacherFake([])), clock=lesson.clock(),
@@ -219,3 +222,47 @@ def test_a_boundary_inside_the_vault_lock_leaves_its_receipts_to_a_waiter(lesson
     [debt] = debts(lesson.repository)
     assert debt["drained_by"] == BD.BY_WAITER
     assert partial_rows(lesson.repository, lesson.lesson_id) == [OL.AT_SESSION_START]
+
+
+@pytest.mark.parametrize("writer", ["boundary", "waiter", "admission"])
+def test_every_partial_receipt_is_written_while_the_lesson_lock_is_held(lesson, monkeypatch, writer):
+    """Behavioural (the receipt writers reach the debts as a value the static census cannot follow): at a boundary with
+    no step, by a waiter, and at a later step's admission, the receipt finds the lock file held (a separate open's
+    exclusive attempt is refused)."""
+
+    import errno
+    import fcntl
+    import os
+
+    from learnloop.db.stores import lessons as lessons_store
+
+    held: list[bool] = []
+    real = lessons_store.insert_partial_receipt
+
+    def checked(connection, **kwargs):
+        descriptor = os.open(SL.lock_path(lesson.repository.sqlite_path), os.O_RDWR | os.O_CREAT, 0o644)
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            held.append(exc.errno in (errno.EACCES, errno.EAGAIN))
+        else:
+            held.append(False)
+            fcntl.flock(descriptor, fcntl.LOCK_UN)
+        finally:
+            os.close(descriptor)
+        return real(connection, **kwargs)
+
+    monkeypatch.setattr(lessons_store, "insert_partial_receipt", checked)
+    if writer == "boundary":
+        assert boundary(lesson, OL.AT_OPEN) == [lesson.lesson_id]
+    elif writer == "waiter":
+        waiters = Waiters()
+        with step_held(lesson.repository):
+            boundary(lesson, OL.AT_OPEN, spawn=waiters)
+        waiters.join()
+    else:
+        with step_held(lesson.repository):
+            boundary(lesson, OL.AT_OPEN, spawn=lambda target, name: None)
+        lesson.act("reply", {"text": "More."}, turns=[{"message": "Here is the next piece."}])
+    assert held == [True]
+    assert partial_rows(lesson.repository, lesson.lesson_id) == [OL.AT_OPEN]

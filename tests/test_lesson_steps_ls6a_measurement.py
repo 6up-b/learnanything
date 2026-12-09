@@ -75,10 +75,12 @@ def test_a_refusal_before_grading_writes_a_refused_admission_and_no_disposition(
 def test_a_fault_that_rolls_the_attempt_back_leaves_no_disposition(tmp_path, monkeypatch):
     env = cold_item(tmp_path)
 
+    from learnloop.goals import certification_cold_probe
+
     def broken(*args, **kwargs):
         raise RuntimeError("a fault after the disposition's write, inside the attempt's transaction")
 
-    monkeypatch.setattr(A, "_record_exercised_facets", broken)
+    monkeypatch.setattr(certification_cold_probe, "record_certification_cold_probe_attempt", broken)
     with pytest.raises(RuntimeError):
         A.complete_self_graded_attempt(env.vault, env.repository, _draft(env), GRADE)
     with env.repository.connection() as connection:

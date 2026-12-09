@@ -30,9 +30,10 @@ CLI's preflight never do (they never enter it, and replay takes no decision befo
 
 from __future__ import annotations
 
+import functools
 import json
 from collections import Counter
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, replace
@@ -40,10 +41,11 @@ from typing import Any
 
 from learnloop import serve_eligibility
 from learnloop.clock import Clock, utc_now_iso
+from learnloop.db.stores import cold_submissions as store
 from learnloop.ids import new_ulid
 
-ADMISSIONS = "cold_submission_admissions"
-DISPOSITIONS = "cold_submission_dispositions"
+ADMISSIONS = store.ADMISSIONS
+DISPOSITIONS = store.DISPOSITIONS
 ADMITTED = "admitted"
 REFUSED_BEFORE_GRADING = "refused_before_grading"
 ATTEMPT_RECORDED = "attempt_recorded"
@@ -109,6 +111,17 @@ def track(repository: Any) -> Iterator[None]:
         _ACTIVE.reset(token)
 
 
+def tracked(door: Callable[..., Any]) -> Callable[..., Any]:
+    """A grading door ``door(vault, repository, ...)`` run inside :func:`track`."""
+
+    @functools.wraps(door)
+    def run(vault: Any, repository: Any, *args: Any, **kwargs: Any) -> Any:
+        with track(repository):
+            return door(vault, repository, *args, **kwargs)
+
+    return run
+
+
 def measurement_key(repository: Any, inputs: serve_eligibility.EligibilityInputs,
                     decision: serve_eligibility.EligibilityDecision) -> str | None:
     """The cold measurement a submit decision names, or None: the due cold follow-up task it answers (or refuses for),
@@ -150,18 +163,12 @@ def at_door(repository: Any, draft: Any, inputs: serve_eligibility.EligibilityIn
     submission = draft.submission_id or f"unkeyed:{new_ulid()}"
     payload = serve_eligibility.trace_hash(draft.learner_answer_md)
     with repository.atomic():
-        connection = repository.connection()
-        connection.execute(
-            f"INSERT OR IGNORE INTO {ADMISSIONS} (id, submission_id, payload_hash, practice_item_id, measurement_key, "
-            "door, decision, refusal_reason, seen_reveal_ids_json, reveal_watermark, admitted_at) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (f"csa_{new_ulid().lower()}", submission, payload, draft.practice_item_id, key,
-             str(draft.entry_surface or "unspecified"), REFUSED_BEFORE_GRADING if refused else ADMITTED,
-             decision.reason if refused else None, json.dumps(sorted(seen)), draft.reveal_watermark,
-             utc_now_iso(clock)))
-        admission_id = connection.execute(
-            f"SELECT id FROM {ADMISSIONS} WHERE submission_id = ? AND payload_hash = ? AND measurement_key = ?",
-            (submission, payload, key)).fetchone()[0]
+        admission_id = store.insert_admission(
+            repository.connection(), submission_id=submission, payload_hash=payload,
+            practice_item_id=draft.practice_item_id, measurement_key=key,
+            door=str(draft.entry_surface or "unspecified"), decision=REFUSED_BEFORE_GRADING if refused else ADMITTED,
+            refusal_reason=decision.reason if refused else None, seen_reveal_ids=seen,
+            reveal_watermark=draft.reveal_watermark, admitted_at=utc_now_iso(clock))
     delayed_exposed = False
     if key.startswith("lesson_delayed:"):
         from learnloop.attempts.delayed_check_exposure import answer_exposure
@@ -242,11 +249,9 @@ def record_applied(repository: Any, attempt_id: str, *, delayed_exposed: bool = 
 def _write_disposition(repository: Any, admission_id: str, disposition: str, *, attempt_id: str | None,
                        refusal: str | None, application: _Application, clock: Clock | None) -> None:
     with repository.atomic():
-        repository.connection().execute(
-            f"INSERT OR IGNORE INTO {DISPOSITIONS} (id, admission_id, disposition, attempt_id, refusal_reason, "
-            "late_reveal_ids_json, late_decisive, decided_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            (f"csd_{new_ulid().lower()}", admission_id, disposition, attempt_id, refusal,
-             json.dumps(list(application.late)), 1 if application.decisive else 0, utc_now_iso(clock)))
+        store.insert_disposition(repository.connection(), admission_id=admission_id, disposition=disposition,
+                                 attempt_id=attempt_id, refusal_reason=refusal, late_reveal_ids=application.late,
+                                 late_decisive=application.decisive, decided_at=utc_now_iso(clock))
 
 
 # -- the report ----------------------------------------------------------------------------------------------------------
@@ -347,4 +352,4 @@ def _answered_cold(connection: Any, key: str, item_id: str, attempt_id: str | No
 
 __all__ = ["ADMISSIONS", "ADMITTED", "ATTEMPT_RECORDED", "DISPOSITIONS", "LATE_LESSON_REFUSAL",
            "REFUSED_AT_APPLICATION", "REFUSED_BEFORE_GRADING", "admitted", "at_application", "at_door", "late_refusal_words",
-           "measurement_key", "record_applied", "report", "track"]
+           "measurement_key", "record_applied", "report", "track", "tracked"]
