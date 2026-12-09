@@ -4,20 +4,19 @@ After the shards (or the append reconciliation) return and before the gates:
 
 1. **Within-run consolidation.** The run's candidate facets are grouped into
    concept neighbourhoods (same or consolidated concept, concept-graph
-   adjacency, the lexical near-duplicate pairs, and the T5 embedding
+   adjacency, the lexical near-duplicate pairs, and the embedding
    shortlist over the run's own candidates when embeddings are on) and the
    judge partitions each group. A retired candidate is not minted: its
    references point at the survivor, its id becomes an alias of the survivor,
    and the survivor's payload is the union (``views.union_payload``).
-2. **Attach (the D2 mint gate with a decision).** Each surviving candidate
-   meets the registered facets T5 nominates for it (top-k), plus registered
+2. **Attach (the mint gate, with a decision).** Each surviving candidate
+   meets the registered facets the embedding nomination puts forward for it (top-k), plus registered
    facets of its own registry concept and lexical near-duplicates. The same
    judge decides; a match becomes an alias of the registered facet (merge),
    or an alias whose claim joins its examples or preconditions (absorb),
    instead of a mint; the registered facet's contract otherwise stays as it
-   is (an append-legal, growth-only update). This replaces T5's shadow-only
-   comparison for the facets it decides; D2's structural test still runs on
-   everything the judge kept distinct.
+   is (an append-legal, growth-only update). The mint gate's structural test
+   still runs on everything the judge kept distinct.
 
 The plan is data: it is stored on the synthesis run (``actual_usage``) and
 ``_normalize`` applies it, so a revalidation replays it with zero model calls.
@@ -400,8 +399,8 @@ def _attach_requests(
             else:
                 members.append(member(key, views[key], concept_of.get(key)))
         if any(not m.existing for m in members) and any(m.existing for m in members):
-            # Every candidate-registered pair the attach step put forward (T5's
-            # nominations, the registry concept, lexical near-duplicates) is
+            # Every candidate-registered pair the attach step put forward (the
+            # embedding nominations, the registry concept, lexical near-duplicates) is
             # shortlisted for the ledger.
             requests.append(build_request(members, mode="attach", shortlisted=grouping.shortlisted))
     return requests
@@ -427,7 +426,7 @@ def _resolve_chains(plan: FacetIdentityPlan) -> None:
 
 
 def ingest_dry_run(vault: Any) -> dict[str, Any]:
-    """The facet-identity judge's part of a synthesis/append dry run (review F5).
+    """The facet-identity judge's part of a synthesis/append dry run.
 
     The run writes its candidates, so the calls are bounded by the per-run
     caps, not counted: one call per concept neighbourhood of the run's new

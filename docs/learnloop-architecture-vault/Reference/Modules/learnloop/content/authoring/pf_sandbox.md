@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.a
 
 ## Why this module exists
 
-`learnloop.content.authoring.pf_sandbox` exists within [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] to own the behavior summarized by its module contract: The PF-b sandbox for LLM-written Python (Slice 2 §5.3, P7).
+`learnloop.content.authoring.pf_sandbox` exists within [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] to own the behavior summarized by its module contract: The problem-family sandbox for LLM-written Python.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 

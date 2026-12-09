@@ -1,8 +1,8 @@
 """Front and back matter by heading: contents, preface, index, references...
 
 One pattern for every place that skips them: the automatic build's reading-order
-scope (UX Phase 1, §6.4) and the daily plan's reading step (usability round 1,
-U4: a new book's first reading step was "Table of Contents").
+scope and the daily plan's reading step (so a new book's first reading step is
+not "Table of Contents").
 """
 
 from __future__ import annotations

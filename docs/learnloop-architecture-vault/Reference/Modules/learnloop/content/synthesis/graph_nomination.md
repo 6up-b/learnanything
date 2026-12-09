@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.s
 
 ## Why this module exists
 
-`learnloop.content.synthesis.graph_nomination` exists within [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] to own the behavior summarized by its module contract: Slice 2 T5: embedding nominations for ingest and graph review (spec §8).
+`learnloop.content.synthesis.graph_nomination` exists within [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] to own the behavior summarized by its module contract: Embedding nominations for ingest and graph review.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -99,7 +99,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
   - `pair_cosine(self, recipe_name: str, left_id: str, right_id: str) -> float | None` (line 787; public)
   - `cosine_column(self, recipe_name: str, left_id: str, right_id: str) -> dict[str, Any]` (line 791; public) — The review-pass cosine column: a value, or why there is none.
 - `plan_ingest_embedding(vault: LoadedVault, sqlite_path: Path, *, entry: str, new_inventories: Sequence[Mapping[str, Any]]=()) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/synthesis/graph_nomination.py), line 828) — What one synthesis (``entry='bootstrap'``) or append run may pay to embed.
-- `annotate_mint_report(nominator: GraphNominator, report: Any, candidates: Sequence[Mapping[str, Any]], registered: Sequence[Mapping[str, Any]]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/synthesis/graph_nomination.py), line 938) — Shadow record beside the D2 verdicts.
+- `annotate_mint_report(nominator: GraphNominator, report: Any, candidates: Sequence[Mapping[str, Any]], registered: Sequence[Mapping[str, Any]]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/synthesis/graph_nomination.py), line 938) — Shadow record beside the mint gate's verdicts.
 
 ### Module constants
 

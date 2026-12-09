@@ -108,6 +108,7 @@ Indexes and uniqueness:
 
 - `src/learnloop/content/pipeline/reread.py`
 - `src/learnloop/content/synthesis/source_append.py`
+- `src/learnloop/content/synthesis/source_coverage.py`
 - `src/learnloop/content/synthesis/study_map_diff.py`
 - `src/learnloop/db/stores/source_block_fts.py`
 - `src/learnloop/db/stores/source_documents.py`

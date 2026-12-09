@@ -1,12 +1,12 @@
-"""Unit selection persistence with re-anchoring (spec_source_ingestion_v2 §5.3).
+"""Unit selection persistence with re-anchoring.
 
 The learner chooses which units of an extraction feed synthesis, and may override
 unit boundaries (merge adjacent units / split a unit at a heading). Selections and
 overrides are stored per (artifact, revision, extraction) and MUST survive a
 re-extraction: on a new ExtractionRun the old selection is re-anchored onto the new
-units deterministically via M1's re-anchor machinery (semantic-hash / unit-id
+units deterministically via the source layer's re-anchor machinery (semantic-hash / unit-id
 match, span-alias fallback). Anything that cannot be re-anchored is **flagged for
-review — never silently dropped** (§5.3, §14 selection-survival row).
+review — never silently dropped**.
 
 Pure/deterministic: no fetch, no extraction, no LLM.
 """
@@ -29,7 +29,7 @@ from learnloop.content.sources.exam_material import (
 )
 from learnloop.content.sources.role_authority import KNOWN_ROLES
 
-# Boundary-override operations a user can layer over the ExtractionRun (§5.3).
+# Boundary-override operations a user can layer over the ExtractionRun.
 MERGE_WITH_NEXT = "merge_with_next"
 SPLIT_AT_HEADING = "split_at_heading"
 _OVERRIDE_OPS = {MERGE_WITH_NEXT, SPLIT_AT_HEADING}
@@ -225,7 +225,7 @@ def effective_unit_spans(ir: DocumentIR, boundary_overrides: list[dict] | None) 
     """``{effective unit id: the span ids it holds}``, from the same walk as :func:`compute_effective_units`.
 
     A split child holds only the blocks under its own heading, not its raw
-    parent's (Codex re-review F3 of the facet authority fixes): selecting
+    parent's: selecting
     ``chapter#Theory`` selects the theory blocks, never ``chapter#Exam``'s.
     """
 
@@ -335,16 +335,16 @@ def validate_unit_selection(
             raise SelectionValidationError(f"split references missing span '{at_span}'.")
 
 
-# Exam per-unit use modes chosen at selection (spec_source_ingestion_v2 §4.2).
+# Exam per-unit use modes chosen at selection.
 EXAM_USE_MODES = frozenset({"held_out_evaluation", "available_for_practice", "blueprint_only"})
-# Default: a configurable held-out fraction, remainder blueprint_only (§4.2).
+# Default: a configurable held-out fraction, remainder blueprint_only.
 DEFAULT_EXAM_USE_MODE = "blueprint_only"
 DEFAULT_HELD_OUT_FRACTION = 0.3
 
 
 def default_exam_use_modes(unit_ids: list[str], *, held_out_fraction: float = DEFAULT_HELD_OUT_FRACTION) -> dict[str, str]:
     """Deterministic default: the first ``held_out_fraction`` of units (by sorted
-    id) are held-out evaluation, the rest blueprint_only (§4.2)."""
+    id) are held-out evaluation, the rest blueprint_only."""
 
     ordered = sorted(unit_ids)
     held_out_count = int(len(ordered) * max(0.0, min(1.0, held_out_fraction)))
@@ -365,25 +365,25 @@ def save_unit_selection(
 ) -> dict:
     """Validate and persist a selection for one extraction run.
 
-    ``exam_use_modes`` maps unit_id → use mode (§4.2); ``exam_paper_metadata``
+    ``exam_use_modes`` maps unit_id → use mode; ``exam_paper_metadata``
     carries administration year/syllabus/weighting for the paper. Both are chosen
     at selection so downstream exam-profile aggregation and leakage policy read
     them without a second decision point.
 
     ``role_override`` records the role the learner picked in the outline flow.
-    Authority still lives on source-set membership (§4.2) — this is a UI-round-trip
+    Authority still lives on source-set membership — this is a UI-round-trip
     hint for the import-batch path, which has no collection yet. Must be a known
     role (role_authority.KNOWN_ROLES) when set; ``None`` means "no override".
 
     ``exam_use_modes`` and ``exam_paper_metadata`` left ``None`` keep what the
-    extraction's selection already holds (protection redesign, 2026-10-15): a
+    extraction's selection already holds: a
     study-map save that does not name them (the desktop's, the CLI's) never
     erases a held-out mark or the owner's "Mark exam material on this reading",
     which would release held-out material or hold the reading back again.
 
     Explicit ``exam_use_modes`` are chosen on this extraction, so the save
-    records the reading they were made on (``exam_material.MARKS_MADE_ON_KEY``:
-    exam protection by extraction identity); marks saved without one (left as
+    records the reading they were made on (``exam_material.MARKS_MADE_ON_KEY``);
+    marks saved without one (left as
     they were) keep whatever they recorded."""
 
     ir = repo.load_document_ir(extraction_id)
@@ -430,8 +430,8 @@ def save_unit_selection(
 def reanchor_units(from_ir: DocumentIR, to_ir: DocumentIR) -> dict[str, str | None]:
     """Map each old unit id onto a new unit id (or ``None`` when unresolved).
 
-    Resolution order (§5.3): exact unit-id + semantic-hash match, then a unique
-    semantic-hash match, then M1 span-alias majority. A tie stays unresolved."""
+    Resolution order: exact unit-id + semantic-hash match, then a unique
+    semantic-hash match, then span-alias majority. A tie stays unresolved."""
 
     to_by_id = {unit.unit_id: unit for unit in to_ir.units}
     to_by_hash: dict[str, list] = {}
@@ -485,7 +485,7 @@ def reanchor_selection(
     selected_unit_ids: list[str],
     boundary_overrides: list[dict] | None = None,
 ) -> ReanchoredSelection:
-    """Re-anchor a stored selection + overrides onto a fresh extraction (§5.3)."""
+    """Re-anchor a stored selection + overrides onto a fresh extraction."""
 
     unit_map = reanchor_units(from_ir, to_ir)
     result = ReanchoredSelection()

@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.a
 
 ## Why this module exists
 
-`learnloop.content.authoring.conjunctive_items` exists within [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] to own the behavior summarized by its module contract: Conjunctive instruments — item shape, the two A1 guards, and the posterior rule that decides which shape to serve.
+`learnloop.content.authoring.conjunctive_items` exists within [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] to own the behavior summarized by its module contract: Conjunctive instruments — item shape, the two supporting-credit guards, and the posterior rule that decides which shape to serve.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -48,30 +48,30 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/authoring/conjunctive_items.py](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py) |
-| Source lines | 321 |
+| Source lines | 316 |
 | Owning package | [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ItemShape` ([source](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py), line 86) — How many independent cells one item's rubric actually observes.
-  - `is_conjunctive(self) -> bool` (line 111; public) — Whether this item was AUTHORED as a conjunction.
-  - `conjunctive_strength(self) -> float` (line 127; public) — 0.0 for a single-cell or unauthored item, rising to 1.0 at the ceiling.
-  - `as_dict(self) -> dict[str, Any]` (line 138; public)
-- `classify_item_shape(item, rubric, *, canonical_facet_id=None) -> ItemShape` ([source](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py), line 150) — Compile ``item``'s rubric into an :class:`ItemShape`.
-- `class SupportingPartition` ([source](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py), line 188) — Which of a criterion's supporting targets earned credit, and which did not.
-  - `unexercised_cells(self) -> tuple[tuple[str, str], ...]` (line 195; public)
-- `supporting_unexercised(target, exercised_facets, *, resolve=None) -> bool` ([source](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py), line 199) — Whether ``target`` is a supporting claim the trace did not support.
-- `partition_supporting_targets(targets, exercised_facets, *, canonical_facet_id=None) -> SupportingPartition` ([source](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py), line 214) — Split supporting targets by whether the trace showed the facet exercised.
-- `cap_embedded_credit(direct_credit: float, embedded_credit: float, *, max_embedded_share: float) -> float` ([source](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py), line 255) — Total certification credit for a cell, with embedded credit capped.
-- `conjunctive_fit(shape: ItemShape, predicted_correctness: float, *, localizing: bool) -> float` ([source](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py), line 294) — Selection preference for ``shape`` given the current posterior.
+- `class ItemShape` ([source](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py), line 82) — How many independent cells one item's rubric actually observes.
+  - `is_conjunctive(self) -> bool` (line 107; public) — Whether this item was AUTHORED as a conjunction.
+  - `conjunctive_strength(self) -> float` (line 123; public) — 0.0 for a single-cell or unauthored item, rising to 1.0 at the ceiling.
+  - `as_dict(self) -> dict[str, Any]` (line 134; public)
+- `classify_item_shape(item, rubric, *, canonical_facet_id=None) -> ItemShape` ([source](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py), line 146) — Compile ``item``'s rubric into an :class:`ItemShape`.
+- `class SupportingPartition` ([source](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py), line 184) — Which of a criterion's supporting targets earned credit, and which did not.
+  - `unexercised_cells(self) -> tuple[tuple[str, str], ...]` (line 191; public)
+- `supporting_unexercised(target, exercised_facets, *, resolve=None) -> bool` ([source](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py), line 195) — Whether ``target`` is a supporting claim the trace did not support.
+- `partition_supporting_targets(targets, exercised_facets, *, canonical_facet_id=None) -> SupportingPartition` ([source](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py), line 210) — Split supporting targets by whether the trace showed the facet exercised.
+- `cap_embedded_credit(direct_credit: float, embedded_credit: float, *, max_embedded_share: float) -> float` ([source](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py), line 250) — Total certification credit for a cell, with embedded credit capped.
+- `conjunctive_fit(shape: ItemShape, predicted_correctness: float, *, localizing: bool) -> float` ([source](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py), line 289) — Selection preference for ``shape`` given the current posterior.
 
 ### Module constants
 
-- `UNEXERCISED_SUPPORTING_TARGET` ([src/learnloop/content/authoring/conjunctive_items.py](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py), line 71)
-- `MIN_CONJUNCTIVE_CELLS` ([src/learnloop/content/authoring/conjunctive_items.py](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py), line 76)
-- `CONJUNCTIVE_STRENGTH_CEILING` ([src/learnloop/content/authoring/conjunctive_items.py](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py), line 82)
+- `UNEXERCISED_SUPPORTING_TARGET` ([src/learnloop/content/authoring/conjunctive_items.py](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py), line 67)
+- `MIN_CONJUNCTIVE_CELLS` ([src/learnloop/content/authoring/conjunctive_items.py](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py), line 72)
+- `CONJUNCTIVE_STRENGTH_CEILING` ([src/learnloop/content/authoring/conjunctive_items.py](../../../../../../../src/learnloop/content/authoring/conjunctive_items.py), line 78)
 
 ## Internal implementation anchors
 

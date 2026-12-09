@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 ## Public API
 
-- `maybe_promote_self_tagged_fatal_error(vault: LoadedVault, repository: Repository, *, item: PracticeItem, error_type: str | None, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/content/proposals/self_tagged_fatal.py), line 14) — Queue a reviewed proposal to add a repeatedly self-tagged misconception ``E`` to an item's rubric ``fatal_errors`` (spec §12.4 — durable-probe promotion).
+- `maybe_promote_self_tagged_fatal_error(vault: LoadedVault, repository: Repository, *, item: PracticeItem, error_type: str | None, clock: Clock | None=None) -> str | None` ([source](../../../../../../../src/learnloop/content/proposals/self_tagged_fatal.py), line 14) — Queue a reviewed proposal to add a repeatedly self-tagged misconception ``E`` to an item's rubric ``fatal_errors`` (durable-probe promotion).
 
 ## Internal implementation anchors
 

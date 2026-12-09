@@ -1,13 +1,13 @@
-"""Deterministic source outline view (spec_source_ingestion_v2 §3, §5.3, §8.6).
+"""Deterministic source outline view.
 
 From a persisted ExtractionRun this produces the token-budgeted **outline view**:
 title/authors, the unit tree with page ranges/timestamps, block counts by type,
-structural signals (examples/exercises/equations/figures from M1's role hints),
+structural signals (examples/exercises/equations/figures from the extraction's role hints),
 per-unit extraction-health flags, an approximate token size per unit (a single
 deterministic estimator so the number is consistent everywhere), and
-already-inventoried markers (an M4 seam — empty/false for now).
+already-inventoried markers (read from the cached unit inventories).
 
-Hard invariant (§14 "Outline determinism"): **zero agent runs**, and the same
+Hard invariant: **zero agent runs**, and the same
 extraction run yields a byte-identical outline. Nothing here fetches, extracts, or
 calls an LLM; it reads only persisted IR rows.
 """
@@ -26,13 +26,13 @@ from learnloop.ingest.hashing import normalize_semantic_text
 from learnloop.ingest.ir import DocumentIR
 from learnloop.content.sources.extraction_health import analyze_extraction_health
 
-# One estimator, used by the outline AND the build plan (§3.1) so a unit's token
+# One estimator, used by the outline AND the build plan so a unit's token
 # size never disagrees between the two screens. chars/4 is the house heuristic.
 _CHARS_PER_TOKEN = 4
 
 
 def approx_token_count(text: str) -> int:
-    """Deterministic approximate token count for a string (chars / 4, §3.1).
+    """Deterministic approximate token count for a string (chars / 4).
 
     The single source of truth for token sizing across outline and build plan."""
 
@@ -55,7 +55,7 @@ _SIGNAL_ROLES = {
 
 
 def unit_inventory_marker(repo: Repository, extraction_id: str, unit_id: str) -> dict[str, object]:
-    """Whether a unit already has a cached inventory (ING M4).
+    """Whether a unit already has a cached inventory.
 
     Reads real `source_unit_inventories` rows so the outline and build plan render
     the "cached" affordance from actual data. Returns the richest cached profile
@@ -203,7 +203,7 @@ def _derive_title(artifact, revision, ir: DocumentIR) -> str:
 
 def _derive_authors(artifact, revision) -> list[str]:
     """Authors from artifact metadata. No metadata field carries authors in the
-    source layer today, so this is deterministically empty (M4/M6 populate it)."""
+    source layer, so this is always empty."""
 
     return []
 
@@ -256,7 +256,7 @@ def resolve_extraction_id(repo: Repository, ref: str) -> str | None:
             revision_id = revisions[-1]["id"] if revisions else None
         if revision_id is not None:
             if _completed_top_level(repo, revision_id) is None:
-                # Re-read safety E1: a current revision with no reading (a
+                # A current revision with no reading (a
                 # re-read of a changed file, before the fix) never hides the
                 # book's reading; the card offers to make it current again.
                 for revision in reversed(revisions):

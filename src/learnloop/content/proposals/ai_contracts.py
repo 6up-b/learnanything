@@ -249,17 +249,17 @@ class RubricCriterionPayload(WireModel):
     # Teach-back rubrics are two-tiered: "core" probes one evidence facet,
     # "transfer" stress-tests solid knowledge (discounted evidence mass).
     tier: Literal["core", "transfer"] = "core"
-    # Causal-attribution P0b: an empty facet map is honest only when the
+    # An empty facet map is honest only when the
     # criterion declares what kind of measurement it actually is.
     measurement_status: Literal[
         "direct", "supporting", "composite", "item_local", "no_canonical_facet"
     ] | None = None
-    # Meas §3.A1: the conjunctive-item channel. Authored targets win verbatim in
+    # The conjunctive-item channel. Authored targets win verbatim in
     # ``compile_criterion_targets``; an empty list keeps the legacy compile
     # (every mapped facet -> primary at the item's declared capability), so this
     # field is strictly additive for every item authored before it existed.
     targets: list[CriterionTargetPayload] = Field(default_factory=list)
-    # Criterion dependency DAG: first-error localization (§5.3) treats a
+    # Criterion dependency DAG: first-error localization treats a
     # criterion whose dependency failed as unassessable rather than failed. A
     # conjunctive item is exactly where this matters — without it, one early
     # divergence reads as failure on every later step of the same task.
@@ -270,7 +270,7 @@ class RubricFatalErrorPayload(WireModel):
     id: str
     description: str
     max_grade: int = Field(ge=0)
-    # spec §1.2: authored link from a fatal error to the registry belief it catches.
+    # Authored link from a fatal error to the registry belief it catches.
     misconception_id: str | None = None
 
 
@@ -498,7 +498,7 @@ EXPECTED_MINUTES_MAX = 240.0
 
 
 def _lenient_expected_minutes(value: Any) -> float | None:
-    """A model's minutes estimate, kept inside the vault model's bounds (DL1 F8).
+    """A model's minutes estimate, kept inside the vault model's bounds.
 
     It is a planning label only, so an out-of-range value never rejects the
     generated item it rides on: a non-number, zero, a negative or a non-finite
@@ -599,9 +599,9 @@ class PracticeItemPatchPayload(WireModel):
             "mint a new id only for a genuinely new surface."
         ),
     )
-    # spec §5.2.2: the categorically-divergent answer a holder of the targeted
-    # belief would give on a diagnostic item. Feeds the sim gate (§6) and the
-    # §5.3 review check; None on ordinary (non-diagnostic) items.
+    # The categorically-divergent answer a holder of the targeted
+    # belief would give on a diagnostic item. Feeds the sim gate and the
+    # review check; None on ordinary (non-diagnostic) items.
     misconception_consistent_answer: str | None = Field(
         default=None,
         description=(
@@ -612,9 +612,9 @@ class PracticeItemPatchPayload(WireModel):
             "misconception that is not in the provided context."
         ),
     )
-    # Meas §3.A5. Optional and empty by default: a plain practice item makes no
+    # Optional and empty by default: a plain practice item makes no
     # discrimination claim and owes no profiles. Authoring ONE promotes the item
-    # to the §3.0 gate's hard tier, which is the intended trade -- a claim about
+    # to the persona gate's hard tier, which is the intended trade -- a claim about
     # causes has to be checkable.
     discrimination_profiles: list[DiscriminationProfilePayload] | None = Field(
         default=None,
@@ -625,7 +625,7 @@ class PracticeItemPatchPayload(WireModel):
             "constraint on diagnosis."
         ),
     )
-    # Meas §3.A4. Both fields are set on BOTH members of a pair; a one-sided
+    # A contrast pair: both fields are set on BOTH members of a pair; a one-sided
     # `contrast_of` is a dangling reference the gate rejects.
     contrast_of: str | None = Field(
         default=None,
@@ -797,13 +797,13 @@ class AuthoringProposal(WireModel):
         return mint_create_ids(data, info.context)
 
 
-#: Method-explicit items (owner rule 2026-10-13): every prompt that carries
+#: Method-explicit items: every prompt that carries
 #: ``_PRACTICE_METADATA_GUIDANCE`` (authoring, practice generation, diagnostic
 #: authoring, tutor promotion and learner-gap seeds, canonical ingest and exam
 #: imports) phrases criteria by fact and writes a required method only on a
-#: method target (``learnloop.vault.required_method``). The ``-v2`` versions
-#: (review F14 reopened): LearnLoop appends the instruction sentence; the
-#: model no longer writes it. The ``-no-label`` suffix: no prompt asks
+#: method target (``learnloop.vault.required_method``). The ``-v2`` versions:
+#: LearnLoop appends the instruction sentence, never the model. The
+#: ``-no-label`` suffix: no prompt asks
 #: for a difficulty label, and the proposal schemas carry none.
 AUTHORING_PROMPT_VERSION = "mvp-0.11-criteria-by-fact-v2-no-label"
 DIAGNOSTIC_AUTHORING_PROMPT_VERSION = "mvp-0.7-diagnostic-authoring-criteria-by-fact-v2-no-label"

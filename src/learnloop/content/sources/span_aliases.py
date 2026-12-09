@@ -1,4 +1,4 @@
-"""The one alias authority for a book read again (re-read safety, 2026-10-14).
+"""The one alias authority for a book read again.
 
 A book read again (text recognition, another engine, the same pages) gets a new
 top-level reading on the same revision, with its own span ids: ``s57`` in the
@@ -7,7 +7,7 @@ old reading (LO, facet and item links, YAML source refs, source-object
 citations, annotations, the saved reading place) is resolved through this
 module and nowhere else:
 
-* the aliases are ``reanchor_spans`` (spec_source_ingestion_v2 §2.4), persisted
+* the aliases are ``reanchor_spans``, persisted
   in ``source_span_reanchors`` when a re-read completes
   (:func:`record_aliases`); a pair of readings of one source with no persisted
   aliases (a re-read made before this module) is computed here, in memory,
@@ -21,8 +21,8 @@ module and nowhere else:
   to other blocks that way).
 
 Aliases serve references only: progress, citations, notes, links and the
-saved reading place. Exam and held-out protection never travels through them
-(protection redesign, 2026-10-15): a reading of a protected source with no
+saved reading place. Exam and held-out protection never travels through them:
+a reading of a protected source with no
 protection marked on it is withheld whole (``exam_material``, rule 4), and an
 alias at most pre-fills the owner's "Mark exam material on this reading"
 (``content.pipeline.exam_marking``), never decides it.
@@ -160,7 +160,7 @@ def legacy_place_origin(repository: Any, extraction_id: str) -> str | None:
     """The reading a bare span id names when it was saved before places
     recorded their reading (the desktop's ``localStorage``), for a book whose
     Reader now opens ``extraction_id``; ``None`` when that is unknown, and the
-    place is then never read as a span of this reading (Codex review F5).
+    place is then never read as a span of this reading.
 
     Known only when one reading can have held it: the book was never read
     again (this reading), or it has exactly one other reading, an earlier one
@@ -187,8 +187,8 @@ _memo_lock = threading.Lock()
 
 def _memo_key(repository: Any, from_extraction_id: str, to_extraction_id: str) -> tuple[str, str, str, str]:
     # The repository's own projection key (an adaptive-difficulty operation's repository reads the IR
-    # with held-out blocks removed, so its aliases are kept apart, per protection epoch; the AD23
-    # redesign): "" for the plain repository.
+    # with held-out blocks removed, so its aliases are kept apart, per protection epoch): "" for
+    # the plain repository.
     return (str(getattr(repository, "sqlite_path", "")), str(getattr(repository, "projection_key", "") or ""),
             from_extraction_id, to_extraction_id)
 
@@ -344,10 +344,10 @@ def _block_hash(repository: Any, extraction_id: str, span_id: str) -> str | None
 #: When a source-object citation was made, as SQL over ``source_object_citations AS c``
 #: joined to its ``source_object_versions AS v``: the earliest copy of the same
 #: citation (same object, ordinal, revision and span) across the object's
-#: versions. A status-only review copies citations into a new version, which
-#: before re-read safety's review stamped them with the review's time; a
-#: citation with no block hash is pinned to its reading by when it was made,
-#: so a copy reviewed after a re-read named the new reading (Codex review F3).
+#: versions. A status-only review copies citations into a new version stamped
+#: with the review's time; a citation with no block hash is pinned to its
+#: reading by when it was made, so reading the copy's own time would make a copy
+#: reviewed after a re-read name the new reading.
 CITATION_MADE_AT_SQL = (
     "COALESCE((SELECT MIN(origin.created_at) FROM source_object_citations AS origin "
     "JOIN source_object_versions AS origin_version ON origin_version.id = origin.source_object_version_id "
@@ -392,8 +392,8 @@ class CitationResolver:
         self.repository = repository
         self.keys = CurrentKeys(repository)
         # Read once per resolver (one read path's lifetime): a revision's
-        # completed readings, and a reading's block hashes (Reader RW4e: a
-        # source's role proposals resolve thousands of citations).
+        # completed readings, and a reading's block hashes (a source's role
+        # proposals resolve thousands of citations).
         self._readings: dict[str, list[dict[str, Any]]] = {}
         self._hashes: dict[str, dict[str, str | None]] = {}
 

@@ -1,4 +1,4 @@
-"""Source-set coverage preview (spec_source_ingestion_v2 §9.3, CLI first).
+"""Source-set coverage preview.
 
 Builds the members × concepts/claims matrix from unit inventories, kept on three
 orthogonal axes rather than one overloaded cell:
@@ -6,13 +6,13 @@ orthogonal axes rather than one overloaded cell:
 - **inventory evidence** — claimed forms definition | explanation | example |
   exercise | assessment | omitted/unknown (from the inventories);
 - **curriculum linkage** — applied | proposed | stale | unlinked with source
-  role. Real linkage becomes available when `entity_source_links` lands in M5/M6;
-  until then every cell emits ``unlinked`` behind the named
-  ``CURRICULUM_LINKAGE_SEAM`` so the axis is honest, not faked;
+  role. This preview does not read `entity_source_links`, so every cell emits
+  ``unlinked`` beside the named ``CURRICULUM_LINKAGE_SEAM``: the axis is honest,
+  not faked;
 - **assessment alignment** — task families/capabilities/representations/formats
-  from the deterministic exam profiles (§7).
+  from the deterministic exam profiles.
 
-Plus a deterministic collection-readiness report (§9.3): no primary explanation,
+Plus a deterministic collection-readiness report: no primary explanation,
 instruction-light/exam-heavy, no practice material, assessment task families with
 no teaching coverage, teaching content with no representative assessment, and
 material not yet inventoried. Deterministic JSON, no LLM, no learner state.
@@ -31,11 +31,11 @@ from learnloop.content.synthesis.source_unit_selection import effective_scope_gr
 from learnloop.content.synthesis.source_unit_inventory import choose_unit_inventory, current_inventory_identity
 from learnloop.vault.models import LoadedVault, SourceSet
 
-# Real curriculum linkage arrives with entity_source_links in ING M5/M6; until
-# then every cell is 'unlinked'. Named so the seam is greppable.
+# Curriculum linkage is not read from entity_source_links here, so every cell
+# is 'unlinked'. Named so the seam is greppable.
 CURRICULUM_LINKAGE_SEAM = "entity_source_links_m5_m6"
 
-# inventory-evidence forms (§9.3).
+# inventory-evidence forms.
 _FORMS = ("definition", "explanation", "example", "exercise", "assessment")
 
 
@@ -65,7 +65,7 @@ def _forms_for_inventory(inventory: dict[str, Any]) -> set[str]:
 
 
 def build_source_coverage(repo: Repository, vault: LoadedVault, source_set: SourceSet) -> dict[str, Any]:
-    """Deterministic coverage preview for one source set (§9.3)."""
+    """Deterministic coverage preview for one source set."""
 
     members_out: list[dict[str, Any]] = []
     concept_evidence: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
@@ -86,7 +86,7 @@ def build_source_coverage(repo: Repository, vault: LoadedVault, source_set: Sour
         ir = repo.load_document_ir(extraction_id) if extraction_id is not None else None
         selection = repo.get_unit_selection(extraction_id) if extraction_id is not None else None
 
-        # Whole artifact when scope empty (§4.3): use the extraction's units.
+        # Whole artifact when scope empty: use the extraction's units.
         if not scope_units and ir is not None:
             scope_units = [unit.unit_id for unit in ir.units] if ir is not None else []
 
@@ -227,7 +227,7 @@ def _readiness_report(
     exam_present: bool,
     explanatory_member_present: bool,
 ) -> dict[str, Any]:
-    """The deterministic collection-readiness signals (§9.3)."""
+    """The deterministic collection-readiness signals."""
 
     flags: list[dict[str, str]] = []
 

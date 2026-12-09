@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sou
 
 ## Why this module exists
 
-`learnloop.content.sources.source_outline` exists within [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] to own the behavior summarized by its module contract: Deterministic source outline view (spec_source_ingestion_v2 §3, §5.3, §8.6).
+`learnloop.content.sources.source_outline` exists within [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] to own the behavior summarized by its module contract: Deterministic source outline view.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,8 +55,8 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 ## Public API
 
-- `approx_token_count(text: str) -> int` ([source](../../../../../../../src/learnloop/content/sources/source_outline.py), line 34) — Deterministic approximate token count for a string (chars / 4, §3.1).
-- `unit_inventory_marker(repo: Repository, extraction_id: str, unit_id: str) -> dict[str, object]` ([source](../../../../../../../src/learnloop/content/sources/source_outline.py), line 57) — Whether a unit already has a cached inventory (ING M4).
+- `approx_token_count(text: str) -> int` ([source](../../../../../../../src/learnloop/content/sources/source_outline.py), line 34) — Deterministic approximate token count for a string (chars / 4).
+- `unit_inventory_marker(repo: Repository, extraction_id: str, unit_id: str) -> dict[str, object]` ([source](../../../../../../../src/learnloop/content/sources/source_outline.py), line 57) — Whether a unit already has a cached inventory.
 - `class OutlineUnit(BaseModel)` ([source](../../../../../../../src/learnloop/content/sources/source_outline.py), line 69)
 - `class SourceOutline(BaseModel)` ([source](../../../../../../../src/learnloop/content/sources/source_outline.py), line 88)
 - `build_source_outline(repo: Repository, extraction_id: str) -> SourceOutline` ([source](../../../../../../../src/learnloop/content/sources/source_outline.py), line 106) — Build the deterministic outline for one completed extraction run.

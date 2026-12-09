@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.s
 
 ## Why this module exists
 
-`learnloop.content.synthesis.synthesis_manifests` exists within [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] to own the behavior summarized by its module contract: Immutable synthesis manifests (source-ingestion §8.4, knowledge-model §12.4).
+`learnloop.content.synthesis.synthesis_manifests` exists within [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] to own the behavior summarized by its module contract: Immutable synthesis manifests.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/synthesis/synthesis_manifests.py](../../../../../../../src/learnloop/content/synthesis/synthesis_manifests.py) |
-| Source lines | 250 |
+| Source lines | 249 |
 | Owning package | [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -56,14 +56,14 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 ## Public API
 
 - `content_hash(value: Any) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_manifests.py), line 74) — A stable hash of a JSON-shaped value (an inventory row's content, a revision diff).
-- `compute_manifest_hash(manifest: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_manifests.py), line 80) — Deterministic hash over the identity-bearing manifest fields (§8.4).
-- `facet_registry_hash(vault: LoadedVault) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_manifests.py), line 87) — Stable hash of the canonical facet registry (§12.4).
-- `curriculum_snapshot_hash(vault: LoadedVault) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_manifests.py), line 108) — Stable hash of the concept/LO curriculum snapshot (§12.4), with the concept edges as the structuring pass shows them to the model (source, target, relation).
-- `task_graph_hash(vault: LoadedVault) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_manifests.py), line 156) — Stable hash of the task graph — blueprints/recipes and item task shape (§12.4).
-- `learner_model_contract_version(vault: LoadedVault) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_manifests.py), line 177) — The learner-model contract version — the vault-global algorithm_version (§12.4).
-- `build_manifest(vault: LoadedVault, *, source_set_id: str | None=None, membership: Any=None, revision_ids: Any=None, asset_hashes: Any=None, extraction_ids: Any=None, unit_inventory_versions: Any=None, scope: Any=None, brief: Any=None, prompt_version: str | None=None, provider: str | None=None, model: str | None=None, extractor_versions: Any=None, assessment_schema_version: str | None=None, token_budget: Any=None, estimated_usage: Any=None, schema_version: int=MANIFEST_SCHEMA_VERSION, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_manifests.py), line 184) — Build the complete synthesis manifest with the derived completeness hashes.
-- `persist_manifest(repository: Repository, manifest: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_manifests.py), line 240) — Persist an immutable manifest before model execution (idempotent on hash).
-- `agent_run_input_context_hash(manifest: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_manifests.py), line 246) — What a synthesis agent run records as its ``input_context_hash``: the hash of the manifest it read.
+- `compute_manifest_hash(manifest: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_manifests.py), line 80) — Deterministic hash over the identity-bearing manifest fields.
+- `facet_registry_hash(vault: LoadedVault) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_manifests.py), line 87) — Stable hash of the canonical facet registry.
+- `curriculum_snapshot_hash(vault: LoadedVault) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_manifests.py), line 108) — Stable hash of the concept/LO curriculum snapshot, with the concept edges as the structuring pass shows them to the model (source, target, relation).
+- `task_graph_hash(vault: LoadedVault) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_manifests.py), line 156) — Stable hash of the task graph — blueprints/recipes and item task shape.
+- `learner_model_contract_version(vault: LoadedVault) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_manifests.py), line 177) — The learner-model contract version — the vault-global algorithm_version.
+- `build_manifest(vault: LoadedVault, *, source_set_id: str | None=None, membership: Any=None, revision_ids: Any=None, asset_hashes: Any=None, extraction_ids: Any=None, unit_inventory_versions: Any=None, scope: Any=None, brief: Any=None, prompt_version: str | None=None, provider: str | None=None, model: str | None=None, extractor_versions: Any=None, assessment_schema_version: str | None=None, token_budget: Any=None, estimated_usage: Any=None, schema_version: int=MANIFEST_SCHEMA_VERSION, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_manifests.py), line 183) — Build the complete synthesis manifest with the derived completeness hashes.
+- `persist_manifest(repository: Repository, manifest: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_manifests.py), line 239) — Persist an immutable manifest before model execution (idempotent on hash).
+- `agent_run_input_context_hash(manifest: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_manifests.py), line 245) — What a synthesis agent run records as its ``input_context_hash``: the hash of the manifest it read.
 
 ### Module constants
 

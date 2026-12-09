@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/pipeline/_package|learnloop.content.pi
 
 ## Why this module exists
 
-`learnloop.content.pipeline.quick_add` exists within [[Reference/Modules/learnloop/content/pipeline/_package|learnloop.content.pipeline]] to own the behavior summarized by its module contract: Quick add (spec_source_ingestion_v2 §1).
+`learnloop.content.pipeline.quick_add` exists within [[Reference/Modules/learnloop/content/pipeline/_package|learnloop.content.pipeline]] to own the behavior summarized by its module contract: Quick add.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,12 +59,12 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
   - `__init__(self, code: str, message: str, *, details: dict[str, Any] | None=None) -> None` (line 44; internal)
 - `class QuickAddPlan` ([source](../../../../../../../src/learnloop/content/pipeline/quick_add.py), line 51)
   - `source_set_id(self) -> str` (line 76; public)
-  - `confirmation(self) -> dict[str, Any]` (line 79; public) — THE single confirmation checkpoint (§1): what will be imported, the selected-unit summary, the suggested role, the token estimate, and any external-AI consent.
+  - `confirmation(self) -> dict[str, Any]` (line 79; public) — THE single confirmation checkpoint: what will be imported, the selected-unit summary, the suggested role, the token estimate, and any external-AI consent.
   - `as_dict(self) -> dict[str, Any]` (line 103; public)
-- `select_relevant_units(outline, *, keywords: set[str], cap_tokens: int, ranked_unit_ids: list[str] | None=None) -> tuple[list[str], list[str], int, bool]` ([source](../../../../../../../src/learnloop/content/pipeline/quick_add.py), line 149) — Deterministic ToC-guided relevant-scope selection (§1).
-- `rank_units_by_text(repo, outline, extraction_id: str, *, query_text: str, keywords: set[str], rrf_k: int=60) -> list[str]` ([source](../../../../../../../src/learnloop/content/pipeline/quick_add.py), line 196) — Slice 2 T6: units ranked by relevance to the brief, best first; unmatched omitted.
+- `select_relevant_units(outline, *, keywords: set[str], cap_tokens: int, ranked_unit_ids: list[str] | None=None) -> tuple[list[str], list[str], int, bool]` ([source](../../../../../../../src/learnloop/content/pipeline/quick_add.py), line 149) — Deterministic ToC-guided relevant-scope selection.
+- `rank_units_by_text(repo, outline, extraction_id: str, *, query_text: str, keywords: set[str], rrf_k: int=60) -> list[str]` ([source](../../../../../../../src/learnloop/content/pipeline/quick_add.py), line 196) — Units ranked by relevance to the brief, best first; unmatched omitted.
 - `plan_quick_add(repo, config, vault, source: str, *, subject_id: str | None=None, brief_overrides: dict[str, Any] | None=None) -> QuickAddPlan` ([source](../../../../../../../src/learnloop/content/pipeline/quick_add.py), line 299) — Build the single-confirmation Quick-add plan for an already-extracted source.
-- `enqueue_quick_add(vault, ingest_jobs, plan: QuickAddPlan, *, role_override: str | None=None, output_budget_tokens: int | None=None, unlimited_token_budget: bool=False, create_goal: bool=False, batch_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/pipeline/quick_add.py), line 420) — Post-confirmation step: create the source set from the plan and enqueue the priority [inventory(selected) -> bootstrap_synthesis] build batch (§1).
+- `enqueue_quick_add(vault, ingest_jobs, plan: QuickAddPlan, *, role_override: str | None=None, output_budget_tokens: int | None=None, unlimited_token_budget: bool=False, create_goal: bool=False, batch_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/pipeline/quick_add.py), line 420) — Post-confirmation step: create the source set from the plan and enqueue the priority [inventory(selected) -> bootstrap_synthesis] build batch.
 
 ### Module constants
 

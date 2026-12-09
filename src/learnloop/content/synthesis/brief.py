@@ -1,6 +1,6 @@
-"""Typed synthesis brief (spec §8 / mvp-0.8 reader-first seeding).
+"""Typed synthesis brief.
 
-The brief has always been an untyped dict threaded from the UI/CLI into
+The brief is an untyped dict threaded from the UI/CLI into
 ``create_study_map``; this module gives it a schema without changing the wire
 format — dicts in, dicts out. ``validate_brief`` is the single normalization
 point: it folds camelCase wire keys (the Tauri UI historically sent

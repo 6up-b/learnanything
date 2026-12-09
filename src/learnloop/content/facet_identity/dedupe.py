@@ -220,8 +220,8 @@ def run_dedupe(
                 })
             elif result.get("reason") != "shared_graded_criterion":
                 report["refused"].append({"survivor": decided.survivor, "retired": decided.retired, **result})
-            # Retirees a graded criterion names together with the set (review
-            # F1) stay registered: its frozen contract would count one facet twice.
+            # Retirees a graded criterion names together with the set stay
+            # registered: its frozen contract would count one facet twice.
             if result.get("held_back"):
                 report["refused"].append({
                     "survivor": decided.survivor,

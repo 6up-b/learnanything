@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/synthesis/ai_contracts.py](../../../../../../../src/learnloop/content/synthesis/ai_contracts.py) |
-| Source lines | 1063 |
+| Source lines | 1064 |
 | Owning package | [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -104,9 +104,9 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `source_set_synthesis_prompt(context: SourceSetSynthesisContext) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/ai_contracts.py), line 1005)
 - `concept_graph_has_registry_nominations(context: ConceptGraphContext | None) -> bool` ([source](../../../../../../../src/learnloop/content/synthesis/ai_contracts.py), line 1016)
 - `concept_graph_structuring_prompt(context: ConceptGraphContext) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/ai_contracts.py), line 1023)
-- `append_reconciliation_prompt_version(one_facet_per_skill: bool) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/ai_contracts.py), line 1041)
-- `append_reconciliation_prompt(context: AppendReconciliationContext) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/ai_contracts.py), line 1048)
-- `vault_epigraphs_prompt(context: VaultEpigraphContext) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/ai_contracts.py), line 1058)
+- `append_reconciliation_prompt_version(one_facet_per_skill: bool) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/ai_contracts.py), line 1042)
+- `append_reconciliation_prompt(context: AppendReconciliationContext) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/ai_contracts.py), line 1049)
+- `vault_epigraphs_prompt(context: VaultEpigraphContext) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/ai_contracts.py), line 1059)
 
 ### Module constants
 

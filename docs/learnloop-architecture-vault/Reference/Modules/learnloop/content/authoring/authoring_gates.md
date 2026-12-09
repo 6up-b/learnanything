@@ -48,38 +48,38 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/authoring/authoring_gates.py](../../../../../../../src/learnloop/content/authoring/authoring_gates.py) |
-| Source lines | 415 |
+| Source lines | 412 |
 | Owning package | [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `selected_response_reasons(payload: dict[str, Any]) -> list[str]` ([source](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 63) — Every reason this payload reads as a selected-response surface.
-- `class SelectedResponseGate` ([source](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 85) — Deterministic ban on selected-response surfaces (multiple choice / T-F).
-  - `__init__(self) -> None` (line 95; internal)
-  - `__call__(self, rows: list[dict[str, Any]]) -> None` (line 98; internal)
-- `remediate_instrument_gate_failures(rows: list[dict[str, Any]], *, persona_gate: PersonaGate) -> None` ([source](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 219) — Mechanically repair the two remediable gate failures, then re-judge.
-- `class InstrumentGateChain` ([source](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 293) — The composed Stage-5.3/6 instrument gates, with named handles.
-  - `__call__(self, rows: list[dict[str, Any]], *, applied_rows: Sequence[dict[str, Any]]=()) -> None` (line 307; internal)
-  - `diagnostics(self) -> list[dict[str, Any]]` (line 320; public) — Gate outcomes in the synthesis lanes' ``gate_diagnostics`` shape.
-- `build_instrument_gates(vault: Any, repository: Any | None=None, *, grading_client: Any=None, rung_gate: Any | None=None, leading: Sequence[RowGate]=()) -> InstrumentGateChain` ([source](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 379) — The standard composition: leading → surface → rung → persona → pair.
+- `selected_response_reasons(payload: dict[str, Any]) -> list[str]` ([source](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 61) — Every reason this payload reads as a selected-response surface.
+- `class SelectedResponseGate` ([source](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 83) — Deterministic ban on selected-response surfaces (multiple choice / T-F).
+  - `__init__(self) -> None` (line 93; internal)
+  - `__call__(self, rows: list[dict[str, Any]]) -> None` (line 96; internal)
+- `remediate_instrument_gate_failures(rows: list[dict[str, Any]], *, persona_gate: PersonaGate) -> None` ([source](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 217) — Mechanically repair the two remediable gate failures, then re-judge.
+- `class InstrumentGateChain` ([source](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 291) — The composed instrument gates, with named handles.
+  - `__call__(self, rows: list[dict[str, Any]], *, applied_rows: Sequence[dict[str, Any]]=()) -> None` (line 304; internal)
+  - `diagnostics(self) -> list[dict[str, Any]]` (line 317; public) — Gate outcomes in the synthesis lanes' ``gate_diagnostics`` shape.
+- `build_instrument_gates(vault: Any, repository: Any | None=None, *, grading_client: Any=None, rung_gate: Any | None=None, leading: Sequence[RowGate]=()) -> InstrumentGateChain` ([source](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 376) — The standard composition: leading → surface → rung → persona → pair.
 
 ### Module constants
 
-- `SELECTED_RESPONSE_PATTERNS` ([src/learnloop/content/authoring/authoring_gates.py](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 52)
-- `GATE_REMEDIATION_AUDIT_KEY` ([src/learnloop/content/authoring/authoring_gates.py](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 129)
-- `_REMEDIABLE_SURFACE_ERROR` ([src/learnloop/content/authoring/authoring_gates.py](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 132)
-- `_REMEDIABLE_DETECTOR_ERROR` ([src/learnloop/content/authoring/authoring_gates.py](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 133)
-- `_REMEDIABLE_ATOMIC_ERROR` ([src/learnloop/content/authoring/authoring_gates.py](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 135)
-- `_OPTION_LINE` ([src/learnloop/content/authoring/authoring_gates.py](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 137)
-- `_OPTION_ANSWER_PREFIX` ([src/learnloop/content/authoring/authoring_gates.py](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 138)
-- `_INSTRUCTION_LINE_PATTERNS` ([src/learnloop/content/authoring/authoring_gates.py](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 139)
+- `SELECTED_RESPONSE_PATTERNS` ([src/learnloop/content/authoring/authoring_gates.py](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 50)
+- `GATE_REMEDIATION_AUDIT_KEY` ([src/learnloop/content/authoring/authoring_gates.py](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 127)
+- `_REMEDIABLE_SURFACE_ERROR` ([src/learnloop/content/authoring/authoring_gates.py](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 130)
+- `_REMEDIABLE_DETECTOR_ERROR` ([src/learnloop/content/authoring/authoring_gates.py](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 131)
+- `_REMEDIABLE_ATOMIC_ERROR` ([src/learnloop/content/authoring/authoring_gates.py](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 133)
+- `_OPTION_LINE` ([src/learnloop/content/authoring/authoring_gates.py](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 135)
+- `_OPTION_ANSWER_PREFIX` ([src/learnloop/content/authoring/authoring_gates.py](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 136)
+- `_INSTRUCTION_LINE_PATTERNS` ([src/learnloop/content/authoring/authoring_gates.py](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 137)
 
 ## Internal implementation anchors
 
-- `_strip_selected_response_surface(payload: dict[str, Any]) -> list[str] | None` ([source](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 142) — Remove the selected-response surface from ``payload`` in place.
-- `_drop_unkeyed_misconception(payload: dict[str, Any]) -> list[str] | None` ([source](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 200) — Drop a speculative diagnostic claim, demoting the item to plain practice.
+- `_strip_selected_response_surface(payload: dict[str, Any]) -> list[str] | None` ([source](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 140) — Remove the selected-response surface from ``payload`` in place.
+- `_drop_unkeyed_misconception(payload: dict[str, Any]) -> list[str] | None` ([source](../../../../../../../src/learnloop/content/authoring/authoring_gates.py), line 198) — Drop a speculative diagnostic claim, demoting the item to plain practice.
 
 ## Who imports or calls it
 

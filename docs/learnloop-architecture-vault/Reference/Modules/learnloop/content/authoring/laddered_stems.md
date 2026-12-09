@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.a
 
 ## Why this module exists
 
-`learnloop.content.authoring.laddered_stems` exists within [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] to own the behavior summarized by its module contract: A2 — laddered stems (spec_measurement_efficiency_v1 §3.A2).
+`learnloop.content.authoring.laddered_stems` exists within [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] to own the behavior summarized by its module contract: Laddered stems: one stimulus, parts that walk one facet up the capability vocabulary.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -64,7 +64,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
   - `is_ladder(self) -> bool` (line 193; public) — A stem is a LADDER only if its parts span >= 2 capability columns.
   - `as_dict(self) -> dict[str, Any]` (line 204; public)
 - `stem_shapes(vault: LoadedVault) -> list[StemShape]` ([source](../../../../../../../src/learnloop/content/authoring/laddered_stems.py), line 215) — The declared shape of every stem in the vault.
-- `stem_independence_signal(vault: LoadedVault, repository: Repository, *, since: str | None=None) -> Metric` ([source](../../../../../../../src/learnloop/content/authoring/laddered_stems.py), line 254) — ``laddered_stem_cross_column_agreement``: A2's revert producer.
+- `stem_independence_signal(vault: LoadedVault, repository: Repository, *, since: str | None=None) -> Metric` ([source](../../../../../../../src/learnloop/content/authoring/laddered_stems.py), line 254) — ``laddered_stem_cross_column_agreement``: the laddered stems' revert producer.
 
 ### Module constants
 

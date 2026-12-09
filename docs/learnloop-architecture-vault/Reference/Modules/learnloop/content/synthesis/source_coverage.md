@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.s
 
 ## Why this module exists
 
-`learnloop.content.synthesis.source_coverage` exists within [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] to own the behavior summarized by its module contract: Source-set coverage preview (spec_source_ingestion_v2 §9.3, CLI first).
+`learnloop.content.synthesis.source_coverage` exists within [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] to own the behavior summarized by its module contract: Source-set coverage preview.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 ## Public API
 
-- `build_source_coverage(repo: Repository, vault: LoadedVault, source_set: SourceSet) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/synthesis/source_coverage.py), line 67) — Deterministic coverage preview for one source set (§9.3).
+- `build_source_coverage(repo: Repository, vault: LoadedVault, source_set: SourceSet) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/synthesis/source_coverage.py), line 67) — Deterministic coverage preview for one source set.
 
 ### Module constants
 
@@ -65,7 +65,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 ## Internal implementation anchors
 
 - `_forms_for_inventory(inventory: dict[str, Any]) -> set[str]` ([source](../../../../../../../src/learnloop/content/synthesis/source_coverage.py), line 42)
-- `_readiness_report(*, source_set: SourceSet, concept_evidence: dict[str, dict[str, set[str]]], exam_profile: dict[str, Any] | None, not_inventoried: list[dict[str, str]], semantic_forms_present: bool, practice_present: bool, exam_present: bool, explanatory_member_present: bool) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/synthesis/source_coverage.py), line 219) — The deterministic collection-readiness signals (§9.3).
+- `_readiness_report(*, source_set: SourceSet, concept_evidence: dict[str, dict[str, set[str]]], exam_profile: dict[str, Any] | None, not_inventoried: list[dict[str, str]], semantic_forms_present: bool, practice_present: bool, exam_present: bool, explanatory_member_present: bool) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/synthesis/source_coverage.py), line 219) — The deterministic collection-readiness signals.
 
 ## Who imports or calls it
 

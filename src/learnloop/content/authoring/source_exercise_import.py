@@ -1,4 +1,4 @@
-"""Importing textbook exercises with checked answer keys (spec_source_practice_and_probes_v1 §7.2-§7.4).
+"""Importing textbook exercises with checked answer keys.
 
 One pipeline for every caller (a learner's pick, an owner-run harvest, a
 need's fulfilment, and the background check of the Reader's own imports):
@@ -9,16 +9,16 @@ need's fulfilment, and the background check of the Reader's own imports):
    ``search_spans(roles=("solution",))`` for the exercise's label and stem, then
    one listwise call (route ``source_solution_match``) names the passage that
    solves THIS exercise, or none.
-2. **Author** through ``author_exercises`` (the verbatim stem, today's
+2. **Author** through ``author_exercises`` (the verbatim stem, the import's
    validators), with the solution in context so the key is written from the
    source and quoted (``cited_quote``).
-3. **Check** the key with the verifier ladder (§7.3), inside a time box for an
+3. **Check** the key with the verifier ladder, inside a time box for an
    interactive pick: rung 1 (quote-verified, span-supported book solution),
    rung 2 (independent solver panel plus a sandboxed sympy check, through
    ``ops.pf_verify``), with honest labels for every outcome.
 4. **Write** with ``canonical_exercise`` and record the check, bound to the
    exact prompt, key and rubric it checked (``reference_content_hash``).
-5. **Attach** to a matching practice family when PF's family judge finds the
+5. **Attach** to a matching practice family when the problem-family judge finds the
    same retrieval target with every member (complete link, both passes).
 
 Every paid verdict goes to ``judgment_ledger`` and every call leaves a
@@ -141,10 +141,10 @@ MIN_QUOTE_WORDS = 4
 OWNER_KIND = "source_exercise_import"
 CALLERS = ("learner", "reader", "harvest", "need")
 TRIGGERS = ("import", "background", "edit", "verify")
-#: This process's token, recorded on a pending check (Codex review F5) and in
+#: This process's token, recorded on a pending check and in
 #: the owner of every check lease this process takes.
 PROCESS_TOKEN = "proc_" + new_ulid()
-#: The key check's durable claim (Codex re-review F9), on the shared
+#: The key check's durable claim, on the shared
 #: ``judgment_work_claims`` machinery: whoever runs an import's check holds a
 #: lease, acquired atomically before the ladder starts and renewed while it
 #: runs. Recovery takes over only an expired lease (a dead or hung process),
@@ -202,8 +202,8 @@ def selection_for_region(repository: Repository, extraction_id: str, span_ids: S
     The annotation crosswalk accepts span ids with offsets
     (``reader.annotations.translate_selection``), so a source exercise found by
     retrieval goes through exactly the import a Reader selection does. Its
-    blocks are read through the one statement reader (Reader RW4b fix round
-    5, R2): exam or held-out material now, an unreadable predicate, or a
+    blocks are read through the one statement reader: exam or held-out
+    material now, an unreadable predicate, or a
     missing block refuses (``ExerciseAuthoringError``), nothing is read.
     """
 
@@ -318,7 +318,7 @@ def find_book_solution(vault: LoadedVault, repository: Repository, *, extraction
             "page": region[2], "judgment_id": row["id"], "model": outcome.model, **manifest}
 
 
-# -- the verifier ladder (§7.3) -----------------------------------------------
+# -- the verifier ladder --------------------------------------------------------
 
 
 @dataclass
@@ -394,7 +394,7 @@ def _metered_without_price(vault: LoadedVault, role: Callable[[str], list[RoleCl
 def daily_cap_reason(vault: LoadedVault, repository: Repository, clock: Clock | None = None) -> str | None:
     """``source_service.max_daily_cost_usd``: the service's metered spend today (UTC).
 
-    Shared by every S-phase's paid steps; once reached, they are skipped and
+    Shared by every paid step of the source service; once reached, they are skipped and
     labelled. Subscription (Codex) calls report no marginal cost and are
     never refused by it (``estimated_only``)."""
 
@@ -424,7 +424,7 @@ def authoring_admission(vault: LoadedVault, repository: Repository, client: Any,
     """Admit the authoring request under the import's caps before it is sent.
 
     It is priced from its own prompt plus the ``authoring`` route's output
-    budget under main's shared policy (``learnloop.ai.output_budget``), so the
+    budget under the shared policy (``learnloop.ai.output_budget``), so the
     active envelopes (the import's cap, the daily cap, a batch's cap) refuse
     it instead of noticing the overrun after. A truncation is never accepted:
     ``admit.after_truncation()`` (called by ``request_exercise_authoring``)
@@ -519,7 +519,7 @@ def plan_import_cost(vault: LoadedVault, *, statement_chars: int, imports: int =
         ("pf_solver_panel", solves, statement, pf_budget("panel")),
         ("pf_reference_verifier", 1, statement * 2, pf_budget("equivalence")),
         ("pf_span_support", 1, statement + 4000, pf_budget("span_support")),
-        # The one-time statement judgment (redesign 2026-10-14): at most one,
+        # The one-time statement judgment: at most one,
         # only when the author proposes a required method on a method target
         # (the Decider, else the LLM judge; priced here as an LLM call).
         ("required_method_statement_judge", 1, statement + 1600, 400),
@@ -547,7 +547,7 @@ def plan_import_cost(vault: LoadedVault, *, statement_chars: int, imports: int =
 def run_key_ladder(vault: LoadedVault, repository: Repository, *, subject_id: str, stem: str,
                    reference: str, solution: Mapping[str, Any] | None, cited_quote: str = "",
                    clients: Mapping[str, Any] | None = None, run_id: str | None = None) -> LadderResult:
-    """Check one key and label it honestly (the table in §7.3).
+    """Check one key and label it honestly.
 
     ``solution`` is :func:`find_book_solution`'s result. Never raises for a
     route, budget or provider failure: the key is then ``model_answer`` with
@@ -684,19 +684,19 @@ def record_key_check(repository: Repository, *, item: PracticeItem, result: Ladd
 
 
 def _ladder_record(result: LadderResult, started_at: str, content_hash: str) -> dict[str, Any]:
-    """A ladder's result as the import row keeps it (durable before the write, F5),
-    bound to the hash of the draft it verified (Codex re-review F1)."""
+    """A ladder's result as the import row keeps it (durable before the write),
+    bound to the hash of the draft it verified."""
 
     return {"key_status": result.key_status, "rung": result.rung, "verification": dict(result.verification),
             "ledger_ids": list(result.ledger_ids), "skip_reason": result.skip_reason, "started_at": started_at,
-            # The identity the hash was computed under (method-explicit-3
-            # re-review F1): a record without it predates the method-aware key.
+            # The identity the hash was computed under: a record without it
+            # predates the method-aware key.
             "content_hash": content_hash, KEY_IDENTITY_FIELD: KEY_IDENTITY}
 
 
 def draft_content_hash(draft: AuthoredDraft, extra_payload: Mapping[str, Any] | None = None) -> str:
     """``reference_content_hash`` of a draft as it will be written: the content
-    the ladder checks before anything reaches the vault (Codex re-review F1)."""
+    the ladder checks before anything reaches the vault."""
 
     stamp = "1970-01-01T00:00:00Z"
     payload = {"created_at": stamp, "updated_at": stamp, **draft.payload, **dict(extra_payload or {})}
@@ -715,7 +715,7 @@ def _without_pending(verification: Mapping[str, Any], **extra: Any) -> dict[str,
 def _complete_check(connection: Any, *, import_id: str | None, item_id: str, content_hash: str,
                     result: LadderResult, trigger: str, started_at: str, clock: Clock | None,
                     edited: bool = False, legacy_identity: bool = False) -> str:
-    """The check row and the import's completion, in the caller's ONE transaction (F5)."""
+    """The check row and the import's completion, in the caller's ONE transaction."""
 
     check_id = _insert_check(connection, item_id=item_id, content_hash=content_hash, result=result, trigger=trigger,
                              started_at=started_at, import_id=import_id, clock=clock,
@@ -732,7 +732,7 @@ def _complete_check(connection: Any, *, import_id: str | None, item_id: str, con
     return check_id
 
 
-# -- the check's claim (Codex re-review F9) -----------------------------------
+# -- the check's claim -----------------------------------------------------------
 
 
 def _lease_now() -> str:
@@ -830,16 +830,16 @@ def _clear_pending(repository: Repository, import_id: str, claim: CheckClaim | N
         return True
 
 
-# -- family attachment (§7.4) -------------------------------------------------
+# -- family attachment -----------------------------------------------------------
 
 
 def attach_to_matching_family(vault: LoadedVault, repository: Repository, item_id: str, *,
                               clients: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    """Join a family on the LO whose every member PF's family judge calls the same target.
+    """Join a family on the LO whose every member the problem-family judge calls the same target.
 
     Both passes (direct and counterexample) for every pair, agreeing on the
     relation (``same_target`` or ``isomorph``). No match, or only a near/far
-    kinship: the item stays unfamilied and becomes an ordinary PF-b parent.
+    kinship: the item stays unfamilied and becomes an ordinary problem-family parent.
     """
 
     vault = load_vault(vault.root)
@@ -919,7 +919,7 @@ def attach_to_matching_family(vault: LoadedVault, repository: Repository, item_i
     return {"status": "unfamilied", "reason": "no family matched on every member", "tried": tried}
 
 
-# -- a screened exercise's profiles and rubric links (§8.4; re-review F3) -------
+# -- a screened exercise's profiles and rubric links ------------------------------
 
 
 #: A fatal error's grade cap, the convention of every misconception-linked
@@ -933,7 +933,7 @@ def _plain_text(value: Any) -> str:
 
 def screen_profiles(draft: AuthoredDraft, screen: Mapping[str, Any],
                     repository: Repository) -> tuple[AuthoredDraft, dict[str, Any]]:
-    """Write a screened exercise's persisted screen onto its draft (spec §8.4).
+    """Write a screened exercise's persisted screen onto its draft.
 
     Each misconception slot of a complete screen becomes a discrimination
     profile (what a holder visibly writes on this item, the screen's own
@@ -1000,12 +1000,12 @@ def screen_profiles(draft: AuthoredDraft, screen: Mapping[str, Any],
                          facet_basis=draft.facet_basis, cited_quote=draft.cited_quote), record
 
 
-# -- the import (§7.2) --------------------------------------------------------
+# -- the import ------------------------------------------------------------------
 
 
 @dataclass
 class _Pending:
-    """A ladder still running when the time box closed (D1): it records its
+    """A ladder still running when the time box closed: it records its
     check against the content it was given once both it and the write finish."""
 
     lock: threading.Lock = field(default_factory=threading.Lock)
@@ -1032,8 +1032,8 @@ def _finish_pending(repository: Repository, pending: _Pending, clock: Clock | No
         edited = latest is not None and reference_content_hash(latest) != pending.content_hash
     except Exception:  # noqa: BLE001 - the content binding below still holds
         edited = False
-    # The check row and the import's completion commit together (F5), only
-    # while this check's lease holds (re-review F9).
+    # The check row and the import's completion commit together, only
+    # while this check's lease holds.
     _fenced_complete(repository, pending.claim, import_id=pending.import_id, item_id=pending.item.id,
                      content_hash=str(pending.content_hash or reference_content_hash(pending.item)),
                      result=pending.result, trigger="background", started_at=pending.started_at, clock=clock,
@@ -1045,7 +1045,7 @@ def _run_time_boxed(function: Callable[[], LadderResult], seconds: float | None,
     if seconds is None:
         return function()
     box: dict[str, Any] = {}
-    # T1 landing review: the check is part of the import that started it, so it
+    # The check is part of the import that started it, so it
     # carries that request's grant explicitly (a copied context carries none).
     from learnloop.ai import plan_fallback
 
@@ -1092,13 +1092,13 @@ def import_source_exercise(
 ) -> dict[str, Any]:
     """Import one textbook exercise region as a practice item, its key checked.
 
-    ``screen`` is the exercise's persisted discrimination screen (§8.4): its
+    ``screen`` is the exercise's persisted discrimination screen: its
     misconception slots become the draft's profiles and rubric links before
     ``validate`` runs (:func:`screen_profiles`); a screen that cannot is a
     failed validation.
 
-    ``validate`` checks the authored draft against the request's constraints
-    (§8.1); it returns ``{"ok": bool, ...}``. A learner's own pick is written
+    ``validate`` checks the authored draft against the request's constraints;
+    it returns ``{"ok": bool, ...}``. A learner's own pick is written
     whatever it says (learner authority, the claim corrected on screen); a
     need's fulfilment or a harvest is not written when it fails. Only a
     verified key may fulfil a need (the caller checks ``key_status``).
@@ -1106,8 +1106,8 @@ def import_source_exercise(
     Every paid request of the import (the solution match, authoring, the
     ladder, the family judge, and a background check) is admitted under the
     daily envelope and, when the owner set one, one shared envelope for
-    ``source_service.import_max_cost_usd`` (None, the default since the owner's
-    2026-10-13 decision: no per-import cap), before it is sent (Codex review F2).
+    ``source_service.import_max_cost_usd`` (None, the default: no per-import
+    cap), before it is sent.
     """
 
     if caller not in CALLERS:
@@ -1162,7 +1162,7 @@ def _import_source_exercise(
             resumed = None
     if existing is not None and resumed is None:
         # A retried job never imports twice: it completes what a dead process
-        # left (the write's commit, the check row, a pending check) (F5).
+        # left (the write's commit, the check row, a pending check).
         outcome = resume_import(root, repository, str(import_id), clients=clients, clock=clock)
         row = outcome.get("row") or existing
         return {"import_id": import_id, "status": row["status"], "practice_item_id": row.get("practice_item_id"),
@@ -1176,7 +1176,7 @@ def _import_source_exercise(
         return {"import_id": import_id, "status": status, "reason": reason, "practice_item_id": None,
                 "key_status": fields.get("key_status")}
 
-    # Exam protection (2026-10-13): the region's exam and held-out status is
+    # Exam protection: the region's exam and held-out status is
     # rechecked now, by the one predicate, before anything is sent or written.
     # A proposal (or a harvest's or a need's search) may predate the owner's
     # mark: a stale proposal is never trusted.
@@ -1191,14 +1191,14 @@ def _import_source_exercise(
         return fail("rejected", "exam_material: this exercise is exam or held-out material now, so it never "
                     "becomes practice", verification={"exam_material": [exam.verdict(*key).as_dict()
                                                                         for key in flagged[:5]]})
-    # The statement is read through the one reader (Reader RW4b fix round 5,
-    # R2): it widens to the complete region and fails closed, so a region
+    # The statement is read through the one reader: it widens to the
+    # complete region and fails closed, so a region
     # whose other blocks are held out is refused here too.
     statement = read_exercise_statement(vault, repository, str(extraction_id), [str(span) for span in span_ids])
     if statement is None:
         return fail("rejected", "exam_material: this exercise's region is exam or held-out material now (or "
                     "cannot be read), so it never becomes practice")
-    # Curriculum C3 (Codex review F3): a syllabus (a member or a unit override with a
+    # A syllabus (a member or a unit override with a
     # scope-only role) only scopes a deliverable and is never practice. It is not exam
     # material, so the checks above pass it; it is refused here, on the complete region,
     # before anything is sent, and again before the write.
@@ -1222,7 +1222,7 @@ def _import_source_exercise(
     if author_client is None:
         from learnloop.ai import plan_fallback
 
-        # Held to the import's price, as the job's client is (fix round L1):
+        # Held to the import's price, as the job's client is:
         # no offer or grant the authoring admission would refuse.
         with plan_fallback.priced_by(PRICE_SETTING):
             resolved = ready_client_for_task(Path(root), vault.config, "authoring")
@@ -1238,7 +1238,7 @@ def _import_source_exercise(
                 source_id=source_id, revision_id=revision_id, learning_object_hint=learning_object_hint,
                 clock=clock, book_solution=book_solution,
                 admit=authoring_admission(vault, repository, author_client, owner_id=import_id),
-                # The one-time statement judgment (redesign 2026-10-14), receipted
+                # The one-time statement judgment, receipted
                 # under this import so the service's daily cap counts it.
                 method_judge=_method_judge(vault, clients), method_judge_owner=(OWNER_KIND, str(import_id)),
                 # All exam material, this import's set: an exam neighbor of the region never reaches the author.
@@ -1258,9 +1258,9 @@ def _import_source_exercise(
             return fail("rejected", "already in your practice", practice_item_id=skipped.get("practice_item_id"))
         return fail("failed", str(skipped.get("reason")))
     draft = batch.drafts[0]
-    # Held-out exam material stays assessment-only (role authority; the
-    # sources merge): the same deterministic leakage gate generation runs
-    # (practice_leakage §8.5 over the prompt, key and rubric), so neither a
+    # Held-out exam material stays assessment-only (role authority): the same
+    # deterministic leakage gate generation runs
+    # (practice_leakage, over the prompt, key and rubric), so neither a
     # verbatim exam exercise nor a key written from a held-out solution
     # becomes practice. No model call.
     leaks = screen_practice_payload(draft.payload, build_held_out_inventory(vault, repository))
@@ -1288,14 +1288,14 @@ def _import_source_exercise(
                  "extraction_id": extraction_id, "span_ids": [str(span) for span in span_ids],
                  "label": label or draft.label, "relation": "verbatim"}
     # The content the ladder checks, hashed before anything is written: every
-    # verdict below is bound to this hash and to nothing else (re-review F1).
+    # verdict below is bound to this hash and to nothing else.
     checked_hash = draft_content_hash(draft, {"canonical_exercise": canonical})
     started_at = utc_now_iso(clock)
     pending = _Pending(import_id=import_id, started_at=started_at, root=Path(root), content_hash=checked_hash)
     ladder: LadderResult | None
     if service.exercise_verification:
         remaining = None if deadline is None else max(0.0, deadline - time.monotonic())
-        # The check is claimed before the ladder starts (re-review F9): a
+        # The check is claimed before the ladder starts: a
         # recovery elsewhere sees a live lease, never abandoned work.
         claimed, pending.claim = claim_check(repository, str(import_id), checked_hash)
         if claimed != CLAIMED:
@@ -1330,17 +1330,17 @@ def _import_source_exercise(
     if caller == "need" and not verified:
         return fail("rejected", f"a need is fulfilled only by a verified key ({key_status})",
                     key_status=key_status, verification=verification)
-    # Write-ahead (Codex review F5): before the vault write, the import names
+    # Write-ahead: before the vault write, the import names
     # its item, the hash of the content it writes, and the ladder's result or
     # the pending check, durably, so a process that dies anywhere after this
     # point is resumed from it. Recovery binds the verdict to that hash only
-    # and detects an edit made in between (re-review F1).
+    # and detects an edit made in between.
     if ladder is not None and ladder.rung != "skipped":
         verification["ladder_result"] = _ladder_record(ladder, started_at, checked_hash)
     elif ladder is None:
         verification["pending_check"] = {"trigger": "background", "started_at": started_at,
                                          "process": PROCESS_TOKEN, "content_hash": checked_hash}
-    # Publication (Codex review F3): the region and every block the draft cites are read
+    # Publication: the region and every block the draft cites are read
     # again, from the vault as it is now, so a role made scope-only during the import
     # writes nothing.
     cited, cited_whole = reference_keys([draft.payload.get("provenance"), canonical])
@@ -1374,10 +1374,10 @@ def _import_source_exercise(
 def _commit_written(repository: Repository, import_id: str, item: PracticeItem, *,
                     clock: Clock | None) -> str | None:
     """The written status and, when the ladder finished, its check row: one
-    transaction, so neither exists without the other (F5).
+    transaction, so neither exists without the other.
 
     The check row is bound to the hash the ladder verified, persisted before
-    the write, never to the item as it is now (re-review F1). When the item
+    the write, never to the item as it is now. When the item
     has been edited since the import wrote it, the import records
     ``superseded_by_edit`` and the edited content stays unverified until its
     own check. A record with no verified hash (written before this rule)
@@ -1418,7 +1418,7 @@ def _commit_written(repository: Repository, import_id: str, item: PracticeItem, 
 
 def resume_import(root: Path, repository: Repository, import_id: str, *, clients: Mapping[str, Any] | None = None,
                   clock: Clock | None = None, run_pending: bool = True) -> dict[str, Any]:
-    """Complete what a dead process left of one import, from durable state (F5).
+    """Complete what a dead process left of one import, from durable state.
 
     * The vault write happened but its commit did not (``checking`` with an
       item that exists): commit ``written`` with the persisted ladder result's
@@ -1447,7 +1447,7 @@ def resume_import(root: Path, repository: Repository, import_id: str, *, clients
         row = import_row(connection, import_id) or row
     pending = (row.get("verification") or {}).get("pending_check")
     # Whether the pending check is abandoned is the claim's lease, never the
-    # process token (re-review F9): a live check elsewhere is left alone.
+    # process token: a live check elsewhere is left alone.
     if run_pending and pending and row["status"] == "written":
         action = _resume_pending(root, repository, vault, row, pending, clients=clients, clock=clock)
         with repository.connection() as connection:
@@ -1460,7 +1460,7 @@ def _resume_pending(root: Path, repository: Repository, vault: LoadedVault, row:
                     clock: Clock | None) -> str:
     item = vault.practice_items.get(str(row.get("practice_item_id") or ""))
     checked_hash = pending.get("content_hash") or row.get("content_hash")
-    # Atomically claim the check first (re-review F9): a live lease is another
+    # Atomically claim the check first: a live lease is another
     # worker's running check, never abandoned work, and is left alone.
     status, claim = claim_check(repository, str(row["id"]), checked_hash)
     if status == HELD:
@@ -1508,7 +1508,7 @@ def pending_import_checks(repository: Repository, *, include_held: bool = False)
     """Imports whose verification is incomplete (cheap SQL).
 
     A pending check under a live lease is someone's running check, in this
-    process or another (re-review F9): it is listed only with
+    process or another: it is listed only with
     ``include_held`` (the startup waiter retries it once the lease lapses)."""
 
     now = _lease_now()
@@ -1578,7 +1578,7 @@ def recover_import_checks(root: Path, repository: Repository, *, clients: Mappin
 def verify_item_key(root: Path, repository: Repository, item_id: str, *, trigger: str,
                     clients: Mapping[str, Any] | None = None, clock: Clock | None = None,
                     import_id: str | None = None) -> dict[str, Any]:
-    """Run the ladder over an existing exercise import's CURRENT content (§7.3a).
+    """Run the ladder over an existing exercise import's CURRENT content.
 
     Used by ``learnloop sources exercises verify``, the edit re-check and the
     Reader import's background check. The check row carries the hash of the
@@ -1637,7 +1637,7 @@ def _verify_item_key(root: Path, repository: Repository, vault: LoadedVault, ite
     content_hash = reference_content_hash(item)
     claim = None
     if import_id:
-        # An import's pending check is claimed before its ladder runs (F9).
+        # An import's pending check is claimed before its ladder runs.
         status, claim = claim_check(repository, import_id, content_hash)
         if status != CLAIMED:
             reason = "claimed_elsewhere" if status == HELD else "already_checked"
@@ -1648,7 +1648,7 @@ def _verify_item_key(root: Path, repository: Repository, vault: LoadedVault, ite
     check_id = None
     if result.rung != "skipped":
         # With an import, its completion (the pending marker cleared, the
-        # key's status) commits with the check row (F5), while the claim holds.
+        # key's status) commits with the check row, while the claim holds.
         check_id = _fenced_complete(repository, claim, import_id=import_id, item_id=item.id,
                                     content_hash=content_hash, result=result, trigger=trigger,
                                     started_at=started_at, clock=clock)
@@ -1682,11 +1682,11 @@ def record_reader_import(root: Path, repository: Repository, result: Mapping[str
                          span_ids: Sequence[str], source_id: str | None, revision_id: str | None,
                          clock: Clock | None = None, pending_check: bool = False) -> list[dict[str, str]]:
     """The Reader's import gets a ``source_exercise_imports`` row per written item
-    (``caller = reader``, ``key_status = model_answer``); the item is unchanged (G5).
+    (``caller = reader``, ``key_status = model_answer``); the item is unchanged.
 
     ``pending_check``: a background check will run; the row keeps the durable
     marker until the check commits, so startup recovery resumes it if the
-    process dies first (F5)."""
+    process dies first."""
 
     rows = []
     vault = load_vault(root)

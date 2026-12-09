@@ -1,11 +1,11 @@
-"""Slice 2 T5: embedding nominations for ingest and graph review (spec §8).
+"""Embedding nominations for ingest and graph review.
 
-Nominations only, never identity (``spec_knowledge_model.md`` §14: "no
-embeddings for facet identity"; Slice 2 R1). This module shortlists: the
+Nominations only, never identity (no embedding decides facet identity). This
+module shortlists: the
 append-reconciliation model, the graph-structuring model or the owner decides
 every merge, alias and mint. Nothing here writes vault content, evidence or a
-verdict, and no cosine cutoff is set in code (R4): nominations are the top-k
-by exact mean-centred cosine, the Phase 1 retrieval maths.
+verdict, and no cosine cutoff is set in code: nominations are the top-k
+by exact mean-centred cosine, the same maths as retrieval's.
 
 Two modes:
 
@@ -14,7 +14,7 @@ Two modes:
   client, so it can never pay.
 * **ingest** (:meth:`GraphNominator.for_ingest`): also embeds new LLM-written
   candidate text (inventory claims, candidate facet and concept definitions,
-  repair texts) through the ``ai.routing.embedding`` route, under the Phase 1
+  repair texts) through the ``ai.routing.embedding`` route, under the embedding
   spend budget with ``[graph_nomination]`` caps, with receipts. Vectors are
   content-addressed, so a rerun, a revalidation or the record's later backfill
   finds the vector it already paid for.
@@ -22,7 +22,7 @@ Two modes:
 Registry vectors come from the backfill (``facet/definition``,
 ``concept/definition``). An incomplete or missing index, a disabled route, an
 unknown price, an exhausted cap or a provider failure degrades the caller to
-today's lexical behaviour; :meth:`GraphNominator.summary` says which, so the
+lexical matching alone; :meth:`GraphNominator.summary` says which, so the
 manifest never claims a nomination that did not happen. Replay and rebuild
 never construct a nominator.
 """
@@ -75,13 +75,13 @@ INVENTORY_CLAIM_KIND = "inventory_claim"
 INVENTORY_CONCEPT_KIND = "inventory_concept"
 INVENTORY_QUERY_VERSION = 1
 # Concept queries compose the mention with its linked claims (v2); v1 embedded
-# the bare name and aliases, which §8 rules out.
+# the bare name and aliases, which cannot tell two meanings of one name apart.
 INVENTORY_CONCEPT_QUERY_VERSION = 2
 # At most this many linked claim statements define one concept mention.
 _MAX_DEFINING_CLAIMS = 3
 OWNER_KIND = "graph_nomination"
 _BATCH = 32
-#: ``[graph_nomination]`` as :meth:`GraphNominator.identity` has hashed it since T5: a key added to the section
+#: ``[graph_nomination]`` as :meth:`GraphNominator.identity` hashes it: a key added to the section
 #: stays out of the synthesis manifest until it is named here on purpose; one removed goes into
 #: ``config.retired.RETIRED_FIELDS`` (``tests/test_identity_pins.py``).
 IDENTITY_CONFIG_FIELDS = (
@@ -207,9 +207,9 @@ def inventory_queries(new_inventories: Iterable[Mapping[str, Any]]) -> tuple[lis
 
     Claims and procedure contracts are composed in the ``facet/definition``
     layout. A concept mention is composed in the ``concept/definition`` layout
-    from its name, aliases and the claims that define it (§8: definitions, not
+    from its name, aliases and the claims that define it (definitions, not
     bare labels), so one name with two meanings is two queries; a mention no
-    claim defines has no query and keeps today's lexical matching only. Order
+    claim defines has no query and keeps lexical matching only. Order
     is deterministic (inventory order, de-duplicated by text).
     """
 
@@ -915,7 +915,7 @@ def plan_ingest_embedding(
         return report
     cap_usd = min(caps.max_query_cost_usd, caps.max_query_tokens * price / 1_000_000)
     # Past any cap the run stops embedding (batches of _BATCH, in order) and
-    # the remaining new text keeps today's lexical matching only.
+    # the remaining new text keeps lexical matching only.
     report["known_queries"]["exceeds_caps"] = (
         len(pending) > caps.max_query_texts
         or tokens > caps.max_query_tokens
@@ -932,7 +932,7 @@ def plan_ingest_embedding(
     return report
 
 
-# --- D2 mint gate: embedding neighbours and the repair-equivalence shadow ----
+# --- mint gate: embedding neighbours and the repair-equivalence shadow -------
 
 
 def annotate_mint_report(
@@ -941,17 +941,17 @@ def annotate_mint_report(
     candidates: Sequence[Mapping[str, Any]],
     registered: Sequence[Mapping[str, Any]],
 ) -> dict[str, Any]:
-    """Shadow record beside the D2 verdicts. It never changes a disposition.
+    """Shadow record beside the mint gate's verdicts. It never changes a disposition.
 
     * ``embedding_neighbours``: each candidate's top-k registered facets by
       definition embedding, with ``d2`` marking those the gate also compared.
-    * ``d2_cosines``: the cosine column for every pair D2 nominated.
-    * ``repair_shadows``: for every D2 pair where ``distinct_repair`` can be
+    * ``d2_cosines``: the cosine column for every pair the mint gate nominated.
+    * ``repair_shadows``: for every mint-gate pair where ``distinct_repair`` can be
       evaluated, the text verdict next to the embedding view: for each repair
       the candidate prescribes and the neighbour (by normalized text) does not,
       the best raw cosine to any neighbour repair. ``min_best_cosine`` is the
       least-covered "distinct" repair: when it is high, the text test called
-      two paraphrased repair sets distinct (spec §8: the MINT bias).
+      two paraphrased repair sets distinct (a bias toward minting).
 
     New text is embedded only when the registered facet index is complete and
     non-empty; otherwise the record uses whatever is already stored.

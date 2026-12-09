@@ -1,8 +1,8 @@
-"""Deterministic, reviewable affected-neighborhood selection for append (ING M7).
+"""Deterministic, reviewable affected-neighborhood selection for append.
 
 Append MUST be linear in newly selected/changed material plus a *bounded* relevant
 neighborhood of the existing map — it must never resend the accumulated curriculum
-(source-ingestion §3.2 scaling invariant, §10.1). This module builds that
+(the scaling invariant). This module builds that
 neighborhood deterministically from the new/changed inventories:
 
 - concept names/aliases mentioned in new inventories -> existing concepts/facets;
@@ -11,7 +11,7 @@ neighborhood deterministically from the new/changed inventories:
 - source scope (entities already linked to the appended source);
 - candidate facet contracts (lexical fingerprint overlap of new claims vs existing
   facet claims / aliases / error signatures);
-- Slice 2 T5 (when ``[graph_nomination]`` and embeddings are on): the top-k
+- embedding nominations (when ``[graph_nomination]`` and embeddings are on): the top-k
   registry facets / concepts nearest each new inventory claim / concept mention
   by definition embedding, unioned with the reasons above as ``embedding``
   reasons. Nominations only: the reconciliation model decides reuse vs mint,
@@ -21,7 +21,7 @@ The result is capped by ``[ingest.budgets].append_neighborhood_input_tokens``; t
 selection records *why* every entity matched so the manifest and the review UI can
 show it. One additional bounded round is allowed for an unresolved candidate: a new
 concept mention that matched nothing on the first pass gets a looser lexical pass so
-a genuinely-related-but-differently-worded neighbor is still pulled in (§3.2), still
+a genuinely-related-but-differently-worded neighbor is still pulled in, still
 under the same cap.
 
 Nothing here calls an LLM. Without a nominator it is pure and deterministic;
@@ -96,7 +96,7 @@ class Neighborhood:
     budget_tokens: int = 0
     capped: bool = False
     rounds: int = 1
-    # T5: the nominator's identity and honest label (None when nominations are
+    # The nominator's identity and honest label (None when nominations are
     # off, so the manifest record is byte-identical to the lexical-only
     # selection). Stable inputs only: usage counts and charges go to the run's
     # coverage record, never into manifest identity.
@@ -217,9 +217,9 @@ def select_neighborhood(
     loose_threshold: float = 0.12,
     nominator: Any = None,
 ) -> Neighborhood:
-    """Select the bounded affected-map neighborhood (deterministic, §10.1/§3.2).
+    """Select the bounded affected-map neighborhood (deterministic).
 
-    ``nominator`` (a :class:`GraphNominator`, T5) adds embedding nominations
+    ``nominator`` (a :class:`GraphNominator`) adds embedding nominations
     after the lexical rounds; it never removes or reorders a lexical reason.
     """
 
@@ -277,7 +277,7 @@ def select_neighborhood(
     if unresolved:
         rounds = 2
         # One additional bounded round: looser lexical pass for still-unmatched
-        # concept mentions, so a differently-worded neighbor is not missed (§3.2).
+        # concept mentions, so a differently-worded neighbor is not missed.
         for facet_id, facet in vault.evidence_facets.items():
             ref = f"facet:{facet_id}"
             claim_tokens = _tokens(facet.claim or "") | _tokens(facet.title or "")
@@ -289,7 +289,7 @@ def select_neighborhood(
 
     ordered = sorted(scored.items(), key=lambda kv: (-kv[1][0], kv[0]))
     if nominator is not None:
-        # Lexical and provenance matches keep today's order and come first, so
+        # Lexical and provenance matches keep their own order and come first, so
         # under the token cap embeddings can only add, never displace them.
         embedded = _embedding_reasons(nominator, new_inventories)
         ordered = [
@@ -306,7 +306,7 @@ def select_neighborhood(
 
 
 def _embedding_reasons(nominator: Any, new_inventories: list[dict[str, Any]]) -> dict[str, MatchReason]:
-    """The top-k definition-embedding neighbours of the new material (T5).
+    """The top-k definition-embedding neighbours of the new material.
 
     One ``embedding`` reason per entity, from its best-scoring query. Its score
     is the centred cosine floored at zero: an order among embedding-only
@@ -323,7 +323,7 @@ def _embedding_reasons(nominator: Any, new_inventories: list[dict[str, Any]]) ->
     )
 
     claims, concepts = inventory_queries(new_inventories)
-    # A mention no claim defines has no definition to embed (§8: never a bare
+    # A mention no claim defines has no definition to embed (never a bare
     # label); it keeps the lexical concept-name match only, and says so.
     nominator.lexical_only("concept_mentions_without_definition", undefined_concept_mentions(new_inventories))
     best: dict[str, tuple[float, int, str]] = {}

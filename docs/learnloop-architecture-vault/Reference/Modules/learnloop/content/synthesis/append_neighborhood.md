@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.s
 
 ## Why this module exists
 
-`learnloop.content.synthesis.append_neighborhood` exists within [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] to own the behavior summarized by its module contract: Deterministic, reviewable affected-neighborhood selection for append (ING M7).
+`learnloop.content.synthesis.append_neighborhood` exists within [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] to own the behavior summarized by its module contract: Deterministic, reviewable affected-neighborhood selection for append.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -61,7 +61,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
   - `as_manifest_record(self) -> dict[str, Any]` (line 120; public)
   - `entity_refs(self) -> set[str]` (line 133; public)
 - `extract_new_signals(new_inventories: list[dict[str, Any]], *, source_ids: Iterable[str]=(), revision_ids: Iterable[str]=()) -> _NewSignals` ([source](../../../../../../../src/learnloop/content/synthesis/append_neighborhood.py), line 156) — Pull the deterministic match signals out of the new/changed inventories.
-- `select_neighborhood(vault: LoadedVault, repository: Repository, new_inventories: list[dict[str, Any]], *, budget_tokens: int, source_ids: Iterable[str]=(), revision_ids: Iterable[str]=(), fingerprint_threshold: float=0.25, loose_threshold: float=0.12, nominator: Any=None) -> Neighborhood` ([source](../../../../../../../src/learnloop/content/synthesis/append_neighborhood.py), line 208) — Select the bounded affected-map neighborhood (deterministic, §10.1/§3.2).
+- `select_neighborhood(vault: LoadedVault, repository: Repository, new_inventories: list[dict[str, Any]], *, budget_tokens: int, source_ids: Iterable[str]=(), revision_ids: Iterable[str]=(), fingerprint_threshold: float=0.25, loose_threshold: float=0.12, nominator: Any=None) -> Neighborhood` ([source](../../../../../../../src/learnloop/content/synthesis/append_neighborhood.py), line 208) — Select the bounded affected-map neighborhood (deterministic).
 
 ### Module constants
 
@@ -75,7 +75,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `_estimate_tokens(obj: Any) -> int` ([source](../../../../../../../src/learnloop/content/synthesis/append_neighborhood.py), line 64)
 - `class _NewSignals` ([source](../../../../../../../src/learnloop/content/synthesis/append_neighborhood.py), line 141)
 - `_hash_entity(payload: dict[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/append_neighborhood.py), line 203)
-- `_embedding_reasons(nominator: Any, new_inventories: list[dict[str, Any]]) -> dict[str, MatchReason]` ([source](../../../../../../../src/learnloop/content/synthesis/append_neighborhood.py), line 308) — The top-k definition-embedding neighbours of the new material (T5).
+- `_embedding_reasons(nominator: Any, new_inventories: list[dict[str, Any]]) -> dict[str, MatchReason]` ([source](../../../../../../../src/learnloop/content/synthesis/append_neighborhood.py), line 308) — The top-k definition-embedding neighbours of the new material.
 - `_provenance_matched_entities(repository: Repository, signals: _NewSignals) -> dict[str, MatchReason]` ([source](../../../../../../../src/learnloop/content/synthesis/append_neighborhood.py), line 353)
 - `_unresolved_candidates(signals: _NewSignals, scored: dict[str, tuple[float, list[MatchReason]]]) -> list[str]` ([source](../../../../../../../src/learnloop/content/synthesis/append_neighborhood.py), line 373) — Concept names in the new inventory that matched no existing entity yet.
 - `_materialize(vault: LoadedVault, repository: Repository, ordered: list[tuple[str, tuple[float, list[MatchReason]]]], *, budget_tokens: int, rounds: int) -> Neighborhood` ([source](../../../../../../../src/learnloop/content/synthesis/append_neighborhood.py), line 383)

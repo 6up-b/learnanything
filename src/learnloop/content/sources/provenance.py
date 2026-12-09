@@ -1,4 +1,4 @@
-"""Entity provenance and coverage reads (source-ingestion §9.2/§9.3).
+"""Entity provenance and coverage reads.
 
 ``get_entity_provenance`` answers, for any facet / LO / blueprint / practice item:
 which sources support it (with exact span locators), which are *semantic* authority
@@ -16,7 +16,7 @@ from typing import Any
 from learnloop.db.repositories import Repository
 
 # Relations that assert (or support) semantic authority vs those that only carry
-# task/assessment alignment (§4.2 / §9.3).
+# task/assessment alignment.
 _SEMANTIC_RELATIONS = frozenset({"primary", "support", "alternate"})
 _ASSESSMENT_RELATIONS = frozenset({"assessment_alignment", "exercise"})
 
@@ -40,7 +40,7 @@ def _link_dto(link: dict[str, Any]) -> dict[str, Any]:
 def get_entity_provenance(
     repository: Repository, entity_type: str, entity_id: str
 ) -> dict[str, Any]:
-    """Assemble the entity provenance view (§9.2).
+    """Assemble the entity provenance view.
 
     Semantic authority and assessment-alignment provenance are returned as
     separate lists; staleness and the introducing synthesis-run lineage are

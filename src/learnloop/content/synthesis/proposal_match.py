@@ -1,7 +1,7 @@
 """What a synthesis run's result is when an earlier run already proposed the same rows.
 
 Nothing looks a run up by its manifest: a rebuild re-runs the orchestration, every paid call answers from its
-checkpoint, and the gates and the facet plan run under today's code. That re-run normalizes to the same rows as the
+checkpoint, and the gates and the facet plan run under the current code. That re-run normalizes to the same rows as the
 run it repeats, and writing them again would put a second copy of a proposal in front of the learner. So, after a
 run's rows are normalized and gated and before anything is written, the rows are compared with the proposals earlier
 runs of the same source set persisted under the same purpose, and an equal one decides (``match_proposal``):

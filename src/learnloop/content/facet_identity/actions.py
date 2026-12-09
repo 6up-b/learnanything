@@ -2,8 +2,8 @@
 
 An action is one judged set: a survivor facet plus the facets merged or
 absorbed into it; or (migration 196) a ``reword``: one facet whose meaning a
-proposal apply changed, the row keeping the wording it replaced. Facet
-identity locks no longer exist (owner, 2026-10-12): no merge, absorb or
+proposal apply changed, the row keeping the wording it replaced. Facets
+carry no identity lock: no merge, absorb or
 reword is refused or demoted because a facet carries evidence; the action
 records which facets did (``detail.evidence``) as provenance. Every reference to a retired facet (recipe components,
 criterion targets, evidence facets, goals, database rows) keeps its id on
@@ -35,7 +35,7 @@ version. Every proposal reword keeps the validated sources it cited
 
 A reword with no explanatory source behind it (uncited, or citing only notes,
 problem-set or unknown-role spans; never exam-only, which the chokepoint
-refuses) is held for the owner's one-tap confirm (owner, 2026-10-13): the
+refuses) is held for the owner's one-tap confirm: the
 proposal apply records it ``proposed`` with ``detail.confirm`` and writes
 nothing (:func:`record_reword_confirm`). :func:`confirm_reword` applies it as
 the owner's manual authority (an owner ``granted`` verdict, a save intent and
@@ -45,16 +45,16 @@ owner's ``rejected`` verdict. An interrupted confirm returns to ``proposed``.
 A confirm writes only what the reword changed, merged three ways with what
 changed on the facet since (a conflict it cannot merge refuses it), and
 installs the reword's validated citations in ``entity_source_links``
-write-ahead, so recovery finishes them too (Codex review F2, F4). What the
+write-ahead, so recovery finishes them too. What the
 owner reads beside a reword (its sources' excerpts) is resolved when it is
-shown, with that moment's roles (F3).
+shown, with that moment's roles.
 
 In-run and attach actions are recorded ``proposed`` with their proposal; they
 are undoable once the proposal is applied (the vault then shows exactly what
 they wrote). An undo refuses when the survivor's entry changed since (a later
 action or an edit), naming the later action, rather than overwrite it.
 
-Crash safety (review F4). A vault merge writes its intent first: the action
+Crash safety. A vault merge writes its intent first: the action
 row (``applying``) and its ``facet_merges`` rows commit in one transaction
 before ``facets.yaml`` is replaced (a staged, fsynced temp file and an atomic
 rename); the row becomes ``applied`` only after the derived state is
@@ -69,14 +69,14 @@ and ``doctor --fix-state`` does too. Until an action settles, its
 ``facet_merges`` rows are left out of the merge map
 (``Repository.facet_merge_map``), so facets.yaml is the authority: a facet it
 still lists keeps its own evidence, and a written merge already resolves
-through the alias (review F12).
+through the alias.
 
 What an undo restores. Evidence resolved at projection time (every attempt's
 criterion targets, recipes and evidence facets, which keep the retired id on
 disk) returns to the restored facet when the affected learning objects are
 re-folded. Rows written at grading time while the merge stood (exercised
-facets, A5 notes, error events) carry the survivor's id and stay with the
-survivor after an undo (review F9); the undo result says so.
+facets, missing-vocabulary notes, error events) carry the survivor's id and stay with the
+survivor after an undo; the undo result says so.
 """
 
 from __future__ import annotations
@@ -103,7 +103,7 @@ from learnloop.vault.yaml_io import read_yaml, yaml_from_string, yaml_to_string
 #: Lifecycle of an action row (migration 183). ``applying`` and ``undoing``
 #: are write-ahead intents that :func:`recover_interrupted_actions` completes.
 IN_FLIGHT = ("applying", "undoing")
-#: What an undo cannot move back (review F9): shown with every undo.
+#: What an undo cannot move back: shown with every undo.
 UNDO_LIMITS = (
     "rows written while the merge stood (exercised facets, A5 notes, error events) keep the "
     "survivor's id and stay with it"
@@ -235,7 +235,7 @@ def _restore_basis(record: Mapping[str, Any]) -> dict[str, authority.Basis]:
     if record.get("scope") in {"in_run", "attach"}:
         for facet_id in retired:
             entry = dict(before.get(facet_id) or {})
-            # Its recorded citations must still resolve (Codex re-review F4):
+            # Its recorded citations must still resolve:
             # one that does not is never read as "cites nothing".
             basis[facet_id] = authority.Cited(authority.write_contributions(entry, before=None, after=entry))
     return basis
@@ -327,7 +327,7 @@ def facet_evidence(repository: Repository, facet_ids: Iterable[str]) -> dict[str
     A merge re-keys this evidence to the survivor through ``facet_merges`` and
     an undo moves it back; a reword leaves it on the facet's id, graded
     against the wording the action kept. Nothing is refused because of it:
-    facet identity locks were removed (owner, 2026-10-12).
+    facets carry no identity lock.
     """
 
     ids = sorted({str(facet_id) for facet_id in facet_ids if facet_id})
@@ -352,8 +352,8 @@ def graded_shared_criteria(
     each target through aliases and ``facet_merges``. Merging two facets that
     one such criterion targets at the same capability would leave that
     criterion naming one cell twice: a correct answer's mass split and
-    discounted, a wrong one read as two candidate causes and never counted
-    (review F1). The loader collapses those duplicates for items as they load
+    discounted, a wrong one read as two candidate causes and never counted.
+    The loader collapses those duplicates for items as they load
     today; frozen history keeps them, so a merge must not create them.
     """
 
@@ -403,8 +403,8 @@ def hold_back_shared(
     """Split ``retired`` into the facets that can merge and those a graded criterion holds back.
 
     Greedy in the judge's order: a retiree is held back when a graded
-    criterion names it together with the survivor or a retiree already kept
-    (review F1). Returns ``(kept, held_back)``.
+    criterion names it together with the survivor or a retiree already kept.
+    Returns ``(kept, held_back)``.
     """
 
     group = {survivor}
@@ -425,7 +425,7 @@ def hold_back_shared(
     return kept, held
 
 
-#: Why a held-back facet stays registered (review F1); shown with each one.
+#: Why a held-back facet stays registered; shown with each one.
 HELD_BACK_NOTE = (
     "not merged: a graded criterion targets both facets at one capability, and its frozen contract "
     "would then count one facet twice"
@@ -478,11 +478,11 @@ def merge_registered_facets(
 
     Returns ``{"status": "applied" | "refused", ...}``. A refusal (an unknown
     or already-aliased facet, or a ``facet_merges`` conflict) writes nothing.
-    Evidence never refuses a merge (facet locks were removed, owner
-    2026-10-12); the facets that carry it are recorded in ``evidence``. A
+    Evidence never refuses a merge (facets carry no identity lock); the
+    facets that carry it are recorded in ``evidence``. A
     retiree that a graded criterion names together with the survivor (or with
     a retiree already kept) at one capability is held back and listed in
-    ``held_back`` (review F1: the frozen contract would count one facet
+    ``held_back`` (the frozen contract would count one facet
     twice); when every retiree is held back the merge is refused
     (``shared_graded_criterion``).
     """
@@ -620,7 +620,7 @@ def record_proposed_actions(
 #: The fields that carry a facet's meaning. Changing one of them on an
 #: existing facet is a reword: it writes a facet version (``version`` + 1, the
 #: old entry kept in a ``reword`` action with an undo) instead of being refused
-#: or silently overwritten (handoff §4, "Facet locks no longer block merges").
+#: or silently overwritten.
 #: Examples, error signatures, repairs, aliases, provenance and status only
 #: grow or annotate the contract and are not versioned.
 MEANING_FIELDS = (
@@ -671,13 +671,13 @@ def record_reword(
 
     ``sources`` are the write's validated citations (``authority.source_views``),
     kept on the facet's history. ``presentation``: only the title or worked
-    examples changed (owner, 2026-10-13), which is not a version but is still
+    examples changed, which is not a version but is still
     history with an undo, unless one of the proposal's own identity actions
     (an attach or in-run consolidation, already on the facet's history with
     its undo) is that change; then nothing is recorded and None is returned.
 
     ``span_support``: the span-support check that let this cited reword apply
-    (its top option was ``supports``, owner 2026-10-13). The owner's undo of
+    (its top option was ``supports``). The owner's undo of
     the reword labels that check (``span_support.label``), as the confirm,
     keep and undo of a reword it held do.
     """
@@ -714,7 +714,7 @@ def record_reword(
     return action_id
 
 
-# --- a reword with no explanatory support: the owner's one-tap confirm (owner, 2026-10-13) ---
+# --- a reword with no explanatory support: the owner's one-tap confirm ---
 
 #: Why a confirmed reword is the owner's authority over a facet's meaning (the verdict's rationale).
 CONFIRM_RATIONALE = (
@@ -840,7 +840,7 @@ def confirm_view(
     first, then anything else the reword changes (an alias, an error
     signature). ``sources`` are resolved again with ``resolver`` (today's
     roles and held-out selections): a source that is exam material now shows
-    no text, and without a resolver none does (Codex review F3).
+    no text, and without a resolver none does.
     """
 
     detail = record.get("detail") or {}
@@ -890,7 +890,7 @@ def pending_reword_confirms(
 
     Their sources are resolved with the vault's roles of now (``vault``
     given), so a source re-marked as an exam, or a unit held out, since the
-    reword was held shows no text (Codex review F3).
+    reword was held shows no text.
     """
 
     wanted = set(facet_ids) if facet_ids is not None else None
@@ -932,7 +932,7 @@ def _confirmed_entry(
     """The facet as the confirm writes it: today's entry with what the held reword changed.
 
     Only what the reword changed is taken from it, merged three ways with
-    what changed on the facet since (Codex review F2): a field the facet
+    what changed on the facet since: a field the facet
     still holds as the reword found it takes the reword's value; a list both
     changed (aliases, error signatures, repairs) keeps today's items, less
     what the reword removed, plus what it added; any other field both changed
@@ -1022,7 +1022,7 @@ def confirm_reword(root: Path, repository: Repository, action_id: str, *, clock:
       ``facet_identity.reword_confirm`` kill switch (which stops new holds)
       does not refuse it;
     * the citations it records are validated again, and the ones that resolve
-      become its ``entity_source_links`` rows (Codex review F4);
+      become its ``entity_source_links`` rows;
     * the owner's ``granted`` verdict (``judgment_ledger``, task
       :data:`MANUAL_AUTHORITY_TASK`, ``judge = 'owner'``, origin ``confirm``),
       the save intent (``facet_registry_saves``) and the row (now ``applying``,
@@ -1083,7 +1083,7 @@ def confirm_reword(root: Path, repository: Repository, action_id: str, *, clock:
         if not (verdict.allowed or verdict.confirmable):
             raise FacetAuthorityRefusal(verdict.code, verdict.message)
         # The citations the reword records are validated again, now, and the
-        # ones that resolve become its source links (Codex review F4): the
+        # ones that resolve become its source links: the
         # same rule a proposal apply follows (``authority.added_provenance``).
         if new_entry.get("provenance") != current.get("provenance"):
             new_entry["provenance"] = authority.written_provenance(
@@ -1204,7 +1204,7 @@ def keep_current_wording(
         wording, key = _reword_wording_key(before, after)
         now = utc_now_iso(clock)
         # A keep that only closes a card whose facet changed (or went) since
-        # it was held is no verdict on the cited spans (review F10).
+        # it was held is no verdict on the cited spans.
         vault = load_vault(root)
         document = _facets_document(VaultPaths(vault.root, vault.config))
         index = _index(document["facets"], facet_id)
@@ -1238,9 +1238,9 @@ def keep_current_wording(
 #: ``run_id`` of the reword actions an owner's Library edit records.
 LIBRARY_RUN_ID = "library"
 #: The ``judgment_ledger`` task of the owner's manual authority over a facet's
-#: meaning (ingestion §4.2): one ``granted`` verdict per facet whose
+#: meaning: one ``granted`` verdict per facet whose
 #: ``authority.AUTHORITY_FIELDS`` a Library save changes (a new facet
-#: included), ``withdrawn`` when that save never lands (Codex re-review F6).
+#: included), ``withdrawn`` when that save never lands.
 MANUAL_AUTHORITY_TASK = "facet_manual_authority"
 #: Why a Library save is authority over a facet's meaning (the verdict's rationale).
 MANUAL_AUTHORITY_RATIONALE = (
@@ -1343,7 +1343,7 @@ def _abandon_registry_save(
 
 
 def _recover_registry_saves(root: Path, repository: Repository, *, clock: Clock | None = None) -> list[dict[str, Any]]:
-    """Settle every Library save left ``applying`` (Codex re-review 2, F7).
+    """Settle every Library save left ``applying``.
 
     Landed (facets.yaml shows the wording a verdict names): the derived state
     is refreshed and the save is ``applied``, its verdicts standing. Not
@@ -1416,7 +1416,7 @@ def _parse_registry_text(text: str) -> dict[str, Any]:
         raise FacetIdentityActionError(
             "invalid_registry", "facets.yaml is not a valid facet registry: " + " ".join(lines[:3]),
         ) from exc
-    # One entry per facet id (Codex verification of F6, finding 7): the loader
+    # One entry per facet id: the loader
     # keeps the last of two, undo looks for the first, and each would get its
     # own reword against the same snapshot.
     try:
@@ -1429,21 +1429,21 @@ def _parse_registry_text(text: str) -> dict[str, Any]:
 def save_registry_text(root: Path, repository: Repository, text: str, *, clock: Clock | None = None) -> dict[str, Any]:
     """Write the owner's own edit of facets.yaml (the desktop Library) with facet versions.
 
-    The Library is the other supported way to change a registered facet
-    (review F1), so it keeps the same guarantee as a proposal apply: an edit
+    The Library is the other supported way to change a registered facet,
+    so it keeps the same guarantee as a proposal apply: an edit
     that changes an existing facet's :data:`MEANING_FIELDS` writes a facet
     version, keeps the replaced entry in a ``reword`` action (origin
     ``registry``, judge ``owner``, ``detail.via = "library"``) and is undoable
     from the facet inspector or ``learnloop facets undo``.
 
-    ``version`` is server-managed (review F5): a reworded facet gets one more
+    ``version`` is server-managed: a reworded facet gets one more
     than it had, and a facet whose meaning did not change keeps its version
     whatever the text says. The text is written as typed unless a version (or
     a reworded facet's stale ``semantic_fingerprint``) had to be corrected;
     the result's ``text`` is what was written.
 
-    The save is the owner's explicit manual authority over a facet's meaning
-    (ingestion §4.2), and it is audited (Codex re-review F6): every facet whose
+    The save is the owner's explicit manual authority over a facet's meaning,
+    and it is audited: every facet whose
     ``authority.AUTHORITY_FIELDS`` it changes, a new facet or a worked
     example included, gets the owner's ``granted`` verdict in
     ``judgment_ledger`` (task :data:`MANUAL_AUTHORITY_TASK`, with scope,
@@ -1452,8 +1452,8 @@ def save_registry_text(root: Path, repository: Repository, text: str, *, clock: 
     (:data:`MEANING_FIELDS`).
 
     Under the vault mutation lock, write-ahead like a merge: the verdicts, the
-    save's intent (``facet_registry_saves``, ``applying``; Codex re-review 2,
-    F7) and the ``applying`` reword rows commit in one transaction, then the
+    save's intent (``facet_registry_saves``, ``applying``) and the
+    ``applying`` reword rows commit in one transaction, then the
     file is replaced atomically, then the rows and the intent become
     ``applied``. Every save with verdicts has an intent, a new facet or an
     example-only edit (verdicts, no reword) included. If the write fails, or
@@ -1499,7 +1499,7 @@ def save_registry_text(root: Path, repository: Repository, text: str, *, clock: 
                     corrected = True
             rewords.append((facet_id, copy.deepcopy(old), entry, fields))
         written = yaml_to_string(document) if corrected else text
-        # The owner's manual authority, audited (Codex re-review F6): every
+        # The owner's manual authority, audited: every
         # facet whose meaning this save changes, a new one included, gets the
         # owner's ``granted`` verdict, whether or not the change is a new
         # version (examples and new facets are not).
@@ -1516,8 +1516,8 @@ def save_registry_text(root: Path, repository: Repository, text: str, *, clock: 
             now = utc_now_iso(clock)
             save_id = new_ulid()
             # One write-ahead transaction: the verdicts, the ``applying``
-            # rewords and the save's intent, which owns the verdicts (Codex
-            # re-review 2, F7: a save with no reword is recoverable too).
+            # rewords and the save's intent, which owns the verdicts (so a
+            # save with no reword is recoverable too).
             with repository.atomic():
                 connection = repository.connection()
                 for facet_id, old, new, fields in grants:
@@ -1626,7 +1626,7 @@ def describe(
     """A compact view for results, the CLI and the desktop app.
 
     A reword's sources are resolved again with ``resolver`` before any text
-    of theirs is shown; without one they show none (Codex review F3).
+    of theirs is shown; without one they show none.
     """
 
     before = (record.get("before") or {}).get("facets") or {}
@@ -1671,15 +1671,15 @@ def describe(
         "reworded": reworded,
         # Why an attach left a registered facet's contract as it was.
         "contract_note": detail.get("contract_note"),
-        # Retirees of the judged set a graded criterion kept registered (review F1).
+        # Retirees of the judged set a graded criterion kept registered.
         "held_back": [str(held.get("facet_id")) for held in detail.get("held_back") or []],
-        # The validated sources a reword cited (its history; owner, 2026-10-13).
+        # The validated sources a reword cited (its history).
         "sources": authority.visible_sources(detail.get("sources") or [], resolver),
         # A title or worked-example change: on the history, not a version.
         "presentation": bool(detail.get("presentation")),
         # A reword held for the owner's confirm, and what became of it.
         "confirm": confirm_view(record, vault, resolver=resolver) if is_reword_confirm(record) else None,
-        # What an undo does not move back (review F9).
+        # What an undo does not move back.
         "undo_limits": REWORD_UNDO_LIMITS if record["action"] == "reword" else UNDO_LIMITS,
         "judge": record["judge"],
         "judge_model": record.get("judge_model"),
@@ -1769,8 +1769,8 @@ def undo_action(root: Path, repository: Repository, action_id: str, *, clock: Cl
             raise FacetIdentityActionError(
                 "changed_since", f"Facet(s) {', '.join(present)} exist again; nothing to restore.",
             )
-        # The meaning-authority chokepoint decides before the intent commits
-        # (Codex re-review F1): a refused restoration (undoing an exam-only
+        # The meaning-authority chokepoint decides before the intent commits:
+        # a refused restoration (undoing an exam-only
         # alias join would mint the exam candidate) records nothing, so it
         # never leaves an ``undoing`` row that recovery could only retry.
         text, basis, resolver = _restoration(repository, vault, record, document)
@@ -1791,7 +1791,7 @@ def _record_undo_intent(connection: Any, record: Mapping[str, Any], *, clock: Cl
 
 
 def append_owner_verdicts(connection: Any, record: Mapping[str, Any], *, created_at: str) -> list[str]:
-    """An undo is the owner's verdict (§0 rule 6): ``different`` for every pair of the set.
+    """An undo is the owner's verdict: ``different`` for every pair of the set.
 
     Each judge row that put a pair of this action in one set is superseded by
     an owner row on the same question (``supersedes_id``). The set's facets
@@ -1800,7 +1800,7 @@ def append_owner_verdicts(connection: Any, record: Mapping[str, Any], *, created
     dedupe or attach never merges them again (``judge.owner_vetoes``).
 
     A reword has no pair: its undo is the owner rejecting that wording of the
-    facet (review F4). One row, task :data:`REWORD_TASK`, asks "is this the
+    facet. One row, task :data:`REWORD_TASK`, asks "is this the
     facet's wording?" about ``facet:<id>`` and ``facet_wording:<hash of the
     meaning fields written>``, verdict ``rejected``. It commits with the undo
     intent (``undoing``), so a retried or recovered undo never appends it again.
@@ -1917,23 +1917,23 @@ def recover_interrupted_actions(root: Path, repository: Repository, *, clock: Cl
 
     * ``applying``: facets.yaml already shows the merge -> refresh, ``applied``;
       it still shows the facets before -> write the merge, refresh,
-      ``applied``, unless a criterion graded meanwhile names two of its facets
-      (review F1); that, or anything else (edited since) -> the intent is
+      ``applied``, unless a criterion graded meanwhile names two of its facets;
+      that, or anything else (edited since) -> the intent is
       withdrawn (``abandoned``, its ``facet_merges`` rows removed).
     * ``undoing``: the owner asked for the undo, so it is finished: the file
       restored if it still shows the merge, the rows removed, ``undone``. A
       file that shows neither side is reported and left for the owner.
     * A write the meaning-authority chokepoint refuses is settled, never
-      retried (Codex re-review F1): an ``applying`` merge is withdrawn
+      retried: an ``applying`` merge is withdrawn
       (``abandoned``), an ``undoing`` action stays ``applied`` with the
       refusal in its ``undo_detail``.
-    * A Library save's intent left ``applying`` (Codex re-review 2, F7):
+    * A Library save's intent left ``applying``:
       ``applied`` when facets.yaml shows its edit, otherwise ``abandoned``
       with the owner's verdicts it recorded ``withdrawn``; rows with
       ``kind = "library_save"``.
     * A reword confirm left ``applying``: when facets.yaml shows it, the
-      source links its intent recorded are installed and it is ``applied``
-      (Codex review of the reword confirm, F4); otherwise it waits for the
+      source links its intent recorded are installed and it is ``applied``;
+      otherwise it waits for the
       owner's confirm again (``proposed``).
 
     The caller holds the vault mutation lock (it is re-entrant). Returns what
@@ -1978,7 +1978,7 @@ def recover_interrupted_actions(root: Path, repository: Repository, *, clock: Cl
                     continue
                 if state == "before":
                     # A criterion graded while the intent waited may now name
-                    # two of its facets (review F1): withdraw rather than merge.
+                    # two of its facets: withdraw rather than merge.
                     _kept, held = hold_back_shared(
                         survivor, retired, graded_shared_criteria(vault, repository, (survivor, *retired)),
                     )
@@ -2003,10 +2003,9 @@ def recover_interrupted_actions(root: Path, repository: Repository, *, clock: Cl
                 with repository.atomic():
                     if is_reword_confirm(record):
                         # The confirm's file write landed: its source links
-                        # were recorded with its intent (Codex review F4),
-                        # and the owner's confirm labels the span-support
-                        # check that held it, as an uninterrupted confirm
-                        # does (review F10).
+                        # were recorded with its intent, and the owner's
+                        # confirm labels the span-support check that held
+                        # it, as an uninterrupted confirm does.
                         _install_source_links(repository, (record.get("detail") or {}).get("source_links") or [],
                                               created_at=utc_now_iso(clock))
                         span_support.label(repository.connection(), record, action="confirm")
@@ -2023,9 +2022,9 @@ def recover_interrupted_actions(root: Path, repository: Repository, *, clock: Cl
                 _finish_undo(root, repository, record, document=document, clock=clock)
             except FacetAuthorityRefusal as exc:
                 # The chokepoint refuses this restoration (an intent recorded
-                # before undo checked first, or one whose citations changed
+                # before the check ran, or one whose citations changed
                 # since): retrying can only fail again and would block every
-                # later facet operation (Codex re-review F1). Nothing was
+                # later facet operation. Nothing was
                 # written, so the action stands: it is settled ``applied``
                 # with the refusal recorded.
                 _settle_refused_undo(repository, record, exc, clock=clock)

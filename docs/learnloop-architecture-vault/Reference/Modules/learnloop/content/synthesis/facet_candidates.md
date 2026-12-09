@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.s
 
 ## Why this module exists
 
-`learnloop.content.synthesis.facet_candidates` exists within [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] to own the behavior summarized by its module contract: Candidate facet harvesting (knowledge-model §3.3).
+`learnloop.content.synthesis.facet_candidates` exists within [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] to own the behavior summarized by its module contract: Candidate facet harvesting.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,7 +57,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 - `class FacetCandidate` ([source](../../../../../../../src/learnloop/content/synthesis/facet_candidates.py), line 31)
 - `class ReviewPair` ([source](../../../../../../../src/learnloop/content/synthesis/facet_candidates.py), line 40)
-- `harvest_facet_candidates(vault: LoadedVault, repository=None, *, nominator=None) -> dict[str, object]` ([source](../../../../../../../src/learnloop/content/synthesis/facet_candidates.py), line 174) — Harvest candidates and lexical review pairs (§3.3).
+- `harvest_facet_candidates(vault: LoadedVault, repository=None, *, nominator=None) -> dict[str, object]` ([source](../../../../../../../src/learnloop/content/synthesis/facet_candidates.py), line 174) — Harvest candidates and lexical review pairs.
 
 ### Module constants
 

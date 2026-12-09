@@ -1,4 +1,4 @@
-"""Synthesis quality eval harness (ING M6, spec §14 / §15 M6).
+"""Synthesis quality eval harness.
 
 Deterministic gates check structure and the sim harness checks evidence math;
 this is the ONLY instrument that checks whether synthesis mints *good facets* —

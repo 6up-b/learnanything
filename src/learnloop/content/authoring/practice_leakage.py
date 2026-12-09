@@ -1,9 +1,9 @@
-"""ING M8 — cross-source practice generation leakage controls (spec §8.5, §14).
+"""Cross-source practice generation leakage controls.
 
 Two deterministic instruments here are CODE, not prompt instructions:
 
 * ``build_held_out_inventory`` — the normalized word-shingle + numeric-literal
-  fingerprint of every held-out span text vault-wide (§4.2 use modes; the
+  fingerprint of every held-out span text vault-wide (the exam use modes; the
   held-out partition of the one exam predicate, ``content.sources.exam_material``).
   Held-out questions/answers/numbers must never surface in generated practice.
 * ``screen_practice_payload`` / ``check_leakage`` — a deterministic gate that
@@ -14,7 +14,7 @@ Two deterministic instruments here are CODE, not prompt instructions:
 Plus the cross-source practice CONTEXT builder (``build_cross_source_spans``):
 bounded ``entity_source_links`` spans for a learning object's facets, semantic
 authority first and alternates for variety, capped PER ITEM so the per-item
-context never grows with source count (knowledge-model §12.9).
+context never grows with source count.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ from learnloop.vault.required_method import presented_prompt
 # trip it, but any reproduced held-out sentence fragment does.
 DEFAULT_SHINGLE_N = 6
 
-# Semantic-authority relation priority (§9.1). ``exercise`` / ``assessment_alignment``
+# Semantic-authority relation priority. ``exercise`` / ``assessment_alignment``
 # are assessment lanes and are NEVER placed in a teaching/generation context.
 _SEMANTIC_RELATION_PRIORITY = {"primary": 0, "support": 1, "alternate": 2}
 
@@ -47,7 +47,7 @@ _SPAN_TEXT_CAP = 600
 
 @dataclass(frozen=True)
 class HeldOutInventory:
-    """Deterministic fingerprint of held-out exam text (§8.5)."""
+    """Deterministic fingerprint of held-out exam text."""
 
     shingles: frozenset[str] = frozenset()
     numerics: frozenset[str] = frozenset()
@@ -119,7 +119,7 @@ def _numeric_literals(text: str) -> set[str]:
 def held_out_spans(
     vault: LoadedVault, repository: Repository, *, subject_ids: set[str] | None = None
 ) -> list[HeldOutSpan]:
-    """Every held-out span vault-wide, with its identity and text (§4.2, §8.5).
+    """Every held-out span vault-wide, with its identity and text.
 
     The held-out partition of the one exam predicate
     (``content.sources.exam_material.held_out_partition``): every unit marked
@@ -136,7 +136,7 @@ def held_out_spans(
 def _held_out_span_texts(
     vault: LoadedVault, repository: Repository, *, subject_ids: set[str] | None
 ) -> list[str]:
-    """The text of every held-out exam span vault-wide (§4.2 use modes)."""
+    """The text of every held-out exam span vault-wide (the exam use modes)."""
 
     return [span.text for span in held_out_spans(vault, repository, subject_ids=subject_ids)]
 
@@ -148,7 +148,7 @@ def build_held_out_inventory(
     subject_ids: list[str] | None = None,
     shingle_n: int = DEFAULT_SHINGLE_N,
 ) -> HeldOutInventory:
-    """Fingerprint every held-out exam span text vault-wide (§8.5)."""
+    """Fingerprint every held-out exam span text vault-wide."""
 
     subjects = set(subject_ids) if subject_ids else None
     texts = _held_out_span_texts(vault, repository, subject_ids=subjects)
@@ -156,7 +156,7 @@ def build_held_out_inventory(
 
 
 def inventory_for_texts(texts: list[str], *, shingle_n: int = DEFAULT_SHINGLE_N) -> HeldOutInventory:
-    """The deterministic fingerprint of the given held-out texts (§8.5).
+    """The deterministic fingerprint of the given held-out texts.
 
     ``build_held_out_inventory`` fingerprints every held-out span vault-wide;
     a per-span inventory lets a caller attribute a finding to its span."""
@@ -198,7 +198,7 @@ def _payload_surfaces(payload: dict[str, Any]) -> str:
     """Concatenate the learner-visible surfaces of a practice-item payload.
 
     Prompt + expected answer + rubric criterion descriptions — the surfaces the
-    §8.5 rule protects (wording, numbers, answer structure). The prompt is the
+    leakage rule protects (wording, numbers, answer structure). The prompt is the
     question as presented: a required method's instruction, rendered from the
     field after the statement (method-explicit items), is screened with it."""
 
@@ -222,12 +222,12 @@ def _payload_surfaces(payload: dict[str, Any]) -> str:
 
 
 def screen_practice_payload(payload: dict[str, Any], inventory: HeldOutInventory) -> list[dict[str, str]]:
-    """Leakage findings for one generated practice-item payload (§14)."""
+    """Leakage findings for one generated practice-item payload."""
 
     return check_leakage(_payload_surfaces(payload), inventory)
 
 
-# --- questions still reserved (FG1, the owner's ruling of Nov 4, 2026) ------
+# --- questions still reserved ---------------------------------------------------
 
 
 def text_digest(text: str) -> str:
@@ -238,7 +238,7 @@ def text_digest(text: str) -> str:
 
 @dataclass(frozen=True)
 class SealedDigests:
-    """The sealed delayed checks' questions (teacher TE6, ``db.stores.lesson_delayed_sealed``) as hashes of what the
+    """The sealed delayed checks' questions (``db.stores.lesson_delayed_sealed``) as hashes of what the
     gate compares: their word shingles, distinctive numbers and whole stems. The gate hashes a text's own shingles,
     numbers and stem-length windows and looks them up, so a sealed question's words never leave its store."""
 
@@ -309,12 +309,12 @@ class ReservedQuestions:
     inventory: HeldOutInventory
     #: Each reserved stem, whole: one shorter than the shingle order has no shingle to match.
     stems: frozenset[str]
-    #: Whether source text outside held-out spans already shows this phrase (R10).
+    #: Whether source text outside held-out spans already shows this phrase.
     source_shows: Callable[[str], bool] = field(default=lambda _phrase: False, compare=False, repr=False)
     #: Each reserved stem's words that no other item's prompt, answer or rubric shows (document frequency 1 over the
     #: vault's items); :func:`distinctive_words` also asks the readable passages.
     item_rare_words: Mapping[str, frozenset[str]] = field(default_factory=dict, compare=False, repr=False)
-    #: The sealed delayed checks' questions, as hashes (teacher TE6): no reserved item holds them until served.
+    #: The sealed delayed checks' questions, as hashes: no reserved item holds them until served.
     sealed: SealedDigests = field(default_factory=SealedDigests)
 
 
@@ -361,8 +361,8 @@ def reserved_questions(vault: LoadedVault, repository: Repository, withheld: Any
 
 
 def distinctive_words(stem: str, reserved: ReservedQuestions) -> list[str]:
-    """A reserved stem's words distinctive in this vault, by its own text (the teacher exam-question guard's landing
-    ruling R1): no other item's prompt, answer or rubric shows them, and no passage the learner can read does
+    """A reserved stem's words distinctive in this vault, by its own text: no other item's prompt, answer or
+    rubric shows them, and no passage the learner can read does
     (``source_shows``: source text outside held-out and exam spans; a held-out passage is protected text, so it
     doesn't make a word common). Asked only of a stem a text matched, one index query per rare word."""
 
@@ -370,7 +370,7 @@ def distinctive_words(stem: str, reserved: ReservedQuestions) -> list[str]:
 
 
 def _source_shows(repository: Repository, withheld: Any) -> Callable[[str], bool]:
-    """R10: a phrase the learner can read in source text outside held-out spans can't leak. Asked
+    """A phrase the learner can read in source text outside held-out spans can't leak. Asked
     only of a phrase that matched, one index query each, so an ordinary check costs nothing here."""
 
     from learnloop.db.stores.source_block_fts import phrase_shown_outside
@@ -489,7 +489,7 @@ def build_cross_source_spans(
     max_spans_per_item: int = 4,
     exam: exam_material.ExamMaterial | None = None,
 ) -> list[CrossSourceSpan]:
-    """Bounded multi-source grounding spans for one learning object (§8.5).
+    """Bounded multi-source grounding spans for one learning object.
 
     Draws semantic-authority ``entity_source_links`` spans (primary first, then
     support, then alternate for variety) across the LO's facets and the LO entity
@@ -497,9 +497,9 @@ def build_cross_source_spans(
     is a TEACHING context — and so is exam and held-out material whatever
     relation a link gives it (the one exam predicate,
     ``content.sources.exam_material``: a legacy ``support`` link into an exam
-    or a held-out unit never grounds the tutor, generation or PF). Capped at
+    or a held-out unit never grounds the tutor, generation or problem families). Capped at
     ``max_spans_per_item`` so the per-item context does not grow with source
-    count (KM §12.9). ``exam``: the predicate already built (a caller looping
+    count. ``exam``: the predicate already built (a caller looping
     over learning objects); None builds it."""
 
     learning_object = vault.learning_objects.get(learning_object_id)

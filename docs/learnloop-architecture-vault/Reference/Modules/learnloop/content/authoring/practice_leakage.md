@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.a
 
 ## Why this module exists
 
-`learnloop.content.authoring.practice_leakage` exists within [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] to own the behavior summarized by its module contract: ING M8 — cross-source practice generation leakage controls (spec §8.5, §14).
+`learnloop.content.authoring.practice_leakage` exists within [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] to own the behavior summarized by its module contract: Cross-source practice generation leakage controls.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,27 +55,27 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 ## Public API
 
-- `class HeldOutInventory` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 49) — Deterministic fingerprint of held-out exam text (§8.5).
+- `class HeldOutInventory` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 49) — Deterministic fingerprint of held-out exam text.
   - `empty(self) -> bool` (line 58; public)
 - `class CrossSourceSpan` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 63)
   - `as_dict(self) -> dict[str, Any]` (line 72; public)
-- `held_out_spans(vault: LoadedVault, repository: Repository, *, subject_ids: set[str] | None=None) -> list[HeldOutSpan]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 119) — Every held-out span vault-wide, with its identity and text (§4.2, §8.5).
-- `build_held_out_inventory(vault: LoadedVault, repository: Repository, *, subject_ids: list[str] | None=None, shingle_n: int=DEFAULT_SHINGLE_N) -> HeldOutInventory` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 144) — Fingerprint every held-out exam span text vault-wide (§8.5).
-- `inventory_for_texts(texts: list[str], *, shingle_n: int=DEFAULT_SHINGLE_N) -> HeldOutInventory` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 158) — The deterministic fingerprint of the given held-out texts (§8.5).
+- `held_out_spans(vault: LoadedVault, repository: Repository, *, subject_ids: set[str] | None=None) -> list[HeldOutSpan]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 119) — Every held-out span vault-wide, with its identity and text.
+- `build_held_out_inventory(vault: LoadedVault, repository: Repository, *, subject_ids: list[str] | None=None, shingle_n: int=DEFAULT_SHINGLE_N) -> HeldOutInventory` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 144) — Fingerprint every held-out exam span text vault-wide.
+- `inventory_for_texts(texts: list[str], *, shingle_n: int=DEFAULT_SHINGLE_N) -> HeldOutInventory` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 158) — The deterministic fingerprint of the given held-out texts.
 - `check_leakage(text: str, inventory: HeldOutInventory) -> list[dict[str, str]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 180) — Deterministic overlap findings between ``text`` and held-out material.
-- `screen_practice_payload(payload: dict[str, Any], inventory: HeldOutInventory) -> list[dict[str, str]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 224) — Leakage findings for one generated practice-item payload (§14).
+- `screen_practice_payload(payload: dict[str, Any], inventory: HeldOutInventory) -> list[dict[str, str]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 224) — Leakage findings for one generated practice-item payload.
 - `text_digest(text: str) -> str` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 233)
-- `class SealedDigests` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 240) — The sealed delayed checks' questions (teacher TE6, ``db.stores.lesson_delayed_sealed``) as hashes of what the gate compares: their word shingles, distinctive numbers and whole stems.
+- `class SealedDigests` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 240) — The sealed delayed checks' questions (``db.stores.lesson_delayed_sealed``) as hashes of what the gate compares: their word shingles, distinctive numbers and whole stems.
   - `empty(self) -> bool` (line 252; public)
 - `sealed_digests_of(payload: dict[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 256) — What the sealed store keeps of a question for the gate: hashes of everything a learner would see of it (stem, key, rubric, hints), never the words.
 - `class ReservedQuestions` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 306) — What a generated probe's words may not reproduce, as this module's gate reads it.
 - `reserved_questions(vault: LoadedVault, repository: Repository, withheld: Any) -> ReservedQuestions` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 321) — Every question ``withheld`` (the one authority, ``learner_protection.withheld_items``) still holds for an exam or an assessment, and every held-out span: stem, solution and rubric.
-- `distinctive_words(stem: str, reserved: ReservedQuestions) -> list[str]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 363) — A reserved stem's words distinctive in this vault, by its own text (the teacher exam-question guard's landing ruling R1): no other item's prompt, answer or rubric shows them, and no passage the learner can read does (``source_shows``: source text outside held-out and exam spans;…
+- `distinctive_words(stem: str, reserved: ReservedQuestions) -> list[str]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 363) — A reserved stem's words distinctive in this vault, by its own text: no other item's prompt, answer or rubric shows them, and no passage the learner can read does (``source_shows``: source text outside held-out and exam spans; a held-out passage is protected text, so it doesn't m…
 - `reserved_findings(text: str, reserved: ReservedQuestions) -> list[dict[str, str]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 392) — What this text reproduces of a reserved question: ``check_leakage``'s contiguous wording and distinctive numbers, and a whole stem.
 - `reserved_payload_findings(payload: dict[str, Any], reserved: ReservedQuestions) -> list[dict[str, str]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 407) — The same, over everything a learner sees of a generated item: stem, key, rubric, hints.
 - `learner_visible_text(payload: dict[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 413)
 - `matching_phrases(text: str, findings: list[dict[str, str]]) -> list[str]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 417) — The stretches of ``text`` the findings fall in, in order: its own words only, so telling its author about them shows nothing of a reserved question it hadn't already written.
-- `build_cross_source_spans(vault: LoadedVault, repository: Repository, learning_object_id: str, *, max_spans_per_item: int=4, exam: exam_material.ExamMaterial | None=None) -> list[CrossSourceSpan]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 484) — Bounded multi-source grounding spans for one learning object (§8.5).
+- `build_cross_source_spans(vault: LoadedVault, repository: Repository, learning_object_id: str, *, max_spans_per_item: int=4, exam: exam_material.ExamMaterial | None=None) -> list[CrossSourceSpan]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 484) — Bounded multi-source grounding spans for one learning object.
 
 ### Module constants
 
@@ -88,11 +88,11 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `_normalize_tokens(text: str) -> list[str]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 87)
 - `_shingles(tokens: list[str], n: int) -> set[str]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 91)
 - `_numeric_literals(text: str) -> set[str]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 99) — Distinctive numeric literals: multi-digit integers, decimals, fractions, or percentages.
-- `_held_out_span_texts(vault: LoadedVault, repository: Repository, *, subject_ids: set[str] | None) -> list[str]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 136) — The text of every held-out exam span vault-wide (§4.2 use modes).
+- `_held_out_span_texts(vault: LoadedVault, repository: Repository, *, subject_ids: set[str] | None) -> list[str]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 136) — The text of every held-out exam span vault-wide (the exam use modes).
 - `_payload_surfaces(payload: dict[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 197) — Concatenate the learner-visible surfaces of a practice-item payload.
 - `_sealed(repository: Repository, ordinary: HeldOutInventory) -> SealedDigests` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 271) — The questions sealed for delayed checks still waiting, less what an ordinary item already shows (as for the reserved items' own inventory).
 - `_sealed_findings(text: str, sealed: SealedDigests, shows: Callable[[str], bool]) -> list[dict[str, str]]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 289) — What ``text`` reproduces of a sealed question, in ``text``'s own words (the hashes matched).
-- `_source_shows(repository: Repository, withheld: Any) -> Callable[[str], bool]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 372) — R10: a phrase the learner can read in source text outside held-out spans can't leak.
+- `_source_shows(repository: Repository, withheld: Any) -> Callable[[str], bool]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 372) — A phrase the learner can read in source text outside held-out spans can't leak.
 - `_lo_facet_ids(vault: LoadedVault, learning_object) -> list[str]` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 444) — Canonical facet ids a learning object teaches: blueprint recipe components plus its practice items' evidence facets.
 - `_span_text(repository: Repository, extraction_id: str, span_id: str) -> str | None` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 461)
 - `_span_id_from_locator(locator: str | None) -> str | None` ([source](../../../../../../../src/learnloop/content/authoring/practice_leakage.py), line 472)

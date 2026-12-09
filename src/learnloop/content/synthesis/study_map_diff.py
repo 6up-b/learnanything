@@ -1,4 +1,4 @@
-"""Study-map diff after an applied append (source-ingestion §10.5).
+"""Study-map diff after an applied append.
 
 Deterministic, LLM-free: computed from the accepted patch + entity_source_links
 deltas against a pre-append snapshot. Reports what the append actually changed —

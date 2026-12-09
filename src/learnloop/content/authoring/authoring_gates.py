@@ -1,13 +1,12 @@
 """One instrument-quality gate chain for every practice-item authoring lane.
 
-Stage 5.3 wired the planted-persona gate (Meas §3.0) and Stage 6 added the
-selected-response ban and the contrast-pair gate (Meas §3.A4) — but only onto
-``practice_generation``'s four routes, because that module owned the
-``row_transform`` seam. The ingest lanes (``source_set_synthesis``,
+The gates are the planted-persona gate, the selected-response ban and the
+contrast-pair gate. ``practice_generation``'s routes run them through the
+``row_transform`` seam; the ingest lanes (``source_set_synthesis``,
 ``source_append``, ``source_ingestion``) persist proposal rows directly and
-never passed through the seam, so a practice item authored at ingest reached
-the review queue (or, on the canonical lane, auto-apply) with no instrument
-gate at all. The §8.7 synthesis gates do not cover this: they check
+never pass through that seam, so without this composition a practice item
+authored at ingest would reach the review queue (or, on the canonical lane,
+auto-apply) with no instrument gate at all. The synthesis gates do not cover this: they check
 provenance, scope and structure; these check whether the item measures
 anything. The two families are disjoint by design and both must run.
 
@@ -46,8 +45,7 @@ assert not set(BANNED_RESPONSE_MODES) & set(
     LOW_MASTERY_RESPONSE_MODES
 ), "prompt ladder recommends a banned response mode"
 
-#: Deterministic textual signatures of a selected-response surface. Moved
-#: verbatim from ``practice_generation`` (Stage 6); see
+#: Deterministic textual signatures of a selected-response surface; see
 #: :class:`SelectedResponseGate` for why a prompt rule alone does not hold.
 SELECTED_RESPONSE_PATTERNS: tuple[tuple[str, str], ...] = (
     (r"\breply with the letter\b", "asks the learner to reply with a letter"),
@@ -223,8 +221,8 @@ def remediate_instrument_gate_failures(
 
     A cured error string is removed; a row whose remaining errors are empty
     becomes ``warning`` (mechanically altered content ships to review, never
-    auto-applies, never reads ``valid``). Rows the repair cannot clean keep
-    today's behavior byte-for-byte.
+    auto-applies, never reads ``valid``). Rows the repair cannot clean are
+    left exactly as the gates judged them.
     """
 
     for row in rows:
@@ -291,11 +289,10 @@ def remediate_instrument_gate_failures(
 
 @dataclass
 class InstrumentGateChain:
-    """The composed Stage-5.3/6 instrument gates, with named handles.
+    """The composed instrument gates, with named handles.
 
     Callers read the member gates for reporting (``persona_gate.blocked``,
-    ``surface_gate.violations``, …) exactly as they did when each route built
-    the tuple by hand.
+    ``surface_gate.violations``, …).
     """
 
     surface_gate: SelectedResponseGate
@@ -386,11 +383,11 @@ def build_instrument_gates(
 ) -> InstrumentGateChain:
     """The standard composition: leading → surface → rung → persona → pair.
 
-    This is the order every ``practice_generation`` route already used; the
+    Every ``practice_generation`` route uses this order; the
     factory exists so the ingest lanes get the same one instead of a private
     subset. ``rung_gate`` stays caller-constructed because it is a statement
     about a specific expansion plan; lanes without a plan pass ``None`` and
-    get no rung admission, exactly as the diagnostic route always has.
+    get no rung admission, as the diagnostic route does.
 
     ``grading_client=None`` is legal everywhere: ``PersonaGate`` falls back to
     its deterministic in-memory rule, and candidate revalidation legitimately

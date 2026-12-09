@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/synthesis/normalize.py](../../../../../../../src/learnloop/content/synthesis/normalize.py) |
-| Source lines | 1600 |
+| Source lines | 1599 |
 | Owning package | [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 ## Public API
 
 - `class Normalized` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 55)
-- `normalize(synth: Any, inputs: Any, vault: LoadedVault, now: str, *, subject_id: str, items_off: bool=False, nominator: Any=None, facet_identity_plan: Any=None) -> Normalized` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 1571) — The proposal rows, gate items and diagnostics of one synthesis answer; the module docstring gives the order.
+- `normalize(synth: Any, inputs: Any, vault: LoadedVault, now: str, *, subject_id: str, items_off: bool=False, nominator: Any=None, facet_identity_plan: Any=None) -> Normalized` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 1570) — The proposal rows, gate items and diagnostics of one synthesis answer; the module docstring gives the order.
 
 ## Internal implementation anchors
 
@@ -74,24 +74,24 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `_register_concept_reference(st: _NormalizeState, concept_id: str, *values: str) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 470)
 - `_resolve_concept_reference(st: _NormalizeState, reference: str) -> tuple[str | None, str | None]` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 477)
 - `_resolve_concept_references(st: _NormalizeState, *, learning_object_id: str, field_name: str, client_references: list[str], canonical_references: list[str]) -> tuple[list[str], list[str]]` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 491)
-- `_mint_concept(st: _NormalizeState, *, title: str, description: str, learning_object_id: str, detail: str) -> tuple[str, str]` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 532) — Synthesize a concept so a learning object with no resolvable concept still lands (degraded fallback, §8.5).
+- `_mint_concept(st: _NormalizeState, *, title: str, description: str, learning_object_id: str, detail: str) -> tuple[str, str]` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 532) — Synthesize a concept so a learning object with no resolvable concept still lands (degraded fallback).
 - `_index_registry_concepts(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 573) — The registry's concepts resolve by id, title and alias, before any of the answer's are minted.
 - `_concepts(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 580) — The answer's concepts, with ``unique`` ids; an untitled one takes a ULID-prefix id.
 - `_facet_candidates(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 602) — Every facet as a candidate (payload, citations, support), none judged yet.
-- `_facet_retirements(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 663) — Candidates facet identity retired leave the batch; an in-run survivor takes each retiree's meaning first.
-- `_mint_gate(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 708) — The D2 mint gate's verdict on each remaining candidate: mint a row, alias into a neighbour, or drop a reword.
-- `_retired_references(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 817) — A retired candidate's references follow its survivor; its id becomes the survivor's alias where it is free.
-- `_register_aliases(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 859) — Add the collected aliases (and an attach's grown contract) to their targets: in place for a minted facet, through an `update` row for a registered one.
-- `_identity_actions(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 968) — The undoable facet-identity actions, from the rows the stages above wrote.
-- `_learning_objects(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 981) — Learning objects, each anchored to a concept (minted from its title when the answer's reference is lost).
-- `_blueprints(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 1062) — Task blueprints, merged onto their learning object, their recipe components resolved to facet ids.
-- `_practice_items(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 1208) — Practice items and their rubric criteria; under items-off the model's items are dropped, not trusted.
-- `_reaches(adjacency: dict[str, set[str]], start: str, goal: str) -> bool` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 1383)
-- `_resolve_endpoint(st: _NormalizeState, reference: Any) -> str | None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 1396)
-- `_edge_review(st: _NormalizeState, message: str, refs: list[str], action: str) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 1407)
-- `_add_concept_edge(st: _NormalizeState, source_ref: Any, target_ref: Any, relation_type: str, *, rationale: str, strength: float=1.0) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 1419)
-- `_concept_edges(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 1500) — The model's explicit relations, then the floor derived from the learning objects' prerequisites and confusables.
-- `_finalize(st: _NormalizeState) -> Normalized` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 1544)
+- `_facet_retirements(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 662) — Candidates facet identity retired leave the batch; an in-run survivor takes each retiree's meaning first.
+- `_mint_gate(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 707) — The mint gate's verdict on each remaining candidate: mint a row, alias into a neighbour, or drop a reword.
+- `_retired_references(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 816) — A retired candidate's references follow its survivor; its id becomes the survivor's alias where it is free.
+- `_register_aliases(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 858) — Add the collected aliases (and an attach's grown contract) to their targets: in place for a minted facet, through an `update` row for a registered one.
+- `_identity_actions(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 967) — The undoable facet-identity actions, from the rows the stages above wrote.
+- `_learning_objects(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 980) — Learning objects, each anchored to a concept (minted from its title when the answer's reference is lost).
+- `_blueprints(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 1061) — Task blueprints, merged onto their learning object, their recipe components resolved to facet ids.
+- `_practice_items(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 1207) — Practice items and their rubric criteria; under items-off the model's items are dropped, not trusted.
+- `_reaches(adjacency: dict[str, set[str]], start: str, goal: str) -> bool` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 1382)
+- `_resolve_endpoint(st: _NormalizeState, reference: Any) -> str | None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 1395)
+- `_edge_review(st: _NormalizeState, message: str, refs: list[str], action: str) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 1406)
+- `_add_concept_edge(st: _NormalizeState, source_ref: Any, target_ref: Any, relation_type: str, *, rationale: str, strength: float=1.0) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 1418)
+- `_concept_edges(st: _NormalizeState) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 1499) — The model's explicit relations, then the floor derived from the learning objects' prerequisites and confusables.
+- `_finalize(st: _NormalizeState) -> Normalized` ([source](../../../../../../../src/learnloop/content/synthesis/normalize.py), line 1543)
 
 ## Who imports or calls it
 

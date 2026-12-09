@@ -1,4 +1,4 @@
-"""Deterministic acquisition preview (spec_source_ingestion_v2 §8.6.1).
+"""Deterministic acquisition preview.
 
 Before any import runs, tell the user what a set of candidate inputs (paths / URLs)
 *would* become: which inputs are recognized, their normalized artifact identity,
@@ -105,7 +105,7 @@ def build_acquisition_preview(
     config: LearnLoopConfig,
     inputs: list[str],
 ) -> AcquisitionPreview:
-    """Preview a batch of candidate inputs deterministically (§8.6.1)."""
+    """Preview a batch of candidate inputs deterministically."""
 
     preview = AcquisitionPreview()
     seen_uris: dict[str, str] = {}

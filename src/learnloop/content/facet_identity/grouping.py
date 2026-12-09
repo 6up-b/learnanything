@@ -11,7 +11,7 @@ the neighbourhood is a connected component):
   cosine, when stored or run vectors exist (the study: every duplicate was
   within rank 4).
 
-Embeddings only shortlist; nothing here decides identity (spec R1, R4). A
+Embeddings only shortlist; nothing here decides identity. A
 neighbourhood larger than ``max_group_size`` is split: by average-link
 agglomeration over the same vectors when every member has one, otherwise by
 packing whole concepts in concept-graph order. Every facet lands in exactly
@@ -54,7 +54,7 @@ class Grouping:
     #: Pairs a shortlist put forward: lexical near-duplicates, nominated
     #: (``extra_pairs``) and each facet's embedding top-k (recorded even when
     #: the vectors only split). The ledger keeps a kept-apart pair only when it
-    #: is shortlisted (owner decision 2026-10-12).
+    #: is shortlisted.
     shortlisted: set[frozenset[str]] = field(default_factory=set)
 
     def summary(self) -> dict[str, Any]:
@@ -90,9 +90,9 @@ class _Union:
 
 
 def centred_unit(vectors: Mapping[str, np.ndarray]) -> dict[str, np.ndarray]:
-    """Mean-centred unit rows over the given set (Slice 1 §9.2 maths).
+    """Mean-centred unit rows over the given set.
 
-    Slice 2 T1's ``matching.shortlist.centred_unit`` does the maths. Facet
+    ``matching.shortlist.centred_unit`` does the maths. Facet
     identity keeps its own rule for vectors of mixed widths (two embedding
     models): no shortlist at all, rather than an error that would fail ingest.
     """
@@ -216,7 +216,7 @@ def _agglomerate(members: list[str], unit: Mapping[str, np.ndarray], cap: int) -
     keys sort first. Cluster similarity totals update in place (the sum over
     the merged pair's rows), and a lazy max-heap keeps the next best pair, so
     a neighbourhood of n facets costs O(n² log n) rather than recomputing
-    every pair's link each step (review F11). Pairs over the cap never come
+    every pair's link each step. Pairs over the cap never come
     back (clusters only grow).
     """
 

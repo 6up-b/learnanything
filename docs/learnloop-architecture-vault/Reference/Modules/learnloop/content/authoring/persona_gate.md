@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.a
 
 ## Why this module exists
 
-`learnloop.content.authoring.persona_gate` exists within [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] to own the behavior summarized by its module contract: §3.0's shared planted-persona gate, wired into the live authoring path.
+`learnloop.content.authoring.persona_gate` exists within [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] to own the behavior summarized by its module contract: The shared planted-persona gate, wired into the live authoring path.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -48,83 +48,83 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/authoring/persona_gate.py](../../../../../../../src/learnloop/content/authoring/persona_gate.py) |
-| Source lines | 1653 |
+| Source lines | 1644 |
 | Owning package | [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class RealismLicenseStatus(StrEnum)` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 122) — Why a row's pass is (or is not) B2-licensed -- persisted in the audit.
-- `class InstrumentClass(StrEnum)` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 154) — The closed vocabulary of authored instrument classes §3.0 governs.
-- `class GateTier(StrEnum)` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 195) — Hard ship/no-ship vs advisory flag-for-review vs out of scope.
-- `tier_for(instrument_class: InstrumentClass) -> GateTier` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 230)
-- `contrast_pair_key(payload: Mapping[str, Any]) -> str | None` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 264) — The pair id two contrast-pair members share, if the payload declares one.
-- `classify_instrument(payload: Mapping[str, Any]) -> InstrumentClass` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 295) — The instrument class of one proposal-row payload (§3.0 tiering input).
-- `class PersonaKind(StrEnum)` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 338) — Who is answering.
-- `class Persona` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 348) — One planted student, and the answer it would write.
-  - `as_dict(self) -> dict[str, Any]` (line 370; public)
-- `class PersonaTrial` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 381) — One persona graded in memory against one item.
-  - `passes(self) -> bool` (line 389; public)
-  - `as_dict(self) -> dict[str, Any]` (line 392; public)
-- `class GateDecision(StrEnum)` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 401) — The four outcomes, and the four different things they mean.
-- `class PersonaGateReason(StrEnum)` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 425) — Closed vocabulary of *why*.
-- `class SeparationVerdict` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 510) — Whether one item's personas separate, with the trials that decided it.
-  - `as_dict(self) -> dict[str, Any]` (line 518; public)
-- `separation_verdict(*, expected_answer: str, personas: Sequence[Persona], require_keyed_detector: bool, has_keyed_detector: bool, grading_client: Any=None, fire_context: Mapping[str, Any] | None=None, checkpoints: Any=None) -> SeparationVerdict` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 565) — §3.0's single question, asked over one item's personas.
-- `declares_error_count(prompt: str) -> bool` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 646) — Does this prompt tell the learner how many errors to look for?
-- `error_hunt_verdict(payload: Mapping[str, Any], *, personas: Sequence[Persona], vault: LoadedVault, repository: Repository | None=None, grading_client: Any=None) -> SeparationVerdict` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 721) — §3.0's separation question, asked the way an A3 item answers it.
-- `build_personas(payload: Mapping[str, Any], *, vault: LoadedVault, repository: Repository | None=None) -> tuple[Persona, ...]` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 846) — Plant the personas §3.0 needs from whatever the payload/registry supplies.
-- `class PersonaGateOutcome` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 968) — One row's typed gate outcome — the thing persisted into ``audit_json``.
-  - `gated(self) -> bool` (line 984; public) — Did the gate make a prediction about this item?
-  - `as_dict(self) -> dict[str, Any]` (line 993; public)
-- `class PersonaGate` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 1014) — §3.0 as a ``row_transform`` over persisted proposal rows (plan item 5.3).
-  - `__init__(self, vault: LoadedVault, repository: Repository | None=None, *, grading_client: Any=None) -> None` (line 1024; internal)
-  - `blocked(self) -> list[PersonaGateOutcome]` (line 1038; public)
-  - `flagged(self) -> list[PersonaGateOutcome]` (line 1042; public)
-  - `violations(self) -> list[str]` (line 1046; public) — Hard-tier failures, in ``_RungGate``'s ``"<ref>: <message>"`` shape.
-  - `warnings(self) -> list[str]` (line 1055; public)
-  - `summary(self) -> dict[str, Any]` (line 1061; public)
-  - `__call__(self, rows: list[dict[str, Any]], *, applied_rows: Sequence[dict[str, Any]]=()) -> None` (line 1078; internal)
-  - `_is_authored_item(row: Mapping[str, Any]) -> bool` (line 1120; internal)
-  - `_apply(self, row: dict[str, Any], outcome: PersonaGateOutcome) -> None` (line 1127; internal)
-  - `persona_generator_family(self) -> str | None` (line 1132; public) — B3 family identity of whatever authored the personas being gated.
-  - `_licenses_this_gate(self, row: Mapping[str, Any]) -> bool` (line 1152; internal) — Is this B2 run a license for the material THIS gate is judging?
-  - `_authored_signature_runs(self, outcome: PersonaGateOutcome) -> tuple[list[Mapping[str, Any]], PersonaGateOutcome | None]` (line 1180; internal) — Read the B2 ledger.
-  - `_apply_realism_license(self, outcome: PersonaGateOutcome) -> PersonaGateOutcome` (line 1210; internal) — B2 licenses a pass, or invalidates it when personas are separable.
-  - `_judge_contrast_pair(self, key: str, members: Sequence[Mapping[str, Any]]) -> list[PersonaGateOutcome]` (line 1286; internal) — §3.0's A4 clause: the belief-holder must fail EXACTLY one member.
-  - `_pair_outcome(row: Mapping[str, Any], decision: GateDecision, verdict: SeparationVerdict) -> PersonaGateOutcome` (line 1370; internal)
-  - `judge(self, payload: Mapping[str, Any], *, client_item_id: str='item') -> PersonaGateOutcome` (line 1385; public) — Judge one payload.
-  - `_decide(instrument_class: InstrumentClass, tier: GateTier, verdict: SeparationVerdict) -> GateDecision` (line 1445; internal) — Map a separation verdict onto a route decision, given the tier.
-  - `_record(row: dict[str, Any], outcome: PersonaGateOutcome) -> None` (line 1462; internal) — Persist the typed outcome onto the row (audit + route), never log-only.
-- `class GatePrecisionRow` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 1494) — One persisted gate outcome, joined to the reviewer's later decision.
-  - `gated(self) -> bool` (line 1508; public)
-- `gate_precision(repository: Repository, *, blinded_labels: Mapping[str, bool] | None=None, since: str | None=None) -> Metric` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 1512) — ``persona_gate_precision``: of the items the gate blocked or flagged, how many were genuinely bad.
-- `persona_gate_rows(repository: Repository, *, since: str | None=None) -> list[GatePrecisionRow]` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 1635) — Every persisted persona-gate outcome, joined to its reviewer decision.
+- `class RealismLicenseStatus(StrEnum)` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 115) — Why a row's pass is (or is not) realism-licensed -- persisted in the audit.
+- `class InstrumentClass(StrEnum)` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 147) — The closed vocabulary of authored instrument classes the persona gate governs.
+- `class GateTier(StrEnum)` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 187) — Hard ship/no-ship vs advisory flag-for-review vs out of scope.
+- `tier_for(instrument_class: InstrumentClass) -> GateTier` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 222)
+- `contrast_pair_key(payload: Mapping[str, Any]) -> str | None` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 256) — The pair id two contrast-pair members share, if the payload declares one.
+- `classify_instrument(payload: Mapping[str, Any]) -> InstrumentClass` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 287) — The instrument class of one proposal-row payload (the tiering input).
+- `class PersonaKind(StrEnum)` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 330) — Who is answering: exactly two roles plus the clean control.
+- `class Persona` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 340) — One planted student, and the answer it would write.
+  - `as_dict(self) -> dict[str, Any]` (line 362; public)
+- `class PersonaTrial` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 373) — One persona graded in memory against one item.
+  - `passes(self) -> bool` (line 381; public)
+  - `as_dict(self) -> dict[str, Any]` (line 384; public)
+- `class GateDecision(StrEnum)` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 393) — The four outcomes, and the four different things they mean.
+- `class PersonaGateReason(StrEnum)` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 417) — Closed vocabulary of *why*.
+- `class SeparationVerdict` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 502) — Whether one item's personas separate, with the trials that decided it.
+  - `as_dict(self) -> dict[str, Any]` (line 510; public)
+- `separation_verdict(*, expected_answer: str, personas: Sequence[Persona], require_keyed_detector: bool, has_keyed_detector: bool, grading_client: Any=None, fire_context: Mapping[str, Any] | None=None, checkpoints: Any=None) -> SeparationVerdict` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 557) — The persona gate's single question, asked over one item's personas.
+- `declares_error_count(prompt: str) -> bool` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 638) — Does this prompt tell the learner how many errors to look for?
+- `error_hunt_verdict(payload: Mapping[str, Any], *, personas: Sequence[Persona], vault: LoadedVault, repository: Repository | None=None, grading_client: Any=None) -> SeparationVerdict` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 713) — The separation question, asked the way an error hunt answers it.
+- `build_personas(payload: Mapping[str, Any], *, vault: LoadedVault, repository: Repository | None=None) -> tuple[Persona, ...]` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 838) — Plant the personas the gate needs from whatever the payload/registry supplies.
+- `class PersonaGateOutcome` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 959) — One row's typed gate outcome — the thing persisted into ``audit_json``.
+  - `gated(self) -> bool` (line 975; public) — Did the gate make a prediction about this item?
+  - `as_dict(self) -> dict[str, Any]` (line 984; public)
+- `class PersonaGate` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 1005) — The persona gate as a ``row_transform`` over persisted proposal rows.
+  - `__init__(self, vault: LoadedVault, repository: Repository | None=None, *, grading_client: Any=None) -> None` (line 1015; internal)
+  - `blocked(self) -> list[PersonaGateOutcome]` (line 1029; public)
+  - `flagged(self) -> list[PersonaGateOutcome]` (line 1033; public)
+  - `violations(self) -> list[str]` (line 1037; public) — Hard-tier failures, in ``_RungGate``'s ``"<ref>: <message>"`` shape.
+  - `warnings(self) -> list[str]` (line 1046; public)
+  - `summary(self) -> dict[str, Any]` (line 1052; public)
+  - `__call__(self, rows: list[dict[str, Any]], *, applied_rows: Sequence[dict[str, Any]]=()) -> None` (line 1069; internal)
+  - `_is_authored_item(row: Mapping[str, Any]) -> bool` (line 1111; internal)
+  - `_apply(self, row: dict[str, Any], outcome: PersonaGateOutcome) -> None` (line 1118; internal)
+  - `persona_generator_family(self) -> str | None` (line 1123; public) — The generator-family identity of whatever authored the personas being gated.
+  - `_licenses_this_gate(self, row: Mapping[str, Any]) -> bool` (line 1143; internal) — Is this realism run a license for the material THIS gate is judging?
+  - `_authored_signature_runs(self, outcome: PersonaGateOutcome) -> tuple[list[Mapping[str, Any]], PersonaGateOutcome | None]` (line 1171; internal) — Read the realism ledger.
+  - `_apply_realism_license(self, outcome: PersonaGateOutcome) -> PersonaGateOutcome` (line 1201; internal) — The realism matcher licenses a pass, or invalidates it when personas are separable.
+  - `_judge_contrast_pair(self, key: str, members: Sequence[Mapping[str, Any]]) -> list[PersonaGateOutcome]` (line 1277; internal) — The contrast-pair clause: the belief-holder must fail EXACTLY one member.
+  - `_pair_outcome(row: Mapping[str, Any], decision: GateDecision, verdict: SeparationVerdict) -> PersonaGateOutcome` (line 1361; internal)
+  - `judge(self, payload: Mapping[str, Any], *, client_item_id: str='item') -> PersonaGateOutcome` (line 1376; public) — Judge one payload.
+  - `_decide(instrument_class: InstrumentClass, tier: GateTier, verdict: SeparationVerdict) -> GateDecision` (line 1436; internal) — Map a separation verdict onto a route decision, given the tier.
+  - `_record(row: dict[str, Any], outcome: PersonaGateOutcome) -> None` (line 1453; internal) — Persist the typed outcome onto the row (audit + route), never log-only.
+- `class GatePrecisionRow` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 1485) — One persisted gate outcome, joined to the reviewer's later decision.
+  - `gated(self) -> bool` (line 1499; public)
+- `gate_precision(repository: Repository, *, blinded_labels: Mapping[str, bool] | None=None, since: str | None=None) -> Metric` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 1503) — ``persona_gate_precision``: of the items the gate blocked or flagged, how many were genuinely bad.
+- `persona_gate_rows(repository: Repository, *, since: str | None=None) -> list[GatePrecisionRow]` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 1626) — Every persisted persona-gate outcome, joined to its reviewer decision.
 
 ### Module constants
 
-- `PERSONA_GATE_VERSION` ([src/learnloop/content/authoring/persona_gate.py](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 116)
-- `PERSONA_GATE_REALISM_SOURCE` ([src/learnloop/content/authoring/persona_gate.py](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 119)
-- `UNPLANTABLE_IS_FATAL` ([src/learnloop/content/authoring/persona_gate.py](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 206)
-- `DIAGNOSTIC_INSTRUMENT_CLASSES` ([src/learnloop/content/authoring/persona_gate.py](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 216)
-- `_A_CLASS_TOKENS` ([src/learnloop/content/authoring/persona_gate.py](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 223)
-- `CONTRAST_PAIR_TAG_PREFIX` ([src/learnloop/content/authoring/persona_gate.py](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 261)
-- `_REGISTRY_PLANT_SOURCES` ([src/learnloop/content/authoring/persona_gate.py](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 630)
-- `_ERROR_COUNT_PATTERNS` ([src/learnloop/content/authoring/persona_gate.py](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 638)
-- `GATE_PRECISION_METRIC` ([src/learnloop/content/authoring/persona_gate.py](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 1490)
+- `PERSONA_GATE_VERSION` ([src/learnloop/content/authoring/persona_gate.py](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 109)
+- `PERSONA_GATE_REALISM_SOURCE` ([src/learnloop/content/authoring/persona_gate.py](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 112)
+- `UNPLANTABLE_IS_FATAL` ([src/learnloop/content/authoring/persona_gate.py](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 198)
+- `DIAGNOSTIC_INSTRUMENT_CLASSES` ([src/learnloop/content/authoring/persona_gate.py](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 208)
+- `_A_CLASS_TOKENS` ([src/learnloop/content/authoring/persona_gate.py](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 215)
+- `CONTRAST_PAIR_TAG_PREFIX` ([src/learnloop/content/authoring/persona_gate.py](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 253)
+- `_REGISTRY_PLANT_SOURCES` ([src/learnloop/content/authoring/persona_gate.py](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 622)
+- `_ERROR_COUNT_PATTERNS` ([src/learnloop/content/authoring/persona_gate.py](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 630)
+- `GATE_PRECISION_METRIC` ([src/learnloop/content/authoring/persona_gate.py](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 1481)
 
 ## Internal implementation anchors
 
-- `_rubric_of(payload: Mapping[str, Any]) -> Mapping[str, Any] | None` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 238)
-- `_fatal_errors_of(payload: Mapping[str, Any]) -> list[Mapping[str, Any]]` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 243)
-- `_keyed_misconception_ids(payload: Mapping[str, Any]) -> list[str]` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 250)
-- `_fires(answer: str, *, expected: str, grading_client: Any=None, fire_context: Mapping[str, Any] | None=None, checkpoints: Any=None, trial: str='') -> bool` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 527) — Grade one persona answer in memory.
-- `_plant_holder(plant: Mapping[str, Any], *, vault: LoadedVault, repository: Repository | None, personas: Sequence[Persona]) -> Persona | None` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 662) — The persona who holds the belief THIS plant was drawn from, or ``None``.
-- `_facet_error_signatures(vault: LoadedVault, facet_id: str) -> list[str]` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 839)
-- `_expected_text(payload: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 950)
-- `_ref(row: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 957)
-- `_tally(values: Iterable[str]) -> dict[str, int]` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 1628)
+- `_rubric_of(payload: Mapping[str, Any]) -> Mapping[str, Any] | None` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 230)
+- `_fatal_errors_of(payload: Mapping[str, Any]) -> list[Mapping[str, Any]]` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 235)
+- `_keyed_misconception_ids(payload: Mapping[str, Any]) -> list[str]` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 242)
+- `_fires(answer: str, *, expected: str, grading_client: Any=None, fire_context: Mapping[str, Any] | None=None, checkpoints: Any=None, trial: str='') -> bool` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 519) — Grade one persona answer in memory.
+- `_plant_holder(plant: Mapping[str, Any], *, vault: LoadedVault, repository: Repository | None, personas: Sequence[Persona]) -> Persona | None` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 654) — The persona who holds the belief THIS plant was drawn from, or ``None``.
+- `_facet_error_signatures(vault: LoadedVault, facet_id: str) -> list[str]` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 831)
+- `_expected_text(payload: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 941)
+- `_ref(row: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 948)
+- `_tally(values: Iterable[str]) -> dict[str, int]` ([source](../../../../../../../src/learnloop/content/authoring/persona_gate.py), line 1619)
 
 ## Who imports or calls it
 

@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sou
 
 ## Why this module exists
 
-`learnloop.content.sources.extraction_health` exists within [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] to own the behavior summarized by its module contract: Deterministic extraction-health analysis (spec_source_ingestion_v2 §2.5, §5.3).
+`learnloop.content.sources.extraction_health` exists within [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] to own the behavior summarized by its module contract: Deterministic extraction-health analysis.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,7 +59,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `class ExtractionHealthReport` ([source](../../../../../../../src/learnloop/content/sources/extraction_health.py), line 38)
   - `difficult_page_count(self) -> int` (line 43; public)
   - `as_dict(self) -> dict` (line 46; public)
-- `analyze_extraction_health(ir: DocumentIR) -> ExtractionHealthReport` ([source](../../../../../../../src/learnloop/content/sources/extraction_health.py), line 57) — Analyze one IR into flagged page ranges with reasons (§2.5).
+- `analyze_extraction_health(ir: DocumentIR) -> ExtractionHealthReport` ([source](../../../../../../../src/learnloop/content/sources/extraction_health.py), line 57) — Analyze one IR into flagged page ranges with reasons.
 
 ### Module constants
 

@@ -1,12 +1,11 @@
-"""A textbook exercise's region and its statement, read one way (Reader RW4b
-fix round 5, R2; canonical sources S1).
+"""A textbook exercise's region and its statement, read one way.
 
 * :func:`exercise_regions`: one extraction's exercise regions in document
-  order (the lead block and the unhinted body after it), the boundaries S1's
-  arm, its exposure rule and the Reader share (``instructional.exercises``
+  order (the lead block and the unhinted body after it), the boundaries the
+  exercise import's arm, its exposure rule and the Reader share (``instructional.exercises``
   re-exports them).
 * :func:`read_exercise_statement`: THE one reader of an exercise's
-  statement. Every path that reads or returns one goes through it: S1's
+  statement. Every path that reads or returns one goes through it: the exercise
   import worker and its ``selection_for_region``, the Reader's candidate
   view, its fallback listing, the picked exercise ``workbench.open`` shows,
   every workbench response that carries a picked exercise's statement, and
@@ -17,10 +16,10 @@ fix round 5, R2; canonical sources S1).
   a card's preview did not show. It fails closed: a predicate that cannot be
   read, a span that is not there, or spans with no text give None.
 
-It lives beside the predicate (``content.sources``) because S1's import
+It lives beside the predicate (``content.sources``) because the exercise import
 worker (``content.authoring``) is imported BY the instructional service and
 so cannot import it; ``tests/test_library_exercises.py`` pins that no
-handler, reader module or S1 path reads a statement another way.
+handler, reader module or exercise import path reads a statement another way.
 """
 from __future__ import annotations
 
@@ -134,7 +133,7 @@ class ExerciseStatement:
     #: The complete verbatim statement: the region's text when the spans are
     #: exactly one region, else the blocks themselves, joined as a region joins them.
     text: str
-    #: Each asked span's block text, as stored (S1's selection and its hint).
+    #: Each asked span's block text, as stored (the exercise import's selection and its hint).
     blocks: tuple[tuple[str, str], ...]
 
 
@@ -185,7 +184,7 @@ def read_exercise_statement(vault: Any, repository: Any, extraction_id: str,
 
 def selection_nodes(statement: ExerciseStatement) -> dict[str, Any]:
     """A Reader-style selection over the statement's whole blocks (``start =
-    0``, ``end = len(text)``): what S1's ``selection_for_region`` returns."""
+    0``, ``end = len(text)``): what the exercise import's ``selection_for_region`` returns."""
 
     return {"nodes": [{"span_id": span, "start": 0, "end": len(body)} for span, body in statement.blocks]}
 

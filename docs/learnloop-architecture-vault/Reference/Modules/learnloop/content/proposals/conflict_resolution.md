@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/proposals/_package|learnloop.content.p
 
 ## Why this module exists
 
-`learnloop.content.proposals.conflict_resolution` exists within [[Reference/Modules/learnloop/content/proposals/_package|learnloop.content.proposals]] to own the behavior summarized by its module contract: Explicit conflict resolution (source-ingestion §10.2).
+`learnloop.content.proposals.conflict_resolution` exists within [[Reference/Modules/learnloop/content/proposals/_package|learnloop.content.proposals]] to own the behavior summarized by its module contract: Explicit conflict resolution.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 ## Public API
 
 - `class ConflictResolutionError(ValueError)` ([source](../../../../../../../src/learnloop/content/proposals/conflict_resolution.py), line 28)
-- `resolve_conflict(repository: Repository, conflict_id: str, *, resolution_kind: str, resolution: dict[str, Any] | None=None, actor: str | None=None, rationale: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/proposals/conflict_resolution.py), line 32) — Resolve an open conflict; return the updated conflict row (§10.2).
+- `resolve_conflict(repository: Repository, conflict_id: str, *, resolution_kind: str, resolution: dict[str, Any] | None=None, actor: str | None=None, rationale: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/proposals/conflict_resolution.py), line 32) — Resolve an open conflict; return the updated conflict row.
 - `conflict_with_audit(repository: Repository, conflict_id: str) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/content/proposals/conflict_resolution.py), line 88)
 
 ### Module constants

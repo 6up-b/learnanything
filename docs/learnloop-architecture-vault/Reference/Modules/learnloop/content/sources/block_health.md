@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sou
 
 ## Why this module exists
 
-`learnloop.content.sources.block_health` exists within [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] to own the behavior summarized by its module contract: Per-block extraction health (spec_p3_reader_integration §3.4, design B step 2).
+`learnloop.content.sources.block_health` exists within [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] to own the behavior summarized by its module contract: Per-block extraction health: what the Reader may show of each block.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 ## Public API
 
 - `analyze_block_health(block: DocumentBlock, page_health: PageHealth | None, *, equation_confidence: float | None=None, analyzer_version: str=ANALYZER_VERSION) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/sources/block_health.py), line 66) — Compute per-block health from a block + its page health.
-- `recommended_view(status: str, has_geometry: bool, flags: list[str]) -> str` ([source](../../../../../../../src/learnloop/content/sources/block_health.py), line 137) — §3.4 four behaviors.
+- `recommended_view(status: str, has_geometry: bool, flags: list[str]) -> str` ([source](../../../../../../../src/learnloop/content/sources/block_health.py), line 137) — The reader's view of a block: one of its four behaviors, by geometry, status and flags.
 
 ### Module constants
 

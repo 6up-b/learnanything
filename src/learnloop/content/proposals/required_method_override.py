@@ -1,17 +1,17 @@
 """The owner's change to an item's required method, through the proposal/confirm path.
 
-Redesign 2026-10-14: the item's ``required_method`` field is the one
+The item's ``required_method`` field is the one
 authority grading reads. A source-authored statement's requirement is decided
 once at import (a ledgered judgment); this is how the owner changes that
 decision, or any item's field: ``learnloop grading required-method`` persists
 ONE pending ``update`` proposal (purpose ``required_method_override``, never
 auto-applied) that ``learnloop accept`` applies.
 
-The statement is never read and never edited (round 3): the instruction
+The statement is never read and never edited: the instruction
 ("Use {name} in your answer.") is rendered from the field wherever the item
 is shown or sent, so setting, renaming or clearing the field changes what is
-rendered and nothing else (no text surgery that could cut a quotation:
-review F18, F21). A SOURCE statement (a textbook stem) records ``statement =
+rendered and nothing else (no text surgery that could cut a quotation).
+A SOURCE statement (a textbook stem) records ``statement =
 source, decided_by = owner``.
 
 The proposal carries the item's content hash: an item changed before
@@ -19,8 +19,8 @@ acceptance is refused (run the command again). An accepted change moves the
 item's content and so its assessment contract: attempts already graded keep
 the contract (and required method) they were graded under.
 
-**The owner's verdict is ledgered** (implementation handoffs §0 rule 6;
-review F16). Accepting the proposal appends one ``judge = owner`` row to
+**The owner's verdict is ledgered**, as every judgment is. Accepting the
+proposal appends one ``judge = owner`` row to
 ``judgment_ledger`` (task ``required_method_statement``, the same question
 as the import's judgment: the item and the method), write-ahead in the
 acceptance plan (:func:`owner_verdict_side_effect`, performed by

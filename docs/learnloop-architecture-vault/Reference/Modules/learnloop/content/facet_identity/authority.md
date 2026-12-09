@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/facet_identity/_package|learnloop.cont
 
 ## Why this module exists
 
-`learnloop.content.facet_identity.authority` exists within [[Reference/Modules/learnloop/content/facet_identity/_package|learnloop.content.facet_identity]] to own the behavior summarized by its module contract: Facet meaning authority: the one chokepoint (Codex verification of F6 and its re-review, 2026-10-13).
+`learnloop.content.facet_identity.authority` exists within [[Reference/Modules/learnloop/content/facet_identity/_package|learnloop.content.facet_identity]] to own the behavior summarized by its module contract: Facet meaning authority: the one chokepoint.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -91,9 +91,9 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `class MeaningVerdict` ([source](../../../../../../../src/learnloop/content/facet_identity/authority.py), line 720) — Whether one facet meaning write is allowed, and why.
   - `diagnostic(self, *, entity_refs: Sequence[str] | None=None, severity: str='review', suggested_action: str | None=None) -> dict[str, Any]` (line 738; public) — A typed review record for a producer that dropped, or held for the owner, what this verdict refuses.
 - `span_support_text(support: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/facet_identity/authority.py), line 774) — One plain clause on a span-support check that did not say ``supports``.
-- `check_meaning_write(facet_id: str, *, before: Mapping[str, Any] | None, after: Mapping[str, Any], registered: bool, contributions: Sequence[Contribution], resolver: CitationResolver | None, require_resolved: bool=False, policy: MeaningPolicy=REWORD_CONFIRM) -> MeaningVerdict` ([source](../../../../../../../src/learnloop/content/facet_identity/authority.py), line 789) — Judge one write of a facet's meaning from validated citations (the §4.2 rule, once).
+- `check_meaning_write(facet_id: str, *, before: Mapping[str, Any] | None, after: Mapping[str, Any], registered: bool, contributions: Sequence[Contribution], resolver: CitationResolver | None, require_resolved: bool=False, policy: MeaningPolicy=REWORD_CONFIRM) -> MeaningVerdict` ([source](../../../../../../../src/learnloop/content/facet_identity/authority.py), line 789) — Judge one write of a facet's meaning from validated citations (the role-authority rule, once).
 - `source_views(verdict: MeaningVerdict, resolver: CitationResolver | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/facet_identity/authority.py), line 919) — The validated citations of a write, as its history records them.
-- `visible_sources(sources: Iterable[Mapping[str, Any]], resolver: CitationResolver | None, *, excerpt_limit: int=280) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/facet_identity/authority.py), line 946) — Recorded source views as the owner may see them now (Codex review F3).
+- `visible_sources(sources: Iterable[Mapping[str, Any]], resolver: CitationResolver | None, *, excerpt_limit: int=280) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/facet_identity/authority.py), line 946) — Recorded source views as the owner may see them now.
 - `written_provenance(before: Mapping[str, Any] | None, after: Mapping[str, Any], verdict: MeaningVerdict, resolver: CitationResolver | None, *, record_support: bool=True) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/facet_identity/authority.py), line 980) — The provenance a checked write records: what it displays is what was validated.
 - `added_provenance(before: Mapping[str, Any] | None, written: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/facet_identity/authority.py), line 1023) — The refs a write adds that were validated (what its ``entity_source_links`` rows record).
 - `class Join` ([source](../../../../../../../src/learnloop/content/facet_identity/authority.py), line 1041) — A candidate merged or absorbed into a survivor: whether its meaning joined.
@@ -110,7 +110,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
   - `__init__(self, resolver_factory: Callable[[], CitationResolver | None]) -> None` (line 1287; internal)
   - `resolver(self) -> CitationResolver | None` (line 1294; public)
   - `record(self, facet_id: str, entry: Mapping[str, Any]) -> None` (line 1300; public)
-  - `for_proposal(cls, vault: Any, repository: Any, patch_id: str, *, asked: Mapping[str, Mapping[str, Any]] | None=None, record: dict[str, dict[str, Any]] | None=None) -> ProposalAuthority` (line 1304; public) — ``record`` / ``asked``: the span-support verdicts asked before the vault lock (review F1).
+  - `for_proposal(cls, vault: Any, repository: Any, patch_id: str, *, asked: Mapping[str, Mapping[str, Any]] | None=None, record: dict[str, dict[str, Any]] | None=None) -> ProposalAuthority` (line 1304; public) — ``record`` / ``asked``: the span-support verdicts asked before the vault lock.
 - `verify_registry_transition(paths: VaultPaths, targets: Sequence[Mapping[str, Any]], *, checked: Mapping[str, Mapping[str, Any]]) -> None` ([source](../../../../../../../src/learnloop/content/facet_identity/authority.py), line 1331) — Refuse a staged facets.yaml whose meaning changes no checked facet item wrote.
 
 ### Module constants

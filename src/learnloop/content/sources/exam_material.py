@@ -1,6 +1,6 @@
-"""Exam and held-out material: THE predicate (exam-protection stage, 2026-10-13).
+"""Exam and held-out material: THE predicate.
 
-Owner rule (2026-10-13): exams and problem sets are assessment material. They
+Exams and problem sets are assessment material. They
 may seed question kinds and rigor, but held-out exam material is never taught,
 never shown to a model as teaching or explanation, never leaked into practice,
 and never reused as an independent check once the learner has seen it.
@@ -25,21 +25,19 @@ database's unit selections when it is built:
    material too.
 2. *An exam unit.* A member's scope entry with ``role_override: exam`` (a
    textbook chapter overridden to exam), on the reading the scope names
-   (``SourceSetMember.scope_extraction_id``, exam protection by extraction
-   identity, 2026-10-15) and nowhere else, by unit id with every nested unit
+   (``SourceSetMember.scope_extraction_id``) and nowhere else, by unit id with every nested unit
    (a merged unit is its members; a split child is the blocks under its own
    heading where that reading's boundary overrides define it, else its whole
    raw parent); a unit id that does not resolve there holds that reading out
    whole (fail closed). Rule 4 decides the book's other readings.
 3. *A held-out unit, whatever its role.* Every unit marked
    ``held_out_evaluation`` in a unit selection (in a source set or not,
-   whatever role its member has; owner, 2026-10-13), on the extraction whose
+   whatever role its member has), on the extraction whose
    selection marks it and whose :data:`MARKS_MADE_ON_KEY` names it, by unit
    id. A split child withholds its whole raw parent and a merged unit its
    members; a mark that does not resolve there withholds that whole
    extraction (fail closed). Nowhere else: rule 4.
-4. *A reading held back until it is marked exactly* (protection redesign,
-   2026-10-15; extraction identity, the same day's fourth round). Every
+4. *A reading held back until it is marked exactly.* Every
    protection mark names the reading it was made on and is resolved there
    only; nothing is rebound or inferred from positional unit ids, creation
    order or content matching. A book is *protected* when any extraction of
@@ -66,17 +64,17 @@ database's unit selections when it is built:
    exactly is withheld whole (:data:`AMBIGUOUS_MARK`) until the owner marks
    it. So is a held-out signal whose reading is not known (a cache row a
    reuse had rebound before the ledger existed): it may be about any
-   reading, and no other signal marks a reading beside it (Codex review of
-   extraction identity, F2). The owner's marking records which of these
-   unplaced marks it reviewed (:data:`REVIEWED_UNPLACED`) and covers those
-   only: a new or changed one holds the reading back again (F1). A marked
+   reading, and no other signal marks a reading beside it. The owner's
+   marking records which of these unplaced marks it reviewed
+   (:data:`REVIEWED_UNPLACED`) and covers those only: a new or changed one
+   holds the reading back again. A marked
    reading is protected exactly as marked, by its own marks only.
 
-The **held-out partition** (§8.5: what the leakage gate fingerprints and an
+The **held-out partition** (what the leakage gate fingerprints and an
 import or a generated item must never reproduce) is rule 3, rule 4 and the
 held-out assessment signals (on the marked reading their model run read, and
-nowhere else): :func:`held_out_partition`. It is the one held-out predicate
-(Codex review F3): :attr:`ExamMaterial.held_out`, the Reader's refusals
+nowhere else): :func:`held_out_partition`. It is the one held-out predicate:
+:attr:`ExamMaterial.held_out`, the Reader's refusals
 (:func:`held_out_material`, read with the vault's source sets) and the gate
 all read it.
 
@@ -89,11 +87,11 @@ pinned one.
 exam is exam material, and so is an item whose own source (its canonical
 exercise region, its block-level source refs) is. Serving reads two item
 rules, behind one kill switch (``goals.held_out_selection``,
-:func:`held_out_selection_active`; Codex review F6): an item made from
+:func:`held_out_selection_active`): an item made from
 held-out material (:func:`held_out_items`) stays out of routine practice and
-is never a cold probe or retry (F1), and an item whose own material the
+is never a cold probe or retry, and an item whose own material the
 learner has been shown (:func:`exposed_items`) is never an exam item, a cold
-probe or a cold retry, and leaves a reserved exam before it starts (F5).
+probe or a cold retry, and leaves a reserved exam before it starts.
 
 What a caller does with the answer is its own: teaching contexts and model
 readers withhold exam material under every policy, the leakage gate
@@ -123,7 +121,7 @@ from learnloop.db.stores.source_block_fts import UnitRow, extraction_units, sour
 from learnloop.db.stores.source_service import shown_items
 from learnloop.vault.scope_seal import scope_seal
 
-#: The exam use mode of a protected, held-out evaluation unit (spec_source_ingestion_v2 §4.2).
+#: The exam use mode of a protected, held-out evaluation unit.
 HELD_OUT_EVALUATION = "held_out_evaluation"
 #: The role whose material is assessment-only (``role_authority``).
 EXAM_ROLE = "exam"
@@ -155,8 +153,8 @@ MARKS_MADE_ON_KEY = "marks_made_on"
 #: The key, inside :data:`PROTECTION_MARK_KEY`'s value, listing the book's
 #: unplaced marks the owner reviewed when they marked the reading
 #: (:attr:`SourceMarks.unplaced`: a legacy exam scope's unit ids, a held-out
-#: signal of unknown reading). The marking covers those only (Codex review of
-#: extraction identity, F1).
+#: signal of unknown reading). The marking covers those only, so a new or
+#: changed unplaced mark holds the reading back again.
 REVIEWED_UNPLACED = "reviewed_unplaced"
 
 SpanKey = tuple[str, str]
@@ -473,8 +471,8 @@ def _member_units(reader: _Reader, member: Any, narrowing: set[str], acc: _Acc, 
     extraction: ``elsewhere``.
 
     A scope that names no reading it can be on: an exam role withholds every
-    extraction of the book whole; any other role is read, as before the
-    field existed, on the first completed top-level reading of its pinned
+    extraction of the book whole; any other role is read on the first
+    completed top-level reading of its pinned
     revision (those roles carry no exam protection)."""
 
     extraction_ids = reader.source_extractions(member.source_id, member.revision_id)
@@ -633,7 +631,7 @@ def _cache_signal_ledger(connection: Any) -> list[dict[str, Any]]:
     never migrates). A row whose usage names no inventory it was rebound from
     is on its own extraction; a rebound row, or one whose usage cannot be
     read, names no reading. A row on a book with an outline exam pick was made
-    as exam material; the inventory profile is no role (re-review F7)."""
+    as exam material; the inventory profile is no role."""
 
     picked = {source_id for source_id, _revision, _extraction in _outline_exam_sources(connection) if source_id}
     found: list[dict[str, Any]] = []
@@ -864,7 +862,7 @@ def _protection_marks(reader: _Reader, vault_or_sets: Any) -> dict[tuple[str, st
             marks.signals.setdefault(extraction_id, []).append((row["span_ids"], row["revision_id"]))
             marks.extractions.append(extraction_id)
         else:
-            # Its reading is not known: it may be about any reading (identity review F2).
+            # Its reading is not known: it may be about any reading.
             marks.ambiguous.add(AMBIGUOUS_SIGNAL)
             marks.unplaced.add(_unplaced_signal(row["inventory_id"]))
             marks.unbound_signals.append((row["revision_id"], row["unit_id"], row["span_ids"]))
@@ -1065,13 +1063,13 @@ def role_material(vault_or_sets: Any, repository: Any, withheld_role: Callable[[
     return Material.from_acc(acc)
 
 
-#: Why scope-only material never becomes practice (curriculum C3; the import's refusal reason).
+#: Why scope-only material never becomes practice (the import's refusal reason).
 SCOPE_ONLY_REFUSAL = ("scope_only: this is syllabus material, which LearnLoop uses only to scope your "
                       "deliverables, so it never becomes practice")
 
 
 def scope_only_material(vault_or_sets: Any, repository: Any) -> Material:
-    """Curriculum C3 (spec §9.1, §9.3; Q2): the material of members and unit overrides
+    """The material of members and unit overrides
     whose role only scopes a deliverable (``role_authority.SCOPE_ONLY_ROLES``: a
     syllabus), resolved as every role without exam protection is (:func:`role_material`).
     It is never protected, and never practice either: every practice import refuses it
@@ -1084,7 +1082,7 @@ def scope_only_material(vault_or_sets: Any, repository: Any) -> Material:
 def scope_only_among(vault_or_sets: Any, repository: Any, keys: Iterable[Sequence[str]],
                      whole: Iterable[str] = ()) -> bool:
     """Whether any of these blocks (or readings named whole) is scope-only material
-    (:func:`scope_only_material`, Codex review F3), independently of exam protection.
+    (:func:`scope_only_material`), independently of exam protection.
     An unreadable predicate answers True (fail closed: nothing is made practice)."""
 
     wanted = [(str(key[0]), str(key[1])) for key in keys]
@@ -1223,10 +1221,10 @@ def spans_withheld(vault_or_sets: Any, repository: Any, extraction_id: str, span
     reading) is exam or held-out material now (:func:`exam_material`'s
     ``covers`` and ``withheld``), else None.
 
-    Reader RW5a's one predicate for a figure's spans: the figure service asks
+    The one predicate for a figure's spans: the figure service asks
     it before every build, listing, delivery, revision, prediction and
     explanation, and learner-text gaps ask it before a missed prediction's
-    text is built for the gap reader (fix round 2, F1)."""
+    text is built for the gap reader."""
 
     material = exam_material(vault_or_sets, repository)
     spans = [str(span) for span in span_ids if span]
@@ -1240,8 +1238,8 @@ def held_out_material(vault_or_sets: Any, repository: Any) -> Material:
     the Reader's model contexts refuse and a Reader import never turns into
     practice. The same material as :attr:`ExamMaterial.held_out` and as the
     leakage gate's fingerprint, so a caller that holds only a repository loads
-    the vault's source sets rather than reading a narrower partition (Codex
-    review F3: the exam units' held-out assessment signals need them)."""
+    the vault's source sets rather than reading a narrower partition (the exam
+    units' held-out assessment signals need them)."""
 
     return held_out_partition(vault_or_sets, repository)
 
@@ -1268,7 +1266,7 @@ NO_EXAM_SET = "no_exam_set"
 
 #: The exam set each protection surface reads, in one place. An exam member with no marks is all exam
 #: material and not held out, so this table is where the surfaces deliberately part: the Reader's model
-#: contexts and its import read the held-out partition (the owner's defaults: ``docs/reviews/exam-protection.md``),
+#: contexts and its import read the held-out partition (the defaults listed in ``docs/reviews/exam-protection.md``),
 #: teaching, figures, imports of canonical exercises, the library's kept results and the phone read all exam
 #: material, adaptive difficulty and serving read the held-out partition. A surface that reads a set
 #: reads it with :func:`surface_material` or :func:`surface_exam_material`, so changing a row here
@@ -1373,9 +1371,9 @@ def held_out_partition(vault_or_sets: Any, repository: Any, *,
     predicate: the leakage gate fingerprints it, the Reader refuses it
     (:func:`held_out_material`) and :attr:`ExamMaterial.held_out` is it.
 
-    ``subject_ids`` no longer narrows anything (exam protection by extraction
-    identity): a signal is its book's protection whatever source sets it is
-    in now, so every subject's gate counts it (fail closed)."""
+    ``subject_ids`` narrows nothing: a signal is its book's protection
+    whatever source sets it is in, so every subject's gate counts it (fail
+    closed)."""
 
     del subject_ids  # protection marks are their book's, wherever it sits (see the docstring)
     _require_readable(vault_or_sets)
@@ -1477,8 +1475,8 @@ _LOCATOR_FIELDS = ("locator", "href", "anchor_locator", "span_locator")
 
 def reference_keys(value: Any, *, extraction_id: str | None = None) -> tuple[set[SpanKey], set[str]]:
     """Every source location a reference of any shape names, placed through
-    :func:`source_ref_keys` (the AD23 redesign round 4: one key function for
-    every shape): ``(block keys, extractions named without a block)``.
+    :func:`source_ref_keys` (one key function for every shape):
+    ``(block keys, extractions named without a block)``.
 
     * a provenance ref (an object with ``extraction_id``/``span_ids``/``locator``):
       :func:`source_ref_keys`;
@@ -1559,7 +1557,7 @@ def item_source_keys(item: Any) -> tuple[set[SpanKey], set[str]]:
 
 def source_ref_protected(material: ExamMaterial, ref: Any, repository: Any) -> bool:
     """Whether a source ref's text (its quote) may be exam or held-out material,
-    so a model context must not carry it (PF's parent quotes; Codex review F4).
+    so a model context must not carry it (a problem-family context's parent quotes).
 
     Located through :func:`source_ref_keys`; conservative where it cannot place
     the text: a block of the material, an extraction the ref names without a
@@ -1593,7 +1591,7 @@ def source_ref_protected(material: ExamMaterial, ref: Any, repository: Any) -> b
 def held_out_item_ids(items: Iterable[Any], held_out: Material) -> frozenset[str]:
     """The items whose own source (:func:`item_source_keys`: the canonical
     exercise, block-level provenance refs, an extraction named whole) lies in
-    ``held_out`` material (Codex review F1: an item imported before its unit
+    ``held_out`` material (including an item imported before its unit
     was marked held out). An extraction a ref names without a block counts
     only when it is held out whole."""
 
@@ -1617,14 +1615,14 @@ def held_out_items(vault: Any, repository: Any) -> frozenset[str]:
 
 
 def held_out_selection_active(vault: Any) -> bool:
-    """``goals.held_out_selection``: the kill switch of the serving rules (Codex
-    review F6). On (the default): material the learner has been shown never
+    """``goals.held_out_selection``: the kill switch of the serving rules.
+    On (the default): material the learner has been shown never
     becomes an exam item, a certification cold probe or a cold retry; an exam
     item shown after its reservation is withdrawn before the exam starts; an
     item made from held-out material stays out of routine practice; the
-    plan's reading step in DL1's order never offers exam material
-    (``daily_plan.engine.reading_step_rule``; Codex review of extraction
-    identity, F6). Off, each selection is the predecessor's. Live at every
+    daily plan's reading step never offers exam material
+    (``daily_plan.engine.reading_step_rule``). Off, no selection applies
+    these rules. Live at every
     version: replay never reads it. The model-context protections are not
     switched."""
 
@@ -1647,8 +1645,8 @@ def exposed_items(vault: Any, repository: Any, items: Iterable[Any], *,
 
     The serving rules' one reader of shown material: the exam pool, the exam's
     start, the certification cold probe and the cold retry. Empty with
-    ``goals.held_out_selection`` off (each selection is then the
-    predecessor's)."""
+    ``goals.held_out_selection`` off (no selection then filters on shown
+    material)."""
 
     items = list(items)
     if not items or not held_out_selection_active(vault):
@@ -1733,8 +1731,8 @@ HELD_GRADING_UNAVAILABLE = "Grading isn't available right now. Your answer is ke
 
 
 def held_items(repository: Any, item_ids: Iterable[str] | None = None) -> dict[str, str]:
-    """``{item id: kind}``: the items an assessment holds until its administration ends (owner, 2026-12-03: a lesson's
-    delayed check is held as an exam item is).
+    """``{item id: kind}``: the items an assessment holds until its administration ends (a lesson's delayed check is
+    held as an exam item is).
 
     :data:`HELD_EXAM`: reserved for a goal's held-out exam, until the pool is released. :data:`HELD_CHECK`: a lesson's
     delayed check from its serve to its answer (for good once it was withdrawn unanswered). A held item gets no help

@@ -1,4 +1,4 @@
-"""The one-time judgment on a statement that must not be rewritten (redesign 2026-10-14).
+"""The one-time judgment on a statement that must not be rewritten.
 
 Method-explicit items read ONE structured authority: the item's
 ``required_method`` field, frozen with the assessment contract. Grading never
@@ -11,7 +11,7 @@ each is asked ONCE, when the item is written, never again at grading time:
   does it require the learner to use the method its author proposed? Choices
   ``requires`` / ``allows`` / ``prohibits``. Only ``requires`` keeps the
   field (``statement = source``, ``decided_by = judgment``);
-* **a variant stem** (a PF variant of a parent that requires a method, at
+* **a variant stem** (a problem-family variant of a parent that requires a method, at
   publication): does it prohibit or contradict that method? Choices
   ``consistent`` / ``contradicts``. ``contradicts`` refuses the publication;
   ``consistent`` publishes the variant with the parent's field, whose
@@ -41,7 +41,7 @@ and method reuses its row: the judgment is made once.
 :class:`~learnloop.diagnosis.offline_review.spend.ReviewSpend` (the Decider at
 its profile's listed input price; a metered LLM judge at the owner's price,
 refused without one; a subscription judge ``estimated_only``) and leaves a
-``model_call`` receipt owned by the caller (the import, or the PF run).
+``model_call`` receipt owned by the caller (the import, or the problem-family run).
 """
 
 from __future__ import annotations

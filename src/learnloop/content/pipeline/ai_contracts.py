@@ -51,8 +51,8 @@ class CanonicalIngestContext:
 
 
 #: mvp-0.7: its practice metadata guidance phrases criteria by fact and writes
-#: a required method only on a method target (owner rule 2026-10-13).
-#: ``-v2`` (review F14 reopened): LearnLoop appends the instruction sentence.
+#: a required method only on a method target.
+#: ``-v2``: LearnLoop appends the instruction sentence.
 #: mvp-0.8: no difficulty label is asked for.
 CANONICAL_INGEST_PROMPT_VERSION = "mvp-0.8-criteria-by-fact-v2-no-label"
 

@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.s
 
 ## Why this module exists
 
-`learnloop.content.synthesis.source_unit_selection` exists within [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] to own the behavior summarized by its module contract: Unit selection persistence with re-anchoring (spec_source_ingestion_v2 §5.3).
+`learnloop.content.synthesis.source_unit_selection` exists within [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] to own the behavior summarized by its module contract: Unit selection persistence with re-anchoring.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -62,10 +62,10 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `effective_unit_spans(ir: DocumentIR, boundary_overrides: list[dict] | None) -> dict[str, tuple[str, ...]]` ([source](../../../../../../../src/learnloop/content/synthesis/source_unit_selection.py), line 224) — ``{effective unit id: the span ids it holds}``, from the same walk as :func:`compute_effective_units`.
 - `effective_scope_groups(ir: DocumentIR, boundary_overrides: list[dict] | None, selected_unit_ids: list[str], *, role_by_unit: Mapping[str, str] | None=None, default_role: str='reference') -> list[dict]` ([source](../../../../../../../src/learnloop/content/synthesis/source_unit_selection.py), line 238) — Project a selected scope through the canonical effective-unit shape.
 - `validate_unit_selection(ir: DocumentIR, selected_unit_ids: list[str], boundary_overrides: list[dict] | None=None) -> None` ([source](../../../../../../../src/learnloop/content/synthesis/source_unit_selection.py), line 310) — App-level validation of a selection against its extraction's IR.
-- `default_exam_use_modes(unit_ids: list[str], *, held_out_fraction: float=DEFAULT_HELD_OUT_FRACTION) -> dict[str, str]` ([source](../../../../../../../src/learnloop/content/synthesis/source_unit_selection.py), line 345) — Deterministic default: the first ``held_out_fraction`` of units (by sorted id) are held-out evaluation, the rest blueprint_only (§4.2).
+- `default_exam_use_modes(unit_ids: list[str], *, held_out_fraction: float=DEFAULT_HELD_OUT_FRACTION) -> dict[str, str]` ([source](../../../../../../../src/learnloop/content/synthesis/source_unit_selection.py), line 345) — Deterministic default: the first ``held_out_fraction`` of units (by sorted id) are held-out evaluation, the rest blueprint_only.
 - `save_unit_selection(repo: Repository, extraction_id: str, selected_unit_ids: list[str], *, boundary_overrides: list[dict] | None=None, exam_use_modes: dict[str, str] | None=None, exam_paper_metadata: dict | None=None, role_override: str | None=None, clock: Clock | None=None) -> dict` ([source](../../../../../../../src/learnloop/content/synthesis/source_unit_selection.py), line 355) — Validate and persist a selection for one extraction run.
 - `reanchor_units(from_ir: DocumentIR, to_ir: DocumentIR) -> dict[str, str | None]` ([source](../../../../../../../src/learnloop/content/synthesis/source_unit_selection.py), line 430) — Map each old unit id onto a new unit id (or ``None`` when unresolved).
-- `reanchor_selection(from_ir: DocumentIR, to_ir: DocumentIR, selected_unit_ids: list[str], boundary_overrides: list[dict] | None=None) -> ReanchoredSelection` ([source](../../../../../../../src/learnloop/content/synthesis/source_unit_selection.py), line 482) — Re-anchor a stored selection + overrides onto a fresh extraction (§5.3).
+- `reanchor_selection(from_ir: DocumentIR, to_ir: DocumentIR, selected_unit_ids: list[str], boundary_overrides: list[dict] | None=None) -> ReanchoredSelection` ([source](../../../../../../../src/learnloop/content/synthesis/source_unit_selection.py), line 482) — Re-anchor a stored selection + overrides onto a fresh extraction.
 
 ### Module constants
 

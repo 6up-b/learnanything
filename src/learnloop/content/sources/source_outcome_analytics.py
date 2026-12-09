@@ -1,4 +1,4 @@
-"""ING M8 — provenance-outcome analytics (spec §11). REPORT-ONLY.
+"""Provenance-outcome analytics. REPORT-ONLY.
 
 These report provenance-outcome ASSOCIATIONS, never source effectiveness or a
 source ranking. Output is additive improvement SUGGESTIONS (maintenance-feed
@@ -8,7 +8,7 @@ Three association families, each gated on minimum sample thresholds with the raw
 counts surfaced as visible uncertainty (counts, not point claims):
 
 * ``repeated_failure_despite_coverage`` — a learning object the learner has both
-  been EXPOSED to (a ``source_exposure`` event, §11: coverage alone never proves
+  been EXPOSED to (a ``source_exposure`` event: coverage alone never proves
   the learner saw the source) and repeatedly failed. Suggests more practice/examples.
 * ``alternate_exposure_preceded_resolution`` — an alternate-explanation span was
   opened, and a later attempt on the object succeeded. A positive association,
@@ -28,7 +28,7 @@ from typing import Any
 from learnloop.db.repositories import Repository
 from learnloop.vault.models import LoadedVault
 
-# Minimum sample thresholds — below these we make no claim (§11).
+# Minimum sample thresholds — below these we make no claim.
 DEFAULT_MIN_ATTEMPTS = 3
 DEFAULT_MIN_FAILURES = 2
 DEFAULT_MIN_EXPOSURES = 1
@@ -109,7 +109,7 @@ def analyze_source_outcomes(
     min_exposures: int = DEFAULT_MIN_EXPOSURES,
     thin_practice: int = DEFAULT_THIN_PRACTICE,
 ) -> SourceOutcomeReport:
-    """Deterministic provenance-outcome associations, report-only (§11)."""
+    """Deterministic provenance-outcome associations, report-only."""
 
     thresholds = {
         "min_attempts": min_attempts,
@@ -149,7 +149,7 @@ def analyze_source_outcomes(
             )
         alternate_links = [l for l in semantic_links if l.get("relation") == "alternate"]
 
-        # Exposure: the learner must actually have been shown a source (§11).
+        # Exposure: the learner must actually have been shown a source.
         exposures = repository.source_exposure_events(entity_type="learning_object", entity_id=lo_id)
         n_exposure = len(exposures)
 
@@ -254,7 +254,7 @@ def analyze_source_outcomes(
 
 
 def source_outcome_notices(report: SourceOutcomeReport) -> list[dict[str, Any]]:
-    """Additive maintenance-feed notices for the ACTIONABLE associations (§11).
+    """Additive maintenance-feed notices for the ACTIONABLE associations.
 
     Never state writes: these are dismissible suggestions (auto-expiry). The
     positive ``alternate_exposure_preceded_resolution`` association is report-only

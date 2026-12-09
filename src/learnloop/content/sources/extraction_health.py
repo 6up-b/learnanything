@@ -1,11 +1,11 @@
-"""Deterministic extraction-health analysis (spec_source_ingestion_v2 §2.5, §5.3).
+"""Deterministic extraction-health analysis.
 
 Turns an ExtractionRun's per-page stats and block structure into flagged page
 ranges with human-readable reasons — the single analysis that powers both the
 source card's health line and the "Improve N difficult pages" repair dialog. It
 is pure and deterministic: no fetch, no re-extraction, no LLM.
 
-Flagging reasons (§2.5):
+Flagging reasons:
 - image_only ................ a page with figures/images but no readable text
 - low_text_density ......... far fewer text blocks than neighboring pages
 - replacement_chars ........ U+FFFD replacement characters in the page's text
@@ -55,7 +55,7 @@ class ExtractionHealthReport:
 
 
 def analyze_extraction_health(ir: DocumentIR) -> ExtractionHealthReport:
-    """Analyze one IR into flagged page ranges with reasons (§2.5)."""
+    """Analyze one IR into flagged page ranges with reasons."""
 
     blocks_by_page: dict[int, list] = {}
     for block in ir.blocks:

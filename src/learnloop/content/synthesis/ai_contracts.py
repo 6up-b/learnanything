@@ -47,7 +47,7 @@ class InventoryProcedureSignal(WireModel):
     def coerce_span_ids(cls, data: Any) -> Any:
         """Accept ``span_ids``, the name every other inventory row uses.
 
-        This is a deliberate alias, not an undeclared field: the §7 contract
+        This is a deliberate alias, not an undeclared field: the inventory contract
         calls the procedure row's citations ``observable_step_span_ids`` and
         every sibling row calls its own ``span_ids``, so models transpose them
         constantly. It is *consumed* here (popped, not merely copied) because
@@ -115,7 +115,7 @@ class InventoryWarning(WireModel):
 
 
 
-# --- Source-set synthesis (ING M6, spec §8.5) -------------------------------
+# --- Source-set synthesis -----------------------------------------------------
 #
 # The bootstrap synthesis output contract. It emits DEPENDENCY-ANNOTATED
 # proposal items (facets, concepts, LOs with blueprints/recipes, task
@@ -373,7 +373,7 @@ class ConceptMergeGroup(WireModel):
 
 
 
-# --- Append reconciliation (§10.2) ------------------------------------------
+# --- Append reconciliation ----------------------------------------------------
 
 
 class AppendProvenanceLink(WireModel):
@@ -491,7 +491,7 @@ class SourceSetSynthesisContext:
     resolved_spans: list = field(default_factory=list)
     shard_ordinal: int = 0
     shard_count: int = 1
-    # Facet identity (handoff §4): add the "one facet per testable skill"
+    # Facet identity: add the "one facet per testable skill"
     # rule. Not rendered into the context; False keeps the request unchanged.
     one_facet_per_skill: bool = False
 
@@ -504,7 +504,7 @@ class ConceptGraphContext:
     source_skeletons: list = field(default_factory=list)
     registry_concepts: list = field(default_factory=list)
     registry_edges: list = field(default_factory=list)
-    # Slice 2 T5: titles and definitions of the registry concepts nominated
+    # Titles and definitions of the registry concepts nominated
     # (by definition embedding) for the candidates, and each candidate's
     # nominated ids, nearest first. Empty when nominations are off; the prompt
     # then omits both keys, so the request is unchanged.
@@ -525,7 +525,7 @@ class AppendReconciliationContext:
     resolved_spans: list = field(default_factory=list)
     shard_ordinal: int = 0
     shard_count: int = 1
-    # Facet identity (handoff §4), as on SourceSetSynthesisContext.
+    # Facet identity, as on SourceSetSynthesisContext.
     one_facet_per_skill: bool = False
 
 
@@ -632,11 +632,11 @@ class VaultEpigraphBatch(WireModel):
 
 
 SOURCE_UNIT_INVENTORY_PROMPT_VERSION = "mvp-0.7-source-unit-inventory-role-aware"
-#: mvp-1.4 / append mvp-0.11 (owner rule 2026-10-13): criteria by fact, and a
-#: required method only on a method target (rule 15 / append rule 9). ``-v2``
-#: (review F14 reopened): LearnLoop appends the instruction sentence.
+#: mvp-1.4 / append mvp-0.11: criteria by fact, and a
+#: required method only on a method target (rule 15 / append rule 9). ``-v2``:
+#: LearnLoop appends the instruction sentence.
 SOURCE_SET_SYNTHESIS_PROMPT_VERSION = "mvp-1.4-sibling-criterion-dependencies-criteria-by-fact-v2-null-integration"
-# Facet identity (handoff §4): the same prompt plus the one-facet-per-skill
+# Facet identity: the same prompt plus the one-facet-per-skill
 # rule, used only while facet_identity.enabled is on.
 SOURCE_SET_SYNTHESIS_FACET_IDENTITY_PROMPT_VERSION = "mvp-1.4-one-facet-per-testable-skill-sibling-criterion-dependencies-criteria-by-fact-v2-null-integration"
 CONCEPT_GRAPH_STRUCTURING_PROMPT_VERSION = "mvp-0.7-concept-graph-structuring-1"
@@ -1023,7 +1023,8 @@ def concept_graph_has_registry_nominations(context: ConceptGraphContext | None) 
 def concept_graph_structuring_prompt(context: ConceptGraphContext) -> str:
     payload = asdict(context)
     if not concept_graph_has_registry_nominations(context):
-        # Nominations off (or none found): byte-identical to the pre-T5 request.
+        # Nominations off (or none found): no nomination keys, so the request is byte-identical to one built
+        # without nominations.
         payload.pop("registry_concept_details", None)
         payload.pop("registry_nominations", None)
         return render_structured_prompt(

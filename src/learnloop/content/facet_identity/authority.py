@@ -1,8 +1,8 @@
-"""Facet meaning authority: the one chokepoint (Codex verification of F6 and its re-review, 2026-10-13).
+"""Facet meaning authority: the one chokepoint.
 
-Facet identity locks were removed (owner, 2026-10-12), so nothing about a
+Facets carry no identity lock, so nothing about a
 facet's history stops its meaning from changing. What must still hold is the
-§4.2 authority matrix: exam material never establishes or changes a canonical
+role-authority matrix: exam material never establishes or changes a canonical
 claim on its own; it only ever aligns assessment. This module is the one place
 that rule is enforced for a facet, whichever path writes it.
 
@@ -41,7 +41,7 @@ that rule is enforced for a facet, whichever path writes it.
     exam-only (uncited, or citing only notes, problem-set or unknown-role
     spans) is ``unsupported_reword``: not written, but *confirmable*. The
     proposal compiler holds it as a pending "confirm this reword" for the
-    owner (owner, 2026-10-13), and only the owner's confirm, an audited owner
+    owner, and only the owner's confirm, an audited owner
     edit, can write it;
   - a facet's title and worked examples (:data:`PRESENTATION_FIELDS`) are not
     its meaning for this rule: changing them needs no explanatory citation,
@@ -49,7 +49,7 @@ that rule is enforced for a facet, whichever path writes it.
     item never reaches a facet through a model);
   - both relaxations are the :data:`REWORD_CONFIRM` policy, the default.
     ``facet_identity.reword_confirm = false`` is its kill switch
-    (:data:`EXPLANATORY_ONLY`, :func:`meaning_policy`): the predecessor rule,
+    (:data:`EXPLANATORY_ONLY`, :func:`meaning_policy`): the stricter rule,
     under which such a change is refused outright and the title and worked
     examples need explanatory support like the rest of the meaning;
   - a new facet may not carry a contribution only exam material supports (a
@@ -125,15 +125,15 @@ AUTHORITY_FIELDS = (
     "kind", "title", "claim", "description", "preconditions", "postconditions", "applicability",
     "non_goals", "positive_examples", "negative_examples",
 )
-#: A facet's title and worked examples (owner, 2026-10-13): a change to them
+#: A facet's title and worked examples: a change to them
 #: needs no explanatory citation (exam-only support is still refused). Claim,
 #: definition, conditions, applicability and non-goals stay meaning.
 PRESENTATION_FIELDS = ("title", "positive_examples", "negative_examples")
 #: The verdict code of a change the owner may confirm (it is never written
 #: without the owner's confirm, an audited owner edit).
 CONFIRMABLE_CODES = frozenset({"unsupported_reword", "span_support"})
-#: The Decider's option that lets a cited reword apply (the span-support check,
-#: owner 2026-10-13): any other option, or no answer, holds it for the confirm.
+#: The Decider's option that lets a cited reword apply (the span-support
+#: check): any other option, or no answer, holds it for the confirm.
 SPAN_SUPPORTS = "supports"
 
 
@@ -153,10 +153,10 @@ class MeaningPolicy:
     presentation_exempt: bool
 
 
-#: The rule since the owner's decision of 2026-10-13 ("a confirm this reword is
-#: better"): ``facet_identity.reword_confirm = true``, the default.
+#: The default rule (``facet_identity.reword_confirm = true``): a doubtful
+#: reword waits for the owner's confirm instead of being refused.
 REWORD_CONFIRM = MeaningPolicy("reword_confirm", hold_unsupported=True, presentation_exempt=True)
-#: The predecessor rule, restored by the kill switch
+#: The stricter rule, chosen by the kill switch
 #: ``facet_identity.reword_confirm = false``: every change to a registered
 #: facet's meaning, title and worked examples included, needs an explanatory
 #: citation in every contribution, and one without it is refused.
@@ -170,7 +170,7 @@ def meaning_policy(config: LearnLoopConfig) -> MeaningPolicy:
 
 #: Proposal bookkeeping a facet payload may carry; never written to facets.yaml.
 PROPOSAL_ONLY_KEYS = frozenset({"expected_target_hash", "meaning_support"})
-#: The exam use mode of a protected, held-out evaluation unit (ingestion §4.2).
+#: The exam use mode of a protected, held-out evaluation unit.
 HELD_OUT_EVALUATION = EM.HELD_OUT_EVALUATION
 #: The role a citation that does not resolve is given: it supports nothing.
 UNRESOLVED_ROLE = "unresolved"
@@ -283,7 +283,7 @@ class CitationProblem:
 class _Member:
     #: The member revision's latest extraction ("" when it has none yet). A
     #: citation of any other extraction of the same pinned revision resolves
-    #: through the revision (Codex re-review F4).
+    #: through the revision.
     extraction_id: str
     source_id: str
     revision_id: str
@@ -307,7 +307,7 @@ class _Units:
 
         A raw unit holds its own spans. An effective unit holds what the
         boundary overrides give it: a merge its members' spans, a split child
-        only the blocks under its own heading (Codex re-review F3), never its
+        only the blocks under its own heading, never its
         raw parent's.
         """
 
@@ -416,8 +416,8 @@ class CitationResolver:
 
         ``record`` collects each verdict it asks, by input hash (a proposal's
         staging before the vault lock); ``asked`` makes it a lookup of those
-        verdicts that never sends a request (the apply under the lock, review
-        F1). Without either it asks directly.
+        verdicts that never sends a request (the apply under the lock).
+        Without either it asks directly.
         """
 
         from learnloop.decider_judgments import enabled
@@ -470,7 +470,7 @@ class CitationResolver:
 
         A re-extraction of a member's pinned revision makes it the member's
         latest extraction; a citation of the earlier one still belongs to that
-        member, with its role and scope (Codex re-review F4), rather than
+        member, with its role and scope, rather than
         becoming a citation that resolves nowhere.
         """
 
@@ -532,7 +532,7 @@ class CitationResolver:
             )
         if self.is_exam(extraction_id, span_id):
             # The one exam predicate: a held-out evaluation unit whatever its
-            # member's role (owner, 2026-10-13), an exam unit or member in any
+            # member's role, an exam unit or member in any
             # revision, an unresolvable unit (fail closed).
             hits = [("exam", unit, member) for _role, unit, member in hits]
         role, unit, member = min(hits, key=lambda hit: (_authority_rank(hit[0]), hit[0], hit[1]))
@@ -628,7 +628,7 @@ def contributions_from_support(meaning_support: Any) -> tuple[Contribution, ...]
 
     Bookkeeping that is not a list of contributions (``{"from", "citations":
     [...]}``) or of citations, each naming a span, is refused
-    (``invalid_meaning_support``), never read as "no support" (Codex re-review F2).
+    (``invalid_meaning_support``), never read as "no support".
     """
 
     if not isinstance(meaning_support, list):
@@ -688,13 +688,13 @@ def write_contributions(
     Without ``meaning_support`` the block-span refs the write adds are its one
     contribution. With it, each declared contribution is judged on its own,
     and a block-span ref the write records that no declared contribution cites
-    is one more contribution, judged on its own too (Codex re-review F2): an
+    is one more contribution, judged on its own too: an
     empty or partial declaration never hides the write's own exam citation, nor
     lets a declared explanatory span corroborate a citation it does not name.
     Malformed bookkeeping raises :class:`FacetAuthorityError`.
 
     A declared citation covers a recorded span only when it resolves in
-    ``resolver`` (Codex re-review 2, F2): one that names the span under a unit
+    ``resolver``: one that names the span under a unit
     that does not hold it, or that does not resolve for any other reason,
     supports nothing, so the recorded ref is still judged on its own. Without
     a resolver nothing is validated, so nothing covers.
@@ -730,7 +730,7 @@ class MeaningVerdict:
     #: Not written as it stands, but the owner may confirm it (a pending
     #: "confirm this reword"): a change to a registered facet's meaning with no
     #: explanatory support that is not exam-only, under the
-    #: :data:`REWORD_CONFIRM` policy (owner, 2026-10-13). Exam-only support is
+    #: :data:`REWORD_CONFIRM` policy. Exam-only support is
     #: never confirmable: only the owner's own Library edit overrides it.
     confirmable: bool = False
     span_support: dict[str, Any] = field(default_factory=dict)
@@ -797,7 +797,7 @@ def check_meaning_write(
     require_resolved: bool = False,
     policy: MeaningPolicy = REWORD_CONFIRM,
 ) -> MeaningVerdict:
-    """Judge one write of a facet's meaning from validated citations (the §4.2 rule, once).
+    """Judge one write of a facet's meaning from validated citations (the role-authority rule, once).
 
     ``registered``: the facet is in the registry, so a change to its meaning
     needs an explanatory citation in every contribution; one without it that
@@ -810,7 +810,7 @@ def check_meaning_write(
     none does.
 
     ``policy``: :data:`REWORD_CONFIRM` (the default, as above) or the kill
-    switch's :data:`EXPLANATORY_ONLY` (the predecessor rule: a registered
+    switch's :data:`EXPLANATORY_ONLY` (the stricter rule: a registered
     facet's meaning, title and worked examples change only with explanatory
     support, and a change without it is refused, never confirmable). A
     producer or the compiler passes :func:`meaning_policy` of the vault's
@@ -819,7 +819,7 @@ def check_meaning_write(
     ``require_resolved``: the citations were recorded (an undo restoring a
     candidate on its own citations), so one that no longer resolves refuses
     the write (``unresolved_citation``) instead of leaving the contribution
-    "uncited" (Codex re-review F4): only a write that cites nothing gets the
+    "uncited": only a write that cites nothing gets the
     treatment of uncited content.
     """
 
@@ -841,7 +841,7 @@ def check_meaning_write(
                 problems.append(f"{result.label()}: {result.problem}")
                 # A citation naming exam material under the wrong (or an
                 # unselected) unit supports nothing, and is still exam
-                # material: never "uncited" (owner, 2026-10-13).
+                # material: never "uncited".
                 exam_unresolved = exam_unresolved or (resolver is not None and resolver.exam_material(citation))
         resolved_all.extend(resolved)
         pairs = [(item.role, item.relation) for item in resolved]
@@ -871,7 +871,7 @@ def check_meaning_write(
         core = [name for name in fields if not (policy.presentation_exempt and name in PRESENTATION_FIELDS)]
         if core and not explained:
             if not policy.hold_unsupported:
-                # The kill switch: the predecessor rule and its message.
+                # The kill switch: the stricter rule and its message.
                 return _verdict(
                     facet_id, False, "unsupported_reword",
                     f"a change to registered facet {facet_id}'s meaning ({where}) cites no span from an "
@@ -892,7 +892,7 @@ def check_meaning_write(
         meaning = [name for name in fields if name not in PRESENTATION_FIELDS]
         if (explained and meaning and policy.hold_unsupported and resolver is not None
                 and resolver.span_checker is not None):
-            # The span-support check (owner, 2026-10-13): one typed question
+            # The span-support check: one typed question
             # to the Decider over the validated explanatory spans (never exam
             # text) and the new wording. Only "supports" as its top option
             # applies the reword; any other option, or a Decider that is
@@ -900,8 +900,8 @@ def check_meaning_write(
             # owner's one-tap confirm with the verdict and the spans shown.
             # With the confirm switched off (``EXPLANATORY_ONLY``) nothing can
             # hold a doubted reword, so the check is not asked and the
-            # predecessor rule applies the cited reword (review F2): a Decider
-            # outage never refuses a write the old rule allowed.
+            # stricter rule applies the cited reword: a Decider outage never
+            # refuses a cited write that rule allows.
             support = dict(resolver.span_checker(facet_id, after, tuple(resolved_all)))
             extra["span_support"] = support
             if support.get("verdict") != SPAN_SUPPORTS:
@@ -922,7 +922,7 @@ def source_views(verdict: MeaningVerdict, resolver: CitationResolver | None = No
     Each names its source, unit, role and locator as resolved when the write
     was judged. No span text is kept: what the owner reads beside a change is
     built when it is shown (:func:`visible_sources`), from the roles and
-    held-out selections of that moment (Codex review F3). ``resolver`` is
+    held-out selections of that moment. ``resolver`` is
     accepted for the callers' symmetry and unused.
     """
 
@@ -946,7 +946,7 @@ def source_views(verdict: MeaningVerdict, resolver: CitationResolver | None = No
 def visible_sources(
     sources: Iterable[Mapping[str, Any]], resolver: CitationResolver | None, *, excerpt_limit: int = 280,
 ) -> list[dict[str, Any]]:
-    """Recorded source views as the owner may see them now (Codex review F3).
+    """Recorded source views as the owner may see them now.
 
     Each is resolved again by its ids with today's roles and held-out
     selections: its role, relation and ``assessment_only`` are today's, and its
@@ -1023,7 +1023,7 @@ def written_provenance(
 def added_provenance(before: Mapping[str, Any] | None, written: Mapping[str, Any]) -> dict[str, Any]:
     """The refs a write adds that were validated (what its ``entity_source_links`` rows record).
 
-    A ref marked ``unresolved`` is left out (Codex re-review F5): a link row is
+    A ref marked ``unresolved`` is left out: a link row is
     ``current`` provenance, and a ``primary`` one is the entity's displayed
     semantic authority (``content.sources.provenance``), so a citation outside
     the selected units, or one that resolves nowhere, never becomes one.
@@ -1226,7 +1226,7 @@ def check_registry_text(
     docstring); otherwise :class:`FacetAuthorityError` is raised. A facet id
     listed twice is refused. Returns the verdict of each changed facet. A
     caller that records an intent before writing (an undo) checks first, so a
-    refused write leaves nothing in flight (Codex re-review F1).
+    refused write leaves nothing in flight.
     """
 
     try:
@@ -1305,14 +1305,14 @@ class ProposalAuthority:
         cls, vault: Any, repository: Any, patch_id: str, *,
         asked: Mapping[str, Mapping[str, Any]] | None = None, record: dict[str, dict[str, Any]] | None = None,
     ) -> ProposalAuthority:
-        """``record`` / ``asked``: the span-support verdicts asked before the vault lock (review F1)."""
+        """``record`` / ``asked``: the span-support verdicts asked before the vault lock."""
 
         def factory() -> CitationResolver:
             source_set = _proposal_source_set(vault, repository, patch_id)
             resolver = (CitationResolver.for_source_set(repository, source_set, exam_source_sets=vault)
                         if source_set is not None else CitationResolver.for_vault(repository, vault))
             # A proposal's facet item is the model-proposed write the
-            # span-support check judges (owner, 2026-10-13).
+            # span-support check judges.
             return resolver.with_span_support(vault, repository, asked=asked, record=record)
 
         return cls(factory)

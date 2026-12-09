@@ -1,8 +1,8 @@
-"""Deterministic exam profile aggregation (spec_source_ingestion_v2 §7, §4.2).
+"""Deterministic exam profile aggregation.
 
 A pure function over exam-unit inventories → aggregate task-family / capability /
-representation / format counts + point/time emphasis (the 1k–3k-token profile M6
-synthesis consumes). The load-bearing correlation discipline (§4.2): near-duplicate
+representation / format counts + point/time emphasis (the 1k–3k-token profile
+synthesis consumes). The load-bearing correlation discipline: near-duplicate
 papers from the **same syllabus family** collapse into ONE assessment-alignment
 vote rather than counting as independent evidence of emphasis — the same rule the
 knowledge model applies to correlated surfaces. The family key is derived
@@ -24,7 +24,7 @@ _WS = re.compile(r"\s+")
 
 # Sentinel family for a paper carrying no syllabus/family/paper_id/year metadata;
 # aggregate_exam_profile disambiguates these per unit so unrelated unkeyed papers
-# never accidentally collapse (§4.2).
+# never accidentally collapse.
 _UNKEYED_FAMILY = "paper:__unkeyed__"
 
 
@@ -33,7 +33,7 @@ def _norm(text: Any) -> str:
 
 
 def exam_family_key(metadata: Mapping[str, Any] | None) -> str:
-    """Deterministic same-syllabus-family key (§4.2 near-duplicate collapse).
+    """Deterministic same-syllabus-family key (near-duplicate collapse).
 
     Papers sharing a syllabus/version belong to one family regardless of
     administration year, so successive years vote once. Falls back to an explicit
@@ -90,7 +90,7 @@ class ExamUnitEntry:
 
 
 def aggregate_exam_profile(entries: Sequence[ExamUnitEntry]) -> ExamProfile:
-    """Aggregate exam-unit inventories into a deterministic profile (§7).
+    """Aggregate exam-unit inventories into a deterministic profile.
 
     Each syllabus family contributes ONE vote for each distinct
     (task_family / capability / representation / format) it exhibits — near-

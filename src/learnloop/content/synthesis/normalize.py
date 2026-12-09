@@ -61,20 +61,20 @@ class Normalized:
     criterion_targets: list[dict[str, Any]]
     recipe_components: list[dict[str, Any]]
     facet_ids: list[str]
-    # Typed review records of what normalization dropped or changed (concept edges, items, the D2 mint
+    # Typed review records of what normalization dropped or changed (concept edges, items, the mint gate's
     # verdicts; an append's links and restructures): they reach the gate diagnostics, or the drop is silent.
     edge_diagnostics: list[dict[str, Any]] = field(default_factory=list)
-    # Slice 2 T5 shadow beside the D2 mint verdicts (None when nominations are
+    # The embedding-nomination shadow beside the mint gate's verdicts (None when nominations are
     # off): embedding neighbours and the repair-equivalence shadow. Never
     # changes a disposition.
     graph_nomination: dict[str, Any] | None = None
-    # Facet identity (handoff §4): one undoable action per judged set the
+    # Facet identity: one undoable action per judged set the
     # proposal carries; recorded with the proposal.
     facet_identity_actions: list[dict[str, Any]] = field(default_factory=list)
-    # The client ids §10.3 lets an append apply without review; None where the mode has no such lane, so its run
+    # The client ids an append may apply without review; None where the mode has no such lane, so its run
     # record names none.
     auto_apply_ids: list[str] | None = None
-    # client id -> the §10.3 condition that kept an item of that lane out of ``auto_apply_ids``, for the run's
+    # client id -> the condition that kept an item of that lane out of ``auto_apply_ids``, for the run's
     # auto-apply decision record.
     auto_apply_refusals: dict[str, str] = field(default_factory=dict)
 
@@ -114,7 +114,7 @@ class _NormalizeState:
     concept_reference_index: dict[str, set[str]] = field(default_factory=dict)
     facet_client_to_id: dict[str, str] = field(default_factory=dict)
     # candidate client key -> the client id of the row that materializes its facet.
-    # Distinct from `facet_client_to_id` because the D2 mint gate can resolve a
+    # Distinct from `facet_client_to_id` because the mint gate can resolve a
     # candidate to a facet whose row is a DIFFERENT item (an earlier candidate it
     # aliased into) or to no row at all (an already-registered facet).
     facet_dep_client: dict[str, str] = field(default_factory=dict)
@@ -170,7 +170,7 @@ def _span_refs(
     """Build gate ProvenanceRefs + YAML source_refs from synth span refs.
 
     Each citation resolves through the facet-meaning chokepoint's resolver
-    (``facet_identity.authority.CitationResolver``, Codex verification of F6):
+    (``facet_identity.authority.CitationResolver``):
     its role is the cited unit's ``role_override`` when there is one, else its
     member's role (never the model's claimed role); the span must lie in the
     unit it is cited with and that unit must be selected; an exam citation's
@@ -239,8 +239,8 @@ def _unresolved_citations(gate_refs: list[ProvenanceRef]) -> list[dict[str, Any]
 def _joined_contribution(candidate: Mapping[str, Any]) -> facet_meaning.Contribution:
     """What a retired candidate offers the survivor its meaning joins (in-run consolidation or attach).
 
-    Its validated citations and the ones that did not resolve (Codex review of
-    the reword confirm, F1): an unresolved citation supports nothing, but one
+    Its validated citations and the ones that did not resolve: an unresolved
+    citation supports nothing, but one
     that names exam material by its span (under the wrong unit, say) must keep
     the candidate's claim, conditions and examples out of the survivor, as a
     resolved exam citation does. Without it the contribution would read as
@@ -280,9 +280,9 @@ def _facet_identity_actions(
     ``before``/``after`` are the facets.yaml entries the proposal's apply will
     replace and write: the survivor's entry without and with every set that
     joined it, and each retired candidate's entry (absent after). Sets from
-    different judged groups on one survivor fold into one action (review F7):
+    different judged groups on one survivor fold into one action:
     both took ``before`` from the one pre-union snapshot, so separate undos
-    would strip each other's content. A set whose survivor the D2 mint gate
+    would strip each other's content. A set whose survivor the mint gate
     itself aliased elsewhere is recorded without an undo.
     """
 
@@ -365,8 +365,8 @@ def _keep_sibling_criterion_dependencies(
     """Keep each criterion's ``depends_on`` to sibling criterion ids (in place).
 
     A criterion's ``depends_on`` names the criteria of the SAME practice item
-    that must be right before it can be judged (first-error localization,
-    knowledge model §5.3). Models often write facet, blueprint, client or
+    that must be right before it can be judged (first-error localization).
+    Models often write facet, blueprint, client or
     other items' criterion ids there; those name no criterion, so grading
     treats them as passed and the gating is silently lost, and doctor reports
     ``criterion:unknown_dependency``. A self-reference is a cycle. All of them
@@ -533,7 +533,7 @@ def _mint_concept(
     st: _NormalizeState, *, title: str, description: str, learning_object_id: str, detail: str
 ) -> tuple[str, str]:
     """Synthesize a concept so a learning object with no resolvable concept
-    still lands (degraded fallback, §8.5). Registers it in every concept
+    still lands (degraded fallback). Registers it in every concept
     index so later references resolve, emits a review diagnostic, and returns
     ``(concept_id, client_key)`` — the client key is the LO row's dependency
     so the concept is created before it. Same-title mints fold into one
@@ -602,8 +602,8 @@ def _concepts(st: _NormalizeState) -> None:
 def _facet_candidates(st: _NormalizeState) -> None:
     """Every facet as a candidate (payload, citations, support), none judged yet."""
 
-    # facets — normalized first, then judged by the D2 mint gate (Meas D2, plan
-    # item 5.4). The two passes are the point: D2's criterion is *relative* ("
+    # facets — normalized first, then judged by the mint gate. The two passes
+    # are the point: the gate's criterion is *relative* ("
     # separable from its nearest existing neighbours"), so no candidate can be
     # judged until every candidate in the batch has a payload to be compared with.
     st.candidate_facets: list[dict[str, Any]] = []
@@ -630,7 +630,7 @@ def _facet_candidates(st: _NormalizeState) -> None:
             "error_signatures": f.get("error_signatures") or [],
             "instructional_repairs": f.get("instructional_repairs") or [],
             "aliases": f.get("aliases") or [],
-            # Pre-gate default; the D2 mint gate below decides the final status.
+            # Pre-gate default; the mint gate below decides the final status.
             "status": "reviewed",
             "provenance": {"origin": "sourceset_synthesis", "source_refs": yaml_refs},
         }
@@ -648,8 +648,7 @@ def _facet_candidates(st: _NormalizeState) -> None:
                 # that joins this candidate's meaning to a survivor, is judged
                 # with them, so one that names exam material by its span is
                 # never "uncited" (and so never held for the owner's confirm,
-                # nor joined as an uncited example; owner, 2026-10-13, and the
-                # Codex review of the reword confirm, F1).
+                # nor joined as an uncited example).
                 "unresolved": _unresolved_citations(gate_refs),
                 # What supports the facet's meaning, one entry per source of it:
                 # the candidate itself, then each candidate whose meaning a
@@ -663,10 +662,10 @@ def _facet_candidates(st: _NormalizeState) -> None:
 def _facet_retirements(st: _NormalizeState) -> None:
     """Candidates facet identity retired leave the batch; an in-run survivor takes each retiree's meaning first."""
 
-    # Facet identity (handoff §4): candidates the judge merged or absorbed are
+    # Facet identity: candidates the judge merged or absorbed are
     # not minted. In-run survivors take the union of their retirees first, so
-    # D2 and the gates see the consolidated facet. A retiree's meaning joins
-    # only through the facet-meaning chokepoint (Codex verification of F6): a
+    # the mint gate and the gates see the consolidated facet. A retiree's meaning joins
+    # only through the facet-meaning chokepoint: a
     # candidate only exam material supports joins as an alias, never as a
     # condition or an example of its survivor.
     st.retirements = dict(getattr(st.facet_identity_plan, "retirements", None) or {})
@@ -706,7 +705,7 @@ def _facet_retirements(st: _NormalizeState) -> None:
 
 
 def _mint_gate(st: _NormalizeState) -> None:
-    """The D2 mint gate's verdict on each remaining candidate: mint a row, alias into a neighbour, or drop a reword."""
+    """The mint gate's verdict on each remaining candidate: mint a row, alias into a neighbour, or drop a reword."""
 
     registered_payloads = [
         facet.model_dump(mode="json") for facet in st.vault.evidence_facets.values()
@@ -716,7 +715,7 @@ def _mint_gate(st: _NormalizeState) -> None:
         registered=registered_payloads,
     )
     if st.nominator is not None:
-        # T5 shadow: recorded beside the verdicts, never consulted by them.
+        # The embedding shadow: recorded beside the verdicts, never consulted by them.
         try:
             st.graph_nomination = annotate_mint_report(
                 st.nominator, mint_report,
@@ -734,12 +733,12 @@ def _mint_gate(st: _NormalizeState) -> None:
             st.dropped_diagnostics.append(diagnostic)
         registered_entry = st.vault.evidence_facets.get(fid) if verdict.disposition is not MintDisposition.ALIAS else None
         if registered_entry is not None:
-            # A candidate carrying a registered facet's id rewrites that facet
-            # (Codex verification of F6, finding 1). It is a reword, checked as
+            # A candidate carrying a registered facet's id rewrites that facet.
+            # It is a reword, checked as
             # an update against the facet as it was now. With explanatory
             # support for every source of its meaning it applies; without it,
             # and not exam-only, it is kept and waits for the owner's confirm
-            # at accept (owner, 2026-10-13); exam-only, it is dropped.
+            # at accept; exam-only, it is dropped.
             before = registered_entry.model_dump(mode="json", exclude_none=False)
             own, *joined = candidate["contributions"]
             candidate["contributions"] = [
@@ -818,7 +817,7 @@ def _retired_references(st: _NormalizeState) -> None:
     """A retired candidate's references follow its survivor; its id becomes the survivor's alias where it is free."""
 
     # Facet identity: a retired candidate's references point at its survivor
-    # (as D2's alias does) and its id becomes the survivor's alias.
+    # (as the mint gate's alias does) and its id becomes the survivor's alias.
     st.attach_unions: dict[str, list[tuple[dict[str, Any], Any, facet_meaning.Contribution]]] = {}
     st.alias_canonical: dict[str, str] = {}
     st.retired_targets: dict[str, tuple[str, str, Any, dict[str, Any]]] = {}
@@ -845,7 +844,7 @@ def _retired_references(st: _NormalizeState) -> None:
         st.retired_targets[fkey] = (fid, target, retirement, retired_payload)
         if fid == target or fid in st.vault.evidence_facets or fid in st.minted_payload_by_id:
             # The id is taken (or is the survivor): references point at the
-            # survivor directly, as the D2 alias does.
+            # survivor directly, as the mint gate's alias does.
             st.facet_client_to_id[fkey] = target
             continue
         # On-disk references keep the candidate's own id, which becomes the
@@ -892,14 +891,14 @@ def _register_aliases(st: _NormalizeState) -> None:
             # Facet identity attach: a registered facet's contract only grows.
             # A merge is the alias alone; an absorb also adds the special case's
             # claim as a worked example. Claim, conditions, repairs, signatures
-            # and status stay untouched (§10.2 additivity, verified by the gate).
+            # and status stay untouched (append additivity, verified by the gate).
             # A precondition narrows the contract, so it stays an alias only and
             # the action says so. Evidence on the registered facet changes
-            # nothing here: facet identity locks were removed (owner,
-            # 2026-10-12), and an example only annotates the contract.
+            # nothing here: facets carry no identity lock, and an example only
+            # annotates the contract.
             # A worked example is part of the facet's meaning, so it grows
-            # only through the facet-meaning chokepoint (Codex verification of
-            # F6): the absorbed candidate must cite an explanatory span.
+            # only through the facet-meaning chokepoint: the absorbed candidate
+            # must cite an explanatory span.
             st.registered_before[target] = registered_facet.model_dump(mode="json")
             unioned = registered_facet.model_dump(mode="json")
             grown_by: list[facet_meaning.Contribution] = []
@@ -955,7 +954,7 @@ def _register_aliases(st: _NormalizeState) -> None:
                 payload=alias_row["payload"],
                 # An alias registration asserts no new semantic claim — it
                 # WITHDRAWS one, by declining to mint a facet — and it is additive
-                # in the §10.2 sense: it appends a synonym and rewrites no part of
+                # in the append sense: it appends a synonym and rewrites no part of
                 # the target's semantic contract. So it is neither a semantic
                 # establishment (no provenance authority owed) nor destructive (no
                 # identity lock to clear).
@@ -1082,7 +1081,7 @@ def _blueprints(st: _NormalizeState) -> None:
                     cm = comp if isinstance(comp, dict) else comp.model_dump()
                     fclient = cm.get("facet_client_id") or ""
                     facet_id = st.facet_client_to_id.get(fclient) or cm.get("facet") or ""
-                    # D3's discipline extended to ordinary components: the schema
+                    # The integration component's discipline, extended to ordinary components: the schema
                     # does not default `capability`, so an unchosen capability is
                     # observable here. An `all_of`/`any_of`
                     # component always observes *something*, so the honest remedy
@@ -1111,7 +1110,7 @@ def _blueprints(st: _NormalizeState) -> None:
                     comps_out.append({"facet": facet_id, "capability": capability, "modality": cm.get("modality") or "hard", "_slot": slot})
                     flat_facets.append(st.alias_canonical.get(facet_id, facet_id))
                     st.recipe_components.append({"facet": st.alias_canonical.get(facet_id, facet_id), "capability": capability})
-                    # D2: depend on the row that materializes the facet, which the
+                    # Depend on the row that materializes the facet, which the
                     # mint gate may have redirected to an earlier candidate (alias).
                     fdep = st.facet_dep_client.get(fclient)
                     if fdep is not None and fdep not in facet_deps:
@@ -1122,14 +1121,14 @@ def _blueprints(st: _NormalizeState) -> None:
                 im = integration if isinstance(integration, dict) else integration.model_dump()
                 fclient = im.get("facet_client_id") or ""
                 facet_id = st.facet_client_to_id.get(fclient) or im.get("facet") or ""
-                # KM §7.2: the integration component is OPTIONAL and is authored only
+                # The integration component is OPTIONAL and is authored only
                 # when component competence can coexist with a repeatable, observable,
                 # separately repairable assembly failure. An undeclared capability is
                 # therefore an authoring gap, not a licence to mint `coordination` --
-                # the previous `or "coordination"` fallback silently stamped the one
+                # a `coordination` fallback would silently stamp the one
                 # capability the default rung trajectory deliberately refuses to author
                 # (documentation.md: "the built-in trajectory deliberately stops before
-                # ... coordination"), so every LO was born with a certification
+                # ... coordination"), so every LO would be born with a certification
                 # requirement generation is designed never to satisfy. Drop instead:
                 # absence of an integration component is the honest default, and
                 # `lo_certification` only demands integration evidence when one exists.
@@ -1174,7 +1173,7 @@ def _blueprints(st: _NormalizeState) -> None:
                     integ_out = {"facet": facet_id, "capability": declared_capability, "modality": "hard"}
                     flat_facets.append(st.alias_canonical.get(facet_id, facet_id))
                     st.recipe_components.append({"facet": st.alias_canonical.get(facet_id, facet_id), "capability": declared_capability})
-                    # D2: depend on the row that materializes the facet, which the
+                    # Depend on the row that materializes the facet, which the
                     # mint gate may have redirected to an earlier candidate (alias).
                     fdep = st.facet_dep_client.get(fclient)
                     if fdep is not None and fdep not in facet_deps:
@@ -1248,7 +1247,7 @@ def _practice_items(st: _NormalizeState) -> None:
                 fclient = t.get("facet_client_id") or ""
                 facet_id = st.facet_client_to_id.get(fclient) or t.get("facet") or ""
                 # Same default-and-flag discipline as recipe components: an
-                # authored target wins verbatim downstream (A1), so a silently
+                # authored target wins verbatim downstream, so a silently
                 # defaulted rung would file evidence into a cell nobody chose.
                 declared_target_capability = str(t.get("capability") or "").strip()
                 capability = declared_target_capability or "retrieval"
@@ -1313,10 +1312,10 @@ def _practice_items(st: _NormalizeState) -> None:
         }
         required = pi.get("required_method")
         if isinstance(required, dict) and str(required.get("name") or "").strip():
-            # Method-explicit items (owner rule 2026-10-13): kept only on a
+            # Method-explicit items: kept only on a
             # method target (this batch's concepts and facets plus the
             # registry), linked to it; the prompt is stored as generated and
-            # the instruction rendered from the field (round 3; the prompt's
+            # the instruction rendered from the field (the prompt's
             # phrasing is never read to decide, the advisory heuristic only
             # flags it for review).
             payload["required_method"] = dict(required)

@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/pipeline/_package|learnloop.content.pi
 
 ## Why this module exists
 
-`learnloop.content.pipeline.acquisition_preview` exists within [[Reference/Modules/learnloop/content/pipeline/_package|learnloop.content.pipeline]] to own the behavior summarized by its module contract: Deterministic acquisition preview (spec_source_ingestion_v2 §8.6.1).
+`learnloop.content.pipeline.acquisition_preview` exists within [[Reference/Modules/learnloop/content/pipeline/_package|learnloop.content.pipeline]] to own the behavior summarized by its module contract: Deterministic acquisition preview.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -62,7 +62,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
   - `existing_count(self) -> int` (line 65; public)
   - `needs_consent_count(self) -> int` (line 69; public)
   - `as_dict(self) -> dict` (line 72; public)
-- `build_acquisition_preview(repo: Repository, config: LearnLoopConfig, inputs: list[str]) -> AcquisitionPreview` ([source](../../../../../../../src/learnloop/content/pipeline/acquisition_preview.py), line 103) — Preview a batch of candidate inputs deterministically (§8.6.1).
+- `build_acquisition_preview(repo: Repository, config: LearnLoopConfig, inputs: list[str]) -> AcquisitionPreview` ([source](../../../../../../../src/learnloop/content/pipeline/acquisition_preview.py), line 103) — Preview a batch of candidate inputs deterministically.
 
 ### Module constants
 

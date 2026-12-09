@@ -250,7 +250,7 @@ def locate_by_canonical(text: str, quote: str) -> tuple[int, int] | None:
         end = text_tokens[at + len(quote_stream) - 1][2]
         return _snap_and_balance(text, start, end)
     if len(hits) > 1:
-        return None  # ambiguous — honesty over a guess (§3.2)
+        return None  # ambiguous — honesty over a guess
 
     matcher = difflib.SequenceMatcher(None, text_stream, quote_stream, autojunk=False)
     matching = [b for b in matcher.get_matching_blocks() if b.size > 0]

@@ -58,7 +58,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `class FacetNode` ([source](../../../../../../../src/learnloop/content/facet_identity/grouping.py), line 38) — One facet in scope: a registered facet or a run candidate.
 - `class Grouping` ([source](../../../../../../../src/learnloop/content/facet_identity/grouping.py), line 48)
   - `summary(self) -> dict[str, Any]` (line 60; public)
-- `centred_unit(vectors: Mapping[str, np.ndarray]) -> dict[str, np.ndarray]` ([source](../../../../../../../src/learnloop/content/facet_identity/grouping.py), line 92) — Mean-centred unit rows over the given set (Slice 1 §9.2 maths).
+- `centred_unit(vectors: Mapping[str, np.ndarray]) -> dict[str, np.ndarray]` ([source](../../../../../../../src/learnloop/content/facet_identity/grouping.py), line 92) — Mean-centred unit rows over the given set.
 - `shortlist_pairs(unit: Mapping[str, np.ndarray], *, top_k: int, eligible: set[str] | None=None) -> list[tuple[str, str, float, int]]` ([source](../../../../../../../src/learnloop/content/facet_identity/grouping.py), line 109) — Each facet's top-k neighbours: (query, neighbour, cosine, rank).
 - `neighbourhood_groups(nodes: Sequence[FacetNode], *, concept_edges: Iterable[tuple[str, str]]=(), extra_pairs: Iterable[tuple[str, str]]=(), vectors: Mapping[str, np.ndarray] | None=None, top_k: int=4, max_group_size: int=40, lexical_threshold: float=DEFAULT_LEXICAL_THRESHOLD, shortlist_edges: bool=True) -> Grouping` ([source](../../../../../../../src/learnloop/content/facet_identity/grouping.py), line 125) — Connected concept neighbourhoods, bounded to ``max_group_size``.
 

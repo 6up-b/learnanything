@@ -1,4 +1,4 @@
-"""Immutable synthesis manifests (source-ingestion §8.4, knowledge-model §12.4).
+"""Immutable synthesis manifests.
 
 The manifest is the complete, immutable record of *why the curriculum changed*:
 which revisions, assets, extractors and inventory rows (by id and content) a run
@@ -78,14 +78,14 @@ def content_hash(value: Any) -> str:
 
 
 def compute_manifest_hash(manifest: Mapping[str, Any]) -> str:
-    """Deterministic hash over the identity-bearing manifest fields (§8.4)."""
+    """Deterministic hash over the identity-bearing manifest fields."""
 
     identity = {field: manifest.get(field) for field in _HASHED_FIELDS}
     return _sha256(identity)
 
 
 def facet_registry_hash(vault: LoadedVault) -> str:
-    """Stable hash of the canonical facet registry (§12.4).
+    """Stable hash of the canonical facet registry.
 
     Keyed on id + semantic fingerprint + version + status, so the record shows any
     registry change that could alter synthesis meaning.
@@ -106,7 +106,7 @@ def facet_registry_hash(vault: LoadedVault) -> str:
 
 
 def curriculum_snapshot_hash(vault: LoadedVault) -> str:
-    """Stable hash of the concept/LO curriculum snapshot (§12.4), with the concept
+    """Stable hash of the concept/LO curriculum snapshot, with the concept
     edges as the structuring pass shows them to the model (source, target, relation)."""
 
     concepts = sorted(vault.concepts)
@@ -140,7 +140,7 @@ def _blueprint_identity(value: Any) -> Any:
     """``model_dump(mode="json", exclude_none=True)`` of a blueprint, through the named fields only.
 
     Keys the vault's YAML wrote that no model declares (vault models keep them) are what the owner authored, so
-    they stay in, dumped exactly as before."""
+    they stay in, dumped exactly as ``model_dump`` dumps them."""
 
     if isinstance(value, list):
         return [_blueprint_identity(child) for child in value]
@@ -154,7 +154,7 @@ def _blueprint_identity(value: Any) -> Any:
 
 
 def task_graph_hash(vault: LoadedVault) -> str:
-    """Stable hash of the task graph — blueprints/recipes and item task shape (§12.4)."""
+    """Stable hash of the task graph — blueprints/recipes and item task shape."""
 
     learning_objects = []
     for lo_id in sorted(vault.learning_objects):
@@ -175,8 +175,7 @@ def task_graph_hash(vault: LoadedVault) -> str:
 
 
 def learner_model_contract_version(vault: LoadedVault) -> str:
-    """The learner-model contract version — the vault-global algorithm_version
-    (§12.4)."""
+    """The learner-model contract version — the vault-global algorithm_version."""
 
     return vault.config.algorithms.algorithm_version
 

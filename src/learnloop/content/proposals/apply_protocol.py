@@ -1,4 +1,4 @@
-"""Write-ahead apply protocol for proposal acceptance (source-ingestion §10.2).
+"""Write-ahead apply protocol for proposal acceptance.
 
 Accepting a dependency closure is ONE logical YAML/DB transaction. A filesystem
 and SQLite cannot commit atomically together, so acceptance uses a write-ahead
@@ -22,7 +22,7 @@ The vault mutation lock closes races; this protocol closes crashes. Recovery
 runs it at every primary bind, beside facet-identity recovery, and ``doctor
 --fix-state`` runs it too. Application is idempotent at every boundary.
 
-Recovery never writes over a newer file (K3.5). Each target records the hash of
+Recovery never writes over a newer file. Each target records the hash of
 the file it replaces (``pre_hash``; ``None`` when the file did not exist), and a
 file is written only while it still holds that pre-image or already holds the
 post-image. Any other content means something changed the file after the intent
@@ -74,8 +74,8 @@ def text_hash(text: str) -> str:
 
 def _holds(found: str | None, recorded: str | None) -> bool:
     """Whether a file's hash (``_sha256_bytes``; ``None``: no file) is the one
-    a target recorded. Both forms are read: a bare hex digest (what
-    ``write_registry_text`` gave before D-11) is the same hash."""
+    a target recorded. Both forms are read: a bare hex digest (the form
+    older ``write_registry_text`` records carry) is the same hash."""
 
     if found is None or recorded is None:
         return found is recorded
@@ -89,7 +89,7 @@ def compute_dependency_closure(
     repository: Repository, requested: list[dict[str, Any]]
 ) -> tuple[list[str], dict[str, dict[str, Any]]]:
     """Split the requested items into an applyable ordered closure and a blocked
-    set (source-ingestion §10.2).
+    set.
 
     An item is blocked when any prerequisite is rejected, is pending but not part
     of this acceptance set, or is itself blocked (transitive). Returns
@@ -245,7 +245,7 @@ def stage_target_contents(
 
 
 def _stamp_side_effect(side_effect: dict[str, Any] | None, patch_id: str) -> dict[str, Any] | None:
-    """Stamp the accepting patch id onto a specialized additive side effect (§10.2)."""
+    """Stamp the accepting patch id onto a specialized additive side effect."""
 
     if not side_effect:
         return None
@@ -310,7 +310,7 @@ def _entity_source_link_rows(
     entity_type: str, entity_id: str, payload: Any, patch_id: str
 ) -> list[dict[str, Any]]:
     """Map a created entity's YAML ``provenance.source_refs`` snapshot into
-    entity_source_links rows (source-ingestion §9.1).
+    entity_source_links rows.
 
     Only refs carrying a locator (the schema's NOT NULL column) become rows; a
     plain note/manual-context ref without a source span is skipped. Relation
@@ -375,7 +375,7 @@ def entity_source_link_rows(
 
 
 class ApplyTargetConflict(Exception):
-    """Target files hold neither the intent's pre-image nor its post-image (K3.5).
+    """Target files hold neither the intent's pre-image nor its post-image.
 
     Raised by :func:`materialize_targets` before it writes anything.
     ``conflicts`` lists ``{rel_path, pre_hash, post_hash, found_hash}`` per file
@@ -395,7 +395,7 @@ def target_conflicts(root: Path, targets: list[dict[str, Any]]) -> list[dict[str
     targets do (``_changed_targets`` always writes it, ``None`` for a new file); the
     other callers of :func:`materialize_targets` use it as a plain atomic write
     under the vault lock (facet registry saves, doctor's content fixes) and pass
-    no pre-image, so they write as before.
+    no pre-image, so they are written unconditionally.
     """
 
     conflicts: list[dict[str, Any]] = []
@@ -425,7 +425,7 @@ def materialize_targets(root: Path, targets: list[dict[str, Any]]) -> None:
     is written only over that pre-image (no file when it is ``None``): every
     such target is checked first, and if any file holds something else (it
     changed after the intent was written) :class:`ApplyTargetConflict` is
-    raised and nothing is written (K3.5). See :func:`target_conflicts`.
+    raised and nothing is written. See :func:`target_conflicts`.
     """
 
     root = Path(root)
@@ -500,7 +500,7 @@ def perform_db_effects(
         already_accepted = bool(existing) and existing.get("decision") == "accepted"
         if not already_accepted:
             # Specialized side effect FIRST + idempotently: if a crash lands between
-            # it and the accept mark, recovery re-runs both harmlessly (§10.2).
+            # it and the accept mark, recovery re-runs both harmlessly.
             _perform_side_effect(repository, entry.get("db_side_effect"), entry["created_at"], clock)
             repository.record_applied_proposal_item(
                 proposal_item_id=entry["item_id"],
@@ -549,7 +549,7 @@ def perform_db_effects(
 def _perform_side_effect(
     repository: Repository, side_effect: dict[str, Any] | None, created_at: str, clock: Clock | None
 ) -> None:
-    """Apply a specialized additive item's DB write (§10.2). Runs only inside the
+    """Apply a specialized additive item's DB write. Runs only inside the
     not-already-accepted guard, so recovery re-runs harmlessly; ids are fixed in the
     durable intent, and the specialized tables' inserts are keyed on those ids."""
 
@@ -559,9 +559,9 @@ def _perform_side_effect(
     row = side_effect["row"]
     if kind == "facet_version":
         # An existing facet's meaning changed: keep the entry it replaced as a
-        # ``reword`` action with an undo (facet locks removed, owner 2026-10-12).
+        # ``reword`` action with an undo (a facet has no lock against rewording).
         # A title or worked-example change is recorded the same way, with its
-        # sources, but is not a version (owner, 2026-10-13).
+        # sources, but is not a version.
         from learnloop.content.facet_identity.actions import record_reword
 
         patch_id = row.get("patch_id")
@@ -582,7 +582,7 @@ def _perform_side_effect(
         )
     elif kind == "facet_reword_confirm":
         # A reword with no explanatory support: held for the owner's confirm,
-        # nothing written to facets.yaml (owner, 2026-10-13).
+        # nothing written to facets.yaml.
         from learnloop.content.facet_identity.actions import record_reword_confirm
 
         patch_id = row.get("patch_id")
@@ -604,7 +604,7 @@ def _perform_side_effect(
             clock=clock,
         )
     elif kind == "required_method_owner_verdict":
-        # The owner's accepted required-method override (review F16): their
+        # The owner's accepted required-method override: their
         # verdict in judgment_ledger, keyed on the fixed id in the intent.
         from learnloop.content.proposals.required_method_override import record_owner_verdict
 
@@ -691,7 +691,7 @@ def complete_apply_intent(
     post-image), syncs derived state, performs any not-yet-applied DB effects,
     recalibrates, and marks the intent applied. A target holding anything else
     writes nothing and marks the intent ``conflicted`` with the files that
-    differ (K3.5). The caller holds the vault mutation lock.
+    differ. The caller holds the vault mutation lock.
     """
 
     from learnloop.content.proposals.patches import recalibrate_applied_content
@@ -713,7 +713,7 @@ def complete_apply_intent(
 def recover_apply_intents(
     root: Path, repository: Repository, *, clock: Clock | None = None
 ) -> list[str]:
-    """Complete any apply intent left mid-flight (sidecar bind and doctor recovery, §10.2).
+    """Complete any apply intent left mid-flight (sidecar bind and doctor recovery).
 
     Idempotent and safe at every crash boundary (see :func:`complete_apply_intent`);
     an intent whose files changed since is marked ``conflicted`` and left for the
@@ -743,7 +743,7 @@ class ApplyIntentResolutionError(ValueError):
 def resolve_apply_intent(
     root: Path, repository: Repository, intent_id: str, resolution: str, *, clock: Clock | None = None
 ) -> dict[str, Any]:
-    """The maintenance feed's action on an outstanding intent (K3.5).
+    """The maintenance feed's action on an outstanding intent.
 
     * ``complete``: finish a pending intent, or re-check a conflicted one (a
       file the owner put back to its pre- or post-image completes it); a file

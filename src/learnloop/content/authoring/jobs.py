@@ -116,7 +116,7 @@ def handle_reader_quick_check(ctx: JobContext) -> dict[str, Any]:
     if not extraction_id or not section_id:
         raise IngestRunnerError("reader_quick_check needs extraction_id and section_id.")
     # The section's passages and the selection the check was asked from: the Reader's checks read the held-out
-    # partition (``reader_checks``), as before the workbench.
+    # partition (``reader_checks``).
     _refuse_held_out_reader_material(ctx, extraction_id, [*_section_span_ids(ctx.repo, extraction_id, section_id),
                                                           *payload.get("selection_span_ids", [])])
     existing = ctx.repo.latest_reader_authored_question(
@@ -134,7 +134,7 @@ def handle_reader_quick_check(ctx: JobContext) -> dict[str, Any]:
 
 def _reader_source_sets(vault_root: Path) -> Any:
     """The vault, read when a Reader request is sent (the held-out partition
-    reads its source sets; exam protection, Codex review F3). A vault that
+    reads its source sets). A vault that
     fails to load, or whose source sets do not, raises, so the request fails
     before any model call. A root with no vault config raises too: nothing
     can say it holds no exam material, and an empty list would skip the gate."""
@@ -148,7 +148,7 @@ def _reader_source_sets(vault_root: Path) -> Any:
 
 
 def _refuse_held_out_reader_material(ctx: JobContext, extraction_id: str, span_ids: Sequence[str]) -> None:
-    """Exam protection (2026-10-13): a Reader check over held-out material (the
+    """Exam protection: a Reader check over held-out material (the
     one held-out partition, read with the vault's source sets) is refused
     before any model call, and before a check authored before the mark is
     handed back (code ``exam_material``)."""
@@ -185,8 +185,8 @@ def _passage_span_ids(repository: Repository, extraction_id: str, anchors: Seque
 def _paid_quick_check_client(ctx: JobContext) -> Any:
     """The client of a paid passage check (an inquiry's or a selection's), resolved for that feature.
 
-    It rides ``canonical_ingest`` but is held to its own price (re-review
-    F2): while ``reader_inquiry.metered_price_per_million`` is unset, an
+    It rides ``canonical_ingest`` but is held to its own price: while
+    ``reader_inquiry.metered_price_per_million`` is unset, an
     unavailable plan offers nothing here and a grant of the question build
     does not serve it; the unavailable error names the setting.
     """
@@ -198,7 +198,7 @@ def _paid_quick_check_client(ctx: JobContext) -> Any:
 
 
 def _exercise_import_client(ctx: JobContext) -> Any:
-    """The authoring client of an exercise import, resolved for that feature (re-review F2).
+    """The authoring client of an exercise import, resolved for that feature.
 
     Admitted at ``source_service.llm_price_per_million`` on a metered route,
     so, like a passage check, it makes no offer and takes no other
@@ -221,7 +221,7 @@ def _passage_check_spend(ctx: JobContext) -> RQC.PassageCheckSpend:
     return RQC.passage_check_spend(vault.config, cancelled=getattr(ctx, "cancelled", None))
 
 
-# A claim another live job holds (re-review F13) is waited on, polled this
+# A claim another live job holds is waited on, polled this
 # often, for at most as long as the Reader itself waits (200 polls of 3 s):
 # the job stays running, and ends with the holder's question, its own (when
 # the holder gave the key back or ended), or a retryable "held" failure.
@@ -247,9 +247,9 @@ def _inquiry_owner_ended(repo: Repository, owner: str) -> bool:
 
 
 def _handle_reader_inquiry_check(ctx: JobContext) -> dict[str, Any]:
-    """RW1a: author the reconnect line's quick check for one inquiry's root
+    """Author the reconnect line's quick check for one inquiry's root
     passage. Same job type, lane and client as the section check, but a paid
-    call admitted through the spend framework before it is sent (W10), as an
+    call admitted through the spend framework before it is sent, as an
     isolated turn, under a durable claim on (root exchange, prompt version)
     owned by this job (a re-run of the job after a crash takes it back at
     once, and so does any job once the claiming job has ended). A refusal
@@ -321,7 +321,7 @@ def _handle_reader_inquiry_check(ctx: JobContext) -> dict[str, Any]:
 
 
 def _handle_reader_selection_check(ctx: JobContext) -> dict[str, Any]:
-    """RW1b: author one active-reading question on a selection (next step, why
+    """Author one active-reading question on a selection (next step, why
     step, assumptions, reconstruct). The inquiry check's job type, lane,
     client and admission (``[reader_inquiry]``'s caps, an isolated turn), with
     a durable claim on the selection's reuse key; held-out material is refused
@@ -408,7 +408,7 @@ def handle_reader_exercise_import(ctx: JobContext) -> dict[str, Any]:
     raw_selection = payload.get("raw_selection") or {}
     if not extraction_id or not raw_selection.get("nodes"):
         raise IngestRunnerError("reader_exercise_import needs extraction_id and raw_selection nodes.")
-    # Exam protection (2026-10-13): held-out material (the one exam predicate's
+    # Exam protection: held-out material (the one exam predicate's
     # held-out partition) never becomes practice, whoever selects it. Checked
     # before any model call.
     from learnloop.content.sources.exam_material import scope_only_among, surface_material
@@ -429,7 +429,7 @@ def handle_reader_exercise_import(ctx: JobContext) -> dict[str, Any]:
         raise IngestRunnerError(
             "This passage is held out for evaluation (an exam you'll sit later), so it can't become practice.",
             code="exam_material", details={"extraction_id": extraction_id, "span_ids": held})
-    # Curriculum C3 (Codex review F3): a syllabus only scopes a deliverable, never practice
+    # A syllabus only scopes a deliverable, never practice
     # (checked again at the write, ``exercise_authoring.write_draft``).
     if scope_only_among(vault, ctx.repo, [(extraction_id, span) for span in selected]):
         raise IngestRunnerError(
@@ -464,12 +464,12 @@ def handle_reader_exercise_import(ctx: JobContext) -> dict[str, Any]:
 def _record_reader_import_keys(ctx: JobContext, result: dict[str, Any], *, extraction_id: str,
                                span_ids: list[str], source_id: str | None,
                                revision_id: str | None) -> None:
-    """Canonical sources S1 (§7.3a): the Reader's import records its key status.
+    """The Reader's import records its key status.
 
     One ``source_exercise_imports`` row per written item (``caller = reader``,
     ``key_status = model_answer``), and, when ``exercise_verification`` is on,
-    the verifier ladder runs in the background. The item written is unchanged
-    (G5). Best-effort: a failure here never fails the learner's import.
+    the verifier ladder runs in the background. The item written is unchanged.
+    Best-effort: a failure here never fails the learner's import.
     """
 
     from learnloop.content.authoring import source_exercise_import as SEI
@@ -482,7 +482,7 @@ def _record_reader_import_keys(ctx: JobContext, result: dict[str, Any], *, extra
             return
         checking = bool(service.exercise_verification and ctx.services.background_key_checks)
         # The rows keep a durable pending-check marker until each check
-        # commits, so startup recovery resumes one a dead process lost (F5).
+        # commits, so startup recovery resumes one a dead process lost.
         rows = SEI.record_reader_import(ctx.vault_root, ctx.repo, result, extraction_id=extraction_id,
                                         span_ids=list(span_ids), source_id=source_id,
                                         revision_id=revision_id, clock=ctx.clock, pending_check=checking)
@@ -508,8 +508,8 @@ def _verify_quietly(root: Path, repository: Repository, rows: list[dict[str, str
 
 
 def handle_source_exercise_import(ctx: JobContext) -> dict[str, Any]:
-    """source_exercise_import: a learner picked a textbook exercise proposal
-    (canonical sources S1, §7.2). Author, check within the time box, write with
+    """source_exercise_import: a learner picked a textbook exercise proposal.
+    Author, check within the time box, write with
     ``canonical_exercise`` and the key's status, attach to a family. Main
     single-writer lane: it writes vault YAML."""
 
@@ -526,12 +526,12 @@ def handle_source_exercise_import(ctx: JobContext) -> dict[str, Any]:
     request = dict(payload.get("request") or {})
     validate = None
     if request:
-        # The draft is validated against what the exercise was proposed for
-        # (§8.1; Codex re-review F7): a learner's pick is written whatever it
+        # The draft is validated against what the exercise was proposed for:
+        # a learner's pick is written whatever it
         # says, and a failure is the correction shown on screen.
         # Minutes are the plan estimator's response to the AUTHORED draft (its
         # practice mode and its own expected_minutes), never an estimate made
-        # before authoring (Codex third pass F7).
+        # before authoring.
         from learnloop.content.authoring.draft_validation import draft_validator, duration_estimator
 
         durations = dict(request.get("duration_by_mode") or {})
@@ -556,7 +556,7 @@ def handle_source_exercise_import(ctx: JobContext) -> dict[str, Any]:
 
 def ad_commission_batch_id(commission_id: str) -> str:
     """The one durable batch of an adaptive difficulty commission's generation (the store's
-    name for it: a commission's expiry reads its job, Codex review F5)."""
+    name for it: a commission's expiry reads its job)."""
 
     from learnloop.db.stores.ad_serving import commission_batch_id
 
@@ -564,20 +564,20 @@ def ad_commission_batch_id(commission_id: str) -> str:
 
 
 #: A commission's job that ran with ``LEARNLOOP_AD_MODELS=off``: failed retryable, requeued by
-#: the next schedule with models on unless its batch was cancelled (Codex re-review F10, verify
-#: F11). Its commission stays open meanwhile (the store's ``MODELS_OFF_CODE``).
+#: the next schedule with models on unless its batch was cancelled. Its commission stays open
+#: meanwhile (the store's ``MODELS_OFF_CODE``).
 AD_MODELS_OFF_CODE = "ad_models_off"
 
 
-#: Refactor B8: an AD commission's job that generated nothing because the commission wasn't open to it.
+#: An AD commission's job that generated nothing because the commission wasn't open to it.
 AD_COMMISSION_SKIP = "ad_commission_skip"
 
 
 def ad_commission_skip_record(*, commission_id: Any, job_id: Any, rule: str) -> Any:
     """Why a commission's job generated nothing (pure): ``commission_closed`` (it landed or expired),
     ``view_unavailable`` (AD's held-out predicate couldn't be read) or ``guard_denied`` (AD's guard refused a read;
-    the denial itself is in ``ad_guard_denials.jsonl``). Before this the job's result said "no longer open" for all
-    three."""
+    the denial itself is in ``ad_guard_denials.jsonl``). The job's result says "no longer open" for all three; this
+    record says which."""
 
     import hashlib
 
@@ -617,7 +617,7 @@ def _record_commission_skip(ctx: JobContext, commission_id: str, rule: str) -> N
 
 def _handle_ad_commission(ctx: JobContext, lo_ids: list[str], commission_id: str) -> dict[str, Any]:
     """One item at an open AD commission's point, through the ordinary generation path and
-    its gates (spec_adaptive_difficulty_v1 §6.1 "runs in the background", §7.1, §7.4). A
+    its gates, in the background. A
     commission that has landed, or one queued before AD was switched off, is a no-op success."""
 
     from learnloop.adaptive_difficulty.generation import contract_on
@@ -633,13 +633,13 @@ def _handle_ad_commission(ctx: JobContext, lo_ids: list[str], commission_id: str
     from learnloop.adaptive_difficulty.operation import ad_operation
 
     # The commission is open as AD's material view sees it (a withheld landing closes nothing);
-    # with the held-out predicate unavailable none is, and nothing is generated (A8). Read inside
-    # one AD operation (the AD23 redesign); the generation itself runs outside it (E1).
+    # with the held-out predicate unavailable none is, and nothing is generated. Read inside
+    # one AD operation; the generation itself runs outside it.
     from learnloop.adaptive_difficulty.operation import is_denial
 
     unread: str | None = None
     try:
-        # The savepoint form (round 4): the operation inside its savepoint, rolled back on poison.
+        # The savepoint form: the operation inside its savepoint, rolled back on poison.
         with ad_operation(vault, ctx.repo, savepoint=True) as op:
             view = op.view
             open_ids = {str(row["id"]) for row in view.open_commissions(ctx.repo.connection(),
@@ -658,7 +658,7 @@ def _handle_ad_commission(ctx: JobContext, lo_ids: list[str], commission_id: str
         return {"generated": 0, "skipped_reason": "commission no longer open"}
     from learnloop.adaptive_difficulty.spend import models_off
 
-    # Codex re-review F10: work queued before the switch went off still makes no model call.
+    # Work queued before the switch went off still makes no model call.
     # Only an explicitly injected client (a test's fake) runs with models off. The job fails
     # retryable rather than completing, so its batch stays resumable and the commission open.
     if models_off() and ctx.services.synthesis_client_factory is None:

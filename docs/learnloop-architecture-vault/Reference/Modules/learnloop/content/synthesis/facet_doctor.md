@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.s
 
 ## Why this module exists
 
-`learnloop.content.synthesis.facet_doctor` exists within [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] to own the behavior summarized by its module contract: Post-append near-duplicate facet doctor pass (source-ingestion §12/§14).
+`learnloop.content.synthesis.facet_doctor` exists within [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] to own the behavior summarized by its module contract: Post-append near-duplicate facet doctor pass.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 - `class MergeReviewProposal` ([source](../../../../../../../src/learnloop/content/synthesis/facet_doctor.py), line 45)
   - `as_dict(self) -> dict[str, Any]` (line 54; public)
-- `review_nominator(vault: LoadedVault) -> Any` ([source](../../../../../../../src/learnloop/content/synthesis/facet_doctor.py), line 67) — Stored-vector T5 nominator for review columns, or None (kill switch / embeddings off).
+- `review_nominator(vault: LoadedVault) -> Any` ([source](../../../../../../../src/learnloop/content/synthesis/facet_doctor.py), line 67) — Stored-vector nominator for review columns, or None (kill switch / embeddings off).
 - `near_duplicate_facet_review(vault: LoadedVault, *, threshold: float=DEFAULT_THRESHOLD, nominator: Any=None) -> list[MergeReviewProposal]` ([source](../../../../../../../src/learnloop/content/synthesis/facet_doctor.py), line 89) — Deterministic pairwise near-duplicate detection over the facet registry.
 
 ### Module constants

@@ -1,8 +1,8 @@
-"""The span-support check of a model-proposed facet reword (owner, 2026-10-13).
+"""The span-support check of a model-proposed facet reword.
 
 A proposal that changes a registered facet's meaning (claim, definition,
-conditions, non-goals) and cites only explanatory sources used to apply as it
-stood. Now the Decider answers ONE typed question first: does the cited span
+conditions, non-goals) and cites only explanatory sources does not apply on
+its citations alone: the Decider answers ONE typed question first: does the cited span
 text support the new wording? Its options are ``supports``, ``partly
 supports``, ``does not support`` and ``unrelated``; only ``supports`` as its
 top option (the argmax of its distribution, no hand-set threshold) applies the
@@ -13,13 +13,11 @@ verdict and the spans on the card (``authority.check_meaning_write``).
 The question reads only the validated, in-scope spans that carry explanatory
 support (``ResolvedCitation.supports``): exam material and held-out units
 resolve to the ``exam`` role and never reach it (their exam-only refusal runs
-first and is unchanged). The owner's own Library edits never come here. The
-retired per-book AI opt-out (``source_artifacts.keep_local``, owner
-2026-10-13) is never consulted: a cited span of any book is asked about like
-any other (the reading-hardening landing removed the Decider landing's
-keep-local guard).
+first). The owner's own Library edits never come here. The
+retired per-book AI opt-out (``source_artifacts.keep_local``) is never
+consulted: a cited span of any book is asked about like any other.
 
-The question goes out before the vault mutation lock is taken (review F1): a
+The question goes out before the vault mutation lock is taken: a
 proposal's acceptance first stages its items without the lock, asking each
 check and keeping its verdict by input hash (``record``); under the lock the
 compile only looks the verdicts up (``asked``), and a check whose input

@@ -169,7 +169,7 @@ def request_exercise_authoring(
                                        else "no exercise could be authored: no expected answer authored")),
         )
     except LastAnswer as last:
-        # Still empty: the import's own per-item checks refuse it with their own error, as before the correction.
+        # Still empty: the import's own per-item checks refuse it with their own error, as without the correction.
         return last.answer
 
 
@@ -209,8 +209,7 @@ def _anchor_range(selection_text: str, statement: str) -> tuple[int, int] | None
 def _owned_spans(part_ranges: Sequence[tuple[str, int, int]] | None,
                  ranges: Sequence[tuple[int, int] | None], index: int, *,
                  span_ids: Sequence[str] = (), text_length: int | None = None) -> set[str]:
-    """Reader CA1 (Codex re-review F9, final verify F9; Astra batch review,
-    owner 2026-10-26): the blocks one item is printed from, when they are its
+    """The blocks one item is printed from, when they are its
     alone. A single-exercise import is no exception: its blocks are the ones
     its anchored statement covers, never every block selected (a selection
     holding the problem and its solution in separate blocks owns only the
@@ -228,8 +227,7 @@ def _owned_spans(part_ranges: Sequence[tuple[str, int, int]] | None,
     the whole selection (``span_ids``; the capture editor's OCR fix of the
     passage the learner selected). Solution blocks are never cropped, whatever
     is marked here (``reader.as_printed``, read time). A figure's ownership is
-    not read from the text: :func:`_figure_roles` decides it (the Astra
-    redesign)."""
+    not read from the text: :func:`_figure_roles` decides it."""
 
     if any(found is None for found in ranges):
         return set()
@@ -253,11 +251,11 @@ def _item_refs(source_refs: Sequence[Mapping[str, Any]], span_ids: Sequence[str]
     """One item's copy of the selection's refs. Every block stays a ref (the
     selection is the item's provenance), and each ref says whether that block
     is this item's own (``owned``), so its print never crops another item's
-    exercise (Codex re-review F9). Every import records it, split or not: a
+    exercise. Every import records it, split or not: a
     Reader import without it was written before ownership was kept, and its
-    crop is not shown as its own (final verify F9).
+    crop is not shown as its own.
 
-    A figure's ref (the Astra redesign) records the role the author gave it
+    A figure's ref records the role the author gave it
     for this item (``figure_role``) and, when validation refused a
     ``stimulus`` claim, why (``figure_role_rejected``); it is ``owned`` only
     as a validated stimulus (:func:`_figure_roles`), whatever text overlaps."""
@@ -311,7 +309,7 @@ def _answer_figures(entries: Sequence[ExerciseAuthoredItem]) -> set[str]:
 
 def _figure_roles(claimed: Mapping[str, str], figures: Mapping[str, str | None], statement: str, *,
                   claimed_elsewhere: set[str]) -> dict[str, tuple[str, str | None]]:
-    """Reader CA1 (the Astra redesign): each selected figure's role for one
+    """Each selected figure's role for one
     item, (role, why a stimulus claim was refused). The role comes from the
     import author's structured output, which read the selection; it is never
     guessed from the statement's words. Validation only narrows it, so a
@@ -421,7 +419,7 @@ def _catalog(vault: LoadedVault, hint: str | None) -> list[dict[str, Any]]:
             "summary": (lo.summary or "")[:280],
             "facets": facets,
         }
-        # Method-explicit items (owner rule 2026-10-13): absent unless the
+        # Method-explicit items: absent unless the
         # object's target is a method, so other entries are unchanged.
         targets = learning_object_method_targets(vault, lo.id, [facet["id"] for facet in facets])
         if targets:
@@ -512,14 +510,14 @@ class AuthoredDraft:
     label: str
     statement: str
     #: ``authored`` when the author named facets; ``lo_fallback`` when the
-    #: import gave the item its LO's whole facet union (§8.1).
+    #: import gave the item its LO's whole facet union.
     facet_basis: str
     cited_quote: str = ""
 
 
 @dataclass
 class AuthoredBatch:
-    """``author_exercises``' result: drafts plus today's skipped/warnings report."""
+    """``author_exercises``' result: drafts plus this run's skipped/warnings report."""
 
     extraction_id: str
     span_ids: list[str]
@@ -550,15 +548,15 @@ def author_exercises(
 ) -> AuthoredBatch:
     """Author the selected exercise(s) into validated drafts. Writes nothing.
 
-    The split of ``import_exercises`` (canonical sources S1, §7.2): a check
-    can run between authoring and writing. The drafts keep today's rules: the
+    The split of ``import_exercises``: a check
+    can run between authoring and writing. The drafts keep the import's rules: the
     verbatim re-anchored stem, the facet registry, rubric arithmetic, the
     capability vocabulary and the task-feature schema. ``book_solution`` (the
     verifier ladder's first rung) is passed to the author so the key can be
     written from the source.
 
     ``method_judge`` decides, once, whether a statement requires the method
-    its author proposed (redesign 2026-10-14): a resolved judge, a
+    its author proposed: a resolved judge, a
     ``LazyStatementJudge``, or None (the default) to resolve one from
     configuration on first use (``ai.routing.rubric_phrasing_judge``: the
     Decider, else the LLM judge; a metered LLM judge is priced at
@@ -617,7 +615,7 @@ def author_exercises(
             parts.append(part)
     exercise_text = "\n\n".join(parts)
     # Each part's place in the joined text, so an item split from the
-    # selection knows which blocks are its own (Codex re-review F9).
+    # selection knows which blocks are its own.
     part_ranges: list[tuple[str, int, int]] | None = []
     offset = 0
     for span, part in zip(part_spans, parts, strict=True):
@@ -654,7 +652,7 @@ def author_exercises(
     schema_dims = json.loads(schema_row.get("dimensions_json") or "{}")
 
     ir = repository.load_document_ir(extraction_id)
-    # The Astra redesign: the selection's figures, whose role for each
+    # The selection's figures, whose role for each
     # exercise the author reports (``figure_roles``), validated below.
     figures = {block.span_id: block.text for block in (getattr(ir, "blocks", None) or [])
                if block.span_id in span_ids and is_figure_block(block)} if ir is not None else {}
@@ -702,7 +700,7 @@ def author_exercises(
         }
         for span_id in span_ids
     ]
-    # Reader CA1 (ux_reader_compare_ask_v1 §12.4): a region selection (a
+    # A region selection (a
     # learner-drawn box inside one block, ``ReaderSelection.region``) is kept
     # on that block's ref, so the problem as printed shows the learner's crop.
     raw_region = raw_selection.get("region")
@@ -723,8 +721,8 @@ def author_exercises(
     skipped = batch.skipped
 
     # Every item's slice, skipped ones too: a sibling's place decides which
-    # blocks are an item's alone (final verify F9); a single item's slice
-    # decides its own (Astra batch review).
+    # blocks are an item's alone; a single item's slice
+    # decides its own.
     anchored = [_anchor_range(exercise_text, entry.statement_md) for entry in result.items]
     claims = [_claimed_roles(entry) for entry in result.items]
     answer_figures = _answer_figures(result.items)
@@ -888,7 +886,7 @@ def author_exercises(
         if capability is not None:
             payload["capability"] = capability
         if entry.required_method is not None:
-            # The book's statement is never rewritten (redesign 2026-10-14): a
+            # The book's statement is never rewritten: a
             # required method on a target that is not that method is dropped,
             # and whether the statement requires it is decided ONCE, here, by
             # the ledgered judgment (the Decider, else the LLM judge); without
@@ -943,7 +941,7 @@ def write_draft(root: Path, repository: Repository, draft: AuthoredDraft, *, ext
     """Write one draft as a vault item and mark it with ``learner_item_authored``."""
 
     payload = {**draft.payload, **dict(extra_payload or {})}
-    # Curriculum C3 (Codex review F3): the one write of an authored exercise never
+    # The one write of an authored exercise never
     # publishes scope-only material (a syllabus), whichever path authored it, read from
     # the vault as it is now. Not exam material, so no exam check here stops it.
     from learnloop.content.sources.exam_material import SCOPE_ONLY_REFUSAL, reference_keys, scope_only_among
@@ -1019,7 +1017,7 @@ def import_exercises(
     :class:`ExerciseAuthoringError` when nothing can proceed at all.
 
     The composition of :func:`author_exercises` and :func:`write_exercises`,
-    so the item the Reader's path writes is unchanged (parity test G5).
+    so the item the Reader's path writes is the same either way (a parity test holds it).
     """
 
     batch = author_exercises(

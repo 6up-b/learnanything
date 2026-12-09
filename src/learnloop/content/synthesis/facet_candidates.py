@@ -1,4 +1,4 @@
-"""Candidate facet harvesting (knowledge-model §3.3).
+"""Candidate facet harvesting.
 
 Gathers facet candidates from existing vault/DB signals — unit inventories (when
 present), LO summaries, rubric criteria, existing registry entries, fatal-error
@@ -7,7 +7,7 @@ lexically similar candidates. Similarity is ephemeral and review-only: a
 lexical/MinHash Jaccard estimate never merges, and no similarity artifact is
 persisted as identity. Output is deterministic JSON.
 
-Slice 2 T5: with a review nominator, a pair of two registry facets also
+With a review nominator, a pair of two registry facets also
 carries their definition-embedding cosine (stored vectors only). Other
 candidate kinds have no stored vector, so their column says so.
 """
@@ -128,7 +128,7 @@ def _harvest(vault: LoadedVault, repository=None) -> list[FacetCandidate]:
                 seen_misconceptions.add(record.id)
                 add("misconception", record.statement, [record.id])
 
-    # Unit inventories (source-ingestion §7, live since ING M4). Candidates only —
+    # Unit inventories. Candidates only —
     # inventory rows never mint canonical facets.
     if repository is not None and hasattr(repository, "source_unit_inventory_claims"):
         for claim in repository.source_unit_inventory_claims():
@@ -172,7 +172,7 @@ def _with_cosine(pair: ReviewPair, by_id: dict[str, FacetCandidate], nominator) 
 
 
 def harvest_facet_candidates(vault: LoadedVault, repository=None, *, nominator=None) -> dict[str, object]:
-    """Harvest candidates and lexical review pairs (§3.3). Deterministic JSON."""
+    """Harvest candidates and lexical review pairs. Deterministic JSON."""
 
     candidates = _harvest(vault, repository)
     pairs = _review_pairs(candidates)

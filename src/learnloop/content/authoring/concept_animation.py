@@ -1,4 +1,4 @@
-"""AI-generated Manim explainer animations (spec_fork_features §2).
+"""AI-generated Manim explainer animations.
 
 Pipeline: an LLM (routed ``animation`` task — Codex or any OpenRouter model)
 authors one Manim CE scene for a concept; the scene code is validated against
@@ -10,7 +10,7 @@ SECURITY POSTURE, stated honestly: the AST allowlist below is best-effort
 hardening against accidents and lazy exfiltration attempts — it is NOT a
 sandbox, and a determined adversary-shaped model output could in principle
 reach the OS through library internals. On Linux, bubblewrap IS the sandbox
-(Reader RW5d P2b, spec_reader_show_me_figures_v1 §9b.3: every namespace
+(every namespace
 unshared, no home, vault or network, a mandatory user namespace with no
 further ones and every capability dropped, ``HARDENED_BWRAP_FLAGS``) and the
 allowlist is hardening on top; figure renders also run in a memory- and
@@ -320,34 +320,34 @@ def _render_env() -> dict[str, str]:
 
 
 def sandbox_bwrap_path() -> str | None:
-    """Public name of :func:`_sandbox_bwrap_path` (Reader RW5d P2b: the figure
+    """Public name of :func:`_sandbox_bwrap_path` (the figure
     service asks whether the Manim tier can run here)."""
 
     return _sandbox_bwrap_path()
 
 
-#: Reader RW5d P2b: a figure render's memory and CPU caps, and its task cap
+#: A figure render's memory and CPU caps, and its task cap
 #: (fork bombs), applied by a ``systemd-run --user --scope`` around the
-#: sandbox (else ``prlimit --as``). keep: oomd history; a render never starves
-#: the desktop (spec §15: 4 GiB, 200%).
+#: sandbox (else ``prlimit --as``). keep: oomd has killed the desktop session
+#: under unbounded load; a render never starves the desktop (4 GiB, 200%).
 RENDER_MEMORY_MAX = 4 * 1024 * 1024 * 1024
 RENDER_CPU_QUOTA = "200%"
 RENDER_TASKS_MAX = 512
 
 
-#: Reader RW5d P2b (Codex review F1): what ``systemd-run --user`` needs to
+#: What ``systemd-run --user`` needs to
 #: reach the user manager (the session bus). The render's own env drops them
 #: (:func:`_render_env`), so the scope launcher is given them back
 #: (:func:`render_launch`) and bubblewrap unsets them again before any model
 #: code runs (``--unsetenv``): the sandboxed render never sees the bus.
 SCOPE_SESSION_ENV = ("DBUS_SESSION_BUS_ADDRESS", "XDG_RUNTIME_DIR")
-#: keep (machine safety, Codex review F3): the most stdout+stderr bytes one
+#: keep (machine safety): the most stdout+stderr bytes one
 #: render may print. The sidecar drains both pipes as they fill and keeps only
 #: their tails (:func:`bounded_run`), so this bounds the work, not memory; a
 #: render past it is stopped (its whole process group) and fails. Manim's log
 #: for a figure-length scene is kilobytes.
 RENDER_MAX_OUTPUT_BYTES = 16 * 1024 * 1024
-#: keep (machine safety, Codex review F3): the largest rendered mp4 read into
+#: keep (machine safety): the largest rendered mp4 read into
 #: the sidecar. A figure-length video at the inspector's top quality is tens of
 #: MiB; a larger file fails as too large, unread.
 RENDER_MAX_VIDEO_BYTES = 512 * 1024 * 1024
@@ -367,7 +367,7 @@ _SCOPE_PROBE: dict[str, bool] = {}
 def _systemd_scope_works(run=None) -> bool:
     """Whether ``systemd-run --user --scope`` can start a scope here (a user
     manager on the session bus), probed once per process with ``true``,
-    launched exactly as a render's scope is (Codex review F1): the render's
+    launched exactly as a render's scope is: the render's
     minimal env plus :func:`scope_session_env`, nothing else inherited."""
 
     run = run or subprocess.run
@@ -389,11 +389,10 @@ def _systemd_scope_works(run=None) -> bool:
 def capped_scope_prefix(*, memory_bytes: int = RENDER_MEMORY_MAX, cpu_quota: str = RENDER_CPU_QUOTA,
                         tasks_max: int = RENDER_TASKS_MAX, background: bool = False,
                         run=None) -> list[str]:
-    """The resource caps a sandboxed render runs under (Reader RW5d P2b,
-    spec §9b.3): a ``systemd-run --user --scope`` with ``MemoryMax``,
+    """The resource caps a sandboxed render runs under: a ``systemd-run --user --scope`` with ``MemoryMax``,
     ``MemorySwapMax=0``, ``CPUQuota`` and ``TasksMax`` when a user scope can
-    start here (the owner's test-run rule, for the same oomd reason), else
-    ``prlimit --as`` (address space). ``background`` (prebuilds, P5) also runs
+    start here (as the project's test runs do, for the same oomd reason), else
+    ``prlimit --as`` (address space). ``background`` (prebuilds) also runs
     the render at ``nice 19`` and ``ionice -c3``. Empty off Linux."""
 
     if sys.platform != "linux":
@@ -419,8 +418,8 @@ def _combined_scene_videos(media_root: Path, scene_class: str) -> list[Path]:
     Manim writes one fragment per ``self.play`` under ``partial_movie_files/``
     beside the combined ``<SceneClass>.mp4``. A plain ``sorted(glob)[-1]``
     returns a fragment (``partial_movie_files`` sorts after any capitalised
-    class name), which is how animations used to be stored as their last
-    fragment only. Fragments are excluded and the file named after the scene
+    class name), which would store an animation as its last fragment only.
+    Fragments are excluded and the file named after the scene
     class is preferred over any other combined output."""
 
     candidates = [
@@ -622,7 +621,7 @@ def lint_scene_pacing(code: str, *, min_seconds: float, max_seconds: float) -> l
 
 def render_launch(command: list[str], workdir: Path, bwrap: str | None,
                   wrapper: list[str] | None) -> tuple[list[str], dict[str, str]]:
-    """The argv and env a render is launched with (Codex review F1: one path,
+    """The argv and env a render is launched with (one path,
     the one :func:`_systemd_scope_works` probes): the render's minimal env;
     under bubblewrap, ``HOME`` and the caches in the scratch dir; under a
     ``systemd-run`` wrapper, the session variables the launcher needs
@@ -649,7 +648,7 @@ def render_launch(command: list[str], workdir: Path, bwrap: str | None,
 
 
 #: Windows has no process groups to kill (``os.killpg``): a render's tree is
-#: ended by ``taskkill /T`` there (Codex re-review F12).
+#: ended by ``taskkill /T`` there.
 _WINDOWS = os.name == "nt"
 #: How long ``taskkill`` may take to end a render's tree before the render
 #: itself is killed anyway.
@@ -674,8 +673,8 @@ def _kill_windows_tree(pid: int) -> None:
 
 
 def terminate_process_tree(process: Any) -> None:
-    """End a render and everything it started, on any platform (Codex
-    re-review F12): the process group on POSIX (``SIGKILL``), the tree by
+    """End a render and everything it started, on any platform:
+    the process group on POSIX (``SIGKILL``), the tree by
     ``taskkill /T`` on Windows; then, whatever that did (a tree kill that
     fails, a platform without it), the process itself, so the caller's
     ``wait()`` always reaps it."""
@@ -711,8 +710,8 @@ def bounded_run(command: list[str], *, cwd: str | None = None, env: Mapping[str,
                 capture_output: bool = True, timeout: float | None = None,
                 max_output_bytes: int = RENDER_MAX_OUTPUT_BYTES,
                 tail_bytes: int = _STDERR_TAIL_CHARS) -> BoundedResult:
-    """``subprocess.run(capture_output=True)`` without unbounded buffers
-    (Reader RW5d P2b, Codex review F3). Both pipes are drained by threads
+    """``subprocess.run(capture_output=True)`` without unbounded buffers.
+    Both pipes are drained by threads
     as they fill; only the last ``tail_bytes`` of each are kept. When the two
     together pass ``max_output_bytes``, or ``timeout`` passes, the child's
     whole process group (it is started in a session of its own) is killed:
@@ -789,7 +788,7 @@ def render_scene(
 ) -> RenderResult:
     """Render one validated scene to mp4 in a fresh temp cwd with a timeout.
 
-    ``wrapper`` (Reader RW5d P2b) is a command prefix around the (sandboxed)
+    ``wrapper`` is a command prefix around the (sandboxed)
     render: a figure render's capped scope (:func:`capped_scope_prefix`).
 
     ``sandbox=None`` (the default) requires bubblewrap on Linux — a Linux
@@ -798,8 +797,8 @@ def render_scene(
     the requirement on any platform; ``False`` opts out (tests only).
 
     The ``run`` parameter is the offline-test seam (a fake writes an mp4 into
-    the expected media glob); unset, :func:`bounded_run` (Codex review F3:
-    the render's output is drained with bounded buffers, never accumulated).
+    the expected media glob); unset, :func:`bounded_run` (the render's
+    output is drained with bounded buffers, never accumulated).
     The temp directory is always cleaned."""
 
     run = run or bounded_run
@@ -857,7 +856,7 @@ def render_scene(
                 stderr_tail or "manim produced no combined mp4 (only partial movie files)",
                 result.returncode,
             )
-        # Codex review F3: the size is looked at before a byte is read.
+        # The size is looked at before a byte is read.
         if videos[-1].stat().st_size > RENDER_MAX_VIDEO_BYTES:
             return RenderResult(False, None, f"the rendered video is larger than "
                                 f"{RENDER_MAX_VIDEO_BYTES // (1024 * 1024)} MiB", result.returncode)
@@ -1076,7 +1075,7 @@ class StoredVideo:
 
 def store_video_bytes(vault_root: Path, video_bytes: bytes) -> StoredVideo:
     """Remux for streaming and write content-addressed under ``media/animations/``
-    (the one store: the inspector's animations and, Reader RW5d P2b, Manim
+    (the one store: the inspector's animations and Manim
     figures). The hash names the STORED bytes: remuxed for streaming
     playback, so a re-render of byte-identical output still dedupes."""
 

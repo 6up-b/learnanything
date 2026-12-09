@@ -239,7 +239,7 @@ def ingest_canonical_source(
         )
         _report_progress(progress, "extracting", source_kind=resolved_kind)
         normalized = normalize_source(fetch_result, resolved_kind)
-    # M3.5 v2-lite (§2.3): when a durable ExtractionRun already produced a Document
+    # When a durable ExtractionRun already produced a Document
     # IR for this source, synthesis builds its chunk context from the IR's
     # deterministic display rendering (respecting a persisted unit selection)
     # instead of the legacy extraction. Sources without an IR pass ``ir_markdown``
@@ -309,7 +309,7 @@ def ingest_canonical_source(
     )
     # Whichever client the CURRENT agent run belongs to: the retry branch below
     # opens a second run against `retry_client`, and each run must be billed the
-    # windows it actually paid for (A7).
+    # windows it actually paid for.
     active_client: AIProviderClient = codex_client
     try:
         window_usage = {"calls": 0}
@@ -335,7 +335,7 @@ def ingest_canonical_source(
         _downgrade_unready_auto_apply(rows, vault_for_validation)
         _apply_instrument_gates(rows, vault_for_validation, repository, codex_client)
         if retry_client is not None and any(row["validation_status"] == "invalid" for row in rows):
-            # A7: drain against THIS run before the retry run opens, so the
+            # Drain against THIS run before the retry run opens, so the
             # first provider's windows are not billed to the stronger provider.
             finish_agent_run(
                 repository,
@@ -423,7 +423,7 @@ def ingest_canonical_source(
         )
         reachability_summary: dict[str, Any] | None = None
         if applied_content_lo_ids:
-            # Meas §5.8.2 at the moment obligations are minted: what did this
+            # At the moment obligations are minted: what did this
             # ingest just add to the measurement contract, and how much of it
             # can any authored instrument observe today?
             reachability_summary = _reachability_summary(
@@ -563,7 +563,7 @@ def _agent_provider_fields(
 
 
 def _reachability_summary(vault, repository, learning_object_ids: list[str]) -> dict[str, Any]:
-    """Verdict counts for the just-applied LOs' contract cells (Meas §5.8.2).
+    """Verdict counts for the just-applied LOs' contract cells.
 
     Computed from the standing static analyzer, scoped to the LOs this ingest
     touched. Defensive: the analyzer is a separate, independently-evolving
@@ -593,7 +593,7 @@ def _reachability_summary(vault, repository, learning_object_ids: list[str]) -> 
 
 
 def _apply_instrument_gates(rows: list[dict[str, Any]], vault, repository, grading_client) -> None:
-    """Stage-5.3/6 instrument gates on the canonical-ingest lane.
+    """The instrument gates on the canonical-ingest lane.
 
     This lane AUTO-APPLIES practice items, so it is the one place an ungated
     item did not even reach a human: it went straight to the vault. The shared

@@ -57,10 +57,10 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 - `inventory_client_identity(client: Any) -> tuple[str, str]` ([source](../../../../../../../src/learnloop/content/synthesis/jobs.py), line 36)
 - `default_inventory_identity(ctx: JobContext) -> tuple[str, str] | None` ([source](../../../../../../../src/learnloop/content/synthesis/jobs.py), line 43) — Resolve the primary inventory cache key without a runtime probe.
-- `default_inventory_client(ctx: JobContext, *, codex_timeout_seconds: int | None=None) -> Any` ([source](../../../../../../../src/learnloop/content/synthesis/jobs.py), line 57) — Resolve the unit-inventory/quick-check client through ai routing (§7).
+- `default_inventory_client(ctx: JobContext, *, codex_timeout_seconds: int | None=None) -> Any` ([source](../../../../../../../src/learnloop/content/synthesis/jobs.py), line 57) — Resolve the unit-inventory/quick-check client through ai routing.
 - `default_synthesis_client(ctx: JobContext) -> Any` ([source](../../../../../../../src/learnloop/content/synthesis/jobs.py), line 90) — Resolve the canonical-ingest route for judgment-heavy synthesis.
-- `handle_inventory(ctx: JobContext) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/synthesis/jobs.py), line 255) — inventory: role-aware per-unit inventories for the selected units (§7).
-- `handle_bootstrap_synthesis(ctx: JobContext) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/synthesis/jobs.py), line 618) — bootstrap_synthesis: N-way study-map synthesis over a source set (ING M6).
+- `handle_inventory(ctx: JobContext) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/synthesis/jobs.py), line 255) — inventory: role-aware per-unit inventories for the selected units.
+- `handle_bootstrap_synthesis(ctx: JobContext) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/synthesis/jobs.py), line 618) — bootstrap_synthesis: N-way study-map synthesis over a source set.
 - `handle_append_synthesis(ctx: JobContext) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/synthesis/jobs.py), line 774) — append_synthesis: bounded reconciliation against an existing study map.
 
 ### Module constants

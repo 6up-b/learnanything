@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/content/pipeline/_package|learnloop.content.pi
 
 ## Why this module exists
 
-`learnloop.content.pipeline.exam_marking` exists within [[Reference/Modules/learnloop/content/pipeline/_package|learnloop.content.pipeline]] to own the behavior summarized by its module contract: Marking exam material on a reading (protection redesign, 2026-10-15; extraction identity, the same day's fourth round).
+`learnloop.content.pipeline.exam_marking` exists within [[Reference/Modules/learnloop/content/pipeline/_package|learnloop.content.pipeline]] to own the behavior summarized by its module contract: Marking exam material on a reading.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,35 +47,35 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/pipeline/exam_marking.py](../../../../../../../src/learnloop/content/pipeline/exam_marking.py) |
-| Source lines | 394 |
+| Source lines | 392 |
 | Owning package | [[Reference/Modules/learnloop/content/pipeline/_package|learnloop.content.pipeline]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class StaleMarkConfirmation(Exception)` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 100) — The confirmation the owner gave no longer matches the reading the Reader opens or the proposal for it; ``plan`` is the fresh confirmation (None when nothing is held back any more).
-  - `__init__(self, plan: dict[str, Any] | None) -> None` (line 105; internal)
-- `held_back_reading(vault: Any, repository: Any, source_id: str) -> str | None` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 110) — The reading the Reader opens for the book, when it is withheld whole until exam material is marked on it (``exam_material`` rule 4); else None.
-- `held_back_details(vault: Any, repository: Any, source_id: str) -> str` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 121) — The card's details for a held-back reading: why, in plain words.
-- `held_back_readings(vault: Any, repository: Any) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 131) — Every book whose current reading is held back: ``{"source_id", "extraction_id", "older", "ambiguous"}`` (``older``: the book's other extractions also held back, which no Reader opens; ``ambiguous``: the kinds of legacy mark that name no reading).
-- `class MarkSuggestion` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 149) — What :func:`mark_exam_material` would hold out on a reading.
-- `suggest_marks(vault: Any, repository: Any, extraction_id: str) -> MarkSuggestion` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 161) — Every unit of ``extraction_id`` that may hold material any mark of its book protects: over-inclusive, a suggestion the owner checks before anything is written, never a carry of protection.
-- `proposal_hash(source_id: str, extraction_id: str, revision_id: str | None, suggestion: MarkSuggestion, selection: Mapping[str, Any] | None, unplaced: tuple[str, ...]=()) -> str` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 230) — The identity of one shown proposal: the book, the reading and its revision, the units it holds out and where they were suggested from, the reading's own marks as they stood, and the book's unplaced marks it was made over (the ones the marking records it reviewed).
-- `mark_plan(vault: Any, repository: Any, source_id: str, *, title: str | None=None) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 277) — The card's confirmation before marking, in plain words, bound to the reading it names and the proposal it shows (``proposal_hash``); None when the book's reading is not held back.
-- `mark_exam_material(vault: Any, repository: Any, source_id: str, *, extraction_id: str | None, proposal_hash: str | None, title: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 286) — The owner's confirmed marking of the reading the Reader opens, exactly as the confirmation they confirmed showed it (``extraction_id`` and ``proposal_hash`` from :func:`mark_plan`): the units held out in its own unit selection, the owner's mark (``PROTECTION_MARK_KEY``) and the…
+- `class StaleMarkConfirmation(Exception)` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 99) — The confirmation the owner gave no longer matches the reading the Reader opens or the proposal for it; ``plan`` is the fresh confirmation (None when nothing is held back any more).
+  - `__init__(self, plan: dict[str, Any] | None) -> None` (line 104; internal)
+- `held_back_reading(vault: Any, repository: Any, source_id: str) -> str | None` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 109) — The reading the Reader opens for the book, when it is withheld whole until exam material is marked on it (``exam_material`` rule 4); else None.
+- `held_back_details(vault: Any, repository: Any, source_id: str) -> str` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 120) — The card's details for a held-back reading: why, in plain words.
+- `held_back_readings(vault: Any, repository: Any) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 130) — Every book whose current reading is held back: ``{"source_id", "extraction_id", "older", "ambiguous"}`` (``older``: the book's other extractions also held back, which no Reader opens; ``ambiguous``: the kinds of legacy mark that name no reading).
+- `class MarkSuggestion` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 148) — What :func:`mark_exam_material` would hold out on a reading.
+- `suggest_marks(vault: Any, repository: Any, extraction_id: str) -> MarkSuggestion` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 160) — Every unit of ``extraction_id`` that may hold material any mark of its book protects: over-inclusive, a suggestion the owner checks before anything is written, never a carry of protection.
+- `proposal_hash(source_id: str, extraction_id: str, revision_id: str | None, suggestion: MarkSuggestion, selection: Mapping[str, Any] | None, unplaced: tuple[str, ...]=()) -> str` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 229) — The identity of one shown proposal: the book, the reading and its revision, the units it holds out and where they were suggested from, the reading's own marks as they stood, and the book's unplaced marks it was made over (the ones the marking records it reviewed).
+- `mark_plan(vault: Any, repository: Any, source_id: str, *, title: str | None=None) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 276) — The card's confirmation before marking, in plain words, bound to the reading it names and the proposal it shows (``proposal_hash``); None when the book's reading is not held back.
+- `mark_exam_material(vault: Any, repository: Any, source_id: str, *, extraction_id: str | None, proposal_hash: str | None, title: str | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 285) — The owner's confirmed marking of the reading the Reader opens, exactly as the confirmation they confirmed showed it (``extraction_id`` and ``proposal_hash`` from :func:`mark_plan`): the units held out in its own unit selection, the owner's mark (``PROTECTION_MARK_KEY``) and the…
 
 ### Module constants
 
-- `MARK_ACTION` ([src/learnloop/content/pipeline/exam_marking.py](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 68)
-- `MARK_LABEL` ([src/learnloop/content/pipeline/exam_marking.py](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 69)
-- `HELD_BACK_LINE` ([src/learnloop/content/pipeline/exam_marking.py](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 71)
-- `HELD_BACK_DETAILS` ([src/learnloop/content/pipeline/exam_marking.py](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 72)
-- `AMBIGUOUS_DETAILS` ([src/learnloop/content/pipeline/exam_marking.py](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 79)
-- `FOUND_DETAILS` ([src/learnloop/content/pipeline/exam_marking.py](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 87)
-- `MARK_JUDGMENT_TASK` ([src/learnloop/content/pipeline/exam_marking.py](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 93)
-- `CHANGED_LINE` ([src/learnloop/content/pipeline/exam_marking.py](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 95)
-- `_LISTED` ([src/learnloop/content/pipeline/exam_marking.py](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 97)
+- `MARK_ACTION` ([src/learnloop/content/pipeline/exam_marking.py](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 67)
+- `MARK_LABEL` ([src/learnloop/content/pipeline/exam_marking.py](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 68)
+- `HELD_BACK_LINE` ([src/learnloop/content/pipeline/exam_marking.py](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 70)
+- `HELD_BACK_DETAILS` ([src/learnloop/content/pipeline/exam_marking.py](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 71)
+- `AMBIGUOUS_DETAILS` ([src/learnloop/content/pipeline/exam_marking.py](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 78)
+- `FOUND_DETAILS` ([src/learnloop/content/pipeline/exam_marking.py](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 86)
+- `MARK_JUDGMENT_TASK` ([src/learnloop/content/pipeline/exam_marking.py](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 92)
+- `CHANGED_LINE` ([src/learnloop/content/pipeline/exam_marking.py](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 94)
+- `_LISTED` ([src/learnloop/content/pipeline/exam_marking.py](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 96)
 
 ### Explicit exports
 
@@ -101,10 +101,10 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 ## Internal implementation anchors
 
-- `_listed(labels: tuple[str, ...]) -> str` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 214)
-- `_marks_state(selection: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 220) — What a reading's own selection says about protection (part of the proposal: a mark written meanwhile makes the confirmation stale).
-- `_plan(vault: Any, repository: Any, source_id: str, title: str | None) -> tuple[dict[str, Any], MarkSuggestion, dict[str, Any] | None, SourceMarks] | None` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 244)
-- `_record_verdict(repository: Any, source_id: str, plan: Mapping[str, Any], suggestion: MarkSuggestion, reviewed: list[str], now: str) -> None` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 352) — The owner's marking as an owner verdict in ``judgment_ledger``, in the caller's transaction, once per confirmed proposal (Codex review of extraction identity, F5: every owner verdict appends to the ledger).
+- `_listed(labels: tuple[str, ...]) -> str` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 213)
+- `_marks_state(selection: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 219) — What a reading's own selection says about protection (part of the proposal: a mark written meanwhile makes the confirmation stale).
+- `_plan(vault: Any, repository: Any, source_id: str, title: str | None) -> tuple[dict[str, Any], MarkSuggestion, dict[str, Any] | None, SourceMarks] | None` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 243)
+- `_record_verdict(repository: Any, source_id: str, plan: Mapping[str, Any], suggestion: MarkSuggestion, reviewed: list[str], now: str) -> None` ([source](../../../../../../../src/learnloop/content/pipeline/exam_marking.py), line 350) — The owner's marking as an owner verdict in ``judgment_ledger``, in the caller's transaction, once per confirmed proposal (every owner verdict appends to the ledger).
 
 ## Who imports or calls it
 

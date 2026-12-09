@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/content/facet_identity/_package|learnloop.cont
 
 ## Why this module exists
 
-`learnloop.content.facet_identity` exists within [[Reference/Modules/learnloop/content/facet_identity/_package|learnloop.content.facet_identity]] to own the behavior summarized by its module contract: Facet identity at mint time, and the dedupe command (handoff §4).
+`learnloop.content.facet_identity` exists within [[Reference/Modules/learnloop/content/facet_identity/_package|learnloop.content.facet_identity]] to own the behavior summarized by its module contract: Facet identity at mint time, and the dedupe command.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 

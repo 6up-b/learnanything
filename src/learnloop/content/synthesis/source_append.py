@@ -1,14 +1,14 @@
-"""Append reconciliation: safe increments to an existing study map (ING M7, §10).
+"""Append reconciliation: safe increments to an existing study map.
 
 After the first study map exists, every added source, newly selected unit, or
-adopted source revision routes here. This service REUSES all of M6's synthesis
-machinery (manifests, span protocol, §8.7 gates, proposal pipeline) with a
+adopted source revision routes here. This service REUSES all of bootstrap synthesis's
+machinery (manifests, span protocol, synthesis gates, proposal pipeline) with a
 different context builder + prompt:
 
     context = new/changed inventories + brief + a BOUNDED affected neighborhood
               (append_neighborhood.select_neighborhood) — NEVER the full map.
 
-Output is an ``AppendReconciliation`` mapped to the §10.2 intent/storage vocabulary:
+Output is an ``AppendReconciliation`` mapped to the append intent/storage vocabulary:
 
     new_coverage                         -> create existing curriculum types
     span_attach / alternate_explanation  -> provenance_link create
@@ -19,9 +19,9 @@ Output is an ``AppendReconciliation`` mapped to the §10.2 intent/storage vocabu
 
 Purity is VERIFIED from item type + payload (the append-vocabulary gate + the
 specialized apply handlers), never trusted from the LLM's intent label. Routine
-span/assessment attachments that pass §10.3 auto-apply under the vault lock, and so
-does new coverage whose dependencies apply with it (``new_coverage_plan``; owner,
-KX4); every other item stays a pending review proposal.
+span/assessment attachments that pass the routine-link checks auto-apply under the vault lock, and so
+does new coverage whose dependencies apply with it (``new_coverage_plan``); every
+other item stays a pending review proposal.
 """
 
 from __future__ import annotations
@@ -252,9 +252,9 @@ def units_not_yet_sent(root: Path, source_set_id: str) -> tuple[list[str], dict[
 
     A revision none of whose units was sent is named whole, with no unit
     filter (a wholly new member, as the collection build sends it); a partly
-    sent one is narrowed to its unsent units (K3.2's filter); a wholly sent one
+    sent one is narrowed to its unsent units (the ``new_unit_ids`` filter); a wholly sent one
     is left out. Both empty: nothing new. Without this every such append
-    re-sent the whole set's inventories, the bootstrap's book included.
+    would re-send the whole set's inventories, the bootstrap's book included.
     Read-only, so a dry run may call it."""
 
     vault = load_vault(root)
@@ -301,7 +301,7 @@ def append_scope(
     if revision_diff:
         # Rendered into the append request, so the record names it.
         scope["revision_diff_hash"] = content_hash(dict(revision_diff))
-    # Facet identity (handoff §4): the judge's identity in the manifest only
+    # Facet identity: the judge's identity in the manifest only
     # while the switch is on.
     if vault.config.facet_identity.enabled:
         from learnloop.content.facet_identity.judge import manifest_identity
@@ -311,7 +311,7 @@ def append_scope(
 
 
 def subject_has_applied_study_map(vault: LoadedVault, subject_id: str) -> bool:
-    """The bootstrap-vs-append discriminator (§8/§10).
+    """The bootstrap-vs-append discriminator.
 
     A subject already carries a live study map once any learning object is scoped
     to it — the same "a study map exists" existence check the CLI's ``--mode auto``
@@ -346,7 +346,7 @@ class AppendResult:
     span_request_count: int = 0
     study_map_diff: dict[str, Any] = field(default_factory=dict)
     merge_review_proposals: list[dict[str, Any]] = field(default_factory=list)
-    # Facet identity (handoff §4): None when the switch is off.
+    # Facet identity: None when the switch is off.
     facet_identity: dict[str, Any] | None = None
     calls: int = 0
 
@@ -398,7 +398,7 @@ def append_source(
 
     ``new_revision_ids`` and ``new_unit_ids`` pick the new inventories
     (``select_new_inventories``). ``embedding_client_factory`` replaces the
-    ``ai.routing.embedding`` client for T5 nominations (tests); it is used
+    ``ai.routing.embedding`` client for embedding nominations (tests); it is used
     only when nominations are on. ``facet_identity_client`` replaces the
     facet-identity judge (tests).
     """
@@ -422,7 +422,7 @@ def plan_append_embedding(
     root: Path, source_set_id: str, *, new_revision_ids: list[str] | None = None,
     new_unit_ids: Mapping[str, Sequence[str]] | None = None,
 ) -> dict[str, Any]:
-    """Dry run of one append's Slice 2 T5 embedding spend.
+    """Dry run of one append's embedding-nomination spend.
 
     Reads the new inventories through a read-only connection and stored
     vectors only: no client, manifest, agent run or other data change. The new
@@ -470,7 +470,7 @@ def _append(
     inventories and the bounded neighbourhood around them, which the manifest records and the request reads. The rest
     is the shared tail (:func:`finish_synthesis_run`) under the ``APPEND`` mode: the shard runner with the append
     prompt over the new inventories as one unit (a span round when the model asks for one), then the gates and
-    persistence, with §10.3's routine items as what it applies."""
+    persistence, with the routine links as what it applies."""
 
     def decide_scope(_brief, inputs, budgets, nominator) -> RunScope:
         revs = set(new_revision_ids or inputs.selected_revision_ids)
@@ -483,8 +483,8 @@ def _append(
                                                       exam_profile=inputs.exam_profile or {}, revision_diff=revision_diff,
                                                       one_facet_per_skill=bool(vault.config.facet_identity.enabled))
                 _AppendBudget(budgets, False).check_base_passes([append_input_tokens(minimum)])
-        # Deterministic bounded affected-neighborhood selection (§10.1/§3.2), with
-        # Slice 2 T5 embedding nominations unioned in when they are switched on.
+        # Deterministic bounded affected-neighborhood selection, with
+        # embedding nominations unioned in when they are switched on.
         neighborhood = select_neighborhood(
             vault, repository, new_inventories,
             budget_tokens=budgets.append_neighborhood_input_tokens,
@@ -537,9 +537,9 @@ def _apply_routine_items(
     synthesis_run_id: str | None = None,
     change_kind: str = "source_added",
 ) -> dict[str, Any]:
-    """The append's apply step: what applies under the vault lock and what waits for review. §10.3's routine
-    span/assessment attachments apply, and so does the new coverage :func:`new_coverage_plan` lets through
-    (owner, KX4); everything else stays a pending review proposal, and the run's ``ingest_auto_apply`` decision
+    """The append's apply step: what applies under the vault lock and what waits for review. The routine
+    span/assessment attachments apply, and so does the new coverage :func:`new_coverage_plan` lets through;
+    everything else stays a pending review proposal, and the run's ``ingest_auto_apply`` decision
     record names why each waits and the admission rule (:data:`APPEND_COVERAGE_POLICY`). Returns the fields it adds
     to the :class:`AppendResult`.
 
@@ -609,7 +609,7 @@ def _apply_routine_items(
         if not plan["coverage"]:
             raise
         # The acceptance refused the new coverage (the facet-meaning chokepoint judges again there): it waits for a
-        # look, and the routine links apply alone, as before new coverage applied by itself (the gate asked again).
+        # look, and the routine links apply alone (the gate asked again).
         logging.getLogger(__name__).warning("append new coverage kept for review: %s", exc)
         refused_coverage = list(plan["coverage"])
         result = apply_accepted_items(root, outcome.proposal_id, item_ids=link_ids, clock=clock,
@@ -631,7 +631,7 @@ def _apply_routine_items(
     vault_after = load_vault(root)
     added["study_map_diff"] = _diff_from_snapshot(repository, vault_after, snapshot, outcome.proposal_id)
     # Post-append near-duplicate facet doctor pass: merge-review only, never
-    # auto-merge (§14). Runs after any new_coverage facets have been applied.
+    # auto-merge. Runs after any new_coverage facets have been applied.
     from learnloop.content.synthesis.facet_doctor import near_duplicate_facet_review
 
     added["merge_review_proposals"] = [
@@ -652,8 +652,8 @@ APPEND_COVERAGE_POLICY = "append_new_coverage/1"
 _REVIEW_ONLY_CHANGE_KINDS = frozenset({"source_revision_changed"})
 
 
-#: What the duplicate and mint checks read of a registered facet, and so what the locked admission compares: D2's
-#: neighbour nomination and mint-versus-alias verdict (``facet_mint_gate``: ``id``, ``title``, ``claim`` and
+#: What the duplicate and mint checks read of a registered facet, and so what the locked admission compares: the mint
+#: gate's neighbour nomination and mint-versus-alias verdict (``facet_mint_gate``: ``id``, ``title``, ``claim`` and
 #: ``description`` through ``facet_tokens``, ``error_signatures``, ``instructional_repairs``), the near-duplicate
 #: gate's registered texts (``title``, ``claim``), alias resolution (``aliases``), and, beyond those, every meaning
 #: field (``facet_identity.authority.AUTHORITY_FIELDS``) and ``status``, since a change there also changes what a new
@@ -679,12 +679,12 @@ def new_coverage_plan(
     """Which of an append proposal's waiting new-coverage items apply by themselves, and why each other one waits.
 
     Returns ``(applying item ids in item order, {item id: reason kept})``; items of other kinds (links, notation
-    mappings, conflicts) are in neither, the §10.3 lane decides those. ``vault`` is the vault as it is when the plan
+    mappings, conflicts) are in neither, the routine-link lane decides those. ``vault`` is the vault as it is when the plan
     is read: the apply reads it again under the vault lock, against the files as they are then.
 
-    Why (owner, KX4, 2026-12-07): an append's new concepts, facets, learning objects and their items apply as a
-    bootstrap's do, so the map a later chapter's append reconciles against holds the earlier chapters' material
-    (refactor bug K2-6), and the book's one-tap Undo is the net. An auto-apply only ADDS things nothing existing
+    Why: an append's new concepts, facets, learning objects and their items apply as a
+    bootstrap's do, so the map a later chapter's append reconciles against holds the earlier chapters' material,
+    and the book's one-tap Undo is the net. An auto-apply only ADDS things nothing existing
     depends on: whatever could move evidence, rewrite what the learner has, or change how existing topics are
     ordered waits for a look, and when in doubt an item waits. The first reason that holds is recorded:
 
@@ -698,10 +698,10 @@ def new_coverage_plan(
     * ``review_only:<kind>``: a question or question recipe whose learning object this proposal does not create, or
       a link between ideas whose effect reaches an existing idea: a prerequisite edge into an existing concept
       (every learning object on it would gain prerequisites, ``placement.state.prerequisite_learning_objects``) or
-      any other relation touching one. It extends what the learner already has, so it is reviewed as before.
+      any other relation touching one. It extends what the learner already has, so it is reviewed.
     * ``changes_existing_prerequisites``: a learning object on an existing concept that existing learning objects
       name as a prerequisite; they would gain it as one.
-    * ``possible_duplicate``: a facet the D2 mint gate could not test against its neighbour (minted ``proposed``:
+    * ``possible_duplicate``: a facet the mint gate could not test against its neighbour (minted ``proposed``:
       the identity judge was unavailable or out of budget, or the payload too thin), or one the near-duplicate gate
       pairs with a registered facet or another facet of the proposal; and every new facet when the registry changed
       since those checks ran (``registry_changed``: another build registered facets meanwhile), since their
@@ -835,7 +835,7 @@ def _strings(value: Any) -> set[str]:
 
 
 def _lane_refusal(auto_apply: bool, auto_ids: Sequence[str], apply_gate: Callable[[], bool] | None) -> str:
-    """Why §10.3's lane applied nothing this run: not asked, nothing routine, or the gate's own refusal."""
+    """Why the routine-link lane applied nothing this run: not asked, nothing routine, or the gate's own refusal."""
 
     if not auto_apply:
         return "apply_not_requested"
@@ -846,7 +846,7 @@ def _lane_refusal(auto_apply: bool, auto_ids: Sequence[str], apply_gate: Callabl
 
 def _waiting_reasons(items: Sequence[Mapping[str, Any]], applied: set[str], refusals: Mapping[str, str], *,
                      lane_refusal: str | None, kept: Mapping[str, str] | None = None) -> list[tuple[str, str]]:
-    """Each item left for review and why: its §10.3 condition, its reason in ``kept`` (:func:`new_coverage_plan`'s, or
+    """Each item left for review and why: its routine-link condition, its reason in ``kept`` (:func:`new_coverage_plan`'s, or
     the lane's refusal for new coverage it would have applied), an item kind the lane never applies, or (for a link
     the lane would have applied) why the lane applied nothing."""
 
@@ -919,7 +919,7 @@ def _provenance_links(st: _AppendState) -> None:
         gate_refs, yaml_refs, span_ids = _span_refs([obj.get("span") or {}], st.inputs, default_relation=relation)
         ref = yaml_refs[0] if yaml_refs else {}
         # An exam span (its role resolved from the source set) only ever aligns
-        # assessment (§4.2).
+        # assessment.
         if ref.get("role") in ASSESSMENT_ONLY_ROLES:
             relation = "assessment_alignment"
         if relation == "assessment_alignment" and target_type == "facet":
@@ -1088,10 +1088,10 @@ def _restructures(st: _AppendState) -> None:
 def _normalize_append(reconciliation, inputs, vault, now, *, subject_id,
                       items_off: bool = False, nominator=None, facet_identity_plan=None) -> Normalized:
     """Map an AppendReconciliation to proposal rows and gate items: the bootstrap normalizer over its new
-    coverage, then the append's own item kinds after it, with the client ids §10.3 auto-applies."""
+    coverage, then the append's own item kinds after it, with the client ids the routine-link lane auto-applies."""
 
     # new_coverage reuses the bootstrap normalizer — including its items-off
-    # drop guard, which this lane previously bypassed by omission.
+    # drop guard.
     coverage = SourceSetSynthesis(
         concepts=getattr(reconciliation, "concepts", []) or [],
         facets=getattr(reconciliation, "facets", []) or [],
@@ -1110,8 +1110,8 @@ def _normalize_append(reconciliation, inputs, vault, now, *, subject_id,
     _restructures(st)
 
     # `normalized.edge_diagnostics` carries the bootstrap normalizer's typed review
-    # records — concept-edge drops and the D2 facet-mint verdicts. They must ride
-    # out to the caller's `gate_diagnostics`: D2's rule is "failure is typed, not
+    # records — concept-edge drops and the facet mint gate's verdicts. They must ride
+    # out to the caller's `gate_diagnostics`: the mint gate's rule is "failure is typed, not
     # silent", and a record dropped here is silent.
     return replace(
         normalized,
@@ -1332,12 +1332,12 @@ def _facet_reword(
 ) -> _FacetReword:
     """Normalize a facet restructure: a reword of a registered facet.
 
-    A facet restructure is a reword (Codex review F2): an ``update`` of a
+    A facet restructure is a reword: an ``update`` of a
     registered facet whose new wording arrives in ``facet_wording`` (declared,
     so a strict-schema provider can fill it; the bare ``payload`` dict is read
     too, for a provider that fills it). The meaning fields, the title and the
-    worked examples travel (``authority.AUTHORITY_FIELDS``; Codex review of
-    the reword confirm, F5), and a blank field keeps the facet's value. The
+    worked examples travel (``authority.AUTHORITY_FIELDS``), and a blank
+    field keeps the facet's value. The
     apply writes a facet version with an undo when the meaning changes; a
     title or worked-example change only is not a version, but is on the
     facet's history with its undo. ``expected_target_hash`` is stamped from
@@ -1345,8 +1345,8 @@ def _facet_reword(
     hash, so its own value can only be a guess, and a guess would refuse
     every accept.
 
-    A reword changes a canonical claim, so it obeys the §4.2 authority matrix
-    like a new facet (Codex re-review F6). It cites the provided spans that
+    A reword changes a canonical claim, so it obeys the role-authority matrix
+    like a new facet. It cites the provided spans that
     support its new wording (``facet_wording.provenance``):
 
     * a citation that does not resolve in the source set is dropped, as an
@@ -1359,18 +1359,18 @@ def _facet_reword(
       no citation, or citing only notes, problem-set or unknown-role spans)
       is kept, with a ``facet_reword_confirm`` diagnostic: accepting it holds
       it for the owner's one-tap confirm, which shows the wording before and
-      after and its sources (owner, 2026-10-13). It used to be dropped
-      because exam units never reach the model as text, so an exam-driven
-      reword arrives uncited; the confirm shows the owner that it cites
+      after and its sources. An uncited reword may be exam-driven (exam
+      units never reach the model as text, so such a reword arrives
+      uncited): the confirm shows the owner that it cites
       nothing, and only the owner writes it. A title or worked-example
       change needs no explanatory citation;
     * under the kill switch ``facet_identity.reword_confirm = false`` the
-      predecessor rule holds: a reword the chokepoint would refuse is dropped
+      stricter rule holds: a reword the chokepoint would refuse is dropped
       here (``facet_restructure``), never kept to fail the accept.
 
     The citations are added to the facet's ``provenance`` snapshot (the apply
     links them in ``entity_source_links``). An exam citation is recorded as
-    ``assessment_alignment``, never as semantic support (§9.3).
+    ``assessment_alignment``, never as semantic support.
     """
 
     if operation != "update":
@@ -1411,7 +1411,7 @@ def _facet_reword(
     gate_refs, yaml_refs, _spans = (_span_refs(resolved, inputs, default_relation="support") if resolved
                                     else ([], [], []))
     if not yaml_refs:
-        # Uncited: kept for the owner's confirm at accept (owner, 2026-10-13),
+        # Uncited: kept for the owner's confirm at accept,
         # never written without it. The facet's provenance is left as it is.
         payload["id"] = target_id
         payload["expected_target_hash"] = compute_target_hash(vault, "facet", target_id)
@@ -1449,7 +1449,7 @@ def _checked_reword(
     its refs, the gates hard-fail it; when its only exam material is a
     citation that did not resolve (named under the wrong unit, say), the gates
     cannot see it, so the reword is dropped here (``exam_authority``, review).
-    Refused without being confirmable (the kill switch's predecessor rule):
+    Refused without being confirmable (the kill switch's stricter rule):
     dropped here (``facet_restructure``), as bootstrap normalization drops a
     refused registered-id candidate.
     """
@@ -1475,8 +1475,8 @@ def _checked_reword(
 def _span_problem(span: dict[str, Any], inputs) -> str | None:
     """Why a cited span cannot attach, or None when it can.
 
-    The facet-meaning chokepoint's resolver decides (Codex verification of
-    F6): the extraction must be in the source set, the span must resolve, the
+    The facet-meaning chokepoint's resolver decides: the extraction must be
+    in the source set, the span must resolve, the
     span must lie in the unit it is cited with, and that unit must be one the
     source set selects. A link or reword citation that fails is dropped per
     item rather than failing the run."""
@@ -1506,7 +1506,7 @@ def _target_type(target_type: str) -> str:
 
 
 def _auto_apply_refusal(payload, gate_refs, current_hash, target_type) -> str | None:
-    """§10.3 auto-apply predicate for a provenance_link: ``None`` when it applies,
+    """The routine-link auto-apply predicate for a provenance_link: ``None`` when it applies,
     else the condition that failed (the run's auto-apply record names it).
 
     span_attach/alternate: target hash still matches, every cited span resolves in

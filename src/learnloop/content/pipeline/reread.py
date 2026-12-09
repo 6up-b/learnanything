@@ -1,35 +1,36 @@
-"""Reading a book again, safely (re-read safety, 2026-10-14).
+"""Reading a book again, safely.
 
-The GLM-OCR live check on backup copies of the owner's books found that the
-card's "Read it again with text recognition" broke a studied book today,
-whatever the engine (docs/reviews/reread-safety.md):
+The card's "Read it again with text recognition" can break a studied book in
+two ways, whatever the engine (docs/reviews/reread-safety.md records both on
+real books):
 
-* **E1.** The re-read read whatever sat at the book's ``canonical_uri`` (on
-  the owner's machine, a git-LFS pointer), registered it as a new revision and
-  made that revision current before extracting it; the extraction failed and
-  the book could no longer be opened from the Library.
-* **E2.** With the right bytes, the new reading dropped what the learner had
-  on the old one: section progress, the Guide's passages, LO highlights, the
-  study-map selection (and with it any held-out exam marks), annotations, and
-  silently moved source-object citations and the saved reading place.
+* **The wrong bytes.** Reading whatever sits at the book's ``canonical_uri``
+  (a git-LFS pointer, an edited file), registering it as a new revision and
+  making that revision current before extracting it: when the extraction
+  fails, the book can no longer be opened from the Library.
+* **A lost study state.** With the right bytes, a new reading drops what the
+  learner had on the old one: section progress, the Guide's passages, LO
+  highlights, the study-map selection (and with it any held-out exam marks),
+  annotations, and silently moves source-object citations and the saved
+  reading place.
 
-This module holds the import side of the fix:
+This module holds the import side of the guard:
 
 * :func:`original_bytes`: an import naming an existing book reads its current
   revision's own bytes (the originals store first, then the recorded files),
   verified against the revision's hash, and refuses plainly otherwise;
 * :func:`adopt_revision`: a book's current revision moves only to a revision
-  with a completed reading (``register_source_revision`` no longer moves it
+  with a completed reading (``register_source_revision`` does not move it
   for a book that has one);
 * :func:`carry_over`: after a completed reading on a revision that already had
   one, the aliases are recorded (``content.sources.span_aliases``, the one
   authority every reader of old span ids routes through), and section
   progress, the unit selection and annotations move to the new reading. Exam
-  and held-out marks never move (protection redesign, 2026-10-15): a reading
+  and held-out marks never move: a reading
   of a protected book is withheld whole until the owner marks its exam
   material on it (``exam_material`` rule 4, ``exam_marking``);
-* :func:`unread_current_revision` / :func:`restore_readable_revision`: the E1
-  state and its one-tap repair;
+* :func:`unread_current_revision` / :func:`restore_readable_revision`: a
+  current revision with no reading, and its one-tap repair;
 * :func:`reread_plan`: what a re-read will read, cost and carry, for the
   card's confirmation.
 
@@ -63,7 +64,7 @@ ORIGINAL_CHANGED_MESSAGE = (
 )
 
 
-# --- E1: the bytes a re-read reads ----------------------------------------------------
+# --- the bytes a re-read reads --------------------------------------------------------
 
 
 def _local_path(uri: str | None) -> Path | None:
@@ -91,7 +92,7 @@ def original_bytes(repository: Any, vault_root: Path, source_id: str, *, fetch_u
                    clock: Clock | None = None) -> Any | None:
     """The current revision's own bytes for an import that names an existing
     book, as ``FetchedBytes``; ``None`` when the book (or its revision) does
-    not exist yet, so the import fetches as before (:func:`revision_bytes`)."""
+    not exist yet, so the import fetches from its path (:func:`revision_bytes`)."""
 
     artifact = repository.get_source_artifact(source_id)
     revision = current_revision(repository, source_id) if artifact is not None else None
@@ -164,11 +165,11 @@ def adopt_revision(repository: Any, source_id: str, revision_id: str, *, clock: 
     return True
 
 
-# --- E1: the state and its repair ------------------------------------------------------
+# --- a current revision with no reading, and its repair --------------------------------
 
 
 def unread_current_revision(repository: Any, source_id: str) -> dict[str, Any] | None:
-    """The E1 state: the current revision has no completed reading while an
+    """The unreadable state: the current revision has no completed reading while an
     older one has. ``{"current_revision_id", "readable_revision_id"}`` or None."""
 
     artifact = repository.get_source_artifact(source_id)
@@ -202,7 +203,7 @@ def unread_current_revisions(repository: Any) -> list[dict[str, Any]]:
     return found
 
 
-# --- E2: carrying what the old reading had ---------------------------------------------
+# --- carrying what the old reading had -------------------------------------------------
 
 
 def _label(value: Any) -> str:
@@ -325,7 +326,7 @@ def carry_selection(repository: Any, old_extraction_id: str, new_extraction_id: 
     """The study-map unit selection onto the new reading: its chapters and
     boundary overrides (a unit that does not resolve is flagged
     ``needs_review``) and the paper's metadata. Never its exam use modes or
-    the owner's protection mark (protection redesign, 2026-10-15): protection
+    the owner's protection mark: protection
     is marked on each reading by the owner, and until it is, a reading of a
     protected book is withheld whole (``exam_material`` rule 4). A selection
     the owner's marking already made on the new reading (no chapters yet)
@@ -376,8 +377,7 @@ def carry_annotations(repository: Any, source_id: str, new_extraction_id: str, *
                       clock: Clock | None = None) -> dict[str, int]:
     """Re-anchor onto the new reading every annotation of the book anchored on
     an EARLIER reading of its revision. One anchored on a newer reading, or on
-    another revision, stays where it is: annotations never move backward
-    (Codex review F6)."""
+    another revision, stays where it is: annotations never move backward."""
 
     earlier = set(span_aliases.previous_readings(repository, new_extraction_id))
     statuses: Counter[str] = Counter()
@@ -408,7 +408,7 @@ def carry_over(repository: Any, new_extraction_id: str, *, clock: Clock | None =
     section progress, the unit selection and annotations onto it. Idempotent
     (a retried import, or the card's "Finish moving them", runs it again).
 
-    Only onto the reading the Reader opens (Codex review F6): an import whose
+    Only onto the reading the Reader opens: an import whose
     extraction cache hands back an older reading carries nothing, so nothing
     moves backward. Progress and the selection come from the newest earlier
     reading that has them (one never shown, say, whose own carry did not
@@ -445,7 +445,7 @@ def carry_over(repository: Any, new_extraction_id: str, *, clock: Clock | None =
     return summary
 
 
-# --- a carry-over that did not finish (Codex review F7) --------------------------------
+# --- a carry-over that did not finish ---------------------------------------------------
 
 #: The import job's payload names the reading it owes a carry-over (before
 #: that reading completes) and, once the carry-over finished, the same reading
@@ -575,7 +575,7 @@ def _plural(count: int, noun: str, plural: str | None = None) -> str:
 def reread_reading(repository: Any, source_id: str) -> str | None:
     """The completed top-level reading the Reader opens for a book (the one a
     re-read replaces): never a page repair's child run, whose one page would
-    become the whole next reading (Codex review F4)."""
+    become the whole next reading."""
 
     extraction_id = span_aliases.current_reading(repository, source_id)
     run = repository.get_extraction_run(extraction_id) if extraction_id else None
@@ -587,7 +587,7 @@ def reread_reading(repository: Any, source_id: str) -> str | None:
 def _engine_line(backend: str | None, settings: Mapping[str, Any], usd: float | None) -> tuple[str, str]:
     """``(engine, who reads it)`` for the confirmation: hosted GLM-OCR (z.ai),
     the owner's own GLM-OCR server (on this computer or another), or text
-    recognition on this computer (Codex review F9)."""
+    recognition on this computer."""
 
     if backend == "api":
         return "glm_ocr", f"z.ai (GLM-OCR) reads it: {cost_phrase(usd)}"
@@ -653,7 +653,7 @@ def reread_plan(vault: Any, repository: Any, source_id: str, *, backend: str | N
     carried = _carry_line(state)
     if carried:
         lines.append(carried)
-    # Exam material never moves to another reading (protection redesign): the
+    # Exam material never moves to another reading: the
     # new reading waits for the owner to mark it.
     protected = source_id in source_marks(vault, repository)
     if protected:

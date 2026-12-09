@@ -1,9 +1,9 @@
-"""Revision refresh (source-ingestion §10.4).
+"""Revision refresh.
 
 Adopting a new source revision:
 
-1. import/extraction first produces a deterministic old/new block diff (M1's
-   ``reanchor_spans``);
+1. import/extraction first produces a deterministic old/new block diff
+   (``reanchor_spans``);
 2. unchanged / re-anchored spans keep their links (status stays ``current``);
 3. changed/removed spans mark affected links ``needs_reanchor`` / ``stale`` and
    flag the affected entities for reconciliation (content events);
@@ -11,7 +11,7 @@ Adopting a new source revision:
 5. pinned membership advances to the new revision ONLY on explicit confirmation;
 6. a partially refreshed source stays usable, with unresolved stale links visible.
 
-Nothing here silently deletes knowledge or migrates evidence (§10.4/§12).
+Nothing here silently deletes knowledge or migrates evidence.
 """
 
 from __future__ import annotations
@@ -90,7 +90,7 @@ def refresh_revision(
     repository: Repository | None = None,
     clock: Clock | None = None,
 ) -> RefreshResult:
-    """Adopt ``new_revision_id`` for ``source_id`` in ``source_set_id`` (§10.4)."""
+    """Adopt ``new_revision_id`` for ``source_id`` in ``source_set_id``."""
 
     vault = load_vault(root)
     if repository is None:
@@ -114,7 +114,7 @@ def _refresh(root, vault, repository, source_set_id, source_id, old_revision_id,
 
     old_ir = repository.load_document_ir(old_extraction) if old_extraction else None
     new_ir = repository.load_document_ir(new_extraction) if new_extraction else None
-    # An EXACT content-hash re-anchor is safe (§2.4): the normalized text is
+    # An EXACT content-hash re-anchor is safe: the normalized text is
     # unchanged, so the link stays current. A geometry/fallback re-anchor means the
     # CONTENT changed at a stable position — the link is kept but flagged
     # needs_reanchor for reconciliation. A span with no match at all is stale/removed.
@@ -133,7 +133,7 @@ def _refresh(root, vault, repository, source_set_id, source_id, old_revision_id,
         span_id = _span_id_from_locator(link)
         if span_id is None:
             # non-span locator: conservatively keep current (legacy locators resolve
-            # forever per §13) — no staleness inference without a span.
+            # forever) — no staleness inference without a span.
             result.unchanged_links.append(link["id"])
             continue
         if span_id in exact_aliases:
@@ -148,7 +148,7 @@ def _refresh(root, vault, repository, source_set_id, source_id, old_revision_id,
 
     result.affected_entities = [{"entity_type": et, "entity_id": eid} for (et, eid) in affected]
 
-    # Pinned membership advances ONLY on explicit confirmation (§10.4/§14).
+    # Pinned membership advances ONLY on explicit confirmation.
     if confirm:
         result.kept_pinned = _advance_membership(root, vault, source_set_id, source_id, old_revision_id,
                                                  new_revision_id, clock)
@@ -202,7 +202,7 @@ def _advance_membership(root, vault, source_set_id, source_id, old_revision_id, 
     the members kept on the old one. A scope that overrides units to an exam
     role names units of the old revision's reading by id, and unit ids are
     positional: on the new revision's reading they would name other units, so
-    exam protection would move by position (protection redesign, 2026-10-15).
+    exam protection would move by position.
     Such a member stays pinned; the new revision's readings are held back
     until the owner marks exam material on them (``exam_material`` rule 4)."""
 

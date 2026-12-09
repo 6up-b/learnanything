@@ -1,4 +1,4 @@
-"""Wire contracts and versioned prompts for every PF-b model role (Slice 2 §5.3-§5.6).
+"""Wire contracts and versioned prompts for every problem-family model role.
 
 Each role is one structured operation with its own ``prompt_version``; a prompt
 change bumps the version, which changes every checkpoint and ledger input hash.
@@ -20,10 +20,9 @@ from learnloop.vault.required_method import REQUIRED_METHOD_VARIANT_GUIDANCE
 
 SKELETON_PROMPT = "pf-skeleton-v1"
 #: The generator program, proposer, single-shot and source-anchored prompts
-#: moved for method-explicit items (owner rule 2026-10-13): a parent with a
+#: moved for method-explicit items: a parent with a
 #: ``required_method`` passes it to every new stem; publication enforces it.
-#: v8 / v4 (review F14 reopened): LearnLoop appends the instruction sentence;
-#: the generator no longer writes it.
+#: v8 / v4: LearnLoop appends the instruction sentence, not the generator.
 GENERATOR_PROGRAM_PROMPT = "pf-generator-program-v8"
 PROPOSER_PROMPT = "pf-ensemble-propose-v4"
 SINGLE_SHOT_PROMPT = "pf-single-shot-v4"
@@ -112,7 +111,7 @@ class FreshnessVerdict(WireModel):
 # (``missing``: the response named no verdict for the pair) is an abstention,
 # never a judgment, and never earns accuracy credit.
 FRESHNESS_VERDICTS = frozenset(get_args(FreshnessComparison.model_fields["verdict"].annotation))
-# The verdicts that call a pair a duplicate (the positive B2 prediction).
+# The verdicts that call a pair a duplicate (the freshness judge's positive prediction).
 FRESHNESS_DUPLICATE_VERDICTS = frozenset({"same_surface", "isomorph"})
 
 

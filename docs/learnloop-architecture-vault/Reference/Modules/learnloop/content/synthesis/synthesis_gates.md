@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.s
 
 ## Why this module exists
 
-`learnloop.content.synthesis.synthesis_gates` exists within [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] to own the behavior summarized by its module contract: Deterministic synthesis quality gates (source-ingestion §8.7).
+`learnloop.content.synthesis.synthesis_gates` exists within [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] to own the behavior summarized by its module contract: Deterministic synthesis quality gates.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py) |
-| Source lines | 1046 |
+| Source lines | 1045 |
 | Owning package | [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -70,24 +70,24 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
   - `blocked(self) -> bool` (line 173; public) — True when any hard_fail is present — the proposal cannot be persisted.
   - `requires_review(self) -> bool` (line 179; public)
   - `gates_fired(self) -> set[str]` (line 182; public)
-- `run_synthesis_gates(proposal: GateProposal, ctx: GateContext) -> GateReport` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 186) — Run every §8.7 gate and collect typed diagnostics.
+- `run_synthesis_gates(proposal: GateProposal, ctx: GateContext) -> GateReport` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 186) — Run every synthesis gate and collect typed diagnostics.
 
 ### Module constants
 
 - `SEMANTIC_AUTHORITY_ROLES` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 33)
 - `_SEMANTIC_ITEM_TYPES` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 37)
 - `_TOKEN_RE` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 38)
-- `_ADDITIVE_ITEM_TYPES` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 788)
-- `_PROPOSAL_ONLY_KEYS` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 843)
-- `ATTACH_GROWABLE_FIELDS` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 849)
-- `_GATES` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 939)
+- `_ADDITIVE_ITEM_TYPES` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 787)
+- `_PROPOSAL_ONLY_KEYS` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 842)
+- `ATTACH_GROWABLE_FIELDS` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 848)
+- `_GATES` ([src/learnloop/content/synthesis/synthesis_gates.py](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 938)
 
 ## Internal implementation anchors
 
 - `_gate_span_resolution(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 200)
 - `_gate_scope(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 223)
 - `_gate_unit_id_validity(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 242)
-- `_gate_citation_scope(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 267) — A citation outside the selected scope supports nothing (Codex verification of F6).
+- `_gate_citation_scope(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 267) — A citation outside the selected scope supports nothing.
 - `_hard_failed_citation(ref: ProvenanceRef, ctx: GateContext) -> bool` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 295) — Whether the span/scope/unit gates already fail this citation.
 - `_gate_conflict_disposition(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 309)
 - `_gate_lock_guard(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 331)
@@ -99,23 +99,23 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `_gate_recipe_validity(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 475)
 - `_gate_dependency_closure(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 561)
 - `_gate_exam_authority(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 592)
-- `_gate_held_out_leakage(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 616)
-- `_gate_token_truncation(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 637)
-- `_gate_practice_exam_only(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 660)
-- `_gate_duplicate_ids_dangling(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 681)
-- `_endpoint_known(endpoint: str, proposal: GateProposal) -> bool` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 727)
-- `_cosine_note(ctx: GateContext, left: Any, right: Any) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 734) — ``", cosine 0.91"`` beside the Jaccard, when T5 vectors exist (display only).
-- `_gate_near_duplicate_facets(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 746)
-- `_gate_append_vocabulary(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 793) — Append vocabulary gate (§10.2/§10.3).
-- `_is_alias_only_facet_append(item: GateItem, ctx: GateContext) -> bool` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 852) — Is this a D2 alias registration — provably additive, so append-legal?
-- `_default_identifiability(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 898) — Degenerate identifiability check (SEAM for KM5's §11.3 doctor).
-- `_criteria_of(item: GateItem) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 963)
-- `_blueprints_of(item: GateItem) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 973)
-- `_facet_tokens(payload: dict[str, Any]) -> set[str]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 980)
-- `_facet_signature(payload: dict[str, Any]) -> tuple[str, ...]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 985)
-- `_text_tokens(text: str) -> set[str]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 993)
-- `_jaccard(left: set[str], right: set[str]) -> float` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 997)
-- `_first_cycle(graph: dict[str, Iterable[str]]) -> list[str] | None` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 1018)
+- `_gate_held_out_leakage(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 615)
+- `_gate_token_truncation(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 636)
+- `_gate_practice_exam_only(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 659)
+- `_gate_duplicate_ids_dangling(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 680)
+- `_endpoint_known(endpoint: str, proposal: GateProposal) -> bool` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 726)
+- `_cosine_note(ctx: GateContext, left: Any, right: Any) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 733) — ``", cosine 0.91"`` beside the Jaccard, when definition vectors exist (display only).
+- `_gate_near_duplicate_facets(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 745)
+- `_gate_append_vocabulary(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 792) — Append vocabulary gate.
+- `_is_alias_only_facet_append(item: GateItem, ctx: GateContext) -> bool` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 851) — Is this a mint-gate alias registration — provably additive, so append-legal?
+- `_default_identifiability(proposal: GateProposal, ctx: GateContext) -> list[GateDiagnostic]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 897) — Degenerate identifiability check (the default when no identifiability hook is given).
+- `_criteria_of(item: GateItem) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 962)
+- `_blueprints_of(item: GateItem) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 972)
+- `_facet_tokens(payload: dict[str, Any]) -> set[str]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 979)
+- `_facet_signature(payload: dict[str, Any]) -> tuple[str, ...]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 984)
+- `_text_tokens(text: str) -> set[str]` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 992)
+- `_jaccard(left: set[str], right: set[str]) -> float` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 996)
+- `_first_cycle(graph: dict[str, Iterable[str]]) -> list[str] | None` ([source](../../../../../../../src/learnloop/content/synthesis/synthesis_gates.py), line 1017)
 
 ## Who imports or calls it
 
