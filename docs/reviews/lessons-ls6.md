@@ -1,4 +1,4 @@
-# Lesson steps in the background, LS6: step 0 (what the hold protects), and spec revision 6 drafted
+# Lesson steps in the background, LS6: step 0 (what the hold protects), spec revisions 6 and 7 drafted
 
 Branch `lessons/ls6`, from `origin/main` at `80f0f511cd` (LS0 to LS5 landed). The design is
 [spec_lesson_steps_background_v1.md](../specs/spec_lesson_steps_background_v1.md) (revision 5): §6 (the hold,
@@ -8,6 +8,172 @@ of §6 serve that harm and which serve something else; whether accounting by rec
 size of each option; and what LS7 needs. The analysis supports an amendment, so the spec now carries **revision 6
 (draft)** of §6 and §13.8 and the passages they touch. Revision 5's text of every changed passage is kept verbatim at the
 end of this record. No source file, test, migration, tag, identity pin or golden changed.
+
+**Afterwards (same day).** Revision 6 was reviewed "build after these changes": the vault-wide hold goes, but a cold
+answer exposed during its grading is refused at application (not recorded as primed), and the ordering repair as drafted
+is not a safe transaction boundary. "Revision 7" below verifies each point of that review in the code and lays out two
+complete options for the owner (spec §6.1A and §6.1B), with a recommendation (Option B). The spec now carries **revision 7
+(draft)**; revision 6's replaced spec text is in appendix C, revision 5's in appendices A and B. Still docs only.
+
+## Revision 7: the design review of revision 6, verified, and two options
+
+The design review of revision 6 (2026-12-09, "build after these changes") agreed to drop the vault-wide hold and found the
+draft not ready. Each of its points was checked in the code at `80f0f511cd` before use; the result is below, followed by
+the two options now in the spec (§6.1A, §6.1B), their sizes and costs, a recommendation and the owner decisions. The
+revision 6 analysis further down is kept as written; R7.3 lists what in it is superseded. Revision 6's replaced spec text is
+in appendix C.
+
+### R7.1 The review's points, checked
+
+| # | Point | Checked | Notes |
+|---|---|---|---|
+| 1 | A cold answer exposed during grading is refused at application, not recorded as primed | **Confirmed.** `_apply_attempt_in_transaction` primes the draft (`auto_primed_draft`), then `compute_attempt_application` → `_compute_resolved_grade_application` → `_resolve_attempt_target` runs `submit_decision` again; a primed draft on a due cold task gives `COLD_CHECK_PRIMED` (`serve_eligibility._decide_submit`) and raises `AttemptValidationError` inside the transaction, which writes nothing | One refinement: before the handler's `validation_error` (`handlers/practice.py`, the `except (AttemptValidationError, ValueError)`), `_complete_attempt_with_agent_fallback` catches the refusal, marks the grading run failed and tries `complete_self_graded_attempt`, which is refused by the same check. The paid grade is not deleted: at the capture tag it stays a `retained` paid result, restorable only by a resend of the same submission, which the cold guard refuses until a serve withdraws the task. So "thrown away" is right in effect. Revision 5's LS6-2 did protect an answer already being graded (its grading and commit held the shared lock; an admission waited, then answered `lesson_busy`). The analysis's "the hold loses a superset" claim (§0, §2.2) is false as stated: for an answer already grading at a step's admission, the hold kept it cold and revision 6 loses it |
+| 2 | A retry inside `_record_reveals` / `record_lesson_display` is not a transaction boundary | **Confirmed.** `Repository.atomic` makes a nested block a savepoint (its docstring); `_append` appends to `state.turns` after its own (nested) block, before the outer commit; `probes.record_answer` applies the probe's own attempt, then accounts the feedback with `account(feedback, vault_now=shown)`, no `attempt_id`, in the same transaction; `probes.serve` calls `identity.claim_serve` before opening its display transaction | All four as the review says |
+| 3 | The wait is unbounded in total and reaches synchronous views | **Confirmed.** Each wait is under a second but attempts can keep committing (an exam Finish applies one per transaction); `view_lesson` writes synchronously (recovery, first serve, a recorded result), and §10.1 keeps `lesson.view` synchronous in LS7 | — |
+| 4 | The collision domain is wider than the items receiving rows | **Confirmed.** `production_admissibility` reads the item or its learning object; `coldness_receipt._scan_exposures` reads the cold item and its learning object plus a task's context learning objects; `_record_reveals` excludes minted items and accounts only the step's inventory | Revision 7's Option A takes every attempt in the second, vault-wide |
+| 5 | The factual pillar needs narrowing and a census | **Confirmed**, each exception: `auto_primed_draft` returns at once for a draft already primed; `stamp_watermark` fixes verdict knowledge at the door; `record_eliciting_response` reads independence, then inserts, with no common transaction; regrades and replay keep historical priming (and there are grade and status updates of `practice_attempts` besides the new-attempt insert); the auto-prime read fails open on a lookup error | "The only live writer" in F3 should read "the only new-attempt insertion path" |
+| 6 | The counters miss refusals that write no attempt | **Confirmed**: a refusal at application writes no attempt and no durable record (`log_decision` only logs); comparing second-precision stamps with a grading start misses same-second overlap; the learner could not have ignored a prompt that did not exist | — |
+| Table | Surfaces converge; exam Finish has no single instant; teach-back's earlier turns are no cutoff; self-grade's freeze is not the final decision; lesson checks and probes apply inside outer transactions | **Confirmed** (`exam_session.finish_exam`'s loop reads its clock per answer; `teach_back.py` applies once; the freeze fixes the trace) | — |
+| Display claim | Accounting at publication holds for accepted turns, figures and TE8a-accounted feedback and first serves; `_display_account` returns None below the open-lessons tag; LS7's no-text-before-commit is a requirement | **Confirmed** (`service._display_account`, `open_lessons_on`) | — |
+| Drain | Publication rereads readiness and the screened turn before writing | **Confirmed** (`lesson_delayed_serve`: a served check, `_moved_since_claim`; an unserved one screened again when its lesson moved) | It also shows why the drain matters in LS7: a lesson that keeps moving sends every serving build to `_screen_again`; the admission drain gives a screen a turn that cannot move |
+
+**Anything in the review found wrong:** nothing material. Two refinements: the paid grade is retained rather than deleted
+(above), and the self-grade fallback runs (and fails) before the handler sees the refusal. One addition found while
+checking: the exam's Finish loop does not catch an application refusal, so an exam answer whose item has a due cold task
+that a display primed before Finish would make Finish raise. That is reachable by reading (`_decide_submit` checks the
+first due task of any kind, whatever the attempt type) and pre-existing; not run. Option A's disposition covers the exam's
+loop; Option B removes it for displays after the answer's Next.
+
+### R7.2 The ordering table, corrected (the review's four-row form, verified)
+
+Assuming enough relevant exposure, an otherwise eligible answer A, and a display T:
+
+| T relative to A | Ordinary attempt | Due, unassisted cold task | Later readers |
+|---|---|---|---|
+| Before Submit | primed | normally refused before grading | T can count against A |
+| During grading, before application | primed at application | **can be refused at application: no attempt; the grade kept but unusable** | for an accepted A, T is inside its window |
+| After A, a later second | T does not prime A | A can complete cold | T is outside A's window and counts for the next submit |
+| After A, the same second | T did not prime A at insertion | A may already have completed cold | the strict next-submit window can miss T; later inclusive readers (independence, the final coldness receipt, if evaluated after T) can count it against A |
+
+### R7.3 What in the revision 6 analysis below is superseded
+
+- §0 and §2.2-§2.4: "the hold does not turn the third case into a cold answer" and "a superset" are wrong for an answer
+  already being graded at a step's admission (R7.1, 1).
+- F3: "the only live writer" means the only new-attempt insertion path. F4: also qualified by an earlier priming kept, the
+  verdict watermark from the door and a fail-open read. F6: true for an attempt that exists; an unassisted cold answer
+  exposed at application is refused instead (R7.2).
+- §2.1 and §2.3: the "during grading" column for cold tasks is R7.2's second row.
+- §4 option R's mechanism (a retry inside the reveal writer, its "item it accounts" domain, "under a second") and §5's
+  size row for it; §7's Q15 and Q16 as drafted; §10's invariants LS6-2 and LS6-3.
+- Still standing: the separation of §3 (what of revision 5's §6 serves held answers and what serves boundaries,
+  publication and the counters), F1, F2, F5, F7-F12, the same-second hazard itself, and §9's notes.
+
+### R7.4 Option A in brief (spec §6.1A)
+
+No algorithm tag only by an owner-recorded exception. Application-time exposure kept. **A1:** a refusal at application is
+a late exposure when it counts reveal rows the door's pre-grading read had not seen (by row id); every grading door then
+withdraws the due cold task with the standing-exposure disposition the next serve would write and applies the same answer
+with the grade already paid for, admitted as primed practice by the unchanged decision; the learner reads *Recorded as
+practice: your lesson covered this answer while it was being checked…*. Changing `_decide_submit` instead (A-i) is an
+admissibility change and takes a tag (precedent: Reader CA2, `mvp-0.35`); the composite (A-ii) keeps every row's meaning
+(precedent: KX4) and needs the owner's recorded exception. **A2:** the same-second order repaired at each display's
+outermost publication transaction, by a first-statement check for any attempt in that second (vault-wide), a rollback, a
+wait for the clock's next second and a retry of the publication only (captured result, figure, claim and kept grade
+reused; inventory view not refreshed), `publication_deferred` past the step's own deadline, writing views returning the
+read-only view.
+
+- **Size:** two new modules (`attempts/late_exposure.py`, a publication-boundary helper), a typed refusal and seen-row ids
+  in `attempts/attempts.py`, the catch at about six grading doors (the agent-fallback and required doors, the deterministic
+  and self-graded doors, teach-back's grading, the exam's Finish loop), about seven publication call sites in
+  `teacher/service.py` and `teacher/probes.py`, a new outcome (`publication_deferred`) through LS3's intake and LS8's
+  *Continue*, the writing view's fallback, the practice words on desktop, phone, TUI and CLI; LS6a's migration only;
+  invariants LS6-A1 and LS6-A2 (one subprocess case each, a static check).
+- **Cold-check cost:** every cold answer whose grading spans the commit of a display that primes its item becomes
+  practice (kept, with its grade); in LS7 that is the learner practising the lesson's topic while its teacher writes, at a
+  rate of about grading time over the gap between such displays (not measured). Plus §6.4's before-Submit cost.
+- **Residual:** the same-second case for non-lesson displays and for lesson weight's strict reader (a sub-threshold
+  display just before an unprimed answer); history; whole-second waits under the lesson lock (other lesson actions meet
+  `lesson_busy`, debts and the drain wait); a deferred publication's extra press.
+
+### R7.5 Option B in brief (spec §6.1B)
+
+One algorithm tag (`idempotent_projection`) and a migration. Exposure as of Submit: a one-row `evidence_sequence` table
+incremented inside every transaction that writes a reveal row or a reveal judgment input; `reveal_events.seq` and
+`reveal_judgment_inputs.display_seq` carry it; each answer records a cutoff (the sequence at its Submit) in
+`attempt_exposure_cutoffs`, written in its application transaction; `exam_answers.display_cutoff` records the Next. Every
+attempt-relative reader (`serve_eligibility`'s submit window and `shown_before_sql`, `production_admissibility`, the
+coldness receipt, delayed-check exposure for a live answer, and whatever the step-0 reader census finds among about 30
+modules) reads sequenced rows by cutoff, unsequenced ones as today. The same mechanism as the verdicts' `seq` and
+`reveal_watermarks`, and the verdict watermark is already stamped at the same moment.
+
+- **Size:** the migration (a table, three columns, a cutoff table, plus LS6a's two tables), the store's one reveal insert
+  and the judgment-input insert, the door stamp (one place, plus the exam's Next, the self-grade freeze, teach-back's
+  closing turn and the eliciting answer), the cutoff write beside `record_attempt_knowledge`, the attempt-relative readers
+  (five known, the rest from the census), the tag's constant, upgrade row, test row and effective-defaults line; identity
+  pins expected unchanged (the build confirms); no frontend change beyond LS6a's; invariants LS6-B1 to LS6-B7 (two
+  subprocess cases, a rebuild-equivalence check, two static checks).
+- **Cold-check cost:** none from a display that commits during grading; §6.4's before-Submit cost only.
+- **Residual / not fixed:** a display committed before Submit but never opened; §9.8; rows and attempts from before the tag;
+  routine-display coverage and `cold_task_holds` (time-based); the press-to-door moment; a resend's later cutoff; an
+  eliciting answer decided at its own instant.
+
+### R7.6 Side by side
+
+| | Option A | Option B |
+|---|---|---|
+| Tag | yes (A-i), or none by an owner-recorded exception (A-ii) | one, `idempotent_projection` |
+| Migration | none beyond LS6a's | yes (§6.1B, B2) |
+| An answer sent before a display, graded across its commit | kept as practice; the cold check lost | decided as of Submit; can complete cold |
+| Same-second order | repaired for lesson displays by waiting at publication | ordered by sequence for every surface's new rows |
+| Waits | whole seconds under the lesson lock, bounded by the step's deadline, then `publication_deferred` | none |
+| New learner-visible states | the practice line; a deferred publication's *Continue* | none |
+| Reader changes | none | the attempt-relative readers (census) |
+| Main build risk | every publication boundary and every grading door | the reader census and every Submit instant |
+
+### R7.7 Recommendation: Option B
+
+1. **LS7 makes the overlap ordinary.** Background steps run while the learner practises, often on the lesson's own topic.
+   Under A every such cold answer whose grading spans a display is lost as a cold check (kept as practice, but lost as
+   cold data), at a rate nothing bounds; under B none is. "Do not starve cold-check data" and "an accepted answer is not
+   thrown away" both favour B, which keeps the answer and its coldness.
+2. **What the learner could have seen is exactly what was committed before Submit.** B records that; A records "what was
+   committed before application", which includes text that could not have reached the answer.
+3. **Nothing sleeps.** A's repair waits in whole seconds under the lesson lock, so a background concern can make the
+   learner's next lesson action meet `lesson_busy`, and it needs a deferral state. B orders by a sequence assigned in the
+   writing transaction, with no chosen constants and no foreground cost.
+4. **Consistency with what exists.** The verdict watermark is already fixed at the door through a transaction-assigned
+   sequence (`reveal_verdicts.seq`, `reveal_watermarks`); B extends the same idea to the rows themselves.
+5. **Neither is tag-free in substance.** A's natural form (A-i) takes a tag as Reader CA2's conversion did; A-ii needs a
+   recorded exception. B takes one tag of the cheapest kind, and history is untouched.
+
+B's costs, stated: a migration, a tag, and a step 0 that classifies about 30 reader modules, which makes LS6b the larger
+build. If the owner prefers not to take a tag now, A-ii with its exception is the fallback, with its cold-check loss
+counted by `cold_submission_outcomes` from the first day.
+
+### R7.8 Owner decisions (spec §17), with defaults
+
+| Q | Decision | Default | Cost of the default |
+|---|---|---|---|
+| Q1 | no vault-wide hold; answers outside a lesson accepted during a step | yes | none for the learner; what the hold protected moves to Q16 |
+| Q16 | Option A or Option B | **B** | a migration, a tag, the reader census |
+| Q15 | (A only) the ordering repair as §6.1A A2 | build it, if A | whole-second waits under the lesson lock; `publication_deferred` |
+| Q17 | (A only) A-ii as a recorded no-tag exception, or A-i's tag | the exception, if A | a playbook entry |
+| Q18 | (B only) an exam answer's exposure at its Next | Next | none; Finish keeps scheduling time |
+| Q19 | (B only) a resend's cutoff is its own later read | later read | a display between the first press and the resend can prime it |
+| Q20 | (both) `cold_submission_outcomes` | yes | one append per cold submission |
+| Q21 | (both) the eliciting answer's read and insert in one transaction | yes | none |
+| Q22 | (both) LS6 in two parts, LS7 after both | yes | LS7 waits for LS6b |
+| Q4 | the prompt and counters, now from the outcomes table | yes | as before |
+
+### R7.9 Not established (revision 7)
+
+How often a grading spans a display's commit in LS7 (nothing measured; the outcomes table is how it would be known); the
+full reader census for Option B (about 30 modules read the reveal ledger; five were read); whether any identity pin moves
+under B (none expected; not run); whether a sleep at A2's boundary is acceptable on the exam's Finish (each answer is its
+own transaction, so a long sitting could push a step to its deadline); the exam-Finish refusal edge in R7.1 (reachable by
+reading, not run). No test was run and no model was called.
+
+## Revision 6 analysis (2026-12-09; superseded where R7.3 says)
 
 ## 0. The short answer
 
@@ -604,3 +770,276 @@ Line numbers are revision 5's at `80f0f511cd`. Not repeated here because nothing
 
 > | R4 M5: staged answer paths | §6.1 per-workflow gate table with finite holds and accepted work preserved, LS6-1 |
 
+## Appendix C: revision 6's spec text that revision 7 replaces, verbatim
+
+Each passage as it stood at commit `153bc026d2` (revision 6, draft).
+
+**§6 heading, preamble and §6.1:**
+
+> ## 6. Answers during a step (LS6, revision 6, draft): exposure at acceptance, each answer decided at its own commit
+>
+> Revision 5's §6 ("the hold": no evidence-bearing answer accepted while a step runs) is kept verbatim in
+> `docs/reviews/lessons-ls6.md`, beside the step-0 analysis that led to this revision. §6.2 is unchanged; §6.3 changes in its
+> first paragraph only.
+>
+> ### 6.1 The rule
+>
+> Exposure accounting stays exactly as on main: a lesson display's reveal rows are written in the transaction that commits
+> the display (§2.4), and the screen shows only committed rows (LS7's job state carries no text until it is done). **No
+> answer is held while a step runs.** Every evidence-bearing answer, on every surface and host, is accepted as on main, and
+> its exposure is decided where main already decides it, in the answer's own write transaction: `attempts.apply_attempt`
+> runs `_apply_attempt_in_transaction` in one `BEGIN IMMEDIATE` transaction, and before `_persist_attempt_application` (the
+> only live writer of `practice_attempts`) it forces `primed` from the reveal ledger (`auto_primed_draft`) and asks whether a
+> generated delayed check's topic was shown since its commitment (`delayed_check_exposure.primed_if_exposed`), reading every
+> reveal row committed before it. SQLite admits one writer at a time, so an answer's transaction and a display's are ordered
+> on any thread and any process on the machine, and the later one reads the earlier. A display reads no attempt to account
+> itself (its rows name every item on its learning objects whose key its text overlaps), so nothing on the step's side waits
+> for, or reconciles with, an answer.
+>
+> | A lesson display commits | Could the learner have seen it when answering? | The answer is recorded |
+> |---|---|---|
+> | before Submit | only if they opened it | primed by it where it overlaps the answer's key (§6.4's cost when unopened); a cold check's answer so primed is refused before grading, as on main |
+> | while the answer is graded | no | primed by it in the answer's transaction (conservative: §6.4; Q16) |
+> | after the answer's commit | no | not primed by it; its rows count for the item's next decisions |
+>
+> **The ordering repair (Q15).** The ledger stamps rows to the second (`clock.utc_now_iso`), and its readers order a display
+> against an attempt by stamp: the item's next submit counts rows stamped strictly after its last attempt
+> (`serve_eligibility.submit_exposure`), while independence, the coldness receipt and an exam's bounded window read up to an
+> attempt inclusively (`reveal_ledger.production_admissibility`, `coldness_receipt._evaluate`). A display committed in the
+> same second just after an answer would be missed by the item's next submit (false cold credit) and counted against the
+> answer itself (a cold verification lost). So **a lesson display never commits in the same second as an earlier answer on
+> an item it accounts**: inside the display's transaction, before its rows are stamped, the writer reads whether an attempt
+> on any item it would account (the items of the lesson's learning objects and the retained revisions, §9.3; the display's
+> own linked attempt and the lesson's minted items excluded) carries the current second; if one does, the writer rolls back,
+> waits outside the transaction for its clock's next second, and tries again. Every attempt committed before the display then
+> carries an earlier stamp, so the strict and the inclusive readers agree with the commit order; an answer committed after
+> the display in the same second reads it (it is committed) and is primed by it, which the inclusive readers agree with. The
+> wait is under a second (the ledger's own precision, not a chosen value) and off the learner's path in LS7; no row's meaning
+> changes and nothing is backdated: the stamp is still the commit's time. Ledgered, not repaired: the same-second case for
+> other display surfaces (the tutor, hints, the Reader) against another process's answer, and lesson weight's strict reader
+> (`serve_eligibility.shown_before_sql`) for a display below the priming threshold committed just before an unprimed answer;
+> both pre-existing.
+>
+> - **What the learner sees:** nothing new while a step runs; every Submit, Next and Finish works as on main. Where an answer
+>   counts as practice because of a lesson display the learner had not opened (§6.4), its feedback says so in §6.4's words,
+>   never that the learner was shown it; the cold-check refusal before grading (`serve_eligibility._decide_submit`, *its
+>   answer was shown (…)*) follows the same rule (§12).
+> - **No taker.** No answer workflow takes the lesson lock: practice, Check once, cold and delayed checks, diagnostic probes,
+>   placement answers, the Reader's inline check, pads (`pad.submit_block`), the workbench, the exam's Next and Finish,
+>   teach-back, self-grade, an eliciting repair's answer, the CLI, the TUI and the phone host. A step's admission never waits
+>   for an answer. Imports writing historical attempts and regrades are as on main.
+> - **Why not hold them (revision 5).** A held answer sent after the step is judged against the step's displays anyway, so for
+>   every item a display overlaps, the hold loses each cold answer that would have been given during the step, where this rule
+>   loses only those whose grading spans the display's commit. The hold also refused every answer for 30 to 83 seconds per
+>   step, and a lesson's Send while an answer was grading. Its one accounting gain, the same-second case for answers given
+>   during a step, is the ordering repair's for every answer.
+
+**§6.4 and §6.5:**
+
+> ### 6.4 What it costs
+>
+> - **An answer given after a lesson display committed but before the learner opened it** (after a step, or while the answer
+>   itself was being graded) is judged against the display's reveal rows, so on items the display's text overlaps it counts
+>   primed (or the delayed check is withdrawn) although the display was unseen. Conservative in one direction only: an answer
+>   is never counted cold after its answer was shown.
+> - **AD counts a landed node's lesson opportunity** from its receipt even if the reply that landed it is never read (as
+>   on main when the learner closes the window on a reply).
+> - **Nothing waits for a step** but a second step (Q3) and a lesson display that meets the ordering repair (§6.1, under a
+>   second, off the learner's path in LS7): answers, item writes (§9) and everything else stay usable.
+>
+> **Mitigation.** Today and every practice entry point (Today's practice start, Check once, the phone's queue) show, when
+> a lesson has a reply the learner has not opened, *The teacher replied in your lesson on X. Read it first?* with *Read it*
+> and *Practise anyway*. "Not opened" is derived from durable rows: the lesson's last accepted teacher turn is later than
+> the end of its lesson screen's last foreground interval (`lesson_activity_intervals`). It is a hint, read by no evidence
+> rule. If the learner practises anyway, the answer is recorded as usual; where it counts primed, the feedback says *Your
+> lesson's last reply covered this answer, so it counts as practice*, never that the learner was shown it.
+>
+> **Why it is small, and what would make it large.** It touches only answers on items of the lesson's LOs whose answers
+> a display overlaps, given in the window between the display's commit and the learner opening the lesson (or while the
+> answer was being graded), by a learner who ignored the prompt. It becomes large if the learner habitually leaves lessons
+> and practises the same topic before reading replies, or if replies restate keys broadly. **The counter** (a proxy: a
+> foreground interval shows the lesson was opened, not read): the teacher report gains "answered before opening the reply":
+> attempts whose priming or admissibility read found a `lesson:<id>` reveal row from a teacher turn with no later foreground
+> interval of that lesson before the attempt, and among them those whose row is stamped after the attempt's grading began
+> (its grading run's start: the answer was in flight when the display committed); and, separately, generated or cold checks
+> withdrawn or recorded `exposed` on such a row before any attempt existed. By month. If they grow, LP is the remedy (or
+> Q16's alternative for the in-flight part).
+>
+> ### 6.5 Lessons opened before these stages
+>
+> Nothing in LS6 has a tag, so no lesson is "below" it: every lesson on the vault is under §6.1's rule. Review 3's below-tag
+> blocker (a lesson running in the background with acceptance-time reveals warming an answer by timing) is answered by §6.1:
+> a display can prime an answer only if it committed before the answer did, it is never missed by a later answer on the same
+> item (the ordering repair), and the timing dependence that remains is §6.4's conservative cost (a reply that finished
+> unseen), which revision 5's hold also left once the step ended; LP remains its remedy. What still distinguishes old
+> lessons is what already did: TE8a's per-lesson tag (partial receipts only for lessons opened at `mvp-0.87`). Background
+> execution (LS7) requires LS5 and LS6 to have landed.
+
+**§13.8:**
+
+> ### 13.8 LS6: boundaries, the drain, and answers decided at their own commit (revision 6, draft)
+>
+> Scope: §6 (revision 6): boundary debts with the waiter and the admission drain; the vault-wide priority drain of due checks
+> (in the synchronous `lesson.turn` too) with its three outcomes; the admission handshake; the screen job's skip; the ordering
+> repair at a lesson display's commit (§6.1, Q15); the read-it-first prompt, §6.4's feedback line and the report's counters.
+> No answer surface changes and none gains a lock, a refusal or a state. Persisted: **migration** (`lesson_boundary_debts`,
+> `WORKFLOW`, the fixture). Tag: **none** (exposure, receipts and publication keep main's meanings; the ordering repair moves
+> a display's commit by under a second, never a meaning). Invariants, each with the test kind that proves it:
+>
+> - **LS6-1** no answer waits for a step: with a step blocked mid-request in another process (the exclusive lock held), a
+>   practice submission, an inline check submission, a pad block, an exam Next and Finish, a teach-back graded turn and its
+>   grading, a self-grade freeze and final submission, and a phone submission each complete without acquiring the lesson
+>   lock (subprocess, the phone host as a second process); and a step admission while an answer is being graded is admitted
+>   at once, the answer committing beside the step (default). A regression pin of an absent gate, as LS5-5.
+> - **LS6-2** each answer is decided at its own commit: a lesson display committed by another process while an answer is
+>   being graded (the grader double blocked on an event) primes that answer where the display overlaps its key, and a cold
+>   check's answer so primed leaves its task open to be withdrawn at its next serve (subprocess); a display committed after
+>   the answer's commit, in a later second, does not prime it and does prime the item's next submit (default).
+> - **LS6-3** the ordering repair: with an attempt on an item the display accounts committed in the display's second, the
+>   display's rows carry a later second, the item's next submit counts them, and the earlier attempt's independence and final
+>   coldness receipt do not (default, a controllable clock); an attempt linked to the display (a lesson check's feedback on
+>   its own answer) and an attempt on an item the display does not account do not delay it (default). Seen failing with the
+>   check removed.
+> - **LS6-4** static: every live write of `practice_attempts` is reached only through `_apply_attempt_in_transaction`, with
+>   the priming read (`auto_primed_draft`) and the delayed-check exposure read (`primed_if_exposed`) before the write in that
+>   transaction; no answer door's call path acquires the lesson lock (over LS2's census graph).
+> - **LS6-5** (revision 5's LS6-4) a boundary during a step writes a debt; the debt is drained once, by the waiter at the
+>   step's release with no further request, or by a later admission in another process before its first write; with the
+>   boundary paused between its failed shared attempt and its insert, a competing admission waits on the admission lock and
+>   drains the debt before its first write; a debt survives a vault switch and a process death (subprocess).
+> - **LS6-6** (revision 5's LS6-5) every due written generated check on the vault, of any lesson, is attempted once per
+>   admission before the step's first write: passed ones are published, rejected ones recorded `exposed`, an unreadable one or
+>   a failing file write leaves the check as it was and the admission continues; an unfinished one is left; a crash between
+>   claim and file is repaired before the next turn (default).
+> - **LS6-7** (revision 5's LS6-6, extended) the counters count an attempt after a lesson display and before the lesson was
+>   opened, among them an attempt primed by a display stamped after its grading began, and a withdrawal on such a row
+>   (default); the feedback of an answer primed by an unopened lesson display shows §6.4's line, never that the learner was
+>   shown the answer (frontend + default).
+>
+> Withdrawn with the hold: revision 5's LS6-1 (each answer surface refused during a step), LS6-2 (an admission answering
+> `lesson_busy` while an answer grades), LS6-3 (the step's own check answer passing by its token: nothing is held now) and
+> LS6-7 (a refused request keeps its field); the census of answer writers becomes LS6-4's static check. Cost: §6.4. Review
+> focus: the drain's ordering; the waiter; the ordering repair's item set and its retry; that no answer door gained a lesson
+> lock or a refusal.
+
+**status: review line:**
+
+> Revision 6
+> (2026-12-09, **a draft for review**) changes LS6 only, after LS6's step 0 (below).
+
+**status line:**
+
+> revision 6, a draft, for LS6.
+
+**status: LS6 step 0 sentence:**
+
+> is on branch `lessons/ls6` (record: `docs/reviews/lessons-ls6.md`); revision 6 is drafted from it and is not reviewed.
+
+**revision 7 note anchor:**
+
+> **Built from five reviews.**
+
+**§2.3 row:**
+
+> (review 2, blocker 4; revision 6: §6.1's ordering repair) |
+
+**§2.4 sentence:**
+
+> Revision 6 keeps "accepted" and gives answers in the gap: each answer is decided in its own transaction against the
+> displays committed before it, which on main already holds across processes (§6.1).
+
+**§4 item 5:**
+
+> 5. **Answers decided at their own commit (LS6, revision 6).** Exposure stays at acceptance exactly as on main, and no
+>    answer waits for a step: each is decided in its own write transaction against every display committed before it, and a
+>    lesson display never commits in the same second as an earlier answer on an item it accounts (§6.1). A boundary that
+>    meets a step becomes a durable debt drained before any later step's first write; every exclusive admission first
+>    screens and publishes the vault's due generated checks.
+
+**§6.3 first paragraph:**
+
+> it; an answer to it is decided at its own commit against the displays committed before it (§6.1), and a display made
+> before its publication cannot have shown it as a published question.
+
+**§6.3 'revision 6' tag:**
+
+> Answers are not held (§6.1, revision 6), and neither
+
+**§7.2 row:**
+
+> | Answer workflows (§6.1, revision 6) | **not takers**: each answer is decided in its own transaction; a step's admission never waits for one | — |
+
+**§7.2 census:**
+
+> answer writers are not in it from revision 6 (§6.1), whose static check is that every live attempt
+> write goes through `_apply_attempt_in_transaction` and no answer door acquires the lesson lock (LS6-4).
+
+**§12 answer surfaces:**
+
+> **Answer surfaces** (revision 6): no held state; the §6.4 line where an unopened lesson
+> display primed an answer, and the cold-check refusal's words likewise never say the learner was shown it.
+
+**§14 row:**
+
+> | LS6 boundaries, the drain, answers decided at their commit (revision 6) | LS2 | **yes** (`lesson_boundary_debts`) | no |
+
+**§14 LS7 row:**
+
+> | LS7 background execution (with minimum desktop wiring) | LS1, LS3, LS4, LS5, LS6 | no | no |
+
+**§14 paragraph:**
+
+> gap for items written before a display, by any thread or process; LS6 makes boundaries and publication safe beside a
+> running step, pins that every answer is decided at its own commit, and repairs the same-second order). LS6's
+
+**§15:**
+
+> **No stage up to LS9 changes persisted meaning, so none takes an algorithm tag.** LS5 keeps the inventory an unchanged
+> rule reads current at each display; LS6 refuses nothing and moves when owed work runs, and its ordering repair moves a
+> lesson display's commit by under a second, while exposure, receipts and publication keep main's meanings.
+
+**§15 tables:**
+
+> LS3's and LS6's tables and LS4's receipt keys are workflow and audit state no rule reads.
+
+**§15 LP:**
+
+> added. Only LP, if ever built, would take a tag.
+
+**Q1:**
+
+> 1. **Answers during a step** (restated in revision 6): accepted and decided at their own commit against every display
+>    committed before it, or refused with the control disabled until the step ends (revision 5)? *Recommended: accepted.*
+>    Cost: an answer whose grading spans a lesson display's commit, on an item that display overlaps, counts as practice
+>    (counted, §6.4). Refusing costs every answer for 30 to 83 seconds per step and a lesson's Send while an answer grades,
+>    and the displays prime the resent answers anyway (`docs/reviews/lessons-ls6.md` §2).
+
+**Q4:**
+
+> (Revision 6: the counter also counts answers primed by a display committed while
+>    they were being graded.)
+
+**Q15-16:**
+
+> 15. **The ordering repair** (revision 6): a lesson display never commits in the same second as an earlier answer on an item
+>     it accounts (it waits for its clock's next second, outside its transaction), or ledger the same-second case?
+>     *Recommended: build it.* Cost: one read per lesson display and a rare wait under a second, off the learner's path in
+>     LS7. Without it, such a pair gives the item's next answer false cold credit and the earlier answer a lost cold
+>     verification.
+> 16. **An answer whose grading spans a lesson display's commit** (revision 6): keep main's rule (the answer's transaction
+>     reads every display committed before it, so such a display primes it), or decide priming as of Submit? *Recommended:
+>     keep*, and count it (§6.4). Deciding as of Submit needs a recorded submit instant, changes persisted meaning (an
+>     algorithm tag, the playbook) and meets the same second-precision question at Submit; worth it only if the counter shows
+>     the in-flight part matters.
+
+**§18 R2 B4:**
+
+> | R2 B4: unseen background replies change evidence; one admission rule | §6.1 (revision 6): one rule for every workflow and host, each answer decided in its own transaction against every display committed before it, the same-second order repaired (Q15); §6.4 cost stated, mitigated, counted. (Revision 5 held every answer during a step; `docs/reviews/lessons-ls6.md`) |
+
+**§18 LS6 step 0 row:**
+
+> | §6.1 revision 6: no hold, the ordering repair, LS6-1 to LS6-4; §6.2 to §6.4 kept; Q1, Q15, Q16 |
+
+**§19:**
+
+> **From the reviews, not re-read by me:**
