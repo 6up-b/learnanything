@@ -3784,15 +3784,26 @@ def _close_delayed_checks(vault: Any, repository: Any, state: LessonState, data:
         learning_object = vault.learning_objects.get(str(lo or ""))
         return learning_object.title if learning_object is not None else None
 
+    # A lesson sets one later check per step it landed, and one for the whole lesson: each says which step it is
+    # for, or several listed together read as contradicting each other. The step's place and words are the plan's.
+    outline = state.plans[-1]["outline"] if state.plans else []
+    steps = {str(node["id"]): {"at": index + 1, "statement": node.get("statement")} for index, node in enumerate(outline)}
+
+    def step(node_id: Any) -> dict[str, Any] | None:
+        found = steps.get(str(node_id)) if node_id else None
+        return dict(found) if found else None
+
     entries = data.get("delayed_checks") or []
     if not DG.on(vault):
         return [{"learning_object_id": c.get("learning_object_id"), "title": title(c.get("learning_object_id")),
-                 "purpose": c.get("purpose"), "due": c.get("due")} for c in entries if c.get("commitment_id")]
+                 "purpose": c.get("purpose"), "due": c.get("due"), "step": step(c.get("node_id"))}
+                for c in entries if c.get("commitment_id")]
     from learnloop.clock import utc_now_iso
     from learnloop.scheduling import lesson_delayed as LD
 
     return [{"learning_object_id": c["learning_object_id"], "title": title(c["learning_object_id"]),
-             "purpose": c["purpose"], "due": c["due"], "state": c["state"], "reason": c["reason"]}
+             "purpose": c["purpose"], "due": c["due"], "state": c["state"], "reason": c["reason"],
+             "step": step(c.get("node_id"))}
             for c in LD.lifecycle(repository, state.lesson_id, entries, now=utc_now_iso(clock))]
 
 
@@ -4256,7 +4267,9 @@ def whereabouts(vault: Any, repository: Any, lesson_id: str, *, clock: Clock | N
     if state.closed:
         closing = next((turn for turn in reversed(state.turns) if turn["action"] == "close"), None)
         later = _close_delayed_checks(vault, repository, state, (closing or {}).get("payload") or {}, clock=clock)
-        later = [{key: check.get(key) for key in ("purpose", "due", "state", "reason")} for check in later]
+        # The step's place only: the row shows no lesson text of its own (a protected topic's words stay out).
+        later = [{**{key: check.get(key) for key in ("purpose", "due", "state", "reason")},
+                  "step": {"at": check["step"]["at"]} if check.get("step") else None} for check in later]
     return {"last_active_at": last or state.lesson.get("opened_at"), "step": lesson_step(state), "later_checks": later}
 
 
@@ -4338,6 +4351,8 @@ def view(vault: Any, repository: Any, lesson_id: str, *, outcome: _Outcome | Non
     for entry in feed:
         for check in entry.get("delayed_checks") or []:
             check["title"] = screen.text(check.get("title"))
+            if check.get("step"):
+                check["step"]["statement"] = screen.text(check["step"].get("statement"))
     plan_map = [{"id": node["id"], "statement": screen.text(node.get("statement")), "position": position}
                 for node, position in _plan_positions(state)]
     out = {

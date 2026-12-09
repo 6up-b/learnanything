@@ -10657,6 +10657,8 @@ export interface LessonDelayedCheckDto {
   due: string | null;
   state?: LessonDelayedCheckState | null;
   reason?: string | null;
+  /** The plan step a retention check is for (its place, and its words in the lesson view); null for the transfer check. */
+  step?: { at: number; statement?: string | null } | null;
 }
 
 /** lesson.turn / lesson.view: the lesson as the screen shows it (never a check's solution). */

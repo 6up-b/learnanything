@@ -89,7 +89,14 @@ def test_a_finished_lesson_lists_its_later_checks_as_its_close_card_reads_them(t
     (row,) = H.lesson_list(ctx, H.LessonListInput())["lessons"]
     assert _row_counts(repository) == before
     assert row["closed"] is True
-    expected = [{key: check.get(key) for key in ("purpose", "due", "state", "reason")}
+    # UX journey audit part 4, UX-135 (lesson-r4-base #114): each later check says which step it is for, so several
+    # listed together no longer read as contradicting each other; the row carries the step's place, not its words.
+    retention = [check for check in close_card["delayedChecks"] if check["purpose"] == "retention"]
+    assert retention and all(check["step"]["at"] == 1 and check["step"]["statement"] == view["plan"][0]["statement"]
+                             for check in retention)
+    assert all(check["step"] is None for check in close_card["delayedChecks"] if check["purpose"] == "transfer")
+    expected = [{**{key: check.get(key) for key in ("purpose", "due", "state", "reason")},
+                 "step": {"at": check["step"]["at"]} if check["step"] else None}
                 for check in close_card["delayedChecks"]]
     assert expected and row["laterChecks"] == expected
     # The row names no topic of its own; the step is where the lesson stopped.

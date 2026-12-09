@@ -174,6 +174,26 @@ export function delayedCheckWords(check: Pick<LessonDelayedCheckDto, "purpose" |
   }
 }
 
+/** What a later check is for, said before its sentence when several are listed: a lesson sets one per step it
+ *  landed and one in a new situation, and their sentences side by side read as contradicting each other. */
+export function delayedCheckLabel(check: Pick<LessonDelayedCheckDto, "purpose" | "step">): string | null {
+  if (check.step?.at) {
+    const words = check.step.statement?.trim();
+    return words ? `Step ${check.step.at}, “${words}”` : `Step ${check.step.at}`;
+  }
+  return check.purpose === "transfer" ? "In a new situation" : null;
+}
+
+/** Each later check's line: its sentence, labelled with what it is for when there is more than one. */
+export function delayedCheckLines(checks: ReadonlyArray<Pick<LessonDelayedCheckDto, "purpose" | "due" | "state" | "reason" | "step">>,
+                                  now: number = Date.now()): string[] {
+  return checks.map((check) => {
+    const words = delayedCheckWords(check, now);
+    const label = checks.length > 1 ? delayedCheckLabel(check) : null;
+    return label ? `${label}: ${words}` : words;
+  });
+}
+
 /** A lesson opened with lessons switched off: it can be read and closed, nothing more. */
 export const READ_ONLY_LINE = "Lessons are switched off: you can read this lesson or close it.";
 
@@ -1757,9 +1777,9 @@ function FeedEntry({ item, openCheckRef, checkOpen, onOpenCheck, windowed, teach
             : <div className="ls-prose" style={{ margin: "6px 0 0", fontSize: 14 }}><Prose windowed={false} value={item.recap} /></div>) : null}
           {item.delayedChecks.length ? (
             <ul>
-              {item.delayedChecks.map((check, index) => (
-                <li key={index} data-testid="lesson-delayed-check" data-state={check.state ?? "ready"}>
-                  {delayedCheckWords(check)}
+              {delayedCheckLines(item.delayedChecks).map((line, index) => (
+                <li key={index} data-testid="lesson-delayed-check" data-state={item.delayedChecks[index].state ?? "ready"}>
+                  {line}
                 </li>
               ))}
             </ul>

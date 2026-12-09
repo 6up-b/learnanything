@@ -76,6 +76,12 @@ it("says where an open lesson is and how a finished one ended, with its close ca
   expect(maps).toMatch(/^finished Dec 1 · A cold check comes in about \d+ days\. Answer it on your own\.$/);
   expect(finishedRowWords(BASIS, NOW)).toBe("stopped Nov 28 · You answered the cold check.");
   expect(finishedRowWords({ ...BASIS, closeReason: "budget", laterChecks: [] }, NOW)).toBe(`ended Nov 28 · ${NO_LATER_CHECK}`);
+  // UX-135: several later checks each name their step's place (the row shows no lesson text of its own).
+  expect(finishedRowWords({ ...BASIS, laterChecks: [
+    { purpose: "retention", due: null, state: "missing", reason: null, step: { at: 2 } },
+    { purpose: "transfer", due: null, state: "answered", reason: null, step: null },
+  ] }, NOW)).toBe("stopped Nov 28 · Step 2: No cold check this time: it couldn’t be set. "
+                  + "In a new situation: You answered the cold check.");
   // An older sidecar sends no later checks: the row says how it ended and nothing it cannot know.
   expect(finishedRowWords({ ...BASIS, laterChecks: undefined }, NOW)).toBe("stopped Nov 28");
   expect(openRowWords({ ...DOT, step: undefined, lastActiveAt: undefined }, NOW)).toBe("started yesterday · not planned yet");

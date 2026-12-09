@@ -13,7 +13,7 @@ import { api } from "../../api/client";
 import type { LessonLaterCheckDto, LessonSummaryDto, OpenLessonDto } from "../../api/dto";
 import { COLOR, FONT_MONO } from "../../components/term";
 import { quietLink } from "../../components/PlainParts";
-import { NO_LATER_CHECK, delayedCheckWords, type LessonEntry } from "../LessonView";
+import { NO_LATER_CHECK, delayedCheckLines, type LessonEntry } from "../LessonView";
 import { dayWords, stepWords } from "./lessonWords";
 
 export const LESSONS_TITLE = "Your lessons";
@@ -52,7 +52,7 @@ export function finishedRowWords(lesson: Pick<LessonSummaryDto, "closeReason" | 
   const head = day ? `${verb} ${day}` : verb;
   const checks: LessonLaterCheckDto[] = lesson.laterChecks ?? [];
   if (lesson.laterChecks === undefined) return head;
-  const later = checks.length ? checks.map((check) => delayedCheckWords(check, now?.getTime())).join(" ") : NO_LATER_CHECK;
+  const later = checks.length ? delayedCheckLines(checks, now?.getTime()).join(" ") : NO_LATER_CHECK;
   return `${head} · ${later}`;
 }
 
