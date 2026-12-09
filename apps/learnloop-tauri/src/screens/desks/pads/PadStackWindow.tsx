@@ -640,6 +640,8 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
   // "Not this" and "dismiss" are labels (wrong, and not now); the marker goes either way.
   const labelProposal = (proposal: PadProposalDto, label: "opened" | "not_this" | "dismiss" | "ignored") => {
     if (shownProposal.current?.proposal.proposalId === proposal.proposalId) shownProposal.current.labelled = true;
+    // Chosen with the pointer on the card: its pending hover would open it again over the line, now empty.
+    if (cardTimer.current) clearTimeout(cardTimer.current);
     void host.api.proposalLabel({ labelId: host.mintId("lbl"), proposalId: proposal.proposalId, label }).catch(() => undefined);
     if (label !== "not_this" && label !== "dismiss") return;
     setProposals((now) => Object.fromEntries(Object.entries(now).map(([padId, list]) => [padId, list.map((each) => (each.proposalId === proposal.proposalId ? { ...each, shown: false } : each))])));
@@ -1290,7 +1292,8 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
           ))}
         </div>
       )}
-      {card && cardBlock ? (
+      {/* A suggestion's card shows only while the suggestion does: once dismissed or not this, it has nothing to say. */}
+      {card && cardBlock && (card.kind !== "proposal" || cardProposal) ? (
         <div className={`pcard${card.above ? " above" : ""}`} data-pad-card={card.kind} style={{ top: card.top, left: card.left }} onMouseEnter={() => scheduleCard(card)} onMouseLeave={() => scheduleCard(null)}>
           {card.kind === "source" ? (
             <>
@@ -1316,7 +1319,9 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
           ) : cardProposal ? (
             <>
               <div className="head">◇ {cardProposal.reasonMd}</div>
-              <FitMath><MarkdownMath value={`“${cardProposal.quote}”`} /></FitMath>
+              {/* Only a passage tied by a link carries a quote; one found by search or a book's section has none,
+                  and empty quote marks would read as a suggestion with nothing in it. */}
+              {cardProposal.quote.trim() ? <FitMath><MarkdownMath value={`“${cardProposal.quote}”`} /></FitMath> : null}
               <div className="acts">
                 <button type="button" onClick={() => {
                   labelProposal(cardProposal, "opened");
