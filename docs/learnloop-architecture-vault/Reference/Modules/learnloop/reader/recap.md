@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.reader.recap` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: Reader workbench RW6a: "Last time here", the typed session summary and Wrap up (spec_reader_workbench_v1 §9.1; UX §4.8, S10, S11; gates G25, G31, G50).
+`learnloop.reader.recap` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: The Reader's "Last time here", the typed session summary and Wrap up.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,54 +46,54 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py) |
-| Source lines | 1000 |
+| Source lines | 998 |
 | Owning package | [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class RecapError(ValueError)` ([source](../../../../../../src/learnloop/reader/recap.py), line 76) — A refused recap request (nothing was written).
-- `recap_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/reader/recap.py), line 84) — RW6a's card switch (``recap.enabled``, default on).
-- `wrap_up_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/reader/recap.py), line 90) — Wrap up's switch (``recap.wrap_up_enabled``, default on).
-- `excerpt(text: str | None, limit: int=EXCERPT_CHARS) -> str` ([source](../../../../../../src/learnloop/reader/recap.py), line 100)
-- `help_line(*, book_counted: bool, carried: int) -> str` ([source](../../../../../../src/learnloop/reader/recap.py), line 135) — "help so far: the book" -- what a problem has used, in plain words.
-- `window(session: RS.ReaderSession | None, *, until: str | None=None) -> RS.ReaderSession` ([source](../../../../../../src/learnloop/reader/recap.py), line 144) — A session-shaped window over all history up to ``until`` (or the session's end).
-- `session_summary(vault: Any, repository: Any, *, extraction_id: str, session: RS.ReaderSession, now: datetime) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/recap.py), line 238) — ``ReaderSessionSummaryV1`` for one reader session (a pure read).
-- `demonstrated_since(vault: Any, repository: Any, learning_object_ids: Sequence[str], *, after: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 498) — The LOs demonstrated now that became so after ``after`` (a pure read).
-- `class CertificationCrossings` ([source](../../../../../../src/learnloop/reader/recap.py), line 519) — :func:`demonstrated_since` over one state of the grading ledger, its replays kept between questions.
-  - `__init__(self, vault: Any, repository: Any) -> None` (line 531; internal)
-  - `_load(self) -> None` (line 543; internal)
-  - `_stretch(self, moment: str) -> int` (line 563; internal)
-  - `_curves_for(self, stretch: int) -> dict[str, list[Any]]` (line 569; internal)
-  - `_need(self, facets: Iterable[str]) -> None` (line 585; internal)
-  - `demonstrated_now(self, lo: Any) -> bool` (line 592; public)
-  - `certified(self, lo: Any, moment: str) -> bool` (line 597; public)
-  - `since(self, learning_object_ids: Sequence[str], *, after: str) -> list[dict[str, Any]]` (line 608; public)
-- `source_learning_objects(vault: Any, repository: Any, extraction_id: str) -> list[str]` ([source](../../../../../../src/learnloop/reader/recap.py), line 646) — The Learning Objects this source teaches (provenance-linked to a section).
-- `since_last_time(vault: Any, repository: Any, *, extraction_id: str, after: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 655) — :func:`demonstrated_since` over the real ledger for this source's LOs.
-- `retired_checks(repository: Any, *, extraction_id: str, after: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 661) — Checks retired since as no longer needed (RW6b's re-valuation writes them: a ``retired`` commitment event whose detail names the reason ``no_longer_needed`` and this source), with how the question was answered (``answered_by``: a solve on ``solved_at``, or the rivals settled).
-- `build_recap(vault: Any, repository: Any, *, extraction_id: str, current_visit_id: str | None, now: datetime) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/recap.py), line 712) — The returning card for a source, or ``{"recap": None}`` (a pure read).
-- `build_wrap_up(vault: Any, repository: Any, *, extraction_id: str, current_visit_id: str | None, now: datetime) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/recap.py), line 827) — The session's three lists: resolved, still open, worth reinforcing.
-- `wrap_up_offer(vault: Any, repository: Any, *, now: datetime) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/reader/recap.py), line 935) — The offer where the learner lands (S11): the most recent reader session had activity and no ``wrap_up_opened`` followed its start.
-- `record_recap_event(repository: Any, *, extraction_id: str, event: str, visit_id: str | None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/reader/recap.py), line 960) — One salience-only ``reader_action_invoked`` with payload ``event``.
+- `class RecapError(ValueError)` ([source](../../../../../../src/learnloop/reader/recap.py), line 75) — A refused recap request (nothing was written).
+- `recap_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/reader/recap.py), line 83) — The recap card's switch (``recap.enabled``, default on).
+- `wrap_up_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/reader/recap.py), line 89) — Wrap up's switch (``recap.wrap_up_enabled``, default on).
+- `excerpt(text: str | None, limit: int=EXCERPT_CHARS) -> str` ([source](../../../../../../src/learnloop/reader/recap.py), line 99)
+- `help_line(*, book_counted: bool, carried: int) -> str` ([source](../../../../../../src/learnloop/reader/recap.py), line 134) — "help so far: the book" -- what a problem has used, in plain words.
+- `window(session: RS.ReaderSession | None, *, until: str | None=None) -> RS.ReaderSession` ([source](../../../../../../src/learnloop/reader/recap.py), line 143) — A session-shaped window over all history up to ``until`` (or the session's end).
+- `session_summary(vault: Any, repository: Any, *, extraction_id: str, session: RS.ReaderSession, now: datetime) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/recap.py), line 237) — ``ReaderSessionSummaryV1`` for one reader session (a pure read).
+- `demonstrated_since(vault: Any, repository: Any, learning_object_ids: Sequence[str], *, after: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 496) — The LOs demonstrated now that became so after ``after`` (a pure read).
+- `class CertificationCrossings` ([source](../../../../../../src/learnloop/reader/recap.py), line 517) — :func:`demonstrated_since` over one state of the grading ledger, its replays kept between questions.
+  - `__init__(self, vault: Any, repository: Any) -> None` (line 529; internal)
+  - `_load(self) -> None` (line 541; internal)
+  - `_stretch(self, moment: str) -> int` (line 561; internal)
+  - `_curves_for(self, stretch: int) -> dict[str, list[Any]]` (line 567; internal)
+  - `_need(self, facets: Iterable[str]) -> None` (line 583; internal)
+  - `demonstrated_now(self, lo: Any) -> bool` (line 590; public)
+  - `certified(self, lo: Any, moment: str) -> bool` (line 595; public)
+  - `since(self, learning_object_ids: Sequence[str], *, after: str) -> list[dict[str, Any]]` (line 606; public)
+- `source_learning_objects(vault: Any, repository: Any, extraction_id: str) -> list[str]` ([source](../../../../../../src/learnloop/reader/recap.py), line 644) — The Learning Objects this source teaches (provenance-linked to a section).
+- `since_last_time(vault: Any, repository: Any, *, extraction_id: str, after: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 653) — :func:`demonstrated_since` over the real ledger for this source's LOs.
+- `retired_checks(repository: Any, *, extraction_id: str, after: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 659) — Checks retired since as no longer needed (the reading re-valuation writes them: a ``retired`` commitment event whose detail names the reason ``no_longer_needed`` and this source), with how the question was answered (``answered_by``: a solve on ``solved_at``, or the rivals settle…
+- `build_recap(vault: Any, repository: Any, *, extraction_id: str, current_visit_id: str | None, now: datetime) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/recap.py), line 710) — The returning card for a source, or ``{"recap": None}`` (a pure read).
+- `build_wrap_up(vault: Any, repository: Any, *, extraction_id: str, current_visit_id: str | None, now: datetime) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/recap.py), line 825) — The session's three lists: resolved, still open, worth reinforcing.
+- `wrap_up_offer(vault: Any, repository: Any, *, now: datetime) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/reader/recap.py), line 933) — The offer where the learner lands: the most recent reader session had activity and no ``wrap_up_opened`` followed its start.
+- `record_recap_event(repository: Any, *, extraction_id: str, event: str, visit_id: str | None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/reader/recap.py), line 958) — One salience-only ``reader_action_invoked`` with payload ``event``.
 
 ### Module constants
 
-- `RECAP_VERSION` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 52)
-- `SUMMARY_VERSION` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 53)
-- `WRAP_UP_VERSION` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 54)
-- `CARD_EVENTS` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 57)
-- `WRAP_UP_EVENTS` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 58)
-- `RECAP_EVENTS` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 59)
-- `CUE_OPEN_EVENTS` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 62)
-- `CUE_NOT_RELEVANT_EVENT` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 63)
-- `CUE_NOT_RELEVANT_UNDONE` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 64)
-- `EXCERPT_CHARS` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 66)
-- `TITLE_CHARS` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 67)
-- `_EPOCH` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 69)
-- `MARK_WITH_HELP` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 72)
-- `MARK_DEMONSTRATED` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 73)
+- `RECAP_VERSION` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 51)
+- `SUMMARY_VERSION` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 52)
+- `WRAP_UP_VERSION` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 53)
+- `CARD_EVENTS` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 56)
+- `WRAP_UP_EVENTS` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 57)
+- `RECAP_EVENTS` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 58)
+- `CUE_OPEN_EVENTS` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 61)
+- `CUE_NOT_RELEVANT_EVENT` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 62)
+- `CUE_NOT_RELEVANT_UNDONE` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 63)
+- `EXCERPT_CHARS` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 65)
+- `TITLE_CHARS` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 66)
+- `_EPOCH` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 68)
+- `MARK_WITH_HELP` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 71)
+- `MARK_DEMONSTRATED` ([src/learnloop/reader/recap.py](../../../../../../src/learnloop/reader/recap.py), line 72)
 
 ### Explicit exports
 
@@ -121,27 +121,27 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_payload(raw: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/recap.py), line 105)
-- `_json_list(raw: Any) -> list[Any]` ([source](../../../../../../src/learnloop/reader/recap.py), line 115)
-- `_later(left: str | None, right: str | None) -> bool` ([source](../../../../../../src/learnloop/reader/recap.py), line 123)
-- `_when(value: str | None) -> datetime | None` ([source](../../../../../../src/learnloop/reader/recap.py), line 128)
-- `_inquiry_roots(history: Sequence[Mapping[str, Any]]) -> dict[str, str]` ([source](../../../../../../src/learnloop/reader/recap.py), line 155) — Each exchange's root exchange id (walks the durable parent links).
-- `_action_events(repository: Any, events: Iterable[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 172)
-- `_workbench_rows(repository: Any, extraction_id: str) -> tuple[list[dict[str, Any]], dict[str, list[str]]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 180)
-- `_attempts(repository: Any, attempt_ids: Sequence[str]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 198)
-- `_canonical_facets(vault: Any, raw: Any) -> list[str]` ([source](../../../../../../src/learnloop/reader/recap.py), line 209)
-- `_sections(repository: Any, extraction_id: str) -> dict[str, str]` ([source](../../../../../../src/learnloop/reader/recap.py), line 218)
-- `_section_progress(repository: Any, extraction_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 226)
-- `_touched_roots(in_session: Sequence[Mapping[str, Any]], roots: Mapping[str, str]) -> list[str]` ([source](../../../../../../src/learnloop/reader/recap.py), line 380) — The inquiries (roots) an exchange of the session belongs to, first seen first.
-- `_status_roots(repository: Any, extraction_id: str, window: RS.ReaderSession, by_id: Mapping[str, Any], *, resolution: str | None=None) -> list[str]` ([source](../../../../../../src/learnloop/reader/recap.py), line 391) — Roots whose status was set in ``window`` (to ``resolution`` when given).
-- `_sections_read(repository: Any, extraction_id: str, session: RS.ReaderSession) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 408)
-- `_claims(vault: Any, repository: Any, session: RS.ReaderSession, worked: Sequence[Mapping[str, Any]], attempts: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 417) — Facets the session's work was assisted on, with no unassisted success since.
-- `_effective_success_since(points: Sequence[Any], since: str) -> bool` ([source](../../../../../../src/learnloop/reader/recap.py), line 464) — Some attempt made at or after ``since`` whose latest point still banks unassisted, unprimed credit (the attempt's effective grading, after the embedded-share cap: what it adds to certification credit now, against the cells' final totals).
-- `_capabilities_at(points: Sequence[Any], moment: str) -> set[str]` ([source](../../../../../../src/learnloop/reader/recap.py), line 486) — The capabilities a facet had demonstrated credit at, as of ``moment`` (its curve's last point at or before it; every cell as the ledger banks it).
-- `_dismissed(repository: Any, extraction_id: str, since: str) -> bool` ([source](../../../../../../src/learnloop/reader/recap.py), line 693)
-- `_continue_at(repository: Any, extraction_id: str, session: RS.ReaderSession) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/reader/recap.py), line 700)
-- `_status_action(action: str, extraction_id: str, root_id: str, resolution: str, trigger: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/recap.py), line 821)
-- `_source_id(repository: Any, extraction_id: str) -> str | None` ([source](../../../../../../src/learnloop/reader/recap.py), line 927)
+- `_payload(raw: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/recap.py), line 104)
+- `_json_list(raw: Any) -> list[Any]` ([source](../../../../../../src/learnloop/reader/recap.py), line 114)
+- `_later(left: str | None, right: str | None) -> bool` ([source](../../../../../../src/learnloop/reader/recap.py), line 122)
+- `_when(value: str | None) -> datetime | None` ([source](../../../../../../src/learnloop/reader/recap.py), line 127)
+- `_inquiry_roots(history: Sequence[Mapping[str, Any]]) -> dict[str, str]` ([source](../../../../../../src/learnloop/reader/recap.py), line 154) — Each exchange's root exchange id (walks the durable parent links).
+- `_action_events(repository: Any, events: Iterable[str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 171)
+- `_workbench_rows(repository: Any, extraction_id: str) -> tuple[list[dict[str, Any]], dict[str, list[str]]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 179)
+- `_attempts(repository: Any, attempt_ids: Sequence[str]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 197)
+- `_canonical_facets(vault: Any, raw: Any) -> list[str]` ([source](../../../../../../src/learnloop/reader/recap.py), line 208)
+- `_sections(repository: Any, extraction_id: str) -> dict[str, str]` ([source](../../../../../../src/learnloop/reader/recap.py), line 217)
+- `_section_progress(repository: Any, extraction_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 225)
+- `_touched_roots(in_session: Sequence[Mapping[str, Any]], roots: Mapping[str, str]) -> list[str]` ([source](../../../../../../src/learnloop/reader/recap.py), line 379) — The inquiries (roots) an exchange of the session belongs to, first seen first.
+- `_status_roots(repository: Any, extraction_id: str, window: RS.ReaderSession, by_id: Mapping[str, Any], *, resolution: str | None=None) -> list[str]` ([source](../../../../../../src/learnloop/reader/recap.py), line 390) — Roots whose status was set in ``window`` (to ``resolution`` when given).
+- `_sections_read(repository: Any, extraction_id: str, session: RS.ReaderSession) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 407)
+- `_claims(vault: Any, repository: Any, session: RS.ReaderSession, worked: Sequence[Mapping[str, Any]], attempts: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/recap.py), line 416) — Facets the session's work was assisted on, with no unassisted success since.
+- `_effective_success_since(points: Sequence[Any], since: str) -> bool` ([source](../../../../../../src/learnloop/reader/recap.py), line 462) — Some attempt made at or after ``since`` whose latest point still banks unassisted, unprimed credit (the attempt's effective grading, after the embedded-share cap: what it adds to certification credit now, against the cells' final totals).
+- `_capabilities_at(points: Sequence[Any], moment: str) -> set[str]` ([source](../../../../../../src/learnloop/reader/recap.py), line 484) — The capabilities a facet had demonstrated credit at, as of ``moment`` (its curve's last point at or before it; every cell as the ledger banks it).
+- `_dismissed(repository: Any, extraction_id: str, since: str) -> bool` ([source](../../../../../../src/learnloop/reader/recap.py), line 691)
+- `_continue_at(repository: Any, extraction_id: str, session: RS.ReaderSession) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/reader/recap.py), line 698)
+- `_status_action(action: str, extraction_id: str, root_id: str, resolution: str, trigger: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/recap.py), line 819)
+- `_source_id(repository: Any, extraction_id: str) -> str | None` ([source](../../../../../../src/learnloop/reader/recap.py), line 925)
 
 ## Who imports or calls it
 

@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/reader/reader_guidance.py](../../../../../../src/learnloop/reader/reader_guidance.py) |
-| Source lines | 629 |
+| Source lines | 628 |
 | Owning package | [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `goal_for_item(vault: LoadedVault, learning_object: Any, item: Any) -> Any | None` ([source](../../../../../../src/learnloop/reader/reader_guidance.py), line 62)
 - `build_guide_plan(vault: LoadedVault, repository: Repository, *, extraction_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_guidance.py), line 206) — Build section checks and suggested passages for one extraction.
 - `held_out_sections(vault_or_sets: Any, repository: Repository, extraction_id: str, section_rows: Iterable[Mapping[str, Any]]) -> set[str]` ([source](../../../../../../src/learnloop/reader/reader_guidance.py), line 495) — The sections with any block in held-out material (exam protection's one held-out partition, ``content.sources.exam_material``).
-- `reading_protection(vault_or_sets: Any, repository: Repository, extraction_id: str, span_ids: Iterable[str | None]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_guidance.py), line 514) — What of a reading the Reader's model actions must not touch, for its selection surfaces (reader-pdf-selection): the whole reading when it is withheld (``exam_material`` rule 4, or held out whole), else its held-out passages, with the refusal the model paths give.
+- `reading_protection(vault_or_sets: Any, repository: Repository, extraction_id: str, span_ids: Iterable[str | None]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_guidance.py), line 513) — What of a reading the Reader's model actions must not touch, for its selection surfaces (reader-pdf-selection): the whole reading when it is withheld (``exam_material`` rule 4, or held out whole), else its held-out passages, with the refusal the model paths give.
 
 ### Module constants
 
@@ -77,10 +77,10 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_goal_candidate(goal: Any, golden_run: Mapping[str, Any] | None, score: float) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_guidance.py), line 287)
 - `_passages_by_section(vault: LoadedVault, repository: Repository, *, source_id: str, extraction_id: str, note_ids: set[str], blocks: list[Any], block_by_span: dict[str, Any], span_to_section: dict[str, str]) -> tuple[dict[str, dict[str, dict[str, Any]]], list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/reader/reader_guidance.py), line 297) — Passages that active, source-grounded Practice Items cite, keyed by section then span.
 - `_pinned_blueprint_goals(vault: LoadedVault, repository: Repository, *, source_revs: set[str], unit_ids: set[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_guidance.py), line 377) — Active goals whose golden-path run pins a blueprint to this source, by blueprint version.
-- `_reviewed_placement_questions(vault: LoadedVault, repository: Repository, *, source_revs: set[str], section_rows: list[dict[str, Any]]) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/reader/reader_guidance.py), line 407) — One owner-reviewed question per section, from static reviewed placements (P3 §5.1 / P2 §7.6).
-- `_add_auto_authored_questions(repository: Repository, *, extraction_id: str, question_by_section: dict[str, dict[str, Any]], passages_by_section: dict[str, dict[str, dict[str, Any]]], withheld_sections: set[str] | frozenset[str]=frozenset()) -> None` ([source](../../../../../../src/learnloop/reader/reader_guidance.py), line 534) — Fill sections that have no owner-reviewed question with their authored quick check.
-- `_goal_context(goal_candidates: list[dict[str, Any]]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/reader/reader_guidance.py), line 594) — The highest-scoring goal any passage or question supports (ties to the larger goal id).
-- `_assembled_sections(section_rows: list[dict[str, Any]], passages_by_section: dict[str, dict[str, dict[str, Any]]], question_by_section: dict[str, dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/reader_guidance.py), line 609) — Each section with its question and its three best passages (scores stripped).
+- `_reviewed_placement_questions(vault: LoadedVault, repository: Repository, *, source_revs: set[str], section_rows: list[dict[str, Any]]) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/reader/reader_guidance.py), line 407) — One owner-reviewed question per section, from static reviewed placements.
+- `_add_auto_authored_questions(repository: Repository, *, extraction_id: str, question_by_section: dict[str, dict[str, Any]], passages_by_section: dict[str, dict[str, dict[str, Any]]], withheld_sections: set[str] | frozenset[str]=frozenset()) -> None` ([source](../../../../../../src/learnloop/reader/reader_guidance.py), line 533) — Fill sections that have no owner-reviewed question with their authored quick check.
+- `_goal_context(goal_candidates: list[dict[str, Any]]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/reader/reader_guidance.py), line 593) — The highest-scoring goal any passage or question supports (ties to the larger goal id).
+- `_assembled_sections(section_rows: list[dict[str, Any]], passages_by_section: dict[str, dict[str, dict[str, Any]]], question_by_section: dict[str, dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/reader_guidance.py), line 608) — Each section with its question and its three best passages (scores stripped).
 
 ## Who imports or calls it
 

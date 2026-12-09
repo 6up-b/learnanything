@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.reader.reader_requests` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: Demand-paged synthesis: reader background requests (spec §6, design B step 6).
+`learnloop.reader.reader_requests` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: Demand-paged synthesis: reader background requests.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,27 +46,27 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/reader/reader_requests.py](../../../../../../src/learnloop/reader/reader_requests.py) |
-| Source lines | 787 |
+| Source lines | 786 |
 | Owning package | [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `normalized_instructions(text: Any) -> str` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 66) — The learner's instructions for a capture (its ``learner_text``, what the model is told to do with the passage), whitespace collapsed: part of a capture's synthesis request identity (Codex final verify of RW1b, F16).
-- `class LandingDiscarded(Exception)` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 80) — A request a revert cancelled while it ran reached its landing: the result is discarded and the request resolves ``cancelled``, as a cancelled queued request never runs (Codex verify of RW1b fix round 3, F16).
+- `normalized_instructions(text: Any) -> str` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 66) — The learner's instructions for a capture (its ``learner_text``, what the model is told to do with the passage), whitespace collapsed: part of a capture's synthesis request identity.
+- `class LandingDiscarded(Exception)` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 80) — A request a revert cancelled while it ran reached its landing: the result is discarded and the request resolves ``cancelled``, as a cancelled queued request never runs.
 - `annotation_instructions(repository: Repository, annotation_id: Any) -> str` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 86) — A capture's instructions, as the model is given them: its annotation head's ``learner_text`` ("" without an annotation).
 - `class ReaderRequestError(ValueError)` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 103) — Domain error for the demand-paged synthesis service.
 - `request_reader_preset_synthesis(client: StructuredTransport, context: ReaderPresetSynthesisContext) -> ReaderPresetSynthesis` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 107) — Synthesize one reader preset through the shared transport.
-- `neighborhood(repository: Repository, *, extraction_id: str, span_id: str, selected_span_ids: Sequence[str]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 120) — Resolve the bounded union around every selected source block (§6.3).
-- `request_key(*, revision_id: str, window: Mapping[str, Any], preset: str, provider: str, model: str, config_hash: str, inventory_profile: str='semantic', instructions: str='') -> str` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 185) — Canonical idempotency key over {revision, window, preset, inventory schema + profile, synthesis/output schema, prompt+provider+model, config/policy} (§6.2).
-- `enqueue_request(repository: Repository, *, source_id: str, revision_id: str, extraction_id: str, span_id: str, preset: str, provider: str='stub', model: str='stub-1', config_hash: str='', inventory_profile: str='semantic', annotation_id: str | None=None, commitment_id: str | None=None, client_idempotency_key: str | None=None, selected_text: str='', selection_edited: bool=False, selected_span_ids: Sequence[str]=(), revive_cancelled: bool=False, instructions: str='', clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 238) — Enqueue a demand-paged synthesis request (§6).
+- `neighborhood(repository: Repository, *, extraction_id: str, span_id: str, selected_span_ids: Sequence[str]=()) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 120) — Resolve the bounded union around every selected source block.
+- `request_key(*, revision_id: str, window: Mapping[str, Any], preset: str, provider: str, model: str, config_hash: str, inventory_profile: str='semantic', instructions: str='') -> str` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 185) — Canonical idempotency key over {revision, window, preset, inventory schema + profile, synthesis/output schema, prompt+provider+model, config/policy}.
+- `enqueue_request(repository: Repository, *, source_id: str, revision_id: str, extraction_id: str, span_id: str, preset: str, provider: str='stub', model: str='stub-1', config_hash: str='', inventory_profile: str='semantic', annotation_id: str | None=None, commitment_id: str | None=None, client_idempotency_key: str | None=None, selected_text: str='', selection_edited: bool=False, selected_span_ids: Sequence[str]=(), revive_cancelled: bool=False, instructions: str='', clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 238) — Enqueue a demand-paged synthesis request.
 - `request_status(repository: Repository, *, request_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 364)
 - `cancel_request(repository: Repository, *, request_id: str, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 379)
 - `retry_request(repository: Repository, *, request_id: str, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 383)
-- `rebind_completed(repository: Repository, *, request_id: str, annotation_id: str, commitment_id: str | None, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 515) — Rebind a COMPLETED request to the capture that still holds it after the capture it served was reverted, and move its commitment mapping with it (Codex verify of RW1b fix round 3, F16).
-- `model_synthesis(client: Any, *, source_sets: Any) -> Callable[[Repository, Mapping[str, Any], Clock | None], dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 559) — Build the real ``synthesize`` seam for :func:`drain_requests`.
-- `drain_requests(repository: Repository, *, worker_id: str='reader-synth', lease_seconds: int=120, limit: int=100, synthesize: Callable[[Repository, Mapping[str, Any], Clock | None], dict[str, Any]] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 720) — Drain queued requests under a fenced lease.
+- `rebind_completed(repository: Repository, *, request_id: str, annotation_id: str, commitment_id: str | None, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 514) — Rebind a COMPLETED request to the capture that still holds it after the capture it served was reverted, and move its commitment mapping with it.
+- `model_synthesis(client: Any, *, source_sets: Any) -> Callable[[Repository, Mapping[str, Any], Clock | None], dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 558) — Build the real ``synthesize`` seam for :func:`drain_requests`.
+- `drain_requests(repository: Repository, *, worker_id: str='reader-synth', lease_seconds: int=120, limit: int=100, synthesize: Callable[[Repository, Mapping[str, Any], Clock | None], dict[str, Any]] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 719) — Drain queued requests under a fenced lease.
 
 ### Module constants
 
@@ -81,12 +81,12 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_revivable(row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 96) — The rows a capture's conversion revives (Codex re-review of RW1b, F15).
-- `_land_proposals(repository: Repository, request: Mapping[str, Any], clock: Clock | None, *, object_type: str, exact_text: str, content: Mapping[str, Any], span_ids: list[str], model_provenance: Mapping[str, Any], usage: Mapping[str, int] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 387) — Land one synthesis result as the reviewable §6.4 artifact pair: a PROPOSED source object + canonical mapping proposal (+ commitment mapping for commit-class presets).
+- `_revivable(row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 96) — The rows a capture's conversion revives.
+- `_land_proposals(repository: Repository, request: Mapping[str, Any], clock: Clock | None, *, object_type: str, exact_text: str, content: Mapping[str, Any], span_ids: list[str], model_provenance: Mapping[str, Any], usage: Mapping[str, int] | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 387) — Land one synthesis result as the reviewable artifact pair: a PROPOSED source object + canonical mapping proposal (+ commitment mapping for commit-class presets).
 - `_revert_cancelled(repository: Repository, row: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 492) — A running request a revert flagged for cancellation: its bound capture was reverted and no other capture holds it (a holder would have been rebound to, and a revival clears the flag).
-- `_stopped(repository: Repository, commitment_id: str) -> bool` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 505) — A stopped commitment (a reverted capture's, retired) never receives a mapping (Codex final verify of RW1b, F16).
-- `_deterministic_synthesis(repository: Repository, request: Mapping[str, Any], clock: Clock | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 680) — Deterministic, no-LLM synthesis producing a PROPOSED source object + canonical mapping proposal (the reviewable artifact, §6.4).
-- `_plus_seconds(now_iso: str, seconds: int) -> str` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 784)
+- `_stopped(repository: Repository, commitment_id: str) -> bool` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 504) — A stopped commitment (a reverted capture's, retired) never receives a mapping.
+- `_deterministic_synthesis(repository: Repository, request: Mapping[str, Any], clock: Clock | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 679) — Deterministic, no-LLM synthesis producing a PROPOSED source object + canonical mapping proposal (the reviewable artifact).
+- `_plus_seconds(now_iso: str, seconds: int) -> str` ([source](../../../../../../src/learnloop/reader/reader_requests.py), line 783)
 
 ## Who imports or calls it
 

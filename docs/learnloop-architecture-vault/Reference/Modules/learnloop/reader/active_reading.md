@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.reader.active_reading` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: Reader workbench RW1b: active reading's acts that write more than the question row (spec_reader_workbench_v1 §4.2).
+`learnloop.reader.active_reading` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: Active reading's acts that write more than the question row.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,24 +46,24 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/reader/active_reading.py](../../../../../../src/learnloop/reader/active_reading.py) |
-| Source lines | 156 |
+| Source lines | 155 |
 | Owning package | [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ActiveReadingError(ValueError)` ([source](../../../../../../src/learnloop/reader/active_reading.py), line 45) — Domain error for RW1b's active-reading acts.
-- `class ReconstructUndone(ActiveReadingError)` ([source](../../../../../../src/learnloop/reader/active_reading.py), line 49) — The learner undid this reconstruction: it is not made again.
-- `queue_formative(vault: Any, repository: Any, row: dict[str, Any], *, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/reader/active_reading.py), line 53) — Queue a missed formative answer for learner-text gaps (or nothing).
-- `record_action(vault: Any, repository: Any, *, question_id: str, action: str, response_md: str | None=None, self_check: str | None=None, clock: Clock | None=None) -> tuple[dict[str, Any], str | None]` ([source](../../../../../../src/learnloop/reader/active_reading.py), line 61) — The learner's act on an active-reading question and, for a missed self-check, its learner-text job, in one transaction (F7).
-- `reconstruct_commit(root: Path, repository: Any, *, question_id: str, learning_object_id: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/active_reading.py), line 89) — Escalate a reconstruct question into one practice item and add one ``test_me_later`` commitment on it.
-- `reconstruct_undo(root: Path, repository: Any, *, question_id: str, vault: Any=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/active_reading.py), line 123) — Undo "reconstruct this later": retire its commitment and its item.
+- `class ActiveReadingError(ValueError)` ([source](../../../../../../src/learnloop/reader/active_reading.py), line 44) — Domain error for active-reading acts.
+- `class ReconstructUndone(ActiveReadingError)` ([source](../../../../../../src/learnloop/reader/active_reading.py), line 48) — The learner undid this reconstruction: it is not made again.
+- `queue_formative(vault: Any, repository: Any, row: dict[str, Any], *, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/reader/active_reading.py), line 52) — Queue a missed formative answer for learner-text gaps (or nothing).
+- `record_action(vault: Any, repository: Any, *, question_id: str, action: str, response_md: str | None=None, self_check: str | None=None, clock: Clock | None=None) -> tuple[dict[str, Any], str | None]` ([source](../../../../../../src/learnloop/reader/active_reading.py), line 60) — The learner's act on an active-reading question and, for a missed self-check, its learner-text job, in one transaction.
+- `reconstruct_commit(root: Path, repository: Any, *, question_id: str, learning_object_id: str, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/active_reading.py), line 88) — Escalate a reconstruct question into one practice item and add one ``test_me_later`` commitment on it.
+- `reconstruct_undo(root: Path, repository: Any, *, question_id: str, vault: Any=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/active_reading.py), line 122) — Undo "reconstruct this later": retire its commitment and its item.
 
 ### Module constants
 
-- `RECONSTRUCT_DAYS` ([src/learnloop/reader/active_reading.py](../../../../../../src/learnloop/reader/active_reading.py), line 41)
-- `RECONSTRUCT_REASON` ([src/learnloop/reader/active_reading.py](../../../../../../src/learnloop/reader/active_reading.py), line 42)
+- `RECONSTRUCT_DAYS` ([src/learnloop/reader/active_reading.py](../../../../../../src/learnloop/reader/active_reading.py), line 40)
+- `RECONSTRUCT_REASON` ([src/learnloop/reader/active_reading.py](../../../../../../src/learnloop/reader/active_reading.py), line 41)
 
 ### Explicit exports
 
@@ -79,8 +79,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_key(question_id: str) -> str` ([source](../../../../../../src/learnloop/reader/active_reading.py), line 76)
-- `_commitment_for(repository: Any, question_id: str) -> str | None` ([source](../../../../../../src/learnloop/reader/active_reading.py), line 80)
+- `_key(question_id: str) -> str` ([source](../../../../../../src/learnloop/reader/active_reading.py), line 75)
+- `_commitment_for(repository: Any, question_id: str) -> str | None` ([source](../../../../../../src/learnloop/reader/active_reading.py), line 79)
 
 ## Who imports or calls it
 

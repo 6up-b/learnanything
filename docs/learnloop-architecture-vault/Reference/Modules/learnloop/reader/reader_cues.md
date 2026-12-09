@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.reader.reader_cues` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: Reader workbench RW3a: margin cues from the Guide (spec_reader_workbench_v1 §6).
+`learnloop.reader.reader_cues` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: Margin cues from the Guide.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ## Public API
 
 - `class CueError(ValueError)` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 102) — A refused cue request (nothing was written).
-- `cues_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 110) — RW3a's kill switch (``cues.enabled``, default on).
+- `cues_enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 110) — The cues' kill switch (``cues.enabled``, default on).
 - `cue_density(vault: Any) -> str` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 117)
 - `density_budget(density: str) -> int` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 123)
 - `step_down(density: str) -> str` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 129) — "Fewer marks like this": one notch down (more -> normal -> fewer -> off).
@@ -63,15 +63,15 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `cue_id_for(extraction_id: str, span_id: str, learning_object_id: str, target_id: str) -> str` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 154)
 - `render_note(topic: str) -> str` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 170)
 - `render_because(day: str | None) -> str` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 174)
-- `earlier_work(vault: Any, repository: Repository, *, attempt_id: str | None, fallback_at: str | None=None, statement: str | None=None, pending: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 233) — "Open · what you worked on" for one cited attempt: the question as it was answered, the answer in the learner's words, and ``statement`` in LearnLoop's model's voice (RW3a's Guide cues; RW3b's discovered cues name their target's own statement, Codex review F12).
+- `earlier_work(vault: Any, repository: Repository, *, attempt_id: str | None, fallback_at: str | None=None, statement: str | None=None, pending: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 233) — "Open · what you worked on" for one cited attempt: the question as it was answered, the answer in the learner's words, and ``statement`` in LearnLoop's model's voice (a Guide cue's overlaid error; a discovered cue names its target's own statement).
 - `cue_candidates(vault: Any, repository: Repository, *, extraction_id: str, plan: Mapping[str, Any]) -> tuple[list[dict[str, Any]], int]` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 283) — Every cue the plan's sections would carry, in the rail's order per section, before the learner's choices (density, not relevant, cues off).
-- `guide_cues(vault: Any, repository: Repository, *, extraction_id: str, plan: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 349) — The plan's margin cues within the learner's choices (spec §6.1-6.2).
+- `guide_cues(vault: Any, repository: Repository, *, extraction_id: str, plan: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 349) — The plan's margin cues within the learner's choices.
 - `find_cue(vault: Any, repository: Repository, *, extraction_id: str, cue_id: str, plan: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 397) — A cue of this plan by id, whatever the learner's choices (a "not relevant" can be undone, a cue from a book switched off still answers); held-out material is never a cue.
 - `record_cue_tap(repository: Repository, *, extraction_id: str, cue: Mapping[str, Any], action: str, text: str | None=None, clock: Clock | None=None, actions: Mapping[str, tuple[str, str]]=CUE_TAP_ACTIONS, right_kind: str=CUE_RIGHT_KIND) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 414) — Record a tap on a cue: one salience-only event and, when it changes the learner's verdict, one ``learner_card`` row on ``passage_cue`` (the question is (span, target)); a repeated verdict appends nothing and an undo with nothing to undo appends nothing.
 - `preference_changes(vault: Any, *, density: str | None=None, source_id: str | None=None, source_off: bool | None=None, via: str='footer') -> tuple[dict[tuple[str, ...], Any], list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 499) — The ``[cues]`` config updates a preference change makes, and the events it logs.
 - `log_preference_events(repository: Repository, events: Iterable[Mapping[str, Any]], *, extraction_id: str | None=None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 528) — Record preference changes (salience only; no learner text).
 - `preferences(vault: Any, *, source_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 549) — The learner's cue preferences, as the Reader and Settings show them.
-- `check_me_request(vault: Any, cue: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 563) — What "Check me" asks ``find_practice`` for (spec §6.1): one short item on the cue's Learning Object, as an ordinary attempt on your own.
+- `check_me_request(vault: Any, cue: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 563) — What "Check me" asks ``find_practice`` for: one short item on the cue's Learning Object, as an ordinary attempt on your own.
 
 ### Module constants
 
@@ -145,7 +145,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `_clip_question(statement: str | None, method: Any) -> str | None` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 185) — The answered question for the popover: the statement clipped as before, and a required method's instruction after it, whole.
 - `_clip_answer(text: str | None, limit: int=MAX_ANSWER_CHARS) -> str | None` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 197) — The learner's own words, verbatim but for surrounding blank space and a clip at ``limit`` (line breaks kept: an answer's shape is part of it).
 - `_strongest_error(repository: Repository, learning_object_id: str) -> Any | None` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 207) — The error the Guide's reason names: the same choice ``_learner_signal`` makes over the diagnoser's overlay (highest severity, then newest).
-- `_earlier_work(vault: Any, repository: Repository, error: Any, pending: set[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 217) — What "Open" shows (spec §6.1, "the cited attempt, its diagnosis"): when the learner answered, on which question, the answer itself in their own words, and LearnLoop's model's reading of that answer once it has one.
+- `_earlier_work(vault: Any, repository: Repository, error: Any, pending: set[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 217) — What "Open" shows (the cited attempt and its diagnosis): when the learner answered, on which question, the answer itself in their own words, and LearnLoop's model's reading of that answer once it has one.
 - `_current_verdicts(repository: Repository, extraction_id: str) -> dict[tuple[str, str], str]` ([source](../../../../../../src/learnloop/reader/reader_cues.py), line 261) — The learner's current verdict per (span, target) on this extraction's cues.
 
 ## Who imports or calls it

@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.reader.reader_report` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: `learnloop reader report`: the Reader's workflow funnel (RW1a; spec §4.1, §15).
+`learnloop.reader.reader_report` exists within [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] to own the behavior summarized by its module contract: `learnloop reader report`: the Reader's workflow funnel.
 
 The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/reader/reader_report.py](../../../../../../src/learnloop/reader/reader_report.py) |
-| Source lines | 965 |
+| Source lines | 963 |
 | Owning package | [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -57,10 +57,10 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ### Module constants
 
-- `REPORT_VERSION` ([src/learnloop/reader/reader_report.py](../../../../../../src/learnloop/reader/reader_report.py), line 51)
-- `OPEN_AFTER` ([src/learnloop/reader/reader_report.py](../../../../../../src/learnloop/reader/reader_report.py), line 52)
-- `_ACTIVITY_KINDS` ([src/learnloop/reader/reader_report.py](../../../../../../src/learnloop/reader/reader_report.py), line 54)
-- `HOLDOUT_MIN_PER_ARM` ([src/learnloop/reader/reader_report.py](../../../../../../src/learnloop/reader/reader_report.py), line 95)
+- `REPORT_VERSION` ([src/learnloop/reader/reader_report.py](../../../../../../src/learnloop/reader/reader_report.py), line 50)
+- `OPEN_AFTER` ([src/learnloop/reader/reader_report.py](../../../../../../src/learnloop/reader/reader_report.py), line 51)
+- `_ACTIVITY_KINDS` ([src/learnloop/reader/reader_report.py](../../../../../../src/learnloop/reader/reader_report.py), line 53)
+- `HOLDOUT_MIN_PER_ARM` ([src/learnloop/reader/reader_report.py](../../../../../../src/learnloop/reader/reader_report.py), line 94)
 - `_SKIPPED_PLANNED_LABELS` ([src/learnloop/reader/reader_report.py](../../../../../../src/learnloop/reader/reader_report.py), line 257)
 
 ### Explicit exports
@@ -72,18 +72,18 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_percentiles(values: Iterable[float]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 64)
-- `_share(count: int, of: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 75)
-- `_payload(row: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 79)
-- `_when(value: str | None) -> datetime | None` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 87)
-- `_holdout_estimate(units: list[dict[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 98) — Shown vs held-out discovered cues (Codex review F11).
-- `_json_set(raw: Any) -> set[str]` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 169)
-- `_holdout_units(connection: Any, rows: list[dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 177) — One unit per (link, arm) from the shown and held-out impressions: its first exposure, its propensity, and the next attempt on its target.
-- `_discovered_cues(connection: Any, in_window: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 201) — RW3b's impressions (``reader_cue_impressions``): reasons, kinds, responses against marks shown, the share of new-application marks, and the holdout's estimate.
-- `_reading_paths(connection: Any, in_window: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 231) — RW7a (spec §15's reading-path row): judged section labels by kind, the learner's overrides by the label they overrode ("enrichment:read_anyway", "core:skip"), and the Guide's depth choices.
-- `_skipped_core(connection: Any, in_window: Any, section_los: Mapping[str, Mapping[str, Sequence[str]]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 260) — RW7b (spec §15's reading-path row, Codex review F4): misses on LOs whose core section was skipped.
-- `_role_counts(versions: list[dict[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 320) — RW4e's proposals: one per object (its head's status), by role and confidence; every version by judge; agreement between judges.
-- `_rich_tier_rows(rich_rows: Sequence[Mapping[str, Any]], tier_verdicts: Sequence[Mapping[str, Any]], actions: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 929) — RW5d P2b's report rows (spec §8.4: the tier mix, failures, build latency and ``why_this_tier`` by kind, so a tier doing worse is visible).
+- `_percentiles(values: Iterable[float]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 63)
+- `_share(count: int, of: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 74)
+- `_payload(row: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 78)
+- `_when(value: str | None) -> datetime | None` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 86)
+- `_holdout_estimate(units: list[dict[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 97) — Shown vs held-out discovered cues.
+- `_json_set(raw: Any) -> set[str]` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 168)
+- `_holdout_units(connection: Any, rows: list[dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 176) — One unit per (link, arm) from the shown and held-out impressions: its first exposure, its propensity, and the next attempt on its target.
+- `_discovered_cues(connection: Any, in_window: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 200) — The discovered cues' impressions (``reader_cue_impressions``): reasons, kinds, responses against marks shown, the share of new-application marks, and the holdout's estimate.
+- `_reading_paths(connection: Any, in_window: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 231) — Reading paths: judged section labels by kind, the learner's overrides by the label they overrode ("enrichment:read_anyway", "core:skip"), and the Guide's depth choices.
+- `_skipped_core(connection: Any, in_window: Any, section_los: Mapping[str, Mapping[str, Sequence[str]]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 260) — Misses on LOs whose core section was skipped.
+- `_role_counts(versions: list[dict[str, Any]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 320) — Instructional-role proposals: one per object (its head's status), by role and confidence; every version by judge; agreement between judges.
+- `_rich_tier_rows(rich_rows: Sequence[Mapping[str, Any]], tier_verdicts: Sequence[Mapping[str, Any]], actions: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/reader/reader_report.py), line 927) — The rich tiers' report rows (the tier mix, failures, build latency and ``why_this_tier`` by kind, so a tier doing worse is visible).
 
 ## Who imports or calls it
 
