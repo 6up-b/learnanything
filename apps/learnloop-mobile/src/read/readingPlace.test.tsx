@@ -4,7 +4,7 @@
 // with no place kept opens at its top.
 import { vi } from "vitest";
 import { act, answers, App, describe, expect, fireEvent, installFakeHost, it, render, screen, waitFor } from "../test/fakeHost";
-import { readPlaces } from "./readerCache";
+import { readPlaces, rememberPlace } from "./readerCache";
 
 installFakeHost();
 
@@ -130,5 +130,58 @@ describe("the phone Reader keeps this phone's place", () => {
     screenShows(["b2", "b3"]);
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(readPlaces()[0]).toMatchObject({ sectionId: "u1", spanId: null });
+  });
+
+  // The review of the re-walk's fixes: the section was chosen from the shared history's furthest section first, so a
+  // learner back in chapter 1 reopened in chapter 2, and that opening overwrote chapter 1's place.
+  async function readOnInChapterOneAfterChapterTwo() {
+    setUp();
+    answers["reader.get_progress"] = { version: 1, extractionId: "ext1", sections: [
+      { extractionId: "ext1", sectionId: "u2", spansSeen: 1, spanCount: 2, revealedAt: null, completedAt: null, generationBatchId: null }
+    ] };
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: "Read" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Linear Algebra Done Right/ }));
+    await screen.findByText("A span is a subspace.");
+    fireEvent.click(screen.getByRole("button", { name: "Sections" }));
+    fireEvent.click(await screen.findByRole("button", { name: /1 Vectors/ }));
+    await screen.findByText("Every space has a zero.");
+    scrollByHand();
+    screenShows(["b2", "b3"]);
+    await waitFor(() => expect(readPlaces()[0]).toMatchObject({ sectionId: "u1", spanId: "b2" }));
+    scrolledTo.length = 0;
+  }
+
+  it("reopened from the list, the book opens in the section this phone was in, at its passage, not the furthest one", async () => {
+    await readOnInChapterOneAfterChapterTwo();
+    fireEvent.click(screen.getByRole("button", { name: "Back to your books" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Linear Algebra Done Right/ }));
+    await screen.findByText("Every space has a zero.");
+    await waitFor(() => expect(scrolledTo).toEqual(["b2"]));
+    expect(screen.queryByText("A span is a subspace.")).toBeNull();
+    expect(readPlaces()[0]).toMatchObject({ sectionId: "u1", spanId: "b2" });
+  });
+
+  it("after another tab, the Reader is back in the section it showed, at its passage", async () => {
+    await readOnInChapterOneAfterChapterTwo();
+    fireEvent.click(screen.getByRole("button", { name: "Capture" }));
+    await screen.findByLabelText("A thought, a problem or a link");
+    fireEvent.click(screen.getByRole("button", { name: "Read" }));
+    await screen.findByText("Every space has a zero.");
+    await waitFor(() => expect(scrolledTo).toEqual(["b2"]));
+    expect(readPlaces()[0]).toMatchObject({ sectionId: "u1", spanId: "b2" });
+  });
+
+  it("a place in a section the book no longer has is passed over for the shared history", async () => {
+    setUp();
+    answers["reader.get_progress"] = { version: 1, extractionId: "ext1", sections: [
+      { extractionId: "ext1", sectionId: "u2", spansSeen: 1, spanCount: 2, revealedAt: null, completedAt: null, generationBatchId: null }
+    ] };
+    rememberPlace({ extractionId: "ext1", sectionId: "gone", spanId: "b9", title: "Linear Algebra Done Right", sourceId: "src1" });
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: "Read" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Linear Algebra Done Right/ }));
+    expect(await screen.findByText("A span is a subspace.")).toBeTruthy();
+    expect(scrolledTo).toEqual([]);
   });
 });

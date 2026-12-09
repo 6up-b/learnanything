@@ -130,6 +130,17 @@ export function ReaderScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activity]);
 
+  // This phone's own place in this book, as kept on the phone (matched by source, which a book read again keeps).
+  const keptPlace = useCallback(() => readPlaces().find((one) => (one.sourceId && target.sourceId ? one.sourceId === target.sourceId
+    : one.extractionId === extractionId)) ?? null, [extractionId, target.sourceId]);
+  // Where an ordinary open lands: the section this phone was last in, while the book still has it, before the shared
+  // history's furthest section, which can be ahead of where the learner went back to. A section the opener names (the
+  // plan's reading, a link, the section list) comes before both.
+  const opening = useCallback((sections: ReaderGuidePlanDto["sections"], history: ReaderProgressListDto | null) => {
+    const own = keptPlace()?.sectionId;
+    return own && sections.some((one) => one.id === own) ? own : resumeSection(sections, history);
+  }, [keptPlace]);
+
   // The section list and the shared reading history: where *Continue reading* lands.
   useEffect(() => {
     let cancelled = false;
@@ -138,7 +149,7 @@ export function ReaderScreen({
       const kept = cached.guide;
       setGuide((current) => current ?? kept);
       setProgress((current) => current ?? cached.progress);
-      setSectionId((current) => current ?? resumeSection(kept.sections, cached.progress));
+      setSectionId((current) => current ?? opening(kept.sections, cached.progress));
     });
     (async () => {
       try {
@@ -146,7 +157,7 @@ export function ReaderScreen({
         if (cancelled) return;
         setGuide(loaded.guide);
         setProgress(history);
-        setSectionId((current) => current ?? resumeSection(loaded.guide.sections, history));
+        setSectionId((current) => current ?? opening(loaded.guide.sections, history));
       } catch (error) {
         if (cancelled) return;
         const command = error as CommandError;
@@ -199,8 +210,8 @@ export function ReaderScreen({
     loadSection(extractionId, sectionId).then(
       (loaded) => {
         if (cancelled) return;
-        const kept = readPlaces().find((one) => (one.sourceId && target.sourceId ? one.sourceId === target.sourceId
-          : one.extractionId === extractionId) && one.sectionId === sectionId)?.spanId ?? null;
+        const place = keptPlace();
+        const kept = place?.sectionId === sectionId ? place.spanId : null;
         const here = kept && loaded.section.blocks.some((one) => one.spanId === kept) ? kept : null;
         placed.current = here;
         restoreTo.current = here;
@@ -228,7 +239,7 @@ export function ReaderScreen({
     return () => {
       cancelled = true;
     };
-  }, [extractionId, sectionId, target.title, target.sourceId]);
+  }, [extractionId, sectionId, target.title, target.sourceId, keptPlace]);
 
   // Back at the place this phone left the section: its passage at the top of the screen, once it is laid out. Nothing
   // here is the learner's own movement, so it reads nothing.

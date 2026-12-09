@@ -979,7 +979,10 @@ function Phone({ credential }: { credential: Credential }) {
         {notice ? <div className="banner bad" role="alert" onClick={() => setNotice(null)}>{notice}</div> : null}
         {tab === "capture" ? <CaptureScreen onSaved={flushNow} outboxWaiting={outboxWaiting} last={lastCapture} onLast={setLastCapture} /> : null}
         {tab === "read" && readTarget ? (
-          <ReaderScreen key={`${readTarget.extractionId}:${readTarget.plan ? "plan" : "book"}`} target={readTarget}
+          // Leaving the Read tab unmounts the Reader: it comes back in the section it last showed (a plan's reading
+          // keeps the section the plan named).
+          <ReaderScreen key={`${readTarget.extractionId}:${readTarget.plan ? "plan" : "book"}`}
+            target={readSection && !readTarget.plan ? { ...readTarget, sectionId: readSection } : readTarget}
             onSection={setReadSection} onPlanBack={planReadingBack} onError={reportError} />
         ) : null}
         {tab === "read" && !readTarget ? <ReadScreen onOpen={openReader} onError={reportError} /> : null}
