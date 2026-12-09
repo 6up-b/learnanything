@@ -804,3 +804,33 @@ def test_an_empty_walk_shows_the_first_run_screen_and_its_file_chooser(tmp_path)
         assert cancelled.returncode == 0 and "is open over the app" not in cancelled.stdout
     finally:
         subprocess.run([sys.executable, str(WALK / "stop.py"), name, "--walks-dir", str(walks)], timeout=120)
+
+
+def test_a_waiting_line_that_came_and_went_during_a_step_is_in_its_observation(driver_module, tmp_path):
+    """UX audit part 4, the phone re-walk (phone-r4b #5, #16, #29): the walker reads only the settled screen, so a
+    waiting line shown during an eight-second step looked like no sign of work at all."""
+
+    import argparse
+
+    args = argparse.Namespace(walk_root=str(tmp_path / "phone"), url="http://127.0.0.1:9/", bridge="http://127.0.0.1:9",
+                              viewport="phone", chromedriver="", chromium="", settle=5.0)
+    driver = driver_module.Driver(args)
+    driver.bridge_state = lambda: {}
+    driver.webdriver = _RecordingWebDriver()
+
+    def seen(text, notices):
+        return perceive.Perception(title="LearnLoop", text=text, elements=[], focus=None, dialogs=[], notices=notices,
+                                   busy=[], more=[]), []
+
+    frames = iter([seen("Today", ["status: Reading today's plan…"]), seen("Today Begin", ["status: Saved"])])
+    last = seen("Today Begin", ["status: Saved"])
+    driver.dump = lambda: next(frames, last)
+    driver.settle(minimum=0.0)
+    path, _shot, _state = driver.observe(7, ["Step 7: click"], screenshot=False)
+    text = (driver.walk_root / "persona" / path).read_text(encoding="utf-8")
+    assert "Shown while waiting: status: Reading today's plan…" in text
+    # What is still on the screen is read there, not as something that came and went.
+    assert "Shown while waiting: status: Saved" not in text and "Notice: status: Saved" in text
+    # The next step starts with nothing carried over.
+    assert "Shown while waiting" not in (driver.walk_root / "persona" / driver.observe(8, ["Step 8: say"], screenshot=False)[0]
+                                          ).read_text(encoding="utf-8")

@@ -116,6 +116,7 @@ file from `files/`; while one is open other actions are refused, as a modal dial
 ```
 Step 3: click [17] button "Begin ↵"
 Took: 4.4 s
+Shown while waiting: status: Choosing what's next…  (a notice seen during the step, gone by its end)
 Busy: no
 Window title: LearnLoop
 Focus: nothing in particular
@@ -134,7 +135,9 @@ Each element a person can act on gets a number, its role (from the element or it
 (disabled, checked, expanded/collapsed, pressed, selected, current, focused). Typeset math reads
 as its TeX. Only what is visible inside the viewport and its scroll containers is printed: no
 ids, class names, test ids or hidden text. "Busy" is the bridge's calls in flight plus
-indeterminate progress bars and `aria-busy` regions on screen.
+indeterminate progress bars and `aria-busy` regions on screen. A step is read once the app has
+settled, so a waiting line that came and went during a slow step is listed as "Shown while
+waiting" (each notice the driver saw while it waited and no longer on screen at the end).
 
 ## Fidelity, briefly
 
