@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] · Root: 
 
 ## Why this module exists
 
-`learnloop.figures.sketch_engine` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: The sketch engine's sidecar runner (spec_reader_show_me_figures_v1 §9.2-9.4; RW5d P2).
+`learnloop.figures.sketch_engine` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: The sketch engine's sidecar runner.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -131,12 +131,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `class _EpochClock` ([source](../../../../../../src/learnloop/figures/sketch_engine.py), line 125) — The shared epoch of one ``wasmtime.Engine`` as a clock (Codex review F7).
+- `class _EpochClock` ([source](../../../../../../src/learnloop/figures/sketch_engine.py), line 125) — The shared epoch of one ``wasmtime.Engine`` as a clock.
 - `_close_compiled() -> None` ([source](../../../../../../src/learnloop/figures/sketch_engine.py), line 179) — Free the compiled modules and engines before the interpreter tears down wasmtime's own module (otherwise their finalizers run against a half-gone ffi).
 - `_compiled(path_text: str, expected: str) -> tuple[Any, Any, str, _EpochClock]` ([source](../../../../../../src/learnloop/figures/sketch_engine.py), line 197)
 - `_compile(path_text: str, expected: str) -> tuple[Any, Any, str, _EpochClock]` ([source](../../../../../../src/learnloop/figures/sketch_engine.py), line 208)
 - `_label(name: str) -> str` ([source](../../../../../../src/learnloop/figures/sketch_engine.py), line 442)
-- `_canonical(value: Any) -> Any` ([source](../../../../../../src/learnloop/figures/sketch_engine.py), line 446) — -0.0 as 0.0, everywhere in an input (Astra round 2: the desktop's JSON.stringify writes -0 as 0, so the sidecar must too).
+- `_canonical(value: Any) -> Any` ([source](../../../../../../src/learnloop/figures/sketch_engine.py), line 446) — -0.0 as 0.0, everywhere in an input (the desktop's JSON.stringify writes -0 as 0, so the sidecar must too).
 - `_json(value: Any) -> bytes` ([source](../../../../../../src/learnloop/figures/sketch_engine.py), line 459)
 - `_is_exhaustion(exc: Exception) -> bool` ([source](../../../../../../src/learnloop/figures/sketch_engine.py), line 463)
 - `_trap_reason(exc: Exception) -> str` ([source](../../../../../../src/learnloop/figures/sketch_engine.py), line 468)

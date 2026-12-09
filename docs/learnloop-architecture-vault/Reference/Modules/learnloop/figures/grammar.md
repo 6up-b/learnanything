@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] · Root: 
 
 ## Why this module exists
 
-`learnloop.figures.grammar` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: The figure grammar: a hand-written parser and evaluator (spec_reader_workbench_v1 §8.2, G21, G22).
+`learnloop.figures.grammar` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: The figure grammar: a hand-written parser and evaluator.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -64,7 +64,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `node_count(node: Node, definitions: Mapping[str, Node]) -> int` ([source](../../../../../../src/learnloop/figures/grammar.py), line 420) — Nodes after expanding definitions (a bound on one evaluation's work), counted up to ``MAX_EXPANDED_NODES + 1``.
 - `expanded_depth(node: Node, definitions: Mapping[str, Node]) -> int` ([source](../../../../../../src/learnloop/figures/grammar.py), line 427) — How deep ``node`` is with definitions expanded (within the node cap).
 - `has_bound_form(node: Node, definitions: Mapping[str, Node]) -> bool` ([source](../../../../../../src/learnloop/figures/grammar.py), line 433)
-- `check_names(node: Node, *, known: frozenset[str], definitions: Mapping[str, Node]) -> None` ([source](../../../../../../src/learnloop/figures/grammar.py), line 437) — Every name is known; the expanded expression stays inside the node and depth caps (checked first, by iterative passes, fix round 4); no integral or sum sits inside another (after expanding definitions).
+- `check_names(node: Node, *, known: frozenset[str], definitions: Mapping[str, Node]) -> None` ([source](../../../../../../src/learnloop/figures/grammar.py), line 437) — Every name is known; the expanded expression stays inside the node and depth caps (checked first, by iterative passes); no integral or sum sits inside another (after expanding definitions).
 - `adaptive_simpson(function: Any, a: float, b: float) -> float` ([source](../../../../../../src/learnloop/figures/grammar.py), line 572) — The one integration rule (identical in figureGrammar.ts): adaptive Simpson with Richardson's correction, tolerance :data:`SIMPSON_EPS` halving per level, at least :data:`SIMPSON_MIN_LEVEL` and at most :data:`SIMPSON_MAX_LEVEL` levels, and at most :data:`MAX_INTEGRAND_EVALS` eval…
 - `exact_sum(function: Any, a: float, b: float) -> float` ([source](../../../../../../src/learnloop/figures/grammar.py), line 624) — ``function(k)`` summed in order over the integers ``ceil(a) ..
 - `class WorkExhausted(Exception)` ([source](../../../../../../src/learnloop/figures/grammar.py), line 648) — A :class:`Meter`'s limit was passed (raised from inside evaluation).
@@ -74,7 +74,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `crossed(self) -> None` (line 674; public)
   - `exhausted(self) -> None` (line 680; public)
   - `checkpoint(self) -> None` (line 683; public)
-- `canonical(value: float) -> float` ([source](../../../../../../src/learnloop/figures/grammar.py), line 704) — ``value`` with negative zero as zero: every result either evaluator gives (fix round 3; JavaScript's Math.min(0, -0) is -0, Python's min(0.0, -0.0) is 0.0, and 1/-0 is -Infinity).
+- `canonical(value: float) -> float` ([source](../../../../../../src/learnloop/figures/grammar.py), line 704) — ``value`` with negative zero as zero: every result either evaluator gives (JavaScript's Math.min(0, -0) is -0, Python's min(0.0, -0.0) is 0.0, and 1/-0 is -Infinity).
 - `evaluate(node: Node, env: Mapping[str, float], definitions: Mapping[str, Node] | None=None, meter: Meter | None=None) -> float` ([source](../../../../../../src/learnloop/figures/grammar.py), line 712) — The value of ``node`` with ``env`` (variables and parameters) and ``definitions`` (named expressions, evaluated where they are used).
 
 ### Module constants

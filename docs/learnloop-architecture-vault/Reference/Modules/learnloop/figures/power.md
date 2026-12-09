@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] · Root: 
 
 ## Why this module exists
 
-`learnloop.figures.power` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: Reader RW5d P5: the power condition of background figure work (spec_reader_show_me_figures_v1 §10b.4).
+`learnloop.figures.power` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: The power condition of background figure work.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -62,7 +62,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `set_power_reader(reader: Callable[[], PowerState] | None) -> None` ([source](../../../../../../src/learnloop/figures/power.py), line 230) — Install a fixed reader (tests); None restores the platform's.
 - `power_state() -> PowerState` ([source](../../../../../../src/learnloop/figures/power.py), line 238) — Whether this machine is on mains now (module docstring).
 - `prefetch_switch(vault: Any) -> bool` ([source](../../../../../../src/learnloop/figures/power.py), line 261) — ``figures.enabled`` and ``figures.prefetch_enabled`` as configured on ``vault``.
-- `background_hold(vault: Any, *, wait_foreground: float=0.0) -> str | None` ([source](../../../../../../src/learnloop/figures/power.py), line 277) — Why a background (prefetch) build may not make its next request now, or None: the switch, the power, then foreground work in flight (Codex review F7: a prebuild's every request yields to the learner; ``wait_foreground`` seconds it may wait for that work to end first, as the dura…
+- `background_hold(vault: Any, *, wait_foreground: float=0.0) -> str | None` ([source](../../../../../../src/learnloop/figures/power.py), line 277) — Why a background (prefetch) build may not make its next request now, or None: the switch, the power, then foreground work in flight (a prebuild's every request yields to the learner; ``wait_foreground`` seconds it may wait for that work to end first, as the durable rich job does…
 
 ### Module constants
 

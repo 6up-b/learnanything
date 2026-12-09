@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] · Root: 
 
 ## Why this module exists
 
-`learnloop.figures.book_math` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: Reader RW5c: code reads the book's equation (spec_reader_rw5c_checked_labels_v1 §5.3).
+`learnloop.figures.book_math` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: Code reads the book's equation.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -58,8 +58,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `__init__(self, reason: str) -> None` (line 124; internal)
 - `class Segment` ([source](../../../../../../src/learnloop/figures/book_math.py), line 130) — One math element the page shows for a block's text.
 - `class Relation` ([source](../../../../../../src/learnloop/figures/book_math.py), line 142) — A read equation.
-- `segments(text: str, *, trees: KT.Trees | None=None) -> list[Segment]` ([source](../../../../../../src/learnloop/figures/book_math.py), line 163) — The equations the page shows for a block's text (§5.2), found by the page's own pipeline (:meth:`.katex_tree.Trees.page_math`), or :class:`Unreadable`.
-- `binary64_exact(text: str) -> bool` ([source](../../../../../../src/learnloop/figures/book_math.py), line 410) — Whether a decimal's exact value is a binary64 value: no made-up bound, no ``Decimal`` context (§6.1): 0, 1, 0.5, 0.375, never 0.3.
+- `segments(text: str, *, trees: KT.Trees | None=None) -> list[Segment]` ([source](../../../../../../src/learnloop/figures/book_math.py), line 163) — The equations the page shows for a block's text, found by the page's own pipeline (:meth:`.katex_tree.Trees.page_math`), or :class:`Unreadable`.
+- `binary64_exact(text: str) -> bool` ([source](../../../../../../src/learnloop/figures/book_math.py), line 410) — Whether a decimal's exact value is a binary64 value: no made-up bound, no ``Decimal`` context: 0, 1, 0.5, 0.375, never 0.3.
 - `plain_words(nodes: Sequence[Tree]) -> str` ([source](../../../../../../src/learnloop/figures/book_math.py), line 963) — KaTeX's list as plain text for ``aria-label``s, SVG text and a prediction's choices, in the reader's vocabulary, with a fraction's and a script's grouping written out: ``dF(x)/dx``, ``(1-a)/k``, ``e^(-k)``.
 - `read_relation(latex: str, *, display: bool=False, trees: KT.Trees | None=None) -> Relation` ([source](../../../../../../src/learnloop/figures/book_math.py), line 1241) — One math segment read as one relation, or :class:`Unreadable`.
 

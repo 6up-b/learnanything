@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] · Root: 
 
 ## Why this module exists
 
-`learnloop.figures.spec` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: ``InteractiveFigureSpecV1``: the declarative figure (spec_reader_workbench_v1 §8.2).
+`learnloop.figures.spec` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: ``InteractiveFigureSpecV1``: the declarative figure.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -88,17 +88,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `defaults(self) -> dict[str, float]` (line 367; public)
   - `shade_labels(self) -> list[str]` (line 370; public)
 - `expanded_free(node: G.Node, definitions: Mapping[str, G.Node], bound: frozenset[str]=frozenset(), _seen: tuple[str, ...]=()) -> set[str]` ([source](../../../../../../src/learnloop/figures/spec.py), line 374) — The variables and parameters ``node`` needs, definitions expanded where they are used (a bound variable reaches a definition's body).
-- `advanced_expressions(panel: Any) -> list[str]` ([source](../../../../../../src/learnloop/figures/spec.py), line 698) — Every expression of a RW5b panel.
+- `advanced_expressions(panel: Any) -> list[str]` ([source](../../../../../../src/learnloop/figures/spec.py), line 698) — Every expression of an advanced panel.
 - `expression_work(node: G.Node, definitions: Mapping[str, G.Node], parameters: Sequence[Parameter], ranges: Mapping[str, tuple[float, float]], _seen: tuple[str, ...]=()) -> int` ([source](../../../../../../src/learnloop/figures/spec.py), line 753) — How many nodes one evaluation of ``node`` visits at most, definitions expanded and a sum's body counted once per term (figureSpec.ts's expressionWork).
-- `advanced_kinds(spec: InteractiveFigureSpecV1 | Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/figures/spec.py), line 771) — The RW5b panel kinds a spec (or its JSON mapping) uses, in order.
+- `advanced_kinds(spec: InteractiveFigureSpecV1 | Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/figures/spec.py), line 771) — The advanced panel kinds a spec (or its JSON mapping) uses, in order.
 - `parse_spec(raw: str | Mapping[str, Any], *, advanced: bool=True) -> CompiledFigure` ([source](../../../../../../src/learnloop/figures/spec.py), line 779) — A spec from its JSON (or mapping), validated and compiled, or :class:`SpecError`.
 - `parse_salvaging_predictions(raw: Any, parse: Callable[[Any], Any], model: type[BaseModel], error: type[Exception]) -> tuple[Any, list[str]]` ([source](../../../../../../src/learnloop/figures/spec.py), line 832) — An author's answer parsed by ``parse``, keeping the figure when only an optional prediction is bad.
 - `parse_author_spec(raw: Any, *, advanced: bool=True) -> tuple[CompiledFigure, list[str]]` ([source](../../../../../../src/learnloop/figures/spec.py), line 878) — :func:`parse_spec` for an author's answer (:func:`parse_salvaging_predictions`).
 - `plot_xs(axis: Axis) -> list[float]` ([source](../../../../../../src/learnloop/figures/spec.py), line 898)
-- `bar_ks(axis: Axis) -> list[float]` ([source](../../../../../../src/learnloop/figures/spec.py), line 902) — The bars' k values: counted from the support's start, at most :data:`MAX_BARS` of them (fix round 2; validation refuses more).
+- `bar_ks(axis: Axis) -> list[float]` ([source](../../../../../../src/learnloop/figures/spec.py), line 902) — The bars' k values: counted from the support's start, at most :data:`MAX_BARS` of them (validation refuses more).
 - `shade_value(compiled: CompiledFigure, panel: CompiledPanel, shade_index: int, env: Mapping[str, float]) -> tuple[float, float, float]` ([source](../../../../../../src/learnloop/figures/spec.py), line 910) — A shaded area's clipped bounds and its value (the linked readout).
 - `highlight_value(compiled: CompiledFigure, panel: CompiledPanel, env: Mapping[str, float]) -> tuple[float, float, float]` ([source](../../../../../../src/learnloop/figures/spec.py), line 933)
-- `derived_bounds(compiled: CompiledFigure, panel_index: int, kind: str, index: int, env: Mapping[str, float]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/spec.py), line 952) — The bounds a derived label states (RW5c §7.2, Codex review F2): the ones the evaluator used, whatever the author's bound expressions say.
+- `derived_bounds(compiled: CompiledFigure, panel_index: int, kind: str, index: int, env: Mapping[str, float]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/spec.py), line 952) — The bounds a derived label states: the ones the evaluator used, whatever the author's bound expressions say.
 - `evaluate_panel(compiled: CompiledFigure, panel: CompiledPanel, env: Mapping[str, float]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/spec.py), line 990)
 - `grid_points(axis: Any, cells: int) -> list[float]` ([source](../../../../../../src/learnloop/figures/spec.py), line 1041) — ``cells + 1`` samples from ``axis.min`` to ``axis.max``.
 - `escape_box(axis: Any) -> tuple[float, float]` ([source](../../../../../../src/learnloop/figures/spec.py), line 1070) — The window a path may stay in: the axis range padded by :data:`ESCAPE_MARGIN` of its span.
@@ -200,7 +200,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_sum_terms(node: G.Node, parameters: Sequence[Parameter], ranges: Mapping[str, tuple[float, float]]) -> int | None` ([source](../../../../../../src/learnloop/figures/spec.py), line 739) — The most terms a sum can have (its bounds' widest reach), or None when its bounds are not countable.
 - `_flat_change(prediction: Any) -> Any` ([source](../../../../../../src/learnloop/figures/spec.py), line 814) — ``{"param": "lam", "value": 1}``, the author's misreading, as ``{"lam": 1}``.
 - `_prediction_note(prediction: Any, problem: str) -> str` ([source](../../../../../../src/learnloop/figures/spec.py), line 827)
-- `_num(value: float) -> float | None` ([source](../../../../../../src/learnloop/figures/spec.py), line 888) — A shown value: None when not finite, never -0 (fix round 3).
+- `_num(value: float) -> float | None` ([source](../../../../../../src/learnloop/figures/spec.py), line 888) — A shown value: None when not finite, never -0.
 - `_value(node: G.Node | None, env: Mapping[str, float], definitions: Mapping[str, G.Node]) -> float` ([source](../../../../../../src/learnloop/figures/spec.py), line 894)
 - `_sum_integers(low: float, high: float) -> list[int] | None` ([source](../../../../../../src/learnloop/figures/spec.py), line 982) — The integers :func:`grammar.exact_sum` runs over: its own rule and slack.
 - `_grid_values(node: G.Node | None, xs: Sequence[float], ys: Sequence[float], xv: str, yv: str, env: Mapping[str, float], defs: Mapping[str, G.Node]) -> list[list[float | None]]` ([source](../../../../../../src/learnloop/figures/spec.py), line 1047) — Rows by y, columns by x.

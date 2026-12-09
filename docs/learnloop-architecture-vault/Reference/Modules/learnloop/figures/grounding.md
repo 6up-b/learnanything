@@ -55,10 +55,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `class SourceContext` ([source](../../../../../../src/learnloop/figures/grounding.py), line 37)
-- `class Grounding` ([source](../../../../../../src/learnloop/figures/grounding.py), line 49) — Where a request's source text comes from (spec §8.3): ``anchor`` (the learner chose the passage), ``retrieved`` (found in their books for the goal) or ``none`` (nothing found: an illustration that quotes nothing).
+- `class Grounding` ([source](../../../../../../src/learnloop/figures/grounding.py), line 49) — Where a request's source text comes from: ``anchor`` (the learner chose the passage), ``retrieved`` (found in their books for the goal) or ``none`` (nothing found: an illustration that quotes nothing).
 - `source_context(vault: Any, repository: Repository, request: FigureRequest) -> SourceContext` ([source](../../../../../../src/learnloop/figures/grounding.py), line 65)
-- `passages_context(vault: Any, repository: Repository, grounding: Grounding) -> SourceContext` ([source](../../../../../../src/learnloop/figures/grounding.py), line 99) — RW5d: the retrieved passages as the author is sent them (spec §8.2, §8.3): each kept block with the paragraphs around it (held-out ones left out), keyed ``extraction_id:span_id`` so a quote is verified against the right block of the right book.
-- `ground(vault: Any, repository: Repository, request: FigureRequest, *, find: FindSources | None=None) -> Grounding` ([source](../../../../../../src/learnloop/figures/grounding.py), line 207) — A request's grounding (spec §8.3).
+- `passages_context(vault: Any, repository: Repository, grounding: Grounding) -> SourceContext` ([source](../../../../../../src/learnloop/figures/grounding.py), line 99) — The retrieved passages as the author is sent them: each kept block with the paragraphs around it (held-out ones left out), keyed ``extraction_id:span_id`` so a quote is verified against the right block of the right book.
+- `ground(vault: Any, repository: Repository, request: FigureRequest, *, find: FindSources | None=None) -> Grounding` ([source](../../../../../../src/learnloop/figures/grounding.py), line 207) — A request's grounding.
 - `crop_image(repository: Repository, request: FigureRequest, context: SourceContext) -> tuple[tuple[str, bytes] | None, str | None, list[float] | None]` ([source](../../../../../../src/learnloop/figures/grounding.py), line 273) — ``(image, asset span, clipped region box)``: a region's crop only, or the figure block's crop; nothing for a selection with no figure.
 
 ### Module constants
@@ -91,7 +91,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_find_sources(vault: Any, repository: Repository, query: str, **kwargs: Any) -> Any` ([source](../../../../../../src/learnloop/figures/grounding.py), line 155)
 - `_reading_learning_objects(vault: Any, repository: Repository, reading_at: Mapping[str, Any] | None) -> list[str]` ([source](../../../../../../src/learnloop/figures/grounding.py), line 161) — The learning objects of the passage the learner was reading (retrieval context only).
 - `_passage_ref(hit: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/grounding.py), line 175)
-- `_with_sources(repository: Repository, passages: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/figures/grounding.py), line 181) — Each passage with its source's id and title (Codex review F8: the Reader's citation chips peek in this book and open another as a detour, which needs the source).
+- `_with_sources(repository: Repository, passages: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/figures/grounding.py), line 181) — Each passage with its source's id and title (the Reader's citation chips peek in this book and open another as a detour, which needs the source).
 - `_decode(render: str | None) -> tuple[str, bytes] | None` ([source](../../../../../../src/learnloop/figures/grounding.py), line 263)
 
 ## Who imports or calls it

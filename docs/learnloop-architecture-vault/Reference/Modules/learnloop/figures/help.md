@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] · Root: 
 
 ## Why this module exists
 
-`learnloop.figures.help` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: Reader RW5d P3: figures as a help kind inside attempts (spec_reader_show_me_figures_v1 §6.4, §11.2-§11.4).
+`learnloop.figures.help` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: Figures as a help kind inside attempts.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,33 +47,33 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/figures/help.py](../../../../../../src/learnloop/figures/help.py) |
-| Source lines | 460 |
+| Source lines | 459 |
 | Owning package | [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/figures/help.py), line 67) — ``figures.help_kind_enabled`` (under ``figures.enabled``).
-- `format_value(value: Any, form: str='number') -> str` ([source](../../../../../../src/learnloop/figures/help.py), line 140) — A number as the desktop's figure panels show it (``FigurePanels.tsx`` ``formatValue``, operation for operation): a percent to one decimal, a very large or small number in exponent form with three decimals, else five significant digits.
-- `reveal_text(row: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/figures/help.py), line 203) — A stored figure's words (:func:`_words`: what it demonstrates, its assumptions, labels, annotations, prompts; a sketch's drawn strings) and a grammar figure's displayed values at the defaults as formatted (§11.2 row 2): the text the overlap check reads.
-- `chain_root(connection: Any, figure_id: str) -> str` ([source](../../../../../../src/learnloop/figures/help.py), line 233) — The first version of ``figure_id``'s "not right?" chain (itself when it supersedes nothing); a rich figure's quick version is its root too.
-- `open_assist_for(connection: Any, figure_id: str) -> str | None` ([source](../../../../../../src/learnloop/figures/help.py), line 252) — The figure row of the open attempt a prediction on ``figure_id`` is made under (Codex review F7, spec §11.2 "linked to the assist row"), or None: the newest figure row attached to no attempt yet, requested after its item's last attempt, whose figure is in the same chain (a "not…
-- `figure_keys(repository: Repository, row: Mapping[str, Any]) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/figures/help.py), line 277) — Every ``(extraction_id, span_id)`` a figure is placed at or built from: its anchor, its region and crop, the passages around it, its retrieved passages and (a goal-only figure) where it was asked.
-- `qualifying_figure(vault: Any, repository: Repository, item: Any, *, exclude_roots: Sequence[str]=()) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/figures/help.py), line 383) — The newest shown figure the chooser may offer for ``item`` as ``explore_figure`` (§11.4), or None: its place in the books treats the item's learning object; none of the passages it was placed at or built from is the item's own (``item_exclusions``: its exercise, solution or work…
-- `offer_view(row: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/help.py), line 438) — What the chooser's served line carries (§11.4: one line that opens the figure).
+- `enabled(vault: Any) -> bool` ([source](../../../../../../src/learnloop/figures/help.py), line 66) — ``figures.help_kind_enabled`` (under ``figures.enabled``).
+- `format_value(value: Any, form: str='number') -> str` ([source](../../../../../../src/learnloop/figures/help.py), line 139) — A number as the desktop's figure panels show it (``FigurePanels.tsx`` ``formatValue``, operation for operation): a percent to one decimal, a very large or small number in exponent form with three decimals, else five significant digits.
+- `reveal_text(row: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/figures/help.py), line 202) — A stored figure's words (:func:`_words`: what it demonstrates, its assumptions, labels, annotations, prompts; a sketch's drawn strings) and a grammar figure's displayed values at the defaults as formatted: the text the overlap check reads.
+- `chain_root(connection: Any, figure_id: str) -> str` ([source](../../../../../../src/learnloop/figures/help.py), line 232) — The first version of ``figure_id``'s "not right?" chain (itself when it supersedes nothing); a rich figure's quick version is its root too.
+- `open_assist_for(connection: Any, figure_id: str) -> str | None` ([source](../../../../../../src/learnloop/figures/help.py), line 251) — The figure row of the open attempt a prediction on ``figure_id`` is made under (the prediction is linked to the assist row), or None: the newest figure row attached to no attempt yet, requested after its item's last attempt, whose figure is in the same chain (a "not right?" vers…
+- `figure_keys(repository: Repository, row: Mapping[str, Any]) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/figures/help.py), line 276) — Every ``(extraction_id, span_id)`` a figure is placed at or built from: its anchor, its region and crop, the passages around it, its retrieved passages and (a goal-only figure) where it was asked.
+- `qualifying_figure(vault: Any, repository: Repository, item: Any, *, exclude_roots: Sequence[str]=()) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/figures/help.py), line 382) — The newest shown figure the chooser may offer for ``item`` as ``explore_figure``, or None: its place in the books treats the item's learning object; none of the passages it was placed at or built from is the item's own (``item_exclusions``: its exercise, solution or worked answe…
+- `offer_view(row: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/help.py), line 437) — What the chooser's served line carries (one line that opens the figure).
 
 ### Module constants
 
-- `FIGURE_LEVEL` ([src/learnloop/figures/help.py](../../../../../../src/learnloop/figures/help.py), line 45)
-- `EXPLORE_FIGURE` ([src/learnloop/figures/help.py](../../../../../../src/learnloop/figures/help.py), line 47)
-- `QUALIFYING_SCAN` ([src/learnloop/figures/help.py](../../../../../../src/learnloop/figures/help.py), line 51)
-- `COST_LINES` ([src/learnloop/figures/help.py](../../../../../../src/learnloop/figures/help.py), line 53)
-- `TAKE_STEP_BANNER` ([src/learnloop/figures/help.py](../../../../../../src/learnloop/figures/help.py), line 59)
-- `EXPLORE_LABEL` ([src/learnloop/figures/help.py](../../../../../../src/learnloop/figures/help.py), line 61)
-- `_TREATS` ([src/learnloop/figures/help.py](../../../../../../src/learnloop/figures/help.py), line 64)
-- `_TEXT_KEYS` ([src/learnloop/figures/help.py](../../../../../../src/learnloop/figures/help.py), line 82)
-- `_LITERAL` ([src/learnloop/figures/help.py](../../../../../../src/learnloop/figures/help.py), line 86)
+- `FIGURE_LEVEL` ([src/learnloop/figures/help.py](../../../../../../src/learnloop/figures/help.py), line 44)
+- `EXPLORE_FIGURE` ([src/learnloop/figures/help.py](../../../../../../src/learnloop/figures/help.py), line 46)
+- `QUALIFYING_SCAN` ([src/learnloop/figures/help.py](../../../../../../src/learnloop/figures/help.py), line 50)
+- `COST_LINES` ([src/learnloop/figures/help.py](../../../../../../src/learnloop/figures/help.py), line 52)
+- `TAKE_STEP_BANNER` ([src/learnloop/figures/help.py](../../../../../../src/learnloop/figures/help.py), line 58)
+- `EXPLORE_LABEL` ([src/learnloop/figures/help.py](../../../../../../src/learnloop/figures/help.py), line 60)
+- `_TREATS` ([src/learnloop/figures/help.py](../../../../../../src/learnloop/figures/help.py), line 63)
+- `_TEXT_KEYS` ([src/learnloop/figures/help.py](../../../../../../src/learnloop/figures/help.py), line 81)
+- `_LITERAL` ([src/learnloop/figures/help.py](../../../../../../src/learnloop/figures/help.py), line 85)
 
 ### Explicit exports
 
@@ -96,15 +96,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_literals(code: str) -> Iterable[str]` ([source](../../../../../../src/learnloop/figures/help.py), line 89)
-- `_words(value: Any, *, keyed: bool=False) -> Iterable[str]` ([source](../../../../../../src/learnloop/figures/help.py), line 96) — The text values of a figure's JSON: every string under a text key (:data:`_TEXT_KEYS`), however deep; a sketch's program contributes its string literals.
-- `_round_half_up(value: float, places: int) -> Any` ([source](../../../../../../src/learnloop/figures/help.py), line 115) — ``value`` (its exact binary value) rounded to ``places`` decimals, ties away from zero: JavaScript's ``toFixed``/``toPrecision`` rule.
-- `_js_number(value: float) -> str` ([source](../../../../../../src/learnloop/figures/help.py), line 124) — JavaScript's ``String(number)`` for a finite number in the formatter's plain range (shortest round-trip digits, no trailing ``.0``).
-- `_readouts(spec_json: str) -> list[str]` ([source](../../../../../../src/learnloop/figures/help.py), line 175) — A grammar figure's displayed values at the defaults, as the panels format them (:func:`format_value`): readouts, shaded areas (the value and its bounds), a bar chart's highlighted mass, a linear map's determinant.
-- `_grammar_version() -> str` ([source](../../../../../../src/learnloop/figures/help.py), line 223)
-- `_placed_keys(repository: Repository, row: Mapping[str, Any]) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/figures/help.py), line 297) — Where a figure sits in the books: its anchor (and region), or its retrieved passages and the reading positions it was asked at.
-- `class _SectionTopics` ([source](../../../../../../src/learnloop/figures/help.py), line 315) — The learning objects a passage's section treats: its provenance links and (curriculum C0a) its coverage rows that say the section is about the object, the learner's corrections standing over the judge.
-- `_covered(repository: Repository, extraction_id: str, section_id: str) -> set[str]` ([source](../../../../../../src/learnloop/figures/help.py), line 359) — Coverage's learning objects for a section: the newest learner row per object stands (``is_about`` counts, ``not_about``/``none`` removes), else a judge row that says the section treats it.
+- `_literals(code: str) -> Iterable[str]` ([source](../../../../../../src/learnloop/figures/help.py), line 88)
+- `_words(value: Any, *, keyed: bool=False) -> Iterable[str]` ([source](../../../../../../src/learnloop/figures/help.py), line 95) — The text values of a figure's JSON: every string under a text key (:data:`_TEXT_KEYS`), however deep; a sketch's program contributes its string literals.
+- `_round_half_up(value: float, places: int) -> Any` ([source](../../../../../../src/learnloop/figures/help.py), line 114) — ``value`` (its exact binary value) rounded to ``places`` decimals, ties away from zero: JavaScript's ``toFixed``/``toPrecision`` rule.
+- `_js_number(value: float) -> str` ([source](../../../../../../src/learnloop/figures/help.py), line 123) — JavaScript's ``String(number)`` for a finite number in the formatter's plain range (shortest round-trip digits, no trailing ``.0``).
+- `_readouts(spec_json: str) -> list[str]` ([source](../../../../../../src/learnloop/figures/help.py), line 174) — A grammar figure's displayed values at the defaults, as the panels format them (:func:`format_value`): readouts, shaded areas (the value and its bounds), a bar chart's highlighted mass, a linear map's determinant.
+- `_grammar_version() -> str` ([source](../../../../../../src/learnloop/figures/help.py), line 222)
+- `_placed_keys(repository: Repository, row: Mapping[str, Any]) -> list[tuple[str, str]]` ([source](../../../../../../src/learnloop/figures/help.py), line 296) — Where a figure sits in the books: its anchor (and region), or its retrieved passages and the reading positions it was asked at.
+- `class _SectionTopics` ([source](../../../../../../src/learnloop/figures/help.py), line 314) — The learning objects a passage's section treats: its provenance links and its coverage rows that say the section is about the object, the learner's corrections standing over the judge.
+- `_covered(repository: Repository, extraction_id: str, section_id: str) -> set[str]` ([source](../../../../../../src/learnloop/figures/help.py), line 358) — Coverage's learning objects for a section: the newest learner row per object stands (``is_about`` counts, ``not_about``/``none`` removes), else a judge row that says the section treats it.
 
 ## Who imports or calls it
 

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] · Root: 
 
 ## Why this module exists
 
-`learnloop.figures.elements` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: Reader RW5c: code-owned, element-scoped labels (spec_reader_rw5c_checked_labels_v1 §7, §8.2; G23d, G23e).
+`learnloop.figures.elements` exists within [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] to own the behavior summarized by its module contract: Code-owned, element-scoped labels.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,17 +55,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `class Slot` ([source](../../../../../../src/learnloop/figures/elements.py), line 64) — One ``Label`` or ``Text`` field found by the walk.
-- `label_slots(model: BaseModel, path: tuple[Any, ...]=()) -> Iterator[Slot]` ([source](../../../../../../src/learnloop/figures/elements.py), line 87) — Every ``Label``- and ``Text``-typed field of ``model``, at any depth: one walk by type introspection, never a list of element kinds (G23d).
+- `label_slots(model: BaseModel, path: tuple[Any, ...]=()) -> Iterator[Slot]` ([source](../../../../../../src/learnloop/figures/elements.py), line 87) — Every ``Label``- and ``Text``-typed field of ``model``, at any depth: one walk by type introspection, never a list of element kinds.
 - `schema_label_fields(root: type[BaseModel]=S.InteractiveFigureSpecV1) -> set[tuple[str, str, str]]` ([source](../../../../../../src/learnloop/figures/elements.py), line 109) — ``(model, field, kind)`` for every ``Label``/``Text`` field of the schema, from its types alone.
 - `element_id(path: Sequence[Any]) -> str` ([source](../../../../../../src/learnloop/figures/elements.py), line 138) — An element's id: where it is in the spec (a closed alphabet, never model text).
 - `symbol_tex(name: str, *, definition: bool=False) -> str` ([source](../../../../../../src/learnloop/figures/elements.py), line 160) — A grammar name as a symbol.
 - `to_tex(node: G.Node, definitions: Mapping[str, Any], _outer: int=0) -> str` ([source](../../../../../../src/learnloop/figures/elements.py), line 195) — The expression as TeX: code's words from a closed alphabet (names are ASCII, grammar.py's ``_NAME``), one frame per level of a capped tree.
 - `to_plain(node: G.Node, _outer: int=0) -> str` ([source](../../../../../../src/learnloop/figures/elements.py), line 254) — The expression as plain text for ``aria-label``s and SVG text: the grammar's own infix, rebuilt from the tree.
 - `class BookLabel` ([source](../../../../../../src/learnloop/figures/elements.py), line 303) — A checked definition's candidate: the book's own words for its label.
-  - `operand(self) -> tuple[str, str]` (line 319; public) — ``lhs`` where a template writes an operator or words before it, as TeX and plain text: a compound one is visibly whole (Astra A2: \sum 1-F(k) beside the sum of all of 1-F(k)).
-- `template_words(template: Mapping[str, Any], bounds: Mapping[str, Any], number: Any) -> tuple[str, str]` ([source](../../../../../../src/learnloop/figures/elements.py), line 392) — The closed derived-label templates (§7.2), in TeX and in plain text.
-- `element_map(compiled: S.CompiledFigure, book: Mapping[str, BookLabel], book_elements: Mapping[str, str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/figures/elements.py), line 443) — Every label-carrying element and its role (§7.2).
-- `rewrite_spec(spec_json: str, compiled: S.CompiledFigure) -> tuple[str, dict[str, str]]` ([source](../../../../../../src/learnloop/figures/elements.py), line 538) — The delivered spec with every label replaced by its element id, references too (§7.4, by construction: the walk reaches every ``Label``), and the map from each model label a reference may name to its id.
+  - `operand(self) -> tuple[str, str]` (line 319; public) — ``lhs`` where a template writes an operator or words before it, as TeX and plain text: a compound one is visibly whole (\sum 1-F(k) beside the sum of all of 1-F(k)).
+- `template_words(template: Mapping[str, Any], bounds: Mapping[str, Any], number: Any) -> tuple[str, str]` ([source](../../../../../../src/learnloop/figures/elements.py), line 392) — The closed derived-label templates, in TeX and in plain text.
+- `element_map(compiled: S.CompiledFigure, book: Mapping[str, BookLabel], book_elements: Mapping[str, str]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/figures/elements.py), line 443) — Every label-carrying element and its role.
+- `rewrite_spec(spec_json: str, compiled: S.CompiledFigure) -> tuple[str, dict[str, str]]` ([source](../../../../../../src/learnloop/figures/elements.py), line 538) — The delivered spec with every label replaced by its element id, references too (by construction: the walk reaches every ``Label``), and the map from each model label a reference may name to its id.
 
 ### Module constants
 
@@ -111,7 +111,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_bare(node: G.Node | None, definitions: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/figures/elements.py), line 338)
 - `_curve(path: Sequence[Any], node: G.Node | None, axis: str | None, compiled: S.CompiledFigure, book: Mapping[str, BookLabel], book_elements: Mapping[str, str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/elements.py), line 342) — A series or a readout's plain value: ``book``, else code's rendering in the model's voice.
 - `_operand(curve: Mapping[str, Any], node: G.Node | None, compiled: S.CompiledFigure, book: Mapping[str, BookLabel]) -> tuple[str, str]` ([source](../../../../../../src/learnloop/figures/elements.py), line 364) — A curve as a template's operand: the book's left-hand side, or code's rendering grouped as a sum's or an integral's body is.
-- `_template(path: Sequence[Any], kind: str, panel: int, index: int, *, body_tex: str, body_plain: str, variable: str, role: str, voice: str, compiled: S.CompiledFigure, env: Mapping[str, float], **extra: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/elements.py), line 376) — A shade, a highlight or a bound readout: its words state the bounds the evaluator used (F2) and name them losslessly (F9).
+- `_template(path: Sequence[Any], kind: str, panel: int, index: int, *, body_tex: str, body_plain: str, variable: str, role: str, voice: str, compiled: S.CompiledFigure, env: Mapping[str, float], **extra: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/figures/elements.py), line 376) — A shade, a highlight or a bound readout: its words state the bounds the evaluator used and name them losslessly.
 - `_panel_tex(panel: S.CompiledPanel, definitions: Mapping[str, Any]) -> tuple[str, str]` ([source](../../../../../../src/learnloop/figures/elements.py), line 422) — A non-curve panel's own expression, for a label its author gave it.
 - `_slot_element_path(slot: Slot) -> tuple[Any, ...]` ([source](../../../../../../src/learnloop/figures/elements.py), line 531) — The element a label slot names: its owner's path (a readout's and a panel's own ``label`` name the panel).
 - `_assign(data: Any, path: Sequence[Any], value: str) -> None` ([source](../../../../../../src/learnloop/figures/elements.py), line 578)
