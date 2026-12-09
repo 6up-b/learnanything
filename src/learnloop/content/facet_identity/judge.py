@@ -15,7 +15,7 @@ facets (A~B, B~C) cannot fuse A with C. Two modes:
 * ``consolidate``: peers (one run's candidates, or a vault's facets for
   ``learnloop facets dedupe``); any member may survive;
 * ``attach``: new candidates (``N*``) against registered facets (``E*``)
-  that T5 nominated. Registered facets are never merged with each other here;
+  that the embedding nomination put forward. Registered facets are never merged with each other here;
   a candidate that matches one becomes its alias (or is absorbed into it).
 
 Two judges implement the same outcome: :class:`LLMGroupJudge` (a structured
@@ -25,8 +25,8 @@ question per pair, partitioned with a no-chaining union).
 
 Verdicts go to ``judgment_ledger`` (task ``same_facet``) with the judge's own
 verdict: ``same`` when the judge put a pair in one merge/absorb set (the
-Decider: answered anything but ``distinct``), ``different`` otherwise. Owner
-decision 2026-10-12: only the merged pairs (every pair the judge joined, and
+Decider: answered anything but ``distinct``), ``different`` otherwise. Only
+the merged pairs (every pair the judge joined, and
 any pair the applied sets join) and the SHORTLISTED different pairs are
 recorded, not every pair of a judged neighbourhood. A pair is shortlisted when
 the lexical near-duplicate gate, the embedding top-k shortlist or an attach
@@ -35,10 +35,10 @@ a concept neighbourhood and were kept apart write no row. The rationale
 records the raw set membership, whether the pair was listed or omitted (an
 omitted label is kept distinct by the prompt's rule), whether it was
 shortlisted and whether it was applied; a pair the judge joined that
-validation or the no-chaining union kept apart is marked ``repaired`` (review
-F8). Both judges checkpoint a judged group (``model_work_checkpoints``) and
+validation or the no-chaining union kept apart is marked ``repaired``. Both
+judges checkpoint a judged group (``model_work_checkpoints``) and
 find its ledger rows again by input hash, so a retried run never pays twice
-for the same question. Their model-call receipts carry router R0's judgment
+for the same question. Their model-call receipts carry the router's judgment
 labels (``judge`` and ``question_set_version``).
 """
 
@@ -187,7 +187,7 @@ class GroupRequest:
     input_hash: str
     #: Member-key pairs a shortlist put forward (lexical near-duplicates, the
     #: embedding top-k, attach nominations). Not part of the question: a
-    #: kept-apart pair is ledgered only when shortlisted (owner, 2026-10-12).
+    #: kept-apart pair is ledgered only when shortlisted.
     shortlisted: frozenset[frozenset[str]] = field(default=frozenset(), compare=False)
 
     def member(self, label: str) -> Member | None:
@@ -310,9 +310,9 @@ def judge_output_tokens(config: Any | None, provider: str | None = None) -> int:
     """The LLM judge's output budget: the shared policy's for its route.
 
     ``ai.route_output_tokens.facet_identity_judge``, else the serving
-    profile's ``max_tokens``, else ``ai.output_tokens`` (16,384): the
-    hand-set 1,200 + 160 per facet is retired (owner, 2026-10-12: no role is
-    cut off by a hand-set cap). The Decider is exempt (typed answers).
+    profile's ``max_tokens``, else ``ai.output_tokens`` (16,384), never a
+    hand-set per-facet budget: no role is cut off by a hand-set cap. The
+    Decider is exempt (typed answers).
     """
 
     return policy_output_budget(config, ROUTE, provider=provider or None)
@@ -470,7 +470,7 @@ def append_partition_judgments(
     ``applied: false`` and ``repaired``, never as a ``different`` the judge
     did not say. Without ``judged`` the applied sets are the verdict.
 
-    Owner decision 2026-10-12: a pair is recorded when the judge joined it,
+    A pair is recorded when the judge joined it,
     the applied sets join it, or a shortlist put it forward
     (``request.shortlisted``); any other pair of the neighbourhood was kept
     apart without being a candidate duplicate and writes no row.
@@ -523,7 +523,7 @@ def owner_vetoes(connection: Any, request: GroupRequest) -> set[frozenset[str]]:
     """Member-key pairs of ``request`` the owner currently says are ``different``.
 
     The owner's verdicts are ``judge='owner'`` rows (an undo writes one per
-    pair of the undone set, review F3). The latest owner row of a question is
+    pair of the undone set). The latest owner row of a question is
     current; a pair whose current owner verdict is ``different`` is never
     merged again, whatever a judge says.
     """
@@ -650,7 +650,7 @@ def plan_estimate(requests: Sequence[GroupRequest], pricing: Pricing, *, decider
 
 
 class LLMGroupJudge:
-    """One structured call per group, under the Slice A spend controls.
+    """One structured call per group, under the shared spend controls.
 
     Codex (``codex_sdk``/``http``) is billed to the owner's subscription:
     tokens and dollars are estimated only and the call has no physical-request
@@ -869,7 +869,7 @@ class LLMGroupJudge:
 
 
 def choice_question(instructions: str, options: Mapping[str, str | None]) -> ChoiceQuestion:
-    """Router R0's typed choice question (the Decider client accepts nothing else)."""
+    """The router's typed choice question (the Decider client accepts nothing else)."""
 
     return ChoiceQuestion(instructions, dict(options))
 
@@ -880,7 +880,7 @@ def partition_from_pairs(
     """Same-skill sets from per-pair choices, with the no-chaining refusal.
 
     ``choices`` maps (first_key, second_key) in the order the question named
-    them to (choice, probabilities). The union is Slice 2 T1's
+    them to (choice, probabilities). The union is
     ``matching.union.union_with_refusals``: every non-``distinct`` answer is a
     ``same`` edge, applied strongest first (its adjudication order), and every
     ``distinct`` answer a ``different`` edge at the same authority, so a union
@@ -948,10 +948,10 @@ def partition_from_pairs(
 
 
 class DeciderGroupJudge:
-    """The Decider: one typed ``choice`` question per pair (router spec §6).
+    """The Decider: one typed ``choice`` question per pair.
 
-    Served by a ``decider`` profile on ``ai.routing.facet_identity_judge``
-    (owner, 2026-10-12). Its verdicts carry ``judge='decider'`` (router R0's
+    Served by a ``decider`` profile on ``ai.routing.facet_identity_judge``.
+    Its verdicts carry ``judge='decider'`` (the
     ``judgment_ledger`` CHECK, migration 175) and its receipts the
     ``decider`` label and question-set version.
     """
@@ -1021,7 +1021,7 @@ class DeciderGroupJudge:
                 outcomes.append(GroupOutcome(request, "not_run", judge=self.judge, judge_model=self.model,
                                              prompt_version=self.prompt_version, error=stopped))
                 continue
-            # A rerun reuses the answers and their ledger rows (review F8).
+            # A rerun reuses the answers and their ledger rows.
             checkpoint = self._checkpoint(request)
             stored = checkpoint.load()
             if stored is not None:
@@ -1181,8 +1181,9 @@ def resolve_route(
                       reasoning_effort=policy_reasoning_effort(config, ROUTE))
 
 
-#: ``[facet_identity]`` as the manifest has hashed it since facet identity landed (``merge_locked_facets`` is retired:
-#: ``config.retired`` puts it back). Spend caps and prices are in it, so changing one is a new request.
+#: ``[facet_identity]`` as the manifest hashes it (``merge_locked_facets`` is retired: ``config.retired`` puts it
+#: back, so the hash stays what stored manifests recorded). Spend caps and prices are in it, so changing one is a new
+#: request.
 MANIFEST_CONFIG_FIELDS = (
     "attach_top_k", "enabled", "max_calls", "max_cost_usd", "max_facets", "max_group_size", "max_pairs",
     "max_retries", "max_total_tokens", "merge_locked_facets", "price_per_million_input", "price_per_million_output",
@@ -1191,7 +1192,7 @@ MANIFEST_CONFIG_FIELDS = (
 
 
 def manifest_identity(config: Any, *, client: Any = None) -> dict[str, Any]:
-    """The judge's identity as bootstrap synthesis and append hash it into their manifest (handoff §4), so a
+    """The judge's identity as bootstrap synthesis and append hash it into their manifest, so a
     cached run is reused only under the same route and policy. The manifest hash is the completed-run cache key:
     a byte that moves here at a fixed input starts a paid run again (``tests/test_identity_pins.py``)."""
 
