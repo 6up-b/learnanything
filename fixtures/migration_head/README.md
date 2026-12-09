@@ -20,7 +20,9 @@ removed and the copy written into its place with `backup_database`, no companion
 fifteen objects added (the three tables, their five autoindexes, their three indexes and the four append-only triggers),
 none removed, no definition changed; the three new tables are empty (asserted by `tests/test_boundary_debts_migration.py`)
 and the only existing table whose rows changed is `schema_migrations` (gains 284). The file is 8,200,192 bytes (2,002
-pages of 4,096, none on the freelist).
+pages of 4,096, none on the freelist). Rebuilt the same day, in the implementation review's fix round, from the same
+283 file by the same procedure after 284 gained the admissions' stored comparison inputs and the third disposition
+(`[284]` only, (0, 0, 0), header bytes 1/1, integrity ok, foreign keys empty, the same fifteen objects, the same size).
 
 ## Lesson steps LS3's outbox (migration 283), `lessons/ls3`, 2026-12-08
 

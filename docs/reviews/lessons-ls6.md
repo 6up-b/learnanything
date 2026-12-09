@@ -240,6 +240,60 @@ Alone: `tests/test_architecture.py` 18 passed; `tests/test_identity_pins.py` 376
 `lint-imports --no-cache` (56 kept) and `check_gate_partition.py` (37,137: landing 37,070 + arc-close 67) clean.
 `scripts/affected_tests.py` names the full suite (a migration); the landing gate is the orchestrator's.
 
+### Review and fix round (2026-12-09)
+
+The implementation review judged LS6a "land after fixes" (eligibility unchanged, the migration, the eliciting
+transaction and the normal debt concurrency sound). Each finding was checked in the code and reproduced by a test run
+against the reviewed tip (`7f7b2daa2e`, in a scratch worktree, the new tests copied in) before the fix; the tests below
+failed there unless marked. Tests are in `tests/test_lesson_steps_ls6a_review_fixes.py` unless named.
+
+| # | Finding | Verified | Fix | Test |
+|---|---|---|---|---|
+| 1 | A successful intermediate check latched and hid the application's refusal | **Confirmed** (the agent door, grader unavailable: the self-grade door's check succeeded, a display committed after it, the application refused, no disposition was written) | Only a refusal latches; every successful decision after admission is replaced by the next, so the application's own decision is the one recorded (`cold_outcomes._observe`, `_Tracker.latest` / `.refusal`) | `test_exposure_after_the_fallbacks_successful_check_is_the_refusal_at_application` |
+| 2 | A resend reused the admission id but compared against its own current state | **Confirmed** (crash, display, unchanged resend refused at its door: one admitted row, no disposition) | `insert_admission` returns the stored row; the admission now stores what a later decision is compared with (`seen_reveal_ids_json`, `seen_check_ids_json`, `door_primed`, `door_auto_primed`, `door_exposed`, and `refusal_reveal_ids_json`); a resend's decision is compared with them; an admitted submission whose resend its door refuses is resolved `refused_on_resend` (a new admission refused at its door stays `refused_before_grading`) | `test_a_resend_refused_at_its_door_resolves_the_admitted_submission`, `test_a_resend_that_proceeds_is_measured_against_the_first_admissions_rows` |
+| 3 | A delayed check's overlap read the item's rows only; its initial exposure was read after the admission committed; the report gated decisive counts on late item rows | **Confirmed** | `delayed_check_exposure.answer_provenance`: the delayed rule's own reads (item and learning object, the closed lesson's admissibility) with the rows it counted and another lesson's checks apart (re-teaching, `late_check_ids_json`); read inside the admission's write transaction; the report counts decisive overlap on its own | `test_a_delayed_checks_overlap_is_read_learning_object_wide_and_counted_decisive` |
+| 4 | A failed receipt consumed its debt | **Confirmed** | The drain no longer isolates receipts: any failure rolls the whole transaction back, its marks with it | `test_a_receipt_that_fails_after_the_claim_leaves_the_debt_outstanding`; `test_a_process_killed_inside_the_drains_transaction_leaves_the_debt_and_writes_no_receipt` (passed before: the transaction was already atomic against death) |
+| 5 | `lesson.view` waited behind the admission lock; two separate waits | **Confirmed** | `acquire_admitted` takes one deadline for both locks; an admission lock still held at the deadline is `LessonBusy`, so a zero-wait view falls back to the read-only view at once | `test_a_view_falls_back_to_the_read_only_view_at_once_while_the_admission_is_held` |
+| 6 | A failed disposition write replaced the refusal | **Confirmed** | `track` logs the write's failure by admission id and kind and re-raises the refusal; the admission stays unresolved | `test_a_disposition_that_cannot_be_written_never_replaces_the_refusal` |
+| 7 | Historical callers of the shared grading functions recorded admissions; a submission not cold at its door could gain an admission after grading | **Confirmed** (both) | Only the live entry points are tracked (`_complete_attempt_with_agent_fallback`, `_complete_attempt_with_agent_required`, and the sidecar's and the TUI's empty stuck answer); the first decision is latched cold or not, and never at application | `test_a_shared_grading_function_outside_a_live_entry_point_records_nothing`, `test_a_submission_not_cold_at_its_door_gains_no_admission_when_a_task_falls_due_while_it_is_graded` |
+| 8 | An unopenable lock was taken as proof that nobody holds it | **Confirmed** | The boundary keeps a debt (no receipts); the screen job is parked; `step_lock.admission` raises `StepLockUnavailable` for an unopenable file | `test_a_boundary_whose_lock_cannot_be_opened_keeps_a_debt_and_writes_no_receipt`, `test_the_screen_job_waits_when_the_lock_cannot_be_opened` |
+| note | `EligibilityRefused` did not pickle | **Confirmed** | `__reduce__` | `test_a_refusal_survives_pickling` |
+| note | Comment-rule text introduced or rewritten | **Confirmed** | `submit_decision_and_inputs`'s docstring and `step_lock`'s module docstring restated behaviourally | — |
+| coverage | A regrade, unreadable-check isolation in the drain, death inside the drain's transaction, the handshake test's own bound | — | added | `test_a_regrade_writes_nothing` (passed before), `test_lesson_steps_ls6a_drain.py::test_one_check_that_cannot_be_drained_never_stops_the_others` (passed before), the drain death test above; the handshake test now waits on its events (its admission bound set to the test's wait) |
+
+**Nothing in the review was wrong.** One refinement: for finding 7's second half the reviewer's scenario needs the task to
+fall due between the live door's decision and a nested door's (the self-grade door after the agent door); a task falling
+due only after every door's decision never produced an admission before either.
+
+**The two left-out counters are built** (`teacher/cold_report.py`, also in `learnloop teacher report`): attempts primed by
+a lesson reply the learner had not opened (each primed attempt's counted rows reconstructed by submit's own exposure
+rule at the attempt's instant, its window opened by the item's attempt before, with the verdicts its watermark admits;
+a row of `lesson:<id>` whose lesson shows no foreground interval ending after the row and starting by the attempt), and
+cold or generated checks ended on such a row before any attempt (a withdrawn cold retry's own named rows; a
+certification probe's rows as the rule counted them at its withdrawal, which names none; a generated check's rows as its
+exposure rule counted them at its recorded exposure). "Refused before grading on a lesson's row" now reads the rows the
+refusal named (stored). Tests: `test_the_report_counts_an_attempt_primed_by_an_unopened_lesson_reply`,
+`test_an_attempt_primed_by_another_display_is_not_counted_as_a_lesson_replys`,
+`test_the_report_counts_a_cold_check_withdrawn_on_an_unopened_lesson_reply_before_any_attempt`,
+`test_a_foreground_interval_after_the_reply_and_before_the_moment_means_opened`.
+
+**The retry guarantee's stated limit.** A claimed but unfiled generated check (its file write failed, or the process died
+between claim and file) is repaired by the next drain or serving build only while its lesson has not moved since the
+claim; once the lesson advances, the retained claimed-check rule records it `exposed` and never publishes it
+(`test_lesson_steps_ls6a_drain.py::test_a_failing_file_write_leaves_the_check_claimed_and_the_step_goes_on`). A crash
+inside a step's admission drain is repaired before that lesson's next turn, since the crashed step wrote nothing.
+
+**Superseded in the build record above:** deviation 4's delayed-check overlap (now from the delayed rule itself);
+"Two of §6.4's separate counters are not built" (built); the measurement test names now go through a live entry point
+(`tests/lesson_steps_ls6a_helpers.submit`, the agent door with its grader unavailable); deviation 9 stands (claim first)
+but a failed receipt now rolls the claim back. Still not built: **the read-it-first prompt and the primed-practice
+line** (frontend, desktop and phone), a named follow-up; LS6a is not complete without them.
+
+Runs (5G scope, `-n 2`, at most 25 files): lesson steps, boundaries, TE8a, export and migrations 477 passed, 2 skipped,
+1 xfailed; attempts and surfaces 1030 passed; delayed checks, surfaces and infrastructure 278 passed; alone:
+architecture 18, identity pins 376, LS2 census 9, ratchets 3 passed. ruff, lint-imports (56 kept) and the gate partition
+(37,161: landing 37,094 + arc-close 67) clean.
+
 ## Revision 8: the second design review, verified; LS6a made buildable; Option B corrected
 
 The second design review (of revision 7, 2026-12-09) judged LS6a "build after changes" and LS6b "build a corrected Option

@@ -14,9 +14,10 @@ corrected to its real shape, Option A corrected as the fallback. The stages are 
 an adversarial review after each stage.
 
 **Status:** revision 5 (revision 4 for everything but LS5); revision 8, a draft, for LS6 (LS6a built on branch
-`lessons/ls6`, not landed, record `docs/reviews/lessons-ls6.md` "LS6a: built": migration 284, no tag, no eligibility
-decision changed, the exam-Finish defect pinned and ledgered as UX-186 for Q23, the read-it-first prompt and the
-practice line not built; LS6b awaiting the owner's choice). LS0 and LS1 landed at `d1725e2642` on 2026-12-08 (record:
+`lessons/ls6`, not landed, record `docs/reviews/lessons-ls6.md` "LS6a: built" and its review and fix round: migration
+284, no tag, no eligibility decision changed, the exam-Finish defect pinned and ledgered as UX-186 for Q23; **not
+complete**: the read-it-first prompt and the primed-practice line, both frontend, are a named follow-up; LS6b awaiting
+the owner's choice). LS0 and LS1 landed at `d1725e2642` on 2026-12-08 (record:
 `docs/reviews/lessons-ls0-ls1.md`). LS1b and LS2 landed at `30e6dec45c` on 2026-12-08 (record:
 `docs/reviews/lessons-ls1b-ls2.md`). LS3 landed at `65837ad0f5` on 2026-12-08 (migration 283; record:
 `docs/reviews/lessons-ls3.md`). LS4 landed at `59f22d8715` on 2026-12-08 (no migration, no tag; record:
