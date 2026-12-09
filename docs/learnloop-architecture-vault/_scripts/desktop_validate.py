@@ -377,7 +377,9 @@ def main() -> int:
         # Calm Daily Rings motion (owner, Dec 7): screens/today/ringMotion.ts.
         # Lesson steps LS0: screens/lessonRecovery.ts.
         # Reveal adjudication stage 1b: app/helpReveals.ts, screens/feedback/HelpReveals.tsx.
-        "entry-reachable build graph": 448,
+        # The Reader's shared watch over the book cards and the companion's whole-block preview:
+        # screens/reader/bookCardWatch.ts, screens/desks/companion/answerPreview.ts.
+        "entry-reachable build graph": 450,
         # RW5d P2 sketch compartment: sketch.worker.ts and sketchWorkerCore.ts, bundled by vite.config.mjs.
         "bundled worker entry": 2,
         "compiler-implicit": 2,
@@ -397,7 +399,7 @@ def main() -> int:
     status_counts: dict[str, int] = defaultdict(int)
     for info in audited_infos.values():
         status_counts[info.refactor_status] += 1
-    if dict(status_counts) != {"ACTIVE": 484}:
+    if dict(status_counts) != {"ACTIVE": 486}:
         errors.append(f"lifecycle classification drift requires review: {dict(status_counts)}")
 
     link_errors, wikilinks, fragments, markdown_links = validate_links(sorted(actual))
