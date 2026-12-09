@@ -103,7 +103,7 @@ the fence's refusal at its commit whatever the window, which is §8.1's second c
 once a large vault's activation is measured.
 
 **This is not a measurement** (review fix round): §16's measurement of the longest legitimate writer on a real
-vault is still owed, entered as item 7 of `docs/reviews/measure-later.md`. Since the fix round each SQLite wait of a
+vault is still owed, entered as item 8 of `docs/reviews/measure-later.md`. Since the fix round each SQLite wait of a
 capture is capped by what remains of its window, so the total cannot pass it.
 
 ## Invariants and their tests
@@ -331,7 +331,7 @@ prompt-changing activation and topic-decision cases.
 
 **Not done.** `continue_note`, `answer_kept_outdated` and the pending-input `outcome` are not worded on the screen (LS8).
 A stale capture left by a call that ends with only blank refusals (the loop's failure close) is not deleted (the lesson
-is closed, so nothing reads or restores it). The capture window stays provider-derived (measure-later item 7).
+is closed, so nothing reads or restores it). The capture window stays provider-derived (measure-later item 8).
 
 **An identity pin added, none moved.** `_turn_identity` is a compared identity, so `tests/test_identity_pins.py`
 required it registered: site `LS4` in `tests/identity_pins_helpers.py` (a reply's turn with a correction refusal and
@@ -382,7 +382,7 @@ another key: after a correction's refusal entered the transcript (UX-123), or wh
 the compaction boundary (UX-124). Then Continue asks once more, which may be paid a second time; the lesson view says
 `answer_unshown` (paid for and not shown; Continue shows it only if the next request is exactly the one it answered)
 rather than promising it. The key's own limitation (UX-125: an endpoint or reasoning-effort change under the same model
-name reuses an answer captured under the old settings) is pre-existing, not introduced here. `measure-later.md` item 8
+name reuses an answer captured under the old settings) is pre-existing, not introduced here. `measure-later.md` item 9
 asks how often the first two happen, to decide whether the capture-slot design is worth building.
 
 **Settlement bound to the saved revision (the review's second finding).** `_settle_matching_commands` reads a pending

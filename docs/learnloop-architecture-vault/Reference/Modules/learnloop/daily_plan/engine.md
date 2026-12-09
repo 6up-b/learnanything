@@ -935,6 +935,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_mobile_v3_codex_review.py](../../../../../../tests/test_mobile_v3_codex_review.py) — direct import
 - [tests/test_modelling_findings_ad_model.py](../../../../../../tests/test_modelling_findings_ad_model.py) — direct import
   - `test_with_learned_coupling_off_the_coupling_landing_is_never_reached`
+- [tests/test_modelling_findings_monitoring.py](../../../../../../tests/test_modelling_findings_monitoring.py) — direct import
+  - `test_08_a_held_grade_in_a_seeded_vault_cuts_the_prefix`
 - [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
   - `test_the_days_randomized_check_is_a_measurement_with_a_deadline`
 - [tests/test_objective_decision_record.py](../../../../../../tests/test_objective_decision_record.py) — direct import

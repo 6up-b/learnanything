@@ -65,7 +65,26 @@ decision after it, by the owner.
 - **Look into:** entry 2's measurement split by item difficulty and cueing. Easy or cued items certifying cells that
   later fail is the case AD4 exists for.
 
-## 7. The capture window of a lesson's paid answer (lesson steps LS4, 2026-12-08: "for now")
+## 7. The AD comparison flags' power under the fixed ρ-grid mixture (owner, 2026-12-08: "I prefer two sided A")
+
+- **Decided:** the five comparison flags (sharing, coupling, reading, verdicts, lessons) read a two-sided fixed ρ-grid
+  normal-mixture confidence sequence at α = 0.05 (amendment A19 of `adaptive-difficulty-ad23.md`), valid for the
+  running average of the conditional log-loss differences. G-AD3-9's power condition is recorded as a failing
+  pre-registration: 0.75 of seeds fire at 300 first attempts against the required 0.80 (0.805 at 325 on the gate's own
+  seeds; 0.80 is reached at about 318 attempts read once, at about 283 if read at every step, on 4,000 independent
+  runs).
+- **Risk:** a component that predicts first attempts worse is flagged later than the registration intended, so its
+  switch-off is recommended later.
+- **Measure:** in each vault's AD report, how many first attempts each comparison has before its flag first leaves
+  "can't tell yet", and how often a flag that fires later turns back. Records: the reports' flag details (`n`,
+  `lower`, `upper`) over time, or a replay of the prequential records at past cut-offs.
+- **Also open:** whether a one-sided version is wanted (the flags act only on "worse"; one-sided at α = 0.05 would
+  narrow the harmful side). It would change the honest lines' "helping" reading and the multiplicity across the five
+  flags, so it is the owner's call, not a tuning step.
+- **Would change it:** flags in real vaults rarely reaching a verdict within the attempts a learner makes on a
+  subject, or the owner wanting earlier warnings at the cost of the "helping" side.
+
+## 8. The capture window of a lesson's paid answer (lesson steps LS4, 2026-12-08: "for now")
 
 - **Decided:** a teacher's or grader's paid answer is retried while the database is busy for
   `max(busy_timeout, the request's provider timeout)` (180 s by default), each SQLite wait capped by what remains,
@@ -81,7 +100,7 @@ decision after it, by the owner.
   between a request's end and its capture).
 - **Would change it:** a storage-specific bound chosen from those durations replaces the provider timeout.
 
-## 8. Reusing an interrupted lesson turn's paid answer (lesson steps LS4, 2026-12-08: shrunk for the landing)
+## 9. Reusing an interrupted lesson turn's paid answer (lesson steps LS4, 2026-12-08: shrunk for the landing)
 
 - **Decided:** a lesson turn's captured answer is reused only under its request's own turn checkpoint key (the lesson,
   the model's name, the exact first prompt). The attempt to restore it by its unresolved turn, whatever the next prompt

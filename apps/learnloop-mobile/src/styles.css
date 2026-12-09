@@ -1,41 +1,62 @@
 /*
- * The phone's look (mobile v2 §4.6): paper and ink, quiet by default; the text is the design.
- * Theme tokens first, then components. No component library, no design system.
+ * The phone's look: the desktop's design language at phone size. A terminal-quiet frame in JetBrains Mono,
+ * amber for the one thing to do, square 1px boxes, underlined amber section heads, and the book on paper
+ * in Literata. Theme tokens first, then components. No component library.
  *
- * Three token blocks, which `src/shell/theme.test.ts` reads: dark (today's palette, the default),
- * light (warm paper), and light again under `prefers-color-scheme` unless dark was chosen by
- * hand. The test checks both themes for WCAG AA contrast and the two light blocks for sameness.
+ * Token names are the desktop's (apps/learnloop-tauri/src/styles/app.css :root), so a rule reads the same
+ * in both apps. Three token blocks, which `src/shell/theme.test.ts` reads: dark (the desktop's default
+ * palette, and the phone's default), light (the paper the desktop's Reader windows use), and light again
+ * under `prefers-color-scheme` unless dark was chosen by hand. The test checks every text colour against
+ * its surface for WCAG AA, and that the base colours are still the desktop's.
  *
- * Sizes are rem, and the root is `-apple-system-body`, so iOS Dynamic Type scales all of it
- * (§4.7); nothing has a fixed height that text could clip, and rows wrap.
+ * Sizes are rem, and the root is `-apple-system-body`, so iOS Dynamic Type scales all of it; nothing has
+ * a fixed height that text could clip, and rows wrap.
  */
 
 /* theme:dark */
 :root {
-  --bg: #14161a;
-  --panel: #1c1f25;
-  --border: #30343c;
-  --text: #e8e6e1;
-  --dim: #9a9ca3;
-  --accent: #e0a458;
-  --on-accent: #1a1408;
-  --bad: #e07a6a;
-  --scrim: rgb(0 0 0 / 0.5);
+  --bg: #0e0e0e;
+  --elev: #181818;
+  --input: #080808;
+  --border: #2a2a2a;
+  --border-strong: #3a3a3a;
+  --text: #d8d8e0;
+  --dim: #9090a0;
+  --faint: #666778;
+  --amber: #e3a063;
+  --wash-amber: #241d12;
+  --red: #e07e7e;
+  --wash-red: #241315;
+  --green: #7fd28f;
+  --cyan: #6ad0e0;
+  --purple-text: #dccdf2;
+  --titlebar-bg: #111111;
+  --scrim: rgb(0 0 0 / 0.6);
+  --shadow: rgb(0 0 0 / 0.55);
   color-scheme: dark;
 }
 /* end */
 
 /* theme:light */
 :root[data-theme="light"] {
-  --bg: #f7f4ee;
-  --panel: #fffdf8;
-  --border: #d9d2c5;
-  --text: #1f1d1a;
-  --dim: #5f5a52;
-  --accent: #8a4f0f;
-  --on-accent: #fffaf2;
-  --bad: #b3261e;
-  --scrim: rgb(31 29 26 / 0.35);
+  --bg: #f7f5f0;
+  --elev: #efece4;
+  --input: #fdfdfc;
+  --border: #dcd7cc;
+  --border-strong: #c9c2b4;
+  --text: #1f1e1c;
+  --dim: #55524c;
+  --faint: #7a766e;
+  --amber: #9a5a17;
+  --wash-amber: #fbeedc;
+  --red: #a83a2b;
+  --wash-red: #f8e4e0;
+  --green: #2f7a45;
+  --cyan: #1f7f8f;
+  --purple-text: #5b4a9a;
+  --titlebar-bg: #efece4;
+  --scrim: rgb(31 30 28 / 0.35);
+  --shadow: rgb(31 30 28 / 0.18);
   color-scheme: light;
 }
 /* end */
@@ -43,26 +64,42 @@
 @media (prefers-color-scheme: light) {
   /* theme:light-system */
   :root:not([data-theme="dark"]) {
-    --bg: #f7f4ee;
-    --panel: #fffdf8;
-    --border: #d9d2c5;
-    --text: #1f1d1a;
-    --dim: #5f5a52;
-    --accent: #8a4f0f;
-    --on-accent: #fffaf2;
-    --bad: #b3261e;
-    --scrim: rgb(31 29 26 / 0.35);
+    --bg: #f7f5f0;
+    --elev: #efece4;
+    --input: #fdfdfc;
+    --border: #dcd7cc;
+    --border-strong: #c9c2b4;
+    --text: #1f1e1c;
+    --dim: #55524c;
+    --faint: #7a766e;
+    --amber: #9a5a17;
+    --wash-amber: #fbeedc;
+    --red: #a83a2b;
+    --wash-red: #f8e4e0;
+    --green: #2f7a45;
+    --cyan: #1f7f8f;
+    --purple-text: #5b4a9a;
+    --titlebar-bg: #efece4;
+    --scrim: rgb(31 30 28 / 0.35);
+    --shadow: rgb(31 30 28 / 0.18);
     color-scheme: light;
   }
   /* end */
 }
 
 :root {
-  --ui-face: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  /* The book's voice (§4.6), for the Reader of a later stage: New York on iOS. */
-  --book-face: ui-serif, "New York", Georgia, serif;
+  /* The desktop's faces, shipped with the app (Fontsource, imported in main.tsx): nothing is fetched. */
+  --ui-face: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --book-face: "Literata Variable", "Literata", ui-serif, Georgia, serif;
+  /* The book is always on paper, as in the desktop's Reader, whichever theme the chrome is in. */
+  --paper: #f7f5f0;
+  --paper-ink: #1f1e1c;
+  --paper-ink-dim: #55524c;
+  --paper-rule: #dcd7cc;
+  --paper-amber: #9a5a17;
   --motion: 200ms;
-  --target: 2.75rem; /* 44 pt at the default text size, and larger with it (§4.3) */
+  --target: 2.75rem; /* 44 pt at the default text size, and larger with it */
+  --radius: 2px;
 }
 
 * { box-sizing: border-box; }
@@ -78,170 +115,267 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--ui-face);
-  font-size: 1rem;
-  line-height: 1.5;
+  /* A monospace face runs wide: a step under the system size keeps about forty characters to a line. */
+  font-size: 0.88rem;
+  line-height: 1.6;
   -webkit-tap-highlight-color: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
+::selection { background: var(--wash-amber); color: inherit; }
 
-/* The shell: a top bar, the scrolling frame, and the tab bar under it. */
+/* The shell: the title strip, the scrolling frame, and the place bar under it. */
 .shell { display: flex; flex-direction: column; height: 100%; height: 100dvh; }
 .topbar {
-  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
-  padding: env(safe-area-inset-top) 0.5rem 0; background: var(--bg); flex: none;
+  display: flex; align-items: center; gap: 0.25rem;
+  padding: env(safe-area-inset-top) 0.25rem 0 0.5rem; background: var(--titlebar-bg);
+  border-bottom: 1px solid var(--border); flex: none;
 }
-.topbar-spacer { min-width: var(--target); min-height: var(--target); }
-.topbar-actions { display: flex; gap: 0.5rem; }
+.topbar-spacer { min-width: 0.5rem; min-height: var(--target); }
+.topbar-brand {
+  flex: 1; min-width: 0; color: var(--dim); font-size: 0.8rem; letter-spacing: 0.04em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.topbar-brand::before { content: "❯ "; color: var(--amber); }
+.topbar-actions { display: flex; gap: 0.25rem; }
 .frame { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; outline: none; padding: 0 1rem; }
 .screen {
-  display: flex; flex-direction: column; min-height: 100%; max-width: 45rem; margin: 0 auto;
+  display: flex; flex-direction: column; min-height: 100%; max-width: 45rem; margin: 0 auto; padding-top: 0.75rem;
   animation: screen-in var(--motion) ease-out;
 }
-/* The thumb zone: the screen's one primary action, kept above the keyboard (§4.3). */
+/* The thumb zone: the screen's one primary action, kept above the keyboard. */
 .actions {
   position: sticky; bottom: var(--keyboard-inset, 0px); margin-top: auto;
   display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem 0; background: var(--bg);
+  border-top: 1px solid var(--border);
 }
 .covering .actions { padding-bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
 
+/* The places, as the desktop's top navigation: dim until current, then raised with an amber rule. */
 .tabs {
-  display: flex; flex: none; border-top: 1px solid var(--border); background: var(--bg);
+  display: flex; flex: none; border-top: 1px solid var(--border); background: var(--titlebar-bg);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .tabs button {
-  flex: 1; min-height: var(--target); border: 0; background: none; color: var(--dim);
-  padding: 0.5rem 0.25rem; font: inherit; font-size: 0.88rem; white-space: normal;
+  flex: 1; min-height: var(--target); border: 0; border-top: 2px solid transparent; background: none; color: var(--dim);
+  padding: 0.5rem 0.25rem; font: inherit; font-size: 0.8rem; white-space: normal;
 }
-.tabs button[aria-current="page"] { color: var(--accent); font-weight: 600; }
-.tabs .tab-plus { font-size: 1.6rem; line-height: 1; color: var(--accent); }
+.tabs button[aria-current="page"] { background: var(--elev); border-top-color: var(--amber); color: var(--text); }
+.tabs .tab-plus { color: var(--amber); font-size: 1.2rem; line-height: 1; }
+.tabs .tab-plus::before { content: "["; color: var(--faint); margin-right: 0.15em; }
+.tabs .tab-plus::after { content: "]"; color: var(--faint); margin-left: 0.15em; }
 
-/* Text. */
-h1 { font-size: 1.25rem; margin: 0.25rem 0 0.6rem; font-weight: 600; line-height: 1.3; }
-h2 { font-size: 1rem; margin: 0.85rem 0 0.35rem; font-weight: 600; }
+/* Text. The screen's title is plain and strong; a section head is the desktop's underlined amber. */
+h1 { font-size: 1.05rem; margin: 0.25rem 0 0.75rem; font-weight: 700; line-height: 1.35; color: var(--text); }
+h2 {
+  font-size: 0.88rem; margin: 1rem 0 0.5rem; font-weight: 400; color: var(--amber);
+  text-decoration: underline; text-underline-offset: 3px;
+}
 .banner h2 { margin-top: 0; }
 p { margin: 0.5rem 0; }
-code { font: 0.88rem ui-monospace, monospace; overflow-wrap: anywhere; }
-.dim { color: var(--dim); font-size: 0.88rem; }
-.bad { color: var(--bad); }
-.score { font-size: 1.5rem; font-weight: 600; }
-.criterion { border-top: 1px solid var(--border); padding: 0.5rem 0; }
-/* What tutor help showed (UX audit P6): a quiet line, then the reply's own words, indented. */
+strong, b { font-weight: 700; }
+code { font: 0.9em var(--ui-face); color: var(--purple-text); overflow-wrap: anywhere; }
+.dim { color: var(--dim); font-size: 0.8rem; }
+.bad { color: var(--red); }
+.score { font-size: 1.4rem; font-weight: 700; color: var(--amber); letter-spacing: 0.02em; }
+/* A rubric line: the desktop's grading evidence, a raised block with a rule down its left. */
+.criterion {
+  background: var(--elev); border-left: 2px solid var(--border-strong); padding: 0.5rem 0.75rem; margin: 0.5rem 0;
+}
+/* What tutor help showed: a quiet line, then the reply's own words, indented. */
 .help-line { margin-top: 0.25rem; }
 .help-quote { color: var(--text); margin: 0.15rem 0 0 0.75rem; }
 .markdown { overflow-x: auto; overflow-wrap: anywhere; }
 .markdown p:first-child { margin-top: 0; }
-/* KaTeX inherits currentColor in both themes; wide display math scrolls in its own box (§3.1). */
+.markdown a { color: var(--amber); text-underline-offset: 3px; }
+/* KaTeX inherits currentColor in both themes; wide display math scrolls in its own box. */
 .katex { color: inherit; }
 .katex-display { overflow-x: auto; overflow-y: hidden; }
+.learner-words { white-space: pre-wrap; border-left: 2px solid var(--border-strong); padding-left: 0.75rem; }
 
-/* The connection line (§4.4): one quiet line, never a modal. */
+/* The connection line: one quiet line, as the desktop's key bar, never a modal. */
 .line {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem;
-  color: var(--dim); font-size: 0.88rem; padding: 0.25rem 0 0.5rem;
+  color: var(--dim); font-size: 0.8rem; padding: 0.4rem 0; border-bottom: 1px solid var(--border);
 }
+.line::before { content: "●"; color: var(--amber); }
 
-.banner { border: 1px solid var(--border); background: var(--panel); border-radius: 0.5rem; padding: 0.6rem 0.75rem; margin-bottom: 0.75rem; }
+.banner, .card {
+  border: 1px solid var(--border); background: transparent; border-radius: var(--radius);
+  padding: 0.6rem 0.75rem; margin-bottom: 0.75rem;
+}
+.banner.bad { border-color: var(--red); background: var(--wash-red); }
+.banner.dose { border-color: var(--amber); }
 .row, .chips { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .row { margin-top: 0.6rem; }
 .actions .row { margin-top: 0; }
 
-/* Controls: 44 pt targets, 8 pt apart, a pressed state at once (§4.3, §4.5). */
-button { font: inherit; }
+/* Controls: 44 pt targets, 8 pt apart, a pressed state at once. Square, as the desktop's plain actions:
+   a bordered box, and the one primary in amber on its wash. */
+button { font: inherit; color: inherit; }
 button.primary, button.plain {
-  border-radius: 0.5rem; padding: 0.6rem 0.9rem; min-height: var(--target); white-space: normal;
+  border-radius: var(--radius); padding: 0.55rem 0.9rem; min-height: var(--target); white-space: normal;
+  font-size: 0.88rem; line-height: 1.4;
 }
-button.primary { background: var(--accent); color: var(--on-accent); border: 0; font-weight: 600; }
-button.plain { background: none; color: var(--text); border: 1px solid var(--border); }
+button.primary { background: var(--wash-amber); color: var(--amber); border: 1px solid var(--amber); font-weight: 700; }
+button.plain { background: transparent; color: var(--text); border: 1px solid var(--border-strong); }
+button.plain[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
 button.block { width: 100%; }
-button.link { background: none; border: 0; color: var(--accent); text-decoration: underline; padding: 0.5rem 0; min-height: var(--target); }
+button.link {
+  background: none; border: 0; color: var(--amber); text-decoration: underline; text-underline-offset: 3px;
+  padding: 0.5rem 0; min-height: var(--target); text-align: left;
+}
 button.icon, button.chevron {
-  min-width: var(--target); min-height: var(--target); border: 0; background: none; color: var(--accent);
-  border-radius: 0.5rem;
+  min-width: var(--target); min-height: var(--target); border: 0; background: none; color: var(--amber);
+  border-radius: var(--radius); font-size: 0.88rem;
 }
-button.chevron { font-size: 1.75rem; line-height: 1; text-align: left; }
-button:active:not(:disabled) { opacity: 0.7; }
-button:disabled { opacity: 0.5; }
-button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.chevron { font-size: 1.5rem; line-height: 1; text-align: left; padding: 0 0.25rem; }
+button:active:not(:disabled) { background-color: var(--elev); }
+button.primary:active:not(:disabled) { background-color: var(--amber); color: var(--bg); }
+button:disabled { color: var(--faint); border-color: var(--border); background-color: transparent; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 1px solid var(--amber); outline-offset: 2px;
+}
 
-.list { list-style: none; margin: 0.75rem 0; padding: 0; }
-.list li { border-top: 1px solid var(--border); }
+/* A list of things to open: the desktop's queue rows, one rule under each, an amber edge when pressed. */
+.list { list-style: none; margin: 0.5rem 0; padding: 0; border-top: 1px solid var(--border); }
+.list li { border-bottom: 1px solid var(--border); }
 .list button {
-  display: block; width: 100%; text-align: left; background: none; border: 0; color: inherit;
-  padding: 0.75rem 0; min-height: var(--target);
+  display: block; width: 100%; text-align: left; background: none; border: 0; border-left: 2px solid transparent;
+  color: inherit; padding: 0.75rem 0.5rem; min-height: var(--target); font-weight: 700;
 }
+.list button:active { background: var(--elev); border-left-color: var(--amber); }
+.list button[aria-current="true"], .list button[aria-current="page"] { border-left-color: var(--amber); background: var(--elev); }
 
-textarea, input { width: 100%; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.6rem 0.75rem; }
-label { display: block; margin: 0.6rem 0 0.25rem; color: var(--dim); font-size: 0.88rem; }
+textarea, input {
+  width: 100%; font: inherit; color: var(--text); background: var(--input); border: 1px solid var(--border-strong);
+  border-radius: var(--radius); padding: 0.6rem 0.75rem; caret-color: var(--amber);
+}
+textarea:focus, input:focus { border-color: var(--amber); outline: none; }
+::placeholder { color: var(--faint); }
+label { display: block; margin: 0.75rem 0 0.25rem; color: var(--dim); font-size: 0.8rem; }
 
-/* The answer editor and M2a's symbol bar, now in the thumb zone above Submit. */
+/* The answer editor, in the desktop's amber frame, and the symbol bar above Submit. */
 .mle-editor {
   display: block; width: 100%; min-height: 9rem; max-height: 45vh; overflow-y: auto;
-  border: 1px solid var(--border); border-radius: 0.5rem; background: var(--panel); padding: 0.6rem 0.75rem;
-  white-space: pre-wrap; word-break: break-word; outline: none; font-size: 1rem;
+  border: 1px solid var(--amber); border-radius: var(--radius); background: var(--input); padding: 0.6rem 0.75rem;
+  white-space: pre-wrap; word-break: break-word; outline: none; caret-color: var(--amber); line-height: 1.6;
 }
-.mle-editor:focus { border-color: var(--accent); }
-.mle-editor:empty::before { content: attr(data-placeholder); color: var(--dim); }
-.mle-editor[contenteditable="false"] { color: var(--dim); }
-.mle-math { display: inline-block; }
-.mle-math.mle-display { display: block; text-align: center; }
-.symbols { display: flex; gap: 0.5rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.mle-editor:focus { box-shadow: 0 0 0 1px var(--amber) inset; }
+.mle-editor:empty::before { content: attr(data-placeholder); color: var(--faint); }
+.mle-editor[contenteditable="false"] { color: var(--dim); border-color: var(--border-strong); }
+.mle-math { display: inline-block; border-bottom: 1px dotted var(--amber); }
+.mle-math.mle-display { display: block; text-align: center; border-bottom: 0; }
+.symbols { display: flex; gap: 0.4rem; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .symbols button {
-  flex: none; min-width: var(--target); min-height: var(--target); border: 1px solid var(--border); border-radius: 0.4rem;
-  background: none; color: var(--text); font: 0.88rem ui-monospace, monospace;
+  flex: none; min-width: var(--target); min-height: var(--target); border: 1px solid var(--border); border-radius: var(--radius);
+  background: transparent; color: var(--dim); font-size: 0.8rem;
 }
 
-/* Sheets (§4.3): from the bottom, a handle to swipe down, always a button to close. */
+/* Sheets: from the bottom, raised, a handle to swipe down, always a button to close. */
 .sheet-layer { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: flex-end; }
 .sheet-backdrop { position: absolute; inset: 0; background: var(--scrim); }
 .sheet {
-  position: relative; background: var(--panel); border-radius: 0.9rem 0.9rem 0 0; outline: none;
+  position: relative; background: var(--elev); border-top: 1px solid var(--border-strong); border-radius: 0; outline: none;
   padding: 0 1rem calc(1rem + env(safe-area-inset-bottom)); max-height: 85%; overflow-y: auto;
+  box-shadow: 0 -10px 28px var(--shadow);
   animation: sheet-in var(--motion) ease-out; transition: transform var(--motion) ease-out;
 }
-.sheet .actions { background: var(--panel); }
+.sheet .actions { background: var(--elev); }
 .sheet-handle { height: 1.5rem; touch-action: none; position: relative; }
 .sheet-handle::after {
-  content: ""; position: absolute; left: 50%; top: 0.5rem; width: 2.5rem; height: 0.3rem;
-  margin-left: -1.25rem; border-radius: 0.15rem; background: var(--border);
+  content: ""; position: absolute; left: 50%; top: 0.6rem; width: 2.5rem; height: 0.2rem;
+  margin-left: -1.25rem; background: var(--border-strong);
 }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .sheet-head h2 { margin: 0; }
 .choices { border: 0; padding: 0; margin: 0.5rem 0; }
-.choices legend { color: var(--dim); font-size: 0.88rem; padding: 0; }
-.choice { display: flex; align-items: center; gap: 0.75rem; min-height: var(--target); margin: 0; color: var(--text); font-size: 1rem; }
-.choice input { width: auto; min-width: 1.25rem; min-height: 1.25rem; accent-color: var(--accent); }
+.choices legend { color: var(--dim); font-size: 0.8rem; padding: 0; }
+.choice { display: flex; align-items: center; gap: 0.75rem; min-height: var(--target); margin: 0; color: var(--text); font-size: 0.88rem; }
+.choice input { width: auto; min-width: 1.1rem; min-height: 1.1rem; accent-color: var(--amber); }
+
+details > summary { cursor: pointer; min-height: var(--target); display: flex; align-items: center; color: var(--dim); }
+details[open] > summary { color: var(--text); }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-/* The Reader (mobile v2 §3.1, §4.6): one column at a readable measure, the book in its own face. Wide math and
-   tables scroll inside their own box (.markdown); the page never scrolls sideways. */
+/* Today's strip: rings, the streak's words and the one-tap start, in a bordered box. */
+.calm-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 0.6rem 0.75rem;
+}
+.calm-strip-left { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+.calm-strip-words { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.calm-strip-label { font-size: 0.8rem; font-weight: 700; }
+.calm-strip .ring-reading { stroke: var(--cyan); }
+.calm-strip .ring-recall { stroke: var(--green); }
+.calm-strip .ring-show-up { stroke: var(--amber); }
+.calm-strip button.link { padding: 0; min-height: 2rem; font-size: 0.8rem; color: var(--dim); }
+.today-launch { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.75rem; }
+.today-launch-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+.today-launch-row button.plain { font-size: 0.8rem; padding: 0.25rem 0.6rem; min-height: 2rem; margin-left: auto; }
+.waiting-room-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.waiting-room-head h2 { margin: 0; }
+.waiting-room-list { display: flex; flex-direction: column; gap: 0.6rem; }
+.waiting-room-item { display: flex; flex-direction: column; gap: 0.5rem; }
+.waiting-room-item-head { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem; }
+
+/* The Reader: one column at a readable measure, the book in its own face on its own sheet of paper, as in
+   the desktop's Reader windows. Wide math and tables scroll inside their own box; the page never scrolls
+   sideways. */
 .reader-head { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
-.book { max-width: 36em; margin: 0 auto; }
-.book-text { font-family: var(--book-face); line-height: 1.55; font-size: 1.05rem; }
-.block { margin: 0 0 0.9rem; }
+.reader-head button.link { font-weight: 700; }
+.reader-head button.link::before { content: "§ "; color: var(--faint); text-decoration: none; display: inline-block; white-space: pre; }
+.book {
+  max-width: 36em; margin: 0 auto 0.5rem; width: 100%;
+  background: var(--paper); color: var(--paper-ink); border: 1px solid var(--paper-rule); border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  --amber: var(--paper-amber);
+  --dim: var(--paper-ink-dim);
+  --border: var(--paper-rule);
+  color-scheme: light;
+}
+/* The desktop Reader's selection: salmon over the paper, the ink still readable under it. */
+.book ::selection { background: rgb(255 95 75 / 0.4); }
+.book-text { font-family: var(--book-face); line-height: 1.6; font-size: 1.1rem; }
+.book-text h1, .book-text h2, .book-text h3 {
+  font-family: var(--book-face); color: var(--paper-ink); text-decoration: none; font-weight: 600;
+}
+.book-text h1 { font-size: 1.35rem; margin: 0.25rem 0 0.5rem; }
+.book-text h2 { font-size: 1.15rem; }
+.block { margin: 0 0 0.6rem; }
 .withheld { font-style: italic; }
-button.link.quiet { font-size: 0.88rem; color: var(--dim); }
-.page-image, .stored-image { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 0.25rem; background: #fff; }
+/* The page link under each block stays out of the reading: small, quiet, no underline until pressed. */
+.book button.link.quiet {
+  font-size: 0.72rem; color: var(--paper-ink-dim); text-decoration: none; min-height: 2rem; padding: 0;
+}
+.book button.link.quiet::before { content: "↗ "; }
+.book button.link.quiet:active, .book button.link.quiet[aria-expanded="true"] { text-decoration: underline; }
+button.link.quiet { font-size: 0.8rem; color: var(--dim); }
+.page-image, .stored-image { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; }
 .as-printed { margin: 0 0 0.9rem; }
 .as-printed figcaption { margin-top: 0.25rem; }
-/* The three voices (§4.1): § the book, ◇ the model, › you. The book's in its face; the others in the UI's. */
-.voice-book { font-family: var(--book-face); margin: 0 0 0.75rem; padding-left: 0.75rem; border-left: 2px solid var(--border); }
+/* The three voices: § the book, ◇ the model, › you. The book's in its face; the model's in the desktop's lavender. */
+.voice-book { font-family: var(--book-face); margin: 0 0 0.75rem; padding-left: 0.75rem; border-left: 2px solid var(--border-strong); }
 .voice-you { margin: 0.5rem 0 0.25rem; }
-.voice-model { margin: 0 0 0.75rem; }
+.voice-model { margin: 0 0 0.75rem; color: var(--purple-text); }
+.voice-model .katex { color: var(--text); }
 
-/* Motion: only sheets, screens and the waiting mark, and none at all when the phone asks for less (§4.6).
-   The waiting mark (components/Waiting.tsx) turns a quarter at a time, as the desktop's does: a wait
-   with nothing moving read as a stuck screen (docs/reviews/ux-waiting.md). */
+/* Motion: only sheets, screens and the waiting mark, and none at all when the phone asks for less.
+   The waiting mark turns a quarter at a time, as the desktop's does: a wait with nothing moving reads as
+   a stuck screen. */
 @keyframes sheet-in { from { transform: translateY(100%); } }
 @keyframes screen-in { from { opacity: 0; transform: translateX(1.5rem); } }
 @keyframes wait-turn { to { transform: rotate(360deg); } }
-.wait-mark { display: inline-block; }
+.wait-mark { display: inline-block; color: var(--amber); }
 .wait-mark[data-motion="moving"] { animation: wait-turn 1.6s steps(4, end) infinite; }
 .waiting p { margin: 0.25rem 0; }
-.wait-later { padding-left: 1.4em; font-size: 0.8rem; }
+.wait-later { padding-left: 1.4em; font-size: 0.75rem; }
 @media (prefers-reduced-motion: reduce) {
   .sheet, .screen { animation: none; transition: none; }
   .wait-mark[data-motion="moving"] { animation: none; }
 }
+.waiting-room-notice { max-width: 45rem; margin: 0.5rem auto 0; }

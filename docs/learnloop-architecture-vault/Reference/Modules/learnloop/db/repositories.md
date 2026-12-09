@@ -1869,6 +1869,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_13_exam_readiness_and_the_goal_projection_read_one_facet_belief`
 - [tests/test_modelling_findings_history_report.py](../../../../../../tests/test_modelling_findings_history_report.py) — direct import
   - `test_mp30_the_forecast_audit_sweep_reads_the_reports_points`
+- [tests/test_modelling_findings_monitoring.py](../../../../../../tests/test_modelling_findings_monitoring.py) — direct import
+  - `test_08_a_held_grade_in_a_seeded_vault_cuts_the_prefix`
 - [tests/test_modelling_findings_review_log.py](../../../../../../tests/test_modelling_findings_review_log.py) — direct import
 - [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
   - `test_a_check_whose_answer_was_shown_is_practice_now_and_may_be_put_off`

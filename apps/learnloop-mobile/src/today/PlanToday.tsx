@@ -230,7 +230,7 @@ export function PlanToday({
     return (
       <>
         {waitingNotice ? (
-          <p className="dim" role="status" data-testid="waiting-room-notice" style={{ maxWidth: "45rem", margin: "0.5rem auto 0" }}>
+          <p className="dim waiting-room-notice" role="status" data-testid="waiting-room-notice">
             {waitingNotice}
           </p>
         ) : null}
@@ -245,7 +245,7 @@ export function PlanToday({
   }
 
   const adherenceStrip = launchSurface ? (
-    <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 10 }}>
+    <div className="today-launch">
       <CalmRingsStrip
         rings={{
           showUp: launchSurface.rings.rings.showUp.progress,
@@ -261,7 +261,7 @@ export function PlanToday({
         }}
         busy={busy || choosing || pauseBusy}
       />
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+      <div className="today-launch-row">
         {launchSurface.freshStart?.needed && launchSurface.freshStart.message ? (
           <span className="dim" role="status" data-testid="mobile-fresh-start">
             {launchSurface.freshStart.message}
@@ -276,7 +276,6 @@ export function PlanToday({
           aria-pressed={launchSurface.streak.todayPaused}
           disabled={busy || pauseBusy}
           onClick={() => void handleTogglePauseDay()}
-          style={{ fontSize: 12, padding: "4px 10px", minHeight: "2rem" }}
         >
           {launchSurface.streak.todayPaused ? "Cancel rest day" : "Pause / Rest Day"}
         </button>

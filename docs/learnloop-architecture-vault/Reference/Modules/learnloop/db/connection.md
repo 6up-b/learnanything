@@ -809,6 +809,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_doctor_reports_routes_in_json_and_text_and_flags_the_dead_one`
 - [tests/test_modelling_findings_history_report.py](../../../../../../tests/test_modelling_findings_history_report.py) — direct import
   - `test_mp30_the_forecast_audit_sweep_reads_the_reports_points`
+- [tests/test_modelling_findings_monitoring.py](../../../../../../tests/test_modelling_findings_monitoring.py) — direct import
+  - `test_08_a_held_grade_in_a_seeded_vault_cuts_the_prefix`
 - [tests/test_modelling_findings_review_log.py](../../../../../../tests/test_modelling_findings_review_log.py) — direct import
   - `test_d4_a_variant_request_is_not_the_items_anchor`
 - [tests/test_modelling_findings_router.py](../../../../../../tests/test_modelling_findings_router.py) — direct import

@@ -51,15 +51,15 @@ export function WaitingRoom({ items, onStartItem, onDeferNotNow, onExit }: Waiti
 
   return (
     <section className="screen" data-testid="mobile-waiting-room" aria-label="2-Minute Waiting Room">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-        <h2 style={{ margin: 0, fontSize: 18 }}>2-Minute Waiting Room</h2>
+      <div className="waiting-room-head">
+        <h2>2-Minute Waiting Room</h2>
         {onExit ? (
           <button type="button" className="plain" onClick={onExit}>
             Back
           </button>
         ) : null}
       </div>
-      <p className="dim" style={{ marginTop: 0, fontSize: 13 }}>
+      <p className="dim">
         Pen-free micro-drills under 90 seconds — no desk or scratchpad needed.
       </p>
 
@@ -68,25 +68,18 @@ export function WaitingRoom({ items, onStartItem, onDeferNotNow, onExit }: Waiti
           No pen-free 90s drills queued right now. Open a quick spoken note or return on desktop.
         </p>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div className="waiting-room-list">
           {eligible.map((item) => (
             <article
               key={item.id}
+              className="card waiting-room-item"
               data-testid={`waiting-room-item-${item.id}`}
-              style={{
-                border: "1px solid var(--border, #333)",
-                borderRadius: 8,
-                padding: 12,
-                display: "flex",
-                flexDirection: "column",
-                gap: 8
-              }}
             >
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+              <div className="waiting-room-item-head">
                 <strong>{item.title}</strong>
                 <span className="dim">{item.estimatedSeconds}s · pen-free</span>
               </div>
-              <div style={{ display: "flex", gap: 8 }}>
+              <div className="row">
                 <button
                   type="button"
                   className="primary"

@@ -122,8 +122,8 @@ def test_honest_verdicts_follow_the_sequence():
 
 
 def test_confidence_sequence_is_anytime_valid_under_the_null():
-    """The predictable-range normal-mixture sequence (amendment A7) covers a zero mean at every
-    time at once in >= 95% of 400 null runs, and its width shrinks as data arrive."""
+    """The predictable-range normal-mixture sequence (amendment A7; its ρ on a fixed grid since A19) covers a zero
+    mean at every read at once in >= 95% of 400 null runs, and its width shrinks as data arrive."""
 
     rng = np.random.default_rng(9)
     misses = 0

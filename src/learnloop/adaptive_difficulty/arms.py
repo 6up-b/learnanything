@@ -57,6 +57,10 @@ def hyper_fixed_name(point: P.HyperPoint) -> str:
     return f"ad_threshold@subject:hyper_fixed[{point.key()}]"
 
 
+#: Eligibility reasons that mean "outcome not yet known" rather than "never scored" (amendment A19's prefix cut).
+UNRESOLVED_REASONS = frozenset({"held_for_review", "unassessed"})
+
+
 @dataclass
 class Record:
     attempt_id: str
@@ -237,9 +241,13 @@ def prequential(vault: Any, repository: Any, connection: Any, *, arms: Sequence[
         _run(sub_events, settings, base=False, sink=sink, names=names)
     coverage = _field_arms(connection, vault, view, sink) if set(FIELD_ARMS) & selected else {}
     records = sorted(sink.values(), key=lambda r: (r.created_at, r.attempt_id))
+    # The positions whose outcome is not yet known (amendment A19): an eligible-type attempt still ungraded, and an
+    # admitted one whose grade is held for review or unassessed. The monitoring sequences stop before the first.
+    unresolved = sorted([*events.pending, *((e.created_at, e.attempt_id) for e in events.attempts
+                                             if e.reason in UNRESOLVED_REASONS)])
     return {"records": records, "field_coverage": coverage, "events": events, "settings": base_settings,
-            "view": view}
+            "view": view, "unresolved": unresolved}
 
 
 __all__ = ["DEFAULT_ARMS", "FIELD_ARMS", "GRID", "HYPER_FINE", "LO", "NOLESSON", "NOREAD", "NOVERDICT", "Record", "SUBJECT",
-           "UNIFORM", "hyper_fixed_name", "prequential"]
+           "UNIFORM", "UNRESOLVED_REASONS", "hyper_fixed_name", "prequential"]
