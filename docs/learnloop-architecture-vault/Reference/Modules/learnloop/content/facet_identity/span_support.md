@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/facet_identity/_package|learnloop.cont
 
 ## Why this module exists
 
-`learnloop.content.facet_identity.span_support` exists within [[Reference/Modules/learnloop/content/facet_identity/_package|learnloop.content.facet_identity]] to own the behavior summarized by its module contract: The span-support check of a model-proposed facet reword (owner, 2026-10-13).
+`learnloop.content.facet_identity.span_support` exists within [[Reference/Modules/learnloop/content/facet_identity/_package|learnloop.content.facet_identity]] to own the behavior summarized by its module contract: The span-support check of a model-proposed facet reword.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -48,22 +48,22 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/facet_identity/span_support.py](../../../../../../../src/learnloop/content/facet_identity/span_support.py) |
-| Source lines | 137 |
+| Source lines | 135 |
 | Owning package | [[Reference/Modules/learnloop/content/facet_identity/_package|learnloop.content.facet_identity]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `unchecked(input_hash: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/facet_identity/span_support.py), line 66) — No verdict was asked for this input before the vault lock: the reword waits for the confirm.
-- `check(vault: Any, repository: Any, resolver: Any, facet_id: str, after: Mapping[str, Any], citations: Sequence[Any], *, asked: Mapping[str, Mapping[str, Any]] | None=None, record: MutableMapping[str, dict[str, Any]] | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/facet_identity/span_support.py), line 73) — Ask the Decider; the result's ``verdict`` is its top option, or None without an answer.
-- `label(connection: Any, record: Mapping[str, Any], *, action: str) -> str | None` ([source](../../../../../../../src/learnloop/content/facet_identity/span_support.py), line 116) — Append the owner's label for the check that held ``record`` (None when no check held it).
+- `unchecked(input_hash: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/facet_identity/span_support.py), line 64) — No verdict was asked for this input before the vault lock: the reword waits for the confirm.
+- `check(vault: Any, repository: Any, resolver: Any, facet_id: str, after: Mapping[str, Any], citations: Sequence[Any], *, asked: Mapping[str, Mapping[str, Any]] | None=None, record: MutableMapping[str, dict[str, Any]] | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/facet_identity/span_support.py), line 71) — Ask the Decider; the result's ``verdict`` is its top option, or None without an answer.
+- `label(connection: Any, record: Mapping[str, Any], *, action: str) -> str | None` ([source](../../../../../../../src/learnloop/content/facet_identity/span_support.py), line 114) — Append the owner's label for the check that held ``record`` (None when no check held it).
 
 ### Module constants
 
-- `TASK` ([src/learnloop/content/facet_identity/span_support.py](../../../../../../../src/learnloop/content/facet_identity/span_support.py), line 50)
-- `QUESTION` ([src/learnloop/content/facet_identity/span_support.py](../../../../../../../src/learnloop/content/facet_identity/span_support.py), line 51)
-- `OWNER_LABELS` ([src/learnloop/content/facet_identity/span_support.py](../../../../../../../src/learnloop/content/facet_identity/span_support.py), line 63)
+- `TASK` ([src/learnloop/content/facet_identity/span_support.py](../../../../../../../src/learnloop/content/facet_identity/span_support.py), line 48)
+- `QUESTION` ([src/learnloop/content/facet_identity/span_support.py](../../../../../../../src/learnloop/content/facet_identity/span_support.py), line 49)
+- `OWNER_LABELS` ([src/learnloop/content/facet_identity/span_support.py](../../../../../../../src/learnloop/content/facet_identity/span_support.py), line 61)
 
 ### Explicit exports
 

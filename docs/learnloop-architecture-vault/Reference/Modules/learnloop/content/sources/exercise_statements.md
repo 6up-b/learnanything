@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sou
 
 ## Why this module exists
 
-`learnloop.content.sources.exercise_statements` exists within [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] to own the behavior summarized by its module contract: A textbook exercise's region and its statement, read one way (Reader RW4b fix round 5, R2; canonical sources S1).
+`learnloop.content.sources.exercise_statements` exists within [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] to own the behavior summarized by its module contract: A textbook exercise's region and its statement, read one way.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -48,27 +48,27 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/sources/exercise_statements.py](../../../../../../../src/learnloop/content/sources/exercise_statements.py) |
-| Source lines | 204 |
+| Source lines | 203 |
 | Owning package | [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ExerciseRegion` ([source](../../../../../../../src/learnloop/content/sources/exercise_statements.py), line 51)
-  - `key(self) -> tuple[str, ...]` (line 57; public)
-- `starts_exercise(text: str | None) -> bool` ([source](../../../../../../../src/learnloop/content/sources/exercise_statements.py), line 61) — Whether a block's own text opens an exercise: "20 Suppose ...", "3.
-- `exercise_regions(connection, extraction_id: str) -> list[ExerciseRegion]` ([source](../../../../../../../src/learnloop/content/sources/exercise_statements.py), line 76) — One extraction's exercise regions in document order.
-- `class ExerciseStatement` ([source](../../../../../../../src/learnloop/content/sources/exercise_statements.py), line 125) — A textbook exercise's statement, read now and cleared for showing.
-- `exercise_region_spans(connection: Any, extraction_id: str, span_id: str, cache: dict[str, list[ExerciseRegion]] | None=None) -> tuple[str, ...] | None` ([source](../../../../../../../src/learnloop/content/sources/exercise_statements.py), line 141) — The span ids of the exercise region a span sits in (boundaries only, never its text), or None.
-- `read_exercise_statement(vault: Any, repository: Any, extraction_id: str, span_ids: Sequence[str]) -> ExerciseStatement | None` ([source](../../../../../../../src/learnloop/content/sources/exercise_statements.py), line 155) — THE one reader of a textbook exercise's statement (see the module).
-- `selection_nodes(statement: ExerciseStatement) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/sources/exercise_statements.py), line 186) — A Reader-style selection over the statement's whole blocks (``start = 0``, ``end = len(text)``): what S1's ``selection_for_region`` returns.
+- `class ExerciseRegion` ([source](../../../../../../../src/learnloop/content/sources/exercise_statements.py), line 50)
+  - `key(self) -> tuple[str, ...]` (line 56; public)
+- `starts_exercise(text: str | None) -> bool` ([source](../../../../../../../src/learnloop/content/sources/exercise_statements.py), line 60) — Whether a block's own text opens an exercise: "20 Suppose ...", "3.
+- `exercise_regions(connection, extraction_id: str) -> list[ExerciseRegion]` ([source](../../../../../../../src/learnloop/content/sources/exercise_statements.py), line 75) — One extraction's exercise regions in document order.
+- `class ExerciseStatement` ([source](../../../../../../../src/learnloop/content/sources/exercise_statements.py), line 124) — A textbook exercise's statement, read now and cleared for showing.
+- `exercise_region_spans(connection: Any, extraction_id: str, span_id: str, cache: dict[str, list[ExerciseRegion]] | None=None) -> tuple[str, ...] | None` ([source](../../../../../../../src/learnloop/content/sources/exercise_statements.py), line 140) — The span ids of the exercise region a span sits in (boundaries only, never its text), or None.
+- `read_exercise_statement(vault: Any, repository: Any, extraction_id: str, span_ids: Sequence[str]) -> ExerciseStatement | None` ([source](../../../../../../../src/learnloop/content/sources/exercise_statements.py), line 154) — THE one reader of a textbook exercise's statement (see the module).
+- `selection_nodes(statement: ExerciseStatement) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/sources/exercise_statements.py), line 185) — A Reader-style selection over the statement's whole blocks (``start = 0``, ``end = len(text)``): what the exercise import's ``selection_for_region`` returns.
 
 ### Module constants
 
-- `LABEL_RE` ([src/learnloop/content/sources/exercise_statements.py](../../../../../../../src/learnloop/content/sources/exercise_statements.py), line 46)
-- `NUMBER_RE` ([src/learnloop/content/sources/exercise_statements.py](../../../../../../../src/learnloop/content/sources/exercise_statements.py), line 47)
-- `PAGE_FURNITURE` ([src/learnloop/content/sources/exercise_statements.py](../../../../../../../src/learnloop/content/sources/exercise_statements.py), line 73)
+- `LABEL_RE` ([src/learnloop/content/sources/exercise_statements.py](../../../../../../../src/learnloop/content/sources/exercise_statements.py), line 45)
+- `NUMBER_RE` ([src/learnloop/content/sources/exercise_statements.py](../../../../../../../src/learnloop/content/sources/exercise_statements.py), line 46)
+- `PAGE_FURNITURE` ([src/learnloop/content/sources/exercise_statements.py](../../../../../../../src/learnloop/content/sources/exercise_statements.py), line 72)
 
 ### Explicit exports
 

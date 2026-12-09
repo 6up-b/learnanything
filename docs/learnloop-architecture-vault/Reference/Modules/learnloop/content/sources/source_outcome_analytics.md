@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sou
 
 ## Why this module exists
 
-`learnloop.content.sources.source_outcome_analytics` exists within [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] to own the behavior summarized by its module contract: ING M8 — provenance-outcome analytics (spec §11).
+`learnloop.content.sources.source_outcome_analytics` exists within [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] to own the behavior summarized by its module contract: Provenance-outcome analytics.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -59,8 +59,8 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
   - `as_dict(self) -> dict[str, Any]` (line 53; public)
 - `class SourceOutcomeReport` ([source](../../../../../../../src/learnloop/content/sources/source_outcome_analytics.py), line 67)
   - `as_dict(self) -> dict[str, Any]` (line 72; public)
-- `analyze_source_outcomes(vault: LoadedVault, repository: Repository, *, subject_id: str | None=None, min_attempts: int=DEFAULT_MIN_ATTEMPTS, min_failures: int=DEFAULT_MIN_FAILURES, min_exposures: int=DEFAULT_MIN_EXPOSURES, thin_practice: int=DEFAULT_THIN_PRACTICE) -> SourceOutcomeReport` ([source](../../../../../../../src/learnloop/content/sources/source_outcome_analytics.py), line 102) — Deterministic provenance-outcome associations, report-only (§11).
-- `source_outcome_notices(report: SourceOutcomeReport) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/sources/source_outcome_analytics.py), line 256) — Additive maintenance-feed notices for the ACTIONABLE associations (§11).
+- `analyze_source_outcomes(vault: LoadedVault, repository: Repository, *, subject_id: str | None=None, min_attempts: int=DEFAULT_MIN_ATTEMPTS, min_failures: int=DEFAULT_MIN_FAILURES, min_exposures: int=DEFAULT_MIN_EXPOSURES, thin_practice: int=DEFAULT_THIN_PRACTICE) -> SourceOutcomeReport` ([source](../../../../../../../src/learnloop/content/sources/source_outcome_analytics.py), line 102) — Deterministic provenance-outcome associations, report-only.
+- `source_outcome_notices(report: SourceOutcomeReport) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/sources/source_outcome_analytics.py), line 256) — Additive maintenance-feed notices for the ACTIONABLE associations.
 
 ### Module constants
 

@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/facet_identity/actions.py](../../../../../../../src/learnloop/content/facet_identity/actions.py) |
-| Source lines | 2100 |
+| Source lines | 2099 |
 | Owning package | [[Reference/Modules/learnloop/content/facet_identity/_package|learnloop.content.facet_identity]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -89,7 +89,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `effective_status(record: Mapping[str, Any], vault: LoadedVault) -> str` ([source](../../../../../../../src/learnloop/content/facet_identity/actions.py), line 1596) — ``proposed`` until the vault shows what the action wrote, then ``applied``.
 - `describe(record: Mapping[str, Any], vault: LoadedVault | None=None, *, resolver: authority.CitationResolver | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/facet_identity/actions.py), line 1622) — A compact view for results, the CLI and the desktop app.
 - `undo_action(root: Path, repository: Repository, action_id: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/facet_identity/actions.py), line 1711) — Restore the facets.yaml entries and ``facet_merges`` rows one action replaced.
-- `append_owner_verdicts(connection: Any, record: Mapping[str, Any], *, created_at: str) -> list[str]` ([source](../../../../../../../src/learnloop/content/facet_identity/actions.py), line 1793) — An undo is the owner's verdict (§0 rule 6): ``different`` for every pair of the set.
+- `append_owner_verdicts(connection: Any, record: Mapping[str, Any], *, created_at: str) -> list[str]` ([source](../../../../../../../src/learnloop/content/facet_identity/actions.py), line 1793) — An undo is the owner's verdict: ``different`` for every pair of the set.
 - `interrupted_actions(repository: Repository) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/facet_identity/actions.py), line 1906) — Action rows left ``applying`` or ``undoing`` by an interrupted process (oldest first).
 - `recover_interrupted_actions(root: Path, repository: Repository, *, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/facet_identity/actions.py), line 1915) — Finish every interrupted merge or undo from the side of the file write it stopped on.
 
@@ -181,14 +181,14 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `_reopen_confirm(repository: Repository, action_id: str, *, reason: str, clock: Clock | None=None) -> None` ([source](../../../../../../../src/learnloop/content/facet_identity/actions.py), line 1173) — A confirm whose write never landed: the reword waits for the owner again (its verdict is withdrawn by its save).
 - `_grant_owner_authority(connection: Any, *, facet_id: str, before: Mapping[str, Any] | None, after: Mapping[str, Any], fields: Sequence[str], save_id: str, created_at: str, origin: str='library', rationale: str=MANUAL_AUTHORITY_RATIONALE, extra: Mapping[str, Any] | None=None) -> str` ([source](../../../../../../../src/learnloop/content/facet_identity/actions.py), line 1252) — Append the owner's ``granted`` verdict for one facet's new meaning: scope, actor, time, rationale.
 - `_abandon_registry_save(repository: Repository, record: Mapping[str, Any], *, reason: str, file: str, clock: Clock | None=None) -> list[str]` ([source](../../../../../../../src/learnloop/content/facet_identity/actions.py), line 1329) — Withdraw a Library save that never landed: its verdicts ``withdrawn``, the intent ``abandoned``.
-- `_recover_registry_saves(root: Path, repository: Repository, *, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/facet_identity/actions.py), line 1345) — Settle every Library save left ``applying`` (Codex re-review 2, F7).
+- `_recover_registry_saves(root: Path, repository: Repository, *, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/content/facet_identity/actions.py), line 1345) — Settle every Library save left ``applying``.
 - `_withdraw_authority_grants(connection: Any, judgment_ids: Iterable[str], *, reason: str, created_at: str) -> None` ([source](../../../../../../../src/learnloop/content/facet_identity/actions.py), line 1376) — Supersede each ``granted`` verdict of a save that never landed with ``withdrawn`` (once).
 - `_parse_registry_text(text: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/facet_identity/actions.py), line 1400) — The edited facets.yaml as an editable document, or ``invalid_registry``.
 - `_current_entries(paths: VaultPaths) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/facet_identity/actions.py), line 1591)
 - `_later_actions(repository: Repository, record: Mapping[str, Any]) -> list[str]` ([source](../../../../../../../src/learnloop/content/facet_identity/actions.py), line 1698)
 - `_record_undo_intent(connection: Any, record: Mapping[str, Any], *, clock: Clock | None=None) -> None` ([source](../../../../../../../src/learnloop/content/facet_identity/actions.py), line 1784) — The write-ahead undo intent: the owner's verdicts, and the row becomes ``undoing``.
 - `_finish_undo(root: Path, repository: Repository, record: Mapping[str, Any], *, document: dict[str, Any] | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/facet_identity/actions.py), line 1867) — Restore the file, drop the merge rows, refresh, mark ``undone`` (idempotent).
-- `_settle_refused_undo(repository: Repository, record: Mapping[str, Any], refusal: FacetIdentityActionError, *, clock: Clock | None=None) -> None` ([source](../../../../../../../src/learnloop/content/facet_identity/actions.py), line 2039) — An ``undoing`` intent whose restoration the chokepoint refuses: back to ``applied``, the refusal kept.
+- `_settle_refused_undo(repository: Repository, record: Mapping[str, Any], refusal: FacetIdentityActionError, *, clock: Clock | None=None) -> None` ([source](../../../../../../../src/learnloop/content/facet_identity/actions.py), line 2038) — An ``undoing`` intent whose restoration the chokepoint refuses: back to ``applied``, the refusal kept.
 
 ## Who imports or calls it
 

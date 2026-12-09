@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/facet_identity/judge.py](../../../../../../../src/learnloop/content/facet_identity/judge.py) |
-| Source lines | 1292 |
+| Source lines | 1293 |
 | Owning package | [[Reference/Modules/learnloop/content/facet_identity/_package|learnloop.content.facet_identity]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -84,7 +84,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `pricing_for(model: str | None, *, input_override: float | None=None, output_override: float | None=None) -> Pricing` ([source](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 593)
 - `request_estimate(request: GroupRequest, pricing: Pricing, *, retry: bool=False, new_facets: int | None=None, new_pairs: int | None=None, output_tokens: int=DEFAULT_OUTPUT_TOKENS) -> SpendEstimate` ([source](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 603)
 - `plan_estimate(requests: Sequence[GroupRequest], pricing: Pricing, *, decider: bool=False, output_tokens: int=DEFAULT_OUTPUT_TOKENS) -> SpendEstimate` ([source](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 616) — The whole plan, for a dry run and the up-front cap check.
-- `class LLMGroupJudge` ([source](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 652) — One structured call per group, under the Slice A spend controls.
+- `class LLMGroupJudge` ([source](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 652) — One structured call per group, under the shared spend controls.
   - `__init__(self, *, client: Any, provider: str, model: str | None, caps: SpendCaps, pricing: Pricing, repository: Any, owner_id: str, cancelled: Callable[[], bool] | None=None, output_tokens: int | None=None, reasoning_effort: str | None=None) -> None` (line 671; internal)
   - `declared(self) -> dict[str, Any]` (line 701; public)
   - `checkpoint_key(self, request: GroupRequest) -> str` (line 712; public)
@@ -92,9 +92,9 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
   - `run(self, requests: Sequence[GroupRequest]) -> list[GroupOutcome]` (line 732; public)
   - `_finish(self, request: GroupRequest, verdict: FacetPartitionVerdict, model: str, *, status: str) -> GroupOutcome` (line 846; internal)
   - `charged(self) -> dict[str, Any]` (line 864; public)
-- `choice_question(instructions: str, options: Mapping[str, str | None]) -> ChoiceQuestion` ([source](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 871) — Router R0's typed choice question (the Decider client accepts nothing else).
+- `choice_question(instructions: str, options: Mapping[str, str | None]) -> ChoiceQuestion` ([source](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 871) — The router's typed choice question (the Decider client accepts nothing else).
 - `partition_from_pairs(request: GroupRequest, choices: Mapping[tuple[str, str], tuple[str, Mapping[str, float]]]) -> list[DecidedSet]` ([source](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 877) — Same-skill sets from per-pair choices, with the no-chaining refusal.
-- `class DeciderGroupJudge` ([source](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 950) — The Decider: one typed ``choice`` question per pair (router spec §6).
+- `class DeciderGroupJudge` ([source](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 950) — The Decider: one typed ``choice`` question per pair.
   - `__init__(self, *, client: Any, model: str | None, caps: SpendCaps, pricing: Pricing, repository: Any, owner_id: str, cancelled: Callable[[], bool] | None=None) -> None` (line 962; internal)
   - `declared(self) -> dict[str, Any]` (line 972; public)
   - `checkpoint_key(self, request: GroupRequest) -> str` (line 976; public)
@@ -106,9 +106,9 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `class JudgeRoute` ([source](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 1116) — The resolved judge route, before any client exists (dry runs stop here).
   - `as_dict(self) -> dict[str, Any]` (line 1131; public) — The route as synthesis hashes it into its manifest (:func:`manifest_identity`), so every key is named here: a field added to the route or to :class:`Pricing` stays out.
 - `resolve_route(config: Any, *, client: Any=None, input_price: float | None=None, output_price: float | None=None) -> JudgeRoute` ([source](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 1148)
-- `manifest_identity(config: Any, *, client: Any=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 1193) — The judge's identity as bootstrap synthesis and append hash it into their manifest (handoff §4), so a cached run is reused only under the same route and policy.
-- `build_judge(vault: Any, repository: Any, *, owner_id: str, caps: SpendCaps, client: Any=None, cancelled: Callable[[], bool] | None=None, input_price: float | None=None, output_price: float | None=None) -> tuple[LLMGroupJudge | DeciderGroupJudge | None, JudgeRoute]` ([source](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 1208) — A ready judge for the route, or ``None`` with the route's problem set.
-- `caps_from_config(settings: Any, **overrides: Any) -> SpendCaps` ([source](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 1248)
+- `manifest_identity(config: Any, *, client: Any=None) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 1194) — The judge's identity as bootstrap synthesis and append hash it into their manifest, so a cached run is reused only under the same route and policy.
+- `build_judge(vault: Any, repository: Any, *, owner_id: str, caps: SpendCaps, client: Any=None, cancelled: Callable[[], bool] | None=None, input_price: float | None=None, output_price: float | None=None) -> tuple[LLMGroupJudge | DeciderGroupJudge | None, JudgeRoute]` ([source](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 1209) — A ready judge for the route, or ``None`` with the route's problem set.
+- `caps_from_config(settings: Any, **overrides: Any) -> SpendCaps` ([source](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 1249)
 
 ### Module constants
 
@@ -125,7 +125,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `ATTACH_RULES` ([src/learnloop/content/facet_identity/judge.py](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 136)
 - `DECIDER_INSTRUCTIONS` ([src/learnloop/content/facet_identity/judge.py](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 141)
 - `DECIDER_OPTIONS` ([src/learnloop/content/facet_identity/judge.py](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 147)
-- `MANIFEST_CONFIG_FIELDS` ([src/learnloop/content/facet_identity/judge.py](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 1186)
+- `MANIFEST_CONFIG_FIELDS` ([src/learnloop/content/facet_identity/judge.py](../../../../../../../src/learnloop/content/facet_identity/judge.py), line 1187)
 
 ### Explicit exports
 

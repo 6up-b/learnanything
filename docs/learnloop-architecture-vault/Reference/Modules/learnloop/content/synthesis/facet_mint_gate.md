@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.s
 
 ## Why this module exists
 
-`learnloop.content.synthesis.facet_mint_gate` exists within [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] to own the behavior summarized by its module contract: D2: gate facet minting at ingest (plan item 5.4).
+`learnloop.content.synthesis.facet_mint_gate` exists within [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] to own the behavior summarized by its module contract: The facet mint gate: a new facet at ingest is admitted only when it is separable and has a distinct repair.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -48,49 +48,49 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/synthesis/facet_mint_gate.py](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py) |
-| Source lines | 550 |
+| Source lines | 545 |
 | Owning package | [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class MintDisposition(StrEnum)` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 94) — What to do with one candidate facet.
-- `class MintReason(StrEnum)` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 115) — Typed reason per disposition — closed, never a free-text rationale.
-- `class NeighbourKind(StrEnum)` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 136) — How a pair came to be compared.
-- `class Neighbour` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 163) — One nominated comparison, with why it was nominated and how close it is.
-  - `as_dict(self) -> dict[str, Any]` (line 171; public)
-- `class MintVerdict` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 181) — One candidate facet, judged under D2, with the evidence it was judged on.
-  - `mints(self) -> bool` (line 203; public)
-  - `as_dict(self) -> dict[str, Any]` (line 206; public)
-- `class MintGateReport` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 221)
-  - `minted(self) -> tuple[MintVerdict, ...]` (line 225; public)
-  - `aliased(self) -> tuple[MintVerdict, ...]` (line 229; public)
-  - `abstained(self) -> tuple[MintVerdict, ...]` (line 233; public)
-  - `aliases(self) -> dict[str, list[str]]` (line 236; public) — target facet id -> candidate ids registered as its aliases.
-  - `counts(self) -> dict[str, int]` (line 245; public)
-  - `reason_counts(self) -> dict[str, int]` (line 251; public)
-  - `summary(self) -> dict[str, Any]` (line 257; public)
-  - `as_dict(self) -> dict[str, Any]` (line 265; public)
-- `separable(candidate: Mapping[str, Any], neighbour: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 298) — D2 criterion 1: does some authorable item make the holders diverge?
-- `distinct_repair(candidate: Mapping[str, Any], neighbour: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 309) — D2 criterion 2: does the candidate prescribe something the neighbour does not?
-- `is_testable(candidate: Mapping[str, Any], neighbour: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 315) — Both criteria need both fields on both sides.
-- `judge_facet_mints(candidates: Sequence[Mapping[str, Any]], *, registered: Sequence[Mapping[str, Any]]=(), near_duplicate_threshold: float=DEFAULT_NEAR_DUPLICATE_THRESHOLD) -> MintGateReport` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 386) — Judge every candidate facet under D2.
-- `mint_diagnostic(verdict: MintVerdict) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 505) — The §8.7-shaped review diagnostic for one non-clean verdict, or ``None``.
+- `class MintDisposition(StrEnum)` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 89) — What to do with one candidate facet.
+- `class MintReason(StrEnum)` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 110) — Typed reason per disposition — closed, never a free-text rationale.
+- `class NeighbourKind(StrEnum)` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 131) — How a pair came to be compared.
+- `class Neighbour` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 158) — One nominated comparison, with why it was nominated and how close it is.
+  - `as_dict(self) -> dict[str, Any]` (line 166; public)
+- `class MintVerdict` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 176) — One candidate facet, judged by the mint gate, with the evidence it was judged on.
+  - `mints(self) -> bool` (line 198; public)
+  - `as_dict(self) -> dict[str, Any]` (line 201; public)
+- `class MintGateReport` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 216)
+  - `minted(self) -> tuple[MintVerdict, ...]` (line 220; public)
+  - `aliased(self) -> tuple[MintVerdict, ...]` (line 224; public)
+  - `abstained(self) -> tuple[MintVerdict, ...]` (line 228; public)
+  - `aliases(self) -> dict[str, list[str]]` (line 231; public) — target facet id -> candidate ids registered as its aliases.
+  - `counts(self) -> dict[str, int]` (line 240; public)
+  - `reason_counts(self) -> dict[str, int]` (line 246; public)
+  - `summary(self) -> dict[str, Any]` (line 252; public)
+  - `as_dict(self) -> dict[str, Any]` (line 260; public)
+- `separable(candidate: Mapping[str, Any], neighbour: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 293) — Criterion 1: does some authorable item make the holders diverge?
+- `distinct_repair(candidate: Mapping[str, Any], neighbour: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 304) — Criterion 2: does the candidate prescribe something the neighbour does not?
+- `is_testable(candidate: Mapping[str, Any], neighbour: Mapping[str, Any]) -> bool` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 310) — Both criteria need both fields on both sides.
+- `judge_facet_mints(candidates: Sequence[Mapping[str, Any]], *, registered: Sequence[Mapping[str, Any]]=(), near_duplicate_threshold: float=DEFAULT_NEAR_DUPLICATE_THRESHOLD) -> MintGateReport` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 381) — Judge every candidate facet by the mint criterion.
+- `mint_diagnostic(verdict: MintVerdict) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 500) — The synthesis-gate-shaped review diagnostic for one non-clean verdict, or ``None``.
 
 ### Module constants
 
-- `DEFAULT_NEAR_DUPLICATE_THRESHOLD` ([src/learnloop/content/synthesis/facet_mint_gate.py](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 91)
-- `_KIND_RANK` ([src/learnloop/content/synthesis/facet_mint_gate.py](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 155)
-- `MINT_GATE` ([src/learnloop/content/synthesis/facet_mint_gate.py](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 502)
+- `DEFAULT_NEAR_DUPLICATE_THRESHOLD` ([src/learnloop/content/synthesis/facet_mint_gate.py](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 86)
+- `_KIND_RANK` ([src/learnloop/content/synthesis/facet_mint_gate.py](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 150)
+- `MINT_GATE` ([src/learnloop/content/synthesis/facet_mint_gate.py](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 497)
 
 ## Internal implementation anchors
 
-- `_signatures(payload: Mapping[str, Any]) -> frozenset[str]` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 276) — The candidate's planted-persona answers, normalized (§3.0's harness).
-- `_repairs(payload: Mapping[str, Any]) -> frozenset[str]` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 286)
-- `_claim(payload: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 294)
-- `_neighbours(candidate: Mapping[str, Any], pool: Sequence[tuple[str, Mapping[str, Any], bool]], *, near_duplicate_threshold: float) -> tuple[Neighbour, ...]` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 334) — Nominate every facet worth comparing ``candidate`` against, nearest first.
-- `_judge_one(candidate: Mapping[str, Any], pool: Sequence[tuple[str, Mapping[str, Any], bool]], *, near_duplicate_threshold: float) -> MintVerdict` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 421)
+- `_signatures(payload: Mapping[str, Any]) -> frozenset[str]` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 271) — The candidate's planted-persona answers, normalized (the persona harness's way).
+- `_repairs(payload: Mapping[str, Any]) -> frozenset[str]` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 281)
+- `_claim(payload: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 289)
+- `_neighbours(candidate: Mapping[str, Any], pool: Sequence[tuple[str, Mapping[str, Any], bool]], *, near_duplicate_threshold: float) -> tuple[Neighbour, ...]` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 329) — Nominate every facet worth comparing ``candidate`` against, nearest first.
+- `_judge_one(candidate: Mapping[str, Any], pool: Sequence[tuple[str, Mapping[str, Any], bool]], *, near_duplicate_threshold: float) -> MintVerdict` ([source](../../../../../../../src/learnloop/content/synthesis/facet_mint_gate.py), line 416)
 
 ## Who imports or calls it
 

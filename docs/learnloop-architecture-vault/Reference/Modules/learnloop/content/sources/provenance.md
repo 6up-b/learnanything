@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sou
 
 ## Why this module exists
 
-`learnloop.content.sources.provenance` exists within [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] to own the behavior summarized by its module contract: Entity provenance and coverage reads (source-ingestion §9.2/§9.3).
+`learnloop.content.sources.provenance` exists within [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] to own the behavior summarized by its module contract: Entity provenance and coverage reads.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 ## Public API
 
-- `get_entity_provenance(repository: Repository, entity_type: str, entity_id: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/sources/provenance.py), line 40) — Assemble the entity provenance view (§9.2).
+- `get_entity_provenance(repository: Repository, entity_type: str, entity_id: str) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/sources/provenance.py), line 40) — Assemble the entity provenance view.
 
 ### Module constants
 

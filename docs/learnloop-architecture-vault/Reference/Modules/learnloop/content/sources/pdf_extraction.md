@@ -67,7 +67,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `_marker_options(config: PdfIngestConfig) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/sources/pdf_extraction.py), line 155)
 - `_extract_with_marker(raw_bytes: bytes, config: PdfIngestConfig, options: dict[str, Any]) -> PdfExtraction` ([source](../../../../../../../src/learnloop/content/sources/pdf_extraction.py), line 178)
 - `_extract_with_pypdf(raw_bytes: bytes) -> PdfExtraction` ([source](../../../../../../../src/learnloop/content/sources/pdf_extraction.py), line 195)
-- `_marker_cache_fingerprint() -> str` ([source](../../../../../../../src/learnloop/content/sources/pdf_extraction.py), line 215) — Version fingerprint mixed into the extraction cache key (ING §2.2/§2.5).
+- `_marker_cache_fingerprint() -> str` ([source](../../../../../../../src/learnloop/content/sources/pdf_extraction.py), line 215) — Version fingerprint mixed into the extraction cache key.
 - `_cache_key(raw_bytes: bytes, options: dict[str, Any], version_fingerprint: str='') -> str` ([source](../../../../../../../src/learnloop/content/sources/pdf_extraction.py), line 235)
 - `_read_cache(cache_dir: Path | None, key: str) -> PdfExtraction | None` ([source](../../../../../../../src/learnloop/content/sources/pdf_extraction.py), line 249)
 - `_write_cache(cache_dir: Path | None, key: str, extraction: PdfExtraction) -> None` ([source](../../../../../../../src/learnloop/content/sources/pdf_extraction.py), line 265)

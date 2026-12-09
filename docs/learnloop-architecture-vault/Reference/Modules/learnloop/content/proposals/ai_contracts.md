@@ -121,7 +121,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 - `_facet_weight_map(value: Any) -> Any` ([source](../../../../../../../src/learnloop/content/proposals/ai_contracts.py), line 83) — Accept ``[{facet_id, weight}, ...]`` as well as ``{facet_id: weight}``.
 - `_criterion_facet_weight_map(value: Any) -> Any` ([source](../../../../../../../src/learnloop/content/proposals/ai_contracts.py), line 100) — Accept ``[{criterion_id, weights}, ...]`` as well as the nested map.
 - `_checkpoint_dependency_map(value: Any) -> Any` ([source](../../../../../../../src/learnloop/content/proposals/ai_contracts.py), line 117) — Accept ``[{checkpoint_id, depends_on}, ...]`` as well as the map form.
-- `_lenient_expected_minutes(value: Any) -> float | None` ([source](../../../../../../../src/learnloop/content/proposals/ai_contracts.py), line 500) — A model's minutes estimate, kept inside the vault model's bounds (DL1 F8).
+- `_lenient_expected_minutes(value: Any) -> float | None` ([source](../../../../../../../src/learnloop/content/proposals/ai_contracts.py), line 500) — A model's minutes estimate, kept inside the vault model's bounds.
 
 ## Who imports or calls it
 

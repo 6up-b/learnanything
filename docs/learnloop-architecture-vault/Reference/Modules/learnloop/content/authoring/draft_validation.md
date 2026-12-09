@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.a
 
 ## Why this module exists
 
-`learnloop.content.authoring.draft_validation` exists within [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] to own the behavior summarized by its module contract: Post-import validation of an authored exercise against its request (spec §8.1).
+`learnloop.content.authoring.draft_validation` exists within [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] to own the behavior summarized by its module contract: Post-import validation of an authored exercise against its request.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 ## Public API
 
 - `draft_validator(vault: LoadedVault, constraints: Any, *, intent: str='practice', estimator: Callable[..., Any] | None=None, independent: bool=False) -> Callable[[Any], Mapping[str, Any]]` ([source](../../../../../../../src/learnloop/content/authoring/draft_validation.py), line 37) — ``constraints``: ``PracticeConstraints`` or its stored mapping (a proposal's receipt).
-- `duration_estimator(duration_by_mode: Mapping[str, Mapping[str, Any]]) -> Callable[..., float | None]` ([source](../../../../../../../src/learnloop/content/authoring/draft_validation.py), line 89) — The plan estimator's carried response per practice mode (``instructional.practice.duration_response``), evaluated on the authored draft: ``(item_id, practice_mode, expected_minutes) -> minutes``, or None for a mode it has no estimate for (Codex third pass F7).
+- `duration_estimator(duration_by_mode: Mapping[str, Mapping[str, Any]]) -> Callable[..., float | None]` ([source](../../../../../../../src/learnloop/content/authoring/draft_validation.py), line 89) — The plan estimator's carried response per practice mode (``instructional.practice.duration_response``), evaluated on the authored draft: ``(item_id, practice_mode, expected_minutes) -> minutes``, or None for a mode it has no estimate for.
 
 ### Explicit exports
 

@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/proposals/_package|learnloop.content.p
 
 ## Why this module exists
 
-`learnloop.content.proposals.method_statement_judge` exists within [[Reference/Modules/learnloop/content/proposals/_package|learnloop.content.proposals]] to own the behavior summarized by its module contract: The one-time judgment on a statement that must not be rewritten (redesign 2026-10-14).
+`learnloop.content.proposals.method_statement_judge` exists within [[Reference/Modules/learnloop/content/proposals/_package|learnloop.content.proposals]] to own the behavior summarized by its module contract: The one-time judgment on a statement that must not be rewritten.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 

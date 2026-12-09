@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sou
 
 ## Why this module exists
 
-`learnloop.content.sources.role_authority` exists within [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] to own the behavior summarized by its module contract: Source-role authority (spec_source_ingestion_v2 §4.2, the single normative authority matrix).
+`learnloop.content.sources.role_authority` exists within [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] to own the behavior summarized by its module contract: Source-role authority: the single authority matrix.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -48,40 +48,40 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py) |
-| Source lines | 281 |
+| Source lines | 280 |
 | Owning package | [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class ManualAuthorityGrant` ([source](../../../../../../../src/learnloop/content/sources/role_authority.py), line 82) — An explicit human override that lifts a fail-closed role (§4.2).
-- `class RoleAuthority` ([source](../../../../../../../src/learnloop/content/sources/role_authority.py), line 97) — The resolved authority for a role.
-  - `as_dict(self) -> dict[str, object]` (line 108; public)
-- `role_authority(role: str | None, *, manual_grant: ManualAuthorityGrant | Mapping[str, object] | None=None) -> RoleAuthority` ([source](../../../../../../../src/learnloop/content/sources/role_authority.py), line 140) — Resolve `{semantic_contract, assessment_alignment}` for a source role (§4.2).
-- `authority_matrix() -> list[dict[str, object]]` ([source](../../../../../../../src/learnloop/content/sources/role_authority.py), line 188) — Every known role with what it may do, in the spec's order: the vocabulary a role picker offers.
-- `default_inventory_profile(role: str | None) -> str` ([source](../../../../../../../src/learnloop/content/sources/role_authority.py), line 207) — The inventory profile a confirmed role implies (§4.2/§7).
-- `can_authorize_semantic(role: str | None, *, manual_grant=None) -> bool` ([source](../../../../../../../src/learnloop/content/sources/role_authority.py), line 217) — True iff this role may enter a semantic-contract context (§4.2).
-- `is_scope_only_role(role: str | None) -> bool` ([source](../../../../../../../src/learnloop/content/sources/role_authority.py), line 253) — True iff the role's material only scopes a deliverable (``syllabus``, curriculum C3).
-- `is_semantic_support(role: str | None, relation: str | None) -> bool` ([source](../../../../../../../src/learnloop/content/sources/role_authority.py), line 259) — True iff a citation with this effective role and relation supports a semantic claim.
-- `support_verdict(citations: Iterable[tuple[str | None, str | None]]) -> str` ([source](../../../../../../../src/learnloop/content/sources/role_authority.py), line 265) — Judge a claim's ``(role, relation)`` citations (§4.2).
+- `class ManualAuthorityGrant` ([source](../../../../../../../src/learnloop/content/sources/role_authority.py), line 81) — An explicit human override that lifts a fail-closed role.
+- `class RoleAuthority` ([source](../../../../../../../src/learnloop/content/sources/role_authority.py), line 96) — The resolved authority for a role.
+  - `as_dict(self) -> dict[str, object]` (line 107; public)
+- `role_authority(role: str | None, *, manual_grant: ManualAuthorityGrant | Mapping[str, object] | None=None) -> RoleAuthority` ([source](../../../../../../../src/learnloop/content/sources/role_authority.py), line 139) — Resolve `{semantic_contract, assessment_alignment}` for a source role.
+- `authority_matrix() -> list[dict[str, object]]` ([source](../../../../../../../src/learnloop/content/sources/role_authority.py), line 187) — Every known role with what it may do, in the matrix's order: the vocabulary a role picker offers.
+- `default_inventory_profile(role: str | None) -> str` ([source](../../../../../../../src/learnloop/content/sources/role_authority.py), line 206) — The inventory profile a confirmed role implies.
+- `can_authorize_semantic(role: str | None, *, manual_grant=None) -> bool` ([source](../../../../../../../src/learnloop/content/sources/role_authority.py), line 216) — True iff this role may enter a semantic-contract context.
+- `is_scope_only_role(role: str | None) -> bool` ([source](../../../../../../../src/learnloop/content/sources/role_authority.py), line 252) — True iff the role's material only scopes a deliverable (``syllabus``).
+- `is_semantic_support(role: str | None, relation: str | None) -> bool` ([source](../../../../../../../src/learnloop/content/sources/role_authority.py), line 258) — True iff a citation with this effective role and relation supports a semantic claim.
+- `support_verdict(citations: Iterable[tuple[str | None, str | None]]) -> str` ([source](../../../../../../../src/learnloop/content/sources/role_authority.py), line 264) — Judge a claim's ``(role, relation)`` citations.
 
 ### Module constants
 
-- `KNOWN_ROLES` ([src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py), line 25)
-- `_MATRIX` ([src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py), line 42)
-- `_ROLE_PROFILE` ([src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py), line 66)
-- `ASSESSMENT_ONLY_ROLES` ([src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py), line 236)
-- `SCOPE_ONLY_ROLES` ([src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py), line 240)
-- `SEMANTIC_SUPPORT_RELATIONS` ([src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py), line 242)
-- `CITATION_RELATIONS` ([src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py), line 244)
-- `EXPLANATORY` ([src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py), line 248)
-- `EXAM_UNCORROBORATED` ([src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py), line 249)
-- `UNSUPPORTED` ([src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py), line 250)
+- `KNOWN_ROLES` ([src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py), line 24)
+- `_MATRIX` ([src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py), line 41)
+- `_ROLE_PROFILE` ([src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py), line 65)
+- `ASSESSMENT_ONLY_ROLES` ([src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py), line 235)
+- `SCOPE_ONLY_ROLES` ([src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py), line 239)
+- `SEMANTIC_SUPPORT_RELATIONS` ([src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py), line 241)
+- `CITATION_RELATIONS` ([src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py), line 243)
+- `EXPLANATORY` ([src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py), line 247)
+- `EXAM_UNCORROBORATED` ([src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py), line 248)
+- `UNSUPPORTED` ([src/learnloop/content/sources/role_authority.py](../../../../../../../src/learnloop/content/sources/role_authority.py), line 249)
 
 ## Internal implementation anchors
 
-- `_coerce_grant(grant: ManualAuthorityGrant | Mapping[str, object] | None) -> ManualAuthorityGrant | None` ([source](../../../../../../../src/learnloop/content/sources/role_authority.py), line 121)
+- `_coerce_grant(grant: ManualAuthorityGrant | Mapping[str, object] | None) -> ManualAuthorityGrant | None` ([source](../../../../../../../src/learnloop/content/sources/role_authority.py), line 120)
 
 ## Who imports or calls it
 

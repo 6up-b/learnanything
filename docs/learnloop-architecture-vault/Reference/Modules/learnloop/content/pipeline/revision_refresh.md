@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/pipeline/_package|learnloop.content.pi
 
 ## Why this module exists
 
-`learnloop.content.pipeline.revision_refresh` exists within [[Reference/Modules/learnloop/content/pipeline/_package|learnloop.content.pipeline]] to own the behavior summarized by its module contract: Revision refresh (source-ingestion §10.4).
+`learnloop.content.pipeline.revision_refresh` exists within [[Reference/Modules/learnloop/content/pipeline/_package|learnloop.content.pipeline]] to own the behavior summarized by its module contract: Revision refresh.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,7 +57,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 - `class RefreshResult` ([source](../../../../../../../src/learnloop/content/pipeline/revision_refresh.py), line 36)
   - `as_dict(self) -> dict[str, Any]` (line 51; public)
-- `refresh_revision(root: Path, source_set_id: str, *, source_id: str, old_revision_id: str, new_revision_id: str, client: Any=None, new_extraction_id: str | None=None, confirm: bool=False, run_append: bool=True, repository: Repository | None=None, clock: Clock | None=None) -> RefreshResult` ([source](../../../../../../../src/learnloop/content/pipeline/revision_refresh.py), line 79) — Adopt ``new_revision_id`` for ``source_id`` in ``source_set_id`` (§10.4).
+- `refresh_revision(root: Path, source_set_id: str, *, source_id: str, old_revision_id: str, new_revision_id: str, client: Any=None, new_extraction_id: str | None=None, confirm: bool=False, run_append: bool=True, repository: Repository | None=None, clock: Clock | None=None) -> RefreshResult` ([source](../../../../../../../src/learnloop/content/pipeline/revision_refresh.py), line 79) — Adopt ``new_revision_id`` for ``source_id`` in ``source_set_id``.
 
 ### Module constants
 

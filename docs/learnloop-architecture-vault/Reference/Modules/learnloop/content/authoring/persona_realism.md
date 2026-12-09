@@ -37,7 +37,7 @@ Up: [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.a
 
 ## Why this module exists
 
-`learnloop.content.authoring.persona_realism` exists within [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] to own the behavior summarized by its module contract: B2 blinded persona-vs-real realism matcher.
+`learnloop.content.authoring.persona_realism` exists within [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] to own the behavior summarized by its module contract: Blinded persona-vs-real realism matcher.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -60,8 +60,8 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
   - `as_dict(self) -> dict[str, Any]` (line 69; public)
 - `text_features(text: str) -> tuple[float, ...]` ([source](../../../../../../../src/learnloop/content/authoring/persona_realism.py), line 86) — Bounded, content-agnostic text-shape features used by the blind matcher.
 - `trace_corpus_hash(traces: Iterable[str]) -> str` ([source](../../../../../../../src/learnloop/content/authoring/persona_realism.py), line 185) — Order-independent content identity for one matcher arm.
-- `match_persona_realism(repository: Repository, persona_traces: Sequence[str], *, real_traces: Sequence[str] | None=None, persona_source: str='authored_signature', generator_provider: str | None=None, generator_model: str | None=None, generator_family: str | None=None, separation_threshold: float=DEFAULT_SEPARATION_THRESHOLD, persist: bool=True, clock: Clock | None=None) -> PersonaRealismReport` ([source](../../../../../../../src/learnloop/content/authoring/persona_realism.py), line 206) — Run B2 and optionally append its aggregate result.
-- `latest_realism_license(repository: Repository, *, generator_family: str | None=None, persona_source: str | None=None, persona_corpus_hash: str | None=None) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/content/authoring/persona_realism.py), line 306) — Latest matching B2 run; callers must inspect ``verdict``.
+- `match_persona_realism(repository: Repository, persona_traces: Sequence[str], *, real_traces: Sequence[str] | None=None, persona_source: str='authored_signature', generator_provider: str | None=None, generator_model: str | None=None, generator_family: str | None=None, separation_threshold: float=DEFAULT_SEPARATION_THRESHOLD, persist: bool=True, clock: Clock | None=None) -> PersonaRealismReport` ([source](../../../../../../../src/learnloop/content/authoring/persona_realism.py), line 206) — Run the realism matcher and optionally append its aggregate result.
+- `latest_realism_license(repository: Repository, *, generator_family: str | None=None, persona_source: str | None=None, persona_corpus_hash: str | None=None) -> dict[str, Any] | None` ([source](../../../../../../../src/learnloop/content/authoring/persona_realism.py), line 306) — Latest matching realism run; callers must inspect ``verdict``.
 
 ### Module constants
 

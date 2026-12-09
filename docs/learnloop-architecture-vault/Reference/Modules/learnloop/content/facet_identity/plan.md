@@ -48,29 +48,29 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/facet_identity/plan.py](../../../../../../../src/learnloop/content/facet_identity/plan.py) |
-| Source lines | 468 |
+| Source lines | 467 |
 | Owning package | [[Reference/Modules/learnloop/content/facet_identity/_package|learnloop.content.facet_identity]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class Retirement` ([source](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 52) — One candidate that is not minted, and where it goes.
-- `class FacetIdentityPlan` ([source](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 70)
-  - `in_run(self) -> dict[str, Retirement]` (line 80; public)
-  - `attach(self) -> dict[str, Retirement]` (line 83; public)
-  - `as_dict(self) -> dict[str, Any]` (line 86; public)
-  - `from_dict(cls, data: Mapping[str, Any] | None) -> FacetIdentityPlan | None` (line 95; public)
-  - `summary(self) -> dict[str, Any]` (line 110; public)
-- `candidate_subject_id(payload: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 129) — A candidate's ledger subject: its content, so reruns ask the same question.
-- `build_plan(synth: Any, *, vault: Any, repository: Any, run_id: str, nominator: Any=None, judge_client: Any=None, cancelled: Callable[[], bool] | None=None, attach_enabled: bool=True) -> FacetIdentityPlan | None` ([source](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 169) — Decide the run's facet identities.
-- `ingest_dry_run(vault: Any) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 429) — The facet-identity judge's part of a synthesis/append dry run (review F5).
+- `class Retirement` ([source](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 51) — One candidate that is not minted, and where it goes.
+- `class FacetIdentityPlan` ([source](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 69)
+  - `in_run(self) -> dict[str, Retirement]` (line 79; public)
+  - `attach(self) -> dict[str, Retirement]` (line 82; public)
+  - `as_dict(self) -> dict[str, Any]` (line 85; public)
+  - `from_dict(cls, data: Mapping[str, Any] | None) -> FacetIdentityPlan | None` (line 94; public)
+  - `summary(self) -> dict[str, Any]` (line 109; public)
+- `candidate_subject_id(payload: Mapping[str, Any]) -> str` ([source](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 128) — A candidate's ledger subject: its content, so reruns ask the same question.
+- `build_plan(synth: Any, *, vault: Any, repository: Any, run_id: str, nominator: Any=None, judge_client: Any=None, cancelled: Callable[[], bool] | None=None, attach_enabled: bool=True) -> FacetIdentityPlan | None` ([source](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 168) — Decide the run's facet identities.
+- `ingest_dry_run(vault: Any) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 428) — The facet-identity judge's part of a synthesis/append dry run.
 
 ### Module constants
 
-- `PLAN_VERSION` ([src/learnloop/content/facet_identity/plan.py](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 46)
-- `CANDIDATE_KIND` ([src/learnloop/content/facet_identity/plan.py](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 47)
-- `FACET_KIND` ([src/learnloop/content/facet_identity/plan.py](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 48)
+- `PLAN_VERSION` ([src/learnloop/content/facet_identity/plan.py](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 45)
+- `CANDIDATE_KIND` ([src/learnloop/content/facet_identity/plan.py](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 46)
+- `FACET_KIND` ([src/learnloop/content/facet_identity/plan.py](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 47)
 
 ### Explicit exports
 
@@ -87,11 +87,11 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 ## Internal implementation anchors
 
-- `_d(obj: Any) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 123)
-- `_concepts(synth: Any, vault: Any) -> tuple[dict[str, str], list[tuple[str, str]]]` ([source](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 138) — Concept titles (client and registry ids) and concept-graph edges.
-- `_candidate_nodes(synth: Any) -> list[tuple[str, dict[str, Any], str | None]]` ([source](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 155)
-- `_attach_requests(plan: FacetIdentityPlan, candidates: Sequence[tuple[str, dict[str, Any], str | None]], registered: Mapping[str, Any], *, titles: Mapping[str, str], nominator: Any, queries: Mapping[str, Any], settings: Any, member: Callable[..., Member], payload_by_client: Mapping[str, Mapping[str, Any]], registry_concept_of: Mapping[str, str] | None=None) -> list[Any]` ([source](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 317) — Groups of surviving candidates with the registered facets nominated for them.
-- `_resolve_chains(plan: FacetIdentityPlan) -> None` ([source](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 410) — A survivor that is itself retired forwards its retirees (never a cycle).
+- `_d(obj: Any) -> dict[str, Any]` ([source](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 122)
+- `_concepts(synth: Any, vault: Any) -> tuple[dict[str, str], list[tuple[str, str]]]` ([source](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 137) — Concept titles (client and registry ids) and concept-graph edges.
+- `_candidate_nodes(synth: Any) -> list[tuple[str, dict[str, Any], str | None]]` ([source](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 154)
+- `_attach_requests(plan: FacetIdentityPlan, candidates: Sequence[tuple[str, dict[str, Any], str | None]], registered: Mapping[str, Any], *, titles: Mapping[str, str], nominator: Any, queries: Mapping[str, Any], settings: Any, member: Callable[..., Member], payload_by_client: Mapping[str, Mapping[str, Any]], registry_concept_of: Mapping[str, str] | None=None) -> list[Any]` ([source](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 316) — Groups of surviving candidates with the registered facets nominated for them.
+- `_resolve_chains(plan: FacetIdentityPlan) -> None` ([source](../../../../../../../src/learnloop/content/facet_identity/plan.py), line 409) — A survivor that is itself retired forwards its retirees (never a cycle).
 
 ## Who imports or calls it
 

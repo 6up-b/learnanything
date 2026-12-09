@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/data_capture/_package|learnloop.data_capture]]
 
 ## Why this module exists
 
-`learnloop.data_capture.gates` exists within [[Reference/Modules/learnloop/data_capture/_package|learnloop.data_capture]] to own the behavior summarized by its module contract: The switches of data capture (``[data_capture]``) and of RO0's receipts.
+`learnloop.data_capture.gates` exists within [[Reference/Modules/learnloop/data_capture/_package|learnloop.data_capture]] to own the behavior summarized by its module contract: The switches of data capture (``[data_capture]``) and of the router objective's receipts.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,19 +47,19 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/data_capture/gates.py](../../../../../../src/learnloop/data_capture/gates.py) |
-| Source lines | 29 |
+| Source lines | 30 |
 | Owning package | [[Reference/Modules/learnloop/data_capture/_package|learnloop.data_capture]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `receipts_on(config: Any) -> bool` ([source](../../../../../../src/learnloop/data_capture/gates.py), line 17)
-- `objective_receipts_on(config: Any) -> bool` ([source](../../../../../../src/learnloop/data_capture/gates.py), line 22) — RO0's additive receipts and columns (``[router_objective] receipts``): at every algorithm version.
+- `receipts_on(config: Any) -> bool` ([source](../../../../../../src/learnloop/data_capture/gates.py), line 18)
+- `objective_receipts_on(config: Any) -> bool` ([source](../../../../../../src/learnloop/data_capture/gates.py), line 23) — The router objective's additive receipts and columns (``[router_objective] receipts``): at every algorithm version.
 
 ### Module constants
 
-- `OUTCOME_VERSION_V3` ([src/learnloop/data_capture/gates.py](../../../../../../src/learnloop/data_capture/gates.py), line 14)
+- `OUTCOME_VERSION_V3` ([src/learnloop/data_capture/gates.py](../../../../../../src/learnloop/data_capture/gates.py), line 15)
 
 ### Explicit exports
 

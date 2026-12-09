@@ -48,45 +48,45 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/content/authoring/contract_commissioning.py](../../../../../../../src/learnloop/content/authoring/contract_commissioning.py) |
-| Source lines | 523 |
+| Source lines | 520 |
 | Owning package | [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class CommissionDisposition(StrEnum)` ([source](../../../../../../../src/learnloop/content/authoring/contract_commissioning.py), line 77) — What generation may do about one unreachable contract cell.
-  - `authorable(self) -> bool` (line 105; public)
-- `class CommissionedCell` ([source](../../../../../../../src/learnloop/content/authoring/contract_commissioning.py), line 120) — One queue row plus the rung that authors AT its required capability.
-  - `learning_object_id(self) -> str` (line 135; public)
-  - `facet_id(self) -> str` (line 139; public)
-  - `capability(self) -> str` (line 143; public) — The capability the CONTRACT names (never the learner's band).
-  - `as_dict(self) -> dict[str, Any]` (line 148; public) — Payload handed to the authoring model — the cell, not the whole report.
-- `class CommissionPlan` ([source](../../../../../../../src/learnloop/content/authoring/contract_commissioning.py), line 177) — The commissioning queue, resolved to rungs and grouped by learning object.
-  - `commissioned(self) -> tuple[CommissionedCell, ...]` (line 193; public)
-  - `deferred(self) -> tuple[CommissionedCell, ...]` (line 197; public)
-  - `for_learning_object(self, learning_object_id: str) -> tuple[CommissionedCell, ...]` (line 200; public) — Commissionable cells for one LO, in queue order (best remedy first).
-  - `deferred_for_learning_object(self, learning_object_id: str) -> tuple[CommissionedCell, ...]` (line 207; public)
-  - `learning_object_rank(self) -> dict[str, int]` (line 214; public) — LO -> queue rank of its best commissionable cell.
-  - `capabilities_for(self, learning_object_id: str) -> tuple[str, ...]` (line 227; public)
-  - `summary(self) -> dict[str, Any]` (line 230; public)
-  - `as_dict(self) -> dict[str, Any]` (line 243; public)
-- `commission_plan(vault: LoadedVault, repository: Repository, *, report: ContractReachabilityReport | None=None, learning_object_ids: Iterable[str] | None=None) -> CommissionPlan` ([source](../../../../../../../src/learnloop/content/authoring/contract_commissioning.py), line 283) — Resolve 3.1's commissioning queue into rung-correct authoring targets.
-- `item_observed_cells(vault: LoadedVault, item: PracticeItem) -> frozenset[tuple[str, str]] | None` ([source](../../../../../../../src/learnloop/content/authoring/contract_commissioning.py), line 342) — ``(canonical facet, capability)`` cells ``item`` can put evidence into.
-- `class ContractHitRate` ([source](../../../../../../../src/learnloop/content/authoring/contract_commissioning.py), line 377) — Step 0's "28%" as a recomputable metric (plan item 5.1's hypothesis).
-  - `cell_hit_rate(self) -> float | None` (line 403; public) — ``None`` with nothing scored — never a fake 1.0 (3.1's discipline).
-  - `facet_hit_rate(self) -> float | None` (line 411; public)
-  - `rung_loss_share(self) -> float | None` (line 417; public) — Share discarded by the capability axis alone.
-  - `as_dict(self) -> dict[str, Any]` (line 424; public)
-- `contract_cell_hit_rate(vault: LoadedVault, repository: Repository, *, since: str | None=None, report: ContractReachabilityReport | None=None) -> ContractHitRate` ([source](../../../../../../../src/learnloop/content/authoring/contract_commissioning.py), line 445) — Share of attempts that landed in a cell their own LO's contract requires.
+- `class CommissionDisposition(StrEnum)` ([source](../../../../../../../src/learnloop/content/authoring/contract_commissioning.py), line 74) — What generation may do about one unreachable contract cell.
+  - `authorable(self) -> bool` (line 102; public)
+- `class CommissionedCell` ([source](../../../../../../../src/learnloop/content/authoring/contract_commissioning.py), line 117) — One queue row plus the rung that authors AT its required capability.
+  - `learning_object_id(self) -> str` (line 132; public)
+  - `facet_id(self) -> str` (line 136; public)
+  - `capability(self) -> str` (line 140; public) — The capability the CONTRACT names (never the learner's band).
+  - `as_dict(self) -> dict[str, Any]` (line 145; public) — Payload handed to the authoring model — the cell, not the whole report.
+- `class CommissionPlan` ([source](../../../../../../../src/learnloop/content/authoring/contract_commissioning.py), line 174) — The commissioning queue, resolved to rungs and grouped by learning object.
+  - `commissioned(self) -> tuple[CommissionedCell, ...]` (line 190; public)
+  - `deferred(self) -> tuple[CommissionedCell, ...]` (line 194; public)
+  - `for_learning_object(self, learning_object_id: str) -> tuple[CommissionedCell, ...]` (line 197; public) — Commissionable cells for one LO, in queue order (best remedy first).
+  - `deferred_for_learning_object(self, learning_object_id: str) -> tuple[CommissionedCell, ...]` (line 204; public)
+  - `learning_object_rank(self) -> dict[str, int]` (line 211; public) — LO -> queue rank of its best commissionable cell.
+  - `capabilities_for(self, learning_object_id: str) -> tuple[str, ...]` (line 224; public)
+  - `summary(self) -> dict[str, Any]` (line 227; public)
+  - `as_dict(self) -> dict[str, Any]` (line 240; public)
+- `commission_plan(vault: LoadedVault, repository: Repository, *, report: ContractReachabilityReport | None=None, learning_object_ids: Iterable[str] | None=None) -> CommissionPlan` ([source](../../../../../../../src/learnloop/content/authoring/contract_commissioning.py), line 280) — Resolve 3.1's commissioning queue into rung-correct authoring targets.
+- `item_observed_cells(vault: LoadedVault, item: PracticeItem) -> frozenset[tuple[str, str]] | None` ([source](../../../../../../../src/learnloop/content/authoring/contract_commissioning.py), line 339) — ``(canonical facet, capability)`` cells ``item`` can put evidence into.
+- `class ContractHitRate` ([source](../../../../../../../src/learnloop/content/authoring/contract_commissioning.py), line 374) — The measured "28%" as a recomputable metric.
+  - `cell_hit_rate(self) -> float | None` (line 400; public) — ``None`` with nothing scored — never a fake 1.0 (3.1's discipline).
+  - `facet_hit_rate(self) -> float | None` (line 408; public)
+  - `rung_loss_share(self) -> float | None` (line 414; public) — Share discarded by the capability axis alone.
+  - `as_dict(self) -> dict[str, Any]` (line 421; public)
+- `contract_cell_hit_rate(vault: LoadedVault, repository: Repository, *, since: str | None=None, report: ContractReachabilityReport | None=None) -> ContractHitRate` ([source](../../../../../../../src/learnloop/content/authoring/contract_commissioning.py), line 442) — Share of attempts that landed in a cell their own LO's contract requires.
 
 ### Module constants
 
-- `DEFERRAL_REASON` ([src/learnloop/content/authoring/contract_commissioning.py](../../../../../../../src/learnloop/content/authoring/contract_commissioning.py), line 112)
+- `DEFERRAL_REASON` ([src/learnloop/content/authoring/contract_commissioning.py](../../../../../../../src/learnloop/content/authoring/contract_commissioning.py), line 109)
 
 ## Internal implementation anchors
 
-- `_disposition_for(repository: Repository, row: CellReachability, rung_cache: dict[str, RungTarget | None]) -> tuple[CommissionDisposition, RungTarget | None]` ([source](../../../../../../../src/learnloop/content/authoring/contract_commissioning.py), line 254) — Disposition + rung for one queue row.
+- `_disposition_for(repository: Repository, row: CellReachability, rung_cache: dict[str, RungTarget | None]) -> tuple[CommissionDisposition, RungTarget | None]` ([source](../../../../../../../src/learnloop/content/authoring/contract_commissioning.py), line 251) — Disposition + rung for one queue row.
 
 ## Who imports or calls it
 

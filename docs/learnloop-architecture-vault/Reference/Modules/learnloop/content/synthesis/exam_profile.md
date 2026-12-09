@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.s
 
 ## Why this module exists
 
-`learnloop.content.synthesis.exam_profile` exists within [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] to own the behavior summarized by its module contract: Deterministic exam profile aggregation (spec_source_ingestion_v2 §7, §4.2).
+`learnloop.content.synthesis.exam_profile` exists within [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] to own the behavior summarized by its module contract: Deterministic exam profile aggregation.
 
 The authoritative system-level explanation remains in [[Learning System]], [[AI Architecture]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,11 +54,11 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 ## Public API
 
-- `exam_family_key(metadata: Mapping[str, Any] | None) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/exam_profile.py), line 35) — Deterministic same-syllabus-family key (§4.2 near-duplicate collapse).
+- `exam_family_key(metadata: Mapping[str, Any] | None) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/exam_profile.py), line 35) — Deterministic same-syllabus-family key (near-duplicate collapse).
 - `class ExamProfile` ([source](../../../../../../../src/learnloop/content/synthesis/exam_profile.py), line 58)
   - `as_dict(self) -> dict[str, Any]` (line 69; public)
 - `class ExamUnitEntry` ([source](../../../../../../../src/learnloop/content/synthesis/exam_profile.py), line 84) — One selected exam unit: its inventory plus its paper metadata.
-- `aggregate_exam_profile(entries: Sequence[ExamUnitEntry]) -> ExamProfile` ([source](../../../../../../../src/learnloop/content/synthesis/exam_profile.py), line 92) — Aggregate exam-unit inventories into a deterministic profile (§7).
+- `aggregate_exam_profile(entries: Sequence[ExamUnitEntry]) -> ExamProfile` ([source](../../../../../../../src/learnloop/content/synthesis/exam_profile.py), line 92) — Aggregate exam-unit inventories into a deterministic profile.
 - `profile_hash(profile: ExamProfile) -> str` ([source](../../../../../../../src/learnloop/content/synthesis/exam_profile.py), line 181) — Deterministic hash of the profile content for cache identity.
 
 ### Module constants
