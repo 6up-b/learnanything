@@ -18,7 +18,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { api } from "../../api/client";
 import { Poller } from "../../api/poller";
-import { getOrFetch } from "../../api/queryCache";
+import { getOrFetch, type QueryKey } from "../../api/queryCache";
 import { TAG } from "../../api/queryTags";
 import { subscribeBookCardsStale } from "../../queueEvents";
 
@@ -26,7 +26,7 @@ import { subscribeBookCardsStale } from "../../queueEvents";
  *  and its questions in the open Reader. The shelf reads its cards at the same pace while one works. */
 export const READINESS_POLL_MS = 3000;
 
-const LIBRARY_KEY = ["get_source_library"];
+const LIBRARY_KEY: QueryKey = ["get_source_library"];
 const POLL_KEY = "book-cards";
 /** The poll's owner: the document, paused while it is hidden. */
 const DOCUMENT_OWNER = "document";
