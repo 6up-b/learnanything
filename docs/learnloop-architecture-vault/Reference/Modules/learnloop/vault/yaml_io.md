@@ -555,6 +555,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_question_reserved_after_the_turn_is_withheld_in_the_closing_response`
 - [tests/test_teacher_te5_review_recovery.py](../../../../../../tests/test_teacher_te5_review_recovery.py) — direct import
   - `test_try_again_after_an_interrupted_add_repeats_the_add`
+- [tests/test_teacher_te8a_serve_screen.py](../../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
+  - `test_a_check_the_probes_solution_gives_away_is_still_refused_once_the_probes_item_is_back`
 - [tests/test_ux_phase1_usability_round1.py](../../../../../../tests/test_ux_phase1_usability_round1.py) — direct import
 - [tests/test_ux_phase4_feedback.py](../../../../../../tests/test_ux_phase4_feedback.py) — direct import
 - [tests/test_vault_writer.py](../../../../../../tests/test_vault_writer.py) — direct import

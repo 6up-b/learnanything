@@ -326,6 +326,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f16_a_removed_edge_reloads_once_and_bumps_nothing`
   - `test_f4_without_a_grounded_subject_only_the_anchors_are_judged_and_nothing_is_created`
 - [tests/test_lesson_steps_ls5.py](../../../../../../tests/test_lesson_steps_ls5.py) — direct import
+  - `test_ls5_1_a_reserved_question_published_while_the_grader_waits_suppresses_the_feedback_quoting_it`
   - `test_ls5_2_a_host_map_holding_another_revision_than_the_file_does_not_leak_into_the_step`
   - `test_ls5_3_an_edited_items_old_key_stays_guarded_only_through_a_recorded_snapshot`
   - `test_ls5_5_an_item_write_does_not_depend_on_the_lesson_lock`

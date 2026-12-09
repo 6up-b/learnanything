@@ -144,12 +144,12 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/sources|learnloop.diagnosis.text_gaps.sources]] — imports `module`; statically calls `lesson`, `turns`
 - [[Reference/Modules/learnloop/followup_run/lesson_delayed|learnloop.followup_run.lesson_delayed]] — imports `module`; statically calls `lesson`
 - [[Reference/Modules/learnloop/scheduling/lesson_delayed|learnloop.scheduling.lesson_delayed]] — imports `module`; statically calls `delayed_events`, `insert_delayed_event`
-- [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]] — imports `module`; statically calls `latest_passing_screen`, `partial_retention_dues`
+- [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]] — imports `module`; statically calls `latest_passing_screen`, `lesson`, `partial_retention_dues`, `receipt`
 - [[Reference/Modules/learnloop/teacher/actions|learnloop.teacher.actions]] — imports `module`; statically calls `receipt`
 - [[Reference/Modules/learnloop/teacher/brief|learnloop.teacher.brief]] — imports `delayed_events`, `module`; statically calls `checks`, `delayed_events`, `lessons_on`, `receipt`, `turns`
 - [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] — imports `module`; statically calls `insert_check`
 - [[Reference/Modules/learnloop/teacher/compaction|learnloop.teacher.compaction]] — imports `module`; statically calls `checks`, `episode_tables_present`, `episodes`
-- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `module`; statically calls `insert_delayed_screen`, `partial_receipts`, `receipt`
+- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `module`; statically calls `insert_delayed_screen`, `lesson`, `partial_receipts`, `receipt`
 - [[Reference/Modules/learnloop/teacher/displays|learnloop.teacher.displays]] — imports `module`; statically calls `lesson`, `turns`
 - [[Reference/Modules/learnloop/teacher/episodes|learnloop.teacher.episodes]] — imports `module`; statically calls `close_episode`, `episode_tables_present`, `episodes`, `insert_episode`, `insert_interval`, `intervals`, `lesson`, `turns`
 - [[Reference/Modules/learnloop/teacher/intake|learnloop.teacher.intake]] — imports `module`; statically calls `lesson`
@@ -252,7 +252,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_receipt_at_the_tag_without_a_boundary_is_the_predecessors_shape`
 - [tests/test_teacher_te8a_serve_screen.py](../../../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
   - `test_a_probe_whose_premise_gives_the_answer_exposes_the_check_answered_or_retired_unanswered`
-  - `test_a_served_probe_whose_item_cannot_be_read_back_fails_the_screen_closed`
   - `test_a_served_probes_recorded_question_never_stands_in_for_its_solution_and_lineage`
   - `test_feedback_on_an_inline_check_that_states_the_answer_exposes_the_delayed_check`
   - `test_inline_feedback_that_gives_a_committed_vault_items_answer_makes_its_answer_not_cold`

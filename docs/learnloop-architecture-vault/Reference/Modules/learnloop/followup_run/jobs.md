@@ -212,6 +212,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_teacher_te5_review_evidence.py](../../../../../../tests/test_teacher_te5_review_evidence.py) — direct import
   - `test_teaching_on_an_itemless_topic_makes_a_generated_probe_on_it_dependent`
 - [tests/test_teacher_te8a_serve_screen.py](../../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
+  - `test_a_closed_lessons_check_its_close_could_not_compare_is_screened_again_at_serve`
   - `test_below_the_tag_a_written_question_whose_job_runs_after_its_date_is_missing`
 
 ## Modification guidance

@@ -228,7 +228,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_teaching_on_an_itemless_topic_makes_a_generated_probe_on_it_dependent`
 - [tests/test_teacher_te8a_serve_screen.py](../../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
   - `test_a_probe_whose_premise_gives_the_answer_exposes_the_check_answered_or_retired_unanswered`
-  - `test_a_served_probe_whose_item_cannot_be_read_back_fails_the_screen_closed`
+  - `test_a_served_probe_whose_item_cannot_be_read_back_leaves_the_check_unserved_and_screened_again`
 
 ## Modification guidance
 

@@ -2463,6 +2463,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_below_the_tag_an_open_lesson_writes_nothing_and_is_only_left_out`
   - `test_the_lesson_weight_fit_resolves_each_forecast_once_after_resuming_and_finishing`
 - [tests/test_teacher_te8a_serve_screen.py](../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
+  - `test_a_closed_lessons_check_its_close_could_not_compare_is_screened_again_at_serve`
   - `test_a_question_whose_premise_gives_a_published_checks_answer_left_unanswered_makes_it_not_cold`
   - `test_below_the_tag_a_written_question_whose_job_runs_after_its_date_is_missing`
   - `test_feedback_after_a_generated_check_is_published_makes_its_answer_not_cold`

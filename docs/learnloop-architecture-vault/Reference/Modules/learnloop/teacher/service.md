@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/service.py](../../../../../../src/learnloop/teacher/service.py) |
-| Source lines | 4524 |
+| Source lines | 4541 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -88,9 +88,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `lesson_step(state: LessonState) -> dict[str, int] | None` ([source](../../../../../../src/learnloop/teacher/service.py), line 4169) — "Step k of n": the current node, else the first not yet reached, else the last; None before a plan.
 - `whereabouts(vault: Any, repository: Any, lesson_id: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/service.py), line 4182) — Where a lesson is, for the lessons list and Today's line (no model call, nothing written): its newest turn's time, its step, and for a finished lesson the later cold checks its close set, each read as the lesson's own view reads it now (so the row says what the close card says).
 - `view(vault: Any, repository: Any, lesson_id: str, *, outcome: _Outcome | None=None, clock: Clock | None=None, writes: bool=True, step: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/service.py), line 4197) — The lesson as the screen shows it: what was shown, in order, the plan map, the open check (never its solution), the open prediction, and the close card.
-- `write_partial_receipt(vault: Any, repository: Any, lesson_id: str, *, boundary: str, origin: str | None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/service.py), line 4402) — TE8a (``teacher.open_lessons``): the lesson's partial receipt at a desktop ``boundary``, when a node landed that no partial receipt recorded yet (one short transaction).
-- `partial_receipts_at(vault: Any, repository: Any, *, boundary: str, origin: str | None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/teacher/service.py), line 4468) — TE8a: a desktop boundary (``open_lessons.BOUNDARIES``): every open lesson opened at the tag that landed a node no partial receipt recorded writes one (``open_lessons.write_at_boundary``).
-- `open_lessons(vault: Any, repository: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/service.py), line 4479) — Teacher TE2 (§11.8): Today's *Continue your lesson on X*, newest first: every open lesson with its topic in plain words.
+- `write_partial_receipt(vault: Any, repository: Any, lesson_id: str, *, boundary: str, origin: str | None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/service.py), line 4417) — TE8a (``teacher.open_lessons``): the lesson's partial receipt at a desktop ``boundary``, when a node landed that no partial receipt recorded yet (one short transaction).
+- `partial_receipts_at(vault: Any, repository: Any, *, boundary: str, origin: str | None, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/teacher/service.py), line 4485) — TE8a: a desktop boundary (``open_lessons.BOUNDARIES``): every open lesson opened at the tag that landed a node no partial receipt recorded writes one (``open_lessons.write_at_boundary``).
+- `open_lessons(vault: Any, repository: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/service.py), line 4496) — Teacher TE2 (§11.8): Today's *Continue your lesson on X*, newest first: every open lesson with its topic in plain words.
 
 ### Module constants
 
@@ -293,6 +293,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_unassessed_note(data: Mapping[str, Any]) -> dict[str, str]` ([source](../../../../../../src/learnloop/teacher/service.py), line 4334)
 - `_te2_feed_entry(vault: Any, action: str, data: Mapping[str, Any], *, answered: set[str], closed: bool) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/service.py), line 4338) — A TE2 turn as the feed shows it, in place (the question as the item states it: nothing is generated again).
 - `_view_te2(vault: Any, repository: Any, state: LessonState, out: dict[str, Any], *, clock: Clock | None, writes: bool=True) -> None` ([source](../../../../../../src/learnloop/teacher/service.py), line 4365) — A TE2 lesson's view additions: the probe card (*Preparing a question on this…* with *Teach it anyway*, or the open question, served now through FG1's first-serve claim: the question only, never its key), its results in the feed, and the topics the lesson added.
+- `_partial_owed(repository: Any, lesson_id: str) -> bool` ([source](../../../../../../src/learnloop/teacher/service.py), line 4402) — Whether a partial receipt would record something now (a node landed that none recorded), read without a write transaction; the receipt reads it again under its own.
 
 ## Who imports or calls it
 
@@ -518,6 +519,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_steps_ls4_faults.py](../../../../../../tests/test_lesson_steps_ls4_faults.py) — direct import
   - `test_ls4_3_no_teacher_or_grader_receipt_completes_without_its_envelope_under_a_fault_at_every_write`
 - [tests/test_lesson_steps_ls5.py](../../../../../../tests/test_lesson_steps_ls5.py) — direct import
+  - `test_ls5_1_a_reserved_question_published_while_the_grader_waits_suppresses_the_feedback_quoting_it`
   - `test_ls5_1_an_item_published_while_the_check_grader_waits_is_accounted_by_the_feedback_stating_its_answer`
   - `test_ls5_4_a_writing_views_first_serve_accounts_another_processs_item_written_before_it`
   - `test_ls5_6_every_boundary_reads_a_view_refreshed_on_its_own_path_after_the_last_answer`

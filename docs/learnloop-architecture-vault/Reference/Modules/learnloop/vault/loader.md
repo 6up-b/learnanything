@@ -2230,6 +2230,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls4_8_an_opening_killed_in_its_first_request_has_its_receipt_linked_to_the_minted_lesson`
 - [tests/test_lesson_steps_ls4_faults.py](../../../../../../tests/test_lesson_steps_ls4_faults.py) — direct import
 - [tests/test_lesson_steps_ls5.py](../../../../../../tests/test_lesson_steps_ls5.py) — direct import
+  - `test_ls5_1_a_reserved_question_published_while_the_grader_waits_suppresses_the_feedback_quoting_it`
   - `test_ls5_1_an_item_published_while_the_check_grader_waits_is_accounted_by_the_feedback_stating_its_answer`
   - `test_ls5_1_an_item_written_by_another_process_during_the_teachers_request_is_guarded_and_accounted`
   - `test_ls5_2_a_host_map_holding_another_revision_than_the_file_does_not_leak_into_the_step`
@@ -2239,6 +2240,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_ls5_6_every_boundary_reads_a_view_refreshed_on_its_own_path_after_the_last_answer`
   - `test_ls5_7_an_answer_is_graded_and_applied_against_the_item_as_it_was_when_grading_began`
   - `test_ls5_7_the_admission_bound_covers_the_whole_effort`
+  - `test_ls5_7_the_admission_bound_is_checked_between_retry_entries`
   - `test_ls5_8_a_duplicate_id_resolves_as_the_loader_resolves_it`
   - `test_ls5_8_a_pending_inputs_retry_refused_unsettled_stays_pending_and_its_discard_releases_it`
   - `test_ls5_8_a_refresh_changes_neither_the_hosts_map_nor_item_state`
