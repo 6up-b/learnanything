@@ -10549,6 +10549,9 @@ export interface LessonTurnInput {
   basedOnSeq?: number;
   /** LS3: the returned input these words are sent again for (its words are let go once these are recorded). */
   replaces?: string;
+  /** `resume` only: going on by itself after a question that could not be prepared, naming the refusal's row; the
+   *  lesson claims that continuation once, for every view (the request id derives from the row). */
+  afterRefusal?: string;
 }
 
 /** Lessons LS3: what became of an input in the lesson outbox. `state` null: the outbox never received it. */
@@ -10680,6 +10683,10 @@ export interface LessonViewDto {
   vaultChanged?: boolean;
   /** A recorded step (a reply saved before a restart) still waits for the teacher; Continue resumes it. */
   awaitingTeacher?: boolean;
+  /** The quick question whose refusal ("I couldn't prepare that question…") is what waits for the teacher: the screen
+   *  that watched it being prepared asks for the teacher's turn itself, unless the lesson says that continuation was
+   *  already claimed (by any view, sent or failed): then only Continue goes on. Null otherwise. */
+  goesOnAfterRefusedQuestion?: { probeRef: string; turn: string; claimed: boolean } | null;
   /** Lessons LS2 (§7.4): whether a lesson step holds the vault's lesson lock, and on which lesson. While one does, the
    *  view is read-only (nothing recovered, no quick question served); `unavailable`: the lock file cannot be opened. */
   step?: { running: boolean; lessonId: string | null; kind: string | null; unavailable?: boolean };

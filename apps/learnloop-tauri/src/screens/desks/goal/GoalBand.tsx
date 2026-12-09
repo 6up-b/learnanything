@@ -41,6 +41,7 @@ export function GoalBand({
   onNext,
   onChooseGoal,
   onMapIt,
+  onNewGoal,
   posture,
   onPostureChange,
 }: {
@@ -56,6 +57,8 @@ export function GoalBand({
   onNext: () => void;
   onChooseGoal: (goalId: string | null) => void;
   onMapIt: () => void;
+  /** Opens the goal wizard (a new goal); absent, the chooser offers only the goals already set. */
+  onNewGoal?: () => void;
   /** Optional workbench posture (`syllabus` source-first vs. `quest` work-first, WB3 RP5). */
   posture?: DeskPosture;
   /** Optional posture toggle handler. */
@@ -93,6 +96,9 @@ export function GoalBand({
               </button>
             ))}
             <button type="button" role="menuitem" onClick={() => { setChoosing(false); onChooseGoal(null); }}>no goal (the lens off)</button>
+            {onNewGoal ? (
+              <button type="button" role="menuitem" onClick={() => { setChoosing(false); onNewGoal(); }}>{NEW_GOAL_LABEL}</button>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -101,7 +107,7 @@ export function GoalBand({
           <div className="gb-lab">{band.status === "not_a_deliverable" ? "Choose one of your goals" : "Reading suggestions unavailable"}</div>
           <div className="gb-ht">
             {band.status === "not_a_deliverable"
-              ? (band.message ?? "Choose a goal you set, or create one in Goals.")
+              ? (band.message ?? "Choose a goal you set, or set a new one.")
               : <>Find reading in your library for this goal · <button type="button" className="gb-map" onClick={onMapIt}>Find reading</button></>}
           </div>
         </div>
@@ -190,8 +196,12 @@ export function GoalBand({
   );
 }
 
-/** No goal on this desk: no band, a quiet chip in the top bar (spec §12.8). */
-export function GoalTopChip({ goals, labels = null, onChooseGoal }: { goals: GoalsListSnapshot["goals"] | null; labels?: Record<string, string> | null; onChooseGoal: (goalId: string) => void }) {
+/** The menu entry that opens the goal wizard. */
+export const NEW_GOAL_LABEL = "a new goal…";
+
+/** No goal on this desk: no band, a quiet chip in the top bar (spec §12.8). With no goal set at all, the chip's menu
+ *  says so and opens the goal wizard: no other place in this shell sets a goal. */
+export function GoalTopChip({ goals, labels = null, onChooseGoal, onNewGoal }: { goals: GoalsListSnapshot["goals"] | null; labels?: Record<string, string> | null; onChooseGoal: (goalId: string) => void; onNewGoal?: () => void }) {
   const [open, setOpen] = useState(false);
   const active = (goals ?? []).filter((goal) => goal.status === "active");
   return (
@@ -199,9 +209,13 @@ export function GoalTopChip({ goals, labels = null, onChooseGoal }: { goals: Goa
       <button type="button" className="tb" aria-expanded={open} onClick={() => setOpen((now) => !now)}>◎ set a goal</button>
       {open ? (
         <span className="gb-choose" role="menu" aria-label="a goal for this desk">
-          {active.length ? active.map((goal, index) => (
+          {active.map((goal, index) => (
             <button key={goal.id} type="button" role="menuitem" onClick={() => { setOpen(false); onChooseGoal(goal.id); }}>{choiceLabel(labels, goal, index)}</button>
-          )) : <span className="none">no active goal yet · set one in Goals</span>}
+          ))}
+          {active.length ? null : <span className="none">no goal set yet</span>}
+          {onNewGoal ? (
+            <button type="button" role="menuitem" onClick={() => { setOpen(false); onNewGoal(); }}>{NEW_GOAL_LABEL}</button>
+          ) : null}
         </span>
       ) : null}
     </span>

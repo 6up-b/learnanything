@@ -21,6 +21,7 @@ from learnloop.attempts.attempts import (
     complete_attempt_with_codex_fallback,
     complete_attempt_with_codex_required,
     complete_empty_stuck_attempt,
+    grade_output_refused,
 )
 from learnloop.attempts.hint_fold import ServerHintFold, read_fold
 from learnloop.attempts.reveal_ledger import serving_draft
@@ -1443,6 +1444,11 @@ def _grading_provider(ctx: SidecarContext, vault: Any, hold: str | None, self_gr
     return provider_name, runtime, client
 
 
+#: A submit whose grade came back unusable: nothing was recorded, and the answer stays on the screen to send again.
+GRADE_NOT_USABLE = "grade_not_usable"
+GRADE_NOT_USABLE_MESSAGE = "The grade for this answer couldn't be read, so nothing was recorded. Your answer is kept: try again."
+
+
 def _grading_unavailable(hold: str | None) -> SidecarError:
     """The refusal when grading cannot answer: a self-grade for an ordinary item, the answer kept for a held one."""
 
@@ -1619,6 +1625,10 @@ def submit_attempt_on(
         # The grader went away mid-call: as before the call, a held answer never falls back to a self-grade.
         raise _grading_unavailable(assessment_hold)
     except (AttemptValidationError, ValueError) as exc:
+        if grade_output_refused(exc):
+            # The grader's answer could not be used (its own words name identifiers and rules the learner never
+            # sees): nothing was recorded, and the same answer can simply be sent again.
+            raise SidecarError(GRADE_NOT_USABLE, GRADE_NOT_USABLE_MESSAGE, retryable=True) from exc
         raise SidecarError("validation_error", str(exc)) from exc
     except sqlite3.IntegrityError:
         # A concurrent request with the same submission id committed first;

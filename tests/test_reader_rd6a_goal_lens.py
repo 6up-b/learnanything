@@ -280,10 +280,12 @@ def test_the_empty_and_thin_states(tmp_path):
     assert reply["mapping"] == "unmapped" and {level["level"] for level in reply["levels"]} == {"unmapped"}
     other = call(ctx, "goal.band", {"goal_id": "goal_linear_algebra_ml"})
     assert other["status"] == "not_a_deliverable" and other["goal"]["id"] == "goal_linear_algebra_ml"
+    # UX audit part 4, UX-144: no place named Goals exists, so the band's words never send the learner there.
+    assert other["message"] == "Choose a goal you set, or set a new one."
     assert _lens(ctx, "goal_linear_algebra_ml", "ext_book")["levels"] == []
     with pytest.raises(SidecarError) as caught:
         call(ctx, "goal.band", {"goal_id": "goal_nowhere"})
-    assert caught.value.code == "not_found"
+    assert caught.value.code == "not_found" and "Goals" not in caught.value.message
 
 
 def test_a_range_reads_only_the_sections_it_touches(tmp_path):

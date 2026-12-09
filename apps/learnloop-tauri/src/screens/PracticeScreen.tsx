@@ -137,6 +137,12 @@ function activeProbeContract(contract: ProbeContractDto): ProbeContractDto | nul
   return contract;
 }
 
+/** A diagnostic check's answer whose grade is withheld until the check ends, when no next question came. */
+export const DEFERRED_COPY = Object.freeze({
+  couldNotRead: "Your answer is saved. LearnLoop couldn’t tell whether this check has another question. Try again.",
+  nothingNext: "Your answer is saved. This check shows its grades together when it ends, so this one isn’t shown yet.",
+});
+
 /** "Not right now", its key shown on it where the row shows keys. */
 export function notRightNowLabel(options: { key?: boolean } = {}): string {
   return options.key === false ? "Not right now" : "Not right now (d)";
@@ -302,6 +308,10 @@ export function PracticeScreen({
   const [probeLoadError, setProbeLoadError] = useState<string | null>(null);
   const [loadRevision, setLoadRevision] = useState(0);
   const [committedRecovery, setCommittedRecovery] = useState<CommittedAttemptRecovery | null>(null);
+  // A recorded answer inside a diagnostic check whose grade is withheld and whose next question did not come:
+  // `retry` when it could not be read (worth asking again), else the check asks nothing more for now.
+  const [deferredWait, setDeferredWait] = useState<{ result: AttemptResultDto; item: PracticeItemDetail | null; retry: boolean } | null>(null);
+  const [deferredRetrying, setDeferredRetrying] = useState(false);
   // §7.1: the learner's committed answer confidence (1–5) during a diagnostic
   // block. Logged-only — it never changes grading or scheduling.
   const [answerConfidence, setAnswerConfidence] = useState<number | null>(null);
@@ -1365,19 +1375,23 @@ export function PracticeScreen({
     // measuring — stay inside the block by jumping straight to whatever the
     // episode serves next, instead of round-tripping through the queue.
     if (result.probeEpisode?.feedbackDeferred) {
+      // The grade stays withheld here whatever happens: only the server's block end may reveal it, because a
+      // reveal is the boundary between the block's measurement and what the learner was shown. When the next
+      // question cannot be read (an error, or the router still deciding), the learner is told and can ask again,
+      // instead of being sent away with no word.
+      let next: Awaited<ReturnType<typeof nextDiagnosticItem>> | null = null;
       try {
-        const next = await nextDiagnosticItem(learningObjectId, null, cancelled);
-        if (cancelled()) return false;
-        if (next.active && next.practiceItemId) {
-          onContinueDiagnostic(next.practiceItemId);
-          return true;
-        }
-      } catch (error) {
-        if (cancelled()) return false;
-        onError(errorMessage(error, "Could not open the next diagnostic item."));
+        next = await nextDiagnosticItem(learningObjectId, null, cancelled);
+      } catch {
+        next = null;
       }
       if (cancelled()) return false;
-      onBack();
+      if (next?.active && next.practiceItemId) {
+        setDeferredWait(null);
+        onContinueDiagnostic(next.practiceItemId);
+        return true;
+      }
+      setDeferredWait({ result, item: recoveredItem, retry: next === null || next.routerState === "pending" });
       return true;
     }
     if (cancelled()) return false;
@@ -1602,6 +1616,31 @@ export function PracticeScreen({
   }
 
   const loadError = itemLoadError ?? probeLoadError;
+  if (deferredWait) {
+    const wait = deferredWait;
+    return (
+      <div className="screen">
+        <div className="screen-scroll">
+          <Card focused>
+            <div role="status" data-testid="practice-deferred-wait" style={{ lineHeight: 1.6 }}>
+              {wait.retry ? DEFERRED_COPY.couldNotRead : DEFERRED_COPY.nothingNext}
+            </div>
+            <div className="form-row" style={{ marginTop: 14, display: "flex", gap: 10, alignItems: "center" }}>
+              {wait.retry ? (
+                <PrimaryAction disabled={deferredRetrying} onClick={() => {
+                  setDeferredRetrying(true);
+                  void routeAfterAttempt(wait.result, wait.item).finally(() => {
+                    if (mountedRef.current) setDeferredRetrying(false);
+                  });
+                }}>Try again</PrimaryAction>
+              ) : null}
+              <button type="button" className="plain-action" onClick={() => onBack()}>Back to Today</button>
+            </div>
+          </Card>
+        </div>
+      </div>
+    );
+  }
   if (committedRecovery && simple) {
     // §7.4 "Submission needs recovery": one plain line and one action; the
     // attempt id and the raw message go in details.

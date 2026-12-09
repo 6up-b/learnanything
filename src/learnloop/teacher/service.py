@@ -1399,8 +1399,10 @@ def _turn_model(state: LessonState, entry: Mapping[str, Any]) -> str | None:
 _CALLS_TEACHER = ("open", "learner_reply", "prediction_answer", "check_result", "check_withdrawn", LIBRARY_LOOKUP)
 #: Teacher TE2 (Codex review F4): a probe's result and the learner's "Teach it anyway" wait for the teacher too. A
 #: probe retired otherwise (the lesson's close, an unservable item) owes no call: the lesson goes on at the
-#: learner's next step.
-_TE2_CALLS_TEACHER = (PR.RESULT,)
+#: learner's next step. A question that could not be prepared waits for the teacher as well: the learner was told
+#: "the lesson goes on without it" and nothing of theirs is pending, so without a teacher call the lesson would sit
+#: silent until they typed.
+_TE2_CALLS_TEACHER = (PR.RESULT, PR.REFUSED)
 _TE2_RETIREMENTS_CALLING_TEACHER = ("teach_anyway",)
 
 
@@ -1593,7 +1595,7 @@ def _view_accounts(repository: Any, state: LessonState) -> bool:
 def take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, payload: Mapping[str, Any],
               clients: Clients, clock: Clock | None = None, token: SL.StepToken | None = None,
               request_id: str | None = None, based_on_seq: int | None = None,
-              replaces: str | None = None) -> dict[str, Any]:
+              replaces: str | None = None, after_refusal: str | None = None) -> dict[str, Any]:
     """One learner action on an open lesson (``reply``, ``answer_prediction``, ``answer_check``, ``stop``),
     or ``resume``: run the teacher's turn an outage interrupted (nothing new from the learner). ``close`` (no model
     call) works whatever ``teacher.enabled`` says (switching lessons off never strands an open lesson).
@@ -1606,10 +1608,20 @@ def take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, paylo
     to its reference (``payload``'s ``check_ref``, ``probe_ref``, ``prediction_ref``) and its revision
     (``based_on_seq``), and its terminal state is written in the transaction of the row it names. The same id again is
     answered from that row once it is terminal (no work, no request); another input under it is ``request_reused``.
-    ``replaces``: the returned input these words are sent again for. The view carries ``input`` (what became of it)."""
+    ``replaces``: the returned input these words are sent again for. The view carries ``input`` (what became of it).
+
+    ``after_refusal`` (with ``resume``): the screen going on by itself after a question that could not be prepared,
+    naming the refusal's row. That continuation is claimed once, under the lock, in the outbox (its id derives from the
+    row, whatever id the client sent), before the teacher is called: a refusal the lesson has moved past, or a
+    continuation already claimed (sent, failed or unsaved, from any view or process), does no work, and only the
+    learner's Continue goes on."""
 
     if action != "close":
         require_active(vault)
+    if after_refusal is not None:
+        if action != "resume":
+            raise LessonError("validation_error", f"Unknown lesson action {action!r}.")
+        request_id = auto_continue_request(after_refusal)
     if action not in LEARNER_ACTIONS and action not in TE2_LEARNER_ACTIONS:
         raise LessonError("validation_error", f"Unknown lesson action {action!r}.")
     ref, words = I.split(action, payload)
@@ -1627,6 +1639,8 @@ def take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, paylo
             # Before the input is written: a refused inventory leaves no outbox row, so the same id may be sent again.
             vault = _step_vault(vault)
             intake = None
+            if after_refusal is not None and not _may_go_on_after(repository, lesson_id, after_refusal, request_id):
+                return view(vault, repository, lesson_id)
             if request_id:
                 admitted = I.admit(repository, request_id=request_id, lesson_id=lesson_id, replaces=replaces,
                                    clock=clock, **identity)
@@ -1655,6 +1669,23 @@ def take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, paylo
         # screen needs to keep words the lesson already holds out of the composer.
         _describe_refusal(refusal, repository, lesson_id, request_id)
         raise
+
+
+def _may_go_on_after(repository: Any, lesson_id: str, refusal_turn_id: str, request_id: str) -> bool:
+    """Under the lesson lock: whether the automatic continuation after this refusal may run now: the refusal is still
+    what the teacher owes a call for, and no view or process has claimed its continuation (an outbox row under its id
+    in any state: a pending one is a send that failed or never finished, which only Continue repeats)."""
+
+    if I.find(repository, request_id) is not None:
+        return False
+    try:
+        state = load_state(repository, lesson_id)
+    except LessonError:
+        return False
+    if state.closed or not awaiting_teacher(state):
+        return False
+    row = _refused_question_waiting(state)
+    return row is not None and str(row["id"]) == refusal_turn_id
 
 
 def _take_turn(vault: Any, repository: Any, *, lesson_id: str, action: str, payload: Mapping[str, Any],
@@ -1757,6 +1788,35 @@ def _named_offer(turns: Sequence[Mapping[str, Any]], text: str) -> tuple[str, Ma
         return None
     return next(((words[0], entry) for entry in turns
                  if entry["action"] == "topic_offer" and words[1] == f"t{entry['seq']}"), None)
+
+
+def _refused_question_waiting(state: LessonState) -> Mapping[str, Any] | None:
+    """The refusal's row when the step the teacher owes a call for is a question that could not be prepared."""
+
+    pending = _pending_work(state)
+    row = next((entry for entry in state.turns if str(entry["id"]) == pending), None) if pending else None
+    return row if row is not None and row["action"] == PR.REFUSED else None
+
+
+#: The outbox id of the one automatic continuation a refused question may have, keyed by its refusal's row (unique in
+#: the vault): whichever view or process asks first claims it, durably, before the teacher is called.
+AUTO_CONTINUE_PREFIX = "auto_continue_"
+
+
+def auto_continue_request(refusal_turn_id: str) -> str:
+    return f"{AUTO_CONTINUE_PREFIX}{refusal_turn_id}"
+
+
+def _refused_question_view(repository: Any, state: LessonState) -> dict[str, Any] | None:
+    """What the screen needs to go on after a refused question by itself: the question's ref (which the screen saw
+    being prepared), the refusal's row (the continuation's key), and whether that continuation was already claimed,
+    in this view or any other (then only Continue goes on)."""
+
+    row = _refused_question_waiting(state)
+    if row is None:
+        return None
+    return {"probe_ref": str((row.get("payload") or {}).get("probe_ref") or ""), "turn": str(row["id"]),
+            "claimed": I.find(repository, auto_continue_request(str(row["id"]))) is not None}
 
 
 def awaiting_teacher(state: LessonState) -> bool:
@@ -4302,6 +4362,9 @@ def view(vault: Any, repository: Any, lesson_id: str, *, outcome: _Outcome | Non
     # A reopened lesson whose recorded step still waits for the teacher (a restart after the reply was saved)
     # says so, and the screen's Continue answers it with ``resume``.
     out["awaiting_teacher"] = awaiting_teacher(state)
+    # The question being prepared when the teacher's call is owed only because it could not be prepared: the screen
+    # that watched it being prepared asks for that call itself (no learner action is waiting to be answered).
+    out["goes_on_after_refused_question"] = _refused_question_view(repository, state) if out["awaiting_teacher"] else None
     out["step"] = dict(step) if step is not None else {"running": False, "lesson_id": None, "kind": None}
     # LS4 (§8.3): what Continue (or a resend) would meet for the lesson's unresolved work, read from its receipts; never
     # while a step works on it. Read-only.

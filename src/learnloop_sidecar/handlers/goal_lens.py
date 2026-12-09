@@ -135,12 +135,12 @@ def _not_a_deliverable(vault: Any, repository: Any, goal_id: str) -> dict[str, A
 
     goal = next((goal for goal in vault.goals if goal.id == goal_id), None)
     if goal is None:
-        raise SidecarError("not_found", "Couldn’t find this goal. Choose one in Goals and try again.")
+        raise SidecarError("not_found", "Couldn’t find this goal. Choose another one and try again.")
     if goal.creation_source == "learner":
         return None
     protection, _next_due = protection_now(vault, repository)
     return {"goal_id": goal_id, "goal": GL.protect_goal(reads.goal_view(goal), protection), "status": "not_a_deliverable",
-            "message": "Choose a goal you set, or create one in Goals."}
+            "message": "Choose a goal you set, or set a new one."}
 
 
 def _pace(vault: Any, repository: Any, goal: Any) -> dict[str, Any] | None:

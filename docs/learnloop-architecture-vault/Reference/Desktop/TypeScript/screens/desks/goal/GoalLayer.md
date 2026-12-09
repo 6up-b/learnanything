@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/goal/GoalLayer.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/goal/GoalLayer.tsx) |
-| Source lines | 355 |
+| Source lines | 362 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/goal/_area|TypeScript/screens/desks/goal]] |
 | Refactor status | `ACTIVE` |
@@ -54,74 +54,74 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface GoalReading` — interface, line 44
-- `export interface GoalPadAnchor` — interface, line 54
-- `export interface GoalDesk` — interface, line 62
-- `export function useGoalDesk(` — function, line 86
+- `export interface GoalReading` — interface, line 45
+- `export interface GoalPadAnchor` — interface, line 55
+- `export interface GoalDesk` — interface, line 63
+- `export function useGoalDesk(` — function, line 87
 
 ## Internal implementation anchors
 
-- `type NotNeeded, type PathDependencyTrace, type PathSectionPassInfo, type PathViewMode, type TraceDirection, } from "./PathView"` — type, line 18
-- `type PathDependencyTrace, type PathSectionPassInfo, type PathViewMode, type TraceDirection, } from "./PathView"` — type, line 19
-- `type PathSectionPassInfo, type PathViewMode, type TraceDirection, } from "./PathView"` — type, line 20
-- `type PathViewMode, type TraceDirection, } from "./PathView"` — type, line 21
-- `type TraceDirection, } from "./PathView"` — type, line 22
-- `function readFlag(key: string | null): boolean` — function, line 25
-- `function writeFlag(key: string | null, on: boolean): void` — function, line 34
-- `const asked = useMemo(()` — const, line 140
-- `const chooseGoal = useCallback((goalId: string | null)` — const, line 146
-- `const goal = useGoalLens(` — const, line 151
-- `const pending = useRef<unknown>(null)` — const, line 155
-- `const shownRef = useRef<WhyState | null>(null)` — const, line 156
-- `const handlers = useMemo<MarkHandlers>(()` — const, line 158
-- `const now = shownRef.current` — const, line 166
-- `const lenses = useMemo(()` — const, line 177
-- `const out = new Map<string, ReaderLens | null>()` — const, line 178
-- `const lensFor = useCallback((windowId: string)` — const, line 187
-- `const focusedWindowId = focused?.windowId ?? null` — const, line 192
-- `const focusedReading = focused?.extractionId ?? null` — const, line 193
-- `let frame = 0` — let, line 197
-- `const read = ()` — const, line 198
-- `const host = document.querySelector(`[$` — const, line 200
-- `const line = host.getBoundingClientRect().top + 80` — const, line 202
-- `const passages = [...host.querySelectorAll<HTMLElement>("[data-span-id]")]` — const, line 203
-- `const at = passages.find((element)` — const, line 204
-- `const span = at?.getAttribute("data-span-id") ?? null` — const, line 205
-- `const schedule = ()` — const, line 208
-- `const remove = hubFor(focusedWindowId).listen("document", "scroll", schedule, true)` — const, line 209
-- `const handle = timers.set(schedule, 600)` — const, line 211
-- `const focusedIndex: LensIndex | null = focused?.extractionId ? indexFor(focused.extractionId) : null` — const, line 216
-- `const here: HereView | null = focused ? (focused.extractionId ? hereLine(focusedIndex, topSpan ?? focused.readingSpan, topSpan ? null : focused.where, band) :` — const, line 217
-- `const togglePath = useCallback(()` — const, line 222
-- `const openLo = useCallback((learningObjectId: string)` — const, line 228
-- `const dot = band?.learningObjects?.find((each)` — const, line 229
-- `const onNext = useCallback(()` — const, line 233
-- `const next = band?.next` — const, line 234
-- `const host = (next.check?.host ?? null) as` — const, line 238
-- `const notNeeded = useMemo<NotNeeded[]>(()` — const, line 243
-- `const out: NotNeeded[] = []` — const, line 244
-- `const seen = new Set<string>()` — const, line 245
-- `const padLine = useCallback((padIds: readonly string[])` — const, line 256
-- `const wanted = new Set(padIds)` — const, line 258
-- `const rank = ["core", "supporting", "later", "already_shown", "partial", "skippable", "unmapped"]` — const, line 259
-- `let best:` — let, line 260
-- `const section = indexFor(anchor.extractionId)?.bySpan.get(anchor.spanId)` — const, line 263
-- `const lo = section.learningObjects.find((entry)` — const, line 268
-- `const kind = markKind(section.level)` — const, line 269
-- `const text = section.held ? "Details are hidden while a cold check is due." : section.level === "skippable" ? `Not needed for your goal · $` — const, line 270
-- `const hasBand = Boolean(band)` — const, line 281
-- `const bandNode = band ? ( <GoalBand band=` — const, line 282
-- `const topChip = !goal.goalId && goal.goals !== null ? <GoalTopChip goals=` — const, line 300
-- `const overlays = ( <>` — const, line 301
-- `const rowGoal = useCallback((extractionId: string | null, padIds: readonly string[]): ShelfGoal | null` — const, line 332
-- `const wanted = new Set(padIds)` — const, line 336
-- `const rank = ["core", "supporting", "later", "already_shown", "partial", "skippable", "unmapped"]` — const, line 337
-- `let best: ReturnType<LensIndex["bySpan"]["get"]> = undefined` — let, line 338
-- `const section = indexFor(anchor.extractionId)?.bySpan.get(anchor.spanId)` — const, line 341
-- `const lo = best.learningObjects.find((entry)` — const, line 345
-- `const mark = markKind(best.level)` — const, line 346
-- `const primaryFor = useCallback((learningObjectId: string)` — const, line 350
-- `const primary = band?.learningObjects?.find((dot)` — const, line 351
+- `type NotNeeded, type PathDependencyTrace, type PathSectionPassInfo, type PathViewMode, type TraceDirection, } from "./PathView"` — type, line 19
+- `type PathDependencyTrace, type PathSectionPassInfo, type PathViewMode, type TraceDirection, } from "./PathView"` — type, line 20
+- `type PathSectionPassInfo, type PathViewMode, type TraceDirection, } from "./PathView"` — type, line 21
+- `type PathViewMode, type TraceDirection, } from "./PathView"` — type, line 22
+- `type TraceDirection, } from "./PathView"` — type, line 23
+- `function readFlag(key: string | null): boolean` — function, line 26
+- `function writeFlag(key: string | null, on: boolean): void` — function, line 35
+- `const asked = useMemo(()` — const, line 141
+- `const chooseGoal = useCallback((goalId: string | null)` — const, line 147
+- `const goal = useGoalLens(` — const, line 152
+- `const pending = useRef<unknown>(null)` — const, line 157
+- `const shownRef = useRef<WhyState | null>(null)` — const, line 158
+- `const handlers = useMemo<MarkHandlers>(()` — const, line 160
+- `const now = shownRef.current` — const, line 168
+- `const lenses = useMemo(()` — const, line 179
+- `const out = new Map<string, ReaderLens | null>()` — const, line 180
+- `const lensFor = useCallback((windowId: string)` — const, line 189
+- `const focusedWindowId = focused?.windowId ?? null` — const, line 194
+- `const focusedReading = focused?.extractionId ?? null` — const, line 195
+- `let frame = 0` — let, line 199
+- `const read = ()` — const, line 200
+- `const host = document.querySelector(`[$` — const, line 202
+- `const line = host.getBoundingClientRect().top + 80` — const, line 204
+- `const passages = [...host.querySelectorAll<HTMLElement>("[data-span-id]")]` — const, line 205
+- `const at = passages.find((element)` — const, line 206
+- `const span = at?.getAttribute("data-span-id") ?? null` — const, line 207
+- `const schedule = ()` — const, line 210
+- `const remove = hubFor(focusedWindowId).listen("document", "scroll", schedule, true)` — const, line 211
+- `const handle = timers.set(schedule, 600)` — const, line 213
+- `const focusedIndex: LensIndex | null = focused?.extractionId ? indexFor(focused.extractionId) : null` — const, line 218
+- `const here: HereView | null = focused ? (focused.extractionId ? hereLine(focusedIndex, topSpan ?? focused.readingSpan, topSpan ? null : focused.where, band) :` — const, line 219
+- `const togglePath = useCallback(()` — const, line 224
+- `const openLo = useCallback((learningObjectId: string)` — const, line 230
+- `const dot = band?.learningObjects?.find((each)` — const, line 231
+- `const onNext = useCallback(()` — const, line 235
+- `const next = band?.next` — const, line 236
+- `const host = (next.check?.host ?? null) as` — const, line 240
+- `const notNeeded = useMemo<NotNeeded[]>(()` — const, line 245
+- `const out: NotNeeded[] = []` — const, line 246
+- `const seen = new Set<string>()` — const, line 247
+- `const padLine = useCallback((padIds: readonly string[])` — const, line 258
+- `const wanted = new Set(padIds)` — const, line 260
+- `const rank = ["core", "supporting", "later", "already_shown", "partial", "skippable", "unmapped"]` — const, line 261
+- `let best:` — let, line 262
+- `const section = indexFor(anchor.extractionId)?.bySpan.get(anchor.spanId)` — const, line 265
+- `const lo = section.learningObjects.find((entry)` — const, line 270
+- `const kind = markKind(section.level)` — const, line 271
+- `const text = section.held ? "Details are hidden while a cold check is due." : section.level === "skippable" ? `Not needed for your goal · $` — const, line 272
+- `const hasBand = Boolean(band)` — const, line 283
+- `const bandNode = band ? ( <GoalBand band=` — const, line 284
+- `const topChip = !goal.goalId && goal.goals !== null ? <GoalTopChip goals=` — const, line 303
+- `const overlays = ( <>` — const, line 305
+- `const rowGoal = useCallback((extractionId: string | null, padIds: readonly string[]): ShelfGoal | null` — const, line 339
+- `const wanted = new Set(padIds)` — const, line 343
+- `const rank = ["core", "supporting", "later", "already_shown", "partial", "skippable", "unmapped"]` — const, line 344
+- `let best: ReturnType<LensIndex["bySpan"]["get"]> = undefined` — let, line 345
+- `const section = indexFor(anchor.extractionId)?.bySpan.get(anchor.spanId)` — const, line 348
+- `const lo = best.learningObjects.find((entry)` — const, line 352
+- `const mark = markKind(best.level)` — const, line 353
+- `const primaryFor = useCallback((learningObjectId: string)` — const, line 357
+- `const primary = band?.learningObjects?.find((dot)` — const, line 358
 
 ## Who imports or calls it
 
@@ -135,6 +135,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ### Desktop source modules
 
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `DeliverableSectionDto`, `GoalBandDto`
+- [[Reference/Desktop/TypeScript/components/GoalWizard|src/components/GoalWizard.tsx]] — import-or-re-export; imports `GoalWizard`
 - [[Reference/Desktop/TypeScript/screens/desks/goal/GoalBand|src/screens/desks/goal/GoalBand.tsx]] — import-or-re-export; imports `DeskPosture`, `GoalBand`, `GoalTopChip`, `HereView`
 - [[Reference/Desktop/TypeScript/screens/desks/goal/PathView|src/screens/desks/goal/PathView.tsx]] — import-or-re-export; imports `NotNeeded`, `PathDependencyTrace`, `PathSectionPassInfo`, `PathView`, `PathViewMode`, `TraceDirection`
 - [[Reference/Desktop/TypeScript/screens/desks/goal/controller|src/screens/desks/goal/controller.ts]] — import-or-re-export; imports `GoalTransport`, `WhyState`, `useGoalLens`

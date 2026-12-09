@@ -391,6 +391,133 @@ def test_the_phone_scrolls_by_a_swipe_and_the_desktop_by_the_wheel(driver_module
     assert source["type"] == "wheel" and source["actions"][0]["deltaY"] == int(844 * 0.8)
 
 
+class _RegionWebDriver(_ScrollingWebDriver):
+    """The desktop as round 4's walks met it: the middle of the window falls on a book window's frame,
+    beside its text column, where nothing scrolls; the page answers with the regions that can, and,
+    after the wheel, with what actually moved (``moved``: what its scroll positions say)."""
+
+    def __init__(self, driver_module, found, moved=None):
+        super().__init__()
+        self.module = driver_module
+        self.found = found
+        self.moved = moved
+        self.asked = []
+
+    def execute(self, script, *args):
+        if script == getattr(self.module, "SCROLL_REGIONS_JS", None):
+            self.asked.append(args)
+            return self.found
+        if script == getattr(self.module, "SCROLL_MARK_JS", None):
+            return 0
+        if script == getattr(self.module, "SCROLL_MOVED_JS", None):
+            return self.moved
+        return [1380, 880]
+
+
+def _wheel_at(driver):
+    (source,) = driver.webdriver.sent[-1]
+    (step,) = source["actions"]
+    assert source["type"] == "wheel" and step["origin"] == "viewport"
+    return step["x"], step["y"]
+
+
+TEXT = "Chapter 5, 5.1 Eigenvalues"
+
+
+def test_the_desktop_wheel_turns_over_the_region_that_scrolls_not_the_frame_beside_it(driver_module, tmp_path):
+    # UX audit part 4, section 1 (a): exam-r4 #49-68, notes-r4 #53-61, beginner-r4 #78-94.
+    text = {"name": TEXT, "steps": 3, "area": 640 * 760, "x": 340, "y": 470}
+    pads = {"name": "pads", "steps": 4, "area": 300 * 500, "x": 1200, "y": 400}
+    moved = {"moved": 704, "page": False, "name": TEXT}
+    desktop = _offline_driver(driver_module, tmp_path, "desktop")
+    desktop.webdriver = _RegionWebDriver(driver_module, {"regions": [pads, text]}, moved)
+    said, detail = desktop.run(client.parse(["scroll", "down"]))
+    assert _wheel_at(desktop) == (340, 470)
+    assert desktop.webdriver.sent[-1][0]["actions"][0]["deltaY"] == int(880 * 0.8)
+    assert said == f'scroll down in "{TEXT}"' and detail == {"aimed_at": TEXT, "moved": TEXT}
+    # Nothing named: the element under the middle of the screen is where the pointer rests.
+    assert desktop.webdriver.asked[-1] == (None, 0, int(880 * 0.8), None)
+
+    # --in a control in the window's header: the wheel goes to that window's text, never the control.
+    desktop.last_elements = {7: ("ref-7", "button", "window menu")}
+    assert desktop.run(client.parse(["scroll", "up", "--in", "7"]))[0] == f'scroll up in "{TEXT}"'
+    named, dx, dy, label = desktop.webdriver.asked[-1]
+    assert named == {driver_module.ELEMENT_KEY: "ref-7"} and (dx, dy, label) == (0, -int(880 * 0.8), None)
+    assert _wheel_at(desktop) == (340, 470)
+
+    # --in the name the observation gives a region with no number ("More below in “…”").
+    desktop.dump = lambda: (perceive.perceive({"nodes": [], "elements": []}), [])
+    said, _ = desktop.run(client.parse(["scroll", "down", "--in", "5.1 Eigenvalues"]))
+    assert desktop.webdriver.asked[-1][3] == "5.1 Eigenvalues"
+    assert said == f'scroll down in "{TEXT}"'
+
+    # No region can move that way: the page's own scroll, at the middle, as before.
+    desktop.webdriver = _RegionWebDriver(driver_module, {"regions": []}, {"moved": 300, "page": True, "name": ""})
+    assert desktop.run(client.parse(["scroll", "down"])) == ("scroll down", {"aimed_at": None, "moved": "the page"})
+    assert _wheel_at(desktop) == (690, 440)
+
+
+def test_the_step_reports_what_actually_moved_not_what_was_aimed_at(driver_module, tmp_path):
+    # A scrollable panel inside the aimed-at region can take the wheel: the step says so, and says when nothing moved.
+    desktop = _offline_driver(driver_module, tmp_path, "desktop")
+    aimed = {"name": "Reader", "steps": 1, "area": 900 * 800, "x": 450, "y": 400}
+    desktop.webdriver = _RegionWebDriver(driver_module, {"regions": [aimed]}, {"moved": 120, "page": False, "name": "Notes"})
+    assert desktop.run(client.parse(["scroll", "down"])) == ('scroll down in "Notes"', {"aimed_at": "Reader", "moved": "Notes"})
+    desktop.webdriver = _RegionWebDriver(driver_module, {"regions": [aimed]}, None)
+    said, detail = desktop.run(client.parse(["scroll", "down"]))
+    assert said == "scroll down (nothing moved: nothing there scrolls that way)" and detail["moved"] is None
+
+
+_NESTED_PAGE = (
+    "<!doctype html><html><body style='margin:0'>"
+    "<div aria-label='Reader' style='position:absolute;left:0;top:0;width:700px;height:800px;overflow:auto'>"
+    + "<p>reading</p>" * 300
+    + "<div aria-label='Notes' style='position:absolute;left:200px;top:250px;width:300px;height:300px;"
+    "overflow:auto;background:#eee'>" + "<p>note</p>" * 200 + "</div></div></body></html>")
+
+
+@pytest.mark.ux_walk_browser
+@pytest.mark.skipif(os.environ.get("LEARNLOOP_UX_WALK_BROWSER") != "1",
+                    reason="drives Chromium; set LEARNLOOP_UX_WALK_BROWSER=1 to run it")
+def test_in_chromium_a_panel_nested_in_the_region_never_takes_the_wheel_and_the_step_names_what_moved(
+        driver_module, tmp_path):
+    import argparse
+    import shutil
+    import urllib.parse
+
+    chromedriver, chromium = shutil.which("chromedriver"), shutil.which("chromium")
+    if not chromedriver or not chromium:
+        pytest.skip("chromedriver and chromium are not installed")
+    args = argparse.Namespace(walk_root=str(tmp_path / "walk"), url="data:text/html," + urllib.parse.quote(_NESTED_PAGE),
+                              bridge="http://127.0.0.1:9", viewport="desktop", chromedriver=chromedriver,
+                              chromium=chromium, settle=1.0)
+    driver = driver_module.Driver(args)
+    driver.bridge_state = lambda: {}
+    driver.start()
+    try:
+        driver.dump = lambda: (perceive.perceive({"nodes": [], "elements": []}), [])
+        said, detail = driver.scroll({"verb": "scroll", "direction": "down", "amount": "page",
+                                      "within": {"text": "Reader"}})
+        tops = driver.webdriver.execute(
+            "return ['Reader', 'Notes'].map((n) => document.querySelector(`[aria-label=${n}]`).scrollTop);")
+        assert tops[0] > 0 and tops[1] == 0, tops
+        assert said == 'scroll down in "Reader"' and detail["moved"] == "Reader"
+    finally:
+        driver.webdriver.request("DELETE", "")
+        driver.process.terminate()
+
+
+def test_the_wheel_prefers_the_innermost_region_holding_the_place_then_the_nearest_relative(driver_module):
+    size = {"width": 1380, "height": 880}
+    holding = {"name": "inner", "steps": 1, "area": 10, "x": 1, "y": 2}
+    outer = {"name": "outer", "steps": 5, "area": 10_000, "x": 3, "y": 4}
+    assert driver_module.scroll_target({"regions": [outer, holding]}, size) == (1, 2, holding)
+    big = {"name": "big", "steps": 2, "area": 900, "x": 5, "y": 6}
+    small = {"name": "small", "steps": 2, "area": 100, "x": 7, "y": 8}
+    assert driver_module.scroll_target({"regions": [small, big]}, size)[2] is big
+    assert driver_module.scroll_target(None, size) == (690, 440, None)
+
+
 def test_a_date_field_takes_the_date_a_person_would_pick(driver_module):
     value = driver_module.native_value
     us, uk = ["month", "day", "year"], ["day", "month", "year"]

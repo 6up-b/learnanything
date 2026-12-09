@@ -89,6 +89,60 @@ it("LS2: a desk window's waiting question keeps its own words and does not poll"
   expect(api.lessonView).toHaveBeenCalledTimes(1);
 });
 
+const REFUSAL = { probeRef: "p1", turn: "lt_refused", claimed: false };
+const REFUSED_NOTICE = { kind: "notice" as const, text: "I couldn't prepare that question, so the lesson goes on without it." };
+
+it("UX-132: a question watched being prepared that could not be prepared is followed by the teacher's turn", async () => {
+  vi.useFakeTimers();
+  await open(lesson({ probe: PREPARING }));
+  const refused = lesson({ probe: null, awaitingTeacher: true, goesOnAfterRefusedQuestion: REFUSAL,
+                           feed: [...lesson().feed, REFUSED_NOTICE] });
+  api.lessonView.mockResolvedValueOnce(refused);
+  api.lessonTurn.mockResolvedValueOnce(lesson({ feed: [...refused.feed, { kind: "message", text: "Let's go on.", choices: [] }] }));
+  await act(async () => { await vi.advanceTimersByTimeAsync(PROBE_POLL_MS); });
+  // Named by the refusal, under the id the lesson claims it by, so no other view's or later try's send does work.
+  expect(api.lessonTurn).toHaveBeenLastCalledWith(expect.objectContaining({
+    action: "resume", lessonId: "les1", afterRefusal: "lt_refused", requestId: "auto_continue_lt_refused" }));
+  expect(api.lessonTurn).toHaveBeenCalledTimes(2);  // the opening, then the one turn after the refusal
+  expect(screen.getByText("Let's go on.")).toBeTruthy();
+  expect(screen.queryByTestId("lesson-continue-waiting")).toBeNull();
+});
+
+it("UX-132: the turn after a refused question is asked for once; if it does not come, Continue stays", async () => {
+  vi.useFakeTimers();
+  await open(lesson({ probe: PREPARING }));
+  const refused = lesson({ probe: null, awaitingTeacher: true, goesOnAfterRefusedQuestion: REFUSAL,
+                           feed: [...lesson().feed, REFUSED_NOTICE] });
+  api.lessonView.mockResolvedValueOnce(refused);
+  api.lessonTurn.mockResolvedValueOnce(refused);  // the teacher's turn did not arrive: the step still waits
+  await act(async () => { await vi.advanceTimersByTimeAsync(PROBE_POLL_MS); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(PROBE_POLL_MS * 3); });
+  expect(api.lessonTurn).toHaveBeenCalledTimes(2);
+  expect(screen.getByTestId("lesson-continue-waiting").textContent).toContain("Continue, and the teacher goes on");
+});
+
+it("UX-132: a continuation the lesson says was already claimed (another view's, or a failed try) is never sent", async () => {
+  vi.useFakeTimers();
+  await open(lesson({ probe: PREPARING }));
+  api.lessonView.mockResolvedValueOnce(lesson({ probe: null, awaitingTeacher: true,
+                                                goesOnAfterRefusedQuestion: { ...REFUSAL, claimed: true },
+                                                feed: [...lesson().feed, REFUSED_NOTICE] }));
+  await act(async () => { await vi.advanceTimersByTimeAsync(PROBE_POLL_MS); });
+  expect(api.lessonTurn).toHaveBeenCalledTimes(1);  // the opening only
+  expect(screen.getByTestId("lesson-continue-waiting").textContent).toContain("Continue, and the teacher goes on");
+});
+
+it("UX-132: a lesson opened later on such a refusal waits for Continue, which says why", async () => {
+  api.lessonView.mockResolvedValueOnce(lesson({ probe: null, awaitingTeacher: true, goesOnAfterRefusedQuestion: REFUSAL,
+                                                feed: [...lesson().feed, REFUSED_NOTICE] }));
+  await act(async () => {
+    render(<LessonScreen entry={{ kind: "resume", lessonId: "les1" }} onClose={vi.fn()} onError={vi.fn()} />);
+  });
+  expect(api.lessonTurn).not.toHaveBeenCalled();
+  expect(screen.getByTestId("lesson-continue-waiting").textContent).toContain(
+    "The question couldn’t be prepared. Continue, and the teacher goes on without it.");
+});
+
 it("Teach it anyway retires the question and the lesson goes on", async () => {
   await open(lesson({ probe: PREPARING }));
   api.lessonTurn.mockResolvedValueOnce(lesson({ probe: null }));

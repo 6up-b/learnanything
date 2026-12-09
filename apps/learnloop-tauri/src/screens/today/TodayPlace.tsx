@@ -1320,6 +1320,13 @@ export function TodayPlace({
         {!list && primaryGoal ? (
           <GoalCard goal={primaryGoal} onPractise={() => void practiseGoal()} onTakeExam={onTakeExam} onGoalChanged={() => void goals.refetch().catch(() => undefined)} onNewGoal={() => setWizard(true)} onError={onError} />
         ) : null}
+        {!list && goals.data && !primaryGoal ? (
+          // No goal yet: the goal wizard opens from here (the card above opens it once a goal exists).
+          <div data-testid="today-no-goal" style={{ fontSize: 13, color: COLOR.textDim }}>
+            Working toward an exam or a date?{" "}
+            <button type="button" style={dimLink} onClick={() => setWizard(true)}>Set a goal</button>
+          </div>
+        ) : null}
         {!list && primaryGoal && goalNothingReady ? (
           goalCause ? (
             <CauseLine
