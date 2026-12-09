@@ -1,9 +1,9 @@
 """The full Part A study behind ``learnloop evsi simulate``.
 
 1. **Fit** the response model to Eedi 2020 (:mod:`.response_fit`) and compare
-   it with what today's hand-set constants imply.
+   it with what the live hand-set constants imply.
 2. **Main comparison**: every policy on the fitted world, with the system
-   running today's ``hand_set`` vocabulary and with the ``eedi_fitted`` model.
+   running the live ``hand_set`` vocabulary and with the ``eedi_fitted`` model.
 3. **Regimes**: instrument strength (Eedi's fitted consistency, 0.7, 0.9) by
    stakes (repair minutes 3 = ``DEFAULT_INTERVENTION_MINUTES``, 10, 30). Eedi's
    multiple choice is a weak instrument; the owner's free-text checks are
@@ -117,7 +117,7 @@ DEFAULT_SWEEP_POLICIES = ("evsi", "evsi_lcb_only", "evsi_lookahead")
 
 
 def hand_set_implied(bank: EediBank, scenarios: Sequence[Any]) -> dict[str, Any]:
-    """What today's constants imply for the quantities Eedi measures."""
+    """What the live constants imply for the quantities Eedi measures."""
 
     targeted, knows_correct, other_designated, other_correct = [], [], [], []
     for scenario in scenarios:
@@ -190,7 +190,7 @@ def starting_truth_probability(
 
     The start is the system's posterior after every answer before the episode,
     so it is only right when those answers were generated in the same world
-    the episode runs in (review F2). Reported per truth class.
+    the episode runs in. Reported per truth class.
     """
 
     by_class: dict[str, list[float]] = {}
@@ -266,7 +266,7 @@ def run_experiments(
             bound_cells.append({**cell, "policy": policy,
                                 **bound_counts(episodes, reference_bound=settings.reference_bound)})
 
-    # Review F2: every response world draws its OWN pre-episode histories (the
+    # Every response world draws its OWN pre-episode histories (the
     # answers that opened the episode and fed the starting belief), with the same
     # per-learner seeds, so a learner's truth, subject and question order (and the
     # uniforms behind every answer) are common across worlds and shared by every

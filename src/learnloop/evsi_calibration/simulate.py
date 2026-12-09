@@ -57,7 +57,7 @@ class SimulationSettings:
     system_model: str = "hand_set"
     policy: P.PolicySettings = field(default_factory=P.PolicySettings)
     #: What leaving a misconception unresolved truly costs in this world
-    #: (minutes). 0 = the minutes-only world today's loss assumes.
+    #: (minutes). 0 = the minutes-only world the live loss assumes.
     truth_unresolved_minutes: float = 0.0
     #: What a repair and a check truly cost in this world, when they differ
     #: from what the system assumes (a sweep of the system's belief must hold

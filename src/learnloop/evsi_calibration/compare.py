@@ -1,10 +1,10 @@
 """Compare two ``learnloop evsi simulate`` reports: every recorded value, every headline claim.
 
-Stage ``evsi-single-family-unbounded`` (owner-approved 2026-10-13). The
-single-family study ran with a 25-check count bound until its v3 report; the
-multi-family review (F4) found such a bound binding. The study was rerun
-without it, with the same seeds and the stored fit, so every difference between
-the two reports is the bound's. This module lines the two reports up:
+The single-family study ran with a 25-check count bound until its v3 report,
+and such a bound binds: it censors exactly the episodes whose cost a value rule
+is judged on. The study was rerun without it, with the same seeds and the
+stored fit, so every difference between the two reports is the bound's. This
+module lines the two reports up:
 
 * **cells**: every recorded value, old against new, and whether a point
   estimate left the other report's 95% CI. Nothing is hand-picked: each arm's
@@ -44,7 +44,7 @@ from typing import Any, Callable, Mapping, Sequence
 from learnloop.evsi_calibration import policies as P
 from learnloop.evsi_calibration.experiments import SWEEPS
 
-#: v2 (Codex review of the stage): every recorded value, the bound attribution
+#: v2: every recorded value, the bound attribution
 #: only for a matching reference bound, claims as separate assertions.
 COMPARE_VERSION = "evsi_simulate_compare_v2"
 SECTIONS = ("main", "regimes", "sensitivity", "part_c", "report")
@@ -239,7 +239,7 @@ CI_POINTS = {
 RANGE_KEYS = (("bin", "value"), ("eig_range", "rank"))
 #: Lists of records named by these fields, when they name each record once.
 RECORD_KEYS = ("parameter", "policy", "name")
-#: The order a block's groups are listed in (the study's §4.2, §4.1, value).
+#: The order a block's groups are listed in (the study report's section order).
 GROUP_ORDER = ("episodes", "outcome_calibration", "information", "action_change", "value_of_checks")
 _STOP_REASON = re.compile(r"^(?:(?P<parent>.*)\.)?stop_reasons\.(?P<reason>[^.\[]+)$")
 

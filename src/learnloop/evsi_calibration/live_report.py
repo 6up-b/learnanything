@@ -3,9 +3,9 @@
 Reads ``voi_forecasts`` (EVSI calibration Part B) and joins, at read time:
 
 1. **The realized outcome** of each forecast, through an outcome adapter:
-   R1's ``router_decisions``/``router_outcomes`` (migration 181; the
+   the router decision log's ``router_decisions``/``router_outcomes`` (migration 181; the
    decision's chosen scheduler candidate -> the attempt that took it, joined
-   only when R1 says ``taken``: its other statuses judge the offer, and the
+   only when the log says ``taken``: its other statuses judge the offer, and the
    cache lags until ``learnloop rebuild``), else
    the probe and attempt ledgers (``practice_attempts.probe_presentation_id``
    -> ``probe_observations``; a queued follow-up -> the first attempt on the
@@ -13,11 +13,11 @@ Reads ``voi_forecasts`` (EVSI calibration Part B) and joins, at read time:
    produced, with ``superseded`` / ``answered_earlier_offer`` / ``not_taken`` /
    ``unbound_attempt`` / ``pending`` kept apart; else the first later attempt
    on the chosen item).
-   The value-of-information successor's four sites (mvp-0.21) bind only by
+   The value-of-information stopping's four sites (mvp-0.21) bind only by
    exact receipts (:data:`VALUE_DECISION_SITES`): a probe continue by its
    committed presentation; a follow-up by its own ``followup_value_decisions``
    receipt and the queue and offer it produced; a teach-back by the offer's
-   scheduler candidate the answer was bound to; a project probe by router R1's
+   scheduler candidate the answer was bound to; a project probe by the router log's
    ``plan_block`` row (``decision_ref``) -> its block -> the item served from
    that block -> the attempt bound to that serving's candidate. A decision
    nothing was administered for (a stop) is ``not_administered``, and one with
@@ -65,19 +65,19 @@ from learnloop.substrate.canonical_projection import held_for_review_attempts, u
 from learnloop.vault.models import LoadedVault
 from learnloop.vault.paths import VaultPaths
 
-#: v2 (Codex review F1/F5/F6/F3): linked independent truth with repair effect
+#: v2: linked independent truth with repair effect
 #: apart, target-facet follow-up outcomes, bound follow-up and staged joins.
-#: v3 (re-review F1/F6/F9/F10): cited diagnosis support resolved to its
+#: v3: cited diagnosis support resolved to its
 #: observation; a follow-up taken only through the offer its own queue
 #: produced; the facet map part of the frozen contract; one repair outcome per
 #: cold verification.
-#: v4 (merge onto main, R1's live tables): the router adapter joins only an
-#: offer R1 says was ``taken``; a superseded, open or stale offer defers to
+#: v4 (the router decision log's live tables): the router adapter joins only an
+#: offer the log says was ``taken``; a superseded, open or stale offer defers to
 #: the ledgers instead of hiding the presentation's own answer.
-#: v5 (merge of value-of-information stopping, mvp-0.21): the successor's four
+#: v5 (value-of-information stopping, mvp-0.21): its four
 #: value-decision sites are joined by exact receipts and scored in their own
 #: alphabets.
-#: v6 (router R2a, plan_router_r2_v1 §5.3): a committed live staged forecast
+#: v6 (plan presentation receipts): a committed live staged forecast
 #: joins through the exact receipt (the plan_block decision naming its
 #: controller decision -> that block's presentation of the chosen item -> the
 #: attempt bound to it), right-censored as not_presented /
@@ -101,7 +101,7 @@ def _loads(value: Any, default: Any) -> Any:
         return default
 
 
-#: The value-of-information successor's ``voi_forecasts`` sites
+#: The value-of-information stopping's ``voi_forecasts`` sites
 #: (``diagnosis.voi_forecasting.VALUE_DECISION_SITES``).
 PROBE_VALUE_SITE = "probe_episode_value_decision"
 FOLLOWUP_VALUE_SITE = "followup_value_decision"
@@ -129,7 +129,7 @@ def _administered(forecast: Mapping[str, Any]) -> bool:
 
 
 class RouterOutcomeAdapter:
-    """R1: the attempt that took a logged router decision (when R1 is present)."""
+    """The attempt that took a logged router decision (when the decision log is present)."""
 
     name = "router_outcomes"
 
@@ -138,9 +138,9 @@ class RouterOutcomeAdapter:
         self.available = _has(connection, "router_decisions") and _has(connection, "router_outcomes")
 
     def attempt_for(self, forecast: Mapping[str, Any]) -> tuple[str | None, str] | None:
-        """The attempt R1 bound to the forecast's offer, or ``None`` to defer.
+        """The attempt the router log bound to the forecast's offer, or ``None`` to defer.
 
-        Only R1's ``taken`` is an outcome of the forecast. Its other statuses
+        Only the log's ``taken`` is an outcome of the forecast. Its other statuses
         judge the offer, not the check the forecast is about: a queue refresh
         supersedes an offer whose committed probe presentation stays in front
         under a new scheduler candidate, and ``router_outcomes`` is a DERIVED
@@ -289,8 +289,8 @@ class LedgerOutcomeAdapter:
         )
 
     def _plan_probe_attempt(self, forecast: Mapping[str, Any]) -> tuple[str | None, str]:
-        """An admitted project probe: router R1's ``plan_block`` row
-        (``decision_ref``, or the block itself when R1 logged nothing) -> the
+        """An admitted project probe: the router log's ``plan_block`` row
+        (``decision_ref``, or the block itself when the log has nothing) -> the
         block that decision persisted -> the probe planned in it -> its
         serving's scheduler candidate -> the attempt bound to it. A probe the
         decision admitted but planned in no block of its own is
@@ -302,7 +302,7 @@ class LedgerOutcomeAdapter:
             return None, "no_attempt_binding"
         block_id = ((forecast.get("forecast") or {}).get("extra") or {}).get("plan_block_id")
         if block_id:
-            # The block the forecast was logged with, which R1's row names.
+            # The block the forecast was logged with, which the router log's row names.
             block = self.connection.execute(
                 "SELECT id FROM attention_blocks WHERE id = ? AND (decision_ref = ? OR id = ?)",
                 (str(block_id), str(ref), str(ref)),
@@ -330,13 +330,13 @@ class LedgerOutcomeAdapter:
             return None, "pending"
         bound = self._presentation_attempt([str(block["id"])], str(item))
         if bound is not None and bound[0] is not None:
-            # Router R2a: the attempt that answered this serving's presentation.
+            # The plan presentation's receipt: the attempt that answered this serving's presentation.
             return bound
         return self._candidate_attempt(served[0].get("scheduler_candidate_id"), item)
 
     def _presentation_attempt(self, block_ids: Sequence[str], item: str) -> tuple[str | None, str] | None:
         """The attempt bound to the item's presentation in one of ``block_ids``
-        (router R2a's receipt): ``(attempt, "taken")``, ``(None,
+        (the plan presentation's receipt): ``(attempt, "taken")``, ``(None,
         "presented_unanswered")``, or None when the item was never presented
         there (or the database predates the receipt)."""
 
@@ -361,22 +361,22 @@ class LedgerOutcomeAdapter:
         return (str(row["id"]), "taken") if row is not None else (None, "presented_unanswered")
 
     def _staged_attempt(self, forecast: Mapping[str, Any]) -> tuple[str | None, str]:
-        """The attempt that administered a staged diagnostic decision (review F3).
+        """The attempt that administered a staged diagnostic decision.
 
         Only a ``committed`` forecast was administered at all
         (``not_administered`` otherwise: a stop, an abstention). A shadow-mode
         decision composes no work (``shadow_not_administered``), so no later
         attempt is its outcome. A live decision binds only through the exact
-        receipt (router R2a, plan §5.3, owner Q10): the ``plan_block`` router
+        receipt: the ``plan_block`` router
         decision that names it (``controller_decision_id``) -> that block's
         presentation of the chosen item -> the attempt bound to it
         (``practice_attempts.plan_presentation_id``). Until such a decision
         exists it stays ``no_attempt_binding``; a composed but unserved item is
         ``not_presented``, a served one nobody answered (or answered without
         the receipt) ``presented_unanswered``, both right-censored. Never
-        guessed from the next attempt on the item (the error review F6 fixed
-        for follow-ups) or from a session. R1's router adapter, which runs
-        first, joins any forecast that carries a scheduler candidate.
+        guessed from the next attempt on the item (which mis-binds a follow-up
+        whose offer another decision produced) or from a session. The router
+        adapter, which runs first, joins any forecast that carries a scheduler candidate.
         """
 
         body = forecast.get("forecast") or {}
@@ -443,7 +443,7 @@ class LedgerOutcomeAdapter:
         ).fetchone() is not None
 
     def _followup_attempt(self, forecast: Mapping[str, Any]) -> tuple[str | None, str]:
-        """The attempt that took a queued follow-up decision (review F6, re-review F6).
+        """The attempt that took a queued follow-up decision.
 
         Any attempt on the item ends every queue before it, so the decision's
         fate is the first attempt on the item after its queue. That attempt took
@@ -522,17 +522,17 @@ def _observation(connection: sqlite3.Connection, attempt_id: str) -> dict[str, A
 def _target_facet_emission(
     connection: sqlite3.Connection, body: Mapping[str, Any], attempt_id: str
 ) -> tuple[str | None, str]:
-    """A follow-up answer read as its TARGET facet's outcome (review F5).
+    """A follow-up answer read as its TARGET facet's outcome.
 
     Scored under the contract the forecast froze (``target_facet_contract``):
     the attempt's surviving grading evidence on the criteria whose observation
     targets include the facet, weighted as ``recall_coverage
     .derive_facet_outcomes`` weights them, bucketed as the facet updater
-    buckets them. Never the whole-item grade and never today's rubric.
+    buckets them. Never the whole-item grade and never the current rubric.
 
     The answer must have been graded under the frozen scoring contract: same
     item and rubric content, same criteria with the same criterion -> facet
-    targets (``criteria_hash``, re-review F9) and, when the attempt recorded
+    targets (``criteria_hash``) and, when the attempt recorded
     them, the same evidence facets. An answer graded under another contract, a
     facet no assessed criterion measured, or a forecast without a frozen
     contract (or one frozen without its facet map's identity) stays unmapped
@@ -585,7 +585,7 @@ def _target_facet_emission(
         if any(graded_contract.get(key) != contract.get(key) for key in ("item_content_hash", "rubric_content_hash")):
             return None, "graded_under_another_contract"
         # The criterion -> facet targets are part of the contract an answer is
-        # scored under (re-review F9): a remapped facet is another contract.
+        # scored under: a remapped facet is another contract.
         if facet_contract_criteria_hash(graded_contract.get("criteria") or []) != contract.get("criteria_hash"):
             return None, "graded_under_another_contract"
         max_points = max(float(contract.get("max_points") or 1.0), 1.0)
@@ -683,7 +683,7 @@ def realized_emission(
 ) -> tuple[str | None, str]:
     """The realized emission in the forecast's alphabet, or (None, why not).
 
-    A grade the proofs route check holds for review (mvp-0.17, re-review F9)
+    A grade the proofs route check holds for review (mvp-0.17)
     realizes nothing at any site: nothing validated it, so its score (and the
     probe outcome or facet reading drawn from it) is no outcome yet.
     """
@@ -777,7 +777,7 @@ def _cited_support(
 ) -> tuple[str, set[str]] | None:
     """What a cold verification's diagnosis support proves, after resolving its evidence.
 
-    A basis and an observation id are claims (re-review F1). The cited
+    A basis and an observation id are claims. The cited
     observation must exist in ``causal_discriminating_observations``, carry the
     support authority its basis grants (``SUPPORT_BASIS_AUTHORITY``: the one
     table that grants it), be independent (:func:`_independent_match`) and
@@ -816,22 +816,22 @@ def truth_for(
 ) -> dict[str, Any] | None:
     """Independent later diagnostic truth about the forecast's hypotheses, or None.
 
-    Truth needs two things (review F1):
+    Truth needs two things:
 
     * **explicit linkage**: the evidence names one of the forecast's own
       hypothesis ids. Causal hypothesis ids belong to one episode, so this is
       episode linkage too; sharing a repair class (a route) is not linkage.
     * **independent diagnostic evidence**: a cold verification whose
       ``diagnosis_support_update`` cites a resolvable, admitted, independent
-      observation matching one of its own hypotheses (:func:`_cited_support`;
-      re-review F1: the basis and the id alone are claims), an admitted,
+      observation matching one of its own hypotheses (:func:`_cited_support`:
+      the basis and the id alone are claims), an admitted,
       independent ``matched_single`` discriminating observation, or a later
       teach-back naming the same cause. An observation of the forecast's own
       realized answer is not independent of the forecast.
 
     What a repair did (a cold check's success or failure, a factor closed as
     ``repair_confirmed`` / ``escalated_unrepaired``) is reported separately as
-    ``repair_effect``, one entry per cold verification (re-review F10: a factor
+    ``repair_effect``, one entry per cold verification (a factor
     closed by a verification already listed is that verification's outcome,
     not a second one): a repair can work for the wrong reason and fail for the
     right one, so it neither confirms nor rules out a cause.
@@ -1025,7 +1025,7 @@ def summarize_joined(
         counted: set[str] = set()
         for effect in (truth or {}).get("repair_effect") or []:
             # One cold verification is one repair outcome, however many ledgers
-            # record it (re-review F10).
+            # record it.
             verification_id = effect.get("cold_verification_id")
             if verification_id:
                 if verification_id in counted:

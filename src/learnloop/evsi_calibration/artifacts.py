@@ -3,8 +3,8 @@
 A multisim report holds every stored episode of a run that takes the better
 part of two hours; ``--reanalyze`` rewrites it in place. ``Path.write_text``
 truncates the destination before writing, so an interruption or a full disk
-mid-write would leave neither the old report nor the new one (Codex review
-F5). :func:`write_text_atomic` writes a sibling temporary file, flushes and
+mid-write would leave neither the old report nor the new one.
+:func:`write_text_atomic` writes a sibling temporary file, flushes and
 fsyncs it, then atomically replaces the destination and fsyncs the directory:
 a reader sees the old file or the new one, never a torn one.
 """
