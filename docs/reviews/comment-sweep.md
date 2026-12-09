@@ -7,7 +7,7 @@ stale as soon as the code moves. This sweep rewrites such comments to say why in
 the code or its docstring already says it. Provenance stays where it belongs: in commit messages and in the review
 records under `docs/reviews/`, this file included.
 
-The sweep runs in waves (A, B, C and D so far). Each wave is comment-only and is proved so, package by package, one commit per package and a
+The sweep runs in waves (A to E so far). Each wave is comment-only and is proved so, package by package, one commit per package and a
 separate commit for the regenerated vault notes (line numbers move).
 
 ## What counts as leakage, and what is kept
@@ -593,3 +593,180 @@ read by `test_kill_switches.py`), and the previously excluded packages. Wave D's
   names `COLD_CHECK_HELP_TAKEN` as the one help rule's reason.
 - `reader_learner_state.py`: the ruling that keeps stored model answers out is now stated as its reason (low-value
   context against the risk of exam-derived text), without the ruling's id.
+
+## Wave E
+
+Scope: as wave D's, starting at `experiments`, at base `5a6e8c6e49`. The only local branches newer than the base were
+`ux/round4-reader` (no file under `src/learnloop/`) and the older `refactor/h3-followup-c` (four files in the excluded
+`adaptive_difficulty` and `db` packages), so nothing in the swept packages was skipped as in flight. The method,
+regexes and proofs are wave D's, with these changes:
+
+- the schema base was dumped again at `5a6e8c6e49` (2,186 schemas), and every commit's dump compared byte for byte;
+- **CLI help is found from the running app, not from decorators.** Typer reads a command or group callback's
+  docstring as its help, and several commands are registered by call (`eval_app.command("families")(families_eval)`),
+  so a decorator search misses them. `~/.cache/learnloop-csweep/e/cli_callbacks.py` walks `typer.main.get_command(app)`
+  and lists every callback function (295); the reviewer skips their docstrings and `cli_docguard.py` fails a diff that
+  changes one. It caught one edit (`field_classification.classify_questions`, registered by call), which was reverted
+  before the commit. `tests/test_cli_help_snapshot.py` pins parameters, not help prose, so it cannot catch this;
+- the reviewer also skips the class docstrings of classes whose bases name a model, `TypedDict`, `Enum` or schema
+  (`~/.cache/learnloop-csweep/e/review2.py`), so a wire model's description is never even proposed for editing; the
+  schema comparison remains the proof;
+- `test_kill_switches.py` joined the per-package core set, as the brief asks;
+- two packages may share one test run when they are independent comment edits, each proved on its own and committed
+  on its own (curriculum and instructional did);
+- two docstrings in `ai` (`structured_contracts`, `transport`) were rewritten after the package's full run; they
+  were proved and rerun with the core set and the transport tests before the commit, not the whole broad set;
+- one slip to record: a command chain that failed early ran the proof script's read-only `git diff` from the main
+  checkout instead of the worktree; nothing was written there, and the proof was rerun in the worktree.
+
+| Package | Files scanned | Flagged blocks | Rewritten | Deleted | Kept | Stale claims |
+|---|---|---|---|---|---|---|
+| experiments | 36 (31 edited) | 263 | 182 | 0 | 81 | 4 |
+| cli | 60 (26 edited) | 333 | 92 | 0 | 241 (139 are command help) | 0 |
+| curriculum | 24 (19 edited) | 214 | 185 | 0 | 29 | 2 |
+| instructional | 18 (18 edited) | 208 | 184 | 0 | 24 | 1 |
+| ai | 44 (22 edited) | 204 | 137 | 0 | 67 | 2 |
+| **total** | 182 (116 edited) | 1,222 | 780 | 0 | 442 | 9 |
+
+No block was deleted outright; where a comment only cited its provenance the citation went and the sentence stayed.
+
+### experiments
+
+The package is the contextual-embeddings experiment (E0 hosted, E1 local). Its arm and rule names (`D0`-`D3`,
+`R0`-`R5`, `S1`-`S4`, `E0`/`E1`) are code identifiers and stay. What went: "fix round 4, High 8", "Codex review F17",
+"paid-run round 2", "pre-paid verify L4", "re-plan 2026-10-22", "orchestrator ruling", "owner 2026-10-22" and the
+spec sections. One pointer to the protocol (`docs/specs/spec_contextual_source_embeddings_experiments_v1.md`) stays
+in the package docstring, as the pre-registered design the code implements, and the dated readings of external
+provider pages stay (they say which version of an API the contract was pinned from). E1's supervising process was
+called "the orchestrator", a word this codebase also uses for the agent that runs the work; it is now "the app
+process", which `e1/local.py` already called it. `tests/test_e0_isolation.py` requires that no experiment file's text
+contain `INSERT INTO`, `DELETE FROM`, `REPLACE INTO` or `CREATE TABLE`, and that `system_arms.py` hold `UPDATE `
+exactly once; no rewrite touched those words.
+
+Stale claims fixed:
+
+- the cap: `budget.py`, `plan.py`, `runner.py`, `__init__.py` and `cli/experiments.py` said "$25"; `pins.E0_CAP_USD`
+  is 40 (raised for a new authorization). They now name the cap, not a number;
+- `live.py`: "never executed in the harness stage"; the paid run has run (the pins record paid run 3's spend);
+- `pins.py`: the `system_verifier` route's slug and price were "PENDING orchestrator verification"; its
+  `price_verified` record is filled (2026-10-22);
+- `pins.py`, module docstring: "This stage ran offline. Every external fact ... is flagged
+  `contract_verified=False`"; the Qwen pin, which goes through the production adapter, is flagged verified.
+
+### cli
+
+Only comments and non-command docstrings changed (above for how commands were found). Stage ids used as feature
+names now name the feature: the success head's pre-registered replay (T8), the family memory arms (PF-a), the
+problem-family generation (PF-b, "Phase 5a"), the practice index's retrieval evaluation (Phase 5b), the router's
+decision log, card, mixture and judgment-route readiness (R1, R2a, R2b, R2c, R0), the calibration arms and learned
+tail (RO5, RO6), the lesson offers (TE3b), the reading-path row (RW7b), the figure prefetch block (RW5d P5), the
+note links (C2), recurrence groups (Slice 2 T1/M3).
+
+### curriculum
+
+The golden-path, commitment and depth modules cited the substrate's phases and spec sections on nearly every
+docstring. The mapping: P0.4 is the goal contract (`goal_contracts`), P1 the shared substrate (commitments, depth
+policy and envelope, the one-edge transition), P2 the narrow golden path, P3 the reader integration (commitment
+arcs), P4 a global controller, U-018 the live depth-activation gate (`depth_transition.LIVE_ACTIVATION_ENABLED`),
+U-034 the artifacts-not-API-calls shape, D3 the integration admission criterion (`integration_backfill`), C4-C6 the
+confirmation's identity, edge-match and projected-milestone rules, A.3 "milestone and transition events append only
+an event, no version bump". The transition service's "Step 1" to "Step 7" labels were the spec's numbering in an
+order the code does not follow (2, 1, 3, 5, 4, 6, 7); they are gone, and the cross-references between them ("the
+step-7 events") name the events. `integration_backfill.py` quoted the admission criterion from its spec; the quotes
+stay as the rule's wording, the attributions, plan items and line numbers go, and the measured counts ("zero of 55
+items observe `coordination`") are kept as measurements.
+
+Stale claims fixed:
+
+- `depth_rungs.select_rung_target`: "no signal at all starts at `recognize`"; the first waypoint is `recall`
+  (`recognize` is a retired target, mapped to `recall` by `_RETIRED_WAYPOINT_SLUGS`);
+- `depth_rungs.waypoint_slug_for_capability`: pointed a coordination instrument at "an A1 conjunctive capstone";
+  `integration_backfill` records such capstones as owed, not built. It now says "author a conjunctive whole-task
+  capstone".
+
+### instructional
+
+The canonical sources service: S1 is the source-exercise arm, S2a the discriminating valuer, S2b source-first
+needs, S3 the remediation passages, S4 the typed tools, S5 the intervention outcomes; the spec's constraint and gate
+ids (SC1, SC2, SC12, G2, G16, G35 ...) went and the rules they labelled stay. The Reader's follow-ups (RW6b), session
+recap (RW6a), session narrative (RW6b part 2) and kept comparisons (RW4d) are named. "W1, tier 2", "W13", "W14's
+words", "D36", "restored RS3" and the round and finding ids went.
+
+Stale claim fixed: `valuation.recent_assisted_success` said a held grade is skipped "as main's readers skip it" (a
+branch name); it now says every other reader skips it.
+
+### ai
+
+Stage ids in the route table (`routing.py`, 70 comments) now name the feature each route serves; the plan-first
+transport (T1), its rounds and rulings, and the "owner decision 2026-10-21" quotes went, with the rules kept (ask,
+never fall back silently; the offer is the grant). RFC and OpenID Connect section citations, Codex 0.161 behaviour
+notes, and the dated readings of OpenAI's and Perplexity's documentation (with their review-record pointers) stay:
+they are external facts and their evidence.
+
+Stale claims fixed:
+
+- `review_spend.py`, module docstring: "This mirrors the subscription rule the Slice A integration adds to
+  `ai/spend.py` ... (it is not on this branch's base); M2 should switch to the shared `SpendBudget(subscription=...)`
+  once both land." `spend.py` has that rule; `ReviewSpend` still builds `SpendBudget(caps)` and applies its own. The
+  docstring now says so (a duplicate, recorded below as a code gap);
+- `transport.StructuredRequest`: `purpose` was "currently used by the Codex SDK", which is retired
+  (`agent_harness`); receipts, input capture and the chat transport's log label read it.
+
+### Program-read text left alone in wave E
+
+- `cli`: 139 flagged command and group docstrings (CLI help), for example `reader.label-roles` "(RW4e)", `ad`'s
+  "The spec's §3.3 tables", `registry`'s "U-022 v2" and "§9.6", `field_classification.classify_questions` "T8's
+  success-head paid steps"; and help strings: `contamination` ("Slice 2 T4"), `teacher` ("teacher TE1"),
+  `experiments e1` ("(spec §8)"), `embeddings local`/`student` ("P2: ...", "owner-run").
+- `curriculum/ai_contracts.py`: `DepthEdgeInstancePayload` ("spec v2 §depth").
+- `instructional`: the wire models in `exposure.py`, `screen.py` and `reader_digest.py`
+  (`ReaderDigestNarrativeV1`).
+- `experiments`: the pydantic models in `anthropic_api.py` and `callers.py`; the `price_source` strings in
+  `pins.py` ("orchestrator-verified 2026-10-21") are data, not comments.
+- `ai`: every wire model and schema class.
+
+### Code gaps and stale strings noticed (for a later fix)
+
+- `ai/review_spend.py`: implements the subscription billing rule itself although `SpendBudget(subscription=...)`
+  in `ai/spend.py` implements the same rule; one of the two can go.
+- `experiments/contextual_embeddings/pins.py`: `price_source` strings still say "orchestrator-verified"; the
+  experiment's help string in `cli/experiments.py` still cites "(spec §8)".
+- CLI help: the leaks listed above are learner- and owner-facing text; changing them is a help-text commit, not a
+  comment sweep.
+
+### Where wave E stopped
+
+Done, one commit per package: `experiments`, `cli`, `curriculum`, `instructional`, `ai`, then one vault
+regeneration for the group (`54e97e954e`; the four validators pass) and `test_architecture.py` run alone once for
+the group (18 passed). Not started, in the brief's
+order: `field` (171 flagged lines), `local_embeddings` (140; check its scripts run by path for hashed text first),
+`evsi_calibration` (137), `sim` (78), `practice_index` (78; `paid.py`'s "as before contracts" in `PaidCalls.call`),
+`projects` (73), `tui` (38), `remote` (32), `capture` (29), `data_capture` (25), and `content`: wave D counted 16
+lines for it, but that was its top level only; with its subpackages it has 98 files and 1,812 flagged lines, as
+large as everything else here together. Then the previously excluded packages, smallest first: `placement` (147),
+`goals` (196), `config` (276; schema text off limits), `params` (284; `# decision parameter` lines),
+`ops` (326), `learner` (421), `substrate` (432), `scheduling` (736), `attempts` (788), `db` (1,056),
+`adaptive_difficulty` (1,075), `daily_plan` (1,553), `diagnosis` (2,152), and `algorithm_versions.py`. Wave E's
+tooling is in `~/.cache/learnloop-csweep/e/` (`review2.py`, `cli_callbacks.py` and its output, `cli_docguard.py`,
+`applyall.sh` with per-package edit files, `runtests.sh` with `test_kill_switches.py` in the core set,
+`schemacheck.sh`, the schema base for `5a6e8c6e49`, `counts.py` for per-package flagged counts).
+
+### Where a rewrite may have lost nuance
+
+- `experiments/contextual_embeddings/bank.py`, the relevance rubric v2 comment: the owner's quote and the spec's
+  instruction went; the claim that the revision read only the development slice's disagreements (no arm outcome, no
+  logged question) stays, now with its reason (so the revision cannot fit the arms).
+- `experiments/contextual_embeddings/pins.py`, `ALLOCATION_USD`: "labels 24.60 -> 33.00, answers 14.30 -> 5.90"
+  became the allocation as it stands ("33.00 against 5.90 for answers"); the earlier split is in the history.
+- `experiments/contextual_embeddings/system_arms.probe_plan`: "Paid run 3's probability backfill was refused
+  because the old probe ..." became the reason in present terms (a head-only probe refuses a whole backfill on a
+  short heading permitted text also holds, and misses a leaked tail).
+- `curriculum/curriculum_locks.py`: "It is not a facet lock and the owner's decision did not cover it" became "It is
+  not a facet lock: a rewrite under history would change what recorded attempts were answers to", an inference from
+  the arm's definition (a blueprint or assessment-contract rewrite while the LO has recorded attempts).
+- `curriculum/depth_transition.py`: the step labels removed (above); read `commit_one_edge`'s comments in order.
+- `instructional/reader_followups.py`, module docstring: "(its kill switch went once every vault was past the tag)"
+  became "so they start at that tag (with no kill switch: every supported vault is past it)".
+- `ai/output_budget.py`: "on the T6 rerun Claude Haiku 5.5 was truncated on 28 of 36 ..." became "in one measured
+  retrieval run"; the numbers stay as the evidence for the policy.
+- `ai/plan_fallback.py`: the owner's Q1-Q2 answers are now stated as the rules they are.
