@@ -1,5 +1,5 @@
-"""``passage.content`` (spec §9.2 "a piece of another source", review finding 12): a range of one reading as the
-source has it, so a ``source_piece`` holds the source's words and never a search row's label.
+"""``passage.content``: a range of one reading as the source has it (a piece of another source), so a
+``source_piece`` holds the source's words and never a search row's label.
 
 Per passage: its canonical text (the extraction's own, unclipped), its page, its time on a transcript (a cue's
 ``t=<start>-<end>``) and its section; beside them, once, the source and its title. Exam or held-out material is
