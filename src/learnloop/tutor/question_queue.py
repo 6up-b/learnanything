@@ -14,7 +14,10 @@ queue shows what each question already became.
 
 from __future__ import annotations
 
+import re
+from pathlib import PurePosixPath
 from typing import Any
+from urllib.parse import unquote, urlparse
 
 from learnloop.db.repositories import Repository
 from learnloop.vault.models import LoadedVault
@@ -89,7 +92,39 @@ def list_question_queue(
     ]
 
 
+#: A file's address inside a passage's label (a source added from a file whose title is its address).
+_FILE_ADDRESS = re.compile(r"file://[^\s,;)]+")
+
+
+def _place_label(label: str | None) -> str | None:
+    """A passage's label as a place the learner knows: a file's address names a folder on this machine, not a place
+    in the reading, so it is named by the file's own name."""
+
+    if not label:
+        return label
+
+    def file_name(match: re.Match[str]) -> str:
+        path = unquote(urlparse(match.group(0)).path)
+        return PurePosixPath(path).name or path
+
+    return _FILE_ADDRESS.sub(file_name, label)
+
+
 def _source_citation(
+    repository: Repository,
+    event: dict[str, Any],
+    *,
+    vault: LoadedVault | None,
+) -> dict[str, str | None] | None:
+    """:func:`_teaching_span`, its label named as a place the learner knows."""
+
+    citation = _teaching_span(repository, event, vault=vault)
+    if citation is not None:
+        citation["label"] = _place_label(citation.get("label"))
+    return citation
+
+
+def _teaching_span(
     repository: Repository,
     event: dict[str, Any],
     *,
