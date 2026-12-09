@@ -161,3 +161,17 @@ Stale claims fixed:
   RW2b"; they exist (`help_assists`), but the summary still always writes None. The comment now says so. This looks
   like a gap in the code rather than only in the comment: `daily_plan/router_reader.py` and `router/card.py` read
   `highest_help_level` from these summaries and will only ever see None.
+
+### Where wave A stopped
+
+Wave A covered `figures`, `ingest` and `reader`, and stopped before `source_retrieval`, the next package in order: a
+pre-scan flags about 1,200 comment and docstring lines there (`deliverable_path.py`, `deliverables.py`,
+`section_coverage.py` and `library_ask.py` alone hold about 380), which is as much as `figures` again. Its comments use
+stage ids as feature names throughout ("DL2's test_me_later", "C0a's standing coverage", "RW6b's valuation"), so
+each needs the feature's real name, not a deletion. Still to do, in order: `source_retrieval`, `notebook_runtime`,
+`notebook_authoring`, `hints`, `tutor`, `why`, `workbench`, `pads`, `desks`, `matching`, `intent`, `recognition`,
+`followup_run`, `followup_serve`, `router`, `router_objective`, then the other non-excluded packages.
+
+Before editing `source_retrieval`, check whether any of its files are read by text: `query_student.py` and
+`student_encoder.py` run `student_trainer`/`student_server` as scripts by path, so confirm their text is not hashed
+into a manifest before touching their comments.
