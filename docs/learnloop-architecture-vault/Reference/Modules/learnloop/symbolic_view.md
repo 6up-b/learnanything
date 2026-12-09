@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/_package|learnloop]] · Root: [[Module Catalog
 
 ## Why this module exists
 
-`learnloop.symbolic_view` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: Reader workbench RW2b: the ONE accessor for stored symbolic results (fix round 11, the orchestrator's ruling).
+`learnloop.symbolic_view` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: The ONE accessor for the workbench's stored symbolic results.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/symbolic_view.py](../../../../../src/learnloop/symbolic_view.py) |
-| Source lines | 198 |
+| Source lines | 197 |
 | Owning package | [[Reference/Modules/learnloop/_package|learnloop]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -55,18 +55,18 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `switch(config: Any) -> bool` ([source](../../../../../src/learnloop/symbolic_view.py), line 33) — ``workbench.symbolic_checks_enabled`` from a config, a vault, or None (off).
-- `switch_now(vault: Any) -> bool` ([source](../../../../../src/learnloop/symbolic_view.py), line 40) — ``workbench.symbolic_checks_enabled`` as the vault's config file says NOW (fix round 14, item 3): a job that holds a vault captured earlier (a post-attempt drain) reads the live file, never the captured snapshot.
+- `switch_now(vault: Any) -> bool` ([source](../../../../../src/learnloop/symbolic_view.py), line 40) — ``workbench.symbolic_checks_enabled`` as the vault's config file says NOW: a job that holds a vault captured earlier (a post-attempt drain) reads the live file, never the captured snapshot.
 - `trace_view(trace: Mapping[str, Any] | None, *, enabled: bool) -> dict[str, Any] | None` ([source](../../../../../src/learnloop/symbolic_view.py), line 59) — A diagnoser's workbench trace with each check's verdicts as read now.
 - `symbolic_view(raw: Any, *, enabled: bool) -> str` ([source](../../../../../src/learnloop/symbolic_view.py), line 75) — A stored method or claim status as it may be read now.
 - `verdict_records(row: Mapping[str, Any] | None, *, enabled: bool) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/symbolic_view.py), line 91) — A check row's stored verdict records, each ``method`` as read now.
-- `has_verdict_record(row: Mapping[str, Any] | None) -> bool` ([source](../../../../../src/learnloop/symbolic_view.py), line 102) — Whether a row recorded step verdicts at all (an empty record included): a help's unaided progress needs the verdicts standing at its delivery, and none on record is not "none valid" (Reader RW2c fix round 3, M1).
-- `symbolic_outcomes(placement: Any, *, enabled: bool) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/symbolic_view.py), line 111) — A check row's stored symbolic outcomes (``placement_json``), each ``method`` as read now (with the switch off a decided ``holds`` is not shown).
-- `claim_view(claim: Mapping[str, Any], *, enabled: bool) -> dict[str, Any]` ([source](../../../../../src/learnloop/symbolic_view.py), line 124) — One stored claim as read now (its status and its label).
-- `claims_view(claims: Iterable[Any] | None, *, enabled: bool) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/symbolic_view.py), line 135)
-- `stored_claims(row: Mapping[str, Any] | None, *, enabled: bool) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/symbolic_view.py), line 139) — A hint row's stored claims (``contract_failures_json``) as read now.
-- `rounds_view(rounds: Iterable[Any] | None, *, enabled: bool) -> list[Any]` ([source](../../../../../src/learnloop/symbolic_view.py), line 146) — A hint's writer rounds with each round's claims as they may be stored NOW (fix round 13: the switch read right before the row is serialized).
-- `live_switch(reader: Any) -> bool | None` ([source](../../../../../src/learnloop/symbolic_view.py), line 159) — A live switch reader's value now (None: no reader; an error: off).
-- `hint_result_view(result: Mapping[str, Any], *, enabled: bool) -> dict[str, Any]` ([source](../../../../../src/learnloop/symbolic_view.py), line 170) — A hint job's payload as read now: its claims remapped and the CURRENT switch (the payload is cached with the job; the switch is read each time).
+- `has_verdict_record(row: Mapping[str, Any] | None) -> bool` ([source](../../../../../src/learnloop/symbolic_view.py), line 102) — Whether a row recorded step verdicts at all (an empty record included): a help's unaided progress needs the verdicts standing at its delivery, and none on record is not "none valid".
+- `symbolic_outcomes(placement: Any, *, enabled: bool) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/symbolic_view.py), line 110) — A check row's stored symbolic outcomes (``placement_json``), each ``method`` as read now (with the switch off a decided ``holds`` is not shown).
+- `claim_view(claim: Mapping[str, Any], *, enabled: bool) -> dict[str, Any]` ([source](../../../../../src/learnloop/symbolic_view.py), line 123) — One stored claim as read now (its status and its label).
+- `claims_view(claims: Iterable[Any] | None, *, enabled: bool) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/symbolic_view.py), line 134)
+- `stored_claims(row: Mapping[str, Any] | None, *, enabled: bool) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/symbolic_view.py), line 138) — A hint row's stored claims (``contract_failures_json``) as read now.
+- `rounds_view(rounds: Iterable[Any] | None, *, enabled: bool) -> list[Any]` ([source](../../../../../src/learnloop/symbolic_view.py), line 145) — A hint's writer rounds with each round's claims as they may be stored NOW (the switch read right before the row is serialized).
+- `live_switch(reader: Any) -> bool | None` ([source](../../../../../src/learnloop/symbolic_view.py), line 158) — A live switch reader's value now (None: no reader; an error: off).
+- `hint_result_view(result: Mapping[str, Any], *, enabled: bool) -> dict[str, Any]` ([source](../../../../../src/learnloop/symbolic_view.py), line 169) — A hint job's payload as read now: its claims remapped and the CURRENT switch (the payload is cached with the job; the switch is read each time).
 
 ### Module constants
 

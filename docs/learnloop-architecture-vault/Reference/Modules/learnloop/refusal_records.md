@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/_package|learnloop]] · Root: [[Module Catalog
 
 ## Why this module exists
 
-`learnloop.refusal_records` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: Refusals and the follow-up gate's decision as decision records (ADR-017; refactor strategy §2.4, B5).
+`learnloop.refusal_records` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: Refusals and the follow-up gate's decision as decision records (ADR-017).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

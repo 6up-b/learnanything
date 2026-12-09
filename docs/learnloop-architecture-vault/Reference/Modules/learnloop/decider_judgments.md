@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/_package|learnloop]] · Root: [[Module Catalog
 
 ## Why this module exists
 
-`learnloop.decider_judgments` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: Tier-1 small judgments decided by the Decider (owner decision 2026-10-13).
+`learnloop.decider_judgments` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: Tier-1 small judgments decided by the Decider.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,10 +54,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `class NoClearAnswer(ValueError)` ([source](../../../../../src/learnloop/decider_judgments.py), line 76) — The Decider's top probability is shared by two or more options: it decides nothing (review F8).
+- `class NoClearAnswer(ValueError)` ([source](../../../../../src/learnloop/decider_judgments.py), line 76) — The Decider's top probability is shared by two or more options: it decides nothing.
 - `argmax(probabilities: Mapping[str, float]) -> str | None` ([source](../../../../../src/learnloop/decider_judgments.py), line 80) — The single option with the highest probability; None when the top is tied (or nothing is there).
 - `enabled(config: Any, task: str) -> bool` ([source](../../../../../src/learnloop/decider_judgments.py), line 96) — Whether the Decider decides ``task`` for this vault's config (its switch).
-- `connection_note(config: Any) -> str | None` ([source](../../../../../src/learnloop/decider_judgments.py), line 108) — The AI connection sheet's sentence about the Decider (UX Phase 1's one OK, Q4; D6), or None.
+- `connection_note(config: Any) -> str | None` ([source](../../../../../src/learnloop/decider_judgments.py), line 108) — The AI connection sheet's sentence about the Decider (beside the one-time OK), or None.
 - `client_for(root: Any, config: Any) -> Any` ([source](../../../../../src/learnloop/decider_judgments.py), line 167) — The ready Decider client of ``ai.routing.tier1_decider``; raises when it is not ready.
 - `class Decision` ([source](../../../../../src/learnloop/decider_judgments.py), line 179) — One Tier-1 check: ``choice`` is the argmax option, or None (``status`` says why).
   - `detail(self) -> dict[str, Any]` (line 195; public)
@@ -100,7 +100,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Internal implementation anchors
 
 - `_append(repository: Any, decision: Decision, *, judge: str, choice: str, model: str, rationale: Mapping[str, Any], judgment_id: str | None=None, prompt_version: str=VERSION) -> str` ([source](../../../../../src/learnloop/decider_judgments.py), line 200)
-- `_record_unanswered(repository: Any, config: Any, decision: Decision, *, task: str, route: str, outcome: Callable[[], tuple[str, str, dict[str, Any] | None]], error: BaseException | None=None) -> None` ([source](../../../../../src/learnloop/decider_judgments.py), line 228) — The decision record of a check that gave no answer (refactor B5): a disabled switch or a Decider never routed leaves no ledger row, and the ledger's ``unavailable``/``failed`` names neither the cause nor the limit.
+- `_record_unanswered(repository: Any, config: Any, decision: Decision, *, task: str, route: str, outcome: Callable[[], tuple[str, str, dict[str, Any] | None]], error: BaseException | None=None) -> None` ([source](../../../../../src/learnloop/decider_judgments.py), line 228) — The decision record of a check that gave no answer: a disabled switch or a Decider never routed leaves no ledger row, and the ledger's ``unavailable``/``failed`` names neither the cause nor the limit.
 - `_unanswered(config: Any, route: str, status: str, error: BaseException | None, *, client_ready: bool) -> tuple[str, str, dict[str, Any] | None]` ([source](../../../../../src/learnloop/decider_judgments.py), line 264) — A failed check's record status, rule and facts: which limit refused, or why no Decider was there to ask.
 - `_recorded(repository: Any, decision: Decision, question: ChoiceQuestion) -> Decision | None` ([source](../../../../../src/learnloop/decider_judgments.py), line 355) — The latest answer (an option, never a failure) already ledgered for ``decision``'s input.
 - `_ask(client: Any, *, config: Any, repository: Any, task: str, state: Any, questions: dict[str, Any], owner_id: str, spend: Any=None, candidates: int=0, pairs: int=0, admit: Admit | None=None, route: str=ROUTE, question_set_version: str=VERSION, timeout_seconds: float | None=None) -> Any` ([source](../../../../../src/learnloop/decider_judgments.py), line 381)

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.decision_state` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: RO0 rows 9 and 13 (spec_router_objective_v1 §4): what the router believed at one decision.
+`learnloop.router_objective.decision_state` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: The router objective's decision receipt: what the router believed at one decision.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,17 +47,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router_objective/decision_state.py](../../../../../../src/learnloop/router_objective/decision_state.py) |
-| Source lines | 388 |
+| Source lines | 389 |
 | Owning package | [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class Material` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 54) — One decision's state, canonical, ready to link when the decision commits.
-- `candidate_ids(vault: Any, candidates: Iterable[Mapping[str, Any]], *, extra_items: Iterable[str]=(), extra_los: Iterable[str]=()) -> tuple[list[str], list[str]]` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 75) — The items and LOs a decision's candidates name, in any of the shapes the ledger holds.
-- `prepare(vault: Any, repository: Any, *, candidates: Iterable[Mapping[str, Any]], session_id: str | None, retrievability: Callable[..., float], item_minutes: Mapping[str, Mapping[str, Any]] | None=None, block_minutes: Mapping[str, Any] | None=None, stop: Mapping[str, Any] | None=None, voi: Iterable[Mapping[str, Any]]=(), pick: tuple[str | None, str | None] | None=None, extra_items: Iterable[str]=(), extra_los: Iterable[str]=(), ad_fields: AdFields | Mapping[str, Any] | None=None, versions: Mapping[str, Any] | None=None, omitted: Mapping[str, Any] | None=None, clock: Clock | None=None, effective_posterior: Any=None) -> Material | None` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 299) — Read one decision's state.
-- `record(connection: Any, *, decision_id: str, decision_kind: str, material: Material | None, config: Any, at: str) -> bool` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 367) — Link ``material`` into a committed decision, on the caller's transaction.
+- `class Material` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 55) — One decision's state, canonical, ready to link when the decision commits.
+- `candidate_ids(vault: Any, candidates: Iterable[Mapping[str, Any]], *, extra_items: Iterable[str]=(), extra_los: Iterable[str]=()) -> tuple[list[str], list[str]]` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 76) — The items and LOs a decision's candidates name, in any of the shapes the ledger holds.
+- `prepare(vault: Any, repository: Any, *, candidates: Iterable[Mapping[str, Any]], session_id: str | None, retrievability: Callable[..., float], item_minutes: Mapping[str, Mapping[str, Any]] | None=None, block_minutes: Mapping[str, Any] | None=None, stop: Mapping[str, Any] | None=None, voi: Iterable[Mapping[str, Any]]=(), pick: tuple[str | None, str | None] | None=None, extra_items: Iterable[str]=(), extra_los: Iterable[str]=(), ad_fields: AdFields | Mapping[str, Any] | None=None, versions: Mapping[str, Any] | None=None, omitted: Mapping[str, Any] | None=None, clock: Clock | None=None, effective_posterior: Any=None) -> Material | None` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 300) — Read one decision's state.
+- `record(connection: Any, *, decision_id: str, decision_kind: str, material: Material | None, config: Any, at: str) -> bool` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 368) — Link ``material`` into a committed decision, on the caller's transaction.
 
 ### Module constants
 
@@ -65,9 +65,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_ROUND_DIGITS` ([src/learnloop/router_objective/decision_state.py](../../../../../../src/learnloop/router_objective/decision_state.py), line 40)
 - `AD_NOT_READ` ([src/learnloop/router_objective/decision_state.py](../../../../../../src/learnloop/router_objective/decision_state.py), line 42)
 - `AD_UNAVAILABLE` ([src/learnloop/router_objective/decision_state.py](../../../../../../src/learnloop/router_objective/decision_state.py), line 43)
-- `_VOI_FIELDS` ([src/learnloop/router_objective/decision_state.py](../../../../../../src/learnloop/router_objective/decision_state.py), line 45)
-- `_ACTIVE_BASIS` ([src/learnloop/router_objective/decision_state.py](../../../../../../src/learnloop/router_objective/decision_state.py), line 47)
-- `_STAMP` ([src/learnloop/router_objective/decision_state.py](../../../../../../src/learnloop/router_objective/decision_state.py), line 48)
+- `_VOI_FIELDS` ([src/learnloop/router_objective/decision_state.py](../../../../../../src/learnloop/router_objective/decision_state.py), line 46)
+- `_ACTIVE_BASIS` ([src/learnloop/router_objective/decision_state.py](../../../../../../src/learnloop/router_objective/decision_state.py), line 48)
+- `_STAMP` ([src/learnloop/router_objective/decision_state.py](../../../../../../src/learnloop/router_objective/decision_state.py), line 49)
 
 ### Explicit exports
 
@@ -84,18 +84,18 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_round(value: Any) -> Any` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 67)
-- `_marks(values: Sequence[Any]) -> str` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 71)
-- `_item_rows(connection: Any, items: Sequence[str], now: datetime, weights: Any, retrievability: Callable[..., float], minutes: Mapping[str, Mapping[str, Any]]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 103)
-- `_lo_rows(connection: Any, los: Sequence[str], ad: Mapping[str, Any], now_iso: str='', effective: Any=None) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 123)
-- `_reader_visits(connection: Any, since: str) -> tuple[list[tuple[datetime, datetime, float]], float]` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 174) — The Reader visits reported since ``since``, each as ``(start, end, active seconds)``, and the active seconds of those that give no interval.
-- `_in_window(visit: tuple[datetime, datetime, float], low: datetime, high: datetime) -> float` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 196) — A visit's active seconds inside ``[low, high]``.
-- `_active_minutes(connection: Any, session_id: str | None, day_start: datetime, now: datetime) -> tuple[float | None, float, dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 206) — Session and day active minutes: attempts' latency and Reader visits' active seconds, two clocks apart from elapsed time.
-- `_pending_reports(connection: Any, now_iso: str) -> dict[str, int | None]` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 235) — What the learner or the router is still waiting to hear: each count None where the table is absent.
-- `_goals(vault: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 254)
-- `_config_hash(config: Any) -> str` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 267) — The config's hash, once per loaded config: a large dump, read at every decision.
-- `_voi(decisions: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 280)
-- `_pick_verdict(verdicts: Sequence[Mapping[str, Any]], pick: tuple[str | None, str | None] | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 284) — For a pick, the verdict in force on what was picked: on the item, else on its LO.
+- `_round(value: Any) -> Any` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 68)
+- `_marks(values: Sequence[Any]) -> str` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 72)
+- `_item_rows(connection: Any, items: Sequence[str], now: datetime, weights: Any, retrievability: Callable[..., float], minutes: Mapping[str, Mapping[str, Any]]) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 104)
+- `_lo_rows(connection: Any, los: Sequence[str], ad: Mapping[str, Any], now_iso: str='', effective: Any=None) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 124)
+- `_reader_visits(connection: Any, since: str) -> tuple[list[tuple[datetime, datetime, float]], float]` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 175) — The Reader visits reported since ``since``, each as ``(start, end, active seconds)``, and the active seconds of those that give no interval.
+- `_in_window(visit: tuple[datetime, datetime, float], low: datetime, high: datetime) -> float` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 197) — A visit's active seconds inside ``[low, high]``.
+- `_active_minutes(connection: Any, session_id: str | None, day_start: datetime, now: datetime) -> tuple[float | None, float, dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 207) — Session and day active minutes: attempts' latency and Reader visits' active seconds, two clocks apart from elapsed time.
+- `_pending_reports(connection: Any, now_iso: str) -> dict[str, int | None]` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 236) — What the learner or the router is still waiting to hear: each count None where the table is absent.
+- `_goals(vault: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 255)
+- `_config_hash(config: Any) -> str` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 268) — The config's hash, once per loaded config: a large dump, read at every decision.
+- `_voi(decisions: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 281)
+- `_pick_verdict(verdicts: Sequence[Mapping[str, Any]], pick: tuple[str | None, str | None] | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/router_objective/decision_state.py), line 285) — For a pick, the verdict in force on what was picked: on the item, else on its LO.
 
 ## Who imports or calls it
 

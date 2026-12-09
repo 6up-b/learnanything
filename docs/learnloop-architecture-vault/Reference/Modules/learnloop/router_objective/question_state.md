@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.question_state` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: RO0 rows 1, 2 and 3 at an ask: the state a question was asked in, computed before the model call.
+`learnloop.router_objective.question_state` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: The router objective's receipts at an ask: the state a question was asked in, computed before the model call.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,25 +47,25 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router_objective/question_state.py](../../../../../../src/learnloop/router_objective/question_state.py) |
-| Source lines | 173 |
+| Source lines | 174 |
 | Owning package | [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `fields_at_ask(repository: Any, *, context: str, practice_item_id: str | None, attempt_id: str | None, session_id: str | None, question_context: Mapping[str, Any], workbench_session_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/question_state.py), line 128) — The columns RO0 adds or fills on one question row, on a fresh read; ``{}`` when it cannot be read.
+- `fields_at_ask(repository: Any, *, context: str, practice_item_id: str | None, attempt_id: str | None, session_id: str | None, question_context: Mapping[str, Any], workbench_session_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/question_state.py), line 129) — The receipt columns added or filled on one question row, on a fresh read; ``{}`` when it cannot be read.
 
 ### Module constants
 
-- `STATE_VERSION` ([src/learnloop/router_objective/question_state.py](../../../../../../src/learnloop/router_objective/question_state.py), line 27)
-- `PROCESS_FIELDS` ([src/learnloop/router_objective/question_state.py](../../../../../../src/learnloop/router_objective/question_state.py), line 29)
-- `VISIBLE` ([src/learnloop/router_objective/question_state.py](../../../../../../src/learnloop/router_objective/question_state.py), line 32)
-- `NOT_VISIBLE` ([src/learnloop/router_objective/question_state.py](../../../../../../src/learnloop/router_objective/question_state.py), line 33)
-- `UNKNOWN` ([src/learnloop/router_objective/question_state.py](../../../../../../src/learnloop/router_objective/question_state.py), line 34)
-- `_WORKED_LEVEL` ([src/learnloop/router_objective/question_state.py](../../../../../../src/learnloop/router_objective/question_state.py), line 36)
-- `_ANSWER_KINDS` ([src/learnloop/router_objective/question_state.py](../../../../../../src/learnloop/router_objective/question_state.py), line 37)
-- `_WORKED_KINDS` ([src/learnloop/router_objective/question_state.py](../../../../../../src/learnloop/router_objective/question_state.py), line 38)
+- `STATE_VERSION` ([src/learnloop/router_objective/question_state.py](../../../../../../src/learnloop/router_objective/question_state.py), line 28)
+- `PROCESS_FIELDS` ([src/learnloop/router_objective/question_state.py](../../../../../../src/learnloop/router_objective/question_state.py), line 30)
+- `VISIBLE` ([src/learnloop/router_objective/question_state.py](../../../../../../src/learnloop/router_objective/question_state.py), line 33)
+- `NOT_VISIBLE` ([src/learnloop/router_objective/question_state.py](../../../../../../src/learnloop/router_objective/question_state.py), line 34)
+- `UNKNOWN` ([src/learnloop/router_objective/question_state.py](../../../../../../src/learnloop/router_objective/question_state.py), line 35)
+- `_WORKED_LEVEL` ([src/learnloop/router_objective/question_state.py](../../../../../../src/learnloop/router_objective/question_state.py), line 37)
+- `_ANSWER_KINDS` ([src/learnloop/router_objective/question_state.py](../../../../../../src/learnloop/router_objective/question_state.py), line 38)
+- `_WORKED_KINDS` ([src/learnloop/router_objective/question_state.py](../../../../../../src/learnloop/router_objective/question_state.py), line 39)
 
 ### Explicit exports
 
@@ -80,14 +80,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_dumps(value: Any) -> str` ([source](../../../../../../src/learnloop/router_objective/question_state.py), line 41)
-- `_visible_now(client: Any) -> str` ([source](../../../../../../src/learnloop/router_objective/question_state.py), line 45)
-- `_attempt_state(context: str, attempt_id: str | None, attempt_progress: Any, *, has_item: bool) -> str` ([source](../../../../../../src/learnloop/router_objective/question_state.py), line 53)
-- `_assists(connection: Any, practice_item_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/question_state.py), line 63)
-- `_reveals(connection: Any, practice_item_id: str) -> dict[str, tuple[int, float]]` ([source](../../../../../../src/learnloop/router_objective/question_state.py), line 72)
-- `_hints_before(assists: list[dict[str, Any]], session_id: str | None) -> int` ([source](../../../../../../src/learnloop/router_objective/question_state.py), line 80) — Hints shown on this item not yet attached to an attempt, in this session (the attempt's own window).
-- `_preceding_move(connection: Any, assists: list[dict[str, Any]], *, context: str, practice_item_id: str | None, session_id: str | None) -> str` ([source](../../../../../../src/learnloop/router_objective/question_state.py), line 97) — The tutor's last move before this question: a hint's kind, an answer, or ``none``.
-- `_opportunity(connection: Any, context: str, practice_item_id: str | None, session_id: str | None) -> tuple[str, str | None]` ([source](../../../../../../src/learnloop/router_objective/question_state.py), line 114) — What the question was asked from, and the presentation that opened it where one did.
+- `_dumps(value: Any) -> str` ([source](../../../../../../src/learnloop/router_objective/question_state.py), line 42)
+- `_visible_now(client: Any) -> str` ([source](../../../../../../src/learnloop/router_objective/question_state.py), line 46)
+- `_attempt_state(context: str, attempt_id: str | None, attempt_progress: Any, *, has_item: bool) -> str` ([source](../../../../../../src/learnloop/router_objective/question_state.py), line 54)
+- `_assists(connection: Any, practice_item_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/question_state.py), line 64)
+- `_reveals(connection: Any, practice_item_id: str) -> dict[str, tuple[int, float]]` ([source](../../../../../../src/learnloop/router_objective/question_state.py), line 73)
+- `_hints_before(assists: list[dict[str, Any]], session_id: str | None) -> int` ([source](../../../../../../src/learnloop/router_objective/question_state.py), line 81) — Hints shown on this item not yet attached to an attempt, in this session (the attempt's own window).
+- `_preceding_move(connection: Any, assists: list[dict[str, Any]], *, context: str, practice_item_id: str | None, session_id: str | None) -> str` ([source](../../../../../../src/learnloop/router_objective/question_state.py), line 98) — The tutor's last move before this question: a hint's kind, an answer, or ``none``.
+- `_opportunity(connection: Any, context: str, practice_item_id: str | None, session_id: str | None) -> tuple[str, str | None]` ([source](../../../../../../src/learnloop/router_objective/question_state.py), line 115) — What the question was asked from, and the presentation that opened it where one did.
 
 ## Who imports or calls it
 

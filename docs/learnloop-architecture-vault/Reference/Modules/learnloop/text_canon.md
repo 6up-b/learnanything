@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/_package|learnloop]] · Root: [[Module Catalog
 
 ## Why this module exists
 
-`learnloop.text_canon` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: One definition of how text is canonicalised before it is matched or sent (RW1c fix round 11).
+`learnloop.text_canon` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: One definition of how text is canonicalised before it is matched or sent.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,19 +47,19 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/text_canon.py](../../../../../src/learnloop/text_canon.py) |
-| Source lines | 63 |
+| Source lines | 62 |
 | Owning package | [[Reference/Modules/learnloop/_package|learnloop]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `collapse_whitespace(text: str | None) -> str` ([source](../../../../../src/learnloop/text_canon.py), line 28) — Whitespace runs as one space, the ends trimmed.
-- `canonical(text: str | None) -> str` ([source](../../../../../src/learnloop/text_canon.py), line 45) — NFKC, no invisible format characters, whitespace collapsed: a true fixed point, ``canonical(canonical(x)) == canonical(x)``.
+- `collapse_whitespace(text: str | None) -> str` ([source](../../../../../src/learnloop/text_canon.py), line 27) — Whitespace runs as one space, the ends trimmed.
+- `canonical(text: str | None) -> str` ([source](../../../../../src/learnloop/text_canon.py), line 44) — NFKC, no invisible format characters, whitespace collapsed: a true fixed point, ``canonical(canonical(x)) == canonical(x)``.
 
 ### Module constants
 
-- `_MAX_PASSES` ([src/learnloop/text_canon.py](../../../../../src/learnloop/text_canon.py), line 36)
+- `_MAX_PASSES` ([src/learnloop/text_canon.py](../../../../../src/learnloop/text_canon.py), line 35)
 
 ### Explicit exports
 
@@ -70,7 +70,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_pass(value: str) -> str` ([source](../../../../../src/learnloop/text_canon.py), line 39)
+- `_pass(value: str) -> str` ([source](../../../../../src/learnloop/text_canon.py), line 38)
 
 ## Who imports or calls it
 

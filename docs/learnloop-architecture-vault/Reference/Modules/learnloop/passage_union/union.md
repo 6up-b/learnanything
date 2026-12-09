@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/passage_union/_package|learnloop.passage_union
 
 ## Why this module exists
 
-`learnloop.passage_union.union` exists within [[Reference/Modules/learnloop/passage_union/_package|learnloop.passage_union]] to own the behavior summarized by its module contract: ``passage.union_range`` (spec §7.6, owner decision 7: "find everything tied to a passage").
+`learnloop.passage_union.union` exists within [[Reference/Modules/learnloop/passage_union/_package|learnloop.passage_union]] to own the behavior summarized by its module contract: ``passage.union_range``: find everything tied to a passage.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

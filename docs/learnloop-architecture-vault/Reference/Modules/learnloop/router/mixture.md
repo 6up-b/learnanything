@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router/_package|learnloop.router]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.router.mixture` exists within [[Reference/Modules/learnloop/router/_package|learnloop.router]] to own the behavior summarized by its module contract: Router R2b: the logged model mixture (``model_mixture``) and its exact propensities.
+`learnloop.router.mixture` exists within [[Reference/Modules/learnloop/router/_package|learnloop.router]] to own the behavior summarized by its module contract: The logged model mixture (``model_mixture``) and its exact propensities.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,38 +47,38 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router/mixture.py](../../../../../../src/learnloop/router/mixture.py) |
-| Source lines | 273 |
+| Source lines | 272 |
 | Owning package | [[Reference/Modules/learnloop/router/_package|learnloop.router]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class MixtureError(ValueError)` ([source](../../../../../../src/learnloop/router/mixture.py), line 57) — The mixture's inputs cannot give an exact distribution.
-- `effective_weights(weights: Mapping[str, float], failed: Sequence[str] | set[str] | frozenset[str]) -> dict[str, float]` ([source](../../../../../../src/learnloop/router/mixture.py), line 61) — The configured weights, normalized, with each failed model's weight moved to staged.
-- `fallback_label(failed: Sequence[str] | set[str] | frozenset[str]) -> str | None` ([source](../../../../../../src/learnloop/router/mixture.py), line 78) — ``decider`` | ``llm`` | ``both`` (the receipt's ``fallback``), or None.
-- `normalized(distribution: Mapping[str, float] | None, support: Sequence[str]) -> dict[str, float] | None` ([source](../../../../../../src/learnloop/router/mixture.py), line 89) — A component's distribution over ``support`` (missing refs are 0), renormalized.
-- `component_distributions(support: Sequence[str], staged_ref: str, models: Mapping[str, Mapping[str, float] | None]) -> dict[str, dict[str, float]]` ([source](../../../../../../src/learnloop/router/mixture.py), line 106) — Every component's distribution over the support (a failed model's is absent).
-- `mixture(support: Sequence[str], components: Mapping[str, Mapping[str, float]], weights: Mapping[str, float], epsilon: float) -> dict[str, float]` ([source](../../../../../../src/learnloop/router/mixture.py), line 121) — ``pi`` over the support (exact; sums to one).
-- `seed_for(boundary_key: str, decision_id: str) -> str` ([source](../../../../../../src/learnloop/router/mixture.py), line 142) — The decision's seed: a hash of its boundary key and its id.
-- `uniform(seed: str, stage: str) -> float` ([source](../../../../../../src/learnloop/router/mixture.py), line 148) — A uniform in [0, 1) from the seed (53 bits of a SHA-256).
-- `class Draw` ([source](../../../../../../src/learnloop/router/mixture.py), line 156)
-  - `deterministic(self) -> bool` (line 166; public)
-  - `sole_option(self) -> bool` (line 170; public) — No other option of the support has mass: the draw could not have served anything else.
-  - `logged_propensity(self, exact: bool) -> float` (line 175; public) — The served option's logged probability.
-- `draw(support: Sequence[str], components: Mapping[str, Mapping[str, float]], weights: Mapping[str, float], epsilon: float, seed: str) -> Draw` ([source](../../../../../../src/learnloop/router/mixture.py), line 202) — The two-stage draw; its marginal is :func:`mixture`.
-- `draw_with_uniforms(support: Sequence[str], components: Mapping[str, Mapping[str, float]], weights: Mapping[str, float], epsilon: float, u1: float, u2: float) -> Draw` ([source](../../../../../../src/learnloop/router/mixture.py), line 215) — :func:`draw` with its two uniforms given (a caller that derives its own from its seed, such as teacher TE1b's day draw, which needs a third for its show coin).
-- `recompute(record: Mapping[str, Any]) -> float` ([source](../../../../../../src/learnloop/router/mixture.py), line 240) — G3: ``pi(chosen)`` from a logged decision's own components.
+- `class MixtureError(ValueError)` ([source](../../../../../../src/learnloop/router/mixture.py), line 56) — The mixture's inputs cannot give an exact distribution.
+- `effective_weights(weights: Mapping[str, float], failed: Sequence[str] | set[str] | frozenset[str]) -> dict[str, float]` ([source](../../../../../../src/learnloop/router/mixture.py), line 60) — The configured weights, normalized, with each failed model's weight moved to staged.
+- `fallback_label(failed: Sequence[str] | set[str] | frozenset[str]) -> str | None` ([source](../../../../../../src/learnloop/router/mixture.py), line 77) — ``decider`` | ``llm`` | ``both`` (the receipt's ``fallback``), or None.
+- `normalized(distribution: Mapping[str, float] | None, support: Sequence[str]) -> dict[str, float] | None` ([source](../../../../../../src/learnloop/router/mixture.py), line 88) — A component's distribution over ``support`` (missing refs are 0), renormalized.
+- `component_distributions(support: Sequence[str], staged_ref: str, models: Mapping[str, Mapping[str, float] | None]) -> dict[str, dict[str, float]]` ([source](../../../../../../src/learnloop/router/mixture.py), line 105) — Every component's distribution over the support (a failed model's is absent).
+- `mixture(support: Sequence[str], components: Mapping[str, Mapping[str, float]], weights: Mapping[str, float], epsilon: float) -> dict[str, float]` ([source](../../../../../../src/learnloop/router/mixture.py), line 120) — ``pi`` over the support (exact; sums to one).
+- `seed_for(boundary_key: str, decision_id: str) -> str` ([source](../../../../../../src/learnloop/router/mixture.py), line 141) — The decision's seed: a hash of its boundary key and its id.
+- `uniform(seed: str, stage: str) -> float` ([source](../../../../../../src/learnloop/router/mixture.py), line 147) — A uniform in [0, 1) from the seed (53 bits of a SHA-256).
+- `class Draw` ([source](../../../../../../src/learnloop/router/mixture.py), line 155)
+  - `deterministic(self) -> bool` (line 165; public)
+  - `sole_option(self) -> bool` (line 169; public) — No other option of the support has mass: the draw could not have served anything else.
+  - `logged_propensity(self, exact: bool) -> float` (line 174; public) — The served option's logged probability.
+- `draw(support: Sequence[str], components: Mapping[str, Mapping[str, float]], weights: Mapping[str, float], epsilon: float, seed: str) -> Draw` ([source](../../../../../../src/learnloop/router/mixture.py), line 201) — The two-stage draw; its marginal is :func:`mixture`.
+- `draw_with_uniforms(support: Sequence[str], components: Mapping[str, Mapping[str, float]], weights: Mapping[str, float], epsilon: float, u1: float, u2: float) -> Draw` ([source](../../../../../../src/learnloop/router/mixture.py), line 214) — :func:`draw` with its two uniforms given (a caller that derives its own from its seed, such as the lesson suggestions' day draw, which needs a third for its show coin).
+- `recompute(record: Mapping[str, Any]) -> float` ([source](../../../../../../src/learnloop/router/mixture.py), line 239) — ``pi(chosen)`` from a logged decision's own components, to check a logged propensity.
 
 ### Module constants
 
-- `DESIGN` ([src/learnloop/router/mixture.py](../../../../../../src/learnloop/router/mixture.py), line 45)
-- `POLICY` ([src/learnloop/router/mixture.py](../../../../../../src/learnloop/router/mixture.py), line 46)
-- `STAGED_POLICY` ([src/learnloop/router/mixture.py](../../../../../../src/learnloop/router/mixture.py), line 48)
-- `COMPONENTS` ([src/learnloop/router/mixture.py](../../../../../../src/learnloop/router/mixture.py), line 49)
-- `MODEL_COMPONENTS` ([src/learnloop/router/mixture.py](../../../../../../src/learnloop/router/mixture.py), line 50)
-- `UNIFORM` ([src/learnloop/router/mixture.py](../../../../../../src/learnloop/router/mixture.py), line 52)
-- `DETERMINISTIC_TOLERANCE` ([src/learnloop/router/mixture.py](../../../../../../src/learnloop/router/mixture.py), line 54)
+- `DESIGN` ([src/learnloop/router/mixture.py](../../../../../../src/learnloop/router/mixture.py), line 44)
+- `POLICY` ([src/learnloop/router/mixture.py](../../../../../../src/learnloop/router/mixture.py), line 45)
+- `STAGED_POLICY` ([src/learnloop/router/mixture.py](../../../../../../src/learnloop/router/mixture.py), line 47)
+- `COMPONENTS` ([src/learnloop/router/mixture.py](../../../../../../src/learnloop/router/mixture.py), line 48)
+- `MODEL_COMPONENTS` ([src/learnloop/router/mixture.py](../../../../../../src/learnloop/router/mixture.py), line 49)
+- `UNIFORM` ([src/learnloop/router/mixture.py](../../../../../../src/learnloop/router/mixture.py), line 51)
+- `DETERMINISTIC_TOLERANCE` ([src/learnloop/router/mixture.py](../../../../../../src/learnloop/router/mixture.py), line 53)
 
 ### Explicit exports
 
@@ -106,7 +106,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_pick(order: Sequence[str], distribution: Mapping[str, float], u: float) -> str` ([source](../../../../../../src/learnloop/router/mixture.py), line 186)
+- `_pick(order: Sequence[str], distribution: Mapping[str, float], u: float) -> str` ([source](../../../../../../src/learnloop/router/mixture.py), line 185)
 
 ## Who imports or calls it
 

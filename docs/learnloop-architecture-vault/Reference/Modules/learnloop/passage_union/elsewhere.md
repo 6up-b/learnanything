@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/passage_union/_package|learnloop.passage_union
 
 ## Why this module exists
 
-`learnloop.passage_union.elsewhere` exists within [[Reference/Modules/learnloop/passage_union/_package|learnloop.passage_union]] to own the behavior summarized by its module contract: Where else the library says something about a passage or a learner's words (spec §9.1, §10.6): the one machinery behind the menus' promoted rows and the scratchpads' proposals.
+`learnloop.passage_union.elsewhere` exists within [[Reference/Modules/learnloop/passage_union/_package|learnloop.passage_union]] to own the behavior summarized by its module contract: Where else the library says something about a passage or a learner's words: the one machinery behind the menus' promoted rows and the scratchpads' proposals.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

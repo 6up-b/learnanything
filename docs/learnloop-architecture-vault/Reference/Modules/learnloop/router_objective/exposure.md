@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.exposure` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: RO0 row 4: who initiated a source exposure.
+`learnloop.router_objective.exposure` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: The router objective's exposure receipt: who initiated a source exposure.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,7 +57,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `initiator_for(context: str | None, stated: str | None=None) -> str` ([source](../../../../../../src/learnloop/router_objective/exposure.py), line 43) — A client's word when it is one of ours, else what the context says, else the learner.
 - `session_at(repository: Any, at: str | None=None) -> str | None` ([source](../../../../../../src/learnloop/router_objective/exposure.py), line 55) — The one session in force at ``at``: started by then and not ended before it.
 - `plan_block_at(repository: Any, extraction_id: str | None, at: str) -> str | None` ([source](../../../../../../src/learnloop/router_objective/exposure.py), line 73) — The one plan reading block on this reading in force at ``at``: created by then and not ended before it.
-- `fields(config: Any, repository: Any, *, context: str | None, initiator: str | None=None, block_id: str | None=None, session_id: str | None=None, visit_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/exposure.py), line 92) — The event's RO0 fields, ``{}`` when the receipts are off (the writer then writes what it always did).
+- `fields(config: Any, repository: Any, *, context: str | None, initiator: str | None=None, block_id: str | None=None, session_id: str | None=None, visit_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/exposure.py), line 92) — The event's receipt fields, ``{}`` when the receipts are off (the writer then writes the event without them).
 - `visit_fields(config: Any, repository: Any, payload: Mapping[str, Any], *, at: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/exposure.py), line 106) — What a Reader visit's event adds: its initiator, and its session and (a plan-sent visit's) block, each as the client captured it at the opening, else as of ``at``, the visit's own time; else the link is unknown.
 
 ### Module constants

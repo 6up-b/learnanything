@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.calibration_report` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: RO5 §9: the calibration section of ``learnloop router objective-report``: each arm per day with what it costs in minutes, the price's regime, the return model, the weight's scores, the goal-date read and the probe-versus-continue contrast from FG1's ``no_intervention`` floor.
+`learnloop.router_objective.calibration_report` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: The calibration section of ``learnloop router objective-report``: each arm per day with what it costs in minutes, the price's regime, the return model, the weight's scores, the goal-date read and the probe-versus-continue contrast from the generated follow-ups' ``no_intervention…
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,7 +56,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `stop_coin_section(connection: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/calibration_report.py), line 41)
 - `checks_section(connection: Any, *, through: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/calibration_report.py), line 75)
-- `floor_section(connection: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/calibration_report.py), line 109) — §9 item 5: the probe-versus-continue contrast read from FG1's ``no_intervention`` floor.
+- `floor_section(connection: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/calibration_report.py), line 109) — The probe-versus-continue contrast read from the generated follow-ups' ``no_intervention`` floor.
 - `build(connection: Any, vault: Any, *, now: str, weight: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/calibration_report.py), line 149)
 - `lines(report: Mapping[str, Any]) -> list[str]` ([source](../../../../../../src/learnloop/router_objective/calibration_report.py), line 186)
 

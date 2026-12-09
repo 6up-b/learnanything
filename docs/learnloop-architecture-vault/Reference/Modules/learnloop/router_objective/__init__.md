@@ -35,7 +35,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: The router objective (docs/specs/spec_router_objective_v1.md).
+`learnloop.router_objective` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: The router objective: what the numeric policy optimizes (:mod:`~learnloop.router_objective.objective`, valued by :mod:`~learnloop.router_objective.rollouts`), the two policies' mix (``mix``, ``choose``), its calibration by randomized arms (``stop_coin``, ``checks``, ``picks``, `…
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router_objective/__init__.py](../../../../../../src/learnloop/router_objective/__init__.py) |
-| Source lines | 15 |
+| Source lines | 20 |
 | Owning package | [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |

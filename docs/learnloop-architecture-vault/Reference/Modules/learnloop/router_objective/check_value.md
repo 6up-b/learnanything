@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.check_value` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: The successor's value of a lesson's committed delayed checks (spec_teacher_v2 §7.4): a check happens only when the simulated learner returns, costs its minutes on that session's clock, and is answered only as often as checks like it are answered cold.
+`learnloop.router_objective.check_value` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: The value of a lesson's committed delayed checks with check credit: a check happens only when the simulated learner returns, costs its minutes on that session's clock, and is answered only as often as checks like it are answered cold.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

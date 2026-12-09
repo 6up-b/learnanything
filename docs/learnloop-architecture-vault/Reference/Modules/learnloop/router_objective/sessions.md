@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.sessions` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: RO0 rows 7 and 8 (spec_router_objective_v1 §4): what a session had available, and how it ended.
+`learnloop.router_objective.sessions` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: The router objective's session receipts: what a session had available, and how it ended.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,7 +57,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `record_availability(vault: Any, repository: Any, session_id: str, *, available_minutes: float | None=None, device: str | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 107) — Row 8, stamped at the session's start, before its first block is served.
 - `record_end(vault: Any, repository: Any, session_id: str, *, reason: str | None=None, ended_at: str | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 159) — Row 7, explicit: the learner's own ending.
 - `record_stop_override(vault: Any, repository: Any, *, session_id: str | None, plan_id: str, via: str, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 188) — The learner went on past a finished plan: the offered stop, overridden.
-- `record_stop_acceptance(vault: Any, repository: Any, *, session_id: str | None, plan_id: str, stop_decision_id: str, via: str, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 208) — Landing ruling R2 (mobile v2, F8): the learner took a stop a device was offered while the plan stays open for work held for the desktop (*Done for today* on a pending stop).
+- `record_stop_acceptance(vault: Any, repository: Any, *, session_id: str | None, plan_id: str, stop_decision_id: str, via: str, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 208) — The learner took a stop a device was offered while the plan stays open for work held for the desktop (*Done for today* on a pending stop).
 - `sweep_unreported(vault: Any, repository: Any, *, trigger: str, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/router_objective/sessions.py), line 236) — Recovery: every session with an availability row that has ended with no end row gets one, inferred.
 
 ### Module constants

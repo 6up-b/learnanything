@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `migrate_vault(vault_root: Path, sqlite_path: Path, *, migrations_dir: Path | None=None, clock: Clock | None=None, timeout_s: float=DEFAULT_TIMEOUT_S) -> list[Migration]` ([source](../../../../../src/learnloop/migration_coordinator.py), line 29) — Apply migrations while holding the vault's cross-process mutation lock.
-- `record_member_exam_signals(vault_root: Path, sqlite_path: Path, *, clock: Clock | None=None) -> int` ([source](../../../../../src/learnloop/migration_coordinator.py), line 64) — Record as exam material the held-out signals whose role was not recorded (migration 204's backfill) on books ``source_sets.yaml`` makes exam material now (``db.stores.held_out_signals``; Codex re-review of exam protection by extraction identity, F3); the number of rows appended.
+- `record_member_exam_signals(vault_root: Path, sqlite_path: Path, *, clock: Clock | None=None) -> int` ([source](../../../../../src/learnloop/migration_coordinator.py), line 64) — Record as exam material the held-out signals whose role was not recorded (migration 204's backfill) on books ``source_sets.yaml`` makes exam material now (``db.stores.held_out_signals``); the number of rows appended.
 
 ### Module constants
 

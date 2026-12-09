@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.mix` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: RO4 §8.3: the served distribution of the two policies' learned mix, exact and logged (G3).
+`learnloop.router_objective.mix` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: The served distribution of the two policies' learned mix, exact and logged.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -56,14 +56,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `class ObjectiveMixError(ValueError)` ([source](../../../../../../src/learnloop/router_objective/mix.py), line 46) — The mix's inputs cannot give an exact distribution.
 - `failure_rule_name(to_other_policy: bool) -> str` ([source](../../../../../../src/learnloop/router_objective/mix.py), line 50)
-- `effective_weights(w: float, failed: Sequence[str] | set[str] | frozenset[str], *, to_other_policy: bool=False) -> dict[str, float]` ([source](../../../../../../src/learnloop/router_objective/mix.py), line 54) — ``{staged, llm, numeric}``: ``w`` to the LLM policy and ``1 − w`` to the numeric one, each failed policy's share moved to ``staged`` (failure redistribution as §8.3 wrote it).
+- `effective_weights(w: float, failed: Sequence[str] | set[str] | frozenset[str], *, to_other_policy: bool=False) -> dict[str, float]` ([source](../../../../../../src/learnloop/router_objective/mix.py), line 54) — ``{staged, llm, numeric}``: ``w`` to the LLM policy and ``1 − w`` to the numeric one, each failed policy's share moved to ``staged``.
 - `fallback_label(failed: Sequence[str] | set[str] | frozenset[str]) -> str | None` ([source](../../../../../../src/learnloop/router_objective/mix.py), line 79)
 - `one_hot(support: Sequence[str], ref: str) -> dict[str, float]` ([source](../../../../../../src/learnloop/router_objective/mix.py), line 86)
 - `components(support: Sequence[str], staged_ref: str, *, llm: Mapping[str, float] | None, numeric_ref: str | None) -> dict[str, dict[str, float]]` ([source](../../../../../../src/learnloop/router_objective/mix.py), line 92) — Every live component's distribution over the support (a failed policy's is absent).
 - `mu(support: Sequence[str], parts: Mapping[str, Mapping[str, float]], weights: Mapping[str, float], epsilon: float) -> dict[str, float]` ([source](../../../../../../src/learnloop/router_objective/mix.py), line 106)
 - `draw(support: Sequence[str], parts: Mapping[str, Mapping[str, float]], weights: Mapping[str, float], epsilon: float, seed: str) -> mx.Draw` ([source](../../../../../../src/learnloop/router_objective/mix.py), line 118) — The two-stage draw (its marginal is :func:`mu`).
 - `seed_for(boundary_key: str, decision_id: str) -> str` ([source](../../../../../../src/learnloop/router_objective/mix.py), line 137)
-- `recompute(record: Mapping[str, Any]) -> dict[str, float]` ([source](../../../../../../src/learnloop/router_objective/mix.py), line 143) — G3: ``μ`` over the support from a logged decision's own values (``support``, ``staged_ref``, ``epsilon``, ``w``, ``failed``, ``llm_distribution``, ``numeric_choice``, and ``failure_rule`` when present).
+- `recompute(record: Mapping[str, Any]) -> dict[str, float]` ([source](../../../../../../src/learnloop/router_objective/mix.py), line 143) — ``μ`` over the support from a logged decision's own values (``support``, ``staged_ref``, ``epsilon``, ``w``, ``failed``, ``llm_distribution``, ``numeric_choice``, and ``failure_rule`` when present).
 
 ### Module constants
 

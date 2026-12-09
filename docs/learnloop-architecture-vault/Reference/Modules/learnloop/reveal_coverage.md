@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/_package|learnloop]] · Root: [[Module Catalog
 
 ## Why this module exists
 
-`learnloop.reveal_coverage` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: How long a routine full-answer display counts as an exposure: one definition for every reader of the reveal ledger (UX Phase 4, rounds 3 and 4).
+`learnloop.reveal_coverage` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: How long a routine full-answer display counts as an exposure: one definition for every reader of the reveal ledger.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

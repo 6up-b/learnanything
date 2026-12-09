@@ -47,41 +47,41 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/version_floor.py](../../../../../src/learnloop/version_floor.py) |
-| Source lines | 294 |
+| Source lines | 293 |
 | Owning package | [[Reference/Modules/learnloop/_package|learnloop]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `is_below_floor(tag: str | None) -> bool` ([source](../../../../../src/learnloop/version_floor.py), line 92) — Whether a vault at ``tag`` is below the floor.
-- `is_unknown(tag: str | None) -> bool` ([source](../../../../../src/learnloop/version_floor.py), line 105) — Whether ``tag`` is one this code does not know: named, not below the floor, and not in the chain.
-- `refused_tag(tag: str | None) -> bool` ([source](../../../../../src/learnloop/version_floor.py), line 111) — Whether a vault at ``tag`` is refused: below the floor (or no tag), or a tag this code does not know.
-- `route_tags(tag: str | None) -> tuple[str, ...]` ([source](../../../../../src/learnloop/version_floor.py), line 123) — The git tags a vault at ``tag`` goes through, oldest first: every hop from the last one that opens its tag.
-- `upgrade_commands(vault_root: Path, tag: str | None) -> tuple[str, ...]` ([source](../../../../../src/learnloop/version_floor.py), line 134) — The commands that bring a vault at ``tag`` to the floor, in order, run in a LearnLoop checkout.
-- `class BelowOldestSupported(RuntimeError)` ([source](../../../../../src/learnloop/version_floor.py), line 167) — A vault (or an unfinished upgrade's journal) below the oldest supported tag: it is not opened.
-  - `__init__(self, vault_root: Path, tag: str | None, *, journal: tuple[str, str] | None=None, guard_required: bool=False) -> None` (line 170; internal)
-  - `_message(self) -> str` (line 183; internal)
-- `class UnknownAlgorithmVersion(BelowOldestSupported)` ([source](../../../../../src/learnloop/version_floor.py), line 210) — A vault (or an unfinished upgrade's journal) at a tag this code does not know: it is not opened.
-  - `__init__(self, vault_root: Path, tag: str | None, *, journal: tuple[str, str] | None=None) -> None` (line 214; internal)
-  - `_message(self) -> str` (line 223; internal)
-- `may_open_below_floor(vault_root: Path) -> bool` ([source](../../../../../src/learnloop/version_floor.py), line 234) — Whether this vault opens below the floor here: only a test that built it on purpose (or its copies).
-- `refuse_below_floor(vault_root: Path, config) -> None` ([source](../../../../../src/learnloop/version_floor.py), line 240) — Raise :class:`BelowOldestSupported` if the vault's config (a ``LearnLoopConfig`` loaded from its ``learnloop.toml``) is below the floor, or names no tag, unless this vault may be opened anyway.
-- `refuse_journal_below_floor(vault_root: Path, predecessor: str, target: str) -> None` ([source](../../../../../src/learnloop/version_floor.py), line 255) — Raise :class:`BelowOldestSupported` for a journalled upgrade from below the floor, unless allowed.
-- `allow_below_floor_in_tests(vault_root: Path) -> None` ([source](../../../../../src/learnloop/version_floor.py), line 264) — Let a test's vault below the floor, and for the rest of that test any vault, open (``tests/helpers.py``'s ``allow_below_floor`` only).
-- `end_test_allowance() -> None` ([source](../../../../../src/learnloop/version_floor.py), line 272) — Close the running test's allowance (``tests/conftest.py``, after each test).
+- `is_below_floor(tag: str | None) -> bool` ([source](../../../../../src/learnloop/version_floor.py), line 91) — Whether a vault at ``tag`` is below the floor.
+- `is_unknown(tag: str | None) -> bool` ([source](../../../../../src/learnloop/version_floor.py), line 104) — Whether ``tag`` is one this code does not know: named, not below the floor, and not in the chain.
+- `refused_tag(tag: str | None) -> bool` ([source](../../../../../src/learnloop/version_floor.py), line 110) — Whether a vault at ``tag`` is refused: below the floor (or no tag), or a tag this code does not know.
+- `route_tags(tag: str | None) -> tuple[str, ...]` ([source](../../../../../src/learnloop/version_floor.py), line 122) — The git tags a vault at ``tag`` goes through, oldest first: every hop from the last one that opens its tag.
+- `upgrade_commands(vault_root: Path, tag: str | None) -> tuple[str, ...]` ([source](../../../../../src/learnloop/version_floor.py), line 133) — The commands that bring a vault at ``tag`` to the floor, in order, run in a LearnLoop checkout.
+- `class BelowOldestSupported(RuntimeError)` ([source](../../../../../src/learnloop/version_floor.py), line 166) — A vault (or an unfinished upgrade's journal) below the oldest supported tag: it is not opened.
+  - `__init__(self, vault_root: Path, tag: str | None, *, journal: tuple[str, str] | None=None, guard_required: bool=False) -> None` (line 169; internal)
+  - `_message(self) -> str` (line 182; internal)
+- `class UnknownAlgorithmVersion(BelowOldestSupported)` ([source](../../../../../src/learnloop/version_floor.py), line 209) — A vault (or an unfinished upgrade's journal) at a tag this code does not know: it is not opened.
+  - `__init__(self, vault_root: Path, tag: str | None, *, journal: tuple[str, str] | None=None) -> None` (line 213; internal)
+  - `_message(self) -> str` (line 222; internal)
+- `may_open_below_floor(vault_root: Path) -> bool` ([source](../../../../../src/learnloop/version_floor.py), line 233) — Whether this vault opens below the floor here: only a test that built it on purpose (or its copies).
+- `refuse_below_floor(vault_root: Path, config) -> None` ([source](../../../../../src/learnloop/version_floor.py), line 239) — Raise :class:`BelowOldestSupported` if the vault's config (a ``LearnLoopConfig`` loaded from its ``learnloop.toml``) is below the floor, or names no tag, unless this vault may be opened anyway.
+- `refuse_journal_below_floor(vault_root: Path, predecessor: str, target: str) -> None` ([source](../../../../../src/learnloop/version_floor.py), line 254) — Raise :class:`BelowOldestSupported` for a journalled upgrade from below the floor, unless allowed.
+- `allow_below_floor_in_tests(vault_root: Path) -> None` ([source](../../../../../src/learnloop/version_floor.py), line 263) — Let a test's vault below the floor, and for the rest of that test any vault, open (``tests/helpers.py``'s ``allow_below_floor`` only).
+- `end_test_allowance() -> None` ([source](../../../../../src/learnloop/version_floor.py), line 271) — Close the running test's allowance (``tests/conftest.py``, after each test).
 
 ### Module constants
 
 - `_TAG` ([src/learnloop/version_floor.py](../../../../../src/learnloop/version_floor.py), line 56)
 - `PRE_FLOOR_TAG` ([src/learnloop/version_floor.py](../../../../../src/learnloop/version_floor.py), line 59)
-- `SECOND_FLOOR_TAG` ([src/learnloop/version_floor.py](../../../../../src/learnloop/version_floor.py), line 63)
-- `FLOOR_ROUTE` ([src/learnloop/version_floor.py](../../../../../src/learnloop/version_floor.py), line 68)
-- `_PRE_CHAIN_STEPS` ([src/learnloop/version_floor.py](../../../../../src/learnloop/version_floor.py), line 75)
-- `_TEST_ROOTS` ([src/learnloop/version_floor.py](../../../../../src/learnloop/version_floor.py), line 80)
-- `_TEST_OPEN` ([src/learnloop/version_floor.py](../../../../../src/learnloop/version_floor.py), line 84)
-- `_GUARDED_TAG` ([src/learnloop/version_floor.py](../../../../../src/learnloop/version_floor.py), line 158)
-- `_GUARD_ROUTE` ([src/learnloop/version_floor.py](../../../../../src/learnloop/version_floor.py), line 159)
+- `SECOND_FLOOR_TAG` ([src/learnloop/version_floor.py](../../../../../src/learnloop/version_floor.py), line 62)
+- `FLOOR_ROUTE` ([src/learnloop/version_floor.py](../../../../../src/learnloop/version_floor.py), line 67)
+- `_PRE_CHAIN_STEPS` ([src/learnloop/version_floor.py](../../../../../src/learnloop/version_floor.py), line 74)
+- `_TEST_ROOTS` ([src/learnloop/version_floor.py](../../../../../src/learnloop/version_floor.py), line 79)
+- `_TEST_OPEN` ([src/learnloop/version_floor.py](../../../../../src/learnloop/version_floor.py), line 83)
+- `_GUARDED_TAG` ([src/learnloop/version_floor.py](../../../../../src/learnloop/version_floor.py), line 157)
+- `_GUARD_ROUTE` ([src/learnloop/version_floor.py](../../../../../src/learnloop/version_floor.py), line 158)
 
 ### Explicit exports
 
@@ -105,8 +105,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_number(tag: str) -> int | None` ([source](../../../../../src/learnloop/version_floor.py), line 87)
-- `_worktree(git_tag: str) -> str` ([source](../../../../../src/learnloop/version_floor.py), line 117) — Where a hop checks its code out: beside the LearnLoop checkout its commands run in.
+- `_number(tag: str) -> int | None` ([source](../../../../../src/learnloop/version_floor.py), line 86)
+- `_worktree(git_tag: str) -> str` ([source](../../../../../src/learnloop/version_floor.py), line 116) — Where a hop checks its code out: beside the LearnLoop checkout its commands run in.
 
 ## Who imports or calls it
 

@@ -58,7 +58,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class UlidStream` ([source](../../../../../src/learnloop/ids.py), line 66) — A monotonic ULID stream with its own state and its own randomness, apart from :func:`new_ulid`'s.
   - `__init__(self) -> None` (line 76; internal)
   - `__call__(self) -> str` (line 82; internal)
-- `new_ulid_after(floor: str | None) -> str` ([source](../../../../../src/learnloop/ids.py), line 110) — A ULID that sorts after every ULID this process generated before it and after ``floor``, a ULID read from storage (Codex review F2 of followups-nov1c): process-local monotonicity cannot order an id against one a process with a clock running ahead persisted before a restart, so a…
+- `new_ulid_after(floor: str | None) -> str` ([source](../../../../../src/learnloop/ids.py), line 110) — A ULID that sorts after every ULID this process generated before it and after ``floor``, a ULID read from storage: process-local monotonicity cannot order an id against one a process with a clock running ahead persisted before a restart, so a caller that needs that order reads t…
 - `keyed_ulid(time_of: str, key: str) -> str` ([source](../../../../../src/learnloop/ids.py), line 127) — A ULID that is a function of its inputs: ``time_of``'s time (a ULID) and randomness from ``key``'s digest.
 - `kebab_case(value: str) -> str` ([source](../../../../../src/learnloop/ids.py), line 140)
 - `snake_case(value: str) -> str` ([source](../../../../../src/learnloop/ids.py), line 153)

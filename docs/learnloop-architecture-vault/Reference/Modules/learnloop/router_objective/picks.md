@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.picks` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: RO5 §9 item 6 (owner decision, Nov 4): testing misconception picks.
+`learnloop.router_objective.picks` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: Testing misconception picks: a small randomized share left open.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,24 +47,24 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router_objective/picks.py](../../../../../../src/learnloop/router_objective/picks.py) |
-| Source lines | 144 |
+| Source lines | 145 |
 | Owning package | [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `seed_for(factor_id: str) -> str` ([source](../../../../../../src/learnloop/router_objective/picks.py), line 37)
-- `assign(connection: Any, *, factor_id: str, share: float, report_id: str, at: str, eligibility: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/picks.py), line 41) — The pick's arm: an existing assignment for the factor (a retry), else a fresh one on the factor's seed, written on ``connection`` (the report's transaction).
-- `section(connection: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/picks.py), line 66) — ``learnloop data-capture report``'s open-picks section (module docstring), read-only.
+- `seed_for(factor_id: str) -> str` ([source](../../../../../../src/learnloop/router_objective/picks.py), line 38)
+- `assign(connection: Any, *, factor_id: str, share: float, report_id: str, at: str, eligibility: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/picks.py), line 42) — The pick's arm: an existing assignment for the factor (a retry), else a fresh one on the factor's seed, written on ``connection`` (the report's transaction).
+- `section(connection: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/picks.py), line 67) — ``learnloop data-capture report``'s open-picks section (module docstring), read-only.
 
 ### Module constants
 
-- `VERSION` ([src/learnloop/router_objective/picks.py](../../../../../../src/learnloop/router_objective/picks.py), line 30)
-- `OPEN` ([src/learnloop/router_objective/picks.py](../../../../../../src/learnloop/router_objective/picks.py), line 31)
-- `RESOLVE` ([src/learnloop/router_objective/picks.py](../../../../../../src/learnloop/router_objective/picks.py), line 32)
-- `AGREEMENT_LABEL` ([src/learnloop/router_objective/picks.py](../../../../../../src/learnloop/router_objective/picks.py), line 33)
-- `DELAYED_LABEL` ([src/learnloop/router_objective/picks.py](../../../../../../src/learnloop/router_objective/picks.py), line 34)
+- `VERSION` ([src/learnloop/router_objective/picks.py](../../../../../../src/learnloop/router_objective/picks.py), line 31)
+- `OPEN` ([src/learnloop/router_objective/picks.py](../../../../../../src/learnloop/router_objective/picks.py), line 32)
+- `RESOLVE` ([src/learnloop/router_objective/picks.py](../../../../../../src/learnloop/router_objective/picks.py), line 33)
+- `AGREEMENT_LABEL` ([src/learnloop/router_objective/picks.py](../../../../../../src/learnloop/router_objective/picks.py), line 34)
+- `DELAYED_LABEL` ([src/learnloop/router_objective/picks.py](../../../../../../src/learnloop/router_objective/picks.py), line 35)
 
 ### Explicit exports
 
@@ -81,7 +81,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_present(connection: Any, table: str) -> bool` ([source](../../../../../../src/learnloop/router_objective/picks.py), line 61)
+- `_present(connection: Any, table: str) -> bool` ([source](../../../../../../src/learnloop/router_objective/picks.py), line 62)
 
 ## Who imports or calls it
 

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/_package|learnloop]] · Root: [[Module Catalog
 
 ## Why this module exists
 
-`learnloop.recurrence` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: The recurrence-key seam (Slice 1 §7.6), dependency-neutral.
+`learnloop.recurrence` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: The recurrence-key seam, dependency-neutral.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,25 +47,25 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/recurrence.py](../../../../../src/learnloop/recurrence.py) |
-| Source lines | 92 |
+| Source lines | 93 |
 | Owning package | [[Reference/Modules/learnloop/_package|learnloop]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `normalize_statement(value: str | None) -> str` ([source](../../../../../src/learnloop/recurrence.py), line 42) — The ``statement_normalized`` of a causal hypothesis.
-- `group_key_for(root_statement: str) -> str` ([source](../../../../../src/learnloop/recurrence.py), line 53) — The key of a merged group, from its root class's normalized statement.
-- `is_group_key(value: str | None) -> bool` ([source](../../../../../src/learnloop/recurrence.py), line 60)
-- `key_for_statement(statement_normalized: str | None, groups: Mapping[str, str] | None=None) -> str` ([source](../../../../../src/learnloop/recurrence.py), line 64) — The recurrence key of one normalized statement (or of a key itself).
-- `recurrence_key(hypothesis: Mapping[str, Any], groups: Mapping[str, str] | None=None) -> str` ([source](../../../../../src/learnloop/recurrence.py), line 77) — The group a hypothesis (or projected candidate) recurs under.
+- `normalize_statement(value: str | None) -> str` ([source](../../../../../src/learnloop/recurrence.py), line 43) — The ``statement_normalized`` of a causal hypothesis.
+- `group_key_for(root_statement: str) -> str` ([source](../../../../../src/learnloop/recurrence.py), line 54) — The key of a merged group, from its root class's normalized statement.
+- `is_group_key(value: str | None) -> bool` ([source](../../../../../src/learnloop/recurrence.py), line 61)
+- `key_for_statement(statement_normalized: str | None, groups: Mapping[str, str] | None=None) -> str` ([source](../../../../../src/learnloop/recurrence.py), line 65) — The recurrence key of one normalized statement (or of a key itself).
+- `recurrence_key(hypothesis: Mapping[str, Any], groups: Mapping[str, str] | None=None) -> str` ([source](../../../../../src/learnloop/recurrence.py), line 78) — The group a hypothesis (or projected candidate) recurs under.
 
 ### Module constants
 
-- `RECURRENCE_KEY_VERSION` ([src/learnloop/recurrence.py](../../../../../src/learnloop/recurrence.py), line 31)
-- `GROUP_RECURRENCE_KEY_VERSION` ([src/learnloop/recurrence.py](../../../../../src/learnloop/recurrence.py), line 34)
-- `GROUP_KEY_PREFIX` ([src/learnloop/recurrence.py](../../../../../src/learnloop/recurrence.py), line 37)
-- `_NORMALIZE_RE` ([src/learnloop/recurrence.py](../../../../../src/learnloop/recurrence.py), line 39)
+- `RECURRENCE_KEY_VERSION` ([src/learnloop/recurrence.py](../../../../../src/learnloop/recurrence.py), line 32)
+- `GROUP_RECURRENCE_KEY_VERSION` ([src/learnloop/recurrence.py](../../../../../src/learnloop/recurrence.py), line 35)
+- `GROUP_KEY_PREFIX` ([src/learnloop/recurrence.py](../../../../../src/learnloop/recurrence.py), line 38)
+- `_NORMALIZE_RE` ([src/learnloop/recurrence.py](../../../../../src/learnloop/recurrence.py), line 40)
 
 ### Explicit exports
 

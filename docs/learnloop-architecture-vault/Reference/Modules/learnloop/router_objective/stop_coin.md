@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.stop_coin` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: RO5 §9 item 1: the stop coin, stop's return model and the hand-over of ``κ0`` from its seed to a posterior.
+`learnloop.router_objective.stop_coin` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: The stop coin, stop's return model and the hand-over of ``κ0`` from its seed to a posterior.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,57 +47,57 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py) |
-| Source lines | 645 |
+| Source lines | 644 |
 | Owning package | [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `arm_probabilities(rate: float) -> dict[str, float]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 89)
-- `class Coin` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 95)
-  - `as_dict(self) -> dict[str, Any]` (line 108; public)
-- `eligible(support: Sequence[str], *, session_minutes: float | None) -> bool` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 114) — A reversible boundary the coin applies at: stop beside at least one block, and the session already holds active minutes (landing ruling R4: an offer before any active minute in the session isn't a stop decision, since the learner has just chosen to start; unknown minutes are not…
-- `served_distribution(mu: Mapping[str, float], rate: float, support: Sequence[str]) -> dict[str, float]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 123) — ``P(served = a)`` under the coin and the mix together (module docstring), exactly.
-- `flip(seed: str, rate: float, *, support: Sequence[str], mu: Mapping[str, float], drawn: str, availability: Mapping[str, Any]) -> Coin` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 136) — The coin for one decision: its arm from its own uniform (never the mix's), and what is served.
-- `pending_assignment(coin: Coin, *, seed: str, support: Sequence[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 161) — The coin's ``policy_experiment_assignments`` row, frozen on the chooser's record and written with the decision (``assignments.record_pending``).
-- `class Offer` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 179) — One offered stop with a response, as the likelihood reads it.
-- `offer_log_likelihood(kappa0: float, offers: Sequence[Offer]) -> float` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 190) — Luce's form: ``P(continue) = G / (G + κ0·c)``; an offer whose forecast gain is not positive carries no information about ``κ0`` (the same probability on every grid point) and is skipped.
-- `kappa_posterior(seed: float, log_sd: float, offers: Sequence[Offer]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 205) — The posterior over ``log κ0`` on a grid around the frozen seed; serves ``exp(E[log κ0])``.
-- `offers(connection: Any) -> list[Offer]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 268) — Every offered stop with a response, from the traces (the decision's forecast) and RO0's receipts.
-- `handed_over(connection: Any, config: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 297) — κ0's posterior once a randomized offer has a response, else None (the daily seed stands).
-- `class ReturnSlope` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 323) — ``b``'s posterior: the log return gap per remembered session of extra minutes.
-  - `as_dict(self) -> dict[str, Any]` (line 331; public)
-- `class ReturnRow` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 337) — One randomized coin with its session's outcome, as the return model reads it (Codex review F3).
-- `fit_return_slope(rows: Sequence[ReturnRow], prior_sd: float) -> ReturnSlope` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 485) — ``b``, the log return gap per remembered session of extra minutes, identified by the randomized coin alone (Codex review F3): the coin is an instrument for where the session ends.
-- `return_rows(connection: Any, *, gap_minutes: float, lessons: bool=False) -> list[ReturnRow]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 590) — Every coin drawn in a session whose return is observed: its arm's contrast, the availability frozen before its draw, and its session's final minutes and return gap (:class:`ReturnRow`).
+- `arm_probabilities(rate: float) -> dict[str, float]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 88)
+- `class Coin` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 94)
+  - `as_dict(self) -> dict[str, Any]` (line 107; public)
+- `eligible(support: Sequence[str], *, session_minutes: float | None) -> bool` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 113) — A reversible boundary the coin applies at: stop beside at least one block, and the session already holds active minutes (an offer before any active minute in the session isn't a stop decision, since the learner has just chosen to start; unknown minutes are not above zero).
+- `served_distribution(mu: Mapping[str, float], rate: float, support: Sequence[str]) -> dict[str, float]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 122) — ``P(served = a)`` under the coin and the mix together (module docstring), exactly.
+- `flip(seed: str, rate: float, *, support: Sequence[str], mu: Mapping[str, float], drawn: str, availability: Mapping[str, Any]) -> Coin` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 135) — The coin for one decision: its arm from its own uniform (never the mix's), and what is served.
+- `pending_assignment(coin: Coin, *, seed: str, support: Sequence[str]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 160) — The coin's ``policy_experiment_assignments`` row, frozen on the chooser's record and written with the decision (``assignments.record_pending``).
+- `class Offer` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 178) — One offered stop with a response, as the likelihood reads it.
+- `offer_log_likelihood(kappa0: float, offers: Sequence[Offer]) -> float` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 189) — Luce's form: ``P(continue) = G / (G + κ0·c)``; an offer whose forecast gain is not positive carries no information about ``κ0`` (the same probability on every grid point) and is skipped.
+- `kappa_posterior(seed: float, log_sd: float, offers: Sequence[Offer]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 204) — The posterior over ``log κ0`` on a grid around the frozen seed; serves ``exp(E[log κ0])``.
+- `offers(connection: Any) -> list[Offer]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 267) — Every offered stop with a response, from the traces (the decision's forecast) and the decisions' receipts.
+- `handed_over(connection: Any, config: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 296) — κ0's posterior once a randomized offer has a response, else None (the daily seed stands).
+- `class ReturnSlope` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 322) — ``b``'s posterior: the log return gap per remembered session of extra minutes.
+  - `as_dict(self) -> dict[str, Any]` (line 330; public)
+- `class ReturnRow` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 336) — One randomized coin with its session's outcome, as the return model reads it.
+- `fit_return_slope(rows: Sequence[ReturnRow], prior_sd: float) -> ReturnSlope` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 484) — ``b``, the log return gap per remembered session of extra minutes, identified by the randomized coin alone: the coin is an instrument for where the session ends.
+- `return_rows(connection: Any, *, gap_minutes: float, lessons: bool=False) -> list[ReturnRow]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 589) — Every coin drawn in a session whose return is observed: its arm's contrast, the availability frozen before its draw, and its session's final minutes and return gap (:class:`ReturnRow`).
 
 ### Module constants
 
 - `VERSION` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 68)
 - `KAPPA_VERSION` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 69)
 - `RETURN_VERSION` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 70)
-- `RETURN_ASSUMPTION` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 73)
-- `OFFER_STOP` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 74)
-- `PRESENT_NEXT` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 75)
-- `POLICY` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 76)
-- `ARMS` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 77)
-- `FORCED` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 79)
-- `SEED_REGIME` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 81)
-- `POSTERIOR_REGIME` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 82)
-- `POSTERIOR` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 83)
-- `GRID` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 85)
-- `_TINY` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 86)
-- `_REACH` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 376)
-- `_PEAK_SPREADS` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 377)
-- `_PRIOR_NODES` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 378)
-- `_LOCAL_NODES` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 379)
-- `_SPAN_NODES` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 380)
-- `_REFINEMENTS` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 381)
-- `_WIDENINGS` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 382)
-- `_TOLERANCE` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 383)
-- `_TAIL_TOLERANCE` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 384)
-- `_COLLINEAR` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 385)
+- `RETURN_ASSUMPTION` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 72)
+- `OFFER_STOP` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 73)
+- `PRESENT_NEXT` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 74)
+- `POLICY` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 75)
+- `ARMS` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 76)
+- `FORCED` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 78)
+- `SEED_REGIME` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 80)
+- `POSTERIOR_REGIME` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 81)
+- `POSTERIOR` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 82)
+- `GRID` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 84)
+- `_TINY` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 85)
+- `_REACH` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 375)
+- `_PEAK_SPREADS` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 376)
+- `_PRIOR_NODES` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 377)
+- `_LOCAL_NODES` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 378)
+- `_SPAN_NODES` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 379)
+- `_REFINEMENTS` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 380)
+- `_WIDENINGS` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 381)
+- `_TOLERANCE` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 382)
+- `_TAIL_TOLERANCE` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 383)
+- `_COLLINEAR` ([src/learnloop/router_objective/stop_coin.py](../../../../../../src/learnloop/router_objective/stop_coin.py), line 384)
 
 ### Explicit exports
 
@@ -133,17 +133,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_decision_stop_responses(connection: Any) -> dict[str, str]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 227) — Each stop decision's response: ``overridden`` (a stop_response naming it) or ``accepted`` (an end naming it, the offered stop taken).
-- `_gain(trace: Mapping[str, Any]) -> tuple[float | None, float | None]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 248) — The next block's forecast gain before its own price, over the accepted stop, and that price per κ0.
-- `_residuals(values: Sequence[float], design: Sequence[Sequence[float]]) -> list[float]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 355) — ``values`` less their least-squares fit on the pre-draw ``design`` (with an intercept): availability's own part of the outcome, removed for precision only (the coin's mean-zero contrast is independent of it).
-- `class _Moments` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 389) — The session-level sums the Anderson-Rubin statistic needs, ``U_s(b) = A_s − b·B_s``.
-- `_session_moments(rows: Sequence[ReturnRow]) -> tuple[_Moments, int]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 410) — One estimating contribution per session (Codex re-review F9).
-- `_integrate(nodes: Any, log_density: Any) -> tuple[float, float, float]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 435) — Trapezoidal log mass, mean and variance of ``exp(log_density)`` over sorted ``nodes`` (an array; unequal spacing kept).
-- `_refine(nodes: Any) -> Any` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 453)
-- `_log_prior_tail(beyond: float, sd: float) -> float` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 462) — ``log ∫_beyond^∞ exp(−x²/(2sd²)) dx``: the posterior's unnormalized density is at most the prior's kernel (``AR ≥ 0``), so this bounds the mass the integration leaves out past a bound on the log density's own scale.
-- `_nodes(sd: float, peak: tuple[float, float] | None, low: float, high: float) -> Any` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 474) — The prior's range, the likelihood's peak neighbourhood and the span between the bounds, merged and sorted.
-- `_parse(stamp: str) -> datetime` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 573)
-- `_contrast(arm: str, detail: Mapping[str, Any], propensity: float) -> float` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 577) — The coin's mean-zero contrast in its logged probabilities (offer against present-next).
+- `_decision_stop_responses(connection: Any) -> dict[str, str]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 226) — Each stop decision's response: ``overridden`` (a stop_response naming it) or ``accepted`` (an end naming it, the offered stop taken).
+- `_gain(trace: Mapping[str, Any]) -> tuple[float | None, float | None]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 247) — The next block's forecast gain before its own price, over the accepted stop, and that price per κ0.
+- `_residuals(values: Sequence[float], design: Sequence[Sequence[float]]) -> list[float]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 354) — ``values`` less their least-squares fit on the pre-draw ``design`` (with an intercept): availability's own part of the outcome, removed for precision only (the coin's mean-zero contrast is independent of it).
+- `class _Moments` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 388) — The session-level sums the Anderson-Rubin statistic needs, ``U_s(b) = A_s − b·B_s``.
+- `_session_moments(rows: Sequence[ReturnRow]) -> tuple[_Moments, int]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 409) — One estimating contribution per session.
+- `_integrate(nodes: Any, log_density: Any) -> tuple[float, float, float]` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 434) — Trapezoidal log mass, mean and variance of ``exp(log_density)`` over sorted ``nodes`` (an array; unequal spacing kept).
+- `_refine(nodes: Any) -> Any` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 452)
+- `_log_prior_tail(beyond: float, sd: float) -> float` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 461) — ``log ∫_beyond^∞ exp(−x²/(2sd²)) dx``: the posterior's unnormalized density is at most the prior's kernel (``AR ≥ 0``), so this bounds the mass the integration leaves out past a bound on the log density's own scale.
+- `_nodes(sd: float, peak: tuple[float, float] | None, low: float, high: float) -> Any` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 473) — The prior's range, the likelihood's peak neighbourhood and the span between the bounds, merged and sorted.
+- `_parse(stamp: str) -> datetime` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 572)
+- `_contrast(arm: str, detail: Mapping[str, Any], propensity: float) -> float` ([source](../../../../../../src/learnloop/router_objective/stop_coin.py), line 576) — The coin's mean-zero contrast in its logged probabilities (offer against present-next).
 
 ## Who imports or calls it
 

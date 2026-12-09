@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/_package|learnloop]] · Root: [[Module Catalog
 
 ## Why this module exists
 
-`learnloop.delayed_completion` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: One versioned delayed-completion definition (data capture A4).
+`learnloop.delayed_completion` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: One versioned delayed-completion definition.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -60,7 +60,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `delay_seconds(presentation: Presentation) -> int | None` ([source](../../../../../src/learnloop/delayed_completion.py), line 104) — Seconds since the last exposure or practice (and since ``not_before`` when named), or None.
 - `classify(presentation: Presentation) -> Completion` ([source](../../../../../src/learnloop/delayed_completion.py), line 114) — THE definition (module docstring).
 - `other_exclusions(row: Mapping[str, Any]) -> tuple[str, ...]` ([source](../../../../../src/learnloop/delayed_completion.py), line 133) — The outcome contract's reasons for ``row`` (its ``retention_exclusions`` keys) other than help and delay, which :func:`classify` decides itself.
-- `help_question(row: Mapping[str, Any]) -> bool` ([source](../../../../../src/learnloop/delayed_completion.py), line 144) — Whether a question event reads as requested help during its attempt (AD's §5.3 rule).
+- `help_question(row: Mapping[str, Any]) -> bool` ([source](../../../../../src/learnloop/delayed_completion.py), line 144) — Whether a question event reads as requested help during its attempt (AD's rule).
 - `last_before(times: Iterable[str], moment: str) -> str | None` ([source](../../../../../src/learnloop/delayed_completion.py), line 152) — The newest of ``times`` strictly before ``moment``.
 
 ### Module constants

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/companion/_package|learnloop.companion]] · Ro
 
 ## Why this module exists
 
-`learnloop.companion.history` exists within [[Reference/Modules/learnloop/companion/_package|learnloop.companion]] to own the behavior summarized by its module contract: ``companion.history`` (spec §8.5, owner decision 2): every tutor exchange, by day and then desk, newest first, each with where it happened and the passage it was about.
+`learnloop.companion.history` exists within [[Reference/Modules/learnloop/companion/_package|learnloop.companion]] to own the behavior summarized by its module contract: ``companion.history``: every tutor exchange, by day and then desk, newest first, each with where it happened and the passage it was about.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

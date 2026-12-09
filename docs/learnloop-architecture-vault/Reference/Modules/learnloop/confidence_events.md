@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/_package|learnloop]] · Root: [[Module Catalog
 
 ## Why this module exists
 
-`learnloop.confidence_events` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: Teacher TE0: the learner's confidence, rendered as events (spec_teacher_v1 §15.2).
+`learnloop.confidence_events` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: The learner's confidence, rendered as events for model contexts.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,42 +47,42 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py) |
-| Source lines | 354 |
+| Source lines | 353 |
 | Owning package | [[Reference/Modules/learnloop/_package|learnloop]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `enabled(vault: Any) -> bool` ([source](../../../../../src/learnloop/confidence_events.py), line 97) — TE0's kill switch, ``teacher.confidence_events_enabled`` (default on).
-- `class Reading` ([source](../../../../../src/learnloop/confidence_events.py), line 105) — One attempt's tap and hedge read (either may be missing).
-  - `present(self) -> bool` (line 113; public)
-- `valid_tap(value: Any) -> int | None` ([source](../../../../../src/learnloop/confidence_events.py), line 117)
-- `combine_hedges(values: Iterable[Any]) -> str | None` ([source](../../../../../src/learnloop/confidence_events.py), line 125) — An attempt's hedge read from its criterion reads: all hedged, all confident, or ``mixed``; None when no criterion was read either way.
-- `hedge_from_record(record: Mapping[str, Any] | None) -> str | None` ([source](../../../../../src/learnloop/confidence_events.py), line 135) — The hedge read of a blind-grade record (its criteria's ``learner_confidence``).
-- `result_class(score: Any, max_points: Any, *, held: bool=False) -> str` ([source](../../../../../src/learnloop/confidence_events.py), line 142) — The outcome class of a score out of ``max_points`` (``attempt_result``'s classes).
-- `event_text(reading: Reading | None, result: str) -> str | None` ([source](../../../../../src/learnloop/confidence_events.py), line 156) — The event in words ("marked 5/5 sure; wrong"), or None with no reading.
-- `current_block(reading: Reading | None, result: str, taps: Sequence[Any]=()) -> dict[str, Any] | None` ([source](../../../../../src/learnloop/confidence_events.py), line 168) — The diagnosed attempt's block (version, note, event and the stated limit over ``taps``, which include its own); None with no reading.
-- `taps_limit(taps: Sequence[Any]) -> str | None` ([source](../../../../../src/learnloop/confidence_events.py), line 183) — The stated limit when the taps so far do not span the tap's scale, or None.
-- `read_hedges(connection: Any, attempt_ids: Iterable[Any] | None=None) -> dict[str, str]` ([source](../../../../../src/learnloop/confidence_events.py), line 208) — Each attempt's hedge read from its current grading evidence (all attempts when ``attempt_ids`` is None); attempts with none are absent.
-- `taps_before(connection: Any, before_iso: str, config: Any) -> list[int]` ([source](../../../../../src/learnloop/confidence_events.py), line 232) — Every tap on an attempt created strictly before ``before_iso`` (for :func:`taps_limit`), and, at RO1's tag with ``available_at_reads`` on, known before it (``attempt_time_sql``; ``config`` None or the gate off: the predecessor's SQL).
-- `readings(connection: Any, attempts: Sequence[Mapping[str, Any]]) -> dict[str, Reading]` ([source](../../../../../src/learnloop/confidence_events.py), line 247) — The readings of ``attempts`` (rows carrying ``id`` and, when read, ``answer_confidence``); attempts with neither reading are absent.
-- `learner_events(vault: Any, repository: Any, *, learning_object_ids: Sequence[str], before_iso: str, titles: Mapping[str, str] | None=None, limit: int=CONTEXT_EVENT_LIMIT) -> dict[str, Any] | None` ([source](../../../../../src/learnloop/confidence_events.py), line 260) — The block a hint-writer or tutor context carries: per topic in ``learning_object_ids``, the learner's confidence events before ``before_iso``, newest first, each "YYYY-MM-DD: <event>", with the stated limit.
-- `safe_learner_events(vault: Any, repository: Any, **kwargs: Any) -> dict[str, Any] | None` ([source](../../../../../src/learnloop/confidence_events.py), line 325) — :func:`learner_events`, or None when it cannot be read (never fails a hint or an answer).
+- `enabled(vault: Any) -> bool` ([source](../../../../../src/learnloop/confidence_events.py), line 96) — The confidence events' kill switch, ``teacher.confidence_events_enabled`` (default on).
+- `class Reading` ([source](../../../../../src/learnloop/confidence_events.py), line 104) — One attempt's tap and hedge read (either may be missing).
+  - `present(self) -> bool` (line 112; public)
+- `valid_tap(value: Any) -> int | None` ([source](../../../../../src/learnloop/confidence_events.py), line 116)
+- `combine_hedges(values: Iterable[Any]) -> str | None` ([source](../../../../../src/learnloop/confidence_events.py), line 124) — An attempt's hedge read from its criterion reads: all hedged, all confident, or ``mixed``; None when no criterion was read either way.
+- `hedge_from_record(record: Mapping[str, Any] | None) -> str | None` ([source](../../../../../src/learnloop/confidence_events.py), line 134) — The hedge read of a blind-grade record (its criteria's ``learner_confidence``).
+- `result_class(score: Any, max_points: Any, *, held: bool=False) -> str` ([source](../../../../../src/learnloop/confidence_events.py), line 141) — The outcome class of a score out of ``max_points`` (``attempt_result``'s classes).
+- `event_text(reading: Reading | None, result: str) -> str | None` ([source](../../../../../src/learnloop/confidence_events.py), line 155) — The event in words ("marked 5/5 sure; wrong"), or None with no reading.
+- `current_block(reading: Reading | None, result: str, taps: Sequence[Any]=()) -> dict[str, Any] | None` ([source](../../../../../src/learnloop/confidence_events.py), line 167) — The diagnosed attempt's block (version, note, event and the stated limit over ``taps``, which include its own); None with no reading.
+- `taps_limit(taps: Sequence[Any]) -> str | None` ([source](../../../../../src/learnloop/confidence_events.py), line 182) — The stated limit when the taps so far do not span the tap's scale, or None.
+- `read_hedges(connection: Any, attempt_ids: Iterable[Any] | None=None) -> dict[str, str]` ([source](../../../../../src/learnloop/confidence_events.py), line 207) — Each attempt's hedge read from its current grading evidence (all attempts when ``attempt_ids`` is None); attempts with none are absent.
+- `taps_before(connection: Any, before_iso: str, config: Any) -> list[int]` ([source](../../../../../src/learnloop/confidence_events.py), line 231) — Every tap on an attempt created strictly before ``before_iso`` (for :func:`taps_limit`), and, with ``available_at_reads`` on at its tag, known before it (``attempt_time_sql``; ``config`` None or the gate off: by creation time alone).
+- `readings(connection: Any, attempts: Sequence[Mapping[str, Any]]) -> dict[str, Reading]` ([source](../../../../../src/learnloop/confidence_events.py), line 246) — The readings of ``attempts`` (rows carrying ``id`` and, when read, ``answer_confidence``); attempts with neither reading are absent.
+- `learner_events(vault: Any, repository: Any, *, learning_object_ids: Sequence[str], before_iso: str, titles: Mapping[str, str] | None=None, limit: int=CONTEXT_EVENT_LIMIT) -> dict[str, Any] | None` ([source](../../../../../src/learnloop/confidence_events.py), line 259) — The block a hint-writer or tutor context carries: per topic in ``learning_object_ids``, the learner's confidence events before ``before_iso``, newest first, each "YYYY-MM-DD: <event>", with the stated limit.
+- `safe_learner_events(vault: Any, repository: Any, **kwargs: Any) -> dict[str, Any] | None` ([source](../../../../../src/learnloop/confidence_events.py), line 324) — :func:`learner_events`, or None when it cannot be read (never fails a hint or an answer).
 
 ### Module constants
 
-- `_LOG` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 60)
-- `VERSION` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 63)
-- `NOTE` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 65)
-- `TAP_MIN` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 72)
-- `TAP_MAX` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 73)
-- `HEDGE_VALUES` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 74)
-- `NOT_GRADER_READS` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 77)
-- `CONTEXT_EVENT_LIMIT` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 80)
-- `_CHUNK` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 81)
-- `_RESULT_WORDS` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 83)
-- `_HEDGE_WORDS` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 90)
+- `_LOG` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 59)
+- `VERSION` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 62)
+- `NOTE` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 64)
+- `TAP_MIN` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 71)
+- `TAP_MAX` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 72)
+- `HEDGE_VALUES` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 73)
+- `NOT_GRADER_READS` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 76)
+- `CONTEXT_EVENT_LIMIT` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 79)
+- `_CHUNK` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 80)
+- `_RESULT_WORDS` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 82)
+- `_HEDGE_WORDS` ([src/learnloop/confidence_events.py](../../../../../src/learnloop/confidence_events.py), line 89)
 
 ### Explicit exports
 
@@ -109,7 +109,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_chunks(values: Sequence[str]) -> Iterable[Sequence[str]]` ([source](../../../../../src/learnloop/confidence_events.py), line 203)
+- `_chunks(values: Sequence[str]) -> Iterable[Sequence[str]]` ([source](../../../../../src/learnloop/confidence_events.py), line 202)
 
 ## Who imports or calls it
 

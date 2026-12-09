@@ -61,11 +61,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `row(self, hypothesis: str) -> tuple[float, ...]` (line 70; public)
 - `class MissingChannel` ([source](../../../../../../src/learnloop/router_objective/diagnostic_payload.py), line 78) — No channel exists at the decision, and why (an unauthored probe, an instrument with no likelihood, ...).
 - `class RepairOption` ([source](../../../../../../src/learnloop/router_objective/diagnostic_payload.py), line 85) — One executable repair the policy may choose after the probe's result (or now, without it): the repair block (an :class:`types.Action` of kind repair on the factor's topic) and the hypotheses it covers.
-- `class DiagnosticProbe` ([source](../../../../../../src/learnloop/router_objective/diagnostic_payload.py), line 97) — The diagnostic payload of one probe candidate (design §2a's table), as plain values.
+- `class DiagnosticProbe` ([source](../../../../../../src/learnloop/router_objective/diagnostic_payload.py), line 97) — The diagnostic payload of one probe candidate, as plain values.
   - `__post_init__(self) -> None` (line 122; internal)
   - `effective_prior(self) -> dict[str, float]` (line 142; public) — Each hypothesis's mass after the routing weights, normalized; every locked hypothesis keeps its entry.
   - `summary(self) -> dict[str, Any]` (line 150; public) — The payload as plain JSON values (what the evaluator was given).
-- `class OwnerDecisions` ([source](../../../../../../src/learnloop/router_objective/diagnostic_payload.py), line 193) — The G2 design's owner decisions 1 to 3 as the evaluator's named inputs (decision 4, the launch tradeoff, is decided from the comparison report and changes no pricing).
+- `class OwnerDecisions` ([source](../../../../../../src/learnloop/router_objective/diagnostic_payload.py), line 193) — The probe-pricing design's open decisions 1 to 3 as the evaluator's named inputs (decision 4, the launch tradeoff, is decided from the comparison report and changes no pricing).
   - `__post_init__(self) -> None` (line 205; internal)
   - `record(self) -> dict[str, Any]` (line 214; public)
 - `posterior_table(probe: DiagnosticProbe) -> tuple[str, list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/router_objective/diagnostic_payload.py), line 235) — The results the policy can see and the posterior after each: ``(channel use, rows)``, each row ``{"result", "p", "posterior", "joint"}`` with ``joint[h] = p(h)·L(r|h)``.

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.tail_serve` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: RO6 (spec_router_objective_v1 §10): the learned tail at a decision.
+`learnloop.router_objective.tail_serve` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: The learned tail at a decision.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,40 +47,40 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router_objective/tail_serve.py](../../../../../../src/learnloop/router_objective/tail_serve.py) |
-| Source lines | 327 |
+| Source lines | 326 |
 | Owning package | [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `snapshot(repository: Any, *, now_iso: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 50) — The decision's own reads of the residual's mutable inputs, taken **at the decision's moment** (Codex review of RO6, F4): the pending reports (``decision_state``'s reader) and every LO's mastery numbers (RO0 row 9's), so a diagnosis queued or a projection moved after ``now_iso``…
-- `measurable(frozen: Mapping[str, Any] | None, inputs: Any, *, now_iso: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 75) — RO6's landing ruling R7: the decision's measurable terms, from its :func:`snapshot`: each topic's check support as of the draw, and the valued topics with none (``unmeasured``: their undated uses are outside the measurable target, left out of the realized return and, through ``v…
-- `features(inputs: Any, actions: Sequence[Any], *, frozen: Mapping[str, Any], cutoff_days: float | None=None, features_version: str=LT.FEATURES_VERSION) -> tuple[dict[str, tuple[float, ...]], dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 90) — Each candidate's features at serve time (the module docstring's step 1), from the decision's ``frozen`` :func:`snapshot` and its frozen inputs only: nothing here reads the vault.
-- `residual(repository: Any, config: Any, *, inputs: Any, actions: Sequence[Any], now_iso: str, generator_now: str, frozen: Mapping[str, Any] | None, clock: Any=time.monotonic) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 122) — The decision's residual record (module docstring), or its failure: ``{"status": ...}``.
-- `calibration(connection: Any, config: Any, rows: Sequence[Any], *, at: str) -> tuple[list[Any], Any, dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 176) — ``ŵ``'s calibration as of ``at`` over the logged ``rows``: the randomized contrasts, the weight and the summary a trace keeps (RO6's landing ruling R9: ``learned_tail.calibration_summary``, of a size that does not grow with the log).
-- `previous_cutoff(rows: Sequence[Any], inputs: Any, *, now_iso: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 192) — §3.2 for the backup (Codex re-review F3): the latest earlier logged decision (``tail_data.Logged``) and its cutoff ``C_prev`` in days from now.
-- `carried_cutoff(record: Mapping[str, Any] | None) -> float | None` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 217) — The cutoff (days from now) the candidates are valued at a second time, for an applied record whose previous decision's cutoff is ``carried`` (:func:`previous_cutoff`); else None (no second valuation).
-- `with_carried_values(record: Mapping[str, Any], evaluation: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 229) — The record with each candidate's ``Q̄`` at the carried cutoff (``previous.q``, from the evaluation run at it, with its draws and time), or with why there is none (``previous.q_status``): a transition into this decision then has no value at the earlier cutoff and is censored ``cu…
-- `not_on_the_serving_path(record: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 250) — The record of a decision served with no prefetch job (the no-model branch, RO6's landing ruling R3): its answer is published and served at once and its trace written with it, so a second valuation at the carried cutoff has nowhere to run but the learner's serving path.
-- `pending_after_the_answer(record: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 267) — R12: the record of an answer released before its carried valuation (``previous.q_status`` pending).
-- `is_pending(record: Mapping[str, Any] | None) -> bool` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 275)
-- `not_before_the_serve(record: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 280) — R12: a serve took the answer before the carried value existed: the transition into this decision is censored ``cutoff_unmatched`` (no carried values).
-- `applied(record: Mapping[str, Any] | None) -> bool` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 296)
-- `shifted(evaluation: Any, record: Mapping[str, Any]) -> Any` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 300) — The evaluation the numeric policy's argmax reads: each candidate's draws moved by ``ŵ·V_residual`` (a constant per candidate, so the paired precision is the tail's).
-- `candidate_terms(record: Mapping[str, Any], ref: str, v_tail: float | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 313) — §10's per-candidate trace terms: ``ŵ``, ``V_tail``, ``V_residual`` and ``Ṽ``.
+- `snapshot(repository: Any, *, now_iso: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 49) — The decision's own reads of the residual's mutable inputs, taken **at the decision's moment**: the pending reports (``decision_state``'s reader) and every LO's mastery numbers (as the decision receipt records them), so a diagnosis queued or a projection moved after ``now_iso`` w…
+- `measurable(frozen: Mapping[str, Any] | None, inputs: Any, *, now_iso: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 74) — The decision's measurable terms, from its :func:`snapshot`: each topic's check support as of the draw, and the valued topics with none (``unmeasured``: their undated uses are outside the measurable target, left out of the realized return and, through ``value.evaluate``'s ``unmea…
+- `features(inputs: Any, actions: Sequence[Any], *, frozen: Mapping[str, Any], cutoff_days: float | None=None, features_version: str=LT.FEATURES_VERSION) -> tuple[dict[str, tuple[float, ...]], dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 89) — Each candidate's features at serve time (the module docstring's step 1), from the decision's ``frozen`` :func:`snapshot` and its frozen inputs only: nothing here reads the vault.
+- `residual(repository: Any, config: Any, *, inputs: Any, actions: Sequence[Any], now_iso: str, generator_now: str, frozen: Mapping[str, Any] | None, clock: Any=time.monotonic) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 121) — The decision's residual record (module docstring), or its failure: ``{"status": ...}``.
+- `calibration(connection: Any, config: Any, rows: Sequence[Any], *, at: str) -> tuple[list[Any], Any, dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 175) — ``ŵ``'s calibration as of ``at`` over the logged ``rows``: the randomized contrasts, the weight and the summary a trace keeps (``learned_tail.calibration_summary``, of a size that does not grow with the log).
+- `previous_cutoff(rows: Sequence[Any], inputs: Any, *, now_iso: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 191) — For the backup: the latest earlier logged decision (``tail_data.Logged``) and its cutoff ``C_prev`` in days from now.
+- `carried_cutoff(record: Mapping[str, Any] | None) -> float | None` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 216) — The cutoff (days from now) the candidates are valued at a second time, for an applied record whose previous decision's cutoff is ``carried`` (:func:`previous_cutoff`); else None (no second valuation).
+- `with_carried_values(record: Mapping[str, Any], evaluation: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 228) — The record with each candidate's ``Q̄`` at the carried cutoff (``previous.q``, from the evaluation run at it, with its draws and time), or with why there is none (``previous.q_status``): a transition into this decision then has no value at the earlier cutoff and is censored ``cu…
+- `not_on_the_serving_path(record: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 249) — The record of a decision served with no prefetch job (the no-model branch): its answer is published and served at once and its trace written with it, so a second valuation at the carried cutoff has nowhere to run but the learner's serving path.
+- `pending_after_the_answer(record: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 266) — The record of an answer released before its carried valuation (``previous.q_status`` pending).
+- `is_pending(record: Mapping[str, Any] | None) -> bool` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 274)
+- `not_before_the_serve(record: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 279) — A serve took the answer before the carried value existed: the transition into this decision is censored ``cutoff_unmatched`` (no carried values).
+- `applied(record: Mapping[str, Any] | None) -> bool` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 295)
+- `shifted(evaluation: Any, record: Mapping[str, Any]) -> Any` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 299) — The evaluation the numeric policy's argmax reads: each candidate's draws moved by ``ŵ·V_residual`` (a constant per candidate, so the paired precision is the tail's).
+- `candidate_terms(record: Mapping[str, Any], ref: str, v_tail: float | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 312) — The per-candidate trace terms: ``ŵ``, ``V_tail``, ``V_residual`` and ``Ṽ``.
 
 ### Module constants
 
-- `LOG` ([src/learnloop/router_objective/tail_serve.py](../../../../../../src/learnloop/router_objective/tail_serve.py), line 42)
-- `VERSION` ([src/learnloop/router_objective/tail_serve.py](../../../../../../src/learnloop/router_objective/tail_serve.py), line 44)
-- `SNAPSHOT_VERSION` ([src/learnloop/router_objective/tail_serve.py](../../../../../../src/learnloop/router_objective/tail_serve.py), line 47)
-- `CARRIED` ([src/learnloop/router_objective/tail_serve.py](../../../../../../src/learnloop/router_objective/tail_serve.py), line 187)
-- `SAME_CUTOFF` ([src/learnloop/router_objective/tail_serve.py](../../../../../../src/learnloop/router_objective/tail_serve.py), line 188)
-- `PAST_CUTOFF` ([src/learnloop/router_objective/tail_serve.py](../../../../../../src/learnloop/router_objective/tail_serve.py), line 189)
-- `NOT_ON_THE_SERVING_PATH` ([src/learnloop/router_objective/tail_serve.py](../../../../../../src/learnloop/router_objective/tail_serve.py), line 247)
-- `PENDING_AFTER_THE_ANSWER` ([src/learnloop/router_objective/tail_serve.py](../../../../../../src/learnloop/router_objective/tail_serve.py), line 263)
-- `NOT_BEFORE_THE_SERVE` ([src/learnloop/router_objective/tail_serve.py](../../../../../../src/learnloop/router_objective/tail_serve.py), line 264)
+- `LOG` ([src/learnloop/router_objective/tail_serve.py](../../../../../../src/learnloop/router_objective/tail_serve.py), line 41)
+- `VERSION` ([src/learnloop/router_objective/tail_serve.py](../../../../../../src/learnloop/router_objective/tail_serve.py), line 43)
+- `SNAPSHOT_VERSION` ([src/learnloop/router_objective/tail_serve.py](../../../../../../src/learnloop/router_objective/tail_serve.py), line 46)
+- `CARRIED` ([src/learnloop/router_objective/tail_serve.py](../../../../../../src/learnloop/router_objective/tail_serve.py), line 186)
+- `SAME_CUTOFF` ([src/learnloop/router_objective/tail_serve.py](../../../../../../src/learnloop/router_objective/tail_serve.py), line 187)
+- `PAST_CUTOFF` ([src/learnloop/router_objective/tail_serve.py](../../../../../../src/learnloop/router_objective/tail_serve.py), line 188)
+- `NOT_ON_THE_SERVING_PATH` ([src/learnloop/router_objective/tail_serve.py](../../../../../../src/learnloop/router_objective/tail_serve.py), line 246)
+- `PENDING_AFTER_THE_ANSWER` ([src/learnloop/router_objective/tail_serve.py](../../../../../../src/learnloop/router_objective/tail_serve.py), line 262)
+- `NOT_BEFORE_THE_SERVE` ([src/learnloop/router_objective/tail_serve.py](../../../../../../src/learnloop/router_objective/tail_serve.py), line 263)
 
 ### Explicit exports
 
@@ -112,7 +112,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_exact(value: float) -> str` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 289) — A number the trace keeps exactly (its ``repr``): the trace rounds every float to six places, and the fit's standardized coefficients and the features must recompute ``V_residual`` to float precision.
+- `_exact(value: float) -> str` ([source](../../../../../../src/learnloop/router_objective/tail_serve.py), line 288) — A number the trace keeps exactly (its ``repr``): the trace rounds every float to six places, and the fit's standardized coefficients and the features must recompute ``V_residual`` to float precision.
 
 ## Who imports or calls it
 

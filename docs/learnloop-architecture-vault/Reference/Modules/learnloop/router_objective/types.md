@@ -56,17 +56,17 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `class Topic` ([source](../../../../../../src/learnloop/router_objective/types.py), line 42) — One valued topic (an LO) as the decision believed it.
 - `class DatedUse` ([source](../../../../../../src/learnloop/router_objective/types.py), line 64)
-- `class CauseSplit` ([source](../../../../../../src/learnloop/router_objective/types.py), line 74) — Slip or gap SG2 (``docs/specs/spec_slip_vs_gap_v1.md`` §3): on a topic whose latest miss has a diagnosis, a lesson's and a repair's effect slope is the mixture over the miss's cause, ``p_gap·γ_gap + p_slip·γ_slip + p_unknown·γ``, instead of ``γ``.
+- `class CauseSplit` ([source](../../../../../../src/learnloop/router_objective/types.py), line 74) — Slip or gap: on a topic whose latest miss has a diagnosis, a lesson's and a repair's effect slope is the mixture over the miss's cause, ``p_gap·γ_gap + p_slip·γ_slip + p_unknown·γ``, instead of ``γ``.
   - `at_mean(self) -> 'CauseSplit'` (line 91; public) — The believed parameters (each posterior's mean, no parameter draw), as the belief's own world reads γ.
-- `class Learning` ([source](../../../../../../src/learnloop/router_objective/types.py), line 98) — AD's learning parameters (posterior mean, variance): ``γ`` per practice opportunity, the reading dose curve's ``ḡ_1, ḡ_2`` on scales ``h_1, h_2``; from TE3a, AD's lesson curve (None: RO4's placeholder); from slip or gap SG2, the lesson's and the repair's slope by the miss's caus…
-- `class EffectSlope` ([source](../../../../../../src/learnloop/router_objective/types.py), line 112) — ``ΔG = α_v + β_v·f(a)`` (§8.4): each coefficient's posterior mean and variance.
-- `class Price` ([source](../../../../../../src/learnloop/router_objective/types.py), line 122) — The attention price at this decision (§8.6): ``κ(x) = κ0·x/m̄`` on session minutes.
-- `class CheckCommitment` ([source](../../../../../../src/learnloop/router_objective/types.py), line 132) — One delayed check a lesson commits, as numbers only (spec_teacher_v2 §7.4): read by the check-credit rollout path (:mod:`check_value`), which every rollout of a decision at ``mvp-0.62`` or later runs; the rollouts refuse it.
+- `class Learning` ([source](../../../../../../src/learnloop/router_objective/types.py), line 98) — AD's learning parameters (posterior mean, variance): ``γ`` per practice opportunity, the reading dose curve's ``ḡ_1, ḡ_2`` on scales ``h_1, h_2``; AD's lesson curve (None: the placeholder, ``γ`` at the lesson's mass); the lesson's and the repair's slope by the miss's cause, slip…
+- `class EffectSlope` ([source](../../../../../../src/learnloop/router_objective/types.py), line 112) — ``ΔG = α_v + β_v·f(a)``: each coefficient's posterior mean and variance.
+- `class Price` ([source](../../../../../../src/learnloop/router_objective/types.py), line 122) — The attention price at this decision: ``κ(x) = κ0·x/m̄`` on session minutes.
+- `class CheckCommitment` ([source](../../../../../../src/learnloop/router_objective/types.py), line 132) — One delayed check a lesson commits, as numbers only: read by the check-credit rollout path (:mod:`check_value`), which every rollout of a decision at ``mvp-0.62`` or later runs; the rollouts refuse it.
   - `__post_init__(self) -> None` (line 151; internal)
 - `class Action` ([source](../../../../../../src/learnloop/router_objective/types.py), line 162) — One candidate as the value estimator sees it.
   - `__post_init__(self) -> None` (line 198; internal)
 - `class Inputs` ([source](../../../../../../src/learnloop/router_objective/types.py), line 217) — The frozen belief one decision values its candidates on (every number the trace reports).
-  - `cutoff(self) -> float` (line 246; public) — ``C`` in days from the decision (§3.2): carried through every rollout.
+  - `cutoff(self) -> float` (line 246; public) — ``C`` in days from the decision: carried through every rollout.
 - `cutoff_for(horizon_days: float, dated: Sequence[DatedUse]) -> float` ([source](../../../../../../src/learnloop/router_objective/types.py), line 253)
 
 ### Module constants

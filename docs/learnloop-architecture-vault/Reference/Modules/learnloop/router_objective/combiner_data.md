@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.combiner_data` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: The follow-up batch, item 2 (RO4's item 6): the memory combiner's outcomes from the traces.
+`learnloop.router_objective.combiner_data` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: The memory combiner's outcomes from the traces (``combiner_trace_outcomes``).
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,25 +47,25 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router_objective/combiner_data.py](../../../../../../src/learnloop/router_objective/combiner_data.py) |
-| Source lines | 186 |
+| Source lines | 187 |
 | Owning package | [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `groups(connection: Any, *, now: str) -> tuple[list[dict[str, Any]], dict[str, int]]` ([source](../../../../../../src/learnloop/router_objective/combiner_data.py), line 96) — One resolvable group per (decision, untouched topic) as of ``now``, and the decisions joined nothing, by reason.
-- `rows(connection: Any, resolved: Sequence[Mapping[str, Any]], *, now: str, known_at: Callable[[Mapping[str, Any]], Any], retrievability: Callable[[float, float], float], exclude: Collection[str]=()) -> tuple[list[tuple[float, float | None, int]], dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/combiner_data.py), line 131) — The combiner's ``(η, R or None, y)`` rows from the resolver's rows (``resolved``), as of ``now``; ``exclude``: attempt ids already counted (a randomized check's).
+- `groups(connection: Any, *, now: str) -> tuple[list[dict[str, Any]], dict[str, int]]` ([source](../../../../../../src/learnloop/router_objective/combiner_data.py), line 97) — One resolvable group per (decision, untouched topic) as of ``now``, and the decisions joined nothing, by reason.
+- `rows(connection: Any, resolved: Sequence[Mapping[str, Any]], *, now: str, known_at: Callable[[Mapping[str, Any]], Any], retrievability: Callable[[float, float], float], exclude: Collection[str]=()) -> tuple[list[tuple[float, float | None, int]], dict[str, Any]]` ([source](../../../../../../src/learnloop/router_objective/combiner_data.py), line 132) — The combiner's ``(η, R or None, y)`` rows from the resolver's rows (``resolved``), as of ``now``; ``exclude``: attempt ids already counted (a randomized check's).
 
 ### Module constants
 
-- `JOIN_VERSION` ([src/learnloop/router_objective/combiner_data.py](../../../../../../src/learnloop/router_objective/combiner_data.py), line 42)
-- `FORECASTER` ([src/learnloop/router_objective/combiner_data.py](../../../../../../src/learnloop/router_objective/combiner_data.py), line 43)
-- `_PER_PROTOCOL` ([src/learnloop/router_objective/combiner_data.py](../../../../../../src/learnloop/router_objective/combiner_data.py), line 44)
-- `_FLAT_CURVE` ([src/learnloop/router_objective/combiner_data.py](../../../../../../src/learnloop/router_objective/combiner_data.py), line 46)
-- `_PARSED` ([src/learnloop/router_objective/combiner_data.py](../../../../../../src/learnloop/router_objective/combiner_data.py), line 57)
-- `_PARSED_LOCK` ([src/learnloop/router_objective/combiner_data.py](../../../../../../src/learnloop/router_objective/combiner_data.py), line 58)
-- `_PARSED_LIMIT` ([src/learnloop/router_objective/combiner_data.py](../../../../../../src/learnloop/router_objective/combiner_data.py), line 59)
+- `JOIN_VERSION` ([src/learnloop/router_objective/combiner_data.py](../../../../../../src/learnloop/router_objective/combiner_data.py), line 43)
+- `FORECASTER` ([src/learnloop/router_objective/combiner_data.py](../../../../../../src/learnloop/router_objective/combiner_data.py), line 44)
+- `_PER_PROTOCOL` ([src/learnloop/router_objective/combiner_data.py](../../../../../../src/learnloop/router_objective/combiner_data.py), line 45)
+- `_FLAT_CURVE` ([src/learnloop/router_objective/combiner_data.py](../../../../../../src/learnloop/router_objective/combiner_data.py), line 47)
+- `_PARSED` ([src/learnloop/router_objective/combiner_data.py](../../../../../../src/learnloop/router_objective/combiner_data.py), line 58)
+- `_PARSED_LOCK` ([src/learnloop/router_objective/combiner_data.py](../../../../../../src/learnloop/router_objective/combiner_data.py), line 59)
+- `_PARSED_LIMIT` ([src/learnloop/router_objective/combiner_data.py](../../../../../../src/learnloop/router_objective/combiner_data.py), line 60)
 
 ### Explicit exports
 
@@ -78,8 +78,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_days(later: datetime, earlier: datetime) -> float` ([source](../../../../../../src/learnloop/router_objective/combiner_data.py), line 49)
-- `_untouched(chosen: str, trace_json: str) -> tuple[tuple[str, dict[str, Any]], ...]` ([source](../../../../../../src/learnloop/router_objective/combiner_data.py), line 62) — The trace's topics with sensors frozen, except the drawn option's own, in id order with their sensor values (``eta``, ``stability``, ``elapsed``, ``practiced``): a pure function of the drawn option and the trace's text, held per content digest (router speed, item 2: the join par…
+- `_days(later: datetime, earlier: datetime) -> float` ([source](../../../../../../src/learnloop/router_objective/combiner_data.py), line 50)
+- `_untouched(chosen: str, trace_json: str) -> tuple[tuple[str, dict[str, Any]], ...]` ([source](../../../../../../src/learnloop/router_objective/combiner_data.py), line 63) — The trace's topics with sensors frozen, except the drawn option's own, in id order with their sensor values (``eta``, ``stability``, ``elapsed``, ``practiced``): a pure function of the drawn option and the trace's text, held per content digest (unheld, the join would parse every…
 
 ## Who imports or calls it
 

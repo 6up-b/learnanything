@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/_package|learnloop]] · Root: [[Module Catalog
 
 ## Why this module exists
 
-`learnloop.figure_admission` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: Reader RW5a: the figure switch, and the one gate every figure-derived model request passes.
+`learnloop.figure_admission` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: The figure switch, and the one gate every figure-derived model request passes.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -55,7 +55,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `figures_enabled(vault: Any) -> bool` ([source](../../../../../src/learnloop/figure_admission.py), line 40) — ``figures.enabled`` of ``vault`` (a loaded vault or its config): the one predicate, defaulting to off when there is no ``figures`` section.
-- `figure_home_keys(connection: Any, figure_id: str) -> list[tuple[str, str]] | None` ([source](../../../../../src/learnloop/figure_admission.py), line 54) — Reader RW5d (Codex review F3, F4): where a figure built with no passage lands, as ``(extraction_id, span_id)``: the reading position of every request that built or reused it or a version it supersedes, first asked first.
+- `figure_home_keys(connection: Any, figure_id: str) -> list[tuple[str, str]] | None` ([source](../../../../../src/learnloop/figure_admission.py), line 54) — Where a figure built with no passage lands, as ``(extraction_id, span_id)``: the reading position of every request that built or reused it or a version it supersedes, first asked first.
 - `offerable(block_type: Any) -> bool` ([source](../../../../../src/learnloop/figure_admission.py), line 111) — Whether a cited block is one "make this explorable" may be offered on: code decides the block (by its extracted type), the judge only whether it could support a figure.
 - `offer_kind(block_type: Any) -> str | None` ([source](../../../../../src/learnloop/figure_admission.py), line 119) — ``equation`` | ``figure`` for an offerable block, else None.
 - `offerable_blocks(repository: Any, keys: Any) -> dict[tuple[str, str], str]` ([source](../../../../../src/learnloop/figure_admission.py), line 127) — Which of these ``(extraction_id, span_id)`` blocks an offer may name, each with its kind (:func:`offer_kind`), read from the stored blocks.
@@ -65,14 +65,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `tutor_figure_goal_judgment_id(question_event_id: str) -> str` ([source](../../../../../src/learnloop/figure_admission.py), line 199) — The ledger id of an answer's figure goal: derived, so the press reads it back without a search, and an answer offers at most one goal.
 - `figure_goal_digest(text: Any, span_keys: Any) -> str` ([source](../../../../../src/learnloop/figure_admission.py), line 208) — The identity of a figure goal: its whitespace-normalized text and the cited passages it is grounded in, in order.
 - `tutor_figure_goal_offered(repository: Any, question_event_id: str, text: Any, span_keys: Any) -> bool` ([source](../../../../../src/learnloop/figure_admission.py), line 218) — Whether the answer's ledger row records this very goal (its text and its grounding keys) as offered by the tutor's model.
-- `rich_tiers_enabled(vault: Any) -> bool` ([source](../../../../../src/learnloop/figure_admission.py), line 235) — Reader RW5d P2b: ``figures.rich_tiers_enabled`` under ``figures.enabled``: the rich tiers (a narrated Manim figure; JS behind its build flag).
-- `author_learner_state_enabled(vault: Any) -> bool` ([source](../../../../../src/learnloop/figure_admission.py), line 245) — Learner data-relax 2: ``figures.author_learner_state`` under ``figures.enabled``: the figure author is sent the learner's state on the passage's topics (``learnloop.figures.learner_state``).
-- `help_kind_enabled(vault: Any) -> bool` ([source](../../../../../src/learnloop/figure_admission.py), line 255) — Reader RW5d P3: ``figures.help_kind_enabled`` under ``figures.enabled``: figures inside an open attempt (the Ask panel's *show me* on practice, feedback and the workbench, the cold take step, the chooser's ``explore_figure``, ``figure`` in the help outcomes).
+- `rich_tiers_enabled(vault: Any) -> bool` ([source](../../../../../src/learnloop/figure_admission.py), line 235) — ``figures.rich_tiers_enabled`` under ``figures.enabled``: the rich tiers (a narrated Manim figure; JS behind its build flag).
+- `author_learner_state_enabled(vault: Any) -> bool` ([source](../../../../../src/learnloop/figure_admission.py), line 245) — ``figures.author_learner_state`` under ``figures.enabled``: the figure author is sent the learner's state on the passage's topics (``learnloop.figures.learner_state``).
+- `help_kind_enabled(vault: Any) -> bool` ([source](../../../../../src/learnloop/figure_admission.py), line 255) — ``figures.help_kind_enabled`` under ``figures.enabled``: figures inside an open attempt (the Ask panel's *show me* on practice, feedback and the workbench, the cold take step, the chooser's ``explore_figure``, ``figure`` in the help outcomes).
 - `teacher_visuals_enabled(vault: Any) -> bool` ([source](../../../../../src/learnloop/figure_admission.py), line 267) — ``teacher.visuals``: the teacher's manipulatives in a lesson.
-- `manim_opt_in(vault: Any) -> str | None` ([source](../../../../../src/learnloop/figure_admission.py), line 278) — Reader RW5d P2b: the learner's standing opt-in for Manim figures (``"standing"``), their "not now" (``"declined"``), or None (not asked).
+- `manim_opt_in(vault: Any) -> str | None` ([source](../../../../../src/learnloop/figure_admission.py), line 278) — The learner's standing opt-in for Manim figures (``"standing"``), their "not now" (``"declined"``), or None (not asked).
 - `text_key(vault: Any) -> Hashable` ([source](../../../../../src/learnloop/figure_admission.py), line 287) — What a figure prediction's learner-text reading depends on: the vault and the switch (its money cap is ``learner_text_gaps``'s, as on main).
 - `class FiguresChanged(BaseException)` ([source](../../../../../src/learnloop/figure_admission.py), line 294) — A figure-derived request refused before it was sent: the configuration its unit of work started under has changed (the switch turned off, the route, cap or price changed, or another vault is open).
-- `class HoldReason(str)` ([source](../../../../../src/learnloop/figure_admission.py), line 319) — A hold's reason: the prose the unit's error carries, as before, with the code the gate's record keeps (a record holds codes, never prose).
+- `class HoldReason(str)` ([source](../../../../../src/learnloop/figure_admission.py), line 319) — A hold's reason: the prose the unit's error carries, with the code the gate's record keeps (a record holds codes, never prose).
   - `__new__(cls, text: str, code: str) -> HoldReason` (line 325; internal)
 - `hold_reason(text: str | None, code: str) -> str | None` ([source](../../../../../src/learnloop/figure_admission.py), line 331) — ``text`` with its hold ``code`` (None and the empty string pass through: no hold).
 - `class FiguresGate` ([source](../../../../../src/learnloop/figure_admission.py), line 337) — Admit a figure-derived unit of work's requests only while its key holds.

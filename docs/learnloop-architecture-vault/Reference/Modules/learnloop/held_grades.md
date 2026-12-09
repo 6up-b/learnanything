@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/_package|learnloop]] · Root: [[Module Catalog
 
 ## Why this module exists
 
-`learnloop.held_grades` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: THE held-grade predicate over the ledger (held-grade-evidence).
+`learnloop.held_grades` exists within [[Reference/Modules/learnloop/_package|learnloop]] to own the behavior summarized by its module contract: THE held-grade predicate over the ledger.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -60,7 +60,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `held_attempt_ids(repository: Any, attempt_ids: Iterable[str] | None=None) -> frozenset[str]` ([source](../../../../../src/learnloop/held_grades.py), line 169) — :func:`held_for_review_attempts` through a repository's connection (no read at all for an empty id list).
 - `attempt_grade_held(repository: Any, attempt_id: str | None) -> bool` ([source](../../../../../src/learnloop/held_grades.py), line 181) — Is this one persisted attempt's grade held for review now?
 - `mark_held_attempts(repository: Any, rows: Iterable[Mapping[str, Any]], *, key: str='id') -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/held_grades.py), line 187) — ``rows`` (copies) with :data:`HELD_ROW_KEY` set on each attempt the predicate holds, in one query.
-- `effective_probe_observation_rows(connection: Any, rows: Iterable[dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/held_grades.py), line 202) — Probe observation rows (``probe_observations_for_episode``'s shape: the observation record under ``"observation"`` plus its attempt's joined columns) as every reader takes them NOW (review F3).
+- `effective_probe_observation_rows(connection: Any, rows: Iterable[dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../src/learnloop/held_grades.py), line 202) — Probe observation rows (``probe_observations_for_episode``'s shape: the observation record under ``"observation"`` plus its attempt's joined columns) as every reader takes them NOW.
 - `pfc_assessment(attributions: Iterable[Any]) -> str | None` ([source](../../../../../src/learnloop/held_grades.py), line 240) — One attempt's PF-c assessment state from its current evidence rows' ``attribution_json`` values: ``None`` unless a row was written under the unassessed rule, else partially or nothing assessed (``outcome_contract``).
 - `pfc_assessments(connection: Any, attempt_ids: Iterable[str]) -> dict[str, str]` ([source](../../../../../src/learnloop/held_grades.py), line 251) — ``pfc_assessment`` for each of ``attempt_ids`` that has one, read from the current (non-superseded) grading evidence on ``connection``.
 

@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router/_package|learnloop.router]] · Root: [[
 
 ## Why this module exists
 
-`learnloop.router.plan_log` exists within [[Reference/Modules/learnloop/router/_package|learnloop.router]] to own the behavior summarized by its module contract: Router R1: daily-plan block decisions as ``plan_block`` router decisions.
+`learnloop.router.plan_log` exists within [[Reference/Modules/learnloop/router/_package|learnloop.router]] to own the behavior summarized by its module contract: Daily-plan block decisions as ``plan_block`` router decisions.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,19 +54,19 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `build_plan_block_decision(decision: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router/plan_log.py), line 129) — The ``router_decisions`` row for one plan block decision (pure).
-- `log_plan_block_decision(connection: Any, decision: Any) -> str | None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 492) — DL1's plan-decision logger: write the ``plan_block`` row, return its id.
-- `drawn_lesson_on(connection: Any, block_id: Any, key: str) -> str | None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 548) — IH2: the latest decision on this block and follow-up that drew a lesson, or None.
-- `held_a_lesson(connection: Any, decision_id: str | None) -> bool` ([source](../../../../../../src/learnloop/router/plan_log.py), line 561) — IH2: this decision's support held a lesson offer, so the lesson has already had its chance against what it drew.
-- `build_plan_interrupt_decision(decision: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router/plan_log.py), line 573) — The ``router_decisions`` row of one ``plan_interrupt`` decision (pure).
-- `log_plan_interrupt_decision(connection: Any, decision: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 688) — Write one ``plan_interrupt`` row on the caller's transaction; returns its id.
-- `build_followup_decision(decision: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router/plan_log.py), line 717) — FG1's ``plan_interrupt`` row: it names the workflow, since no item exists yet.
+- `build_plan_block_decision(decision: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router/plan_log.py), line 128) — The ``router_decisions`` row for one plan block decision (pure).
+- `log_plan_block_decision(connection: Any, decision: Any) -> str | None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 492) — The daily plan's decision logger: write the ``plan_block`` row, return its id.
+- `drawn_lesson_on(connection: Any, block_id: Any, key: str) -> str | None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 549) — The latest decision on this block and follow-up that drew a lesson, or None.
+- `held_a_lesson(connection: Any, decision_id: str | None) -> bool` ([source](../../../../../../src/learnloop/router/plan_log.py), line 562) — This decision's support held a lesson offer, so the lesson has already had its chance against what it drew.
+- `build_plan_interrupt_decision(decision: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router/plan_log.py), line 574) — The ``router_decisions`` row of one ``plan_interrupt`` decision (pure).
+- `log_plan_interrupt_decision(connection: Any, decision: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 689) — Write one ``plan_interrupt`` row on the caller's transaction; returns its id.
+- `build_followup_decision(decision: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router/plan_log.py), line 718) — A generated follow-up's ``plan_interrupt`` row: it names the workflow, since no item exists yet.
 - `existing_followup_decision(connection: Any, *, block_id: Any, workflow_id: str, redraw_of: Any=None) -> Mapping[str, Any] | None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 832) — The decision this workflow already logged on this block, or None: its immutable receipt.
-- `log_followup_decision(connection: Any, decision: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 845) — Write one FG1 row on the caller's transaction, its card and payloads beside it.
+- `log_followup_decision(connection: Any, decision: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 845) — Write one generated follow-up's row on the caller's transaction, its card and payloads beside it.
 - `learner_probe_receipt_key(factor_id: str) -> str` ([source](../../../../../../src/learnloop/router/plan_log.py), line 871) — One decision per factor: a remounted panel, a second status read and the repair entry all read it back.
 - `build_learner_probe_decision(decision: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router/plan_log.py), line 877) — The learner lane's ``plan_interrupt`` row (pure): the factor's probe offered or not, each option's logged probability its served one (``served_pi``), and the facts and valuation it was drawn on in ``detail``.
 - `learner_probe_decision(connection: Any, factor_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 941) — The learner lane's decision on this factor's probe, or None: ``id``, ``chosen_ref``, ``propensity``, ``chosen_practice_item_id`` and the ``detail`` it was drawn on.
-- `automatic_probe_decision(connection: Any, factor_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 957) — The automatic lane's (FG1's) committed decision on this factor's probe, or None: ``id``, ``chosen_ref``, ``propensity``.
+- `automatic_probe_decision(connection: Any, factor_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 957) — The automatic lane's (generate and serve) committed decision on this factor's probe, or None: ``id``, ``chosen_ref``, ``propensity``.
 - `probe_continuation_receipt_key(episode_id: str, observations: int, redraw: int=0) -> str` ([source](../../../../../../src/learnloop/router/plan_log.py), line 979) — One decision per next observation: the episode, how many observations it holds, and how many earlier decisions at that count were answered by a pin that ended unanswered (each such end opens a new boundary).
 - `probe_continuation_decisions(connection: Any, episode_id: str, observations: int) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/router/plan_log.py), line 986) — The continuation decisions at this boundary, oldest first: ``id``, ``chosen_ref``, ``propensity``, ``receipt_key``.
 - `log_probe_continuation_decision(connection: Any, decision: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 998) — Write a continuation decision on the caller's transaction (the learner lane's row shape, with its own receipt key, surface and stop option).
@@ -74,20 +74,20 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### Module constants
 
-- `DECISION_KIND` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 70)
-- `SURFACE` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 71)
-- `MODE` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 72)
-- `CONTINUE_REF` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 73)
-- `STOP_REF` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 74)
-- `PICK_PREFIX` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 76)
-- `FALLBACK_POLICY` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 78)
-- `_DETERMINISTIC_TOLERANCE` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 80)
+- `DECISION_KIND` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 69)
+- `SURFACE` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 70)
+- `MODE` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 71)
+- `CONTINUE_REF` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 72)
+- `STOP_REF` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 73)
+- `PICK_PREFIX` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 75)
+- `FALLBACK_POLICY` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 77)
+- `_DETERMINISTIC_TOLERANCE` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 79)
 - `MODEL_PAYLOAD_KINDS` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 392)
 - `INTERRUPT_KIND` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 517)
 - `INSERT_REF` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 518)
 - `DECLINE_REF` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 519)
 - `OFFER_PREFIX` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 522)
-- `NO_INTERVENTION_REF` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 714)
+- `NO_INTERVENTION_REF` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 715)
 - `LEARNER_PROBE_SURFACE` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 865)
 - `PROBE_REF` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 867)
 - `NO_PROBE_REF` ([src/learnloop/router/plan_log.py](../../../../../../src/learnloop/router/plan_log.py), line 868)
@@ -129,20 +129,20 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_dumps(value: Any) -> str` ([source](../../../../../../src/learnloop/router/plan_log.py), line 83)
-- `_hash(value: Any) -> str` ([source](../../../../../../src/learnloop/router/plan_log.py), line 87)
-- `_logging_enabled(config: Any) -> bool` ([source](../../../../../../src/learnloop/router/plan_log.py), line 91)
-- `_ledger_present(connection: Any) -> bool` ([source](../../../../../../src/learnloop/router/plan_log.py), line 100)
-- `_surface(device: Mapping[str, Any] | None) -> str` ([source](../../../../../../src/learnloop/router/plan_log.py), line 109) — Mobile v2 §2.2: a decision taken under a phone origin records its plan surface (``phone_plan``); every other decision, the desktop's, keeps :data:`SURFACE`.
-- `_device_inputs(device: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router/plan_log.py), line 116) — The device rules a phone decision served under (``device_policy``), in its inputs as M2a's queue offers name them.
-- `_probability(value: Any) -> float | None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 123)
-- `_model_columns(record: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router/plan_log.py), line 370) — The R2b columns (reserved since R1, migration 181) from a router record.
-- `_store_payloads(connection: Any, record: Mapping[str, Any], row: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 395) — R2b: both models' requests and raw answers, beside the decision (own savepoints).
-- `_store_context_vector(connection: Any, record: Mapping[str, Any], row: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 419) — R2c: the decision's ``decision/context`` vector (computed at prefetch, written after the decision, in its own savepoint; a cache replay never reads).
-- `_store_card(connection: Any, decision: Any, row: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 451) — R2a: the learner-state card the chooser built, beside its decision.
-- `_offer_arm(mixture: Mapping[str, Any], candidate_propensity: Any, record: Mapping[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/router/plan_log.py), line 525) — The offer's row among the decision's candidates, when its support holds one (none: the predecessor's rows).
-- `_offer_detail(decision: Mapping[str, Any], record: Mapping[str, Any], chosen_ref: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router/plan_log.py), line 535) — IH2: what an offer among the arms adds to a ``plan_interrupt`` row: the offer's record (or why there was none), and on a drawn offer its card and its own block (what the acceptance model and the card read back).
-- `_followup_receipt_key(block_id: Any, workflow_id: Any, redraw_of: Any=None) -> str` ([source](../../../../../../src/learnloop/router/plan_log.py), line 826) — ``redraw_of`` (IH2): the lesson's decision this follow-up lost to; a later decision is a new receipt.
+- `_dumps(value: Any) -> str` ([source](../../../../../../src/learnloop/router/plan_log.py), line 82)
+- `_hash(value: Any) -> str` ([source](../../../../../../src/learnloop/router/plan_log.py), line 86)
+- `_logging_enabled(config: Any) -> bool` ([source](../../../../../../src/learnloop/router/plan_log.py), line 90)
+- `_ledger_present(connection: Any) -> bool` ([source](../../../../../../src/learnloop/router/plan_log.py), line 99)
+- `_surface(device: Mapping[str, Any] | None) -> str` ([source](../../../../../../src/learnloop/router/plan_log.py), line 108) — A decision taken under a phone origin records its plan surface (``phone_plan``); every other decision, the desktop's, keeps :data:`SURFACE`.
+- `_device_inputs(device: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router/plan_log.py), line 115) — The device rules a phone decision served under (``device_policy``), in its inputs as the phone's queue offers name them.
+- `_probability(value: Any) -> float | None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 122)
+- `_model_columns(record: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router/plan_log.py), line 369) — The mixture's model columns (weights, distributions, sensor answers, models, similar decisions, latency, cost; NULL while no model chooses, columns since migration 181) from a router record.
+- `_store_payloads(connection: Any, record: Mapping[str, Any], row: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 395) — Both models' requests and raw answers, beside the decision (own savepoints).
+- `_store_context_vector(connection: Any, record: Mapping[str, Any], row: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 419) — The decision's ``decision/context`` vector (computed at prefetch, written after the decision, in its own savepoint; a cache replay never reads).
+- `_store_card(connection: Any, decision: Any, row: Mapping[str, Any]) -> None` ([source](../../../../../../src/learnloop/router/plan_log.py), line 451) — The learner-state card the chooser built, beside its decision.
+- `_offer_arm(mixture: Mapping[str, Any], candidate_propensity: Any, record: Mapping[str, Any]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/router/plan_log.py), line 525) — The offer's row among the decision's candidates, when its support holds one (otherwise none, and the candidates are the follow-up's arms alone).
+- `_offer_detail(decision: Mapping[str, Any], record: Mapping[str, Any], chosen_ref: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/router/plan_log.py), line 536) — What an offer among the arms adds to a ``plan_interrupt`` row: the offer's record (or why there was none), and on a drawn offer its card and its own block (what the acceptance model and the card read back).
+- `_followup_receipt_key(block_id: Any, workflow_id: Any, redraw_of: Any=None) -> str` ([source](../../../../../../src/learnloop/router/plan_log.py), line 826) — ``redraw_of``: the lesson's decision this follow-up lost to; a later decision is a new receipt.
 
 ## Who imports or calls it
 

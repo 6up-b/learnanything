@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.memory` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: RO4 §8.4: the memory model the objective's rollouts read, vectorized over parameter draws.
+`learnloop.router_objective.memory` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: The memory model the objective's rollouts read, vectorized over parameter draws.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -60,7 +60,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `as_dict(self) -> dict[str, object]` (line 101; public)
   - `coefficients(self, z: np.ndarray) -> np.ndarray` (line 116; public) — ``(a0, aA, aR)`` per row of standard normal draws ``z`` shaped ``(K, 3)``: the posterior's draws.
   - `at_mean(self) -> 'Combiner'` (line 128; public) — No parameter uncertainty, each coefficient at its posterior mean (the belief's own world): a log-normal slope's mean is ``exp(μ + σ²/2)``, not its median.
-- `monotone_prior(**fields: Any) -> Combiner` ([source](../../../../../../src/learnloop/router_objective/memory.py), line 138) — Landing ruling R6's labelled prior (:data:`FORM_MONOTONE`).
+- `monotone_prior(**fields: Any) -> Combiner` ([source](../../../../../../src/learnloop/router_objective/memory.py), line 138) — The monotone combiner's labelled prior (:data:`FORM_MONOTONE`).
 - `features(eta: np.ndarray, retrievability: np.ndarray | None, practiced: np.ndarray) -> np.ndarray` ([source](../../../../../../src/learnloop/router_objective/memory.py), line 144) — The combiner's design columns ``(1, η, (logit R − η)·[practiced])``, stacked on the last axis.
 - `perform(coefficients: np.ndarray, eta: np.ndarray, retrievability: np.ndarray, practiced: np.ndarray) -> np.ndarray` ([source](../../../../../../src/learnloop/router_objective/memory.py), line 154) — ``P(perform)``: ``coefficients`` shaped ``(K, 3)`` against ``(K, N)`` sensors.
 - `fit_combiner(rows: Sequence[tuple[float, float | None, int]], prior: Combiner | None=None) -> Combiner` ([source](../../../../../../src/learnloop/router_objective/memory.py), line 164) — The posterior of the combiner on ``(η, R or None, outcome 0/1)`` rows: a Laplace approximation by damped Newton on the log posterior (diagonal Gaussian prior).
@@ -107,7 +107,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Internal implementation anchors
 
 - `_log_normal(mean: float, variance: float) -> tuple[float, float]` ([source](../../../../../../src/learnloop/router_objective/memory.py), line 57) — The ``(μ, σ²)`` of the log-normal with this mean and variance (moment matching).
-- `_fit_monotone(eta: np.ndarray, r: np.ndarray, practiced: np.ndarray, y: np.ndarray, prior: Combiner) -> Combiner` ([source](../../../../../../src/learnloop/router_objective/memory.py), line 210) — Landing ruling R6: the Laplace fit on :data:`FORM_MONOTONE`'s parameters ``θ = (a0, log aA, log b)``.
+- `_fit_monotone(eta: np.ndarray, r: np.ndarray, practiced: np.ndarray, y: np.ndarray, prior: Combiner) -> Combiner` ([source](../../../../../../src/learnloop/router_objective/memory.py), line 210) — The Laplace fit on :data:`FORM_MONOTONE`'s parameters ``θ = (a0, log aA, log b)``.
 
 ## Who imports or calls it
 

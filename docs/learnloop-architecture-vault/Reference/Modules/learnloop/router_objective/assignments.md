@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_obj
 
 ## Why this module exists
 
-`learnloop.router_objective.assignments` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: RO5 §9: each arm's assignment in ``policy_experiment_assignments`` (migration 098), the one place policy experimentation lives, through its existing ``experiment_id`` (``daily_plan/measurement.py``'s ``experiment_id`` and ``scheduling/randomization_layer.py``'s are the same inte…
+`learnloop.router_objective.assignments` exists within [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] to own the behavior summarized by its module contract: Each randomized arm's assignment in ``policy_experiment_assignments`` (migration 098), the one place policy experimentation lives, through its existing ``experiment_id`` (``daily_plan/measurement.py``'s ``experiment_id`` and ``scheduling/randomization_layer.py``'s are the same i…
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

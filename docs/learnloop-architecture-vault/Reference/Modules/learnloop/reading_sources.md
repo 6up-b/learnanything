@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/reading_sources.py](../../../../../src/learnloop/reading_sources.py) |
-| Source lines | 335 |
+| Source lines | 334 |
 | Owning package | [[Reference/Modules/learnloop/_package|learnloop]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -65,7 +65,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `lo_for_item(self, practice_item_id: str) -> str | None` (line 64; public)
   - `facets_for_lo(self, learning_object_id: str) -> list[str]` (line 65; public)
 - `class ListedEvent` ([source](../../../../../src/learnloop/reading_sources.py), line 69)
-- `listed_events(connection: Any, reading_map: Any, lower: str | None, upper: str, *, view: Any) -> list[ListedEvent]` ([source](../../../../../src/learnloop/reading_sources.py), line 312) — Every listed learning opportunity in the window, as ``reading_map`` and ``view`` see them: this list and its reading, with no receipt, no cap and no write.
+- `listed_events(connection: Any, reading_map: Any, lower: str | None, upper: str, *, view: Any) -> list[ListedEvent]` ([source](../../../../../src/learnloop/reading_sources.py), line 311) — Every listed learning opportunity in the window, as ``reading_map`` and ``view`` see them: this list and its reading, with no receipt, no cap and no write.
 
 ### Module constants
 
@@ -77,7 +77,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `SELF_CHECK_CLASSES` ([src/learnloop/reading_sources.py](../../../../../src/learnloop/reading_sources.py), line 33)
 - `EXPOSURE_CONTEXTS` ([src/learnloop/reading_sources.py](../../../../../src/learnloop/reading_sources.py), line 38)
 - `TUTOR_CONTEXTS` ([src/learnloop/reading_sources.py](../../../../../src/learnloop/reading_sources.py), line 40)
-- `_COLLECTORS` ([src/learnloop/reading_sources.py](../../../../../src/learnloop/reading_sources.py), line 307)
+- `_COLLECTORS` ([src/learnloop/reading_sources.py](../../../../../src/learnloop/reading_sources.py), line 306)
 
 ### Explicit exports
 
@@ -100,15 +100,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `_in_window(stamp: str | None, lower: str | None, upper: str) -> bool` ([source](../../../../../src/learnloop/reading_sources.py), line 82)
 - `_recorded(connection: Any, kind: str, subkind: str, table: str, source_id: str, *, view: Any) -> bool` ([source](../../../../../src/learnloop/reading_sources.py), line 86) — An earlier sweep recorded this source row: it is not mapped again (a serve's sweep re-reads its overlap window, never re-resolves it).
-- `_section_events(connection: Any, reading_map: ReadingMap, lower: str | None, upper: str, view: Any=None) -> list[ListedEvent]` ([source](../../../../../src/learnloop/reading_sources.py), line 96)
-- `_exposure_events(connection: Any, reading_map: ReadingMap, lower: str | None, upper: str, view: Any=None) -> list[ListedEvent]` ([source](../../../../../src/learnloop/reading_sources.py), line 128)
-- `_named_facets(raw: Any) -> tuple[str, ...]` ([source](../../../../../src/learnloop/reading_sources.py), line 156)
-- `_note_withheld(connection: Any, reading_map: Any, view: Any, note_id: str) -> bool` ([source](../../../../../src/learnloop/reading_sources.py), line 166) — A note's protection for the sweep: the map's own rule when it has one, else the view's (every note while the view is unavailable).
-- `_tutor_events(connection: Any, reading_map: ReadingMap, lower: str | None, upper: str, view: Any=None) -> list[ListedEvent]` ([source](../../../../../src/learnloop/reading_sources.py), line 175)
-- `_question_los(reading_map: ReadingMap, extraction_id: str, section_id: str, anchors: Any) -> tuple[str, ...]` ([source](../../../../../src/learnloop/reading_sources.py), line 222)
-- `_question_events(connection: Any, reading_map: ReadingMap, lower: str | None, upper: str, view: Any=None) -> list[ListedEvent]` ([source](../../../../../src/learnloop/reading_sources.py), line 236)
-- `_owner_placed_events(connection: Any, reading_map: ReadingMap, lower: str | None, upper: str, view: Any=None) -> list[ListedEvent]` ([source](../../../../../src/learnloop/reading_sources.py), line 257)
-- `_verdict_events(connection: Any, reading_map: ReadingMap, lower: str | None, upper: str, view: Any=None) -> list[ListedEvent]` ([source](../../../../../src/learnloop/reading_sources.py), line 275)
+- `_section_events(connection: Any, reading_map: ReadingMap, lower: str | None, upper: str, view: Any=None) -> list[ListedEvent]` ([source](../../../../../src/learnloop/reading_sources.py), line 95)
+- `_exposure_events(connection: Any, reading_map: ReadingMap, lower: str | None, upper: str, view: Any=None) -> list[ListedEvent]` ([source](../../../../../src/learnloop/reading_sources.py), line 127)
+- `_named_facets(raw: Any) -> tuple[str, ...]` ([source](../../../../../src/learnloop/reading_sources.py), line 155)
+- `_note_withheld(connection: Any, reading_map: Any, view: Any, note_id: str) -> bool` ([source](../../../../../src/learnloop/reading_sources.py), line 165) — A note's protection for the sweep: the map's own rule when it has one, else the view's (every note while the view is unavailable).
+- `_tutor_events(connection: Any, reading_map: ReadingMap, lower: str | None, upper: str, view: Any=None) -> list[ListedEvent]` ([source](../../../../../src/learnloop/reading_sources.py), line 174)
+- `_question_los(reading_map: ReadingMap, extraction_id: str, section_id: str, anchors: Any) -> tuple[str, ...]` ([source](../../../../../src/learnloop/reading_sources.py), line 221)
+- `_question_events(connection: Any, reading_map: ReadingMap, lower: str | None, upper: str, view: Any=None) -> list[ListedEvent]` ([source](../../../../../src/learnloop/reading_sources.py), line 235)
+- `_owner_placed_events(connection: Any, reading_map: ReadingMap, lower: str | None, upper: str, view: Any=None) -> list[ListedEvent]` ([source](../../../../../src/learnloop/reading_sources.py), line 256)
+- `_verdict_events(connection: Any, reading_map: ReadingMap, lower: str | None, upper: str, view: Any=None) -> list[ListedEvent]` ([source](../../../../../src/learnloop/reading_sources.py), line 274)
 
 ## Who imports or calls it
 
