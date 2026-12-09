@@ -1,4 +1,4 @@
-"""Hosted API keys: the process environment only, never printed (spec D13).
+"""Hosted API keys: the process environment only, never printed.
 
 Adapters read a configurable environment variable name
 (``PERPLEXITY_API_KEY``, ``VOYAGE_API_KEY`` by default). ``--env-file

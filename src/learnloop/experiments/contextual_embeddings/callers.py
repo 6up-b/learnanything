@@ -7,7 +7,7 @@ stack (``learnloop.ai.routing.client_for_provider`` and
 ``learnloop.ai.transport.execute_structured_operation``), so prompts never
 reach the vault, files or tools.
 
-**The resolved route must be the pin (Codex review F3).** Before any
+**The resolved route must be the pin.** Before any
 request, the client a role resolves to is checked against its pin: transport
 (provider type), model, billing class (a subscription pin must resolve to a
 subscription transport and a metered one to a metered transport) and, for a
@@ -18,10 +18,10 @@ copy of the vault's config only, and a copy that already defines that name
 differently is refused rather than silently used. The resolved identity is
 part of every checkpoint key, so a changed identity never reuses a result.
 
-**Output bounds (Codex review F2).** Every request runs under the normal
+**Output bounds.** Every request runs under the normal
 output-budget policy (``learnloop.ai.output_budget.output_budget`` for the
 role's profile: ``ai.output_tokens`` 16,384 unless the profile or route sets
-otherwise; spec §6: "keep the existing output-budget policy"). The bound is
+otherwise). The bound is
 installed with ``generation_limit``, so the physical request is sent with
 it as ``max_tokens``, and the gate reserves exactly the bound the request is
 sent with (a truncation retry at double the bound is admitted at its own
@@ -40,7 +40,7 @@ tallied ``estimated_only``.
 role pin, the resolved identity, the output bound, the prompt and the schema
 in the run's private directory, together with its ORIGINAL measured latency
 and receipt ids; a resumed run reads it instead of paying again and reports
-the original measurement, marked cached (Codex review F9).
+the original measurement, marked cached.
 """
 from __future__ import annotations
 
@@ -214,7 +214,7 @@ class E0RequestGate:
         input_tokens = usage.get("input_tokens")
         output_tokens = usage.get("output_tokens")
         # An explicit cost or reported input tokens only; anything less is
-        # unknown billing and the reservation stands (Codex re-review F21).
+        # unknown billing and the reservation stands.
         pin = admission.pin
         actual = reconciled_usd(usage, lambda tokens_in, tokens_out: role_cost(pin, tokens_in, tokens_out),
                                 output_bound=admission.output_bound)
@@ -255,7 +255,7 @@ class Checkpoints:
 
     def put(self, key: str, value: Mapping[str, Any]) -> None:
         """Durable: the file and its directory are fsynced before returning
-        (fix round 4, Medium 11), so a recorded result survives a crash."""
+        so a recorded result survives a crash."""
 
         self._memory[key] = dict(value)
         if self.directory is not None:
@@ -275,7 +275,7 @@ class Checkpoints:
     def mark_failed(self, key: str, reservations: Sequence[str], *, failure: Mapping[str, Any] | None = None) -> None:
         """Record, durably, that these admissions of ``key`` ended in a failure
         (nothing to recover: a later run may send the request again), with
-        the failure's SAFE record (paid-run round 2): its classification,
+        the failure's SAFE record: its classification,
         reason, status and details (stop_reason, token counts, max_tokens),
         never provider or model text."""
 
@@ -407,7 +407,7 @@ class LiveRoleCaller(_Recording):
             if self._client_factory is not None:
                 client = self._client_factory(pin.provider_profile)
             elif pin.transport == "anthropic_api":
-                # The experiment-only Messages API transport (re-plan 2026-10-22).
+                # The experiment-only Messages API transport.
                 from learnloop.experiments.contextual_embeddings.anthropic_api import AnthropicMessagesClient
 
                 client = AnthropicMessagesClient(pin, key_env=self.key_envs.get("anthropic") or pins.ANTHROPIC_KEY_ENV,
@@ -450,8 +450,8 @@ class LiveRoleCaller(_Recording):
         saved = self.checkpoints.get(key)
         if saved is not None:
             return self._from_checkpoint(role, pin, key, identity, saved, result_model)
-        # One claim per complete request identity across threads and processes
-        # (fix round 4, Medium 11): a second worker waits, then reuses the result.
+        # One claim per complete request identity across threads and processes:
+        # a second worker waits, then reuses the result.
         with self.checkpoints.claim(key):
             saved = self.checkpoints.get(key, refresh=True)
             if saved is not None:
@@ -469,7 +469,7 @@ class LiveRoleCaller(_Recording):
                 known = known or {"details": {"max_tokens": bound, "stop_reason": "max_tokens",
                                               "inferred_from": "ledger output_tokens"}}
                 # The same request already stopped at this max_tokens: re-sending
-                # it would pay to truncate again (paid-run round 2). The caller
+                # it would pay to truncate again. The caller
                 # splits the work instead (R3: fewer refs per request).
                 raise E0ProviderFailure("truncated", reason="known truncated at this max_tokens; not re-sent",
                                         details=known.get("details"))
@@ -546,7 +546,7 @@ class LiveRoleCaller(_Recording):
 
 
 def failure_record(role: str, exc: BaseException) -> dict[str, Any]:
-    """The SAFE record of a failed role call (paid-run round 2): the role, the
+    """The SAFE record of a failed role call: the role, the
     allowlisted classification, the harness-built reason, the HTTP status
     and the response's safe details; an exception that is not an E0 provider
     failure is named by its type only."""
@@ -608,8 +608,8 @@ class FakeRoleCaller(_Recording):
 
 
 def canary_models(caller: LiveRoleCaller) -> dict[str, Any]:
-    """Each pinned Anthropic model id checked before any bulk work (re-plan
-    2026-10-22): one tiny admitted request per distinct model, answered as a
+    """Each pinned Anthropic model id checked before any bulk work: one tiny
+    admitted request per distinct model, answered as a
     Messages API ``message`` by exactly that model. A client without a
     canary (a test fake) is skipped. A failure raises (an ``E0Stop``)."""
 

@@ -1,4 +1,4 @@
-"""E0's frozen run plan and its cost estimate (spec §6).
+"""E0's frozen run plan and its cost estimate.
 
 Built from the copies' actual inventory, with no network and no write:
 
@@ -9,12 +9,12 @@ Built from the copies' actual inventory, with no network and no write:
   built exactly (the seeds are deterministic); the label, adjudication,
   answer and judge sizes come from the real unit, section and source sizes
   under the stated assumptions;
-* the category totals against §6's allocation, the total against the $25 cap,
+* the category totals against the pinned allocation, the total against the E0 cap,
   and which keys are present (names only).
 
 Assumptions are recorded in the plan itself. A plan that does not fit is
 reported as such with the categories that overflow; it is never executed by
-silently cutting cases (spec §6: fewer cases need a revised plan).
+silently cutting cases (fewer cases need a revised plan).
 """
 from __future__ import annotations
 
@@ -49,13 +49,13 @@ ASSUMPTIONS = {
     "writer_output_tokens_per_question": 160,
     "qwen_query_prefix_tokens": 30,
     #: A pool over one label batch gets a joint sufficiency review per pass
-    #: (Codex review F13) over this share of it (the required/helpful ones).
+    #: over this share of it (the required/helpful ones).
     "joint_review_support_share": 0.25,
-    #: One fresh online query per question and finalist (Codex review F9).
+    #: One fresh online query per question and finalist.
     "online_latency_queries_per_question": 3,
     #: Adaptive thinking is on (and cannot be switched off) on the Claude 5.5
     #: models: its tokens are output tokens. An ESTIMATE per call; every
-    #: request is reserved at its full max_tokens anyway (re-plan 2026-10-22).
+    #: request is reserved at its full max_tokens anyway.
     "thinking_output_tokens_per_call": {"claude-haiku-5-5": 1000, "claude-sonnet-5-5": 1500,
                                         "claude-opus-5-5": 2000, "anthropic/claude-haiku-5.5": 1000},
     #: One production source-route request on a service copy (verification,
@@ -120,7 +120,7 @@ def embedding_arm_estimate(arm: str, snapshots: Sequence[CorpusSnapshot], query_
     canary = 0 if pin.provider == "openrouter" else 1
     canary_tokens = 80 * canary
     # Upper estimate: any arm may be a finalist, measured online with one fresh
-    # query request per question (Codex review F9).
+    # query request per question.
     online_requests = len(query_tokens)
     requests = _batches(documents, pin) + query_requests + canary + online_requests
     tokens = document_tokens + 2 * q_tokens + canary_tokens
@@ -146,7 +146,7 @@ def _role(role: str, calls: int, input_tokens: int, output_tokens: int, *, arm: 
           detail: str = "") -> dict[str, Any]:
     """One role's estimate. Priced PER CALL (a long-prompt tier applies to a
     call's own input, never to the role's total), with the model's estimated
-    thinking tokens added to its output (re-plan 2026-10-22)."""
+    thinking tokens added to its output."""
 
     pin = pins.ROLE_PINS[role]
     thinking = int(ASSUMPTIONS["thinking_output_tokens_per_call"].get(pin.model, 0)) * calls
@@ -263,7 +263,7 @@ def _average_source_tokens(snapshot: CorpusSnapshot) -> int:
 
 def system_arm_estimates(snapshots: Sequence[CorpusSnapshot], config_allowlists: Mapping[str, Mapping[str, Any]],
                          query_counts: Mapping[str, int]) -> list[dict[str, Any]]:
-    """R0 (today's effective path) and R1_service (find_sources on a copy
+    """R0 (the production search as the copy is configured) and R1_service (find_sources on a copy
     with Qwen enabled and backfilled): what they would spend."""
 
     rows = []
@@ -282,7 +282,7 @@ def system_arm_estimates(snapshots: Sequence[CorpusSnapshot], config_allowlists:
                      "category": "embeddings",
                      "notes": ["rewrite calls follow the copy's route; a metered rewrite route without "
                                "source_retrieval.llm_price_per_million is refused before sending"] if rewrite_on else []})
-        # The service copy is redacted first: only permitted blocks are embedded (Codex review F1).
+        # The service copy is redacted first: only permitted blocks are embedded.
         block_tokens = sum(_chunk_tokens(" ".join(block.text.split()))
                            for extraction_id, blocks in snapshot.blocks.items()
                            for block in blocks if block.text.strip()
@@ -304,12 +304,12 @@ def system_arm_estimates(snapshots: Sequence[CorpusSnapshot], config_allowlists:
 
 def system_llm_rows(vault: str, allowlist: Mapping[str, Any], queries: int) -> list[dict[str, Any]]:
     """The system arms' production source-route requests (verification,
-    rewrite, comparison) on the service copies, re-routed from Codex to
-    OpenRouter's Claude Haiku 5.5 (re-plan 2026-10-22): an UPPER-BOUND count
+    rewrite, comparison) on the service copies, routed to OpenRouter's
+    Claude Haiku 5.5 rather than Codex: an UPPER-BOUND count
     per query (R0 and R1' ``find_sources``: two pages, each with its rewrite
     when on and its verification; the first-page pool: its rewrite;
     ``pool_verify``: the tutor rewrite when on, one verification), priced by
-    the ``system_verifier`` pin (pending orchestrator verification)."""
+    the ``system_verifier`` pin (whose price must be verified before a paid run)."""
 
     pin = pins.ROLE_PINS["system_verifier"]
     rewrite = 1 if allowlist.get("source_retrieval.query_rewrite") else 0
@@ -368,8 +368,8 @@ def query_token_sizes(bank: Sequence[BankQuestion], development_target: int) -> 
 
 def subscription_requests(roles: Sequence[Mapping[str, Any]], systems: Sequence[Mapping[str, Any]],
                           config_allowlists: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
-    """The planned Codex (subscription) requests (re-plan 2026-10-22: there
-    are none). Every role is a metered Messages API route and the service
+    """The planned Codex (subscription) requests (there are none). Every
+    role is a metered Messages API route and the service
     copies' production source routes go to OpenRouter, so the count is the
     roles still billed by subscription plus any system row that is: zero,
     against the paid ledger's Codex allowance of zero."""
@@ -385,7 +385,7 @@ def subscription_requests(roles: Sequence[Mapping[str, Any]], systems: Sequence[
                      "copies' source routes go to OpenRouter"}
 
 
-# -- reuse of an earlier run (relabel round, 2026-10-23) ---------------------------------
+# -- reuse of an earlier run -------------------------------------------------------------
 
 #: The roles a relabel re-sends in full: every label pass and every audit.
 RELABEL_ROLES = ("label_a", "label_b", "adjudicator")
@@ -415,7 +415,7 @@ def reuse_estimate(predecessor_ledger: Mapping[str, Any]) -> dict[str, Any]:
     the dry run cannot price from the inventory: most work is reused).
 
     From the earlier run's own ledger entries (their reported tokens):
-    every label and audit request is re-sent and re-priced at TODAY'S pins
+    every label and audit request is re-sent and re-priced at the CURRENT pins
     (label A's Haiku tokens at Sonnet's prices, conservatively keeping
     Haiku's own output token counts, thinking included), plus the frozen
     rubric's tokens per request and the pool growth margin; the answers'

@@ -1,10 +1,10 @@
-"""E0's stop rules S1-S4 (spec §7), computed from the results by code.
+"""E0's stop rules S1-S4, computed from the results by code.
 
 Each rule returns a decision with its inputs, so the report shows why. The
 thresholds are fixed in ``pins`` before any result exists; nothing here
 changes them. Adoption is never automatic: the result always carries
 ``production_adoption = "not_authorized_by_e0"`` (a second production space
-needs the owner's explicit D6 amendment after independent confirmation).
+needs the owner's explicit decision after independent confirmation).
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ def s1(*, kappa: float | None, unresolved_sets: int, extraction_failures: int, p
     evidence sets, extraction/policy failures, materially incomplete arms, or
     planned work left undone (``incomplete_work``: seeds the writer never
     answered, questions never labelled, mandatory audits or planned answers
-    never made: Codex review F17)."""
+    never made)."""
 
     incomplete = sorted(arm for arm, share in arm_completion.items() if share < pins.ARM_COMPLETION_MIN)
     missing_work = {key: int(value) for key, value in sorted((incomplete_work or {}).items()) if value}
@@ -125,7 +125,7 @@ def s4(*, finalist_vs_one_model: Mapping[str, Any] | None, answer_gain: Mapping[
     blind D1 answers, and no Reader latency regression. An underpowered pilot
     defers E1 until independent confirmation: ``independent_families`` are
     those of the complete-case PAIRED evidence, and an ``exploratory`` paired
-    result (its own flag) defers too (fix round 4, Medium 14)."""
+    result (its own flag) defers too."""
 
     reasons = []
     gain = None if not finalist_vs_one_model else finalist_vs_one_model.get("difference")

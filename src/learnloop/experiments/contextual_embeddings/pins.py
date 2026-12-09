@@ -4,19 +4,19 @@ Everything a paired comparison depends on is pinned here and hashed into the
 run plan (``plan.freeze``), so a changed pin is a new run, never a silent
 change inside one.
 
-**Verification status.** This stage ran offline. Every external fact below
-(endpoint paths, request and response shapes, limits, query methods, prices)
-comes from the spec's §3 list of contracts *to validate* and is flagged
-``contract_verified=False``. The paid run's first step (one public canary per
-embedding route, document AND query, Qwen included) validates the shape; an
-arm whose canary fails or whose shape differs is blocked for contract review
-and reported, never substituted (spec §5.4, §6).
+**Verification status.** Every external fact below about a hosted provider
+(endpoint paths, request and response shapes, limits, query methods) is a
+contract *to validate*, flagged ``contract_verified=False``; only the Qwen pin,
+which goes through the production adapter, is flagged verified. The paid run's
+first step (one public canary per embedding route, document AND query, Qwen
+included) validates the shape; an arm whose canary fails or whose shape differs
+is blocked for contract review and reported, never substituted.
 
-**Prices (fix round 4, High 2).** Every metered pin carries
+**Prices.** Every metered pin carries
 ``price_verified = PriceVerification(source_url, checked_on)``, empty by
-default; the orchestrator verified each price on the providers' published
-price pages on 2026-10-21 and the records below are exactly theirs (Voyage's
-free tier is noted and never assumed). Admission refuses any request priced by an
+default; each price below was checked on the provider's published price page
+on the date its record gives (Voyage's free tier is noted and never
+assumed). Admission refuses any request priced by an
 unverified pin. Each reservation is the request's hard maximum charge (the
 input token upper bound plus the output bound sent, at the verified price);
 a settlement above its reservation halts the whole run at once (the ledger
@@ -33,8 +33,8 @@ from typing import Any
 #: The harness version: part of every run id and artifact key.
 HARNESS_VERSION = "e0-harness-v2"
 
-# -- the D1 baseline (spec §1, §11 row 1) --------------------------------------------
-#: The tutor delivery fixes stage, consumed as D1 (merged onto main).
+# -- the D1 baseline -----------------------------------------------------------------
+#: The tutor delivery fixes, consumed as D1: the commits and the policy D1 reproduces.
 DELIVERY_FIXES = {
     "merge_commit": "275fd5f7e",
     "implementation_commits": ["43060df29", "0fa0ec1b4"],
@@ -46,7 +46,7 @@ DELIVERY_FIXES = {
         "d0_kill_switch": "tutor_qa.expanded_delivery = false, tutor_qa.resolve_references = false",
     },
 }
-#: D1's frozen retrieval-evidence ceiling (tutor tokens, chars/4), spec §5.3.
+#: D1's frozen retrieval-evidence ceiling (tutor tokens, chars/4).
 D1_EVIDENCE_TOKENS = 8192
 #: The tutor generator's context limit a D2/D3 delivery must fit (tokens,
 #: conservative): past it the arm records ``does_not_fit`` and the named
@@ -55,25 +55,22 @@ GENERATOR_CONTEXT_TOKENS = 128_000
 #: Generator reserves counted apart from evidence (system, history, output).
 GENERATOR_RESERVES = {"system": 2_000, "history": 2_000, "output": 2_000}
 
-# -- money (spec §6) -----------------------------------------------------------------
-#: The hard E0 ceiling across ALL paid calls, providers, copies and stages.
-#: Owner decision 2026-10-22: the cap rises from $25 to $40 with the re-planned
-#: models kept (a NEW authorization: its own canonical ledger).
+# -- money ---------------------------------------------------------------------------
+#: The hard E0 ceiling across ALL paid calls, providers, copies and stages. An
+#: authorization under a different cap is a NEW authorization, with its own
+#: canonical ledger.
 E0_CAP_USD = 40.0
-#: Category sub-caps inside the cap (owner, 2026-10-22), re-allocated by the
-#: pre-paid verify (M2, 2026-10-22) for headroom above one Opus reservation
-#: ($0.33+) in the two large categories: expected spend embeddings $0.04, drafting
-#: $0.51, labels $23.62, answers $13.67; the cap is unchanged.
+#: Category sub-caps inside the cap, with headroom above one Opus reservation
+#: ($0.33+) in the two large categories (the first plan's expected spend:
+#: embeddings $0.04, drafting $0.51, labels $23.62, answers $13.67).
 #:
-#: Relabel round (owner 2026-10-23, "Sonnet both + rubric"): the cap and every
-#: allocation are E0-WIDE and CUMULATIVE across authorizations (a new
+#: The cap and every allocation are E0-WIDE and CUMULATIVE across authorizations (a new
 #: authorization's ledger carries every earlier one's committed spend:
 #: ``budget.authorized_ledger``). Paid run 3 committed $14.149 (labels $11.302,
 #: answers $2.447, drafting $0.365, embeddings $0.035), and the relabel
 #: re-sends every label pass and audit (offline estimate $19.3 conservative,
-#: answers at most $1.93 if every finalist changes), so the $40 is re-split
-#: toward labels: labels 24.60 -> 33.00, answers 14.30 -> 5.90 (embeddings and
-#: drafting unchanged). Remaining for the relabel: labels $21.70, answers $3.45,
+#: answers at most $1.93 if every finalist changes), so the $40 leans toward
+#: labels (33.00 against 5.90 for answers). Remaining for the relabel: labels $21.70, answers $3.45,
 #: drafting $0.49, embeddings $0.22; $25.85 in all.
 ALLOCATION_USD = {
     "embeddings": 0.25,
@@ -90,10 +87,10 @@ MAX_WALL_S = 6 * 3600.0
 MAX_PAID_REQUESTS = 6_000
 #: The Codex (subscription) request allowance of one authorization: every
 #: physical subscription request (retries and JSON repairs included) counts,
-#: persisted in the canonical ledger and enforced before each request
-#: (orchestrator ruling 2026-10-21, fix round 4: Codex requests stay bounded).
+#: persisted in the canonical ledger and enforced before each request, so
+#: subscription requests stay bounded although they bill nothing.
 MAX_SUBSCRIPTION_REQUESTS = 600
-#: The re-plan (2026-10-22) makes NO Codex call at all: the paid run's ledger
+#: The paid run makes NO Codex call at all: its ledger
 #: is created with a Codex allowance of zero, so any subscription request is
 #: refused before it is sent (fail closed).
 PAID_RUN_SUBSCRIPTION_ALLOWANCE = 0
@@ -102,10 +99,10 @@ PAID_RUN_SUBSCRIPTION_ALLOWANCE = 0
 @dataclass(frozen=True)
 class PriceVerification:
     """Where and when a metered price was checked against the provider's
-    published price page. Empty by default: the ORCHESTRATOR fills it from
-    the providers' price pages before authorizing a paid run (never from
-    memory). An empty or partial record means the price is unverified, and
-    admission refuses every request priced by it (fix round 4, High 2)."""
+    published price page. Empty by default: it is filled from the providers'
+    price pages before a paid run is authorized (never from memory). An empty
+    or partial record means the price is unverified, and admission refuses
+    every request priced by it."""
 
     source_url: str = ""
     checked_on: str = ""
@@ -131,10 +128,10 @@ UNVERIFIED = PriceVerification()
 # -- determinism ---------------------------------------------------------------------
 SEED = 20261021
 BOOTSTRAP_RESAMPLES = 10_000
-#: Agreement samples the adjudicator audits (spec §5.2): 20%.
+#: Agreement samples the adjudicator audits: 20%.
 AUDIT_SAMPLE_SHARE = 0.20
 
-# -- representation (spec §4.1) ------------------------------------------------------
+# -- representation ------------------------------------------------------------------
 #: Grouped windows: tokens per window, chunk markers included.
 WINDOW_TOKENS = 4096
 #: Tokens counted per chunk for its boundary marker inside a window.
@@ -144,12 +141,12 @@ UNIT_MAX_TOKENS = 1024
 #: Transcript captions merge toward this range (within one section).
 CAPTION_TARGET_TOKENS = (300, 600)
 TOP_K = 10
-#: Candidates pooled from every arm for labelling (spec §5.2: top-20).
+#: Candidates pooled from every arm for labelling: top-20.
 POOL_DEPTH = 20
 
-# -- labels and stop rules (spec §5.2, §7) -------------------------------------------
+# -- labels and stop rules -----------------------------------------------------------
 #: The frozen relevance rubric v2 (``bank.RELEVANCE_RUBRIC``, revised on the
-#: development slice only, relabel round 2026-10-23): its SHA-256. ``bank``
+#: development slice only): its SHA-256. ``bank``
 #: refuses to load when the text differs, and the hash is in the pins
 #: fingerprint, so a rubric edit is a new plan id and a relabel.
 LABEL_RUBRIC_SHA256 = "b48ddc203b82495e14e5359f292ca87141520cbb381a626e765b6ce2830a8b33"
@@ -164,14 +161,14 @@ S3_QWEN_WITHIN = 0.02
 S4_GAIN_MIN = 0.05
 #: "No Reader latency regression" (S2, S4): an arm's paired p50 and p95 may exceed the
 #: incumbent's by at most this share (measurement noise), and its p95 must meet the
-#: frozen Reader deadline. Pinned before any result (Codex review F9).
+#: frozen Reader deadline. Pinned before any result.
 LATENCY_REGRESSION_TOLERANCE = 0.10
 
-# -- bank (spec §5.1) ----------------------------------------------------------------
+# -- bank ----------------------------------------------------------------------------
 SMOKE_CASES = 16
 DEV_QUESTIONS = (60, 80)
 DEV_QUESTION_TARGET = 72
-#: Strata of the development bank (spec §5.1.3), with target counts.
+#: Strata of the development bank, with target counts.
 DEV_STRATA = {
     "reader_deictic": 20,
     "distant_same_source": 20,
@@ -192,8 +189,8 @@ TOKEN_BOUND_SPECIAL = 8
 def token_estimate(text: str | None) -> int:
     """A token ESTIMATE (UTF-8 bytes / 3, rounded up): typical for English and
     LaTeX under common subword tokenizers, but not a bound (dense notation,
-    punctuation or poorly compressible text tokenize above it; Codex review
-    F15). Used only where an estimate is labelled as one: the dry-run plan,
+    punctuation or poorly compressible text tokenize above it). Used only
+    where an estimate is labelled as one: the dry-run plan,
     the unit cap and the window packing target. Delivery budgets keep the
     production chars/4 estimate (D1 is the production behaviour)."""
 
@@ -207,7 +204,7 @@ def token_upper_bound(text: str | None) -> int:
     its byte count. Used for every provider limit (per document, per request,
     per query), for whole-segment fits and for paid admission reservations, so
     a request admitted under it can neither pass a provider limit nor cost
-    more input than was reserved (Codex review F15)."""
+    more input than was reserved."""
 
     return len((text or "").encode("utf-8")) + TOKEN_BOUND_SPECIAL
 
@@ -246,7 +243,7 @@ class EmbeddingPin:
         return asdict(self)
 
 
-#: When the orchestrator checked the published prices (fix round 4 follow-up).
+#: When the published embedding prices were checked.
 PRICES_CHECKED_ON = "2026-10-21"
 #: Voyage's free tier is never assumed: admission charges the full price.
 VOYAGE_FREE_TIER_NOTE = ("the first 200M tokens are free per account; E0 admits and reconciles at the full "
@@ -257,7 +254,7 @@ def _verified(source_url: str, *, note: str = "") -> PriceVerification:
     return PriceVerification(source_url, PRICES_CHECKED_ON, note)
 
 
-#: The required embedding families (spec §5.4: R4 and R5 are in E0).
+#: The required embedding families (R4 and R5 are in E0).
 EMBEDDING_PINS: dict[str, EmbeddingPin] = {
     "qwen3_8b": EmbeddingPin(
         name="qwen3_8b", provider="openrouter", model="qwen/qwen3-embedding-8b", method="independent",
@@ -338,7 +335,7 @@ class RolePin:
     transport: str
     model: str
     reasoning_effort: str | None
-    #: "metered" for every E0 role (re-plan 2026-10-22: no Codex call at all).
+    #: "metered" for every E0 role (no Codex call at all).
     billing: str
     category: str
     #: The EXPECTED visible output (estimates only; thinking is estimated apart).
@@ -372,7 +369,7 @@ class RolePin:
         return asdict(self)
 
 
-# -- the Anthropic Messages API (re-plan 2026-10-22, orchestrator ruling) -------------------
+# -- the Anthropic Messages API ------------------------------------------------------------
 #: E0's LLM roles post directly to the Messages API (one HTTPS POST per admitted
 #: request, no ``tools`` key): tool-free by construction, never ``claude -p``.
 ANTHROPIC_MESSAGES_URL = "https://api.anthropic.com/v1/messages"
@@ -391,7 +388,7 @@ ANTHROPIC_PROFILES = {
     f"e0_anthropic_{family}": {"model": model, "base_url": "https://api.anthropic.com/v1"}
     for family, model in ANTHROPIC_MODELS.items()
 }
-#: The orchestrator verified these on 2026-10-22 from Anthropic's pricing page.
+#: Verified on 2026-10-22 from Anthropic's pricing page.
 ANTHROPIC_PRICE = PriceVerification("https://platform.claude.com/docs/en/about-claude/pricing", "2026-10-22")
 _HAIKU = dict(input_price=0.10, output_price=0.50, long=(100_000, 0.50, 2.50),
               source="Anthropic: $0.10 input / $0.50 output per 1M tokens up to 100k prompt tokens, $0.50 / $2.50 "
@@ -416,11 +413,11 @@ def _anthropic(role: str, family: str, category: str, expected_output: int, max_
 
 
 ROLE_PINS: dict[str, RolePin] = {
-    # Strong writer (spec §5.1: Sonnet 5.5 or GPT-6 Luna): Claude Sonnet 5.5.
+    # Strong writer: Claude Sonnet 5.5.
     "writer": _anthropic("writer", "sonnet", "drafting_context", 4_000, 16_384, "e0-writer-v1"),
     # R3's 50-100-token chunk context, generated once without benchmark queries.
     "context": _anthropic("context", "haiku", "drafting_context", 4_000, 16_384, "e0-context-v1"),
-    # Two independent label passes (owner 2026-10-23, "Sonnet both + rubric"):
+    # Two independent label passes:
     # both Claude Sonnet 5.5, each its own request, blinded to arm, with its own
     # candidate order and refs (``bank.label_question``), under the frozen
     # relevance rubric v2 (``LABEL_RUBRIC_SHA256``). Paid run 3's label A was
@@ -439,8 +436,8 @@ ROLE_PINS: dict[str, RolePin] = {
                                     "e0-judge-adjudicate-v1"),
     # The service copies' production source routes (source_rerank,
     # source_query_rewrite, source_compare) go to OpenRouter's Claude Haiku 5.5
-    # (re-plan 2026-10-22). Its slug and price are PENDING orchestrator
-    # verification: until filled, admission refuses every such request.
+    # (``price_verified`` holds the checked price; without it, admission
+    # refuses every such request).
     "system_verifier": RolePin("system_verifier", "e0_openrouter_haiku", "openrouter", "anthropic/claude-haiku-5.5",
                                None, "metered", "answers_verification", 600, 0.10, 0.50,
                                "OpenRouter anthropic/claude-haiku-5.5: $0.10 input / $0.50 output per 1M tokens "
@@ -465,7 +462,7 @@ EXPERIMENT_PROFILES = {
 #: The production routes the system arms call (re-routed on the service copies).
 SYSTEM_ARM_ROUTES = ("source_rerank", "source_query_rewrite", "source_compare")
 
-#: Key environment names (spec D13; configurable with CLI flags).
+#: Key environment names (configurable with CLI flags).
 DEFAULT_KEY_ENVS = {"perplexity": "PERPLEXITY_API_KEY", "voyage": "VOYAGE_API_KEY",
                     "openrouter": "OPENROUTER_API_KEY", "anthropic": ANTHROPIC_KEY_ENV}
 
@@ -547,7 +544,7 @@ def price_problem(pin: EmbeddingPin | RolePin) -> str | None:
     A subscription role has no marginal bill and needs no price. A metered
     pin needs its ``price_verified`` record (the published price page's URL
     and the date it was checked) before any request is admitted: an
-    unverified upper bound cannot hold a hard cap (fix round 4, High 2)."""
+    unverified upper bound cannot hold a hard cap."""
 
     if isinstance(pin, RolePin) and pin.billing == "subscription":
         return None

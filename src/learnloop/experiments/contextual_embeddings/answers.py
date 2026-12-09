@@ -1,4 +1,4 @@
-"""Blind answer evaluation for the E0 finalists (spec §5.2, §5.3).
+"""Blind answer evaluation for the E0 finalists.
 
 The same tutor route, version, effort and output policy answers every arm's
 delivered context with the same permitted learner information. Two judges of
@@ -55,13 +55,13 @@ class AnswerScore(WireModel):
 class ScoredAnswer:
     query_id: str
     #: The arm as DELIVERED: a bounded fallback keeps its own name
-    #: (``D3_fallback_d2``), never the arm it stood in for (Codex review F8).
+    #: (``D3_fallback_d2``), never the arm it stood in for.
     arm: str
     scores: list[dict[str, str]]
     final: dict[str, str] | None = None
     adjudicated: bool = False
     #: Online Reader latency: query embedding and search (retrieval arms),
-    #: delivery and the tutor call, as first measured (Codex review F9).
+    #: delivery and the tutor call, as first measured.
     latency_s: float | None = None
     tutor_latency_s: float | None = None
     retrieval_latency_s: float | None = None
@@ -160,7 +160,7 @@ def summarize_answers(scored: Sequence[ScoredAnswer],
     """Per delivered arm: the pass share and components over the answers
     made, with the PLANNED denominator beside them (``planned``: answers the
     frozen plan owes each planned arm; a fallback counts under its own name
-    and as missing for the arm it stood in for: Codex review F17)."""
+    and as missing for the arm it stood in for)."""
 
     by_arm: dict[str, list[ScoredAnswer]] = {}
     for item in scored:

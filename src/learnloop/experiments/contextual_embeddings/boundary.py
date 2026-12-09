@@ -1,11 +1,11 @@
-"""The E0 provider boundary: no provider message leaves an E0 path (fix round 4, High 8).
+"""The E0 provider boundary: no provider message leaves an E0 path.
 
 A provider's error text can echo what was sent, a credential included (an
 authentication error body quoting the submitted key). The shared production
 chat client logs provider exceptions verbatim and raises
 ``CodexUnavailable(str(error))`` (``learnloop.ai.providers.openai_chat``);
-the CLI used to print whatever it caught. Production code is not changed
-here (recorded as a production follow-up). Instead, on every E0 path:
+a CLI that prints whatever it catches would show it. Production code is not
+changed here; instead, on every E0 path:
 
 * :func:`provider_failure` turns any provider exception into
   :class:`~budget.E0ProviderFailure`, which carries only an allowlisted
@@ -181,7 +181,7 @@ class CodexRoleRemaining(PermissionError):
 
 
 def require_no_codex_roles(role_pins: Any = None) -> None:
-    """Re-plan 2026-10-22: E0 makes NO Codex call. Every role pin must be a
+    """E0 makes NO Codex call. Every role pin must be a
     metered, non-Codex route (the paid ledger's Codex allowance is zero too)."""
 
     from learnloop.experiments.contextual_embeddings import pins

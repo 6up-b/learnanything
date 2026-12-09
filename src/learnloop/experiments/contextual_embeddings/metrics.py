@@ -1,4 +1,4 @@
-"""E0 metrics (spec §5.2): evidence sets, rankings, agreement, paired intervals.
+"""E0 metrics: evidence sets, rankings, agreement, paired intervals.
 
 * **Complete Evidence@k** (primary): 1 when the top-k units, deduplicated by
   original span and offset, cover every required span of at least one

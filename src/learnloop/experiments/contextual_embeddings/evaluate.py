@@ -39,7 +39,7 @@ def question_rows(snapshot: CorpusSnapshot, questions: Sequence[BankQuestion],
             ranked = list(by_question.get(question.query_id, []))
             if question.query_id not in by_question or row["unresolved"] or not row["labelled"]:
                 # Unranked, unresolved or never labelled (a stop came first): not
-                # scored; the planned denominator keeps it (Codex review F17).
+                # scored; the planned denominator keeps it.
                 row[f"{arm}:ce10"] = None
                 continue
             pieces = [ref for unit_id in ranked[:k] for ref in unit_refs(snapshot.unit(unit_id))]

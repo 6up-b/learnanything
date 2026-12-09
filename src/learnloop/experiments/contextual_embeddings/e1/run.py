@@ -1,6 +1,6 @@
 """E1's stages: dry run, preflight, local (GPU), labels (paid), score.
 
-Order (spec §8): a frozen plan from a verified import -> ``preflight``
+Order: a frozen plan from a verified import -> ``preflight``
 (import digests, replay verification, model files, the separate
 environment, measured resources, the GPU meter, the ledger) -> ``local``
 (ONE scoped worker: smoke, profiling at 2k/4k/8k, every v2 document and

@@ -1,4 +1,4 @@
-"""E1's scoring and its prespecified decision (spec §8; fixed before any v2 result).
+"""E1's scoring and its prespecified decision (fixed before any v2 result).
 
 Every arm is scored on the SAME merged labels and common units (E0's
 candidate units, exact cosine, @10). Comparisons are paired, family-clustered
@@ -16,7 +16,7 @@ Decision: no verdict unless E0's S1 passed, the replay reproduced E0, the
 smoke checks passed, the v2 arms scored >= 95% of eligible questions and
 the supplementary labels are complete with κ >= 0.60; then ``retain_candidate``
 (>= +5 points, CI excluding 0; always exploratory with under 5 independent
-families: independent confirmation is needed before any adoption, §7),
+families: independent confirmation is needed before any adoption),
 ``non_inferior_cost_latency_only`` (lower bound above -0.02) or ``stop``.
 Production adoption is never authorized by E1.
 """

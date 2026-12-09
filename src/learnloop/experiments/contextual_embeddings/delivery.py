@@ -1,8 +1,8 @@
-"""E0 delivery arms D0-D3 (spec §5.3): what the same tutor reads.
+"""E0 delivery arms D0-D3: what the same tutor reads.
 
-* **D0, today's context**: the delivery stage's kill-switch behaviour
-  (``tutor_qa.expanded_delivery = false``, ``resolve_references = false``):
-  for a Reader selection the span view's predecessor window (three blocks
+* **D0, the short context**: the delivery stage's behaviour with its switches
+  off (``tutor_qa.expanded_delivery = false``, ``resolve_references = false``):
+  for a Reader selection the span view's short window (three blocks
   before, then three after, furniture and empty blocks included, 240-character
   previews) until max(4, spans + 2) spans, so a quoted one-block selection gets
   i-3 and i-2 only; for retrieved evidence the first four spans cut to 600
@@ -144,7 +144,7 @@ def _span(extraction_id: str, block: BlockRow, relation: str, **extra: Any) -> d
 def quote_covered(quote: str | None, span_ids: Sequence[str], text_of: Callable[[str], str | None],
                   permitted: Callable[[str], bool]) -> bool:
     """Whether a learner's quote is PROVEN to come from permitted canonical
-    text (fix round 4, High 7): it names at least one span, every span it
+    text: it names at least one span, every span it
     names exists and is permitted, and the whitespace-normalized quote is a
     substring of those spans' whitespace-normalized canonical text joined in
     the given (document) order. An empty or unresolvable coverage proves
@@ -170,9 +170,9 @@ def _selection_spans(text: Any, selection: Selection,
     spans: list[dict[str, Any]] = []
     if selection.quote and selection.quote.strip():
         # The quote is delivered only when its canonical coverage is complete,
-        # resolvable and permitted (the rule ``bank.freeze_context`` freezes;
-        # Codex re-review F6, fix round 4 High 7): a quote over withheld or
-        # unnamed spans would carry their text past the filter.
+        # resolvable and permitted (the rule ``bank.freeze_context`` freezes):
+        # a quote over withheld or unnamed spans would carry their text past
+        # the filter.
         covered = list(dict.fromkeys((selection.span_id, *selection.selection_span_ids)))
         covered.sort(key=lambda span_id: (text.position(span_id) is None, text.position(span_id) or 0))
 
@@ -201,7 +201,7 @@ def _selection_spans(text: Any, selection: Selection,
 
 def reader_d0(source: BlockSource, snapshot: CorpusSnapshot, selection: Selection,
               *, budget_tokens: int = D0_BUDGET_TOKENS) -> Delivered:
-    """Today's Reader context (the kill switch off; no references)."""
+    """D0's short Reader context (``tutor_qa.expanded_delivery`` off; no references)."""
 
     policy = _Policy(snapshot)
     text = source.extraction(selection.extraction_id)
@@ -265,7 +265,7 @@ def reader_d1(source: BlockSource, snapshot: CorpusSnapshot, selection: Selectio
 
 
 def retrieved_d0(snapshot: CorpusSnapshot, unit_ids: Sequence[str]) -> Delivered:
-    """Today's retrieved context: the first four spans, 600 collapsed characters."""
+    """D0's short retrieved context: the first four spans, 600 collapsed characters."""
 
     policy = _Policy(snapshot)
     spans: list[dict[str, Any]] = []
