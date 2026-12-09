@@ -24,10 +24,6 @@ from tests.lesson_weight_fit_helpers import apply_with_id as _apply
 from tests.teacher_fakes import build_teacher_vault
 from tests.teacher_te1_review_fixes_helpers import _cold, _lesson_with_check
 from tests.ux_phase1_support import set_config
-from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the fixture, used by name)
-
-#: The rows the second floor removed, for the upgrades across them below (tests/below_floor_upgrades.py).
-pytestmark = pytest.mark.usefixtures("below_floor_upgrades")
 
 T = datetime(2026, 11, 1, 9, tzinfo=UTC)
 #: Ids minted in this order (A before B) and applied in the other (B, then A).
@@ -295,36 +291,6 @@ def test_a_reanchoring_claim_breaks_the_chain_on_both_sides_of_the_tag(tmp_path,
 def _rows(repository, sql):
     with repository.connection() as connection:
         return [tuple(row) for row in connection.execute(sql).fetchall()]
-
-
-def test_the_window_query_counts_what_the_freeze_will_not_reconstruct(tmp_path):
-    """L42-R25: the owner-copy window query counted a finite pair as available although the freeze rejects it (the
-    surprise row's score bucket is not the current grade's), so its coverage overstated the fitted windows'."""
-
-    from learnloop.attempts.grade_resolution import append_adjudication_evidence_revision
-    from learnloop.ops import upgrades
-
-    from tests.grade_curves_migration_helpers import forget_captures
-    from tests.lesson_weight_fit_helpers import owner_copy_window_query
-
-    production = next(link for link in upgrades.UPGRADES if link.tag == "mvp-0.72")
-    paths, repository = build_teacher_vault(tmp_path / "vault", version=production.predecessor)
-    _lesson_with_check(paths, repository, at=T)
-    # The resolving answer; an evidence-only ruling then leaves its surprise row describing the first grade.
-    middle = _cold(paths, repository, "pi_eig_1", T + timedelta(days=1), points=4)
-    append_adjudication_evidence_revision(
-        repository, attempt_id=middle.attempt_id, resolved_fraction=0, adjudication_id="adj_window",
-        adjudicator_source="human", rationale=None, vault=load_vault(paths.root))
-    vault = load_vault(paths.root)
-    with repository.atomic():
-        LW.write_state(repository, LW.replay_state(vault, repository))
-    # The window: the check's attempt and the resolving answer, whose pair the freeze will not reconstruct.
-    ((checks, attempts, _primed, with_curve, missing),) = _rows(repository, owner_copy_window_query())
-    assert (checks, attempts, with_curve, missing) == (1, 2, 1, 1)
-    forget_captures(repository)
-    assert upgrades.upgrade(paths.root, to=production.tag, links=[production]).upgraded
-    assert _rows(repository, "SELECT provenance FROM attempt_grade_curves WHERE attempt_id = '%s' "
-                             "AND epoch_key = 'revision:1'" % middle.attempt_id) == [("missing_at_upgrade",)]
 
 
 @pytest.mark.parametrize(("version", "record", "marker"), [

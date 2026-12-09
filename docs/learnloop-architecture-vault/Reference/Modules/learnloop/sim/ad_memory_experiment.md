@@ -85,7 +85,7 @@ No live LearnLoop module directly imports this module in the static graph.
 
 - [[Reference/Modules/learnloop/adaptive_difficulty/model|learnloop.adaptive_difficulty.model]] — imports `module`; calls `band_probability`, `sigmoid`
 - [[Reference/Modules/learnloop/config/__init__|learnloop.config]] — imports `MasteryConfig`; calls `MasteryConfig`
-- [[Reference/Modules/learnloop/learner/mastery|learnloop.learner.mastery]] — imports `MasteryObservation`, `initial_mastery_state`, `update_mastery`; calls `MasteryObservation`, `initial_mastery_state`, `update_mastery`
+- [[Reference/Modules/learnloop/learner/mastery|learnloop.learner.mastery]] — imports `MasteryObservation`, `initial_mastery_state`, `item_irt_params`, `update_mastery`; calls `MasteryObservation`, `initial_mastery_state`, `item_irt_params`, `update_mastery`
 - [[Reference/Modules/learnloop/sim/ad_memory_synthetic|learnloop.sim.ad_memory_synthetic]] — imports `module`; calls `Candidate`, `MemoryArm`, `ReviewFold`, `candidates`, `generate`, `replay`, `schedule`, `variance_floor`, `warmth_check`
 
 ### Platform and third-party dependencies

@@ -88,7 +88,7 @@ For system intent, use [[State and Persistence]], [[Configuration]].
 | [[Reference/Modules/learnloop/ops/plan_transport|learnloop.ops.plan_transport]] | [[Reference/Modules/learnloop/ops/plan_transport#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
 | [[Reference/Modules/learnloop/ops/settings_store|learnloop.ops.settings_store]] | [[Reference/Modules/learnloop/ops/settings_store#^module-purpose|purpose]] | `ACTIVE` | 10 | 20 |
 | [[Reference/Modules/learnloop/ops/startup|learnloop.ops.startup]] | [[Reference/Modules/learnloop/ops/startup#^module-purpose|purpose]] | `ACTIVE` | 3 | 4 |
-| [[Reference/Modules/learnloop/ops/upgrades|learnloop.ops.upgrades]] | [[Reference/Modules/learnloop/ops/upgrades#^module-purpose|purpose]] | `ACTIVE` | 3 | 31 |
+| [[Reference/Modules/learnloop/ops/upgrades|learnloop.ops.upgrades]] | [[Reference/Modules/learnloop/ops/upgrades#^module-purpose|purpose]] | `ACTIVE` | 3 | 24 |
 | [[Reference/Modules/learnloop/ops/vault_lock|learnloop.ops.vault_lock]] | [[Reference/Modules/learnloop/ops/vault_lock#^module-purpose|purpose]] | `ACTIVE` | 3 | 2 |
 
 ## Child package maps
@@ -103,13 +103,13 @@ For system intent, use [[State and Persistence]], [[Configuration]].
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 43 static module edges
 - [[Reference/Modules/learnloop/_package|learnloop]] — 27 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 22 static module edges
-- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 19 static module edges
 - [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 17 static module edges
+- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 16 static module edges
 - [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] — 10 static module edges
 - [[Reference/Modules/learnloop/config/_package|learnloop.config]] — 9 static module edges
-- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 8 static module edges
 - [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] — 6 static module edges
-- [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 6 static module edges
+- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 5 static module edges
+- [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 5 static module edges
 - [[Reference/Modules/learnloop/content/proposals/_package|learnloop.content.proposals]] — 4 static module edges
 - [[Reference/Modules/learnloop/content/synthesis/_package|learnloop.content.synthesis]] — 4 static module edges
 - [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] — 4 static module edges
@@ -156,8 +156,8 @@ flowchart LR
     n_learnloop["learnloop"]
     n_learnloop_db["learnloop.db"]
     n_learnloop_cli["learnloop.cli"]
-    n_learnloop_db_stores["learnloop.db.stores"]
     n_learnloop_substrate["learnloop.substrate"]
+    n_learnloop_db_stores["learnloop.db.stores"]
     n_learnloop_content_authoring["learnloop.content.authoring"]
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
     n_learnloop_config["learnloop.config"]
@@ -167,8 +167,8 @@ flowchart LR
     center -->|27| n_learnloop
     center -->|22| n_learnloop_db
     n_learnloop_cli -->|19| center
-    center -->|19| n_learnloop_db_stores
     center -->|17| n_learnloop_substrate
+    center -->|16| n_learnloop_db_stores
     n_learnloop_content_authoring -->|3| center
     center -->|10| n_learnloop_content_authoring
     n_learnloop_sidecar_handlers -->|10| center

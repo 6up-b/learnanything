@@ -1,5 +1,7 @@
 # mvp-0.84: exam pools, filters, authoring and copies read no difficulty label (arc H, H5)
 
+> **To reproduce:** measurement scripts this record runs (among `scripts/difficulty_four_way.py`, `difficulty_receipt_coverage.py`, `label_retirement_counts.py` and `exam_pool_strata_compare.py`) left the tip with the second version floor; check out the git tag `pre-floor-mvp-0.84` to run them.
+
 Branch `refactor/h5-label-readers`, from H4's tip `1a057db1cf` (mvp-0.83, migration head 280). The design is
 [refactor-h3-h6-design.md](refactor-h3-h6-design.md) §5, §7 and §11 (Q13 to Q15). The owner said "Go ahead with
 H4-H6" on Dec 3 and took the design's recommendations; this branch builds H5 only. Everything here was measured on

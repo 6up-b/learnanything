@@ -12,7 +12,6 @@ from typing import Any, Iterable, Mapping
 
 from learnloop.clock import Clock, SystemClock, parse_utc, utc_now_iso
 from learnloop.db.records import (
-    ItemParameterState,
     MasteryState,
     PracticeItemState,
     _decode_decision_features,
@@ -40,17 +39,6 @@ def insert_mastery_seed_inputs(connection: Any, inputs: MasterySeedInputs, *, re
          inputs.basis, inputs.policy_version, recorded_at),
     )
     return cursor.rowcount == 1
-
-
-def record_legacy_mastery_seeds(
-    connection: Any, seeds_by_learning_object: Mapping[str, MasterySeedInputs], *, recorded_at: str
-) -> int:
-    """Record the upgrade's reconstructed seeds for learning objects that have none, in id order; how many."""
-
-    return sum(
-        insert_mastery_seed_inputs(connection, seeds_by_learning_object[learning_object_id], recorded_at=recorded_at)
-        for learning_object_id in sorted(seeds_by_learning_object)
-    )
 
 
 @dataclass(frozen=True)
@@ -117,17 +105,6 @@ def _decode_fitted_parameters(row: sqlite3.Row) -> dict[str, Any]:
     payload["metrics"] = _loads(payload.pop("metrics_json"), None)
     payload["active"] = bool(payload["active"])
     return payload
-
-
-def _decode_item_parameter_state(row: sqlite3.Row) -> ItemParameterState:
-    return ItemParameterState(
-        practice_item_id=row["practice_item_id"],
-        b_mean=row["b_mean"],
-        b_var=row["b_var"],
-        evidence_count=row["evidence_count"],
-        algorithm_version=row["algorithm_version"],
-        updated_at=row["updated_at"],
-    )
 
 
 class PracticeStateStoreMixin:
@@ -589,45 +566,6 @@ class PracticeStateStoreMixin:
             cursor = connection.execute(query, params)
             connection.commit()
             return cursor.rowcount
-
-    def item_parameter_state(self, practice_item_id: str) -> ItemParameterState | None:
-        with self.connection() as connection:
-            row = connection.execute(
-                "SELECT * FROM item_parameter_state WHERE practice_item_id = ?",
-                (practice_item_id,),
-            ).fetchone()
-        return _decode_item_parameter_state(row) if row is not None else None
-
-    def item_parameter_states(self) -> dict[str, ItemParameterState]:
-        with self.connection() as connection:
-            rows = connection.execute("SELECT * FROM item_parameter_state").fetchall()
-        return {row["practice_item_id"]: _decode_item_parameter_state(row) for row in rows}
-
-    def _upsert_item_parameter_state_record(
-        self, connection: sqlite3.Connection, state: ItemParameterState
-    ) -> None:
-        connection.execute(
-            """
-            INSERT INTO item_parameter_state(
-              practice_item_id, b_mean, b_var, evidence_count, algorithm_version, updated_at
-            )
-            VALUES (?, ?, ?, ?, ?, ?)
-            ON CONFLICT(practice_item_id) DO UPDATE SET
-              b_mean = excluded.b_mean,
-              b_var = excluded.b_var,
-              evidence_count = excluded.evidence_count,
-              algorithm_version = excluded.algorithm_version,
-              updated_at = excluded.updated_at
-            """,
-            (
-                state.practice_item_id,
-                state.b_mean,
-                state.b_var,
-                state.evidence_count,
-                state.algorithm_version,
-                state.updated_at,
-            ),
-        )
 
     def insert_elicitation_event(self, event: Mapping[str, Any], *, clock: Clock | None = None) -> str:
         event_id = str(event.get("id") or new_ulid())

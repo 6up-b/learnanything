@@ -111,7 +111,6 @@ Indexes and uniqueness:
 ## Tests that define behavior
 
 - `tests/test_rebuild_orchestrator.py`
-- `tests/test_item_parameters.py`
 - `tests/test_recall_coverage_interventions.py`
 - `tests/test_replay.py`
 

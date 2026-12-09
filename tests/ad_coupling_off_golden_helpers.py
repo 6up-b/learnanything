@@ -9,7 +9,11 @@ changed (an LO named by more than three, two partners sharing a facet, items on 
 show if the off path ever read it.
 
 ``tests/goldens/ad_coupling_off.json`` was written by the code before the landing (``origin/main`` ``65837ad0f5``,
-run with that commit's ``src`` first on the path): the digests are the base's own arithmetic, not this code's. Rewrite
+run with that commit's ``src`` first on the path): the digests are the base's own arithmetic, not this code's. The
+second version floor rewrote it once: default replay settings lost the label signal (AD reads no label since
+mvp-0.83), so the default banks hold no ``alpha:z_llm``; the rewritten digests are the ones ``origin/main``
+``a57dfd0cf7`` computes with ``label_signal=False`` (checked when rewritten), and that code with its default still
+reproduces the original file. Rewrite
 it only for a deliberate change to coupling-off AD, under ``docs/algorithm-change-playbook.md``:
 ``python -m tests.ad_coupling_off_golden_helpers --write``.
 

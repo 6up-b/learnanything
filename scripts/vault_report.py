@@ -87,17 +87,18 @@ C4_KEYS = (
 #: from a checkout before a floor move, ``--floor`` names the tag the move will set.
 CANDIDATE_FLOOR = OLDEST_SUPPORTED
 
-#: The kill switches a floor at the candidate retires (design §2.1, §2.5). Set off its default, a vault serves the
+#: The kill switches a floor at the candidate retires (design §2.5). Set off its default, a vault serves the
 #: predecessor's path, which the floor removes: the owner decides before they go. Defaults come from the switch table.
+#: (``mastery.irt.difficulty_from_prior``, the untagged one, is retired already and reported with the label's config.)
 FLOOR_SWITCHES = (
     "facet_diagnostic.canonical_belief_fixes",
     "probe.episode.robust_gate_fixes",
     "figures.prefetch.pressed_waits",
-    "mastery.irt.difficulty_from_prior",
 )
 
-#: The difficulty label's config a floor at the candidate retires (design §2.1), with the schema's defaults
-#: (``tests/test_vault_report.py`` holds them to ``MasteryIRTConfig``).
+#: The difficulty label's config the second floor retired (design §2.1), with the defaults it had
+#: (``tests/test_vault_report.py`` holds them to ``config/retired.py``'s ``RETIRED_FIELDS``). A vault may still set
+#: them; nothing reads them.
 LABEL_CONFIG: tuple[tuple[str, bool | float], ...] = (
     ("mastery.irt.difficulty_from_prior", True),
     ("mastery.irt.difficulty_prior_scale", 2.5),

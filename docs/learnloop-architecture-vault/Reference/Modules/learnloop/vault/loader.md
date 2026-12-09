@@ -214,10 +214,6 @@ The authoritative system-level explanation remains in [[State and Persistence]];
 - [scripts/ad_surprise_kl.py](../../../../../../scripts/ad_surprise_kl.py); calls `load_vault`
 - [scripts/benchmark_sqlite_concurrency.py](../../../../../../scripts/benchmark_sqlite_concurrency.py); calls `load_vault`
 - [scripts/check_credit_report.py](../../../../../../scripts/check_credit_report.py); calls `load_vault`
-- [scripts/difficulty_four_way.py](../../../../../../scripts/difficulty_four_way.py); calls `load_vault`
-- [scripts/difficulty_receipt_coverage.py](../../../../../../scripts/difficulty_receipt_coverage.py); calls `load_vault`
-- [scripts/exam_pool_strata_compare.py](../../../../../../scripts/exam_pool_strata_compare.py); calls `load_vault`
-- [scripts/label_retirement_counts.py](../../../../../../scripts/label_retirement_counts.py); calls `load_vault`
 - [scripts/offline_policy_readiness.py](../../../../../../scripts/offline_policy_readiness.py); calls `load_vault`
 - [scripts/reveal_adjudication_stored.py](../../../../../../scripts/reveal_adjudication_stored.py); calls `load_vault`
 - [scripts/voi_cap_report.py](../../../../../../scripts/voi_cap_report.py); calls `load_vault`
@@ -1289,14 +1285,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_empty_eliciting_response_is_refused`
   - `test_answering_the_question_first_leaves_the_one_tap_card_open`
   - `test_submit_eliciting_response_records_a_factor_response`
-- [tests/test_difficulty_four_way.py](../../../../../../tests/test_difficulty_four_way.py) — direct import
-  - `test_arm_a_equals_a_plain_shadow_rebuild`
-  - `test_stdout_shows_counts_only_and_the_json_keeps_the_values`
-  - `test_the_prefix_replay_predicts_as_ads_own_observer_does`
-- [tests/test_difficulty_receipt_arms.py](../../../../../../tests/test_difficulty_receipt_arms.py) — direct import
-  - `test_stdout_reports_the_receipt_counts_and_no_id`
-- [tests/test_difficulty_receipt_coverage.py](../../../../../../tests/test_difficulty_receipt_coverage.py) — direct import
-  - `test_stdout_is_counts_only_and_a_live_vault_or_an_out_inside_is_refused`
 - [tests/test_discrimination_profiles.py](../../../../../../tests/test_discrimination_profiles.py) — direct import
   - `test_a_discriminating_profile_passes_and_plants_every_profile`
   - `test_profile_whose_signature_equals_the_answer_key_is_blocked`
@@ -1350,11 +1338,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_facet_projection_calibration`
   - `test_known_pairs_produce_known_brier_and_bins`
 - [tests/test_exam_pool.py](../../../../../../tests/test_exam_pool.py) — direct import
-  - `test_reservation_covers_scope_facets_and_strata`
   - `test_uncovered_facets_reported_when_no_item_tests_a_facet`
 - [tests/test_exam_pool_strata_retired.py](../../../../../../tests/test_exam_pool_strata_retired.py) — direct import
-  - `test_a_reservation_recorded_before_the_upgrade_keeps_its_strata`
-  - `test_at_the_tag_ties_go_to_a_new_surface_group_then_the_item_id`
+  - `test_a_reservation_recorded_with_strata_keeps_them_and_a_fresh_one_records_none`
+  - `test_ties_go_to_a_new_surface_group_then_the_item_id`
 - [tests/test_exam_protection.py](../../../../../../tests/test_exam_protection.py) — direct import
   - `test_a_held_out_textbook_unit_never_feeds_synthesis_as_teaching`
   - `test_a_reader_import_of_held_out_material_is_refused_before_any_model_call`
@@ -2049,7 +2036,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_build_that_stopped_does_not_show_the_internal_reason_on_the_library_card`
 - [tests/test_irt_difficulty.py](../../../../../../tests/test_irt_difficulty.py) — direct import
   - `test_difficulty_source_round_trips_through_the_writer`
-- [tests/test_irt_end_to_end.py](../../../../../../tests/test_irt_end_to_end.py) — direct import
 - [tests/test_item_authoring.py](../../../../../../tests/test_item_authoring.py) — direct import
   - `test_author_item_creates_learner_card`
   - `test_author_item_validates`
@@ -2062,7 +2048,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_vault_without_families_has_no_fingerprint_rows`
   - `test_generic_rotation_claims_never_take_pf_generation_jobs`
   - `test_rebuild_recomputes_fingerprints_without_any_model_or_generator`
-- [tests/test_item_parameters.py](../../../../../../tests/test_item_parameters.py) — direct import
 - [tests/test_job_types.py](../../../../../../tests/test_job_types.py) — direct import
   - `test_a_rows_routes_are_the_routes_its_default_clients_resolve`
   - `test_the_legacy_lane_resolves_its_rows_route`
@@ -2107,8 +2092,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_missing_and_stale_stems_degrade_per_item`
   - `test_other_task_prefixes_are_ignored`
   - `test_render_never_calls_a_model_or_writes`
-- [tests/test_label_retirement_counts.py](../../../../../../tests/test_label_retirement_counts.py) — direct import
-  - `test_the_counts_before_and_after_the_upgrade_and_their_comparison`
 - [tests/test_label_writers_stopped.py](../../../../../../tests/test_label_writers_stopped.py) — direct import
   - `test_a_stored_proposal_carrying_a_label_applies_without_writing_one`
   - `test_an_owners_edited_payload_keeps_the_label_it_sets_or_clears`
@@ -2259,7 +2242,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_outcome_without_its_record_fails_closed`
   - `test_every_reader_of_a_lesson_outcome_takes_the_fits_order`
   - `test_the_label_report_counts_a_window_sent_to_first_order_by_a_missing_curve`
-  - `test_the_window_query_counts_what_the_freeze_will_not_reconstruct`
 - [tests/test_lesson_weight_facts_integration.py](../../../../../../tests/test_lesson_weight_facts_integration.py) — direct import
   - `test_the_shadow_reports_forecast_digests_hold_across_two_rebuilds_at_the_facts_tag`
 - [tests/test_lesson_weight_fit_reads.py](../../../../../../tests/test_lesson_weight_fit_reads.py) — direct import
@@ -2297,10 +2279,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_dismiss_and_snooze_do_not_change_curriculum`
 - [tests/test_mastery_seed_replay.py](../../../../../../tests/test_mastery_seed_replay.py) — direct import
   - `test_a_reanchoring_claim_that_materializes_the_row_is_in_its_seed_and_never_applied_again`
+  - `test_a_reconstructed_seed_stands_and_a_later_starting_level_seeds_nothing`
   - `test_a_starting_level_changed_after_materialization_leaves_live_mastery_as_it_was`
   - `test_an_interrupted_materialization_leaves_neither_the_row_nor_its_record`
   - `test_the_golden_values_live_and_rebuilt`
-  - `test_the_upgrade_freezes_the_predecessors_seeds_then_new_claims_seed_nothing`
 - [tests/test_mcp_c1a_narrow.py](../../../../../../tests/test_mcp_c1a_narrow.py) — direct import
   - `test_a_recorded_complete_provenance_with_safe_inputs_releases_a_derived_text`
   - `test_a_recorded_input_answer_that_states_its_key_releases_nothing`
@@ -2680,7 +2662,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_probe_held_release.py](../../../../../../tests/test_probe_held_release.py) — direct import
   - `test_a_rebuild_reproduces_the_live_rows`
   - `test_a_writer_bound_to_another_tag_cannot_commit_a_revisions_marginals`
-  - `test_the_upgrade_reads_the_revisions_already_on_record`
 - [tests/test_probe_hierarchy.py](../../../../../../tests/test_probe_hierarchy.py) — direct import
 - [tests/test_probe_instance_generation.py](../../../../../../tests/test_probe_instance_generation.py) — direct import
   - `test_approving_an_answered_probe_keeps_its_scheduling_state`
@@ -2973,6 +2954,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_replay_never_reads_the_switch`
   - `test_the_reading_step_acts_wherever_the_plan_acts_behind_its_switch`
 - [tests/test_rebuild_closed_row_answer.py](../../../../../../tests/test_rebuild_closed_row_answer.py) — direct import
+  - `test_a_reconstructed_reading_stands_and_a_reopened_sibling_reaches_only_new_answers`
   - `test_a_regrade_reuses_the_original_capture`
   - `test_a_sibling_removed_from_the_vault_between_answers_rebuilds_to_live`
   - `test_a_sibling_retired_after_the_last_answer_rebuilds_to_live`
@@ -2981,7 +2963,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_an_attempted_sibling_closed_between_answers_rebuilds_to_live`
   - `test_below_the_tag_nothing_is_recorded_and_replay_reads_todays_flags`
   - `test_each_answer_records_the_set_it_read_and_coverage_and_breadth_both_count_it`
-  - `test_the_upgrade_freezes_the_predecessors_reading_then_new_answers_capture_their_own`
 - [tests/test_rebuild_equivalence.py](../../../../../../tests/test_rebuild_equivalence.py) — direct import
   - `test_a_full_sync_after_a_rebuild_keeps_retired_items_retired`
   - `test_a_retired_item_stays_inactive_through_a_primary_load_and_a_rebuild`
@@ -3306,8 +3287,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f2_a_judgment_for_an_older_state_is_stale_and_the_plan_keeps_the_order`
 - [tests/test_rw7b_fix_round2.py](../../../../../../tests/test_rw7b_fix_round2.py) — direct import
   - `test_a_withdrawn_path_reading_leaves_the_predecessors_reading_in_the_projection`
-- [tests/test_same_second_order.py](../../../../../../tests/test_same_second_order.py) — direct import
-  - `test_the_upgrade_ranks_legacy_attempts_in_id_order_then_new_ones_follow_in_application_order`
 - [tests/test_scheduler.py](../../../../../../tests/test_scheduler.py) — direct import
   - `test_inserted_followup_records_its_lane`
   - `test_ordinary_due_pick_carries_no_followup_kind`
@@ -3608,7 +3587,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_rebuild_reproduces_every_surprise_row_and_writes_no_receipt`
   - `test_a_regrade_rereads_the_answers_first_forecast`
   - `test_a_writer_committing_between_the_read_and_the_write_leaves_the_recorded_forecast_standing`
-  - `test_ads_trace_records_the_kl_of_its_posterior_from_the_tag_on`
+  - `test_ads_trace_records_the_kl_of_its_posterior`
   - `test_an_answer_dated_before_recorded_evidence_gets_no_grade_time_forecast`
   - `test_history_before_the_tag_falls_back_to_mastery_marked`
   - `test_the_diagnosis_receipt_switch_does_not_discard_the_grade_time_forecast`
@@ -3792,13 +3771,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_lookup_consent_replay_and_receipt`
   - `test_resume_after_yaml_publication_finishes_consent_once`
 - [tests/test_teacher_te5_grade_curves.py](../../../../../../tests/test_teacher_te5_grade_curves.py) — direct import
-  - `test_a_copy_graded_with_the_label_freezes_the_label_free_curve_after_the_walk`
-  - `test_an_unapplied_adjudication_before_the_upgrade_is_not_given_the_applied_epochs_curve`
   - `test_measured_difficulty_stays_off_at_the_curves_tag_and_an_edit_moves_no_curve`
-  - `test_pool_only_endpoint_uses_its_snapshot_and_reports_an_unapplied_replacement`
   - `test_regrade_adds_a_curve_for_only_the_new_epoch`
-  - `test_upgrade_freezes_once_then_refits_and_rebuilds_twice`
-  - `test_upgrade_labels_superseded_epochs_and_keeps_a_legacy_stamp`
+  - `test_the_lesson_fit_reads_the_curves_the_upgrade_froze`
 - [tests/test_teacher_te5_review_evidence.py](../../../../../../tests/test_teacher_te5_review_evidence.py) — direct import
   - `test_a_check_on_a_newly_added_topic_credits_that_topic`
   - `test_a_forecast_carries_one_probability_everywhere`

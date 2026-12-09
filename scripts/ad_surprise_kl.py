@@ -17,9 +17,9 @@ from pathlib import Path
 import numpy as np
 
 try:
-    import difficulty_four_way as four
+    import owner_copy_io as shared
 except ModuleNotFoundError:
-    from scripts import difficulty_four_way as four
+    from scripts import owner_copy_io as shared
 
 SCORES = ("stored_surprise", "kl_post_prior", "kl_prior_post", "kl_variance_normalised", "surprisal")
 RESAMPLES = 2000
@@ -130,7 +130,7 @@ def ad_scores(events, settings):
                                       kl_variance_normalised=forward / max(variance, 1e-12),
                                       prior_variance=variance, updated=True)
                 out[event.attempt_id] = values
-            if four._changes_state(kind, event):
+            if shared.changes_state(kind, event):
                 last_change = index + 1
     finally:
         events.structure.now = math.inf
@@ -145,7 +145,7 @@ def decoded(value, default=None):
 
 
 def rows(connection, table):
-    if not four._has_table(connection, table):
+    if not shared.has_table(connection, table):
         return []
     return [dict(row) for row in connection.execute(f'SELECT * FROM "{table}"')]
 
@@ -385,7 +385,7 @@ def summarize(attempts, seed):
 
 
 def check_copy(root, scratch_root=None):
-    four._refuse_live_vault(root)
+    shared.refuse_live_vault(root)
     # HOME is deliberately replaced by the wrapper; directory components still identify forbidden roots.
     if {"learnloop-vaults", "learnloop-retired"} & set(root.parts):
         raise SystemExit("refusing a live vault directory; use a backup-API copy")
@@ -409,7 +409,7 @@ def measure_copy(root, salt, scratch_root=None):
     from learnloop.vault.loader import load_vault
     from learnloop.vault.paths import VaultPaths
 
-    before = four._database_digests(root)
+    before = shared.database_digests(root)
     try:
         with tempfile.TemporaryDirectory(prefix="ad-surprise-kl-", dir=scratch_root) as scratch:
             copy = Path(scratch) / "vault"
@@ -417,7 +417,7 @@ def measure_copy(root, salt, scratch_root=None):
                                      if n == ".env" or n.startswith(".env.") or n == "settings.env"])
             vault = load_vault(copy, load_environment=False)
             repository = Repository.attach(VaultPaths(copy, vault.config).sqlite_path, read_only=True)
-            events, settings = four._load_ad_events(vault, repository)
+            events, settings = shared.load_ad_events(vault, repository)
             scores = ad_scores(events, settings)
             with closing(connect(repository.sqlite_path, read_only=True)) as connection:
                 labels = outcome_labels(connection)
@@ -443,7 +443,7 @@ def measure_copy(root, salt, scratch_root=None):
                                "miss": attempt["correctness"] is not None and attempt["correctness"] < .8})
             return result
     finally:
-        if four._database_digests(root) != before:
+        if shared.database_digests(root) != before:
             raise RuntimeError("input databases changed during measurement")
 
 
@@ -454,7 +454,7 @@ def run(copies, *, seed=20261204, scratch_root=None):
     effective_scratch = Path(scratch_root or tempfile.gettempdir()).resolve()
     for root in roots:
         check_copy(root, effective_scratch)
-    fingerprints = [hashlib.sha256(json.dumps(sorted(four._database_digests(r).values())).encode()).hexdigest()
+    fingerprints = [hashlib.sha256(json.dumps(sorted(shared.database_digests(r).values())).encode()).hexdigest()
                     for r in roots]
     if len(set(fingerprints)) != len(fingerprints):
         raise SystemExit("duplicate database contents would double-count the pooled sample")
@@ -493,9 +493,9 @@ def main(argv=None):
     parser.add_argument("--seed", type=int, default=20261204)
     parser.add_argument("--scratch", type=Path)
     args = parser.parse_args(argv)
-    four.check_private_output(args.out, inputs=args.vault_copy)
+    shared.check_private_output(args.out, inputs=args.vault_copy)
     report = run(args.vault_copy, seed=args.seed, scratch_root=args.scratch)
-    four.write_private_output(args.out, json.dumps(report, sort_keys=True, indent=2, allow_nan=False) + "\n",
+    shared.write_private_output(args.out, json.dumps(report, sort_keys=True, indent=2, allow_nan=False) + "\n",
                               inputs=args.vault_copy)
     print("\n".join(summary_lines(report)))
     return 0

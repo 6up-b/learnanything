@@ -262,15 +262,14 @@ def view_inputs(shared: Mapping[str, Any], *, view: str, mixture: str, vector: M
 
 def build_receipt(name: str, *, item: Any, presentation_kind: str, presentation_id: str, served_at: str,
                   forecast: Mapping[str, Any], inputs: Mapping[str, Any], p: float | None, status: str,
-                  parts: Any, label_signal: bool) -> ForecastReceipt:
+                  parts: Any) -> ForecastReceipt:
     """One repeat receipt: kind ``item_unassisted_success``, bound to the presentation, keyed as AD's other
-    serve-time receipts are (``forecasters.receipt_key``), so a second write of it is ignored. ``label_signal``
-    names the priors the forecast's banks were built from (``ReplaySettings.label_signal``)."""
+    serve-time receipts are (``forecasters.receipt_key``), so a second write of it is ignored."""
 
     from learnloop.adaptive_difficulty.forecasters import EVENT, receipt_key
     from learnloop.adaptive_difficulty.serving import THRESHOLD_VERSION
 
-    priors = P.priors_version(label_signal=label_signal)
+    priors = P.priors_version()
     return ForecastReceipt(
         receipt_key=receipt_key(presentation_kind, presentation_id, name), kind=ITEM_UNASSISTED_SUCCESS,
         forecaster=name, forecaster_version=f"{REPEAT_VERSION}:{priors}:{P.HYPER_VERSION}",
@@ -278,7 +277,7 @@ def build_receipt(name: str, *, item: Any, presentation_kind: str, presentation_
         forecast=forecast, inputs=inputs,
         parameters=[parameter("priors", priors, "structural", source="code")],
         versions={"forecaster": REPEAT_VERSION, "threshold": THRESHOLD_VERSION, "replay": RP.REPLAY_VERSION,
-                  "memory_assumptions": PREDECESSOR_MEMORY["version"], **P.versions(label_signal=label_signal)},
+                  "memory_assumptions": PREDECESSOR_MEMORY["version"], **P.versions()},
         inputs_as_of=served_at, p=p,
         columns={"decision_ref": presentation_id, "practice_item_id": str(item.id),
                  "learning_object_id": item.learning_object_id, f"{presentation_kind}_id": presentation_id,
@@ -310,8 +309,7 @@ def _computed(vault: Any, repository: Any, connection: Any, item: Any, *, presen
     constants = S.constants_from_config(vault.config)
     served = served_item(vault, item)
     content_hash = item_revision(item)[0]
-    vector, recalibration = signal_vector(connection, item, content_hash, served_at, view=view,
-                                          label_signal=snapshot.settings.label_signal)
+    vector, recalibration = signal_vector(connection, item, content_hash, served_at, view=view)
     memory = memory_context(connection, view, item, served, served_at)
     shared = shared_inputs(
         item, content_hash=content_hash, state_hash=state_hash,
@@ -340,12 +338,12 @@ def _computed(vault: Any, repository: Any, connection: Any, item: Any, *, presen
             name, item=item, presentation_kind=presentation_kind, presentation_id=presentation_id,
             served_at=served_at, inputs=inputs, p=prediction.p_bar, status="ok", parts=parts,
             forecast={"p": round(prediction.p_bar, 8), "event": "unassisted_success", "p_categories": categories,
-                      "p_band": round(prediction.p_band, 8)}, label_signal=snapshot.settings.label_signal))
+                      "p_band": round(prediction.p_band, 8)}))
     return out
 
 
 def _failed(item: Any, error: BaseException, *, presentation_kind: str, presentation_id: str, served_at: str,
-            epoch: Any, label_signal: bool) -> list[ForecastReceipt]:
+            epoch: Any) -> list[ForecastReceipt]:
     """The two receipts as failed forecasts: issued at the serve, no ``p``, the error's type as the reason."""
 
     from learnloop.db.evidence_cutoff import Cutoff
@@ -359,8 +357,7 @@ def _failed(item: Any, error: BaseException, *, presentation_kind: str, presenta
                      served_at=served_at, p=None, status="failed", parts=parts,
                      forecast={"p": None, "event": "unassisted_success", "p_categories": None, "reason": reason},
                      inputs={"schema": INPUTS_SCHEMA, "practice_item_id": str(item.id),
-                             "learning_object_id": item.learning_object_id, "failure": reason},
-                     label_signal=label_signal)
+                             "learning_object_id": item.learning_object_id, "failure": reason})
             for name in REPEAT_FORECASTERS]
 
 
@@ -374,7 +371,7 @@ def repeat_receipts(vault: Any, repository: Any, connection: Any, item: Any, *, 
     past the guard)."""
 
     from learnloop.adaptive_difficulty.operation import is_denial
-    from learnloop.adaptive_difficulty.successor import label_signal_read, successor_active
+    from learnloop.adaptive_difficulty.successor import successor_active
 
     if not successor_active(vault.config):
         return [], "below_successor"
@@ -386,7 +383,7 @@ def repeat_receipts(vault: Any, repository: Any, connection: Any, item: Any, *, 
             raise
         warn_failure(LOG, "repeat receipts for presentation %s not computed", presentation_id)
         return _failed(item, exc, presentation_kind=presentation_kind, presentation_id=presentation_id,
-                       served_at=served_at, epoch=view.epoch, label_signal=label_signal_read(vault.config)), None
+                       served_at=served_at, epoch=view.epoch), None
 
 
 __all__ = [

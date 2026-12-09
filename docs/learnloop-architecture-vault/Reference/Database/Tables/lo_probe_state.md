@@ -113,7 +113,6 @@ Indexes and uniqueness:
 ## Tests that define behavior
 
 - `tests/test_contract_commissioning.py`
-- `tests/test_irt_end_to_end.py`
 - `tests/test_probe_attempt_updates.py`
 - `tests/test_probe_belief_posterior.py`
 - `tests/test_probe_migration.py`

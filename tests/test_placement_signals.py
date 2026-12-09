@@ -19,7 +19,8 @@ from learnloop.vault.models import Note
 
 from tests.helpers import NOW
 from tests.structured_ai import StructuredClientFake
-from tests.assumed_known_helpers import LOW_Q, _answer, _at, _decisions, _queue, _setup, _snapshot
+from learnloop.algorithm_versions import LATEST_ALGORITHM_VERSION
+from tests.assumed_known_helpers import FAST_TRACK, LOW_Q, _answer, _at, _decisions, _queue, _setup, _snapshot
 
 
 class FakeTutor(StructuredClientFake):
@@ -74,7 +75,7 @@ def test_reader_confusion_blocks_fast_track_and_teaches_the_lo_first(tmp_path):
 
 
 def test_curiosity_carries_no_negative_signal(tmp_path):
-    paths, vault, repository = _setup(tmp_path, placement_toml=LOW_Q)
+    paths, vault, repository = _setup(tmp_path, version=LATEST_ALGORITHM_VERSION, placement_toml=FAST_TRACK)
     _read_question(vault, repository, "lo_diag", "other", minutes=1)
     queue = _queue(vault, repository, 2, persist=False)
     assert not any(s.components.get("taught_first") for s in queue)
@@ -118,7 +119,7 @@ def test_asking_never_changes_the_record_only_routing(tmp_path):
     """G13: with and without the question, evidence, mastery and certification
     are byte-identical; only placement routing differs."""
 
-    paths, vault, repository = _setup(tmp_path, placement_toml=LOW_Q)
+    paths, vault, repository = _setup(tmp_path, version=LATEST_ALGORITHM_VERSION, placement_toml=FAST_TRACK)
     _two_clean_answers(vault, repository)
     before = _snapshot(paths)
     _read_question(vault, repository, "lo_diag", "mechanism", minutes=15)
@@ -127,7 +128,7 @@ def test_asking_never_changes_the_record_only_routing(tmp_path):
     assert _snapshot(paths) == before
     assert _decisions(paths) == []
 
-    control_paths, control_vault, control_repository = _setup(tmp_path, placement_toml=LOW_Q, name="control")
+    control_paths, control_vault, control_repository = _setup(tmp_path, version=LATEST_ALGORITHM_VERSION, placement_toml=FAST_TRACK, name="control")
     _two_clean_answers(control_vault, control_repository)
     assert [d["source"] for d in reconcile_fast_track(control_vault, control_repository, clock=_at(16))] == [
         "fast_track"

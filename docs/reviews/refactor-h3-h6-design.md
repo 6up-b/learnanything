@@ -1,5 +1,7 @@
 # H3 to H6: retiring the difficulty label, a design note
 
+> **To reproduce:** measurement scripts this record runs (among `scripts/difficulty_four_way.py`, `difficulty_receipt_coverage.py`, `label_retirement_counts.py` and `exam_pool_strata_compare.py`) left the tip with the second version floor; check out the git tag `pre-floor-mvp-0.84` to run them.
+
 Refactor arc H (`docs/specs/refactor_strategy_v3.md` §2.11). The owner decided on 2026-11-23: **go** on H3 to H6,
 and the dormant measured-difficulty path (`mastery.irt.eb_difficulty_enabled`, `ItemParameterState`'s `b`,
 `update_item_difficulty` and their config fields) retires with the label. This is the design for review. **Nothing

@@ -162,6 +162,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_config_setting_the_removed_switches_keeps_every_identity`
   - `test_a_config_setting_the_retired_figure_switches_keeps_every_identity`
   - `test_a_config_setting_todays_removed_switches_keeps_every_identity`
+  - `test_a_shadow_candidate_built_without_assignments_keeps_every_retired_value`
   - `test_the_difficulty_labels_retired_config_still_loads_and_only_an_identity_dump_shows_it`
   - `test_the_lesson_suggestions_section_still_refuses_an_unknown_key_but_loads_its_retired_ones`
 - [tests/test_reveal_adjudication_stored_script.py](../../../../../../tests/test_reveal_adjudication_stored_script.py) — direct import

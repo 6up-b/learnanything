@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import pytest
 
-from learnloop.algorithm_versions import PROBE_ROUTER_ALGORITHM_VERSION
 from learnloop.clock import FrozenClock
 from learnloop.db.repositories import Repository
 from learnloop.attempts.attempts import AttemptDraft, SelfGradeInput, complete_self_graded_attempt
@@ -22,7 +21,7 @@ from learnloop.diagnosis.probes import (
 from learnloop.vault.loader import load_vault
 from learnloop.vault.models import PracticeItem, Rubric, RubricFatalError
 
-from tests.helpers import NOW, NOW_ISO, create_basic_vault, set_algorithm_version
+from tests.helpers import NOW, NOW_ISO, create_basic_vault
 
 
 def _insert_misconception_error(repository: Repository) -> None:
@@ -233,8 +232,6 @@ def test_decisive_high_score_converges_early_on_hypothesis_family(tmp_path):
 def test_scheduler_eig_uses_live_posterior(tmp_path):
     vault_root = tmp_path / "vault"
     paths = create_basic_vault(vault_root)
-    # The item's label tilts the graded model; from the difficulty label's retirement it does not.
-    set_algorithm_version(paths, PROBE_ROUTER_ALGORITHM_VERSION)
     repository = Repository(paths.sqlite_path)
     loaded = load_vault(vault_root)
     enter_probe(loaded, repository, "lo_svd_definition", clock=FrozenClock(NOW))
@@ -242,14 +239,13 @@ def test_scheduler_eig_uses_live_posterior(tmp_path):
     entry = current_hypothesis_set(loaded, repository, "lo_svd_definition")
     assert entry.prior == pytest.approx({"mastered": 0.5, "unfamiliar": 0.5})
 
-    _attempt(repository, loaded, points=2)  # one mid attempt, probe still in progress
+    _attempt(repository, loaded, points=4)  # one high attempt, probe still in progress
 
     live = current_hypothesis_set(loaded, repository, "lo_svd_definition")
     assert live is not None
-    # The live posterior has moved off the entry prior. The probe item is slightly
-    # hard (difficulty 0.55 -> b=0.25), so under the difficulty-aware graded model a
-    # mid score weakly favors `mastered` over `unfamiliar` (its mid marginal is
-    # fatter), the opposite of the old flat-mass model.
+    # The live posterior has moved off the entry prior: a high score favours `mastered`. (A mid score no longer
+    # moves it: with no item term since the second version floor, the mid bucket is equally likely under both
+    # hypotheses.)
     assert live.prior["mastered"] > 0.5
     assert live.prior != pytest.approx(entry.prior)
 

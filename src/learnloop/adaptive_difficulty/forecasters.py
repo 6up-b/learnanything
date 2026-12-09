@@ -6,7 +6,7 @@ Written in the serve transaction, beside ``plan_presentations``, as kind
 ``inputs_as_of`` no later than the serve:
 
 * ``mastery_ekf``, the incumbent: the persisted per-LO 2PL posterior read
-  through ``resolve_item_irt_params`` (placement's live adapter,
+  through ``item_irt_params`` (placement's live adapter,
   :class:`learnloop.placement.predictor.LiveMasteryPredictor`).
 * ``lo_general+composite``, the challenger (field §4.3): field's pure
   prequential EKF with every extension, fitted on the attempt rows completed
@@ -69,13 +69,12 @@ def _incumbent(vault: Any, repository: Any, item: Any, served_at: str) -> tuple[
 
 def _features(vault: Any, item: Any, served_at: str) -> Any:
     from learnloop.field.types import ItemFeatures
-    from learnloop.learner.mastery import resolve_item_irt_params
+    from learnloop.learner.mastery import item_irt_params
 
     llm_estimate = getattr(item, "difficulty_source", None) == "llm_estimate"
     # As the field replays history: an LLM-estimated difficulty is never a
     # point value (field §4.3), so it falls back to the default b.
-    a, b = resolve_item_irt_params(None if llm_estimate else item, None, vault.config.mastery,
-                                   algorithm_version=vault.config.algorithms.algorithm_version)
+    a, b = item_irt_params(vault.config.mastery)
     subjects = vault.subjects_for_item(item)
     families = getattr(vault, "activity_families", {}) or {}
     family_id = getattr(item, "family_id", None)

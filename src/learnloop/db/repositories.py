@@ -27,7 +27,6 @@ from learnloop.db.connection import connect
 from learnloop.db.migrate import create_or_attach_current
 from learnloop.db.row_serialization import _json, _loads
 from learnloop.db.records import (
-    ItemParameterState,
     MasteryState,
     PracticeItemState,
     ProbePresentationRecord,
@@ -1152,9 +1151,9 @@ class Repository(
                     f"DELETE FROM practice_item_quality_state WHERE practice_item_id IN ({placeholders})",
                     item_ids,
                 )
-                # Derived EB difficulty posteriors are rebuilt by replay.
-                # fitted_parameters is intentionally NOT cleared here: fitted
-                # sets are inputs to replay, not derived state.
+                # EB difficulty posteriors: nothing writes them since the second floor; replay clears what an older
+                # vault left until arc J drops the table. fitted_parameters is intentionally NOT cleared here:
+                # fitted sets are inputs to replay, not derived state.
                 connection.execute(
                     f"DELETE FROM item_parameter_state WHERE practice_item_id IN ({placeholders})",
                     item_ids,
@@ -1203,7 +1202,6 @@ class Repository(
         quality_state: Mapping[str, Any] | None = None,
         ability_transition: Mapping[str, Any] | None = None,
         attempt_debug_payload: Mapping[str, Any] | None = None,
-        item_parameter_state: ItemParameterState | None = None,
     ) -> None:
         with self.connection() as connection:
             prior_debug_row = connection.execute(
@@ -1291,8 +1289,6 @@ class Repository(
                 self._upsert_practice_item_quality_state(connection, quality_state)
             if ability_transition is not None:
                 self._upsert_ability_transition_event(connection, ability_transition)
-            if item_parameter_state is not None:
-                self._upsert_item_parameter_state_record(connection, item_parameter_state)
             if next_debug is not None:
                 connection.execute(
                     """

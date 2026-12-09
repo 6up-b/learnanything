@@ -36,7 +36,7 @@ from learnloop.diagnosis.causal_activity_policy import resolve_attempt_activity_
 from learnloop.field.types import AnswerSignals, AttemptRow, FacetRow, ItemFeatures
 from learnloop.field.signals import enrich_attempts, load_interaction_signals
 from learnloop.learner.assessment_contracts import compile_assessment_contract, rubric_from_contract
-from learnloop.learner.mastery import resolve_item_irt_params
+from learnloop.learner.mastery import item_irt_params
 from learnloop.learner.recall_coverage import (
     derive_facet_outcomes,
     familiarity_discount_from_attempts,
@@ -614,10 +614,7 @@ def _load(connection, vault, *, legacy_fallback=None, as_of=None, retrieval=Fals
         # Today's LO is not a historical demand receipt.
         difficulty_source = (item.difficulty_source or "authored") if item else "missing"
         llm_estimate = difficulty_source == "llm_estimate"
-        a, b = resolve_item_irt_params(
-            None if llm_estimate else item, None, vault.config.mastery,
-            algorithm_version=vault.config.algorithms.algorithm_version,
-        )
+        a, b = item_irt_params(vault.config.mastery)
         demand = {}
         if status == "exact":
             stored_demand = connection.execute(

@@ -48,47 +48,42 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/grade_curves.py](../../../../../../../src/learnloop/db/stores/grade_curves.py) |
-| Source lines | 120 |
+| Source lines | 65 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class GradeCurve` ([source](../../../../../../../src/learnloop/db/stores/grade_curves.py), line 15)
-  - `trace(self) -> dict` (line 24; public)
-- `current_curve(connection: sqlite3.Connection, attempt_id: str) -> GradeCurve` ([source](../../../../../../../src/learnloop/db/stores/grade_curves.py), line 39)
-- `capture_grade_curve(connection: sqlite3.Connection, attempt_id: str, prediction: Mapping[str, float], version: str) -> None` ([source](../../../../../../../src/learnloop/db/stores/grade_curves.py), line 57) — The curve the current epoch's grade was applied with.
-- `snapshot_grade_curves(connection: sqlite3.Connection, predecessor: str, *, score_bucket: Callable[[float], str]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/grade_curves.py), line 97) — Fill uncovered epochs, returning whether any first snapshots need to commit.
+- `class GradeCurve` ([source](../../../../../../../src/learnloop/db/stores/grade_curves.py), line 13)
+  - `trace(self) -> dict` (line 22; public)
+- `current_curve(connection: sqlite3.Connection, attempt_id: str) -> GradeCurve` ([source](../../../../../../../src/learnloop/db/stores/grade_curves.py), line 37)
+- `capture_grade_curve(connection: sqlite3.Connection, attempt_id: str, prediction: Mapping[str, float], version: str) -> None` ([source](../../../../../../../src/learnloop/db/stores/grade_curves.py), line 55) — The curve the current epoch's grade was applied with.
 
 ## Internal implementation anchors
 
-- `_epochs(connection: sqlite3.Connection, attempt_id: str) -> list[dict]` ([source](../../../../../../../src/learnloop/db/stores/grade_curves.py), line 28)
-- `_key(epoch: GradingEpoch | None) -> tuple[str, int | None]` ([source](../../../../../../../src/learnloop/db/stores/grade_curves.py), line 34)
-- `_insert(connection: sqlite3.Connection, attempt_id: str, key: str, revision: int | None, a: float | None, b: float | None, version: str, provenance: str) -> None` ([source](../../../../../../../src/learnloop/db/stores/grade_curves.py), line 49)
-- `_historical_pair(payload: str | None) -> tuple[float | None, float | None]` ([source](../../../../../../../src/learnloop/db/stores/grade_curves.py), line 70)
-- `_applied_current(observed_json: str | None, correctness: float | None, score_bucket: Callable[[float], str]) -> bool` ([source](../../../../../../../src/learnloop/db/stores/grade_curves.py), line 82) — Whether the surprise row can describe the current epoch: its observed score bucket is the current grade's.
+- `_epochs(connection: sqlite3.Connection, attempt_id: str) -> list[dict]` ([source](../../../../../../../src/learnloop/db/stores/grade_curves.py), line 26)
+- `_key(epoch: GradingEpoch | None) -> tuple[str, int | None]` ([source](../../../../../../../src/learnloop/db/stores/grade_curves.py), line 32)
+- `_insert(connection: sqlite3.Connection, attempt_id: str, key: str, revision: int | None, a: float | None, b: float | None, version: str, provenance: str) -> None` ([source](../../../../../../../src/learnloop/db/stores/grade_curves.py), line 47)
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `current_curve`; statically calls `current_curve`
 - [[Reference/Modules/learnloop/db/stores/attempts|learnloop.db.stores.attempts]] — imports `capture_grade_curve`; statically calls `capture_grade_curve`
 - [[Reference/Modules/learnloop/learner/lesson_weight|learnloop.learner.lesson_weight]] — imports `current_curve`; statically calls `current_curve`
-- [[Reference/Modules/learnloop/ops/upgrades|learnloop.ops.upgrades]] — imports `snapshot_grade_curves`; statically calls `snapshot_grade_curves`
 - [[Reference/Modules/learnloop/substrate/replay|learnloop.substrate.replay]] — imports `capture_grade_curve`; statically calls `capture_grade_curve`
 
 ## Dependencies
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/grading_epochs|learnloop.grading_epochs]] — imports `GradingEpoch`, `current_epoch`, `group_epochs`; calls `current_epoch`, `group_epochs`
+- [[Reference/Modules/learnloop/grading_epochs|learnloop.grading_epochs]] — imports `GradingEpoch`, `current_epoch`; calls `current_epoch`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `dataclasses`, `json`, `math`, `sqlite3`
+- Standard library: `__future__`, `collections`, `dataclasses`, `sqlite3`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -98,17 +93,15 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/db/stores/attempts|learnloop.db.stores.attempts]], [[Reference/Modules/learnloop/learner/lesson_weight|learnloop.learner.lesson_weight]], [[Reference/Modules/learnloop/ops/upgrades|learnloop.ops.upgrades]], [[Reference/Modules/learnloop/substrate/replay|learnloop.substrate.replay]].
+Static participation evidence comes from [[Reference/Modules/learnloop/db/stores/attempts|learnloop.db.stores.attempts]], [[Reference/Modules/learnloop/learner/lesson_weight|learnloop.learner.lesson_weight]], [[Reference/Modules/learnloop/substrate/replay|learnloop.substrate.replay]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
 - [tests/test_teacher_te5_grade_curves.py](../../../../../../../tests/test_teacher_te5_grade_curves.py) — direct import
-  - `test_a_copy_graded_with_the_label_freezes_the_label_free_curve_after_the_walk`
   - `test_measured_difficulty_stays_off_at_the_curves_tag_and_an_edit_moves_no_curve`
   - `test_regrade_adds_a_curve_for_only_the_new_epoch`
-  - `test_upgrade_labels_superseded_epochs_and_keeps_a_legacy_stamp`
 
 ## Modification guidance
 

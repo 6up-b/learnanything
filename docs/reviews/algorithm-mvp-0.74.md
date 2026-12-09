@@ -1,5 +1,7 @@
 # mvp-0.74 selected forecast receipts
 
+> **To reproduce:** measurement scripts this record runs (among `scripts/difficulty_four_way.py`, `difficulty_receipt_coverage.py`, `label_retirement_counts.py` and `exam_pool_strata_compare.py`) left the tip with the second version floor; check out the git tag `pre-floor-mvp-0.84` to run them.
+
 The predecessor is mvp-0.73. H3-R6 and H3-R7 change the interpretation of an answer’s forecast. The upgrade uses the existing whole-vault rebuild. The schema and historical receipt ledgers need no migration.
 
 ## Replay boundary

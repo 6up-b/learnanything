@@ -94,7 +94,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/db/stores/attempts|learnloop.db.stores.attempts]] — imports `MasterySeedInputs`
 - [[Reference/Modules/learnloop/db/stores/practice_state|learnloop.db.stores.practice_state]] — imports `MASTERY_SEED_TABLE`, `MasterySeedInputs`
 - [[Reference/Modules/learnloop/learner/mastery|learnloop.learner.mastery]] — imports `BASIS_CAPTURED`, `MasterySeedInputs`
-- [[Reference/Modules/learnloop/learner/mastery_seed|learnloop.learner.mastery_seed]] — imports `BASIS_LEGACY_RECONSTRUCTED`, `MasterySeedInputs`
+- [[Reference/Modules/learnloop/learner/mastery_seed|learnloop.learner.mastery_seed]] — imports `MasterySeedInputs`
 
 ## Dependencies
 

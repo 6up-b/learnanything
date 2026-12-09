@@ -18,7 +18,8 @@ from learnloop.placement.decisions import reconcile_fast_track
 from learnloop.placement.predictor import active_predictor
 from learnloop.substrate.state_sync import sync_vault_state
 
-from tests.assumed_known_helpers import LOW_Q, _answer, _at, _decisions, _queue, _setup
+from learnloop.algorithm_versions import LATEST_ALGORITHM_VERSION
+from tests.assumed_known_helpers import FAST_TRACK, LOW_Q, _answer, _at, _decisions, _queue, _setup
 from tests.quick_check_helpers import _answer_target, _best_item, _progress, _start
 
 
@@ -54,7 +55,7 @@ def test_selection_is_the_largest_conditional_gain_and_deterministic(tmp_path):
 
 
 def test_results_are_withheld_until_the_end_then_feed_the_split(tmp_path):
-    paths, vault, repository = _setup(tmp_path, placement_toml=LOW_Q)
+    paths, vault, repository = _setup(tmp_path, version=LATEST_ALGORITHM_VERSION, placement_toml=FAST_TRACK)
     session_id, progress = _start(vault, repository, ["lo_diag"])
 
     first = _answer_target(vault, repository, session_id, progress, 2)
@@ -146,7 +147,7 @@ def test_quick_check_needs_placement(tmp_path):
 
 
 def test_an_abandoned_quick_check_still_feeds_the_split_after_its_budget(tmp_path):
-    paths, vault, repository = _setup(tmp_path, placement_toml=LOW_Q)
+    paths, vault, repository = _setup(tmp_path, version=LATEST_ALGORITHM_VERSION, placement_toml=FAST_TRACK)
     session_id, progress = _start(vault, repository, ["lo_diag"])
     _answer_target(vault, repository, session_id, progress, 2)
     _answer_target(vault, repository, session_id, _progress(vault, repository, progress, 2.5), 3)

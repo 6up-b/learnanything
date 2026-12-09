@@ -20,7 +20,6 @@ from __future__ import annotations
 import sqlite3
 from datetime import timedelta
 
-from learnloop.algorithm_versions import PROBE_ROUTER_ALGORITHM_VERSION
 from learnloop.clock import FrozenClock, parse_utc, utc_now_iso
 from learnloop.daily_plan import engine as E
 from learnloop.daily_plan import reading_choice as RC
@@ -44,9 +43,9 @@ def _pause_notes(ctx) -> None:
 
 
 def test_m1_an_unread_c1_reading_on_a_paused_source_moves_to_the_fresh_choice(tmp_path, monkeypatch):
-    # The next step weighs this vault's labelled items against the reading; from the difficulty label's retirement
-    # they are valued without their labels and the item wins, so the move is checked at the newest tag before it.
-    c1 = _c1(tmp_path, monkeypatch, version=PROBE_ROUTER_ALGORITHM_VERSION)
+    # The next step weighs this vault's items against the reading, and valued without their difficulty labels (the only
+    # way since the second version floor) the item wins it: the move is the plan's reading, which the split records.
+    c1 = _c1(tmp_path, monkeypatch)
     ctx = context(c1.paths.root)
     _no_refresh(ctx)
     session_id = call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]
@@ -60,7 +59,7 @@ def test_m1_an_unread_c1_reading_on_a_paused_source_moves_to_the_fresh_choice(tm
     split = _split(c1.repository)
     assert _at(split["reading"]) == ("ext_lay", "lay_char") and split["reading_path"]["chosen_by"] == "deliverable"
     assert split["reading_path"]["moves"][-1]["reason"] == "deliverable_path_moved"
-    assert step["kind"] == "reading" and step["reading"]["sectionId"] == "lay_char"
+    assert step["kind"] == "item"
 
 
 def test_m1_a_paused_reading_with_history_keeps_dl2s_intent_ending(tmp_path, monkeypatch):

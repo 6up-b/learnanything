@@ -46,7 +46,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/adaptive_difficulty/forecasters.py](../../../../../../src/learnloop/adaptive_difficulty/forecasters.py) |
-| Source lines | 169 |
+| Source lines | 168 |
 | Owning package | [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `receipt_key(presentation_kind: str, presentation_id: str, forecaster: str) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/forecasters.py), line 47)
-- `in_process_receipts(vault: Any, repository: Any, connection: Any, item: Any, *, presentation_kind: str, presentation_id: str, served_at: str, view: Any, served: Any=None) -> list[ForecastReceipt]` ([source](../../../../../../src/learnloop/adaptive_difficulty/forecasters.py), line 119) — The two in-process forecasts of one presentation (each skipped alone on failure).
+- `in_process_receipts(vault: Any, repository: Any, connection: Any, item: Any, *, presentation_kind: str, presentation_id: str, served_at: str, view: Any, served: Any=None) -> list[ForecastReceipt]` ([source](../../../../../../src/learnloop/adaptive_difficulty/forecasters.py), line 118) — The two in-process forecasts of one presentation (each skipped alone on failure).
 
 ### Module constants
 
@@ -80,7 +80,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_digest(value: Any) -> str` ([source](../../../../../../src/learnloop/adaptive_difficulty/forecasters.py), line 43)
 - `_incumbent(vault: Any, repository: Any, item: Any, served_at: str) -> tuple[float, dict[str, Any], str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/forecasters.py), line 51)
 - `_features(vault: Any, item: Any, served_at: str) -> Any` ([source](../../../../../../src/learnloop/adaptive_difficulty/forecasters.py), line 70)
-- `_challenger(vault: Any, connection: Any, item: Any, served_at: str, *, view: Any) -> tuple[float, dict[str, Any], str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/forecasters.py), line 94)
+- `_challenger(vault: Any, connection: Any, item: Any, served_at: str, *, view: Any) -> tuple[float, dict[str, Any], str]` ([source](../../../../../../src/learnloop/adaptive_difficulty/forecasters.py), line 93)
 
 ## Who imports or calls it
 
@@ -104,7 +104,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/adaptive_difficulty/switches|learnloop.adaptive_difficulty.switches]] — imports `IN_PROCESS_FORECASTERS`
 - [[Reference/Modules/learnloop/field/predictors|learnloop.field.predictors]] — imports `create_predictor`; calls `create_predictor`
 - [[Reference/Modules/learnloop/field/types|learnloop.field.types]] — imports `ItemFeatures`; calls `ItemFeatures`
-- [[Reference/Modules/learnloop/learner/mastery|learnloop.learner.mastery]] — imports `resolve_item_irt_params`; calls `resolve_item_irt_params`
+- [[Reference/Modules/learnloop/learner/mastery|learnloop.learner.mastery]] — imports `item_irt_params`; calls `item_irt_params`
 - [[Reference/Modules/learnloop/placement/predictor|learnloop.placement.predictor]] — imports `LiveMasteryPredictor`; calls `LiveMasteryPredictor`
 - [[Reference/Modules/learnloop/scheduling/forecast_receipts|learnloop.scheduling.forecast_receipts]] — imports `ForecastReceipt`, `ITEM_UNASSISTED_SUCCESS`; calls `ForecastReceipt`
 - [[Reference/Modules/learnloop/scheduling/voi_forecasts|learnloop.scheduling.voi_forecasts]] — imports `parameter`; calls `parameter`

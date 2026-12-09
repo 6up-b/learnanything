@@ -672,8 +672,6 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_lookup_consent_replay_and_receipt`
   - `test_pre_offer_schema_and_executor_refuse_new_action`
   - `test_resume_after_yaml_publication_finishes_consent_once`
-- [tests/test_teacher_te5_grade_curves.py](../../../../../../tests/test_teacher_te5_grade_curves.py) — direct import
-  - `test_pool_only_endpoint_uses_its_snapshot_and_reports_an_unapplied_replacement`
 - [tests/test_teacher_te5_review_evidence.py](../../../../../../tests/test_teacher_te5_review_evidence.py) — direct import
   - `test_a_check_on_a_newly_added_topic_credits_that_topic`
   - `test_a_forecast_carries_one_probability_everywhere`

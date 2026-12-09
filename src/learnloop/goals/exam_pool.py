@@ -18,11 +18,10 @@ Selection blueprint (``reserve_exam_pool``), all deterministic given DB state:
   * **Novel surface groups** — ties prefer a ``surface_group_id`` distinct from
     the items the learner has already practiced, so the exam is genuinely
     transfer, not a restatement of drilled surfaces.
-  * **Below the exam strata retirement's tag only: stratified across the
-    difficulty label** — ties then prefer a label stratum not yet represented in
-    the reservation. At the tag the label is not read: ties go to a surface group
-    not yet used in the reservation, then the item id, and the row records no
-    stratum (``algorithm_versions.exam_strata_retired``).
+  * **No difficulty label** — ties go to a surface group not yet used in the
+    reservation, then the item id, and a new row records no stratum (the exam
+    strata retirement, mvp-0.84, which the version floor reached). A reservation
+    recorded before it keeps the stratum each row recorded.
 
 ``uncovered_facets`` reports scope facets that no reservable item can test — a
 content gap to surface to the learner (they cannot be examined on it yet).
@@ -33,7 +32,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from learnloop.algorithm_versions import exam_strata_retired
 from learnloop.clock import Clock, SystemClock, utc_now_iso
 from learnloop.content.sources.exam_material import exposed_items
 from learnloop.db.repositories import Repository
@@ -43,26 +41,10 @@ from learnloop.substrate.canonical_projection import surface_group_id
 from learnloop.substrate.instrument_serving import unservable_reason
 from learnloop.vault.models import Goal, LoadedVault, PracticeItem
 
-# The predecessor's strata over the difficulty label (item.difficulty, 0..1), below the exam strata retirement only.
-_DIFFICULTY_STRATA = ("low", "mid", "high", "unknown")
-
-
-def _difficulty_stratum(item: PracticeItem) -> str:
-    difficulty = item.difficulty
-    if difficulty is None:
-        return "unknown"
-    if difficulty < 0.34:
-        return "low"
-    if difficulty < 0.67:
-        return "mid"
-    return "high"
-
-
 @dataclass(frozen=True)
 class _Candidate:
     item_id: str
     facets: frozenset[str]      # canonical scope facets this item can test
-    stratum: str | None         # the label stratum below the retirement; None at its tag
     #: The item's independent-evidence group (``surface_group_id``), NOT its raw
     #: authored ``surface_family``. Named for continuity; augmentation §8 makes
     #: the group the one primitive, and dedup/novelty below both key on it, so a
@@ -175,7 +157,6 @@ def reserve_exam_pool(
 
     scope = resolve_goal_scope(vault, goal, repository)
     scope_facets = set().union(*scope.values()) if scope else set()
-    stratify = not exam_strata_retired(vault.config.algorithms.algorithm_version)
 
     # An item shown to the learner since it was reserved is no longer held
     # out: it leaves the standing pool first (its row released, with the
@@ -184,7 +165,7 @@ def reserve_exam_pool(
     existing = repository.reserved_exam_pool_items(goal.id)
     own_reserved_ids = {row["practice_item_id"] for row in existing}
 
-    candidates = _candidates(vault, repository, scope, own_reserved_ids, stratify=stratify)
+    candidates = _candidates(vault, repository, scope, own_reserved_ids)
     coverable = set().union(*(candidate.facets for candidate in candidates)) if candidates else set()
     uncovered = sorted(scope_facets - coverable)
 
@@ -194,11 +175,11 @@ def reserve_exam_pool(
         covered = sorted(
             {facet for candidate in candidates if candidate.item_id in own_reserved_ids for facet in candidate.facets}
         )
-        # The strata as the rows recorded them. A row reserved at the retirement's tag recorded none, and
-        # counting it as "unknown" would claim a label stratum it never had.
+        # The strata as the rows recorded them (below the exam strata retirement). A row reserved since recorded
+        # none, and counting it as "unknown" would claim a label stratum it never had.
         strata: dict[str, int] = {}
         for row in existing:
-            if not stratify and not row.get("difficulty_stratum"):
+            if not row.get("difficulty_stratum"):
                 continue
             stratum = str(row.get("difficulty_stratum") or "unknown")
             strata[stratum] = strata.get(stratum, 0) + 1
@@ -229,7 +210,7 @@ def reserve_exam_pool(
             withdrawn=withdrawn,
         )
 
-    selected = _select(candidates, requested, stratify=stratify)
+    selected = _select(candidates, requested)
     # Dual-authority mutual exclusion (design §A.2 rule 3), asserted at reserve time:
     # _candidates already dropped staged-owned items, so a hit here means a staged
     # ownership assignment raced the reservation -- refuse with a typed error rather than
@@ -246,10 +227,7 @@ def reserve_exam_pool(
             f"{sorted(_conflict)}"
         )
     covered = sorted({facet for candidate in selected for facet in candidate.facets})
-    strata = {}
-    for candidate in selected:
-        if candidate.stratum is not None:
-            strata[candidate.stratum] = strata.get(candidate.stratum, 0) + 1
+    strata: dict[str, int] = {}  # a new reservation records no stratum
 
     rows = [
         {
@@ -257,7 +235,7 @@ def reserve_exam_pool(
             "goal_id": goal.id,
             "practice_item_id": candidate.item_id,
             "facet_id": next(iter(sorted(candidate.facets)), None),
-            "difficulty_stratum": candidate.stratum,
+            "difficulty_stratum": None,
             "reserved_at": now_iso,
             "released_at": None,
         }
@@ -400,14 +378,11 @@ def _candidates(
     repository: Repository,
     scope: dict[str, set[str]],
     own_reserved_ids: set[str],
-    *,
-    stratify: bool,
 ) -> list[_Candidate]:
     """Reservable items: active, never attempted, never shown, not reserved elsewhere.
 
     ``own_reserved_ids`` (this goal's standing reservation) are treated as
     reservable so the idempotent branch can recompute their facet coverage.
-    ``stratify``: below the exam strata retirement, each candidate carries its label stratum.
     """
 
     attempted = repository.attempted_practice_item_ids()
@@ -460,7 +435,6 @@ def _candidates(
             _Candidate(
                 item_id=item.id,
                 facets=frozenset(covered),
-                stratum=_difficulty_stratum(item) if stratify else None,
                 surface_family=surface_group_id(item),
                 novel_surface=surface_group_id(item) not in practiced_surfaces,
                 components=_item_components(vault, item, covered),
@@ -553,13 +527,12 @@ def _practiced_surface_families(vault: LoadedVault, attempted: set[str]) -> set[
     return families
 
 
-def _select(candidates: list[_Candidate], item_count: int, *, stratify: bool) -> list[_Candidate]:
+def _select(candidates: list[_Candidate], item_count: int) -> list[_Candidate]:
     """Greedy blueprint-coverage selection with surface novelty.
 
     Deterministic: each pick maximizes newly covered (facet, capability) blueprint
     components, then newly covered scope facets; ties break to a novel surface
-    family, then (``stratify``, below the exam strata retirement only) an
-    under-represented difficulty label stratum, then a surface group not yet used
+    family, then a surface group not yet used
     in this reservation, then item id.
 
     Components lead facets because readiness conjoins them: an exam that touches
@@ -574,7 +547,6 @@ def _select(candidates: list[_Candidate], item_count: int, *, stratify: bool) ->
     selected: list[_Candidate] = []
     covered: set[str] = set()
     covered_components: set[tuple[str, str]] = set()
-    stratum_counts: dict[str | None, int] = {}
     used_surfaces: set[str] = set()
 
     while remaining and len(selected) < item_count:
@@ -584,12 +556,10 @@ def _select(candidates: list[_Candidate], item_count: int, *, stratify: bool) ->
             surface_new = (
                 candidate.surface_family is not None and candidate.surface_family not in used_surfaces
             )
-            strata = (stratum_counts.get(candidate.stratum, 0),) if stratify else ()
             return (
                 -new_components,
                 -new_facets,
                 0 if candidate.novel_surface else 1,
-                *strata,
                 0 if surface_new else 1,
                 candidate.item_id,
             )
@@ -599,7 +569,6 @@ def _select(candidates: list[_Candidate], item_count: int, *, stratify: bool) ->
         selected.append(pick)
         covered |= pick.facets
         covered_components |= pick.components
-        stratum_counts[pick.stratum] = stratum_counts.get(pick.stratum, 0) + 1
         if pick.surface_family is not None:
             used_surfaces.add(pick.surface_family)
     return selected

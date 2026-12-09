@@ -110,12 +110,16 @@ def test_a_regrade_rereads_the_answers_first_forecast(served, tmp_path):
     assert _grade_receipts(repository) == receipts
 
 
-def test_history_before_the_tag_falls_back_to_mastery_marked(tmp_path):
-    paths = build_vault(tmp_path / "old", served=True, version=PROBE_ROUTER_ALGORITHM_VERSION)
+def test_history_before_the_tag_falls_back_to_mastery_marked(tmp_path, monkeypatch):
+    # History graded before the label's retirement recorded no grade-time forecast. Since the second floor every live
+    # answer records one at any tag, so that history is stood in for by answering with the forecast step skipped.
+    import learnloop.attempts.attempts as attempts_module
+
+    with monkeypatch.context() as patched:
+        patched.setattr(attempts_module, "with_grade_forecast", lambda vault, repository, attempt, **_: attempt)
+        paths = build_vault(tmp_path / "old", served=True, version=PROBE_ROUTER_ALGORITHM_VERSION)
     repository = Repository(paths.sqlite_path)
     assert _grade_receipts(repository) == {}
-    old = _surprise(repository)
-    assert all("prediction_source" not in row["dist"] for row in old.values())
     set_algorithm_version(paths, LABEL_RETIRED_ALGORITHM_VERSION)
     rebuild_all_derived_state(load_vault(paths.root), repository)
     rows = _surprise(repository)
@@ -152,7 +156,9 @@ def test_the_label_does_not_move_mastery(tmp_path):
     assert states[0] == states[1]
 
 
-def test_ads_trace_records_the_kl_of_its_posterior_from_the_tag_on(tmp_path):
+def test_ads_trace_records_the_kl_of_its_posterior(tmp_path):
+    # A vault's replay settings carry the KL measure at every supported tag (from the label's retirement; the
+    # predecessor's trace without it left with the second floor).
     def kls(version):
         paths = build_vault(tmp_path / version, version=version)
         repository = Repository(paths.sqlite_path)
@@ -164,7 +170,6 @@ def test_ads_trace_records_the_kl_of_its_posterior_from_the_tag_on(tmp_path):
     after = kls(LABEL_RETIRED_ALGORITHM_VERSION)
     assert after and all(k is not None and k["total"] >= 0 and k["weights"] >= 0 and k["states"] >= 0 for k in after)
     assert all(k["total"] == pytest.approx(k["weights"] + k["states"]) for k in after)
-    assert set(kls(PROBE_ROUTER_ALGORITHM_VERSION)) == {None}
 
 
 def test_the_grade_does_not_wait_on_a_second_clock(served):

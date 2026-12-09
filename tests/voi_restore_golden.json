@@ -67,7 +67,7 @@
       ],
       [
        "expected_skill_gain",
-       0.05792706
+       0.05544
       ],
       [
        "facet_weakness",
@@ -83,7 +83,7 @@
       ],
       [
        "gradient_fit",
-       1.0
+       0.965
       ],
       [
        "legacy_priority",
@@ -95,11 +95,11 @@
       ],
       [
        "practice_information",
-       0.246
+       0.25
       ],
       [
        "predicted_correctness",
-       0.551823499
+       0.614
       ],
       [
        "predictive_eig",
@@ -197,7 +197,7 @@
       ],
       [
        "expected_skill_gain",
-       0.06272706
+       0.06024
       ],
       [
        "facet_weakness",
@@ -225,11 +225,11 @@
       ],
       [
        "practice_information",
-       0.246
+       0.25
       ],
       [
        "predicted_correctness",
-       0.431823499
+       0.494
       ],
       [
        "predictive_eig",
@@ -492,9 +492,9 @@
      }
     ],
     "queue_head": [
+     "pi_svd_define_001",
      "pi_svd_define_002",
-     "pi_svd_define_003",
-     "pi_svd_define_004"
+     "pi_svd_define_003"
     ],
     "status": "complete"
    }
@@ -688,9 +688,9 @@
      }
     ],
     "queue_head": [
+     "pi_svd_define_001",
      "pi_svd_define_002",
-     "pi_svd_define_003",
-     "pi_svd_define_004"
+     "pi_svd_define_003"
     ],
     "status": "in_progress"
    },
@@ -847,8 +847,8 @@
     ],
     "queue_head": [
      "pi_svd_define_001",
-     "pi_svd_define_004",
-     "pi_svd_define_005"
+     "pi_svd_define_002",
+     "pi_svd_define_003"
     ],
     "status": "in_progress"
    },
