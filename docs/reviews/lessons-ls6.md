@@ -240,12 +240,53 @@ Alone: `tests/test_architecture.py` 18 passed; `tests/test_identity_pins.py` 376
 `lint-imports --no-cache` (56 kept) and `check_gate_partition.py` (37,137: landing 37,070 + arc-close 67) clean.
 `scripts/affected_tests.py` names the full suite (a migration); the landing gate is the orchestrator's.
 
+### Second review and fix round (2026-12-09, the last)
+
+The verification review confirmed the original blockers fixed, eligibility unchanged against `origin/main` and the
+migration sound, and judged "land after fixes" on what remained. Each point was checked in the code before the fix.
+Tests are in `tests/test_lesson_steps_ls6a_edges.py` (renamed from the first round's file: a test file is not named for
+a fix round).
+
+| Item | Verified | Fix | Test |
+|---|---|---|---|
+| 1. Whole-drain rollback let one failing lesson starve the others | **Confirmed** | Each lesson's receipt is its own savepoint again; when one fails, the drain takes back its marks in the same transaction (`lesson_boundary_debts.unclaim`), so the others' receipts commit and the debt stays owed for the failed lesson alone (a written receipt records nothing new on the next drain) | `test_a_lesson_whose_receipt_keeps_failing_keeps_its_debt_while_the_others_receipts_commit` (two lessons, repeated drains, a step's admission as the foreground caller, then the repair); `test_a_receipt_that_fails_after_the_claim_leaves_the_debt_outstanding` |
+| 2. Terminal delayed exposure lost its causes; the closed-lesson branch kept only the first row; re-teaching named no lesson | **Confirmed** | `answer_provenance` keeps the `exposed` event's identity and reads the rows its rule counted at the event's instant; the closed-lesson branch keeps every counted row through `reveal_ledger.production_reveal_ids` (the same read; `production_admissibility`'s answer is unchanged, pinned by `tests/test_reveal_read_identity.py`); `cold_outcomes.lesson_names` resolves lessons from reveal rows and from another lesson's checks. The eligibility reader (`topic_exposure`, `answer_exposure`) is untouched | `test_a_terminal_exposure_keeps_its_event_and_the_rows_that_caused_it`, `test_another_lessons_check_on_the_learning_object_is_the_re_teaching_it_names` |
+| 3. The two attribution counters overcount and miss cases | **Confirmed by reading** (not reproduced: removed) | Removed with their code. `teacher/cold_report.py` keeps only what the stored admissions and dispositions say: admitted, recorded and answered cold, refused at application, refused on resend, unresolved, late overlap and decisive (naming lessons from both kinds of provenance), refused before grading on a row its refusal named | the measurement tests' report cases |
+| 4. A refused resend was told the exposure happened while it was being checked | **Confirmed** | `refused_on_resend` keeps the door's ordinary refusal words | `test_a_resend_refused_at_its_door_resolves_the_admitted_submission` (now pins the ordinary words) |
+| 5. `acquire_admitted(wait_s=None)` bounded only the admission | **Confirmed** | None waits for both locks without a deadline (`admission(wait_s=None)`) | `test_a_positive_budget_is_shared_by_the_admission_and_the_lesson_lock` |
+| 6. The disposition-write test did not reach the write on the old path | **Confirmed** | The exposure now lands before the fallback door's own check, and the test asserts the failing write was reached | `test_a_disposition_that_cannot_be_written_never_replaces_the_refusal` |
+
+**Disagreements:** none. One adjustment: the re-teaching test's other lesson is opened on the same learning object, so its
+opening displays may decide `why` first; the test asserts the re-teaching is recorded apart and names that lesson,
+which is what the provenance owes.
+
+**The named follow-up (LS6a is not complete without it).** The read-it-first prompt, the primed-practice line, and the
+two attribution counters ("attempts primed by a lesson reply the learner had not opened"; "cold or generated checks
+ended on such a row before any attempt"). The counters need their own design, with the review's five points as its
+requirements: (1) attribute priming only where the counted rows support it (a manual or below-threshold priming is not a
+lesson's), including a delayed check's learning-object-wide exposure and its terminal provenance; (2) explain a
+generated check's end by the event that ended it (a screen can record `exposed` before any `ready`, and judges its own
+lesson's displays, which the answer rule partly exempts), with "before any attempt" applied to generated checks too;
+(3) compare activity intervals at their own precision (a millisecond end in the reply's second is "opened"); (4) bounded
+cost (exposure history batched per target, attempts in order, interval lookups indexed, a scaling check); (5) the
+foreground proxy's limits said in the report's words.
+
+**Recorded limitations (unchanged by this round):** no measurement test through the real phone host; no test of a real
+vault switch cancelling a waiter (cancellation is simulated); a refusal's disposition written inside a caller's outer
+transaction is a savepoint that rolls back with it (no live caller does this); the tracker checks neither the
+repository nor the submission of a nested door (no live path mixes them).
+
+Runs (4G scope, `-n 2`, at most 20 files, one at a time): the reached files 238 passed, 1 xfailed; 858 passed (the
+identity test of the admissibility reader failed on a first version that added a field to its result, and passed after
+the read moved to `production_reveal_ids`); 252 passed. Alone: identity pins 376, architecture 18, LS2 census 9,
+ratchets 3 passed. ruff, lint-imports (56 kept), the gate partition (37,161: landing 37,094 + arc-close 67) clean.
+
 ### Review and fix round (2026-12-09)
 
 The implementation review judged LS6a "land after fixes" (eligibility unchanged, the migration, the eliciting
 transaction and the normal debt concurrency sound). Each finding was checked in the code and reproduced by a test run
 against the reviewed tip (`7f7b2daa2e`, in a scratch worktree, the new tests copied in) before the fix; the tests below
-failed there unless marked. Tests are in `tests/test_lesson_steps_ls6a_review_fixes.py` unless named.
+failed there unless marked. Tests are in `tests/test_lesson_steps_ls6a_edges.py` unless named.
 
 | # | Finding | Verified | Fix | Test |
 |---|---|---|---|---|
