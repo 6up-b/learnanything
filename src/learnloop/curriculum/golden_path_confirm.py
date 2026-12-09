@@ -1,9 +1,9 @@
-"""P2 step 2 -- the ONE atomic exemplar confirmation
-(spec_p2_narrow_golden_path §3.1, §1.2 invariant 2, §12.1, §12.6; migration 082).
+"""The ONE atomic exemplar confirmation (migration 082).
 
-This is the single most important P2 seam. A confirmation composes four LANDED
-services -- P0.4 goal-contract v1, the P1 commitment + depth policy/envelope, and the
-P0/P1 assessment reservation -- plus the run row, into ONE all-or-nothing boundary:
+This is the golden path's central seam. A confirmation composes four existing
+services -- goal-contract v1 (``goal_contracts``), the commitment + depth
+policy/envelope (``commitments``), and the assessment reservation -- plus the run
+row, into ONE all-or-nothing boundary:
 
     activate reviewed blueprint
       -> append goal-contract v1 + head
@@ -12,8 +12,8 @@ P0/P1 assessment reservation -- plus the run row, into ONE all-or-nothing bounda
       -> mint the golden-path run + run_started event
 
 If ANY internal write fails, the whole transaction rolls back and NOTHING becomes
-active (§3.1). The service prepares every content-addressed value up front (reusing the
-landed services' pure helpers so the shapes stay byte-identical) and hands the prepared
+active. The service prepares every content-addressed value up front (reusing those
+services' pure helpers so the shapes stay byte-identical) and hands the prepared
 payloads to ``Repository.confirm_golden_path_atomic``, which drives the single
 ``BEGIN IMMEDIATE`` transaction. There is no new measurement code here.
 
@@ -37,7 +37,7 @@ from learnloop.substrate.activities import canonical_hash, canonical_json
 
 class NotConfirmable(Exception):
     """The proposed contract body is not a confirmable v1 (missing exemplar, reviewed
-    blueprint scope, or baseline milestone) -- spec_p2 §3.1 / §1.1 entry gate."""
+    blueprint scope, or baseline milestone): the entry gate."""
 
     def __init__(self, reason: str):
         self.reason = reason
@@ -47,7 +47,7 @@ class NotConfirmable(Exception):
 class ConfirmationMismatch(Exception):
     """A re-confirm of an already-confirmed goal differs only in a run-shaping param
     (e.g. ``depth_preset``/``action``) -- the contract identity matches an existing run
-    but the run shape does not (C4). Rather than SILENTLY returning the old run (whose
+    but the run shape does not. Rather than SILENTLY returning the old run (whose
     preset the caller did not ask for), this is raised explicitly so the caller either
     reuses the exact original parameters or starts a distinct run deliberately."""
 
@@ -63,7 +63,7 @@ class ConfirmationMismatch(Exception):
 
 @dataclass(frozen=True)
 class RunReceipt:
-    """The result of one atomic confirmation (§3.1)."""
+    """The result of one atomic confirmation."""
 
     run_id: str
     goal_id: str
@@ -93,9 +93,9 @@ def _confirmation_receipt_key(
     unit_id: str,
 ) -> str:
     """Content identity of the whole confirmation. Makes the boundary idempotent: a
-    byte-identical re-confirm returns the existing run, never a second one (§12.6).
+    byte-identical re-confirm returns the existing run, never a second one.
 
-    Includes every run-SHAPING param (C4): ``depth_preset``, ``action``, ``source_rev``,
+    Includes every run-SHAPING param: ``depth_preset``, ``action``, ``source_rev``,
     and ``unit_id`` alongside the contract identity, so a re-confirm differing only in
     (say) the depth preset does NOT collide with the original key and silently return a
     run built with a different preset."""
@@ -117,7 +117,7 @@ def _confirmation_receipt_key(
 def _assert_reviewed_edges_match_blueprint(
     repository: Repository, blueprint_version_id: str, reviewed_edges: Sequence[Mapping[str, Any]]
 ) -> None:
-    """C5: every reviewed edge the contract pins must be a REVIEWED depth_milestone the
+    """Every reviewed edge the contract pins must be a REVIEWED depth_milestone the
     blueprint version declares (matched by ``edge_id`` and reviewed there). Refuse
     otherwise -- a confirmation cannot smuggle an unreviewed/foreign depth edge into the
     immutable envelope."""
@@ -180,10 +180,10 @@ def confirm_exemplar_and_start(
 ) -> RunReceipt:
     """Atomically confirm an exemplar interpretation and start a golden-path run.
 
-    Mode (§1.1, A.3.4): ``certifying`` when a fresh assessment surface is supplied and
+    Mode: ``certifying`` when a fresh assessment surface is supplied and
     reservable; otherwise ``practice_only`` (no terminal claim). The chosen depth
     policy comes from the preset/action defaults and is *served* as ``suggest_next``
-    regardless of the stored policy (U-018 deferred, §13).
+    regardless of the stored policy (``depth_transition.LIVE_ACTIVATION_ENABLED`` is off).
     """
 
     if depth_preset not in C.DEPTH_PRESETS:
@@ -191,7 +191,7 @@ def confirm_exemplar_and_start(
     if action not in C.COMMIT_ACTIONS:
         raise NotConfirmable(f"passive_action_cannot_commit:{action}")
 
-    # --- goal-contract v1 payload (reuse P0.4 pure helpers; same guards as
+    # --- goal-contract v1 payload (reuse the goal-contract pure helpers; same guards as
     # goal_contracts.confirm_goal_contract so v1 shape is identical). ---
     body = GC.canonicalize_body(contract_body)
     exemplars = body.get("exemplars") or []
@@ -222,16 +222,16 @@ def confirm_exemplar_and_start(
         clock=clock,
     )
     envelope_body = C._default_envelope_body(depth_preset)
-    # B.2 (§3.1): pin the blueprint's REVIEWED depth edges (and any authored bounds)
-    # from the reviewed contract into the immutable envelope so the P1 one-edge
+    # Pin the blueprint's REVIEWED depth edges (and any authored bounds)
+    # from the reviewed contract into the immutable envelope so the one-edge
     # transition service (depth_transition.commit_one_edge) can later render exactly
-    # one reviewed inside-envelope edge as a suggest_next invitation (§7.5). Absent a
+    # one reviewed inside-envelope edge as a suggest_next invitation. Absent a
     # reviewed depth_envelope the DAG stays empty (the preset default).
     proposed_envelope = body.get("depth_envelope")
     if isinstance(proposed_envelope, Mapping):
         reviewed_edges = proposed_envelope.get("reviewed_edges")
         if reviewed_edges:
-            # C5: cross-validate the contract's reviewed edges against the blueprint's
+            # Cross-validate the contract's reviewed edges against the blueprint's
             # reviewed depth_milestones -- every pinned reviewed edge must be a reviewed
             # edge the activated blueprint version actually declares (same edge_id, and
             # reviewed there). A contract that pins an edge the blueprint does not review
@@ -281,7 +281,7 @@ def confirm_exemplar_and_start(
         unit_id=unit_id,
     )
 
-    # C4: a re-confirm whose contract identity matches an existing run for this goal but
+    # A re-confirm whose contract identity matches an existing run for this goal but
     # whose receipt key differs (it differs ONLY in a run-shaping param, e.g. the depth
     # preset) must NOT silently return the old run -- raise an explicit mismatch. A
     # byte-identical re-confirm (same receipt key) still returns the existing run below.

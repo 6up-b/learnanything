@@ -1,10 +1,9 @@
-"""The curriculum-layer legality check for destructive operations (knowledge-model §12.1).
+"""The curriculum-layer legality check for destructive operations.
 
 ``can_apply(operation)`` answers whether a destructive curriculum operation may
 apply, and whether it needs review.
 
-Facet identity locks are gone (owner decision 2026-10-12; handoff §4 "Facet
-locks no longer block merges"). A facet merge cannot change what past evidence
+There are no facet identity locks. A facet merge cannot change what past evidence
 means: the retired id becomes an alias of the survivor, evidence resolves to
 it through ``facet_merges`` at replay, every merge has an exact undo, and the
 one counting hazard (a graded criterion naming both facets at one capability)
@@ -12,13 +11,14 @@ is held back by ``facet_identity.actions.hold_back_shared``. Rewording an
 existing facet's meaning writes a facet version with the old text and an undo
 (``facet_identity.actions.record_reword``) instead of being refused. So no
 facet arm (accrued evidence, independent surface groups or mass, an active
-goal's certified scope, misconceptions, probes) blocks anything any more; facet
+goal's certified scope, misconceptions, probes) blocks anything; facet
 merge and split are legal and review-required.
 
 What remains is the learning-object arm: a destructive operation on a learning
 object, or on one of its practice items, while that learning object has
 recorded practice attempts (a blueprint or assessment-contract rewrite under
-history). It is not a facet lock and the owner's decision did not cover it.
+history). It is not a facet lock: a rewrite under history would change what
+recorded attempts were answers to.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ from typing import Literal
 from learnloop.db.repositories import Repository
 from learnloop.vault.models import LoadedVault
 
-# Destructive-operation vocabulary (source-ingestion §8.2). Each is
+# Destructive-operation vocabulary. Each is
 # review-required; only the learning-object arm below can make one illegal. A
 # semantic-preserving alias rename is NOT destructive and is always sanctioned.
 DESTRUCTIVE_OPERATIONS: frozenset[str] = frozenset(
@@ -81,7 +81,7 @@ class CanApplyResult:
     legal: bool
     lock_reasons: list[LockReason] = field(default_factory=list)
     # A legal destructive op is review-required, never silently auto-applied
-    # by synthesis (§8.2).
+    # by synthesis.
     requires_review: bool = False
 
 
@@ -95,10 +95,10 @@ def _learning_object_for(vault: LoadedVault, operation: Operation) -> str | None
 
 
 def can_apply(vault: LoadedVault, repository: Repository, operation: Operation) -> CanApplyResult:
-    """Legality of a destructive curriculum operation (§12.1)."""
+    """Legality of a destructive curriculum operation."""
 
     if operation.op_type in SANCTIONED_OPERATIONS:
-        # A semantic-preserving alias rename resolves history unchanged (§3.4).
+        # A semantic-preserving alias rename resolves history unchanged.
         return CanApplyResult(legal=True, requires_review=False)
 
     reasons: list[LockReason] = []

@@ -1,17 +1,15 @@
-"""D3's integration gate applied to blueprints already persisted (plan item 5.2).
+"""The integration admission criterion applied to blueprints already persisted.
 
-(spec_measurement_efficiency_v1 §5.8.3 / D3, §6 ~line 1080.)
-
-D3 shipped at ingest: ``SynthIntegrationComponent.capability`` is ``| None`` with
+Ingest applies the criterion: ``SynthIntegrationComponent.capability`` is ``| None`` with
 no default, an undeclared capability is dropped with a typed diagnostic, and an
-explicit ``coordination`` integration is kept and flagged. What it explicitly does
-**not** do is repair what is already in the vault — "Blueprints are vault content,
-not derived state, so ``rebuild-derived-state`` will not touch the 18 already
-persisted. Those need a re-authoring pass or a doctor-flagged manual review — see
-Wave 2." This module is that pass. It applies the *same* criterion, retroactively;
+explicit ``coordination`` integration is kept and flagged. What ingest does
+**not** do is repair what is already in the vault: blueprints are vault content,
+not derived state, so ``rebuild-derived-state`` will not touch those already
+persisted, and they need a re-authoring pass or a doctor-flagged manual review.
+This module is that pass. It applies the *same* criterion, retroactively;
 it invents no new rule.
 
-**D3's admission criterion**, verbatim: a recipe earns an ``integration``
+**The admission criterion**: a recipe earns an ``integration``
 component only when (1) the **assembly failure is nameable** — "a learner could
 hold every ``all_of`` component and still fail, repeatably, observably, and in a
 separately repairable way" — **and** (2) its **capability is observable**, i.e. an
@@ -34,15 +32,15 @@ it false:
 * ``FACET_DUPLICATES_COMPONENT`` — the integration component names a facet the
   same recipe already lists as a component. Then the failure it describes is not
   *separately repairable*: repairing it is repairing that component's facet. This
-  is "the same thing, one rung harder" wearing the integration label, which is
-  exactly the shape §5.8.3 diagnosed ("it named the capability in the definition
-  and implied every recipe should have one").
+  is "the same thing, one rung harder" wearing the integration label: the shape a
+  definition that merely names the capability invites, as if every recipe should
+  have one.
 
 Criterion 2 is decided by the pool, not by taste: ``coordination`` is observable
 when some active instrument actually observes *something* at ``coordination``
-(§5.8.2 measured "Zero of 55 items observe ``coordination``", which is why the
-answer on this vault is no). Once A1 conjunctive capstones exist (plan 6.1) the
-same code stops lowering anything.
+(a measured vault had zero of 55 items observing it, so there the answer is no).
+Once conjunctive whole-task capstone items are in the pool, the same code stops
+lowering anything.
 
 When (1) holds and (2) fails there are two honest outcomes, and which one applies
 is again structural: lowering to the deepest **authorable** rung is only faithful
@@ -52,13 +50,12 @@ which no longer claims an assembly at all. So:
 
 * ``LOWER`` — deepest authorable rung (``depth_rungs``' trajectory tip) is deeper
   than every binding component. The assembly claim survives at a rung an
-  instrument can reach; §5.8.3's upper-bound table calls this "lowered to an
-  observable rung".
+  instrument can reach ("lowered to an observable rung").
 * ``KEEP`` with ``owed_capstone`` — a component already sits at the trajectory
   tip, so nothing observable is deeper. This is a *genuine* ``coordination``
-  obligation: kept, flagged, and owed an A1 whole-task capstone. §5.8.3 keeps
-  these deliberately — "it announces the obligation it creates rather than
-  creating it silently."
+  obligation: kept, flagged, and owed a whole-task capstone. These are kept
+  deliberately: the row announces the obligation it creates rather than
+  creating it silently.
 
 Everything here is a pure function of vault content. :func:`plan_integration_backfill`
 decides and explains; :func:`apply_integration_backfill` is the only thing that
@@ -93,7 +90,7 @@ from learnloop.vault.yaml_io import read_yaml, write_yaml, yaml_to_string
 #: its own.
 DEEPEST_AUTHORABLE_CAPABILITY: str = DEFAULT_TRAJECTORY[-1].capability
 
-#: The capability D3 singles out: legitimate, but observable "only behind a
+#: The capability the criterion singles out: legitimate, but observable "only behind a
 #: reviewed depth envelope".
 COORDINATION = "coordination"
 
@@ -105,16 +102,16 @@ class IntegrationDisposition(StrEnum):
     """What to do with one persisted integration component.
 
     ``KEEP``
-        The component survives D3 unchanged. Either its capability is already
+        The component survives the criterion unchanged. Either its capability is already
         observable, or the assembly failure is real and no observable rung is
-        deeper than its parts — in which case it is owed an A1 whole-task capstone
+        deeper than its parts — in which case it is owed a whole-task capstone
         and says so (``owed_capstone``).
     ``LOWER``
-        D3 criterion 1 holds, criterion 2 fails, and the deepest authorable rung is
+        Criterion 1 holds, criterion 2 fails, and the deepest authorable rung is
         still strictly deeper than every component it assembles. The assembly claim
         is preserved at a rung an instrument can reach.
     ``DROP``
-        D3 criterion 1 fails: there is no separately repairable assembly failure to
+        Criterion 1 fails: there is no separately repairable assembly failure to
         name. "Omission is the correct output, not a gap."
     """
 
@@ -126,9 +123,8 @@ class IntegrationDisposition(StrEnum):
 class IntegrationReason(StrEnum):
     """Typed reason per disposition — closed, and never a free-text rationale.
 
-    D2/D3's own discipline ("failure is typed, not silent") applied to the
-    retroactive pass, because these rows are the review queue for an edit to
-    authored content.
+    Failure is typed, not silent, in the retroactive pass too, because these
+    rows are the review queue for an edit to authored content.
     """
 
     #: DROP: fewer than two binding ``all_of`` components — nothing to assemble.
@@ -142,19 +138,19 @@ class IntegrationReason(StrEnum):
     #: KEEP: the declared capability already has an authorable instrument path.
     CAPABILITY_OBSERVABLE = "capability_observable"
     #: KEEP: a real assembly at coordination with no observable rung deeper than
-    #: its parts. Owed an A1 conjunctive capstone (plan item 6.1).
+    #: its parts. Owed a conjunctive whole-task capstone.
     OWED_WHOLE_TASK_CAPSTONE = "owed_whole_task_capstone"
     #: KEEP (abstain): a capability here is outside the closed vocabulary — the
     #: integration's own, or every binding component's — so it cannot be placed on
-    #: the ladder and no lowering target is defined. This is 3.1's ``INDETERMINATE``
-    #: / ``repair_blueprint_capability``, not D3's business; the row is reported so
-    #: it is not mistaken for a clean pass.
+    #: the ladder and no lowering target is defined. That is contract reachability's
+    #: ``INDETERMINATE`` / ``repair_blueprint_capability``, not this criterion's business;
+    #: the row is reported so it is not mistaken for a clean pass.
     CAPABILITY_OUTSIDE_VOCABULARY = "capability_outside_vocabulary"
 
 
 @dataclass(frozen=True)
 class IntegrationVerdict:
-    """One persisted integration component, judged under D3, with its evidence."""
+    """One persisted integration component, judged under the admission criterion, with its evidence."""
 
     learning_object_id: str
     blueprint_id: str
@@ -197,7 +193,7 @@ class IntegrationVerdict:
 @dataclass(frozen=True)
 class IntegrationBackfillReport:
     verdicts: tuple[IntegrationVerdict, ...]
-    #: Whether any active instrument observes ANY facet at ``coordination`` — D3
+    #: Whether any active instrument observes ANY facet at ``coordination`` —
     #: criterion 2's observability test, measured rather than assumed.
     coordination_observed: bool
 
@@ -248,8 +244,8 @@ class IntegrationBackfillReport:
 def coordination_is_observable(vault: LoadedVault) -> bool:
     """Does any active instrument observe some facet at ``coordination``?
 
-    D3 criterion 2, measured. §5.8.2: "Zero of 55 items observe ``coordination``,
-    and 18 of 19 integration components require it." This is deliberately a
+    Criterion 2, measured (a measured vault had zero of 55 items observing
+    ``coordination`` while 18 of 19 integration components required it). This is deliberately a
     *vault-level* fact rather than a per-cell one: the question is whether the
     authoring path can produce whole-task work at all, not whether it happened to
     produce it for this facet.
@@ -260,7 +256,7 @@ def coordination_is_observable(vault: LoadedVault) -> bool:
 
 
 def _binding(components: Iterable[Any]) -> list[Any]:
-    """Components that actually gate — ``hard`` / ``path_specific`` only (§8.2)."""
+    """Components that actually gate — ``hard`` / ``path_specific`` only."""
 
     return [
         component
@@ -318,15 +314,15 @@ def _judge(
             deepest_component_capability=deepest_component,
         )
 
-    # -- D3 criterion 1: is the assembly failure nameable? ---------------------
-    # Checked first and capability-independently: D3 says "absent (1), omit the
+    # -- Criterion 1: is the assembly failure nameable? ------------------------
+    # Checked first and capability-independently: the criterion says "absent (1), omit the
     # component", with no reference to what rung it claimed.
     if len(binding) < 2:
         return verdict(IntegrationDisposition.DROP, IntegrationReason.NO_ASSEMBLY_TO_FAIL)
     if facet_id in component_facets:
         return verdict(IntegrationDisposition.DROP, IntegrationReason.FACET_DUPLICATES_COMPONENT)
 
-    # -- D3 criterion 2: is the capability observable? -------------------------
+    # -- Criterion 2: is the capability observable? ----------------------------
     # A capability with a default-trajectory waypoint is authorable by definition.
     # `coordination` has none, so it qualifies only once the pool proves it — a
     # reviewed depth envelope's whole-task output lands in the pool as an ordinary
@@ -338,7 +334,7 @@ def _judge(
     if capability not in CAPABILITY_RANK or not ranks:
         # Unplaceable on the ladder — either the integration's own capability or
         # every binding component's — so abstain rather than invent a lowering
-        # target. 3.1 already reports this as INDETERMINATE /
+        # target. Contract reachability already reports this as INDETERMINATE /
         # `repair_blueprint_capability`, which is where the fix belongs.
         return verdict(
             IntegrationDisposition.KEEP, IntegrationReason.CAPABILITY_OUTSIDE_VOCABULARY
@@ -367,12 +363,12 @@ def plan_integration_backfill(
     learning_object_ids: Iterable[str] | None = None,
     capabilities: Iterable[str] | None = None,
 ) -> IntegrationBackfillReport:
-    """Judge every persisted integration component under D3. Writes nothing.
+    """Judge every persisted integration component under the admission criterion. Writes nothing.
 
-    ``learning_object_ids`` is the pilot seam item 5.2 requires ("pilot on one LO
-    first, measure reachable-cell delta, then batch"). ``capabilities`` narrows the
-    pass to components declaring one of them — the plan's scope is "the 18
-    persisted **coordination** integrations", and applying the criterion to a
+    ``learning_object_ids`` lets a pass pilot on one LO first, measure the
+    reachable-cell delta, then batch. ``capabilities`` narrows the
+    pass to components declaring one of them — the pass is meant for the
+    persisted **coordination** integrations, and applying the criterion to a
     ``method_selection`` integration is a separate decision that should be taken
     explicitly rather than swept in.
     """
@@ -546,13 +542,13 @@ def apply_integration_backfill_and_recalibrate(
     dry_run: bool = True,
     clock: Clock | None = None,
 ) -> BackfillApplyResult:
-    """Land the backfill and narrate the mastery move it causes (§5.2 / A6).
+    """Land the backfill and narrate the mastery move it causes.
 
     Dropping an integration component removes cells from the contract frontier,
-    which is 3.3's coverage denominator, which drives the mastery variance floor.
-    So displayed mastery moves — upward — with **no new evidence**. A6's whole
-    argument is that a silent state change the learner has already seen is the
-    failure mode; migration 138 exists so this surfaces as one honest "estimates
+    which is the coverage denominator, which drives the mastery variance floor.
+    So displayed mastery moves — upward — with **no new evidence**. A silent
+    change to a state the learner has already seen is the failure mode;
+    migration 138's recalibration boundary makes this surface as one honest "estimates
     recomputed, your evidence unchanged" entry. A vault-content edit would
     otherwise bypass that machinery entirely, because nothing else on the write
     path records a rebuild.

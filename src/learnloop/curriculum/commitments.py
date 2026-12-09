@@ -1,15 +1,15 @@
-"""P1 step 1 -- durable learner commitments (spec_p1_shared_substrate §3.1, §3.2).
+"""Durable learner commitments.
 
 A ``Commitment`` records *why* this learner wants attention spent. It is not a
-goal, card, reading mark, or scheduler bucket (§3.1). Stable ``commitments`` +
+goal, card, reading mark, or scheduler bucket. Stable ``commitments`` +
 immutable ``commitment_versions`` + membership ``commitment_target_versions``,
 with an append-only ``commitment_events`` ledger and the commitment-level depth
-objects (policy / envelope) that P0's goal_contracts envelope validation plugs
+objects (policy / envelope) that goal_contracts' envelope validation plugs
 into.
 
-Owner decisions adopted (spec change log 2026-07-19, pending owner confirmation):
-  * A.2 -- depth policy/envelope are immutable content-addressed version objects;
-  * A.3 -- a depth-policy or depth-envelope change forces a commitment
+Two rules for the depth objects:
+  * depth policy/envelope are immutable content-addressed version objects;
+  * a depth-policy or depth-envelope change forces a commitment
     ``version_appended`` in the SAME transaction as the typed
     ``depth_policy_changed`` / ``depth_envelope_changed`` event, because the
     immutable version stores the active policy/envelope ids and a version hash;
@@ -17,7 +17,7 @@ Owner decisions adopted (spec change log 2026-07-19, pending owner confirmation)
     version (achievement facts over the existing envelope), and disposition
     changes do NOT bump the version (disposition is a projection over events).
 
-Invariant 4 (§1.1): only the four commit-class actions create a commitment;
+Only the four commit-class actions create a commitment;
 passive surfaces (highlight/read/ask/shown-proposal) cannot reach this service.
 """
 
@@ -30,7 +30,7 @@ from learnloop.clock import Clock, parse_utc
 from learnloop.db.repositories import Repository
 from learnloop.substrate.activities import canonical_hash, canonical_json
 
-# The four commit-class actions (invariant 4, §1.1 / §3.1). Any other action is a
+# The four commit-class actions. Any other action is a
 # passive surface and MUST NOT create a commitment.
 COMMIT_ACTIONS: frozenset[str] = frozenset(
     {"help_me_remember", "test_me_later", "select_exemplar", "create_quest"}
@@ -54,7 +54,7 @@ DISPOSITIONS: frozenset[str] = frozenset(
     {"active", "paused", "reference_only", "one_check_pending", "satisfied", "stopped"}
 )
 
-# §10 launch defaults: a quick ``test_me_later`` capture is a single delayed cold
+# Launch defaults: a quick ``test_me_later`` capture is a single delayed cold
 # check -> ``hold_at_target``; every other capture defaults to ``suggest_next``.
 # End-of-chapter ongoing commitments recommend ``auto_within_envelope``, but that
 # is an owner-tooling recommendation layered on top, not an action default here.
@@ -70,7 +70,7 @@ DEPTH_POLICY_SCHEMA_VERSION = 1
 
 
 class PassiveActionCannotCommit(Exception):
-    """A non-commit-class action tried to create a commitment (invariant 4, §9.1)."""
+    """A non-commit-class action tried to create a commitment."""
 
     def __init__(self, action: str):
         super().__init__(
@@ -91,7 +91,7 @@ class UnknownCommitment(Exception):
 
 
 class EnvelopeWideningRejected(Exception):
-    """A shrink/change tried to WIDEN the depth envelope (§10.2, F4).
+    """A shrink/change tried to WIDEN the depth envelope.
 
     Envelope bounds may only contract (dimension-wise subset). Widening the
     authorized region requires the explicit confirmed-successor path
@@ -244,7 +244,7 @@ def _coerce_targets(targets: Sequence[Mapping[str, Any] | CommitmentTarget]) -> 
 
 
 def target_set_hash(targets: Sequence[CommitmentTarget]) -> str:
-    """Order-independent identity of the target set (§3.1 idempotency key)."""
+    """Order-independent identity of the target set (the idempotency key)."""
 
     return canonical_hash(sorted((t.normalized() for t in targets), key=canonical_json))
 
@@ -282,8 +282,8 @@ def _default_depth_body(action: str, preset: str) -> dict[str, Any]:
 
 
 def _default_envelope_body(preset: str) -> dict[str, Any]:
-    # The four coarse presets expand into an editable proposed envelope (§3.1.1,
-    # §3.4). At creation the reviewed-edge DAG is empty; the immutable envelope --
+    # The four coarse presets expand into an editable proposed envelope.
+    # At creation the reviewed-edge DAG is empty; the immutable envelope --
     # not the preset label -- is authoritative.
     return {
         "schema_version": DEPTH_ENVELOPE_SCHEMA_VERSION,
@@ -316,12 +316,12 @@ def create_commitment(
     provenance: Mapping[str, Any] | None = None,
     clock: Clock | None = None,
 ) -> Commitment:
-    """Create a durable commitment from an explicit commit-class action (§3.1).
+    """Create a durable commitment from an explicit commit-class action.
 
-    Enforces invariant 4 (only the four commit actions reach here). Idempotent on
+    Only the four commit actions reach here. Idempotent on
     ``learner + normalized target set + action + client idempotency key``. Without a
     client key, a matching commitment is returned as a *merge candidate* (never a
-    silent merge of differently worded intent, §3.1)."""
+    silent merge of differently worded intent)."""
 
     if action not in COMMIT_ACTIONS:
         raise PassiveActionCannotCommit(action)
@@ -330,7 +330,7 @@ def create_commitment(
     coerced = _coerce_targets(targets)
     ts_hash = target_set_hash(coerced)
 
-    # Idempotency / merge-candidate resolution (§3.1).
+    # Idempotency / merge-candidate resolution.
     if client_idempotency_key is not None:
         existing = repository.find_commitment_by_idempotency(
             learner_id=learner_id,
@@ -393,7 +393,7 @@ def create_commitment(
         change_reason=None,
         clock=clock,
     )
-    # B6: on an idempotency-key race the DB backstop returns the winner (created=False).
+    # On an idempotency-key race the DB backstop returns the winner (created=False).
     return _load_commitment(repository, commitment_id, created=created)
 
 
@@ -408,7 +408,7 @@ def _target_row(t: CommitmentTarget) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Version append + targets (§3.2)
+# Version append + targets
 # ---------------------------------------------------------------------------
 
 def append_commitment_version(
@@ -519,8 +519,8 @@ def change_depth_policy(
         content_hash=canonical_hash(policy_body),
         clock=clock,
     )
-    # B8: a no-op change (the resolved policy version equals the head's active one)
-    # short-circuits -- no version bump, no typed event (A.3 only fires on a real
+    # A no-op change (the resolved policy version equals the head's active one)
+    # short-circuits -- no version bump, no typed event (both happen only on a real
     # change to the active policy id).
     if policy_id == head.depth_policy_version_id:
         return head
@@ -549,7 +549,7 @@ def change_depth_envelope(
     clock: Clock | None = None,
 ) -> CommitmentVersion:
     head = _require_head(repository, commitment_id)
-    # F4: an envelope change may only CONTRACT the authorized region unless it
+    # An envelope change may only CONTRACT the authorized region unless it
     # arrives via the confirmed-successor path (allow_widen=True). A "shrink"
     # that adds authorization on any dimension is rejected, naming the dimension.
     if not allow_widen:
@@ -569,7 +569,7 @@ def change_depth_envelope(
         content_hash=canonical_hash(envelope_body),
         clock=clock,
     )
-    # B8: a no-op envelope change (resolved id == head's active envelope) short-circuits.
+    # A no-op envelope change (resolved id == head's active envelope) short-circuits.
     if envelope_id == head.depth_envelope_version_id:
         return head
     return _append_depth_version(
@@ -644,7 +644,7 @@ def change_disposition(
     clock: Clock | None = None,
 ) -> str:
     """Append a ``disposition_changed`` event only; disposition is a projection over
-    events (§3.1), so no version bump. Returns the resolved disposition."""
+    events, so no version bump. Returns the resolved disposition."""
 
     if disposition not in DISPOSITIONS:
         raise InvalidTarget(f"unknown disposition: {disposition!r}")
@@ -684,9 +684,9 @@ def retire(
     detail: Mapping[str, Any] | None = None,
     clock: Clock | None = None,
 ) -> str:
-    """Append a ``retired`` event. ``detail`` (optional) says why: Reader RW6b's
-    re-valuation and undo write ``{"reason": ..., ...}`` there (spec §9.3
-    items 7 and "undo"); a retirement without one is unchanged."""
+    """Append a ``retired`` event. ``detail`` (optional) says why: the reader
+    follow-ups' re-valuation and undo write ``{"reason": ..., ...}`` there; a
+    retirement without one records no reason."""
 
     _require_head(repository, commitment_id)
     repository.append_commitment_event(
@@ -701,7 +701,7 @@ def satisfy_single_check(
     clock: Clock | None = None,
 ) -> str:
     """One eligible delayed cold administration satisfies a ``test_me_later``
-    commitment (§3.1): ``one_check_pending`` -> ``satisfied``, never an open-ended
+    commitment: ``one_check_pending`` -> ``satisfied``, never an open-ended
     review obligation. A no-op for a commitment not currently pending its check."""
 
     disposition = resolve_disposition(repository, commitment_id)
@@ -726,8 +726,8 @@ def record_milestone_reached(
     clock: Clock | None = None,
 ) -> None:
     """Append ``depth_milestone_reached``: an achievement fact over the existing
-    authored envelope. No version bump (A.3) and it never clears a prior success or
-    the ``satisfied`` disposition (§3.1.1 achievement monotonicity)."""
+    authored envelope. No version bump, and it never clears a prior success or
+    the ``satisfied`` disposition (achievements are monotone)."""
 
     _require_head(repository, commitment_id)
     payload = {"milestone_slug": milestone_slug}
@@ -747,12 +747,12 @@ def record_milestone_reached(
 # ---------------------------------------------------------------------------
 
 def resolve_disposition(repository: Repository, commitment_id: str, *, before: str | None = None) -> str:
-    """Fold ``commitment_events`` to one disposition (§3.1). ``test_me_later`` starts
+    """Fold ``commitment_events`` to one disposition. ``test_me_later`` starts
     ``one_check_pending``; other actions start ``active``. Family/card retirement is
     recorded separately and never changes commitment disposition implicitly.
 
     ``before`` (an ISO time): the disposition as it stood then, from the events
-    strictly before it (RW6b part 2's router card reads a past ``as_of``)."""
+    strictly before it (the router card's Reader activity section reads a past ``as_of``)."""
 
     commitment = repository.commitment(commitment_id)
     if commitment is None:

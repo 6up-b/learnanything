@@ -1,12 +1,11 @@
-"""P2 step 1 -- reviewed, immutable TaskBlueprint versions
-(spec_p2_narrow_golden_path §3.1, §3.2, §12.1; migration 081).
+"""Reviewed, immutable TaskBlueprint versions (migration 081).
 
 A TaskBlueprintVersion is the human-reviewed contract for ONE chapter/unit and ONE
-target family (invariant 1). This module mirrors the P1 activity-pattern
-register->review->activate triad exactly (activity_patterns.py:341/376/382): a draft
+target family. This module mirrors the activity-pattern
+register->review->activate triad exactly (``activity_patterns``): a draft
 is registered content-addressed, an owner reviews it, and only a reviewed version may
 be activated by the atomic confirmation. Every step is an append-only review event
-(U-034 artifacts-not-API-calls). No LLM runs on any hot path -- blueprint drafting is a
+(artifacts, not API calls). No LLM runs on any hot path -- blueprint drafting is a
 reviewable artifact produced offline (a deterministic stub in tests).
 
 This is NOT a measurement engine: it stores a reviewed contract, it never mints a
@@ -24,7 +23,7 @@ from learnloop.substrate.activities import canonical_hash, canonical_json
 
 BLUEPRINT_SPEC_SCHEMA_VERSION = 1
 
-# The closed P1 capability vocabulary (schemas.SynthRecipeComponent.capability).
+# The closed capability vocabulary (schemas.SynthRecipeComponent.capability).
 CAPABILITY_VOCAB: frozenset[str] = frozenset(
     {"retrieval", "schema_interpretation", "procedure_execution", "method_selection", "coordination"}
 )
@@ -32,7 +31,7 @@ CAPABILITY_VOCAB: frozenset[str] = frozenset(
 
 class InvalidBlueprint(Exception):
     """A blueprint spec violates the one-chapter/one-family invariant or references a
-    capability outside the closed P1 vocabulary (§1.2 invariant 1, §12.1)."""
+    capability outside the closed capability vocabulary."""
 
 
 @dataclass(frozen=True)
@@ -54,11 +53,11 @@ class BlueprintVersion:
 
 
 # ---------------------------------------------------------------------------
-# One-unit / one-family validation (§1.2 invariant 1)
+# One-unit / one-family validation
 # ---------------------------------------------------------------------------
 
 def validate_single_unit(spec: Mapping[str, Any]) -> None:
-    """Reject a mixed-unit or multi-family blueprint before it can validate (§12.1)."""
+    """Reject a mixed-unit or multi-family blueprint before it can validate."""
 
     source_rev = spec.get("source_rev")
     unit_id = spec.get("unit_id")
@@ -80,7 +79,7 @@ def validate_single_unit(spec: Mapping[str, Any]) -> None:
                 f"exemplar {ex.get('exemplar_ref')!r} is family {fam!r}, not {family_key!r} (multi-family)"
             )
 
-    # Every declared solution-recipe capability must be in the closed P1 vocabulary.
+    # Every declared solution-recipe capability must be in the closed vocabulary.
     for recipe in spec.get("solution_recipes") or []:
         for slot in ("all_of", "any_of"):
             for comp in recipe.get(slot) or []:
@@ -108,7 +107,7 @@ def _exemplar_rows(spec: Mapping[str, Any]) -> list[dict[str, Any]]:
             {
                 "exemplar_ref": ex["exemplar_ref"],
                 "weight": float(ex.get("weight", 1.0)),
-                # invariant 4 / §12.1: a selected exemplar is a familiar anchor with
+                # A selected exemplar is a familiar anchor with
                 # ZERO held-out weight -- it can never be labeled held out.
                 "exposure_status": "unseen_sibling" if held_out else "familiar_anchor",
                 "held_out_weight": float(ex.get("held_out_weight", 0.0)) if held_out else 0.0,
@@ -133,7 +132,7 @@ def register_blueprint_version(
     author: str = "owner",
     clock: Clock | None = None,
 ) -> BlueprintVersion:
-    """Register an immutable content-addressed draft blueprint version (§3.2). Fails
+    """Register an immutable content-addressed draft blueprint version. Fails
     closed on a mixed-unit/multi-family spec. Idempotent on content hash."""
 
     validate_single_unit(spec)
@@ -171,7 +170,7 @@ def review_blueprint_version(
     author: str = "owner",
     clock: Clock | None = None,
 ) -> BlueprintVersion:
-    """Owner marks the version reviewed (§3.2 seven checks captured as the artifact)."""
+    """Owner marks the version reviewed (the seven review checks captured as the artifact)."""
 
     repository.transition_task_blueprint_version(
         blueprint_version_id=blueprint_version_id,
@@ -220,8 +219,8 @@ def place_reading_question(
     clock: Clock | None = None,
 ) -> str:
     """Record an owner-placed reading question at a section boundary as a blueprint
-    review artifact (§7.6, U-033). Placement is a reviewed, static part of the
-    blueprint -- there is no ask_now planner or density policy in this cut."""
+    review artifact. Placement is a reviewed, static part of the
+    blueprint -- there is no ask_now planner or density policy."""
 
     return repository.append_task_blueprint_review_event(
         blueprint_version_id=blueprint_version_id,

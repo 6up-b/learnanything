@@ -1,7 +1,7 @@
-"""Depth rungs: waypoint targeting for practice-item generation (spec v2 §4).
+"""Depth rungs: waypoint targeting for practice-item generation.
 
 Depth is a policy trajectory through capability × task-feature space, not an
-enum (spec_new_improvements_v2 §4; spec_p1_shared_substrate §3.1.1/§3.4). The
+enum. The
 generation-time unit of that trajectory is a :class:`RungTarget` — one closed-
 vocab capability plus one point TaskFeature vector against the ``p1_launch``
 schema — sourced from a commitment's next milestone ``task_contract_json`` when
@@ -82,16 +82,16 @@ class Waypoint:
     features: dict[str, Any] = field(default_factory=dict)
 
 
-# The built-in entry trajectory (Phase-1 waypoint source; a commitment envelope
-# supersedes it). Deliberately stops before novel_combination / whole_task /
-# coordination: deeper regions require a learner-reviewed depth envelope
-# (spec v2 "depth is a learner-authorized program, not a scalar").
+# The built-in entry trajectory (a commitment envelope supersedes it).
+# Deliberately stops before novel_combination / whole_task / coordination:
+# deeper regions require a learner-reviewed depth envelope (depth is a
+# learner-authorized program, not a scalar).
 #
 # There is deliberately NO selected-response (`response: "recognize"`) waypoint.
 # A generation target of "recognize" forces the authoring model to write
 # multiple-choice/true-false surfaces, which for anything but rote vocabulary
 # measure option elimination rather than the capability the LO is about — a goal
-# like "get good at proofs" was being populated entirely with "which outline
+# like "get good at proofs" would be populated entirely with "which outline
 # describes a coordinate proof? A/B/C" items. They also carry near-zero
 # information: authored easy, the model already predicts ~0.75 success, so a
 # correct answer moves the posterior by ~0.002 nats. The entry rung is instead a
@@ -175,11 +175,10 @@ def waypoint_slug_for_capability(capability: str) -> str | None:
 
     ``None`` is the honest answer, not a lookup miss, for ``coordination``: the
     built-in trajectory deliberately stops before whole-task work, so there is no
-    waypoint at which the default authoring path may target it (spec
-    _measurement_efficiency_v1 D3 criterion 2 — "``coordination`` satisfies this
-    only behind a reviewed depth envelope"). A caller that wants a coordination
+    waypoint at which the default authoring path may target it
+    (``coordination`` is reachable only behind a reviewed depth envelope). A caller that wants a coordination
     instrument must come through the milestone/envelope path
-    (:func:`_milestone_rung`) or author an A1 conjunctive capstone.
+    (:func:`_milestone_rung`) or author a conjunctive whole-task capstone.
     """
 
     return _WAYPOINT_SLUG_BY_CAPABILITY.get(capability)
@@ -241,13 +240,13 @@ def select_rung(
     ``episode_hypotheses`` (default on): read a completed probe episode's top
     hypothesis. Adaptive difficulty's commissioned path turns it off, because
     that hypothesis is the incumbent's evidence and may count answers AD
-    withholds (A8; Codex verify F21, fix round 10).
+    withholds.
 
     Commitment path: project the commitment's next reviewed milestone contract.
     Default path: mastery-band keyed entry on :data:`DEFAULT_TRAJECTORY` —
     with zero evidence the learner's claim (already folded into a claim-seeded
     ``mastery_mean``, or passed explicitly) moves the entry point; no signal at
-    all starts at ``recognize``.
+    all starts at the first waypoint, ``recall``.
     """
 
     schema_version_id = ensure_builtin_task_feature_schema(repository)

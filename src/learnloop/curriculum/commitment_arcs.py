@@ -1,27 +1,26 @@
-"""P3 slice 3, step 9 -- commitment arcs (spec_p3_reader_integration §10.1/§10.2,
-design B step 9).
+"""Commitment arcs.
 
-An arc is the longitudinal reading -> practice PROGRAM composed with a P1
+An arc is the longitudinal reading -> practice PROGRAM composed with a
 commitment: a conditional stage machine (comprehend -> complete -> retrieve ->
 discriminate -> integrate -> transfer -> revisit), NOT a precomputed set of due
-dates (§10.1). Arc state is a projection over:
+dates. Arc state is a projection over:
 
   * **memory time** -- card/readiness decay and due constraints (surfaced from the
     commitment disposition; arcs do not own scheduling);
   * **arc time** -- the intended stage and evidence-gated progress (folded from the
     append-only ``commitment_arc_events``).
 
-An arc version PINS the commitment's active P1 depth-policy/envelope version and
+An arc version PINS the commitment's active depth-policy/envelope version and
 maps each stage to a reviewed depth-milestone edge. The projector may record an
-achieved stage and request EXACTLY ONE P1 automatic transition through the landed
+achieved stage and request EXACTLY ONE automatic transition through
 ``depth_transition.commit_one_edge``; it CANNOT create an edge, widen an envelope,
-or transfer scheduling state across a card fork (§10.1, invariant 1.1.13). It never
+or transfer scheduling state across a card fork. It never
 hard-gates continued reading.
 
 No new evidence enters here. ``wanted_more_depth``/dwell/highlight/affect prioritize
 a displayed edge inside the active envelope but carry no authorization: crossing the
-envelope opens an editable successor proposal requiring confirmation (§10.2,
-§15.6.1). Reading signals reaching an arc are salience-only (firewall §C).
+envelope opens an editable successor proposal requiring confirmation. Reading
+signals reaching an arc are salience-only (the salience firewall).
 """
 
 from __future__ import annotations
@@ -36,7 +35,7 @@ from learnloop.curriculum import depth_transition as DT
 from learnloop.curriculum.depth_envelopes import depth_policy, envelope_edges
 from learnloop.substrate.activities import canonical_hash
 
-# The default conditional stage ladder (§10.1). An arc may override the ordered set;
+# The default conditional stage ladder. An arc may override the ordered set;
 # the transitions are conditional (evidence-gated), never precomputed due dates.
 DEFAULT_STAGES: tuple[str, ...] = (
     "comprehend", "complete", "retrieve", "discriminate", "integrate", "transfer",
@@ -55,7 +54,7 @@ def _stage_milestone_map(
 ) -> dict[str, str]:
     """Map each arc stage to the reviewed depth-milestone edge whose
     ``predecessor_milestone`` names that stage, else fall back to positional order.
-    Only reviewed edges participate (§10.1)."""
+    Only reviewed edges participate."""
 
     edges = [e for e in candidate_edges if e.get("reviewed") and e.get("edge_id")]
     mapping: dict[str, str] = {}
@@ -86,7 +85,7 @@ def create_arc(
     clock: Clock | None = None,
 ) -> dict[str, Any]:
     """Create an arc bound to a commitment. Version 1 pins the commitment's active
-    depth policy/envelope version and maps stages to its reviewed edges (§10.1)."""
+    depth policy/envelope version and maps stages to its reviewed edges."""
 
     head = C.resolve_head(repository, commitment_id)  # raises if unknown
     ordered = tuple(stages) if stages else DEFAULT_STAGES
@@ -125,11 +124,11 @@ def create_arc(
 
 
 def project_arc(repository: Repository, *, arc_id: str) -> dict[str, Any]:
-    """Rebuildable arc-state head: a projection over memory time + arc time (§10.1).
+    """Rebuildable arc-state head: a projection over memory time + arc time.
 
     Folds the append-only ``commitment_arc_events`` (arc time) and reads the
     commitment disposition (memory time). Pure projection -- no stored head, so it
-    rebuilds deterministically after cache corruption (§15.10)."""
+    rebuilds deterministically after cache corruption."""
 
     arc = repository.commitment_arc(arc_id)
     if arc is None:
@@ -182,9 +181,9 @@ def project_arc(repository: Repository, *, arc_id: str) -> dict[str, Any]:
 
 
 def preview_for_capture(*, action: str, depth_preset: str | None) -> dict[str, Any]:
-    """The provisional arc shown immediately after a commit (§10.2): the declared
+    """The provisional arc shown immediately after a commit: the declared
     stage ladder + the default policy for the action. No persistence, no promise of
-    due dates -- evidence and burden may adapt it (§10.2)."""
+    due dates -- evidence and burden may adapt it."""
 
     policy = C._ACTION_DEFAULT_POLICY.get(action, "suggest_next")  # noqa: SLF001
     return {
@@ -209,13 +208,11 @@ def advance_arc(
     live_activation_enabled: bool | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Record an achieved stage and request EXACTLY ONE P1 automatic transition
-    (§10.1/§10.2). The transition is delegated to ``depth_transition.commit_one_edge``:
-    with ``hold_at_target``/``suggest_next`` it activates nothing (returns a
-    suggest_next/refused proposal); only ``auto_within_envelope`` (with the U-018 gate
-    on) activates one reviewed inside-envelope edge, forking material cards without
-    FSRS/certification inheritance. The arc never creates an edge or widens the
-    envelope itself. Idempotent on the decision receipt key."""
+    """Record an achieved stage and request EXACTLY ONE automatic transition. The transition is delegated to
+    ``depth_transition.commit_one_edge``: with ``hold_at_target``/``suggest_next`` it activates nothing (returns a
+    suggest_next/refused proposal); only ``auto_within_envelope`` (with ``depth_transition.LIVE_ACTIVATION_ENABLED`` on)
+    activates one reviewed inside-envelope edge, forking material cards without FSRS/certification inheritance. The arc
+    never creates an edge or widens the envelope itself. Idempotent on the decision receipt key."""
 
     view = project_arc(repository, arc_id=arc_id)
     if view["paused"]:
@@ -237,7 +234,7 @@ def advance_arc(
         detail={"stage": stage, "edge_id": edge_id}, receipt_key=receipt_key, clock=clock,
     )
     commitment_id = view["commitment_id"]
-    # Also record the P1 commitment milestone (achievement fact, no version bump, A.3).
+    # Also record the commitment milestone (achievement fact, no version bump).
     C.record_milestone_reached(
         repository, commitment_id=commitment_id, milestone_slug=stage,
         detail={"arc_id": arc_id}, clock=clock,
@@ -263,7 +260,7 @@ def advance_arc(
         clock=clock,
     )
     committed = bool(getattr(outcome, "committed", False))
-    # F5: receipt-key the transition event too, so a replayed decision receipt
+    # Receipt-key the transition event too, so a replayed decision receipt
     # (same evidence_receipt/decision_id + edge) appends nothing new.
     transition_receipt_key = canonical_hash({
         "arc_id": arc_id, "stage": stage, "edge_id": edge_id, "kind": "transition",
@@ -292,7 +289,7 @@ def pause_arc(
     repository: Repository, *, arc_id: str, reason: str | None = None, clock: Clock | None = None
 ) -> dict[str, Any]:
     """Pause the arc before the next administration: prevents an uncommitted
-    transition and leaves the capture/arc intact (§15.6.1). Also pauses the
+    transition and leaves the capture/arc intact. Also pauses the
     underlying commitment disposition."""
 
     arc = repository.commitment_arc(arc_id)
@@ -309,7 +306,7 @@ def set_depth_policy(
     repository: Repository, *, arc_id: str, policy: str, clock: Clock | None = None
 ) -> dict[str, Any]:
     """Change the commitment's depth policy and re-pin the arc to the new policy
-    version (§10.2). Records ``policy_changed`` + appends a new arc version."""
+    version. Records ``policy_changed`` + appends a new arc version."""
 
     arc = repository.commitment_arc(arc_id)
     if arc is None:
@@ -333,7 +330,7 @@ def shrink_envelope(
     """Shrink (reduce) the active envelope before the next administration. Only a
     genuine contraction is allowed: ``change_depth_envelope`` rejects bounds that
     widen authorization on any dimension (``EnvelopeWideningRejected``); widening
-    requires a confirmed successor elsewhere. Re-pins the arc (§10.2)."""
+    requires a confirmed successor elsewhere. Re-pins the arc."""
 
     arc = repository.commitment_arc(arc_id)
     if arc is None:
@@ -391,7 +388,7 @@ def offer_prime(
     clock: Clock | None = None,
 ) -> dict[str, Any]:
     """Offer a learner question from section N as an opt-in prime before section N+1
-    (§10.3). Source + annotation remain hidden until response/give-up; the prime is
+    Source + annotation remain hidden until response/give-up; the prime is
     salience-only and carries NO cold credit."""
 
     arc = repository.commitment_arc(arc_id)
@@ -410,7 +407,7 @@ def answer_prime(
     repository: Repository, *, arc_id: str, question_ref: str, gave_up: bool = False,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Record a prime answer (§10.3): heavily tempered / no cold credit; it may adjust
+    """Record a prime answer: heavily tempered / no cold credit; it may adjust
     a low-authority prior only, and can never satisfy delayed certification."""
 
     arc = repository.commitment_arc(arc_id)

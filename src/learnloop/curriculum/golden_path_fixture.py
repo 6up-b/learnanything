@@ -1,15 +1,15 @@
-"""P2 -- deterministic golden-path fixture bootstrap
-(spec_p2_narrow_golden_path §C, §12.7, §12.8).
+"""Deterministic golden-path fixture bootstrap.
 
 Builds a FRESHLY INITIALIZED mvp-0.8 vault over the linear-algebra
 ``symmetric-matrices-and-variance`` chapter, with a planted method-selection target
-family (§12.7): two representative end-of-chapter exercises are selected as familiar
+family: two representative end-of-chapter exercises are selected as familiar
 anchors and one unseen sibling is reserved as the fresh held-out assessment. Every
 owner-in-the-loop artifact (blueprint spec, reviewed depth edge) is produced by a
-DETERMINISTIC stub generator following the U-034 artifacts-not-API-calls shape -- no
-live AI runs here, so the fixture renders identically offline.
+DETERMINISTIC stub generator in the artifacts-not-API-calls shape (each owner step
+leaves a reviewable artifact) -- no live AI runs here, so the fixture renders
+identically offline.
 
-Determinism (§12.8): two builds from the same clock produce byte-identical seeded
+Determinism: two builds from the same clock produce byte-identical seeded
 content and identical content hashes (blueprint / goal-contract / depth policy /
 envelope). IDs are ULIDs and timestamps are supplied by the clock, so a content-hash
 comparison (not a raw id/timestamp comparison) is the determinism invariant --
@@ -55,7 +55,7 @@ HELD_OUT = "pi_symmetric_heldout_sibling"
 
 
 # ---------------------------------------------------------------------------
-# Deterministic owner-artifact stub generators (U-034 shape; §C table)
+# Deterministic owner-artifact stub generators (artifacts, not API calls)
 # ---------------------------------------------------------------------------
 
 def stub_blueprint(
@@ -66,7 +66,7 @@ def stub_blueprint(
     exemplar_refs: tuple[str, ...] = (EXEMPLAR_A, EXEMPLAR_B),
     held_out_ref: str = HELD_OUT,
 ) -> dict[str, Any]:
-    """Deterministic TaskBlueprintVersion spec (§3.2 shape). The two exemplars are
+    """Deterministic TaskBlueprintVersion spec. The two exemplars are
     familiar anchors (zero held-out weight); the sibling is the unseen assessment.
     The depth DAG carries one reviewed transfer edge (stub_depth_edge)."""
 
@@ -116,8 +116,8 @@ def stub_blueprint(
 
 
 def stub_depth_edge() -> dict[str, Any]:
-    """One reviewed inside-envelope depth edge (§7.5). Served as suggest_next in this
-    cut; unprompted activation stays deferred (U-018)."""
+    """One reviewed inside-envelope depth edge. Served as suggest_next; unprompted
+    activation stays off (``depth_transition.LIVE_ACTIVATION_ENABLED``)."""
 
     return {
         "edge_id": "edge_symmetric_transfer_1",
@@ -135,7 +135,7 @@ def stub_depth_edge() -> dict[str, Any]:
 
 
 def stub_diagnostic_pack() -> dict[str, Any]:
-    """Deterministic diagnostic-pack stub (§5.1, §C). Consumed by the P2 baseline
+    """Deterministic diagnostic-pack stub. Consumed by the golden path's baseline
     track (migration 083); provided here for offline fixture rendering."""
 
     return {
@@ -161,7 +161,7 @@ class GoldenPathFixture:
 
     @property
     def content_hashes(self) -> dict[str, str]:
-        """The timestamp/id-independent content identity of the fixture (§12.8)."""
+        """The timestamp/id-independent content identity of the fixture."""
 
         return {
             "blueprint_content_hash": self.blueprint_content_hash,
@@ -217,7 +217,7 @@ def _practice_item(item_id: str, prompt: str, *, now_iso: str) -> dict[str, Any]
 
 def _seed_vault(root: Path, *, clock: Clock, now_iso: str) -> VaultPaths:
     init_vault(root, clock=clock)
-    # Design §C: a FRESHLY INITIALIZED mvp-0.8 vault (old-vault migration is dead).
+    # A FRESHLY INITIALIZED mvp-0.8 vault (no old vault is migrated into it).
     _pin_algorithm_version(root, ALGORITHM_VERSION)
     add_subject(root, SUBJECT_ID, SUBJECT_TITLE, clock=clock)
     vault = load_vault(root)
@@ -329,9 +329,9 @@ def build_golden_path_fixture(
     *,
     clock: Clock | None = None,
 ) -> GoldenPathFixture:
-    """Deterministically build the P2 golden-path fixture vault and confirm the run.
+    """Deterministically build the golden-path fixture vault and confirm the run.
 
-    Idempotent per §12.8: rebuilding into the same (empty) root with the same clock
+    Idempotent: rebuilding into the same (empty) root with the same clock
     produces identical content hashes. Returns a :class:`GoldenPathFixture`.
     """
 

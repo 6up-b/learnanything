@@ -1,18 +1,16 @@
-"""P2 step 3 -- the golden-path run state machine + resume
-(spec_p2_narrow_golden_path §4.1, §4.2, §4.3, §12.6; migration 082).
+"""The golden-path run state machine + resume (migration 082).
 
 The run is an event-sourced state machine: ``golden_path_run_events`` is the authority
 and ``golden_path_runs.current_state`` is a rebuildable cache. ``project_run`` folds the
 event log into a :class:`RunState`; ``advance`` appends exactly one transition, fenced on
 the optimistic head and idempotent on a client key, so a crash/retry reopens the same
-committed transition and never chooses a second item or repeats a side effect
-(invariant 11 / §4.3). Every transition logs the goal-contract HEAD version it evaluated
-(P0.4 semantics, §4.1).
+committed transition and never chooses a second item or repeats a side effect.
+Every transition logs the goal-contract HEAD version it evaluated.
 
-This is the narrow, transparent per-run policy of §4.2 -- explicitly NOT the P4 global
+This is a narrow, transparent per-run policy -- explicitly NOT a global
 controller. Constraints define a feasible set; the machine only moves within it. The
 per-stage WORK (baseline episode, triage, ladder, pool, assessment, restoration, depth
-edge) is the landed P0/P1 substrate the parallel P2 tracks compose; this module owns the
+edge) lives in the modules beside this one and the shared substrate; this module owns the
 ordering, the event log, and resume.
 """
 
@@ -25,7 +23,7 @@ from learnloop.clock import Clock
 from learnloop.db.repositories import Repository
 from learnloop.substrate.activities import canonical_json
 
-# §4.1 launch states. `current_state` CHECK in migration 082 is the source of truth.
+# The launch states. `current_state` CHECK in migration 082 is the source of truth.
 STATES: frozenset[str] = frozenset(
     {
         "draft", "ready", "measuring", "triaging", "instructing", "completing",
@@ -37,8 +35,8 @@ STATES: frozenset[str] = frozenset(
 
 TERMINAL_STATES: frozenset[str] = frozenset({"complete", "abandoned"})
 
-# §6/§7 instruction & repair states. The FIRST run transition into any of these closes
-# the pinned baseline diagnostic segment (P0 invariant 7 / §12.2): once instruction has
+# Instruction & repair states. The FIRST run transition into any of these closes
+# the pinned baseline diagnostic segment: once instruction has
 # begun the measurement segment is closed and a later re-entry to `measuring` mints a
 # FRESH episode. Diagnosis states (`triaging`) and the capable skip (`ready_to_assess`)
 # are NOT instruction -- they leave the segment open.
@@ -46,7 +44,7 @@ INSTRUCTION_STATES: frozenset[str] = frozenset(
     {"instructing", "completing", "practicing", "integrating"}
 )
 
-# Permitted adjacency (§4.1). The run MAY skip states when evidence supports it, MAY
+# Permitted adjacency. The run MAY skip states when evidence supports it, MAY
 # move back from practice/integration to instruction after a new failure, but NEVER
 # reopens a closed diagnostic segment: no state whose segment ran instruction leads
 # back to `measuring`. Side states (paused / needs_review / abandoned) are reachable
@@ -77,8 +75,8 @@ ALLOWED_TRANSITIONS: dict[str, frozenset[str]] = {
     "abandoned": frozenset(),
 }
 
-# The narrow live policy's canonical happy-path successor per state (§4.2). Used to
-# report the "next feasible action" a resume must reproduce (§12.6).
+# The narrow live policy's canonical happy-path successor per state. Used to
+# report the "next feasible action" a resume must reproduce.
 _CANONICAL_NEXT: dict[str, tuple[str, str]] = {
     "ready": ("measuring", "run a bounded baseline to localize the boundary"),
     "measuring": ("triaging", "triage the localized boundary"),
@@ -98,7 +96,7 @@ _CANONICAL_NEXT: dict[str, tuple[str, str]] = {
 
 
 class IllegalTransition(Exception):
-    """A requested transition is not in the run's feasible set (§4.1 adjacency)."""
+    """A requested transition is not in the run's feasible set (its adjacency)."""
 
     def __init__(self, run_id: str, *, from_state: str, to_state: str):
         self.run_id = run_id
@@ -108,7 +106,7 @@ class IllegalTransition(Exception):
 
 
 class StaleRunHead(Exception):
-    """The expected head event no longer matches the run's head (§4.3 optimistic fence)."""
+    """The expected head event no longer matches the run's head (the optimistic fence)."""
 
     def __init__(self, run_id: str, *, expected: str | None, actual: str | None):
         self.run_id = run_id
@@ -129,7 +127,7 @@ class NextAction:
 
 @dataclass(frozen=True)
 class RunState:
-    """A projection of the append-only event log (§4.1). Rebuildable from events alone."""
+    """A projection of the append-only event log. Rebuildable from events alone."""
 
     run_id: str
     current_state: str
@@ -162,7 +160,7 @@ class AdvanceResult:
 def _next_action_for(current_state: str, mode: str) -> NextAction:
     if current_state in TERMINAL_STATES:
         return NextAction(to_state=None, reason="run is terminal", terminal=True)
-    # A practice_only run never administers a terminal assessment (§1.1).
+    # A practice_only run never administers a terminal assessment.
     if mode == "practice_only" and current_state in ("ready", "ready_to_assess", "instructing", "practicing"):
         return NextAction(to_state="maintaining", reason="practice_only: no terminal claim", terminal=False)
     nxt = _CANONICAL_NEXT.get(current_state)
@@ -172,7 +170,7 @@ def _next_action_for(current_state: str, mode: str) -> NextAction:
 
 
 def project_run(repository: Repository, run_id: str) -> RunState:
-    """Fold the event log into the current run state (§4.1). Authoritative over the
+    """Fold the event log into the current run state. Authoritative over the
     cached ``current_state`` column -- a corrupt/mismatched cache is ignored here."""
 
     run = repository.golden_path_run(run_id)
@@ -239,10 +237,10 @@ def advance(
     clock: Clock | None = None,
     vault: Any = None,
 ) -> AdvanceResult:
-    """Append exactly one transition (§4.1). Idempotent on ``idempotency_key``
-    (§12.6 exactly-once) and fenced on the optimistic head (§4.3). Validates the
+    """Append exactly one transition. Idempotent on ``idempotency_key``
+    (exactly once) and fenced on the optimistic head. Validates the
     transition against the feasible-set adjacency and logs the current goal-contract
-    head version (P0.4). Raises :class:`IllegalTransition` or :class:`StaleRunHead`."""
+    head version. Raises :class:`IllegalTransition` or :class:`StaleRunHead`."""
 
     if to_state not in STATES:
         raise IllegalTransition(run_id, from_state="?", to_state=to_state)
@@ -250,7 +248,7 @@ def advance(
     state = project_run(repository, run_id)
 
     # Idempotent replay: a retried transition with the same key returns the existing
-    # event WITHOUT re-validating adjacency (§12.6) -- the side effect already happened.
+    # event WITHOUT re-validating adjacency -- the side effect already happened.
     existing = _existing_event(repository, run_id, idempotency_key)
     if existing is not None:
         return AdvanceResult(
@@ -266,7 +264,7 @@ def advance(
     if to_state not in allowed:
         raise IllegalTransition(run_id, from_state=state.current_state, to_state=to_state)
 
-    # P0.4 semantics: read/log the current goal-contract head at decision time.
+    # Read and log the current goal-contract head at decision time.
     run = repository.golden_path_run(run_id)
     head = repository.fetch_goal_contract_head(run["goal_id"]) if run else None
     gc_head_id = head["head_version_id"] if head else None
@@ -299,9 +297,9 @@ def advance(
     if result.get("stale"):
         raise StaleRunHead(run_id, expected=result["expected"], actual=result["actual"])
     event = result["event"]
-    # P0 invariant 7 (§12.2): the first transition into instruction/repair closes the
+    # The first transition into instruction/repair closes the
     # pinned baseline diagnostic segment and snapshots the baseline boundary view (the
-    # frozen `before` of the post-assessment boundary diff, §8.4).
+    # frozen `before` of the post-assessment boundary diff).
     if to_state in INSTRUCTION_STATES:
         _close_diagnostic_segment_on_instruction(repository, run_id, clock=clock, vault=vault)
     return AdvanceResult(
@@ -314,7 +312,7 @@ def _close_diagnostic_segment_on_instruction(
     repository: Repository, run_id: str, *, clock: Clock | None, vault: Any = None,
 ) -> None:
     """Close the run's pinned baseline episode + snapshot its boundary view when
-    instruction begins (invariant 7 / §5.3 / §8.4). No-op when the run pinned no pack
+    instruction begins. No-op when the run pinned no pack
     or the episode is already closed. The single chokepoint every instruction entry
     passes through is :func:`advance`, so this is the one place the segment closes."""
 
@@ -350,7 +348,7 @@ def advance_canonical(
     clock: Clock | None = None,
     **extra: Any,
 ) -> AdvanceResult:
-    """Convenience: advance along the canonical happy-path successor (§4.2)."""
+    """Convenience: advance along the canonical happy-path successor."""
 
     state = project_run(repository, run_id)
     action = state.next_action

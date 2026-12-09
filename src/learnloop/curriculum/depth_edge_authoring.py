@@ -1,4 +1,4 @@
-"""Depth-edge authoring: the P1 curated-edge half (spec v2 §depth, spec_p1 §3.1.1).
+"""Depth-edge authoring: curated edges.
 
 Two-level authoring: the owner curates reusable EDGE TEMPLATES (structural
 patterns — allowed capability transitions, per-dimension step deltas, exit-gate
@@ -7,7 +7,7 @@ instance is admitted or rejected by SIX deterministic gates — model judgment
 never authorizes an edge — and only learner/owner-confirmed admitted instances
 are PINNED into a new immutable envelope version (plus matching milestone
 rows), which is the sole authority ``depth_transition`` and ``commitment_arcs``
-read. Auto-activation stays behind U-018 (`depth_transition.LIVE_ACTIVATION_ENABLED`);
+read. Auto-activation stays behind `depth_transition.LIVE_ACTIVATION_ENABLED`;
 nothing here activates anything.
 """
 
@@ -233,7 +233,7 @@ def admit_edge_instance(
     template_version: Mapping[str, Any],
     envelope_row: Mapping[str, Any],
 ) -> list[GateDiagnostic]:
-    """The six §5.7-adjacent admission gates over one candidate edge instance."""
+    """The six admission gates over one candidate edge instance."""
 
     diagnostics: list[GateDiagnostic] = []
     edge_ref = str(instance.get("edge_id") or "edge")
