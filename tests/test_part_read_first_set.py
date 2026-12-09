@@ -88,6 +88,13 @@ def test_before_the_finish_only_the_topics_read_whole_get_their_first_set(book, 
     assert "readFurther" not in questions and "owed" not in questions and "beforeBuild" not in questions
 
 
+def test_a_report_says_when_its_passages_queued_first_questions_and_only_then(book, writer):
+    # The Reader reads the book's card again after a report that set questions going, so its line can start then.
+    assert book.read(*STOP)["queuedFromReading"] is True
+    assert book.read(*STOP)["queuedFromReading"] is False
+    assert book.read("P3")["queuedFromReading"] is False
+
+
 def test_the_grounding_quotes_no_passage_the_learner_has_not_seen(book, writer):
     book.read(*STOP)
 

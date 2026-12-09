@@ -36,7 +36,8 @@ import type { AuthoredQuestionStatus } from "../../reader/authoredQuestion";
 import { readGuidePlan } from "../../reader/guidePlan";
 import { cachedSourceRead } from "../../reader/readerCache";
 import { useCheckBookReads } from "../checks/holdContext";
-import { PreparingView, READINESS_POLL_MS } from "../../reader/PreparingView";
+import { PreparingView } from "../../reader/PreparingView";
+import { useBookCardWatch } from "../../reader/bookCardWatch";
 import type { ReadingPosition } from "../../reader/readingPosition";
 import { useBareAltClear } from "../../reader/bareAlt";
 import { WindowScope, isPaused, useListenerHub, useScopeClaim, useWindowLifecycle, useWindowPaused } from "../lifecycle";
@@ -255,6 +256,9 @@ export interface SourceFlowProps {
   onSkipCheckpoint?: (sectionId: string) => void;
 }
 
+/** Said in place of the line about a book's questions while the cards cannot be read: the last read may be stale. */
+const BOOK_CARD_READ_FAILED = "Couldn't check on this book's questions just now. Trying again.";
+
 export function ScopedSource({
   onError,
   initialSource = null,
@@ -316,17 +320,12 @@ export function ScopedSource({
   const sidecarDown = libraryQuery.data === undefined && libraryQuery.error !== null;
   const library: SourceLibraryCard[] | null = libraryQuery.data?.sources ?? (sidecarDown ? [] : null);
   // The open book's questions, said as Today says them, from the card Today reads: being got ready, being written, or
-  // ready and waiting on Today. While they are on their way the card is read again at the pace the Reader reads a
-  // book's readiness, so the line follows the work to its end; once nothing is on its way nothing is read.
+  // ready and waiting on Today. The card is kept current by the watch every window on screen shares (one poll while
+  // some book's work is under way, one read after the learner's reading or answers change a card); a failed read is
+  // said, never a waiting line the last read can no longer vouch for.
   const bookCard = render ? library?.find((card) => card.sourceId === render.sourceId) ?? null : null;
   const bookQuestions = useMemo(() => bookQuestionsLine(bookCard, null), [bookCard]);
-  const bookQuestionsWaiting = bookQuestions?.waiting === true;
-  const refetchLibrary = libraryQuery.refetch;
-  useEffect(() => {
-    if (!bookQuestionsWaiting || windowPaused) return undefined;
-    const timer = window.setInterval(() => void refetchLibrary().catch(() => undefined), READINESS_POLL_MS);
-    return () => window.clearInterval(timer);
-  }, [bookQuestionsWaiting, windowPaused, refetchLibrary]);
+  const bookCardWatch = useBookCardWatch(Boolean(render) && !offline && !windowPaused, bookQuestions?.waiting === true);
   const [sourceTitle, setSourceTitle] = useState<string | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
   // The book being opened, named while its text loads (usability round 2: the
@@ -4033,7 +4032,11 @@ export function ScopedSource({
           </span>
         </div>
       ) : null}
-      {render && !offline && bookQuestions ? (
+      {render && !offline && bookQuestions && bookCardWatch.failed ? (
+        <div data-book-questions="" role="status" style={{ flexShrink: 0, padding: "3px 22px", borderBottom: `1px solid ${COLOR.border}`, fontFamily: FONT_MONO, fontSize: 11, color: COLOR.textDim }}>
+          {BOOK_CARD_READ_FAILED}
+        </div>
+      ) : render && !offline && bookQuestions ? (
         <div data-book-questions="" role="status" style={{ flexShrink: 0, padding: "3px 22px", borderBottom: `1px solid ${COLOR.border}`, display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap", fontFamily: FONT_MONO, fontSize: 11, color: COLOR.textDim }}>
           <span aria-hidden="true" style={{ color: bookQuestions.waiting ? COLOR.amber : COLOR.green }}>{bookQuestions.waiting ? "◐" : "✓"}</span>{" "}
           <span style={{ color: COLOR.text }}>{bookQuestions.line}</span>{" "}

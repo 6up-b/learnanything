@@ -2218,6 +2218,7 @@ def reader_mark_section_progress(
 
     enqueued = False
     batch_id: str | None = None
+    queued_from_reading = False
     stamp = row.get("generation_batch_id")
     # A section whose part read already claimed topics is ``topic_managed`` before it is finished: its first finish
     # claims what is left through the same claims (a claimed topic is never written again).
@@ -2250,7 +2251,7 @@ def reader_mark_section_progress(
             # them, as the books' reads do (once per applied job).
             _reload_applied_batches(ctx, ctx.ingest_jobs.list_batches(limit=10))
             vault, repository = _require_reader(ctx)
-            reconcile_part_read(ctx, vault, repository, extraction_id=resolved)
+            queued_from_reading = bool(reconcile_part_read(ctx, vault, repository, extraction_id=resolved))
         except Exception:  # noqa: BLE001 - claiming never fails the report; the next read claims it
             import logging
 
@@ -2317,6 +2318,9 @@ def reader_mark_section_progress(
             # Finished before the book's topics for it were in: its questions are written once they are.
             "waiting_for_build": completed and row.get("generation_batch_id") == WAITING_FOR_BUILD,
             "batch_id": batch_id,
+            # The passages of this report qualified topics whose first questions were queued: the Reader's line
+            # about the book's questions reads its card again, so it can start while the section is unfinished.
+            "queued_from_reading": queued_from_reading,
         }
     )
 

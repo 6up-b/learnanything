@@ -13,11 +13,9 @@ import { readableTitle, StatusLine } from "../../components/BookCard";
 import { PdfReaderPane } from "../../components/PdfReaderPane";
 import { COLOR, FONT_MONO } from "../../components/term";
 import { errorMessage } from "../../errors";
+import { READINESS_POLL_MS } from "./bookCardWatch";
 import { readingPositionIn, type ReadingPosition } from "./readingPosition";
 
-/** How often the Reader reads the open book's card while something about it is on its way: its text here, and its
- *  questions in the open Reader (the shelf reads its cards at the same pace while one works). */
-export const READINESS_POLL_MS = 3000;
 const NO_SPANS = new Set<string>();
 // The actions a status line can offer that run on the book itself; the ones
 // that open another place (connect, settings, changes) stay on its card.
