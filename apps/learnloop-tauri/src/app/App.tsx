@@ -20,6 +20,7 @@ import { pickSourceFiles, useSourceFileDrop } from "../components/useSourceFileD
 import { LibraryPlace, type LibraryView } from "../screens/LibraryPlace";
 import { useGlobalAdd } from "./useGlobalAdd";
 import { CommandPalette, type PaletteCommand } from "../components/CommandPalette";
+import { GoalWizard } from "../components/GoalWizard";
 import { KeyboardHelp } from "../components/KeyboardHelp";
 import { NoticeHost } from "../components/NoticeHost";
 import { UnderTheHoodScreen } from "../screens/UnderTheHoodScreen";
@@ -311,6 +312,7 @@ export function App() {
   // of the old tabs (those are their own tab), and Keyboard & help.
   const [uthToolState, setUthToolState] = useState<UthToolId>(() => rememberedTool());
   const [keysHelpOpen, setKeysHelpOpen] = useState(false);
+  const [goalWizardOpen, setGoalWizardOpen] = useState(false);
   const [finishSummary, setFinishSummary] = useState<SessionEndSummary | null>(null);
   const [askTarget, setAskTarget] = useState<AskTarget | null>(null);
   // Today unmounts when navigating to another tab. Keep this dismissal at the
@@ -2061,6 +2063,7 @@ export function App() {
         keywords: ["quick check", "placement", "know"],
         run: () => gotoPlace("progress")
       },
+      { id: "goal:new", label: "Set a goal", hint: "an exam, a date, or what you want to learn", keywords: ["goal", "exam", "deadline", "date", "midterm", "target"], run: () => setGoalWizardOpen(true) },
       { id: "settings", label: "Open settings", keys: "Ctrl+,", keywords: ["preferences", "ai", "connect"], run: () => setSettingsOpen(true) },
       { id: "underhood", label: "Under the hood", hint: current.title, keywords: ["tools", "advanced"], run: openUnderTheHood },
       { id: "place:today", label: "Go to Today", keys: "Alt+1", run: () => gotoPlace("today") },
@@ -2819,6 +2822,9 @@ export function App() {
       {fileDragging ? <DropOverlay /> : null}
       {simple && !settingsOpen ? <NoticeHost notices={notices} holding={readerHolding} onChange={setNotices} /> : null}
       {keysHelpOpen ? <KeyboardHelp shell={shell} onClose={() => setKeysHelpOpen(false)} /> : null}
+      {/* The palette's "Set a goal": the one wizard Today and the goal band open too. Creating a goal marks the goals
+          read again wherever they are shown. */}
+      {goalWizardOpen ? <GoalWizard onClose={() => setGoalWizardOpen(false)} onCreated={() => undefined} onError={onError} /> : null}
       <SessionFinishHud summary={finishSummary} onDismiss={() => setFinishSummary(null)} />
       <CommandPalette
         open={paletteOpen && !checkHeld}

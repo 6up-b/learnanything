@@ -302,7 +302,7 @@ export function useGoalLens({ transport, deskGoalId, off = false, readings, time
   const mapIt = useCallback(() => {
     if (!goalId || !band) return;
     transport.setScope({ goalId, kind: "text", text: band.goal.sentence })
-      .then(refresh, () => report("Couldn’t find reading for this goal. Try again or change the topics in Goals."));
+      .then(refresh, () => report("Couldn’t find reading for this goal. Try again."));
   }, [goalId, band, transport, refresh, report]);
 
   const addPhrase = useCallback((phrase: string) => {

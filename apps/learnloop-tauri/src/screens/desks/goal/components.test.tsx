@@ -113,8 +113,8 @@ describe("the band", () => {
     fireEvent.click(screen.getByRole("button", { name: "Find reading" }));
     expect(props.onMapIt).toHaveBeenCalled();
     view.unmount();
-    render(<GoalBand {...bandProps({ band: { ...band(), status: "not_a_deliverable", message: "Choose a goal you set, or create one in Goals." } })} />);
-    expect(screen.getByText("Choose a goal you set, or create one in Goals.")).toBeTruthy();
+    render(<GoalBand {...bandProps({ band: { ...band(), status: "not_a_deliverable", message: "Choose a goal you set, or set a new one." } })} />);
+    expect(screen.getByText("Choose a goal you set, or set a new one.")).toBeTruthy();
   });
 });
 

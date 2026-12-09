@@ -855,6 +855,25 @@ describe("threads (3.3)", () => {
 });
 
 describe("the goal card (3.4)", () => {
+  // UX audit part 4, UX-144: "no active goal yet · set one in Goals", and no place named Goals.
+  it("UX-144: with no goal, Today opens the goal wizard and names no place that does not exist", async () => {
+    apis(dto(body()));
+    show();
+    const line = await screen.findByTestId("today-no-goal");
+    expect(line.textContent).toBe("Working toward an exam or a date? Set a goal");
+    expect(document.body.textContent).not.toMatch(/in Goals/);
+    expect(screen.queryByTestId("goal-wizard")).toBeNull();
+    fireEvent.click(within(line).getByRole("button", { name: "Set a goal" }));
+    expect(screen.getByTestId("goal-wizard")).toBeTruthy();
+  });
+
+  it("UX-144: with a goal, the goal's card stands where the line was", async () => {
+    apis(dto(body()), { goalsList: vi.fn(async () => ({ version: 1, goals: [goal()] })) });
+    show();
+    await screen.findByTestId("goal-card");
+    expect(screen.queryByTestId("today-no-goal")).toBeNull();
+  });
+
   it("is one line of plain words with Practise and Practice exam; the numbers are behind details", async () => {
     const f = apis(dto(body()), {
       goalsList: vi.fn(async () => ({ version: 1, goals: [goal()] })),

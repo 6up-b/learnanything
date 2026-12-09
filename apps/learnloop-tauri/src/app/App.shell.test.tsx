@@ -79,6 +79,7 @@ vi.mock("../screens/ReviewScreen", () => ({
   )
 }));
 vi.mock("../screens/reader/WrapUpOffer", () => ({ WrapUpOffer: () => null }));
+vi.mock("../components/GoalWizard", () => ({ GoalWizard: stub("goal-wizard-stub") }));
 
 import { deskStub, resetDeskStub } from "../fixtures/deskShellStub";
 import { App } from "./App";
@@ -292,6 +293,19 @@ describe("simple (the default)", () => {
     await press({ key: "2", altKey: true });
     await screen.findByTestId("library-stub");
     expect(screen.queryByText(/Nothing here to ask about/)).toBeNull();
+  });
+
+  // UX audit part 4, UX-144: walkers typed "goal" and "exam" into the palette and met "No command matches".
+  it("UX-144: the palette's Set a goal opens the goal wizard", async () => {
+    await launch();
+    await press({ key: "k", ctrlKey: true });
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "exam" } });
+    expect(screen.getByRole("option", { name: /Set a goal/ })).toBeTruthy();
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "goal" } });
+    await act(async () => {
+      fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
+    });
+    expect(await screen.findByTestId("goal-wizard-stub")).toBeTruthy();
   });
 
   // Codex review F5: in the Reader the command closed the palette and did

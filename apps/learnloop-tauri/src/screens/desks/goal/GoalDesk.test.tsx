@@ -11,7 +11,7 @@ import { DeskShell, type CompanionTransport, type DeskTransport, type PaneRender
 import type { GoalTransport } from "./controller";
 
 // No inline check is open (the desks read it before showing anything).
-vi.mock("../../../api/client", () => ({ api: { checkOpenInline: async () => ({ administration: null }) } }));
+vi.mock("../../../api/client", () => ({ api: { checkOpenInline: async () => ({ administration: null }), getConceptGraph: async () => ({ concepts: [] }) } }));
 vi.mock("../windows/SourceWindow", () => ({ SourceWindow: () => null }));
 vi.mock("../windows/PanelWindow", () => ({ PANEL_TITLES: { guide: "Guide", notes: "Notes", path: "Reading path", library: "Library" }, LibraryPanel: () => null, PathPanel: () => null, RailHostPanel: () => null }));
 
@@ -149,7 +149,11 @@ describe("the goal band on the desks", () => {
     const chip = await screen.findByRole("button", { name: "◎ set a goal" });
     expect(screen.queryByRole("region", { name: "your goal" })).toBeNull();
     fireEvent.click(chip);
-    expect(screen.getByText("no active goal yet · set one in Goals")).toBeTruthy();
+    // UX audit part 4, UX-144: the menu named a place ("set one in Goals") that does not exist; it opens the wizard.
+    expect(screen.getByText("no goal set yet")).toBeTruthy();
+    expect(screen.queryByText(/in Goals/)).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem", { name: "a new goal…" }));
+    expect(await screen.findByRole("dialog", { name: "Create a new goal" })).toBeTruthy();
   });
 
   it("switches the desk's goal from the band: no goal turns the lens off, a goal is stored on the desk", async () => {

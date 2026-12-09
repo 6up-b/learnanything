@@ -11,6 +11,7 @@ import { WINDOW_ATTRIBUTE } from "../keys/listeners";
 import type { Timers } from "../keys/router";
 import { useGoalLens, type GoalTransport, type WhyState } from "./controller";
 import { GoalBand, GoalTopChip, type DeskPosture, type HereView } from "./GoalBand";
+import { GoalWizard } from "../../../components/GoalWizard";
 import { readerLens, WhyCard, WHY_HIDE_MS, WHY_OPEN_MS, type MarkHandlers } from "./marks";
 import { hereLine, markKind, shelfGoal, type LensIndex, type ShelfGoal } from "./model";
 import {
@@ -149,6 +150,7 @@ export function useGoalDesk({
     onSetGoal(goalId);
   }, [offKey, onSetGoal]);
   const goal = useGoalLens({ transport, deskGoalId, off, readings: asked, timers, mintId, onError });
+  const [wizardOpen, setWizardOpen] = useState(false);
   const { band, indexFor, dimOn, why, showWhy } = goal;
 
   // The why card: open after 120 ms of hover, hide 160 ms after leaving; a tap toggles; esc closes it.
@@ -293,13 +295,18 @@ export function useGoalDesk({
       onNext={onNext}
       onChooseGoal={chooseGoal}
       onMapIt={goal.mapIt}
+      onNewGoal={() => setWizardOpen(true)}
       posture={posture}
       onPostureChange={onPostureChange}
     />
   ) : null;
-  const topChip = !goal.goalId && goal.goals !== null ? <GoalTopChip goals={goal.goals} labels={goal.labels} onChooseGoal={chooseGoal} /> : null;
+  const topChip = !goal.goalId && goal.goals !== null
+    ? <GoalTopChip goals={goal.goals} labels={goal.labels} onChooseGoal={chooseGoal} onNewGoal={() => setWizardOpen(true)} /> : null;
   const overlays = (
     <>
+      {/* A goal created here is read back like any other: creating it marks the goals read again (the lens watches
+          them), and the desk's own goal stays the learner's choice. */}
+      {wizardOpen ? <GoalWizard onClose={() => setWizardOpen(false)} onCreated={() => undefined} onError={onError} /> : null}
       {why ? <WhyCard key={`${why.windowId}:${why.section.sectionId}`} why={why} band={band} /> : null}
       {goal.pathOpen && band ? (
         <PathView
