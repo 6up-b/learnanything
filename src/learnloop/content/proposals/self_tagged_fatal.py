@@ -20,11 +20,11 @@ def maybe_promote_self_tagged_fatal_error(
     clock: Clock | None = None,
 ) -> str | None:
     """Queue a reviewed proposal to add a repeatedly self-tagged misconception ``E`` to
-    an item's rubric ``fatal_errors`` (spec §12.4 — durable-probe promotion).
+    an item's rubric ``fatal_errors`` (durable-probe promotion).
 
     Promotion is **independent of the per-attempt trust weight ``w``**: cross-attempt
-    repetition is the only N=1-safe signal that the item *reliably* reveals ``E`` (same
-    philosophy as §3 / §7.4). It fires exactly once, when the per-``(item, E)`` self-tag
+    repetition is the only N=1-safe signal that the item *reliably* reveals ``E``. It
+    fires exactly once, when the per-``(item, E)`` self-tag
     count reaches ``probe.self_tag.promotion_threshold``; the proposal is always
     ``review_required`` (never auto-applied) — the review gate guards against a learner
     talking themselves into a misconception. Returns the patch id when queued, else None.

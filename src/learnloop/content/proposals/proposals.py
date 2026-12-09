@@ -78,7 +78,7 @@ def request_authoring_proposal(
 
 
 class AuthoringRequestRefused(ValueError):
-    """A guarded authoring request was refused before it was sent (adaptive difficulty's A8
+    """A guarded authoring request was refused before it was sent (adaptive difficulty's
     revalidation): a refusal, never an ordinary provider or repair failure. Its message is generic:
     what the request quoted (withheld ids, facets, families) stays in the guard's log and the
     chained cause, never in a persisted run's error message."""
@@ -88,7 +88,7 @@ REFUSED_MESSAGE = "the commissioned authoring request was refused by its protect
 
 
 def context_sources(context: AuthoringContext) -> list[dict[str, str | None]]:
-    """The source identities an authoring context quotes (fix rounds 11-12, F34/F40): each source
+    """The source identities an authoring context quotes: each source
     ref's extraction and spans (``{"kind": "span", ...}``; the whole extraction when it names no
     span) and each note it includes (``{"kind": "note", "note_id": ...}``: a canonical note is a
     source's text). A commissioned request's guard revalidates every one at every dispatch."""
@@ -111,7 +111,7 @@ def context_sources(context: AuthoringContext) -> list[dict[str, str | None]]:
 
 def _check_request(request_guard: Callable[..., None], context: AuthoringContext) -> None:
     try:
-        # The serialized request and the source identities it quotes (fix round 11, F34).
+        # The serialized request and the source identities it quotes.
         request_guard(authoring_prompt(context), sources=context_sources(context))
     except Exception as exc:  # noqa: BLE001 - any guard failure refuses the request (fail closed)
         raise AuthoringRequestRefused(REFUSED_MESSAGE) from exc
@@ -135,12 +135,12 @@ def dispatch_authoring_request(
     commissioned: bool = False,
     checkpoints: Repository | None = None,
 ) -> AuthoringProposal:
-    """The one place an authoring request is sent (fix round 10, R5): the first request and every
+    """The one place an authoring request is sent: the first request and every
     repair. A commissioned request (adaptive difficulty's) is revalidated by ``request_guard`` on
     the serialized request immediately before it goes out, with protection read afresh; one that
     quotes withheld material, or whose protection cannot be read, is refused
     (:class:`AuthoringRequestRefused`). A commissioned request without a guard is refused too. Every
-    other path (``commissioned=False``, no guard) sends exactly as before."""
+    other path (``commissioned=False``, no guard) sends the request unguarded."""
 
     if commissioned and request_guard is None:
         raise AuthoringRequestRefused("a commissioned authoring request has no protection guard")
@@ -226,7 +226,7 @@ def build_authoring_context(
             "existing_evidence_facets": facet_vocabulary.get(lo.id, []),
             "existing_surface_families": surface_families.get(lo.id, []),
         }
-        # Method-explicit items (owner rule 2026-10-13): a learning object
+        # Method-explicit items: a learning object
         # whose target IS a method says so; only then may an item require it.
         # Absent otherwise, so other learning objects' context is unchanged.
         targets = learning_object_method_targets(vault, lo.id, facet_vocabulary.get(lo.id, []))
@@ -362,7 +362,7 @@ def authoring_context_hash(context: AuthoringContext) -> str:
 
 @dataclass(frozen=True)
 class DiagnosticTarget:
-    """Relational review context for a diagnostic-authoring proposal (spec §5.3).
+    """Relational review context for a diagnostic-authoring proposal.
 
     Resolved from the intervention need at review time. ``demonstrated_facets`` and
     ``source_surface_family`` are read from the need's ``diagnostic_focus`` snapshot
@@ -381,7 +381,7 @@ class DiagnosticTarget:
 
 
 def diagnostic_target_from_need(need: dict[str, Any]) -> DiagnosticTarget:
-    """Build a :class:`DiagnosticTarget` from an intervention need row (spec §5.3)."""
+    """Build a :class:`DiagnosticTarget` from an intervention need row."""
 
     focus = need.get("diagnostic_focus") if isinstance(need.get("diagnostic_focus"), dict) else {}
     focus = focus or {}
@@ -410,7 +410,7 @@ def _diagnostic_payload_fatal_misconception_ids(payload: dict[str, Any]) -> set[
 
 
 def diagnostic_review_errors(item: AuthoringProposalItem, context: DiagnosticTarget | None) -> list[str]:
-    """Hard §5.3 validation errors for a diagnostic-authoring item.
+    """Hard relational validation errors for a diagnostic-authoring item.
 
     A missing context on a diagnostic item is itself a hard error (the relational
     checks must not silently soften). With context: no fatal error keyed to one of
@@ -440,7 +440,7 @@ def diagnostic_review_errors(item: AuthoringProposalItem, context: DiagnosticTar
 
 
 def diagnostic_review_warnings(item: AuthoringProposalItem, context: DiagnosticTarget | None) -> list[str]:
-    """Soft §5.3 warnings: footprint exceeds implicated set / hits demonstrated facets."""
+    """Soft relational warnings: footprint exceeds implicated set / hits demonstrated facets."""
 
     if context is None or item.item_type != "practice_item":
         return []
@@ -469,11 +469,11 @@ def evaluate_review_policy(
     is only returned for direct, source-grounded creation of Learning Objects /
     Practice Items with resolvable source refs and no id collision.
 
-    When ``context`` is supplied (a diagnostic-authoring item, spec §5.3) the
+    When ``context`` is supplied (a diagnostic-authoring item) the
     relational checks run: any hard :func:`diagnostic_review_errors` route to
     ``reject``; otherwise a diagnostic item is never auto-applied — the sim gate
-    (§6) is the only thing that can later promote it — so it is ``review_required``.
-    ``context=None`` keeps today's behavior for ordinary authoring proposals.
+    is the only thing that can later promote it — so it is ``review_required``.
+    ``context=None`` is the routing of ordinary authoring proposals.
     """
 
     if context is not None:
@@ -547,8 +547,8 @@ def generate_authoring_proposal(
     The agent run is recorded before the call and completed/failed afterwards so
     every persisted proposal batch has agent-run lineage.
 
-    ``row_transform`` is an optional, default-off seam (spec_tutor_promotion.md §3
-    Step 3): it is invoked once on the final persisted rows AFTER validation/repair
+    ``row_transform`` is an optional, default-off seam (tutor promotion uses it):
+    it is invoked once on the final persisted rows AFTER validation/repair
     and BEFORE persist + ``auto_apply_rows``, so a caller can downgrade a row's
     ``_auto_apply`` flag or patch its payload (e.g. force review, add a tag)
     without the route ever leaking to auto-apply. It mutates the rows in place.
@@ -803,13 +803,13 @@ def build_diagnostic_authoring_context(
     repository: Repository,
     need: dict[str, Any],
 ) -> AuthoringContext:
-    """Package ⟨belief, learner answer, grader evidence, source item⟩ for authoring (spec §5.1).
+    """Package ⟨belief, learner answer, grader evidence, source item⟩ for authoring.
 
-    Reuses :class:`AuthoringContext` (least invasive): the §5.2 constraints plus a
+    Reuses :class:`AuthoringContext` (least invasive): the diagnostic constraints plus a
     ``DIAGNOSTIC_TARGET`` JSON block ride in the ``instructions`` field, so the
     existing ``run_authoring_proposal`` path and fake clients work unchanged. The
     demonstrated facets come from the need's ``diagnostic_focus`` snapshot, not live
-    state (§5.3).
+    state.
     """
 
     target = diagnostic_target_from_need(need)
@@ -875,10 +875,10 @@ def _diagnostic_proposal_item_row(
     provider: str,
     context: DiagnosticTarget,
 ) -> dict[str, Any]:
-    """Persisted row for a diagnostic-authoring item: base validation + §5.3 checks.
+    """Persisted row for a diagnostic-authoring item: base validation + relational checks.
 
     Diagnostic items are never auto-applied (the sim gate is the only promoter);
-    the relational §5.3 errors/warnings are surfaced exactly like the ordinary
+    the relational errors/warnings are surfaced exactly like the ordinary
     ``_validation_errors``/``_validation_warnings`` on the row.
     """
 
@@ -931,7 +931,7 @@ def _reopen_need_after_gate_failure(
     results: list[GateResult],
     need: dict[str, Any],
 ) -> None:
-    """Reopen the need with the sim estimates attached (spec §6 reopen).
+    """Reopen the need with the sim estimates attached.
 
     Mirrors ``_reopen_diagnostic_needs_for_rejected_items``' blocked_reason
     convention (``diagnostic_proposal_rejected:<patch>:<item>``) and appends
@@ -956,12 +956,12 @@ def generate_diagnostic_proposal(
     model: str | None = None,
     clock: Clock | None = None,
 ) -> str:
-    """Author a discriminating diagnostic from a pending misconception need (spec §5/§6).
+    """Author a discriminating diagnostic from a pending misconception need.
 
-    Builds the §5.1 context, runs generation, validates each item against the
-    §5.3 ``DiagnosticTarget``, persists (never auto-applying — review_required at
+    Builds the diagnostic context, runs generation, validates each item against the
+    ``DiagnosticTarget``, persists (never auto-applying — review_required at
     most), links the need (``diagnostic_proposal_queued:<patch>[:<item>]``), then
-    runs the §6 sim discrimination gate per generated item. Gate pass seeds the
+    runs the sim discrimination gate per generated item. Gate pass seeds the
     discrimination row and leaves the item for review; gate failure rejects the
     item and reopens the need with the estimates attached.
     """
@@ -1036,7 +1036,7 @@ def generate_diagnostic_proposal(
         blocked_reason = f"{blocked_reason}:{primary_item_id}"
     repository.update_intervention_need_status(need_id, status="fulfilled", blocked_reason=blocked_reason)
 
-    # spec §6: sim discrimination gate, post-generation / pre-queue. Rejects any
+    # The sim discrimination gate, post-generation / pre-queue. Rejects any
     # item whose planted/clean simulation does not clear the lower-bound thresholds.
     failed_row_ids: list[str] = []
     failure_results: list[GateResult] = []
@@ -1451,7 +1451,7 @@ def accept_items(
     if result.applied_count and diagnostic_items:
         _queue_accepted_diagnostic_followups_for_patch(repository, patch_id, diagnostic_items)
     if result.applied_count:
-        # Causal §5.8 rule 4 / Aug A5: an item that declined to name canonical
+        # An item that declined to name canonical
         # facets is the authoring-side half of the missing-vocabulary signal.
         # Captured on ACCEPTANCE, not on generation: a reviewer who filled the
         # facets in has withdrawn the abstention, and a rejected proposal is not
@@ -1481,9 +1481,9 @@ def queue_accepted_diagnostic_followups(
 ) -> int:
     """Backfill queued follow-up actions for accepted diagnostic proposals.
 
-    New acceptances are queued by ``accept_items``. This reconciler handles
-    already-accepted diagnostic probes from before that handoff existed, so the
-    Today queue can still surface them as intervention follow-ups.
+    New acceptances are queued by ``accept_items``. This reconciler queues
+    accepted diagnostic probes that have no queued action yet, so the Today
+    queue can still surface them as intervention follow-ups.
     """
 
     batches = [repository.proposal_batch(patch_id)] if patch_id else repository.proposal_batches()
@@ -1615,7 +1615,7 @@ def proposal_item_row(
 
 
 def _hold_required_method_to_rule(payload: dict[str, Any], item: AuthoringProposalItem, vault: LoadedVault) -> list[str]:
-    """Method-explicit items (owner rule 2026-10-13) on a generated practice item.
+    """Method-explicit items on a generated practice item.
 
     A ``required_method`` is kept only on an item whose target is that method
     (``learnloop.vault.required_method.method_targets``: the learning object's
@@ -1623,7 +1623,7 @@ def _hold_required_method_to_rule(payload: dict[str, Any], item: AuthoringPropos
     to it, with its criteria in the rubric. Anything else drops it. The
     prompt is never read to decide and never written: the instruction ("Use
     {name} in your answer.") is rendered from the field wherever the item is
-    shown or sent (round 3), so a generated prompt (or an update's revised
+    shown or sent, so a generated prompt (or an update's revised
     prompt) is stored exactly as generated, whatever it quotes, and a field
     that is renamed or kept never edits it.
 
@@ -1631,8 +1631,8 @@ def _hold_required_method_to_rule(payload: dict[str, Any], item: AuthoringPropos
     source-authored item (a textbook statement is never rewritten; its
     requirement was decided once at import, and the owner changes it with
     ``learnloop grading required-method``): the key is dropped and the item
-    keeps its field. Nor does it rewrite such an item's statement (review
-    F15): the decision binds the statement it judged, so a prompt that
+    keeps its field. Nor does it rewrite such an item's statement: the
+    decision binds the statement it judged, so a prompt that
     differs only in whitespace is dropped (the verbatim statement stays) and
     any other is reported by validation
     (``required_method:source_statement_edited``) and refused at apply.
@@ -1882,7 +1882,7 @@ def _validation_errors(
 
 def _source_statement_edit_errors(vault: LoadedVault, payload: dict[str, Any], entity_id: Any) -> list[str]:
     """An update that would rewrite a statement whose required method was
-    decided on its wording (review F15; ``rewrites_decided_statement``)."""
+    decided on its wording (``rewrites_decided_statement``)."""
 
     existing = vault.practice_items.get(str(entity_id or ""))
     if existing is None or not rewrites_decided_statement(existing, payload.get("prompt")):
@@ -2055,7 +2055,7 @@ def _required_create_payload_errors(
 # so proposal validation stays import-light.
 _TEACH_BACK_PRACTICE_MODE = "teach_back"
 _RUBRIC_CRITERION_TIERS = {"core", "transfer"}
-#: Meas §3.A1 observation roles. Deliberately NOT the blueprint component roles
+#: Criterion-target observation roles. Deliberately NOT the blueprint component roles
 #: (required / alternative / integration) — the two vocabularies are disjoint and
 #: conflating them is the obvious authoring failure mode.
 _CRITERION_TARGET_ROLES = {"primary", "supporting"}
@@ -2191,7 +2191,7 @@ def _criterion_target_errors(
     criterion_ids: set[str],
     single_criterion: bool,
 ) -> list[str]:
-    """Structural checks on A1's authored criterion targets (Meas §3.A1).
+    """Structural checks on authored criterion targets.
 
     Facet *registration* is not checked here — that gate already exists at
     ``patches._reject_unregistered_facets`` and applies to targets too. These are
@@ -2205,7 +2205,7 @@ def _criterion_target_errors(
     * a single-criterion item may not author ``supporting`` targets at all. With
       no other step to consume anything, a supporting target is the item's own
       facet restated at a 0.3 discount — free credit for the same observation,
-      which is exactly the positive smearing guard 2 exists to bound;
+      which is exactly the positive smearing the supporting-credit guard bounds;
     * ``depends_on`` must name criteria that exist in this rubric, or first-error
       localization silently treats the step as independent and one divergence is
       scored as failure at every later step.

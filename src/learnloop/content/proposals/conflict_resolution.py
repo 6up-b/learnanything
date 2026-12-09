@@ -1,4 +1,4 @@
-"""Explicit conflict resolution (source-ingestion §10.2).
+"""Explicit conflict resolution.
 
 Accepting a `source_conflict` item persists an OPEN two-sided conflict; it never
 applies either competing side. Resolution is a SEPARATE later explicit action with
@@ -39,7 +39,7 @@ def resolve_conflict(
     rationale: str | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """Resolve an open conflict; return the updated conflict row (§10.2)."""
+    """Resolve an open conflict; return the updated conflict row."""
 
     if resolution_kind not in RESOLUTION_KINDS:
         raise ConflictResolutionError(f"unknown resolution kind {resolution_kind!r}")

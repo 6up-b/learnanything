@@ -1,6 +1,6 @@
 """``learnloop grading method-phrasing``: criteria phrased by method, and their repairs.
 
-Owner rule 2026-10-13: a rubric criterion names the FACT a step establishes,
+A rubric criterion names the FACT a step establishes,
 not the METHOD used; a method is required only when the item's target IS that
 method, and then the item's own statement says so ("Use {method} in your
 answer.", ``PracticeItem.required_method``). This report reads the existing
@@ -25,18 +25,18 @@ items' criteria against the rule and drafts repairs; it rewrites nothing.
 
 ``--judge`` forces one. After the Decider, the same chat route (the
 **writer**, resolved apart from the judge and required to serve isolated
-structured completions, so a Decider is never the writer; review F4) reads the
+structured completions, so a Decider is never the writer) reads the
 flagged items again and writes the fact phrasings. A reading must cover
 exactly the item's criteria, once each; anything else is an incomplete
-judgment, never a fact verdict (review F5). Every Decider and LLM verdict,
-the writer's included (its own model, prompt version and input hash; review
-F6), is appended to ``judgment_ledger`` (task ``rubric_method_phrasing``); a
+judgment, never a fact verdict. Every Decider and LLM verdict,
+the writer's included (its own model, prompt version and input hash),
+is appended to ``judgment_ledger`` (task ``rubric_method_phrasing``); a
 required method's own criteria are fact by design and are not judged. Every
 paid request is admitted against the caps before it is sent and leaves a
 receipt; a writer that fails or is refused leaves the Decider's paid flags
 with labelled deterministic drafts. ``--dry-run`` plans the classification
 and every possible rewrite from configuration alone, with their estimated
-cost (review F7).
+cost.
 
 **The repairs** (``--propose``) go through the normal proposal/confirm path:
 one ``update`` proposal per item (``learnloop proposals ...`` lists, accepts or
@@ -60,12 +60,12 @@ No practised item is rewritten silently: nothing is applied until the owner
 accepts the proposal. Each update carries the item's content hash
 (``expected_target_hash``): an item changed after the report (a criterion's
 weight, a dependency) is refused at acceptance, never overwritten with the
-stale rubric; run the report again (review F3). An accepted repair changes
+stale rubric; run the report again. An accepted repair changes
 the item's rubric (and required method) and so its assessment
 contract: its next presentation snapshots a new one, and attempts already
 graded keep the contract (and required method) they were graded against.
-Nothing reads the prompt to decide a repair (redesign 2026-10-14), and
-nothing writes it (round 3): the instruction is rendered from the field, an
+Nothing reads the prompt to decide a repair, and
+nothing writes it: the instruction is rendered from the field, an
 advisory flag
 labels a prompt that may negate it or leave it optional, and a source
 statement never gains a required method here (rephrased by fact instead).
@@ -116,7 +116,7 @@ from learnloop.vault.required_method import (
 )
 
 REPORT_VERSION = "method-phrasing-report-v1"
-#: v2 (review F14 reopened): the shared guidance it carries leaves the
+#: v2: the shared guidance it carries leaves the
 #: instruction sentence to LearnLoop.
 JUDGE_PROMPT_VERSION = "rubric-phrasing-judge-v2"
 DECIDER_QUESTION_SET = "rubric-phrasing-decider-v1"
@@ -149,14 +149,13 @@ def default_caps(items: int) -> SpendCaps:
 
 def _estimate_tokens(text: str) -> int:
     """An upper bound on the input tokens of ``text``: its UTF-8 bytes (the
-    PF convention, ``learnloop.ops.pf_calls.estimate_tokens``).
+    convention of ``learnloop.ops.pf_calls.estimate_tokens``).
 
     Admission and the dry run both use it, so an estimate bounds what a
-    request may cost. The earlier bytes/4 estimate under-ran the
-    provider-reported usage on the 2026-10-13 live run on a linear-algebra
-    copy (review F7): the Haiku 5.5 writer reported 1,638 input tokens per
-    call against 783 estimated, the Decider 42,866 for 59 requests against
-    26,377.
+    request may cost. A bytes/4 estimate under-runs the provider-reported
+    usage: on a live run over a linear-algebra copy the Haiku 5.5 writer
+    reported 1,638 input tokens per call against 783 estimated, the Decider
+    42,866 for 59 requests against 26,377.
     """
 
     return len(text.encode("utf-8"))
@@ -264,8 +263,8 @@ class JudgeRoute:
 def _route_names(vault: LoadedVault) -> tuple[str | None, str | None]:
     """(decider profile, chat profile) the judge route names, or would default to.
 
-    An unset route defaults to the Tier-1 Decider (merge onto mvp-0.24's
-    main): the profile ``ai.routing.tier1_decider`` names, else the
+    An unset route defaults to the Tier-1 Decider: the profile
+    ``ai.routing.tier1_decider`` names, else the
     code-default ``openrouter_decider`` profile, so the Decider is configured
     in one place, as every Tier-1 judgment resolves it."""
 
@@ -286,7 +285,7 @@ def writer_name(vault: LoadedVault) -> str | None:
     The route's own chat profile when it names one; when it is unset or names
     a decider, the serving chat provider (``LEARNLOOP_AI_PROVIDER``, else
     ``ai.active_provider``), resolved apart from the judge so a Decider on the
-    route is never the writer (review F4). A decider or embedding profile is
+    route is never the writer. A decider or embedding profile is
     never a writer (None).
     """
 
@@ -301,8 +300,8 @@ def writer_name(vault: LoadedVault) -> str | None:
 
 
 def writer_names(vault: LoadedVault) -> list[str]:
-    """Every chat profile a run may write with, in the order it tries them
-    (re-review F11): :func:`writer_name`, then ``ai.fallback_provider``
+    """Every chat profile a run may write with, in the order it tries them:
+    :func:`writer_name`, then ``ai.fallback_provider``
     exactly where :func:`_ready_writer` falls back to it (an unset route
     without an environment override and with a serving provider, as the task
     route resolves; a route naming a decider). A route naming a chat profile,
@@ -317,7 +316,7 @@ def writer_names(vault: LoadedVault) -> list[str]:
     names = [primary] if primary else []
     configured = (getattr(vault.config.ai.routing, ROUTE, None) or "").strip()
     _decider, chat = _route_names(vault)
-    # Routing's one rule for the setting (review F6): never Codex, never a
+    # Routing's one rule for the setting: never Codex, never a
     # silent metered fallback for the ChatGPT plan.
     fallback = configured_fallback(vault.config, primary) or ""
     if chat is not None or not fallback or fallback in names or fallback == MANUAL_PROVIDER:
@@ -378,7 +377,7 @@ def _ready_writer(vault: LoadedVault, injected: Mapping[str, Any]) -> tuple[Any 
             client = _ready(vault, chat)
         else:
             client = _ready(vault, name)
-            # Routing's one rule for the setting (review F6).
+            # Routing's one rule for the setting.
             fallback = configured_fallback(vault.config, name) or ""
             if client is None and fallback and fallback != name and is_generation_profile(vault.config, fallback):
                 client, name = _ready(vault, fallback), fallback
@@ -424,7 +423,7 @@ def resolve_judge(vault: LoadedVault, requested: str = "auto", *, clients: Mappi
             client = _ready(vault, decider_name)
         tried.append({"judge": "decider", "provider": decider_name, "ready": client is not None})
         if client is not None:
-            # The writer is resolved apart from the judge (review F4): the
+            # The writer is resolved apart from the judge: the
             # route's chat profile, else the serving chat provider; never the
             # Decider the route names.
             writer, writer_provider = _ready_writer(vault, injected)
@@ -463,7 +462,7 @@ class CriterionReading:
     #: When the Decider flagged it, the LLM writer's own reading (``fact``
     #: means the two judges disagree; its repair is then only a draft).
     writer_reading: str | None = None
-    #: The writer's own verdict in ``judgment_ledger`` (review F6).
+    #: The writer's own verdict in ``judgment_ledger``.
     writer_judgment_id: str | None = None
     #: Why the writer gave no reading (its call failed or was refused): the
     #: Decider's flag stands, with a deterministic draft.
@@ -590,7 +589,7 @@ def _ledger(repository: Repository, readings: Sequence[CriterionReading], *, jud
             prompt_version: str, input_hash: str, now: str, writer: bool = False) -> None:
     """Append each JUDGED reading's verdict and keep its id (a required
     method's own criterion, fact by design, is not a verdict). ``writer``
-    marks the writer's verdicts after a Decider (review F6)."""
+    marks the writer's verdicts after a Decider."""
 
     from learnloop.db.stores.judgments import append_judgment
 
@@ -616,7 +615,7 @@ def _ledger(repository: Repository, readings: Sequence[CriterionReading], *, jud
 
 
 def _check_coverage(item: PracticeItem, returned: Sequence[str]) -> None:
-    """Exactly the item's criteria, once each (review F5): a missing,
+    """Exactly the item's criteria, once each: a missing,
     duplicated or unknown id is an incomplete judgment, never a verdict."""
 
     expected = [criterion.id for criterion in item.grading_rubric.criteria]
@@ -646,7 +645,7 @@ def llm_readings(item: PracticeItem, targets: Sequence[MethodTarget], client: An
     """One structured call: every criterion's phrasing (and the rewrites).
 
     Raises :class:`IncompleteJudgment` unless the reading covers exactly the
-    item's criteria, once each (review F5). A required method's own criteria
+    item's criteria, once each. A required method's own criteria
     are read as ``fact`` by design (``rule = required_method``), whatever the
     model said.
     """
@@ -767,8 +766,8 @@ def repair_plan(vault: LoadedVault, item: PracticeItem, readings: Sequence[Crite
     already has one only gains criteria naming that method. The required
     method takes the target's own name (or alias); the statement is never
     edited (the canonical sentence, "Use {name} in your answer.", is
-    rendered from the field wherever the item is shown or sent, round 3).
-    Nothing here reads the prompt to decide (redesign 2026-10-14): the
+    rendered from the field wherever the item is shown or sent).
+    Nothing here reads the prompt to decide: the
     advisory heuristic only labels an action whose prompt may negate the
     method or leave it optional (``statement_may_disagree``) for the owner's
     review. A teach-back item never gains a required method (it explains,
@@ -778,10 +777,10 @@ def repair_plan(vault: LoadedVault, item: PracticeItem, readings: Sequence[Crite
     grading required-method``): its criterion is rephrased by fact, labelled
     ``source_statement``.
 
-    The payload carries the item's content hash (``expected_target_hash``,
-    review F3): acceptance refuses it if the item changed after this report.
+    The payload carries the item's content hash (``expected_target_hash``):
+    acceptance refuses it if the item changed after this report.
     Each action lists the ledger verdicts it rests on (``judgment_ids``:
-    the Decider's, then the writer's; review F6).
+    the Decider's, then the writer's).
     """
 
     from learnloop.content.proposals.patches import compute_target_hash
@@ -860,7 +859,7 @@ def repair_plan(vault: LoadedVault, item: PracticeItem, readings: Sequence[Crite
             payload["required_method"] = {**existing.model_dump(mode="json"), "criterion_ids": method_criteria}
         else:
             # The statement is left as it is: the instruction is rendered
-            # from the field wherever the item is shown or sent (round 3).
+            # from the field wherever the item is shown or sent.
             payload["required_method"] = {"name": method_name, "criterion_ids": method_criteria,
                                           **method_target.link()}
     current = compute_target_hash(vault, "practice_item", item.id)
@@ -874,7 +873,7 @@ def persist_repairs(vault: LoadedVault, repository: Repository, plans: Sequence[
     """One pending proposal batch (never auto-applied): an update per item.
 
     Each row's audit (``rubric_phrasing``) names the ledger verdicts its
-    repair rests on (review F6).
+    repair rests on.
     """
 
     if not plans:
@@ -941,7 +940,7 @@ def plan_dry_run(
     caps: SpendCaps,
     price_per_million: float | None = None,
 ) -> dict[str, Any]:
-    """What a run would send and cost, from configuration alone (review F7).
+    """What a run would send and cost, from configuration alone.
 
     No client is built. Each judge the run may use is planned with every
     request it could send: the Decider's classification (one request per item
@@ -949,7 +948,7 @@ def plan_dry_run(
     writer's rewrites (at most one per such item: any item may be flagged),
     or the LLM judge's one call per item. A writer's step is priced on every
     writer the run may select (:func:`writer_names`: the primary and its
-    configured fallback; re-review F11), and bounded by the dearest of them.
+    configured fallback), and bounded by the dearest of them.
     A metered route is priced at
     ``price_per_million`` (an owner upper bound); without one its price is
     unknown, the estimate is never rendered as zero and the plan is
@@ -969,7 +968,7 @@ def plan_dry_run(
                               capability=item.capability)
 
     def llm_steps(step: str, count_key: str) -> list[dict[str, Any]]:
-        """The step priced on every writer the run may select (re-review F11):
+        """The step priced on every writer the run may select:
         the primary, then each fallback (``fallback_for``), only one of which
         runs; an unknown metered price on any of them is refused."""
 
@@ -1152,9 +1151,9 @@ def run_method_phrasing(
         if route.kind == "decider" and flagged_readings and writer is not None:
             # The Decider judged; the LLM route writes the fact phrasings (and
             # names the method) of the criteria it flagged. Its verdicts are
-            # ledgered under its own model, prompt version and input hash
-            # (review F6); a failed or refused call leaves the Decider's paid
-            # flags with labelled deterministic drafts (review F4).
+            # ledgered under its own model, prompt version and input hash; a
+            # failed or refused call leaves the Decider's paid flags with
+            # labelled deterministic drafts.
             try:
                 rewrites, writer_hash = llm_readings(
                     item, targets, writer, budget, repository=repository,

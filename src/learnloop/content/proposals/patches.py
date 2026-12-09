@@ -35,7 +35,7 @@ class PatchApplicationError(ValueError):
 
 class OutstandingApplyIntentError(PatchApplicationError):
     """An earlier apply is pending or conflicted, so no accept or undo may
-    build on the vault (K3.5; D-10 for undo).
+    build on the vault (neither an accept nor an undo).
 
     ``intents`` holds ``{id, status, proposed_patch_id, paths}`` per outstanding
     intent (``paths``: the conflicted files, empty for a pending one).
@@ -101,7 +101,7 @@ class CompiledPatch:
     event_type: str
     summary: str
     apply: Callable[[Path, Clock | None], Path | None]
-    # Specialized additive item types (§10.2 provenance_link / notation_mapping /
+    # Specialized additive item types (provenance_link / notation_mapping /
     # source_conflict) write a DB table row, NOT the target LO YAML. ``apply`` is a
     # no-op for them; the write-ahead protocol carries this side effect in the
     # durable intent and performs it idempotently at apply/recovery time.
@@ -130,15 +130,15 @@ def apply_accepted_items(
 ) -> PatchApplyResult:
     """Accept a dependency-closed set of proposal items as one logical transaction.
 
-    Runs under the cross-process vault mutation lock (§8.2), which serializes the
+    Runs under the cross-process vault mutation lock, which serializes the
     accept-time lock/target recheck, YAML mutation, derived-state sync, and
     proposal decision. Application itself uses the write-ahead protocol
-    (``learnloop.content.proposals.apply_protocol``, §10.2): a durable intent
+    (``learnloop.content.proposals.apply_protocol``): a durable intent
     commits to SQLite first,
     YAML is staged/fsynced/atomically renamed, then the intent is marked applied —
     so a crash mid-flight is completed by recovery at the next sidecar bind or
     ``doctor --fix-state``. While an earlier intent is pending or conflicted it
-    refuses with :class:`OutstandingApplyIntentError` (K3.5).
+    refuses with :class:`OutstandingApplyIntentError`.
 
     ``admit`` (an apply nobody tapped: an append's new coverage) decides again
     under the lock, on one snapshot: the vault and the proposal's pending rows,
@@ -152,8 +152,8 @@ def apply_accepted_items(
 
     vault = load_vault(root)
     repository = vault_repository(VaultPaths(vault.root, vault.config))
-    # The span-support check's Decider requests go out before the lock
-    # (review F1): no network call holds the lock other writers wait for.
+    # The span-support check's Decider requests go out before the lock:
+    # no network call holds the lock other writers wait for.
     span_verdicts = _ask_span_support(vault, repository, patch_id, item_ids, clock)
     with vault_mutation_lock(vault.root, purpose="proposal_accept"):
         requested = None
@@ -173,7 +173,7 @@ def apply_accepted_items(
 def _ask_span_support(
     vault: LoadedVault, repository: Repository, patch_id: str, item_ids: list[str] | None, clock: Clock | None,
 ) -> dict[str, dict[str, Any]]:
-    """Each facet item's span-support verdict, asked before the vault lock, by input hash (review F1).
+    """Each facet item's span-support verdict, asked before the vault lock, by input hash.
 
     A dry staging of the acceptance (no lock held; it writes nothing but the
     checks' own ``judgment_ledger`` rows) asks the Decider each check the
@@ -237,7 +237,7 @@ def _apply_accepted_locked(
 
     # An earlier apply left pending (mid-flight) or conflicted means the vault
     # may be half-applied: nothing builds on it until that intent is settled
-    # (K3.5; the sidecar recovers pending intents at every bind).
+    # (the sidecar recovers pending intents at every bind).
     refuse_while_an_apply_is_outstanding(repository, action="accept")
 
     if requested is None:
@@ -250,7 +250,7 @@ def _apply_accepted_locked(
     ordered_ids, blocked = compute_dependency_closure(repository, requested)
 
     # A dependent with a rejected/unaccepted prerequisite is blocked, never
-    # partially applied (§10.2). Applyable items are marked ready.
+    # partially applied. Applyable items are marked ready.
     for item_id, reason in blocked.items():
         repository.set_proposal_item_dependency_status(
             item_id, dependency_status="blocked", block_reason=reason
@@ -263,19 +263,19 @@ def _apply_accepted_locked(
 
     # Accept-time refusal: an update/deactivate whose target changed after
     # synthesis, or whose learning object gained attempts since (the one lock
-    # left after facet locks were removed), is refused while holding the
-    # mutation lock (§8.2 enforcement 3).
+    # there is: facets have none), is refused while holding the
+    # mutation lock.
     _accept_time_rechecks(vault, repository, ordered_items)
 
     if not ordered_items:
         return PatchApplyResult(applied_count=0, change_batch_ids=[])
 
-    # Facet meaning is checked once, at the chokepoint (Codex verification of
-    # F6): each facet item's compile judges its citations, resolved in the
+    # Facet meaning is checked once, at the chokepoint: each facet item's
+    # compile judges its citations, resolved in the
     # proposal's own source set, and the staged registry may change no facet's
     # meaning that a checked item did not write.
     # Under the lock the span-support check only looks up the verdicts asked
-    # before it (review F1): it never sends a request here.
+    # before it: it never sends a request here.
     facet_authority = authority.ProposalAuthority.for_proposal(
         vault, repository, patch_id, asked=span_verdicts if span_verdicts is not None else {},
     )
@@ -299,7 +299,7 @@ def _apply_accepted_locked(
     # 2. Stage/fsync/atomic-rename the YAML into place. Every target still holds
     # the pre-image staging read (both ran under this lock); a writer that
     # bypassed the lock is caught before any file is written, and the intent,
-    # having written nothing, is rolled back (K3.5).
+    # having written nothing, is rolled back.
     try:
         materialize_targets(vault.root, targets)
     except ApplyTargetConflict as exc:
@@ -309,7 +309,7 @@ def _apply_accepted_locked(
         ) from exc
     # 3. Derived-state sync + DB side effects + the content recalibration, then
     # mark the intent applied last, so recovery redoes everything after a crash
-    # anywhere before the mark (crash windows W2-W6).
+    # anywhere before the mark.
     vault_after = load_vault(vault.root)
     sync_vault_state(vault_after, repository, clock=clock)
     change_batch_ids = perform_db_effects(repository, db_plan, clock=clock)
@@ -349,7 +349,7 @@ def recalibrate_applied_content(
     changes no frontier cells re-stamps the same value and emits nothing. The
     apply and its recovery (``apply_protocol.complete_apply_intent``) both run
     this before marking the intent applied, so a crash between the two is
-    recovered whole (crash window W6, K3.5).
+    recovered whole.
     """
 
     content_lo_ids = applied_content_learning_object_ids(items)
@@ -366,7 +366,7 @@ def recalibrate_applied_content(
 
 
 def compute_target_hash(vault: LoadedVault, item_type: str, entity_id: str) -> str | None:
-    """Content hash of the current on-vault target entity (§8.2 expected_target_hash).
+    """Content hash of the current on-vault target entity (``expected_target_hash``).
 
     Synthesis stamps this on every update/deactivate item; acceptance refuses if
     the live target no longer matches — the target changed after synthesis even if
@@ -452,7 +452,7 @@ def reject_applied_items(
     ]
     rejected = 0
     # Reverting an applied item mutates the vault, so it takes the same
-    # accept-time critical-section lock as acceptance (§8.2), and is refused
+    # accept-time critical-section lock as acceptance, and is refused
     # as an accept is while an earlier apply may have left the vault
     # half-applied: a revert would write over files that intent still owns.
     with vault_mutation_lock(vault.root, purpose="proposal_reject"):
@@ -509,7 +509,7 @@ def compile_proposal_item(
     raise PatchApplicationError(f"Unsupported proposal item type {item_type}")
 
 
-# --- specialized additive apply handlers (§10.2/§10.3) ----------------------
+# --- specialized additive apply handlers --------------------------------------
 
 _LINK_RELATIONS = frozenset({"primary", "support", "alternate", "exercise", "assessment_alignment"})
 
@@ -519,11 +519,11 @@ def _noop_apply(root: Path, clock: Clock | None) -> None:
 
 
 def _compile_provenance_link(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch:
-    """`provenance_link` create: insert a supporting entity_source_links row (§10.3).
+    """`provenance_link` create: insert a supporting entity_source_links row.
 
     Purely additive — it attaches an existing entity to a new span and NEVER
     rewrites the target YAML. `assessment_alignment` may only target task/blueprint
-    metadata or provenance, never a facet semantic contract (§4.2 authority)."""
+    metadata or provenance, never a facet semantic contract (``role_authority``)."""
 
     if item["operation"] != "create":
         raise PatchApplicationError("provenance_link items must be operation=create")
@@ -572,7 +572,7 @@ def _compile_provenance_link(vault: LoadedVault, item: dict[str, Any], payload: 
 
 
 def _compile_notation_mapping(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch:
-    """`notation_mapping` create: append a contextual notation equivalence (§10.2)."""
+    """`notation_mapping` create: append a contextual notation equivalence."""
 
     if item["operation"] != "create":
         raise PatchApplicationError("notation_mapping items must be operation=create")
@@ -614,7 +614,7 @@ def _compile_notation_mapping(vault: LoadedVault, item: dict[str, Any], payload:
 
 
 def _compile_source_conflict(vault: LoadedVault, item: dict[str, Any], payload: dict[str, Any]) -> CompiledPatch:
-    """`source_conflict` create: persist an OPEN two-sided conflict (§10.2).
+    """`source_conflict` create: persist an OPEN two-sided conflict.
 
     Accepting acknowledges/persists the conflict; it never applies either competing
     side. Resolution is a separate later action with its own audit."""
@@ -682,11 +682,11 @@ def _compile_facet(
     A change to a registered facet's meaning with no explanatory support that
     is not exam-only (``verdict.confirmable``) is not written: the item is
     accepted and the change is held as a pending "confirm this reword" for the
-    owner (owner, 2026-10-13; :func:`_held_for_confirm`). A change to a
+    owner (:func:`_held_for_confirm`). A change to a
     registered facet's title or worked examples needs no explanatory citation
     and is recorded on the facet's history with its sources. Both follow the
     vault's ``facet_identity.reword_confirm`` (``authority.meaning_policy``);
-    its kill switch restores the predecessor rule (refused, never held).
+    with the kill switch off, such a change is refused instead of held.
     """
 
     entity_id = _entity_id(item, payload)
@@ -753,7 +753,7 @@ def _held_for_confirm(
     contributed: tuple[authority.Contribution, ...],
     facet_authority: authority.ProposalAuthority,
 ) -> CompiledPatch:
-    """A reword with no explanatory support, held for the owner's one-tap confirm (owner, 2026-10-13).
+    """A reword with no explanatory support, held for the owner's one-tap confirm.
 
     Nothing is written to facets.yaml and no source link is added: the item is
     accepted, and the apply records a pending ``reword`` action (status
@@ -807,8 +807,7 @@ def _facet_version(
 ) -> tuple[dict[str, Any], dict[str, Any] | None]:
     """A write that changes an existing facet's meaning becomes a facet version.
 
-    Facet identity locks used to refuse rewording a locked facet (knowledge
-    model §3.4). They were removed (owner, 2026-10-12): instead, when this
+    No lock refuses rewording a facet: when this
     write changes one of ``MEANING_FIELDS`` of a facet already in the
     registry, the facet's ``version`` goes up by one and the apply records a
     ``reword`` action keeping the entry it replaced, with a one-tap undo
@@ -816,7 +815,7 @@ def _facet_version(
     new facets are unchanged. ``vault`` is the staging vault, so ``before`` is
     the entry as the earlier items of this acceptance left it.
 
-    ``version`` is server-managed for an existing facet (review F5): a
+    ``version`` is server-managed for an existing facet: a
     payload's own ``version``, stale or oversized, is ignored. The facet keeps
     its version when its meaning is unchanged and gets exactly one more when
     it changes, so no write lowers or skips a version, and an earlier reword's
@@ -825,7 +824,7 @@ def _facet_version(
 
     A change to a registered facet's title or worked examples only
     (``authority.PRESENTATION_FIELDS``) is not a version, but it is recorded on
-    the facet's history with its ``sources`` (owner, 2026-10-13): a ``reword``
+    the facet's history with its ``sources``: a ``reword``
     row marked ``presentation``, with the same undo. ``span_support``: the
     span-support check that let a cited reword apply, kept on the row so the
     owner's undo labels it.
@@ -1072,13 +1071,13 @@ def _compile_practice_item(vault: LoadedVault, item: dict[str, Any], payload: di
     if item["operation"] == "update" and existing is None:
         raise PatchApplicationError(f"Cannot update missing Practice Item {entity_id}")
     data = existing.model_dump(mode="json", exclude_none=False) if existing is not None else {}
-    # The §8.2 staleness hash (``expected_target_hash``) is checked at accept
+    # The staleness hash (``expected_target_hash``) is checked at accept
     # time and is no field of the item: never written into its YAML.
     data.update({key: value for key, value in _applied_fields(item, payload).items()
                  if key not in authority.PROPOSAL_ONLY_KEYS})
     data["id"] = entity_id
     if existing is not None and rewrites_decided_statement(existing, data.get("prompt")):
-        # Review F15: a required method decided on a source statement's
+        # A required method decided on a source statement's
         # wording binds that statement; it is never kept for a new one.
         raise PatchApplicationError(
             f"Refusing to rewrite Practice Item {entity_id}'s source statement: its required method "
@@ -1104,9 +1103,9 @@ def _compile_practice_item(vault: LoadedVault, item: dict[str, Any], payload: di
         )
 
         if is_override_item(item):
-            # Review F16: the owner's accepted override is their verdict, and
-            # every owner verdict appends to judgment_ledger (handoffs §0
-            # rule 6), write-ahead in this item's acceptance plan.
+            # The owner's accepted override is their verdict, and
+            # every owner verdict appends to judgment_ledger, write-ahead in
+            # this item's acceptance plan.
             side_effect = owner_verdict_side_effect(item["id"], existing, data)
     return CompiledPatch(
         proposal_item_id=item["id"],
@@ -1121,7 +1120,7 @@ def _compile_practice_item(vault: LoadedVault, item: dict[str, Any], payload: di
 
 
 def _reject_unregistered_facets(vault: LoadedVault, entity_id: str, data: dict[str, Any]) -> None:
-    """Generated-item facet gate (knowledge-model §3.2, mirrors the probe gate).
+    """Generated-item facet gate (mirrors the probe gate).
 
     A newly generated item MUST reference registered canonical facets; an
     unregistered facet id is rejected.
@@ -1132,7 +1131,7 @@ def _reject_unregistered_facets(vault: LoadedVault, entity_id: str, data: dict[s
     from learnloop.learner.capability_mapping import unregistered_facet_errors
 
     facet_ids = [vault.canonical_facet_id(str(facet)) for facet in data.get("evidence_facets") or []]
-    # Meas §3.A1: authored criterion targets are a second facet-reference channel
+    # Authored criterion targets are a second facet-reference channel
     # on the same item, and a `supporting` target names a facet that is by design
     # NOT in `evidence_facets` (it is what the step consumes, not what the item
     # is about). Leaving it out of this gate would let the one channel that can
@@ -1143,12 +1142,12 @@ def _reject_unregistered_facets(vault: LoadedVault, entity_id: str, data: dict[s
         for target in criterion.get("targets") or []:
             if isinstance(target, dict) and target.get("facet"):
                 facet_ids.append(vault.canonical_facet_id(str(target["facet"])))
-    # Meas §3.A3/§3.A4/§3.A5: three more channels on the same item that name a
+    # Three more channels on the same item that name a
     # facet the item's `evidence_facets` need not contain — a plant's facet, the
     # requirement a contrast pair differs on, and the facet a discrimination
     # profile's hypothesis contradicts. Each is read by a downstream consumer
-    # (the persona gate's plant resolution, A4's structural analysis, A4's
-    # commissioning), so an unregistered id here fails silently rather than
+    # (the persona gate's plant resolution, the contrast pair's structural analysis
+    # and commissioning), so an unregistered id here fails silently rather than
     # loudly: the consumer simply finds nothing and abstains.
     for profile in data.get("discrimination_profiles") or []:
         if isinstance(profile, dict) and profile.get("facet_id"):
