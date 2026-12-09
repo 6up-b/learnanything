@@ -175,3 +175,132 @@ each needs the feature's real name, not a deletion. Still to do, in order: `sour
 Before editing `source_retrieval`, check whether any of its files are read by text: `query_student.py` and
 `student_encoder.py` run `student_trainer`/`student_server` as scripts by path, so confirm their text is not hashed
 into a manifest before touching their comments.
+
+## Wave B
+
+Scope: as wave A's, starting at `source_retrieval`, with the in-flight branch `ux/round4-defects-a` in place of wave
+A's (its files outside `src/learnloop/` and in the excluded `attempts` package; none in a swept package). The method,
+regexes and proofs are wave A's, with three changes:
+
+- the schema base is dumped again at the wave's base commit (wave A's dump predates the merge it was taken before);
+- the source-text tests are found by search, not by hand: every test file that reads a source file's text
+  (`inspect.getsource`, `__file__` reads, `"src"`/`src/learnloop` paths) or walks the source tree (`rglob`,
+  `walk_packages`) and either names the package or walks all of it, about 60 files, run with the four core tests
+  after each package (`~/.cache/learnloop-csweep/b/runtests.sh`);
+- a `# noqa` reason is a directive comment and is left as it is even when it cites a stage (`# noqa: BLE001 - the plan
+  never fails on a path; RW7b decides`); the first pass of `deliverable_path.py` rewrote one and it was put back.
+  Wave A's rule already said so; this is the reminder that the reason text after the code counts as the directive.
+
+| Package | Files scanned | Flagged blocks | Rewritten | Deleted | Kept | Factual errors / stale claims |
+|---|---|---|---|---|---|---|
+| source_retrieval | 50 (48 edited) | 744 | 646 | 0 | 98 | 1 stale claim |
+| notebook_runtime | 10 (3 edited) | 27 | 4 | 0 | 23 | 0 |
+| notebook_authoring | 20 (5 edited) | 18 | 8 | 0 | 10 | 0 |
+| hints | 19 (19 edited) | 349 | 312 | 0 | 37 | 1 stale claim, 1 missing module |
+| why | 4 (3 edited) | 12 | 5 | 0 | 7 | 0 |
+| desks | 5 (5 edited) | 9 | 8 | 0 | 1 | 0 |
+| matching | 5 (5 edited) | 10 | 8 | 0 | 2 | 0 |
+| recognition | 5 (5 edited) | 10 | 8 | 0 | 2 | 0 |
+| **total** | 118 (93 edited) | 1,179 | 999 | 0 | 180 | 2 stale claims, 1 omission |
+
+Vault regeneration took about 7 minutes on this machine (02:28 to 02:35), not 25, so the notes are regenerated after
+each commit group rather than every second package; the first regeneration covered `source_retrieval`,
+`notebook_runtime` and `notebook_authoring` together because those three were committed before it was measured.
+
+### source_retrieval
+
+The package used stage ids as the names of its features throughout. Each was checked against the code before it was
+renamed: `C0a` is the standing section coverage (`section_coverage`), `C0b` the deliverable path, `C1` the daily
+plan following that path, `C2`/`C2b` the note links (Pocket Notes snapshots, then the vault's own notes), `C3` exam
+scoping from a syllabus and past papers, `C5` the note gap reading, `DL1` the daily plan (its pace and budget),
+`DL2` Check once (`test_me_later` commitments) and the intent control, `RW1c` the Reader's "that didn't help",
+`RW3a`/`RW3b` the Guide's margin cues and discovered cues, `RW4a` the library ask, `RW4d` kept comparisons,
+`RW4e` role proposals, `RW5b` "make this explorable", `RW6a` the session recap, `RW6b` the reader follow-ups and
+session narrative, `RW7a` the per-book reading paths, `RW7b` the plan following a book's reading path, `CA3`-`CA6`
+the Reader compare (doors, by-point, peek, side by side), `T6` the tutor-span retrieval (kept only where it names the
+report: its version strings are `t6-eval-v*`), `P0`-`P2` the local contextual retrieval stages (the query student),
+"Local contextual retrieval P1" the delivery log (`feedback.deliver`). The phrase "the predecessor's order" in the
+reading-path code turned out to mean the plan's plain reading order (`next_reading_target` without a path filter).
+"The owner-run batch" became "the CLI batch" where the batch is `learnloop curriculum cover` or
+`learnloop reader label-roles`; "owner" stays where it names the vault owner's role (the query student's adoption is
+the owner's, by `owner_choice`), as does experiment `E0`/`E1`, which labels committed measurements.
+
+Wave A's open question: `query_student.py` and `student_encoder.py` launch `student_trainer` and `student_server`
+by path, but those scripts live in `learnloop.local_embeddings`, not here, and nothing hashes a `source_retrieval`
+file's text (searched: `__file__` reads, `getsource`, `__doc__`, hashes of source bytes), so the package was safe to
+edit. Check `local_embeddings` itself before sweeping it (`student_server.py` resolves `student_trainer.py` by path).
+
+Kept: 98 blocks, mostly `# noqa` reasons, "Codex" as a transport, "owner" as a role, migration numbers and E1 names.
+
+Stale claim fixed: `feedback.py` listed the `anchored` signal as arriving "when the teacher lands"; the teacher exists
+and nothing writes `anchored` (it is only declared in `fusion.SIGNAL_TYPES` and the store's event lists). The
+docstring now says it is declared and unwritten.
+
+Left alone (the program reads it): `compare.SourceComparisonV2`'s class docstring ("Reader CA4: ...") is a provider
+wire model's JSON-schema description.
+
+Code gap noticed: the `anchored` retrieval signal has no producer (above).
+
+### notebook_runtime and notebook_authoring
+
+Few real hits: "review", "landed" and "owner" are domain words here. `settings.py` cited "owner decision N" for
+defaults of questions still open; it now points at the list of those questions in `docs/reviews/notebook-na0.2.md`.
+`catalog.py`'s module docstring is left alone: argparse prints it as the script's help.
+
+### hints
+
+`H0`/`H1`/`H2a`/`H2b`/`H3` became the authored-hint telemetry, the approach maps (map builder), the hint service,
+the adaptive rows and outcome placement, and the workbench surface. Stale claim fixed: `report.py`'s module docstring
+said "doesn't connect" and the expertise-reversal split "need H2-H5's rows and are not computed here"; both are in
+the report (`doesnt_connect`, `expertise_reversal`), and only the off-policy estimates are missing
+(`not_yet_measured`). `__init__.py` listed every module but the workbench surface; it now names it. Left alone:
+`workbench.WorkbenchHintWriterOutputV1`'s class docstring (a provider wire model). `PF`/`PF-c` stay: they name code
+(`pfc_unverified_attempt_ids`).
+
+### why, desks, matching, recognition
+
+These four were taken out of order, after `hints`, because `tutor` (224 flagged blocks, `tutor_qa.py` alone 108)
+would not fit in what was left of the session and these were small and independent. `why` keeps its ADR-017
+references; `reconstructed.py` said decisions before migration 253 "and boundaries B2-B8 had not reached yet" have
+no record, now "or at a boundary that did not write records yet". `matching` used Slice 1/2 ids (`R1`, `R4`, `T1`,
+§9.2-§9.6) as the reasons for its rules; the rules now stand on their own (the structured filter runs before ranking
+so the top k are all eligible; retrieval switches models only once the new backfill is complete). `recognition` drops
+`RE0`/`RE3`/`RO5` (RO5 is the router objective's randomized daily checks). Left alone: the class docstring of
+`desks.workspace.EnsureRunningPad` (a pydantic op model; it cites "spec §10.5").
+
+### Program-read text left alone in wave B
+
+- `source_retrieval/compare.py`: `SourceComparisonV2` class docstring (provider wire model).
+- `hints/workbench.py`: `WorkbenchHintWriterOutputV1` class docstring (provider wire model).
+- `desks/workspace.py`: `EnsureRunningPad` class docstring (pydantic model).
+- `notebook_authoring/catalog.py`: module docstring (argparse `description=__doc__`).
+- `source_retrieval/query_student.py`: the `LABEL_ACQUISITION` string still says "owed by P0: spec §9.1"; it is a
+  string constant the evaluation report writes, not a comment.
+
+### Code gaps and stale strings noticed (for a later fix)
+
+- `source_retrieval/feedback.py`: the `anchored` retrieval signal is declared (`fusion.SIGNAL_TYPES`,
+  `retrieval_spaces.SIGNAL_EVENTS`) but nothing writes it, though the teacher it was meant for exists.
+- `hints/workbench.py`: the comment above `CLAIM_STATEMENT_CHARS` also describes `CLAIM_LABELS`, the constant after
+  it; moving it would change a code line's position, so it stays for a code commit to fix.
+- `pads/*.py` (not swept yet) has wire-model class docstrings citing spec sections (`KeepBoth`, `PointerMeta`): they
+  reach provider schemas, so they need a deliberate schema change, not a comment sweep.
+
+### Where wave B stopped
+
+Done: `source_retrieval`, `notebook_runtime`, `notebook_authoring`, `hints`, then `why`, `desks`, `matching`,
+`recognition`. Still to do, in order: `tutor` (224 flagged blocks; `ai_contracts.py` holds wire models whose class
+docstrings must stay), `workbench` (103), `pads` (37, wire models in `blocks.py` and `ink.py`), `intent` (40),
+`followup_run` (121), `followup_serve` (49), `router` (157), `router_objective` (366), then the other non-excluded
+packages. The tooling for wave B is in `~/.cache/learnloop-csweep/b/` (edit files per module, the schema base for
+`347c55e324`, `runtests.sh`).
+
+### Where a rewrite may have lost nuance
+
+The riskiest rewrites are the ones that replaced a stage-relative invariant with a stated one. To spot-check them,
+read the diff for these phrases: "byte for byte the one without" (`library_ask.py`, `deliverables.py`, `search.py`,
+`chooser.py`, `writer.py`, `state.py`), "the plan's plain reading order" (`reading_paths.py`, from "the
+predecessor's order"), "each book's reading path" (`deliverable_path.py`, from "RW7b's"), and
+`display_accounting.py`'s "unbound citations are debited here as ``source_review``" (from "With retrieval disabled,
+keep its predecessor's debit", whose meaning could not be confirmed, so the comment now states only what the code
+does).
