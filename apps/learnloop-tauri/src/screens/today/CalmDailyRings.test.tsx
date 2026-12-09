@@ -212,6 +212,9 @@ describe("ZeroSighWrapUp", () => {
     expect(screen.getByTestId("whole-library-context").textContent).toContain("~91% of concepts remain solid");
     expect(screen.getByTestId("peak-receipt-att_1").textContent).toContain("ELBO decomposition");
 
+    // UX journey audit part 4, UX-166 (returner-r4 #112, beginner-r4 #127): the example named a book section the
+    // learner does not have.
+    expect(screen.getByTestId("cliffhanger-input").getAttribute("placeholder")).not.toMatch(/§|KL/);
     fireEvent.change(screen.getByTestId("cliffhanger-input"), { target: { value: "Verify coordinate update step" } });
     fireEvent.submit(screen.getByTestId("cliffhanger-form"));
     expect(onSaveCliffhanger).toHaveBeenCalledWith("Verify coordinate update step");
