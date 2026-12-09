@@ -1,4 +1,4 @@
-"""The learner's latent state as one read model (spec_mcp_frontend_c1 §4).
+"""The learner's latent state as one read model, for the chat frontend.
 
 ``learning_context`` is what the chat frontend reads so that a ChatGPT or
 Claude conversation sees the same learner the local app does: active
@@ -7,22 +7,21 @@ with the evidence for and against them and the repairs tried, recurrence
 groups, recent answer traces, open learner-text gaps and retention risks. It
 reads the existing ledgers and writes nothing; no model is called.
 
-It shares its protection with router R2a's ``LearnerStateCardV1``
+It shares its protection with the router's ``LearnerStateCardV1``
 (``daily_plan.router_card``), which gathers the same sections for the router
 models: every predicate and protection below is read from one module,
-``learnloop.learner_protection`` (converged at this frontend's landing, Q16),
-and each reader keeps only its own text rule, a parameter of that module's
+``learnloop.learner_protection``, and each reader keeps only its own text
+rule, a parameter of that module's
 :func:`~learnloop.learner_protection.past_work_text` and
-:func:`~learnloop.learner_protection.statement_text`: the card's G5 rule
+:func:`~learnloop.learner_protection.statement_text`: the card's text rule
 (``router_card.CardText``) and this module's :class:`TextGuard`. The field
 names of ``open_hypotheses`` and ``recent_answer_traces`` match the card's
 ``open_hypotheses`` and ``recent_work`` entries. The open-hypothesis predicate
 is the daily plan's own (``db.stores.daily_plans.open_learner_state_hypotheses``,
 the same function the card reads).
 
-**What leaves LearnLoop: one structural rule** (:class:`TextGuard`; owner
-decision 2026-10-14, "land narrow, then fix source"). A text is shown only
-when it is
+**What leaves LearnLoop: one structural rule** (:class:`TextGuard`). A text
+is shown only when it is
 
 * **(a) authored vault text**: a topic's name or id that the learner or an
   authored vault file wrote, and the question as it was graded (its pinned
@@ -56,23 +55,21 @@ stay held back (a re-diagnosis writes new, recorded ones). The entries keep
 their structure: ids (a generated topic's id as an opaque keyed alias while
 its name is held back, accepted back as a named id; its raw id is answered
 as unknown), statuses, counts, dates, evidence counts and held state;
-recurrence-group keys are keyed digests too (Q13).
+recurrence-group keys are keyed digests too.
 
 Rule (c) is behind the kill switch ``diagnosis.chat_shows_recorded_text``,
-**off by default** since its landing on main (2026-10-15): the final verify
-reopened two High findings in the release path, so the writers record but
-nothing derived is shown, which is the C1a narrow rule exactly
-(:func:`no_write_provenance`). It stays off until every model-context build
-records through one capture point and a clean verify passes
-(docs/reviews/diagnosis-input-provenance.md, "Landing onto main"). On, rule
+**off by default**: the release path is not yet trusted (the open findings
+are in docs/reviews/diagnosis-input-provenance.md, "Landing onto main"), so
+the writers record but nothing derived is shown, which is the narrow rule
+exactly (:func:`no_write_provenance`). It stays off until every model-context
+build records through one capture point and a verify passes clean. On, rule
 (c) releases as described above.
 
-Why no output-side provenance: earlier rounds followed each text's provenance
-from the output back to the answers behind it, and five reviews in a row found
-inputs no record names (a snapshot diagnosis reads the whole-vault export
-without recording what it opened; the joint grader's C4 receipt was written
-outside the grading transaction). Provenance is trusted only when it was
-recorded when the text was written.
+Why no output-side provenance: tracing each text from the output back to the
+answers behind it misses inputs no record names (a snapshot diagnosis reads
+the whole-vault export without recording what it opened; a joint grader's
+receipt written outside the grading transaction). Provenance is trusted only
+when it was recorded when the text was written.
 
 **Protection** (``learnloop.learner_protection``, shared with the card):
 
@@ -361,7 +358,7 @@ class WriteProvenance:
       record folded in: ``("learning_object", id)`` in ``derived_from``);
     * ``sources`` (source refs) whose text it read;
     * ``questions``: learner questions with the contract each was asked
-      about (Q10).
+      about.
 
     ``complete`` is the writer's statement that nothing else was read;
     ``text_sha256`` (when the source has it) is the hash of the text the
@@ -453,7 +450,7 @@ def captured_write_provenance(connection: Any, kind: str, record_id: str) -> Wri
     """The source from the capture tag on: what a text's writer captured before
     it called the model (``learnloop.ai.input_capture``), never the inline record
     a writer computed afterwards from rows that may have changed since it read
-    them (the shown title of F2, the regraded C4 child of F3)."""
+    them."""
 
     return recorded_write_provenance(connection, kind, record_id, capture_only=True)
 
@@ -462,7 +459,7 @@ def default_provenance(vault: Any) -> ProvenanceSource:
     """The vault's source. From the capture tag on, the captured one, whatever
     ``diagnosis.chat_shows_recorded_text`` says: an unaccounted writer's text
     has no capture and stays held back. Below the tag, the recorded one only
-    when that switch is on; off (the default since the landing), or
+    when that switch is on; off (the default), or
     unreadable, none (the narrow rule)."""
 
     from learnloop.ai.input_capture import enabled
@@ -479,7 +476,7 @@ def default_provenance(vault: Any) -> ProvenanceSource:
 
 #: What stands for a generated topic's id while its name is withheld.
 LO_ALIAS_PREFIX = "lo_withheld_"
-#: What stands for a recurrence group's stored key (Q13).
+#: What stands for a recurrence group's stored key.
 GROUP_ALIAS_PREFIX = "rg_"
 #: What stands for a generated topic's name while it is withheld; the reason follows in brackets.
 TOPIC_WITHHELD = "a topic named from the learner's own words"
@@ -507,7 +504,7 @@ def lo_alias(lo_id: str, key: bytes | None = None) -> str:
 def group_alias(group_key: str, key: bytes | None = None) -> str:
     """A recurrence group's key as shown: a keyed digest of the stored key
     (itself a digest of the root's statement, which a client that guessed the
-    statement could recompute: Q13)."""
+    statement could recompute)."""
 
     return GROUP_ALIAS_PREFIX + _keyed(key, "recurrence_group", str(group_key))
 
@@ -530,7 +527,7 @@ _ID_LIMIT = 512
 
 
 class TextGuard:
-    """THE renderer of every text the chat frontend shows (spec §4.7 rule 1).
+    """THE renderer of every text the chat frontend shows.
 
     One rule: a text is released only as
 
@@ -1182,8 +1179,8 @@ def _diagnosed_causes(connection: Any, los: set[str], limits: ContextLimits, gua
 
         # The answers each episode rests on (the shared leakage rule's input).
         behind = hypothesis_answers(connection, [row["id"] for row in rows])
-        # Each cause is read as its claim card (evidence packets §4.2): the counts below are the card's legacy
-        # counts (every cold check and response on the episode, whatever it tested) until EP4 renders the case file.
+        # Each cause is read as its claim card: the counts below are the card's legacy counts (every cold check and
+        # response on the episode, whatever it tested).
         for claim in claim_cards(connection, Cutoff.current(), [ClaimHead.from_open_row(row) for row in rows]):
             head, legacy = claim.head, claim.legacy
             episode_attempts = set(behind.get(head.id, ()))
@@ -1254,7 +1251,7 @@ def _recurrence_groups(connection: Any, los: set[str], limits: ContextLimits, gu
     ids that matched nothing is not a whole-learner request: that scope is
     every active LO). A group's statement is its root's (a hypothesis
     statement, (c)); every answer of every member episode is checked with it.
-    Its key is a keyed digest (Q13)."""
+    Its key is a keyed digest."""
 
     groups: list[dict[str, Any]] = []
     if not los:
@@ -1311,7 +1308,7 @@ def _traces(connection: Any, repository: Any, los: set[str], limits: ContextLimi
     if not los:
         return []
     scope = sorted(los)
-    # RO1 (landing ruling R1): the traces known at ``now_iso``, newest by when they happened.
+    # The traces known at ``now_iso`` (THE availability predicate), newest by when they happened.
     known = attempt_time_sql(config)
 
     rows = [dict(row) for row in connection.execute(
@@ -1472,7 +1469,7 @@ def _gap_words(guard: TextGuard, row: Mapping[str, Any]) -> tuple[GuardedText | 
     """A gap's words: the pinned answer they are (a diagnosis's or a stuck
     answer's gap: (b), shown as the attempt records it), else a question the
     learner asked ((c): the gap's record names the question and the item
-    contract it was asked about, Q10, and the question's item must pass the
+    contract it was asked about, and the question's item must pass the
     protection like any other input)."""
 
     attempt_id = row.get("attempt_id")

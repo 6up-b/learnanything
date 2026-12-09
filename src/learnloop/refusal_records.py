@@ -1,8 +1,8 @@
-"""Refusals and the follow-up gate's decision as decision records (ADR-017; refactor strategy §2.4, B5).
+"""Refusals and the follow-up gate's decision as decision records (ADR-017).
 
 A refused request leaves no model call row (nothing was sent), and a Decider that was never asked leaves no ledger
-row, so before these records "why did the hint not read my style?" or "why did the router fall back?" had no stored
-answer. Each record names the rule that refused and the limit it refused at, as ids, numbers and codes:
+row, so without these records "why did the hint not read my style?" or "why did the router fall back?" would have no
+stored answer. Each record names the rule that refused and the limit it refused at, as ids, numbers and codes:
 
 * **decider_judgment**: a Decider judgment that gave no answer (``decider_judgments.decide`` and ``decide_many``,
   the hint chooser): ``excluded`` (its switch is off, the version is below it, no Decider is routed, the route is
@@ -11,12 +11,12 @@ answer. Each record names the rule that refused and the limit it refused at, as 
   answered judgment writes none: ``judgment_ledger`` holds it.
 * **spend_admission**: the router's daily guard refused a metered request before it was sent: the cap, what the
   day had spent and what the request would add. The same kind for a shared daily envelope's refusal
-  (``SharedDailyEnvelope``: the source service's, the hints', the figures', the Reader's caps; B8) and for the lesson
-  envelope's refusal that closes a lesson with ``budget`` (B8).
+  (``SharedDailyEnvelope``: the source service's, the hints', the figures', the Reader's caps) and for the lesson
+  envelope's refusal that closes a lesson with ``budget``.
 * **figure_admission**: the figure gate refused a figure-derived request (figures switched off, the route, cap or
   price changed, the vault closed, a hold).
 * **router_decision_row**: the router's ledger refused a decision row while the behaviour it describes still applied,
-  or (B8) a plan decision's logger raised before its row reached the ledger (``failed``/``logger_error``).
+  or a plan decision's logger raised before its row reached the ledger (``failed``/``logger_error``).
 * **followup_gate**: the follow-up gate's decision (``followup_run.router``): the arm, the rule (a hard refusal's
   reason, ``no_plan``, ``router_off``, or the component the mixture drew from), the arms' probabilities, and the
   components' answers by reference (their statuses here, their payloads on the ``router_decisions`` row).
@@ -308,7 +308,7 @@ def router_row_record(row: Mapping[str, Any], exc: BaseException) -> DecisionRec
 def plan_logger_record(*, decision_kind: str, block_id: Any, plan_id: Any, logger: Any, exc: BaseException,
                        logged_ref: Any = None) -> DecisionRecord:
     """A plan decision's logger raised: the block it describes is served all the same, with no ledger row (or, for a
-    follow-up's interrupt, with a row whose linked rows stopped at ``logged_ref``). Before this the warning line was
+    follow-up's interrupt, with a row whose linked rows stopped at ``logged_ref``). Without it a warning line would be
     the only trace that the block's ``router_decisions`` row was missing, and why."""
 
     error_type, error_where = _error(exc)
@@ -387,7 +387,7 @@ def followup_gate_record(row: Mapping[str, Any], decision: Any, *, logged: bool,
             "fallback": _code(record.get("fallback")),
             "refusals": [reason for reason in refusal_reasons if reason] or None,
             "lesson_offer": True if getattr(decision, "lesson_offer", False) else None,
-            # The value checks that log and do not decide (§5 item 5): their answer, or that they failed (S14).
+            # The value checks that log and do not decide: their answer, or that they failed.
             "value_check": "failed" if value_check_error is not None else _code(observational.get("decide_probe")),
             # Where the value checks could not reach a verdict (no instrument yet), why.
             "value_check_absent": _code(observational.get("decide_probe_absent")),

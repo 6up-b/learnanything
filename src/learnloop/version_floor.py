@@ -57,9 +57,8 @@ _TAG = re.compile(r"^mvp-0\.(\d+)$")
 
 #: The annotated git tag on the last commit with the whole upgrade chain (mvp-0.6 to mvp-0.59; ADR-019's first floor).
 PRE_FLOOR_TAG = "pre-floor"
-#: The annotated git tag on the last commit whose upgrade table runs from mvp-0.58 (ADR-019's second floor). The
-#: orchestrator places it on the floor move's first parent; its upgrade takes a vault at mvp-0.58 or later past the
-#: current floor.
+#: The annotated git tag on the last commit whose upgrade table runs from mvp-0.58 (ADR-019's second floor), on the
+#: floor move's first parent; its upgrade takes a vault at mvp-0.58 or later past the current floor.
 SECOND_FLOOR_TAG = "pre-floor-mvp-0.84"
 
 #: The route from below the floor, one hop per floor this code has passed, oldest first: ``(the oldest tag that

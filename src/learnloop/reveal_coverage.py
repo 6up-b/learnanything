@@ -1,5 +1,5 @@
 """How long a routine full-answer display counts as an exposure: one definition
-for every reader of the reveal ledger (UX Phase 4, rounds 3 and 4).
+for every reader of the reveal ledger.
 
 The plain surface shows the expected answer on every feedback and every plain
 self-grade. Each such display is a reveal-ledger row whose basis starts with
@@ -10,7 +10,7 @@ committed row stamped at most :data:`ROUTINE_DISPLAY_RENEWAL_GRACE` ago exists
 every moment T in [s, s + :data:`ROUTINE_DISPLAY_COVERAGE`]: the horizon (the
 cold retrieval delay, one day) after any moment the answer was on screen.
 
-THE endpoint convention (round 5): coverage is INCLUSIVE at both ends, at the
+THE endpoint convention: coverage is INCLUSIVE at both ends, at the
 ledger's one-second resolution. A routine row stamped ``s`` covers ``T`` exactly
 when ``s >= routine_covered_from(T)`` (that is, ``T <= s + coverage``); with no
 upper bound, so a row stamped ahead of the reader's clock covers too. It stops

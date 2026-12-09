@@ -14,13 +14,13 @@ COLLECTION_VERSION = "learnloop-events-v1"
 LABEL_VERSION = "learnloop-outcomes-v1"
 RETENTION_MIN_DELAY_SECONDS = 86400
 
-# PF-c (owner decision 2026-10-12). The valid-alternative gate's review reason
+# PF-c, the valid-alternative gate's unassessed rule. The gate's review reason
 # (``attempts.grading_support.UNVERIFIED_REVIEW_REASON``; this module stays
 # dependency free, a test pins the two equal). On an outcome attempt graded
 # under the unassessed rule it is an informational log, not an unresolved
 # grade: callers read the attempt's evidence and pass ``outcome_pfc_assessment``
 # (``canonical_projection.pfc_assessment``) for every outcome, whatever its
-# review reason. The two are read independently (review F7): the attempt step
+# review reason. The two are read independently: the attempt step
 # records the PF-c reason only when it is the grade's sole review concern, so
 # any other reason is a blocking review on a PF-c attempt too, and nothing
 # assessed excludes the outcome whatever the reason says. A PF-c attempt
@@ -63,7 +63,7 @@ def unverified_evidence_row(attribution: Any) -> bool:
 
 def unassessed_evidence_row(attribution: Any) -> bool:
     """Whether a grading-evidence row is a PF-c criterion written under the
-    unassessed rule (owner decision 2026-10-12).
+    unassessed rule.
 
     Every reader that turns grading evidence into a grade, a facet outcome, a
     probe feature, a repair verification or a display uses this one test. A
@@ -79,7 +79,7 @@ def unassessed_evidence_row(attribution: Any) -> bool:
     )
 
 
-# The hold (mvp-0.17's proofs route check, re-review F9; since mvp-0.20 the
+# The hold (mvp-0.17's proofs route check; since mvp-0.20 the
 # grader's own-route rule). A grade with nothing assessed and nothing
 # validated is HELD FOR REVIEW: the grader's own grade, provisional, no
 # evidence, no FSRS review, no prediction error, until a regrade or an
@@ -93,7 +93,7 @@ GRADE_HELD_FOR_REVIEW = "grade_held_for_review"
 #: Route-check gate versions whose records predate the hold: v2 scheduled a
 #: held grade as correct, so such a record replays as it was written.
 PRE_HOLD_ROUTE_CHECK_VERSIONS = frozenset({"proof-route-check-v1", "proof-route-check-v2"})
-#: held-grade-evidence F2: a regrade whose route check failed (``status =
+#: A regrade whose route check failed (``status =
 #: unavailable``) on an attempt whose grade was held KEEPS the hold. Its record
 #: names the record the hold was carried from under this key; nothing else
 #: writes ``held_for_review`` on a check that did not run. mvp-0.17 records
@@ -136,16 +136,16 @@ def grade_held_for_review(grading_support: Mapping[str, Any] | None) -> bool:
 
 
 def grade_is_held(*, record_held: bool, anything_assessed: bool) -> bool:
-    """THE held-grade predicate (held-grade-evidence): is this attempt's grade
+    """THE held-grade predicate: is this attempt's grade
     held for review, and so unusable as evidence anywhere?
 
     Held = the latest blind record holds it (:func:`grade_held_for_review`)
     AND nothing in the attempt's current evidence is assessed: no criterion
     that a live row grades and no live row marks unassessed (the criterion
     vector the attempt step reads). A regrade into a hold supersedes the
-    machine-graded rows it replaces (review F1). A regrade
+    machine-graded rows it replaces. A regrade
     releases a hold by writing a record without it; an owner adjudication
-    (Ruling A's evidence revision) releases it by writing assessed evidence
+    (an evidence revision) releases it by writing assessed evidence
     over it, so a hold never outlives the revision that settled it.
 
     Two callers evaluate it, and every reader reads one of them: the attempt
@@ -187,7 +187,7 @@ def retention_exclusions(row: Mapping[str, Any]) -> list[str]:
     if pfc_assessment == PFC_NOTHING_ASSESSED:
         reasons.append("outcome_unassessed")
     if row.get("outcome_grade_held_for_review"):
-        # mvp-0.17: nothing validated the grade; it is no outcome yet.
+        # From mvp-0.17: nothing validated the grade; it is no outcome yet.
         reasons.append(GRADE_HELD_FOR_REVIEW)
     review_reason = row.get("outcome_manual_review_reason", outcome.get("manual_review_reason"))
     pfc_sole_concern = review_reason == PFC_REVIEW_REASON and pfc_assessment in (

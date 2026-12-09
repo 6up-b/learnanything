@@ -1,16 +1,16 @@
-"""One serve/administration eligibility decision (the "one eligibility decision"
-stage, ``docs/reviews/serve-eligibility-decision.md``).
+"""One serve/administration eligibility decision
+(``docs/reviews/serve-eligibility-decision.md`` records the design).
 
-Before this module every serve path asked its own question about the reveal
-ledger, and they disagreed. Submit's auto-prime counts a non-routine reveal
-(a tutor answer, a repair display, a guided redo, a source re-read) from the
-item's last attempt, with no lapse; the scheduler's cold deferral counted the
-same kinds only from the cold task's creation, for one cold delay. So a cold
-retry created after an old tutor answer was served as the cold check, the
-learner wrote an answer, and submit refused it as primed; the task stayed due
-and every serve walked into the same refusal until it expired.
+Every serve path and submit must read the reveal ledger the same way.
+Submit's auto-prime counts a non-routine reveal (a tutor answer, a repair
+display, a guided redo, a source re-read) from the item's last attempt, with
+no lapse; a cold deferral that counted the same kinds only from the cold
+task's creation, for one cold delay, would serve a cold retry created after an
+old tutor answer as the cold check, the learner would write an answer, submit
+would refuse it as primed, and the task would stay due, every serve walking
+into the same refusal until it expired.
 
-Now one pure function, :func:`decide`, answers for every path:
+So one pure function, :func:`decide`, answers for every path:
 
 * **submit** (``attempts._resolve_attempt_target``; the CLI asks it before it
   prompts): is this draft admissible, and is it primed;
@@ -20,9 +20,8 @@ Now one pure function, :func:`decide`, answers for every path:
 * **a probe or placement presentation** (the probe commit, the TUI's probe,
   the causal offer, a precommitted block);
 * **a quick-check offer** (the placement quick check's candidates);
-* **a learner's "Check once"** (daily-loop DL2: a ``test_me_later``
-  commitment's check on your own, selected and served by
-  ``scheduling.intent``; DL2 Codex review F3).
+* **a learner's "Check once"** (a ``test_me_later`` commitment's check on
+  your own, selected and served by ``scheduling.intent``).
 
 Submit's rule is persisted meaning (it decides whether an attempt counts as
 cold), so it is kept exactly (:func:`submit_exposure` and its SQL twin
@@ -35,13 +34,12 @@ attempt, which only an attempt absorbs), the item can never give its open cold
 checks a cold reading: unpractised, submit primes it; practised, the coldness
 receipt reads that attempt as a hard exposure of the cold item and its surface
 as administered. So the item is served as ordinary practice, honestly
-labelled, and those checks are withdrawn now with their typed disposition
-(Codex review F2, F3), never re-timed into a check that cannot be cold. The
+labelled, and those checks are withdrawn now with their typed disposition,
+never re-timed into a check that cannot be cold. The
 same holds for a cold check whose item was attempted after the check was
 scheduled. Never left due to walk into a refusal or to expire.
 
-The successor ``mvp-0.27``; every path asks it (its kill switch went once
-every vault was past the tag).
+The decision is ``mvp-0.27``'s; every path asks it (it has no kill switch).
 
 Functional core, imperative shell: :func:`decide` and the helpers above it
 are pure (inputs in, a :class:`EligibilityDecision` record out, with a reason
@@ -108,7 +106,7 @@ COLD_CHECK = "cold_check"
 PROBE = "probe"
 #: Offer the item in the placement quick check.
 QUICK_CHECK = "quick_check"
-#: Serve the item as a learner's own "Check once" (daily-loop DL2, a
+#: Serve the item as a learner's own "Check once" (a
 #: ``test_me_later`` commitment, not a follow-up task): a check on your own
 #: is a measurement of the item alone, so it asks what a cold check asks.
 CHECK_ONCE = "check_once"
@@ -135,23 +133,23 @@ COLD_CHECK_REVEALED_SINCE_SCHEDULED = "cold_check_revealed_since_scheduled"
 #: Submit would prime the item and no lapse of time clears it (a non-routine
 #: reveal since the item's last attempt): its open cold checks can never be
 #: taken cold on it, so the item is served as ordinary practice and they are
-#: withdrawn (Codex review F2).
+#: withdrawn.
 COLD_CHECK_ANSWER_SHOWN = "cold_check_answer_shown"
 #: The item was attempted after its cold check was scheduled, and that attempt
 #: did not answer it: the coldness receipt reads the attempt as a hard
 #: exposure of the cold item, so the check is withdrawn and the item served as
-#: ordinary practice (Codex review F3).
+#: ordinary practice.
 COLD_CHECK_PRACTISED_SINCE_SCHEDULED = "cold_check_practised_since_scheduled"
-#: Submit: a cold check declared primed. Decisions logged before Reader CA2's
-#: one help rule also gave it to a cold check answered with hints.
+#: Submit: a cold check declared primed. Decisions logged before the one help
+#: rule (:data:`COLD_CHECK_HELP_TAKEN`) also gave it to a cold check answered with hints.
 COLD_CHECK_ASSISTED = "cold_check_assisted"
 #: Submit: a cold check whose answer the ledger says was shown (primed).
 COLD_CHECK_PRIMED = "cold_check_primed"
 #: Submit: a cold check answered with a draft submit auto-primed earlier (the
 #: answer was still shown when its grading began), though the ledger no longer
-#: primes it now: refused like any primed draft (Codex review F1).
+#: primes it now: refused like any primed draft.
 COLD_CHECK_AUTO_PRIMED = "cold_check_auto_primed"
-#: Submit (Reader CA2's one help rule): help was taken on a cold follow-up, so
+#: Submit (the one help rule): help was taken on a cold follow-up, so
 #: the attempt is practice with help (admitted, never the cold measurement: the
 #: decision claims no task, and the next serve withdraws it as practised since
 #: scheduled).
@@ -162,8 +160,8 @@ PROBE_ITEM_ANSWER_SHOWN = "probe_item_answer_shown"
 #: A quick-check offer of an item submit would prime.
 QUICK_CHECK_ANSWER_SHOWN = "quick_check_answer_shown"
 #: A "Check once" whose item submit would prime and no lapse of time clears
-#: (a non-routine reveal since its last attempt): it can only be practice now
-#: (DL2 Codex review F3). Time-bounded exposure defers the check instead
+#: (a non-routine reveal since its last attempt): it can only be practice now.
+#: Time-bounded exposure defers the check instead
 #: (``COLD_CHECK_ROUTINE_DISPLAY`` / ``COLD_CHECK_REVEALED_SINCE_SCHEDULED``).
 CHECK_ONCE_ANSWER_SHOWN = "check_once_answer_shown"
 
@@ -171,16 +169,16 @@ CHECK_ONCE_ANSWER_SHOWN = "check_once_answer_shown"
 COLD_CHECK_REFUSAL = "a cold retry must be unassisted and unprimed"
 
 
-# -- the disclosures attributable to one attempt (orchestrator ruling R2) ------------------------
+# -- the disclosures attributable to one attempt ------------------------
 
 #: The basis a plain self-grade's disclosure rows start with
 #: (``reveal_ledger.SELF_GRADE_DISCLOSURE_BASIS``).
 SELF_GRADE_DISCLOSURE_BASIS = "self_grade_disclosure"
 
-#: The disclosure identity's encoding version (round 5, F1-2): a basis
+#: The disclosure identity's encoding version: a basis
 #: ``self_grade_disclosure:v2:`` followed by canonical JSON with exactly the
 #: fields ``v``, ``submission``, ``trace`` and ``display``. Rows in any other
-#: shape (the round-3 and round-4 colon-joined ones, a hash-less settle row)
+#: shape (the older colon-joined ones, a hash-less settle row)
 #: are legacy: they count like every routine display and exempt nothing.
 DISCLOSURE_IDENTITY_VERSION = 2
 DISCLOSURE_PREFIX = f"{SELF_GRADE_DISCLOSURE_BASIS}:v{DISCLOSURE_IDENTITY_VERSION}:"
@@ -207,7 +205,7 @@ def disclosure_identity(row: Mapping[str, Any]) -> dict[str, Any] | None:
     if (
         not isinstance(identity, dict)
         or set(identity) != {"v", "submission", "trace", "display"}
-        # The integer 2 exactly: not 2.0, not a boolean (round 6).
+        # The integer 2 exactly: not 2.0, not a boolean.
         or type(identity["v"]) is not int
         or identity["v"] != DISCLOSURE_IDENTITY_VERSION
         or not isinstance(identity["submission"], str)
@@ -220,7 +218,7 @@ def disclosure_identity(row: Mapping[str, Any]) -> dict[str, Any] | None:
 
 def _unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     """Reject a JSON object that names a field twice (``json.loads`` would keep
-    the last value, round 6): such an identity is malformed."""
+    the last value): such an identity is malformed."""
 
     identity: dict[str, Any] = {}
     for key, value in pairs:
@@ -232,8 +230,8 @@ def _unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 def is_own_disclosure(row: Mapping[str, Any], submission_id: str | None, learner_answer_md: str | None) -> bool:
     """Is ``row`` the disclosure of exactly this submission: the same retry key
-    AND the hash of exactly this trace, each compared for equality (round 5,
-    F1-2)? The key alone never exempts (a changed trace under the same key was
+    AND the hash of exactly this trace, each compared for equality? The key
+    alone never exempts (a changed trace under the same key was
     written with the key in view), nor does the trace alone (the same words in
     another draft came after it); a legacy row never does, nor a submission
     with no trace at all (not even the empty one's hash matches it)."""
@@ -268,7 +266,7 @@ def attributable_disclosure_ids(
     that serve and submit judge one display alike; in each it is exempt from
     the exposure and from the learning object's hold alike. A disclosure of
     another item, of another draft or trace, a legacy row, or any other
-    display is never attributable (orchestrator ruling R2)."""
+    display is never attributable."""
 
     if not submission_id:
         return frozenset()
@@ -338,7 +336,7 @@ def attempt_submission(repository: Any, attempt_id: str | None, practice_item_id
 # * except a display whose shown text contains the item's key of twelve characters or more (the verdict's
 #   ``key_stated``): it stays a reveal by its own rows whatever the verdict says; a shorter key is the verdict's;
 # * a display with no verdict the read may know, or one the Decider gave no answer on (any other status), counts by
-#   its rows exactly as before;
+#   its rows exactly as the ledger alone does;
 # * a criterion judged only partly revealed is kept on the verdict (it can be quoted) and moves nothing here.
 #
 # What a read may know is ordered by the verdicts' sequence, never by a clock: a live read knows every verdict, a read
@@ -742,7 +740,7 @@ def answer_shown_where(
     * ``routine_from``: a routine full-answer display stamped at or after it counts whatever the time window
       (``reveal_coverage``); with ``routine_by_coverage_only`` a routine display counts by that coverage alone, never
       by the window (submit's rule);
-    * ``bound``: no row stamped after it counts, routine or not (a historical writer's instant, Q33);
+    * ``bound``: no row stamped after it counts, routine or not (a historical writer's instant);
     * ``unlinked_kinds``: a row of those kinds linked to an attempt never counts (that attempt's own feedback);
     * ``exclude_ids``: rows the reader may not see."""
 
@@ -933,11 +931,11 @@ class EligibilityInputs:
     (:func:`attributable_disclosure_ids`): exempt from its exposure and from
     the holds on it.
 
-    ``window_until`` (Q33): a historical writer (exam seeding, an exam's
+    ``window_until``: a historical writer (exam seeding, an exam's
     finish, a kept-state sim) bounds its window at its own instant, so a
     reveal stamped after it, and an attempt after it, do not count. None for
     every live caller, where a routine row stamped after the clock (the clock
-    went back) still counts (``reveal_coverage``, round 4).
+    went back) still counts (``reveal_coverage``).
     """
 
     practice_item_id: str
@@ -947,7 +945,7 @@ class EligibilityInputs:
     last_attempt: tuple[str, str] | None = None
     tasks: tuple[FollowupTask, ...] = ()
     window_until: str | None = None
-    #: The submission's own self-grade disclosure rows (exempt, round 5; R2).
+    #: The submission's own self-grade disclosure rows (exempt).
     exempt_reveal_ids: frozenset[str] = frozenset()
     #: The draft's own declarations (submit only). ``declared_primed`` is the
     #: draft's ``primed`` flag, whoever set it; ``auto_primed`` says submit's
@@ -960,7 +958,7 @@ class EligibilityInputs:
     #: creation). Reveals before it were visible to the learner's choice, as
     #: reveals before a cold task were visible to the decision that set it.
     check_created_at: str | None = None
-    #: Submit only (Codex review F4): worked help (a level 4-5 rung) the hint
+    #: Submit only: worked help (a level 4-5 rung) the hint
     #: service showed on this attempt, read from its persisted rows (the
     #: submit's server fold, or an open problem's held help), never from the
     #: client's ``primed``. It primes without adding to ``hints_used``, and
@@ -1159,7 +1157,7 @@ def cold_task_holds(inputs: EligibilityInputs, task: FollowupTask) -> list[tuple
     * a routine display covering now, whenever stamped, until its coverage ends.
     """
 
-    # The submission's own self-grade disclosure (R2) is exempt: shown after its
+    # The submission's own self-grade disclosure is exempt: shown after its
     # trace was frozen, so it holds nothing back from that trace.
     shown = answer_shown(
         inputs.reveals, practice_item_id=inputs.practice_item_id, learning_object_id=inputs.learning_object_id,
@@ -1266,7 +1264,7 @@ def _decide_submit(inputs: EligibilityInputs, exposure: SubmitExposure, base: di
     if task is None or not task.cold:
         return EligibilityDecision(**base, verdict=SERVE, reason=ELIGIBLE, task_ids=(task.id,) if task else ())
     if inputs.hints_used > 0 or inputs.attempt_type == "hinted_attempt" or inputs.worked_help_taken:
-        # Reader CA2 (§15 Q4): help is never withheld on a check on your own;
+        # Help is never withheld on a check on your own;
         # taking it converts the attempt. Admitted as practice with help,
         # primed or not (the help may have shown the answer), and it claims no
         # task: the cold measurement is not answered by an assisted attempt
@@ -1286,7 +1284,7 @@ def _decide_submit(inputs: EligibilityInputs, exposure: SubmitExposure, base: di
         )
     if inputs.declared_primed:
         # Any primed draft is refused a cold check, whoever primed it (submit's
-        # guard, kept exactly; Codex review F1). An auto-primed one reaches
+        # guard, kept exactly). An auto-primed one reaches
         # here when its answer was still shown as grading began and the ledger
         # no longer primes it now (a routine display lapsed, or the task fell
         # due, during grading): the provenance explains the refusal.
@@ -1306,8 +1304,8 @@ def _decide_cold_check(inputs: EligibilityInputs, exposure: SubmitExposure, base
     tasks = [task for task in inputs.tasks if task.cold and task.unexpired(inputs.at)]
     if not tasks:
         return EligibilityDecision(**base, verdict=SERVE, reason=NO_COLD_CHECK)
-    # Which open cold checks this item can no longer take cold, due or not
-    # (Codex review F2, F3). Re-timing them would only promise a check that
+    # Which open cold checks this item can no longer take cold, due or not.
+    # Re-timing them would only promise a check that
     # cannot be cold: unpractised, submit primes the item (only an attempt
     # absorbs a non-routine reveal); practised, the coldness receipt reads
     # that attempt as a hard exposure of the cold item
@@ -1376,7 +1374,7 @@ def _decide_cold_check(inputs: EligibilityInputs, exposure: SubmitExposure, base
 
 
 def _decide_check_once(inputs: EligibilityInputs, exposure: SubmitExposure, base: dict[str, Any]) -> EligibilityDecision:
-    """A learner's "Check once" (daily-loop DL2) asks the cold check's question
+    """A learner's "Check once" asks the cold check's question
     without a task: the same holds (:func:`cold_task_holds`, counted from the
     check's choice), the same standing exposure. Nothing is persisted: the
     check is dated by its commitment and recomputed at every build, so a hold
@@ -1512,12 +1510,12 @@ def check_once_at_attempt(
     attempt_at: str,
     check_created_at: str | None,
 ) -> EligibilityDecision:
-    """The ``CHECK_ONCE`` decision as it stood when an attempt was submitted
-    (daily-loop DL2 Codex re-review F3): only an attempt the decision would
-    have served cold can answer a "Check once".
+    """The ``CHECK_ONCE`` decision as it stood when an attempt was submitted:
+    only an attempt the decision would have served cold can answer a "Check
+    once".
 
     The window is bounded at the attempt (a reveal stamped after it does not
-    count, Q33's bound), the attempt's own linked rows (its feedback) are left
+    count), the attempt's own linked rows (its feedback) are left
     out, and the exposure is read since the item's previous attempt, so a
     sibling's reveal holding the learning object, or a routine display still
     covering it, makes the attempt practice even when submit did not prime it
@@ -1525,11 +1523,10 @@ def check_once_at_attempt(
 
     The disclosures attributable to the attempt are exempt from both, as
     submit exempted them (:func:`attributable_disclosure_ids` over the
-    attempt's own retry key and trace, :func:`attempt_submission`;
-    orchestrator ruling R2): a frozen self-grade's key, displayed unlinked
-    before the commit, neither exposes the attempt nor holds its learning
-    object. Another item's disclosure, another draft's, or any other display
-    still does (DL2 verify F12)."""
+    attempt's own retry key and trace, :func:`attempt_submission`): a frozen
+    self-grade's key, displayed unlinked before the commit, neither exposes the
+    attempt nor holds its learning object. Another item's disclosure, another
+    draft's, or any other display still does."""
 
     rows = [
         row

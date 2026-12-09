@@ -1,25 +1,23 @@
-"""The Reader tutor's learner state (learner-blindness relax; owner direction 2026-11-01).
+"""The Reader tutor's learner state.
 
-The owner's direction: blindness only where it matters, the grader. The Reader
-tutor (Ask) was blind to the learner by design (design A.2: "the manifest
-carries no learner ability reading"); with ``reader_tutor.learner_state_enabled``
-on, its context also carries, for the passage's learning objects:
+Blindness to the learner is kept only where it matters, the grader. With
+``reader_tutor.learner_state_enabled`` off the Reader tutor (Ask) is blind to the
+learner (its manifest carries no learner ability reading); on, its context also
+carries, for the passage's learning objects:
 
 * **readiness in words**: the Today headline's class of each topic
   (``daily_plan.headline.classify_learning_objects``: demonstrated, assumed,
   learning, untested), rendered as a phrase, never a number or a posterior;
-* **the learner's confidence events** (TE0's block,
-  ``confidence_events.safe_learner_events``: the tap and the grader's hedge
-  read with the outcome), which TE0's ruling had kept out of the Reader;
+* **the learner's confidence events** (``confidence_events.safe_learner_events``:
+  the tap and the grader's hedge read with the outcome);
 * **recent attempt outcomes** on each topic (date, result class, how much help),
   a held grade "held for review" and never a score;
 * **the learner's own questions** from recent practice and feedback
   exchanges on each topic (their words, never the tutor's answer). No stored
-  model answer text is ever re-shown here (orchestrator ruling R1 on Codex
-  review F1: the model's past answers were low-value context relative to
-  the provenance risk of exam-derived text reaching them through retrieval
-  or an earlier turn of their thread; include learner data when it helps,
-  leave it out when it is noise).
+  model answer text is ever re-shown here: the model's past answers are
+  low-value context against the risk of exam-derived text having reached them
+  through retrieval or an earlier turn of their thread (learner data goes in
+  when it helps and stays out when it is noise).
 
 Everything is read through the one protection (``learner_protection``): an
 attempt or exchange on exam or held-out material, a reserved surface, an item
@@ -31,7 +29,7 @@ excluded); nothing here reads an answer key, a rubric, a reference solution or
 a stored tutor answer.
 
 Context only: nothing is written and no model is called; the tutor still
-writes no attempt, claim or mastery from a Reader question (P0 invariant 10).
+writes no attempt, claim or mastery from a Reader question.
 Only the sidecar composes this module (it reads the daily plan's headline,
 which the Reader and the tutor packages may not import), so the tutor
 receives it by injection.
@@ -80,8 +78,8 @@ READINESS_INACTIVE = "not tracked (an inactive topic)"
 OMITTED_COLD = "cold_administration"
 OMITTED_NO_TOPICS = "no_learning_objects"
 OMITTED_UNREADABLE = "protection_unreadable"
-#: A workbench session bound to an item while both RW1c switches are off: no
-#: binding guards the call or attaches its help to the item (Codex review F2).
+#: A workbench session bound to an item while the Reader tutor's restriction is
+#: inactive: no binding guards the call or attaches its help to the item.
 OMITTED_UNGUARDED_BINDING = "unguarded_workbench_binding"
 
 _RESULT_WORDS = {
@@ -111,7 +109,7 @@ class ReaderLearnerState:
     """What one Reader question's tutor context gains (or why it gains nothing).
 
     ``state`` is the ``learner_state`` block (None: nothing to say),
-    ``confidence`` TE0's ``learner_confidence`` block (None: none), and
+    ``confidence`` the ``learner_confidence`` block (None: none), and
     ``omitted`` why the question carries none (a cold administration, a
     passage with no learning object, protection that could not be read)."""
 
@@ -202,7 +200,7 @@ def _build(vault: Any, repository: Any, los: list[str], now_iso: str) -> ReaderL
     item_ids = [item_id for item_id, lo in item_lo.items() if lo in los]
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         past = protection.PastWork(connection, vault, repository, withheld=withheld)
-        # RO1 (landing ruling R1): the attempts known at ``now_iso``, newest by when they happened.
+        # The attempts known at ``now_iso`` (THE availability predicate), newest by when they happened.
         known = attempt_time_sql(vault.config)
         attempts = [dict(row) for row in connection.execute(
             "SELECT id, practice_item_id, learning_object_id, attempt_type, correctness, hints_used, primed, "
@@ -222,7 +220,7 @@ def _build(vault: Any, repository: Any, los: list[str], now_iso: str) -> ReaderL
         if item_ids:
             item_marks = ",".join("?" for _ in item_ids)
             # The learner's own question only: the answer column is never read
-            # (ruling R1: no stored model answer text in the Reader learner state).
+            # (no stored model answer text in the Reader learner state; module docstring).
             rows = [dict(row) for row in connection.execute(
                 "SELECT id, context, practice_item_id, attempt_id, question_md, created_at FROM question_events "
                 "WHERE context IN ('practice', 'feedback') "

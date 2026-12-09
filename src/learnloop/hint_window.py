@@ -1,5 +1,5 @@
 """Which attempt a question counts toward: one definition of the hint window's
-session rule for every reader (RW1c fix rounds 4 and 5).
+session rule for every reader.
 
 A question on a practice item counts toward the NEXT attempt on that item:
 after the item's previous attempt, at or before this one. Whether it counts
@@ -8,26 +8,26 @@ for that attempt's practice session depends on the question's context:
 * an ordinary question (practice, feedback) counts in its own practice
   session, or for an attempt in no session;
 * a question whose context is in :data:`ITEM_WINDOW_QUESTION_CONTEXTS` (a
-  Reader question a workbench session binds to the item, RW1c) counts in the
+  Reader question a workbench session binds to the item) counts in the
   ITEM's window whatever its practice session, or none: the learner can ask
   before any session is open, or in one that ends before the next submit,
-  and the help is still on the item (fix round 4, F1).
+  and the help is still on the item.
 
-* a practice question a workbench session binds (Reader CA2: its
+* a practice question a workbench session binds (its
   ``source_context.attempt_key`` names the unfinished workbench it was asked
   from, :func:`workbench_bound`) counts in the item's window whatever its
   practice session, as a bound Reader question does: the Reader opens a
   practice session for a question asked with none open, and the workbench may
-  be resumed and submitted in another one after that session ends (Codex
-  re-review F13). The thread restored for the workbench matches it by the
+  be resumed and submitted in another one after that session ends. The
+  thread restored for the workbench matches it by the
   same key in every session, so the count and the thread agree.
 
 Two readers apply the rule and must agree: the hint count
 (``Repository.count_hint_equivalent_question_events``, through
 :func:`session_clause`) and the learner field's link from a question to the
 attempt it preceded (``field.signals``, through :func:`following_attempt`).
-Fix round 5 (R3) made the field read the same rule rather than a copy, so a
-bound Reader question is attributed to the attempt that counts it.
+The field reads this rule rather than a copy, so a bound Reader question is
+attributed to the attempt that counts it.
 
 This module imports nothing from LearnLoop: the database layer and the
 field's pure leaf modules both read it.
@@ -41,18 +41,18 @@ from typing import Any
 
 #: Question contexts whose rows count in the item's window whatever their
 #: practice session. A Reader question carries an item only when a workbench
-#: session binds it (RW1c), and that help is on the item, not on a practice
-#: session (fix round 4, F1).
+#: session binds it, and that help is on the item, not on a practice
+#: session.
 ITEM_WINDOW_QUESTION_CONTEXTS: tuple[str, ...] = ("reader",)
 
 
-#: :func:`workbench_bound` as SQL over ``question_events`` (Codex re-review F13).
+#: :func:`workbench_bound` as SQL over ``question_events``.
 WORKBENCH_BOUND_SQL = "json_extract(source_context_json, '$.attempt_key.workbench_session_id') IS NOT NULL"
 
 
 def workbench_bound(source_context: Mapping[str, Any] | str | None) -> bool:
     """Whether a question's ``source_context`` (parsed, or its stored JSON)
-    names the unfinished workbench it was asked from (Reader CA2's
+    names the unfinished workbench it was asked from (the Ask panel's
     ``attempt_key.workbench_session_id``, written only by the server)."""
 
     if isinstance(source_context, str):

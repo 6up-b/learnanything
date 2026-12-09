@@ -1,7 +1,7 @@
-"""THE held-grade predicate over the ledger (held-grade-evidence).
+"""THE held-grade predicate over the ledger.
 
 A grade held for review (nothing assessed and nothing validated: mvp-0.17's
-route check, re-review F9, and since mvp-0.20 the grader's own-route rule,
+route check, and since mvp-0.20 the grader's own-route rule,
 ``attempts.grading_support.apply_route_rule``) is the grader's own,
 provisional score. It is no evidence anywhere: no outcome, no FSRS review, no failure, no
 success, no label, no observation. Whether an attempt is held is decided once,
@@ -14,7 +14,7 @@ by ``outcome_contract.grade_is_held``:
                exactly as the attempt step reads the criterion vector).
 
 A regrade that validates the route writes a record without the hold; an owner
-adjudication writes assessed evidence over it (Ruling A's evidence revision):
+adjudication writes assessed evidence over it (an evidence revision):
 either releases it, here and on the next replay.
 
 Regrade contracts (``mvp-0.26``) add one recorded hold of the same kind: an
@@ -118,7 +118,7 @@ def held_for_review_attempts(connection: Any, attempt_ids: Iterable[str] | None 
     # the criterion vector from the same live rows and leaves out every
     # criterion an unassessed row names. A criterion is assessed when a live
     # row grades it and no live row marks it unassessed, so the two
-    # evaluations agree whatever tiers stay live beside a hold (review F1).
+    # evaluations agree whatever tiers stay live beside a hold.
     return frozenset(
         attempt_id
         for attempt_id in record_held
@@ -204,7 +204,7 @@ def effective_probe_observation_rows(
 ) -> list[dict[str, Any]]:
     """Probe observation rows (``probe_observations_for_episode``'s shape: the
     observation record under ``"observation"`` plus its attempt's joined
-    columns) as every reader takes them NOW (review F3).
+    columns) as every reader takes them NOW.
 
     An observation's ``updates_belief`` and ``eligible_for_completion`` are
     the receipt of how its answer was recorded. A later regrade can hold that

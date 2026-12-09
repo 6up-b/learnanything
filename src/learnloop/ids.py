@@ -109,7 +109,7 @@ _FLOOR_JITTER_BITS = 32
 
 def new_ulid_after(floor: str | None) -> str:
     """A ULID that sorts after every ULID this process generated before it and after
-    ``floor``, a ULID read from storage (Codex review F2 of followups-nov1c): process-local
+    ``floor``, a ULID read from storage: process-local
     monotonicity cannot order an id against one a process with a clock running ahead
     persisted before a restart, so a caller that needs that order reads the newest stored
     id and passes it here. Anything that is not a ULID (``""``, None) is no floor."""

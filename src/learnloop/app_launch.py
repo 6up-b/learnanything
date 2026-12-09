@@ -14,7 +14,7 @@ def launch_tui(vault_root: Path) -> None:
 
 
 def serve_mcp(vault_root: Path, **options) -> None:
-    """Serve the vault to chat hosts over MCP (spec_mcp_frontend_c1).
+    """Serve the vault to chat hosts over MCP.
 
     The ``learnloop_mcp`` adapter and the SDK it needs (the optional ``mcp``
     extra) load only here, so the CLI stays independent of them; the one

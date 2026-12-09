@@ -3,20 +3,19 @@
 Two readers put the learner's past work in front of a model, and both read
 it through this module:
 
-* router R2a's ``LearnerStateCardV1`` (``daily_plan.router_card``): the router
-  models read it, and R2c's teach-back summaries are made and read under it;
+* the router's ``LearnerStateCardV1`` (``daily_plan.router_card``): the router
+  models read it, and the teach-back summaries it carries are made and read under it;
 * the chat frontend's read model (``learner_context``): a chat host reads it.
 
 They share every predicate and every protection here, and keep apart only
 their **text rule** (:class:`TextRule`, a parameter of :func:`past_work_text`
 and :func:`statement_text`). The card's reader is the router model, so its
-rule is plan §3.6's gate G5 (``router_card.CardText``: the learner's own
-answers and the statements LearnLoop's diagnosers wrote are shown).
+rule (``router_card.CardText``) shows the learner's own answers and the
+statements LearnLoop's diagnosers wrote.
 The chat's reader is a chat host, so its rule is ``learner_context.TextGuard``
 (authored vault text, the learner's own pinned answers and, once recorded,
 text with a safe write-time provenance; everything a model wrote is held
-back). Convergence at the chat frontend's landing (docs/reviews/mcp-c1a.md,
-Q16): the predicates and the protection shared, each text rule kept.
+back).
 
 **The protection:**
 
@@ -29,8 +28,8 @@ Q16): the predicates and the protection shared, each text rule kept.
   withheld too, since it cannot be checked. When any predicate fails, or the
   protection metadata cannot be trusted (:func:`protection_issues`), nothing
   shows (fail closed). Not behind ``goals.held_out_selection``: that switch
-  restores the predecessor's *serving* selection, and a model context's
-  protections are never switched.
+  governs *serving* selection only, and a model context's protections are
+  never switched.
 * **An attempt's own protection** (:func:`attempt_protection`): its item's,
   exam work (``exam_attempt``, ``exam_evidence``) and a diagnostic probe. A
   protected attempt keeps its result and shows no question and no answer.
@@ -38,7 +37,7 @@ Q16): the predicates and the protection shared, each text rule kept.
   "held for review", never a score (:func:`attempt_result`).
 * **Pinned revisions** (:func:`pinned_contracts`): the question an answer was
   graded against is the prompt of the one assessment contract its live
-  grading evidence names, on the attempt's own item (router R2a review F6),
+  grading evidence names, on the attempt's own item,
   rendered with the required method that contract froze (method-explicit
   items: :meth:`PinnedContract.question`). Today's edited prompt is never
   substituted; an attempt whose revision cannot be established shows no
@@ -46,8 +45,8 @@ Q16): the predicates and the protection shared, each text rule kept.
 * **Leakage of derived text** (:meth:`PastWork.evidence_reason`): a statement
   written from protected work (a cause diagnosed from an exam answer, a
   learner's words about a probe) keeps its entry and never its words.
-* **What a writer read** (diagnosis input provenance, spec_mcp_frontend_c1
-  §4.8): the inputs a derived text's write-time record names are checked
+* **What a writer read** (diagnosis input provenance): the inputs a derived
+  text's write-time record names are checked
   here too. An item whose rubric or reference solution the writer read
   (directly or through a grader's output) is safe only once the learner can
   no longer answer it cold (:meth:`PastWork.solution_reason`: its attempt
@@ -55,7 +54,7 @@ Q16): the predicates and the protection shared, each text rule kept.
   solution, and nothing holds it); a source ref only when it is not exam or
   held-out material (:meth:`PastWork.source_reason`); a learner question
   only when it records the contract of its own, unprotected item
-  (:meth:`PastWork.question_reason`, Q10).
+  (:meth:`PastWork.question_reason`).
 
 Only the prompt and the required method of a contract are read here, never
 an answer key, a reference solution or a rubric. Read-only; nothing is
@@ -86,7 +85,7 @@ WITHHELD_UNKNOWN_ITEM = "its question could not be checked (not readable in the 
 #: A text written with the rubric or reference solution of a question the
 #: learner can still answer cold (its attempt window is open).
 WITHHELD_SOLUTION_OPEN = "written with the worked solution of a question you can still answer"
-#: A text written from a learner question that records no contract of its own item (Q10).
+#: A text written from a learner question that records no contract of its own item.
 QUESTION_UNRECORDED = "a question it was written from records no question revision"
 #: An attempt a text names that is not on record.
 ANSWER_UNRECORDED = "an answer it was drawn from is not on record"
@@ -369,7 +368,7 @@ def pinned_contracts(connection: Any, items: Mapping[str, Any]) -> dict[str, Pin
     """``{attempt id: its pinned contract}`` for the attempts (``{attempt id:
     practice item}``) graded against exactly one assessment contract of their
     own item: the only affirmative record of the question revision an answer
-    was graded against (router R2a review F6; the rule is
+    was graded against (the rule is
     ``db.stores.write_provenance.pinned_contract_ids``, which a writer's
     record reads too). Only the prompt and the frozen required method are
     read (``json_extract``). Raises when they cannot be read; the caller names
@@ -602,7 +601,7 @@ class PastWork:
 
     def reading_reason(self, source_kind: Any, source_id: Any) -> str | None:
         """Why a learner text written on a reading may not leave LearnLoop
-        (followups-nov1c E: exam-material protection, not privacy): the passage it
+        (exam-material protection, not privacy): the passage it
         was written on (a Reader question's, an active-reading answer's, a figure
         prediction's) is or may be exam or held-out material (:meth:`source_reason`),
         or that passage could not be established (fail closed). None for a text
@@ -623,7 +622,7 @@ class PastWork:
 
     def question(self, event_id: Any) -> dict[str, Any] | None:
         """A learner question as recorded (``item``, ``attempt``, ``context``,
-        ``contract``: the item contract it was asked about, Q10), or None."""
+        ``contract``: the item contract it was asked about), or None."""
 
         key = str(event_id or "")
         if key not in self._questions:
@@ -644,7 +643,7 @@ class PastWork:
         """Why a text written from this learner question may not leave
         LearnLoop: the question is not on record; on an item, the item or the
         attempt it was asked during is protected, or the question records no
-        contract of that item, or not the one the writer read it under (Q10)."""
+        contract of that item, or not the one the writer read it under."""
 
         if not self.withheld.available:
             return WITHHELD_UNREADABLE
@@ -678,7 +677,7 @@ class TextRule(Protocol):
     """How a reader's text leaves LearnLoop once the protection here has passed.
 
     Each returns ``(text, note)``: the text released, or None and why (a
-    note), or ``(None, None)`` for no text. The card's G5 rule is
+    note), or ``(None, None)`` for no text. The card's rule is
     ``daily_plan.router_card.CardText``; the chat's is
     ``learner_context.TextGuard``."""
 

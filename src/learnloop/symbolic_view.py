@@ -1,11 +1,11 @@
-"""Reader workbench RW2b: the ONE accessor for stored symbolic results (fix round 11, the orchestrator's ruling).
+"""The ONE accessor for the workbench's stored symbolic results.
 
 A check's verdicts (``help_assists.step_verdicts_json``: each verdict's
 ``method``), its symbolic outcomes (``placement_json["symbolic"]``) and a
 hint's claims (``contract_failures_json["claims"]``: each claim's
 ``status``) are stored as they were decided. Whether they may READ as
 "checked" depends on ``workbench.symbolic_checks_enabled`` at read time (off
-by default since fix round 9): with it off, a stored ``checked`` or
+by default): with it off, a stored ``checked`` or
 ``checked_numerically`` reads as the model's reading. Every reader of these
 fields goes through this module, with the CURRENT switch, never a value
 cached with a job: the check view and help_state, a recheck's reused view, the
@@ -39,7 +39,7 @@ def switch(config: Any) -> bool:
 
 def switch_now(vault: Any) -> bool:
     """``workbench.symbolic_checks_enabled`` as the vault's config file says
-    NOW (fix round 14, item 3): a job that holds a vault captured earlier (a
+    NOW: a job that holds a vault captured earlier (a
     post-attempt drain) reads the live file, never the captured snapshot.
     Unreadable: off."""
 
@@ -102,8 +102,7 @@ def verdict_records(row: Mapping[str, Any] | None, *, enabled: bool) -> list[dic
 def has_verdict_record(row: Mapping[str, Any] | None) -> bool:
     """Whether a row recorded step verdicts at all (an empty record
     included): a help's unaided progress needs the verdicts standing at its
-    delivery, and none on record is not "none valid" (Reader RW2c fix round
-    3, M1)."""
+    delivery, and none on record is not "none valid"."""
 
     return (row or {}).get("step_verdicts_json") is not None
 
@@ -145,7 +144,7 @@ def stored_claims(row: Mapping[str, Any] | None, *, enabled: bool) -> list[dict[
 
 def rounds_view(rounds: Iterable[Any] | None, *, enabled: bool) -> list[Any]:
     """A hint's writer rounds with each round's claims as they may be stored
-    NOW (fix round 13: the switch read right before the row is serialized)."""
+    NOW (the switch read right before the row is serialized)."""
 
     out = []
     for entry in rounds or ():

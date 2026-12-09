@@ -1,4 +1,4 @@
-"""Tier-1 small judgments decided by the Decider (owner decision 2026-10-13).
+"""Tier-1 small judgments decided by the Decider.
 
 The Decider (route ``ai.routing.tier1_decider``; empty means the code-default
 ``openrouter_decider`` profile, never a chat provider and never
@@ -61,20 +61,20 @@ SERVING_TASKS = (
 #: span-support check, and the one-time judgment of a statement a required
 #: method is read from (a textbook exercise's at import, a PF variant's stem
 #: at selection; off, its LLM judge decides it).
-#: Adaptive difficulty AD1 adds ``ad_feature_audit``: one choice per audited
+#: Adaptive difficulty adds ``ad_feature_audit``: one choice per audited
 #: task-feature dimension of an item revision (no learner text; its LLM judge
 #: is ``ai.routing.ad_feature_audit``; ``learnloop.adaptive_difficulty.feature_audit``).
 CONTENT_TASKS = ("facet_span_support", "required_method_statement", "ad_feature_audit")
 #: The verdict of a Decider row that holds no answer: never an option of any Tier-1 question.
 #: ``tied``: two or more options share its top probability, so the argmax
-#: names none of them (review F8); the judgment goes where a failure goes.
+#: names none of them; the judgment goes where a failure goes.
 FAILURE_VERDICTS = frozenset({"unavailable", "refused", "failed", "tied"})
 #: Admits one Decider request: ``(route, purpose, input_tokens)`` -> a context.
 Admit = Callable[[str, str, int], AbstractContextManager[Any]]
 
 
 class NoClearAnswer(ValueError):
-    """The Decider's top probability is shared by two or more options: it decides nothing (review F8)."""
+    """The Decider's top probability is shared by two or more options: it decides nothing."""
 
 
 def argmax(probabilities: Mapping[str, float]) -> str | None:
@@ -97,7 +97,7 @@ def enabled(config: Any, task: str) -> bool:
     """Whether the Decider decides ``task`` for this vault's config (its switch).
 
     A config without a ``[decider_routes]`` section (a partial config a caller
-    builds by hand) keeps every judgment on its predecessor path.
+    builds by hand) keeps every judgment on its LLM judge.
     """
 
     if task not in SERVING_TASKS and task not in CONTENT_TASKS:
@@ -106,7 +106,7 @@ def enabled(config: Any, task: str) -> bool:
 
 
 def connection_note(config: Any) -> str | None:
-    """The AI connection sheet's sentence about the Decider (UX Phase 1's one OK, Q4; D6), or None.
+    """The AI connection sheet's sentence about the Decider (beside the one-time OK), or None.
 
     The one-time OK names the AI that writes questions; the Decider's small
     judgments go elsewhere, and Settings' Decision models section discloses
@@ -127,7 +127,7 @@ def connection_note(config: Any) -> str | None:
                      if task not in {"learner_gap_judge", "learner_gap_kind"})
     passages = enabled(config, "facet_span_support") and bool(
         getattr(getattr(config, "facet_identity", None), "reword_confirm", False))
-    # Adaptive difficulty AD1 (read from config here: AD imports this module):
+    # Adaptive difficulty (read from config here: AD imports this module):
     # the feature audit asks the Tier-1 Decider how a practice question is
     # built; llm_v3:decider asks its own route to forecast the next answer.
     ad = getattr(config, "adaptive_difficulty", None)
@@ -213,7 +213,7 @@ def _append(repository: Any, decision: Decision, *, judge: str, choice: str, mod
 def record_failure(repository: Any, decision: Decision, *, error: str | None = None) -> Decision:
     """Ledger a check that gave no answer (``decision.status``), for a caller that asked the Decider itself.
 
-    T1's pair judge (``matching.judge.judge_pairs``) asks the Decider through
+    The matching pair judge (``matching.judge.judge_pairs``) asks the Decider through
     its own claims and reuse; a pair it failed is recorded here, so the LLM
     verdict that replaces it pairs with this row in the agreement report.
     """
@@ -228,7 +228,7 @@ def record_failure(repository: Any, decision: Decision, *, error: str | None = N
 def _record_unanswered(repository: Any, config: Any, decision: Decision, *, task: str, route: str,
                        outcome: Callable[[], tuple[str, str, dict[str, Any] | None]],
                        error: BaseException | None = None) -> None:
-    """The decision record of a check that gave no answer (refactor B5): a disabled switch or a Decider never routed
+    """The decision record of a check that gave no answer: a disabled switch or a Decider never routed
     leaves no ledger row, and the ledger's ``unavailable``/``failed`` names neither the cause nor the limit. Written
     after the check is decided; never raises: ``outcome`` (the record's status, rule and facts) is worked out inside
     the record's builder, whose failure is logged and dropped."""
@@ -408,7 +408,7 @@ def _ask(client: Any, *, config: Any, repository: Any, task: str, state: Any, qu
                              state_hash=content_key(wire)):
                 if timeout_seconds is None:
                     return client.decide(state, questions, purpose=task)
-                # A caller's time box (the hint chooser's, spec §4.5): the
+                # A caller's time box (the hint chooser's): the
                 # request's own timeout, never longer than what is left.
                 return client.decide(state, questions, purpose=task, timeout_seconds=timeout_seconds)
     finally:
@@ -445,7 +445,7 @@ def decide_many(*, root: Any, config: Any, repository: Any, task: str, state: An
     decisions = {name: Decision(task, content_key({"state": state, "question": question.wire(), "task": task}),
                                 left_kind, left_id, "metadata", name)
                  for name, question in questions.items()}
-    # The batch's one record (refactor B5) stands for every question in it: one request, one refusal.
+    # The batch's one record stands for every question in it: one request, one refusal.
     batch = Decision(task, content_key({"state": state, "questions": sorted(questions), "task": task}), left_kind,
                      left_id)
     if questions and (not enabled(config, task) or len(questions) > MAX_QUESTIONS):

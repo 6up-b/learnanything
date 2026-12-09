@@ -139,8 +139,8 @@ def ordered_epochs(rows: Iterable[Any]) -> list[GradingEpoch]:
     the current epoch last.
 
     Earlier epochs are ordered by their last row's write stamp, then their
-    revision, then that row's id: an epoch written at the successor in its
-    predecessor's second still sorts after it by its revision, and ids are
+    revision, then that row's id: an epoch written at the successor in the
+    second of the epoch before it still sorts after it by its revision, and ids are
     unique, so the order never ties. The current epoch (:func:`current_epoch`)
     is placed last whatever its stamp."""
 
@@ -174,7 +174,7 @@ def only_grade(rows: Iterable[Any]) -> bool:
     """Is ``rows`` (every row of the attempt, superseded included) one write:
     the attempt's first grade and nothing after it?
 
-    One epoch key is not enough (review F3). Revision-less rows share the key
+    One epoch key is not enough. Revision-less rows share the key
     ``legacy:<created_at>``, so a regrade written in its original's second
     falls under the original's key. Two signs say there was a second write:
 
