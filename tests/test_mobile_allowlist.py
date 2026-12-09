@@ -29,13 +29,14 @@ def test_the_allowlist_is_the_m2_v2_v3_and_v4_rows_and_frozen():
 def test_v4_holds_back_what_later_stages_open():
     """No help beyond the Reader's Ask is reachable from the phone: the adaptive hint jobs (in-memory threads of
     one sidecar, not the host's durable jobs) and the tutor are not allowlisted at all, nor are the desktop's
-    probe tools (Teach me instead, the block peek), lessons (V6), the library's Ask and Compare and figures (V5),
-    side by side, annotations as objects and the block crop of any passage (the phone's page is the media
-    lane's). The Reader's Ask is refused on the server while a check on your own is open
-    (``tests/test_mobile_v4_reader.py``)."""
+    probe tools (Teach me instead, the block peek, ending a check with no next question), lessons (V6), the
+    library's Ask and Compare and figures (V5), side by side, annotations as objects and the block crop of any
+    passage (the phone's page is the media lane's). The Reader's Ask is refused on the server while a check on
+    your own is open (``tests/test_mobile_v4_reader.py``)."""
 
     for name in ("practice.request_hint", "practice.hint_job", "practice.cancel_hint", "lesson.turn",
-                 "ask_tutor_question", "stop_probe_diagnosing", "get_next_probe_item", "reader.library_ask",
+                 "ask_tutor_question", "stop_probe_diagnosing", "get_next_probe_item", "end_probe_block_for_answer",
+                 "reader.library_ask",
                  "reader.library_compare", "figure.request", "reader.side_by_side_section",
                  "reader.create_annotation", "reader.block_original_region", "reader.pdf_view",
                  "reader.invoke_preset"):

@@ -4031,7 +4031,11 @@ export function ScopedSource({
           role={inquiry ? "main" : undefined}
           aria-label={inquiry ? [sourceTitle, currentGuideSection ? sectionWords(currentGuideSection.label) : null].filter(Boolean).join(", ") || "Source" : undefined}
           {...(working && wbBookHidden ? { "aria-hidden": true } : {})}
-          {...(sbsPanes ? { tabIndex: -1, "data-sbs-main": "" } : {})}
+          // Focusable so that a click in the text focuses the text's own scroll container: a click focuses the nearest
+          // focusable ancestor of what it lands on, and the keys (Page Down, Space, the arrows) scroll from the focused
+          // element outward, never into it. Without this, the window's frame took the focus and the keys did nothing.
+          tabIndex={-1}
+          {...(sbsPanes ? { "data-sbs-main": "" } : {})}
           onMouseDown={(event) => {
             noteUserScroll();
             touchMain();

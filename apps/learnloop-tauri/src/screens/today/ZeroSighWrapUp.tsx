@@ -194,7 +194,7 @@ export function ZeroSighWrapUp({
               maxLength={280}
               value={handleText}
               onChange={(event) => setHandleText(event.target.value)}
-              placeholder="e.g., Check why the KL term drops in §10.1.2"
+              placeholder="e.g., the next thing you want to look at"
               style={{
                 flex: 1,
                 background: COLOR.bgInput,

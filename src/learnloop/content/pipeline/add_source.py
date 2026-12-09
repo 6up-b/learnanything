@@ -2680,25 +2680,37 @@ def build_minutes_phrase(repo, *, section_count: int, sample: int = 5) -> str | 
 
 
 def build_minutes(repo, *, section_count: int, sample: int = 5) -> float | None:
-    """The minutes a build of ``section_count`` sections takes in this library:
-    the median, over its last ``sample`` finished automatic builds, of each
-    build's time from its start to its end per section in its scope, times
-    ``section_count``. ``None`` before the library has finished one.
+    """The minutes a build of ``section_count`` sections takes in this library, from its last ``sample`` finished
+    automatic builds: the median time per section in a build's scope, outside its synthesis, times
+    ``section_count``, plus the median time of a build's synthesis. ``None`` before the library has finished one.
 
-    The rate is per section in a build's scope, not per chapter: chapters
-    differ in size (a paper's ten short sections took 48 s where two
-    textbook chapters of ten sections each took about 20 s apiece)."""
+    The rate is per section in a build's scope, not per chapter: chapters differ in size (a paper's ten short
+    sections took 48 s where two textbook chapters of ten sections each took about 20 s apiece). The synthesis is
+    counted once, not per section: it is one pass over the whole scope's inventory whose time barely grows with the
+    sections, so a library whose only finished build was a one-section note (minutes, nearly all synthesis) would
+    otherwise estimate a 49-section book at 49 times that."""
 
     measured = build_minutes_measured(repo, section_count=section_count, sample=sample)
     return measured[0] if measured is not None else None
 
 
+def _seconds_between(started: Any, finished: Any) -> float | None:
+    from datetime import datetime
+
+    if not started or not finished:
+        return None
+    try:
+        return max(0.0, (datetime.fromisoformat(str(finished).replace("Z", "+00:00"))
+                         - datetime.fromisoformat(str(started).replace("Z", "+00:00"))).total_seconds())
+    except ValueError:
+        return None
+
+
 def build_minutes_measured(repo, *, section_count: int, sample: int = 5) -> tuple[float, int] | None:
     """:func:`build_minutes`, with how many finished builds it rests on."""
 
-    from datetime import datetime
-
     per_section: list[float] = []
+    synthesis: list[float] = []
     # Planning jobs, newest first: each names the build it queued and its scope.
     for job in repo.ingest_jobs_by_types((AUTO_STUDY_MAP_JOB,), limit=sample * 4):
         if len(per_section) >= sample:
@@ -2708,19 +2720,29 @@ def build_minutes_measured(repo, *, section_count: int, sample: int = 5) -> tupl
         outcome = planner_outcome(repo, job) or {}
         build_id = outcome.get("build_batch_id")
         build = repo.get_ingest_batch(str(build_id)) if build_id else None
-        if not build or build.get("status") != "completed" or not build.get("started_at") or not build.get("finished_at"):
+        if not build or build.get("status") != "completed":
             continue
-        try:
-            seconds = (datetime.fromisoformat(str(build["finished_at"]).replace("Z", "+00:00"))
-                       - datetime.fromisoformat(str(build["started_at"]).replace("Z", "+00:00"))).total_seconds()
-        except ValueError:
+        seconds = _seconds_between(build.get("started_at"), build.get("finished_at"))
+        if seconds is None:
             continue
-        per_section.append(max(0.0, seconds) / max(1, _scope_size(outcome)))
+        # The build's synthesis, timed by its own jobs (none timed: all of the build counts per section).
+        passes = [_seconds_between(step.get("started_at"), step.get("finished_at"))
+                  for step in repo.ingest_jobs_for_batch(str(build_id))
+                  if step.get("job_type") in _SYNTHESIS_JOBS and step.get("status") == "completed"]
+        fixed = min(seconds, sum(value for value in passes if value is not None))
+        per_section.append((seconds - fixed) / max(1, _scope_size(outcome)))
+        synthesis.append(fixed)
     if not per_section:
         return None
-    ordered = sorted(per_section)
-    middle = ordered[len(ordered) // 2]
-    return middle * max(1, section_count) / 60.0, len(per_section)
+
+    def middle(values: list[float]) -> float:
+        return sorted(values)[len(values) // 2]
+
+    return (middle(per_section) * max(1, section_count) + middle(synthesis)) / 60.0, len(per_section)
+
+
+#: A build's synthesis jobs: one pass over its whole scope, timed once in an estimate rather than per section.
+_SYNTHESIS_JOBS = frozenset({"bootstrap_synthesis", "append_synthesis"})
 
 
 _BUILD_STEP_JOBS = frozenset({"inventory", "bootstrap_synthesis", "append_synthesis"})

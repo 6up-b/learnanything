@@ -103,7 +103,7 @@ export interface TodayRow {
   why: string | null;
   /** The plain reasons behind that reason (details ▸ inside why?). */
   whyDetails: string | null;
-  /** The workings one step further (more ▸ inside those details): a chance, references, the receipt. */
+  /** The workings one step further (more ▸ inside those details): the pick's chance, in words. */
   whyWorkings: string | null;
   /** Items to answer on your own (a check whether a fix held). */
   onYourOwn: boolean;

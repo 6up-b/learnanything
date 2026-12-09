@@ -60,7 +60,7 @@ function block(overrides: Partial<PlanBlockDto> = {}): PlanBlockDto {
     why: "maintain: 2 reviews past their 90% recall target (Eigenvalues)",
     whyKind: "computed",
     whyDetails: "Picked by the plan's usual rule; no model was asked.",
-    whyWorkings: "Receipt: learnloop router card --decision d1",
+    whyWorkings: null,
     fallback: false,
     estMinutes: 7.4,
     status: "current",
@@ -510,14 +510,14 @@ describe("the plan as one sentence and Enter (3.1)", () => {
   // F32 (returner-1 #4, twocourses-1 #20): why?'s details showed "Based on attempt:01M7V…; Receipt: learnloop router
   // log --decision …". The details now say the reasons in words; the chance, references and command are one step on.
   it("why?'s details carry no id or command; the workings are one step further, under more", async () => {
-    apis(dto(body({ blocks: [block({ whyWorkings: "This pick had a 47% chance. Answers cited: attempt:01M7V. Receipt: learnloop router log --decision 01M7W" })] })));
+    apis(dto(body({ blocks: [block({ whyWorkings: "This pick had a 47% chance." })] })));
     show();
     await screen.findByTestId("today-sentence");
     fireEvent.click(screen.getByRole("button", { name: /why\?/ }));
     const why = await screen.findByTestId("today-why");
     const workings = within(why).getByTestId("today-why-workings");
     expect(workings.querySelector("summary")?.textContent).toBe("more ▸");
-    expect(workings.textContent).toContain("Receipt: learnloop router log --decision 01M7W");
+    expect(workings.textContent).toContain("This pick had a 47% chance.");
     const details = why.querySelector("details")!;
     const outside = (details.textContent ?? "").replace(workings.textContent ?? "", "");
     expect(outside).toContain("Picked by the plan's usual rule; no model was asked.");
@@ -3084,6 +3084,16 @@ describe("WB3 daily adherence on the simple Today", () => {
     streak: { today: "2026-10-26", todayPaused: false, streakDays: 2, pausedDaysInStreak: 0, label: "2-day streak", freshStartNeeded: false, unpausedGapDays: 0, rhythm14d: [] },
     trends28d: null, freshStart: { needed: false, unpausedGapDays: 0, message: null }, evergreenRevisit: null
   };
+
+  it("UX-164: with the rings' streak on screen, the footer gives no second count", async () => {
+    // UX journey audit part 4 (retainer-r4 #24, lesson-r4-base #44): "3-day streak" in the rings and "2 days in a
+    // row" at the bottom, counted two ways, on one screen.
+    apis(dto(body()), { adherenceLaunchSurface: vi.fn(async () => SURFACE) });
+    show();
+    expect(await screen.findByTestId("today-adherence-band")).toBeTruthy();
+    expect(screen.getByTestId("humane-streak-label").textContent).toBe("2-day streak");
+    expect(screen.getByTestId("today-streak").textContent).toBe("");
+  });
 
   it("shows the rings and the launch card before a session; the step serves the plan's first question", async () => {
     const f = apis(dto(body()), { adherenceLaunchSurface: vi.fn(async () => SURFACE) });

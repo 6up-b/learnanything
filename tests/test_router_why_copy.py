@@ -51,10 +51,12 @@ def test_the_details_carry_no_reference_or_command_and_the_workings_carry_them()
                        "pick was drawn. The first model didn't answer in time, so its share went to the usual rule. "
                        "Based on your answer on Bases on 2026-10-12 (correct).")
     assert "attempt:" not in details and "learnloop " not in details and "%" not in details
-    assert why.mixture_workings(summary, propensity=0.47, decision_ref="01M7VQX2Z9") == (
-        "This pick had a 47% chance. Answers cited: attempt:01M7VQX2Z8. Receipt: learnloop router log --decision "
-        "01M7VQX2Z9")
-    assert why.mixture_workings({"decided_by": "not_ready"}, propensity=1.0, decision_ref=None) is None
+    # UX journey audit part 4, UX-166 (returner-r4 #97): under more ▸ the learner still read the cited ids and
+    # "Receipt: learnloop router log --decision …". The workings say the chance in words and nothing else.
+    workings = why.mixture_workings(summary, propensity=0.47)
+    assert workings == "This pick had a 47% chance."
+    assert "attempt:" not in workings and "learnloop " not in workings and "Receipt" not in workings
+    assert why.mixture_workings({"decided_by": "not_ready"}, propensity=1.0) is None
 
 
 def test_the_deny_list_catches_the_internal_terms():

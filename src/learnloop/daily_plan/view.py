@@ -98,22 +98,21 @@ def _why_details(block: PlannedBlock) -> str | None:
 
     if router.get("decided_by"):
         # Router R2b: the mixture's reasons in plain words (who drew, a model that did not answer, the answers it
-        # cited by name); the chance and the receipt are the workings below.
+        # cited by name); the chance is the workings below.
         return mixture_details(router)
     return DETAILS_STAGED
 
 
 def _why_workings(block: PlannedBlock) -> str | None:
-    """The workings one step further than the details: the pick's chance, answers cited by reference, the receipt."""
+    """The workings one step further than the details: the pick's chance, in words. A decision's command-line
+    receipt is not shown to the learner (``learnloop router log`` reads it from the decision's record)."""
 
     router = block.chosen.get("router") if isinstance(block.chosen, dict) else None
-    if not router:
+    if not router or not router.get("decided_by"):
         return None
     from learnloop.router.why import mixture_workings
 
-    if router.get("decided_by"):
-        return mixture_workings(router, propensity=block.chosen.get("propensity"), decision_ref=block.decision_ref)
-    return f"Receipt: learnloop router card --decision {block.decision_ref}" if block.decision_ref else None
+    return mixture_workings(router, propensity=block.chosen.get("propensity"))
 
 
 def _block_row(env: PlanEnv, record: PlanRecord, block: PlannedBlock, current_id: str | None) -> dict[str, Any]:

@@ -104,6 +104,18 @@ describe("UX-2: snippets render their math or show clean text", () => {
     expect(plainMathLine("Plain words stay as they are.")).toBe("Plain words stay as they are.");
   });
 
+  it("a one-line snippet keeps what the mathematics means: grouping, comparisons and accents", () => {
+    // A review of the companion's history lines found these read as other mathematics.
+    expect(plainMathLine("\\(\\frac{a+b}{c+d}\\)")).toBe("(a+b)/(c+d)");
+    expect(plainMathLine("\\(\\frac{1}{N}\\)")).toBe("1/N");
+    expect(plainMathLine("Why is x > 0? And is \\(y < 1\\)?")).toBe("Why is x > 0? And is y < 1?");
+    expect(plainMathLine("The mean is \\(\\bar{x}\\), not \\(x\\).")).toBe("The mean is x\u0304, not x.");
+    expect(plainMathLine("\\(\\hat{\\theta}\\) and \\(\\vec v\\)")).toBe("θ\u0302 and v\u20d7");
+    // Emphasis and heading marks still go; a quote mark only at the line's start.
+    expect(plainMathLine("**Because** the snake_case name holds")).toBe("Because the snake_case name holds");
+    expect(plainMathLine("> quoted, with a > b inside")).toBe("quoted, with a > b inside");
+  });
+
   it("Today's thread line shows a question's passage without raw TeX", () => {
     const row = {
       id: "q1",

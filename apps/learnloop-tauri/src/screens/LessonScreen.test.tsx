@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import type { FigureViewDto, LessonViewDto } from "../api/dto";
 import { LESSON_FIGURE_COPY, LessonScreen } from "./LessonScreen";
+import { choiceLabels } from "./LessonView";
 import corpus from "./reader/figures/figureGoldenCorpus.json";
 import { FIGURE_COPY } from "./reader/figures/FigureInline";
 
@@ -381,4 +382,52 @@ it.each([
   expect(onError).not.toHaveBeenCalled();
   expect(screen.queryByTestId("lesson-unavailable")).toBeNull();
   expect(screen.queryByTestId("lesson-retry")).toBeNull();
+});
+
+it("UX-138: the confidence row appears under Submit, so typing an answer never moves Submit", async () => {
+  // UX journey audit part 4 (beginner-r4 #166, lesson-r4-base #87): "How sure are you?" took the place Submit had.
+  const withCheck = lesson({
+    feed: [{ kind: "check", checkRef: "c1", node: "n1", question: "What equation gives the eigenvalues?", form: "free",
+             choices: [], unanchored: true }],
+    openCheck: { checkRef: "c1", question: "What equation gives the eigenvalues?", form: "free", choices: [] },
+  });
+  await open(withCheck);
+  fireEvent.click(screen.getByTestId("lesson-check-collapsed"));
+  fireEvent.change(screen.getByLabelText("Your answer"), { target: { value: "det(A - tI) = 0" } });
+  const submit = screen.getByText("Submit answer");
+  const tap = screen.getByTestId("lesson-tap");
+  expect(submit.compareDocumentPosition(tap) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+it("UX-139: Enter sends a lesson reply and Shift+Enter starts a new line, as the other reply boxes do", async () => {
+  // UX journey audit part 4 (exam-r4 #170-171, beginner-r4 #151, lesson-r4-base #7): Enter made a new line, unsaid.
+  await open(lesson());
+  const box = screen.getByLabelText("Reply to the teacher");
+  expect(screen.getByTestId("lesson-reply-keys").textContent).toBe("↵ sends · shift+↵ new line");
+  fireEvent.change(box, { target: { value: "Why does det vanish?" } });
+  fireEvent.keyDown(box, { key: "Enter", shiftKey: true });
+  expect(api.lessonTurn).toHaveBeenCalledTimes(1);
+  api.lessonTurn.mockResolvedValueOnce(lesson());
+  await act(async () => { fireEvent.keyDown(box, { key: "Enter" }); });
+  expect(api.lessonTurn).toHaveBeenCalledTimes(2);
+  expect(api.lessonTurn).toHaveBeenLastCalledWith(expect.objectContaining({ action: "reply", lessonId: "les1" }));
+});
+
+it("a choice's label drops the teacher's passage markers but its value keeps them, and look-alikes stay apart", async () => {
+  // The submitted answer is the choice's own text (what the grader reads); only what is shown changes.
+  const choices = ["The argument in [S8]", "The argument in [S9]", "Another argument [S2]"];
+  expect(choiceLabels(choices)).toEqual(["The argument in [S8]", "The argument in [S9]", "Another argument"]);
+  const withCheck = lesson({
+    feed: [{ kind: "check", checkRef: "c1", node: "n1", question: "Which argument holds?", form: "choices",
+             choices, unanchored: true }],
+    openCheck: { checkRef: "c1", question: "Which argument holds?", form: "choices", choices },
+  });
+  await open(withCheck);
+  fireEvent.click(screen.getByTestId("lesson-check-collapsed"));
+  expect(screen.getByText(/C\. Another argument$/)).toBeTruthy();
+  fireEvent.click(screen.getByLabelText(/C\. Another argument/));
+  api.lessonTurn.mockResolvedValueOnce(lesson());
+  await act(async () => { fireEvent.click(screen.getByText("Submit answer")); });
+  expect(api.lessonTurn).toHaveBeenLastCalledWith(expect.objectContaining({ action: "answer_check",
+                                                                            answer: "Another argument [S2]" }));
 });

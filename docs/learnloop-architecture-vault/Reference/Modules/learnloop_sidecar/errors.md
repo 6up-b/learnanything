@@ -483,6 +483,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_landing_i_a_too_easy_retirement_during_a_session`
 - [tests/test_practice_index_adapters.py](../../../../../tests/test_practice_index_adapters.py) — direct import
   - `test_sidecar_rpcs`
+- [tests/test_probe_block_end_for_answer.py](../../../../../tests/test_probe_block_end_for_answer.py) — direct import
+  - `test_a_dialogue_in_the_block_refuses_though_no_instrument_is_left`
+  - `test_a_next_question_refuses_and_nothing_is_written`
+  - `test_an_answer_outside_any_check_refuses`
+  - `test_an_undecided_router_question_refuses_and_the_lookup_writes_nothing`
 - [tests/test_probe_router_decision_integrity.py](../../../../../tests/test_probe_router_decision_integrity.py) — direct import
   - `test_r12_a_factor_that_is_not_the_causes_is_refused`
 - [tests/test_probe_router_episode_owner.py](../../../../../tests/test_probe_router_episode_owner.py) — direct import

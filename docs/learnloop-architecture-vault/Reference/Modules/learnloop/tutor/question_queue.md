@@ -47,25 +47,29 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/tutor/question_queue.py](../../../../../../src/learnloop/tutor/question_queue.py) |
-| Source lines | 242 |
+| Source lines | 284 |
 | Owning package | [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class QuestionQueueError(ValueError)` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 25) — Invalid queue operation (unknown event id or resolution state).
-- `list_question_queue(repository: Repository, *, vault: LoadedVault | None=None, resolution: str | None='open', limit: int | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 29) — Queue rows, newest first, each carrying its promotion (if any).
-- `count_open_questions(repository: Repository) -> int` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 219)
-- `set_question_resolution(repository: Repository, *, question_event_id: str, resolution: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 223) — Move one question to ``open``/``resolved``/``dismissed``; returns the row.
+- `class QuestionQueueError(ValueError)` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 28) — Invalid queue operation (unknown event id or resolution state).
+- `list_question_queue(repository: Repository, *, vault: LoadedVault | None=None, resolution: str | None='open', limit: int | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 32) — Queue rows, newest first, each carrying its promotion (if any).
+- `count_open_questions(repository: Repository) -> int` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 261)
+- `set_question_resolution(repository: Repository, *, question_event_id: str, resolution: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 265) — Move one question to ``open``/``resolved``/``dismissed``; returns the row.
 
 ### Module constants
 
-- `RESOLUTIONS` ([src/learnloop/tutor/question_queue.py](../../../../../../src/learnloop/tutor/question_queue.py), line 22)
+- `RESOLUTIONS` ([src/learnloop/tutor/question_queue.py](../../../../../../src/learnloop/tutor/question_queue.py), line 25)
+- `_FILE_ADDRESS` ([src/learnloop/tutor/question_queue.py](../../../../../../src/learnloop/tutor/question_queue.py), line 96)
+- `_RELATION_LABEL` ([src/learnloop/tutor/question_queue.py](../../../../../../src/learnloop/tutor/question_queue.py), line 98)
 
 ## Internal implementation anchors
 
-- `_source_citation(repository: Repository, event: dict[str, Any], *, vault: LoadedVault | None) -> dict[str, str | None] | None` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 92) — Best canonical teaching span for an outstanding question.
+- `_place_label(repository: Repository, label: str | None) -> str | None` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 101) — A passage's label as a place the learner knows, named as the Library names its source.
+- `_source_citation(repository: Repository, event: dict[str, Any], *, vault: LoadedVault | None) -> dict[str, str | None] | None` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 120) — :func:`_teaching_span`, its label named as a place the learner knows.
+- `_teaching_span(repository: Repository, event: dict[str, Any], *, vault: LoadedVault | None) -> dict[str, str | None] | None` ([source](../../../../../../src/learnloop/tutor/question_queue.py), line 134) — Best canonical teaching span for an outstanding question.
 
 ## Who imports or calls it
 
@@ -81,6 +85,8 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 ### LearnLoop dependencies
 
+- [[Reference/Modules/learnloop/content/pipeline/add_source|learnloop.content.pipeline.add_source]] — imports `learner_title`; calls `learner_title`
+- [[Reference/Modules/learnloop/content/sources/source_outline|learnloop.content.sources.source_outline]] — imports `title_from_local_uri`; calls `title_from_local_uri`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Repository`
 - [[Reference/Modules/learnloop/tutor/promotions|learnloop.tutor.promotions]] — imports `promotion_target_ids`; calls `promotion_target_ids`
 - [[Reference/Modules/learnloop/tutor/tutor_qa|learnloop.tutor.tutor_qa]] — imports `_source_spans`, `delivered_answer_md`; calls `_source_spans`, `delivered_answer_md`
@@ -88,7 +94,7 @@ The authoritative system-level explanation remains in [[Learning System]], [[AI 
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `typing`
+- Standard library: `__future__`, `re`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -104,6 +110,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/test_question_queue.py](../../../../../../tests/test_question_queue.py) — direct import
+  - `test_a_passage_named_by_its_file_address_is_named_by_the_file`
+  - `test_a_passage_named_by_its_source_id_is_named_by_the_source`
   - `test_captured_questions_start_open_and_list_newest_first`
   - `test_invalid_operations_raise`
   - `test_reader_question_exposes_exact_dialogue_and_source_context`

@@ -308,3 +308,27 @@ def test_the_estimate_scales_with_the_sections_a_build_covers(tmp_path):
 
     assert build_minutes_phrase(repo, section_count=sections) == "in about 2 min"
     assert build_minutes_phrase(repo, section_count=sections * 3) == "in about 6 min"
+
+
+def test_the_synthesis_is_a_fixed_part_of_the_estimate_not_multiplied_by_the_sections(tmp_path):
+    """UX journey audit part 4, UX-129 (notes-r4 #68, #139): a one-section build of about 5 minutes, most of it the
+    synthesis (which does not grow with the sections), made a 49-section build "about 249 min"."""
+
+    from learnloop.content.pipeline.add_source import AUTO_STUDY_MAP_JOB, build_minutes_phrase, planner_outcome
+
+    _root, ctx, _source_id = _added_book(tmp_path)
+    repo = ctx.repository
+    outcome = planner_outcome(repo, repo.ingest_jobs_by_types((AUTO_STUDY_MAP_JOB,))[0])
+    sections = len(outcome["unit_ids"])
+    synthesis = [job for job in repo.ingest_jobs_for_batch(outcome["build_batch_id"])
+                 if job["job_type"] in ("bootstrap_synthesis", "append_synthesis")]
+    assert synthesis
+    with repo.connection() as connection:  # five minutes in all, four and a half of them the synthesis
+        connection.execute("UPDATE ingest_batches SET started_at = ?, finished_at = ? WHERE id = ?",
+                           ("2026-10-13T09:00:00Z", "2026-10-13T09:05:00Z", outcome["build_batch_id"]))
+        connection.execute("UPDATE ingest_jobs SET started_at = ?, finished_at = ? WHERE id = ?",
+                           ("2026-10-13T09:00:30Z", "2026-10-13T09:05:00Z", synthesis[0]["id"]))
+        connection.commit()
+
+    # Half a minute across the build's sections, plus the synthesis once.
+    assert build_minutes_phrase(repo, section_count=sections * 49) == "in about 29 min"

@@ -53,6 +53,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import ExitStack, contextmanager
@@ -3784,15 +3785,26 @@ def _close_delayed_checks(vault: Any, repository: Any, state: LessonState, data:
         learning_object = vault.learning_objects.get(str(lo or ""))
         return learning_object.title if learning_object is not None else None
 
+    # A lesson sets one later check per step it landed, and one for the whole lesson: each says which step it is
+    # for, or several listed together read as contradicting each other. The step's place and words are the plan's.
+    outline = state.plans[-1]["outline"] if state.plans else []
+    steps = {str(node["id"]): {"at": index + 1, "statement": node.get("statement")} for index, node in enumerate(outline)}
+
+    def step(node_id: Any) -> dict[str, Any] | None:
+        found = steps.get(str(node_id)) if node_id else None
+        return dict(found) if found else None
+
     entries = data.get("delayed_checks") or []
     if not DG.on(vault):
         return [{"learning_object_id": c.get("learning_object_id"), "title": title(c.get("learning_object_id")),
-                 "purpose": c.get("purpose"), "due": c.get("due")} for c in entries if c.get("commitment_id")]
+                 "purpose": c.get("purpose"), "due": c.get("due"), "step": step(c.get("node_id"))}
+                for c in entries if c.get("commitment_id")]
     from learnloop.clock import utc_now_iso
     from learnloop.scheduling import lesson_delayed as LD
 
     return [{"learning_object_id": c["learning_object_id"], "title": title(c["learning_object_id"]),
-             "purpose": c["purpose"], "due": c["due"], "state": c["state"], "reason": c["reason"]}
+             "purpose": c["purpose"], "due": c["due"], "state": c["state"], "reason": c["reason"],
+             "step": step(c.get("node_id"))}
             for c in LD.lifecycle(repository, state.lesson_id, entries, now=utc_now_iso(clock))]
 
 
@@ -4149,6 +4161,17 @@ SHOWN_UNCHECKED = "This part is hidden because LearnLoop couldn't check what's k
 _SHOWN_FIELDS = ("text", "question", "prompt", "recap", "grader_feedback", "statement")
 
 
+#: The teacher's passage markers ("[S3]", "[S3] [S4]") with the space before them: the citation guard checks them
+#: against the passages the teacher was given, but on the screen they name nothing the learner can open.
+_PASSAGE_MARKERS = re.compile(r"\s*\[S\d+\](?:\s*\[S\d+\])*")
+
+
+def _unmarked(text: Any) -> Any:
+    """Saved teacher words as the screen shows them, without the passage markers (the ledger keeps them)."""
+
+    return _PASSAGE_MARKERS.sub("", text) if isinstance(text, str) else text
+
+
 class _DisplayScreen:
     """Today's protection over a lesson's saved words as the screen shows them: a string that quotes a
     question kept for an exam or held out (``quotes_reserved``, the one predicate) or cites a delivered passage that
@@ -4187,7 +4210,7 @@ class _DisplayScreen:
         return self._seen[text]
 
     def text(self, text: Any) -> Any:
-        return self.notice if self.withheld(text) else text
+        return self.notice if self.withheld(text) else _unmarked(text)
 
     def entry(self, entry: Mapping[str, Any]) -> dict[str, Any]:
         """A feed entry with its saved words screened: a withheld question, prompt or message shows the notice and
@@ -4202,6 +4225,12 @@ class _DisplayScreen:
         hit = (any(self.withheld(out.get(key)) for key in _SHOWN_FIELDS) or any(map(self.withheld, choices))
                or not all(self._alias_ok(alias) for alias in anchors))
         if not hit:
+            # Choices keep their markers: a choice's text is also the answer the screen submits, saves, binds and has
+            # graded, so only its rendered label drops them (on the desktop, which can tell apart two choices that
+            # differ only in their markers).
+            for key in _SHOWN_FIELDS:
+                if key in out:
+                    out[key] = _unmarked(out[key])
             return out
         for key in _SHOWN_FIELDS:
             if key in ("text", "question", "prompt") and key in out:
@@ -4215,15 +4244,21 @@ class _DisplayScreen:
 
 
 def _plan_positions(state: LessonState) -> list[tuple[Mapping[str, Any], str]]:
-    """The latest plan's nodes, each ``current`` (its check is open), ``visited`` (checked or landed) or ``upcoming``:
-    where the lesson is, never what the learner has finished."""
+    """The latest plan's nodes, each ``current`` (its check is open), ``visited`` (checked or landed, or before a node
+    that is) or ``upcoming``: where the lesson is, never what the learner has finished.
+
+    A step the teacher taught by replies alone records no check and no landing, so it would read as not reached for
+    the rest of the lesson; the plan is taught in order, so a later step's check or landing means it was passed."""
 
     plan = state.plans[-1]["outline"] if state.plans else []
     visited = {str(c.get("node_id")) for c in state.checks if c.get("node_id")}
     current = (state.open_check or {}).get("check", {}).get("node") if state.open_check else None
+    reached = [index for index, node in enumerate(plan)
+               if node["id"] == current or node["id"] in visited or node["id"] in state.landed]
+    furthest = max(reached, default=-1)
     return [(node, "current" if node["id"] == current else (
-                "visited" if node["id"] in visited or node["id"] in state.landed else "upcoming"))
-            for node in plan]
+                "visited" if index < furthest or node["id"] in visited or node["id"] in state.landed else "upcoming"))
+            for index, node in enumerate(plan)]
 
 
 def lesson_step(state: LessonState) -> dict[str, int] | None:
@@ -4250,7 +4285,9 @@ def whereabouts(vault: Any, repository: Any, lesson_id: str, *, clock: Clock | N
     if state.closed:
         closing = next((turn for turn in reversed(state.turns) if turn["action"] == "close"), None)
         later = _close_delayed_checks(vault, repository, state, (closing or {}).get("payload") or {}, clock=clock)
-        later = [{key: check.get(key) for key in ("purpose", "due", "state", "reason")} for check in later]
+        # The step's place only: the row shows no lesson text of its own (a protected topic's words stay out).
+        later = [{**{key: check.get(key) for key in ("purpose", "due", "state", "reason")},
+                  "step": {"at": check["step"]["at"]} if check.get("step") else None} for check in later]
     return {"last_active_at": last or state.lesson.get("opened_at"), "step": lesson_step(state), "later_checks": later}
 
 
@@ -4332,6 +4369,8 @@ def view(vault: Any, repository: Any, lesson_id: str, *, outcome: _Outcome | Non
     for entry in feed:
         for check in entry.get("delayed_checks") or []:
             check["title"] = screen.text(check.get("title"))
+            if check.get("step"):
+                check["step"]["statement"] = screen.text(check["step"].get("statement"))
     plan_map = [{"id": node["id"], "statement": screen.text(node.get("statement")), "position": position}
                 for node, position in _plan_positions(state)]
     out = {

@@ -233,6 +233,19 @@ pub async fn stop_probe_diagnosing(
 }
 
 #[tauri::command]
+pub async fn end_probe_block_for_answer(
+    attempt_id: String,
+    sidecar: State<'_, SidecarManager>,
+) -> Result<Value, CommandError> {
+    blocking_sidecar_call(
+        sidecar,
+        "end_probe_block_for_answer",
+        json!({"attemptId": attempt_id}),
+    )
+    .await
+}
+
+#[tauri::command]
 pub async fn get_next_probe_item(
     learning_object_id: String,
     sidecar: State<'_, SidecarManager>,

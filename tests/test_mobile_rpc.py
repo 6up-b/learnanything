@@ -74,7 +74,8 @@ def test_every_other_registered_method_answers_403(world):
     denied = sorted(set(METHOD_REGISTRY) - set(ALLOWLIST))
     assert len(denied) > 300
     assert {"get_queue_revision", "recover_practice_submission", "run_cli_command",
-            "stop_probe_diagnosing", "get_next_probe_item", "start_overconfidence_probe"} <= set(denied)
+            "stop_probe_diagnosing", "get_next_probe_item", "end_probe_block_for_answer",
+            "start_overconfidence_probe"} <= set(denied)
     for name in denied:
         status, error = phone.error(name)
         assert (status, error["code"]) == (403, "method_not_allowed"), name

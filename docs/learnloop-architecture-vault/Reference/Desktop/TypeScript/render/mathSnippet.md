@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/render/mathSnippet.ts](../../../../../../apps/learnloop-tauri/src/render/mathSnippet.ts) |
-| Source lines | 156 |
+| Source lines | 182 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/render/_area|TypeScript/render]] |
 | Refactor status | `ACTIVE` |
@@ -55,8 +55,8 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ## Public API
 
 - `export function clipMath(text: string, max: number): string` — function, line 14
-- `export function plainMathLine(markdown: string): string` — function, line 89
-- `export function selectionQuote(range: Range, asSelected: string): string` — function, line 124
+- `export function plainMathLine(markdown: string): string` — function, line 113
+- `export function selectionQuote(range: Range, asSelected: string): string` — function, line 150
 
 ## Internal implementation anchors
 
@@ -69,33 +69,37 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const opener = Math.max(closed.lastIndexOf("\\("), closed.lastIndexOf("\\["), closed.lastIndexOf("$"))` — const, line 33
 - `const GREEK: Record<string, string> =` — const, line 37
 - `const SYMBOLS: Record<string, string> =` — const, line 44
-- `const STYLE = new Set([ "text", "textbf", "textit", "emph", "mathrm", "mathbf", "mathbb", "mathcal", "mathfrak", "mathit", "mathsf", "mathtt", "boldsymbol", "bm", "operatorname", "hat", "widehat", "bar", "overline", "underline", "vec", "tilde", "widetilde", "…` — const, line 54
-- `function plainTex(tex: string): string` — function, line 62
-- `let text = tex` — let, line 63
-- `function plainMarkdown(text: string): string` — function, line 80
-- `let out = ""` — let, line 90
-- `let at = 0` — let, line 91
-- `const start = match.index ?? 0` — const, line 93
-- `const rest = markdown.slice(at)` — const, line 98
-- `const opener = rest.search(/\\\(|\\\[|\$/)` — const, line 99
-- `const FORMULA = ".katex, .katex-error"` — const, line 107
-- `const TEX_SOURCE = 'annotation[encoding="application/x-tex"]'` — const, line 108
-- `const BLOCK = "p, div, li, h1, h2, h3, h4, h5, h6, blockquote, pre, td, th, tr"` — const, line 109
-- `function formulaTex(formula: Element): string` — function, line 111
-- `const source = formula.querySelector(TEX_SOURCE) ?? formula.querySelector(".katex-html") ?? formula` — const, line 114
-- `const common = range.commonAncestorContainer` — const, line 125
-- `const root = common.nodeType === Node.TEXT_NODE ? common.parentNode : common` — const, line 126
-- `const formulaOf = (node: Node)` — const, line 128
-- `const walker = (root.ownerDocument ?? document).createTreeWalker(root, NodeFilter.SHOW_TEXT)` — const, line 129
-- `const texts: Text[] = []` — const, line 130
-- `let out = ""` — let, line 136
-- `let block: Element | null = null` — let, line 137
-- `const taken = new Set<Element>()` — const, line 138
-- `const here = node.parentElement?.closest(BLOCK) ?? null` — const, line 140
-- `const formula = formulaOf(node)` — const, line 143
-- `const tex = formulaTex(formula)` — const, line 147
-- `const start = node === range.startContainer ? range.startOffset : 0` — const, line 151
-- `const end = node === range.endContainer ? range.endOffset : node.data.length` — const, line 152
+- `const STYLE = new Set([ "text", "textbf", "textit", "emph", "mathrm", "mathbf", "mathbb", "mathcal", "mathfrak", "mathit", "mathsf", "mathtt", "boldsymbol", "bm", "operatorname", "underline", "left", "right", "big", "Big", "bigl", "bigr", "Bigl", "Bigr", "dis…` — const, line 54
+- `const ACCENTS: Record<string, string> =` — const, line 63
+- `function fractionPart(part: string): string` — function, line 70
+- `const trimmed = part.trim()` — const, line 71
+- `function plainTex(tex: string): string` — function, line 75
+- `let text = tex .replace(/\\(bar|overline|hat|widehat|tilde|widetilde|vec|dot|ddot)\s*\` — let, line 76
+- `function plainMarkdown(text: string, atStart: boolean): string` — function, line 99
+- `let out = text .replace(/\*\*|__|`/g, "") .replace(/(^|[^\w*])\*(?=\S)([^*]*?\S)\*(?![\w*])/g, "$1$2") .replace(/(^|[^\w])_(?=\S)([^_]*?\S)_(?!\w)/g, "$1$2")` — let, line 100
+- `let out = ""` — let, line 114
+- `let at = 0` — let, line 115
+- `const start = match.index ?? 0` — const, line 117
+- `const rest = markdown.slice(at)` — const, line 122
+- `const opener = rest.search(/\\\(|\\\[|\$/)` — const, line 123
+- `const FORMULA = ".katex, .katex-error"` — const, line 133
+- `const TEX_SOURCE = 'annotation[encoding="application/x-tex"]'` — const, line 134
+- `const BLOCK = "p, div, li, h1, h2, h3, h4, h5, h6, blockquote, pre, td, th, tr"` — const, line 135
+- `function formulaTex(formula: Element): string` — function, line 137
+- `const source = formula.querySelector(TEX_SOURCE) ?? formula.querySelector(".katex-html") ?? formula` — const, line 140
+- `const common = range.commonAncestorContainer` — const, line 151
+- `const root = common.nodeType === Node.TEXT_NODE ? common.parentNode : common` — const, line 152
+- `const formulaOf = (node: Node)` — const, line 154
+- `const walker = (root.ownerDocument ?? document).createTreeWalker(root, NodeFilter.SHOW_TEXT)` — const, line 155
+- `const texts: Text[] = []` — const, line 156
+- `let out = ""` — let, line 162
+- `let block: Element | null = null` — let, line 163
+- `const taken = new Set<Element>()` — const, line 164
+- `const here = node.parentElement?.closest(BLOCK) ?? null` — const, line 166
+- `const formula = formulaOf(node)` — const, line 169
+- `const tex = formulaTex(formula)` — const, line 173
+- `const start = node === range.startContainer ? range.startOffset : 0` — const, line 177
+- `const end = node === range.endContainer ? range.endOffset : node.data.length` — const, line 178
 
 ## Who imports or calls it
 
@@ -104,6 +108,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - [[Reference/Desktop/TypeScript/app/todayPlan|src/app/todayPlan.ts]] — import-or-re-export: `plainMathLine`; references `plainMathLine`
 - [[Reference/Desktop/TypeScript/components/AskOverlay|src/components/AskOverlay.tsx]] — import-or-re-export: `plainMathLine`; references `plainMathLine`
+- [[Reference/Desktop/TypeScript/screens/desks/companion/Companion|src/screens/desks/companion/Companion.tsx]] — import-or-re-export: `plainMathLine`; references `plainMathLine`
 - [[Reference/Desktop/TypeScript/screens/desks/selection|src/screens/desks/selection.ts]] — import-or-re-export: `selectionQuote`; references `selectionQuote`
 - [[Reference/Desktop/TypeScript/screens/desks/source/ScopedSource|src/screens/desks/source/ScopedSource.tsx]] — import-or-re-export: `selectionQuote`; references `selectionQuote`
 - [[Reference/Desktop/TypeScript/screens/reader/AskRail|src/screens/reader/AskRail.tsx]] — import-or-re-export: `clipMath`; references `clipMath`

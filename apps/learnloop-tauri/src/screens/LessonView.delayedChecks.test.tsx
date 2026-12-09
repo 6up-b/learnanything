@@ -2,7 +2,7 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { LessonDelayedCheckDto, LessonViewDto } from "../api/dto";
 import { LessonScreen } from "./LessonScreen";
-import { delayedCheckWords } from "./LessonView";
+import { delayedCheckLines, delayedCheckWords } from "./LessonView";
 
 // Teacher TE6: the close card says where each later cold check stands. A check that went missing or was exposed is
 // never shown as a promise, a check with no day set says so, and every reason is in plain words.
@@ -93,4 +93,33 @@ it("the close card of a numeric lesson whose checks were all too close to call p
   expect(items[1].textContent).toContain("No cold check this time");
   expect(items[2].textContent).toContain("A cold check comes in about");
   expect(screen.getByTestId("lesson-close").textContent).not.toContain("Eigenvalues");
+});
+
+it("UX-135: several later checks each say which step they are for; a single one needs no label", async () => {
+  // UX journey audit part 4 (lesson-r4-base #114): four unlabelled sentences read as contradicting each other.
+  const checks = [
+    check({ state: "missing", reason: "answer_shown", step: { at: 1, statement: "Read the characteristic polynomial" } }),
+    check({ state: "ready", due: "2026-11-19", step: { at: 3, statement: "Find both eigenvalues" } }),
+    check({ purpose: "transfer", state: "missing", reason: null, due: null, step: null }),
+  ];
+  expect(delayedCheckLines(checks, NOW)).toEqual([
+    "Step 1, “Read the characteristic polynomial”: No cold check this time: a lesson reply covered the answer to this question.",
+    "Step 3, “Find both eigenvalues”: A cold check comes in about 9 days. Answer it on your own.",
+    "In a new situation: No cold check this time: it couldn’t be set.",
+  ]);
+  expect(delayedCheckLines([checks[1]], NOW)).toEqual(["A cold check comes in about 9 days. Answer it on your own."]);
+  const view: LessonViewDto = {
+    version: 1, lessonId: "les1", goal: "Eigenvalues", learningObjectIds: ["lo_eigen"], closed: true,
+    closeReason: "goal_reached", plan: [], openCheck: null, openPrediction: null,
+    quickCheck: { learningObjectIds: ["lo_eigen"] },
+    inspector: { doctrine: "teacher_doctrine_v1", route: "chatgpt_medium", model: "m", forecasts: [] },
+    feed: [{ kind: "close", reason: "goal_reached", recap: "Done.", delayedChecks: checks }],
+  };
+  api.lessonTurn.mockResolvedValueOnce(view);
+  await act(async () => {
+    render(<LessonScreen entry={{ kind: "open", entry: "learning_object", learningObjectIds: ["lo_eigen"] }}
+                         onClose={vi.fn()} onQuickCheck={vi.fn()} onError={vi.fn()} />);
+  });
+  const items = screen.getAllByTestId("lesson-delayed-check");
+  expect(items.map((item) => item.textContent)).toEqual(delayedCheckLines(checks));
 });

@@ -270,7 +270,7 @@ function PlanWhy({ data }: { data: DailyPlanDto }) {
                   <details style={{ marginTop: 2 }}>
                     <summary style={{ cursor: "pointer" }}>details ▸</summary>
                     {row.whyDetails}
-                    {/* The chance, the cited references and the command line are one step further (F32). */}
+                    {/* The pick's chance is one step further: a number most learners need not read. */}
                     {row.whyWorkings ? (
                       <details data-testid="today-why-workings" style={{ marginTop: 2 }}>
                         <summary style={{ cursor: "pointer" }}>more ▸</summary>
@@ -1056,7 +1056,10 @@ export function TodayPlace({
   });
 
   const streak = data?.streak ?? snapshotStreak;
-  const streakText = streakLine(streak);
+  // The rings count their own streak (days with any activity, rest days bridging), a different count from the
+  // footer's days with a session: while the rings are on screen they alone say it, so one screen shows one number.
+  const ringsShown = !list && adherenceOn && Boolean(adherence.surface);
+  const streakText = ringsShown ? null : streakLine(streak);
   // Said once the day's plan is done or holds nothing (while it holds questions, the plan is what comes next), never
   // under the finish card that says the same; a cause line about a book's questions says what is being written.
   const nextLines = planOn && data && !list && !finishCardShown && (done || emptyDay)

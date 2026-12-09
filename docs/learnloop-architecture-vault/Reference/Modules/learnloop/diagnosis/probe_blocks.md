@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/probe_blocks.py](../../../../../../src/learnloop/diagnosis/probe_blocks.py) |
-| Source lines | 563 |
+| Source lines | 618 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -59,9 +59,11 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `evaluate_open_set_trigger(vault: LoadedVault, repository: Repository, episode: ProbeEpisodeRecord, posterior: EpisodePosterior, *, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/probe_blocks.py), line 161) — §6.3: when ``other_or_unknown`` becomes competitive, trigger the misconception review path — evaluated at block end, never per attempt.
 - `build_typed_transition_decision(vault: LoadedVault, repository: Repository, episode: ProbeEpisodeRecord, posterior: EpisodePosterior | None, *, first_error_step_or_claim: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_blocks.py), line 251) — The §12.1 typed transition decision, persisted before tutor prose.
 - `first_error_from_block(rows: list[dict[str, Any]]) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/probe_blocks.py), line 313) — First divergent step/claim from the block's structured traces (§8.2).
-- `settle_block_answers(vault: LoadedVault, repository: Repository, episode: ProbeEpisodeRecord, *, ai_client: object | None=None, clock: Clock | None=None) -> tuple[list[dict[str, Any]], list[str]]` ([source](../../../../../../src/learnloop/diagnosis/probe_blocks.py), line 325) — What the attempt pipeline deferred for the active block's committed answers: their withheld feedback (claim-checked), their normalization or blind diagnosis job, and their causal hooks.
-- `stop_on_router_decision(vault: LoadedVault, repository: Repository, episode: ProbeEpisodeRecord, *, router_decision_id: str, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/diagnosis/probe_blocks.py), line 453) — The probe router's stop on a router-owned episode between blocks (``daily_plan.probe_continuation``): the episode completes with ``router_stop``, and, as a block end that completes it, a diagnosed gap gets its typed transition decision and the tutoring segment.
-- `end_diagnostic_block(vault: LoadedVault, repository: Repository, episode: ProbeEpisodeRecord | str, *, ai_client: object | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_blocks.py), line 479) — The §5.7 block-end hook.
+- `segment_observation_rows(repository: Repository, episode: ProbeEpisodeRecord, segment_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/probe_blocks.py), line 347) — The observations an episode recorded in one state segment: a block that has ended, as it was.
+- `ended_block_review(vault: LoadedVault, repository: Repository, episode: ProbeEpisodeRecord, segment_id: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_blocks.py), line 354) — The review of a block that already ended, read back without settling anything again.
+- `settle_block_answers(vault: LoadedVault, repository: Repository, episode: ProbeEpisodeRecord, *, ai_client: object | None=None, clock: Clock | None=None) -> tuple[list[dict[str, Any]], list[str]]` ([source](../../../../../../src/learnloop/diagnosis/probe_blocks.py), line 395) — What the attempt pipeline deferred for the active block's committed answers: their withheld feedback (claim-checked), their normalization or blind diagnosis job, and their causal hooks.
+- `stop_on_router_decision(vault: LoadedVault, repository: Repository, episode: ProbeEpisodeRecord, *, router_decision_id: str, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/diagnosis/probe_blocks.py), line 508) — The probe router's stop on a router-owned episode between blocks (``daily_plan.probe_continuation``): the episode completes with ``router_stop``, and, as a block end that completes it, a diagnosed gap gets its typed transition decision and the tutoring segment.
+- `end_diagnostic_block(vault: LoadedVault, repository: Repository, episode: ProbeEpisodeRecord | str, *, ai_client: object | None=None, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/probe_blocks.py), line 534) — The §5.7 block-end hook.
 
 ### Module constants
 
@@ -73,6 +75,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - `_next_observation_does_not_pay(vault: LoadedVault, repository: Repository, episode: ProbeEpisodeRecord, rows: list[dict]) -> bool` ([source](../../../../../../src/learnloop/diagnosis/probe_blocks.py), line 126)
 - `_derive_tutor_move(top_label: str, top_probability: float, first_error: str | None, instructional_action: str | None) -> str` ([source](../../../../../../src/learnloop/diagnosis/probe_blocks.py), line 231)
+- `_withheld_feedback(vault: LoadedVault, repository: Repository, rows: list[dict[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/probe_blocks.py), line 325) — The block's answers' feedback as persisted at grading time (the client withholds it until the block ends).
 
 ## Who imports or calls it
 
@@ -80,7 +83,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/daily_plan/probe_continuation|learnloop.daily_plan.probe_continuation]] — imports `stop_on_router_decision`; statically calls `stop_on_router_decision`
-- [[Reference/Modules/learnloop/diagnosis/probe_controls|learnloop.diagnosis.probe_controls]] — imports `block_observation_rows`, `build_typed_transition_decision`, `first_error_from_block`, `settle_block_answers`; statically calls `block_observation_rows`, `build_typed_transition_decision`, `first_error_from_block`, `settle_block_answers`
+- [[Reference/Modules/learnloop/diagnosis/probe_controls|learnloop.diagnosis.probe_controls]] — imports `block_observation_rows`, `build_typed_transition_decision`, `end_diagnostic_block`, `ended_block_review`, `first_error_from_block`, `settle_block_answers`; statically calls `block_observation_rows`, `build_typed_transition_decision`, `end_diagnostic_block`, `ended_block_review`, `first_error_from_block`, `settle_block_answers`
 - [[Reference/Modules/learnloop/diagnosis/probe_dialogue|learnloop.diagnosis.probe_dialogue]] — imports `end_diagnostic_block`; statically calls `end_diagnostic_block`
 - [[Reference/Modules/learnloop/diagnosis/probe_evidence|learnloop.diagnosis.probe_evidence]] — imports `block_complete`, `end_diagnostic_block`; statically calls `block_complete`, `end_diagnostic_block`
 - [[Reference/Modules/learnloop/tui/screens/feedback|learnloop.tui.screens.feedback]] — imports `end_diagnostic_block`; statically calls `end_diagnostic_block`
@@ -128,6 +131,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_block_end_repair_consultation_is_idempotent`
   - `test_end_diagnostic_block_noop_on_terminal_episode`
   - `test_open_set_trigger_fires_at_threshold_with_dedup`
+- [tests/test_probe_block_end_for_answer.py](../../../../../../tests/test_probe_block_end_for_answer.py) — direct import
+  - `test_with_no_next_question_the_block_ends_with_the_rows_the_existing_block_end_writes`
 - [tests/test_probe_router_authority.py](../../../../../../tests/test_probe_router_authority.py) — direct import
   - `test_j_a_generated_followups_block_ends_at_its_one_question_and_value_ends_any_other`
 

@@ -274,6 +274,7 @@ fn main() {
                 get_practice_item,
                 get_probe_contract,
                 stop_probe_diagnosing,
+                end_probe_block_for_answer,
                 get_next_probe_item,
                 save_practice_draft,
                 practice_record_hint_reveal,

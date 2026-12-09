@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/CalmDailyRings.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/CalmDailyRings.tsx) |
-| Source lines | 426 |
+| Source lines | 428 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -84,13 +84,13 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const arcStyle: CSSProperties =` — const, line 143
 - `const hintButton: CSSProperties =` — const, line 192
 - `const PAUSE_REASONS:` — const, line 203
-- `const showUpClosed = shownClosed(showUp.closed, motion.showUp, phase)` — const, line 225
-- `const recallClosed = shownClosed(activeRecall.closed, motion.activeRecall, phase)` — const, line 226
-- `const synthesisClosed = shownClosed(readingSynthesis.closed, motion.readingSynthesis, phase)` — const, line 227
-- `const isPaused = dot.status === "paused"` — const, line 391
-- `const isActive = dot.status === "active"` — const, line 392
-- `const isOpen = dot.status === "today_open"` — const, line 393
-- `const title = isPaused ? `$` — const, line 394
+- `const showUpClosed = shownClosed(showUp.closed, motion.showUp, phase)` — const, line 227
+- `const recallClosed = shownClosed(activeRecall.closed, motion.activeRecall, phase)` — const, line 228
+- `const synthesisClosed = shownClosed(readingSynthesis.closed, motion.readingSynthesis, phase)` — const, line 229
+- `const isPaused = dot.status === "paused"` — const, line 393
+- `const isActive = dot.status === "active"` — const, line 394
+- `const isOpen = dot.status === "today_open"` — const, line 395
+- `const title = isPaused ? `$` — const, line 396
 
 ## Who imports or calls it
 

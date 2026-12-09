@@ -14,8 +14,11 @@ queue shows what each question already became.
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
+from learnloop.content.pipeline.add_source import learner_title
+from learnloop.content.sources.source_outline import title_from_local_uri
 from learnloop.db.repositories import Repository
 from learnloop.vault.models import LoadedVault
 
@@ -89,7 +92,46 @@ def list_question_queue(
     ]
 
 
+#: A file's address inside a passage's label (a source added from a file whose title is its address).
+_FILE_ADDRESS = re.compile(r"file://[^\s,;)]+")
+#: A grounding passage's label as the cross-source builder writes it: its teaching relation and its source's id.
+_RELATION_LABEL = re.compile(r"^(?:primary|support|alternate):(\S+)$")
+
+
+def _place_label(repository: Repository, label: str | None) -> str | None:
+    """A passage's label as a place the learner knows, named as the Library names its source.
+
+    Two labels name something else: a file's address names a folder on this machine (a source with no title of its
+    own carries one), and a grounding passage's ``<relation>:<source id>`` names a database row. A source no longer
+    known is named by nothing rather than by its id."""
+
+    if not label:
+        return label
+    relation = _RELATION_LABEL.match(label)
+    if relation is not None:
+        artifact = repository.get_source_artifact(relation.group(1))
+        if artifact is None:
+            return None
+        revision = repository.get_source_revision(str(artifact.get("current_revision_id") or "")) or None
+        return learner_title(artifact, revision).strip() or None
+    return _FILE_ADDRESS.sub(lambda match: title_from_local_uri(match.group(0)) or match.group(0), label)
+
+
 def _source_citation(
+    repository: Repository,
+    event: dict[str, Any],
+    *,
+    vault: LoadedVault | None,
+) -> dict[str, str | None] | None:
+    """:func:`_teaching_span`, its label named as a place the learner knows."""
+
+    citation = _teaching_span(repository, event, vault=vault)
+    if citation is not None:
+        citation["label"] = _place_label(repository, citation.get("label"))
+    return citation
+
+
+def _teaching_span(
     repository: Repository,
     event: dict[str, Any],
     *,

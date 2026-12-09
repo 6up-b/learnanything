@@ -75,6 +75,18 @@ describe("CalmDailyRings", () => {
     fireEvent.click(screen.getByTestId("pause-day-toggle"));
     expect(onTogglePauseDay).toHaveBeenCalledWith("2026-11-25", "pause", "travel");
   });
+
+  it("UX-165: no pause reason reads as chosen before the learner picks one", () => {
+    // UX journey audit part 4 (exam-r4 #3 and three more walks): "rest" looked switched on, read as a rest day.
+    const onTogglePauseDay = vi.fn();
+    render(<CalmDailyRings rings={SAMPLE_RINGS} streak={SAMPLE_STREAK} trends28d={SAMPLE_TRENDS}
+                           onTogglePauseDay={onTogglePauseDay} />);
+    for (const value of ["rest", "travel", "crunch", "other"]) {
+      expect(screen.getByTestId(`pause-reason-${value}`).getAttribute("aria-pressed"), value).toBe("false");
+    }
+    fireEvent.click(screen.getByTestId("pause-day-toggle"));
+    expect(onTogglePauseDay).toHaveBeenCalledWith("2026-11-25", "pause", "rest");
+  });
 });
 
 describe("IgnitionLaunchCard", () => {
@@ -200,6 +212,9 @@ describe("ZeroSighWrapUp", () => {
     expect(screen.getByTestId("whole-library-context").textContent).toContain("~91% of concepts remain solid");
     expect(screen.getByTestId("peak-receipt-att_1").textContent).toContain("ELBO decomposition");
 
+    // UX journey audit part 4, UX-166 (returner-r4 #112, beginner-r4 #127): the example named a book section the
+    // learner does not have.
+    expect(screen.getByTestId("cliffhanger-input").getAttribute("placeholder")).not.toMatch(/§|KL/);
     fireEvent.change(screen.getByTestId("cliffhanger-input"), { target: { value: "Verify coordinate update step" } });
     fireEvent.submit(screen.getByTestId("cliffhanger-form"));
     expect(onSaveCliffhanger).toHaveBeenCalledWith("Verify coordinate update step");

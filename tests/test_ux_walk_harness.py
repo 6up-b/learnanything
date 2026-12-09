@@ -72,6 +72,9 @@ def test_forward_arguments_follow_the_rust_signature():
     with pytest.raises(commands.MissingArgument, match="missing required key sessionId"):
         table["get_session"].params_for({})
     assert table["reader_ask"].method == "reader.ask"
+    # The desktop's request to end a check with no next question is a plain forward of the answer's id.
+    assert table["end_probe_block_for_answer"].method == "end_probe_block_for_answer"
+    assert table["end_probe_block_for_answer"].params_for({"attemptId": "a1"}) == {"attemptId": "a1"}
     assert table["reader_ask"].params_for({"input": {"q": 1}}) == {"q": 1}
     with pytest.raises(commands.MissingArgument):
         table["reader_ask"].params_for({})

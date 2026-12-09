@@ -104,6 +104,7 @@ Indexes and uniqueness:
 - `tests/test_probe_router_episode_owner.py`
 - `tests/protection_matrix_helpers.py`
 - `tests/test_probe_block_end.py`
+- `tests/test_probe_block_end_for_answer.py`
 - `tests/test_probe_dialogue.py`
 - `tests/test_probe_episodes.py`
 - `tests/test_sidecar_probe.py`

@@ -10,7 +10,7 @@ import { MarkdownMath } from "../../../render/MarkdownMath";
 import { LiveMarkdownEditor } from "../../../render/LiveMarkdownEditor";
 import { FitMath } from "../fitMath";
 import { useHubListener, useScopeClaim, useWindowPaused } from "../lifecycle";
-import { dayHeading, usePadsHost, type PadStackHandle, type PadsHost } from "./host";
+import { dayHeading, localDay, usePadsHost, type PadStackHandle, type PadsHost } from "./host";
 import { EDITABLE_KINDS, PadOpRefusal, firstLine, isLearnersWords, keyAfter, padName, type PadState, plainLine } from "./model";
 import { PadMenu, ArrangeOverlay, SubmitSheet, type MenuRequest } from "./PadOverlays";
 import { SketchCanvas } from "./SketchCanvas";
@@ -115,7 +115,9 @@ export function stackPadIds(stack: PadStackEntryDto[], view: Record<string, unkn
 /** A pad's tab meta, as the mockup reads it. */
 export function tabMeta(state: PadState, today: string): string {
   const pad = state.pad;
-  const updated = pad.updatedAt.slice(0, 10);
+  // The learner's own day: the stored time is UTC, and its date is tomorrow's in the evening west of UTC.
+  const when = new Date(pad.updatedAt);
+  const updated = Number.isNaN(when.getTime()) ? pad.updatedAt.slice(0, 10) : localDay(when);
   if (pad.kind === "running") return `running · ${updated === today ? "today" : shortDate(updated)}`;
   if (pad.kind === "problem") return `a problem · ${shortDate(pad.updatedAt)}`;
   if (pad.kind === "ink") return `handwritten · ${updated === today ? "today" : shortDate(updated)}`;
@@ -240,7 +242,9 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
   const blockEls = useRef(new Map<string, HTMLElement>());
   const [active, setActive] = useState(0);
   const [viewport, setViewport] = useState(600);
-  const [editing, setEditing] = useState<{ padId: string; blockId: string; draft: string; original: string; focus: number } | null>(null);
+  // ``inserted``: this editing session opened the block as a new line (↵, the jot line), so Escape keeps its words; a
+  // block opened from the pad, empty or not, is an existing one that Escape puts back as it was.
+  const [editing, setEditing] = useState<{ padId: string; blockId: string; draft: string; original: string; focus: number; inserted?: boolean } | null>(null);
   // The editor's box gets the focus a frame after it mounts; until then its frame holds it, so letters typed
   // right after ↵ are the editor's (a typing scope) and never reach the desks' keys.
   const editorRef = useRef<HTMLDivElement | null>(null);
@@ -446,7 +450,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
       op: "insert_block", blockId, versionId: host.mintId("ver"), kind: block.kind, provenance: block.provenance,
       positionKey: keyAfter(state.blocks, after), day: state.pad.kind === "running" ? today : null, bodyMd: block.bodyMd ?? "", payload: p,
     }, ...link]);
-    if (ok && edit) setEditing({ padId, blockId, draft: block.bodyMd ?? "", original: block.bodyMd ?? "", focus: Date.now() });
+    if (ok && edit) setEditing({ padId, blockId, draft: block.bodyMd ?? "", original: block.bodyMd ?? "", focus: Date.now(), inserted: true });
     return ok ? blockId : null;
   }, [host, store, today, write]);
 
@@ -577,12 +581,15 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
       setEditing(null);
       insertAfter(editing.padId, editing.blockId, { kind: "text", provenance: "learner" }, true);
     } else if (event.key === "Escape") {
-      // esc puts it back as it was; a line just opened and never written goes away again.
+      // esc puts a line back as it was. A line this session just opened had nothing to put back, and Escape is the key
+      // most people press to leave a box: its words are kept. An empty line, new or reopened, goes away again.
       event.preventDefault();
       event.stopPropagation();
       const block = store.pads[editing.padId]?.blocks.find((each) => each.blockId === editing.blockId);
+      const keep = Boolean(editing.inserted) && Boolean(editing.draft.trim());
+      if (keep) commitEdit();
       setEditing(null);
-      if (block && block.bodyMd === "" && block.kind === "text") write(editing.padId, [{ op: "remove_block", blockId: block.blockId, expectedHead: block.headVersionId, versionId: host.mintId("ver") }]);
+      if (!keep && block && block.bodyMd === "" && block.kind === "text") write(editing.padId, [{ op: "remove_block", blockId: block.blockId, expectedHead: block.headVersionId, versionId: host.mintId("ver") }]);
     } else if (event.key === "Backspace" && info.empty) {
       event.preventDefault();
       const block = store.pads[editing.padId]?.blocks.find((each) => each.blockId === editing.blockId);
@@ -935,7 +942,7 @@ const PadStackBody = forwardRef<PadStackHandle, PadStackProps & { host: PadsHost
               setEditing(null);
             }}
           />
-          <div className="hintline">markdown · $math$ · ↵ new line · esc puts it back</div>
+          <div className="hintline">markdown · $math$ · ↵ new line · {editing.inserted ? "esc keeps it" : "esc puts it back"}</div>
         </div>
       );
     }

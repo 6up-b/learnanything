@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/desks/source/ScopedSource.tsx](../../../../../../../../apps/learnloop-tauri/src/screens/desks/source/ScopedSource.tsx) |
-| Source lines | 5081 |
+| Source lines | 5085 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/desks/source/_area|TypeScript/screens/desks/source]] |
 | Refactor status | `ACTIVE` |
@@ -629,31 +629,31 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const guideHeader = (!windowed || guideOnScreen) && ((recapCtl.wrapUpOpen && !drainHost) || (recapCtl.recap && !muted)) ? ( <>` — const, line 3830
 - `const guideFooter = cueCtl.cues ? ( <CueFooter density=` — const, line 3836
 - `const guideRail = (visible: boolean, inWindow: boolean): ReactNode` — const, line 3846
-- `const target = event.target` — const, line 4048
-- `const isSection = (block.blockType ?? "") === "Section"` — const, line 4310
-- `const active = activeSpan === block.spanId` — const, line 4311
-- `const guidePassage = block.spanId ? revealedPassages.get(block.spanId) : undefined` — const, line 4312
-- `const cueMark = block.spanId ? cueCtl.markOn(block.spanId) : null` — const, line 4313
-- `const endSection = block.spanId ? guideSectionByEnd.get(block.spanId) : undefined` — const, line 4314
-- `const skimStyle = flow?.skimEnabled && flow.skimFacets && flow.activeSkimFacets ? skimStyleForSpan(block.spanId, flow.skimFacets, flow.activeSkimFacets, true) : undefined` — const, line 4315
-- `const spanFormulaDag = block.spanId && flow?.openFormulaDags ? flow.openFormulaDags[block.spanId] : undefined` — const, line 4318
-- `const spanSymbolGloss = block.spanId && flow?.activeSymbolGloss?.spanId === block.spanId ? flow.activeSymbolGloss.entry : null` — const, line 4319
-- `const spanFluidPeek = block.spanId && flow?.activeFluidPeek?.anchorSpanId === block.spanId ? flow.activeFluidPeek.peek : null` — const, line 4320
-- `const spanCheckpoint = block.spanId && flow?.checkpointSection?.endSpanId === block.spanId ? flow.checkpointSection : null` — const, line 4321
-- `const endQuestionAvailable = Boolean(endSection && endSection.question?.readingPhase === "after_section" && offeredCheckSections.has(endSection.id))` — const, line 4323
-- `const folded = Boolean(block.spanId && activeCtl.folded.has(block.spanId))` — const, line 4327
-- `const firstFolded = folded && !(i > 0 && blocks[i - 1].spanId && activeCtl.folded.has(blocks[i - 1].spanId ?? ""))` — const, line 4328
-- `const offerSection = endSection && !muted && !dismissedSections.includes(endSection.id) && !completedSections.includes(endSection.id) && ((endQuestionAvailable && endSection.question !== null) || endSection.suggestedPassages.length > 0)` — const, line 4329
-- `const sel = window.getSelection()` — const, line 4354
-- `const quote = sel && !sel.isCollapsed ? sel.toString().replace(/\s+/g, " ").trim() : ""` — const, line 4355
-- `const cue = side.cues.markOn(spanId)` — const, line 4520
-- `const node = sbsPaneRef.current?.querySelector(`[data-sbs-span="$` — const, line 4548
-- `const node = sbsPaneRef.current?.querySelector(`[data-sbs-span="$` — const, line 4571
-- `const active = railTab === tab` — const, line 4675
-- `const waiting = tab === "guide" && pendingQuickCheckCount > 0` — const, line 4679
-- `const marked = tab === "ask" && askTabMarked && !active` — const, line 4680
-- `const run =` — const, line 4931
-- `const book = exchange?.about ?? render` — const, line 4940
+- `const target = event.target` — const, line 4052
+- `const isSection = (block.blockType ?? "") === "Section"` — const, line 4314
+- `const active = activeSpan === block.spanId` — const, line 4315
+- `const guidePassage = block.spanId ? revealedPassages.get(block.spanId) : undefined` — const, line 4316
+- `const cueMark = block.spanId ? cueCtl.markOn(block.spanId) : null` — const, line 4317
+- `const endSection = block.spanId ? guideSectionByEnd.get(block.spanId) : undefined` — const, line 4318
+- `const skimStyle = flow?.skimEnabled && flow.skimFacets && flow.activeSkimFacets ? skimStyleForSpan(block.spanId, flow.skimFacets, flow.activeSkimFacets, true) : undefined` — const, line 4319
+- `const spanFormulaDag = block.spanId && flow?.openFormulaDags ? flow.openFormulaDags[block.spanId] : undefined` — const, line 4322
+- `const spanSymbolGloss = block.spanId && flow?.activeSymbolGloss?.spanId === block.spanId ? flow.activeSymbolGloss.entry : null` — const, line 4323
+- `const spanFluidPeek = block.spanId && flow?.activeFluidPeek?.anchorSpanId === block.spanId ? flow.activeFluidPeek.peek : null` — const, line 4324
+- `const spanCheckpoint = block.spanId && flow?.checkpointSection?.endSpanId === block.spanId ? flow.checkpointSection : null` — const, line 4325
+- `const endQuestionAvailable = Boolean(endSection && endSection.question?.readingPhase === "after_section" && offeredCheckSections.has(endSection.id))` — const, line 4327
+- `const folded = Boolean(block.spanId && activeCtl.folded.has(block.spanId))` — const, line 4331
+- `const firstFolded = folded && !(i > 0 && blocks[i - 1].spanId && activeCtl.folded.has(blocks[i - 1].spanId ?? ""))` — const, line 4332
+- `const offerSection = endSection && !muted && !dismissedSections.includes(endSection.id) && !completedSections.includes(endSection.id) && ((endQuestionAvailable && endSection.question !== null) || endSection.suggestedPassages.length > 0)` — const, line 4333
+- `const sel = window.getSelection()` — const, line 4358
+- `const quote = sel && !sel.isCollapsed ? sel.toString().replace(/\s+/g, " ").trim() : ""` — const, line 4359
+- `const cue = side.cues.markOn(spanId)` — const, line 4524
+- `const node = sbsPaneRef.current?.querySelector(`[data-sbs-span="$` — const, line 4552
+- `const node = sbsPaneRef.current?.querySelector(`[data-sbs-span="$` — const, line 4575
+- `const active = railTab === tab` — const, line 4679
+- `const waiting = tab === "guide" && pendingQuickCheckCount > 0` — const, line 4683
+- `const marked = tab === "ask" && askTabMarked && !active` — const, line 4684
+- `const run =` — const, line 4935
+- `const book = exchange?.about ?? render` — const, line 4944
 
 ## Who imports or calls it
 

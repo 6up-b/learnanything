@@ -26,6 +26,7 @@ from learnloop.diagnosis.probe_blocks import (
     first_error_from_block,
     block_observation_rows,
     build_typed_transition_decision,
+    end_diagnostic_block,
     settle_block_answers,
 )
 from learnloop.diagnosis.probe_completion import (
@@ -244,3 +245,101 @@ def next_probe_item(
             return discriminating
     return candidates[0]
 
+
+#: Why :func:`end_block_after_answer` ended nothing: the check has a next question (or a dialogue, which owns its own
+#: end); whether one follows could not be established (the probe router has not decided yet); the answer was never an
+#: observation of a check's block.
+BLOCK_CONTINUES = "next_question"
+BLOCK_UNCERTAIN = "uncertain"
+BLOCK_NOT_OPEN = "not_in_open_block"
+
+
+@dataclass(frozen=True)
+class AnswerBlockEnd:
+    """What :func:`end_block_after_answer` did: the block end's payload (``recovered`` when the block had already
+    ended and its review was read back), or why it ended nothing."""
+
+    block_end: dict[str, Any] | None
+    refusal: str | None = None
+    recovered: bool = False
+
+
+def _block_holds_dialogue(repository: Repository, episode: Any) -> bool:
+    """Whether any presentation of the episode's active block, standing or answered, is a dialogue's turn: a dialogue
+    ends at its own endpoint, which also settles its unsubmitted turns, and its turns are kept out of ordinary
+    instrument selection, so "no instrument left" says nothing about whether it is finished."""
+
+    segment = episode.active_state_segment_id
+    return any((presentation.selection_components or {}).get("dialogue_block_id")
+               for presentation in repository.probe_presentations_for_episode(str(episode.id))
+               if presentation.state_segment_id == segment)
+
+
+def _router_holds_next(vault: LoadedVault, repository: Repository, episode: Any) -> str | None:
+    """Where an episode the probe router owns stands, read without writing: ``standing`` while its pinned question is
+    open, ``pending`` otherwise (the router has not decided, or its pin is about to be retired and decided again);
+    None when the router does not own it. :func:`router_next` retires a pin whose item became ineligible as it reads,
+    which an admission check that may refuse must not do."""
+
+    from learnloop.algorithm_versions import probe_router_on
+    from learnloop.diagnosis.probe_episodes import item_refusals, router_pinned_item, router_selected_episode
+
+    if not probe_router_on(vault.config) or not router_selected_episode(vault, repository, episode):
+        return None
+    item_id = router_pinned_item(repository, episode)
+    item = vault.practice_items.get(item_id) if item_id is not None else None
+    if item is not None and not item_refusals(vault, repository, [item]):
+        return STANDING
+    return PENDING
+
+
+def end_block_after_answer(
+    vault: LoadedVault,
+    repository: Repository,
+    attempt_id: str,
+    *,
+    clock: Clock | None = None,
+) -> AnswerBlockEnd:
+    """End the open block of the check an answer belongs to, when the server finds no next question for it.
+
+    A check's answers keep their grades until the block ends, and an answer that does not close its block leaves the
+    grade waiting for the next question. When there is none (no dialogue in the block, the router owns no standing or
+    pending question, and no instrument is left to serve), nothing would ever end the block, so its grades would never
+    be shown: this runs the same block end an answer that closes its block runs, and the terminal client's reveal runs,
+    with no model client (as the mid-check stop settles answers). It records only what that block end records.
+
+    Everything runs in one write transaction, from the episode as read inside it: two callers (two processes, or a
+    retry beside a still-running first call) are serialized, and the second finds the block already ended instead of
+    settling it again; a question committed meanwhile is seen by the candidate check rather than invalidated by the
+    end. A refusal writes nothing. An answer whose block has already ended gets that block's review read back
+    (``recovered``), so a client whose first response was lost can still open it."""
+
+    from learnloop.diagnosis.probe_blocks import ended_block_review
+
+    with repository.atomic():
+        attempt = repository.fetch_practice_attempt(attempt_id) or {}
+        presentation_id = attempt.get("probe_presentation_id")
+        presentation = repository.probe_presentation(str(presentation_id)) if presentation_id else None
+        episode = repository.probe_episode(str(presentation.probe_episode_id)) if presentation is not None else None
+        if presentation is None or episode is None:
+            return AnswerBlockEnd(None, BLOCK_NOT_OPEN)
+        segment = presentation.state_segment_id
+        observed = {str(row.get("attempt_id")) for row in repository.probe_observations_for_episode(str(episode.id))
+                    if row.get("state_segment_id") == segment}
+        if str(attempt_id) not in observed:
+            return AnswerBlockEnd(None, BLOCK_NOT_OPEN)
+        if episode.status != "in_progress" or episode.active_state_segment_id != segment:
+            # The answer's block is over (its segment closed, or the episode ended): its grades were released then.
+            return AnswerBlockEnd(ended_block_review(vault, repository, episode, segment), recovered=True)
+        current = repository.open_probe_episode(str(episode.learning_object_id))
+        if current is None or str(current.id) != str(episode.id):
+            return AnswerBlockEnd(None, BLOCK_NOT_OPEN)
+        if _block_holds_dialogue(repository, episode):
+            return AnswerBlockEnd(None, BLOCK_CONTINUES)
+        held = _router_holds_next(vault, repository, episode)
+        if held is not None:
+            # An in-progress episode the router owns always has its question standing or still being decided.
+            return AnswerBlockEnd(None, BLOCK_CONTINUES if held == STANDING else BLOCK_UNCERTAIN)
+        if next_probe_item(vault, repository, str(episode.learning_object_id)) is not None:
+            return AnswerBlockEnd(None, BLOCK_CONTINUES)
+        return AnswerBlockEnd(end_diagnostic_block(vault, repository, episode, ai_client=None, clock=clock))

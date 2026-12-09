@@ -10,7 +10,7 @@ const { api } = vi.hoisted(() => ({ api: {
   getPracticeItem: vi.fn(), getProbeContract: vi.fn(), recoverPracticeSubmission: vi.fn(),
   acknowledgePracticeSubmission: vi.fn(), savePracticeDraft: vi.fn(), submitAttempt: vi.fn(),
   getNextProbeItem: vi.fn(), startTeachBack: vi.fn(), submitTeachBackTurn: vi.fn(),
-  placementSelfReport: vi.fn()
+  placementSelfReport: vi.fn(), endProbeBlockForAnswer: vi.fn()
 } }));
 vi.mock("../api/client", () => ({ api }));
 const windowApi = vi.hoisted(() => ({
@@ -404,14 +404,75 @@ async function submitDeferred(callbacks: ReturnType<typeof props>) {
   return screen.findByTestId("practice-deferred-wait");
 }
 
-it("UX-142: with no next question in the block, the grade stays withheld and the screen says so", async () => {
+it("UX-142: with no next question in the block, the server ends the check and its review opens", async () => {
   deferredProbe();
   api.getNextProbeItem.mockResolvedValue({ active: false });
+  const blockEnd = {
+    version: 1, episodeId: "ep-1", status: "complete", route: "ordinary_practice", decision: null,
+    releasedFeedback: [{ attemptId: "att-probe", practiceItemId: "old-item", rubricScore: 3, maxPoints: 4,
+                         feedbackMd: null, fatalErrors: [] }],
+    normalizedMisconceptionIds: [], openSet: null, completionReason: "decision_stable", firstErrorStepOrClaim: null,
+  };
+  api.endProbeBlockForAnswer.mockResolvedValue(blockEnd);
+  const callbacks = props();
+  render(<PracticeScreen {...callbacks} />);
+  const answer = await screen.findByRole("textbox", { name: "answer" });
+  await waitFor(() => expect(api.getProbeContract).toHaveBeenCalled());
+  fireEvent.change(answer, { target: { value: "(1, 0), stretched by three" } });
+  fireEvent.click(screen.getByRole("button", { name: /Submit/ }));
+  await waitFor(() => expect(callbacks.onBlockEnd).toHaveBeenCalledWith(blockEnd, "lo", "Topic"));
+  expect(api.endProbeBlockForAnswer).toHaveBeenCalledWith("att-probe");
+  expect(callbacks.onFeedback).not.toHaveBeenCalled();
+  expect(screen.queryByTestId("practice-deferred-wait")).toBeNull();
+});
+
+it("UX-142: when the server finds a question after all, nothing is revealed and Try again asks once more", async () => {
+  deferredProbe();
+  api.getNextProbeItem.mockResolvedValueOnce({ active: false });
+  api.endProbeBlockForAnswer.mockRejectedValueOnce({
+    code: "probe_block_continues", message: "This check has another question.", retryable: true,
+  });
+  const callbacks = props();
+  const line = await submitDeferred(callbacks);
+  expect(line.textContent).toBe(DEFERRED_COPY.couldNotRead);
+  expect(callbacks.onBlockEnd).not.toHaveBeenCalled();
+  expect(callbacks.onFeedback).not.toHaveBeenCalled();
+  api.getNextProbeItem.mockResolvedValueOnce({ active: true, practiceItemId: "next-probe" });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Try again" })); });
+  await waitFor(() => expect(callbacks.onContinueDiagnostic).toHaveBeenCalledWith("next-probe"));
+  expect(callbacks.onFeedback).not.toHaveBeenCalled();
+});
+
+it("UX-142: a block end whose response was lost is opened by Try again, from the server's read-back review", async () => {
+  deferredProbe();
+  api.getNextProbeItem.mockResolvedValue({ active: false });
+  const review = {
+    version: 1, episodeId: "ep-1", status: "complete", route: "ordinary_practice", decision: null, recovered: true,
+    releasedFeedback: [{ attemptId: "att-probe", practiceItemId: "old-item", rubricScore: 3, maxPoints: 4,
+                         feedbackMd: null, fatalErrors: [] }],
+    normalizedMisconceptionIds: [], openSet: null, completionReason: "decision_stable", firstErrorStepOrClaim: null,
+  };
+  api.endProbeBlockForAnswer.mockRejectedValueOnce(new Error("the sidecar stopped answering"));
+  const callbacks = props();
+  const line = await submitDeferred(callbacks);
+  expect(line.textContent).toBe(DEFERRED_COPY.couldNotRead);
+  api.endProbeBlockForAnswer.mockResolvedValueOnce(review);
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Try again" })); });
+  await waitFor(() => expect(callbacks.onBlockEnd).toHaveBeenCalledWith(review, "lo", "Topic"));
+  expect(callbacks.onFeedback).not.toHaveBeenCalled();
+});
+
+it("UX-142: a check that is no longer open has nothing to end: the screen says so and offers Today", async () => {
+  deferredProbe();
+  api.getNextProbeItem.mockResolvedValue({ active: false });
+  api.endProbeBlockForAnswer.mockRejectedValue({
+    code: "probe_block_not_open", message: "This answer’s check isn’t open any more.", retryable: false,
+  });
   const callbacks = props();
   const line = await submitDeferred(callbacks);
   expect(line.textContent).toBe(DEFERRED_COPY.nothingNext);
   expect(callbacks.onFeedback).not.toHaveBeenCalled();
-  expect(callbacks.onBack).not.toHaveBeenCalled();
+  expect(callbacks.onBlockEnd).not.toHaveBeenCalled();
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Back to Today" }));
   expect(callbacks.onBack).toHaveBeenCalledOnce();

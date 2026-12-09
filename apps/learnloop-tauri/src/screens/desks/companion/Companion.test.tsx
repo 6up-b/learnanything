@@ -112,6 +112,19 @@ describe("the history", () => {
     fireEvent.click(screen.getByRole("button", { name: "§ the passage ↗" }));
     expect(p.onOpenAnchor).toHaveBeenCalledWith({ extractionId: "ext", spanId: "s2", quality: "exact_selection" });
   });
+
+  it("UX-166: a saved exchange's one-line summary shows its formulas and emphasis as text, never as raw markup", async () => {
+    const day = HISTORY.days[0];
+    const raw = { ...day.desks[0].exchanges[0], questionEventId: "q_raw", questionMd: "why is \\(\\lambda\\) real?",
+                  answerFirstSentence: "**Because** \\(A = A^T\\) makes \\(\\lambda\\) real." };
+    render(<Companion {...props({ loadHistory: async () => ({ ...HISTORY, days: [{ ...day, desks: [{ ...day.desks[0], exchanges: [raw] }] }] }) })} />);
+    fireEvent.click(screen.getByRole("tab", { name: "history" }));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    });
+    expect(screen.getByText("› why is λ real?")).toBeTruthy();
+    expect(screen.getByText("◇ Because A = A^T makes λ real.")).toBeTruthy();
+  });
 });
 
 describe("a proposed diff (pads arrive next)", () => {

@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/router/why.py](../../../../../../src/learnloop/router/why.py) |
-| Source lines | 362 |
+| Source lines | 359 |
 | Owning package | [[Reference/Modules/learnloop/router/_package|learnloop.router]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -62,7 +62,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `objective_why(component: str, rule_sentence: str, *, option_count: int, rationale: str | None=None, rationale_shown: bool=False) -> tuple[str, str]` ([source](../../../../../../src/learnloop/router/why.py), line 236) — ``(why, why_kind)`` of a block the objective's mix chose (RO4), by the component that drew it: the LLM policy as the mixture's LLM; the numeric policy's estimate (``computed``); staged's rule and the floor as before.
 - `rationale_guard(rationale: str | None, evidence_ids: Sequence[str], card_evidence_ids: Sequence[str] | set[str] | frozenset[str], *, max_sentences: int=3) -> str | None` ([source](../../../../../../src/learnloop/router/why.py), line 258) — Why the LLM's rationale may not be shown, or None when it may (plan §7 guards).
 - `mixture_details(summary: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/router/why.py), line 293) — The ``details`` line of a block decided under the mixture, in plain words only.
-- `mixture_workings(summary: Mapping[str, Any], *, propensity: Any, decision_ref: str | None) -> str | None` ([source](../../../../../../src/learnloop/router/why.py), line 324) — The workings behind :func:`mixture_details`: the pick's chance, the answers cited by reference and the CLI receipt; None when there are none.
+- `mixture_workings(summary: Mapping[str, Any], *, propensity: Any) -> str | None` ([source](../../../../../../src/learnloop/router/why.py), line 324) — The workings behind :func:`mixture_details`: the pick's chance, in words; None when there is none.
 
 ### Module constants
 

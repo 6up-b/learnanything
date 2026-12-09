@@ -311,3 +311,10 @@ it("LS1b review: leaving the screen before the first answer registers no poll af
   await act(async () => { await poller.tick(); });
   expect(api.lessonGoalJob).not.toHaveBeenCalled();
 });
+
+it("UX-138: a quick question's confidence row appears under its Submit", async () => {
+  await open(lesson({ probe: OPEN }));
+  fireEvent.change(screen.getByLabelText("Your answer to the question"), { target: { value: "(1, 0)" } });
+  const submit = screen.getByTestId("lesson-probe-submit");
+  expect(submit.compareDocumentPosition(screen.getByTestId("lesson-probe-tap")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});

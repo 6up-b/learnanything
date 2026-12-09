@@ -11,6 +11,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { CompanionDock, CompanionExchangeDto, CompanionHistoryDto, TutorCitationDto } from "../../../api/dto";
 import { MarkdownMath } from "../../../render/MarkdownMath";
+import { plainMathLine } from "../../../render/mathSnippet";
 import { FitMath } from "../fitMath";
 import type { Rect, Stage } from "../geometry";
 import type { Timers } from "../keys/router";
@@ -96,6 +97,13 @@ export interface CompanionTutor {
   onDidntHelp: (exchange: CompanionExchange, text: string) => void;
   /** The excerpt's passage, where it is (this book peeks; another opens beside). */
   onOpenPassage: (passage: { extractionId: string; spanId: string; sourceId: string | null }) => void;
+}
+
+/** The passage a question was asked on, as one line of text (a quote holds its formulas as TeX): its first 60
+ *  characters, formulas read as text. */
+function quoteLine(quote: string): string {
+  const line = plainMathLine(quote);
+  return line.length > 60 ? `${line.slice(0, 60)}…` : line;
 }
 
 function timeOf(ms: number): string {
@@ -716,7 +724,7 @@ function ExchangeView({ exchange, proposals, onCancel, onRetry, onOpenClaim, onO
   return (
     <div className="exchange" data-exchange={exchange.requestId}>
       <div className="bub you">
-        <span className="who">› you{exchange.quote ? ` · on “${exchange.quote.slice(0, 60)}${exchange.quote.length > 60 ? "…" : ""}”` : ""} · {timeOf(exchange.askedAt)}</span>
+        <span className="who">› you{exchange.quote ? ` · on “${quoteLine(exchange.quote)}”` : ""} · {timeOf(exchange.askedAt)}</span>
         <p>{exchange.question}</p>
       </div>
       {answer}
@@ -774,8 +782,9 @@ function HistoryView({ history, olderLoading, onOlder, failed, query, onQuery, d
               <div className="hdesk">{desk.deskId ? deskTitle(desk.deskId) : desk.exchanges.some((exchange) => exchange.origin === "backfill") ? "before desks" : "no desk"}</div>
               {desk.exchanges.map((exchange) => (
                 <div key={exchange.questionEventId} className="hitem">
-                  <div className="hq">› {exchange.questionMd}</div>
-                  {exchange.answerFirstSentence ? <div className="ha">◇ {exchange.answerFirstSentence}</div> : null}
+                  {/* One-line summaries are text, not rendered: formulas as readable text, emphasis marks dropped. */}
+                  <div className="hq">› {plainMathLine(exchange.questionMd)}</div>
+                  {exchange.answerFirstSentence ? <div className="ha">◇ {plainMathLine(exchange.answerFirstSentence)}</div> : null}
                   <div className="hm">
                     <span className="dim">{exchange.where}</span>
                     {exchange.anchor ? (

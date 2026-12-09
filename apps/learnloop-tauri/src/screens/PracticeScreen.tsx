@@ -1391,8 +1391,27 @@ export function PracticeScreen({
         onContinueDiagnostic(next.practiceItemId);
         return true;
       }
-      setDeferredWait({ result, item: recoveredItem, retry: next === null || next.routerState === "pending" });
-      return true;
+      if (next === null || next.routerState === "pending") {
+        setDeferredWait({ result, item: recoveredItem, retry: true });
+        return true;
+      }
+      // No next question came: nothing else would ever end this check, so the server is asked to end it. It ends
+      // the check only when its own records agree that no question follows, and its block end opens the check's
+      // review with every grade it held, this one included.
+      try {
+        const blockEnd = await api.endProbeBlockForAnswer(result.attemptId);
+        if (cancelled()) return false;
+        setDeferredWait(null);
+        onBlockEnd(blockEnd, learningObjectId, learningObjectTitle);
+        return true;
+      } catch (error) {
+        if (cancelled()) return false;
+        // A check that is no longer open has nothing to end; anything else (a question after all, one still being
+        // decided, a failed call) leaves the check as it was, and asking again is safe.
+        const ended = getCommandError(error)?.code === "probe_block_not_open";
+        setDeferredWait({ result, item: recoveredItem, retry: !ended });
+        return true;
+      }
     }
     if (cancelled()) return false;
     onFeedback(result.attemptId);

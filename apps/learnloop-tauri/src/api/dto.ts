@@ -8489,7 +8489,7 @@ export interface PlanBlockDto {
   whyKind: string | null;
   /** Router R2a: the plain reasons behind the why ("details"), or null. */
   whyDetails?: string | null;
-  /** The workings one step further (the pick's chance, answers cited by reference, the CLI receipt), or null. */
+  /** The workings one step further (the pick's chance, in words), or null. */
   whyWorkings?: string | null;
   /** Router objective RO4: the decision whose trace the why offers on demand (absent below the tag). */
   objectiveDecisionId?: string | null;
@@ -10657,6 +10657,8 @@ export interface LessonDelayedCheckDto {
   due: string | null;
   state?: LessonDelayedCheckState | null;
   reason?: string | null;
+  /** The plan step a retention check is for (its place, and its words in the lesson view); null for the transfer check. */
+  step?: { at: number; statement?: string | null } | null;
 }
 
 /** lesson.turn / lesson.view: the lesson as the screen shows it (never a check's solution). */
