@@ -1,6 +1,6 @@
 """Tutor Q&A ("ask"): classified learner questions in three contexts.
 
-Design decisions (agreed spec):
+Design decisions:
 
 - **Uncertainty is read-side.** Questions never write facet_uncertainty rows or
   touch mastery means. Because ``question_events`` persist, the effect is
@@ -24,7 +24,7 @@ Design decisions (agreed spec):
   (migration 154). The submit path sums the ledger since the last attempt and
   auto-primes an attempt whose answer was substantially given away, so a
   revealed item cannot be re-recorded as clean unassisted evidence. Source
-  spans chosen by retrieval (Slice 2 T6) are a second channel: the learner can
+  spans chosen by retrieval are a second channel: the learner can
   open a cited span, so a cited span's overlap with the expected answer
   (``span_answer_overlap``, which also measures short answers) is debited too.
 - **Guardrails.** The practice prompt forbids stating the answer, completing
@@ -132,12 +132,13 @@ logger = logging.getLogger(__name__)
 
 QUESTION_CONTEXTS = ("library", "practice", "feedback", "reader")
 
-# Slice 2 T6 injection seams (the adapter supplies learnloop.source_retrieval's).
+# Injection seams for source retrieval (the adapter supplies
+# learnloop.source_retrieval's; this package never imports it).
 # A span provider returns (spans or None to keep the linked spans, a manifest or
 # None); a suggester returns labelled LO suggestions for a reader span.
 SourceSpanProvider = Callable[..., tuple[list[dict[str, Any]] | None, dict[str, Any] | None]]
 LearningObjectSuggester = Callable[..., list[dict[str, Any]]]
-# Tutor delivery fixes (Codex review F1): the rules a numbered block cited by a
+# The rules a numbered block cited by a
 # learning object's linked span passes, built per question as
 # ``(vault, repository, *, context, learning_object_ids, item) -> BlockFilter``
 # (``source_retrieval.tutor.linked_reference_filter``: the teaching scope with
@@ -145,32 +146,33 @@ LearningObjectSuggester = Callable[..., list[dict[str, Any]]]
 # followed (fail closed).
 LinkedReferenceFilter = Callable[..., BlockFilter]
 
-# U-033 (§7.6): per-ask reader answer modes. answer_directly is the launch default.
+# Per-ask reader answer modes; answer_directly is the default.
 READER_ANSWER_MODES = ("answer_directly", "help_me_reason", "ask_me_first")
 READER_ANSWER_MODE_DEFAULT = "answer_directly"
 
-#: Reader CA2 (ux_reader_compare_ask_v1 §7.4, §15 Q5): the help style IS Ask's
-#: answer mode, one vocabulary on every host (``ask.panel_enabled``).
+#: The help style IS Ask's answer mode, one vocabulary on every host
+#: (``ask.panel_enabled``).
 HELP_STYLE_ANSWER_MODES: dict[str, str] = {
     "let_me_struggle": "ask_me_first",
     "balanced": "help_me_reason",
     "guide_me": "answer_directly",
 }
-#: The label an answer carries for the mode it was written in (§7.4).
+#: The label an answer carries for the mode it was written in.
 ANSWER_MODE_LABELS: dict[str, str] = {
     "ask_me_first": "asking you first",
     "help_me_reason": "helping you reason",
     "answer_directly": "answering directly",
 }
-#: The contexts whose answer mode the help style sets (the library and capture
-#: contexts keep today's answer until a later phase moves them, §13).
+#: The contexts whose answer mode the help style sets (a library question is
+#: answered without a mode).
 HELP_STYLE_MODE_CONTEXTS = ("practice", "feedback", "reader")
 
 
 def ask_panel_enabled(vault: LoadedVault) -> bool:
-    """Reader CA2's presentation switch (``ask.panel_enabled``): off, Ask is
-    exactly as before (the overlay, the Reader's per-source mode, no mode in
-    the practice prompt, the practice thread and budget of B3)."""
+    """The Ask panel switch (``ask.panel_enabled``). Off, Ask is the overlay,
+    the Reader keeps its per-source mode, the practice prompt carries no
+    mode, and the practice thread and budget are the item's window since its
+    last attempt, not keyed by the attempt."""
 
     return bool(getattr(getattr(vault.config, "ask", None), "panel_enabled", False))
 
@@ -187,8 +189,9 @@ def request_tutor_answer(
     *,
     tools: bool = False,
 ) -> TutorAnswer:
-    """Run the feature-owned tutor-Q&A operation (``tools``: S4's request field;
-    a :class:`ReaderTutorQAContext`: RW1c's three answer modes)."""
+    """Run the feature-owned tutor-Q&A operation (``tools``: the answer may
+    carry tool requests; a :class:`ReaderTutorQAContext`: the Reader tutor's
+    three answer modes)."""
 
     return execute_structured_operation(
         client,
@@ -201,13 +204,13 @@ def request_tutor_answer(
 
 
 def _answer_model(context: TutorQAContext, *, tools: bool) -> type[TutorAnswer]:
-    # RW5d P1: with show me on, the answer may also carry a figure goal.
+    # With show me on, the answer may also carry a figure goal.
     if isinstance(context, ReaderTutorExplorableShowMeQAContext):
         return ReaderTutorExplorableShowMeAnswerWithTools if tools else ReaderTutorExplorableShowMeAnswer
     if isinstance(context, ReaderTutorShowMeQAContext):
         return ReaderTutorShowMeAnswerWithTools if tools else ReaderTutorShowMeAnswer
     if isinstance(context, ReaderTutorExplorableQAContext):
-        # RW5b: with figure offers on, the answer judges its cited equation and figure blocks.
+        # With figure offers on, the answer judges its cited equation and figure blocks.
         return ReaderTutorExplorableAnswerWithTools if tools else ReaderTutorExplorableAnswer
     if isinstance(context, ReaderTutorQAContext):
         return ReaderTutorAnswerWithTools if tools else ReaderTutorAnswer
@@ -237,14 +240,14 @@ def _base_prompt_version(context: TutorQAContext, *, tools: bool) -> str:
         return READER_TUTOR_TOOLS_PROMPT_VERSION if tools else READER_TUTOR_PROMPT_VERSION
     version = TUTOR_QA_TOOLS_PROMPT_VERSION if tools else TUTOR_QA_PROMPT_VERSION
     if context.context in ("practice", "feedback") and context.answer_mode:
-        # Reader CA2: answered in a help-style mode (the prompt says so too).
+        # Answered in a help-style mode (the prompt says so too).
         version = version + TUTOR_QA_ANSWER_MODE_SUFFIX
     return version
 
 
 def _record_explorable_verdicts(repository: Repository, event_id: str, answer: Any, *, model: str | None,
                                 prompt_version: str, clock: Clock | None) -> None:
-    """RW5b (Codex review F3): the tutor's ``explorable`` verdicts, one
+    """The tutor's ``explorable`` verdicts, one
     ``judgment_ledger`` row per judged block (task ``figure_explorable``), as
     every LLM verdict is. The press reads its offer back from these rows and
     the stored view together. Bookkeeping: a failure is logged, never raised,
@@ -273,7 +276,7 @@ def _record_explorable_verdicts(repository: Repository, event_id: str, answer: A
                     connection, id=ids[key], task=TUTOR_EXPLORABLE_TASK, left_kind="question_event",
                     left_id=str(event_id), right_kind="source_span", right_id=f"{key[0]}:{key[1]}", judge="llm",
                     judge_model=model or "unspecified", prompt_version=prompt_version,
-                    # The input only (fix round 2, F10): an owner or verifier
+                    # The input only: an owner or verifier
                     # label on the same answer and block pairs with this row
                     # (ai/agreement.py matches on input_hash); the verdict is
                     # the row's verdict, and its rationale says it.
@@ -286,9 +289,9 @@ def _record_explorable_verdicts(repository: Repository, event_id: str, answer: A
 
 def _record_figure_goal(repository: Repository, event_id: str, goal: Mapping[str, Any], *, model: str | None,
                         prompt_version: str, clock: Clock | None) -> None:
-    """RW5d P1 (Codex review F6): the tutor's figure goal is an LLM judgment
+    """The tutor's figure goal is an LLM judgment
     (a figure would help this question), so it gets its ``judgment_ledger``
-    row as RW5b's ``explorable`` verdicts do: task ``figure_goal_offer``, the
+    row as the ``explorable`` verdicts do: task ``figure_goal_offer``, the
     model and prompt version, the input's identity (prompt version and the
     answer's event) and, as its right id, the goal's digest (its text and its
     grounding keys). Idempotent (the id is derived from the answer). The press
@@ -325,17 +328,17 @@ def _record_figure_goal(repository: Repository, event_id: str, goal: Mapping[str
 
 
 def tutor_show_me_enabled(vault: LoadedVault) -> bool:
-    """RW5d P1: the Reader tutor may write an optional ``figure_goal`` whenever
+    """Show me: the Reader tutor may write an optional ``figure_goal`` whenever
     it judges ``explorable`` (:func:`tutor_explorable_enabled`); off, its prompt
-    and output are RW1c's (G-SM7)."""
+    and output have no figure goal."""
 
     return tutor_explorable_enabled(vault)
 
 
 def tutor_explorable_enabled(vault: LoadedVault) -> bool:
-    """RW5b: the Reader tutor judges ``explorable`` on cited equation and
-    figure blocks only while figures are on and RW1c's offers (the buttons
-    under an answer, where "make this explorable" shows) are on."""
+    """The Reader tutor judges ``explorable`` on cited equation and
+    figure blocks only while figures are on and the Reader tutor's offers
+    (the buttons under an answer, where "make this explorable" shows) are on."""
 
     from learnloop.figure_admission import figures_enabled
 
@@ -346,7 +349,7 @@ def tutor_explorable_enabled(vault: LoadedVault) -> bool:
 def reader_span_key(extraction_id: str, span_id: str) -> str:
     """The persistence/budget key for a reader exchange: one source block span.
 
-    Reader Ask anchors to source block ids from the ingest structure (§7.6), so a
+    Reader Ask anchors to source block ids from the ingest structure, so a
     reader exchange is keyed by its span rather than a vault note. The key is
     stored in ``question_events.note_id`` (a distinct ``reader`` context, so it
     never collides with library note ids) which gives per-span budgeting and
@@ -362,8 +365,8 @@ HINT_EQUIVALENT_TYPES = frozenset({"prerequisite", "mechanism", "strategy"})
 _LEAK_MIN_TOKENS = 3
 _LEAK_OVERLAP_THRESHOLD = 0.8
 
-# ING M8 (§9.2): total source-span citations offered to one tutor turn. Bounded so
-# the grading/tutor context does not grow with source count (KM §12.9).
+# Total source-span citations offered to one tutor turn. Bounded so
+# the grading/tutor context does not grow with source count.
 _MAX_CITATION_SPANS = 4
 # A multi-block reader selection may legitimately cover more blocks than the
 # neighbour-window citation cap — bounded separately so a selected exercise
@@ -378,8 +381,8 @@ class TutorQAError(ValueError):
 
 
 class HeldOutMaterialRefused(TutorQAError):
-    """A Reader question about held-out material (exam protection, 2026-10-13):
-    refused before anything is written or sent, with the learner-facing reason."""
+    """A Reader question about held-out material (exam protection): refused
+    before anything is written or sent, with the learner-facing reason."""
 
 
 class HeldForAssessment(TutorQAError):
@@ -421,7 +424,7 @@ def practice_thread_events(
 ) -> list[dict[str, Any]]:
     """The practice Ask thread of the attempt being composed: the answered
     practice questions on (item, session) asked since the item's last
-    attempt (owner capture 2026-10-25, B3). ``aliases``: the attempt's other
+    attempt. ``aliases``: the attempt's other
     identities (:class:`AttemptAliases`), read as its own.
 
     The window is the one a question is counted in as a hint
@@ -429,13 +432,13 @@ def practice_thread_events(
     attempt), so the thread the learner sees, the turns the tutor is given
     and the budget are this attempt's. A question asked on an earlier
     serving stays on record (its evidence, its saved note, its promotion)
-    and in the feedback and history views; it is no longer shown or sent as
+    and in the feedback and history views; it is not shown or sent as
     if it were this attempt's conversation."""
 
     events = repository.question_events(
         context="practice",
         practice_item_id=practice_item_id,
-        # Codex review F6: an unfinished workbench is one attempt whichever
+        # An unfinished workbench is one attempt whichever
         # host (and practice session) it is worked in; its key, not the
         # session, says which questions are its.
         session_id=None if workbench_session_id or (aliases and aliases.workbench_session_ids) else session_id,
@@ -448,13 +451,13 @@ def practice_thread_events(
     windowed = [event for event in events if since is None or str(event["created_at"]) > str(since)]
     if submission_id is None and workbench_session_id is None:
         return windowed
-    # Reader CA2 (K5): the thread is the attempt's, keyed by its submission id
-    # (the key the hint service counts by). A question asked under another
-    # key is another serving's, even in the same window (the item skipped and
-    # served again); a question recorded before CA2 carries no key and keeps
-    # the window's rule (in its session). Astra batch review: with the
-    # attempt's other identities (the answer box's draft handed into Work in
-    # Steps and resumed in the Reader), one thread and one budget.
+    # The thread is the attempt's, keyed by its submission id (the key the
+    # hint service counts by). A question asked under another key is another
+    # serving's, even in the same window (the item skipped and served again);
+    # a question recorded before attempt keys existed carries no key and keeps
+    # the window's rule (in its session). The attempt's other identities (the
+    # answer box's draft handed into Work in Steps and resumed in the Reader)
+    # share one thread and one budget.
     submission_ids = {submission_id} - {None} | set(aliases.submission_ids if aliases else ())
     workbench_ids = {workbench_session_id} - {None} | set(aliases.workbench_session_ids if aliases else ())
     return [event for event in windowed
@@ -464,10 +467,10 @@ def practice_thread_events(
 @dataclass(frozen=True)
 class AttemptAliases:
     """The other identities of the one attempt in progress a practice
-    question names (Astra batch review, Medium): the answer box's draft keys
+    question names: the answer box's draft keys
     handed into Work in Steps and the workbenches they were handed into, as
     the caller resolved them (``reader.workbench.attempt_identities``; this
-    module never reads the workbench, contract W1). Read time only: every
+    module never reads the workbench, an import contract). Read time only: every
     question row keeps the key it was asked under."""
 
     submission_ids: frozenset[str] = frozenset()
@@ -483,8 +486,9 @@ def _key_in(event: Mapping[str, Any], submission_ids: frozenset[str] | set[str],
 
 
 def attempt_key_of(event: Mapping[str, Any]) -> dict[str, Any]:
-    """The attempt key a practice question was asked under (Reader CA2,
-    ``source_context.attempt_key``), or ``{}`` for one recorded before it."""
+    """The attempt key a practice question was asked under
+    (``source_context.attempt_key``), or ``{}`` for one recorded before
+    attempt keys existed."""
 
     key = (event.get("source_context") or {}).get("attempt_key")
     return dict(key) if isinstance(key, Mapping) else {}
@@ -499,13 +503,13 @@ EARLIER_THREADS_LIMIT = 20
 def earlier_threads(
     vault: LoadedVault, repository: Repository, *, practice_item_id: str, limit: int = EARLIER_THREADS_LIMIT,
 ) -> list[dict[str, Any]]:
-    """Reader CA2 (§7.3, K6): the item's earlier attempts' help, newest first,
+    """The item's earlier attempts' help, newest first,
     read-only and never current. Each entry is one attempt with something to
     show: its date and how it ended (``outcome``, the evidence vocabulary),
     the questions asked during it (practice questions in its window, after
     the previous attempt on the item and at or before it) and on its feedback
     screen, and the hints it took. Nothing here enters any model context: it
-    is a read for the learner (C6). Whether opening it costs a hint is the
+    is a read for the learner. Whether opening it costs a hint is the
     caller's (before Submit one hint-equivalent, after it free; absent on a
     cold check)."""
 
@@ -615,16 +619,14 @@ def question_usage(
     practice: per attempt (the attempt's thread); feedback: per attempt;
     library: per note per UTC day.
 
-    Practice is PER ATTEMPT (owner decisions 2026-10-26, restoring owner
-    capture 2026-10-25 B3's rule over Reader CA2's K5 per-item, per-UTC-day
-    bound): each attempt gets its own ``max_questions_practice``, counted over
+    Practice is PER ATTEMPT, not per item per UTC day: each attempt gets its
+    own ``max_questions_practice``, counted over
     the same thread its tutor is given (:func:`practice_thread_events`). With
     the Ask panel on, the thread is keyed by the attempt's ``submission_id``
     (or the unfinished workbench the server names), so a new serve of the
     item starts a fresh budget as it starts a fresh thread, and a question on
     a subscription route (Codex, the ChatGPT plan: ``metered`` False) has no
-    request bound at all, so ``limit`` is None (Codex review F8, kept by the
-    owner 2026-10-26; Slice A plan §5 rule 6: its cost is estimated from the
+    request bound at all, so ``limit`` is None (its cost is estimated from the
     agent run's token usage, never a physical-request cap). The cap applies
     on metered routes."""
 
@@ -632,8 +634,7 @@ def question_usage(
     # Only answered turns consume budget: a provider failure (answer_status
     # 'failed'/'pending') keeps the question on record without charging for it.
     if context == "practice":
-        # Owner capture 2026-10-25 (B3), kept by the owner 2026-10-26: the
-        # budget is the current attempt's, as its thread is.
+        # The budget is the current attempt's, as its thread is.
         keyed = ask_panel_enabled(vault)
         used = len(practice_thread_events(
             repository, practice_item_id=practice_item_id, session_id=session_id,
@@ -798,79 +799,81 @@ def ask_question(
     on_question_recorded: Callable[[str], None] | None = None,
     clock: Clock | None = None,
 ) -> dict[str, Any]:
-    """``question_context`` carries the §13.4 generating-process fields
+    """``question_context`` carries the generating-process fields
     (preceding_tutor_move, scaffold_level, warning_state, learner_mode,
     question_opportunity, hints_used_before, direct_explanation_request,
     attempt_progress). They are persisted verbatim for later contextual
     likelihood calibration; unknown keys are ignored.
 
-    Slice 2 T6, injected by the adapter (this package never imports the
+    Injected by the adapter (this package never imports the
     retrieval package): ``source_span_provider`` chooses the practice, feedback
     and library contexts' source spans from the question (None keeps the
     learning object's linked spans), and ``learning_object_suggester`` records a
     labelled nearest-LO suggestion for a reader span without provenance. Neither
     changes the facet -> LO mapping, the candidate LOs or any evidence.
-    ``linked_reference_filter`` (tutor delivery fixes, Codex review F1) is the
+    ``linked_reference_filter`` is the
     teaching scope's rule for the numbered blocks a linked span cites; None
     follows none of them.
 
-    Canonical sources S4, injected by the adapter: ``tool_request_handler``
+    Injected by the adapter: ``tool_request_handler``
     turns on the answer's ``tool_requests`` field (prompt and contract) and
-    validates the requests after the answer is stored; None keeps S0's tutor
-    byte for byte. ``learner_draft_md`` passes the learner's current draft as
+    validates the requests after the answer is stored; None leaves the
+    prompt and contract byte for byte the ones without tool requests.
+    ``learner_draft_md`` passes the learner's current draft as
     context ("Explain this with my work").
 
-    Reader workbench RW1c, injected by the adapter: ``reader_tutor`` (a
+    The Reader tutor, injected by the adapter: ``reader_tutor`` (a
     :class:`reader_modes.ReaderTutorRequest`) makes a Reader question a tutor
     that looks things up: its retrieval runs before the question row lands
-    (as RW4a's pinned provider does), the retrieved passages join the
-    selection and its neighbours after them, and the answer comes in RW1c's
-    three modes with abstention (``reader_modes.finalize``). None keeps the
-    Reader tutor of before, byte for byte. ``reader_caller`` (RW1c, Codex
-    re-review F2) is the server-derived restriction a Reader question was
+    (as the library ask's pinned provider does), the retrieved passages join
+    the selection and its neighbours after them, and the answer comes in
+    three modes with abstention (``reader_modes.finalize``). None leaves the
+    Reader request byte for byte the one without a lookup. ``reader_caller``
+    is the server-derived restriction a Reader question was
     asked under (a cold administration, a bound item), stored on the
     question's ``source_context`` as it lands so anything later rebuilt from
     it (``instructional.policy.caller_for_question_event``) is never wider;
-    None (an unrestricted question) stores nothing. ``reader_binding`` (RW1c
-    fix round 5, R1: a :class:`reader_modes.BoundAsk`, independent of
+    None (an unrestricted question) stores nothing. ``reader_binding`` (a
+    :class:`reader_modes.BoundAsk`, independent of
     ``reader_tutor``) binds a Reader question to a workbench item: the row is
     stored on the item, its hint flag is ``BoundAsk.hint_equivalent`` and its
     reveals are debited, and the item's guard holds for the complete
-    delivered context and the thread, with retrieval on or off; None keeps
-    the unbound Reader of before.
+    delivered context and the thread, with retrieval on or off; None leaves
+    the Reader question unbound.
 
-    Reader CA2 (``ask.panel_enabled``; ux_reader_compare_ask_v1 §7):
+    With the Ask panel on (``ask.panel_enabled``):
     ``answer_mode`` also applies to a practice or feedback question (the
     help style's mode, resolved by the adapter, or a one-question change),
-    stored on the row and rendered in the prompt; None keeps today's
-    practice prompt. ``submission_id`` (practice: the attempt's key, K5),
+    stored on the row and rendered in the prompt; None leaves the practice
+    prompt without a mode. ``submission_id`` (practice: the attempt's key),
     ``workbench_session_id`` and ``about_step`` (a question asked from Work in
-    Steps about one step, K7) are stored on the question's
+    Steps about one step) are stored on the question's
     ``source_context.attempt_key``; the thread is the attempt's. Every
     answer's ``source_context.receipt`` names the model, prompt version and
-    agent run its ``question_type`` came from (§7.5's receipt).
+    agent run its ``question_type`` came from.
 
-    Reader CA2, Codex review: a practice question the adapter bound to a
+    A practice question the adapter bound to a
     workbench during a cold administration counts as any practice question
-    does (F3: the one help rule). ``worked_help_check`` (F2,
-    K9; injected by the adapter, ``(answer_md, item) -> leak flags``: the hint
+    does (one help rule). ``worked_help_check`` (injected by the adapter,
+    ``(answer_md, item) -> leak flags``: the hint
     service's leak control, which this package never imports) runs on the
     answer before it is shown: an answer that would give the item's answer away is never
     delivered on the spot; the learner gets the ladder's take step
     (``result["take_offer"]``) instead, nothing is counted or debited for
     the withheld text, and the row keeps it with ``source_context.withheld``.
-    ``attempt_aliases`` (Astra batch review; resolved by the adapter): the
+    ``attempt_aliases`` (resolved by the adapter): the
     attempt's other identities, read as its own by the budget and the thread;
     the row stores only the key it is asked under.
 
     Learner-blindness relax (``reader_tutor.learner_state_enabled``, built
     by the adapter: ``learnloop.reader_learner_state.ReaderLearnerState``):
     ``reader_learner_state`` adds the learner's state on the passage's
-    learning objects to a Reader context (``learner_state``, and TE0's
-    ``learner_confidence``) under its own prompt version suffix, and its
-    receipt to the question's ``source_context.learner_state``. Context
-    only: no facet, attempt, claim or mastery reads it. None keeps today's
-    Reader context byte for byte."""
+    learning objects to a Reader context (``learner_state``, and the
+    learner's confidence events, ``learner_confidence``) under its own prompt
+    version suffix, and its receipt to the question's
+    ``source_context.learner_state``. Context only: no facet, attempt, claim
+    or mastery reads it. None leaves the Reader context byte for byte the one
+    without a learner state."""
 
     if context not in QUESTION_CONTEXTS:
         raise TutorQAError(f"Unknown question context {context!r}")
@@ -912,7 +915,7 @@ def ask_question(
         if note is None:
             raise TutorQAError(f"Note {note_id} was not found.")
     if context == "reader":
-        # Reader Ask (§7.6) anchors to a source block span, never a practice item
+        # Reader Ask anchors to a source block span, never a practice item
         # or vault note. The span key is stored in note_id so the existing
         # per-context budget/thread store carries per-span history.
         if not extraction_id or not span_id:
@@ -921,15 +924,15 @@ def ask_question(
             answer_mode = READER_ANSWER_MODE_DEFAULT
         if answer_mode not in READER_ANSWER_MODES:
             raise TutorQAError(f"Unknown reader answer mode {answer_mode!r}.")
-        # Exam protection (2026-10-13): held-out material (the one held-out
+        # Exam protection: held-out material (the one held-out
         # partition: held-out units and exam units' held-out assessment
-        # signals, Codex review F3) is never shown to a model as explanation,
+        # signals) is never shown to a model as explanation,
         # whoever selects it. A question about it is refused before anything
         # is written or sent; a held-out neighbour of the passage is left out
         # of the manifest (``_reader_source_spans``).
         reader_held_out = surface_material(vault, repository, "reader_ask")
         if reader_withheld is not None:
-            # K6-4: the destination's own predicate (the phone's exam material) withholds
+            # The destination's own predicate (the phone's exam material) withholds
             # from every passage this context assembles -- neighbours, the blocks they cite,
             # retrieved passages, the excerpt -- not only from the selection its door checked.
             reader_held_out = reader_held_out.union(reader_withheld)
@@ -955,7 +958,7 @@ def ask_question(
         raise QuestionLimitReached(context=context, limit=limit, used=used)
 
     candidates = _candidate_facets(vault, repository, context, item=item, note=note)
-    # Reader branches (RW1a) resolve a follow-up's durable ancestors server-side
+    # Reader branches resolve a follow-up's durable ancestors server-side
     # in the reader dialogue: an explicit empty sequence starts a new root, and
     # None (the kill switch off, or a direct caller) keeps the same-span thread.
     thread = (
@@ -978,12 +981,13 @@ def ask_question(
     # learner asking is elicitation evidence about their knowledge state
     # regardless of whether the tutor manages to answer, so a provider failure
     # must not erase it (classification arrives with the answer, or never).
-    # Outside the reader the row also lands before source retrieval (Slice 2
-    # T6), so a slow or interrupted retrieval cannot lose the question either.
+    # Outside the reader the row also lands before source retrieval, so a
+    # slow or interrupted retrieval cannot lose the question either.
     qc = dict(question_context or {})
     objective_receipts = objective_receipts_on(vault.config)
     if not objective_receipts:
-        # RO0 (§4): off, none of its fields is written, whoever sent one.
+        # Objective receipts off: none of the question-state fields is
+        # written, whoever sent one.
         for field_name in question_state.PROCESS_FIELDS:
             qc.pop(field_name, None)
     question_row = {
@@ -995,11 +999,11 @@ def ask_question(
         "session_id": session_id,
         "question_md": question_md,
         "answer_status": "pending",
-        # Q10: the item contract the question is asked about.
+        # The item contract (revision) the question is asked about.
         "assessment_contract_version_id": _question_contract(vault, repository, item, attempt_id),
         "seconds_into_attempt": seconds_into_attempt,
         "provider": getattr(client, "provider_name", None),
-        # §13.4 generating-process context, persisted for later contextual
+        # Generating-process context, persisted for later contextual
         # likelihood calibration.
         "preceding_tutor_move": qc.get("preceding_tutor_move"),
         "scaffold_level": qc.get("scaffold_level"),
@@ -1009,10 +1013,9 @@ def ask_question(
         "hints_used_before": qc.get("hints_used_before"),
         "direct_explanation_request": bool(qc.get("direct_explanation_request")),
         "attempt_progress": qc.get("attempt_progress"),
-        # Adaptive difficulty AD1 (§5.11, fix round 4, V5): the answer mode
-        # the learner chose, stored when the question is asked (the reading
-        # opportunity's subkind); only a reader question has one.
-        # Reader CA2: a practice or feedback question's mode (the help style's,
+        # The answer mode the learner chose, stored when the question is
+        # asked (adaptive difficulty reads it as the reading opportunity's
+        # subkind). A practice or feedback question's mode (the help style's,
         # or a one-question change) is stored the same way.
         "answer_mode": answer_mode if context in HELP_STYLE_MODE_CONTEXTS else None,
     }
@@ -1024,15 +1027,15 @@ def ask_question(
     } if context == "practice" else {}
     source_context: dict[str, Any] | None = None
     provided_spans: list[dict[str, Any]] | None = None
-    # RW1c: the Reader tutor's own retrieval (None: not a lookup).
+    # The Reader tutor's own retrieval (None: not a lookup).
     lookup = context == "reader" and reader_tutor is not None and source_span_provider is None
-    # RW1c (Codex review F1): a Reader question asked inside a workbench
+    # A Reader question asked inside a workbench
     # session bound to an item is help on that item. The server-derived
     # binding (never the client's word) is persisted on the question row, so
     # the submit's existing fold (``hint_equivalents_for_submission``, the
     # item's window) and the reveal ledger see it, as they see a
-    # practice-context question. Fix round 5 (R1): the binding is its own
-    # value, so it holds with retrieval off too. K6-2: it holds with the
+    # practice-context question. The binding is its own
+    # value, so it holds with retrieval off too. It holds with the
     # learner's pins too ("ask the tutor about these" from a bound library
     # ask): the pins-only provider still decides what is delivered, the
     # binding what the answer's help costs the item.
@@ -1043,7 +1046,7 @@ def ask_question(
         question_row["session_id"] = binding.practice_session_id
         question_row["assessment_contract_version_id"] = _question_contract(vault, repository, bound_item, None)
     if objective_receipts:
-        # RO0 rows 1 to 3: the state this question was asked in, read before any model call.
+        # The state this question was asked in, read before any model call.
         question_row.update(question_state.fields_at_ask(
             repository, context=context, practice_item_id=question_row["practice_item_id"], attempt_id=attempt_id,
             session_id=question_row["session_id"], question_context=qc, workbench_session_id=workbench_session_id,
@@ -1055,7 +1058,7 @@ def ask_question(
     delivery: dict[str, Any] = {}
     bound_plan: reader_modes.BoundDelivery | None = None
     if binding is not None:
-        # Fix round 7 (R1): every model-written text this question delivers
+        # Every model-written text this question delivers
         # to any model call -- the earlier answers, and with a lookup the
         # gap statements of its query, the misconceptions and corrections of
         # its verification and the bridge's open questions and problem line
@@ -1083,8 +1086,8 @@ def ask_question(
         if bound_plan.withheld:
             delivery["bound_withheld"] = dict(sorted(bound_plan.withheld.items()))
         if bound_plan.stem_leaks_alone:
-            # Recorded, Low (fix round 10, R2): the item's own question states
-            # its answer; nothing is withheld on its account.
+            # Recorded only: the item's own question states its answer;
+            # nothing is withheld on its account.
             delivery["practice_question_states_key"] = True
 
     def build_context() -> TutorQAContext:
@@ -1117,11 +1120,11 @@ def ask_question(
     if context == "reader":
         reader_retrieval: dict[str, Any] | None = None
         if source_span_provider is not None:
-            # Reader workbench RW4a (§3.4 item 11): "ask the tutor about
-            # these" grounds a reader question in the passages the learner
-            # pinned, across sources; the injected provider's spans replace
-            # the selection's delivery, so the citation allowlist is exactly
-            # them. None (every other reader ask) keeps today's delivery.
+            # "Ask the tutor about these" grounds a reader question in the
+            # passages the learner pinned, across sources; the injected
+            # provider's spans replace the selection's delivery, so the
+            # citation allowlist is exactly them. None (every other reader
+            # ask) delivers the selection and its neighbours.
             provided_spans, reader_retrieval = _provided_source_spans(
                 vault, repository, source_span_provider, context=context,
                 question_md=question_md, learning_object_ids=[], item=None,
@@ -1129,7 +1132,7 @@ def ask_question(
             if provided_spans is None:
                 provided_spans = []
         elif lookup and reader_tutor is not None:
-            # RW1c: the tutor forms its own query and looks it up (the
+            # The tutor forms its own query and looks it up (the
             # adapter's injected retrieval under the server-derived policy).
             lookup_spans, lookup_manifest = reader_modes.run_retrieval(
                 reader_tutor, inputs=bound_plan.lookup_inputs if bound_plan is not None else None)
@@ -1187,7 +1190,7 @@ def ask_question(
             # (the workbench companion) does it now, and a failed or cancelled answer keeps it too.
             on_question_recorded(str(event_id))
     else:
-        # Reader CA2 (K5): the attempt key lands with the question, so the
+        # The attempt key lands with the question, so the
         # thread and *earlier on this question* read it even when the answer
         # never arrives.
         source_context = {"attempt_key": attempt_key} if attempt_key else None
@@ -1259,7 +1262,7 @@ def ask_question(
         )
         raise
     finish_agent_run(repository, agent_run_id, client, clock=clock)
-    # Reader CA2 (§7.5, K10): the question type is the model's judgment; its
+    # The question type is the model's judgment; its
     # receipt (model, prompt version, run) rides with the answer.
     source_context = {**(source_context or {}), "receipt": {
         "model": getattr(client, "model", None),
@@ -1285,14 +1288,14 @@ def ask_question(
         ))
     citations = _validated_citations(answer, ai_context.source_spans)
     if context in ("practice", "feedback") and ask_panel_enabled(vault):
-        # Reader CA2 (K11; Codex review F9): book first. Each kept citation
+        # Book first. Each kept citation
         # carries the passage it names, as provided to the tutor (the books'
         # own text, never the model's), so the panel shows the excerpt
         # before the explanation, live and restored.
         citations = _with_excerpts(citations, ai_context.source_spans)
     reader_view: dict[str, Any] | None = None
     if lookup and reader_tutor is not None:
-        # RW1c: the three modes, the excerpt quote-verified against its
+        # The three modes, the excerpt quote-verified against its
         # passage, and abstention (no citation shown as the books').
         reader_view, citations = reader_modes.finalize(
             answer, ai_context.source_spans, citations, retrieval=lookup_manifest, request=reader_tutor,
@@ -1321,14 +1324,14 @@ def ask_question(
     # unassisted evidence. Reader/library asks stay exempt: no item is bound,
     # so there is nothing to contaminate.
     if binding is not None:
-        # RW1c (Codex review F1): the bound workbench item, for the hint and
+        # The bound workbench item, for the hint and
         # reveal accounting below; ``practice_item_id`` follows it so the
         # episode and the dialogue's causal join name the same item.
         item, practice_item_id = bound_item, bound_item.id
-        # Fix round 5 (R1): the binding's rule, the one value stored here and
+        # The binding's rule, the one value stored here and
         # returned (``result["hint_equivalent"]``, which the Reader's response
-        # reads): the ordinary classification, cold or not (Reader CA2's one
-        # help rule). The cold path's practice row only deduplicates
+        # reads): the ordinary classification, cold or not (one help rule).
+        # The cold path's practice row only deduplicates
         # (``reader_dialogue._record_cold_hint_equivalent``), so it counts once.
         hint_equivalent = binding.hint_equivalent(answer.question_type in HINT_EQUIVALENT_TYPES)
     else:
@@ -1339,7 +1342,7 @@ def ask_question(
     leak_overlap = (
         # A bound Reader answer shows its bridge too, scored with the
         # explanation; the excerpt is debited once, with the passages it
-        # opens, as a source review below (Codex re-review F11).
+        # opens, as a source review below.
         answer_leak_overlap(measured, item.expected_answer)
         if item is not None
         else 0.0
@@ -1356,7 +1359,7 @@ def ask_question(
     if guard_suspected and withhold and "answer_overlap" not in withheld:
         withheld = [*withheld, "answer_overlap"]
     if withheld:
-        # Codex review F2 (K9): worked help is the learner's to take, never
+        # Worked help is the learner's to take, never
         # served on the spot through the Ask door. Nothing was shown, so the
         # answer counts as no hint and exposes nothing (its reveal row
         # debits 0); the stored text stays for the record.
@@ -1367,7 +1370,7 @@ def ask_question(
         source_context = {key: value for key, value in (source_context or {}).items() if key != "citations"}
         source_context["withheld"] = withheld_record(answer.answer_md, withheld)
     episode = reveal_episode_id(repository, practice_item_id) if item is not None else None
-    # §13.4 channel: an explicit direct-explanation request is
+    # Signal channel: an explicit direct-explanation request is
     # interaction-preference by construction, whatever the classifier said.
     signal_channel = (
         "interaction_preference"
@@ -1377,7 +1380,7 @@ def ask_question(
 
     repository.update_question_event_answer(
         event_id,
-        # Codex re-review F12: a withheld worked answer is stored as its take
+        # A withheld worked answer is stored as its take
         # step, so no read, export or promotion path can deliver its text.
         answer_md=WITHHELD_ANSWER_MD if withheld else answer.answer_md,
         question_type=answer.question_type,
@@ -1389,8 +1392,8 @@ def ask_question(
         source_context=source_context,
         leak_overlap=leak_overlap if item is not None else None,
         remediation_episode_id=episode,
-        # When the answer completed, on the turn's own clock (AD1's reading
-        # sweep stamps the exchange by it; Codex review F4).
+        # When the answer completed, on the turn's own clock (adaptive
+        # difficulty's reading sweep stamps the exchange by it).
         answered_at=utc_now_iso(clock),
     )
     if reader_view is not None and "explorable" in reader_view:
@@ -1454,7 +1457,7 @@ def ask_question(
         result.update(answer_md=WITHHELD_ANSWER_MD, citations=[],
                       take_offer={"levels": list(WORKED_HELP_TAKE_LEVELS), "reason": "worked_help"})
     if tool_request_handler is not None:
-        # Canonical sources S4: validated before anything is shown; a failure
+        # Tool requests: validated before anything is shown; a failure
         # here never costs the learner their answer.
         try:
             result["tool_requests"] = tool_request_handler(
@@ -1468,18 +1471,18 @@ def ask_question(
     if reader_view is not None:
         result["reader_tutor"] = reader_view
     if bound_plan is not None:
-        # The thread as delivered, for the exchange's manifest (fix round 7, R1).
+        # The thread as delivered, for the exchange's manifest.
         result["bound_thread"] = [dict(turn) for turn in bound_plan.thread]
     suggested = (source_context or {}).get("suggested_learning_objects")
     if suggested:
-        # Slice 2 T6: labelled suggestions for a reader span without provenance
+        # Labelled suggestions for a reader span without provenance
         # (absent when there are none, so the kill switch changes nothing).
         result["suggested_learning_objects"] = list(suggested)
     return result
 
 
 def _question_contract(vault: LoadedVault, repository: Repository, item: Any, attempt_id: str | None) -> str | None:
-    """The contract (revision) of the item a question is asked about (Q10):
+    """The contract (revision) of the item a question is asked about:
     for a question about a graded attempt the repository records the
     attempt's pinned contract; mid-attempt it is the item as presented
     (``assessment_contracts.snapshot_for_presentation``, content-addressed).
@@ -1518,12 +1521,12 @@ def _learner_gap_reading(answer: Any, *, model: Any = None) -> dict[str, Any] | 
 def _record_retrieval_citations(vault: LoadedVault, repository: Repository,
                                 source_context: Mapping[str, Any] | None,
                                 citations: list[dict[str, Any]]) -> None:
-    """Local contextual retrieval P1 (spec §9.2): a validated citation is a
+    """A validated citation is a
     relevance signal on the span the tutor's search delivered. It joins that
     search's delivery receipt by the question's retrieval owner id; with no
     logged delivery (no new embedding space on) nothing is written. Never
     fails the answer. While neither new space is switched on (the defaults)
-    nothing is read either, so today's path does no new work."""
+    nothing is read either, so the default path does no extra work."""
 
     embedding = vault.config.embedding
     if not (embedding.local.enabled or embedding.fallback.enabled) or not embedding.source_space.log_feedback:
@@ -1543,7 +1546,7 @@ def _record_retrieval_citations(vault: LoadedVault, repository: Repository,
 
 
 def _validated_citations(answer: Any, source_spans: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Keep only citations naming a span actually provided in context (§9.2).
+    """Keep only citations naming a span actually provided in context.
 
     Never model-invented: a citation whose (extraction_id, span_id) was not in
     ``source_spans`` is dropped. Labels are taken from the provided span so the UI
@@ -1578,7 +1581,7 @@ CITATION_EXCERPT_CHARS = 600
 
 
 def _with_excerpts(citations: list[dict[str, Any]], source_spans: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Codex review F9 (K11): each citation with its passage's text as the
+    """Each citation with its passage's text as the
     tutor was given it (cut to :data:`CITATION_EXCERPT_CHARS`)."""
 
     texts = {(str(span.get("extraction_id")), str(span.get("span_id"))): str(span.get("text") or "")
@@ -1600,7 +1603,7 @@ def build_tutor_opening(
     practice_item_id: str,
     linked_reference_filter: LinkedReferenceFilter | None = None,
 ) -> str | None:
-    """A proactive tutor opening for a just-closed diagnostic block (§12.1).
+    """A proactive tutor opening for a just-closed diagnostic block.
 
     Ephemeral: unlike ``ask_question`` this never inserts a question_event —
     an unprompted opening isn't elicitation evidence and must not consume the
@@ -1648,8 +1651,8 @@ def hint_equivalents_for_submission(
     into that attempt's evidence). Practice- and feedback-context questions
     both count: the window explicitly spans the feedback screen shown between
     attempt N and attempt N+1. A Reader question a workbench session binds
-    to the item counts whatever its practice session (RW1c fix round 4, F1:
-    ``Repository.count_hint_equivalent_question_events``); ``item_window_only``
+    to the item counts whatever its practice session
+    (``Repository.count_hint_equivalent_question_events``); ``item_window_only``
     counts only those."""
 
     attempts = repository.list_recent_attempts_by_practice_item(practice_item_id, limit=1)
@@ -1665,7 +1668,7 @@ def hint_equivalents_for_attempt(repository: Repository, attempt: dict[str, Any]
     Same window as ``hint_equivalents_for_submission``, evaluated post hoc:
     questions on (item, session) after the previous attempt on the item and at
     or before this attempt (a workbench-bound Reader question on the item in
-    any session, RW1c fix round 4, F1)."""
+    any session)."""
 
     prior = [
         row
@@ -1802,7 +1805,7 @@ def _shown_citation_overlap(
     citations: Sequence[Mapping[str, Any]],
     expected_answer: str | dict[str, Any],
 ) -> float:
-    """The largest expected-answer overlap among the citations as shown (K6-9).
+    """The largest expected-answer overlap among the citations as shown.
 
     A chip shows its label and, in the Ask panel, its excerpt (the passage's
     first :data:`CITATION_EXCERPT_CHARS` characters); the rest of the passage
@@ -1835,7 +1838,7 @@ def build_tutor_qa_note(
     """Materialize a tutor Q&A turn as a vault note and persist the back-link.
 
     Shared by the ``save_tutor_answer_note`` handler and the promotion
-    pipeline's grounding step (spec_tutor_promotion.md §3 Step 1). Idempotent:
+    pipeline's grounding step. Idempotent:
     if the event already carries a ``saved_note_id`` the existing note is
     returned unchanged (``reused=True``) without writing a duplicate;
     otherwise the note is written, the ``question_events.saved_note_id``
@@ -1853,7 +1856,7 @@ def build_tutor_qa_note(
     if existing_note_id:
         return {"note_id": existing_note_id, "path": None, "reused": True}
     if answer_withheld(event):
-        # Codex re-review F12: a withheld worked answer is never a note; the
+        # A withheld worked answer is never a note; the
         # worked help is taken from the ladder (its take step), not saved.
         raise TutorQAError(WITHHELD_NOT_SAVED)
 
@@ -2021,9 +2024,9 @@ def _thread(
     answers are sent as written (:func:`sendable_reader_answer_md`)."""
 
     if context == "practice":
-        # B3: only this attempt's turns (an earlier serving's are not this
-        # conversation); Reader CA2 (K5, C6): only this submission's (and its
-        # handoff's other identities, Astra batch review).
+        # Only this attempt's turns (an earlier serving's are not this
+        # conversation): with the Ask panel on, only this submission's (and
+        # its handoff's other identities).
         events = practice_thread_events(repository, practice_item_id=practice_item_id, session_id=session_id,
                                         submission_id=submission_id, workbench_session_id=workbench_session_id,
                                         aliases=aliases)
@@ -2033,7 +2036,7 @@ def _thread(
         )
     elif context == "reader":
         # Prior reader exchanges on the SAME span only (note_id is the span key);
-        # never the practice/feedback history, never cold attempt content (§7.6).
+        # never the practice/feedback history, never cold attempt content.
         events = repository.question_events(
             context="reader", note_id=note_id, answer_status="answered"
         )
@@ -2045,7 +2048,7 @@ def _thread(
         {
             "question_md": event["question_md"],
             # The conversation as the learner had it (a withheld worked answer
-            # is its take step, Codex review F2).
+            # is its take step).
             "answer_md": (sendable_reader_answer_md(event, reader_withheld) if context == "reader"
                           else delivered_answer_md(event)),
             "question_type": event["question_type"],
@@ -2103,23 +2106,23 @@ def sendable_reader_answer_md(event: Mapping[str, Any], withheld: Any) -> str | 
     return delivered_answer_md(event)
 
 
-#: Codex review F2 (K9, §7.5): the ladder's worked-help rungs a withheld
+#: The ladder's worked-help rungs a withheld
 #: answer offers instead (the hint service's ``WORKED_LEVELS``).
 WORKED_HELP_TAKE_LEVELS = (4, 5)
-#: What the learner reads in the answer's place (§7.5's take step, inline).
+#: What the learner reads in the answer's place (the take step, inline).
 WITHHELD_ANSWER_MD = (
     "That's worked help ◌ — it would show the answer. Take it from the ladder (work a piece of it for me · "
     "show me the worked answer), or ask something smaller."
 )
 
 
-#: Codex re-review F12: why a withheld answer cannot be saved or promoted.
+#: Why a withheld answer cannot be saved or promoted.
 WITHHELD_NOT_SAVED = "That answer was worked help, so it was not shown: take it from the hints instead."
 
 
 def _worked_help_leaks(check: Callable[[str, Any], Sequence[str]], answer_md: str | None, item: Any) -> list[str]:
-    """The hint service's leak control for an Ask answer at levels 1-3 (hints
-    spec §4.6, through the adapter's ``check``): why the text would give the
+    """The hint service's leak control for an Ask answer at levels 1-3
+    (through the adapter's ``check``): why the text would give the
     item's answer away, empty when it does not."""
 
     try:
@@ -2130,8 +2133,8 @@ def _worked_help_leaks(check: Callable[[str, Any], Sequence[str]], answer_md: st
 
 
 def withheld_record(answer_md: str | None, leaks: Sequence[str]) -> dict[str, Any]:
-    """What a question row keeps of a withheld worked answer (Codex re-review
-    F12): why it was withheld and a digest of the text (sha256 and length,
+    """What a question row keeps of a withheld worked answer: why it was
+    withheld and a digest of the text (sha256 and length,
     as ``help_assists`` keeps the learner's work), never the text itself.
     Taking the worked help is the ladder's (rung 4 or 5, which writes its own
     help), so nothing ever needs the withheld text delivered; stored, any
@@ -2145,14 +2148,14 @@ def withheld_record(answer_md: str | None, leaks: Sequence[str]) -> dict[str, An
 
 
 def answer_withheld(event: Mapping[str, Any]) -> bool:
-    """Whether a stored question's answer was withheld as worked help (F2, F12)."""
+    """Whether a stored question's answer was withheld as worked help."""
 
     return ((event.get("source_context") or {}).get("withheld") or {}).get("reason") == "worked_help"
 
 
 def delivered_answer_md(event: Mapping[str, Any]) -> str | None:
     """The answer the learner was shown for a stored question: a withheld
-    worked answer (Codex review F2) reads as its take step, never the text."""
+    worked answer reads as its take step, never the text."""
 
     if answer_withheld(event):
         return WITHHELD_ANSWER_MD
@@ -2160,8 +2163,8 @@ def delivered_answer_md(event: Mapping[str, Any]) -> str | None:
 
 
 def _with_step_focus(learner_draft_md: str | None, about_step: int | None) -> str | None:
-    """Reader CA2 (§7.6): a question asked under one step says so to the tutor
-    (the steps stay the learner's work, as B1 sends them)."""
+    """A question asked under one step says so to the tutor (the steps stay
+    the learner's work, sent as their draft)."""
 
     if about_step is None or not (learner_draft_md and learner_draft_md.strip()):
         return learner_draft_md
@@ -2203,15 +2206,15 @@ def _build_context(
     source delivery's receipt when it records something: a trim or drop at
     ``tutor_qa.context_token_budget``, or a reference followed or not.
 
-    ``reader_lookup`` (RW1c: retrieved spans or None, the retrieval's
-    manifest, the request) adds the retrieved passages after the selection
-    and its neighbours and returns a :class:`ReaderTutorQAContext`.
-    ``reader_binding`` (RW1c fix round 5, R1 and R2) guards the Reader
+    ``reader_lookup`` (the Reader tutor's: retrieved spans or None, the
+    retrieval's manifest, the request) adds the retrieved passages after the
+    selection and its neighbours and returns a :class:`ReaderTutorQAContext`.
+    ``reader_binding`` guards the Reader
     context with the bound item's guard, retrieval on or off: the selection,
     its neighbours and the blocks they cite, and every earlier answer in the
     thread (``reader_modes.guard_thread``).
 
-    Teacher TE0 (spec_teacher_v1 §15.2): a practice, feedback or library
+    A practice, feedback or library
     context carries the learner's confidence events on its topics
     (``learner_confidence``, ``learnloop.confidence_events``: each tap or
     hedge read with its outcome, protected attempts left out, fail closed),
@@ -2219,7 +2222,7 @@ def _build_context(
     learner-blindness relax on (``reader_tutor.learner_state_enabled``) the
     adapter's ``reader_learner_state`` adds it, and the learner state, to the
     context ``ask_question`` built; off, its manifest carries no learner
-    ability reading (design A.2)."""
+    ability reading."""
 
     # Every context that carries an item's stem, key or rubric is built here: a caller that skipped the question's own
     # refusal (an opening, a later context) still sends nothing of an item an assessment holds.
@@ -2228,10 +2231,10 @@ def _build_context(
         refuse_held_item(repository, reader_binding.item)
     settings = vault.config.tutor_qa
     if context == "reader" and provided_source_spans is not None:
-        # RW4a: a reader question grounded in the learner's pinned passages
+        # A reader question grounded in the learner's pinned passages
         # (the injected provider already applied the policy's filters), held
-        # to ``tutor_qa.context_token_budget`` like every delivery (Codex
-        # review F7): in order, the first that does not fit trimmed, the rest
+        # to ``tutor_qa.context_token_budget`` like every delivery:
+        # in order, the first that does not fit trimmed, the rest
         # dropped, the receipt on the question's ``source_context.delivery``.
         pinned_spans, receipt = apply_budget([dict(span) for span in provided_source_spans],
                                              settings.context_token_budget)
@@ -2267,10 +2270,10 @@ def _build_context(
             delivery_receipt.update(receipt)
         guarded: dict[str, int] = {}
         if reader_binding is not None and reader_binding.context_guard is not None:
-            # Fix round 5 (R1): bound, the item's guard holds for the
+            # Bound, the item's guard holds for the
             # complete delivered context whatever the retrieval switch. The
             # thread arrives already planned (``ask_question``:
-            # ``reader_modes.plan_bound_delivery``, fix round 7).
+            # ``reader_modes.plan_bound_delivery``).
             reader_spans, guarded = reader_binding.context_guard(reader_spans)
         if reader_lookup is not None:
             return _reader_lookup_context(
@@ -2338,17 +2341,17 @@ def _build_context(
         }
 
     if learner_answer is None and learner_draft_md and learner_draft_md.strip():
-        # S4's "Explain this with my work": the learner's current draft.
+        # "Explain this with my work": the learner's current draft.
         learner_answer = learner_draft_md
     return TutorQAContext(
-        # Reader CA2 (§7.4): the help style's mode, practice and feedback only
-        # (None: today's prompt, byte for byte).
+        # The help style's mode, practice and feedback only (None: the
+        # prompt byte for byte the one without a mode).
         answer_mode=answer_mode if context in ("practice", "feedback") else None,
         context=context,
         question_md=question_md,
         candidate_facets=candidates,
         thread=thread,
-        # The question as the learner was shown it (round 3: a required
+        # The question as the learner was shown it (a required
         # method's instruction is rendered after the statement).
         practice_item_prompt=presented_prompt(item.prompt, item.required_method) if item is not None else None,
         expected_answer=expected,
@@ -2383,7 +2386,7 @@ def _reader_lookup_context(
     explorable: bool = False,
     show_me: bool = False,
 ) -> ReaderTutorQAContext:
-    """RW1c's Reader context: the selection and its neighbours first, then the
+    """The Reader tutor's context: the selection and its neighbours first, then the
     retrieved passages (each its complete canonical block unless
     ``tutor_qa.expanded_delivery`` is off; a held-out one never), all within
     ``tutor_qa.context_token_budget``; and what the three modes need
@@ -2395,10 +2398,10 @@ def _reader_lookup_context(
         spans, _completed = hydrate(BlockSource(repository.sqlite_path), spans)
     guarded = dict(guarded or {})
     if guard is not None:
-        # Item-bound (Codex review F3): the item's scope, role and
+        # Item-bound: the item's scope, role and
         # answer-overlap guards hold for the COMPLETE delivered context -- the
         # selection, its neighbours and the blocks they cite (guarded by the
-        # caller, ``_build_context``, retrieval on or off: fix round 5, R1)
+        # caller, ``_build_context``, retrieval on or off)
         # and the retrieved passages (after hydration, which may complete a
         # block) -- not only for what retrieval added.
         spans, far = guard(spans)
@@ -2406,7 +2409,7 @@ def _reader_lookup_context(
             guarded[key] = guarded.get(key, 0) + value
     kept, receipt = reader_modes.deliver(reader_spans, spans, budget_tokens=budget_tokens, withheld=withheld)
     if guard is not None:
-        # Fix round 8 (R1's audit): the budget may trim a passage after the
+        # The budget may trim a passage after the
         # guard read it whole, and a trimmed text can state what the whole
         # did not ("2/130" cut to "2/13"); the guard reads what is delivered.
         kept, trimmed = guard(kept)
@@ -2419,10 +2422,11 @@ def _reader_lookup_context(
         if receipt.get("trimmed") or receipt.get("dropped"):
             delivery_receipt["lookup_budget"] = {key: receipt[key] for key in
                                                  ("budget_tokens", "used_tokens", "trimmed", "dropped")}
-    # RW5b: with figure offers on, the same context asks for the explorable
+    # With figure offers on, the same context asks for the explorable
     # judgment (its own prompt version and answer model; no new field), and
     # only when an equation or figure block is among the delivered passages:
-    # with nothing to judge, the request is RW1c's, byte for byte.
+    # with nothing to judge, the request is byte for byte the one without
+    # figure offers.
     if explorable:
         from learnloop.figure_admission import offerable_blocks
 
@@ -2431,7 +2435,7 @@ def _reader_lookup_context(
             if span.get("extraction_id") and span.get("span_id")])
         explorable = bool(kinds)
         if explorable:
-            # Codex review F7: each equation or figure block is marked
+            # Each equation or figure block is marked
             # (``block``), as the organizer marks its candidates, so a figure
             # whose text is only its caption is still judged.
             kept = [{**span, "block": kinds[key]} if (key := (str(span.get("extraction_id")),
@@ -2439,9 +2443,9 @@ def _reader_lookup_context(
                     for span in kept]
     context_type = ReaderTutorExplorableQAContext if explorable else ReaderTutorQAContext
     if show_me and guard is None and getattr(request, "policy", "reading") == "reading":
-        # RW5d P1: the optional figure goal, whatever is delivered (its own
+        # The optional figure goal, whatever is delivered (its own
         # prompt version); never for a question bound to an item or asked
-        # during a check on your own (SM4: P1 builds nothing in attempts).
+        # during a check on your own (no figure goal is built in an attempt).
         context_type = ReaderTutorExplorableShowMeQAContext if explorable else ReaderTutorShowMeQAContext
     return context_type(
         context="reader",
@@ -2472,7 +2476,7 @@ def _delivered_source_spans(
 ) -> list[dict[str, Any]]:
     """A practice, feedback or library turn's source spans, as delivered.
 
-    ING M8 §9.2: at most ``_MAX_CITATION_SPANS`` chosen spans (the provider's
+    At most ``_MAX_CITATION_SPANS`` chosen spans (the provider's
     picks or pins, else the learning objects' linked spans), each its complete
     canonical block (the linked spans arrive cut at 600 characters), plus the
     numbered blocks they cite (``referenced``: the provider resolves its own
@@ -2480,8 +2484,8 @@ def _delivered_source_spans(
     ``linked_reference_filter``, the same teaching scope and item exclusions,
     and none without it), all within ``tutor_qa.context_token_budget``.
 
-    ``tutor_qa.expanded_delivery = false`` (the kill switch, Codex review F5)
-    restores the predecessor's passages: the provider's spans as it cut them
+    ``tutor_qa.expanded_delivery = false`` (the kill switch) delivers short
+    passages instead: the provider's spans as it cut them
     (600 characters, ``source_retrieval.tutor.span_context``) and the linked
     spans at their 600-character cut, not completed; a referenced block is
     cut the same way."""
@@ -2504,7 +2508,7 @@ def _delivered_source_spans(
                                          item=item)
                  if linked_reference_filter is not None else None)
         if allow is not None and linked:
-            # K6-3: the linked spans are the fallback when retrieval declines
+            # The linked spans are the fallback when retrieval declines
             # or fails, so they pass the rules a retrieved span (and their own
             # references) pass, before any text is read: an LO's link to a
             # block that is also the practised item's solution must not hand
@@ -2531,7 +2535,7 @@ def _delivered_source_spans(
 
 def _admitted_linked(source: BlockSource, spans: list[dict[str, Any]],
                      allow: BlockFilter) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """The linked spans ``allow`` admits, and those it withheld with why (K6-3).
+    """The linked spans ``allow`` admits, and those it withheld with why.
 
     A span whose block cannot be read cannot be judged, so it is withheld
     (fail closed), never delivered on the strength of its link alone."""
@@ -2613,11 +2617,11 @@ def _suggested_learning_objects(
 def _source_spans(
     vault: LoadedVault, repository: Repository, lo_ids: list[str]
 ) -> list[dict[str, Any]]:
-    """Bounded semantic-authority source spans for the LO(s) in tutor context (§9.2).
+    """Bounded semantic-authority source spans for the LO(s) in tutor context.
 
     Reuses the cross-source span builder (semantic authority first, alternates for
     variety, held-out excluded) and caps the TOTAL across LOs so the context does
-    not grow with source count (KM §12.9). Degrades to [] when no links exist."""
+    not grow with source count. Degrades to [] when no links exist."""
 
     from learnloop.content.authoring.practice_leakage import build_cross_source_spans
 
@@ -2670,7 +2674,7 @@ def _reader_delivery(
     resolve_references: bool = True,
     expanded: bool = True,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Block-level spans for the reader manifest (§7.6) and their delivery receipt.
+    """Block-level spans for the reader manifest and their delivery receipt.
 
     In priority order, as citable {extraction_id, span_id, label, text}
     spans (the tutor may cite ONLY these): the learner's exact quote, every
@@ -2680,11 +2684,11 @@ def _reader_delivery(
     and i+1 first, then widening to ``NEIGHBOUR_RADIUS``; ``offset`` is the
     signed distance), then what those neighbours cite. Every passage is its
     complete canonical block; ``budget_tokens`` bounds the whole list
-    (``context_delivery.apply_budget``). NOT the P3 annotation layer. Degrades
+    (``context_delivery.apply_budget``). Degrades
     to [] when the span cannot be resolved.
 
-    ``expanded`` false (``tutor_qa.expanded_delivery``, the kill switch;
-    Codex review F5) restores the predecessor's window: the span view's three
+    ``expanded`` false (``tutor_qa.expanded_delivery``, the kill switch)
+    delivers the short window instead: the span view's three
     blocks before and after the primary block (furniture and empty blocks
     included), each a 240-character preview, until the list holds max(4,
     spans + 2) spans; a referenced block is then a preview too.
@@ -2769,9 +2773,9 @@ def _predecessor_reader_delivery(
     refused: BlockFilter,
     budget_tokens: int,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """The predecessor's Reader window (``tutor_qa.expanded_delivery = false``).
+    """The short Reader window (``tutor_qa.expanded_delivery = false``).
 
-    As ``reader.span_view`` gave it before the tutor delivery fixes: the three
+    The window ``reader.span_view`` gives: the three
     ordinal-adjacent blocks before the primary block, then the three after
     (furniture and empty blocks included), each cut to its 240-character
     preview, a held-out one skipped, until the list holds max(4, spans + 2)
@@ -2804,15 +2808,15 @@ def _predecessor_reader_delivery(
 def _diagnostic_decision_for(
     vault: LoadedVault, repository: Repository, item: PracticeItem | None, context: str
 ) -> dict[str, Any] | None:
-    """The §12.1 typed transition decision steering post-diagnosis tutoring.
+    """The typed transition decision steering post-diagnosis tutoring.
 
     Attached only when the item's LO has no open episode (measurement has
     ended — attaching it mid-measurement would lift the no-reveal guardrail
     while a block is still measuring) and the latest closed episode persisted
     a decision on its way into tutoring. An unanswered opening episode
-    placement ignores is not measuring anything (owner decision 2026-10-12).
+    placement ignores is not measuring anything.
 
-    Only a typed transition counts (Codex re-review F2). ``target_decision``
+    Only a typed transition counts. ``target_decision``
     also records how an episode was opened or relocked, as ``{"kind": ...}``
     (an opening episode a door adopted, the causal quick check), until a block
     routes it into tutoring and overwrites it with the typed decision, which

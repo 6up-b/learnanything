@@ -1,7 +1,7 @@
-"""Durable-promotion arms (c) and (d) — the late-evidence path (§5.6).
+"""Durable-promotion arms (c) and (d) — the late-evidence path.
 
-``spec_causal_attribution_v1.md`` §5.6 lists four conditions for promoting a
-provisional belief to a durable misconception:
+A provisional belief is promoted to a durable misconception on one of four
+conditions:
 
     (a) a valid probe reproduces the blind pre-registered signature;
     (b) recurrence on a fingerprint-distinct independent evidence group;
@@ -36,16 +36,16 @@ than guarded by a flag:
 * Withdrawals check the belief's existing disposition stream first, so a verdict
   already narrated is never narrated twice.
 * ``reset_learning_object_derived_state`` deletes neither ``misconceptions`` nor
-  the causal chain, and the P1 receipt is explicitly preserved as an immutable
+  the causal chain, and the diagnosis receipt is explicitly preserved as an immutable
   decision record — so a rebuild neither loses nor duplicates a promotion.
 
 What the two arms deliberately do NOT do
 ----------------------------------------
-Neither arm overrides the §5.6 trace-consistency veto. That veto fires only when
+Neither arm overrides the trace-consistency veto. That veto fires only when
 a *deterministic* postdictive claim ("if H, criterion C must fail") is
 contradicted by full credit on a criterion that actually elicited the rule —
-a fact about the persisted grade ledger, not an absence of information. §5.6
-calls it hard, and a human verdict is a judgement: if the ledger proves H false,
+a fact about the persisted grade ledger, not an absence of information. The
+veto is hard, and a human verdict is a judgement: if the ledger proves H false,
 promoting H would write permanent facet damage and an authored correction for a
 belief the learner demonstrably does not hold. Adjudication outranks the
 system's *uncertainty*, never its *evidence*.
@@ -79,15 +79,15 @@ PROMOTION_REASON_PROVED_AND_CONFIRMED = "deterministic_proof_and_learner_confirm
 AFFIRMING_VERDICTS = frozenset({"correct"})
 
 #: Verdicts that say the system was wrong about a cause it NAMED. These are the
-#: first real producer of an A6 withdrawal
-#: (``learnloop.learner.surfaced_beliefs``).
+#: first real producer of a belief withdrawal (the system saying it was wrong,
+#: ``learnloop.learner.surfaced_beliefs``).
 #:
 #: * `wrong_anchor` — the diagnosis pointed at the wrong place, so the belief it
 #:   asserted is not the belief the trace supports.
 #: * `should_have_abstained` — the system named a cause where the vocabulary
-#:   could not name one. This is the harmful write `harmful_write_rate` (§3 B5)
-#:   exists to count, and leaving it standing is the exact trust defect A6
-#:   describes.
+#:   could not name one. This is the harmful write `harmful_write_rate`
+#:   exists to count, and leaving it standing is the exact trust defect a
+#:   withdrawal exists to repair.
 OVERTURNING_VERDICTS = frozenset({"wrong_anchor", "should_have_abstained"})
 
 #: Verdicts that neither promote nor withdraw, and why each one is here:
@@ -227,12 +227,12 @@ def _promote_hypothesis(
     # A belief that was WITHDRAWN is refused separately and deliberately: silently
     # re-promoting a statement the system has already apologised for would
     # re-assert the retracted claim with no second correction to explain it, which
-    # is the "quietly re-state it" failure A6 forbids. Re-asserting it has to be a
+    # is the "quietly re-state it" failure withdrawals forbid. Re-asserting it has to be a
     # conscious act with its own evidence, not a side effect of a re-drive.
     for record in repository.misconceptions_for_learning_object(
         learning_object_id, statuses=ANY_BELIEF_STATUS
     ):
-        # A durable belief of the same recurrence group (Slice 2 T1) is the
+        # A durable belief of the same recurrence group is the
         # same belief; with no merges this is the exact-statement test.
         if key_for_statement(normalize_text(record.statement), groups) != normalized:
             continue
@@ -250,9 +250,9 @@ def _promote_hypothesis(
     if str(candidate.get("status") or "") != "candidate":
         return None, f"candidate_status:{candidate.get('status')}"
 
-    # §5.6's hard veto, scoped to THIS hypothesis: a rival's contradicted claim
-    # says nothing about this one. Neither late arm may override it — see the
-    # module docstring.
+    # The hard trace-consistency veto, scoped to THIS hypothesis: a rival's
+    # contradicted claim says nothing about this one. Neither late arm may
+    # override it — see the module docstring.
     if not trace_consistent(
         vault, repository, attempt_id, hypothesis_id=str(hypothesis.get("id") or "") or None
     ):
@@ -288,7 +288,7 @@ def _withdraw_hypothesis(
     """Retract the durable belief this hypothesis was promoted into.
 
     The disposition is recorded unconditionally; whether the learner is TOLD is
-    A6's decision (`learner_review_feed` narrates only beliefs a
+    ``surfaced_beliefs``' decision (`learner_review_feed` narrates only beliefs a
     `surfaced_to_learner` presentation proves they saw). Recording it for an
     unsurfaced belief is the lifecycle fact; narrating it would be noise.
     """
@@ -308,7 +308,7 @@ def _withdraw_hypothesis(
             continue
         # One adjudicated withdrawal per belief. A re-adjudication that lands a
         # second overturning verdict finds the belief already retracted, and
-        # re-narrating it would be the "told twice" noise A6 forbids.
+        # re-narrating it would be the "told twice" noise withdrawals forbid.
         if any(
             str(event.get("reason") or "") == "adjudicated"
             for event in repository.misconception_dispositions(record.id)
@@ -333,7 +333,7 @@ def apply_adjudicated_belief_effects(
     attempt_id: str,
     clock: Clock | None = None,
 ) -> BeliefEffect:
-    """§5.6 arm (d): route the active verdict on ``attempt_id`` into belief state.
+    """Arm (d): route the active verdict on ``attempt_id`` into belief state.
 
     Only the head of the supersession chain acts. That is what makes a second
     opinion replace the first rather than compound with it, and it is why this
@@ -486,7 +486,7 @@ def _confirmed_hypotheses(
 ) -> list[dict[str, Any]]:
     """Hypotheses the learner said "I believed this" about, on this attempt.
 
-    The durable record of a §5.6 confirmation is not the report row — that is
+    The durable record of a learner confirmation is not the report row — that is
     keyed on a factor with an integer ``candidate_index`` — but the hypothesis
     version ``record_unresolved_cause_self_report`` appends carrying
     ``evidence.learner_confirmation``. Reading the chain means the confirmation
@@ -528,7 +528,7 @@ def apply_proved_and_confirmed_promotion(
     attempt_id: str,
     clock: Clock | None = None,
 ) -> BeliefEffect:
-    """§5.6 arm (c): deterministic proof AND learner confirmation, conjunctively.
+    """Arm (c): deterministic proof AND learner confirmation, conjunctively.
 
     Neither half promotes alone, and the conjunction is not "both happened on
     this attempt" — the two must be about the SAME belief. The join is
@@ -543,7 +543,7 @@ def apply_proved_and_confirmed_promotion(
     scores* on a triage route — and it grants `learner_confirmation` the
     `learner_confirmed` authority on its own. Durable promotion is a stronger
     write than support movement (facet locks, permanent authored corrections), and
-    §5.6 arm (c) is a conjunction precisely because a bounded-trust self-report
+    arm (c) is a conjunction precisely because a bounded-trust self-report
     must not reach it alone. The validator-owned half is what carries the
     authority here; the confirmation is what makes it a belief about the learner
     rather than a fact about the answer.

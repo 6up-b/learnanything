@@ -1,4 +1,4 @@
-"""What the tutor actually reads of its sources (tutor delivery fixes, 2026-10-13).
+"""What the tutor actually reads of its sources.
 
 Three rules, shared by every tutor context:
 
@@ -24,10 +24,10 @@ Reader neighbours (``neighbour_order``) are the nearest content blocks around
 the passage in view, alternating sides and widening: i-1, i+1, i-2, i+2, ...
 
 ``tutor_qa.expanded_delivery = false`` is the kill switch for the first two
-rules (Codex review F5): the predecessor's window (``predecessor_window``,
-the span view's three blocks a side) and its cuts (``PREVIEW_CHARS`` for a
-Reader neighbour, ``SPAN_CHARS`` for a retrieved, pinned or linked span,
-``predecessor_cut``) come back.
+rules: the short window (``predecessor_window``, the span view's three
+blocks a side) and its cuts (``PREVIEW_CHARS`` for a Reader neighbour,
+``SPAN_CHARS`` for a retrieved, pinned or linked span, ``predecessor_cut``)
+are delivered instead.
 
 Nothing here is evidence: the delivery is context for one answer, and replay
 reads none of it.
@@ -62,11 +62,11 @@ MAX_REFERENCES = 4
 MAX_REFERENCE_BLOCKS = 4
 #: The smallest remainder worth a trimmed passage; below it the passage is dropped.
 MIN_TRIM_TOKENS = 32
-#: The predecessor's cuts, restored by ``tutor_qa.expanded_delivery = false``:
+#: The short cuts, used with ``tutor_qa.expanded_delivery = false``:
 #: a Reader neighbour's span-view preview, and a retrieved, pinned or linked span.
 PREVIEW_CHARS = 240
 SPAN_CHARS = 600
-#: The predecessor's Reader window: the span view's blocks on each side.
+#: The short Reader window: the span view's blocks on each side.
 PREDECESSOR_RADIUS = 3
 
 _TERMINAL = re.compile(r"[.!?…)\]]\s*(?:\$\$|\\\]|\$)?\s*[*_]*\s*$")
@@ -203,7 +203,7 @@ def neighbour_order(text: ExtractionText, first: int, last: int, *, radius: int 
 
 
 def predecessor_window(text: ExtractionText, index: int, *, radius: int = PREDECESSOR_RADIUS) -> list[int]:
-    """The predecessor's Reader neighbours of the block at ``index``: the span
+    """The short window's Reader neighbours of the block at ``index``: the span
     view's ordinal-adjacent blocks, page furniture and empty blocks included,
     the ``radius`` before (in document order) then the ``radius`` after."""
 
@@ -213,7 +213,7 @@ def predecessor_window(text: ExtractionText, index: int, *, radius: int = PREDEC
 
 
 def predecessor_cut(span: Mapping[str, Any], limit: int, *, collapse: bool = False) -> dict[str, Any]:
-    """``span`` with its text cut as the predecessor cut it: the first
+    """``span`` with its text cut short: the first
     ``limit`` characters, of the whitespace-collapsed text for a retrieved or
     pinned span (``collapse``), else as stored (a span-view preview)."""
 
