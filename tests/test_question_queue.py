@@ -112,7 +112,27 @@ def test_a_passage_named_by_its_file_address_is_named_by_the_file(repo: Reposito
         }
     )
 
-    assert list_question_queue(repo)[0]["source_citation"]["label"] == "Linear Maps.pdf, §2"
+    # Named as the Library names a file with no title of its own.
+    assert list_question_queue(repo)[0]["source_citation"]["label"] == "Linear Maps, §2"
+
+
+def test_a_passage_named_by_its_source_id_is_named_by_the_source(repo: Repository) -> None:
+    # UX journey audit part 4, UX-166 (returner-r4 #5, retainer-r4 #4): a question asked on practice or feedback is
+    # placed by the tutor's grounding passages, whose label is "<relation>:<source id>", which became its name.
+    repo.upsert_source_artifact(id="src_book", acquisition_kind="local_file", display_title="Linear Algebra Done Right")
+    for event_id, label in (("q_named", "primary:src_book"), ("q_gone", "support:src_missing")):
+        repo.insert_question_event(
+            {
+                "id": event_id, "context": "practice", "question_md": "Why?", "answer_md": "Because.",
+                "answer_status": "answered", "created_at": "2026-07-03T10:00:00Z",
+                "source_context": {"extraction_id": "ext_book", "span_id": "s1",
+                                   "source_spans": [{"extraction_id": "ext_book", "span_id": "s1", "label": label}]},
+            }
+        )
+
+    labels = {row["id"]: row["source_citation"]["label"] for row in list_question_queue(repo)}
+    # A source no longer known is named by nothing rather than by its id.
+    assert labels == {"q_named": "Linear Algebra Done Right", "q_gone": None}
 
 
 def test_sidecar_reader_question_transcript_can_be_resumed(tmp_path: Path) -> None:
