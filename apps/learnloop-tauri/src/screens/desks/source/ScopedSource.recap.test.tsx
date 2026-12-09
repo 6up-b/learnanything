@@ -123,3 +123,21 @@ it("the rail footer offers Wrap up after activity and opens the three lists in t
   fireEvent.keyDown(window, { key: "Escape" });
   await waitFor(() => expect(screen.queryByRole("region", { name: "Wrap up" })).toBeNull());
 });
+
+// UX journey audit part 4, UX-147 (beginner-r4 #90-94, exam-r4 #54): after a click in the book's text, Page Down did
+// nothing, since the click focused the window's frame, an ancestor of the text's scroll container, and keyboard
+// scrolling starts at the focused element and goes up. A click focuses the nearest focusable ancestor of what it
+// lands on: that is now the text's own scroll container, so the keys scroll the text.
+it("UX-147: the nearest focusable ancestor of a passage is the text's own scroll container", async () => {
+  api.readerRecap.mockResolvedValue({ version: 1, recap: null, dismissed: false });
+  render(<ScopedSource initialSource={source} onError={vi.fn()} />);
+  await screen.findAllByText(/symmetric/i);
+  const passage = document.querySelector<HTMLElement>("[data-span-id]");
+  expect(passage).not.toBeNull();
+  const focusable = passage!.closest<HTMLElement>("[tabindex]");
+  expect(focusable).not.toBeNull();
+  expect(focusable!.classList.contains("ll-scroll")).toBe(true);
+  expect(getComputedStyle(focusable!).overflowY).toBe("auto");
+  focusable!.focus();
+  expect(document.activeElement).toBe(focusable);
+});
