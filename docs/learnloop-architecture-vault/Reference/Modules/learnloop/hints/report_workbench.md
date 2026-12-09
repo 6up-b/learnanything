@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.hints.report_workbench` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: Reader workbench RW2b: the workbench rows of ``learnloop hints report`` (spec_reader_workbench_v1 §13 RW2b checkpoint, §15; UX §9.1).
+`learnloop.hints.report_workbench` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: The Reader workbench's rows of ``learnloop hints report``.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,21 +47,21 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/hints/report_workbench.py](../../../../../../src/learnloop/hints/report_workbench.py) |
-| Source lines | 463 |
+| Source lines | 462 |
 | Owning package | [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `build_workbench_report(sqlite_path: Path | str, *, item_facets: Mapping[str, Iterable[str]] | None=None, since: str | None=None, symbolic_enabled: bool=False) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 77) — The workbench block, or None when the vault has no workbench rows.
-- `workbench_unaided_progress(row: Mapping[str, Any], session_rows: Iterable[Mapping[str, Any]], *, maps: Mapping[str, Mapping[str, list[str]]] | None=None) -> str` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 275) — Unaided next progress for one shown workbench help row (§6.1: "in the workbench, progress ...
+- `build_workbench_report(sqlite_path: Path | str, *, item_facets: Mapping[str, Iterable[str]] | None=None, since: str | None=None, symbolic_enabled: bool=False) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 76) — The workbench block, or None when the vault has no workbench rows.
+- `workbench_unaided_progress(row: Mapping[str, Any], session_rows: Iterable[Mapping[str, Any]], *, maps: Mapping[str, Mapping[str, list[str]]] | None=None) -> str` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 274) — Unaided next progress for one shown workbench help row (in the workbench, progress is measured to the next valid step): the ONE definition the Reader's ``help_outcomes`` reads.
 
 ### Module constants
 
-- `REPORT_VERSION` ([src/learnloop/hints/report_workbench.py](../../../../../../src/learnloop/hints/report_workbench.py), line 38)
-- `WORKBENCH_HELP_KINDS` ([src/learnloop/hints/report_workbench.py](../../../../../../src/learnloop/hints/report_workbench.py), line 253)
-- `PROGRESS_OUTCOMES` ([src/learnloop/hints/report_workbench.py](../../../../../../src/learnloop/hints/report_workbench.py), line 255)
+- `REPORT_VERSION` ([src/learnloop/hints/report_workbench.py](../../../../../../src/learnloop/hints/report_workbench.py), line 37)
+- `WORKBENCH_HELP_KINDS` ([src/learnloop/hints/report_workbench.py](../../../../../../src/learnloop/hints/report_workbench.py), line 252)
+- `PROGRESS_OUTCOMES` ([src/learnloop/hints/report_workbench.py](../../../../../../src/learnloop/hints/report_workbench.py), line 254)
 
 ### Explicit exports
 
@@ -75,16 +75,16 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_loads(value: Any, default: Any) -> Any` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 41)
-- `_when(value: Any) -> datetime | None` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 48)
-- `_percentiles(values: Iterable[Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 58)
-- `_week(value: Any) -> str` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 69)
-- `_snapshot_pairs(value: Any) -> set[tuple[str, str]] | None` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 258) — A row's ``step_snapshot_json`` as ``(chain_id, content hash)`` pairs, or None when the row recorded none (the work at delivery is unknown).
-- `_parent(row: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 269)
-- `_last_check_verdicts(rows: Iterable[Mapping[str, Any]], before: datetime | None, at: Any) -> list[dict[str, Any]] | None` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 367) — The verdicts of the problem's last shown check at or before ``before``.
-- `_valid_at_delivery(row: Mapping[str, Any], head_row: Mapping[str, Any] | None, rows: Iterable[Mapping[str, Any]], at: Any) -> set[str] | None` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 379) — The chains valid when the help was delivered (fix round 3, M1), or None when nothing records it: * the row's own ``step_verdicts_json`` (a hint's request context; a worked example stores the verdicts it was searched against); * a hint without one: the problem's last shown check…
-- `_positions(value: Any) -> dict[str, int]` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 412)
-- `_progress_at_placement(placed: Mapping[str, Any], snapshot_row: Mapping[str, Any], delivered: set[tuple[str, str]], following: Mapping[str, Any], maps: Mapping[str, Mapping[str, list[str]]], *, valid_then: set[str]) -> bool` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 424) — Whether the next check found progress where the help was placed (:func:`workbench_unaided_progress`, fix round 2, 6).
+- `_loads(value: Any, default: Any) -> Any` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 40)
+- `_when(value: Any) -> datetime | None` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 47)
+- `_percentiles(values: Iterable[Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 57)
+- `_week(value: Any) -> str` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 68)
+- `_snapshot_pairs(value: Any) -> set[tuple[str, str]] | None` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 257) — A row's ``step_snapshot_json`` as ``(chain_id, content hash)`` pairs, or None when the row recorded none (the work at delivery is unknown).
+- `_parent(row: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 268)
+- `_last_check_verdicts(rows: Iterable[Mapping[str, Any]], before: datetime | None, at: Any) -> list[dict[str, Any]] | None` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 366) — The verdicts of the problem's last shown check at or before ``before``.
+- `_valid_at_delivery(row: Mapping[str, Any], head_row: Mapping[str, Any] | None, rows: Iterable[Mapping[str, Any]], at: Any) -> set[str] | None` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 378) — The chains valid when the help was delivered, or None when nothing records it: * the row's own ``step_verdicts_json`` (a hint's request context; a worked example stores the verdicts it was searched against); * a hint without one: the problem's last shown check at or before it, o…
+- `_positions(value: Any) -> dict[str, int]` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 411)
+- `_progress_at_placement(placed: Mapping[str, Any], snapshot_row: Mapping[str, Any], delivered: set[tuple[str, str]], following: Mapping[str, Any], maps: Mapping[str, Mapping[str, list[str]]], *, valid_then: set[str]) -> bool` ([source](../../../../../../src/learnloop/hints/report_workbench.py), line 423) — Whether the next check found progress where the help was placed (:func:`workbench_unaided_progress`).
 
 ## Who imports or calls it
 

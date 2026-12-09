@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/matching/_package|learnloop.matching]] · Root
 
 ## Why this module exists
 
-`learnloop.matching.shortlist` exists within [[Reference/Modules/learnloop/matching/_package|learnloop.matching]] to own the behavior summarized by its module contract: Embeddings shortlist candidate pairs; they never decide (Slice 2 R1, R4).
+`learnloop.matching.shortlist` exists within [[Reference/Modules/learnloop/matching/_package|learnloop.matching]] to own the behavior summarized by its module contract: Embeddings shortlist candidate pairs; they never decide.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -57,14 +57,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class CandidatePair` ([source](../../../../../../src/learnloop/matching/shortlist.py), line 47)
 - `class Shortlist` ([source](../../../../../../src/learnloop/matching/shortlist.py), line 57)
   - `summary(self) -> dict[str, Any]` (line 73; public)
-- `class ModelActivation` ([source](../../../../../../src/learnloop/matching/shortlist.py), line 91) — Which stored model ranks a kind's subjects, and why (Slice 1 §9.6).
+- `class ModelActivation` ([source](../../../../../../src/learnloop/matching/shortlist.py), line 91) — Which stored model ranks a kind's subjects, and why.
   - `summary(self) -> dict[str, Any]` (line 100; public)
 - `active_model(connection: sqlite3.Connection, kind: MatchKind, subjects: Sequence[Subject], *, configured: str) -> ModelActivation` ([source](../../../../../../src/learnloop/matching/shortlist.py), line 110) — The configured model once its backfill covers what the others cover, else the previous one.
 - `stored_width(connection: sqlite3.Connection, kind: MatchKind, *, model_id: str) -> int | None` ([source](../../../../../../src/learnloop/matching/shortlist.py), line 134) — The width of a model's stored vectors for this kind (one per model).
 - `compatible_cutoff(entry: Any, kind: MatchKind, *, model_id: str, dims: int | None) -> tuple[float | None, str, str | None]` ([source](../../../../../../src/learnloop/matching/shortlist.py), line 146) — (cutoff, basis, refusal) for a configured benchmark cutoff entry.
 - `stored_vectors(connection: sqlite3.Connection, kind: MatchKind, subjects: Sequence[Subject], *, model_id: str, identity: EmbeddingIdentity | None=None) -> dict[str, np.ndarray]` ([source](../../../../../../src/learnloop/matching/shortlist.py), line 171) — Current vectors (content hash matches) for these subjects, by subject id.
 - `unit_rows(vectors: Mapping[str, np.ndarray]) -> dict[str, np.ndarray]` ([source](../../../../../../src/learnloop/matching/shortlist.py), line 200) — Unit-length rows, not centred (asymmetric kinds: two prompt spaces).
-- `centred_unit(vectors: Mapping[str, np.ndarray]) -> dict[str, np.ndarray]` ([source](../../../../../../src/learnloop/matching/shortlist.py), line 211) — Mean-centred, unit-length rows over the given set (Slice 1 §9.2).
+- `centred_unit(vectors: Mapping[str, np.ndarray]) -> dict[str, np.ndarray]` ([source](../../../../../../src/learnloop/matching/shortlist.py), line 211) — Mean-centred, unit-length rows over the given set.
 - `shortlist_pairs(connection: sqlite3.Connection, kind: MatchKind, *, queries: Sequence[Subject], pool: Sequence[Subject], model_id: str, top_k: int, cutoff: float | None, compatible: Callable[[Subject, Subject], bool], settled: Callable[[Subject, Subject], bool] | None=None, centre_over: Sequence[Subject] | None=None, query_vectors: Mapping[str, np.ndarray] | None=None) -> Shortlist` ([source](../../../../../../src/learnloop/matching/shortlist.py), line 227) — Top-k compatible, unsettled pool neighbours of each query.
 
 ### Explicit exports

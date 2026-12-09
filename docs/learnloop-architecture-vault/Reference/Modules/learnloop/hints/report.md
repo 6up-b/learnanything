@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.hints.report` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: `learnloop hints report`: which hints are used and what follows (spec_adaptive_hints_v1 §6).
+`learnloop.hints.report` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: `learnloop hints report`: which hints are used and what follows.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,28 +47,28 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py) |
-| Source lines | 826 |
+| Source lines | 824 |
 | Owning package | [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `item_caps(practice_items: Iterable[Any]) -> dict[str, tuple[str, int]]` ([source](../../../../../../src/learnloop/hints/report.py), line 136) — Each item's content hash and ``max_useful_hints`` (0: no cap), for the report's completeness check: a row's cap is known only when the item is unchanged since the hint (the row's ``practice_item_hash``).
-- `build_hints_report(sqlite_path: Path | str, *, since: str | None=None, surface: str | None=None, now: datetime | None=None, item_caps: Mapping[str, tuple[str, int]] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/report.py), line 269) — Compute the descriptive rows from ``help_assists`` and the attempts (pure read).
+- `item_caps(practice_items: Iterable[Any]) -> dict[str, tuple[str, int]]` ([source](../../../../../../src/learnloop/hints/report.py), line 135) — Each item's content hash and ``max_useful_hints`` (0: no cap), for the report's completeness check: a row's cap is known only when the item is unchanged since the hint (the row's ``practice_item_hash``).
+- `build_hints_report(sqlite_path: Path | str, *, since: str | None=None, surface: str | None=None, now: datetime | None=None, item_caps: Mapping[str, tuple[str, int]] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/report.py), line 268) — Compute the descriptive rows from ``help_assists`` and the attempts (pure read).
 
 ### Module constants
 
-- `REPORT_VERSION` ([src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py), line 102)
-- `TOP_ITEMS` ([src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py), line 104)
-- `INTERVAL_LEVEL` ([src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py), line 106)
-- `_Z` ([src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py), line 107)
-- `UNAIDED_UNKNOWN_REASONS` ([src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py), line 109)
-- `_REACHED` ([src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py), line 115)
-- `_NOT_REACHED` ([src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py), line 116)
-- `_ROW_COLUMNS` ([src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py), line 119)
-- `INTO_ATTEMPT_UNKNOWN_REASONS` ([src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py), line 129)
-- `_SELF_GRADE_DISCLOSURE` ([src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py), line 133)
+- `REPORT_VERSION` ([src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py), line 101)
+- `TOP_ITEMS` ([src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py), line 103)
+- `INTERVAL_LEVEL` ([src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py), line 105)
+- `_Z` ([src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py), line 106)
+- `UNAIDED_UNKNOWN_REASONS` ([src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py), line 108)
+- `_REACHED` ([src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py), line 114)
+- `_NOT_REACHED` ([src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py), line 115)
+- `_ROW_COLUMNS` ([src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py), line 118)
+- `INTO_ATTEMPT_UNKNOWN_REASONS` ([src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py), line 128)
+- `_SELF_GRADE_DISCLOSURE` ([src/learnloop/hints/report.py](../../../../../../src/learnloop/hints/report.py), line 132)
 
 ### Explicit exports
 
@@ -82,22 +82,22 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_own_disclosure(reveal: Mapping[str, Any], submission_id: str | None) -> bool` ([source](../../../../../../src/learnloop/hints/report.py), line 146) — The submission's own plain self-grade disclosure (shown after its trace was frozen; a trace changed after it makes the attempt primed).
-- `_hint_reveal(reveal: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/hints/report.py), line 162) — A shown hint's own key overlap (H2a's delivery: ``tutor_answer`` with basis ``hint:<kind>:L<level>``): the hint is one of the help rows already, so its reveal is not other assistance (H2b).
-- `_wilson(count: int, of: int) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/hints/report.py), line 171)
-- `_binomial_pmf(n: int, q: float) -> list[float]` ([source](../../../../../../src/learnloop/hints/report.py), line 184) — P(B = i) for i = 0..n, B ~ Binomial(n, q), 0 < q < 1, in log space: the exact coefficient times ``q**i`` overflows a float from n = 1030 (review round 2, V1).
-- `_quantile_interval(ordered: list[float], q: float) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/report.py), line 198) — A distribution-free interval for the q-quantile: the order statistics [X(j), X(k)] (1-based) cover it with probability P(j <= B <= k - 1), B ~ Binomial(n, q).
-- `_percentiles(values: Iterable[float | None]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/report.py), line 227)
-- `_share(count: int, of: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/report.py), line 242)
-- `_when(value: str | None) -> datetime | None` ([source](../../../../../../src/learnloop/hints/report.py), line 246)
-- `_outcome(correctness: float | None) -> str` ([source](../../../../../../src/learnloop/hints/report.py), line 253)
-- `_table_exists(connection: Any, name: str) -> bool` ([source](../../../../../../src/learnloop/hints/report.py), line 263)
-- `_split_columns(members: list[dict[str, Any]], attempts: Mapping[str, Any], unaided: Any, replies: Mapping[str, list[str]], later_independent: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/report.py), line 662) — The expertise-reversal split's columns for one group of hints (§6.3): unaided next progress, "too big a jump" and any "doesn't connect" reply, and later independent success on the item.
-- `_second(value: Any) -> datetime | None` ([source](../../../../../../src/learnloop/hints/report.py), line 684) — A stored instant at whole-second resolution: attempts and tutor events are stamped to the second, so two stamps in the same second cannot be ordered by time.
-- `_window_position(event: Mapping[str, Any], *, attempt_id: str, previous_id: str | None, since: datetime | None, until: datetime | None) -> str` ([source](../../../../../../src/learnloop/hints/report.py), line 693) — Where an event falls against the attempt's window (after the item's previous attempt, up to this one): ``inside``, ``outside`` or ``ambiguous``.
-- `_other_assistance(connection: Any, attempt: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/hints/report.py), line 732) — Assistance the attempt recorded outside its help rows, read uncapped from the records themselves: ``"help"``, ``"ambiguous"`` (an event whose order against the window cannot be established), ``"workbench"`` (a workbench problem that could have been open in the window and bound t…
-- `_never_this_item(problem: Mapping[str, Any], item_id: str) -> bool` ([source](../../../../../../src/learnloop/hints/report.py), line 787) — Whether a workbench problem could never have been bound to the item (round 5).
-- `_could_overlap(problem: Mapping[str, Any], *, since: datetime | None, until: datetime | None) -> bool` ([source](../../../../../../src/learnloop/hints/report.py), line 808) — Whether a workbench problem could have been open during the window, from its timestamps alone (round 4): opened at or before the evaluated attempt and not closed before the window opened.
+- `_own_disclosure(reveal: Mapping[str, Any], submission_id: str | None) -> bool` ([source](../../../../../../src/learnloop/hints/report.py), line 145) — The submission's own plain self-grade disclosure (shown after its trace was frozen; a trace changed after it makes the attempt primed).
+- `_hint_reveal(reveal: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/hints/report.py), line 161) — A shown hint's own key overlap (the hint service's delivery: ``tutor_answer`` with basis ``hint:<kind>:L<level>``): the hint is one of the help rows already, so its reveal is not other assistance.
+- `_wilson(count: int, of: int) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/hints/report.py), line 170)
+- `_binomial_pmf(n: int, q: float) -> list[float]` ([source](../../../../../../src/learnloop/hints/report.py), line 183) — P(B = i) for i = 0..n, B ~ Binomial(n, q), 0 < q < 1, in log space: the exact coefficient times ``q**i`` overflows a float from n = 1030.
+- `_quantile_interval(ordered: list[float], q: float) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/report.py), line 197) — A distribution-free interval for the q-quantile: the order statistics [X(j), X(k)] (1-based) cover it with probability P(j <= B <= k - 1), B ~ Binomial(n, q).
+- `_percentiles(values: Iterable[float | None]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/report.py), line 226)
+- `_share(count: int, of: int) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/report.py), line 241)
+- `_when(value: str | None) -> datetime | None` ([source](../../../../../../src/learnloop/hints/report.py), line 245)
+- `_outcome(correctness: float | None) -> str` ([source](../../../../../../src/learnloop/hints/report.py), line 252)
+- `_table_exists(connection: Any, name: str) -> bool` ([source](../../../../../../src/learnloop/hints/report.py), line 262)
+- `_split_columns(members: list[dict[str, Any]], attempts: Mapping[str, Any], unaided: Any, replies: Mapping[str, list[str]], later_independent: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/report.py), line 661) — The expertise-reversal split's columns for one group of hints: unaided next progress, "too big a jump" and any "doesn't connect" reply, and later independent success on the item.
+- `_second(value: Any) -> datetime | None` ([source](../../../../../../src/learnloop/hints/report.py), line 683) — A stored instant at whole-second resolution: attempts and tutor events are stamped to the second, so two stamps in the same second cannot be ordered by time.
+- `_window_position(event: Mapping[str, Any], *, attempt_id: str, previous_id: str | None, since: datetime | None, until: datetime | None) -> str` ([source](../../../../../../src/learnloop/hints/report.py), line 692) — Where an event falls against the attempt's window (after the item's previous attempt, up to this one): ``inside``, ``outside`` or ``ambiguous``.
+- `_other_assistance(connection: Any, attempt: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/hints/report.py), line 730) — Assistance the attempt recorded outside its help rows, read uncapped from the records themselves: ``"help"``, ``"ambiguous"`` (an event whose order against the window cannot be established), ``"workbench"`` (a workbench problem that could have been open in the window and bound t…
+- `_never_this_item(problem: Mapping[str, Any], item_id: str) -> bool` ([source](../../../../../../src/learnloop/hints/report.py), line 785) — Whether a workbench problem could never have been bound to the item.
+- `_could_overlap(problem: Mapping[str, Any], *, since: datetime | None, until: datetime | None) -> bool` ([source](../../../../../../src/learnloop/hints/report.py), line 806) — Whether a workbench problem could have been open during the window, from its timestamps alone: opened at or before the evaluated attempt and not closed before the window opened.
 
 ## Who imports or calls it
 

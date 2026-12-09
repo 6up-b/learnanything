@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/desks/_package|learnloop.desks]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.desks.workspace` exists within [[Reference/Modules/learnloop/desks/_package|learnloop.desks]] to own the behavior summarized by its module contract: Desks and their windows (spec §5.1, §5.2, §3.4): the state read and the ``desk.apply`` ops.
+`learnloop.desks.workspace` exists within [[Reference/Modules/learnloop/desks/_package|learnloop.desks]] to own the behavior summarized by its module contract: Desks and their windows: the state read and the ``desk.apply`` ops.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

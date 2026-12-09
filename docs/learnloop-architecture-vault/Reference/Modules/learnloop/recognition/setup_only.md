@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/recognition/_package|learnloop.recognition]] �
 
 ## Why this module exists
 
-`learnloop.recognition.setup_only` exists within [[Reference/Modules/learnloop/recognition/_package|learnloop.recognition]] to own the behavior summarized by its module contract: RE3 ``setup_only`` / First-Move Only micro-drill builder (WB3 DA6).
+`learnloop.recognition.setup_only` exists within [[Reference/Modules/learnloop/recognition/_package|learnloop.recognition]] to own the behavior summarized by its module contract: ``setup_only`` / First-Move Only micro-drill builder.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `build_setup_only_prompt(*, practice_item_id: str, concept: str, source_problem: str, focus: Literal['problem_setup', 'boundary_conditions', 'first_move']='first_move', friendly_numbers: dict[str, int | float | str] | None=None, estimated_seconds: int=DEFAULT_ESTIMATED_SECONDS) -> dict[str, Any]` ([source](../../../../../../src/learnloop/recognition/setup_only.py), line 49) — Build a pen-free 45–90s ``RE3`` ``setup_only`` micro-drill prompt.
+- `build_setup_only_prompt(*, practice_item_id: str, concept: str, source_problem: str, focus: Literal['problem_setup', 'boundary_conditions', 'first_move']='first_move', friendly_numbers: dict[str, int | float | str] | None=None, estimated_seconds: int=DEFAULT_ESTIMATED_SECONDS) -> dict[str, Any]` ([source](../../../../../../src/learnloop/recognition/setup_only.py), line 49) — Build a pen-free 45–90s ``setup_only`` micro-drill prompt.
 - `format_setup_only_grader_input(drill: dict[str, Any], learner_answer_md: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/recognition/setup_only.py), line 94) — Format a strictly blind-grader payload for a ``setup_only`` micro-drill.
 
 ### Module constants

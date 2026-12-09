@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.hints.kinds` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: Adaptive hints H2a: the kinds, levels, labels and replies (spec §4.2, §4.8).
+`learnloop.hints.kinds` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: Adaptive hints: the kinds, levels, labels and replies.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -58,8 +58,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
   - `label_at(self, level: int) -> str` (line 42; public)
 - `option_id(kind: str, level: int) -> str` ([source](../../../../../../src/learnloop/hints/kinds.py), line 121) — A chooser option's name: ``<kind>@L<level>``.
 - `parse_option(option: str) -> tuple[str, int]` ([source](../../../../../../src/learnloop/hints/kinds.py), line 127)
-- `labels_for(kind: str, level: int, *, origin: str, has_work: bool=True, horizon_index: int | None=None, source_origin: str | None=None) -> dict[str, object]` ([source](../../../../../../src/learnloop/hints/kinds.py), line 134) — The labels a hint carries (§4.8, H5, G-H12): where it came from, its kind in plain words, a waypoint's horizon, and *worked help ◌* for levels 4-5 (which the panel shows before the help is taken, too).
-- `worked_help_picks() -> list[dict[str, object]]` ([source](../../../../../../src/learnloop/hints/kinds.py), line 155) — The hint panel's two worked-help picks, each labelled before it is taken (§4.8, D17): a Hint press alone never serves them.
+- `labels_for(kind: str, level: int, *, origin: str, has_work: bool=True, horizon_index: int | None=None, source_origin: str | None=None) -> dict[str, object]` ([source](../../../../../../src/learnloop/hints/kinds.py), line 134) — The labels a hint carries: where it came from, its kind in plain words, a waypoint's horizon, and *worked help ◌* for levels 4-5 (which the panel shows before the help is taken, too).
+- `worked_help_picks() -> list[dict[str, object]]` ([source](../../../../../../src/learnloop/hints/kinds.py), line 155) — The hint panel's two worked-help picks, each labelled before it is taken: a Hint press alone never serves them.
 
 ### Module constants
 

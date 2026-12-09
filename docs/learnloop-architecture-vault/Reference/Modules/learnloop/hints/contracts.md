@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.hints.contracts` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: Adaptive hints H2a: the writer's contracts and leak control, checked in code (spec §4.2, §4.6, G-H5, G-H6).
+`learnloop.hints.contracts` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: Adaptive hints: the writer's contracts and leak control, checked in code.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -67,7 +67,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `route_distance(current: Mapping[str, Any] | None, route_id: str, start: str, end: str) -> int | None` ([source](../../../../../../src/learnloop/hints/contracts.py), line 140) — Edges from ``start`` to ``end`` along the route, or None when either is not on it or ``end`` comes first.
 - `horizon_distance(current: Mapping[str, Any] | None, route_id: str, start: str, horizon_index: int) -> int | None` ([source](../../../../../../src/learnloop/hints/contracts.py), line 152) — The edges the chosen horizon asks for from ``start`` on the route: index 0 one, index 1 two, index 2 the end of the current subgoal (the next node with a checkpoint, else two), index 3 the goal.
 - `later_expressions(current: Mapping[str, Any] | None, route_id: str | None, start: str | None, work: str, public_text: str='') -> set[str]` ([source](../../../../../../src/learnloop/hints/contracts.py), line 178) — Expressions of the states after the placement on the route (and every leak node's), minus those the learner has written: what a hint that names no step content must not carry.
-- `leak_node_expressions(current: Mapping[str, Any] | None, public_text: str='') -> set[str]` ([source](../../../../../../src/learnloop/hints/contracts.py), line 199) — The expressions of every leak node's state (the goal's always), less what the question itself states: a given is never a leak (H1's rule for labels, deviation 5 there).
+- `leak_node_expressions(current: Mapping[str, Any] | None, public_text: str='') -> set[str]` ([source](../../../../../../src/learnloop/hints/contracts.py), line 199) — The expressions of every leak node's state (the goal's always), less what the question itself states: a given is never a leak (the map's rule for labels).
 - `leak_flags(texts: Sequence[str], *, item: Any, current: Mapping[str, Any] | None, level: int) -> list[str]` ([source](../../../../../../src/learnloop/hints/contracts.py), line 222) — Why any of ``texts`` would give the answer away (empty: it does not).
 - `check_output(output: Any, *, target: Target, state: Any, item: Any) -> Check` ([source](../../../../../../src/learnloop/hints/contracts.py), line 256) — Every shared rule and the kind's contract for one writer answer (the discriminating kind's question is checked by the service after its EIG ranking; its fallback hint is checked as its own kind).
 - `at_givens(current: Mapping[str, Any] | None, reached: str | None) -> bool` ([source](../../../../../../src/learnloop/hints/contracts.py), line 386) — Whether a placement is at the givens: no node reached, or the reference route's first node.

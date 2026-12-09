@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.hints.service` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: Adaptive hints H2a: the hint service, ``request_hint`` (spec §4.1, §4.5-§4.7, §5, §6.2, §7, §9).
+`learnloop.hints.service` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: Adaptive hints: the hint service, ``request_hint``.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py) |
-| Source lines | 1273 |
+| Source lines | 1272 |
 | Owning package | [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -56,24 +56,24 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - `class HintRequestError(ValueError)` ([source](../../../../../../src/learnloop/hints/service.py), line 127) — A request the service refuses as malformed (``code`` names the field).
   - `__init__(self, code: str, message: str, *, field: str | None=None) -> None` (line 130; internal)
-- `class HintRequestV1` ([source](../../../../../../src/learnloop/hints/service.py), line 137) — One hint request (§4.1).
-- `class HintResultV1` ([source](../../../../../../src/learnloop/hints/service.py), line 164) — What the surface shows (§4.1, §4.8).
+- `class HintRequestV1` ([source](../../../../../../src/learnloop/hints/service.py), line 137) — One hint request.
+- `class HintResultV1` ([source](../../../../../../src/learnloop/hints/service.py), line 164) — What the surface shows.
   - `as_dict(self) -> dict[str, Any]` (line 193; public)
 - `adaptive_enabled(config: Any) -> bool` ([source](../../../../../../src/learnloop/hints/service.py), line 200) — Adaptive hints are on: their kill switch and the telemetry their rows need (a shown hint is counted at submit from its row).
-- `hints_envelope(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> SharedDailyEnvelope` ([source](../../../../../../src/learnloop/hints/service.py), line 207) — ``hints.max_daily_cost_usd`` as RW4a/H1's durable daily cap (every process), counting the chooser's and writer's metered receipts at ``hints.price_per_million``; subscription receipts are ``estimated_only``.
+- `hints_envelope(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> SharedDailyEnvelope` ([source](../../../../../../src/learnloop/hints/service.py), line 207) — ``hints.max_daily_cost_usd`` as a durable daily cap like the library ask's (every process), counting the chooser's and writer's metered receipts at ``hints.price_per_million``; subscription receipts are ``estimated_only``.
 - `default_chooser_client(vault: LoadedVault) -> Any | None` ([source](../../../../../../src/learnloop/hints/service.py), line 217) — The ready Decider of ``ai.routing.hint_chooser`` (never a chat fallback, never ``LEARNLOOP_AI_PROVIDER``), or None.
-- `reveal_basis(kind: str, level: int) -> str` ([source](../../../../../../src/learnloop/hints/service.py), line 229) — The ``reveal_events`` basis of a hint shown on the practice screen (§5).
-- `reveal_exempt(kind: str) -> bool` ([source](../../../../../../src/learnloop/hints/service.py), line 243) — Whether a delivered hint of ``kind`` writes no ``reveal_events`` row.
-- `downgrade_allowed(target: Target, request: HintRequestV1) -> bool` ([source](../../../../../../src/learnloop/hints/service.py), line 574) — Whether §4.6's level-3 ``next_step`` downgrade may answer this request (review round 2, V2).
-- `unplaced_work(output: HintWriterOutputV1, served_kind: str, target: Target, state: HintState, request: HintRequestV1) -> str | None` ([source](../../../../../../src/learnloop/hints/service.py), line 594) — What a checked answer on work the writer placed on no route and found not clearly valid (both flags false), with a map to place it on, becomes (§4.4; review F7, round 2 V3), or None when it is served as written.
-- `request_hint(vault: LoadedVault, repository: Repository, request: HintRequestV1, *, writer_client: Any | None=None, chooser_client_factory: Callable[[], Any] | None=None, seed: str | None=None, clock: Clock | None=None, cancelled: Callable[[], bool] | None=None, claim_verifier: Any | None=None, figure_provider: Callable[[HintState], Mapping[str, Any] | None] | None=None) -> HintResultV1` ([source](../../../../../../src/learnloop/hints/service.py), line 653) — One hint request (§4.1).
-- `authored_fallback_allowed(option_set: OptionSet, request: HintRequestV1) -> bool` ([source](../../../../../../src/learnloop/hints/service.py), line 799) — Whether an authored hint (level 3) may answer this request while the writer cannot run (review F5): "More" (levels 1-3 are offered), or a reply to a level-3 hint whose shortcut an authored hint can honour.
-- `deliver_hint(repository: Repository, assist_id: str, *, clock: Clock | None=None, item: Any=_UNCHECKED) -> tuple[str, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/hints/service.py), line 1093) — Show a prepared hint (the surface received it): ``shown = 1`` once, with its time, in one transaction with the check that its count is still open.
-- `deliver(repository: Repository, assist_id: str, *, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/hints/service.py), line 1123) — :func:`deliver_hint`'s row when this call showed it, else None.
-- `undelivered_result(assist_id: str, outcome: str) -> HintResultV1` ([source](../../../../../../src/learnloop/hints/service.py), line 1130) — What the surface receives for a ready hint that was not delivered: no hint text and nothing shown (H2a review F1).
-- `reveal_amount(item: PracticeItem, text: str) -> float` ([source](../../../../../../src/learnloop/hints/service.py), line 1142) — How much of the item's answer a shown hint exposes (0..1), for its ``tutor_answer`` reveal (§5): the tutor's overlap measure, as the source spans' (which also measures a short answer), and a full reveal when the text states the exact key (worked help may; leak control keeps it o…
-- `shown_text(item: PracticeItem, row: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/hints/service.py), line 1156) — The text a delivered row showed (an authored hint's from the item).
-- `record_discriminate_answer(vault: LoadedVault, repository: Repository, *, practice_item_id: str, session_id: str, submission_id: str, question_assist_id: str, answer_md: str, clock: Clock | None=None, surface: str=SURFACE, workbench_session_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/service.py), line 1167) — The learner's answer to a discriminating question (§4.2, §5): one ``help_assists`` row (``assist_kind = 'discriminate_answer'``, counted by neither), typed in the question's own box, never the answer draft.
+- `reveal_basis(kind: str, level: int) -> str` ([source](../../../../../../src/learnloop/hints/service.py), line 229) — The ``reveal_events`` basis of a hint shown on the practice screen.
+- `reveal_exempt(kind: str) -> bool` ([source](../../../../../../src/learnloop/hints/service.py), line 242) — Whether a delivered hint of ``kind`` writes no ``reveal_events`` row.
+- `downgrade_allowed(target: Target, request: HintRequestV1) -> bool` ([source](../../../../../../src/learnloop/hints/service.py), line 573) — Whether the level-3 ``next_step`` downgrade may answer this request.
+- `unplaced_work(output: HintWriterOutputV1, served_kind: str, target: Target, state: HintState, request: HintRequestV1) -> str | None` ([source](../../../../../../src/learnloop/hints/service.py), line 593) — What a checked answer on work the writer placed on no route and found not clearly valid (both flags false), with a map to place it on, becomes, or None when it is served as written.
+- `request_hint(vault: LoadedVault, repository: Repository, request: HintRequestV1, *, writer_client: Any | None=None, chooser_client_factory: Callable[[], Any] | None=None, seed: str | None=None, clock: Clock | None=None, cancelled: Callable[[], bool] | None=None, claim_verifier: Any | None=None, figure_provider: Callable[[HintState], Mapping[str, Any] | None] | None=None) -> HintResultV1` ([source](../../../../../../src/learnloop/hints/service.py), line 652) — One hint request.
+- `authored_fallback_allowed(option_set: OptionSet, request: HintRequestV1) -> bool` ([source](../../../../../../src/learnloop/hints/service.py), line 798) — Whether an authored hint (level 3) may answer this request while the writer cannot run: "More" (levels 1-3 are offered), or a reply to a level-3 hint whose shortcut an authored hint can honour.
+- `deliver_hint(repository: Repository, assist_id: str, *, clock: Clock | None=None, item: Any=_UNCHECKED) -> tuple[str, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/hints/service.py), line 1092) — Show a prepared hint (the surface received it): ``shown = 1`` once, with its time, in one transaction with the check that its count is still open.
+- `deliver(repository: Repository, assist_id: str, *, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/hints/service.py), line 1122) — :func:`deliver_hint`'s row when this call showed it, else None.
+- `undelivered_result(assist_id: str, outcome: str) -> HintResultV1` ([source](../../../../../../src/learnloop/hints/service.py), line 1129) — What the surface receives for a ready hint that was not delivered: no hint text and nothing shown (H2a review F1).
+- `reveal_amount(item: PracticeItem, text: str) -> float` ([source](../../../../../../src/learnloop/hints/service.py), line 1141) — How much of the item's answer a shown hint exposes (0..1), for its ``tutor_answer`` reveal (§5): the tutor's overlap measure, as the source spans' (which also measures a short answer), and a full reveal when the text states the exact key (worked help may; leak control keeps it o…
+- `shown_text(item: PracticeItem, row: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/hints/service.py), line 1155) — The text a delivered row showed (an authored hint's from the item).
+- `record_discriminate_answer(vault: LoadedVault, repository: Repository, *, practice_item_id: str, session_id: str, submission_id: str, question_assist_id: str, answer_md: str, clock: Clock | None=None, surface: str=SURFACE, workbench_session_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/service.py), line 1166) — The learner's answer to a discriminating question (§4.2, §5): one ``help_assists`` row (``assist_kind = 'discriminate_answer'``, counted by neither), typed in the question's own box, never the answer draft.
 
 ### Module constants
 
@@ -86,15 +86,15 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `FIT_VERSION` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 112)
 - `SURFACE` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 113)
 - `SURFACES` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 116)
-- `REVEAL_EXEMPT_KINDS` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 240)
-- `UNPLACED_WORK` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 560)
-- `UNPLACED_MESSAGE` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 561)
-- `FROM_GIVENS_MESSAGE` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 562)
-- `NO_FITTING_HINT_MESSAGE` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 564)
-- `ROUTE_DIRECTED_KINDS` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 568)
-- `REVEAL_NOT_RECORDED` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 1084)
-- `ITEM_CHANGED` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 1087)
-- `_UNCHECKED` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 1090)
+- `REVEAL_EXEMPT_KINDS` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 239)
+- `UNPLACED_WORK` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 559)
+- `UNPLACED_MESSAGE` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 560)
+- `FROM_GIVENS_MESSAGE` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 561)
+- `NO_FITTING_HINT_MESSAGE` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 563)
+- `ROUTE_DIRECTED_KINDS` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 567)
+- `REVEAL_NOT_RECORDED` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 1083)
+- `ITEM_CHANGED` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 1086)
+- `_UNCHECKED` ([src/learnloop/hints/service.py](../../../../../../src/learnloop/hints/service.py), line 1089)
 
 ### Explicit exports
 
@@ -135,23 +135,23 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_active_item(vault: LoadedVault, item_id: str) -> PracticeItem` ([source](../../../../../../src/learnloop/hints/service.py), line 253)
-- `_answered(state: HintState, request: HintRequestV1) -> EarlierHint | None` ([source](../../../../../../src/learnloop/hints/service.py), line 262)
-- `_validate(request: HintRequestV1) -> None` ([source](../../../../../../src/learnloop/hints/service.py), line 277)
-- `_validate_workbench(request: HintRequestV1) -> None` ([source](../../../../../../src/learnloop/hints/service.py), line 307) — H3: the ladder takes a rung (1-5) on every "More" request; a reply or a pick answers a shown hint at its own level (§5.2, G63).
-- `class _Served` ([source](../../../../../../src/learnloop/hints/service.py), line 335) — What one request produced, before it is written.
-- `_check_round(output: HintWriterOutputV1, target: Target, state: HintState, item: PracticeItem) -> tuple[Check, HintWriterOutputV1, str, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/hints/service.py), line 359) — Check one writer answer; returns the check, the answer as served (a discriminating question's text), the served kind and, for ``discriminating``, its ranking.
-- `_write(vault: LoadedVault, repository: Repository, item: PracticeItem, state: HintState, target: Target, writer: WriterRoute, *, request: HintRequestV1, assist_id: str, cancelled: Callable[[], bool], claim_verifier: Any | None=None, now_iso: str | None=None) -> _Served` ([source](../../../../../../src/learnloop/hints/service.py), line 411) — Ask, check, re-ask once naming the failure; then the level-3 ``next_step`` downgrade (§4.6), except where it would raise a fixed level (:func:`downgrade_allowed`: then nothing is served); a leak re-asked once, then withheld.
-- `_authored(item: PracticeItem, state: HintState, *, index: int | None=None) -> _Served` ([source](../../../../../../src/learnloop/hints/service.py), line 623)
-- `_append_fit(repository: Repository, answered: EarlierHint, request: HintRequestV1, *, clock: Clock | None) -> str` ([source](../../../../../../src/learnloop/hints/service.py), line 635) — A "doesn't connect" reply: one ``learner_card`` verdict ``different`` on ``hint_fit``, its subject the answered hint's row (which carries the surface).
-- `_writer_down(item: PracticeItem, state: HintState, option_set: OptionSet, request: HintRequestV1, reason: str, message: str) -> _Served` ([source](../../../../../../src/learnloop/hints/service.py), line 785) — No hint can be written (D9's Codex refusal, a capped day, an unpriced or failing route): the item's authored hints serve while they last, saying why; worked help and a reply on a hint with none left get nothing.
-- `_choose(vault: LoadedVault, repository: Repository, state: HintState, option_set: OptionSet, request: HintRequestV1, *, assist_id: str, seed: str | None, client_factory: Callable[[], Any] | None, envelope: SharedDailyEnvelope, clock: Clock | None) -> Choice | None` ([source](../../../../../../src/learnloop/hints/service.py), line 830)
-- `_choose_workbench(vault: LoadedVault, repository: Repository, state: HintState, option_set: OptionSet, request: HintRequestV1, *, assist_id: str, seed: str | None, client_factory: Callable[[], Any] | None, envelope: SharedDailyEnvelope, clock: Clock | None) -> Choice | None` ([source](../../../../../../src/learnloop/hints/service.py), line 856) — H3: the kind on a rung the learner took (Reader §5.5, G63).
-- `_horizon(state: HintState, served: _Served) -> int | None` ([source](../../../../../../src/learnloop/hints/service.py), line 895)
-- `_json(value: Any) -> str | None` ([source](../../../../../../src/learnloop/hints/service.py), line 908)
-- `_row(vault: LoadedVault, item: PracticeItem, state: HintState, request: HintRequestV1, option_set: OptionSet, choice: Choice | None, served: _Served, *, assist_id: str, requested_at: str, map_record: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/service.py), line 912)
-- `_result(item: PracticeItem, state: HintState, option_set: OptionSet, choice: Choice | None, served: _Served, *, assist_id: str, fit_id: str | None) -> HintResultV1` ([source](../../../../../../src/learnloop/hints/service.py), line 1006)
-- `_unavailable_message(reason: str | None) -> str` ([source](../../../../../../src/learnloop/hints/service.py), line 1062)
+- `_active_item(vault: LoadedVault, item_id: str) -> PracticeItem` ([source](../../../../../../src/learnloop/hints/service.py), line 252)
+- `_answered(state: HintState, request: HintRequestV1) -> EarlierHint | None` ([source](../../../../../../src/learnloop/hints/service.py), line 261)
+- `_validate(request: HintRequestV1) -> None` ([source](../../../../../../src/learnloop/hints/service.py), line 276)
+- `_validate_workbench(request: HintRequestV1) -> None` ([source](../../../../../../src/learnloop/hints/service.py), line 306) — The workbench ladder takes a rung (1-5) on every "More" request; a reply or a pick answers a shown hint at its own level.
+- `class _Served` ([source](../../../../../../src/learnloop/hints/service.py), line 334) — What one request produced, before it is written.
+- `_check_round(output: HintWriterOutputV1, target: Target, state: HintState, item: PracticeItem) -> tuple[Check, HintWriterOutputV1, str, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/hints/service.py), line 358) — Check one writer answer; returns the check, the answer as served (a discriminating question's text), the served kind and, for ``discriminating``, its ranking.
+- `_write(vault: LoadedVault, repository: Repository, item: PracticeItem, state: HintState, target: Target, writer: WriterRoute, *, request: HintRequestV1, assist_id: str, cancelled: Callable[[], bool], claim_verifier: Any | None=None, now_iso: str | None=None) -> _Served` ([source](../../../../../../src/learnloop/hints/service.py), line 410) — Ask, check, re-ask once naming the failure; then the level-3 ``next_step`` downgrade, except where it would raise a fixed level (:func:`downgrade_allowed`: then nothing is served); a leak re-asked once, then withheld.
+- `_authored(item: PracticeItem, state: HintState, *, index: int | None=None) -> _Served` ([source](../../../../../../src/learnloop/hints/service.py), line 622)
+- `_append_fit(repository: Repository, answered: EarlierHint, request: HintRequestV1, *, clock: Clock | None) -> str` ([source](../../../../../../src/learnloop/hints/service.py), line 634) — A "doesn't connect" reply: one ``learner_card`` verdict ``different`` on ``hint_fit``, its subject the answered hint's row (which carries the surface).
+- `_writer_down(item: PracticeItem, state: HintState, option_set: OptionSet, request: HintRequestV1, reason: str, message: str) -> _Served` ([source](../../../../../../src/learnloop/hints/service.py), line 784) — No hint can be written (a Codex route the writer refuses, a capped day, an unpriced or failing route): the item's authored hints serve while they last, saying why; worked help and a reply on a hint with none left get nothing.
+- `_choose(vault: LoadedVault, repository: Repository, state: HintState, option_set: OptionSet, request: HintRequestV1, *, assist_id: str, seed: str | None, client_factory: Callable[[], Any] | None, envelope: SharedDailyEnvelope, clock: Clock | None) -> Choice | None` ([source](../../../../../../src/learnloop/hints/service.py), line 829)
+- `_choose_workbench(vault: LoadedVault, repository: Repository, state: HintState, option_set: OptionSet, request: HintRequestV1, *, assist_id: str, seed: str | None, client_factory: Callable[[], Any] | None, envelope: SharedDailyEnvelope, clock: Clock | None) -> Choice | None` ([source](../../../../../../src/learnloop/hints/service.py), line 855) — The kind on a workbench rung the learner took.
+- `_horizon(state: HintState, served: _Served) -> int | None` ([source](../../../../../../src/learnloop/hints/service.py), line 894)
+- `_json(value: Any) -> str | None` ([source](../../../../../../src/learnloop/hints/service.py), line 907)
+- `_row(vault: LoadedVault, item: PracticeItem, state: HintState, request: HintRequestV1, option_set: OptionSet, choice: Choice | None, served: _Served, *, assist_id: str, requested_at: str, map_record: Mapping[str, Any] | None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/service.py), line 911)
+- `_result(item: PracticeItem, state: HintState, option_set: OptionSet, choice: Choice | None, served: _Served, *, assist_id: str, fit_id: str | None) -> HintResultV1` ([source](../../../../../../src/learnloop/hints/service.py), line 1005)
+- `_unavailable_message(reason: str | None) -> str` ([source](../../../../../../src/learnloop/hints/service.py), line 1061)
 
 ## Who imports or calls it
 

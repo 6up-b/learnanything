@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/desks/_package|learnloop.desks]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.desks.content_ref` exists within [[Reference/Modules/learnloop/desks/_package|learnloop.desks]] to own the behavior summarized by its module contract: One model for "something to show" (spec §3.4): a window's content, an open spec, a claim's target, a search result, a promoted row and a path row all carry a :data:`ContentRef`.
+`learnloop.desks.content_ref` exists within [[Reference/Modules/learnloop/desks/_package|learnloop.desks]] to own the behavior summarized by its module contract: One model for "something to show": a window's content, an open spec, a claim's target, a search result, a promoted row and a path row all carry a :data:`ContentRef`.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 

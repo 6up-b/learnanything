@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.hints.chooser` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: Adaptive hints H2a: the chooser, a judgment over typed state (spec §4.5, D3, D4, G-H7, G-H8).
+`learnloop.hints.chooser` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: Adaptive hints: the chooser, a judgment over typed state.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -47,28 +47,28 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/hints/chooser.py](../../../../../../src/learnloop/hints/chooser.py) |
-| Source lines | 503 |
+| Source lines | 501 |
 | Owning package | [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class Choice` ([source](../../../../../../src/learnloop/hints/chooser.py), line 121) — One decision: what is served, by whom, with what propensity.
-  - `option(self) -> str` (line 145; public)
-  - `drawn(self) -> dict[str, Any]` (line 148; public)
-  - `as_dict(self) -> dict[str, Any]` (line 152; public)
-- `new_seed() -> str` ([source](../../../../../../src/learnloop/hints/chooser.py), line 156) — A fresh seed for one draw (logged; :func:`draw` reproduces from it).
-- `draw(probabilities: Mapping[Any, float], rng: random.Random) -> tuple[Any, float]` ([source](../../../../../../src/learnloop/hints/chooser.py), line 166) — One draw from ``probabilities`` (normalized over their sum), in the mapping's order; returns the drawn key and the probability it was drawn with.
-- `argmax(probabilities: Mapping[Any, float]) -> Any` ([source](../../../../../../src/learnloop/hints/chooser.py), line 189) — The first option with the top probability (the question's order breaks a tie).
-- `kind_question(option_set: OptionSet) -> ChoiceQuestion` ([source](../../../../../../src/learnloop/hints/chooser.py), line 196)
-- `horizon_question() -> ScoreQuestion` ([source](../../../../../../src/learnloop/hints/chooser.py), line 204)
-- `decider_state(state: HintState, option_set: OptionSet, *, request: str, shortcut: str | None, where: str | None=None, extra_state: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/chooser.py), line 213)
-- `fallback_choice(option_set: OptionSet, state: HintState, item: Any, *, request: str, shortcut: str | None, reason: str) -> Choice | None` ([source](../../../../../../src/learnloop/hints/chooser.py), line 226) — §4.5's fallback for the practice screen, or None when nothing can be served (no authored hint left and no option).
-- `learner_pick_choice(option_set: OptionSet) -> Choice` ([source](../../../../../../src/learnloop/hints/chooser.py), line 279)
-- `single_option_choice(option_set: OptionSet) -> Choice` ([source](../../../../../../src/learnloop/hints/chooser.py), line 285) — One option left (a taken level with one kind, a reply that leaves one): the learner's taken level or reply fixed it; propensity 1 (G-H7).
-- `ask(*, config: Any, repository: Any, state: HintState, option_set: OptionSet, request: str, shortcut: str | None, assist_id: str, client_factory: Callable[[], Any] | None, seed: str | None=None, clock: Any=None, where: str | None=None, extra_state: Mapping[str, Any] | None=None) -> Choice` ([source](../../../../../../src/learnloop/hints/chooser.py), line 304) — Ask the Decider and draw; a failure falls back (the caller serves the fallback when this answers ``chooser = 'fallback'`` with no kind).
-- `policy_version(policy: str | None) -> str` ([source](../../../../../../src/learnloop/hints/chooser.py), line 472) — A served row's ``policy_version`` for a choice made under ``policy`` (``sample``, ``argmax`` or ``fallback``): the fallback's own version for a fallback choice (fix round 2, item 3), else the Decider policy's.
+- `class Choice` ([source](../../../../../../src/learnloop/hints/chooser.py), line 120) — One decision: what is served, by whom, with what propensity.
+  - `option(self) -> str` (line 144; public)
+  - `drawn(self) -> dict[str, Any]` (line 147; public)
+  - `as_dict(self) -> dict[str, Any]` (line 151; public)
+- `new_seed() -> str` ([source](../../../../../../src/learnloop/hints/chooser.py), line 155) — A fresh seed for one draw (logged; :func:`draw` reproduces from it).
+- `draw(probabilities: Mapping[Any, float], rng: random.Random) -> tuple[Any, float]` ([source](../../../../../../src/learnloop/hints/chooser.py), line 165) — One draw from ``probabilities`` (normalized over their sum), in the mapping's order; returns the drawn key and the probability it was drawn with.
+- `argmax(probabilities: Mapping[Any, float]) -> Any` ([source](../../../../../../src/learnloop/hints/chooser.py), line 188) — The first option with the top probability (the question's order breaks a tie).
+- `kind_question(option_set: OptionSet) -> ChoiceQuestion` ([source](../../../../../../src/learnloop/hints/chooser.py), line 195)
+- `horizon_question() -> ScoreQuestion` ([source](../../../../../../src/learnloop/hints/chooser.py), line 203)
+- `decider_state(state: HintState, option_set: OptionSet, *, request: str, shortcut: str | None, where: str | None=None, extra_state: Mapping[str, Any] | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/hints/chooser.py), line 212)
+- `fallback_choice(option_set: OptionSet, state: HintState, item: Any, *, request: str, shortcut: str | None, reason: str) -> Choice | None` ([source](../../../../../../src/learnloop/hints/chooser.py), line 224) — The fallback for the practice screen, or None when nothing can be served (no authored hint left and no option).
+- `learner_pick_choice(option_set: OptionSet) -> Choice` ([source](../../../../../../src/learnloop/hints/chooser.py), line 277)
+- `single_option_choice(option_set: OptionSet) -> Choice` ([source](../../../../../../src/learnloop/hints/chooser.py), line 283) — One option left (a taken level with one kind, a reply that leaves one): the learner's taken level or reply fixed it; propensity 1.
+- `ask(*, config: Any, repository: Any, state: HintState, option_set: OptionSet, request: str, shortcut: str | None, assist_id: str, client_factory: Callable[[], Any] | None, seed: str | None=None, clock: Any=None, where: str | None=None, extra_state: Mapping[str, Any] | None=None) -> Choice` ([source](../../../../../../src/learnloop/hints/chooser.py), line 302) — Ask the Decider and draw; a failure falls back (the caller serves the fallback when this answers ``chooser = 'fallback'`` with no kind).
+- `policy_version(policy: str | None) -> str` ([source](../../../../../../src/learnloop/hints/chooser.py), line 470) — A served row's ``policy_version`` for a choice made under ``policy`` (``sample``, ``argmax`` or ``fallback``): the fallback's own version for a fallback choice, else the Decider policy's.
 
 ### Module constants
 
@@ -77,13 +77,13 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `LEDGER_TASK` ([src/learnloop/hints/chooser.py](../../../../../../src/learnloop/hints/chooser.py), line 63)
 - `QUESTION_SET_VERSION` ([src/learnloop/hints/chooser.py](../../../../../../src/learnloop/hints/chooser.py), line 64)
 - `POLICY_VERSION` ([src/learnloop/hints/chooser.py](../../../../../../src/learnloop/hints/chooser.py), line 65)
-- `FALLBACK_POLICY_VERSION` ([src/learnloop/hints/chooser.py](../../../../../../src/learnloop/hints/chooser.py), line 71)
-- `KIND_QUESTION` ([src/learnloop/hints/chooser.py](../../../../../../src/learnloop/hints/chooser.py), line 72)
-- `HORIZON_QUESTION` ([src/learnloop/hints/chooser.py](../../../../../../src/learnloop/hints/chooser.py), line 73)
-- `_DESCRIBE` ([src/learnloop/hints/chooser.py](../../../../../../src/learnloop/hints/chooser.py), line 75)
-- `_INSTRUCTIONS` ([src/learnloop/hints/chooser.py](../../../../../../src/learnloop/hints/chooser.py), line 101)
-- `_HORIZON_INSTRUCTIONS` ([src/learnloop/hints/chooser.py](../../../../../../src/learnloop/hints/chooser.py), line 114)
-- `PRACTICE_WHERE` ([src/learnloop/hints/chooser.py](../../../../../../src/learnloop/hints/chooser.py), line 210)
+- `FALLBACK_POLICY_VERSION` ([src/learnloop/hints/chooser.py](../../../../../../src/learnloop/hints/chooser.py), line 70)
+- `KIND_QUESTION` ([src/learnloop/hints/chooser.py](../../../../../../src/learnloop/hints/chooser.py), line 71)
+- `HORIZON_QUESTION` ([src/learnloop/hints/chooser.py](../../../../../../src/learnloop/hints/chooser.py), line 72)
+- `_DESCRIBE` ([src/learnloop/hints/chooser.py](../../../../../../src/learnloop/hints/chooser.py), line 74)
+- `_INSTRUCTIONS` ([src/learnloop/hints/chooser.py](../../../../../../src/learnloop/hints/chooser.py), line 100)
+- `_HORIZON_INSTRUCTIONS` ([src/learnloop/hints/chooser.py](../../../../../../src/learnloop/hints/chooser.py), line 113)
+- `PRACTICE_WHERE` ([src/learnloop/hints/chooser.py](../../../../../../src/learnloop/hints/chooser.py), line 209)
 
 ### Explicit exports
 
@@ -112,9 +112,9 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_rng(seed: str) -> random.Random` ([source](../../../../../../src/learnloop/hints/chooser.py), line 162)
-- `_allowed_horizons(option_set: OptionSet) -> list[int]` ([source](../../../../../../src/learnloop/hints/chooser.py), line 294) — Rubric indices a waypoint may take: a waypoint is at least two steps ahead (index 1 and up); ``too_big`` bounds it below the answered one.
-- `_fallback_record(config: Any, state: HintState, *, status: str, asked: bool, error: BaseException | None, model: str, assist_id: str, input_hash: str, judgment_id: str | None, timeout: float, latency: int) -> Any` ([source](../../../../../../src/learnloop/hints/chooser.py), line 427) — The fallback's decision record (refactor B5): which rule kept the Decider from choosing, and its limit.
+- `_rng(seed: str) -> random.Random` ([source](../../../../../../src/learnloop/hints/chooser.py), line 161)
+- `_allowed_horizons(option_set: OptionSet) -> list[int]` ([source](../../../../../../src/learnloop/hints/chooser.py), line 292) — Rubric indices a waypoint may take: a waypoint is at least two steps ahead (index 1 and up); ``too_big`` bounds it below the answered one.
+- `_fallback_record(config: Any, state: HintState, *, status: str, asked: bool, error: BaseException | None, model: str, assist_id: str, input_hash: str, judgment_id: str | None, timeout: float, latency: int) -> Any` ([source](../../../../../../src/learnloop/hints/chooser.py), line 425) — The fallback's decision record: which rule kept the Decider from choosing, and its limit.
 
 ## Who imports or calls it
 

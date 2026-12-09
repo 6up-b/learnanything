@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.hints.discriminating` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: Adaptive hints H2a: discriminating questions, chosen by expected information gain (spec §4.2, G-H16).
+`learnloop.hints.discriminating` exists within [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] to own the behavior summarized by its module contract: Adaptive hints: discriminating questions, chosen by expected information gain.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
@@ -54,7 +54,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Public API
 
-- `class Rival` ([source](../../../../../../src/learnloop/hints/discriminating.py), line 60) — One open explanation, as typed records for the writer (statement and status, no prose; §4.6).
+- `class Rival` ([source](../../../../../../src/learnloop/hints/discriminating.py), line 60) — One open explanation, as typed records for the writer (statement and status, no prose).
   - `as_dict(self) -> dict[str, Any]` (line 70; public)
 - `rival_id(statement: str) -> str` ([source](../../../../../../src/learnloop/hints/discriminating.py), line 78)
 - `open_rivals(repository: Any, item: Any) -> list[Rival]` ([source](../../../../../../src/learnloop/hints/discriminating.py), line 89) — The item's open rival explanations (local reads only).
@@ -62,10 +62,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `class RankedCandidate` ([source](../../../../../../src/learnloop/hints/discriminating.py), line 156)
   - `as_dict(self) -> dict[str, Any]` (line 162; public)
 - `compile_candidate(predictions: Mapping[str, str]) -> Any` ([source](../../../../../../src/learnloop/hints/discriminating.py), line 166) — One candidate as an instrument: per rival, all its mass on the answer that rival predicts, over the distinct predicted answers.
-- `complete_predictions(candidate: Mapping[str, Any], rivals: Sequence[Rival]) -> dict[str, str] | None` ([source](../../../../../../src/learnloop/hints/discriminating.py), line 180) — The candidate's predicted answer for every rival, or None when it does not predict each of the request's rivals exactly once (a missing, duplicate or unknown rival id): every candidate is ranked against the same rivals and prior, so EIG compares like with like (review F6).
+- `complete_predictions(candidate: Mapping[str, Any], rivals: Sequence[Rival]) -> dict[str, str] | None` ([source](../../../../../../src/learnloop/hints/discriminating.py), line 180) — The candidate's predicted answer for every rival, or None when it does not predict each of the request's rivals exactly once (a missing, duplicate or unknown rival id): every candidate is ranked against the same rivals and prior, so EIG compares like with like.
 - `rank_candidates(candidates: Sequence[Mapping[str, Any]], rivals: Sequence[Rival]) -> list[RankedCandidate]` ([source](../../../../../../src/learnloop/hints/discriminating.py), line 194) — Every candidate predicting an answer for each of the request's rivals (:func:`complete_predictions`), scored by ``instrument_expected_information_gain`` under uniform weights over all of them, best first (ties keep the writer's order).
-- `best_candidate(ranked: Sequence[RankedCandidate]) -> RankedCandidate | None` ([source](../../../../../../src/learnloop/hints/discriminating.py), line 217) — The best candidate with positive EIG, or None (§4.2: no positive EIG, no discriminating question is shown).
-- `states_a_rival(question_md: str, rivals: Sequence[Rival]) -> str | None` ([source](../../../../../../src/learnloop/hints/discriminating.py), line 227) — A rival the question states outright (its statement, or most of its content words), which the kind's contract forbids (§4.2: "never states either rival"); the rival's id, or None.
+- `best_candidate(ranked: Sequence[RankedCandidate]) -> RankedCandidate | None` ([source](../../../../../../src/learnloop/hints/discriminating.py), line 217) — The best candidate with positive EIG, or None (no positive EIG, no discriminating question is shown).
+- `states_a_rival(question_md: str, rivals: Sequence[Rival]) -> str | None` ([source](../../../../../../src/learnloop/hints/discriminating.py), line 227) — A rival the question states outright (its statement, or most of its content words), which the kind's contract forbids (it never states either rival); the rival's id, or None.
 
 ### Module constants
 

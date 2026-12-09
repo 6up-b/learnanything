@@ -36,7 +36,7 @@ Up: [[Reference/Modules/learnloop/desks/_package|learnloop.desks]] · Root: [[Mo
 
 ## Why this module exists
 
-`learnloop.desks.protocol` exists within [[Reference/Modules/learnloop/desks/_package|learnloop.desks]] to own the behavior summarized by its module contract: The workbench's write protocol (spec §3.4), shared by ``desk.apply`` and ``pad.apply``.
+`learnloop.desks.protocol` exists within [[Reference/Modules/learnloop/desks/_package|learnloop.desks]] to own the behavior summarized by its module contract: The workbench's write protocol, shared by ``desk.apply`` and ``pad.apply``.
 
 The authoritative system-level explanation remains in [[Architecture Overview]]; this note records where this source module participates rather than restating those concepts.
 
