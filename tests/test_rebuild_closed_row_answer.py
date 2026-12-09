@@ -324,7 +324,36 @@ def test_an_attempt_applied_at_the_tag_without_its_capture_refuses_to_replay(tmp
     assert _mastery(repository) == before
 
 
-# -- the upgrade --------------------------------------------------------------------------------------------------
+# -- lifecycle inputs the upgrade reconstructed ---------------------------------------------------------------
+
+
+def test_a_reconstructed_reading_stands_and_a_reopened_sibling_reaches_only_new_answers(tmp_path):
+    # A vault upgraded through mvp-0.66 holds, for each earlier attempt, the facet set its predecessor's replay read
+    # (labelled a reconstruction): here the sibling counted as closed throughout. A rebuild reads those rows, never
+    # today's lifecycle, so reopening the sibling later changes no earlier attempt; a new answer records what it read.
+    paths, vault, repository, _item_path = _with_an_application_item(tmp_path)
+    first = _answer(vault, repository, DEFINE_ITEM, minutes=1).attempt_id
+    second = _answer(vault, repository, DEFINE_ITEM, minutes=61, points=2.0).attempt_id
+    _close(repository, minutes=62)
+    with repository.connection() as connection:
+        connection.execute("UPDATE attempt_lifecycle_inputs SET required_facets_json = ?, basis = 'legacy_reconstructed'",
+                           (json.dumps(RECALL_ONLY),))
+        connection.commit()
+    # The upgrade's own rebuild derived the live rows from them.
+    rebuild_all_derived_state(load_vault(paths.root), repository)
+    rows = _lifecycle_rows(repository)
+    assert {attempt: row[1:3] for attempt, row in rows.items()} == {
+        first: (RECALL_ONLY, "legacy_reconstructed"), second: (RECALL_ONLY, "legacy_reconstructed")}
+
+    repository.set_practice_item_active(APPLY_ITEM, active=True, clock=_at(63))
+    vault = load_vault(paths.root)
+    third = _answer(vault, repository, DEFINE_ITEM, minutes=60 * 24).attempt_id
+    assert _lifecycle_rows(repository)[third][1:3] == (BOTH, "captured_at_application")
+    live = _mastery(repository)
+    rebuild_all_derived_state(vault, repository)
+    assert _mastery(repository) == live
+    assert {attempt: row for attempt, row in _lifecycle_rows(repository).items() if attempt != third} == rows
+    assert _read_by_both(repository, first) == (RECALL_ONLY, RECALL_ONLY)
 
 
 # -- canonical iteration ------------------------------------------------------------------------------------------

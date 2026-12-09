@@ -288,7 +288,34 @@ def test_an_lo_no_writer_materialized_is_materialized_and_recorded_by_the_rebuil
     _rebuilds_to_live(paths, repository)
 
 
-# -- the upgrade ------------------------------------------------------------------------------------------------------
+# -- seeds the upgrade reconstructed ---------------------------------------------------------------------------------
+
+
+def _as_reconstructed(repository) -> None:
+    """Every record as the mvp-0.67 upgrade left it in a vault upgraded through it: labelled a reconstruction, with no
+    materialization time (what the rows were first seeded from was never recorded). The claims are the ones the
+    record already names, which is what that upgrade froze for a history like this one."""
+
+    with repository.connection() as connection:
+        connection.execute("UPDATE mastery_seed_inputs SET basis = 'legacy_reconstructed', materialized_at = NULL")
+        connection.commit()
+
+
+def test_a_reconstructed_seed_stands_and_a_later_starting_level_seeds_nothing(tmp_path):
+    # Reconstructed records are inputs like captured ones: a rebuild seeds from them, never from the claims in force
+    # at the rebuild, so a starting level changed after the upgrade reaches no row already materialized.
+    paths, vault, repository = _vault(tmp_path)
+    seed_global_learner_claim(repository, "some_exposure", clock=_at(1))
+    _as_reconstructed(repository)
+    rows = _seed_rows(repository)
+    assert set(rows) == set(vault.learning_objects)
+    assert {row[3] for row in rows.values()} == {"legacy_reconstructed"} and {row[2] for row in rows.values()} == {None}
+    _rebuilds_to_live(paths, repository)
+
+    seed_global_learner_claim(repository, "comfortable", clock=_at(3))
+    _answer(load_vault(paths.root), repository, ITEM, minutes=60, points=3.0)
+    _rebuilds_to_live(paths, repository)
+    assert _seed_rows(repository) == rows
 
 
 # -- goldens: the values the three kinds of history derive, live and rebuilt ----------------------------------------
